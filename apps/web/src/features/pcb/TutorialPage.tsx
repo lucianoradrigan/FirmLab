@@ -13,6 +13,7 @@ import { Icon } from "@/ui/Icon";
 import { CALCULATORS } from "./calculators";
 import { dynamicT } from "./i18n";
 import { tutorialCard } from "./tutorial-data";
+import { TOPIC_ICON, topicStyle } from "./topics";
 import { togglePcbTick, usePcbTicks } from "./ticks-store";
 import { TutorialVideo } from "./TutorialVideo";
 import styles from "./tutorial.module.css";
@@ -68,7 +69,12 @@ export function TutorialPage({ unitId }: { unitId: string }) {
 
   return (
     <CourseContext value={PCB_COURSE}>
-      <article className={styles.stepperPage} aria-labelledby="tutorial-title">
+      <article
+        className={styles.stepperPage}
+        aria-labelledby="tutorial-title"
+        // Etapa 15.2: the tutorial wears its topic's colour (header badge and progress bar).
+        style={card ? topicStyle(card.group) : undefined}
+      >
         <header className={styles.stepperHead}>
           <p className={styles.kicker}>
             <Link to="/pcb">{t("home.kicker")}</Link> · {t(`kind.${entry?.kind ?? "tutorial"}`)} {entry?.n}
@@ -77,6 +83,13 @@ export function TutorialPage({ unitId }: { unitId: string }) {
             {entry?.short ?? unit.title}
           </h2>
           <ul className={styles.badges}>
+            {card ? (
+              <li className={styles.topicBadge}>
+                <Link to={`/pcb/tutorials?group=${card.group}`}>
+                  <Icon name={TOPIC_ICON[card.group]} size={14} /> {dt(`library.groups.${card.group}.title`)}
+                </Link>
+              </li>
+            ) : null}
             {card?.level ? <li>{dt(`level.${card.level}`)}</li> : null}
             {card ? <li>{t("library.minutes", { count: card.minutes })}</li> : null}
             <li>{t("tutorial.progress", { done, total })}</li>

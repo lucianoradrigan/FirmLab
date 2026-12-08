@@ -165,12 +165,19 @@ describe("App", () => {
     const App = await loadApp();
     render(<App />);
     expect(await screen.findByRole("heading", { name: "PCB design in practice" }, LOAD)).toBeTruthy();
-    // The tutorial library: grouped cards, filtered by search.
-    const library = screen.getByRole("region", { name: "Tutorial library" });
-    expect(within(library).getByRole("status").textContent).toMatch(/16 of 16 tutorials/);
-    await userEvent.type(within(library).getByRole("searchbox", { name: /Search/ }), "Gerber");
-    expect(within(library).getByRole("status").textContent).toMatch(/1 of 16 tutorials/);
-    await userEvent.click(within(library).getByRole("link", { name: /Verified Gerber/ }));
+    // Etapa 15.2: the home's route; a station opens the library filtered by its topic, in the URL.
+    const route = screen.getByRole("region", { name: "Your route" });
+    await userEvent.click(within(route).getByRole("link", { name: /Step 3\s*Power/ }));
+    const library = await screen.findByRole("region", { name: "Tutorial library" }, LOAD);
+    expect(window.location.hash).toMatch(/#\/pcb\/tutorials\?group=power/);
+    expect(within(library).getByRole("button", { name: "Power" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(library).getByRole("status").textContent).toMatch(/3 of 16 tutorials/);
+    // The library: all topics, then filtered by search.
+    await userEvent.click(within(library).getByRole("button", { name: "All" }));
+    await vi.waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/16 of 16 tutorials/));
+    await userEvent.type(screen.getByRole("searchbox", { name: /Search/ }), "Gerber");
+    await vi.waitFor(() => expect(screen.getByRole("status", { name: "" }).textContent).toMatch(/1 of 16 tutorials/));
+    await userEvent.click(screen.getByRole("link", { name: /Verified Gerber/ }));
 
     // A tutorial: one screen at a time, each step marked done and remembered.
     expect(await screen.findByRole("heading", { name: "Before you start" }, LOAD)).toBeTruthy();
@@ -199,7 +206,9 @@ describe("App", () => {
     window.location.hash = "#/pcb/reference";
     await userEvent.click(await screen.findByRole("button", { name: "Shield with a DRC error" }, LOAD));
     const drc = screen.getByRole("region", { name: "DRC (board)" });
-    expect(within(drc).getByText("1 error")).toBeTruthy();
+    // Etapa 15.2: the count, and the violations grouped under their severity.
+    expect(within(drc).getAllByText("1 error")).toHaveLength(2);
+    expect(screen.getByText("1 error, 0 warnings")).toBeTruthy();
     expect(within(drc).getByText(/actual 0.1000 mm/)).toBeTruthy();
   });
 

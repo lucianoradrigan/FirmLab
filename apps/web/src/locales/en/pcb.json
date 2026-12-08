@@ -6,21 +6,44 @@
     "hub": {
       "calculators": {
         "title": "Calculators",
-        "text": "Trace width, I²C pull-ups, reflections, RS-485 bias, ADC settling, charger and LDO: the handbook's formulas, live."
+        "text": "Trace width, I²C pull-ups, reflections, RS-485 bias, ADC settling, charger and LDO: the handbook's formulas, live.",
+        "when": "Use it when you size a trace, choose pull-ups or check a bias before you route."
       },
       "reference": {
         "title": "Reference project",
-        "text": "A 2-layer shield for the DevKitC-1, in KiCad 10: schematic, both copper sides and the board in 3D."
+        "text": "A 2-layer shield for the DevKitC-1, in KiCad 10: schematic, both copper sides and the board in 3D.",
+        "when": "Use it when you want to see a finished board, or a known DRC error, before making your own."
       },
       "check": {
         "title": "Check your project",
-        "text": "Upload a zipped KiCad project: KiCad 10 runs ERC and DRC and the report comes back explained."
+        "text": "Upload a zipped KiCad project: KiCad 10 runs ERC and DRC and the report comes back explained.",
+        "when": "Use it when your project is ready to review: before you order boards, or when DRC confuses you."
       },
       "parts": {
         "title": "From a part to KiCad",
-        "text": "Search a part, read its datasheet, pick and audit its symbol and footprint, add them to your project and see it in 3D."
+        "text": "Search a part, read its datasheet, pick and audit its symbol and footprint, add them to your project and see it in 3D.",
+        "when": "Use it when a part you need is not in KiCad's libraries yet."
       }
-    }
+    },
+    "crumb": "PCB design",
+    "lead": "Learn to take a circuit from schematic to a board a fab can build, in KiCad 10: six topics in order, each with guided tutorials you tick off as you go, and the tools to check your numbers and your own project.",
+    "allTutorials_one": "See the {{count}} tutorial",
+    "allTutorials_other": "See all {{count}} tutorials",
+    "openReference": "Open the reference project",
+    "modelCaption": "The reference project: a 2-layer shield for the DevKitC-1, as KiCad 10 exports it.",
+    "resume": {
+      "title": "Pick up where you left off",
+      "go": "Continue"
+    },
+    "route": {
+      "title": "Your route",
+      "text": "The six topics in the order the handbook builds them. Each opens its tutorials in the library; the ring is how many of their steps you have ticked.",
+      "step": "Step {{n}}",
+      "tutorials_one": "{{count}} tutorial",
+      "tutorials_other": "{{count}} tutorials",
+      "percent": "{{percent}} %"
+    },
+    "tools": "Tools"
   },
   "kind": {
     "tutorial": "Tutorial",
@@ -72,7 +95,8 @@
         "rise": "Rise time with Rp"
       },
       "ok": "a pull-up exists",
-      "fail": "no pull-up works: lower the capacitance or the speed"
+      "fail": "no pull-up works: lower the capacitance or the speed",
+      "warn": "a pull-up exists, but not this one: choose Rp between Rp,min and Rp,max"
     },
     "reflection": {
       "title": "Reflection on a line",
@@ -132,7 +156,12 @@
     },
     "all": "All calculators",
     "breadcrumbs": "Breadcrumbs",
-    "others": "Other calculators"
+    "others": "Other calculators",
+    "status": {
+      "ok": "Good",
+      "warn": "Take care",
+      "bad": "Wrong"
+    }
   },
   "stage": {
     "fallback": "The 2D views above still work."
@@ -154,7 +183,8 @@
       "error": "Error",
       "warning": "Warning"
     },
-    "readMore": "In the handbook"
+    "readMore": "In the handbook",
+    "summary": "{{errors}}, {{warnings}}"
   },
   "violations": {
     "clearance": "Two copper items of different nets are closer than the board's rules allow: they may short in manufacture or arc in use.",
@@ -396,7 +426,8 @@
         "title": "Projects",
         "text": "Mixed-signal labs and the integrated challenge that pull the rest together."
       }
-    }
+    },
+    "crumb": "Tutorials"
   },
   "stepper": {
     "overview": "Before you start",

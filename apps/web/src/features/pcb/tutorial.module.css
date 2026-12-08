@@ -1,4 +1,6 @@
-/* The tutorial library (#/pcb) and a tutorial's stepper (#/pcb/tutorials/:id). */
+/* The tutorial library (#/pcb/tutorials) and a tutorial's stepper (#/pcb/tutorials/:id).
+   Etapa 15.2: a box in a topic sets --topic, --topic-ink and --topic-soft (features/pcb/topics.ts);
+   these rules read only those, so every topic colours the same way. */
 
 .muted {
   color: var(--muted);
@@ -32,9 +34,9 @@
   display: grid;
   gap: 16px;
 }
-.libraryHead h3 {
+.libraryHead h2 {
   margin: 0;
-  font: 800 22px/1.2 var(--font-display);
+  font: 800 clamp(24px, 3.5vw, 32px)/1.2 var(--font-display);
 }
 .libraryHead p {
   margin: 4px 0 0;
@@ -42,16 +44,66 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px 16px;
   align-items: end;
+}
+.topicChips {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.topicChips legend {
+  padding: 0;
+}
+.chip {
+  --topic: var(--accent);
+  --topic-ink: var(--accent);
+  --topic-soft: var(--accent-soft);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-block-size: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--line);
+  border-inline-start: 4px solid var(--topic);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px var(--font-body, inherit);
+  cursor: pointer;
+}
+.chip svg {
+  color: var(--topic);
+}
+.chip:hover {
+  border-color: var(--topic);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--topic);
+  background: var(--topic-soft);
+  color: var(--topic-ink);
+}
+.chip[aria-pressed="true"] svg {
+  color: var(--topic-ink);
+}
+.chip:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 @media (max-width: 760px) {
   .filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .searchField {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .filters select,
@@ -102,14 +154,36 @@
 }
 .group {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
-.group h4 {
-  margin: 8px 0 0;
-  font: 700 18px/1.25 var(--font-display);
+.groupHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-inline-start: 6px solid var(--topic);
+  border-radius: var(--radius-m);
+  background: var(--topic-soft);
 }
-.group > p {
+.groupHead h3 {
   margin: 0;
+  font: 700 19px/1.25 var(--font-display);
+  color: var(--topic-ink);
+}
+.groupHead p {
+  margin: 2px 0 0;
+  color: var(--ink);
+}
+.groupIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 2px solid var(--topic);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--topic-ink);
 }
 .cards {
   display: grid;
@@ -120,17 +194,66 @@
   list-style: none;
 }
 .cardItem {
+  --topic: var(--accent);
   display: grid;
   gap: 10px;
   align-content: start;
   padding: 14px 16px;
   border: 1px solid var(--line);
+  border-inline-start: 6px solid var(--topic);
   border-radius: var(--radius-l);
   background: var(--surface);
   min-inline-size: 0;
 }
+.kindTag {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--topic-soft);
+  color: var(--topic-ink);
+  font: 600 12px var(--font-mono);
+  white-space: nowrap;
+}
+/* The level as a three-step scale beside its name: one, two or three bars filled. */
+.levelScale {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.levelScale > span {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+.levelScale i {
+  display: block;
+  inline-size: 4px;
+  border: 1px solid var(--topic);
+  border-radius: 1px;
+}
+.levelScale i:nth-child(1) {
+  block-size: 6px;
+}
+.levelScale i:nth-child(2) {
+  block-size: 9px;
+}
+.levelScale i:nth-child(3) {
+  block-size: 12px;
+}
+.levelScale[data-level="basic"] i:nth-child(-n + 1),
+.levelScale[data-level="intermediate"] i:nth-child(-n + 2),
+.levelScale[data-level="advanced"] i {
+  background: var(--topic);
+}
+.facts dd svg {
+  vertical-align: -2px;
+}
 .cardItem[data-progress="done"] {
-  border-color: color-mix(in oklab, var(--ok) 60%, var(--line));
+  /* Done: the frame turns green; the topic's stripe stays. */
+  border-block-color: color-mix(in oklab, var(--ok) 60%, var(--line));
+  border-inline-end-color: color-mix(in oklab, var(--ok) 60%, var(--line));
 }
 .cardLink {
   display: grid;
@@ -196,7 +319,7 @@
 .progressBar > span {
   display: block;
   block-size: 100%;
-  background: var(--ok);
+  background: var(--topic, var(--ok));
 }
 
 /* Stepper */
@@ -238,6 +361,21 @@
   border-radius: 999px;
   font: 12px var(--font-mono);
   color: var(--muted);
+}
+.badges .topicBadge {
+  border-color: var(--topic);
+  background: var(--topic-soft);
+}
+.topicBadge a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--topic-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.topicBadge a:hover {
+  text-decoration: underline;
 }
 .progressBar {
   block-size: 8px;

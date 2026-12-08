@@ -1,3 +1,4 @@
+import { TUTORIAL_GROUPS } from "@/content/pcb-tutorials";
 import { describe, expect, it } from "vitest";
 import bmi270 from "../../../../../packs/components/bmi270/component.json";
 import en from "@/locales/en/pcb.json";
@@ -19,12 +20,16 @@ const KEYS = [
       `calc.${c.id}.intro`,
       ...c.fields.map((f) => `calc.${c.id}.fields.${f.id}`),
       ...result.rows.map((r) => `calc.${c.id}.results.${r.id}`),
-      ...(result.ok === undefined ? [] : [`calc.${c.id}.ok`, `calc.${c.id}.fail`]),
+      ...(result.verdict === undefined ? [] : [`calc.${c.id}.ok`, `calc.${c.id}.fail`]),
+      // Etapa 15.2: the I²C window can exist without the chosen pull-up inside it.
+      ...(c.id === "i2c" ? [`calc.${c.id}.warn`] : []),
     ];
   }),
   ...Object.keys(EXPLAINED).map((type) => `violations.${type}`),
   ...bmi270.datasheet.find.map((f) => `parts.datasheet.what.${f.what}`),
-  ...["calculators", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`]),
+  ...["calculators", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`, `home.hub.${h}.when`]),
+  ...["ok", "warn", "bad"].map((s) => `calc.status.${s}`),
+  ...TUTORIAL_GROUPS.flatMap((g) => [`library.groups.${g}.title`, `library.groups.${g}.text`]),
   ...["schematic", "top", "bottom"].map((v) => `reference.alt.${v}`),
   ...["home.title", "kind.tutorial", "calc.title", "reference.title", "check.title", "parts.title"],
   ...REFERENCE_PROJECTS.flatMap((p) => [`reference.projects.${p}.name`, `check.sample.${p}`]),

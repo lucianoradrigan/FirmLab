@@ -61,6 +61,11 @@ const PATHS = {
   power: "M12 3v8M7 6.5a7 7 0 1 0 10 0",
   pin: "M9 3h6v4H9zM12 7v14M8 21h8",
   warning: "M12 3l10 18H2zM12 10v5M12 18v.5",
+  // PCB topics and kinds (Etapa 15.2): a schematic, a shelf of libraries, a passed check, a lab flask.
+  "topic-basics": "M2 9h4M14 9h4M6 6.5h8v5H6zM18 9v7M14.5 16h7M16 18.5h4M17.3 21h1.4",
+  "topic-libraries": "M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.2l3.4-.9 3.6 15.3-3.4.9zM4 8h4M10 8h4",
+  "topic-verification": `${o(12, 12, 9)}M8 12.5l3 3 5-6`,
+  flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9",
 
   // The theme button
   sun: `${o(12, 12, 4)}M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4`,

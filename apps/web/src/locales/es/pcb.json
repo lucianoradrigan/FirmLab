@@ -6,21 +6,46 @@
     "hub": {
       "calculators": {
         "title": "Calculadoras",
-        "text": "Ancho de pista, pull-ups de I²C, reflexiones, polarización RS-485, asentamiento del ADC, cargador y LDO: las fórmulas del handbook, en vivo."
+        "text": "Ancho de pista, pull-ups de I²C, reflexiones, polarización RS-485, asentamiento del ADC, cargador y LDO: las fórmulas del handbook, en vivo.",
+        "when": "Úsalas cuando dimensionas una pista, eliges pull-ups o compruebas una polarización antes de rutear."
       },
       "reference": {
         "title": "Proyecto de referencia",
-        "text": "Un shield de 2 capas para la DevKitC-1, en KiCad 10: esquemático, las dos caras de cobre y la placa en 3D."
+        "text": "Un shield de 2 capas para la DevKitC-1, en KiCad 10: esquemático, las dos caras de cobre y la placa en 3D.",
+        "when": "Úsalo cuando quieras ver una placa terminada, o un error de DRC conocido, antes de hacer la tuya."
       },
       "check": {
         "title": "Revisa tu proyecto",
-        "text": "Sube tu proyecto KiCad en un ZIP: KiCad 10 corre el ERC y el DRC y el informe vuelve explicado."
+        "text": "Sube tu proyecto KiCad en un ZIP: KiCad 10 corre el ERC y el DRC y el informe vuelve explicado.",
+        "when": "Úsala cuando tu proyecto esté listo para revisar: antes de pedir placas, o cuando el DRC te confunde."
       },
       "parts": {
         "title": "De la pieza a KiCad",
-        "text": "Busca una pieza, lee su datasheet, elige y audita su símbolo y su footprint, agrégalos a tu proyecto y míralo en 3D."
+        "text": "Busca una pieza, lee su datasheet, elige y audita su símbolo y su footprint, agrégalos a tu proyecto y míralo en 3D.",
+        "when": "Úsala cuando una pieza que necesitas aún no está en las bibliotecas de KiCad."
       }
-    }
+    },
+    "crumb": "Diseño de PCB",
+    "lead": "Aprende a llevar un circuito del esquemático a una placa que una fábrica pueda construir, en KiCad 10: seis temas en orden, cada uno con tutoriales guiados que vas marcando, y las herramientas para comprobar tus números y tu propio proyecto.",
+    "allTutorials_one": "Ver el tutorial",
+    "allTutorials_many": "Ver los {{count}} tutoriales",
+    "allTutorials_other": "Ver los {{count}} tutoriales",
+    "openReference": "Abrir el proyecto de referencia",
+    "modelCaption": "El proyecto de referencia: un shield de 2 capas para la DevKitC-1, tal como lo exporta KiCad 10.",
+    "resume": {
+      "title": "Sigue donde quedaste",
+      "go": "Continuar"
+    },
+    "route": {
+      "title": "Tu ruta",
+      "text": "Los seis temas en el orden en que los construye el handbook. Cada uno abre sus tutoriales en la biblioteca; el anillo es cuántos de sus pasos ya marcaste.",
+      "step": "Paso {{n}}",
+      "tutorials_one": "{{count}} tutorial",
+      "tutorials_many": "{{count}} tutoriales",
+      "tutorials_other": "{{count}} tutoriales",
+      "percent": "{{percent}} %"
+    },
+    "tools": "Herramientas"
   },
   "kind": {
     "tutorial": "Tutorial",
@@ -72,7 +97,8 @@
         "rise": "Subida con Rp"
       },
       "ok": "existe un pull-up",
-      "fail": "ningún pull-up sirve: baja la capacidad o la velocidad"
+      "fail": "ningún pull-up sirve: baja la capacidad o la velocidad",
+      "warn": "existe un pull-up, pero no este: elige Rp entre Rp,mín y Rp,máx"
     },
     "reflection": {
       "title": "Reflexión en una línea",
@@ -132,7 +158,12 @@
     },
     "all": "Todas las calculadoras",
     "breadcrumbs": "Ruta de navegación",
-    "others": "Otras calculadoras"
+    "others": "Otras calculadoras",
+    "status": {
+      "ok": "Bien",
+      "warn": "Cuidado",
+      "bad": "Mal"
+    }
   },
   "stage": {
     "fallback": "Las vistas 2D de arriba siguen funcionando."
@@ -156,7 +187,8 @@
       "error": "Error",
       "warning": "Aviso"
     },
-    "readMore": "En el handbook"
+    "readMore": "En el handbook",
+    "summary": "{{errors}}, {{warnings}}"
   },
   "violations": {
     "clearance": "Dos elementos de cobre de redes distintas están más cerca de lo que permiten las reglas de la placa: pueden quedar en corto al fabricar o arquear en uso.",
@@ -402,7 +434,8 @@
         "title": "Proyectos",
         "text": "Labs de señal mixta y el desafío integrado que reúne todo lo anterior."
       }
-    }
+    },
+    "crumb": "Tutoriales"
   },
   "stepper": {
     "overview": "Antes de empezar",

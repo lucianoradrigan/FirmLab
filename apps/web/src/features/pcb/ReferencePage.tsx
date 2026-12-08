@@ -6,7 +6,7 @@ import { Button, ButtonRow } from "@/ui/Button";
 import { GlbStage } from "./GlbStage";
 import { REFERENCE_PROJECTS, type ReferenceProject, referenceViews } from "./reference";
 import { dynamicT } from "./i18n";
-import { ReportView } from "./ReportView";
+import { ReportSummary, ReportView } from "./ReportView";
 import styles from "./pcb.module.css";
 
 type View = "schematic" | "top" | "bottom" | "3d";
@@ -83,6 +83,7 @@ export function ReferencePage() {
         </ul>
       </div>
 
+      <ReportSummary results={[views.erc, views.drc]} />
       <div className={styles.grid}>
         <ReportView kind="erc" result={views.erc} />
         <ReportView kind="drc" result={views.drc} />

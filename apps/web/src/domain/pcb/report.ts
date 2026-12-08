@@ -68,6 +68,26 @@ export function drcResult(report: {
 export const ordered = (vs: readonly ReportViolation[]) =>
   [...vs].sort((a, b) => Number(b.severity === "error") - Number(a.severity === "error"));
 
+export type Severity = "error" | "warning";
+
+/** KiCad's severities as the report shows them: an error, or a warning (anything else KiCad reports). */
+export const severityOf = (v: ReportViolation): Severity => (v.severity === "error" ? "error" : "warning");
+
+/** Etapa 15.2: the violations grouped by severity, errors first, each group in KiCad's order; empty groups left out. */
+export function bySeverity(vs: readonly ReportViolation[]): { severity: Severity; violations: ReportViolation[] }[] {
+  return (["error", "warning"] as const)
+    .map((severity) => ({ severity, violations: vs.filter((v) => severityOf(v) === severity) }))
+    .filter((g) => g.violations.length > 0);
+}
+
+/** The errors and warnings of several checks together (ERC and DRC), for the summary over a report. */
+export function totals(results: readonly CheckResult[]): { errors: number; warnings: number } {
+  return results.reduce(
+    (sum, r) => (r.ran ? { errors: sum.errors + r.errors, warnings: sum.warnings + r.warnings } : sum),
+    { errors: 0, warnings: 0 },
+  );
+}
+
 /** Violation types with a plain-language explanation (pcb.json `violations.<type>`) and the handbook section behind it. */
 export const EXPLAINED: Readonly<Record<string, string>> = {
   clearance: "guided-kicad-mini-tutorial-enforce-a-real-rule-and-test-that-drc",

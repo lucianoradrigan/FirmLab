@@ -435,6 +435,10 @@
         "title": "PCB design in practice",
         "text": "KiCad tutorials, calculators, the reference project, the ERC/DRC check and the part search."
       },
+      "pcbTutorials": {
+        "title": "KiCad tutorial library",
+        "text": "The PCB handbook's guided KiCad tutorials by topic, with search, level and your progress."
+      },
       "calculators": {
         "title": "PCB calculators",
         "text": "Trace width, I²C pull-ups, reflections, RS-485 bias, ADC settling, charger and LDO."

@@ -8,6 +8,7 @@ import { PartWizard } from "@/features/pcb/PartWizard";
 import { PcbHome } from "@/features/pcb/PcbHome";
 import { ReferencePage } from "@/features/pcb/ReferencePage";
 import { TutorialPage } from "@/features/pcb/TutorialPage";
+import { TutorialsPage } from "@/features/pcb/TutorialsPage";
 import { dynamicT } from "@/features/pcb/i18n";
 import { tutorialUnitQueries } from "@/features/pcb/tutorial-data";
 import { courseIndexQuery, unitQuery } from "@/features/theory/data";
@@ -45,6 +46,15 @@ export function HomeComponent() {
     <>
       <Title page="home.title" />
       <PcbHome />
+    </>
+  );
+}
+
+export function TutorialsComponent() {
+  return (
+    <>
+      <Title page="library.title" />
+      <TutorialsPage />
     </>
   );
 }

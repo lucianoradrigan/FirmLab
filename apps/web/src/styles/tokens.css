@@ -80,6 +80,28 @@
   --ok: #1f7a4a;
   --warn: #a05a00;
   --danger: #b3261e;
+
+  /* PCB topics (Etapa 15.2, content/pcb-tutorials.ts TUTORIAL_GROUPS): the colour for borders and
+     icons (3:1), -ink for text (4.5:1, also on -soft) and -soft for a quiet background. Hues apart
+     for colour-blind readers too (src/styles/topic-colours.test.ts); always with an icon and a name. */
+  --topic-basics: #4a3fb8;
+  --topic-basics-ink: #3b2f9e;
+  --topic-basics-soft: #e3e0fb;
+  --topic-libraries: #b03a80;
+  --topic-libraries-ink: #8a2e64;
+  --topic-libraries-soft: #f7dceb;
+  --topic-power: #b84f00;
+  --topic-power-ink: #954000;
+  --topic-power-soft: #fbe2cc;
+  --topic-signal: #00806a;
+  --topic-signal-ink: #006655;
+  --topic-signal-soft: #d2efe7;
+  --topic-verification: #3e4a14;
+  --topic-verification-ink: #333d10;
+  --topic-verification-soft: #e6ecd0;
+  --topic-projects: #1f76ad;
+  --topic-projects-ink: #165f8c;
+  --topic-projects-soft: #d7ebf8;
   --power: #c2410c;
   --gnd: #3f4a46;
 
@@ -190,6 +212,25 @@
     --ok: #5fcf8f;
     --warn: #f0b85a;
     --danger: #ff8a80;
+    /* PCB topics (Etapa 15.2): lighter on the dark surfaces. */
+    --topic-basics: #a99dff;
+    --topic-basics-ink: #c2b9ff;
+    --topic-basics-soft: #221d48;
+    --topic-libraries: #f08bc4;
+    --topic-libraries-ink: #f7b0d8;
+    --topic-libraries-soft: #381628;
+    --topic-power: #ff9a52;
+    --topic-power-ink: #ffc08f;
+    --topic-power-soft: #3b220e;
+    --topic-signal: #4fd3ae;
+    --topic-signal-ink: #86e4c9;
+    --topic-signal-soft: #0e3128;
+    --topic-verification: #ece27a;
+    --topic-verification-ink: #f4ecaa;
+    --topic-verification-soft: #2e2d0e;
+    --topic-projects: #68c1f3;
+    --topic-projects-ink: #9dd6f7;
+    --topic-projects-soft: #0e2a3c;
     --power: #ff9a5c;
     --gnd: #8a9a94;
     --w-gnd: #a3aeaa;
@@ -253,6 +294,25 @@
   --ok: #5fcf8f;
   --warn: #f0b85a;
   --danger: #ff8a80;
+  /* PCB topics (Etapa 15.2): lighter on the dark surfaces. */
+  --topic-basics: #a99dff;
+  --topic-basics-ink: #c2b9ff;
+  --topic-basics-soft: #221d48;
+  --topic-libraries: #f08bc4;
+  --topic-libraries-ink: #f7b0d8;
+  --topic-libraries-soft: #381628;
+  --topic-power: #ff9a52;
+  --topic-power-ink: #ffc08f;
+  --topic-power-soft: #3b220e;
+  --topic-signal: #4fd3ae;
+  --topic-signal-ink: #86e4c9;
+  --topic-signal-soft: #0e3128;
+  --topic-verification: #ece27a;
+  --topic-verification-ink: #f4ecaa;
+  --topic-verification-soft: #2e2d0e;
+  --topic-projects: #68c1f3;
+  --topic-projects-ink: #9dd6f7;
+  --topic-projects-soft: #0e2a3c;
   --power: #ff9a5c;
   --gnd: #8a9a94;
   --w-gnd: #a3aeaa;

@@ -10,6 +10,7 @@ import {
   traceBudget,
   traceWidthMm,
 } from "@/domain/pcb/calc";
+import type { TutorialGroup } from "@/content/pcb-tutorials";
 
 // The calculators page, declared: each field in the unit the handbook uses (labels and units are
 // i18n keys pcb:calc.<id>.*), the formula as TeX and the handbook section that derives it. The maths
@@ -29,14 +30,22 @@ export interface CalcRow {
   readonly digits: number;
 }
 
+/** Etapa 15.2: good, take care, or wrong. Only where the handbook states the rule; no invented margin. */
+export type Verdict = "ok" | "warn" | "bad";
+
 export interface CalcResult {
   readonly rows: readonly CalcRow[];
-  /** A pass/fail the handbook states (an I²C window that exists, a fail-safe bias above 200 mV). */
-  readonly ok?: boolean;
+  /**
+   * The handbook's own rule: an I²C window that exists (bad) with the chosen pull-up inside it (ok)
+   * or outside it (warn: another value works); a fail-safe bias of at least 200 mV.
+   */
+  readonly verdict?: Verdict;
 }
 
 export interface Calculator {
   readonly id: string;
+  /** Etapa 15.2: the PCB topic it serves (its colour and icon on the calculators page). */
+  readonly topic: TutorialGroup;
   readonly unit: string;
   readonly tex: string;
   readonly fields: readonly CalcField[];
@@ -48,6 +57,7 @@ const n = (v: Readonly<Record<string, number>>, id: string) => v[id] ?? Number.N
 export const CALCULATORS: readonly Calculator[] = [
   {
     id: "trace",
+    topic: "power",
     unit: "worked-method-trace-width-from-resistance-loss-and-temperature",
     tex: String.raw`w = \frac{\rho(T)\,L\,I}{t\,\Delta V_{\max}},\quad \rho(T)=\rho_{20}\,[1+\alpha_{Cu}(T-20\,^{\circ}\mathrm{C})]`,
     fields: [
@@ -71,6 +81,7 @@ export const CALCULATORS: readonly Calculator[] = [
   },
   {
     id: "i2c",
+    topic: "signal",
     unit: "guided-kicad-mini-tutorial-i-2c-pull-ups-connector-esd-and",
     tex: String.raw`R_{p,\min}=\frac{V_{DD}-V_{OL,\max}}{I_{OL}},\qquad R_{p,\max}=\frac{t_{r,\max}}{0.8473\,C_{bus}}`,
     fields: [
@@ -83,18 +94,20 @@ export const CALCULATORS: readonly Calculator[] = [
     ],
     compute: (v) => {
       const w = i2cResistanceWindow(n(v, "vdd"), n(v, "vol"), n(v, "iol") * 1e-3, n(v, "tr") * 1e-9, n(v, "cbus") * 1e-12);
+      const rp = n(v, "rp") * 1e3;
       return {
-        ok: w.feasible,
+        verdict: !w.feasible ? "bad" : rp >= w.rMin && rp <= w.rMax ? "ok" : "warn",
         rows: [
           { id: "rmin", value: w.rMin, unit: "Ω", digits: 0 },
           { id: "rmax", value: w.rMax, unit: "Ω", digits: 0 },
-          { id: "rise", value: i2cRiseTime(n(v, "rp") * 1e3, n(v, "cbus") * 1e-12) * 1e9, unit: "ns", digits: 1 },
+          { id: "rise", value: i2cRiseTime(rp, n(v, "cbus") * 1e-12) * 1e9, unit: "ns", digits: 1 },
         ],
       };
     },
   },
   {
     id: "reflection",
+    topic: "signal",
     unit: "reflection-s-parameters-and-a-reproducible-two-port-exercise",
     tex: String.raw`\Gamma=\frac{Z_L-Z_0}{Z_L+Z_0},\qquad RL=-20\log_{10}|\Gamma|`,
     fields: [
@@ -113,6 +126,7 @@ export const CALCULATORS: readonly Calculator[] = [
   },
   {
     id: "rs485",
+    topic: "signal",
     unit: "guided-kicad-laboratory-serial-link-routing-pull-ups-termination",
     tex: String.raw`V_{idle}=V_{CC}\,\frac{R_{diff}}{R_{up}+R_{diff}+R_{down}}`,
     fields: [
@@ -123,11 +137,12 @@ export const CALCULATORS: readonly Calculator[] = [
     ],
     compute: (v) => {
       const idle = rs485IdleVoltage(n(v, "vcc"), n(v, "rup"), n(v, "rdown"), n(v, "rdiff"));
-      return { ok: idle >= 0.2, rows: [{ id: "idle", value: idle * 1e3, unit: "mV", digits: 0 }] };
+      return { verdict: idle >= 0.2 ? "ok" : "bad", rows: [{ id: "idle", value: idle * 1e3, unit: "mV", digits: 0 }] };
     },
   },
   {
     id: "adc",
+    topic: "projects",
     unit: "guided-kicad-laboratory-adc-noise-settling-filtering-and",
     tex: String.raw`t_{settle}=R\,C\,\ln 2^{N+1},\qquad f_c=\frac{1}{2\pi R_f C_f}`,
     fields: [
@@ -146,6 +161,7 @@ export const CALCULATORS: readonly Calculator[] = [
   },
   {
     id: "power",
+    topic: "power",
     unit: "guided-kicad-laboratory-rechargeable-battery-mcp73831-charger",
     tex: String.raw`I_{REG}\approx\frac{1000\,\mathrm{V}}{R_{PROG}},\qquad P_{LDO}\approx(V_{in}-V_{out})\,I_{load}`,
     fields: [

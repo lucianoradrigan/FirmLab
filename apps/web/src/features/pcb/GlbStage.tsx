@@ -14,7 +14,18 @@ const SIZE = 8;
  * A GLB that KiCad exported (a board or one footprint), on the app's 3D stage. The loader and the
  * file arrive only when the stage is shown.
  */
-export function GlbStage({ src, label }: { src: string; label: string }) {
+export function GlbStage({
+  src,
+  label,
+  picture,
+  className,
+}: {
+  src: string;
+  label: string;
+  /** Etapa 15.2: a still picture of the same board, shown instead when there is no 3D. */
+  picture?: { readonly src: string; readonly alt: string };
+  className?: string;
+}) {
   const { t } = useTranslation("pcb");
   const [failed, setFailed] = useState(false);
   const { boxRef, canvasRef, labelsRef, stageRef, status } = useStage3d(
@@ -23,6 +34,8 @@ export function GlbStage({ src, label }: { src: string; label: string }) {
       import("three/addons/loaders/GLTFLoader.js")
         .then(({ GLTFLoader }) => new GLTFLoader().loadAsync(src))
         .then((gltf) => {
+          // Left the page while loading (a quick navigation): nothing to add it to.
+          if (stage.disposed) return;
           const model = gltf.scene;
           const box = new T.Box3().setFromObject(model);
           const size = box.getSize(new T.Vector3());
@@ -38,6 +51,9 @@ export function GlbStage({ src, label }: { src: string; label: string }) {
         });
     },
   );
+  if (picture && (failed || status === "failed")) {
+    return <img className={className ?? styles.stage} src={picture.src} alt={picture.alt} />;
+  }
   return (
     <StageBox
       boxRef={boxRef}
@@ -47,7 +63,7 @@ export function GlbStage({ src, label }: { src: string; label: string }) {
       status={failed ? "failed" : status}
       label={label}
       fallback={t("stage.fallback")}
-      className={styles.stage}
+      className={className ?? styles.stage}
     />
   );
 }

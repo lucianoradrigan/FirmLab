@@ -110,6 +110,18 @@
    }
   },
   {
+   "route": "/pcb/tutorials",
+   "kind": "page",
+   "title": {
+    "en": "KiCad tutorial library",
+    "es": "Biblioteca de tutoriales de KiCad"
+   },
+   "text": {
+    "en": "The PCB handbook's guided KiCad tutorials by topic, with search, level and your progress.",
+    "es": "Los tutoriales guiados de KiCad del handbook de PCB por tema, con búsqueda, nivel y tu avance."
+   }
+  },
+  {
    "route": "/pcb/calculators",
    "kind": "page",
    "title": {

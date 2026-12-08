@@ -411,6 +411,10 @@
         "title": "Diseño de PCB en la práctica",
         "text": "Tutoriales de KiCad, calculadoras, el proyecto de referencia, la revisión ERC/DRC y la búsqueda de piezas."
       },
+      "pcbTutorials": {
+        "title": "Biblioteca de tutoriales de KiCad",
+        "text": "Los tutoriales guiados de KiCad del handbook de PCB por tema, con búsqueda, nivel y tu avance."
+      },
       "calculators": {
         "title": "Calculadoras de PCB",
         "text": "Ancho de pista, pull-ups de I²C, reflexiones, polarización RS-485, asentamiento del ADC, cargador y LDO."

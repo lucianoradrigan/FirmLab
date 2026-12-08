@@ -3,9 +3,17 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { PCB_COURSE } from "@/domain/pcb/tutorials";
 import { unitHref } from "@/features/theory/data";
 import { TexMath } from "@/features/theory/TexMath";
-import { Icon } from "@/ui/Icon";
-import { type Calculator, CALCULATORS, safeCompute } from "./calculators";
+import { Icon, type IconName } from "@/ui/Icon";
+import { type Calculator, CALCULATORS, safeCompute, type Verdict } from "./calculators";
 import { dynamicT } from "./i18n";
+import { TOPIC_ICON, topicStyle } from "./topics";
+
+/** Etapa 15.2: each verdict's icon and the key of its explanation (calc.<id>.ok | warn | fail). */
+const VERDICT: Readonly<Record<Verdict, { icon: IconName; text: string }>> = {
+  ok: { icon: "check", text: "ok" },
+  warn: { icon: "warning", text: "warn" },
+  bad: { icon: "close", text: "fail" },
+};
 import styles from "./pcb.module.css";
 
 /** #/pcb/calculators: the handbook's first-order budgets, one card each; every card opens its own page. */
@@ -21,7 +29,10 @@ export function CalculatorsPage() {
       </header>
       <ul className={styles.calcList}>
         {CALCULATORS.map((c) => (
-          <li key={c.id} className={styles.card}>
+          <li key={c.id} className={`${styles.card} ${styles.calcItem}`} style={topicStyle(c.topic)}>
+            <span className={styles.calcTopic}>
+              <Icon name={TOPIC_ICON[c.topic]} size={14} /> {t(`library.groups.${c.topic}.title`)}
+            </span>
             <h3>
               <Link to={`/pcb/calculators/${c.id}`}>{t(`calc.${c.id}.title`)}</Link>
             </h3>
@@ -41,7 +52,7 @@ function Crumbs({ calc }: { calc?: Calculator }) {
     <nav aria-label={t("calc.breadcrumbs")} className={styles.crumbs}>
       <ol>
         <li>
-          <Link to="/pcb">{t("home.kicker")}</Link>
+          <Link to="/pcb">{t("home.crumb")}</Link>
         </li>
         <li>{calc ? <Link to="/pcb/calculators">{t("calc.title")}</Link> : <span aria-current="page">{t("calc.title")}</span>}</li>
         {calc ? (
@@ -119,7 +130,10 @@ function CalculatorCard({ calc }: { calc: Calculator }) {
     v === Number.POSITIVE_INFINITY ? "∞" : v.toLocaleString(i18n.language, { maximumFractionDigits: digits, minimumFractionDigits: digits });
   const id = `calc-${calc.id}`;
   return (
-    <section className={`${styles.card} ${styles.calc}`} id={id} aria-labelledby={`${id}-title`}>
+    <section className={`${styles.card} ${styles.calc}`} id={id} aria-labelledby={`${id}-title`} style={topicStyle(calc.topic)}>
+      <span className={styles.calcTopic}>
+        <Icon name={TOPIC_ICON[calc.topic]} size={14} /> {t(`library.groups.${calc.topic}.title`)}
+      </span>
       <h2 id={`${id}-title`}>{t(`calc.${calc.id}.title`)}</h2>
       <p className={`${styles.small} ${styles.muted}`}>{t(`calc.${calc.id}.intro`)}</p>
       <div className={styles.formula}>
@@ -156,14 +170,7 @@ function CalculatorCard({ calc }: { calc: Calculator }) {
                 </dd>
               </div>
             ))}
-            {result.ok !== undefined ? (
-              <div>
-                <dt>{t("calc.verdict")}</dt>
-                <dd className={styles.verdict} data-ok={result.ok}>
-                  {t(`calc.${calc.id}.${result.ok ? "ok" : "fail"}`)}
-                </dd>
-              </div>
-            ) : null}
+
           </>
         ) : (
           <div>
@@ -171,6 +178,16 @@ function CalculatorCard({ calc }: { calc: Calculator }) {
           </div>
         )}
       </dl>
+      {result?.verdict ? (
+        // Etapa 15.2: the verdict as a card in its state's colour, with an icon and its name, never colour alone.
+        <div className={styles.verdictCard} data-verdict={result.verdict} role="status">
+          <Icon name={VERDICT[result.verdict].icon} size={22} stroke={2.2} />
+          <div>
+            <p className={styles.verdictName}>{t(`calc.status.${result.verdict}`)}</p>
+            <p>{t(`calc.${calc.id}.${VERDICT[result.verdict].text}`)}</p>
+          </div>
+        </div>
+      ) : null}
       <p className={styles.small}>
         <Link to={unitHref(PCB_COURSE, calc.unit)}>{t("calc.handbook")}</Link>
       </p>

@@ -3,7 +3,7 @@ import index from "../../../../../packs/courses/pcb-v12/theory/index.json";
 import cleanDrc from "../../../../../packs/courses/pcb-v12/kicad/devkitc-shield/views/drc.json";
 import cleanErc from "../../../../../packs/courses/pcb-v12/kicad/devkitc-shield/views/erc.json";
 import badDrc from "../../../../../packs/courses/pcb-v12/kicad/devkitc-shield-drc-error/views/drc.json";
-import { drcResult, ercResult, EXPLAINED, ordered } from "./report";
+import { bySeverity, drcResult, ercResult, EXPLAINED, ordered, totals } from "./report";
 
 describe("KiCad reports", () => {
   it("reads the reference shield as clean", () => {
@@ -30,5 +30,28 @@ describe("KiCad reports", () => {
   it("explains violations with sections that exist", () => {
     const units = new Set(index.groups.flatMap((g) => g.units.map((u) => u.id)));
     for (const [type, unit] of Object.entries(EXPLAINED)) expect(units.has(unit), type).toBe(true);
+  });
+});
+
+describe("grouping and totals (Etapa 15.2)", () => {
+  const v = (severity: string, type: string) => ({ group: "drc" as const, severity, type, description: type, items: [] });
+
+  it("groups errors first, then warnings (any other severity counts as a warning), keeping KiCad's order", () => {
+    const groups = bySeverity([v("warning", "a"), v("error", "b"), v("exclusion", "c"), v("error", "d")]);
+    expect(groups.map((g) => [g.severity, g.violations.map((x) => x.type)])).toEqual([
+      ["error", ["b", "d"]],
+      ["warning", ["a", "c"]],
+    ]);
+    expect(bySeverity([])).toEqual([]);
+  });
+
+  it("adds up ERC and DRC, skipping a check that did not run", () => {
+    expect(
+      totals([
+        { ran: true, errors: 3, warnings: 1, violations: [] },
+        { ran: false },
+        { ran: true, errors: 0, warnings: 4, violations: [] },
+      ]),
+    ).toEqual({ errors: 3, warnings: 5 });
   });
 });

@@ -8,7 +8,7 @@ import { Button, ButtonRow } from "@/ui/Button";
 import { ApiError, type CheckReport, checkProject } from "./api";
 import { NeedsApi } from "./ApiNotice";
 import { REFERENCE_PROJECTS, type ReferenceProject, referenceViews } from "./reference";
-import { ReportView } from "./ReportView";
+import { ReportSummary, ReportView } from "./ReportView";
 import { dynamicT } from "./i18n";
 import styles from "./pcb.module.css";
 
@@ -96,6 +96,7 @@ export function CheckPage() {
             <h3 id="check-result">
               {t("check.result", { project: check.data.project, kicad: check.data.kicad, seconds: (check.data.ms / 1000).toFixed(1) })}
             </h3>
+            <ReportSummary results={[check.data.erc, check.data.drc]} />
             <div className={styles.grid}>
               <ReportView kind="erc" result={check.data.erc} />
               <ReportView kind="drc" result={check.data.drc} />

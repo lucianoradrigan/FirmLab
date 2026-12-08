@@ -216,6 +216,54 @@
 .verdict[data-ok="false"] {
   color: var(--danger);
 }
+/* Etapa 15.2: a calculator's verdict, in the status colours, with its icon and name. */
+.verdictCard {
+  --state: var(--ok);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-block-start: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--state);
+  border-inline-start-width: 6px;
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--state) 10%, var(--surface));
+}
+.verdictCard[data-verdict="warn"] {
+  --state: var(--warn);
+}
+.verdictCard[data-verdict="bad"] {
+  --state: var(--danger);
+}
+.verdictCard > svg {
+  flex: none;
+  color: var(--state);
+}
+.verdictCard p {
+  margin: 0;
+}
+.verdictName {
+  color: var(--state);
+  font: 800 16px var(--font-display);
+}
+/* A calculator's topic (features/pcb/topics.ts): its colour as a stripe, its icon and name. */
+.calcItem {
+  border-inline-start: 6px solid var(--topic);
+}
+.calc {
+  border-block-start: 4px solid var(--topic);
+}
+.calcTopic {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-block-end: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--topic-soft);
+  color: var(--topic-ink);
+  font: 600 12px var(--font-mono);
+}
 .formula {
   overflow-x: auto;
   font-size: 13.5px;
@@ -292,6 +340,47 @@
 .count[data-tone="ok"] {
   border-color: var(--ok);
   color: var(--ok);
+}
+/* Etapa 15.2: the report's summary and its groups by severity, each with its icon and colour. */
+.reportSummary {
+  --state: var(--ok);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--state);
+  border-inline-start-width: 6px;
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--state) 10%, var(--surface));
+  font: 700 16px var(--font-display);
+}
+.reportSummary[data-tone="warning"] {
+  --state: var(--warn);
+}
+.reportSummary[data-tone="error"] {
+  --state: var(--danger);
+}
+.reportSummary > svg {
+  flex: none;
+  color: var(--state);
+}
+.severityGroup {
+  --state: var(--warn);
+  display: grid;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.severityGroup[data-severity="error"] {
+  --state: var(--danger);
+}
+.severityGroup h4 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--state);
+  font: 700 15px var(--font-display);
 }
 .violations {
   display: grid;

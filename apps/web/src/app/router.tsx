@@ -116,6 +116,14 @@ export const router = createHashRouter([
             },
           },
           {
+            // Etapa 15.2: the tutorial library on its own page; its filter is in the URL (?group=power).
+            path: "pcb/tutorials",
+            lazy: async () => {
+              const route = await import("./routes/pcb-route");
+              return { loader: route.homeLoader, Component: route.TutorialsComponent };
+            },
+          },
+          {
             path: "pcb/tutorials/:unitId",
             lazy: async () => {
               const route = await import("./routes/pcb-route");

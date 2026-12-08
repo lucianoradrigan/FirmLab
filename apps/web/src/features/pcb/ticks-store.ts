@@ -5,10 +5,19 @@ export const pcbTicks = createPersistentStore<Record<string, boolean>>("firmlab-
 
 export const usePcbTicks = () => useStore(pcbTicks);
 
-export const togglePcbTick = (key: string) =>
+/** The tutorial the reader ticked last (Etapa 15.2): the PCB home's "Pick up where you left off". */
+export const pcbLast = createPersistentStore<string | null>("firmlab-pcb-last", null);
+
+export const usePcbLast = () => useStore(pcbLast);
+
+export const togglePcbTick = (key: string) => {
+  // Keys are "<unit id>:<step>" (domain/pcb/tutorials.ts tutorialKeys).
+  const unit = key.split(":")[0];
+  if (unit) pcbLast.set(unit);
   pcbTicks.set((prev) => {
     const next = { ...prev };
     if (next[key]) delete next[key];
     else next[key] = true;
     return next;
   });
+};
