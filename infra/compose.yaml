@@ -27,7 +27,8 @@ services:
       RUNNER_URL: http://runner:8001
     working_dir: /repo
     volumes: ["..:/repo"]
-    ports: ["127.0.0.1:5180:5180"]
+    # WEB_PORT: another host port when 5180 is taken (Etapa 15), e.g. WEB_PORT=5181 make web.
+    ports: ["127.0.0.1:${WEB_PORT:-5180}:5180"]
     command:
       - bash
       - -c

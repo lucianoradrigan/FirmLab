@@ -3,12 +3,14 @@
 Un asistente que responde preguntas sobre las lecciones, el código de los labs y los dos handbooks, **con cita obligatoria** a la sección de donde sale cada afirmación. Corre entero en el computador: un modelo de lenguaje en Ollama, sin Internet y sin enviar nada afuera. Está **apagado por defecto**.
 
 ```
-make assistant-models   # una vez, con Internet: baja los modelos a .cache/ollama (~7 GB)
-make assistant-index    # arma el índice (handbooks + código de los labs) en .cache/assistant/
-make web-ai             # guía + API + runner + Ollama
+make web-ai             # guía + API + runner + Ollama; la primera vez baja los modelos y arma el índice
+make assistant-models   # (lo hace web-ai si faltan) una vez, con Internet: modelos a .cache/ollama (~7 GB)
+make assistant-index    # (lo hace web-ai si está viejo) índice de handbooks + código en .cache/assistant/
 make assistant-eval     # 30 preguntas del curso, sin Internet; informe en .cache/assistant/eval.md
 make assistant-eval-extended EVAL_ARGS="--out NAME"   # 132 casos (~3 h en CPU); .cache/assistant/NAME.md
 ```
+
+Los modelos no van en git (pesan ~7 GB): viven en `.cache/ollama`, que está en `.gitignore`. Desde la Etapa 15, `make web-ai` es el único comando: comprueba los manifiestos de `ASSISTANT_MODEL` y `ASSISTANT_EMBED_MODEL` y, si faltan, los baja; después reconstruye el índice solo si está viejo (`--if-stale`). El backend sale de `tools/doctor.sh --backend` (NVIDIA, AMD, Vulkan o CPU) o de `LLM_BACKEND=…`. Si el 5180 está ocupado, `WEB_PORT=5181 make web-ai`.
 
 Con `make web` (sin Ollama) el botón **Asistente** de la barra superior aparece igual y explica qué comando falta. Si la API no corre (la guía estática), el botón no aparece.
 

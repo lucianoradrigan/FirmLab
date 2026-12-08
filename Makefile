@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -41,7 +41,7 @@ help:
 	@echo "make stm32 LAB=ST-26   compila un lab ST-2x del handbook para la NUCLEO-G474RE"
 	@echo "make uno LAB=UNO-01    compila un lab UNO-0x para el Arduino Uno R3 (.hex para avr8js)"
 	@echo "make uno-fixtures      los .hex de UNO-01…05 y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
-	@echo "make web-ai      como make web, más el asistente (Ollama local)"
+	@echo "make web-ai      como make web, más el asistente (Ollama local); baja los modelos la primera vez"
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
 	@echo "make assistant-index    arma el índice del asistente (handbooks y código de los labs)"
 	@echo "make assistant-eval     30 preguntas del curso, sin Internet; informe en .cache/assistant/"
@@ -99,9 +99,22 @@ launcher-test:
 
 # Asistente (docs/asistente.md). Ollama queda en la red interna `llm`, sin Internet.
 
-web-ai:
+# Etapa 15: one command. The models are downloaded the first time (~7 GB, the only step that needs
+# the Internet; they live in .cache/ollama, never in git) and the index is rebuilt when stale.
+ASSISTANT_MODEL ?= qwen3.5:9b
+ASSISTANT_EMBED_MODEL ?= qwen3-embedding:0.6b
+model_manifest = .cache/ollama/manifests/registry.ollama.ai/library/$(subst :,/,$(1))
+
+web-ai: assistant-ready
 	@echo "LLM_BACKEND=$(LLM_BACKEND)"
 	$(AI) --profile web --profile ollama up web api runner ollama
+
+assistant-ready:
+	@if [ -f "$(call model_manifest,$(ASSISTANT_MODEL))" ] && [ -f "$(call model_manifest,$(ASSISTANT_EMBED_MODEL))" ]; then \
+	  echo "modelos del asistente: ya están en .cache/ollama"; \
+	else $(MAKE) assistant-models; fi
+	$(AI) --profile ollama up -d ollama
+	$(AI) run --rm --no-deps -T api python3 -m firmlab_api.assistant.index --if-stale
 
 assistant:
 	$(AI) --profile ollama up ollama
