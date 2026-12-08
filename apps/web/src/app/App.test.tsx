@@ -263,6 +263,27 @@ describe("App", { timeout: 60_000 }, () => {
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it("splits Labs into Guided and Projects, and old project links still open", async () => {
+    localStorage.setItem(
+      "firmlab-projects",
+      JSON.stringify([{ id: "p1", name: "Greenhouse", created: "2026-12-07T10:00:00.000Z", updated: "2026-12-07T10:00:00.000Z", boards: [], links: [], increments: [], snapshots: [] }]),
+    );
+    window.location.hash = "#/lessons";
+    const App = await loadApp();
+    render(<App />);
+    const tabs = await screen.findByRole("navigation", { name: "Labs" }, LOAD);
+    expect(within(tabs).getByRole("link", { name: /Guided/ }).getAttribute("aria-current")).toBe("page");
+    expect(await screen.findByRole("heading", { name: "Several boards" }, LOAD)).toBeTruthy();
+    await userEvent.click(within(tabs).getByRole("link", { name: /Projects/ }));
+    expect(await screen.findByRole("heading", { name: "Your projects" }, LOAD)).toBeTruthy();
+    expect(window.location.hash.split("?")[0]).toBe("#/lessons/projects");
+    expect(screen.getByRole("link", { name: "Greenhouse" })).toBeTruthy();
+
+    window.location.hash = "#/integration/p1";
+    expect(await screen.findByDisplayValue("Greenhouse", undefined, LOAD)).toBeTruthy();
+    expect(window.location.hash.split("?")[0]).toBe("#/lessons/projects/p1");
+  });
+
   it("opens a shared link in its language, then keeps the language in the URL", async () => {
     window.location.hash = "#/lessons/02?lang=fr";
     const App = await loadApp();

@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router";
 import { boardGroups } from "@/domain/board";
 import { boardStore, useActiveBoard, useBoardList } from "@/platform/board-store";
 import { Icon } from "@/ui/Icon";
+import { PROJECTS_PATH } from "@/features/integration/paths";
 import { BoardThumb } from "./BoardThumb";
 import styles from "./BoardSwitcher.module.css";
 
@@ -121,7 +122,7 @@ export function BoardSwitcher() {
           ))}
           <li role="none">
             <hr className={styles.rule} />
-            <Link role="menuitem" tabIndex={-1} className={styles.item} to="/integration" onClick={() => setOpen(false)}>
+            <Link role="menuitem" tabIndex={-1} className={styles.item} to={PROJECTS_PATH} onClick={() => setOpen(false)}>
               <Icon name="fam-connectivity" size={18} />
               <span className={styles.names}>
                 <span className={styles.short}>{t("switcher.integration")}</span>

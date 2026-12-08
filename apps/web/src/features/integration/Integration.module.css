@@ -135,6 +135,7 @@
   border-radius: var(--radius-m);
   background: var(--surface);
 }
+.guide h3,
 .guide h4 {
   margin: 0;
   font: 700 19px var(--font-display);
@@ -168,6 +169,19 @@
   padding: 0;
   list-style: none;
 }
+.projectName {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+/* "From the guide X": the projects a guided lab started. */
+.fromGuide {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--meta);
+  font: 500 12px var(--font-mono);
+}
 .project {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) 120px auto;
@@ -179,8 +193,13 @@
   background: var(--surface);
 }
 @media (max-width: 760px) {
+  /* One column on a phone: name, boards, progress, then the delete button. */
   .project {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .project progress {
+    inline-size: 100%;
   }
 }
 .projectLink {

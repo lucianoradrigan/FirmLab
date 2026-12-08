@@ -55,7 +55,7 @@
     "home": "{{brand}} · Laboratorio de sistemas embebidos y diseño de PCB",
     "help": "Ayuda · {{brand}}",
     "helpPage": "{{title}} · Ayuda · {{brand}}",
-    "integration": "Integración · {{brand}}"
+    "integration": "Proyectos · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -348,7 +348,7 @@
       "mcu": "Microcontroladores",
       "mpu": "Microprocesadores (Linux)"
     },
-    "integration": "Integración: proyectos con varias placas",
+    "integration": "Proyectos: varias placas",
     "integrationMeta": "Microcontroladores con uno o más microprocesadores"
   },
   "mcuSheet": {
@@ -439,8 +439,8 @@
         "text": "Idioma, tema y preferencias de movimiento."
       },
       "integration": {
-        "title": "Integración: proyectos con varias placas",
-        "text": "Microcontroladores con uno o más microprocesadores (Raspberry Pi) en un mismo proyecto: dos laboratorios guiados (ESP32-S3 y Pi 5 por MQTT, NUCLEO y Pi 5 por serie) y tus propios proyectos, con incrementos que se guardan para volver a ellos."
+        "title": "Laboratorios → Proyectos: varias placas",
+        "text": "Tus proyectos con varias placas (microcontroladores y Raspberry Pi): sus componentes, el código y las conexiones, guardados por incrementos para volver cuando quieras. Los dos laboratorios guiados con varias placas (ESP32-S3 y Pi 5 por MQTT, NUCLEO y Pi 5 por serie) están en Laboratorios → Guiados."
       }
     },
     "code": "{{lesson}}: el código",

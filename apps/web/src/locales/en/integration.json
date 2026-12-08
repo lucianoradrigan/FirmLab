@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Labs · integration",
+  "eyebrow": "Labs · projects",
   "title": "Multi-board projects",
   "lead": "Join one or more microcontrollers with one or more microprocessors (a Raspberry Pi running Linux) for bigger projects: the microcontroller reads and drives the hardware in real time, the microprocessor stores, decides and shows. Build it in increments and save each one, so you can always look back or go back.",
   "guided": {
@@ -20,7 +20,9 @@
     "defaultName": "My integration project",
     "progress": "{{done}} of {{total}} increments done",
     "delete": "Delete",
-    "deleteConfirm": "Delete “{{name}}” and its saved increments?"
+    "deleteConfirm": "Delete “{{name}}” and its saved increments?",
+    "fromGuide": "from the guide “{{guide}}”",
+    "toGuided": "See the guided labs"
   },
   "editor": {
     "back": "All projects",
@@ -144,5 +146,9 @@
         }
       }
     }
+  },
+  "multi": {
+    "title": "Several boards",
+    "intro": "Guided labs that join a microcontroller with a Raspberry Pi, step by step, with the code for each board. Starting one makes a project you can change in Projects."
   }
 }

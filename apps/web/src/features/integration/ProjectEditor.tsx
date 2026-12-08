@@ -22,6 +22,7 @@ import { Icon } from "@/ui/Icon";
 import { useGuideText } from "./guide-text";
 import { guideById } from "./guides";
 import styles from "./Integration.module.css";
+import { PROJECTS_PATH } from "./paths";
 import { projectStore, useProjects } from "./project-store";
 
 const isBus = (v: string): v is Bus => (BUSES as readonly string[]).includes(v);
@@ -43,7 +44,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
     return (
       <div className={styles.page}>
         <p>{t("editor.notFound")}</p>
-        <Link to="/integration">{t("editor.back")}</Link>
+        <Link to={PROJECTS_PATH}>{t("editor.back")}</Link>
       </div>
     );
   }
@@ -77,7 +78,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
   return (
     <div className={styles.page}>
       <p>
-        <Link to="/integration" className={styles.back}>
+        <Link to={PROJECTS_PATH} className={styles.back}>
           <Icon name="back" size={16} /> {t("editor.back")}
         </Link>
       </p>

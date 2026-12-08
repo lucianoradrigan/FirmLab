@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { DEFAULT_LESSON_ID } from "@/content/tracks";
 import { continueLesson, lessonState, tallyStates } from "@/domain/progress";
 import { useTracks } from "@/features/navigation/use-tracks";
 import { BoardBar } from "@/features/board/BoardBar";
+import { MultiBoardGuides } from "@/features/integration/MultiBoardGuides";
+import { LabsTabs } from "@/features/labs/LabsTabs";
 import { useBoard } from "@/platform/use-board";
 import { StateLegend } from "@/features/progress/LessonState";
 import { progress, useTicks } from "@/features/progress/progress-store";
@@ -39,6 +40,7 @@ export function LabsHome() {
     <div className={styles.home}>
       <TraceDecor />
       <BoardBar section="labs" icon="board" />
+      <LabsTabs current="guided" />
       <header className={styles.top} aria-labelledby="home-title">
         <div className={styles.brand}>
           <p className={styles.kicker}>
@@ -119,15 +121,6 @@ export function LabsHome() {
         <BoardExplorer key={board.id} lessons={all} />
       </section>
 
-      <Link to="/integration" className={styles.integration}>
-        <Icon name="fam-connectivity" size={22} />
-        <span>
-          <b>{t("labsPage.integration.title")}</b>
-          <span>{t("labsPage.integration.text")}</span>
-        </span>
-        <Icon name="arrow" size={18} />
-      </Link>
-
       <section className={styles.map} aria-labelledby="map-title">
         <div className={styles.sectionHead}>
           <h2 id="map-title">{t("map.title")}</h2>
@@ -139,6 +132,8 @@ export function LabsHome() {
           ))}
         </div>
       </section>
+
+      <MultiBoardGuides />
     </div>
   );
 }

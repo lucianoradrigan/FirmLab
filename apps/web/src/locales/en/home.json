@@ -384,10 +384,17 @@
     }
   },
   "labsPage": {
-    "title": "Labs",
-    "integration": {
-      "title": "Integration: multi-board projects",
-      "text": "Microcontrollers with one or more microprocessors (Raspberry Pi), two guided labs and your own projects, saved by increments."
+    "title": "Labs"
+  },
+  "labsTabs": {
+    "label": "Labs",
+    "guided": {
+      "title": "Guided",
+      "text": "Step by step, to learn: the labs of your board and the multi-board guides."
+    },
+    "projects": {
+      "title": "Projects",
+      "text": "Build your own: several boards, their parts, code and connections."
     }
   }
 }

@@ -222,30 +222,3 @@
 }
 
 /* The way to multi-board projects: one wide link between the board and the labs map. */
-.integration {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
-  border: 1px solid var(--accent-edge);
-  border-radius: var(--radius-m);
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-}
-.integration > span {
-  display: grid;
-  gap: 2px;
-  flex: 1;
-}
-.integration > span > span {
-  color: var(--muted);
-  font-size: 14px;
-}
-.integration > svg {
-  flex: none;
-  color: var(--accent);
-}
-.integration:hover {
-  border-color: var(--accent);
-}

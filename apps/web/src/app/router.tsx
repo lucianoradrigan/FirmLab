@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { createHashRouter, data, redirect } from "react-router";
+import { PROJECTS_PATH, projectPath } from "@/features/integration/paths";
 import { syncBoardWithUrl } from "./board-url-sync";
 import { syncLocaleWithUrl } from "./locale-url";
 import { AppLayout } from "./AppLayout";
@@ -39,13 +40,21 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/code-route")).Component }),
           },
           {
-            // Multi-board projects: microcontrollers with microprocessors, built and saved by increments.
-            path: "integration",
+            // Labs → Projects (Etapa 13.4): multi-board projects, built and saved by increments.
+            // A static segment, so it wins over lessons/:lessonId.
+            path: "lessons/projects",
             lazy: async () => ({ Component: (await import("./routes/integration-route")).HomeComponent }),
           },
           {
-            path: "integration/:projectId",
+            path: "lessons/projects/:projectId",
             lazy: async () => ({ Component: (await import("./routes/integration-route")).ProjectComponent }),
+          },
+          // Where projects were before 13.4: old links and bookmarks keep working.
+          { path: "integration", loader: ({ request }) => redirect(`${PROJECTS_PATH}${new URL(request.url).search}`) },
+          {
+            path: "integration/:projectId",
+            loader: ({ request, params }) =>
+              redirect(`${projectPath(params["projectId"] ?? "")}${new URL(request.url).search}`),
           },
           {
             // The section's first address: old links (#/chip/blocks/uart?ref=…) keep working.

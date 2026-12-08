@@ -392,10 +392,17 @@
     }
   },
   "labsPage": {
-    "title": "Laboratorios",
-    "integration": {
-      "title": "Integración: proyectos con varias placas",
-      "text": "Microcontroladores con uno o más microprocesadores (Raspberry Pi), dos laboratorios guiados y tus proyectos, guardados por incrementos."
+    "title": "Laboratorios"
+  },
+  "labsTabs": {
+    "label": "Laboratorios",
+    "guided": {
+      "title": "Guiados",
+      "text": "Paso a paso, para aprender: los laboratorios de tu placa y las guías con varias placas."
+    },
+    "projects": {
+      "title": "Proyectos",
+      "text": "Crea lo tuyo: varias placas, sus componentes, el código y las conexiones."
     }
   }
 }

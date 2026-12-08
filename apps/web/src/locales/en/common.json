@@ -55,7 +55,7 @@
     "home": "{{brand}} · Embedded systems & PCB design lab",
     "help": "Help · {{brand}}",
     "helpPage": "{{title}} · Help · {{brand}}",
-    "integration": "Integration · {{brand}}"
+    "integration": "Projects · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -373,7 +373,7 @@
       "mcu": "Microcontrollers",
       "mpu": "Microprocessors (Linux)"
     },
-    "integration": "Integration: multi-board projects",
+    "integration": "Projects: several boards",
     "integrationMeta": "Microcontrollers with one or more microprocessors"
   },
   "mcuSheet": {
@@ -463,8 +463,8 @@
         "text": "Language, theme and motion preferences."
       },
       "integration": {
-        "title": "Integration: multi-board projects",
-        "text": "Microcontrollers with one or more microprocessors (Raspberry Pi) in one project: two guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) and your own projects, with increments saved to come back to."
+        "title": "Labs → Projects: multi-board projects",
+        "text": "Your own projects with several boards (microcontrollers and Raspberry Pi): their parts, code and connections, saved by increments to come back to. The two multi-board guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) are under Labs → Guided."
       }
     },
     "code": "{{lesson}}: the code",

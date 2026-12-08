@@ -26,15 +26,15 @@
    }
   },
   {
-   "route": "/integration",
+   "route": "/lessons/projects",
    "kind": "page",
    "title": {
-    "en": "Integration: multi-board projects",
-    "es": "Integración: proyectos con varias placas"
+    "en": "Labs → Projects: multi-board projects",
+    "es": "Laboratorios → Proyectos: varias placas"
    },
    "text": {
-    "en": "Microcontrollers with one or more microprocessors (Raspberry Pi) in one project: two guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) and your own projects, with increments saved to come back to.",
-    "es": "Microcontroladores con uno o más microprocesadores (Raspberry Pi) en un mismo proyecto: dos laboratorios guiados (ESP32-S3 y Pi 5 por MQTT, NUCLEO y Pi 5 por serie) y tus propios proyectos, con incrementos que se guardan para volver a ellos."
+    "en": "Your own projects with several boards (microcontrollers and Raspberry Pi): their parts, code and connections, saved by increments to come back to. The two multi-board guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) are under Labs → Guided.",
+    "es": "Tus proyectos con varias placas (microcontroladores y Raspberry Pi): sus componentes, el código y las conexiones, guardados por incrementos para volver cuando quieras. Los dos laboratorios guiados con varias placas (ESP32-S3 y Pi 5 por MQTT, NUCLEO y Pi 5 por serie) están en Laboratorios → Guiados."
    }
   },
   {

@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Laboratorios · integración",
+  "eyebrow": "Laboratorios · proyectos",
   "title": "Proyectos con varias placas",
   "lead": "Une uno o más microcontroladores con uno o más microprocesadores (una Raspberry Pi con Linux) para proyectos más complejos: el microcontrolador lee y mueve el hardware en tiempo real; el microprocesador guarda, decide y muestra. Constrúyelo por incrementos y guarda cada uno, para poder mirar atrás o volver cuando quieras.",
   "guided": {
@@ -21,7 +21,9 @@
     "defaultName": "Mi proyecto de integración",
     "progress": "{{done}} de {{total}} incrementos hechos",
     "delete": "Borrar",
-    "deleteConfirm": "¿Borrar «{{name}}» y sus incrementos guardados?"
+    "deleteConfirm": "¿Borrar «{{name}}» y sus incrementos guardados?",
+    "fromGuide": "desde la guía «{{guide}}»",
+    "toGuided": "Ver los laboratorios guiados"
   },
   "editor": {
     "back": "Todos los proyectos",
@@ -145,5 +147,9 @@
         }
       }
     }
+  },
+  "multi": {
+    "title": "Varias placas",
+    "intro": "Laboratorios guiados que unen un microcontrolador con una Raspberry Pi, paso a paso, con el código de cada placa. Al empezar uno se crea un proyecto que puedes cambiar en Proyectos."
   }
 }
