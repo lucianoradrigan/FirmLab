@@ -27,7 +27,7 @@
     "new": "Nuevo",
     "footnoteBoard": "El pinout sigue la documentación oficial de la {{board}}. Tus marcas se guardan solo en este navegador.",
     "assistant": "PhD Radrigan",
-    "assistantOpen": "Pregúntale a PhD Radrigan, el tutor del curso",
+    "assistantOpen": "Abrir ayuda de PhD Radrigan",
     "credit": "Basado en <link>ESP32 Labs</link>, de Abderrehmen Gharsallah (MIT).",
     "helpLink": "Ayuda",
     "navHint": {

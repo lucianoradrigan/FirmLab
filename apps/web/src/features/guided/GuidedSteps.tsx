@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import face from "@/assets/assistant/dr-siete-face.webp";
 import { canGoNext, checkPasses, guidedSteps, hintsShown, isFullyGuided, resumeAt } from "@/domain/guided";
 import { type ResolvedLesson, stepKey } from "@/domain/lesson";
 import { stepsTicked } from "@/domain/progress";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
+import { DrSieteAvatar } from "@/features/assistant/DrSieteAvatar";
 import { RadriganReaction } from "@/features/assistant/RadriganReaction";
 import { usePublishedScreen, usePublishScreen } from "@/features/assistant/screen-context";
 import { progress, useTicks } from "@/features/progress/progress-store";
@@ -148,7 +148,7 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
           <div className={styles.hints}>
             {hints.length ? (
               <div className={styles.bubble}>
-                <img src={face} alt="" width={36} height={36} className={styles.face} />
+                <DrSieteAvatar state="idle" size={60} />
                 <div>
                   <p className={styles.who}>{t("guided.hintFrom")}</p>
                   <ol>

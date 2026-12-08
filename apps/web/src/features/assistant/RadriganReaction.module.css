@@ -24,8 +24,3 @@
   font-size: 13px;
   color: var(--muted);
 }
-.face {
-  flex: none;
-  border-radius: 50%;
-  border: 2px solid var(--copper);
-}

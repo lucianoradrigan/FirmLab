@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { assistantHealthQuery } from "@/domain/assistant/assistant-api";
 import { assistantChat, useAssistantOpen, useAssistantOpened } from "./assistant-open";
 import styles from "./assistant.module.css";
-import { drSieteFace } from "./DrSieteAvatar";
+import { launcherState, MOMENT_MS } from "./avatar-state";
+import { DrSieteAvatar } from "./DrSieteAvatar";
 
 const AssistantPanel = lazy(() => import("./AssistantPanel"));
 
@@ -19,6 +20,21 @@ export function AssistantLauncher() {
   const health = useQuery(assistantHealthQuery);
   const open = useAssistantOpen();
   const opened = useAssistantOpened();
+  // A short wave while the pointer is on the button or the keyboard focuses it.
+  const [greeting, setGreeting] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const greet = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setGreeting(true);
+    timer.current = setTimeout(() => setGreeting(false), MOMENT_MS.waving);
+  };
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const online = health.isPending || health.data?.enabled === true;
   return (
     <>
       <button
@@ -29,8 +45,12 @@ export function AssistantLauncher() {
         aria-label={t("layout.assistantOpen")}
         hidden={open}
         onClick={assistantChat.toggle}
+        onPointerEnter={greet}
+        onFocus={greet}
       >
-        <img src={drSieteFace} alt="" className={styles.fabFace} width={56} height={56} />
+        <span className={styles.fabFace}>
+          <DrSieteAvatar state={launcherState({ online, greeting })} size={76} />
+        </span>
         <span className={styles.fabLabel}>{t("layout.assistant")}</span>
       </button>
       {opened ? (

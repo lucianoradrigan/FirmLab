@@ -5,6 +5,7 @@ import {
   avatarState,
   dayStamp,
   firstSightToday,
+  launcherState,
   MOMENT_MS,
   momentEnd,
   momentOfBuild,
@@ -54,6 +55,14 @@ describe("PhD Radrigan's pose (Etapa 13.10)", () => {
     expect(firstSightToday(null, today)).toBe(true);
     expect(firstSightToday("2026-12-07", today)).toBe(true);
     expect(firstSightToday(today, today)).toBe(false);
+  });
+});
+
+describe("the floating button", () => {
+  it("waves while pointed at or focused, rests otherwise, and is dimmed without the service", () => {
+    expect(launcherState({ online: true, greeting: true })).toBe("waving");
+    expect(launcherState({ online: true, greeting: false })).toBe("idle");
+    expect(launcherState({ online: false, greeting: true })).toBe("offline");
   });
 });
 

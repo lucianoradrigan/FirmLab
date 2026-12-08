@@ -16,7 +16,7 @@ export function RadriganReaction({ concernedText }: { readonly concernedText?: s
     <div className={styles.slot} aria-live="polite">
       {kind ? (
         <div className={styles.reaction}>
-          <DrSieteAvatar state={kind} size={44} />
+          <DrSieteAvatar state={kind} size={60} />
           <div className={styles.bubble}>
             <p className={styles.who}>{t("title")}</p>
             <p>{kind === "happy" ? t("reaction.happy") : (concernedText ?? t("reaction.concerned"))}</p>

@@ -27,7 +27,7 @@
     "new": "New",
     "footnoteBoard": "The pinout follows the {{board}}'s official documentation. Your ticks are stored in this browser only.",
     "assistant": "PhD Radrigan",
-    "assistantOpen": "Ask PhD Radrigan, the course tutor",
+    "assistantOpen": "Open PhD Radrigan's help",
     "credit": "Based on <link>ESP32 Labs</link> by Abderrehmen Gharsallah (MIT).",
     "helpLink": "Help",
     "navHint": {

@@ -1,0 +1,5 @@
+{
+  "$comment": "How far each hand of PhD Radrigan may move (Etapa 14.1), in degrees and drawing units around the original <style>'s pivots. tools/avatar/compare.mjs renders every extreme and fails if a hole shows inside the figure; avatar-limits.test.ts fails if a keyframe in avatar.module.css goes past them.",
+  "arm-left": { "origin": [440, 910], "rotate": [-12, 6], "translateY": [-10, 0] },
+  "arm-right": { "origin": [1150, 1135], "rotate": [-4, 4], "translateY": [-10, 0] }
+}

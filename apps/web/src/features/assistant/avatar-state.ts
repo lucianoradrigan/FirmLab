@@ -79,3 +79,12 @@ export function momentOfBuild(before: string, after: string): AvatarMomentKind |
   if (after === "starting" || after === "running") return "happy";
   return null;
 }
+
+/**
+ * The floating button's pose: dimmed without the tutor service; a wave while the pointer is on
+ * it or the keyboard focuses it; otherwise at rest.
+ */
+export function launcherState({ online, greeting }: { readonly online: boolean; readonly greeting: boolean }): AvatarState {
+  if (!online) return "offline";
+  return greeting ? "waving" : "idle";
+}

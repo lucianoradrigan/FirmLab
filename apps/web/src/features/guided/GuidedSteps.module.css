@@ -148,10 +148,6 @@
   align-items: start;
   inline-size: 100%;
 }
-.face {
-  border-radius: 50%;
-  background: var(--accent-soft);
-}
 .bubble > div {
   position: relative;
   padding: 10px 12px;

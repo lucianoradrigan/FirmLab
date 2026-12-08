@@ -8,7 +8,7 @@ import AssistantPanel from "./AssistantPanel";
 import { screenContext } from "./screen-context";
 
 // The full drawing is 950 KB of paths: the tests only need it to load.
-vi.mock("@/assets/assistant/dr-siete.svg?raw", () => ({ default: '<svg role="img" aria-label="PhD Radrigan"><g id="mouth"></g></svg>' }));
+vi.mock("@/assets/assistant/phd-radrigan.svg?raw", () => ({ default: '<svg viewBox="-24 -24 1360 1247"><g id="avatar"></g></svg>' }));
 
 const ready: AssistantHealth = {
   enabled: true,

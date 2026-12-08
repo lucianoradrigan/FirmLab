@@ -15,7 +15,7 @@ import { Icon } from "@/ui/Icon";
 import styles from "./assistant.module.css";
 import { avatarMoments, usePlayingMoment } from "./avatar-moments";
 import { avatarState, dayStamp, firstSightToday } from "./avatar-state";
-import { DrSieteAvatar } from "./DrSieteAvatar";
+import { DrSieteAvatar, radriganBust } from "./DrSieteAvatar";
 import { ExampleCode } from "./ExampleCode";
 import { usePublishedScreen } from "./screen-context";
 import { type Exchange, useAssistantChat } from "./use-assistant-chat";
@@ -167,7 +167,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
       }}
     >
       <div className={styles.head}>
-        <DrSieteAvatar state={state} size={56} />
+        <DrSieteAvatar state={state} size={88} />
         <div className={styles.who}>
           <h2 id={`${id}-title`} className={styles.title}>
             {t("title")}
@@ -312,7 +312,9 @@ function ExchangeView({ exchange, onFollow }: { readonly exchange: Exchange; rea
         </p>
       ) : null}
       {exchange.answer ? (
-        <div className={styles.answer}>
+        <div className={styles.reply}>
+          <img src={radriganBust} alt="" className={styles.replyFace} width={44} height={32} />
+          <div className={styles.answer}>
           {splitAnswer(exchange.answer).map((part, p) =>
             part.kind === "code" ? (
               <ExampleCode key={p} code={part.code} language={part.language} source={exchange.links[0]} onFollow={onFollow} />
@@ -328,6 +330,7 @@ function ExchangeView({ exchange, onFollow }: { readonly exchange: Exchange; rea
               </p>
             ),
           )}
+          </div>
         </div>
       ) : null}
       {exchange.status === "stopped" ? <p className={styles.status}>{t("status.stopped")}</p> : null}
