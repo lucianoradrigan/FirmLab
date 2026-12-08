@@ -1,0 +1,111 @@
+.sim {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cube {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.formTitle {
+  flex-basis: 100%;
+  margin: 0;
+  font: 600 13px var(--font-mono);
+}
+.field {
+  display: grid;
+  gap: 2px;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+.field input {
+  inline-size: 8ch;
+  padding: 4px 6px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px var(--font-mono);
+}
+.field input[aria-invalid] {
+  border-color: var(--danger);
+}
+.formula {
+  flex-basis: 100%;
+  margin: 0;
+  font: 500 13px var(--font-mono);
+}
+.scope,
+.ringFig {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.scope svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-m);
+  background: var(--scope-paper);
+}
+.grid {
+  stroke: var(--scope-grid);
+  stroke-width: 1;
+}
+.trace {
+  fill: none;
+  stroke: var(--scope-trace);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+}
+.readouts div {
+  display: grid;
+}
+.readouts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.readouts dd {
+  margin: 0;
+  font: 700 16px var(--font-mono);
+}
+.readouts div[data-alert] dd {
+  color: var(--danger);
+}
+.steps {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ring {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  max-inline-size: 420px;
+}
+.ring i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--line);
+}
+.ring i[data-filled] {
+  background: var(--copper);
+}
+.ring i[data-tail] {
+  box-shadow: 0 0 0 2px var(--ok);
+}
+.ring i[data-head] {
+  box-shadow: 0 0 0 2px var(--scope-blue);
+}

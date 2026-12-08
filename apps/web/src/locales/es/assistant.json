@@ -1,0 +1,108 @@
+{
+  "title": "PhD Radrigan",
+  "model": "Modelo local {{model}} · nada sale de este computador",
+  "close": "Cerrar el asistente",
+  "clear": "Nueva conversación",
+  "mode": {
+    "label": "Cómo responde",
+    "tutor": "Tutor",
+    "direct": "Directo",
+    "tutorHint": "Tutor: explica con pistas y una pregunta, sin darte la solución.",
+    "directHint": "Directo: responde la pregunta de una vez."
+  },
+  "question": "Tu pregunta",
+  "placeholder": "¿Por qué mi UART pierde bytes?",
+  "send": "Preguntar",
+  "stop": "Detener",
+  "context": {
+    "shared": "También va: {{list}}",
+    "lesson": "lección {{lesson}}",
+    "serial": "monitor serie",
+    "build": "errores de compilación",
+    "drc": "informe de KiCad",
+    "board": "Contexto: {{board}} (puedes preguntar de cualquier tema del curso)",
+    "noBoard": "Sin contexto de placa: la respuesta no supondrá tu placa",
+    "removeBoard": "Enviar sin el contexto de la placa",
+    "restoreBoard": "Volver a agregar el contexto de la placa"
+  },
+  "status": {
+    "searching": "Buscando en el curso…",
+    "reading": "Leyendo las fuentes (en CPU la primera respuesta puede tardar un minuto)…",
+    "stopped": "Detenido.",
+    "queued_one": "PhD Radrigan está respondiendo a otra persona: tú sigues.",
+    "queued_other": "PhD Radrigan está respondiendo a otras personas: eres el número {{count}} en la fila.",
+    "queued_many": "PhD Radrigan está respondiendo a otras personas: eres el número {{count}} en la fila."
+  },
+  "uncited": "Esta respuesta no cita fuentes del curso: tómala con cautela y revisa los handbooks.",
+  "cite": "Fuente {{n}}: {{title}}",
+  "sources_one": "{{count}} fuente",
+  "sources_many": "{{count}} fuentes",
+  "sources_other": "{{count}} fuentes",
+  "kind": {
+    "theory": "handbook",
+    "lab": "código del lab",
+    "help": "ayuda de la plataforma",
+    "page": "página de la plataforma"
+  },
+  "errors": {
+    "llm_offline": "El LLM local no responde. Inícialo con make web-ai.",
+    "no_index": "El asistente aún no tiene índice. Créalo con make assistant-index.",
+    "embed_failed": "Falta el modelo de embeddings. Ejecuta make assistant-models.",
+    "chat_failed": "El modelo no pudo responder. Revisa que esté instalado (make assistant-models).",
+    "timeout": "El modelo tardó demasiado. Prueba con una pregunta más corta o ejecútalo en GPU.",
+    "busy": "El asistente está respondiendo otras preguntas. Intenta de nuevo en un momento.",
+    "interrupted": "La respuesta se cortó. Vuelve a preguntar.",
+    "failed": "Algo salió mal. Vuelve a preguntar."
+  },
+  "setup": {
+    "off": "El asistente usa un modelo de lenguaje en este computador (Ollama), así que funciona sin Internet. Ahora está apagado.",
+    "partial": "El LLM local está corriendo, pero falta algo:",
+    "models": "Baja los modelos una vez (necesita Internet, unos 7 GB): {{models}}.",
+    "index": "Crea el índice de búsqueda de los handbooks y el código de los labs.",
+    "run": "Inicia la guía con el asistente.",
+    "privacy": "Las preguntas, el código y los registros van solo al modelo de este computador; la red del modelo no tiene salida a Internet."
+  },
+  "welcome": "Hola, soy PhD Radrigan. Respondo sobre todo el curso: los dos handbooks (firmware y diseño de PCB), los labs de todas las placas y cómo usar esta plataforma. Te explico y te llevo a la página correcta; no hago tus tareas por ti.",
+  "startersLabel": "Puedes preguntarme:",
+  "where": "Dónde mirar",
+  "state": {
+    "idle": "Listo",
+    "thinking": "Pensando…",
+    "talking": "Respondiendo…",
+    "offline": "No disponible",
+    "connecting": "Revisando si PhD Radrigan está disponible…"
+  },
+  "starters": {
+    "labStuck": "Mi código compila pero el lab no hace lo esperado. ¿Qué reviso primero?",
+    "labWhy": "¿Por qué este lab lo hace de esta forma?",
+    "pcbDrc": "¿Cómo leo el informe de DRC de mi placa?",
+    "pcbTrace": "¿Qué ancho debe tener una pista que lleva 1 A?",
+    "theorySummary": "¿Cuáles son las ideas clave de este capítulo?",
+    "boardPins": "¿Qué pines de la {{board}} conviene evitar y por qué?",
+    "boardLabs": "¿Qué labs puedo hacer con la {{board}}?",
+    "howLab": "¿Cómo funciona un lab en esta plataforma?",
+    "whichBoard": "¿Con qué placa me conviene empezar?",
+    "addBoard": "¿Cómo agrego mi propia placa?",
+    "emulated": "¿Qué diferencia hay entre simulado y emulado?",
+    "noCode": "¿Me puedes escribir el código?",
+    "pcbStackup": "¿Cómo elijo el stackup de una placa de cuatro capas?",
+    "rpiGpio": "¿Cómo elijo los pines GPIO en una Raspberry Pi con Linux?",
+    "stm32Pwm": "¿Cómo calculo la frecuencia del PWM de un timer del STM32?",
+    "canBus": "¿Por qué el bus CAN es diferencial?"
+  },
+  "unavailable": {
+    "text": "PhD Radrigan funciona con un modelo de lenguaje en el computador que sirve esta guía, y esta copia de la guía funciona sin él.",
+    "meanwhile": "Las páginas de ayuda responden las preguntas más comunes:",
+    "help": "Ayuda de la plataforma",
+    "about": "Sobre PhD Radrigan: qué puede y qué no puede hacer"
+  },
+  "example": {
+    "label": "Ejemplo — adáptalo, no lo copies",
+    "explained": "Se explica en:"
+  },
+  "device": {
+    "gpu": "en la GPU ({{backend}})",
+    "partial": "en parte en la GPU ({{backend}}): más lento",
+    "cpu": "en la CPU: las respuestas tardan"
+  }
+}

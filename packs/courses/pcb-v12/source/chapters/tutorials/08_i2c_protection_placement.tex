@@ -1,0 +1,26 @@
+\section{Guided KiCad mini-tutorial: I\texorpdfstring{$^2$}{2}C pull-ups, connector ESD and placement}\label{sec:tut-i2c-layout}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Turn an I$^2$C sensor schematic into a PCB that meets an actual bus-rise-time budget and protects an external connector. The example links the RC calculation, KiCad net names and physical placement rather than merely adding nominal pull-up resistors.
+\KiCadPrereq{Select a bus mode, allowed sink current, nominal supply and estimated total bus capacitance from component/cable data. A \texttt{3V3} supply is used only as an illustrative voltage. Verify sensor and MCU pin compatibility and required ESD protection.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In the schematic, label \texttt{I2C\_SCL} and \texttt{I2C\_SDA}. Add one pull-up per line to the intended logic supply unless already supplied by another board/device; avoid unknown parallel pull-ups.
+\item Calculate the upper pull-up bound from the rise time: $R_{p,\max}\approx t_{r,\max}/(0.8473C_{bus})$ for a first-order 30--70\% RC rise. For example $t_{r,\max}=300\,$ns and $C_{bus}=100\,$pF yield $R_{p,\max}\approx3.54\,$k$\Omega$. This is a ceiling, not necessarily the preferred value.
+\item Check the lower bound from the permitted low-level voltage and sink current, approximately $R_{p,\min}=(V_{DD}-V_{OL,\max})/I_{OL}$; then verify every bus device supports the intended current. Compute the actual RC rise and static LOW dissipation for a standard value inside the valid interval.
+\item If the I$^2$C interface leaves the enclosure, choose protection components with suitable voltage, capacitance and ESD rating; place the TVS near the connector, with a short low-inductance return to a suitable ground path. Do not copy a generic TVS footprint without verifying polarity and pinout.
+\item Run \textbf{Inspect $\rightarrow$ Electrical Rules Checker}, assign verified footprints and press \texttt{F8} to synchronize PCB. Use \texttt{M} to move parts and \texttt{R} to rotate as needed; place the connector and TVS first, then sensor/MCU and pull-ups.
+\item In \textbf{File $\rightarrow$ Board Setup}, create a net class for the sensor interface if necessary. Route with \texttt{X}, keeping SDA/SCL referenced to a continuous plane and away from a high-$dV/dt$ switch node.
+\item Include a test point or accessible pad for each signal where possible, then fill zones with \texttt{B} and run \textbf{Inspect $\rightarrow$ Design Rules Checker}.
+\item In a real prototype, use a properly grounded probe to record bus rise time and ringing. Compare observed 30--70\% rise to the calculated estimate and determine whether extra connector or cable capacitance was omitted.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{i2c_schematic}{I2C schematic and component values}{Show SCL, SDA, 3V3, pull-up values, connector, TVS and bypass capacitor.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/i2c\_schematic.png}. Include calculation annotations for $C_{bus}$, $t_r$ and valid $R_p$ range.}\label{fig:tut-i2c-schematic}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{i2c_esd_layout}{Connector-edge TVS placement and short GND path}{Show the TVS immediately behind the connector and both signal routes.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/i2c\_esd\_layout.png}. Identify the protection-return current path and the actual signal-to-plane relationship.}\label{fig:tut-i2c-esd}
+\end{figure}
+\begin{commonmistake}Treating a 4.7-k$\Omega$ pull-up as universal, neglecting cable capacitance, using a TVS with excessive signal capacitance, or placing the TVS far from the connector so the transient travels through the PCB before being diverted.\end{commonmistake}
+\KiCadEvidence{Calculated $R_p$ interval, annotated schematic, PCB screenshot, complete DRC result and (only when hardware exists) measured rise-time waveform with instrument settings.}

@@ -1,0 +1,2 @@
+# Classical CAN logger
+Raspberry Pi OS Trixie or compatible Linux. Run `python3 -m unittest -v test_decode.py` for pure host tests. Configure vcan0 or a real SocketCAN adapter as instructed in the handbook. `python3 can_logger.py vcan0` then `cansend vcan0 123#0102`. No physical CAN hardware is needed for vcan; physical validation is separate. This low-rate teaching logger commits each frame and is not a lossless high-throughput logger.

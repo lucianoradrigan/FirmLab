@@ -1,0 +1,94 @@
+{
+  "mode": {
+    "label": "Cómo corre el lab",
+    "simulated": "Simulado",
+    "emulated": "Emulado",
+    "simulatedHint": "La lógica del lab reescrita para el navegador: instantánea y sin conexión.",
+    "emulatedHint": "Tu código C compilado para el chip real y ejecutado por {{engine}} en el servidor: el mismo binario que grabarías.",
+    "emulatedHintBrowser": "Tu código compilado para el chip real y ejecutado por {{engine}} aquí mismo, en tu navegador: el mismo .hex que cargarías en la placa, sin servidor una vez compilado."
+  },
+  "runner": {
+    "checking": "Buscando el runner…",
+    "offline": "El runner que compila y emula no está corriendo.",
+    "missing": "El runner está arriba, pero le faltan estas imágenes de Docker:",
+    "retry": "Reintentar"
+  },
+  "editor": {
+    "files": "Archivos",
+    "label": "Código de {{file}}",
+    "loading": "Cargando el código del lab…",
+    "loadFailed": "No se pudo cargar el código del lab desde el runner.",
+    "restore": "Volver al código del lab",
+    "edited": "modificado"
+  },
+  "run": {
+    "start": "Compilar y ejecutar",
+    "again": "Compilar y ejecutar de nuevo",
+    "stop": "Detener",
+    "reset": "Reiniciar la placa",
+    "download": "Descargar firmware (.{{format}})"
+  },
+  "phase": {
+    "idle": "Cambia el código si quieres, y después compílalo y ejecútalo en el emulador.",
+    "building": "Compilando en el servidor…",
+    "buildFailed_one": "No compiló: {{count}} problema en tu código.",
+    "buildFailed_many": "No compiló: {{count}} problemas en tu código.",
+    "buildFailed_other": "No compiló: {{count}} problemas en tu código.",
+    "buildFailedNoLines": "No compiló. La salida del compilador dice por qué.",
+    "timedOut": "El compilador tardó demasiado y se detuvo.",
+    "starting": "Compilado en {{seconds}} s. Arrancando el emulador…",
+    "running": "Corriendo en {{engine}}.",
+    "stopped": "El emulador se detuvo.",
+    "failed": "El runner rechazó el pedido."
+  },
+  "reasons": {
+    "stopped": "Lo detuviste.",
+    "busy": "Todos los emuladores están en uso. Prueba de nuevo en un minuto.",
+    "build_busy": "Hay muchas compilaciones en cola. Prueba de nuevo en un minuto.",
+    "time_limit": "Una sesión dura como mucho 15 minutos. Ejecútalo de nuevo para seguir.",
+    "emulator_exited": "El proceso del emulador terminó.",
+    "unreachable": "El runner no respondió.",
+    "not_found": "Ese firmware ya no está en el servidor (se guarda una hora). Compila de nuevo.",
+    "bad_file_name": "Solo se pueden mandar fuentes (.c, .cpp, .h) con nombres simples.",
+    "file_too_large": "Un archivo es demasiado grande.",
+    "too_large": "Los archivos juntos son demasiado grandes.",
+    "unknown_lab": "El runner no conoce este lab.",
+    "other": "Detalle: {{reason}}"
+  },
+  "diagnostics": {
+    "title": "Problemas",
+    "at": "{{file}} línea {{line}}",
+    "error": "error",
+    "warning": "aviso",
+    "go": "Ir a {{file}} línea {{line}}"
+  },
+  "log": "Salida del compilador",
+  "terminal": "Monitor serie · {{engine}}",
+  "pins": {
+    "title": "Pines que maneja el firmware",
+    "none": "Todavía no cambió ningún pin de salida.",
+    "gpio": "GPIO {{pin}}",
+    "high": "ALTO",
+    "low": "BAJO",
+    "pwm": "PWM {{hz}} Hz · {{duty}} %",
+    "rgb": "color R{{r}} G{{g}} B{{b}}",
+    "analog": "{{volts}} V"
+  },
+  "inputs": {
+    "title": "Botones",
+    "boot": "Mantener BOOT (GPIO 0)",
+    "b1": "Mantener B1 (PC13)",
+    "d2": "Mantener el botón en D2"
+  },
+  "peripherals": {
+    "title": "Qué modela este emulador",
+    "ok": "funciona",
+    "partial": "en parte",
+    "blocks": "se bloquea",
+    "missing": "no modelado"
+  },
+  "speed": "Velocidad ×{{ratio}} (×1.0 es tiempo real)",
+  "analog": {
+    "a0": "Potenciómetro en A0: {{volts}} V"
+  }
+}

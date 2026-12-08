@@ -1,0 +1,18 @@
+# LLM_BACKEND=nvidia (Etapa 11.10): Ollama in the project's container on an NVIDIA GPU.
+# Linux: the NVIDIA driver and nvidia-container-toolkit on the host. Windows: Docker Desktop on
+# WSL2 with the NVIDIA driver for Windows. `make doctor` says whether it is there.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  api:
+    environment:
+      LLM_BACKEND: nvidia
+  assistant-eval:
+    environment:
+      LLM_BACKEND: nvidia

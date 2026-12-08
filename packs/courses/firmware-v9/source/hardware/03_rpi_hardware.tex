@@ -1,0 +1,117 @@
+\clearpage
+\section{Raspberry Pi 5 and Zero 2 W: hardware architecture and board-level engineering}
+\label{sec:pi-hardware-deep}
+\begin{infobox}{Learning objectives}
+Identify the application processor, memory, I/O controller, power and expansion domains; translate a physical header position into a Linux GPIO or bus; select an appropriate gateway architecture; and qualify supply, thermal and interface limits before writing application software. Raspberry Pi 4 remains an important compatibility reference throughout this part.
+\end{infobox}
+\subsection{Silicon, memory and I/O architecture}
+The Pi 5 is an application computer, not a microcontroller. Its BCM2712 contains four 64-bit Cortex-A76 cores running at up to 2.4 GHz in the normal product configuration, with per-core L2 caches and shared L3. The VideoCore VII GPU serves graphics and multimedia workloads. External LPDDR4X DRAM stores the kernel, application processes and buffers. The processor translates virtual addresses through its MMU: a userspace pointer is not a physical peripheral address. Linux controls device access and schedules tasks; CPU speed alone does not specify an interrupt response deadline.
+
+The RP1 I/O controller changes the architecture relative to earlier Raspberry Pi boards. It is linked to the application SoC by an internal PCIe connection and handles much of the board's peripheral I/O, including GPIO, SPI, I2C, UART, USB and Ethernet interfaces. The separate exposed PCIe expansion link is not that internal link. This is why register addresses and GPIO drivers written for older SoCs cannot simply be reused on Pi 5. Use the kernel interfaces and supported libraries.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=11mm,text width=36mm},line/.style={<->,thick,teal}]
+\node[b,text width=49mm] (cpu) at (0,2.6) {BCM2712\\4 Cortex-A76 + GPU\\MMU / caches};
+\node[b] (mem) at (-5,2.6) {LPDDR4X\\system RAM};
+\node[b] (rp) at (5,2.6) {RP1 I/O controller};
+\node[b] (sd) at (-5,0) {microSD\\boot / root FS};
+\node[b] (pci) at (0,0) {Exposed PCIe x1\\HAT / NVMe};
+\node[b] (io) at (5,0) {GPIO / USB / LAN\\MIPI interfaces};
+\node[b,fill=lightgreen,text width=60mm] (pwr) at (0,-2) {USB-C input + power management\\cooling and rail supervision};
+\draw[line] (mem)--(cpu);\draw[line] (cpu)--node[above,font=\scriptsize]{internal PCIe}(rp);\draw[line](cpu.south west)--(sd.north);\draw[line](cpu)--(pci);\draw[line](rp)--(io);\draw[->,navy,dashed](pwr.north west)--(sd.south);\draw[->,navy,dashed](pwr.north east)--(io.south);
+\end{tikzpicture}\caption{Original functional architecture of Pi 5. Grouping is conceptual: this is not the manufacturer's circuit schematic or an exhaustive bus map.}\end{figure}
+
+The Zero 2 W instead integrates the BCM2710A1 die and 512 MB LPDDR2 into the RP3A0 system-in-package. Four Cortex-A53 cores at 1 GHz run Linux, but memory capacity, storage traffic and the single USB OTG data connection constrain gateway workloads. Its VideoCore IV GPU is not a substitute for a dedicated neural accelerator. Choose a headless service rather than a heavy desktop for sustained acquisition. Pi 4 uses the BCM2711 with Cortex-A72 cores and a different I/O topology; compatible headers do not imply identical peripheral register mappings.
+\subsection{Physical ports and expansion budget}
+\begin{table}[H]\centering\small
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.21\textwidth}XXX}\toprule Resource & Pi 5 & Pi 4 Model B & Zero 2 W\\\midrule
+CPU / RAM & A76, LPDDR4X options & A72, LPDDR4 options & A53, 512 MB LPDDR2\\
+Power input & USB-C; 5 A class supply recommended for full load & USB-C, 5 V/3 A class & Separate micro-USB power\\
+USB host & 2 USB 3 + 2 USB 2 & 2 USB 3 + 2 USB 2 & 1 micro-USB OTG data port\\
+Network & Gigabit Ethernet; dual-band WLAN & Gigabit Ethernet; dual-band WLAN & 2.4 GHz WLAN; no native Ethernet\\
+Video & Two micro-HDMI & Two micro-HDMI & One mini-HDMI\\
+Camera/display & Two interchangeable CAM/DISP FFCs & Separate CSI and DSI & Mini CSI camera; no DSI\\
+Storage & microSD, USB, exposed PCIe with adapter & microSD or USB & microSD or suitable USB OTG storage\\
+Expansion & 40-pin header; PCIe 2.0 x1; fan/RTC connections & 40-pin header & 40-pin footprint, usually unpopulated on non-header version\\\bottomrule
+\end{tabularx}\par
+\caption{Engineering comparison of physical resources. Check the exact board revision and accessory documentation before connection.}\end{table}
+A Pi 5 industrial gateway may need a touch display, AI accelerator, SSD, USB modem, network adapter and sensor interfaces at once. These devices compete for bandwidth, power and physical clearance. In a single-PCIe design, assign the exposed link to the AI HAT and use a USB SSD, or choose a supported multi-device adapter and explicitly verify its driver, power and mechanical compatibility. A Zero 2 W with both an Ethernet adapter and USB storage generally needs a suitable powered USB hub. Do not assume that a passive adapter provides additional power.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw=navy,rounded corners,align=center,fill=lightblue,minimum height=9mm}]
+\draw[navy,thick,rounded corners,fill=lightgreen!40] (0,0) rectangle (9,5);
+\node[b,minimum width=7cm] at (4.5,4.65){40-pin expansion header};
+\node[b] at (3,2.9){BCM2712};\node[b] at (5.1,2.9){RAM};\node[b] at (7,2.9){RP1};
+\node[b] at (.9,1.8){PCIe};\node[b] at (2.2,.35){USB-C};\node[b] at (4.6,.35){HDMI x2};\node[b] at (7.1,.35){CAM/DISP};\node[b,minimum height=16mm] at (8.2,1.65){USB/LAN};
+\node[align=left,text width=5.5cm,anchor=west] at (9.3,3.7){Pi 5: plan cable exit, cooling, stacking height and access to the power button.};
+\node[align=left,text width=5.5cm,anchor=west] at (9.3,1.8){Zero 2 W: mini-HDMI and micro-USB require different cables; its camera connector is not a DSI display output.};
+\end{tikzpicture}\caption{Functional identification of Pi 5 connectors, drawn for instruction; positions and scale are approximate. Consult the linked board photographs for the actual orientation.}\end{figure}
+\subsection{The 40-pin header: physical position versus logical identifier}
+Read pin 1 on the actual PCB before orienting a cable. With the correct orientation, the odd and even rows below describe the standard Raspberry Pi header. BCM numbering denotes the logical GPIO used by libraries; on Pi 5 the underlying controller is RP1. Linux GPIO chip and line identifiers must be resolved from the running system rather than hard-coded across boards. GPIO alternate functions depend on pinmux and device-tree settings.
+\begin{table}[H]\centering\small
+\begin{tabular}{r l r l}\toprule Odd physical & Signal & Even physical & Signal\\\midrule
+1 & 3V3 & 2 & 5V\\3 & GPIO2 / SDA1 & 4 & 5V\\5 & GPIO3 / SCL1 & 6 & GND\\7 & GPIO4 & 8 & GPIO14 / TX\\9 & GND & 10 & GPIO15 / RX\\11 & GPIO17 & 12 & GPIO18\\13 & GPIO27 & 14 & GND\\15 & GPIO22 & 16 & GPIO23\\17 & 3V3 & 18 & GPIO24\\19 & GPIO10 / MOSI & 20 & GND\\21 & GPIO9 / MISO & 22 & GPIO25\\23 & GPIO11 / SCLK & 24 & GPIO8 / CE0\\25 & GND & 26 & GPIO7 / CE1\\27 & GPIO0 / ID\_SD & 28 & GPIO1 / ID\_SC\\29 & GPIO5 & 30 & GND\\31 & GPIO6 & 32 & GPIO12\\33 & GPIO13 & 34 & GND\\35 & GPIO19 & 36 & GPIO16\\37 & GPIO26 & 38 & GPIO20\\39 & GND & 40 & GPIO21\\\bottomrule
+\end{tabular}\caption{Standard 40-position header. Alternate functions shown are common lab assignments, not all functions. Reserve pins 27/28 for HAT identification.}\end{table}
+\begin{warningbox}{Electrical restrictions}
+The GPIO signal domain is 3.3 V; it is not 5 V tolerant. The 5 V power pins are not programmable GPIO. GPIO drive strength is not a current limiter, nor a guarantee of a safe aggregate load. Never attach a relay, motor, high-current LED or 24 V industrial signal directly. Use a transistor/driver, appropriate protection and an external supply. Connect grounds for non-isolated interfaces; design the ground/reference strategy before connecting separate supplies.
+\end{warningbox}
+\subsection{Peripheral wiring and limits}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.19\textwidth}p{.30\textwidth}X}\toprule Interface & Recommended starting allocation & Board-level constraints\\\midrule
+I2C & Pins 3/5, 3V3 and GND & Existing board pull-ups; add only after estimating total resistance and capacitance.\\
+SPI & Pins 19/21/23, CE0 pin 24 & Check each slave's voltage, mode and CS; isolate shared MISO if it fails to tristate.\\
+UART & Pins 8/10, ground & 3.3 V TTL, not RS-232. Pi 5 debug UART is a separate connector; resolve device mapping.\\
+ADC/DAC & External converter on SPI or I2C & Header has no general-purpose native ADC or DAC. PWM plus filter is not a precision DAC.\\
+CAN/RS-485 & External controller/transceiver or USB adapter & Configure driver, termination and reference; GPIO is not the differential bus.\\
+PWM & Supported pinmux and driver or external PWM chip & Userspace timing is not deterministic; measure jitter.\\\bottomrule\end{tabularx}\par
+
+For a BME688 breakout configured for I2C, first check whether it contains a regulator, level translators and pull-ups. Use 3.3 V signals even if the breakout accepts 5 V supply. If a board's 1.8 k$\Omega$ pull-ups are combined with 4.7 k$\Omega$ breakout pull-ups, the equivalent is 1.30 k$\Omega$. At 3.3 V the ideal low-state current is about 2.54 mA; the slave must meet its low-level output specification at that load. For a 100 pF bus, $t_r\approx0.8473RC=110$ ns. Verify both current and rise time, not just detection by Linux.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=28mm,text width=37mm}]
+\node[b](pi) at (0,0){Pi header\\physical 1, 3, 5, 6};\node[b](s) at (10,0){BME688\\3.3 V breakout};
+\foreach \y/\label/\c in {.95/3V3/teal,.3/SDA/navy,-.3/SCL/navy,-.95/GND/black}{\draw[thick,\c] ([yshift=\y cm]pi.east)--node[above,font=\scriptsize]{\label}([yshift=\y cm]s.west);}
+\end{tikzpicture}\caption{Electrical connection for an I2C lab. Verify CSB/SDO strapping and the breakout pin names. Existing pull-ups are not shown.}\end{figure}
+\subsection{Power delivery, cooling and gateway sizing}
+Use a suitable 5.1 V/5 A USB-C supply for a fully loaded Pi 5. When a 5 A-capable supply is detected, the supported downstream USB current budget increases; a 3 A source can restrict it to 600 mA rather than 1.6 A. The sum is a downstream limit, not an entitlement for every device. Do not bypass firmware power restrictions without a verified supply and cable. Record peripheral start-up peaks (especially SSDs and cellular radios), not only steady state. For a 3 A load and 0.12 $\Omega$ combined cable/contact resistance, voltage loss is 0.36 V and dissipation is 1.08 W. Reducing resistance is often more valuable than changing software.
+
+An illustrative Pi 5 gateway load of 9 W compute + 3 W display + 4 W accelerator + 3 W USB SSD totals 19 W. With a 25\% planning margin it needs 23.75 W. These are assumed budgeting values, not measured board ratings. Verify actual peak current and whether each load is within its connector-specific budget. An external powered hub can move USB peripheral current away from the Pi supply; prevent unintended backfeeding. For a Zero 2 W headless gateway, use the official 5 V micro-USB power recommendation and do not connect power to the data port by mistake.
+
+The SoC dynamically manages frequency as temperature and workload change. An enclosed Pi 5 running continuous inference should be assessed with an appropriate cooler, unobstructed airflow and temperature logging. Add space for ribbon cables so they do not block fans or stress connectors. A CPU benchmark that reports only one cold-run result hides thermal throttling.
+\begin{lstlisting}[language=bash,caption={Read-only hardware inventory and thermal checks on the actual Raspberry Pi. Output depends on installed packages.}]
+tr -d '\000' < /proc/device-tree/model; echo
+lscpu
+free -h
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
+lsusb -t
+lspci -nn                   # if pciutils is installed
+vcgencmd measure_temp
+vcgencmd get_throttled
+pinout                      # GPIO Zero utility, if installed
+pinctrl get 2,3             # inspect pinmux, if available
+ls -l /dev/serial* /dev/i2c* /dev/spidev* 2>/dev/null
+ip -br link
+\end{lstlisting}
+The commands inventory the actual hardware and drivers. Decode throttling flags using the firmware documentation; a historical flag can persist even when the immediate condition clears. Do not interpret an absent device as proof that the hardware is faulty: first enable the supported interface and inspect kernel messages.
+\subsection{Edge AI and human-machine interface hardware}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.25\textwidth}p{.27\textwidth}X}\toprule Accessory & Compute / interface & Integration implications\\\midrule
+AI HAT+ 13 TOPS & Hailo-8L, PCIe & Compatible compiled neural networks; not a general CPU replacement.\\
+AI HAT+ 26 TOPS & Hailo-8, PCIe & Higher nominal inference capacity; confirm model support and thermal design.\\
+AI HAT+ 2 & Hailo-10H, 40 TOPS INT4, 8 GB on-board memory & Different supported workloads and runtime; do not compare TOPS across precisions as identical.\\
+Touch Display 2 & DSI + supplied power connection & Pi 5 and Pi 4 require the appropriate ribbon. Zero 2 W has no DSI.\\
+NVMe SSD & PCIe adapter on Pi 5 & Competes with an AI HAT for the exposed link.\\\bottomrule\end{tabularx}\par
+
+Power off and unplug before attaching ribbons. Check contact orientation against the official accessory installation drawing, close latches and use standoffs. For a touch HMI, verify display orientation, touchscreen coordinates and available power before launching the GUI. A gateway with separate headless acquisition and UI processes is more robust than a design that stops logging whenever the GUI exits. Use CPU and memory telemetry before and during inference; Hailo accelerates supported graphs, while capture, decoding and application code still use host resources.
+\begin{labbox}{HW-RPI: physical gateway qualification}
+\begin{enumerate}
+\item Identify board model, memory size, revision, PSU rating, cooler and storage. Photograph both board faces and label the actual connectors using the manufacturer drawing.
+\item Without power, map every accessory to a physical connector. Record cable type, GPIO ownership, pull-up resistors, supply voltage and expected peak current. Reject overlapping pin assignments or unsupported PCIe combinations.
+\item Boot with the board alone; inventory the system using the commands above. Add storage, sensors, display and accelerator individually, powering down between physical changes. Save a new inventory after each change.
+\item Verify I2C or SPI identification with a known device. Scope the 3.3 V supply and the interface; compare measured logic levels and rise times with the component datasheet. Never apply 5 V logic.
+\item Run the intended workload for a defined interval. Record temperatures, throttle flags, memory pressure, dropped samples and power draw. Repeat without the display or accelerator to isolate a bottleneck.
+\item Produce an actual wiring photograph, connector table, supply budget and raw logs. The experiment has not passed until measured evidence supports your specified limits.
+\end{enumerate}
+\end{labbox}
+\textbf{Primary hardware references and board photographs.} Raspberry Pi hardware and pin interfaces: \url{https://www.raspberrypi.com/documentation/computers/raspberry-pi.html}; SBC architecture: \url{https://www.raspberrypi.com/documentation/computers/sbcs.html}; RP1: \url{https://www.raspberrypi.com/documentation/computers/io-controllers.html}; Zero models: \url{https://www.raspberrypi.com/documentation/computers/zero.html}; AI HAT installation: \url{https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html}; power and initial setup: \url{https://www.raspberrypi.com/documentation/computers/getting-started.html}. Use these photographs and mechanical drawings for final cable orientation; drawings in this chapter are original instructional diagrams.
+
+\clearpage
+\input{pins/03_rpi.tex}

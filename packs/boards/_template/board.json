@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board-kit.schema.json",
+  "kit": 1,
+  "id": "example-sensor-node",
+  "name": "Example sensor node",
+  "vendor": "Embedded IA course",
+  "revision": "A",
+  "type": "custom",
+  "mcu": "esp32s3",
+  "description": "An example custom PCB around an ESP32-S3-WROOM-1: a user LED, a button, a BMI270 on I2C and two headers. Copy this folder to start your own kit.",
+  "dimensions": { "width": 50, "height": 30 },
+  "license": "CC-BY-4.0",
+  "authors": ["Embedded IA course"],
+  "headers": [
+    { "id": "J1", "rows": 1, "pitch_mm": 2.54, "side": "top", "position": { "x": 13.57, "y": 2.54 } },
+    { "id": "J2", "rows": 1, "pitch_mm": 2.54, "side": "bottom", "position": { "x": 16.11, "y": 27.46 } }
+  ],
+  "onboard": [
+    { "kind": "led", "label": "LED1", "pin": "GPIO5", "active": "high", "color": "green" },
+    { "kind": "button", "label": "SW1", "pin": "GPIO4", "pull": "up", "active": "low" },
+    { "kind": "console", "peripheral": "UART0", "tx": "GPIO43", "rx": "GPIO44", "via": "usb-uart" },
+    { "kind": "sensor", "name": "BMI270", "bus": "i2c", "pins": ["GPIO8", "GPIO9"], "address": "0x68" }
+  ],
+  "images": { "top": { "file": "images/top.svg", "license": "CC-BY-4.0" } },
+  "documents": [
+    {
+      "title": "ESP32-S3 Series Datasheet",
+      "kind": "datasheet",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+      "license": "© Espressif Systems. Link only.",
+      "redistributable": false
+    }
+  ],
+  "toolchains": [
+    { "kind": "pio-arduino", "board": "esp32-s3-devkitc-1" },
+    { "kind": "esp-idf", "target": "esp32s3" }
+  ],
+  "emulator": {
+    "engine": "qemu-esp32s3",
+    "console": "UART0",
+    "peripherals": { "uart0": "ok", "gpio": "ok" }
+  }
+}

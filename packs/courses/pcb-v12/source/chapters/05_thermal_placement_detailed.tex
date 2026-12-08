@@ -1,0 +1,26 @@
+% Source Figure 4 and expanded discussion from PDF pp. 31-35.
+\subsection{Visual placement comparison: thermal and electrical constraints}\label{sec:thermal-placement-visual}
+The source's side-by-side converter example illustrates why merely clustering all power-stage parts can produce intense overlapping heat regions. The alternative arrangement seeks more useful copper spreading and thermal separation while keeping the high-frequency switching path compact. The images are design illustrations rather than a guarantee of particular temperatures.
+\handbookfigure[0.82\textwidth]{assets/thermal_source/fig04_poor_placement.jpg}{Placement with concentrated heat sources and challenging hot spots (source Fig.\ 4, p.\ 35, left detail). \label{fig:thermal-placement-poor}}
+\handbookfigure[0.82\textwidth]{assets/thermal_source/fig04_improved_placement.jpg}{Improved distribution of thermal sources with attention to high-$di/dt$ loops and cooling air (source Fig.\ 4, p.\ 35, right detail). \label{fig:thermal-placement-better}}
+
+\subsection{Compute an initial self- and mutual-heating estimate}\label{sec:thermal-coupling-example}
+For two interacting power components, the first-order relation in Eq.~\ref{eq:thermal-coupling} becomes
+\begin{equation}\label{eq:thermal-coupling-matrix}
+\begin{bmatrix}\Delta T_1\\\Delta T_2\end{bmatrix}=
+\begin{bmatrix}R_{\theta,11}&R_{\theta,12}\\R_{\theta,21}&R_{\theta,22}\end{bmatrix}
+\begin{bmatrix}P_1\\P_2\end{bmatrix}.
+\end{equation}
+Using the source's illustrative $R_{\theta,11}=30$, $R_{\theta,22}=35$, $R_{\theta,12}=R_{\theta,21}=8\,^\circ$C/W and powers $P_1=2$\,W, $P_2=1$\,W gives $\Delta T_1=68\,^\circ$C and $\Delta T_2=51\,^\circ$C. Without the neighbor, component 1 would have a modeled rise of 60\,$^\circ$C; its neighbor contributes another 8\,$^\circ$C. These resistances must be identified from suitable simulation or controlled heating experiments; distance alone cannot supply them.
+
+\subsection{Airflow, sensors and thermal isolation slots}
+\begin{itemize}
+\item \textbf{Upstream heating:} a hot component can raise the local inlet-air temperature for a downstream component. Evaluate actual air direction and enclosure restrictions.
+\item \textbf{Sensor bias:} a temperature sensor intended to monitor ambient air should not predominantly measure conducted PCB heat from a power stage. Document its physical measurement target.
+\item \textbf{Precision circuits:} oscillators, references and current-sense amplifiers may drift with temperature; check thermal gradients as well as noise coupling.
+\item \textbf{Thermal slots:} can reduce conduction between regions, but also cut return planes, increase loop inductance and affect PCB stiffness and creepage. Introduce only after electrical and mechanical review.
+\item \textbf{Inductor tradeoff:} moving magnetics for cooling can worsen switching-loop parasitics. Place loop-critical nodes first, then optimize thermal spacing within that constraint.
+\end{itemize}
+\begin{labtask}
+Annotate the power-stage layout with the hottest predicted components, inlet/outlet air direction, cold-sensitive analog regions and a representative ambient sensor location. Justify the placements \emph{without inventing a universal fixed clearance}. Then measure the hottest components at maximum specified operating conditions.
+\end{labtask}

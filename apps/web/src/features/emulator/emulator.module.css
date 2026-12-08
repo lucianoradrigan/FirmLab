@@ -1,0 +1,240 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+.notice {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--warn) 8%, var(--surface));
+}
+.notice p,
+.notice ul {
+  margin: 0;
+}
+.notice code {
+  font: 0.92em var(--font-mono);
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+}
+
+/* ------------------------------------------------------------------ editor */
+.editor {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+.editorLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: 600 12.5px var(--font-mono);
+  color: var(--muted);
+}
+.badge {
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+  color: var(--ink);
+}
+.code {
+  inline-size: 100%;
+  min-block-size: 16em;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: 13px/1.5 var(--font-mono);
+  tab-size: 4;
+  resize: vertical;
+  white-space: pre;
+  overflow: auto;
+}
+.code:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ actions */
+.primary {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--surface));
+}
+.download {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding-inline: 4px;
+  font: 600 12.5px var(--font-mono);
+  color: var(--ink);
+}
+.phase {
+  margin: 0;
+  padding: 8px 12px;
+  border-inline-start: 4px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.phase[data-phase="running"] {
+  border-inline-start-color: var(--ok);
+}
+.phase[data-phase="build-failed"],
+.phase[data-phase="failed"] {
+  border-inline-start-color: var(--danger);
+}
+.phase[data-phase="stopped"] {
+  border-inline-start-color: var(--warn);
+}
+
+/* ------------------------------------------------------------------ build report */
+.report {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.diagnostics {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diagnostics li {
+  padding: 6px 10px;
+  border-inline-start: 3px solid var(--danger);
+  background: color-mix(in oklab, var(--danger) 6%, var(--surface));
+  border-radius: var(--radius-s);
+}
+.diagnostics li[data-severity="warning"] {
+  border-inline-start-color: var(--warn);
+  background: color-mix(in oklab, var(--warn) 6%, var(--surface));
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 1em var(--font-mono);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.severity {
+  color: var(--muted);
+}
+.log summary,
+.peripherals summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.log pre {
+  max-block-size: 18em;
+  margin: 6px 0 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: var(--radius-s);
+  background: var(--term-bg);
+  color: var(--term-ink);
+  font: 12px/1.45 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ pins */
+.pins {
+  display: grid;
+  gap: 6px;
+}
+.subhead {
+  margin: 0;
+  font-size: 0.95em;
+}
+.pins ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pins li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pinName {
+  font-weight: 600;
+}
+/* A lamp: the pin's colour (--lamp, data) lit by its value (--lit, 0..1). */
+.lamp {
+  --lamp: var(--danger);
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--lamp) calc(var(--lit, 0) * 100%), var(--surface));
+  box-shadow: 0 0 calc(var(--lit, 0) * 10px) color-mix(in oklab, var(--lamp) 70%, transparent);
+}
+.peripherals ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92em;
+}
+.peripherals li[data-support="missing"] {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ mode switch */
+.mode {
+  display: grid;
+  gap: 4px;
+}
+.modeHint {
+  margin: 0;
+  font-size: 0.92em;
+  color: var(--muted);
+}
+
+/* How fast simulated time runs (avr8js): ×1.0 is real time; slower is marked. */
+.speed {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.speed[data-slow] {
+  color: var(--warn);
+}
+
+/* A voltage from the board's side (a potentiometer on an analog input). */
+.analog {
+  display: grid;
+  gap: 4px;
+  max-inline-size: 28rem;
+}
+
+.analog input {
+  inline-size: 100%;
+  accent-color: var(--focus-ring);
+}

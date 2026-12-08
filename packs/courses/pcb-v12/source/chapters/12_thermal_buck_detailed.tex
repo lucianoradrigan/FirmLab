@@ -1,0 +1,39 @@
+% Source Fig 5, Chapter 10, pp. 44-49: extended worked example.
+\subsection{Visual four-layer buck-converter thermal layout}\label{sec:thermal-buck-visual}
+Figure~\ref{fig:thermal-source-buck-main} identifies the illustrative 24\,V to 12\,V converter's principal MOSFET, inductor, capacitor and copper-spreading regions. It also illustrates why switch-node copper area cannot be increased indiscriminately to improve cooling. Figure~\ref{fig:thermal-source-buck-stackup} depicts the intended thermal-via connections and four-layer stackup. All temperature callouts in the imported diagrams are illustrative, not test results for the existing Handbook project.
+\handbookfigure[0.98\textwidth]{assets/thermal_source/fig05_buck_board.jpg}{Illustrative 120\,W synchronous buck PCB with temperature/heat-flow annotations, adapted unchanged from the source image (Fig.\ 5, p.\ 49, upper detail). \label{fig:thermal-source-buck-main}}
+\handbookfigure[0.98\textwidth]{assets/thermal_source/fig05_buck_stackup.jpg}{Illustrative layer stackup, thermal via paths and measurement references, from source Fig.\ 5 (p.\ 49, lower detail). \label{fig:thermal-source-buck-stackup}}
+
+\subsection{Design the thermal interfaces before trusting a temperature result}\label{sec:thermal-buck-sensitivity}
+From the preceding illustrative 120\,W case, the four-layer stackup is 1.6\,mm with nominal 2\,oz outer and 1\,oz inner copper. The initial high-side MOSFET design requirement is 41.7\,$^\circ$C/W, while its low-side counterpart is 62.5\,$^\circ$C/W. Candidate construction choices include direct-pad copper, properly connected internal planes, bottom spreading copper and an appropriate via array. The thermal pad \emph{electrical net} and assembly method constrain these choices.
+
+For a 3$\times$3 array with the illustrative 174\,$^\circ$C/W barrel-only single via value, the ideal via-barrel-only result is $174/9=19.3\,^\circ$C/W. This is neither a 19.3\,$^\circ$C/W device-to-ambient value nor a promise that adding vias will lower the complete resistance by 19.3\,$^\circ$C/W. The source also discusses a candidate copper-spreading region around 20$\times$25\,mm near an electrically suitable MOSFET pad; this is a starting layout size to validate, \emph{not} a universally recommended footprint.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{0.9\textwidth}{X r r}
+\toprule
+\textbf{Illustrative operating case} & \textbf{Estimated $T_J$} & \textbf{Margin to 125$^\circ$C} \\
+\midrule
+$T_A=50^\circ$C; $P_{HS}=1.8$\,W; $R_{\theta JA}=35\,^\circ$C/W & 113.0$^\circ$C & 12.0$^\circ$C \\
+$T_A=50^\circ$C; $P_{HS}=2.1$\,W; same effective $R_{\theta JA}$ & 123.5$^\circ$C & 1.5$^\circ$C \\
+\bottomrule
+\end{tabularx}
+\caption{Effect of assumed power loss on modeled high-side junction temperature. These are illustrative predictions, not measurements.}
+\label{tab:thermal-buck-sensitivity}
+\end{table}
+This small sensitivity comparison motivates thermal-electrical iteration: higher junction temperature changes resistance and switching behavior, so the original loss estimate may no longer hold.
+
+\subsection{A repeatable thermal-electrical design loop}\label{sec:thermal-buck-design-loop}
+\begin{enumerate}
+\item Calculate semiconductor, magnetic, interconnect and auxiliary losses at worst-case electrical conditions.
+\item Define local ambient, junction/case/board limits and uncertainty margin.
+\item Choose electrically correct package pads, stackup, vias and cooling boundary conditions.
+\item Lay out the critical hot and feedback loops before expanding thermal copper.
+\item Predict local temperatures using appropriate material properties, assembly contacts and convection assumptions.
+\item Re-evaluate losses at the predicted device temperatures, and repeat until consistent.
+\item Fabricate, measure and calibrate the model with the intended enclosure installed.
+\end{enumerate}
+\begin{labtask}
+Use this extension as a \emph{separate advanced comparison} to the original two-layer Project 2. Produce a table comparing candidate two- and four-layer versions: heat-source power, electrical pad net, top/inner/bottom spreading area, via treatment, thermal-model prediction and measurement plan. Do not replace the original Project 2 deliverables.
+\end{labtask}

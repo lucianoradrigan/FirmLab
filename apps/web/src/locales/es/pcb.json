@@ -1,0 +1,431 @@
+{
+  "home": {
+    "kicker": "PCB · KiCad 10",
+    "title": "Diseño de PCB en la práctica",
+    "intro": "Los tutoriales guiados de KiCad del handbook de PCB como laboratorios que vas marcando, sus calculadoras, un proyecto de referencia para abrir, la revisión ERC/DRC de tu propio proyecto y una búsqueda guiada desde el nombre de una pieza hasta KiCad.",
+    "hub": {
+      "calculators": {
+        "title": "Calculadoras",
+        "text": "Ancho de pista, pull-ups de I²C, reflexiones, polarización RS-485, asentamiento del ADC, cargador y LDO: las fórmulas del handbook, en vivo."
+      },
+      "reference": {
+        "title": "Proyecto de referencia",
+        "text": "Un shield de 2 capas para la DevKitC-1, en KiCad 10: esquemático, las dos caras de cobre y la placa en 3D."
+      },
+      "check": {
+        "title": "Revisa tu proyecto",
+        "text": "Sube tu proyecto KiCad en un ZIP: KiCad 10 corre el ERC y el DRC y el informe vuelve explicado."
+      },
+      "parts": {
+        "title": "De la pieza a KiCad",
+        "text": "Busca una pieza, lee su datasheet, elige y audita su símbolo y su footprint, agrégalos a tu proyecto y míralo en 3D."
+      }
+    }
+  },
+  "kind": {
+    "tutorial": "Tutorial",
+    "laboratory": "Laboratorio",
+    "challenge": "Desafío"
+  },
+  "tutorial": {
+    "progress": "{{done}} de {{total}} marcados",
+    "inTheory": "Leerlo en la teoría",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "calc": {
+    "title": "Calculadoras",
+    "intro": "Presupuestos de primer orden del handbook de PCB, portados desde su Python y probados con los mismos casos. Explican la física; no reemplazan datasheets, solvers de campo ni una evaluación térmica IPC-2152.",
+    "verdict": "Resultado",
+    "invalid": "Escribe un número válido en cada campo.",
+    "handbook": "Dónde lo deduce el handbook",
+    "trace": {
+      "title": "Ancho de pista por caída de tensión",
+      "intro": "El ancho que mantiene dentro del presupuesto la caída de un tramo de cobre, a la temperatura del cobre.",
+      "fields": {
+        "current": "Corriente",
+        "length": "Largo",
+        "copper": "Espesor de cobre",
+        "drop": "Caída admitida",
+        "temp": "Temperatura del cobre"
+      },
+      "results": {
+        "width": "Ancho mínimo",
+        "resistance": "Resistencia",
+        "loss": "Pérdida"
+      }
+    },
+    "i2c": {
+      "title": "Ventana de pull-up de I²C",
+      "intro": "La corriente que puede hundir el pin fija el pull-up mínimo; el tiempo de subida y la capacidad del bus, el máximo.",
+      "fields": {
+        "vdd": "VDD",
+        "vol": "VOL máx.",
+        "iol": "IOL",
+        "tr": "Subida máx.",
+        "cbus": "Capacidad del bus",
+        "rp": "Rp elegida"
+      },
+      "results": {
+        "rmin": "Rp mín.",
+        "rmax": "Rp máx.",
+        "rise": "Subida con Rp"
+      },
+      "ok": "existe un pull-up",
+      "fail": "ningún pull-up sirve: baja la capacidad o la velocidad"
+    },
+    "reflection": {
+      "title": "Reflexión en una línea",
+      "intro": "Cuánto de un escalón devuelve una carga desadaptada.",
+      "fields": {
+        "zl": "Impedancia de carga",
+        "z0": "Impedancia de la línea"
+      },
+      "results": {
+        "gamma": "Γ",
+        "rl": "Pérdida de retorno"
+      }
+    },
+    "rs485": {
+      "title": "Polarización fail-safe de RS-485",
+      "intro": "La tensión diferencial en reposo que dejan las resistencias de polarización sobre la terminación.",
+      "fields": {
+        "vcc": "VCC",
+        "rup": "Pull-up",
+        "rdown": "Pull-down",
+        "rdiff": "Terminación vista"
+      },
+      "results": {
+        "idle": "Diferencial en reposo"
+      },
+      "ok": "al menos 200 mV: los receptores leen el reposo como un estado definido",
+      "fail": "menos de 200 mV: un bus en reposo puede leerse como ruido"
+    },
+    "adc": {
+      "title": "Asentamiento del ADC y filtro antialiasing",
+      "intro": "El tiempo para asentar dentro de medio LSB a través de la resistencia de la fuente, y el corte del RC de entrada.",
+      "fields": {
+        "r": "Resistencia de la fuente",
+        "c": "Condensador de muestreo",
+        "bits": "Resolución",
+        "rf": "R del filtro",
+        "cf": "C del filtro"
+      },
+      "results": {
+        "settle": "Tiempo de asentamiento",
+        "cutoff": "Corte del filtro"
+      }
+    },
+    "power": {
+      "title": "Cargador MCP73831 y LDO",
+      "intro": "La corriente de carga programada y el calor que disipa el LDO.",
+      "fields": {
+        "rprog": "RPROG",
+        "vin": "Entrada del LDO",
+        "vout": "Salida del LDO",
+        "load": "Corriente de carga"
+      },
+      "results": {
+        "charge": "Corriente de carga",
+        "ldo": "Pérdida del LDO"
+      }
+    },
+    "all": "Todas las calculadoras",
+    "breadcrumbs": "Ruta de navegación",
+    "others": "Otras calculadoras"
+  },
+  "stage": {
+    "fallback": "Las vistas 2D de arriba siguen funcionando."
+  },
+  "report": {
+    "erc": "ERC (esquemático)",
+    "drc": "DRC (placa)",
+    "skipped": {
+      "erc": "El proyecto no tiene esquemático: no se corrió el ERC.",
+      "drc": "El proyecto no tiene placa: no se corrió el DRC."
+    },
+    "clean": "Sin errores ni avisos",
+    "errors_one": "{{count}} error",
+    "errors_many": "{{count}} errores",
+    "errors_other": "{{count}} errores",
+    "warnings_one": "{{count}} aviso",
+    "warnings_many": "{{count}} avisos",
+    "warnings_other": "{{count}} avisos",
+    "parity": "con paridad del esquemático",
+    "severity": {
+      "error": "Error",
+      "warning": "Aviso"
+    },
+    "readMore": "En el handbook"
+  },
+  "violations": {
+    "clearance": "Dos elementos de cobre de redes distintas están más cerca de lo que permiten las reglas de la placa: pueden quedar en corto al fabricar o arquear en uso.",
+    "unconnected_items": "Una conexión de la netlist todavía no tiene cobre: falta una pista, una zona o una vía.",
+    "shorting_items": "El cobre une dos redes distintas: un cortocircuito en la placa real.",
+    "tracks_crossing": "Dos pistas de redes distintas se cruzan en la misma capa.",
+    "courtyards_overlap": "Los courtyards de dos footprints se superponen: las piezas pueden no caber o no poder montarse.",
+    "solder_mask_bridge": "Una abertura de la máscara deja expuesto cobre de dos redes juntas: el estaño puede unirlas.",
+    "silk_over_copper": "La serigrafía pasa sobre cobre expuesto: se recortará o manchará los pads.",
+    "copper_edge_clearance": "Hay cobre demasiado cerca del borde de la placa para el fresado y el despanelado.",
+    "net_conflict": "La placa y el esquemático no coinciden en la red de un pad: actualiza el PCB desde el esquemático (F8).",
+    "missing_footprint": "Un símbolo del esquemático no tiene footprint en la placa.",
+    "lib_footprint_issues": "La librería de un footprint no está en las tablas del proyecto: el proyecto no es portable.",
+    "lib_symbol_issues": "La librería de un símbolo no está en las tablas del proyecto: el proyecto no es portable.",
+    "pin_not_connected": "Un pin quedó al aire sin marca de no conexión.",
+    "power_pin_not_driven": "Una entrada de alimentación no tiene quién la alimente: agrega la fuente o un PWR_FLAG donde entra la energía a la placa.",
+    "label_dangling": "Una etiqueta no está unida a ningún cable ni pin.",
+    "pin_to_pin": "Se conectaron dos pines cuyos tipos no deberían unirse (por ejemplo, dos salidas)."
+  },
+  "api": {
+    "checking": "Buscando el API…",
+    "offline": "Esto necesita el API de {{brand}} (KiCad 10 en el servidor), y no responde.",
+    "retry": "Reintentar",
+    "online": "API lista · KiCad {{kicad}}"
+  },
+  "reference": {
+    "title": "Proyecto de referencia: shield para la DevKitC-1",
+    "intro": "Una placa portadora de 2 capas para la ESP32-S3-DevKitC-1, generada con las propias librerías de KiCad 10: un LED con su resistencia (GPIO5), un pulsador con pull-up (GPIO4) y un conector Qwiic de I²C con pull-ups (GPIO8, GPIO9). Ábrelo en KiCad, o compáralo con la copia que esconde un error de DRC.",
+    "project": "Proyecto",
+    "projects": {
+      "devkitc-shield": {
+        "name": "Shield",
+        "text": "ERC y DRC limpios, con paridad del esquemático."
+      },
+      "devkitc-shield-drc-error": {
+        "name": "Shield con un error de DRC",
+        "text": "La misma placa, con un defecto conocido: un tramo de la pista SCL pasa a 0,1 mm de SDA, por debajo de los 0,2 mm de separación. Encuéntralo antes de leer el informe."
+      }
+    },
+    "view": "Vista",
+    "views": {
+      "schematic": "Esquemático",
+      "top": "Cobre superior",
+      "bottom": "Cobre inferior",
+      "3d": "3D"
+    },
+    "alt": {
+      "schematic": "Esquemático del shield para la DevKitC-1",
+      "top": "Cara superior del shield: cobre, máscara y serigrafía",
+      "bottom": "Cara inferior del shield, espejada: cobre y el bus de 3V3"
+    },
+    "alt3d": "El shield en 3D, con sus piezas",
+    "download": "Descargar el proyecto KiCad (.zip)",
+    "tryCheck": "Revisarlo con KiCad",
+    "otherBoard": "Tu placa activa es la {{board}}. Este proyecto de referencia es un shield para la ESP32-S3 DevKitC-1, el único por ahora; los pasos de diseño son los mismos para cualquier placa."
+  },
+  "check": {
+    "title": "Revisa tu proyecto KiCad",
+    "intro": "Comprime la carpeta del proyecto (.kicad_pro, .kicad_sch, .kicad_pcb y las librerías del proyecto). KiCad 10 corre su ERC y su DRC, con la verificación de paridad del esquemático, igual que en el editor. No se guarda nada en el servidor.",
+    "pick": "Proyecto (.zip)",
+    "limits": "Hasta 20 MB. Solo se leen archivos de KiCad y documentos.",
+    "sample": {
+      "devkitc-shield": "Probar con el shield de referencia",
+      "devkitc-shield-drc-error": "Probar con el shield con error"
+    },
+    "running": "KiCad está revisando el proyecto…",
+    "result": "{{project}} · KiCad {{kicad}} · {{seconds}} s",
+    "errors": {
+      "failed": "La revisión falló. Reintenta, o comprueba que el proyecto abra en KiCad 10.",
+      "not_zip": "Ese archivo no es un ZIP.",
+      "too_large": "El proyecto es demasiado grande (20 MB comprimido y 120 MB descomprimido como máximo).",
+      "too_many_files": "El ZIP tiene demasiados archivos.",
+      "unsafe_path": "El ZIP tiene rutas inseguras (absolutas, .. o enlaces).",
+      "no_project": "El ZIP no tiene ningún proyecto KiCad.",
+      "several_projects": "El ZIP tiene varios proyectos: envía uno por vez.",
+      "timeout": "KiCad tardó demasiado con este proyecto.",
+      "kicad_failed": "KiCad no pudo leer el proyecto."
+    }
+  },
+  "parts": {
+    "title": "De la pieza a KiCad",
+    "intro": "El método del handbook en seis pasos: busca la pieza, lee su datasheet, elige un símbolo y un footprint, audítalos, agrégalos a tu proyecto como librería del proyecto y revisa el modelo 3D. Las librerías oficiales de KiCad se buscan en local; SnapEDA solo se enlaza.",
+    "steps": "Pasos",
+    "step": {
+      "search": "Buscar",
+      "datasheet": "Datasheet",
+      "choose": "Símbolo y footprint",
+      "audit": "Auditar",
+      "add": "Añadir al proyecto",
+      "model": "Modelo 3D"
+    },
+    "back": "Atrás",
+    "next": "Siguiente",
+    "loading": "Cargando…",
+    "failed": "No funcionó. Reintenta.",
+    "newTab": "(se abre en otra pestaña)",
+    "model": {
+      "alt": "Modelo 3D de {{name}}"
+    },
+    "search": {
+      "placeholder": "BMI270, LED 0805, SOT-23-5…",
+      "label": "Nombre de la pieza, MPN o encapsulado",
+      "go": "Buscar",
+      "searching": "Buscando en las librerías de KiCad…",
+      "components": "Componentes del curso",
+      "symbols": "Símbolos de KiCad",
+      "noSymbols": "Las librerías oficiales de KiCad no tienen un símbolo para esto.",
+      "elsewhere": "¿No está? Busca en",
+      "hint": "Prueba con BMI270: KiCad tiene su encapsulado pero no su símbolo, que es justo el caso para el que está hecha esta guía."
+    },
+    "source": {
+      "pack": "pack del curso · datos del datasheet",
+      "kicad": "KiCad {{kicad}} · CC-BY-SA 4.0 + excepción de diseño"
+    },
+    "links": {
+      "snapeda": "SnapEDA"
+    },
+    "datasheet": {
+      "find": "Antes de elegir nada, encuentra esto en el datasheet:",
+      "what": {
+        "pinout": "Pinout",
+        "package": "Encapsulado",
+        "landPattern": "Huella recomendada",
+        "connection": "Conexión"
+      },
+      "pins_one": "Tabla de pines ({{count}} pin)",
+      "pins_many": "Tabla de pines ({{count}} pines)",
+      "pins_other": "Tabla de pines ({{count}} pines)",
+      "source": "Fuente: {{source}}.",
+      "open": "Abrir el datasheet",
+      "none": "Este símbolo no indica datasheet: busca el del fabricante.",
+      "generic": "Busca el pinout (y desde qué vista: superior o inferior), el plano del encapsulado y la huella recomendada, y anota la revisión que usaste."
+    },
+    "table": {
+      "pin": "Pin",
+      "name": "Nombre",
+      "role": "Función",
+      "datasheet": "Datasheet",
+      "symbol": "Símbolo",
+      "ok": "OK"
+    },
+    "choose": {
+      "symbol": "Símbolo",
+      "generated": "KiCad no tiene un símbolo {{mpn}}: este se genera desde la tabla de pines que acabas de revisar.",
+      "symbolAlt": "Símbolo de {{name}}",
+      "compare": "Comparado con {{related}}",
+      "same": "{{same}} de {{total}} pines coinciden en número y nombre.",
+      "compareTable": "Pines: datasheet y símbolo",
+      "footprint": "Footprint"
+    },
+    "audit": {
+      "alt": "Footprint {{name}}: cobre, pasta, máscara, serigrafía, fabricación y courtyard",
+      "table": "El footprint frente al datasheet",
+      "check": "Revisión",
+      "expected": "Datasheet",
+      "actual": "Footprint",
+      "rows": {
+        "pads": "Pads",
+        "pitch": "Paso",
+        "body": "Cuerpo (capa de fabricación)",
+        "pad1": "Pad 1",
+        "courtyard": "Courtyard",
+        "paste": "Pasta y máscara en cada pad"
+      },
+      "manual": "Después, revisa a ojo (handbook de PCB, capítulo 3)",
+      "items": {
+        "view": "El pinout del datasheet es vista superior, y la numeración del footprint lo respeta.",
+        "pad1": "El pad 1 está donde el encapsulado marca el pin 1.",
+        "silk": "La serigrafía marca el pin 1 y no pisa los pads.",
+        "paste": "Los tamaños de pad y de pasta coinciden con la huella recomendada.",
+        "clearance": "El courtyard deja espacio para montar y retrabajar."
+      }
+    },
+    "add": {
+      "intro": "La plataforma arma una librería del proyecto: el símbolo, el footprint y su modelo 3D, enlazados con ${KIPRJMOD} para que el proyecto funcione en cualquier computadora.",
+      "nickname": "Nombre de la librería",
+      "models": "el modelo 3D junto al footprint",
+      "download": "Descargar la librería (.zip)",
+      "done": "Descargada.",
+      "how": {
+        "copy": "Descomprímela en la carpeta del proyecto, junto al .kicad_pro.",
+        "merge": "Si el proyecto ya tiene sym-lib-table o fp-lib-table, agrega la línea nueva a cada una en lugar de reemplazarlas.",
+        "place": "Vuelve a abrir el proyecto y coloca el símbolo desde la librería «{{nickname}}»: su footprint ya está asignado."
+      }
+    }
+  },
+  "level": {
+    "basic": "Básico",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado"
+  },
+  "library": {
+    "title": "Biblioteca de tutoriales",
+    "intro_one": "{{count}} tutorial guiado de KiCad del handbook de PCB. Su texto sigue en inglés, como el handbook; marca cada paso a medida que lo haces en KiCad.",
+    "intro_many": "{{count}} tutoriales guiados de KiCad del handbook de PCB. Su texto sigue en inglés, como el handbook; marca cada paso a medida que lo haces en KiCad.",
+    "intro_other": "{{count}} tutoriales guiados de KiCad del handbook de PCB. Su texto sigue en inglés, como el handbook; marca cada paso a medida que lo haces en KiCad.",
+    "search": "Buscar",
+    "searchHint": "Título o sección, p. ej. Gerber o 9.12",
+    "group": "Tema",
+    "level": "Nivel",
+    "progress": "Avance",
+    "all": "Todos",
+    "time": "Tiempo",
+    "steps": "Pasos",
+    "minutes_one": "unos {{count}} min",
+    "minutes_many": "unos {{count}} min",
+    "minutes_other": "unos {{count}} min",
+    "shown_one": "{{count}} de {{total}} tutoriales",
+    "shown_many": "{{count}} de {{total}} tutoriales",
+    "shown_other": "{{count}} de {{total}} tutoriales",
+    "clear": "Quitar filtros",
+    "none": "Ningún tutorial coincide con estos filtros.",
+    "after": "Antes haz:",
+    "noPrereq": "No requiere otro tutorial antes.",
+    "video": "video",
+    "state": {
+      "new": "Sin empezar",
+      "started": "En curso",
+      "done": "Terminado"
+    },
+    "groups": {
+      "basics": {
+        "title": "Fundamentos",
+        "text": "Un primer esquemático y una placa con su stackup por escrito."
+      },
+      "libraries": {
+        "title": "Bibliotecas y footprints",
+        "text": "Símbolos y footprints que viajan entre proyectos y se comprueban contra la hoja de datos."
+      },
+      "power": {
+        "title": "Potencia",
+        "text": "Calor, carga de baterías y convertidores conmutados, con un layout en el que la física funcione."
+      },
+      "signal": {
+        "title": "Integridad de señal y RF",
+        "text": "Caminos de retorno, buses, terminaciones, pares USB y líneas de 50 Ω."
+      },
+      "verification": {
+        "title": "Verificación y fabricación",
+        "text": "Reglas que el DRC realmente comprueba y salidas con las que una fábrica puede construir."
+      },
+      "projects": {
+        "title": "Proyectos",
+        "text": "Labs de señal mixta y el desafío integrado que reúne todo lo anterior."
+      }
+    }
+  },
+  "stepper": {
+    "overview": "Antes de empezar",
+    "stepOf": "Paso {{n}} de {{total}}",
+    "reading": "Por qué funciona",
+    "check": "Revisa tu diseño",
+    "progress": "Avance en el tutorial",
+    "screen": "Pantalla {{n}} de {{total}}",
+    "links": "Abre a la par",
+    "reference": "Proyecto de referencia en KiCad:",
+    "kicadFiles": "Archivos de KiCad:",
+    "more": "Más detalle",
+    "markDone": "Marcar como hecho",
+    "done": "Hecho",
+    "nav": "Pasos del tutorial",
+    "nextTutorial": "Siguiente tutorial:",
+    "library": "Volver a la biblioteca"
+  },
+  "video": {
+    "caption": "Generado a partir de las exportaciones de KiCad de cada paso ({{seconds}} s, sin sonido). Subtítulos en inglés y español.",
+    "lang": {
+      "en": "Inglés",
+      "es": "Español"
+    }
+  }
+}

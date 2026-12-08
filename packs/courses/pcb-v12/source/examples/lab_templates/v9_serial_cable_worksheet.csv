@@ -1,0 +1,4 @@
+interface,bitrate_bps,cable_m,cable_cap_pF_per_m,other_cap_pF,logic_supply_V,rise_ns_calc,rise_ns_measured,pullup_ohm,termination_ohm,transceiver_mpn,frames_sent,frames_bad,notes
+I2C,400000,0,50,100,3.3,186,,2200,,,,,illustrative values only
+I2C,400000,6,50,100,3.3,,,invalid,,,,,replace link or reduce speed/reassess
+RS485,115200,100,,,,,,120,,0,0,not a validated cable-length guarantee

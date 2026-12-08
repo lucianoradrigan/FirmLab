@@ -1,0 +1,6 @@
+# Figures of the handbooks that are NOT redistributable (THIRD_PARTY_NOTICES.md): one extended
+# regular expression per line, matched against the path as the .tex writes it. The web theory
+# (make theory) shows a cited placeholder instead; the public PDF (make theory-pdf) a box
+# "Figure not included (license)", and its build fails if one of these files is still read.
+^assets/thermal_source/
+^assets/author_portrait\.

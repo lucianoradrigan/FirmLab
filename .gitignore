@@ -1,0 +1,22 @@
+# Insumos originales (ZIP, video) y su extracción: ver THIRD_PARTY_NOTICES.md
+/source/
+# Dependencias y salidas de build
+node_modules/
+dist/
+*.tsbuildinfo
+.pio/
+.venv/
+__pycache__/
+# Configuración local
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+.DS_Store
+# Descargas de `make bootstrap` (toolchains, emuladores, modelos)
+/.cache/
+# Firmware compilado de los spikes de emulación
+packs/emulators/*/spike/*.elf
+/.pnpm-store/
+# Estado del lanzador (embedded-ia): perfil, puertos
+/.embedded-ia/

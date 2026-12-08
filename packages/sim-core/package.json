@@ -1,0 +1,26 @@
+{
+  "name": "@embedded-ia/sim-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Contrato SimAdapter (simulación conductual y emulación por WebSocket) de Embedded IA",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./avr": "./src/avr/index.ts",
+    "./behavioral": "./src/behavioral.ts",
+    "./protocol": "./src/protocol.ts",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "vitest run"
+  },
+  "dependencies": {
+    "avr8js": "0.21.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.0.5"
+  }
+}

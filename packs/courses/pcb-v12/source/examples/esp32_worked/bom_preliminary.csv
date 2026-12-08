@@ -1,0 +1,21 @@
+reference,description,candidate_part_or_value,notes
+U1,MCU module,ESP32-S3-WROOM-1-N8R8,Verify exact module footprint
+U2,Fixed 3.3V buck,TPS62162DSGR,Follow fixed-output vendor circuit
+U3,IMU,BMI270,Verify package and unused secondary interface
+U4,Environmental sensor,BME688,Verify vent and LGA pads
+J1,USB-C receptacle,TBD,Choose exact USB 2.0 connector and footprint
+D1,USB ESD array,TPD2EUSB30 candidate,Verify voltage and capacitance
+L1,Shielded inductor,2.2uH,Check peak current and saturation
+CIN,Input ceramic,10uF,Effective capacitance and inrush audit
+COUT,Output ceramic,22uF,Verify effective capacitance and stability
+CLOCAL,Module bypass,10uF + 100nF,Locate at module
+CIMU1/CIMU2,IMU bypass,100nF each,VDD and VDDIO
+CENV1/CENV2,ENV bypass,100nF each,VDD and VDDIO
+RCC1/RCC2,USB CC pull-downs,5.1k each,Independent CC pins
+RUSB1/RUSB2,USB series,22 ohm candidate,Verify Espressif reference
+REN/RBOOT,Reset and boot pull-ups,10k each,Verify thresholds
+CEN,Reset delay,1uF,Verify startup timing
+RPU1/RPU2,I2C pull-ups,2.2k each,Verify actual bus capacitance
+RCS,IMU chip-select pull-up,10k candidate,Inactive during reset
+SW1/SW2,Reset and boot switches,TBD,Normally open
+U_PROTECT,Input current limit and protection,TBD,Select and validate USB power contract

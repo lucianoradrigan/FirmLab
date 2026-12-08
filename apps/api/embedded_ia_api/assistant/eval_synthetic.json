@@ -1,0 +1,905 @@
+{
+ "$comment": "Etapa 11.7: synthetic questions, one per sampled handbook section (synth_questions.py, model qwen3.5:9b, seed 11). Reviewed by sampling; edit or drop bad ones by hand.",
+ "cases": [
+  {
+   "id": "synthetic-001",
+   "category": "synthetic",
+   "q": "Why should interrupt service routines be kept short and how can I safely move processing to a task?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/interrupts-watchdogs-dual-core-programming-and-blocking"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 42 Interrupts, Watchdogs, Dual-Core Programming, and Blocking Functions › 42.1 Interrupts: reacting to asynchronous events"
+  },
+  {
+   "id": "synthetic-002",
+   "category": "synthetic",
+   "q": "¿Cómo configurar un bus I2C experimental usando GPIOs libres y cómo ajustar los drivers de SPI?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/raspberry-pi-pin-selection-and-linux-pin-multiplexing"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 19 Raspberry Pi pin selection and Linux pin multiplexing › 19.2 Worked reassignment: I2C and SPI ownership"
+  },
+  {
+   "id": "synthetic-003",
+   "category": "synthetic",
+   "q": "How do I set up a Raspberry Pi for remote access and configure its hardware interfaces?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/linux-installation-and-development-environment"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 20 Linux installation and development environment"
+  },
+  {
+   "id": "synthetic-004",
+   "category": "synthetic",
+   "q": "¿Cómo debo elegir entre diferentes protocolos de comunicación inalámbrica y gestionar los datos para sistemas embebidos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/wireless-networking-and-application-protocols"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 9 Wireless networking and application protocols"
+  },
+  {
+   "id": "synthetic-005",
+   "category": "synthetic",
+   "q": "How do I correctly remap a pin while ensuring electrical safety and updating all necessary system configurations?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/pin-engineering-from-electrical-pad-to-software-resource"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 16 Pin engineering: from electrical pad to software resource › 16.2 A repeatable reassignment method"
+  },
+  {
+   "id": "synthetic-006",
+   "category": "synthetic",
+   "q": "¿Cómo implementar un servidor TCP que lea JSON de longitud variable y valide los datos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/rpi-24-bounded-tcp-receiver-with-length-prefixed-messages"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 28 RPI-24 – Bounded TCP receiver with length-prefixed messages › 28.3 Source listing"
+  },
+  {
+   "id": "synthetic-007",
+   "category": "synthetic",
+   "q": "How should I migrate an ESP32 project to the S3 while implementing secure MQTT and OTA updates?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/extended-esp32-implementation-with-esp-idf-6-1-1"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 60 Extended ESP32 implementation with ESP-IDF 6.1.1 › 60.3 ADC, timers, RTOS and secure deployment migration"
+  },
+  {
+   "id": "synthetic-008",
+   "category": "synthetic",
+   "q": "¿Cómo debo elegir entre un MCU, una SBC Linux o una solución combinada para mi diseño de sistemas embebidos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/extended-engineering-study-selecting-and-budgeting-computing"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 2 Extended engineering study: selecting and budgeting computing resources › 2.3 Selecting a system with an explicit decision matrix"
+  },
+  {
+   "id": "synthetic-009",
+   "category": "synthetic",
+   "q": "What are the safe operating limits and design considerations for GPIO pins when driving LEDs?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/pin-engineering-from-electrical-pad-to-software-resource"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 16 Pin engineering: from electrical pad to software resource › 16.1 Electrical definitions before configuration"
+  },
+  {
+   "id": "synthetic-010",
+   "category": "synthetic",
+   "q": "¿Por qué es necesario esperar al evento de conexión antes de publicar mensajes para garantizar la fiabilidad?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/mqtt-publish-subscribe-example"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 44 MQTT Publish/Subscribe Example"
+  },
+  {
+   "id": "synthetic-011",
+   "category": "synthetic",
+   "q": "How do I configure USART2 for a USB-to-UART adapter and handle RS-485 polarity correctly?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/stm32-serial-buses-and-industrial-communications"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 72 STM32 serial buses and industrial communications › 72.1 ST-07: UART and virtual COM port"
+  },
+  {
+   "id": "synthetic-012",
+   "category": "synthetic",
+   "q": "¿Cómo integrar y ejecutar un código de demostración para conversión ADC sin reemplazar los archivos generados por CubeMX?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/st-22-adc-calibration-and-polling-measurement"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 76 ST-22 – ADC calibration and polling measurement › 76.3 Source listing"
+  },
+  {
+   "id": "synthetic-013",
+   "category": "synthetic",
+   "q": "How can I install EIM system-wide on Ubuntu while keeping my ESP-IDF installation local to my user directory?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/visual-studio-code-and-the-esp-idf-extension"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 37 Visual Studio Code and the ESP-IDF Extension › 37.1.2 Step B: Install EIM from Espressif’s APT repository"
+  },
+  {
+   "id": "synthetic-014",
+   "category": "synthetic",
+   "q": "¿Cómo se puede usar un temporizador para generar una señal de reloj que active tareas de RTOS?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/esp-24-gptimer-hardware-tick-and-task-notification"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 64 ESP-24 – GPTimer hardware tick and task notification › 64.3 Source listing"
+  },
+  {
+   "id": "synthetic-015",
+   "category": "synthetic",
+   "q": "Why is blocking preferred over busy waiting in an RTOS?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/interrupts-watchdogs-dual-core-programming-and-blocking"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 42 Interrupts, Watchdogs, Dual-Core Programming, and Blocking Functions › 42.4 Blocking functions and responsive firmware"
+  },
+  {
+   "id": "synthetic-016",
+   "category": "synthetic",
+   "q": "¿Cómo se conecta, compila y programa un ESP32-S3 para verificar su funcionamiento inicial?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/guided-capstone-bmi270-vibration-monitoring-with-esp32-s3-mqtt"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 57 Guided Capstone: BMI270 Vibration Monitoring with ESP32-S3, MQTT, and Python › 57.6 Compile, flash, monitor, and diagnose boot output"
+  },
+  {
+   "id": "synthetic-017",
+   "category": "synthetic",
+   "q": "Which GPIO pins should be reserved for startup strapping, memory, USB, and LEDs to ensure correct board operation?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/esp32-s3-pin-assignment-io-mux-gpio-matrix-and-fixed-functions"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 35 ESP32-S3 pin assignment: IO MUX, GPIO Matrix and fixed functions › 35.1 Reserve resources before assigning pins"
+  },
+  {
+   "id": "synthetic-018",
+   "category": "synthetic",
+   "q": "¿Cómo se configura y utiliza la interfaz SPI para leer datos de un conversor analógico-digital?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/esp-23-spi-external-adc-and-chip-select-transactions"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 63 ESP-23 – SPI external ADC and chip-select transactions › 63.3 Source listing"
+  },
+  {
+   "id": "synthetic-019",
+   "category": "synthetic",
+   "q": "Why can't I reuse GPIO drivers from older Raspberry Pi boards on the Pi 5?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/raspberry-pi-5-and-zero-2-w-hardware-architecture-and-board"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 18 Raspberry Pi 5 and Zero 2 W: hardware architecture and board-level engineering › 18.1 Silicon, memory and I/O architecture"
+  },
+  {
+   "id": "synthetic-020",
+   "category": "synthetic",
+   "q": "¿Cómo configurar correctamente los pines y alternar funciones para generar una señal PWM en un microcontrolador STM32?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/stm32g474re-pin-assignment-ports-alternate-functions-and-cubemx"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 69 STM32G474RE pin assignment: ports, alternate functions and CubeMX › 69.1 Step-by-step CubeMX pin reassignment"
+  },
+  {
+   "id": "synthetic-021",
+   "category": "synthetic",
+   "q": "How can I reconfigure I2C1 pins on a G474 board to use PB7 for SDA while maintaining communication with the BME68x sensor?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/stm32-serial-buses-and-industrial-communications"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 72 STM32 serial buses and industrial communications › 72.2 ST-08: BME688 over I2C"
+  },
+  {
+   "id": "synthetic-022",
+   "category": "synthetic",
+   "q": "¿Cómo conectar y verificar correctamente un sensor BME688 en modo I2C?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/digital-and-analog-peripheral-laboratories-on-raspberry-pi"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 21 Digital and analog peripheral laboratories on Raspberry Pi › 21.2 RPi-03: I2C environmental sensor identification"
+  },
+  {
+   "id": "synthetic-023",
+   "category": "synthetic",
+   "q": "How can I calculate the DC offset, RMS value, and frequency of a signal's dominant peak from sampled data?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/rpi-26-signal-spectrum-and-gateway-feature-extraction"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 30 RPI-26 – Signal spectrum and gateway feature extraction › 30.3 Source listing"
+  },
+  {
+   "id": "synthetic-024",
+   "category": "synthetic",
+   "q": "¿Cómo se valida el funcionamiento completo del sistema embebido desde pruebas unitarias hasta la inyección de fallos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/guided-capstone-bmi270-vibration-monitoring-with-esp32-s3-mqtt"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 57 Guided Capstone: BMI270 Vibration Monitoring with ESP32-S3, MQTT, and Python › 57.11 Validation sequence and observable acceptance criteria"
+  },
+  {
+   "id": "synthetic-025",
+   "category": "synthetic",
+   "q": "When should an MQTT client publish its status message to ensure reliable connection handling?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/wi-fi-tcp-and-mqtt-connected-does-not-mean-reliable"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 53 Wi-Fi, TCP and MQTT: Connected Does Not Mean Reliable › 53.3 MQTT: publish after connection and understand QoS"
+  },
+  {
+   "id": "synthetic-026",
+   "category": "synthetic",
+   "q": "¿Cómo implementar un sistema de detección de pulsos en un botón embebido evitando rebotes y bloqueos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/stm32cube-development-workflow"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 70 STM32Cube development workflow › 70.2 ST-02: external interrupt and event handling"
+  },
+  {
+   "id": "synthetic-027",
+   "category": "synthetic",
+   "q": "How does the validation process ensure software correctness and hardware functionality at each development stage?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/validation-matrix-common-errors-and-instructor-checklist"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 56 Validation Matrix, Common Errors and Instructor Checklist › 56.1 Verification stages and objective acceptance"
+  },
+  {
+   "id": "synthetic-028",
+   "category": "synthetic",
+   "q": "¿Qué ventajas ofrece usar LL sobre HAL y cómo se evita la carrera de lectura-modificación-escritura en registros GPIO?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/stm32cube-development-workflow"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 70 STM32Cube development workflow › 70.1 Code structure, HAL, LL and registers"
+  },
+  {
+   "id": "synthetic-029",
+   "category": "synthetic",
+   "q": "How should I prepare my ESP32-S3 board and select the correct port before flashing firmware?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/esp32-s3-silicon-module-and-development-board-hardware"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 34 ESP32-S3: silicon, module and development-board hardware › 34.7 Hardware discovery and qualification"
+  },
+  {
+   "id": "synthetic-030",
+   "category": "synthetic",
+   "q": "¿Cómo implementar un búfer circular para manejar interrupciones de UART sin sobrescribir datos?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/st-26-interrupt-driven-uart-receive-with-a-bounded-ring-buffer"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 80 ST-26 – Interrupt-driven UART receive with a bounded ring buffer › 80.3 Source listing"
+  },
+  {
+   "id": "synthetic-031",
+   "category": "synthetic",
+   "q": "How can I verify a DAC's actual transfer function and characterize an ADC's accuracy using safe voltage levels?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/adc-dac-and-analog-signal-chains"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 5 ADC, DAC and analog signal chains › 5.2 DAC versus filtered PWM"
+  },
+  {
+   "id": "synthetic-032",
+   "category": "synthetic",
+   "q": "¿Cómo debo asignar recursos y gestionar compatibilidad al conectar múltiples dispositivos a una Raspberry Pi?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/raspberry-pi-5-and-zero-2-w-hardware-architecture-and-board"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 18 Raspberry Pi 5 and Zero 2 W: hardware architecture and board-level engineering › 18.2 Physical ports and expansion budget"
+  },
+  {
+   "id": "synthetic-033",
+   "category": "synthetic",
+   "q": "How do I select a pull-up resistor value to meet both rise time and low-level current requirements on an I2C bus?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/engineering-serial-interfaces-electrical-limits-transactions-and"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 50 Engineering Serial Interfaces: Electrical Limits, Transactions and Recovery › 50.1 I2C pull-ups, bus capacitance and rise time"
+  },
+  {
+   "id": "synthetic-034",
+   "category": "synthetic",
+   "q": "¿Cómo se extraen características de vibración para un clasificador evitando filtrar datos entre sesiones?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/edge-inference-and-the-ai-hat"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 23 Edge inference and the AI HAT › 23.1 RPi-11: CPU baseline and Hailo acceleration"
+  },
+  {
+   "id": "synthetic-035",
+   "category": "synthetic",
+   "q": "How can I safely reassign GPIO pins for an LED and button while ensuring they are free and avoiding conflicts with other labs?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/digital-and-analog-peripheral-laboratories-on-raspberry-pi"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 21 Digital and analog peripheral laboratories on Raspberry Pi › 21.1 RPi-02: GPIO and PWM"
+  },
+  {
+   "id": "synthetic-036",
+   "category": "synthetic",
+   "q": "¿Cómo configurar correctamente la extensión de ESP-IDF y verificar que usa la versión instalada por EIM?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/visual-studio-code-and-the-esp-idf-extension"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 37 Visual Studio Code and the ESP-IDF Extension › 37.1.4 Step D: Configure the extension in VS Code"
+  },
+  {
+   "id": "synthetic-037",
+   "category": "synthetic",
+   "q": "How do I configure an STM32 FDCAN node for classical CAN interoperability with an ESP32-S3?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/extended-stm32-implementation-configuration-hal1-and-debugging"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 74 Extended STM32 implementation: configuration, HAL1 and debugging › 74.2 Configure FDCAN1 and transmit data to the Pi"
+  },
+  {
+   "id": "synthetic-038",
+   "category": "synthetic",
+   "q": "¿Cómo estructurar un sistema embebido con FreeRTOS para producción de datos y consumo seguro?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/rtos-debugging-and-dsp-on-stm32"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 73 RTOS, debugging and DSP on STM32 › 73.1 ST-11: FreeRTOS with CMSIS-RTOS2"
+  },
+  {
+   "id": "synthetic-039",
+   "category": "synthetic",
+   "q": "Why must embedded C code use volatile and specific register access patterns instead of treating hardware registers like normal variables?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/address-spaces-buses-and-memory-mapped-peripherals"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 3 Address spaces, buses and memory-mapped peripherals › 3.1 Memory map and register access"
+  },
+  {
+   "id": "synthetic-040",
+   "category": "synthetic",
+   "q": "¿Por qué se recomienda usar una versión fija de ESP-IDF durante todo el curso?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/introduction-to-esp-idf"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 32 Introduction to ESP-IDF"
+  },
+  {
+   "id": "synthetic-041",
+   "category": "synthetic",
+   "q": "How does overlapping FFT windows affect message generation frequency and what factors cause timing jitter in spectral analysis?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/guided-capstone-bmi270-vibration-monitoring-with-esp32-s3-mqtt"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 57 Guided Capstone: BMI270 Vibration Monitoring with ESP32-S3, MQTT, and Python › 57.9 Physical sampling, FFT resolution, and message throughput"
+  },
+  {
+   "id": "synthetic-042",
+   "category": "synthetic",
+   "q": "¿Cómo diseñar una interfaz de datos interoperable entre firmware y HMI que maneje cambios de configuración y limitaciones de protocolo?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/integrated-project-qualification-a-repeatable-acceptance"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 84 Integrated project qualification: a repeatable acceptance campaign › 84.1 Interface control document"
+  },
+  {
+   "id": "synthetic-043",
+   "category": "synthetic",
+   "q": "How does the code ensure data integrity and handle invalid sensor readings when inserting telemetry samples into a database?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/rpi-25-idempotent-sqlite-telemetry-ingestion"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 29 RPI-25 – Idempotent SQLite telemetry ingestion › 29.3 Source listing"
+  },
+  {
+   "id": "synthetic-044",
+   "category": "synthetic",
+   "q": "¿Cómo configuro correctamente el entorno de desarrollo ESP-IDF y gestiono las dependencias para un proyecto específico?",
+   "locale": "es",
+   "expect": [
+    "/theory/firmware-v9/extended-esp32-implementation-with-esp-idf-6-1-1"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 60 Extended ESP32 implementation with ESP-IDF 6.1.1 › 60.1 Build and migrate in a controlled environment"
+  },
+  {
+   "id": "synthetic-045",
+   "category": "synthetic",
+   "q": "Are these laboratory listings guaranteed hardware-tested releases or teaching implementations?",
+   "locale": "en",
+   "expect": [
+    "/theory/firmware-v9/primary-documentation-and-further-laboratories"
+   ],
+   "section": "Embedded Systems and Firmware Engineering Handbook › 83 Primary documentation and further laboratories"
+  },
+  {
+   "id": "synthetic-046",
+   "category": "synthetic",
+   "q": "¿Cómo debo diseñar y comparar dos versiones de un convertidor buck para priorizar la seguridad y el rendimiento?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-compare-two-buck-converter-layouts"
+   ],
+   "section": "PCB Design Engineering Handbook › 12.8 Guided KiCad mini-tutorial: compare two buck-converter layouts › 1. Mini-tutorial objective"
+  },
+  {
+   "id": "synthetic-047",
+   "category": "synthetic",
+   "q": "What specific details must be included in fabrication and assembly drawings to ensure correct PCB manufacturing?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/the-manufactured-board-is-not-the-cad-sketch"
+   ],
+   "section": "PCB Design Engineering Handbook › 4.6 The manufactured board is not the CAD sketch › 4.6.1 Copper, mask, paste and silkscreen are distinct geometries"
+  },
+  {
+   "id": "synthetic-048",
+   "category": "synthetic",
+   "q": "¿Por qué los archivos de fabricación exportados pueden ser incorrectos a pesar de que el diseño pasa las pruebas y se ve bien en 3D?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-verified-gerber-drill-and-assembly"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.18 Guided KiCad mini-tutorial: verified Gerber, drill and assembly release › 3. Why independent inspection is required"
+  },
+  {
+   "id": "synthetic-049",
+   "category": "synthetic",
+   "q": "How does layer count and dielectric thickness affect PCB routing, cost, and thermal performance?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/stackup-and-cooling-are-one-design-decision"
+   ],
+   "section": "PCB Design Engineering Handbook › 7.11 Stackup and cooling are one design decision › 7.11.1 Selecting two, four or more layers for thermal purposes"
+  },
+  {
+   "id": "synthetic-050",
+   "category": "synthetic",
+   "q": "¿Por qué es insuficiente aumentar el ancho de una pista de cobre si existen cuellos de botella como vias o conectores pequeños?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/3-high-current-paths-sized-end-to-end"
+   ],
+   "section": "PCB Design Engineering Handbook › 16.3 3. High-current paths sized end-to-end"
+  },
+  {
+   "id": "synthetic-051",
+   "category": "synthetic",
+   "q": "How should thermal thresholds be set and what data must be recorded to ensure safe embedded converter operation?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/thermal-characterization-of-a-populated-pcb"
+   ],
+   "section": "PCB Design Engineering Handbook › 11.12 Thermal characterization of a populated PCB › 11.12.7 Embedded protection must supplement physical design"
+  },
+  {
+   "id": "synthetic-052",
+   "category": "synthetic",
+   "q": "¿Cómo debo diseñar un sistema embebido con ESP32-S3 y sensores I2C definiendo componentes, potencia e interfaces?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/editable-lab-guide-esp32-s3-sensor-node-from-requirements-to"
+   ],
+   "section": "PCB Design Engineering Handbook › Editable lab guide: ESP32-S3 sensor node, from requirements to evidence › 1. Functional requirements and schematic decisions"
+  },
+  {
+   "id": "synthetic-053",
+   "category": "synthetic",
+   "q": "How should I systematically inspect a PCB design to ensure it meets power, signal, thermal, and mechanical requirements?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/review-by-physical-mechanism-and-subsystem"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.8 Review by physical mechanism and subsystem"
+  },
+  {
+   "id": "synthetic-054",
+   "category": "synthetic",
+   "q": "¿Cómo se puede estimar la temperatura de unión de un semiconductor a partir de mediciones externas?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/thermal-characterization-of-a-populated-pcb"
+   ],
+   "section": "PCB Design Engineering Handbook › 11.12 Thermal characterization of a populated PCB › 11.12.2 IR imaging is a surface measurement"
+  },
+  {
+   "id": "synthetic-055",
+   "category": "synthetic",
+   "q": "How do I create custom KiCad symbols and footprints for a specific component?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-portable-libraries-and-a-custom-qfn"
+   ],
+   "section": "PCB Design Engineering Handbook › 3.7 Guided KiCad mini-tutorial: portable libraries and a custom QFN footprint › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-056",
+   "category": "synthetic",
+   "q": "¿Por qué se recomienda usar diferentes estructuras de PCB según las necesidades específicas del diseño y no hay una opción siempre superior?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/planar-line-choice-is-a-trade-off-not-a-hierarchy"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.9 Planar-line choice is a trade-off, not a hierarchy"
+  },
+  {
+   "id": "synthetic-057",
+   "category": "synthetic",
+   "q": "How should I configure board stackup, design rules, and impedance constraints for reliable USB and power routing?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/stage-9-transfer-and-configure-the-pcb-stackup"
+   ],
+   "section": "PCB Design Engineering Handbook › 17.11 Stage 9: Transfer and configure the PCB stackup"
+  },
+  {
+   "id": "synthetic-058",
+   "category": "synthetic",
+   "q": "¿Qué información y evidencias son necesarias para validar un diseño de footprint personalizado antes de su fabricación?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/worked-footprint-audit-from-package-drawing-to-manufacturable"
+   ],
+   "section": "PCB Design Engineering Handbook › 3.6 Worked footprint audit: from package drawing to manufacturable land pattern › 3.6.1 A four-stage audit"
+  },
+  {
+   "id": "synthetic-059",
+   "category": "synthetic",
+   "q": "How does the thermal resistance of a via barrel change when multiple identical vias are arranged in parallel arrays?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/thermal-via-arrays-and-exposed-pad-assembly"
+   ],
+   "section": "PCB Design Engineering Handbook › 7.10 Thermal via arrays and exposed-pad assembly › 7.10.1 Vertical transport: barrel geometry and ideal arrays"
+  },
+  {
+   "id": "synthetic-060",
+   "category": "synthetic",
+   "q": "¿Cómo se implementan correctamente los planos de tierra y las rutas de señal para garantizar un retorno de corriente adecuado?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-gnd-reference-power-zones-and-return"
+   ],
+   "section": "PCB Design Engineering Handbook › 6.8 Guided KiCad mini-tutorial: GND reference, power zones, and return paths › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-061",
+   "category": "synthetic",
+   "q": "How should I integrate power management, analog sensing, and communication interfaces into a single PCB while managing noise and current paths?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/integrated-laboratory-challenge-battery-powered-sensor-node-with"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.13 Integrated laboratory challenge: battery-powered sensor node with ADC and serial gateway › 1. Mini-tutorial objective"
+  },
+  {
+   "id": "synthetic-062",
+   "category": "synthetic",
+   "q": "¿Cómo diseñar y validar un circuito de entrada para ADC que minimice el ruido y cumpla los tiempos de adquisición?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-adc-filter-reference-return-and-noise"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.11 Guided KiCad mini-tutorial: ADC filter, reference return, and noise-aware placement › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-063",
+   "category": "synthetic",
+   "q": "How should I configure copper zones and verify design rules to ensure signal integrity and prevent antenna violations?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/stage-12-copper-zones-and-drc-review"
+   ],
+   "section": "PCB Design Engineering Handbook › 17.14 Stage 12: Copper zones and DRC review"
+  },
+  {
+   "id": "synthetic-064",
+   "category": "synthetic",
+   "q": "¿Qué factores influyen en la impedancia diferencial y cómo evitar errores comunes al diseñar rutas balanceadas?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-usb-2-0-differential-routing-with-a"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.17 Guided KiCad mini-tutorial: USB 2.0 differential routing with a known stackup › 3. Why geometry is not the whole signal-integrity problem"
+  },
+  {
+   "id": "synthetic-065",
+   "category": "synthetic",
+   "q": "Why can't I simply use standard formulas for power, impedance, and thermal resistance without considering frequency and specific board conditions?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/conditions-of-use-electrical-power-distributed-lines-and-thermal"
+   ],
+   "section": "PCB Design Engineering Handbook › B.1 Conditions of use: electrical power, distributed lines and thermal models"
+  },
+  {
+   "id": "synthetic-066",
+   "category": "synthetic",
+   "q": "¿Por qué es esencial planificar los puntos de prueba antes de diseñar la ruta para validar el producto?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/dft-in-detail-make-failures-observable"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.12 DFT in detail: make failures observable"
+  },
+  {
+   "id": "synthetic-067",
+   "category": "synthetic",
+   "q": "How do I correctly wire the ESP32-S3 board with sensors and USB-C while marking unused pins?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/step-02-enter-symbols-and-connect-the-schematic"
+   ],
+   "section": "PCB Design Engineering Handbook › H.3 Step 02: Enter symbols and connect the schematic"
+  },
+  {
+   "id": "synthetic-068",
+   "category": "synthetic",
+   "q": "¿Qué fórmulas y consideraciones debo usar para calcular las pérdidas térmicas y la disipación de calor en un diseño de PCB?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/extended-thermal-and-power-stage-equations"
+   ],
+   "section": "PCB Design Engineering Handbook › B.3 Extended thermal and power-stage equations"
+  },
+  {
+   "id": "synthetic-069",
+   "category": "synthetic",
+   "q": "Why should a second person review the board before fabrication?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/peer-review-gate-before-fabrication"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.6 Peer review gate before fabrication"
+  },
+  {
+   "id": "synthetic-070",
+   "category": "synthetic",
+   "q": "¿Cómo se demuestra que un diseño de PCB con altas demandas térmicas cumple realmente con sus límites de temperatura?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/thermal-specific-dfm-dfa-and-verification-evidence"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.17 Thermal-specific DFM, DFA, and verification evidence"
+  },
+  {
+   "id": "synthetic-071",
+   "category": "synthetic",
+   "q": "What specific steps must be followed to prepare and verify a PCB for manufacturing and assembly?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-verified-gerber-drill-and-assembly"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.18 Guided KiCad mini-tutorial: verified Gerber, drill and assembly release › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-072",
+   "category": "synthetic",
+   "q": "¿Cómo afecta el cableado de tierra al osciloscopio a las mediciones precisas de ruido en nodos de conmutación?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/oscilloscope-grounding-and-safe-probing-of-power-circuits"
+   ],
+   "section": "PCB Design Engineering Handbook › 11.11 Oscilloscope grounding and safe probing of power circuits › 11.11.3 Measurement accuracy after safety is established"
+  },
+  {
+   "id": "synthetic-073",
+   "category": "synthetic",
+   "q": "What specific evidence must be collected at each stage to verify thermal design before releasing a PCB for production?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/thermal-specific-dfm-dfa-and-verification-evidence"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.17 Thermal-specific DFM, DFA, and verification evidence › 10.17.3 Thermal design verification gates"
+  },
+  {
+   "id": "synthetic-074",
+   "category": "synthetic",
+   "q": "¿Cómo se garantiza que el diseño térmico y eléctrico cumpla los requisitos de fabricación y pruebas?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/additional-thermal-release-checks"
+   ],
+   "section": "PCB Design Engineering Handbook › A.9 Additional thermal release checks"
+  },
+  {
+   "id": "synthetic-075",
+   "category": "synthetic",
+   "q": "Why must functional zones be defined before placing components to ensure electrical priorities are met?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/1-functional-architecture-before-detailed-placement"
+   ],
+   "section": "PCB Design Engineering Handbook › 16.1 1. Functional architecture before detailed placement"
+  },
+  {
+   "id": "synthetic-076",
+   "category": "synthetic",
+   "q": "¿Cómo diseñar correctamente una conexión RF de 50 ohmios en el borde de la placa?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.18 Guided KiCad mini-tutorial: 50-\\Omega RF microstrip and connector launch › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-077",
+   "category": "synthetic",
+   "q": "Why does a calculated 50-ohm trace width fail on real manufactured boards?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.18 Guided KiCad mini-tutorial: 50-\\Omega RF microstrip and connector launch › 3. Numerical verification task"
+  },
+  {
+   "id": "synthetic-078",
+   "category": "synthetic",
+   "q": "¿Por qué es importante tratar las reglas de diseño personalizadas como código fuente y documentar sus valores?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/custom-rules-encode-requirements-that-defaults-cannot-express"
+   ],
+   "section": "PCB Design Engineering Handbook › 9.4 Custom rules encode requirements that defaults cannot express"
+  },
+  {
+   "id": "synthetic-079",
+   "category": "synthetic",
+   "q": "How can I ensure my KiCad project embeds all necessary engineering assumptions and verification evidence before routing?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/rule-definition-worksheet"
+   ],
+   "section": "PCB Design Engineering Handbook › 9.11 Rule-definition worksheet"
+  },
+  {
+   "id": "synthetic-080",
+   "category": "synthetic",
+   "q": "¿Para qué sirve simular circuitos antes de fabricarlos y qué limitaciones debe tenerse en cuenta?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/optional-use-simulation-before-layout-when-it-answers-a-real"
+   ],
+   "section": "PCB Design Engineering Handbook › 2.12 Optional - use simulation before layout when it answers a real question"
+  },
+  {
+   "id": "synthetic-081",
+   "category": "synthetic",
+   "q": "What is the difference between clearance and creepage distances on a printed circuit board?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/pcb-terminology-quick-reference-intro"
+   ],
+   "section": "PCB Design Engineering Handbook › C PCB Terminology - Quick Reference"
+  },
+  {
+   "id": "synthetic-082",
+   "category": "synthetic",
+   "q": "¿Cómo se determina el tiempo de establecimiento y los valores de filtro RC para cumplir con la precisión de un ADC?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/precision-analog-and-adc-layout-accuracy-has-a-physical-current"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.10 Precision analog and ADC layout: accuracy has a physical current path › 13.10.2 Numerical input-filter example and what it misses"
+  },
+  {
+   "id": "synthetic-083",
+   "category": "synthetic",
+   "q": "Why must RF connector launches be designed as three-dimensional transitions rather than simple mechanical attachments?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/discontinuities-and-practical-rf-layout"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.6 Discontinuities and practical RF layout › 14.6.1 Connector launches are field transitions"
+  },
+  {
+   "id": "synthetic-084",
+   "category": "synthetic",
+   "q": "¿Cómo garantizar que las suposiciones térmicas de un prototipo se mantengan válidas durante la producción masiva?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/thermal-specific-dfm-dfa-and-verification-evidence"
+   ],
+   "section": "PCB Design Engineering Handbook › 10.17 Thermal-specific DFM, DFA, and verification evidence › 10.17.2 Fabrication and assembly information to freeze at release"
+  },
+  {
+   "id": "synthetic-085",
+   "category": "synthetic",
+   "q": "How should I design a hierarchical sensor node schematic with proper I2C pull-ups, UART headers, and RS485 termination?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-laboratory-serial-link-routing-pull-ups-termination"
+   ],
+   "section": "PCB Design Engineering Handbook › 8.9 Guided KiCad laboratory: serial-link routing, pull-ups, termination and cable distance › 6. Step-by-step in KiCad: compare three routes"
+  },
+  {
+   "id": "synthetic-086",
+   "category": "synthetic",
+   "q": "¿Cómo se configuran las capas físicas y las reglas de diseño para preparar un PCB de cuatro capas antes de su fabricación?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/guided-kicad-mini-tutorial-make-the-physical-stackup-explicit"
+   ],
+   "section": "PCB Design Engineering Handbook › 4.7 Guided KiCad mini-tutorial: make the physical stackup explicit › 2. Step-by-step in KiCad"
+  },
+  {
+   "id": "synthetic-087",
+   "category": "synthetic",
+   "q": "Why is meeting a complete channel budget more important than simply verifying if a material is RF-capable?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/losses-and-fabrication-tolerances"
+   ],
+   "section": "PCB Design Engineering Handbook › 14.5 Losses and fabrication tolerances"
+  },
+  {
+   "id": "synthetic-088",
+   "category": "synthetic",
+   "q": "¿Cómo se prepara un proyecto de KiCad completo para la fabricación y auditoría?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/editable-lab-guide-esp32-s3-sensor-node-from-requirements-to"
+   ],
+   "section": "PCB Design Engineering Handbook › Editable lab guide: ESP32-S3 sensor node, from requirements to evidence › 3. KiCad workflow and design-rule evidence"
+  },
+  {
+   "id": "synthetic-089",
+   "category": "synthetic",
+   "q": "What specific evidence must I submit to prove my embedded system design meets all physical and electrical requirements?",
+   "locale": "en",
+   "expect": [
+    "/theory/pcb-v12/integrated-laboratory-challenge-battery-powered-sensor-node-with"
+   ],
+   "section": "PCB Design Engineering Handbook › 13.13 Integrated laboratory challenge: battery-powered sensor node with ADC and serial gateway › 4. Evidence required at evaluation"
+  },
+  {
+   "id": "synthetic-090",
+   "category": "synthetic",
+   "q": "¿Cómo se configura correctamente KiCad para diseñar trazas de impedancia controlada y evitar errores comunes?",
+   "locale": "es",
+   "expect": [
+    "/theory/pcb-v12/kicad-10-tuning-profiles-connect-stackup-to-routing-geometry"
+   ],
+   "section": "PCB Design Engineering Handbook › 9.6 KiCad 10 tuning profiles connect stackup to routing geometry"
+  }
+ ]
+}

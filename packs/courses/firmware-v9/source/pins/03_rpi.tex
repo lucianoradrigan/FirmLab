@@ -1,0 +1,30 @@
+\section{Raspberry Pi pin selection and Linux pin multiplexing}
+\label{sec:rpi-pin-remap}
+The 40-position header numbering in the hardware chapter applies to Pi 4, Pi 5 and Zero 2 W (the latter often needs a header fitted). BCM GPIO numbers are logical names retained across these boards; Pi 5 routes header GPIO through RP1 rather than the earlier SoC controller. A Linux gpiochip number is a runtime device identifier, not the BCM number. GPIO Zero is preferred for the simple digital examples; kernel drivers own hardware SPI, I2C, UART and PWM pins. Do not use GPIO Zero and a kernel peripheral on the same pad concurrently.
+\begin{tabularx}{\linewidth}{p{.22\linewidth}p{.30\linewidth}X}\toprule Function & Initial mapping & Alternative and implications\\\midrule
+LED output & GPIO17 / pin 11 & GPIO22 / pin 15; change application GPIO number\\
+Button input & GPIO27 / pin 13 & GPIO23 / pin 16; check other overlays\\
+I2C1 & GPIO2 SDA / 3 SCL (3/5) & Software I2C on GPIO23/24 (16/18); new Linux bus and external pull-ups\\
+SPI0 & GPIO10 MOSI, 9 MISO, 11 SCLK (19/21/23) & CE0 GPIO8 (24) or CE1 GPIO7 (26); same data bus, change device number\\
+UART header & GPIO14 TX / 15 RX (8/10) & Other UART pin groups depend on model and overlays; USB adapter is a portable alternative\\
+PWM & GPIO18 (12) is a common candidate & GPIO12 (32), GPIO13 (33), GPIO19 (35) are candidates depending on driver/controller; inspect selected function\\
+ADC/DAC & External converter & Change converter channel or SPI/I2C address, not GPIO analog mode\\\bottomrule\end{tabularx}
+\subsection{Inspect ownership and alternate functions}
+Before enabling a bus, record the exact OS, board and loaded overlays. Commands below are read-only except where explicitly noted in a lab. Never use \texttt{pinctrl set} to override a live kernel driver.
+\begin{lstlisting}[language=bash]
+cat /proc/device-tree/model; echo
+pinout
+pinctrl get 17,22,23,24
+ls /dev/gpiochip* /dev/i2c-* /dev/spidev* 2>/dev/null
+gpioinfo
+# Inspect locally installed overlay help before modifying boot config:
+dtoverlay -h i2c-gpio
+dtoverlay -h spi0-2cs
+\end{lstlisting}
+Install missing diagnostic tools from Raspberry Pi OS packages; \texttt{gpioinfo} syntax varies by libgpiod version. GPIO Zero uses logical BCM numbers, while gpiod needs the correct chip and line. The kernel's pinctrl state and device files establish whether an overlay actually took effect. A HAT may use SPI, I2C or interrupt pins even if the application never explicitly initializes GPIO.
+\subsection{Worked reassignment: I2C and SPI ownership}
+For a separate experimental I2C bus on unused GPIO23/24, first check \texttt{dtoverlay -h i2c-gpio} and existing bus numbers. Back up \texttt{/boot/firmware/config.txt}; under the appropriate model/all section add the following only if the parameters are supported and bus 3 is unused. This is bit-banged I2C via a kernel driver, not rerouting the hardware I2C1 controller. Remove any conflicting GPIO23/24 application and attach appropriate external pull-ups to 3.3 V. Reboot and check the actual bus number with \texttt{i2cdetect -l}. Connect the device only with power off.
+\begin{lstlisting}
+dtoverlay=i2c-gpio,i2c_gpio_sda=23,i2c_gpio_scl=24,bus=3
+\end{lstlisting}
+Update \texttt{SMBus(1)} to the verified bus (e.g. \texttt{SMBus(3)}); the sensor address and register layout remain unchanged. To undo, remove the added overlay and restore the old wiring and bus selection. For SPI0, moving CS from GPIO8 to GPIO7 requires the CE1 device node to be enabled; check \texttt{/dev/spidev0.1} then change \texttt{spi.open(0,0)} to \texttt{spi.open(0,1)}. The data/clock pins remain fixed. Moving SCLK to an arbitrary spare GPIO is not equivalent to moving CS. See \url{https://www.raspberrypi.com/documentation/computers/raspberry-pi.html} and \url{https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README}.

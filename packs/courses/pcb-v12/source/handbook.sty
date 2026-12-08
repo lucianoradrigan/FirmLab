@@ -1,0 +1,117 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{handbook}[2026/09/29 PCB Design Engineering Handbook style]
+
+\RequirePackage[margin=18mm,top=20mm,bottom=18mm,headheight=23pt,headsep=7mm,footskip=9mm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{enumitem}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{float}
+\RequirePackage{placeins}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{url}
+\RequirePackage{multicol}
+\RequirePackage{ragged2e}
+\RequirePackage{lastpage}
+\RequirePackage{pdfpages}
+
+\definecolor{HBnavy}{HTML}{153F62}
+\definecolor{HBteal}{HTML}{22A59A}
+\definecolor{HBblue}{HTML}{377CB9}
+\definecolor{HBgreen}{HTML}{2D8B67}
+\definecolor{HBred}{HTML}{C8463A}
+\definecolor{HBpurple}{HTML}{7651A6}
+\definecolor{HBlightblue}{HTML}{EEF5FA}
+\definecolor{HBlightgreen}{HTML}{EDF8F2}
+\definecolor{HBlightred}{HTML}{FFF1EF}
+\definecolor{HBlightgray}{HTML}{F5F7F9}
+\definecolor{HBgray}{HTML}{607284}
+\definecolor{HBdark}{HTML}{26343F}
+
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1.5pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\raggedbottom
+\emergencystretch=2em
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{HBgray}PCB Design Engineering Handbook}
+\fancyhead[R]{\footnotesize\color{HBgray}\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{HBgray!50}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[L]{\scriptsize\color{HBgray}Student Edition - KiCad 10.0.6 baseline}
+\fancyfoot[R]{\scriptsize\color{HBgray}\thepage}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\chapter}[display]
+  {\bfseries\color{HBnavy}}
+  {\large\color{HBteal}CHAPTER \thechapter}
+  {3pt}
+  {\fontsize{25}{28}\selectfont}
+\titlespacing*{\chapter}{0pt}{-10pt}{10pt}
+
+\titleformat{\section}
+  {\bfseries\Large\color{HBnavy}}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 1pt}{4pt}
+
+\titleformat{\subsection}
+  {\bfseries\large\color{HBnavy}}
+  {}{0pt}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt}
+
+\captionsetup{font=small,labelfont=bf,textfont=normalfont,skip=4pt}
+
+\newtcolorbox{learningoutcomes}{enhanced,breakable,colback=HBlightblue,colframe=HBnavy,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={LEARNING OUTCOMES},fonttitle=\bfseries\color{white},colbacktitle=HBnavy}
+\newtcolorbox{engineeringrule}{enhanced,breakable,colback=HBlightgreen,colframe=HBgreen,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={ENGINEERING RULE},fonttitle=\bfseries\color{white},colbacktitle=HBgreen}
+\newtcolorbox{commonmistake}{enhanced,breakable,colback=HBlightred,colframe=HBred,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={COMMON MISTAKE},fonttitle=\bfseries\color{white},colbacktitle=HBred}
+\newtcolorbox{kicadbox}{enhanced,breakable,colback=HBpurple!6,colframe=HBpurple,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={KICAD},fonttitle=\bfseries\color{white},colbacktitle=HBpurple}
+\newtcolorbox{labtask}{enhanced,breakable,colback=HBblue!6,colframe=HBblue,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={LAB TASK},fonttitle=\bfseries\color{white},colbacktitle=HBblue}
+\newtcolorbox{checkdesign}{enhanced,breakable,colback=HBlightgray,colframe=HBnavy!70,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={CHECK YOUR DESIGN},fonttitle=\bfseries\color{white},colbacktitle=HBnavy!80}
+\newtcolorbox{advancedtopic}{enhanced,breakable,colback=HBpurple!5,colframe=HBpurple,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={ADVANCED TOPIC - AWARENESS},fonttitle=\bfseries\color{white},colbacktitle=HBpurple}
+\newtcolorbox{whybox}{enhanced,breakable,colback=HBblue!8,colframe=HBblue,boxrule=0.6pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={WHY?},fonttitle=\bfseries\color{white},colbacktitle=HBblue}
+\newtcolorbox{takeaway}{enhanced,breakable,colback=HBlightgreen,colframe=HBgreen,boxrule=0.5pt,arc=1.5mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fontupper=\bfseries\color{HBgreen!60!black}}
+\newtcolorbox{infobox}[1]{enhanced,breakable,colback=HBlightgray,colframe=HBgray!50,boxrule=0.5pt,arc=2mm,left=3mm,right=3mm,top=2mm,bottom=2mm,title={#1},fonttitle=\bfseries\color{HBnavy},colbacktitle=HBlightgray}
+
+\newcommand{\levelcore}{\textcolor{HBnavy}{\textbullet\ \textbf{CORE}}}
+\newcommand{\levelintermediate}{\textcolor{HBnavy}{$\blacklozenge$\ \textbf{INTERMEDIATE}}}
+\newcommand{\leveladvanced}{\textcolor{HBnavy}{$\blacktriangle$\ \textbf{ADVANCED}}}
+
+% Non-floating handbook figure. Keeping the graphic and caption in one minipage
+% preserves source order and prevents LaTeX from creating sparse float-only pages.
+\newcommand{\handbookfigure}[3][0.88\textwidth]{%
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\includegraphics[width=#1,keepaspectratio]{#2}\par
+\captionsetup{type=figure}
+\captionof{figure}{#3}
+\end{minipage}
+\par\medskip
+}
+
+\newcommand{\smallsource}[1]{\par{\footnotesize\color{HBgray}#1}\par}
+
+\newcommand{\chapterlevel}[1]{\vspace{-3pt}{\small #1}\par\vspace{4pt}}
+
+\newcommand{\checkmarkitem}{\item[$\square$]}

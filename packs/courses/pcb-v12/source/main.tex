@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper,openany]{report}
+\usepackage{handbook}
+
+\hypersetup{
+  pdftitle={PCB Design Engineering Handbook},
+  pdfauthor={Luciano Radrigan Figueroa},
+  pdfsubject={PCB design, KiCad, manufacturing, high-speed and RF PCB fundamentals}
+}
+
+\begin{document}
+\input{chapters/tutorials/_tutorial_format}
+\input{chapters/00_frontmatter}
+\tableofcontents
+\clearpage
+
+\input{chapters/01_from_circuit_to_pcb}
+\input{chapters/02_first_pcb_kicad}
+\input{chapters/03_datasheets_footprints}
+\input{chapters/04_anatomy_manufacturing}
+\input{chapters/05_placement}
+\input{chapters/06_routing_return}
+\input{chapters/07_power_thermal}
+\input{chapters/08_interfaces_emc}
+\input{chapters/09_kicad_rules}
+\input{chapters/10_verification_outputs}
+\input{chapters/11_bringup_debug}
+\input{chapters/12_buck_case}
+\input{chapters/13_capstone}
+\input{chapters/14_highspeed_rf}
+\input{chapters/15_failure_cases}
+\input{chapters/16_prefabrication_review}
+
+\input{chapters/17_esp32_sensor_node_worked}
+
+\appendix
+\input{appendices/A_checklist}
+\input{appendices/B_formulas}
+\input{appendices/C_terminology}
+\input{appendices/D_kicad_workflow}
+\input{appendices/E_references}
+\input{appendices/F_review_questions}
+\input{appendices/G_release_records}
+\input{appendices/H_kicad_capture_protocol}
+
+\clearpage
+\chapter*{Guided Lab A: ESP32-S3 Sensor Node in KiCad 10}
+\addcontentsline{toc}{chapter}{Guided Lab A: ESP32-S3 Sensor Node in KiCad 10}
+\chaptermark{GUIDED LAB A. ESP32-S3 SENSOR NODE}
+The guided lab is retained from the final handbook edition as a fixed-layout appendix. The main handbook preceding this appendix is native LaTeX text and reflows automatically. These lab sheets are included as page images so the established screenshots and annotation placements are preserved exactly.
+
+\input{chapters/17_lab_a_native_instruction}
+\clearpage
+\includepdf[pages=-,fitpaper=true,pagecommand={}]{lab_pages.pdf}
+
+\end{document}

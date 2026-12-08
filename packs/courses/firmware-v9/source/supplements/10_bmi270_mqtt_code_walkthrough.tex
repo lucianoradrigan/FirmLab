@@ -1,0 +1,222 @@
+% v7 additive module: code excerpts are mechanically rendered from the shipped
+% sources, retaining their original line numbers. No runtime screenshots claimed.
+% The full original implementation is in lab_projects/05_bmi270_mqtt/.
+\subsection{Annotated source-code walkthrough: from a sensor register to the live plot}
+\label{subsec:bmi270-source-walkthrough}
+
+This section reads the \emph{actual supplied laboratory program} rather than a simplified, unrelated example. The dark source-code images are \textbf{faithful renderings of the numbered source lines} in \texttt{BMI270\_MQTT.c} and \texttt{servidor\_grafico\_MQTT.py}; they are not screenshots of a successful flash, running board, or measuring instrument. The original editable files remain in \path{lab_projects/05_bmi270_mqtt/}. The reader should open those files next to this Handbook and use the function names to navigate the complete implementation.
+
+\begin{infobox}{Reading strategy: follow a single sample through the system}
+Read the boot sequence first, then the BMI270 I\textsuperscript{2}C transactions, then the sampling and processing tasks, and finally the network callbacks and Python subscriber. In each stage ask four questions: \emph{what data enter, what state changes, what could fail, and how would I observe that failure?} These are the same boundaries used in an industrial firmware audit.
+\end{infobox}
+
+\subsubsection{1. \texttt{app\_main}: startup, dependencies, and creation of the two tasks}
+\label{subsubsec:bmi270-code-startup}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=108mm,keepaspectratio]{figures/code_walkthrough/boot.png}
+\caption{Actual code excerpt, \texttt{BMI270\_MQTT.c}, lines 1023--1045: I\textsuperscript{2}C and BMI270 startup, FFT initialization, queue allocation, and two FreeRTOS tasks. NVS and Wi-Fi setup occur immediately before these lines.}
+\label{fig:bmi270-code-boot}
+\end{figure}
+
+The \texttt{app\_main()} function is the application entry point invoked by the ESP-IDF runtime. In the preceding lines (1007--1021), \texttt{nvs\_flash\_init()} prepares the storage used by Wi-Fi, \texttt{wifi\_init\_sta()} waits for initial network access, and \texttt{mqtt\_app\_start()} starts the MQTT client. Figure~\ref{fig:bmi270-code-boot} then shows the sensor and application tasks.
+\begin{enumerate}
+\item \texttt{i2c\_master\_init()} constructs the I\textsuperscript{2}C bus. \texttt{bmi270\_init()} checks and configures the attached sensor; on a reported initialization failure, this example restarts the microcontroller.
+\item \texttt{fft\_init()} computes cosine, sine, and Hann-window tables once at boot so that every incoming window avoids repeated trigonometric-table generation.
+\item \texttt{xQueueCreate()} creates two queues containing \emph{pointers to existing windows}, not copies of all the accelerometer samples. The \texttt{for} loop initially places all three \texttt{s\_windows} pointers in \texttt{s\_free\_q}.
+\item \texttt{xTaskCreate(..., 6, ...)} starts the sampling task at priority 6; the processing/MQTT task runs at priority 4. This orders CPU scheduling, but does \emph{not} make the sensor's acquisition clock exact or reserve network bandwidth.
+\end{enumerate}
+\begin{warningbox}{Why the order of startup matters}
+This implementation starts Wi-Fi/MQTT before initializing the sensor. If the initial network connection fails, the code restarts \emph{without beginning local acquisition}. That is a deliberate behavior of the supplied application, not a requirement of I\textsuperscript{2}C or FreeRTOS. A standalone data logger could initialize the sensor first and operate offline. Also, the return values of both \texttt{xTaskCreate()} calls should be checked in a production-grade revision.
+\end{warningbox}
+
+\subsubsection{2. Configuring the I\textsuperscript{2}C master and identifying the BMI270}
+\label{subsubsec:bmi270-code-i2c}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=98mm,keepaspectratio]{figures/code_walkthrough/i2c.png}
+\caption{Real \texttt{BMI270\_MQTT.c} lines 188--207: ESP-IDF 5.x I\textsuperscript{2}C bus configuration and registration of a 7-bit BMI270 device.}
+\label{fig:bmi270-code-i2c}
+\end{figure}
+
+\begin{enumerate}
+\item \texttt{sda\_io\_num} and \texttt{scl\_io\_num} select GPIO42 and GPIO2 in this particular example. These pins are \emph{not universal} pin assignments for every ESP32-S3 development board.
+\item \texttt{flags.enable\_internal\_pullup = false} assumes \emph{external} I\textsuperscript{2}C pull-up resistors. In open-drain signalling, devices pull the bus LOW, while a resistor charges the line capacitance when it is released. Check the actual sensor module's I/O supply level and resistor network before wiring it.
+\item \texttt{device\_address} is \texttt{0x68} (the address may depend on the SDO strap); \texttt{scl\_speed\_hz = 400000} selects a requested 400 kHz bus rate. Real rise time still depends on bus capacitance, pull-up selection, and wiring.
+\item The \texttt{device\_read()} helper (lines 210--214) calls \texttt{i2c\_master\_transmit\_receive()}: write a register address, issue a repeated start, then read the requested bytes. This preserves the selected register location without an intermediate stop.
+\end{enumerate}
+
+A useful preliminary pull-up estimate is \(t_r\approx 0.8473R_pC_{\mathrm{bus}}\) for the conventional 30--70\% I\textsuperscript{2}C rise-time definition. For an \emph{illustrative} \(C_{\mathrm{bus}}=100\,\mathrm{pF}\) and \(R_p=4.7\,\mathrm{k}\Omega\), \(t_r\approx398\,\mathrm{ns}\), which exceeds the 300 ns Fast-mode rise-time limit. At \(C_{\mathrm{bus}}=50\,\mathrm{pF}\), the same resistor gives about 199 ns. This explains why a working short breadboard cable can fail after adding cable capacitance. The lower resistor bound is set by the devices' permitted LOW-level sink current; check the full electrical specification rather than selecting a resistor from the formula alone.
+
+\subsubsection{3. BMI270 initialization: configuration data and internal status}
+\label{subsubsec:bmi270-code-init}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=106mm,keepaspectratio]{figures/code_walkthrough/sensor_init.png}
+\caption{Exact lines 750--773: complete the BMI270 configuration upload, check \texttt{INTERNAL\_STATUS}, enable the accelerometer and apply output data rate and measurement range.}
+\label{fig:bmi270-code-init}
+\end{figure}
+
+Unlike a simple digital switch, the BMI270 requires a device-specific initialization sequence. The supplied code first issues a reset and verifies \texttt{CHIP\_ID=0x24} (lines 726--738), then writes the Bosch configuration image into the sensor. The full array contains exactly \(8192\) bytes; it is \emph{data supplied to the sensor}, not a firmware image flashed to the ESP32.
+
+The helper \texttt{bmi270\_upload\_config()} (lines 673--687) transfers the 8192 bytes in 64-byte pieces. It programs registers \texttt{INIT\_ADDR\_0/1} to identify the current word address, and writes each piece through \texttt{INIT\_DATA}. Figure~\ref{fig:bmi270-code-init} shows the final enabling step: \texttt{INIT\_CTRL=1}, read register \texttt{0x21}, check the relevant \texttt{INTERNAL\_STATUS} bits for \texttt{0x01}, and only then enable/configure the accelerometer. The example requests 200 Hz and the \(\pm 8g\) range; the full register writes appear in \texttt{acc\_conf()}.
+
+\begin{warningbox}{Initialization is a testable state transition}
+The successful ESP32 boot log does \emph{not} prove that the BMI270 configuration loaded. Observe both the chip ID and the internal status separately. Missing external I\textsuperscript{2}C pull-ups, incorrect module straps, an incompatible module voltage, or interrupted configuration uploads may prevent sensor startup. Do not ignore a failed initialization and continue publishing synthetic-looking zeros as though they were sensor data.
+\end{warningbox}
+
+\subsubsection{4. Reading the accelerometer registers and converting physical units}
+\label{subsubsec:bmi270-code-read}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=99mm,keepaspectratio]{figures/code_walkthrough/sensor_read.png}
+\caption{Actual BMI270 source lines 690--710: data-ready check, six-byte three-axis readout, signed 16-bit decoding and conversion to acceleration in \(\mathrm{m/s^2}\).}
+\label{fig:bmi270-code-read}
+\end{figure}
+
+The code checks status register \texttt{0x03} and returns \texttt{ESP\_ERR\_NOT\_FINISHED} when the accelerometer data-ready bit is not set. Next, it reads six bytes starting at \texttt{0x0C}, forming X, Y and Z as pairs of low- and high-order bytes in little-endian register order. Casting the combined 16-bit word to \texttt{int16\_t} preserves signed acceleration readings.
+
+With the configured \(\pm 8g\) full-scale range, \(2^{15}=32768\) signed counts represent approximately \(8g\). The conversion is:
+\begin{equation}
+ a_x\,[\mathrm{m/s^2}] = \mathrm{raw}_x\;\frac{8\times9.80665}{32768}.
+\end{equation}
+For example, a \emph{hypothetical} \(\mathrm{raw}_x=4096\) yields \(a_x\approx9.80665\,\mathrm{m/s^2}\). This is a conversion demonstration, \emph{not} a measured calibration result. Real accelerometers also have offset, noise, scaling error and temperature effects. A stationary axis aligned with gravity will read roughly \(\pm 9.81\,\mathrm{m/s^2}\), not zero.
+
+\begin{infobox}{Error-code literacy}
+\texttt{ESP\_OK} means a sample was accepted by this function; \texttt{ESP\_ERR\_NOT\_FINISHED} means it found no new accelerometer data; other errors indicate failures that should be investigated. The calling task currently continues after any non-\texttt{ESP\_OK} result, so adding separate counters for \emph{not ready}, \emph{bus errors} and \emph{accepted samples} would markedly improve diagnostic quality.
+\end{infobox}
+
+\subsubsection{5. Timing and buffer ownership in the FreeRTOS sampling task}
+\label{subsubsec:bmi270-code-sampling}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=107mm,keepaspectratio]{figures/code_walkthrough/sampling.png}
+\caption{Real source lines 884--911: periodic task release, data-ready guarded acquisition, microsecond timestamp, circular-buffer index and nonblocking buffer acquisition.}
+\label{fig:bmi270-code-sampling}
+\end{figure}
+
+The period \texttt{pdMS\_TO\_TICKS(5)} targets a task release every 5 ms. \texttt{vTaskDelayUntil()} delays relative to the previous scheduled wake-up, which reduces cumulative software timing drift compared with repeatedly sleeping 5 ms \emph{after} all processing. But it does not force a new physical accelerometer measurement to exist on every invocation: \texttt{bmi270\_read()} also checks the BMI270 data-ready flag.
+
+When a sample is accepted, the code stores X/Y/Z and \(\sqrt{x^2+y^2+z^2}\) in arrays of 256 values, plus the \texttt{esp\_timer\_get\_time()} timestamp in microseconds. \texttt{head = (head + 1) \& (WINDOW\_SIZE - 1)} wraps the index efficiently because 256 is a power of two. Each time another 16 valid samples arrive, it requests an unused window pointer with \texttt{xQueueReceive(s\_free\_q, \&w, 0)}. A zero timeout prevents this wait from delaying sampling when all buffers are busy, although the resulting \emph{window} is skipped.
+
+At the nominal sampling rate, \(N=256\) spans 1.28 s of records and \(H=16\) produces a new overlapping window about every 80 ms after initial filling. The overlap is \(1-H/N=93.75\%\). If the physical rate is not exactly 200 Hz, these values change. The program estimates a per-window average from first/last timestamps (lines 937--940); that does \emph{not} characterize all intervals or rule out missing samples.
+
+\subsubsection{6. RMS calculations and why they suppress static gravity}
+\label{subsubsec:bmi270-code-rms}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=92mm,keepaspectratio]{figures/code_walkthrough/rms.png}
+\caption{Actual lines 928--945: second-moment calculation of per-axis AC RMS, timestamp-based mean sampling rate, and transfer of a completed window to the processing queue.}
+\label{fig:bmi270-code-rms}
+\end{figure}
+
+For a window of samples \(x_i\), the code uses \(\sqrt{E[x^2]-E[x]^2}\), which is mathematically the RMS of the \emph{mean-subtracted} signal. Subtracting \(E[x]^2\) removes the constant component of the axis, including the local projection of gravity over a stationary window. The \texttt{fmaxf(v, 0)} protects against a very small negative value from floating-point roundoff. It is not a general-purpose high-pass filter, nor does it fully remove slowly changing orientations or all motion artifacts.
+
+A useful paper calculation: for \(x(t)=1+2\sin(2\pi 25 t)\,\mathrm{m/s^2}\), the AC RMS is \(2/\sqrt{2}\approx1.414\,\mathrm{m/s^2}\), while the DC offset of 1 contributes nothing to the AC RMS. By contrast, the total RMS of the signal would be \(\sqrt{1^2+2^2/2}=\sqrt{3}\approx1.732\,\mathrm{m/s^2}\).
+
+\subsubsection{7. FFT setup and its physical interpretation}
+\label{subsubsec:bmi270-code-fft}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=97mm,keepaspectratio]{figures/code_walkthrough/fft.png}
+\caption{Real lines 787--811: precomputed complex twiddle tables and Hann window; the beginning of \texttt{compute\_fft()} subtracts the mean and windows the signal before its radix-2 FFT.}
+\label{fig:bmi270-code-fft}
+\end{figure}
+
+The input to \texttt{compute\_fft()} is \texttt{w->mag}, the \emph{three-dimensional vector magnitude}, not three independent axis signals. The function removes its mean, multiplies it by a Hann window, performs bit-reversal and radix-2 butterfly stages, then outputs 128 bins (indices 0--127). The DC bin is set to zero; the Nyquist bin is not transmitted. The nominal frequency-bin separation is \(\Delta f=f_s/N=200/256=0.78125\,\mathrm{Hz}\).
+
+\begin{warningbox}{A spectral peak can change when the sensor rotates}
+The norm \(\sqrt{x^2+y^2+z^2}\) is nonlinear: the spectral content of the norm is not simply the union of the spectra of the individual axes. Some vibration components can be attenuated, doubled or mixed depending on their direction and on the gravity vector. The magnitude spectrum is appropriate for the \emph{specific display implemented here}; a rigorous axis-resolved vibration study should also calculate FFTs separately for X/Y/Z and verify orientation and mounting.
+\end{warningbox}
+
+The scale factor approximately \(4/N\) used for the one-sided non-DC magnitude is an amplitude correction tied to the Hann window under ideal sinusoidal-bin conditions. It does \emph{not} produce power spectral density in \((\mathrm{m/s^2})^2/\mathrm{Hz}\); careful units and window normalization are mandatory in quantitative vibration analysis.
+
+\subsubsection{8. Wi-Fi events: connectivity is an asynchronous state}
+\label{subsubsec:bmi270-code-wifi}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=84mm,keepaspectratio]{figures/code_walkthrough/wifi.png}
+\caption{Actual lines 93--110: ESP-IDF Wi-Fi and IP callbacks. Association, disconnection, and obtaining a usable IP address are separate events.}
+\label{fig:bmi270-code-wifi}
+\end{figure}
+
+The firmware registers a callback for \texttt{WIFI\_EVENT} and another for \texttt{IP\_EVENT\_STA\_GOT\_IP}. The \texttt{STA\_START} event begins Wi-Fi connection attempts. On disconnection it retries (initially up to five times, and continuously after an earlier successful connection). On \texttt{STA\_GOT\_IP}, it records the acquired local IP and sets \texttt{WIFI\_CONNECTED\_BIT}, which allows the initial waiting function to return. This distinction matters: joining an access point without a route to the broker is \emph{not} the same as a working MQTT session.
+
+\begin{warningbox}{Useful code-review finding}
+The callback does not clear \texttt{WIFI\_CONNECTED\_BIT} when Wi-Fi later disconnects. The initial wait uses the bit, but it must not be interpreted as a permanent live-state indicator. A robust network-state machine should clear stale indicators, apply bounded/backoff reconnect policy and check the broker independently. The supplied version is a teaching baseline, not a complete network supervisor.
+\end{warningbox}
+
+\subsubsection{9. MQTT client: start, events, payload and transmission}
+\label{subsubsec:bmi270-code-mqtt}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=103mm,keepaspectratio]{figures/code_walkthrough/mqtt.png}
+\caption{Actual lines 152--178: MQTT connection/disconnection callbacks and client initialization using the configured broker URI and buffer size.}
+\label{fig:bmi270-code-mqtt}
+\end{figure}
+
+The \texttt{MQTT\_EVENT\_CONNECTED} callback sets a Boolean indicating that the client established a session with the broker. \texttt{MQTT\_EVENT\_DISCONNECTED} clears it. \texttt{mqtt\_app\_start()} configures the URI, allocates the client, registers callbacks and starts network activity; it does \emph{not} mean the broker was already connected at return.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=106mm,keepaspectratio]{figures/code_walkthrough/publish.png}
+\caption{Actual lines 966--991: compute 128 FFT magnitudes, serialize a JSON record and publish to the topic \texttt{esp32/vibracion} while the MQTT connection indicator is true.}
+\label{fig:bmi270-code-publish}
+\end{figure}
+
+The processing task receives a full window from \texttt{s\_filled\_q}, calculates FFT magnitudes and constructs a payload containing \texttt{fs}, \texttt{df}, \texttt{n}, three RMS values and 128 array elements. It publishes via \texttt{esp\_mqtt\_client\_publish(..., 0, 0)}: quality-of-service level \textbf{QoS 0} and \emph{retain} set to false. QoS 0 does not provide per-message delivery acknowledgements; messages may be lost if the link fails. Also, \texttt{volatile bool is\_mqtt\_connected} does not itself provide atomicity, memory-ordering guarantees or an event-driven synchronization contract between tasks.
+
+\begin{infobox}{What travels over the network?}
+The broker forwards a UTF-8 text JSON message on the topic \texttt{esp32/vibracion}; the subscriber does \emph{not} retrieve raw BMI270 registers or the 256 samples. It receives \emph{derived features}: three RMS values and a 128-value spectrum plus three metadata fields. This saves network bandwidth but prevents later reconstruction of the original time signal. For traceable experiments, consider adding a monotonic packet sequence number and acquisition timestamps.
+\end{infobox}
+
+The \texttt{snprintf()} loop has a length guard and the payload array is 2048 bytes, but the existing source does not check the return value of \texttt{esp\_mqtt\_client\_publish()} or count dropped/truncated records. It also assumes unauthenticated \texttt{mqtt://} on a trusted lab network. Those are explicit student improvement tasks, not features already supplied.
+
+\subsubsection{10. Python receiver: subscribe, parse JSON and update shared buffers}
+\label{subsubsec:bmi270-code-python}
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=101mm,keepaspectratio]{figures/code_walkthrough/python_rx.png}
+\caption{Actual \texttt{servidor\_grafico\_MQTT.py} lines 38--62: Paho subscription, callback-based JSON parsing, and thread-safe updating of RMS history.}
+\label{fig:bmi270-code-pythonrx}
+\end{figure}
+
+Paho runs MQTT callbacks in a network loop thread after \texttt{client.loop\_start()}. On successful broker connection, \texttt{on\_connect()} subscribes to \texttt{esp32/vibracion}; \texttt{on\_message()} decodes received UTF-8 bytes into JSON, extracts the three RMS fields and the \texttt{fft} array, and copies values into history buffers while holding a \texttt{threading.Lock()}. This is important because Matplotlib's GUI update runs in a different execution context: both could otherwise change/read the same arrays simultaneously.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth,height=89mm,keepaspectratio]{figures/code_walkthrough/python_display.png}
+\caption{Actual Python lines 65--82: resize the spectral history when the received FFT length changes, scroll the 2-D matrix and append the newest spectrum at its right edge.}
+\label{fig:bmi270-code-pythondisplay}
+\end{figure}
+
+The Python code retains 60 received windows. The latest RMS values appear as three curves, and a \texttt{np.roll()} call shifts the two-dimensional history to make room for the most recent spectrum. \texttt{FuncAnimation(..., interval=100)} triggers GUI refresh requests about every 100 ms, \emph{not} 100 ms sensor sampling. The x-axis therefore counts the latest \textbf{60 received packets}, not guaranteed uniform seconds. The plot's vertical axis displays FFT frequency bins in hertz using the received \texttt{fs} and \texttt{n} metadata.
+
+\begin{warningbox}{Robust data reception}
+The original parser accepts default values for missing keys and catches any exception for malformed JSON; it is convenient for demonstrations but does not rigorously validate message schema, units, array length or finite values. A robust extension should reject inconsistent \texttt{n}/\texttt{fft} lengths, count malformed messages, and display the gap between received sequence numbers if a sequence ID is added to the firmware. The program is a \emph{subscriber and plotter}; Mosquitto remains the actual MQTT broker.
+\end{warningbox}
+
+\subsubsection{11. End-to-end debugging using the original source}
+\label{subsubsec:bmi270-code-debug}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm,every node/.style={font=\footnotesize}]
+\tikzset{bminode/.style={draw=navy!65,rounded corners=1.8mm,fill=lightblue,align=center,text width=28mm,minimum height=14mm}}
+\node[bminode] (a) {BMI270\\registers};
+\node[bminode,right=of a] (b) {C task\\sample + RMS};
+\node[bminode,right=of b] (c) {MQTT broker\\topic delivery};
+\node[bminode,right=of c] (d) {Python\\GUI};
+\draw[->,thick,teal] (a)--(b);
+\draw[->,thick,teal] (b)--(c);
+\draw[->,thick,teal] (c)--(d);
+\node[align=center,below=8mm of a] {CHIP\_ID\\STATUS};
+\node[align=center,below=8mm of b] {count samples\\window ready};
+\node[align=center,below=8mm of c] {\texttt{mosquitto\_sub}\\JSON};
+\node[align=center,below=8mm of d] {packets received\\spectrogram};
+\end{tikzpicture}
+\caption{Boundary-by-boundary diagnostic strategy: test sensor registers, sampling, TCP/MQTT delivery and the Python subscriber in that order before diagnosing a blank plot.}
+\label{fig:bmi270-code-debug-path}
+\end{figure}
+
+Use the following test order: (i) confirm the I\textsuperscript{2}C chip ID and configuration status, (ii) count accepted sensor samples and queued windows, (iii) confirm broker connection and inspect real JSON using \texttt{mosquitto\_sub}, and (iv) open the Python GUI. If stage (iii) works but the display is blank, the fault is downstream of the broker, not necessarily in the BMI270. If no new sensor measurements occur, a Wi-Fi message alone cannot establish physical sensing.
+
+\begin{labbox}{Three code-reading exercises with measurable outcomes}
+\begin{enumerate}
+\item \textbf{Sensor validation:} add counters for \texttt{ESP\_OK}, \texttt{ESP\_ERR\_NOT\_FINISHED} and I\textsuperscript{2}C errors in \texttt{sampling\_task}. Report the number of accepted samples per 10 s and the distribution of timestamp gaps in milliseconds. Explain if the measured average differs from nominal 200 Hz.
+\item \textbf{Networking reliability:} add a monotonically increasing \texttt{seq} field to each JSON publication and show the number of sequence gaps at the Python subscriber during a controlled short Wi-Fi interruption. Explain the difference between \emph{attempted}, \emph{published locally}, and \emph{delivered to the subscriber} records at QoS 0.
+\item \textbf{Signal-processing experiment:} compare the FFT from \texttt{mag} against separately computed X/Y/Z FFTs during a repeatable mechanical excitation. Document mounting and orientation, calculate nominal \(\Delta f\), and avoid asserting frequency accuracy without measured sample intervals.
+\end{enumerate}
+For all three experiments, submit the modified source, a short change log, instrumented serial output and one interpreted plot or table. Distinguish student-generated measurements from the numerical teaching examples above.
+\end{labbox}
+
+\begin{infobox}{Source files and verification limits}
+The complete editable programs are \path{lab_projects/05_bmi270_mqtt/main/BMI270_MQTT.c} and \path{lab_projects/05_bmi270_mqtt/pc/servidor_grafico_MQTT.py}. The images above are generated \emph{directly from those files} with exact line numbers so students can find the code; they are not copies of a console after execution. LaTeX document compilation and Python syntax checks do not establish successful ESP-IDF compilation, sensor initialization on hardware, or accurate real-time signal measurement.
+\end{infobox}

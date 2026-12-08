@@ -1,0 +1,446 @@
+\chapter{High-Speed and RF PCB Fundamentals}
+\chapterlevel{\leveladvanced}
+\begin{learningoutcomes}
+Recognize when an interconnect must be treated as a transmission line, relate edge rate and frequency to electrical length, distinguish common planar line structures, understand controlled impedance as a stackup problem, identify loss and tolerance mechanisms, recognize RF discontinuities and connector launches, and correlate basic S-parameter simulation with VNA measurement.
+\end{learningoutcomes}
+
+\section{When a trace becomes a transmission line}
+A PCB trace does not become a transmission line because of its label or because the clock frequency looks high. The important comparison is the electrical length of the interconnect versus the time scale of the signal edge or RF waveform.
+
+\begin{infobox}{Core relationships}
+\[
+f_{\mathrm{edge}}\approx\frac{0.35}{t_r},\qquad
+v_p\approx\frac{c}{\sqrt{\varepsilon_{\mathrm{eff}}}},\qquad
+\lambda_g=\frac{v_p}{f}.
+\]
+Use these as engineering estimates; the actual interconnect is defined by geometry, material, and frequency.
+\end{infobox}
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm and 8mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=43mm,minimum height=24mm,align=center,font=\footnotesize}}
+\node[b](a){\textbf{Lumped approximation}\\Interconnect electrically short;\\voltage/current nearly uniform.};
+\node[b,right=of a](b){\textbf{Transition region}\\Delay no longer negligible;\\reflections and return path matter.};
+\node[b,right=of b](c){\textbf{Transmission-line behavior}\\Wave propagation, $Z_0$, discontinuities,\\and termination dominate.};
+\draw[->,thick,HBnavy](a)--(b)--(c);
+\end{tikzpicture}
+\end{center}
+
+\begin{engineeringrule}
+A moderate-frequency digital interface can still require transmission-line treatment if its rise/fall time is fast. Conversely, a short RF connection may be electrically small at one frequency and significant at another. Do not decide from clock frequency alone.
+\end{engineeringrule}
+
+\section{The return path is part of the transmission line}
+The signal conductor and its reference conductor form one electromagnetic structure. Interrupting the reference path changes field geometry, loop inductance, and often impedance even when the signal trace itself is unchanged.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[HBblue,line width=1.4pt] (15,20)--(120,20);
+\fill[HBgray!25] (10,5) rectangle (125,10);
+\node[anchor=west,font=\scriptsize] at (122,20){signal conductor};
+\node[anchor=west,font=\scriptsize,align=left] at (122,7.5){continuous reference\\plane / return path};
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{Electrical length, propagation delay, and the reference path determine when interconnect geometry must be treated as part of the circuit.}
+
+\section{Microstrip, stripline, and grounded coplanar waveguide}
+These three structures are useful mental models for PCB interconnects. In each case, the signal conductor and its reference conductors define the electromagnetic field geometry and therefore the characteristic impedance.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+% microstrip
+\node[font=\small\bfseries\color{HBnavy}] at (30,34){Microstrip};
+\fill[HBblue] (16,24) rectangle (44,27);
+\fill[HBlightblue] (7,9) rectangle (53,23);
+\fill[HBgray] (7,5) rectangle (53,8);
+\node[font=\scriptsize] at (30,1){surface trace + plane below};
+% stripline
+\node[font=\small\bfseries\color{HBnavy}] at (90,34){Stripline};
+\fill[HBgray] (67,29) rectangle (113,32);
+\fill[HBlightblue] (67,9) rectangle (113,29);
+\fill[HBblue] (77,18) rectangle (103,21);
+\fill[HBgray] (67,5) rectangle (113,8);
+\node[font=\scriptsize] at (90,1){trace embedded between references};
+% gcpw
+\node[font=\small\bfseries\color{HBnavy}] at (150,34){Grounded CPW};
+\fill[HBgray] (127,24) rectangle (139,27);
+\fill[HBblue] (144,24) rectangle (156,27);
+\fill[HBgray] (161,24) rectangle (173,27);
+\fill[HBlightblue] (127,9) rectangle (173,23);
+\fill[HBgray] (127,5) rectangle (173,8);
+\node[font=\scriptsize] at (150,1){same-layer grounds + plane below};
+\end{tikzpicture}
+\end{center}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} X X}
+\toprule
+Structure & Field / return path & Why designers use it\\
+\midrule
+Microstrip & fields occupy dielectric + air; return mainly on plane below & simple outer-layer routing; easy probing and component access\\
+Stripline & trace embedded between reference planes; fields more contained & better field containment and shielding; requires internal-layer routing\\
+Grounded CPW & signal flanked by same-layer grounds plus reference plane & useful for RF launches and compact routing; gaps and ground-via stitching matter\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}{Microstrip is quasi-TEM}
+Because microstrip has dielectric below and air above, the medium is inhomogeneous. Its dominant propagation is commonly treated as quasi-TEM over useful design ranges rather than as a perfect TEM line. This is why $\varepsilon_{\mathrm{eff}}$ is used instead of simply assuming the full substrate $\varepsilon_r$.
+\end{infobox}
+
+\section{50 \texorpdfstring{$\Omega$}{ohm} is geometry + material + stackup}
+A controlled-impedance target is not a universal trace width. The same width can produce different impedance on a different stackup, with a different dielectric thickness, copper thickness, solder mask, or dielectric constant.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex]
+\fill[HBteal!30] (20,32) rectangle (120,36); \node[anchor=west,font=\scriptsize] at (122,34){solder mask};
+\fill[HBblue] (58,28) rectangle (82,32); \draw[<->,HBnavy] (58,25)--node[below,font=\scriptsize]{$W$}(82,25);
+\draw[<->,HBnavy] (88,28)--node[right,font=\scriptsize]{$t$}(88,32);
+\fill[HBlightblue] (20,8) rectangle (120,28); \node[font=\small] at (40,18){$\varepsilon_r,\ \tan\delta$};
+\fill[HBgray] (20,4) rectangle (120,8); \node[anchor=west,font=\scriptsize] at (122,6){reference plane};
+\draw[<->,HBnavy] (112,8)--node[right,font=\scriptsize]{$h$}(112,28);
+\end{tikzpicture}
+\end{center}
+
+\begin{infobox}{Controlled impedance}
+Conceptually,
+\[
+Z_0=\sqrt{\frac{L'}{C'}}.
+\]
+Geometry and dielectric environment determine the distributed inductance and capacitance. The practical workflow is therefore: \textbf{fabricator stackup $\rightarrow$ impedance solver $\rightarrow$ routing geometry $\rightarrow$ fabrication tolerance}.
+\end{infobox}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X}
+\toprule
+Variable & Why it matters\\
+\midrule
+$\varepsilon_r$ & phase velocity, wavelength, impedance\\
+$\tan\delta$ & dielectric loss\\
+$h$ & impedance and field confinement\\
+$t$ / copper roughness & conductor loss and impedance correction\\
+Solder mask & additional dielectric above surface traces\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{commonmistake}
+``I used 0.30 mm because another 50 $\Omega$ board used 0.30 mm.'' That width is only meaningful together with the other board's stackup and materials. In a real project, request the intended stackup and controlled-impedance capability from the manufacturer before final routing.
+\end{commonmistake}
+
+\section{Losses and fabrication tolerances}
+RF and fast interconnects are affected not only by nominal impedance but also by attenuation and manufacturing variation. The useful engineering question is not ``is this material RF-capable?'' but ``does the complete channel meet the loss, impedance, phase, and tolerance budget?''
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X}
+\toprule
+Loss mechanism & Physical source\\
+\midrule
+Conductor loss & skin effect, finite conductivity, copper roughness\\
+Dielectric loss & loss tangent and field energy inside the dielectric\\
+Radiation / mode loss & discontinuities, poor field confinement, parasitic modes\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 3.5mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1mm,minimum width=31mm,minimum height=16mm,align=center,font=\footnotesize}}
+\node[b](a){\textbf{Nominal design}\\$W,h,\varepsilon_r,t$};
+\node[b,right=of a](b){\textbf{Process variation}\\$\Delta W,\Delta h,\Delta\varepsilon_r,\Delta t$};
+\node[b,right=of b](c){\textbf{Electrical variation}\\$\Delta Z_0,\Delta\varepsilon_{eff}$, delay, loss};
+\node[b,right=of c](d){\textbf{System impact}\\reflection, phase error, bandwidth shift};
+\draw[->,HBnavy,thick](a)--(b)--(c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Practical design sequence}
+\begin{enumerate}
+\item Ask for the real stackup: dielectric thickness, material family, copper, impedance options.
+\item Solve the geometry using the actual stackup; do not use a generic calculator preset.
+\item Include relevant tolerances: width/etch, dielectric thickness, and material variation.
+\item Verify critical channels with a coupon, TDR/VNA, or EM/channel simulation according to risk.
+\end{enumerate}
+
+\begin{infobox}{Material selection}
+There is no single frequency at which every FR-4 construction suddenly becomes unusable. Suitability depends on the specific laminate grade, line length, loss budget, bandwidth, phase/impedance accuracy, environment, and manufacturing tolerance.
+\end{infobox}
+
+\section{Discontinuities and practical RF layout}
+A controlled-impedance trace is uniform only while its geometry and reference environment remain uniform. Pads, vias, bends, width changes, branches, and connector launches alter the local electric and magnetic fields and behave like reactive discontinuities.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X}
+\toprule
+Discontinuity & Typical local effect\\
+\midrule
+Width step & local capacitance / inductance change\\
+Via transition & barrel + pad parasitics and return-path transition\\
+Bend & field crowding and geometry change\\
+Pad / component & local capacitance + package parasitics\\
+T-junction & branch discontinuity\\
+Connector launch & three-dimensional transition into the PCB\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Connector launches are field transitions}
+A coaxial connector or SMA launch is not merely a mechanical attachment to a 50~$\Omega$ trace. The connector's center pin, launch pad, nearby ground contacts, via field, plane opening, and trace geometry form a three-dimensional transition. A good launch preserves both impedance and the field/return-current path through the interface.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex]
+% coax body / center pin
+\fill[HBgray!35] (5,11) rectangle (30,31);
+\fill[white] (12,17) rectangle (30,25);
+\fill[HBblue] (12,20) rectangle (47,22);
+\node[font=\scriptsize,anchor=south] at (18,31){coax / SMA};
+% launch pad and trace
+\fill[HBblue] (47,17) rectangle (61,25);
+\fill[HBblue] (61,20) rectangle (118,22);
+\node[font=\scriptsize,anchor=south] at (54,26){launch pad};
+\node[font=\scriptsize,anchor=south] at (88,23){controlled line};
+% dielectric / plane
+\fill[HBlightblue] (36,7) rectangle (123,17);
+\fill[HBgray] (36,3) rectangle (123,7);
+\node[font=\scriptsize,anchor=west] at (124,5){reference plane};
+% ground vias
+\foreach \x in {42,49,56,66,76}{\fill[HBgreen] (\x,7) circle (1.5);}
+\node[font=\scriptsize,anchor=north] at (57,2){nearby ground contacts / vias};
+% arrows
+\draw[->,HBteal,thick] (30,28) to[bend left=18] (47,25);
+\node[font=\scriptsize,HBteal,align=center] at (72,32){manage geometry +\\return-current transition};
+\end{tikzpicture}
+\end{center}
+
+\begin{checkdesign}
+For an RF connector launch, review the connector vendor's recommended footprint, the fabricator stackup, the ground-contact path, pad/antipad geometry, via placement, and any EM-model or measurement evidence. Do not assume that a nominal 50~$\Omega$ trace remains 50~$\Omega$ through the connector pad by itself.
+\end{checkdesign}
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{infobox}{Solder mask}
+Solder mask is part of the electromagnetic geometry above a surface transmission line. For precision RF routing, include it in the impedance model when its effect is relevant or follow the fabricator's controlled-impedance recommendation.
+\end{infobox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{infobox}{Ground continuity}
+Keep a high-integrity reference below RF lines. At layer changes or grounded coplanar structures, nearby ground vias can help the return current transition and suppress unwanted field spreading.
+\end{infobox}
+\end{minipage}
+
+\begin{advancedtopic}
+Full-wave or 2.5D/3D EM analysis becomes increasingly valuable for connector launches, antenna feeds, coupled lines, filters, resonant structures, dense via fields, and geometries whose dimensions are a meaningful fraction of wavelength. Do not simulate everything; simulate the structures whose field behavior dominates risk.
+\end{advancedtopic}
+
+\section{S-parameters and RF verification}
+S-parameters describe how incident and reflected waves relate at network ports. They are the natural language for RF simulation and vector-network-analyzer (VNA) measurements, and they let the fabricated board be compared directly with the intended design.
+
+\begin{center}
+\begin{tikzpicture}[node distance=14mm and 18mm,>=Latex]
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1.5mm,minimum width=55mm,minimum height=22mm,align=center,font=\small\bfseries](dut){DUT / RF interconnect};
+\draw[->,HBblue,thick] ($(dut.west)+(-30mm,5mm)$)--node[above,font=\scriptsize]{incident $a_1$}(dut.west |- {0,5mm});
+\draw[<-,HBred,thick] ($(dut.west)+(-30mm,-5mm)$)--node[below,font=\scriptsize]{reflected $b_1$}(dut.west |- {0,-5mm});
+\draw[->,HBgreen,thick] (dut.east |- {0,5mm})--node[above,font=\scriptsize]{transmitted $b_2$}($(dut.east)+(30mm,5mm)$);
+\draw[<-,HBpurple,thick] (dut.east |- {0,-5mm})--node[below,font=\scriptsize]{reverse wave}($(dut.east)+(30mm,-5mm)$);
+\end{tikzpicture}
+\end{center}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.12\textwidth} X X}
+\toprule
+Term & Interpretation & Typical use\\
+\midrule
+$S_{11}$ & reflection seen looking into port 1 & input match / return loss\\
+$S_{21}$ & forward transmission from port 1 to port 2 & gain or insertion loss\\
+$S_{22}$ & reflection seen looking into port 2 & output match\\
+$S_{12}$ & reverse transmission & isolation / reverse coupling\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{infobox}{Return loss}
+\[
+RL=-20\log_{10}|S_{11}|.
+\]
+A larger positive return-loss value means a smaller reflected wave. Keep the sign convention clear when plots display $S_{11}$ directly in dB.
+\end{infobox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{infobox}{Touchstone}
+A \texttt{.s2p} Touchstone file stores frequency-dependent two-port S-parameters. It is a practical bridge between VNA measurement, circuit simulation, and channel/EM analysis.
+\end{infobox}
+\end{minipage}
+
+\subsection{Smith-chart intuition}
+The center of a Smith chart represents a matched condition. Impedance moves around the chart as frequency changes, giving a compact visual picture of magnitude and phase of reflection without requiring a manual Smith-chart design procedure in this introductory handbook.
+
+\subsection{A practical simulation-to-measurement loop}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm and 3mm,>=Latex]
+\tikzset{s/.style={draw=HBblue!50,fill=HBlightblue,rounded corners=1mm,minimum width=24.5mm,minimum height=11mm,align=center,font=\scriptsize\bfseries}}
+\node[s](a){Real stackup +\\launch geometry};
+\node[s,right=of a](b){Circuit / EM\\prediction};
+\node[s,right=of b](c){Predicted\\Touchstone};
+\node[s,right=of c](d){Fabricate +\\calibrated VNA};
+\node[s,right=of d](e){Measured\\Touchstone};
+\node[s,right=of e](f){Overlay /\\explain error};
+\draw[->,HBnavy,thick](a)--(b)--(c)--(d)--(e)--(f);
+\end{tikzpicture}
+\end{center}
+
+
+\section{The connector launch: preserve both impedance and ground-current geometry}
+The microstrip reference treats a transition as a field transformation as well as an impedance transformation. That distinction is important on a PCB. A connector may have a nominal 50~$\Omega$ rating and the PCB trace may have a nominal 50~$\Omega$ geometry, yet the region between them can still contain excess series inductance or shunt capacitance.
+
+\subsection{Why a ground gap matters}
+In a coaxial-to-microstrip transition, current on the outer conductor must transfer into the PCB reference plane. If the mechanical flange, board edge, or ground contact leaves a gap, the return current is forced to take a longer path. The added path length increases discontinuity reactance even though the signal pin may appear to connect cleanly.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex]
+\node[font=\small\bfseries\color{HBnavy}] at (45,38){Good launch return};
+\fill[HBblue] (10,25) rectangle (70,28);
+\fill[HBgray] (10,12) rectangle (70,15);
+\fill[HBgreen!70] (28,15) rectangle (34,25);
+\fill[HBgreen!70] (46,15) rectangle (52,25);
+\draw[->,HBgreen,thick] (20,13.5)--(60,13.5);
+\node[font=\scriptsize,align=center] at (40,5){short ground transfer\\small discontinuity};
+\node[font=\small\bfseries\color{HBnavy}] at (135,38){Ground contact gap};
+\fill[HBblue] (100,25) rectangle (160,28);
+\fill[HBgray] (100,12) rectangle (122,15);
+\fill[HBgray] (142,12) rectangle (160,15);
+\draw[->,HBred,thick] (105,13.5).. controls (125,1) and (142,1)..(155,13.5);
+\node[font=\scriptsize,align=center] at (130,5){return detour\\added inductive behavior};
+\end{tikzpicture}
+\end{center}
+
+\subsection{What changes the launch electrically}
+The launch is affected by center-pin length and width, pad size, plane clearance/antipad, substrate thickness, nearby ground contacts, via geometry, and connector mounting. The correct geometry is therefore connector- and stackup-specific. Vendor evaluation footprints are useful starting points, but any meaningful stackup change can require re-evaluation.
+
+\begin{checkdesign}
+Before routing from an SMA or similar RF connector, confirm: connector mounting style; recommended land pattern; actual substrate height to the reference plane; pad/antipad geometry; continuity of ground contact into the plane; and how the launch will be represented in simulation or measurement.
+\end{checkdesign}
+
+\section{Planar-line choice is a trade-off, not a hierarchy}
+The microstrip reference compares planar structures by achievable impedance, conductor/dielectric/radiation loss, tolerance sensitivity, component mounting, and fabrication constraints. The important PCB lesson is not that one structure is always superior, but that each changes what dimensions and return paths control the field.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} X X}
+\toprule
+Structure & Practical strengths & Practical cautions \\
+\midrule
+Microstrip & simple routing and probing; direct connection to surface components & fields partly in air; exposed to nearby structures; depends strongly on plane spacing and material \\
+Grounded CPW & same-layer ground can help launch integration and local field control & gap dimension and via-ground continuity become additional controlled geometry \\
+Stripline & fields are more contained between references & requires internal-layer access and via transitions to surface components/connectors \\
+Slotline / CPS & useful in specialized balanced or transition structures & not a default general-purpose PCB interconnect; mode behavior and transitions require RF-specific analysis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{advancedtopic}
+The source text discusses slotline, coplanar structures, coupled microstrip, DGS, and SIW in depth. These are valuable RF/microwave structures but are intentionally kept as awareness topics here. Use the original RF references when a project deliberately employs those structures.
+\end{advancedtopic}
+
+\section{RF fabrication changes the circuit}
+At RF, fabrication variation is not only a yield issue; it can directly change electrical behavior. Etching changes line width, plating changes copper thickness, dielectric thickness and $\varepsilon_r$ vary, solder mask adds dielectric above a surface line, and multilayer bonding changes the final geometry. These effects are why the fabricated stackup - not only the CAD drawing - defines the transmission line.
+
+\subsection{Copper width and process bias}
+Subtractive etching can reduce the final top/bottom width relative to the drawn artwork; additive or plating processes can alter width in the opposite direction. For demanding impedance control, do not manually ``compensate'' using a generic fixed offset. Use the fabricator's controlled-impedance process and understand which geometry they will adjust.
+
+\subsection{Solder mask is part of the dielectric environment}
+A solder mask above microstrip changes the field distribution. Kikkert's manufacturing discussion treats this explicitly: if the mask is present on an RF line, its thickness and dielectric properties belong in the model when the effect matters. The handbook therefore avoids a universal ``mask on'' or ``mask off'' rule and instead treats mask as part of the real stackup.
+
+\subsection{Hybrid RF + digital multilayers}
+Mixed constructions can combine a low-loss RF laminate in the RF region with conventional multilayer material for control, power, or digital circuitry. In such structures, reference-plane placement and bonding layers matter because abrupt dielectric or geometric changes can create discontinuities. This is an advanced manufacturing decision that should be made with the board fabricator, not inferred from a generic stackup diagram.
+
+\begin{engineeringrule}
+For RF interconnects, the fabrication drawing and stackup are electrical documents. Record the geometry and material assumptions that the simulation used, and compare them with the as-built process data when measured results do not agree.
+\end{engineeringrule}
+
+\section{What exactly does the VNA measurement include?}
+A VNA reports the network between its calibrated reference planes. If the calibrated plane is at the coaxial cable and the DUT is on a PCB, the measured response can include connectors, launches, fixtures, adapters, and the intended PCB structure. A fair simulation-to-measurement comparison must represent the same physical network or explicitly remove known fixture effects.
+
+The microstrip transition literature demonstrates this principle by characterizing connector/transition behavior separately from the line. The engineering habit to learn is to define the measurement boundary before interpreting $S_{11}$ or $S_{21}$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} X}
+\toprule
+Measured discrepancy & Questions to ask before changing the design \\
+\midrule
+$S_{11}$ worse than predicted & Was the connector/launch modeled? Is the reference plane where assumed? Did stackup or width change? \\
+$S_{21}$ has excess loss & Are connector/cable losses included? Is material loss/roughness representative? Is calibration valid over the band? \\
+Resonance shifted & Did dielectric thickness/$\varepsilon_r$ differ? Is electrical length changed by the launch or open-end fringing? \\
+Unexpected ripple & Are there fixture reflections, connector discontinuities, stubs, or multiple unmatched interfaces? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Touchstone as the bridge between simulation and hardware}
+A two-port Touchstone file stores complex $S_{11}$, $S_{21}$, $S_{12}$, and $S_{22}$ versus frequency together with the reference impedance and data format. It can represent either a simulated block or a measured DUT, which makes it useful for replacing an ideal schematic element with measured hardware behavior.
+
+\begin{infobox}{Conceptual \texttt{.s2p} structure}
+\ttfamily\small
+! comments\\
+\# GHz S RI R 50\\
+frequency\ \ Re(S11)\ Im(S11)\ Re(S21)\ Im(S21)\ Re(S12)\ Im(S12)\ Re(S22)\ Im(S22)
+\end{infobox}
+
+The exact representation may use real/imaginary, magnitude/angle, or dB/angle formats. The important practice is to keep units, reference impedance, port definition, and reference plane documented with the file.
+
+\section{RF correlation worksheet}
+For a critical RF path, record the comparison instead of only saving two screenshots.
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.17\textwidth} p{0.21\textwidth} p{0.19\textwidth} X}
+\toprule
+Item & Predicted assumption & Measured/as-built evidence & Explanation / next action \\
+\midrule
+Stackup &  &  &  \\
+Launch geometry &  &  &  \\
+$S_{11}$ band / limit &  &  &  \\
+$S_{21}$ loss / gain &  &  &  \\
+Resonances / phase &  &  &  \\
+Calibration / fixture &  &  &  \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Example RF verification plan for a PCB interconnect}
+For a simple connector-to-connector or connector-to-device RF path, define the verification plan before fabrication so the measured data can be compared with the same network that was simulated.
+
+\begin{enumerate}
+\item \textbf{Define the ports.} State where port 1 and port 2 begin physically and what 50~$\Omega$ reference environment is assumed.
+\item \textbf{Freeze the geometry.} Record stackup revision, controlled-line dimensions, connector part number, launch footprint, ground-via pattern, and solder-mask assumption.
+\item \textbf{Generate predicted data.} Export an S-parameter file from the circuit/EM model over the intended frequency band and keep it with the design revision.
+\item \textbf{Build the same network.} Confirm the fabricated board and connector assembly match the geometry used in the model; record any manufacturer adjustments.
+\item \textbf{Calibrate and measure.} Document VNA calibration type, cable/adapters used, measurement reference plane, frequency span, power level, and IF bandwidth/averaging if those settings matter to repeatability.
+\item \textbf{Overlay predicted and measured results.} Compare $S_{11}$ and $S_{21}$ over frequency instead of checking a single marker. Note frequency shifts, ripple, excess loss, or a changed resonance shape.
+\item \textbf{Explain before tuning.} First investigate stackup, launch, connector/fixture, calibration, and fabrication tolerance. Do not immediately add matching components to compensate for a measurement whose boundary is not understood.
+\end{enumerate}
+
+\begin{infobox}{Minimum RF evidence package}
+Keep the predicted Touchstone file, measured Touchstone file, stackup/fabrication revision, connector/launch drawing, VNA setup notes, and one overlay plot in the project release folder. That package allows a later revision to distinguish design changes from measurement-setup changes.
+\end{infobox}
+
+\begin{labtask}
+For an RF-capable student board, export one predicted two-port Touchstone dataset and create a measurement worksheet before the PCB is ordered. After fabrication, complete the worksheet and explain the largest simulation-to-measurement difference using physical evidence.
+\end{labtask}
+
+\smallsource{Source basis for the expanded RF material: R. Garg, I. Bahl, M. Bozzi, \emph{Microstrip Lines and Slotlines}, especially microstrip transitions, tolerance sensitivity, and coplanar comparisons; and C. J. Kikkert, \emph{RF Electronics Design and Simulation}, especially S-parameter/Touchstone measurement and RF PCB manufacturing discussions. Diagrams and worksheets are original to this handbook.}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/14_quantitative_design_and_sparameters}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/14_usb_diffpair}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/14_rf_50ohm_launch}

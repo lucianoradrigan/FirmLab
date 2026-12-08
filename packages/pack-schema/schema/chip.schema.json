@@ -1,0 +1,776 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "value",
+          "unit",
+          "label",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "importance": {
+            "type": "string",
+            "enum": [
+              "key",
+              "gotcha",
+              "detail"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "importance",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "type": "string",
+            "enum": [
+              "system",
+              "memory",
+              "security",
+              "connectivity",
+              "timing",
+              "analog",
+              "radio"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "depth": {
+            "type": "string",
+            "enum": [
+              "full",
+              "listed"
+            ]
+          },
+          "spark": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "importance": {
+                  "type": "string",
+                  "enum": [
+                    "key",
+                    "gotcha",
+                    "detail"
+                  ]
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "doc": {
+                      "type": "string",
+                      "enum": [
+                        "A",
+                        "M",
+                        "C",
+                        "T",
+                        "X"
+                      ]
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "doc",
+                    "section"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "importance",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "registers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "offset": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "bits": {
+                        "type": "string"
+                      },
+                      "symbol": {
+                        "type": "string"
+                      },
+                      "does": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bits",
+                      "symbol",
+                      "does"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "doc": {
+                      "type": "string",
+                      "enum": [
+                        "A",
+                        "M",
+                        "C",
+                        "T",
+                        "X"
+                      ]
+                    },
+                    "section": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "doc",
+                    "section"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "symbol",
+                "offset",
+                "fields",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "tracks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "intro",
+                    "display",
+                    "wifi",
+                    "rfid",
+                    "sensors",
+                    "ble",
+                    "sound",
+                    "stm32",
+                    "idf",
+                    "rpi",
+                    "arduino"
+                  ]
+                }
+              },
+              "pins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lessons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "firmware": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "const": "main"
+                  }
+                ]
+              },
+              "usb": {
+                "type": "boolean"
+              },
+              "boot": {
+                "type": "boolean"
+              },
+              "anyPinExcept": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "chapter": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "name",
+          "short",
+          "icon",
+          "depth",
+          "facts",
+          "usage",
+          "chapter"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gpio": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "adc",
+                    "touch",
+                    "rtc",
+                    "uart",
+                    "spi",
+                    "usb",
+                    "jtag",
+                    "clock",
+                    "strap"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "symbol"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "strapping": {
+            "type": "string"
+          },
+          "gotchas": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "onHeader": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gpio",
+          "functions",
+          "onHeader"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gotchas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "text",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "memory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rom",
+              "sram",
+              "rtc",
+              "flash",
+              "psram",
+              "peripheral"
+            ]
+          },
+          "bus": {
+            "type": "string",
+            "enum": [
+              "instruction",
+              "data",
+              "both"
+            ]
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "yours": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "bus",
+          "start",
+          "end",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clocks": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "source",
+                  "pll",
+                  "divider",
+                  "consumer"
+                ]
+              },
+              "mhz": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "doc": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "M",
+                      "C",
+                      "T",
+                      "X"
+                    ]
+                  },
+                  "section": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "doc",
+                  "section"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "power": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "currentMa": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "typ": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "typ"
+            ],
+            "additionalProperties": false
+          },
+          "keepsOn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "doc": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "M",
+                  "C",
+                  "T",
+                  "X"
+                ]
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "doc",
+              "section"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "currentMa",
+          "keepsOn",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "headline",
+    "facts",
+    "blocks",
+    "pins",
+    "gotchas",
+    "memory",
+    "clocks",
+    "power"
+  ],
+  "additionalProperties": false
+}

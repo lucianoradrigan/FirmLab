@@ -1,0 +1,149 @@
+{
+  "eyebrow": "Laboratorios · integración",
+  "title": "Proyectos con varias placas",
+  "lead": "Une uno o más microcontroladores con uno o más microprocesadores (una Raspberry Pi con Linux) para proyectos más complejos: el microcontrolador lee y mueve el hardware en tiempo real; el microprocesador guarda, decide y muestra. Constrúyelo por incrementos y guarda cada uno, para poder mirar atrás o volver cuando quieras.",
+  "guided": {
+    "title": "Laboratorios guiados de integración",
+    "intro": "Dos ejemplos completos, paso a paso, con el código de cada placa. Al empezar uno se crea un proyecto que puedes modificar.",
+    "start": "Empezar este laboratorio",
+    "open": "Continuarlo",
+    "steps_one": "{{count}} paso",
+    "steps_many": "{{count}} pasos",
+    "steps_other": "{{count}} pasos"
+  },
+  "projects": {
+    "title": "Tus proyectos",
+    "intro": "Se guardan en este navegador y en el archivo de avance (Ajustes).",
+    "none": "Aún no tienes proyectos: empieza un laboratorio guiado o un proyecto en blanco.",
+    "new": "Nuevo proyecto en blanco",
+    "namePlaceholder": "Nombre, por ejemplo Monitor del invernadero",
+    "create": "Crear",
+    "defaultName": "Mi proyecto de integración",
+    "progress": "{{done}} de {{total}} incrementos hechos",
+    "delete": "Borrar",
+    "deleteConfirm": "¿Borrar «{{name}}» y sus incrementos guardados?"
+  },
+  "editor": {
+    "back": "Todos los proyectos",
+    "name": "Nombre del proyecto",
+    "boards": "Placas",
+    "boardsHint": "Al menos un microcontrolador y un microprocesador.",
+    "links": "Conexiones",
+    "linksHint": "Quién habla con quién, y por dónde.",
+    "addLink": "Agregar una conexión",
+    "from": "Desde",
+    "to": "Hacia",
+    "bus": "Por",
+    "remove": "Quitar",
+    "increments": "Incrementos",
+    "incrementsHint": "Pasos pequeños, cada uno funcionando antes del siguiente.",
+    "addIncrement": "Agregar un incremento",
+    "newIncrement": "Nuevo incremento",
+    "incrementTitle": "Título",
+    "notes": "Notas",
+    "notesPlaceholder": "Qué hiciste, qué funcionó, qué falta",
+    "status": "Estado",
+    "statuses": {
+      "todo": "Por hacer",
+      "doing": "En curso",
+      "done": "Hecho"
+    },
+    "current": "Ahora",
+    "up": "Subir",
+    "down": "Bajar",
+    "save": "Guardar incremento",
+    "saveLabel": "Qué es este incremento guardado",
+    "savePlaceholder": "Por ejemplo: la Pi recibe la temperatura",
+    "saved": "Guardado.",
+    "history": "Incrementos guardados",
+    "historyNone": "Aún no guardas nada. Guarda un incremento cada vez que algo funcione.",
+    "restore": "Volver a este",
+    "restoreConfirm": "¿Volver a «{{label}}»? El estado actual se reemplaza (los incrementos guardados se mantienen).",
+    "historyLine": "{{done}} de {{total}} hechos",
+    "guideStep": "Paso {{n}} del laboratorio guiado",
+    "code": "Código",
+    "check": "Comprueba",
+    "notFound": "Este proyecto no está en este navegador.",
+    "warnings": {
+      "noMcu": "Agrega un microcontrolador (ESP32-S3, NUCLEO, Arduino…).",
+      "noMpu": "Agrega un microprocesador (Raspberry Pi 5 o Zero 2 W).",
+      "unlinked": "{{board}} no está conectada a ninguna otra placa.",
+      "strayLink": "La conexión {{n}} usa una placa que no está en el proyecto.",
+      "selfLink": "La conexión {{n}} va de una placa a sí misma."
+    }
+  },
+  "buses": {
+    "uart": "UART (pines)",
+    "usb-serial": "Serie por USB",
+    "i2c": "I²C",
+    "spi": "SPI",
+    "can": "CAN",
+    "wifi-mqtt": "Wi‑Fi · MQTT",
+    "ble": "Bluetooth LE",
+    "ethernet": "Ethernet"
+  },
+  "guides": {
+    "mqtt-gateway": {
+      "title": "Nodo sensor y pasarela por MQTT",
+      "summary": "La ESP32-S3 mide y publica por Wi‑Fi; la Raspberry Pi 5 corre el broker, registra cada lectura y le devuelve órdenes.",
+      "steps": {
+        "1": {
+          "title": "Un broker en la Pi",
+          "text": "Instala Mosquitto en la Raspberry Pi 5, ábrelo solo a la red del laboratorio y pruébalo desde la misma Pi: una terminal se suscribe y otra publica.",
+          "check": "mosquitto_sub imprime «lab/test hello». Anota la dirección de la Pi."
+        },
+        "2": {
+          "title": "La ESP32-S3 se conecta y saluda",
+          "text": "Pon tu red y la dirección de la Pi en el sketch, cárgalo y deja corriendo el suscriptor del paso 1.",
+          "check": "La Pi imprime «lab/esp32/status online»."
+        },
+        "3": {
+          "title": "Telemetría cada 2 segundos",
+          "text": "Publica la temperatura del propio chip como JSON en lab/esp32/telemetry. Sin cables: el sensor está dentro de la ESP32-S3.",
+          "check": "Una línea JSON nueva cada 2 s en la Pi."
+        },
+        "4": {
+          "title": "La Pi guarda cada lectura",
+          "text": "Un suscriptor en Python escribe cada mensaje en telemetry.csv con la hora en que llegó.",
+          "check": "telemetry.csv crece; ábrelo en una planilla y grafica temp_c."
+        },
+        "5": {
+          "title": "Órdenes de vuelta a la placa",
+          "text": "La ESP32-S3 se suscribe a lab/esp32/cmd y enciende su LED RGB; la Pi envía on/off y lee la respuesta.",
+          "check": "El LED sigue la orden de la Pi y lab/esp32/led lo informa."
+        }
+      }
+    },
+    "uart-supervisor": {
+      "title": "Placa de tiempo real y Pi supervisora por serie",
+      "summary": "La NUCLEO-G474RE muestrea y actúa en tiempo real; la Raspberry Pi 5 registra, promedia, envía órdenes y da una alarma si la NUCLEO deja de responder.",
+      "steps": {
+        "1": {
+          "title": "Un latido por USB",
+          "text": "La NUCLEO envía «HB <ms>» cada segundo por LPUART1, que el ST-LINK lleva por USB. Conecta la NUCLEO a la Pi con su cable USB.",
+          "check": "miniterm en la Pi muestra una línea HB nueva cada segundo."
+        },
+        "2": {
+          "title": "Una medición en cada línea",
+          "text": "Lee un potenciómetro en A0 (PA0) con el ADC1 y agrégalo a cada línea, cinco veces por segundo.",
+          "check": "Al girar la perilla, el valor del ADC va de cerca de 0 a 4095."
+        },
+        "3": {
+          "title": "La Pi registra y promedia",
+          "text": "Un supervisor en Python lee cada línea, la pasa a volts, lleva el promedio de las últimas diez y escribe adc.csv.",
+          "check": "El promedio sigue la perilla sin saltos; adc.csv crece."
+        },
+        "4": {
+          "title": "Órdenes a la NUCLEO",
+          "text": "La NUCLEO recibe líneas «LED 1/LED 0» por interrupción y maneja LD2; la Pi la enciende sobre la mitad de la escala.",
+          "check": "LD2 se enciende cuando la perilla pasa la mitad."
+        },
+        "5": {
+          "title": "Un watchdog en la Pi",
+          "text": "Si no llega un latido en 3 segundos, la Pi da una alarma, y la quita cuando la NUCLEO vuelve.",
+          "check": "Mantén apretado el botón RESET de la NUCLEO: ALARM a los 3 s y «NUCLEO back» al soltarlo."
+        }
+      }
+    }
+  }
+}

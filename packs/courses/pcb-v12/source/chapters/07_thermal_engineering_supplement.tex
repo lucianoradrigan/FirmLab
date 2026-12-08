@@ -1,0 +1,108 @@
+% Incremental supplement: thermal budgets, copper spreading, thermal vias and stackup.
+% Uses only packages and box styles already loaded by handbook.sty.
+\section{Thermal design begins with a quantitative budget}\label{sec:thermal-budget}
+A PCB cannot be considered thermally reliable merely because its voltage and current targets are met. First estimate where the dissipated energy is generated and define the hottest permitted operating environment. For a converter with output power $P_{\mathrm{out}}$ and efficiency $\eta$,
+\begin{equation}\label{eq:thermal-converter-loss}
+P_{\mathrm{loss,total}} = P_{\mathrm{out}}\left(\frac{1}{\eta}-1\right).
+\end{equation}
+For example, a \emph{hypothetical} 120\,W converter at 94\% efficiency dissipates approximately 7.66\,W in total. This is not one uniform heat source: MOSFETs, magnetics, copper, capacitors, and control electronics heat different locations.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.26\textwidth} X}
+\toprule
+Loss source & Inputs to review before layout \\
+\midrule
+MOSFET conduction & RMS current, $R_{\mathrm{DS(on)}}$ at operating temperature, drive voltage and conduction interval \\
+MOSFET switching & Voltage/current overlap, frequency, drive, device capacitances and switching parasitics \\
+Inductor & Winding resistance at temperature, AC effects and core-loss estimate \\
+Copper, vias and connectors & RMS current, cross-section, length, interfaces and local temperature \\
+Capacitors and sensing & Ripple-current/ESR losses; shunt losses; controller and gate-driver consumption \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Set an \emph{internal design limit} $T_{J,\mathrm{target}}$ below the applicable component maximum and define the highest \emph{local} ambient temperature $T_{A,\max}$. If $P_{\mathrm{device}}$ is a defensible worst-case estimate, the required effective junction-to-ambient resistance is
+\begin{equation}\label{eq:thermal-rtheta-allowed}
+R_{\theta JA,\mathrm{allowed}}=\frac{T_{J,\mathrm{target}}-T_{A,\max}}{P_{\mathrm{device}}}.
+\end{equation}
+This is a \textbf{design requirement}, not a measurement or a package property. Include uncertainty in loss, ambient, board fabrication and measurement before deciding that a predicted margin is sufficient.
+
+\input{chapters/07_thermal_losses_detailed}
+\section{Follow the complete heat path}\label{sec:thermal-path}
+Heat flows through solids by conduction, to air by convection, and to surrounding surfaces by radiation. The useful conduction approximation for a uniform material and one-dimensional steady-state flow is
+\begin{equation}\label{eq:thermal-conduction}
+R_{\theta,\mathrm{cond}}=\frac{L}{kA},
+\end{equation}
+where $L$ is conduction length, $A$ is cross-sectional area and $k$ is thermal conductivity. Copper has representative conductivity near 390\,W/(m\,K), whereas through-thickness FR-4 is commonly around 0.2--0.4\,W/(m\,K); use the actual laminate specifications for final analysis.
+
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[node distance=3.4mm and 4.2mm,>=Latex]
+\tikzset{thermnode/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.3mm,align=center,minimum height=12mm,minimum width=26mm,font=\scriptsize\bfseries}}
+\node[thermnode] (die) {Device\\junction};
+\node[thermnode,right=of die] (pkg) {Package /\\thermal pad};
+\node[thermnode,right=of pkg] (pcb) {Solder, copper\\and vias};
+\node[thermnode,right=of pcb] (air) {Board surface\\or heat sink};
+\node[thermnode,right=of air] (amb) {Local\\ambient};
+\draw[->,very thick,HBred] (die)--(pkg);
+\draw[->,very thick,HBteal] (pkg)--(pcb);
+\draw[->,very thick,HBteal] (pcb)--(air);
+\draw[->,very thick,HBnavy] (air)--(amb);
+\node[font=\scriptsize,align=center,HBgray,below=7mm of pcb] {A useful schematic of one dominant path; real boards also\\have parallel paths through leads, air and mechanics.};
+\end{tikzpicture}
+\captionof{figure}{Original conceptual thermal path, drawn with the handbook's existing TikZ styles.}\label{fig:thermal-path-handbook}
+\end{minipage}
+\end{center}
+
+\textbf{Do not interchange datasheet thermal metrics.} $R_{\theta JA}$ depends on the characterization board and environment; $R_{\theta JC}$ and $R_{\theta JB}$ refer to specified case and board conditions. The junction-to-top characterization parameter $\Psi_{JT}$ is not a conventional series thermal resistance. When permitted by the manufacturer, an estimate from a measured top-surface temperature is $T_J\approx T_{\mathrm{top}}+\Psi_{JT}P$; the measurement setup and qualification assumptions still matter.
+
+\input{chapters/07_thermal_heat_transfer_detailed}
+\section{Copper spreading without compromising EMI}\label{sec:thermal-copper-spreading}
+A broad, electrically appropriate copper region offers a lower-resistance lateral path than a large plane connected through a long, narrow neck. For a simple strip of copper,
+\begin{equation}\label{eq:thermal-copper-strip}
+R_{\theta,\mathrm{strip}}\approx\frac{L}{k_{\mathrm{Cu}}wt}.
+\end{equation}
+Increasing width or thickness reduces the \emph{strip's} one-dimensional thermal resistance, but cannot by itself guarantee a proportional reduction in semiconductor junction temperature. Common nominal copper weights are approximately 35\,$\mu$m for 1\,oz/ft$^2$ and 70\,$\mu$m for 2\,oz/ft$^2$; fabrication thickness and etching limits must be confirmed.
+
+\begin{commonmistake}
+Extending a MOSFET drain/switch-node pour across the board simply because more copper might spread heat. A fast-switching node can couple noise through parasitic capacitance and can make emissions worse. Preserve a compact high-$dv/dt$ region, and seek thermally useful spreading through electrically compatible nodes, suitable packages, or an isolated mechanical heat path.
+\end{commonmistake}
+
+\input{chapters/07_thermal_copper_detailed}
+\section{Thermal via arrays and exposed-pad assembly}\label{sec:thermal-via}
+A conventional plated-through via contains a copper barrel, \emph{not} a solid copper cylinder. For a thin plated barrel of representative diameter $D$, plating thickness $t_p$, conduction length $L$ and copper conductivity $k_{\mathrm{Cu}}$,
+\begin{equation}\label{eq:thermal-via-barrel}
+A_{\mathrm{barrel}}\approx\pi D t_p,\qquad
+R_{\theta,\mathrm{barrel}}\approx\frac{L}{k_{\mathrm{Cu}}\pi D t_p}.
+\end{equation}
+An illustrative 1.6\,mm through-via with $D=0.30$\,mm and $t_p=25$\,$\mu$m gives about 174\,$^\circ$C/W for its \emph{isolated copper barrel}. For $N$ identical idealized parallel barrels, $R_{\theta,\mathrm{array}}\approx R_{\theta,\mathrm{barrel}}/N$; nine would give approximately 19.3\,$^\circ$C/W. Neither number predicts the package-to-ambient resistance: solder, interface, plane spreading, dielectric, and convection also matter.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.29\textwidth} X}
+\toprule
+Preliminary thermal-via parameter & Engineering interpretation \\
+\midrule
+Finished hole: 0.20--0.35\,mm & Candidate range only; use package and fabricator rules. \\
+Pitch: roughly 0.8--1.2\,mm & Subject to pad dimensions, drill registration and assembly process. \\
+Barrel plating & Confirm the final copper plating specification; do not assume filled copper. \\
+Connection to spreading planes & Use a direct connection when the via and the plane are on the correct electrical net and soldering constraints permit. \\
+Via-in-pad treatment & Verify the exact requirement for open, tented, plugged, or filled-and-capped vias; open vias may draw solder away from the exposed pad. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{engineeringrule}
+An exposed thermal pad is an electrical node as well as a heat-transfer interface. Never connect it to an internal ground plane unless the device datasheet explicitly permits that connection. Package land pattern, via treatment, paste apertures and assembly inspection must be considered as a single design decision.
+\end{engineeringrule}
+
+\input{chapters/07_thermal_vias_detailed}
+\section{Stackup and cooling are one design decision}\label{sec:thermal-stackup}
+A four-layer board may spread heat through local top copper, electrically compatible inner planes and bottom copper connected by deliberate vias. Extra copper is useful only if it can receive heat \emph{and} reject it. Additional layers do not automatically improve a design whose plane connections are incompatible or whose enclosure traps warm air. Conversely, a two-layer board may be sufficient when losses, copper area and cooling boundaries permit it.
+
+\input{chapters/07_thermal_stackup_cooling_detailed}
+\begin{checkdesign}
+Before routing a power stage, identify (1) each dominant heat source, (2) the pad or leads through which heat leaves it, (3) electrically compatible copper and via paths, (4) the air/chassis boundary condition, and (5) the planned measurement and acceptance criterion. See the practical converter extension in Section~\ref{sec:thermal-buck-exercise} and the validation protocol in Section~\ref{sec:thermal-validation}.
+\end{checkdesign}
+\smallsource{Additional thermal-engineering material synthesized from \emph{Thermal Design Rules for Power Electronics PCBs}, Chapters 1--6 and 9 (pp. 7--30 and 40--43). Numerical examples are explicitly illustrative; consult component/package and board-fabricator specifications for design release.}

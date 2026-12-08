@@ -1,0 +1,288 @@
+{
+  "ESP-21": {
+    "title": "Interrupción GPIO",
+    "heading": "Interrupción GPIO hacia una cola acotada de FreeRTOS",
+    "goal": "Mantén la interrupción corta: la ISR solo encola el flanco y una tarea de FreeRTOS hace el antirrebote y maneja el LED. Mide las pérdidas de la cola en vez de trabajar dentro de la interrupción.",
+    "learn": [
+      "interrupciones GPIO",
+      "colas seguras desde ISR",
+      "antirrebote",
+      "tareas de FreeRTOS"
+    ],
+    "pins": {
+      "0": {
+        "role": "botón"
+      },
+      "1": {
+        "role": "LED +"
+      },
+      "2": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 4",
+          "pulsador → GND",
+          "pull-up interno activado; un pull-up externo es opcional"
+        ],
+        [
+          "GPIO 5",
+          "470 Ω → LED (+), LED (−) → GND",
+          "muestra cada evento atendido"
+        ]
+      ]
+    },
+    "steps": [
+      "Compila y flashea con la rama ESP-IDF 6.1.",
+      "Conecta el botón y el LED con la placa desenchufada.",
+      "Pulsa el botón despacio y después rápido, y mira lo que imprime el consumidor de la cola.",
+      "Con un analizador lógico, observa el rebote físico del interruptor.",
+      "Compara los cambios del LED con las pulsaciones que hiciste y mide cuánto dura el rebote."
+    ],
+    "note": "El consumidor aplica una simple ventana de tiempo, no un antirrebote validado por nivel estable: sirve para un botón, no para un encoder. El listado todavía no cuenta los eventos perdidos; agregar un contador seguro desde la ISR es el ejercicio. Cableado alternativo: <code>BUTTON_GPIO</code> 6 y <code>LED_GPIO</code> 7. No uses los pines de strapping, de flash ni de USB."
+  },
+  "ESP-22": {
+    "title": "ADC calibrado",
+    "heading": "Medición ADC one-shot calibrada",
+    "goal": "Lee una tensión con el driver ADC OneShot y la calibración por ajuste de curva (no con la API antigua, que ya no existe) y compárala con un multímetro en todo el rango.",
+    "goalCheck": [
+      "media, desviación estándar y mayor residuo frente al multímetro"
+    ],
+    "learn": [
+      "ADC OneShot",
+      "atenuación",
+      "esquemas de calibración",
+      "residuos de medición"
+    ],
+    "pins": {
+      "0": {
+        "role": "ADC"
+      },
+      "1": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 1 (ADC1 CH0)",
+          "fuente ajustable, empieza cerca de 0,5 V",
+          "nunca por encima del rango de la atenuación"
+        ],
+        [
+          "GND",
+          "GND de la fuente y COM del multímetro",
+          "referencia común"
+        ],
+        [
+          "GPIO 1",
+          "entrada V del multímetro",
+          "la lectura de referencia"
+        ]
+      ]
+    },
+    "steps": [
+      "Revisa en la hoja de datos del ESP32-S3 el rango del ADC para la atenuación elegida.",
+      "Selecciona el target esp32s3 y compila.",
+      "Empieza con una entrada conocida y segura; registra el código crudo y los milivoltios calibrados.",
+      "Repite con al menos cinco tensiones repartidas en el rango válido.",
+      "Grafica los milivoltios medidos contra el multímetro e informa la media, la desviación estándar y el mayor residuo."
+    ],
+    "note": "¿Lecturas saturadas? Baja la fuente y revisa la atenuación. ¿Sin manejador de calibración? Anota el error y revisa el soporte de eFuse en vez de convertir con unos 3,3 V arbitrarios. El ADC2 comparte recursos con el Wi-Fi; por eso este lab usa el ADC1. Cableado alternativo: <code>ADC_GPIO</code> 4 (ADC1 CH3)."
+  },
+  "ESP-23": {
+    "title": "ADC externo por SPI",
+    "heading": "ADC externo por SPI y transacciones con chip select",
+    "goal": "Lee un MCP3008 con el driver SPI master de ESP-IDF, el mismo conversor del lab de Raspberry Pi, y observa la transacción completa enmarcada por el chip select.",
+    "goalCheck": [
+      "unos 512 con la mitad de VREF",
+      "MOSI envía 01 80 00 para el canal 0"
+    ],
+    "learn": [
+      "bus y dispositivos SPI",
+      "modo SPI 0",
+      "enmarcado con chip select",
+      "disparo del analizador lógico"
+    ],
+    "pins": {
+      "0": {
+        "role": "3V3"
+      },
+      "1": {
+        "role": "CS"
+      },
+      "2": {
+        "role": "MOSI"
+      },
+      "3": {
+        "role": "SCLK"
+      },
+      "4": {
+        "role": "MISO"
+      },
+      "5": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "3V3",
+          "VDD y VREF del MCP3008",
+          "desacopla cerca del chip"
+        ],
+        [
+          "GND",
+          "AGND y DGND del MCP3008",
+          "las dos masas"
+        ],
+        [
+          "GPIO 12",
+          "CLK",
+          "SCLK de SPI2"
+        ],
+        [
+          "GPIO 11",
+          "DIN",
+          "MOSI"
+        ],
+        [
+          "GPIO 13",
+          "DOUT",
+          "MISO"
+        ],
+        [
+          "GPIO 10",
+          "CS/SHDN",
+          "chip select"
+        ],
+        [
+          "CH0",
+          "cursor del potenciómetro",
+          "entre GND y VREF"
+        ]
+      ]
+    },
+    "steps": [
+      "Cablea el ADC con los números de pin del encapsulado según su hoja de datos.",
+      "Usa el modo SPI 0 y empieza a 500 kHz.",
+      "Compila y ejecuta; compara el resultado con la implementación de Raspberry Pi.",
+      "Dispara un analizador lógico con CS y revisa los tres bytes de cada transferencia."
+    ],
+    "note": "Revisa primero el modo, MOSI/MISO intercambiados y la asignación de CS. En una PCB propia, verifica la asignación de pines y las restricciones de flash/PSRAM en vez de reutilizar la lista de pines de la DevKit. Cableado alternativo: <code>SPI_CS</code> 7, o mueve el bus completo a MOSI 15, MISO 16, SCLK 17."
+  },
+  "ESP-24": {
+    "title": "Tick de GPTimer",
+    "heading": "Tick por hardware con GPTimer y notificación de tarea",
+    "goal": "Usa un timer por hardware como fuente periódica de eventos y distingue su disparo de la respuesta de la aplicación.",
+    "goalLine": "resolución de 1 MHz · 1000 ticks por alarma → 1 ms; el marcador conmuta a 500 Hz",
+    "learn": [
+      "GPTimer",
+      "callbacks de alarma",
+      "notificaciones de tarea",
+      "jitter de atención"
+    ],
+    "pins": {
+      "0": {
+        "role": "marca"
+      },
+      "1": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 5",
+          "canal del analizador lógico",
+          "marcador de atención de la tarea, 3,3 V"
+        ],
+        [
+          "GND",
+          "masa del analizador",
+          "referencia común"
+        ]
+      ]
+    },
+    "steps": [
+      "Compila y flashea el ejemplo.",
+      "Captura la salida del marcador con un analizador lógico.",
+      "Mide los intervalos reales y busca atenciones perdidas.",
+      "Un conteo de notificaciones mayor que uno significa que la tarea llegó tarde: un flanco del marcador representa entonces varias alarmas."
+    ],
+    "note": "El marcador muestra cuándo corrió la tarea, no el flanco de la alarma por hardware. Un jitter grande suele venir de la competencia entre tareas, no del timer; un timer en mal estado casi siempre significa que el registro, la habilitación y el arranque ocurrieron en otro orden. Cableado alternativo: <code>MARKER_GPIO</code> 7; la temporización no cambia."
+  },
+  "ESP-25": {
+    "title": "Tramas UART",
+    "heading": "Mensajes UART con tramas y recepción acotada",
+    "goal": "Intercambia mensajes separados por salto de línea con un gateway por UART1: recupérate del desborde y nunca te bloquees para siempre.",
+    "goalLine": "115200 baudios → un bit dura unos 8,68 µs",
+    "learn": [
+      "driver UART y buffer circular",
+      "tramas",
+      "recuperación tras desborde",
+      "señales de 3,3 V"
+    ],
+    "pins": {
+      "0": {
+        "role": "TX"
+      },
+      "1": {
+        "role": "RX"
+      },
+      "2": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 17 (TX)",
+          "RX del adaptador",
+          "cruzado"
+        ],
+        [
+          "GPIO 18 (RX)",
+          "TX del adaptador",
+          "cruzado"
+        ],
+        [
+          "GND",
+          "GND del adaptador",
+          "masa común; no conectes los 5 V del adaptador"
+        ]
+      ]
+    },
+    "steps": [
+      "Mantén la consola de depuración por USB separada de los datos de UART1.",
+      "Compila el proyecto y conecta un adaptador USB-UART de 3,3 V a 115200 8N1, sin control de flujo.",
+      "Desde un terminal serie configurado con LF o CRLF, envía <code>hello</code>: espera <code>RX hello</code>.",
+      "Envía más de 63 bytes y después una línea corta válida: espera <code>ERR overflow</code> y luego una respuesta normal."
+    ],
+    "note": "¿Texto ilegible? Revisa la velocidad, la masa común y los niveles de 3,3 V. ¿Sin respuesta? Revisa el cruce TX/RX y que el terminal envíe LF. Nunca conectes niveles RS-232 directamente. Cableado alternativo: <code>UART_TX</code> 15 y <code>UART_RX</code> 16; no uses los pines USB 19/20 ni el UART0 de la consola."
+  },
+  "ESP-26": {
+    "title": "Ajustes en NVS",
+    "heading": "Configuración persistente en NVS y valores seguros por defecto",
+    "goal": "Guarda en almacenamiento no volátil un ajuste acotado de frecuencia de muestreo, con un valor seguro por defecto, y escríbelo solo cuando cambia.",
+    "goalCheck": [
+      "el primer arranque imprime 100, el siguiente 200",
+      "un valor fuera de 10…1000 se rechaza"
+    ],
+    "learn": [
+      "espacios de nombres de NVS",
+      "valores por defecto y límites",
+      "commits explícitos",
+      "desgaste de la flash"
+    ],
+    "steps": [
+      "Compila y flashea. Si la clave no existe, el primer arranque carga 100 Hz.",
+      "Cambia el valor pedido en el ejemplo y vuelve a flashear sin borrar la NVS.",
+      "Reinicia y revisa el valor guardado.",
+      "Pide un valor fuera de rango y confirma que se rechaza."
+    ],
+    "note": "¿Desaparecen los valores? Revisa la tabla de particiones y si tu comando de flasheo borra toda la flash. Un error de inicialización no autoriza a borrar los ajustes guardados: un firmware de producción necesita una vía de recuperación autorizada. En este lab no se guarda nada secreto."
+  }
+}

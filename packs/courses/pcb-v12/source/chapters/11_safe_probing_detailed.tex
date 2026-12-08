@@ -1,0 +1,49 @@
+% V7 safety addition. Uses established handbook boxes/colors/TikZ only.
+\section{Oscilloscope grounding and safe probing of power circuits}\label{sec:scope-earth-safety}
+\begin{commonmistake}
+\textbf{Safety-critical:} On many bench oscilloscopes the outer BNC shell, probe ground clip and protective-earth conductor are electrically bonded. A passive probe ground clip is \emph{not a floating negative lead}. Attaching it to a switching node, the mains line, or an otherwise floating/high-side circuit node may short that node to protective earth, damage hardware, or expose people to shock. Never defeat the instrument's protective earth to make a measurement. De-energize before rearranging a probe connection.
+\end{commonmistake}
+
+\subsection{Why the reference connection can change the circuit}
+A conventional single-ended voltage probe measures the difference between the probe tip and the oscilloscope's reference. On a grounded bench instrument the reference is normally protective earth. The circuit under test may have its own protective-earth, chassis, isolated or floating reference; these are \emph{not automatically interchangeable}. The attachment of the probe can create a previously absent current path through the instrument and safety-earth wiring.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\scriptsize]
+\draw[rounded corners=1.4mm,draw=HBred,fill=HBlightred] (0,0) rectangle (80,45);
+\draw[rounded corners=1.4mm,draw=HBgreen,fill=HBlightgreen] (88,0) rectangle (168,45);
+\node[font=\small\bfseries,HBred] at (40,40) {UNSAFE assumption};
+\node[font=\small\bfseries,HBgreen] at (128,40) {Safe measurement concept};
+\draw[thick,HBnavy] (10,20)--(34,20) node[midway,above]{power stage};
+\fill[HBred] (34,20) circle (1.6) node[above]{SW};
+\draw[HBred,very thick] (34,20)--(61,20)--(61,10);
+\draw[HBnavy,thick] (54,10)--(68,10);\draw[HBnavy,thick] (58,7)--(64,7);\draw[HBnavy,thick] (60,4)--(62,4);
+\node[align=center] at (40,31) {probe ground\\on live SW node};
+\node[align=center] at (38,5) {unintended earth path};
+\draw[thick,HBnavy] (99,18)--(116,18) node[midway,above]{SW};
+\draw[thick,HBblue] (99,9)--(116,9) node[midway,below]{local return};
+\node[draw=HBgreen,fill=white,rounded corners,align=center,minimum width=29mm,minimum height=12mm] (diff) at (142,21) {rated differential\\probe};
+\draw[->,HBred,thick] (116,18)--(136,24);
+\draw[->,HBblue,thick] (116,9)--(136,18);
+\node[align=center] at (142,5) {two inputs within their ratings};
+\end{tikzpicture}
+\captionof{figure}{Conceptual probe-reference safety. The right-hand configuration requires a differential probe rated for the anticipated differential and common-mode voltages; the sketch is not a wiring instruction.}\label{fig:scope-safety}
+\end{center}
+
+\subsection{Method selection and pre-power checklist}
+\begin{enumerate}
+\item \textbf{Identify circuit domains:} Is the DUT supplied by a SELV supply, an isolated DC/DC converter, a bench supply whose output may be earth-referenced, or a mains-connected circuit? Verify the actual installation rather than assuming isolation from a label.
+\item \textbf{Identify the oscilloscope reference:} Consult the instrument manual. Confirm which chassis, channel and probe conductors are bonded to protective earth; some instrument architectures differ.
+\item \textbf{Choose the measurement method:} Use a conventional passive probe only when connecting its reference lead to the selected DUT reference is electrically and safely permitted. Otherwise use appropriately \emph{rated} differential/isolated measurement equipment and follow its common-mode, differential, category, bandwidth and voltage limits.
+\item \textbf{Review the connection while unpowered:} Check the schematic, grounding, possible fault return, input ranges, attenuation, probe insulation and potential short circuits. Secure leads against movement before enabling power.
+\item \textbf{Power up in a controlled manner:} Use an appropriate current limit when applicable; stop at unexpected current, smoke, noise or temperature. Never hold exposed conductors while probing energized power stages.
+\end{enumerate}
+\begin{engineeringrule}
+A mathematically correct oscilloscope subtraction does not make an unsafe physical probe connection safe. The measurement method must preserve the circuit's intended electrical isolation and comply with the instrument and probe ratings.
+\end{engineeringrule}
+
+\subsection{Measurement accuracy after safety is established}
+Fast switch-node edges and small ripple voltages have distinct measurement needs. The series inductance of a long passive-probe ground lead can create extra ringing and pickup, while a probe's capacitance can load a high-impedance node. Use a short approved ground spring when a passive ground reference is safe, and compare bandwidth-limited ripple measurements with full-bandwidth captures. For high common-mode voltages or high-side signals, compare differential-probe bandwidth, common-mode rejection versus frequency, voltage ranges and loading. Document settings, probe type, measured reference, supply condition and bandwidth with each screenshot.
+\begin{labtask}
+On a \emph{low-voltage, grounded training circuit only}, compare the apparent output ripple with a long passive ground lead and an approved short spring. Record peak-to-peak ripple at the same bandwidth, load and probe location. \textbf{Do not} repeat the experiment by moving a ground clip to the switch node. To observe the switching-node voltage, follow the equipment manufacturer and lab supervisor's approved probing procedure.
+\end{labtask}
+\smallsource{Technical basis: Tektronix, \emph{Probing Techniques for Accurate Voltage Measurements on Power Supplies with Oscilloscopes}, online application note, accessed 2026-11-12. The equipment manufacturer's safety manual is controlling for any real test.}

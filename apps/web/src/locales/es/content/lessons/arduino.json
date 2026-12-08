@@ -1,0 +1,216 @@
+{
+  "UNO-01": {
+    "title": "Parpadeo",
+    "heading": "Haz parpadear el LED L en D13",
+    "goal": "Controla el LED L de la placa desde D13 (PB5) una vez por segundo e imprime cada cambio en el monitor serie, a través del puente USB-serie del ATmega16U2.",
+    "goalLine": "500 ms encendido · 500 ms apagado",
+    "learn": [
+      "pinMode y digitalWrite",
+      "setup y loop de Arduino",
+      "USART0 a 115200 baudios",
+      "el buffer del LED L"
+    ],
+    "pins": {
+      "0": {
+        "role": "LED L"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "USB-B",
+          "tu computador",
+          "alimentación, carga del programa y monitor serie"
+        ],
+        [
+          "D13 (PB5)",
+          "LED L de la placa",
+          "no hay cables que agregar"
+        ]
+      ]
+    },
+    "steps": [
+      "Abre el código del lab: <code>setup()</code> deja D13 como salida y abre el puerto serie; <code>loop()</code> cambia el LED cada 500 ms.",
+      "Córrelo en el emulador: el LED L parpadea y el monitor imprime <code>LED on</code> / <code>LED off</code>.",
+      "Cambia <code>HALF_PERIOD_MS</code> a 100 y córrelo de nuevo: cinco parpadeos por segundo.",
+      "En un Uno real: carga el programa con PlatformIO y abre el monitor a 115200 baudios."
+    ],
+    "note": "¿Nada en el monitor? Revisa la velocidad (115200) y que solo un programa tenga el puerto abierto. D13 también lleva la entrada del buffer del LED: sigue funcionando como salida normal para tus circuitos."
+  },
+  "UNO-02": {
+    "title": "Comandos por serie",
+    "heading": "Una línea de comandos en el puerto serie",
+    "goal": "Lee líneas de la USART0 byte a byte en un buffer acotado y responde los comandos <code>on</code>, <code>off</code>, <code>blink N</code> y <code>status</code>.",
+    "learn": [
+      "Serial.available y Serial.read",
+      "líneas en un buffer",
+      "entrada acotada",
+      "comparar cadenas en C"
+    ],
+    "pins": {
+      "0": {
+        "role": "RX"
+      },
+      "1": {
+        "role": "TX"
+      },
+      "2": {
+        "role": "LED L"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "USB-B",
+          "tu computador",
+          "115200 8N1, fin de línea: nueva línea"
+        ],
+        [
+          "D0 / D1 (PD0 / PD1)",
+          "puente ATmega16U2",
+          "déjalos libres mientras uses el serie por USB"
+        ]
+      ]
+    },
+    "steps": [
+      "Corre el lab, escribe <code>status</code> y Enter en el monitor: informa el LED y el tiempo encendido.",
+      "Prueba <code>on</code>, <code>off</code> y <code>blink 3</code>; luego un comando desconocido.",
+      "Pega una línea de más de 31 caracteres: el programa la descarta y lo dice, en vez de escribir fuera del buffer.",
+      "Agrega un comando propio, por ejemplo <code>toggle</code>."
+    ],
+    "note": "D0 y D1 son la misma USART que usa el puente USB: conectar algo a ellos con el monitor abierto estropea ambos. El buffer de recepción de 64 bytes del núcleo Arduino se llena si <code>loop()</code> se bloquea mucho (como hace <code>blink</code>)."
+  },
+  "UNO-03": {
+    "title": "PWM gradual",
+    "heading": "Enciende y apaga un LED de a poco con PWM en D9",
+    "goal": "Sube y baja el brillo de un LED en D9 con el PWM por hardware del Timer1 (OC1A, unos 490 Hz) cambiando su ciclo de trabajo de 8 bits cada 20 ms.",
+    "goalLine": "ciclo = valor / 255 · 0 → 255 → 0",
+    "learn": [
+      "analogWrite y PWM",
+      "Timer1 y OC1A",
+      "ciclo de trabajo",
+      "qué pines del Uno tienen PWM"
+    ],
+    "pins": {
+      "0": {
+        "role": "PWM"
+      },
+      "1": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "D9 (PB1, OC1A)",
+          "220 Ω → LED (+)",
+          "la salida PWM"
+        ],
+        [
+          "LED (−)",
+          "GND",
+          "junto a AREF"
+        ]
+      ]
+    },
+    "steps": [
+      "Conecta el LED y su resistencia a D9 (en el emulador, mira el ciclo del pin).",
+      "Corre el lab: el ciclo va de 0 a 100 % y vuelve a 0 en unos 2 segundos, y el monitor imprime los extremos.",
+      "Cambia <code>STEP</code> y <code>STEP_MS</code> y mira cómo cambia la velocidad.",
+      "Pasa el LED a D10 (OC1B) y cambia <code>PWM_PIN</code>: el mismo timer, su otra salida."
+    ],
+    "note": "En el Uno solo D3, D5, D6, D9, D10 y D11 tienen PWM. D5 y D6 van cerca de 980 Hz (Timer0, que además lleva <code>millis()</code>); los demás cerca de 490 Hz."
+  },
+  "UNO-04": {
+    "title": "Botón",
+    "heading": "Un botón con el pull-up interno",
+    "goal": "Lee un pulsador de D2 a GND con el pull-up interno del ATmega328P, elimina los rebotes por software y cambia el LED L con cada pulsación.",
+    "learn": [
+      "INPUT_PULLUP",
+      "entradas activas en bajo",
+      "antirrebote por software",
+      "detección de flancos"
+    ],
+    "pins": {
+      "0": {
+        "role": "botón"
+      },
+      "1": {
+        "role": "GND"
+      },
+      "2": {
+        "role": "LED L"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "D2 (PD2)",
+          "pulsador, un lado",
+          "la entrada (pull-up dentro del chip)"
+        ],
+        [
+          "pulsador, otro lado",
+          "GND",
+          "al pulsar, D2 baja a 0 V"
+        ]
+      ]
+    },
+    "steps": [
+      "Conecta el pulsador entre D2 y GND; no hace falta resistencia.",
+      "Corre el lab y pulsa: el LED L cambia y el monitor cuenta las pulsaciones.",
+      "Pon <code>DEBOUNCE_MS</code> en 0 y pulsa rápido un botón real: algunas pulsaciones cuentan doble.",
+      "Cambia el código para que el LED quede encendido solo mientras mantienes el botón."
+    ],
+    "note": "Suelto se lee HIGH (el pull-up), pulsado se lee LOW. Nunca conectes un botón de un pin directo a 5 V sin resistencia si el pin puede quedar como salida."
+  },
+  "UNO-05": {
+    "title": "ADC en A0",
+    "heading": "Lee un potenciómetro en A0",
+    "goal": "Lee un potenciómetro en A0 con el ADC de 10 bits cinco veces por segundo e imprime la cuenta y el voltaje, con AVcc (5 V) como referencia.",
+    "goalLine": "V = cuenta × 5,0 / 1023",
+    "learn": [
+      "analogRead",
+      "ADC de 10 bits",
+      "divisores de voltaje",
+      "voltaje de referencia"
+    ],
+    "pins": {
+      "0": {
+        "role": "cursor"
+      },
+      "1": {
+        "role": "5 V"
+      },
+      "2": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "potenciómetro, un extremo",
+          "5V",
+          "la parte alta del divisor"
+        ],
+        [
+          "potenciómetro, cursor",
+          "A0 (PC0)",
+          "el voltaje que lees"
+        ],
+        [
+          "potenciómetro, otro extremo",
+          "GND",
+          "la parte baja del divisor"
+        ]
+      ]
+    },
+    "steps": [
+      "Conecta el potenciómetro como divisor entre 5V y GND, con el cursor en A0.",
+      "Corre el lab y gira la perilla (en el emulador, mueve el control de A0): la cuenta va de 0 a 1023.",
+      "Revisa la conversión: en el centro la cuenta queda cerca de 512 y el voltaje cerca de 2,5 V.",
+      "Promedia ocho lecturas antes de imprimir y compara qué tan estable queda el valor."
+    ],
+    "note": "El ADC mide contra su referencia: si los 5 V bajan (un puerto USB débil), todas las lecturas se corren con ellos. Entradas sobre 5 V o bajo 0 V dañan el pin."
+  }
+}

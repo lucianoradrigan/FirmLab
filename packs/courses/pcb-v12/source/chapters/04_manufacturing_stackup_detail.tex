@@ -1,0 +1,23 @@
+\section{The manufactured board is not the CAD sketch}\label{sec:pcb-process-geometry}
+\subsection{Copper, mask, paste and silkscreen are distinct geometries}
+In a surface-mount footprint, \emph{copper} defines the metallized land, \emph{solder mask} defines the region where solder is permitted to wet, \emph{solder paste} defines an assembly stencil deposit, and \emph{silkscreen} carries non-functional human-readable markings. A solder-mask opening may be larger than a copper land for a non-solder-mask-defined pad; other pad technologies use different decisions. The stencil aperture may deliberately cover less than the full exposed copper on a large thermal pad. These layers must be checked individually in the CAM output and matched to the assembler's process.
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+\draw[fill=HBnavy!10,draw=HBnavy] (0,0) rectangle (156,35);
+\node[align=left] at (22,29) {Simplified top view};
+\foreach \x in {47,72,97} {\draw[fill=HBblue!75,draw=HBblue] (\x,16) rectangle ++(18,8);\draw[HBgreen,thick,dashed] (\x-2,14) rectangle ++(22,12);}
+\draw[HBpurple,thick] (45,10)--(120,10);
+\draw[HBred,thick] (45,29)--(117,29);
+\node[align=left] at (24,17) {copper:\\blue};
+\node at (144,23) {mask};\node at (144,17) {openings};
+\node at (135,7) {silkscreen};
+\node at (135,31) {paste (separate CAM layer)};
+\end{tikzpicture}
+\captionof{figure}{Layer roles, not a manufacturing-scale footprint. A real solder-paste aperture is independently defined and may differ from copper/mask.}\label{fig:pad-process-layers}
+\end{center}
+\begin{checkdesign}
+The fab drawing should state overall board thickness and tolerance, ordered layer stackup, dielectric and copper thickness (finished versus starting foil), surface finish, finished holes, plating, solder-mask process, required impedance test, controlled-depth structures if any, and critical via filling/capping. The assembly drawing should specify solder-paste design, polarity, acceptable reflow and inspection criteria as needed.
+\end{checkdesign}
+\begin{commonmistake}
+Calling a PCB ``4 layers, 1.6 mm, FR-4'' a controlled-impedance specification. Impedance also depends on dielectric thicknesses, real permittivity versus frequency, trace/space geometry, copper thickness, resin/glass construction, solder mask and manufacturing tolerances. Request the manufacturer's actual stackup before final routing.
+\end{commonmistake}

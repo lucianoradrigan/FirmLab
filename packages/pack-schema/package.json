@@ -1,0 +1,30 @@
+{
+  "name": "@embedded-ia/pack-schema",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Esquemas (zod + JSON Schema) de los packs de Embedded IA: placas, microcontroladores, piezas y teoría de los cursos.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./board": "./src/board.ts",
+    "./chip": "./src/chip.ts",
+    "./component": "./src/component.ts",
+    "./constants": "./src/constants.ts",
+    "./kit": "./src/kit.ts",
+    "./mcu": "./src/mcu.ts",
+    "./platform": "./src/platform.ts",
+    "./theory": "./src/theory.ts"
+  },
+  "scripts": {
+    "schema": "node src/write-json-schema.ts",
+    "test": "vitest run",
+    "check": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.0.5"
+  }
+}

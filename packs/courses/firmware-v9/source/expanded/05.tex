@@ -1,0 +1,232 @@
+\clearpage
+\section{ST-21 -- Timer clock calculation and PWM verification}
+\begin{labbox}{Objective and scope}
+Generate a hardware PWM on NUCLEO-G474RE and verify frequency and duty with an oscilloscope. HAL1 API.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Timer & TIM3 CH1 PWM output; choose legal AF pin on board and record it \\
+Clock & Configure and inspect TIM3 kernel clock in CubeMX; example 170 MHz, PSC=169, ARR=999 \\
+Output & Scope probe to selected PWM pin and common GND; LED optional via 470 ohm \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Baseline TIM3 CH1 PA6 (D12), AF2; alternative PB4 (D5), AF2. Select in CubeMX, regenerate and move the scope. The htim3 and TIM\_CHANNEL\_1 calls remain identical. Disable conflicting SPI1 MISO / JTAG; SWD remains on PA13/14.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Create NUCLEO-G474RE project in standalone CubeMX; select STM32CubeG4 HAL1 package.
+\item In Pinout select TIM3 PWM Generation CH1, up-counting, enable auto-reload preload, PWM mode 1, pulse 250, active high.
+\item Use Clock Configuration and recompute PSC and ARR from the actual timer clock.
+\item Generate code, open the resulting project in CubeIDE, and insert the listing into USER CODE or add a module. Call pwm\_demo after MX\_TIM3\_Init.
+\item Build, connect ST-LINK and debug. Change duty values only within the configured period.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-21/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item HAL\_TIM\_PWM\_Start enables output generation for the configured channel.
+\item The compare value is derived from ARR+1 rather than a magic constant.
+\item HAL\_Delay changes the duty once per second; the PWM period itself is controlled by the timer hardware.
+\end{enumerate}
+\subsection{Bench verification}
+At 170 MHz timer clock with PSC=169 and ARR=999, expect 1 kHz. Measure 25, 50 and 75 percent duty. If the kernel clock differs, recalculate. Record actual pin and AF selection in the lab report.
+\subsection{Fault isolation}
+No PWM: check timer output pin alternate function, channel selection and output enable. Wrong frequency: check prescaler register convention and APB timer clock. Do not connect a motor or gate directly.
+\subsection{Extension and assessment}
+Configure another timer for input capture and measure period/duty internally. Compare hardware PWM jitter to software GPIO toggles on the Raspberry Pi.
+\clearpage
+\section{ST-22 -- ADC calibration and polling measurement}
+\begin{labbox}{Objective and scope}
+Perform a controlled STM32G4 single conversion with HAL1, including explicit calibration before normal conversion.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Board & NUCLEO-G474RE; use a legal ADC1 channel available on the header \\
+Signal & Potentiometer powered from verified analog supply and GND, wiper to selected ADC pin \\
+CubeMX & ADC1 single-ended, 12-bit, software trigger, single conversion, appropriate sampling time \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Baseline PA0/A0 ADC1 IN1; alternative PA1/A1 ADC1 IN2. Select the new rank in CubeMX, regenerate and move the wiper. Keep hadc1; the calibration and poll calls are identical.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Create board project and select ADC1 regular rank 1. Disable continuous conversion and DMA for this lab.
+\item Set ADC clock and sampling time consistent with datasheet and source impedance.
+\item Generate code, then call adc\_demo after MX\_ADC1\_Init and before the main while loop.
+\item Observe raw variable with debugger, or add a UART output in task context.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-22/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item Calibration is performed before enabling regular conversion; it compensates selected internal converter errors, not board-level gain or reference error.
+\item Polling waits with a bounded timeout and obtains the regular conversion result only after completion.
+\item Volatile variables expose lab values to the debugger; they are not a general concurrency mechanism.
+\end{enumerate}
+\subsection{Bench verification}
+Measure VREF+ and input with a DMM. For nominal 12-bit conversion at 1.65 V and 3.3 V reference expect about 2048, subject to actual range and accuracy. Take measurements at several source impedances.
+\subsection{Fault isolation}
+If calibration or conversion fails, inspect clock, ADC regulator/startup and initialization order. If result is near full scale, disconnect input and check voltage before retrying.
+\subsection{Extension and assessment}
+Use the internal VREFINT channel with its device-specific factory calibration data to estimate VDDA. Verify against a DMM and do not assume the calibration constant is universal.
+\clearpage
+\section{ST-23 -- Timer-triggered ADC with circular DMA and block ownership}
+\begin{labbox}{Objective and scope}
+Acquire a deterministic sample stream using timer TRGO and DMA, then compute block means outside the ISR.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+ADC1 & 12-bit, external trigger TIM2 TRGO rising edge, continuous DMA requests; one regular channel \\
+TIM2 & Internal clock; TRGO update event; choose PSC/ARR for 1 kHz \\
+DMA & Circular, peripheral-to-memory, halfword data alignment, memory increment, half/full IRQ \\
+Input & Low-voltage source in ADC range; verify with oscilloscope \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Use PA0/A0 ADC1 IN1 or PA1/A1 ADC1 IN2. Reconfigure rank 1, not DMA channel by hand. Keep TIM2 TRGO and ADC1 circular DMA; check sampling block timing and overrun count after moving the wiper.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item In CubeMX configure TIM2 master output trigger as Update, ADC regular trigger as TIM2 TRGO rising edge, and ADC1 DMA circular. Confirm the selected trigger exists on G474.
+\item Enable DMA interrupt and verify generated DMA IRQ handler calls HAL\_DMA\_IRQHandler.
+\item Generate code. Add the listing to USER CODE; call dma\_demo after all relevant MX init calls.
+\item Use debugger to inspect means and overrun count; avoid breaking during DMA acquisition when measuring timing.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-23/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item Start DMA before the trigger timer to avoid losing early conversions.
+\item Callbacks signal completed halves using monotonically increasing counters, not a single flag that can hide multiple completions.
+\item The basic polling loop must process each half before DMA reuses it; the generation check is diagnostic, not a complete formal ownership guarantee under arbitrary interrupt delays. A production design should copy within the known window or use an explicitly managed buffer pool.
+\item The selected G4 memory architecture differs from H7; do not blindly transplant cache assumptions.
+\end{enumerate}
+\subsection{Bench verification}
+At 1 kHz, 64 samples occupy 64 ms. Compare measured callback intervals to this budget. Inspect overrun counts; intentionally delay the worker and observe errors. Use a timer output or external trigger marker to check actual sample timing.
+\subsection{Fault isolation}
+If callbacks never fire, verify DMA request routing, IRQ enabling and ADC external trigger. If only one half fires, check circular mode and continuous requests. If the data are unstable, check alignment and channel config.
+\subsection{Extension and assessment}
+Replace the mean calculation with RMS or CMSIS-DSP block processing. Establish execution time and buffer slack. Use a longer block and explain the latency tradeoff.
+\clearpage
+\section{ST-24 -- DAC waveform from a lookup table}
+\begin{labbox}{Objective and scope}
+Generate an analog waveform with a timer-triggered DAC and circular DMA; compare with PWM-filtered analog generation.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+DAC & DAC1 channel 1 external output; choose mapped header pin and verify output buffer setting \\
+Timer & TIM6 TRGO update; 16 kHz target from actual clock tree \\
+DMA & DAC request, memory-to-peripheral, circular, halfword alignment; configure underrun handling \\
+Load & High impedance scope input only; no speaker or low impedance load \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+DAC1 CH1 external output PA4/A2 is the baseline. To test CH2 PA5/D13, enable channel 2 in CubeMX, select its DMA request, replace every DAC\_CHANNEL\_1 call with DAC\_CHANNEL\_2, and move the scope. PA5 has LED loading; use PA4 for reference accuracy. Confirm buffer and trigger settings.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item In CubeMX enable DAC1 CH1, external output, timer trigger TIM6 TRGO. Select the matching DAC request and DMA.
+\item Configure TIM6 master update trigger at 16 kHz. Check clock tree and enable relevant IRQs.
+\item Generate code, add dac\_demo, and call after MX DAC, DMA and TIM6 initialization.
+\item Measure the waveform before attaching any other load.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-24/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The table contains offset sinusoidal codes within the 12-bit range.
+\item The DAC DMA requests advance the table at each trigger; circular mode repeats the waveform.
+\item The output frequency is sample rate divided by table length. A reconstruction filter reduces staircase images but changes phase and amplitude.
+\end{enumerate}
+\subsection{Bench verification}
+At 16 kHz trigger rate and 16 codes, expect 1 kHz waveform. Ideal midpoint is about VREF/2 and peak amplitude 1000*VREF/4096. Measure actual offset, amplitude and staircase transitions.
+\subsection{Fault isolation}
+Constant output: inspect TIM6 trigger and DAC trigger selection. Distorted output: check load, reference, settling and output-buffer setting. Verify DMA data alignment.
+\subsection{Extension and assessment}
+Compare with 1 kHz sine synthesized by high-frequency PWM plus a low-pass. Quantify ripple and amplitude error, not just visual appearance.
+\clearpage
+\section{ST-25 -- I2C register transaction and sensor identification}
+\begin{labbox}{Objective and scope}
+Read the BME688 chip identity using STM32 HAL1, and isolate electrical faults before implementing the full Bosch compensation driver.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+I2C1 & Select legal SCL/SDA AF pins in CubeMX, open-drain, 100 kHz \\
+BME688 & 3.3 V-compatible breakout, CSB high for I2C, SDO chooses 0x76 or 0x77 \\
+Pull-ups & Check board pull-ups, rise time and sink current; common ground \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+I2C1 baseline PB8 SCL and PB9 SDA, both AF4; alternative PB8 SCL and PB7 SDA AF4. Verify morpho position in UM2505, move SDA and its pull-up and regenerate. Keep hi2c1 and address; confirm ID 0x61. For FDCAN coexistence use PA11/PA12 for FDCAN1 if free.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Create project and set I2C1 timing in CubeMX based on the actual peripheral clock.
+\item Set sensor address by wiring SDO with power off. Use exact breakout guide for power levels.
+\item Generate and call bme\_id\_demo after MX\_I2C1\_Init.
+\item Inspect the ID and error variables in debugger; use a logic analyzer to decode address and register read.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-25/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item HAL1 expects the 7-bit address shifted left, unlike smbus2 or ESP-IDF master device configuration.
+\item Memory read performs register address phase followed by data phase. The sensor ID checks basic connectivity, not calibration.
+\item The timeout prevents indefinite waiting; actual recovery must distinguish busy bus from absent device.
+\end{enumerate}
+\subsection{Bench verification}
+Expected BME68x chip ID is 0x61. Confirm exact variant by additional identification and board documentation; 0x61 alone does not distinguish every BME68x device. Observe ACK and repeated start. No gas or humidity measurement is claimed.
+\subsection{Fault isolation}
+If address NACKs, inspect SDO and CSB. Check SCL/SDA for a stuck-low line before software retries. For sustained bus faults use a documented recovery procedure and avoid uncontrolled resets.
+\subsection{Extension and assessment}
+Integrate the Bosch BME68x Sensor API using HAL\_I2C\_Mem\_Read/Write callbacks, delay callback, calibration data and forced-mode measurement timing. Compare to Pi and ESP readings under the same ambient conditions.
+\clearpage
+\section{ST-26 -- Interrupt-driven UART receive with a bounded ring buffer}
+\begin{labbox}{Objective and scope}
+Separate a HAL1 interrupt callback from byte parsing, demonstrating explicit ownership and loss accounting.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+USART & Use USART2 or another configured port routed to an accessible connector; verify board ST-LINK VCP routing \\
+Settings & 115200 baud, 8N1, NVIC USART interrupt enabled \\
+Connection & 3.3 V serial adapter or documented ST-LINK VCP; common GND \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Use USART2 PA2/PA3 AF7 only with confirmed VCP electrical routing; for external 3.3 V adapter use PB3/PB4 AF7 with SWO/full JTAG disabled, and check SPI/PWM conflicts. Keep huart2 and callback. If choosing LPUART1 instead, regenerate and change the handle and callback filter everywhere, including IRQ selection.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Create project and enable selected USART async mode and interrupt. Verify handle name; adapt huart2 if another port is selected.
+\item Ensure IRQ handler calls HAL\_UART\_IRQHandler. Add callback and demo in USER CODE.
+\item Call uart\_demo after MX\_USART2\_UART\_Init.
+\item Send short and long lines; monitor dropped and receive-error counters.
+\end{enumerate}
+\subsection{Source listing}
+STM32: place this integration code in a generated project, using the named handles and configuration described above. Do not replace Cube-generated startup or initialization files.
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ST-26/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The ISR is the only producer and main code the only consumer; the ring reserves one slot to distinguish full from empty.
+\item The memory barrier orders data publication before the index update on this single-core target; sharing with DMA or another core requires a separate review.
+\item Receive is re-armed after each byte. A production application must implement HAL UART error callback and recovery after overrun, and can use DMA receive-to-idle for higher rates.
+\end{enumerate}
+\subsection{Bench verification}
+Send a known byte sequence and compare echoed bytes. At sustained baud rate the blocking echo may fall behind; inspect dropped count. This intentionally exposes the limit of per-byte interrupts.
+\subsection{Fault isolation}
+If reception stops after an overrun, inspect HAL error flags and implement recovery in task context. Confirm NVIC and VCP routing. Check the terminal line ending behavior.
+\subsection{Extension and assessment}
+Implement the same framing as RPI-24; use DMA receive-to-idle with a documented buffer state machine and compare CPU utilization.

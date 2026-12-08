@@ -1,0 +1,90 @@
+\section{ESP32 family selection and additional peripheral laboratories}
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{.18\textwidth}p{.28\textwidth}XX}\toprule Family & Core architecture & Connectivity & Selection rationale\\\midrule ESP32 & Xtensa LX6 (variant-dependent cores) & Wi-Fi, classic Bluetooth, BLE & Legacy projects; DAC on original ESP32\\ ESP32-S2 & Single Xtensa LX7 & Wi-Fi, USB & No Bluetooth\\ ESP32-S3 & Dual Xtensa LX7 & Wi-Fi, BLE, USB & Main platform; vector instructions, external PSRAM variants; no internal DAC\\ ESP32-C3 & Single RISC-V & Wi-Fi, BLE & Compact connected controller\\ ESP32-C6 & RISC-V & Wi-Fi 6, BLE, 802.15.4 & Thread/Zigbee capable with suitable stack\\\bottomrule\end{tabularx}\caption{Select the exact chip and module variant. Pinout, peripherals, memory, clock and USB behavior are not interchangeable.}\end{table}
+Use ESP-IDF v5.5.6 for the retained v7 laboratory sources and ESP-IDF v6.1.1 for the new TWAI laboratory below. These are explicit reproducibility targets, not interchangeable builds. Use the version selector in the Espressif Installation Manager (EIM), and check \texttt{idf.py --version} in the active terminal. The new I2C master and ADC one-shot/continuous APIs are preferred in both branches. In 6.x declare driver component dependencies explicitly; ESP-MQTT is now a managed component. See the migration checklist at the end of this part. The following examples extend the v7 ESP32 material; each uses the same standard ESP-IDF project layout (root CMakeLists, main/CMakeLists and main.c), initialized with \texttt{idf.py set-target esp32s3}. For pin assignments consult the particular DevKit board or Volume I schematic and avoid reserved Flash/PSRAM and strapping pins.
+\subsection{ESP-06: LEDC hardware PWM}
+Wire an LED and 330 $\Omega$ resistor from GPIO4 to GND on a reference ESP32-S3 DevKit. Add \texttt{REQUIRES esp\_driver\_ledc} to the main component if needed. The following complete \texttt{main.c} configures a low-speed LEDC timer at 1 kHz with 10-bit duty resolution. Start with 25\% and observe the waveform on a scope, then change to 75\%.
+\begin{lstlisting}[language=C]
+#include "driver/ledc.h"
+#include "esp_err.h"
+void app_main(void) {
+    ledc_timer_config_t t = {
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .timer_num = LEDC_TIMER_0,
+        .duty_resolution = LEDC_TIMER_10_BIT,
+        .freq_hz = 1000, .clk_cfg = LEDC_AUTO_CLK
+    };
+    ESP_ERROR_CHECK(ledc_timer_config(&t));
+    ledc_channel_config_t c = {
+        .gpio_num = 4, .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = LEDC_CHANNEL_0, .timer_sel = LEDC_TIMER_0,
+        .intr_type = LEDC_INTR_DISABLE, .duty = 256, .hpoint = 0
+    };
+    ESP_ERROR_CHECK(ledc_channel_config(&c));
+}
+\end{lstlisting}
+Compile with \texttt{idf.py build}, flash and monitor. Expected nominal period is 1 ms and high time 250 $\mu$s. Set duty through \texttt{ledc\_set\_duty} followed by \texttt{ledc\_update\_duty}. The hardware keeps generating PWM even when the application task sleeps. For motor-control complementary outputs and fault handling investigate MCPWM; never drive power switches directly from this example.
+\begin{labbox}{Pin reassignment exercise}
+Move the external LED from GPIO4 to GPIO7 and change only \texttt{.gpio\_num = 7} in the LEDC channel configuration. Keep LEDC timer 0, channel 0, 1 kHz and 10-bit resolution. Verify the new pin is free and compare period and duty on the scope. GPIO46 is not an acceptable output alternative.
+\end{labbox}
+\subsection{ESP-07: classical CAN / TWAI}
+On ESP32-S3 use an external 3.3-V-compatible CAN transceiver (e.g., SN65HVD230 in a short teaching network). Example GPIO4 TX and GPIO5 RX connect to transceiver TXD/D and RXD/R respectively; connect CANH/CANL to the other node and terminate the two ends. Ensure the transceiver mode pin selects normal operation. Use the node-based TWAI API with ESP-IDF v6.1.1. The S3 supports classical CAN, not CAN FD. Use a Raspberry Pi SocketCAN adapter or STM32 as an active receiver. Add \texttt{PRIV\_REQUIRES esp\_driver\_twai} to the application component. The example sends an immutable two-byte frame, so the asynchronous driver cannot access a recycled stack object. Configure finite retries and timeouts. Do not enqueue a second frame after a timeout until the first one has completed or the driver has been safely reset.
+\begin{lstlisting}[language=C]
+#include "esp_twai.h"
+#include "esp_twai_onchip.h"
+#include "esp_err.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+static uint8_t payload[2] = {1, 2};
+static twai_frame_t frame = {
+    .header.id = 0x123, .buffer = payload,
+    .buffer_len = sizeof(payload)
+};
+void app_main(void) {
+    twai_node_handle_t node = NULL;
+    twai_onchip_node_config_t cfg = {
+        .io_cfg = {.tx=4, .rx=5, .quanta_clk_out=-1,
+                   .bus_off_indicator=-1},
+        .bit_timing.bitrate = 500000,
+        .tx_queue_depth = 4, .fail_retry_cnt = 3
+    };
+    ESP_ERROR_CHECK(twai_new_node_onchip(&cfg, &node));
+    ESP_ERROR_CHECK(twai_node_enable(node));
+    while (1) {
+        esp_err_t e = twai_node_transmit(node, &frame, 100);
+        if (e == ESP_OK)
+            e = twai_node_transmit_wait_all_done(node, 500);
+        if (e != ESP_OK) {
+            ESP_LOGE("can", "Stopped: %s", esp_err_to_name(e));
+            ESP_ERROR_CHECK(twai_node_disable(node));
+            return; // keep static frame valid; inspect/restart
+        }
+        vTaskDelay(pdMS_TO_TICKS(200));
+    }
+}
+\end{lstlisting}
+The completion wait uses milliseconds, unlike the old tick-based API. Queue drain alone is not proof of reception or successful application-level delivery. Observe identifier 123 and data 01 02 on the receiver at 500 kbit/s, inspect status and add TX completion/error callbacks for delivery diagnostics. For receive, register an RX callback before enabling the controller, call the documented ISR receive function, then copy the data into a bounded FreeRTOS queue; do not hold a pointer to the callback's stack. For deployed systems add an explicit bus-off recovery state. See \url{https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/peripherals/twai.html}.
+\begin{labbox}{Pin reassignment exercise}
+For a standalone CAN lab, move TXD from GPIO4 to GPIO15 and RXD from GPIO5 to GPIO16; edit \texttt{.io\_cfg = \{.tx=15,.rx=16,...\}}. Leave CANH/CANL and 500 kbit/s unchanged. If integrating UART/I2C labs, audit conflicts first. Confirm the same 0x123 frame on an active receiver.
+\end{labbox}
+\subsection{ESP-08: continuous ADC, external DAC and signal processing}
+For deterministic acquisition, start from the ESP-IDF continuous ADC example in the pinned release's peripherals/adc directory. Select an ADC1 channel available on the board, configure attenuation and sample rate within the supported range, allocate a conversion frame and storage pool, and register completion/overflow callbacks. A normal task reads frames with a bounded timeout, checks the unit/channel and extracts raw data according to the output format. Avoid mixing one-shot and continuous use of the same ADC unit. Calibrate where supported. Record overflow and actual sample frequency rather than assuming the requested rate was achieved.
+
+For an external MCP4921 DAC, use SPI master mode 0 with CS, SCK and MOSI plus ground and an appropriate reference. The 16-bit command \texttt{0x3000 | (code \& 0x0FFF)} enables the output at gain 1; send high byte then low byte. Verify LDAC and supply wiring from its datasheet. A 1 kHz waveform at 32 samples/cycle requires a 32 kHz update rate. Check SPI throughput, timer scheduling and settling before selecting this waveform frequency.
+\begin{labbox}{Pin reassignment exercise}
+For ADC1, GPIO1/CH0 can be replaced by GPIO4/CH3, updating the continuous pattern channel and sample parsing/calibration, not just the wire. For the external DAC use SPI2 pins MOSI11/SCLK12 and CS10; move CS to GPIO7 if free, updating the SPI device configuration while leaving SPI mode and reference unchanged.
+\end{labbox}
+\subsection{ESP-09: TinyML deployment workflow}
+Collect labeled accelerometer windows with the existing BMI270 project. Partition data by independent recording sessions. Train a small model on the host; preserve preprocessing and class order. For TensorFlow Lite Micro, convert to an integer model with representative calibration data, verify operator support, generate a C array from the model, select an arena size from measurements and check allocation/invocation results. Integrate the inference task after acquisition and before transport; do not invoke it in an ISR. Benchmark on-device inference and total window latency separately; compare held-out confusion matrices and record RAM/Flash usage. Use Espressif's supported TFLite Micro integration or an explicitly pinned component; the conversion and runtime are model-specific, not a universal one-line command.
+
+\subsection{Version migration and verification checklist (November 2026)}
+Keep the retained v5.5.6 BMI270/MQTT project as a reproducible reference. Do not relabel it as a verified 6.1.1 application. To migrate a copy, follow the official 6.0 migration guide, build with a clean directory, resolve dependencies and test all peripheral and network behavior again. The ESP-IDF 6.x MQTT dependency is declared by running \texttt{idf.py add-dependency "espressif/mqtt"} in the project and recording the resolved version in \texttt{dependencies.lock}; review the component registry constraints and the component's API before committing. Replace any obsolete builtin MQTT dependency with the managed component dependency as documented. Use \texttt{driver/i2c\_master.h}, \texttt{esp\_adc/adc\_oneshot.h}, \texttt{esp\_adc/adc\_continuous.h}, and the new TWAI headers in the relevant labs. Explicitly include FreeRTOS headers where required and specify driver component dependencies in CMake. Do not use the retired ADC driver or build new applications with the old I2C API. The original code walkthrough remains tied to the old project source.
+\begin{lstlisting}[language=bash]
+# In the terminal for the selected installation
+idf.py --version
+idf.py set-target esp32s3
+idf.py fullclean
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+Archive sdkconfig.defaults, component manifest, dependency lock, build log and target test log. Links: \url{https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/migration-guides/release-6.x/6.0/peripherals.html}; \url{https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/migration-guides/release-6.x/6.0/protocols.html}.

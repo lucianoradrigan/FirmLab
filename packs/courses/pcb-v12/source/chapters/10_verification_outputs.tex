@@ -1,0 +1,196 @@
+\chapter{Verification and Manufacturing Outputs}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Verify the schematic and physical database in stages, inspect the assembled intent in 3D, generate fabrication and assembly outputs, apply basic DFM/DFA/DFT reasoning, and distinguish a working prototype from a production-ready design.
+\end{learningoutcomes}
+
+\section{Verification is staged}
+Verification should happen throughout the project rather than as one final button press. ERC checks the schematic database, DRC checks the board database, the 3D viewer checks mechanical plausibility, and exported manufacturing files need an independent review because export itself can introduce mistakes.
+
+\section{ERC answers limited questions}
+ERC helps find disconnected pins, conflicting electrical types, missing power-drive relationships, and other schematic consistency problems. It does not prove that the circuit is electrically stable, thermally safe, manufacturable, or correctly laid out.
+
+\section{DRC checks the physical database}
+DRC checks violations such as clearance problems, shorts, unconnected tracks, and schematic/layout mismatches according to configured rules. Run DRC repeatedly during layout and again immediately before release.
+
+\section{3D review is an engineering review}
+Use the 3D viewer to inspect component side, orientation, connector direction, tall-component conflicts, enclosure clearance, and obvious missing models or footprints. It does not replace mechanical CAD, but it catches many avoidable mistakes early.
+
+\section{Fabrication outputs}
+The core plotted layers for typical Gerber fabrication include copper, Edge.Cuts, solder mask, silkscreen, and solder paste when a stencil is required, together with drill files.
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 7mm]
+\tikzset{box/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=2mm,minimum width=48mm,minimum height=38mm,align=left,font=\small}}
+\node[box](fab){\textbf{FABRICATION}\\Gerbers\\Drill files\\Stackup / fab notes};
+\node[box,right=of fab](asm){\textbf{ASSEMBLY}\\BOM\\Position / CPL\\Paste layers\\Assembly drawing};
+\node[box,right=of asm](eng){\textbf{ENGINEERING}\\Schematic\\PCB sources\\Revision tag\\Test plan};
+\end{tikzpicture}
+\end{center}
+
+\section{Inspect what you exported}
+Open the exact Gerber and drill package that will be submitted. Confirm copper layers, board outline, solder-mask openings, silkscreen placement, drill alignment, and whether assembly files match the same design revision.
+
+
+\section{Production readiness: a working prototype is not enough}
+A board that works once on an engineer's bench is evidence that the concept can work; it is not yet evidence that the design will remain reliable across real production variation. Before release, ask which variations the design must tolerate and how those margins will be verified.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X X}
+\toprule
+Variation source & What can change & Design response \\
+\midrule
+Components & tolerance, DC-bias effects, temperature, aging, substitutions & design margin; approved alternates; worst-case checks \\
+Fabrication & trace width, copper thickness, dielectric thickness, via plating, layer registration & use the confirmed process window; include tolerance in impedance/current decisions \\
+Assembly & placement accuracy, solder volume, reflow profile, orientation handling & review courtyard/paste/orientation data; validate using the intended assembly process \\
+Environment & temperature, humidity, vibration, cable conditions & define representative tests and acceptance limits before release \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{engineeringrule}
+Production readiness requires \textbf{margin, repeatability, traceability, and verification across variation}. A clean DRC and one successful prototype are necessary evidence, not the complete release argument.
+\end{engineeringrule}
+
+\section{DFM, DFA, and DFT are different questions}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.13\textwidth} p{0.29\textwidth} X}
+\toprule
+Review & Main question & Examples of evidence \\
+\midrule
+DFM & Can the bare board be fabricated repeatedly? & confirmed stackup, minimum geometry, drill/via rules, impedance callouts, board-edge constraints \\
+DFA & Can the board be assembled reliably? & component spacing, courtyard clearance, orientation, paste openings, connector access, assembly-side constraints \\
+DFT & Can the assembled board be tested efficiently? & accessible test points, programming/debug access, rail isolation, fixture/probe clearance, test sequence \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{checkdesign}
+Before release, identify at least one requirement that belongs to each of DFM, DFA, and DFT. If the project has no explicit answer for one of the three, the release review is incomplete.
+\end{checkdesign}
+
+\section{A staged verification and release loop}
+\begin{center}
+\begin{tikzpicture}[node distance=3mm and 2.5mm,>=Latex]
+\tikzset{s/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1mm,minimum width=24mm,minimum height=11mm,align=center,font=\scriptsize\bfseries}}
+\node[s](a){ERC /\\schematic};
+\node[s,right=of a](b){DRC /\\layout};
+\node[s,right=of b](c){3D +\\DFM/DFA};
+\node[s,right=of c](d){Export +\\inspect};
+\node[s,right=of d](e){Build +\\bring-up};
+\node[s,right=of e](f){Validate +\\release};
+\draw[->,HBnavy,thick](a)--(b)--(c)--(d)--(e)--(f);
+\draw[HBteal,thick] (f.south)--($(f.south)+(0,-3.5mm)$);
+\draw[->,HBteal,thick] ($(f.south)+(0,-3.5mm)$)--node[below,font=\scriptsize]{production findings feed the next revision}($(b.south)+(0,-3.5mm)$);
+\draw[HBteal,thick] ($(b.south)+(0,-3.5mm)$)--(b.south);
+\end{tikzpicture}
+\end{center}
+
+
+\section{DFM in detail: verify the bare board process}
+Design for Manufacturing is the review of whether the bare PCB can be fabricated repeatedly using the intended process window. It is broader than checking the minimum trace width. The designer should be able to point to the manufacturing requirement behind each important geometric rule and identify which rules are ordinary process constraints and which are performance-critical.
+
+\subsection{Geometry and drilling}
+Review copper-to-copper clearance, copper-to-edge distance, annular rings, drill diameter, slot geometry, via type, aspect ratio, and any controlled-depth or special drilling requirement against the selected fabricator. A via that is electrically correct can still be a poor manufacturing choice if it requires a process that the supplier does not support reliably or economically.
+
+\subsection{Solder mask, paste, and exposed copper}
+Solder mask and paste are manufacturing layers, not decoration. Fine-pitch pads, exposed thermal pads, mask dams, connector fingers, test pads, and intentional exposed copper should all be checked in the exported data. Do not rely on the visual appearance of the PCB editor alone; inspect the generated layers that will actually be fabricated.
+
+\subsection{Stackup and controlled impedance}
+For controlled-impedance boards, the stackup is part of the electrical design. Record dielectric material or approved family, dielectric thicknesses, copper weights, reference layers, target impedance, and tolerance strategy. If the fabricator adjusts trace width to meet an impedance target, that adjustment should be understood before dense routing leaves no room for it.
+
+\begin{checkdesign}
+For every special fabrication feature, ask: \textbf{what process creates it, what tolerance does that process have, and what electrical or mechanical requirement depends on it?}
+\end{checkdesign}
+
+\section{DFA in detail: design for the assembly process}
+Design for Assembly asks whether components can be placed, soldered, inspected, reworked, and oriented reliably. A board can pass copper DRC while still creating assembly problems that are expensive or intermittent.
+
+\begin{itemize}
+\item Keep very small passives away from tall parts when the intended placement process needs nozzle or camera access.
+\item Make polarity, pin-1, connector orientation, and board orientation unambiguous in both silkscreen and assembly documentation.
+\item Review courtyard conflicts as physical assembly constraints, not only as visual warnings.
+\item Treat exposed-pad paste geometry, fine-pitch paste apertures, and via-in-pad as process decisions that must match the assembler's capabilities.
+\item Check whether hand-assembled prototypes use the same soldering assumptions as production. A hand-soldered board can hide problems that appear only under stencil printing and reflow.
+\end{itemize}
+
+\begin{commonmistake}
+Approving a footprint because its copper pads look plausible while never checking the package drawing, paste layer, component body, courtyard, and assembly orientation together.
+\end{commonmistake}
+
+\section{DFT in detail: make failures observable}
+Design for Test is easiest when it is planned before routing. Test access should support both first prototypes and the intended production strategy.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X X}
+\toprule
+Test need & Useful access & Design question \\
+\midrule
+Power integrity & rail and ground test points, current-isolation link & Can each rail be powered, measured, and isolated safely? \\
+Programming & SWD/JTAG/UART/boot access as appropriate & Can blank boards be programmed without temporary wires? \\
+Digital buses & clock/data/control test points & Can a logic analyzer or oscilloscope observe the interface? \\
+Production fixture & accessible pads on a consistent side/grid where practical & Can probes reach the board without colliding with tall parts? \\
+Fault isolation & 0-ohm links, jumpers, removable loads & Can one subsystem be separated from the rest without cutting copper? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{engineeringrule}
+If a critical requirement cannot be measured on the assembled board, verification depends on assumption. Testability is therefore part of the design, not an activity added after fabrication.
+\end{engineeringrule}
+
+\section{Release baseline: one design, one revision, one package}
+A production release should identify one mutually consistent design state. The schematic, PCB database, libraries used for custom footprints, BOM, position data, Gerbers, drill files, drawings, and test procedure should all refer to the same revision.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
+\toprule
+Release item & What should be traceable \\
+\midrule
+Source revision & exact version-control commit or tag used for the release \\
+Board identity & PCB revision and visible board identifier \\
+Fabrication data & exact Gerber/drill archive inspected before ordering \\
+Assembly data & BOM, position/CPL, paste, assembly drawing, substitutions/AVL if used \\
+Verification evidence & ERC/DRC status, review record, bring-up results, acceptance measurements \\
+Known deviations & approved exceptions, reworks, waivers, or limitations with an owner/reason \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}{Why the source tag matters}
+KiCad project files are plain text, so ordinary version-control workflows can be used for hardware. Tagging the exact source revision that produced a manufacturing package lets a returned board be traced to an unambiguous design snapshot instead of to a folder named ``final2'' or ``latest''. 
+\end{infobox}
+
+\section{Change control and retest scope}
+A small layout edit can change electrical behavior even when the schematic is unchanged. Moving a capacitor changes interconnect inductance; rerouting a differential pair changes discontinuities and coupling; moving a connector can alter enclosure grounding or cable current paths. After any revision, define which functions could plausibly be affected and repeat the corresponding verification.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.28\textwidth} X}
+\toprule
+Example change & Minimum retest reasoning \\
+\midrule
+Footprint correction & orientation, solderability, pin mapping, assembly output \\
+Power-route or via change & voltage drop, thermal rise, transient response, current limit \\
+Decoupling placement change & rail disturbance at the IC pins under switching activity \\
+High-speed/RF route change & impedance/continuity, timing or S-parameter evidence as applicable \\
+Mechanical/connector move & fit, cable access, protection path, grounding/chassis behavior \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\smallsource{Source basis for these production-readiness additions: \emph{PCB Design Engineering Guide}, Parts IX--XI. The organization and examples have been rewritten for this handbook; process limits must come from the selected manufacturer/assembler.}
+
+\section{Optional automation: JLCPCB Tools}
+The community JLCPCB Tools plugin can automate generation of Gerber, Excellon, BOM, and CPL data and can assist with part-number assignment. Treat automation as a productivity layer on top of a manufacturing workflow you already understand.
+
+% Incremental extension: unchanged original content above.
+\input{chapters/10_release_matrix_worked}
+\input{chapters/10_thermal_release_supplement}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/10_gerber_release}

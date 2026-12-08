@@ -1,0 +1,23 @@
+# Preset medium (Etapa 12.6): a CPU-only VM of about 8 vCPU and 16 GB. Everything, with PhD Radrigan
+# on CPU answering one question at a time (a few more wait in line, with their position shown).
+services:
+  api:
+    cpus: 1
+    mem_limit: 3g
+    environment:
+      ASSISTANT_SLOTS: 1
+      ASSISTANT_QUEUE: 6
+  runner:
+    cpus: 0.5
+    mem_limit: 512m
+    environment:
+      RUNNER_BUILD_SLOTS: 2
+      RUNNER_BUILD_QUEUE: 12
+      RUNNER_BUILD_CPUS: "2"
+      RUNNER_EMULATOR_SLOTS: 4
+      RUNNER_EMULATOR_CPUS: "1"
+  ollama:
+    cpus: 4
+    mem_limit: 10g
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"

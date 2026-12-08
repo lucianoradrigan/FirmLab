@@ -1,0 +1,86 @@
+\section{Guided ESP-IDF Laboratory Workbook}
+\label{sec:fw_lab_workbook}
+
+The original installation tutorial and Hello World are retained. The following exercises add a reproducible workflow: \emph{objective, physical prerequisites, project build, controlled experiment, expected observations, negative test and deliverables}. A source file that has not been compiled or run on a board is not claimed to be validated hardware firmware. The directory \texttt{lab\_projects/} contains starter projects, not fabricated measurement results.
+
+\subsection{Lab 0: reproducible environment and board inventory}
+\begin{labbox}{Objective and procedure}
+\begin{enumerate}
+\item Record the exact chip/module and development-board variant, flash size, PSRAM, supply source, USB mode and PCB revision. Inspect the schematic/pinout; do not assume every ESP32-S3 exposes every GPIO.
+\item Install the course-selected ESP-IDF release (recommended reference in this edition: \texttt{v5.5.6}) and confirm \texttt{idf.py --version}. Record the version of the ESP-IDF VS Code extension and compiler in a short \texttt{ENVIRONMENT.md}.
+\item Copy the official \texttt{examples/get-started/hello\_world} outside the ESP-IDF installation tree, select \texttt{esp32s3}, build, flash and monitor.
+\item Capture the build output, port, chip identity, reset reason and running output. Repeat after a clean restart.
+\end{enumerate}
+\end{labbox}
+\textbf{Acceptance:} the student can rebuild the same application, identify the port/target, and explain the difference between compile, flash and monitor. \textbf{Common errors:} charge-only cable, wrong USB interface, stale target configuration and lack of permission on Linux. Avoid automatically erasing flash just to make an error disappear.
+
+\subsection{Lab 1: task-to-task measurement pipeline}
+\label{lab:fw-pipeline}
+\textbf{Objective:} demonstrate a producer with a 20~ms nominal period, a slower consumer, bounded queue capacity and measured data loss. Use the example \texttt{lab\_projects/01\_freertos\_pipeline}.
+
+\begin{enumerate}
+\item Import or open the project in VS Code with the ESP-IDF extension; choose the ESP32-S3 target, configure its serial port and build.
+\item Open \texttt{main/main.c}. Identify the sample record, queue depth, producer period, consumer delay and nonblocking queue send.
+\item Predict the overflow point from the input and output rates. Change queue depth and repeat; record produced/consumed/discarded counts.
+\item Check how the timestamp changes when the consumer blocks. Use \texttt{vTaskDelayUntil()} for periodic acquisition rather than sleeping after arbitrary processing delays.
+\item Explain why adding an \emph{infinite} queue is not a solution and what policy should be implemented when the network is slower than the sensor.
+\end{enumerate}
+\textbf{Evidence:} console log, queue diagram, numerical prediction and discrepancy between model and observed results. The queue-saturation calculation is intentionally predictive, not a hard real-time guarantee.
+
+\subsection{Lab 2: I2C electrical and software diagnosis}
+\label{lab:fw-i2c}
+\textbf{Objective:} configure a sensor bus with external pull-ups and demonstrate ACK, incorrect address, timeout and pin remapping. The companion project \texttt{lab\_projects/02\_i2c\_probe} scans only ordinary seven-bit addresses.
+
+\begin{enumerate}
+\item With power removed, wire SDA, SCL, 3.3~V and GND; inspect whether the breakout already has pull-ups, and measure bus-high voltage before enabling the MCU.
+\item Calculate $R_{p,\min}$ and $R_{p,\max}$ using Eqs.~\ref{eq:fw-i2c-rise} and \ref{eq:fw-i2c-low}. Check the datasheet for allowable bus capacitance and sink current.
+\item Set the pins in \texttt{main/main.c}, build and flash. Compare the discovered addresses with the actual sensor's documentation.
+\item Disconnect the sensor, power down safely and reconnect. Verify finite-timeout error reporting. Move the signals to a second valid GPIO pair and repeat.
+\item Record logic-analyzer traces and show a real ACK and NACK. Do not infer signal rise time from the source code alone.
+\end{enumerate}
+\textbf{Evidence:} circuit, $RC$ calculation, bus trace, error-handling log and manufacturer datasheet reference. \textbf{Safety:} never connect 5~V I2C pull-ups directly to 3.3~V-only ESP32-S3 inputs.
+
+\subsection{Lab 3: ADC raw codes, calibration and noise}
+\label{lab:fw-adc}
+\textbf{Objective:} estimate stability and signal-chain accuracy. Use \texttt{lab\_projects/03\_adc\_statistics} as a starting point.
+
+\begin{enumerate}
+\item Check that the selected analog GPIO is connected to ADC1. Apply a safe stable voltage and verify it with an independent instrument.
+\item Run the project to collect 256 raw ADC values. Report mean, standard deviation and range. Repeat multiple runs to quantify reproducibility.
+\item Activate the optional calibration path when supported. Compare the converted voltage to the reference and document the difference.
+\item Measure additional variance with radio activity and PWM switching nearby. Explain the probable coupling mechanisms without claiming their presence solely from one measurement.
+\item Design a front-end RC filter from Eq.~\ref{eq:fw-adc-rc}, calculate its corner frequency and verify its effect on a known test waveform.
+\end{enumerate}
+\textbf{Evidence:} raw CSV/log, calculation table, calibration scheme/version, physical wiring and an uncertainty discussion. The sample starter project does not by itself certify absolute ADC accuracy.
+
+\subsection{Lab 4: persistence across reset}
+\label{lab:fw-nvs}
+\textbf{Objective:} use NVS for a boot counter and differentiate volatile RAM from persistent state. Use the \texttt{04\_nvs\_counter} project from the \texttt{lab\_projects} folder. Build, flash, reset three times and verify monotonic counting. Explain why \texttt{nvs\_commit()} is necessary and why writing once per boot is different from writing once every 10~ms. On failure, record and diagnose errors; do not erase a production NVS partition indiscriminately.
+
+\subsection{Lab 5: fault injection, networking and deployment}
+\textbf{Objective:} build a node that can continue recording valid samples while Wi-Fi or the broker is unavailable. Start from the official \texttt{protocols/mqtt/tcp} examples for the chosen ESP-IDF release; the brief excerpts in this book are not complete network projects.
+
+\begin{enumerate}
+\item Define data schema including \texttt{sequence}, \texttt{timestamp}, \texttt{value}, \texttt{unit}, \texttt{valid} and \texttt{error\_code}.
+\item Trigger Wi-Fi disconnect, MQTT broker downtime and I2C NACK separately; verify bounded retries and no unbounded memory growth.
+\item Capture queue occupancy and eventual sample-loss statistics. Restore each dependency and prove recovery without reboot when practical.
+\item Define a secure production transport plan (TLS trust anchor, credential provisioning and rotation) distinct from the isolated classroom network.
+\end{enumerate}
+\textbf{Acceptance:} records remain distinguishable as valid/invalid; no silent data fabrication; timeouts and reboot causes are visible; reconnection behavior is documented.
+
+\subsection{Lab 6: integrated capstone and assessment}
+\label{lab:fw-capstone}
+Design an ESP32-S3 sensor node that acquires one analog channel and one I2C sensor, exposes data over a protocol of the student's choice, stores diagnostics in nonvolatile storage and survives a missing sensor or disconnected access point. Explain each scheduling and pin-assignment decision. Deliver: (i) source and reproducible environment manifest; (ii) wiring/pin table; (iii) measured timing and noise plots; (iv) failure-injection log; (v) a two-page engineering digest with limitations.
+
+\begin{table}[H]\centering\small\caption{Suggested laboratory assessment rubric (100 points).}\begin{tabularx}{\textwidth}{p{0.44\textwidth}r X}\toprule
+Criterion & Points & Observable evidence \\\midrule
+Build and repeatability & 15 & Exact IDF version, reproducible source and logs \\
+Physical/electrical correctness & 20 & Pin plan, levels, pull-ups and analog input safety \\
+Correct APIs and error handling & 20 & Checked results, bounded waits, cleanup \\
+Timing, noise and data analysis & 20 & Measured distributions and defensible calculations \\
+Fault recovery and security boundaries & 15 & Offline mode, drops, credentials plan \\
+Explanation and technical communication & 10 & Traceable claims and limitations \\\bottomrule\end{tabularx}\end{table}
+
+\begin{infobox}{Evidence standard}
+For each lab, distinguish (A) source code reviewed, (B) compiled by ESP-IDF, (C) executed on a specified ESP32-S3 board, (D) measured with instruments, and (E) tested against a failure scenario. Only claim the stages that were actually performed.
+\end{infobox}

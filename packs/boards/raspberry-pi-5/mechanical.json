@@ -1,0 +1,14 @@
+{
+  "$comment": "Mechanical facts of the Raspberry Pi 5, read from the official drawing (RP-008347-DS-1, 'Raspberry Pi 5', Raspberry Pi Ltd, scale 1:1 @A4), https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008347-DS-1-raspberry-pi-5-mechanical-drawing.pdf, read 2026-12-06. Dimensions are facts; the drawing itself is not copied. mm, from the PCB's top-left corner with the 40-pin header along the top edge (x right, y down), as in docs/board-kit.md. tools/board3d/rpi.py builds models/board.glb from this file and the test checks the GLB against it.",
+  "outline": { "width": 85, "height": 56, "cornerRadius": 3 },
+  "holes": { "diameter": 2.7, "centres": [[3.5, 3.5], [61.5, 3.5], [3.5, 52.5], [61.5, 52.5]] },
+  "header": { "id": "J8", "pins": 40, "pitch": 2.54, "pin1": [8.37, 4.77], "evenRow": [8.37, 2.23], "note": "centred 29 mm from the top-left hole, on the holes' line (3.5 mm from the edge); pin 1 on the inner row, the 5 V pins (2, 4) on the edge row" },
+  "connectors": {
+    "usb-c": { "x": 11.2, "edge": "bottom" },
+    "hdmi0": { "x": 25.8, "edge": "bottom" },
+    "hdmi1": { "x": 39.2, "edge": "bottom" },
+    "ethernet": { "y": 45.8, "edge": "right", "overhang": 3 },
+    "usb-a-lower": { "y": 26.9, "edge": "right", "overhang": 3 },
+    "usb-a-upper": { "y": 9.0, "edge": "right", "overhang": 3 }
+  }
+}

@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+.page h2 {
+  margin: 0;
+  font: 800 clamp(26px, 3.2vw, 32px) var(--font-display);
+  letter-spacing: -0.02em;
+}
+.page header p {
+  margin: 4px 0 0;
+  max-inline-size: 70ch;
+  color: var(--muted);
+}

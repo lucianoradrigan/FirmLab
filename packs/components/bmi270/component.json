@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/component.schema.json",
+  "id": "bmi270",
+  "mpn": "BMI270",
+  "manufacturer": "Bosch Sensortec",
+  "description": "6-axis IMU (accelerometer + gyroscope), I2C/SPI, 1.71-3.6 V, LGA-14 2.5 x 3.0 x 0.8 mm",
+  "keywords": ["imu", "accelerometer", "gyroscope", "6-axis", "bosch", "lga-14", "i2c", "spi"],
+  "reference": "U",
+  "datasheet": {
+    "title": "BMI270 datasheet (Bosch Sensortec, BST-BMI270-DS000)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf",
+    "find": [
+      { "what": "pinout", "where": "Pin-out and connection diagram (section 7)" },
+      { "what": "package", "where": "Package outline dimensions: LGA-14, 2.5 x 3.0 x 0.8 mm, 0.5 mm pitch" },
+      { "what": "landPattern", "where": "Landing pattern recommendation (pads, pitch, solder mask)" },
+      { "what": "connection", "where": "Connection diagrams: I2C and SPI (primary interface)" }
+    ]
+  },
+  "package": {
+    "name": "LGA-14",
+    "pins": 14,
+    "pitch": 0.5,
+    "body": { "w": 2.5, "h": 3.0 },
+    "kicadFootprint": "Package_LGA:Bosch_LGA-14_3x2.5mm_P0.5mm"
+  },
+  "kicad": {
+    "symbol": null,
+    "related": "Sensor_Motion:BMI160",
+    "note": "KiCad 10 has no BMI270 symbol. The BMI160 symbol uses the same LGA-14 package and pin numbering, but its value, datasheet and description are another part's: the guide builds a BMI270 symbol from this table instead."
+  },
+  "source": "PCB handbook v12, chapter 17 (ESP32 sensor node worked example), after Bosch's connection diagram, section 7.2.2",
+  "pins": [
+    { "number": 8, "name": "VDD", "type": "power_in", "side": "left", "role": "core supply, 100 nF to GND" },
+    { "number": 5, "name": "VDDIO", "type": "power_in", "side": "left", "role": "interface supply, 100 nF to GNDIO" },
+    { "number": 12, "name": "CSB", "type": "input", "side": "left", "role": "SPI chip select; tie high for I2C" },
+    { "number": 13, "name": "SCx", "type": "input", "side": "left", "role": "SPI SCK / I2C SCL" },
+    { "number": 14, "name": "SDx", "type": "bidirectional", "side": "left", "role": "SPI MOSI (SDI) / I2C SDA" },
+    { "number": 1, "name": "SDO", "type": "bidirectional", "side": "left", "role": "SPI MISO / I2C address bit (0x68 low, 0x69 high)" },
+    { "number": 4, "name": "INT1", "type": "output", "side": "right", "role": "interrupt 1" },
+    { "number": 9, "name": "INT2", "type": "output", "side": "right", "role": "interrupt 2; may stay unconnected" },
+    { "number": 2, "name": "ASDx", "type": "bidirectional", "side": "right", "role": "auxiliary interface data; not connected without a secondary sensor" },
+    { "number": 3, "name": "ASCx", "type": "output", "side": "right", "role": "auxiliary interface clock; not connected without a secondary sensor" },
+    { "number": 10, "name": "OCSB", "type": "output", "side": "right", "role": "OIS interface chip select; not connected without OIS" },
+    { "number": 11, "name": "OSDO", "type": "output", "side": "right", "role": "OIS interface data out; not connected without OIS" },
+    { "number": 6, "name": "GNDIO", "type": "power_in", "side": "bottom", "role": "interface ground" },
+    { "number": 7, "name": "GND", "type": "power_in", "side": "bottom", "role": "ground" }
+  ]
+}

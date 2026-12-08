@@ -1,0 +1,2 @@
+# Worked project, chapter 17
+These editable CSV files are design inputs and blank review templates, not native KiCad project files, fabrication outputs, or measured results. The schematic, PCB, ERC, DRC and physical validation are student deliverables. Refer to the exact component datasheets, manufacturer constraints and the chapter. External source project: https://github.com/bulicp/FRI-ESP32-PCB-workshop ; visual guide: https://dilder.dev/docs/design/kicad-schematic-pcb-guide/ . The C3 project is not electrically interchangeable with S3.

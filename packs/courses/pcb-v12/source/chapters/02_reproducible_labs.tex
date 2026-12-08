@@ -1,0 +1,20 @@
+\section{Reproducible engineering records for Projects 1--3}\label{sec:lab-reproducibility}
+A board picture is not a reproducible PCB project. For each project, retain source CAD files, design constraints, actual manufacturing outputs and an auditable measurement record. The supplementary \texttt{examples/lab\_templates/} directory contains editable, blank data templates and the project release checklist; it does \emph{not} claim to include existing measured data or the student's completed KiCad layout.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.2\textwidth} X}
+\toprule
+Stage & Minimum reproducible deliverables\\\midrule
+Specification & Inputs/outputs, power, interfaces, critical performance limits and chosen component datasheet revisions\\
+Design source & Editable \texttt{.kicad\_pro}, \texttt{.kicad\_sch}, \texttt{.kicad\_pcb}; custom symbols/footprints with provenance\\
+Electrical/physical proof & ERC and DRC reports, layer stackup, controlled impedance or current-path calculations, known warnings with disposition\\
+Fabrication & Gerbers, drill maps, assembly position data, BOM with orderable part numbers, assembly instructions and revision identification\\
+Experimental evidence & Instrument/probe details, conditions, timestamps, calibration/references, uncertainties, raw data and version linkage\\
+Interpretation & Predicted-versus-measured comparison and prioritized corrective action when tolerance is exceeded\\\bottomrule
+\end{tabularx}
+\caption{Lab submission baseline. File extensions are illustrative of native KiCad project outputs.}
+\end{table}
+
+\begin{labtask}
+Create one \texttt{design\_record.csv} and one \texttt{measurements\_blank.csv} for each team from the supplied templates. For each design decision, record the quantitative assumption, expected physical consequence and how it will be checked. An empty measurement entry must remain blank until real data exist; analytical model outputs must be labeled \emph{predicted}.
+\end{labtask}

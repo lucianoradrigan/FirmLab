@@ -1,0 +1,82 @@
+
+\clearpage
+\section{From the Raspberry Pi bench to an industrial gateway}
+\subsection{Physical installation and power budget}
+Before inserting a HAT or display, stop services, shut down Linux, disconnect the power supply and wait for the board to power down. A Raspberry Pi 5 uses a PCIe FFC for its AI HAT and separate MIPI connectors for cameras and displays. The Pi 4 uses different display/camera connectors, and Zero 2 W does not have the dedicated DSI display connector. Use the cable and board-specific installation instructions supplied with the particular display. Check pin 1, cable orientation and locking tabs against the official diagrams rather than inserting a cable by trial and error. Fit standoffs so the HAT does not load the FFC or GPIO header mechanically. Do not hot-plug a MIPI or PCIe cable.
+
+Choose one supported PCIe accelerator or storage arrangement rather than assuming that two HATs can share a connector. USB storage is a practical alternative to NVMe when the AI HAT occupies PCIe. A gateway with an LTE modem, SSD, fan, display and accelerator needs a measured system-level input-power budget. USB peripherals may have high startup current and the supply may sag across the cable. An undervoltage event can corrupt an interrupted write even if the software later recovers.
+\par
+\noindent\begin{tabularx}{\linewidth}{p{.26\linewidth}XX}\toprule
+Subsystem & Check before power-on & Check after boot\\\midrule
+Pi 5 & Supply rating, cooling, mounting & Kernel log, temperature, throttling flags\\
+Display & Correct MIPI cable and power & Display enumerated, touch and orientation\\
+AI HAT & PCIe cable, mechanical clearance, matching board & PCIe enumeration and Hailo device identity\\
+SSD & Adequate USB power, strain relief & Device UUID, mount point, available space\\
+Modem & Antenna, approved SIM and power & Interface, route, reconnect behavior\\\bottomrule
+\end{tabularx}\par
+
+\begin{lstlisting}[language=bash]
+lsblk -o NAME,SIZE,FSTYPE,UUID,MOUNTPOINTS
+vcgencmd measure_temp
+vcgencmd get_throttled
+journalctl -k -b --no-pager | tail -80
+ip -br link
+nmcli connection show --active
+\end{lstlisting}
+A throttling flag must be decoded using the vendor definition. Do not infer its meaning from the numeric value alone. Repeat the check under combined workload, including inference and display, not just idle. The Zero 2 W is suitable for a small collector with limited memory; a local graphical dashboard, broker and inference running together should be benchmarked before choosing it.
+\subsection{Storage design and power-loss qualification}
+A gateway's data volume grows with the acquisition rate and record overhead. For eight nodes at 100 records/s, each with three 32-bit channels, the raw payload alone is 9.6 kB/s, or approximately 0.829 GB/day in decimal units. A 64-byte stored record instead gives 4.42 GB/day before indexes, database pages, WAL and filesystem metadata. Decide whether to store raw samples, fixed windows, features, event-triggered segments or a combination. A ring retention policy must never silently delete data needed by an experiment.
+
+Record the device UUID and expected mount point. If an external drive is absent, the application must not accidentally write to the root filesystem beneath an unmounted directory. A systemd service can declare a dependency on the mount and check that the expected filesystem is mounted before opening the database. For sensitive records use access restrictions and a tested backup policy; do not assume a RAID or SSD alone provides backup.
+\begin{lstlisting}[language=bash]
+findmnt /srv/telemetry
+stat -c '%U %G %a %n' /srv/telemetry
+df -h /srv/telemetry
+journalctl -u telemetry-gateway.service -n 100
+\end{lstlisting}
+Perform a planned recovery test on a dedicated lab installation. Stop the ingestion service, make a consistent backup, restart it, and then restore the backup to another path. Verify counts and sample IDs. Use SQLite's backup API or a controlled shutdown instead of copying a live database file without its associated WAL state. Test forced reboot only with disposable data and a safe power arrangement. Document which events can be lost between the last durable commit and interruption.
+\subsection{Network separation and reconnect policy}
+An embedded gateway commonly has a sensor-facing LAN or Wi-Fi interface, and an uplink used for remote supervision. These are separate trust boundaries. On current Raspberry Pi OS use NetworkManager to inspect and manage connections. Avoid hard-coded credentials in shell history or project sources. Use DHCP reservations or a documented static plan when a stable address is required; avoid conflicting static addresses. Record the subnet, broker endpoint and DNS resolution.
+\begin{lstlisting}[language=bash]
+nmcli device status
+nmcli connection show --active
+ip route
+ip route get 192.168.10.20
+ss -lntp
+\end{lstlisting}
+The example address is illustrative; substitute the actual isolated lab broker. A Wi-Fi association does not prove that an MQTT connection is authenticated or that a database writer is alive. Test each layer independently: link, address, route, name resolution, transport, broker authentication, application schema, database commit, HMI. Keep the dashboard bound to localhost if it is only needed on the touch display. Remote clients require an explicit authentication and TLS policy, not just a listening socket on all interfaces.
+\begin{labbox}{Gateway outage matrix}
+Stop the test broker while leaving the nodes running. Restore it and record reconnect time, missed sequences and duplicates. Repeat with the uplink disconnected but the local LAN intact: local acquisition should continue if its dependencies are local. Simulate disk pressure on a disposable filesystem and verify an explicit alarm instead of uncontrolled writes. Define maximum queue capacity and a bounded retry policy with increasing delay. Keep the physical controller independent of gateway network availability.
+\end{labbox}
+\subsection{Local HMI and display compatibility}
+On Pi 4 and Pi 5, use a supported display with the appropriate DSI cable or an HDMI display with its documented USB touch interface. A Zero 2 W can use a compatible HDMI display and USB touch interface with an appropriate hub, but do not assume a Pi 5 DSI accessory is portable to it. After installation, confirm the display output, touch coordinate transform and screen orientation in the desktop settings. A kiosk should show units, acquisition time, connection status and stale-data state. A live-looking graph that has stopped updating is a serious usability failure. The following example runs a local HMI in a browser with no remote JavaScript dependencies.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-27/main.py}
+\begin{lstlisting}[language=bash]
+# Run from the directory holding the RPI-25 database:
+python3 /path/to/RPI-27/main.py
+# Open http://127.0.0.1:8080 on the local touch display.
+\end{lstlisting}
+The service reads the latest record only and escapes all database-derived text before inserting it into HTML. It uses a read-only SQLite URI, not a separate write path. The page refreshes every two seconds and displays stale when the receive timestamp exceeds the threshold. Clock synchronization matters: a wall-clock correction can affect age, so an out-of-range or negative age is reported invalid. For a production HMI, use a separate service, a monotonic liveness tracker, a queue depth indicator, and a supervised browser process.
+\subsection{Hailo inference: separate model compatibility from speed}
+Verify the HAT generation and install its matching runtime, as described earlier. Model compilation is not merely renaming a TensorFlow Lite file to HEF. Hailo's compiler must accept the network operators, tensor shapes and quantization requirements for the selected architecture. The host preprocessing must match model training: scaling, tensor order, channel order and sample window. Keep a CPU baseline with the same input and output definition. If the model cannot be deployed on the selected accelerator, use the CPU model and explain the constraint rather than reporting an invented accelerator result.
+
+For a camera model, start with an officially supported example for the exact runtime and HAT. Validate camera acquisition separately from inference. For a vibration model, establish a dataset of independently acquired runs, prevent overlapping windows from crossing train/test session boundaries, and define the same feature or raw tensor pipeline. The accelerator may not improve the end-to-end latency if preprocessing and transfer dominate.
+\par
+\noindent\begin{tabularx}{\linewidth}{p{.28\linewidth}X}\toprule
+Measurement & Definition\\\midrule
+Preprocessing & Window already acquired to input tensor ready\\
+Transfer and inference & Runtime submission to result available; document asynchronous semantics\\
+Postprocessing & Output decoding and decision ready\\
+End-to-end & Last sample in window to decision available\\
+Throughput & Completed windows per second under specified batch size and queue depth\\
+Accuracy & Same held-out sessions and label definitions on both runtimes\\\bottomrule
+\end{tabularx}\par
+
+\begin{lstlisting}[language=bash]
+hailortcli fw-control identify
+hailortcli --help
+# Use the supported model and benchmark syntax for the installed runtime.
+sha256sum model.hef
+\end{lstlisting}
+The following timing harness accepts a callable so a supported runtime can be integrated without relying on invented Hailo APIs. It reports warm-up separately and measures completed calls; if the runtime is asynchronous the callable must wait for its own result. The example baseline is an illustrative CPU workload, not a trained model.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-28/main.py}

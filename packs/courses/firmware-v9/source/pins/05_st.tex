@@ -1,0 +1,36 @@
+\section{STM32G474RE pin assignment: ports, alternate functions and CubeMX}
+\label{sec:st-pin-remap}
+PA6 means port A, bit 6; it is not physical package pin 6. HAL uses GPIOA and GPIO\_PIN\_6, a bit mask, while CubeMX selects the route for the requested peripheral. On the NUCLEO-G474RE, Arduino D12 exposes PA6 and D5 exposes PB4. The morpho headers expose additional pads; use the board revision's UM2505 connector table to identify their exact locations. AF numbers select a per-pin multiplexer entry, not a globally unique peripheral code. Analog functions are selected separately rather than by an AF number. Check the datasheet's pin type (FT, TT and suffixes) before applying voltage; even a 5-V-tolerant digital pad is not a 5-V ADC input.
+\begin{tabularx}{\linewidth}{p{.21\linewidth}p{.31\linewidth}X}\toprule Signal & Route A & Route B / limitation\\\midrule
+TIM3 CH1 PWM & PA6 (D12), AF2 & PB4 (D5), AF2; conflicts with SPI1 MISO on either pad\\
+TIM2 CH1 PWM & PA0 (A0), AF1 & PA5 (D13), AF1; onboard LED loading, SPI1/DAC1 OUT2 conflict\\
+ADC1 & PA0 (A0), IN1 & PA1 (A1), IN2; change ADC rank channel\\
+DAC1 & PA4 (A2), OUT1 & PA5 (D13), OUT2; different DAC channel, board LED load; not direct remap\\
+I2C1 & PB8 SCL / PB9 SDA, AF4 & PB8 SCL / PB7 SDA, AF4; for alternate SCL use PA15 AF4 if free and SWD-only debug\\
+SPI1 & PA5 SCK, PA6 MISO, PA7 MOSI, AF5 & PB3 SCK, PB4 MISO, PB5 MOSI, AF5; reserve SWO/full JTAG as applicable\\
+USART1 & PA9 TX (D8), PA10 RX (D2), AF7 & PB6 TX, PB7 RX, AF7; check CS and I2C conflict\\
+FDCAN1 & PB8 RX, PB9 TX, AF9 & PA11 RX, PA12 TX, AF9; verify board routing and USB not used\\\bottomrule\end{tabularx}
+\subsection{Step-by-step CubeMX pin reassignment}
+\begin{enumerate}
+\item Open the saved \texttt{.ioc} for STM32G474RET6 or the exact Nucleo board. Save a separate revision. In System Core / SYS retain Serial Wire for debugging (PA13/PA14); if using PB3 for SPI, disable SWO trace. Do not alter option bytes or boot straps for this exercise.
+\item In Pinout view inspect the existing signal. For the PWM example choose TIM3 PWM Generation CH1. Select PA6 as TIM3\_CH1 or PB4 as TIM3\_CH1, not both. CubeMX may offer alternate locations when selecting a signal; release the old location and choose the new one. If unavailable inspect the conflict list, board constraints and datasheet AF table.
+\item In GPIO settings verify AF2 push-pull, appropriate output speed, no pull for this unloaded waveform. Keep timer instance, clock and channel unchanged. For I2C use AF open-drain and pull-ups; for ADC select analog mode and the actual channel. Do not manually edit only a pin label in generated code.
+\item Generate source, retaining USER CODE blocks. Inspect \texttt{stm32g4xx\_hal\_msp.c} and timer post-init code (or generated equivalent): port clock enable, Pin, Mode and Alternate must match. Build in CubeIDE or the selected toolchain; flash through ST-LINK. Move the probe or wire with power off.
+\item For TIM3 CH1 the HAL application call is unchanged: \texttt{HAL\_TIM\_PWM\_Start(\&htim3,TIM\_CHANNEL\_1)}. Compare waveform on PB4 to the previous PA6 result. If switching peripheral or channel instead, also update handles, channel macros, IRQ and DMA mapping.
+\end{enumerate}
+\begin{lstlisting}[language=C]
+// Illustrative generated GPIO fragment for PB4 / TIM3_CH1.
+// CubeMX owns this configuration; do not duplicate in app code.
+__HAL_RCC_GPIOB_CLK_ENABLE();
+GPIO_InitTypeDef g = {0};
+g.Pin = GPIO_PIN_4;
+g.Mode = GPIO_MODE_AF_PP;
+g.Pull = GPIO_NOPULL;
+g.Speed = GPIO_SPEED_FREQ_LOW;
+g.Alternate = GPIO_AF2_TIM3;
+HAL_GPIO_Init(GPIOB, &g);
+\end{lstlisting}
+\subsection{Resolving a real resource conflict}
+If I2C1 uses PB8/PB9 and FDCAN1 also requests PB8/PB9, the pads cannot serve both simultaneously. Keep I2C on PB8/PB9 (AF4) after checking BOOT0 behavior, and move FDCAN1 to PA11/PA12 (AF9) only if USB and other board functions are free. Add a suitable CAN transceiver; RX/TX are logic signals, not CANH/CANL. For a design that also requires USB, use another documented controller/pin route and repeat the CubeMX audit. PB6 is not I2C1 SCL on this MCU, even though other STM32 families may permit that mapping. Never copy an AF table across families. If using EXTI, PA0 and PB0 share EXTI line 0 selection; they cannot independently own that line simultaneously.
+
+Sources: STM32G474RE datasheet tables 12--13 (analog and AF mappings), \url{https://www.st.com/resource/en/datasheet/stm32g474re.pdf}; Nucleo UM2505 and matching schematics available at \url{https://www.st.com/en/evaluation-tools/nucleo-g474re.html}; CubeMX pin assignment rules at \url{https://dev.st.com/stm32cube-docs/stm32cubemx/6.19.0/en/docs/markup/CubeMX_UserManual/chapters/19_appendix_a_stm32cubemx_pin_assignment_rules.html}.

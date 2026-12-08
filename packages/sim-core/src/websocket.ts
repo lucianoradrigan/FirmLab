@@ -1,0 +1,162 @@
+import { Emitter } from "./emitter.ts";
+import {
+  type ClientMessage,
+  PROTOCOL_VERSION,
+  type ServerMessage,
+  ServerMessageSchema,
+} from "./protocol.ts";
+import type {
+  PinEvent,
+  PinState,
+  SerialChunk,
+  SimAdapter,
+  SimProgram,
+  SimStatus,
+  Unsubscribe,
+} from "./types.ts";
+
+/** Lo mínimo de un WebSocket que usa el adaptador (el del navegador cumple; los tests usan uno falso). */
+export interface SocketLike {
+  readonly readyState: number;
+  send(data: string): void;
+  close(): void;
+  addEventListener(type: "open" | "close" | "error", listener: () => void): void;
+  addEventListener(type: "message", listener: (event: { data: unknown }) => void): void;
+}
+
+const OPEN = 1;
+
+export interface EmulatorAdapter extends SimAdapter {
+  readonly kind: "emulator";
+  /** Estado de los periféricos que anunció el emulador al cargar. */
+  peripherals(): Readonly<Record<string, "ok" | "partial" | "blocks" | "missing">>;
+  /** Velocidad del tiempo simulado frente al real (1 = tiempo real); null si el emulador no la informa. */
+  speed(): number | null;
+  onSpeed(listener: (ratio: number) => void): Unsubscribe;
+}
+
+/**
+ * Un SimAdapter que habla con un emulador del servidor. Los mensajes salientes esperan a que el
+ * socket abra; los entrantes se validan y uno inválido detiene la sesión con un error claro.
+ */
+export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapter {
+  const serial = new Emitter<SerialChunk>();
+  const pinEvents = new Emitter<PinEvent>();
+  const statusEvents = new Emitter<SimStatus>();
+  const pinMap = new Map<string, PinState>();
+  let peripherals: Record<string, "ok" | "partial" | "blocks" | "missing"> = {};
+  const speedEvents = new Emitter<number>();
+  let speed: number | null = null;
+  let status: SimStatus = { state: "idle" };
+  let socket: SocketLike | null = null;
+  let queue: string[] = [];
+  let ready: ((value: void) => void) | null = null;
+  let failed: ((reason: Error) => void) | null = null;
+
+  const setStatus = (next: SimStatus) => {
+    status = next;
+    statusEvents.emit(next);
+    if (next.state === "error") failed?.(new Error(next.reason));
+  };
+
+  const send = (message: ClientMessage) => {
+    const text = JSON.stringify(message);
+    if (socket?.readyState === OPEN) socket.send(text);
+    else queue.push(text);
+  };
+
+  const receive = (message: ServerMessage) => {
+    switch (message.type) {
+      case "ready":
+        peripherals = { ...message.peripherals };
+        setStatus({ state: "running" });
+        ready?.();
+        ready = failed = null;
+        return;
+      case "serial":
+        serial.emit({ text: message.data, tone: "plain", at: message.at });
+        return;
+      case "pin":
+        pinMap.set(message.pin, message.state);
+        pinEvents.emit({ pin: message.pin, state: message.state, at: message.at });
+        return;
+      case "speed":
+        speed = message.ratio;
+        speedEvents.emit(message.ratio);
+        return;
+      case "status":
+        if (message.state === "running") setStatus({ state: "running" });
+        else setStatus({ state: message.state, reason: message.reason ?? message.state });
+        return;
+    }
+  };
+
+  const open = () => {
+    socket?.close();
+    const s = connect();
+    socket = s;
+    s.addEventListener("open", () => {
+      for (const text of queue) s.send(text);
+      queue = [];
+    });
+    s.addEventListener("message", ({ data }) => {
+      let parsed: unknown;
+      try {
+        parsed = typeof data === "string" ? JSON.parse(data) : undefined;
+      } catch {
+        parsed = undefined;
+      }
+      const message = ServerMessageSchema.safeParse(parsed);
+      if (message.success) receive(message.data);
+      else setStatus({ state: "error", reason: "The emulator sent a message this guide does not understand" });
+    });
+    s.addEventListener("error", () => setStatus({ state: "error", reason: "Connection to the emulator failed" }));
+    s.addEventListener("close", () => {
+      if (status.state === "running") setStatus({ state: "error", reason: "The emulator closed the connection" });
+    });
+  };
+
+  return {
+    kind: "emulator",
+    load(program: SimProgram) {
+      if (program.kind !== "firmware")
+        return Promise.reject(new Error("An emulator runs a compiled firmware image"));
+      pinMap.clear();
+      open();
+      const done = new Promise<void>((resolve, reject) => {
+        ready = resolve;
+        failed = reject;
+      });
+      send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
+      return done;
+    },
+    reset() {
+      pinMap.clear();
+      send({ v: PROTOCOL_VERSION, type: "reset" });
+    },
+    step() {},
+    writeSerial(text) {
+      send({ v: PROTOCOL_VERSION, type: "serial", data: text });
+    },
+    setInput(pin, value) {
+      send({ v: PROTOCOL_VERSION, type: "input", pin, value });
+    },
+    pins: () => pinMap,
+    status: () => status,
+    peripherals: () => peripherals,
+    speed: () => speed,
+    onSpeed: (listener) => speedEvents.on(listener),
+    onSerial: (listener) => serial.on(listener),
+    onPin: (listener) => pinEvents.on(listener),
+    onStatus: (listener) => statusEvents.on(listener),
+    dispose() {
+      socket?.close();
+      socket = null;
+      queue = [];
+      serial.clear();
+      pinEvents.clear();
+      statusEvents.clear();
+      status = { state: "idle" };
+    },
+  };
+}

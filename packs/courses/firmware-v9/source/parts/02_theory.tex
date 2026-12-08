@@ -1,0 +1,85 @@
+\clearpage\part{Platform-independent peripherals and communications}
+\section{Digital inputs, outputs and electrical interfaces}
+A GPIO has an input buffer, an output driver, configuration registers and often an alternate-function multiplexer. Push-pull drivers actively drive high and low; open-drain outputs only pull low and require a pull-up. High impedance is not the same as logic zero. Observe the input thresholds, absolute maximum voltage, output current, drive strength and power-off behavior of the selected device. Do not connect 5 V logic to a 3.3 V GPIO without checking its tolerance. A motor, relay or high-current LED requires a suitable driver, not a GPIO alone.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\node[draw,fill=lightblue,minimum width=30mm,minimum height=12mm] (m) at (0,0) {GPIO output};
+\draw (m.east)--(2,0);\draw (2,-.2) rectangle (3.2,.2);\node[above] at (2.6,.2) {$R=330\,\Omega$};\draw (3.2,0)--(4.2,0);\draw (4.2,-.3)--(4.2,.3)--(4.8,0)--cycle;\draw (4.8,-.3)--(4.8,.3);\draw (4.8,0)--(5.6,0)--(5.6,-.5);\draw (5.3,-.5)--(5.9,-.5);\draw[->] (4.5,.3)--(4.8,.7);\draw[->] (4.8,.4)--(5.1,.8);\node[below] at (5.6,-.5) {GND};
+\node[draw,fill=lightgreen,minimum width=26mm,minimum height=12mm] (n) at (8.3,0) {GPIO input};\draw (n.east)--(11,0)--(12.5,0);\draw (11,0)--(11,1);\draw (10.8,1) rectangle (11.2,1.8);\draw (11,1.8)--(11,2);\node[above] at (11,2) {3.3 V};\node[right] at (11.2,1.4) {10 k$\Omega$};\draw (12.5,0)--(12.5,-.5);\draw (12.5,-.5)--(12.8,-.95);\draw (12.5,-1.1)--(12.5,-1.5);\draw (12.2,-1.5)--(12.8,-1.5);\node[right] at (12.8,-.7) {Button};\node[below] at (12.5,-1.5) {GND};\fill (11,0) circle (1.5pt);
+\end{tikzpicture}
+\caption{LED output and active-low button input. Check actual forward voltage and GPIO current limits.}
+\end{figure}
+For a red LED with $V_F=2$ V and $R=330\,\Omega$, the ideal current is $(3.3-2)/330=3.94$ mA. A button may bounce for milliseconds; software can debounce it by requiring stable state for a selected interval. A falling-edge interrupt may capture an event but should defer costly work to a task. Measure bounce and delay rather than accepting an arbitrary constant for every switch.
+\section{ADC, DAC and analog signal chains}
+An ADC maps an input voltage to a digital code. For an ideal unipolar $N$-bit ADC with reference $V_{ref}$, one LSB is $q=V_{ref}/2^N$; the highest code is $2^N-1$. An ideal 12-bit ADC at 3.3 V has $q=0.806$ mV. Real offset, gain, INL, DNL, reference variation, source impedance and noise reduce usable accuracy. A DAC maps a digital code to an analog voltage or current; its output may require a buffer and reconstruction filter.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,x=.85cm,y=.8cm]
+\draw[->] (0,0)--(7,0) node[right]{Time};\draw[->] (0,0)--(0,3) node[above]{Voltage};
+\foreach \y in {.5,1,1.5,2,2.5}{\draw[gray!40] (0,\y)--(6.4,\y);}
+\draw[navy,thick,domain=0:6.4,samples=80] plot (\x,{1.45+1.15*sin(\x*52)});
+\foreach \x in {0,.8,1.6,2.4,3.2,4,4.8,5.6,6.4}{\pgfmathsetmacro\y{1.45+1.15*sin(\x*52)}\draw[dashed,teal] (\x,0)--(\x,\y);\fill[teal] (\x,\y) circle (2pt);}
+\begin{scope}[xshift=8.1cm]
+\draw[->] (0,0)--(7,0) node[right]{Time};\draw[->] (0,0)--(0,3) node[above]{DAC output};
+\draw[teal,thick] (0,1.5)--(.8,1.5)--(.8,2)--(1.6,2)--(1.6,2.5)--(3.2,2.5)--(3.2,1.5)--(4,1.5)--(4,.5)--(5.6,.5)--(5.6,0.5)--(6.4,.5);
+\draw[navy,dashed,domain=0:6.4,samples=80] plot (\x,{1.45+1.15*sin(\x*52)});
+\end{scope}
+\end{tikzpicture}
+\caption{Sampling an analog waveform and holding quantized DAC levels (illustrative).}
+\end{figure}
+\subsection{Sampling, filtering and measurement}
+A band-limited signal with bandwidth $B$ requires $f_s>2B$ for ideal reconstruction. Real analog filters need transition bandwidth, so choose margin. For example, a 180 Hz tone sampled at 200 Hz appears at 20 Hz. Filtering digital data after aliasing cannot recover the original frequency. A first-order RC filter has $f_c=1/(2\pi RC)$; 1 k$\Omega$ and 100 nF yield approximately 1.59 kHz. Ensure that the ADC sampling capacitor settles at the required source impedance. Increasing averaging reduces independent noise approximately as $1/\sqrt{M}$ but reduces bandwidth and does not remove systematic errors. For a full-scale sine, ideal quantization SNR is $6.02N+1.76$ dB; ENOB derived from measured SINAD is $(\mathrm{SINAD}-1.76)/6.02$.
+\subsection{DAC versus filtered PWM}
+An ideal DAC with code $D$ gives approximately $V_{ref}D/2^N$ for a common straight-binary architecture; verify the actual transfer function. PWM with a low-pass filter can approximate a DC output, but ripple, loading and response time must be considered. Neither ESP32-S3 nor the three Raspberry Pi SBCs provides a general-purpose internal DAC for these labs; use an external SPI/I2C DAC or filtered PWM. STM32G474 supports internal DAC channels; only some are exposed at pins.
+\begin{labbox}{ADC/DAC characterization}
+Use a current-limited 3.3 V supply, a potentiometer or calibrated source and a DMM. Take 1,000 samples at each of five safe voltage levels. Report mean, standard deviation, gain/offset, and saturation. For a DAC, sweep codes with a high-impedance load and compare output against the ideal line. Check the actual voltage range before connecting any input.
+\end{labbox}
+\section{Timers, counters, PWM and event-driven acquisition}
+A timer increments or decrements a counter using a clock and prescaler. Overflow, compare and capture events can trigger interrupts, DMA or other peripherals without software polling. For an edge-aligned up-counter with clock $f_{clk}$, prescaler register $PSC$ and auto-reload $ARR$, $f_{PWM}=f_{clk}/[(PSC+1)(ARR+1)]$. For PWM mode 1 active-high, $D\approx CCR/(ARR+1)$ within the normal range. Example: 170 MHz clock, $PSC=169$, $ARR=999$, $CCR=250$ yields 1 kHz and 25\% duty. Verify the actual timer kernel clock, which can differ from the APB clock. Center-aligned mode has different period arithmetic.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[->] (0,0)--(12,0) node[right]{Time};\draw[->] (0,0)--(0,2.1) node[above]{PWM};
+\draw[teal,very thick] (0,0)--(0,1.4)--(1,1.4)--(1,0)--(4,0)--(4,1.4)--(5,1.4)--(5,0)--(8,0)--(8,1.4)--(9,1.4)--(9,0)--(12,0);
+\draw[<->] (0,-.4)--(4,-.4) node[midway,below]{Period $T$};\draw[<->] (0,1.7)--(1,1.7) node[midway,above]{$t_{on}$};\draw[navy,dashed] (0,.35)--(12,.35) node[right]{mean};
+\end{tikzpicture}\caption{25\% duty PWM. Average voltage is $D V_H$ for ideal unloaded switching.}
+\end{figure}
+Input capture timestamps edges, enabling frequency or pulse-width measurement; output compare changes an output at a selected count. Quadrature encoder interfaces track count and direction from two phase-shifted channels. Complementary PWM with dead time prevents overlap of switches in a half-bridge, but requires a suitable gate driver, protection and independent shutdown. Begin with low-voltage LEDs or unloaded scope probes, not a power bridge.
+\section{Serial links: electrical and protocol layers}
+A protocol defines frame/transaction rules; a physical layer defines signaling, voltage, wiring and topology. UART uses asynchronous framing, USART can additionally support synchronous operation, RS-232 and RS-485 define electrical signaling, and Modbus RTU defines application messages over serial links. Do not wire an RS-232 voltage directly into a logic UART pin.
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{.15\textwidth}p{.21\textwidth}XX}\toprule Interface & Signals & Transaction & Typical use\\\midrule
+UART & TX, RX, GND & Start, data, parity, stop & Console, point-to-point\\
+I2C & SDA, SCL, GND & Address, ACK, repeated start & Low-speed sensors\\
+SPI & SCK, MOSI, MISO, CS & Clocked full-duplex transfer & Fast sensors, ADC, storage\\
+I2S & BCLK, WS, data & Clocked sample words & Audio\\
+RS-485 & Differential pair & Electrical layer, driver enable & Long industrial links\\
+CAN & CANH/CANL & Arbitration, CRC, ACK & Distributed control\\
+USB & D+/D- or faster pairs & Host enumeration, endpoints & Programming / data\\
+Ethernet & PHY medium & MAC frames, switched network & Gateway backhaul\\\bottomrule\end{tabularx}\caption{Interface selection. Speed and distance depend on the actual transceivers, signaling and physical design.}\end{table}
+\subsection{UART timing}
+At 115200 baud, one bit lasts 8.68 $\mu$s. An 8N1 byte occupies 10 bits, giving a nominal limit of 11,520 bytes/s before protocol overhead. A 32-byte record at 100 Hz consumes 3,200 bytes/s (27.8\% of nominal capacity). Match baud rate, parity, stop bits and common reference. Use a USB-to-3.3-V UART adapter, cross TX/RX, and confirm the idle-high signal with a logic analyzer.
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1.22cm,y=.7cm,font=\small]
+\foreach \x/\s in {0/Idle,1/Start,2/D0,3/D1,4/D2,5/D3,6/D4,7/D5,8/D6,9/D7,10/Stop}{\draw[gray!50,dashed] (\x,-.2)--(\x,2);\node at (\x+.5,2.25){\s};}
+\draw[navy,thick] (0,1.5)--(1,1.5)--(1,0)--(2,0)--(2,1.5)--(3,1.5)--(3,0)--(4,0)--(4,1.5)--(5,1.5)--(5,0)--(6,0)--(6,1.5)--(7,1.5)--(7,0)--(8,0)--(8,1.5)--(9,1.5)--(9,0)--(10,0)--(10,1.5)--(11,1.5);
+\end{tikzpicture}\caption{8N1 UART example sending hexadecimal 0x55, least significant bit first.}\end{figure}
+\subsection{I2C and SPI transactions}
+I2C uses open-drain lines and pull-ups; START is SDA falling while SCL is high. The controller sends seven address bits and R/W, then observes ACK on the ninth clock. A register read commonly writes a register address, sends a repeated START, then reads data and finishes with NACK and STOP. Device address and register address are distinct. With a 100 pF bus and 2.2 k$\Omega$ pull-ups, the approximate 30--70\% rise time is $0.8473RC=186$ ns. Check sink current and device limits.
+SPI uses push-pull signaling, with separate chip select per peripheral in a typical topology. CPOL defines idle clock polarity, CPHA determines which edge samples data; match both to the datasheet. A 16-byte burst at 1 MHz needs at least 128 $\mu$s of clock time, plus chip-select and software overhead. A FIFO burst can amortize overhead; check auto-increment, dummy bytes and endian rules.
+\section{Controller Area Network and industrial serial buses}
+CAN is a multi-master broadcast bus. In classical CAN the identifier is a priority and message label, not a destination address. A dominant bit overrides a recessive bit, enabling non-destructive arbitration: the lower numerical identifier wins when comparable standard frames compete. The controller handles bit timing, frame CRC, ACK and error counters. A CAN transceiver converts controller TX/RX into differential CANH/CANL. CAN FD supports larger payloads (up to 64 bytes) and optional faster data phase; classic-only nodes cannot be assumed compatible with FD frames.
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small,>=Latex]
+\draw[navy,very thick] (0,1)--(14,1) node[right]{H};\draw[teal,very thick] (0,0)--(14,0) node[right]{L};
+\foreach \x in {0,14}{\draw (\x,1)--(\x,.75);\draw (\x-.18,.25) rectangle (\x+.18,.75);\draw (\x,.25)--(\x,0);\node[above] at (\x,1.1){120 $\Omega$};}
+\foreach \x/\n in {2.5/Node A,7/Node B,11.5/Gateway}{\node[draw,fill=lightblue,minimum width=25mm] at (\x,-1.4){Transceiver};\node[draw,fill=lightgreen,minimum width=25mm] at (\x,-2.3){\n};\draw (\x-.25,1)--(\x-.25,-1.15);\draw (\x+.25,0)--(\x+.25,-1.15);\draw[<->] (\x,-1.65)--(\x,-2.05);}
+\end{tikzpicture}\caption{Linear CAN topology; two end terminators, short stubs and a suitable reference/isolation strategy.}\end{figure}
+Two 120 $\Omega$ end terminators ideally measure about 60 $\Omega$ across CANH/CANL with power off and no other effective termination. Bit rate depends on clock, prescaler and time segments: $f_b=f_{kernel}/[BRP(1+TSEG1+TSEG2)]$ using actual segment values, not raw encoded register fields. For a 40 MHz clock, BRP=4, TSEG1=15, TSEG2=4 gives 500 kbit/s and an 80\% sample point. Confirm the kernel clock, propagation delay, synchronization jump width and oscillator tolerance. Use two active nodes for an ACK test. Loopback alone does not validate wiring. RS-485 uses a differential transceiver but has no intrinsic CAN-style arbitration; in half-duplex, enable the transmitter only when permitted and wait for the final stop bit before releasing the line. Modbus RTU adds addresses, function codes, CRC and frame timing.
+\section{Wireless networking and application protocols}
+Separate radio/link, IP, transport and application. Wi-Fi provides network connectivity; Bluetooth LE uses advertising and GATT for low-power links; LoRa is a modulation and LoRaWAN defines a network protocol. Thread uses IPv6 over IEEE 802.15.4; ESP-NOW is Espressif-specific peer communication. Cellular LTE requires a modem, SIM, antenna and service. Ethernet and Wi-Fi can carry TCP or UDP. TCP is an ordered byte stream; UDP preserves datagram boundaries but provides no delivery guarantee. MQTT uses a broker and topics with QoS 0, 1 or 2; QoS 1 may duplicate messages and does not prove persistence in a database. HTTP uses request/response; OPC UA and Modbus TCP provide industrial application semantics. Select protocols using latency, reliability, payload size, energy, range and security rather than nominal radio rate.
+\begin{infobox}{Worked bandwidth and buffering budget}
+A 50 Hz stream with three signed 16-bit axes requires 300 bytes/s of raw axis data. A 24-byte timestamped record requires 1,200 bytes/s per node; ten nodes produce 12 kB/s before transport overhead. A 30-second outage needs 36 kB/node for raw record buffering, excluding metadata. Use a bounded queue, explicit loss policy and sequence numbers. MQTT JSON records may be significantly larger; measure encoded payloads and actual network utilization.
+\end{infobox}
+\section{Firmware execution, DMA and fault tolerance}
+Polling repeatedly checks device status; interrupts signal events; DMA moves data between peripherals and memory without one CPU instruction per byte. A DMA completion event indicates ownership can change only after the driver confirms it. Double buffering enables acquisition and processing to overlap. Avoid printing or blocking inside interrupt handlers. Use volatile only for appropriate hardware/shared access semantics; it is not a substitute for atomicity or synchronization. In an RTOS, queue complete records between tasks and use mutexes to protect shared resources. In Linux, threads/processes and kernel drivers have different scheduling and isolation properties.
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,fill=lightblue,rounded corners,minimum height=12mm,minimum width=25mm,align=center}]
+\node[b] (a) {Timer};\node[b,right=7mm of a] (b) {ADC / SPI};\node[b,right=7mm of b] (c) {DMA buffer};\node[b,right=7mm of c,fill=lightgreen] (d) {Worker};\node[b,right=7mm of d] (e) {Queue};\draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (c)--(d);\draw[->] (d)--(e);
+\node[b,below=8mm of e] (f) {Network};\draw[->] (e)--(f);
+\end{tikzpicture}\caption{Hardware-timed acquisition with decoupled communication.}\end{figure}
+For a 20 ms task, measure response time against its deadline rather than using average CPU load alone. A watchdog should monitor progress, not merely a periodically refreshed counter. Fault injection tests should include missing sensors, stalled buses, disconnected network, full storage, brownout and unexpected reboot. Keep a monotonic time base for intervals and a synchronized wall clock for cross-device event correlation. Define timeout, retry/backoff and degraded state for each service.

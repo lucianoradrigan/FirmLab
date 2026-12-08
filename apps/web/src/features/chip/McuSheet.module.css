@@ -1,0 +1,76 @@
+.sheet {
+  display: grid;
+  gap: 20px;
+  min-inline-size: 0;
+}
+.sheet header h2 {
+  margin: 0;
+  font: 800 30px var(--font-display);
+}
+.sheet header p {
+  margin: 4px 0 0;
+  max-inline-size: 70ch;
+  color: var(--muted);
+}
+.sheet h3 {
+  margin: 0 0 8px;
+  font: 700 18px var(--font-display);
+}
+.kicker {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.facts div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.facts dt {
+  font: 600 12px var(--font-mono);
+  color: var(--muted);
+}
+.facts dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+.docs {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tableWrap {
+  max-block-size: 520px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 13px var(--font-mono);
+}
+.table th,
+.table td {
+  padding: 4px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+}

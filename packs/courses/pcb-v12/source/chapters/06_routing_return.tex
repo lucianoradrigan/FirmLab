@@ -1,0 +1,65 @@
+\chapter{Routing, Ground, and Return Paths}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Route signals with explicit awareness of current return, preserve continuous reference paths for critical nets, understand layer transitions, distinguish creepage from clearance, and use copper zones intentionally rather than decoratively.
+\end{learningoutcomes}
+
+\section{Every signal has a return path}
+Current flows in closed loops. At low frequency the return path may spread through available conductive structures; as edge rate increases, the return tends to concentrate near the signal path because that reduces loop inductance. A trace therefore cannot be evaluated independently of its reference conductor.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex]
+\node[font=\small\bfseries\color{HBnavy}] at (35,28) {CONTINUOUS REFERENCE};
+\draw[HBblue,line width=1.2pt] (5,18)--(65,18);
+\fill[HBgray!25] (5,3) rectangle (65,8);
+\draw[->,HBred,thick] (10,16) -- (60,16);
+\draw[->,HBgreen,thick] (60,10) -- (10,10);
+\node[font=\scriptsize] at (35,1) {small loop area};
+\node[font=\small\bfseries\color{HBnavy}] at (115,28) {REFERENCE PLANE GAP};
+\draw[HBblue,line width=1.2pt] (82,18)--(148,18);
+\fill[HBgray!25] (82,3) rectangle (108,8); \fill[HBgray!25] (122,3) rectangle (148,8);
+\draw[->,HBred,thick] (87,16) -- (143,16);
+\draw[->,HBgreen,thick] (143,10) .. controls (128,0) and (103,0) .. (87,10);
+\node[font=\scriptsize] at (115,1) {return detour enlarges loop};
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{A plane discontinuity can force high-frequency return current to take a much larger path.}
+
+\begin{engineeringrule}
+For every critical trace ask: ``Where does the current return?'' If the answer is unclear, the layout is not finished.
+\end{engineeringrule}
+
+\section{Continuous plane versus split ground}
+For most ordinary mixed-signal boards, a continuous ground plane combined with good physical zoning is easier to reason about than arbitrary ground splits. A signal that crosses a plane gap loses its nearby return path. When a component has separate analog and digital ground pins, follow the component manufacturer's specific guidance.
+
+\section{Layer transitions need a return transition}
+When a high-frequency signal changes reference layers, its return current also needs a short connection between those references. A nearby stitching via is a common solution when both references are ground.
+
+\section{Trace corner geometry: convention versus priority}
+Clean 45-degree routing is a useful convention, especially for readability and manufacturing consistency. However, students should not treat one 90-degree corner as a universal catastrophic error.
+\begin{minipage}[t]{0.30\textwidth}\begin{commonmistake}
+A 90-degree corner does not automatically ruin a signal.
+\end{commonmistake}\end{minipage}\hfill
+\begin{minipage}[t]{0.66\textwidth}\begin{infobox}{Priority}
+First control return continuity, loop area, placement, decoupling, trace geometry, and actual impedance/timing requirements.
+\end{infobox}\end{minipage}
+
+\section{Creepage and clearance are different}
+\handbookfigure[0.82\textwidth]{assets/fig6_3_creepage_clearance.png}{Visual distinction between creepage (along an insulating surface) and clearance (through air). Required values depend on the applicable standard, voltage, material, pollution degree, altitude, and product context.}
+High-voltage designs must meet the applicable safety and insulation requirements independently for both quantities; contamination, material properties, altitude, voltage, and environment can change the required spacing.
+
+\section{Copper pours are not magic}
+Review isolated islands, thin necks, accidental capacitive coupling beneath high-impedance nodes, and copper under antennas. A pour connected through one distant narrow path may be ``connected'' in DRC and still be a poor high-frequency reference.
+\begin{labtask}
+Take Project 1 and temporarily create a slot in the ground zone beneath the I$^2$C traces. Sketch the new return path. Then undo the slot and add a signal-layer via; identify where a nearby ground stitching via would help the return transition.
+\end{labtask}
+
+\begin{infobox}{Trace width is an electrical decision}
+Choose copper width from the complete requirement: load and transient current, copper thickness, allowable temperature rise, voltage-drop budget, fabricator minimum geometry, and impedance target when signal integrity requires it. Useful first-order checks are $R=\rho L/(wt)$ and $P=I^2R$. Then validate against an appropriate current-carrying method and the actual stackup.
+\end{infobox}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/06_reference_plane_transitions}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/06_ground_power_zones}

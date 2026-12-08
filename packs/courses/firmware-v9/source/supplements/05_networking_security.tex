@@ -1,0 +1,81 @@
+\section{Wi-Fi, TCP and MQTT: Connected Does Not Mean Reliable}
+\label{sec:fw_net_reliable}
+
+The networking examples earlier in the Handbook are useful API fragments. They are deliberately not complete applications: Wi-Fi requires NVS/network-interface/event-loop initialization, and a TCP socket must not be created until the device has a valid IP address. The firmware also needs a defined behavior when access points, DHCP or brokers disappear.
+
+\subsection{Wi-Fi events, network readiness and retry budgets}
+Use explicit state variables or event groups to distinguish \path{WIFI_EVENT_STA_START}, disconnection and \path{IP_EVENT_STA_GOT_IP}. A Wi-Fi association alone does not guarantee DNS resolution or access to the service. Reconnect with a bounded exponential backoff and jitter to avoid synchronized reconnect storms across many nodes. For example, candidate delays of 1, 2, 4, 8 and 16~s should have a cap and should be reset only after sustained service stability. The exact reconnect strategy depends on the deployment.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,node distance=11mm,every node/.style={font=\small}]
+\node[draw,rounded corners,fill=lightblue,minimum width=27mm,minimum height=11mm] (a) {Boot};
+\node[draw,rounded corners,fill=lightblue,right=of a,minimum width=31mm,minimum height=11mm] (b) {Wi-Fi linking};
+\node[draw,rounded corners,fill=lightgreen,right=of b,minimum width=30mm,minimum height=11mm] (c) {IP ready};
+\node[draw,rounded corners,fill=lightgreen,below=14mm of c,minimum width=32mm,minimum height=11mm] (d) {MQTT ready};
+\node[draw,rounded corners,fill=lightred,below=14mm of b,minimum width=31mm,minimum height=11mm] (e) {Offline queue};
+\draw[->,thick] (a)--(b);\draw[->,thick] (b)--(c);\draw[->,thick] (c)--(d);
+\draw[->,thick] (b)--(e);\draw[->,thick] (d.west) -- (e.east);
+\draw[->,thick,dashed] (e.north) to[bend left=25] node[above,font=\footnotesize]{backoff} (b.south);
+\end{tikzpicture}
+\caption{Network readiness is a state machine with explicit offline behavior. A message should not be reported as delivered simply because a socket was opened.}
+\label{fig:fw-net-state}
+\end{figure}
+
+\subsection{TCP is a byte stream, not a packet protocol}
+TCP can deliver a chunked application message across multiple \texttt{recv()} calls, and \texttt{send()} may write fewer bytes than requested. Use a framing rule: fixed-size records, a length prefix, a terminator with escaping, or a structured protocol. Always check \texttt{socket()}, \texttt{connect()}, \texttt{send()} and \texttt{recv()} results; handle EOF, timeouts and \texttt{EINTR} where appropriate. For an illustrative $N$-byte message the loop must progress until \emph{all} $N$ bytes are sent, or an error is reported.
+
+\begin{lstlisting}[language=C,caption={Illustrative send-all helper: socket creation, timeouts and close still belong to the caller.}]
+#include <errno.h>
+#include <stddef.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+
+static int send_all(int sock, const void *data, size_t len)
+{
+    const unsigned char *p = data;
+    while (len > 0) {
+        ssize_t n = send(sock, p, len, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return -1;
+        p += (size_t)n;
+        len -= (size_t)n;
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{MQTT: publish after connection and understand QoS}
+The initial MQTT example in this handbook starts the client and publishes immediately. This should be read as an API illustration, \emph{not} as a reliable connection sequence. The correct pattern is to register an event handler, handle \texttt{MQTT\_EVENT\_CONNECTED}, then start message flow. \texttt{MQTT\_EVENT\_DISCONNECTED} must put the application in an offline state. For QoS 1, a \texttt{PUBLISHED} event indicates broker acknowledgement, not that every eventual subscriber processed the payload. Design topics, retained messages and data duplication expectations explicitly.
+
+\begin{lstlisting}[language=C,caption={Event-driven MQTT publishing fragment. Requires a configured broker and network connection.}]
+static void mqtt_event_cb(void *arg, esp_event_base_t base,
+                          int32_t event_id, void *event_data)
+{
+    esp_mqtt_event_handle_t ev = event_data;
+    if (event_id == MQTT_EVENT_CONNECTED) {
+        int id = esp_mqtt_client_publish(ev->client,
+                    "lab/esp32s3/status", "online", 0, 1, 1);
+        if (id < 0) ESP_LOGW("MQTT", "publish not queued");
+    } else if (event_id == MQTT_EVENT_DISCONNECTED) {
+        ESP_LOGW("MQTT", "offline: buffer or drop with accounting");
+    }
+}
+// Register before esp_mqtt_client_start():
+// esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID,
+//                                mqtt_event_cb, NULL);
+\end{lstlisting}
+
+\subsection{Secure-by-default communication}
+Do not use plaintext \texttt{mqtt://} across an untrusted network to send sensitive data or credentials. Configure \texttt{mqtts://} with server certificate validation and an appropriate trust anchor, then protect credentials using a provisioning workflow. Disabling certificate verification to silence a handshake error is not an acceptable production fix. Verify time/date for certificate validity and design certificate rotation. The local classroom broker can be plaintext only in a specifically isolated teaching environment, clearly marked as insecure.
+
+Avoid shipping Wi-Fi passwords in public source repositories or screenshots. A device should report a specific status when it has no credentials; do not repeatedly log secrets. Use NVS or another documented store subject to the deployment threat model, and understand that plain NVS alone does not necessarily encrypt secrets.
+
+\begin{labbox}{Mini-tutorial: failure-aware MQTT node}
+\begin{enumerate}
+\item Start a local broker on an isolated lab network. Record its IP address and the expected topic. Implement event-driven publish only after a successful connection.
+\item Stream numbered payloads (\texttt{sequence}, \texttt{timestamp}, \texttt{value}, \texttt{valid}) and log message queue depth plus successful publish counts.
+\item Stop the broker for 30~s. Observe the disconnect event and assert that acquisition continues and the queue never exceeds its configured capacity.
+\item Restore the broker. Describe whether previously queued messages are replayed, discarded or deduplicated. Compare loss count against a received sequence log; do not equate QoS 1 with exactly-once application processing.
+\item Repeat with a secured test broker and a valid CA certificate. Intentionally give an invalid CA certificate and confirm that the connection fails closed.
+\end{enumerate}
+\end{labbox}

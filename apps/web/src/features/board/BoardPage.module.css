@@ -1,0 +1,108 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+.page h2 {
+  margin: 0;
+  font: 800 28px var(--font-display);
+  font-stretch: 75%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.page header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.page header .kicker {
+  margin: 0;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.facts {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.facts section {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.facts h3 {
+  margin: 0 0 8px;
+  font: 700 16px var(--font-display);
+}
+.facts p {
+  margin: 0 0 8px;
+}
+.list {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.list li + li {
+  margin-block-start: 4px;
+}
+.status {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.status div {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.status dt code {
+  font: 600 12px var(--font-mono);
+}
+.status dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* The 3D model on its own panel, like on the home page. */
+.model {
+  position: relative;
+  padding: 18px 16px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 55%, var(--surface), transparent),
+    color-mix(in oklab, var(--bg) 60%, var(--surface));
+}
+.model h3,
+.page section > h3 {
+  margin: 0 0 10px;
+  font: 700 18px var(--font-display);
+}
+.tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}

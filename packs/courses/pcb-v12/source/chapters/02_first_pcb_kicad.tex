@@ -1,0 +1,151 @@
+\chapter{Your First PCB in KiCad}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Complete a small board through the full KiCad project flow: create a project, draw the schematic, assign footprints, run ERC, transfer to PCB, configure basic board rules, place, route, add a ground zone, run DRC, inspect in 3D, and generate fabrication files.
+\end{learningoutcomes}
+
+\section{The first project is intentionally simple}
+Project 1 uses a 5 V input, a 3.3 V LDO, an indicator LED, a pushbutton, an I$^2$C sensor, and headers. It is complex enough to practice a real workflow but simple enough that every connection can be understood without advanced signal-integrity analysis.
+
+\begin{center}
+\begin{tikzpicture}[node distance=2.2mm and 2.2mm,>=Latex,scale=.95,transform shape]
+\tikzset{s/.style={draw=HBblue!50,fill=HBlightblue,rounded corners=1mm,minimum width=15.5mm,minimum height=8mm,align=center,font=\scriptsize\bfseries}}
+\node[s] (r) {Requirements}; \node[s,right=of r] (p) {Project}; \node[s,right=of p] (sc) {Schematic}; \node[s,right=of sc] (fp) {Footprints};
+\node[s,right=of fp] (erc) {ERC}; \node[s,right=of erc] (bs) {Board\\Setup}; \node[s,right=of bs] (pl) {Placement}; \node[s,right=of pl] (rt) {Routing};
+\node[s,below=5mm of rt] (gz) {GND zone}; \node[s,left=of gz] (drc) {DRC}; \node[s,left=of drc] (three) {3D}; \node[s,left=of three] (out) {Outputs};
+\draw[->,HBnavy,thick] (r)--(p)--(sc)--(fp)--(erc)--(bs)--(pl)--(rt)--(gz)--(drc)--(three)--(out);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{The complete learning workflow. KiCad is introduced early so each later concept can be applied to a familiar board.}
+
+\section{Step 1 - Create the project}
+KiCad uses a project-based workflow. Keep the schematic, board file, project settings, project-specific libraries, manufacturing outputs, and notes in one version-controlled project directory.
+\begin{kicadbox}
+Create a new project. Set the schematic title, board revision, and a simple project folder structure such as \texttt{/hardware}, \texttt{/docs}, and \texttt{/production}. Do not treat exported Gerbers as the master design source.
+\end{kicadbox}
+
+\subsection{Know what KiCad puts in the project directory}
+A KiCad project is not one monolithic file. The three files students should recognize immediately are the project settings file, the schematic, and the PCB layout. KiCad can also maintain a project backup directory. Treat these files as a single design baseline: copying only the board file, for example, can separate the physical layout from the schematic and project rules that explain it.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} p{0.24\textwidth} X}
+\toprule
+Typical item & Purpose & Student practice\\
+\midrule
+\texttt{project.kicad\_pro} & Project-level settings and configuration & Keep under version control with the design\\
+\texttt{project.kicad\_sch} & Schematic source & Treat as the electrical design authority\\
+\texttt{project.kicad\_pcb} & PCB layout source & Keep synchronized with the schematic\\
+\texttt{*-backups/} & Automatic project backups & Useful recovery layer, but not a substitute for version control\\
+Project libraries & Custom symbols/footprints used by the design & Store with the project when reproducibility matters\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Global libraries versus project-specific libraries}
+KiCad maintains separate symbol and footprint library tables. A global library is visible to many projects; a project-specific library travels with one design. For student and research hardware, project libraries are often the safer choice for custom parts because the exact symbol and footprint can be archived with the board revision.
+
+The path variable \texttt{\$\{KIPRJMOD\}} points to the current project directory. Using it for project-local libraries avoids hard-coded absolute paths such as a particular user's home directory. That makes a project easier to move between computers, share with a teammate, or open later from a tagged release.
+
+\begin{engineeringrule}
+A PCB release is reproducible only if another engineer can open the project and resolve the exact symbols, footprints, models, and rules used to create it. Project-local libraries are valuable when a design depends on custom or modified library content.
+\end{engineeringrule}
+
+\section{Step 2 - Draw for readability, not for decoration}
+Organize the schematic into functional blocks: input/power, user interface, sensor, controller/header, and external connectors. Use descriptive net labels. Put decoupling capacitors next to the IC pins they serve on the schematic and annotate placement intent when it matters.
+
+\subsection{Use symbol fields as engineering data}
+A schematic symbol is more than a drawing. Its reference, value, footprint, datasheet, manufacturer information, and other fields become part of the engineering database. Populate enough information that the selected part can be ordered and checked later. The symbol fields table is useful for reviewing many parts at once and for preparing BOM data.
+
+Electrical pin types also matter because ERC reasons about how pins are allowed to connect. If a custom symbol declares its pins incorrectly, ERC may miss a real problem or report a false one. Creating a custom symbol therefore includes both graphical work and electrical metadata.
+
+\begin{checkdesign}
+Before moving to PCB, ask: Are references annotated? Are exact part numbers and datasheets known for critical components? Are intentional no-connect pins marked? Are custom symbol pin types sensible? Is every custom symbol stored in a library that will travel with the project?
+\end{checkdesign}
+
+\handbookfigure[0.82\textwidth]{assets/fig2_2_circuit_to_pcb.png}{From circuit idea to a physical PCB, linking schematic capture, layout, manufacturing outputs, fabrication, and assembly.}
+
+\section{Step 3 - Assign and verify footprints}
+Do not pick footprints by package name alone. Compare the exact orderable part number and its package drawing to the selected land pattern. Chapter 3 develops this skill in detail.
+
+\section{Step 4 - Run ERC before layout}
+ERC can detect common connectivity problems but cannot prove that the circuit will work. Treat ERC as a structured error detector, not a functional simulator. Its usefulness depends on the electrical pin properties defined in the symbols, so library quality directly affects the quality of the check.
+\begin{commonmistake}
+Suppressing an ERC warning without understanding it. Every ignored warning should have a reason. A student report should record deliberate exceptions rather than simply showing a green check mark.
+\end{commonmistake}
+
+\section{Step 4A - Synchronize schematic and PCB deliberately}
+Modern KiCad does not require an intermediate netlist file for the normal schematic-to-PCB workflow. Use \textbf{Update PCB from Schematic} (\texttt{F8}) to forward-annotate changes. Read the proposed changes before applying them, especially when footprints have been replaced, references changed, or symbols have been removed.
+
+Synchronization is deliberate rather than automatic: after editing the schematic, update the PCB again. This makes the change visible and reviewable instead of silently altering the layout database.
+
+\begin{kicadbox}
+A useful habit is: \textbf{edit schematic $\rightarrow$ ERC $\rightarrow$ save $\rightarrow$ F8 Update PCB from Schematic $\rightarrow$ inspect the change list $\rightarrow$ continue layout}. Do not edit connectivity independently in the PCB and schematic and hope they remain equivalent.
+\end{kicadbox}
+
+\section{Step 5 - Configure the board before routing}
+Before placement, set the number of copper layers, board stackup assumptions, global constraints, and net classes. Match these constraints to the intended fabricator's capabilities.
+\begin{kicadbox}
+For Project 1, use two layers and simple conservative rules. Create at least two net classes: \texttt{Default} and \texttt{Power}. The point is to learn that rules are attached to engineering intent, not chosen ad hoc while routing.
+\end{kicadbox}
+
+\section{Step 6 - Place in electrical priority order}
+Fix board outline and connectors first, then the regulator, controller/header, sensor, decoupling capacitors, LED/button, and remaining passives. Keep the board spacious. A beginner learns more from a clear board than from an artificially compact one.
+
+\section{Step 7 - Route the important paths first}
+Route power paths and local decoupling loops before ordinary GPIO. Keep the sensor bus over a continuous reference region. Avoid introducing unnecessary vias just to make traces visually symmetrical.
+
+\subsection{Understand what the interactive router is doing}
+KiCad 10 provides three main interactive-router behaviors: \textbf{Shove}, \textbf{Walk Around}, and \textbf{Highlight Collisions}. Shove can move movable copper to preserve rules while you route; Walk Around finds a path without moving existing obstacles; Highlight Collisions is the most manual mode and shows conflicts directly. These modes are productivity tools, not substitutes for placement judgement.
+
+The same routing environment supports single-ended routing, differential pairs, length tuning, and differential-pair skew tuning. Only use the tuning tools when an actual interface timing or skew requirement exists; Chapter 14 explains why visually matched serpentine copper is not an engineering objective by itself.
+\begin{engineeringrule}
+Do not let routing repair poor placement. If an important connection is awkward, move the components before adding more layers, vias, or serpentine copper.
+\end{engineeringrule}
+
+\section{Step 8 - Add and inspect the ground zone}
+A ground pour is not automatically a good reference plane. After filling the zone, inspect narrow necks, isolated islands, and whether critical signals actually have a continuous return region beneath them.
+
+\section{Step 9 - DRC, 3D, and outputs}
+Run DRC and address each violation. Use the 3D viewer to check orientation and mechanical plausibility. Generate Gerbers and drill files only after verification, then open the exported files in GerbView before release.
+
+\subsection{Inspect the generated data, not only the editor view}
+The files received by a fabricator or assembler are the real release interface. Check copper layers, solder mask, silkscreen, board outline, drill data, fabrication layers, position data, and BOM information as appropriate. A correct-looking PCB editor window does not guarantee that the exported package contains the intended layers or options.
+
+KiCad can generate Gerber files and a Gerber job file, drill data, component-position files, PDF/SVG drawings, STEP models, and structured fabrication formats such as IPC-2581 or ODB++. The correct release package depends on the manufacturer; the educational priority is to understand what each file represents and to inspect the package independently before sending it.
+
+\section{Optional - use simulation before layout when it answers a real question}
+KiCad's Schematic Editor includes an ngspice-based simulator and can also use IBIS pin models. A simulation schematic may be identical to the design schematic or may include sources and models added specifically for analysis. Useful student exercises include an RC transient, an op-amp response, or a regulator/load transient when an appropriate model exists.
+
+\begin{advancedtopic}
+Simulation quality is limited by model quality and by what has been included in the model. A SPICE result does not validate footprint choice, PCB return paths, connector parasitics, thermal behavior, manufacturing variation, or a physical measurement setup. Use simulation to answer a defined electrical question, then verify the hardware mechanisms that the model did not include.
+\end{advancedtopic}
+\begin{labtask}
+Deliverables for Project 1: schematic PDF, ERC report or screenshot, PCB file, DRC-clean result, 3D view, Gerber/drill package, and a one-page design review explaining three physical layout decisions.
+\end{labtask}
+
+\section{Project 1 review sheet}
+\begin{tabularx}{\textwidth}{>{\bfseries}X X}
+\toprule
+Review item & Evidence\\
+\midrule
+Exact footprints checked against component drawings & $\square$\\
+ERC reviewed; exceptions documented & $\square$\\
+Power net class is explicit & $\square$\\
+LDO capacitors have compact loops & $\square$\\
+I$^2$C signals do not cross a large ground void & $\square$\\
+Connectors and polarity markings are clear & $\square$\\
+DRC clean or documented exceptions & $\square$\\
+Gerbers and drills inspected independently & $\square$\\
+\bottomrule
+\end{tabularx}
+
+\begin{infobox}{GUIDED LAB A - ESP32-S3 SENSOR NODE IN KICAD 10}
+Continue with the supplementary guided lab at the end of the handbook. It walks through project creation, ESP32-S3 schematic capture, footprint verification, board setup, placement, routing, DRC, 3D inspection, GerbView, and bring-up.
+\end{infobox}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/02_reproducible_labs}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/02_hierarchical_schematic}

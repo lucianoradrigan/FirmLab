@@ -1,0 +1,42 @@
+{
+  "pwm": {
+    "form": "TIM3 · CH1 en {{pin}} · PWM modo 1, cuenta ascendente",
+    "clock": "Reloj de TIM3 (MHz)",
+    "flash": "Generar y flashear",
+    "expect": "Esperado: f = f_TIM / ((PSC + 1) · (ARR + 1)) = {{hz}} Hz",
+    "problem": {
+      "clock": "El reloj del timer debe ser mayor que 0 MHz.",
+      "psc": "PSC es un registro de 16 bits: un entero de 0 a 65535.",
+      "arr": "ARR es un registro de 16 bits: un entero de 1 a 65535."
+    },
+    "scope": "Osciloscopio en {{pin}}: dos periodos del PWM",
+    "freq": "Frecuencia medida",
+    "hz": "{{hz}} Hz",
+    "duty": "Ciclo de trabajo medido",
+    "steps": "pwm_demo() cambia el valor de comparación una vez por segundo: {{duties}} % del periodo.",
+    "emulatedNote": "En el emulador, PA6 muestra el duty que la HAL escribió en TIM3 (CCR1 sobre ARR + 1), y cambia cada segundo como hace pwm_demo()."
+  },
+  "uart": {
+    "boot": "uart_demo(): recepción armada, {{baud}} 8N1.",
+    "hint": "Escribe una línea: cada byte vuelve.",
+    "title": "VCP del ST-LINK · {{baud}} 8N1",
+    "paste_one": "Pegar {{count}} carácter",
+    "paste_other": "Pegar {{count}} caracteres",
+    "paste_many": "Pegar {{count}} caracteres",
+    "slow": "Bucle principal lento (+{{ms}} ms por byte)",
+    "slowHint": "Como si el bucle hiciera más trabajo que el eco: ya no alcanza el ritmo de la línea.",
+    "ring": "Buffer circular: {{used}} de {{size}} posiciones en uso",
+    "count": {
+      "used": "En el buffer",
+      "received": "Recibidos (ISR)",
+      "echoed": "Devueltos (main)",
+      "dropped": "lab_uart_dropped",
+      "errors": "lab_uart_errors"
+    },
+    "legend": "128 posiciones, una siempre vacía para distinguir lleno de vacío. Borde azul: head (aquí escribe la ISR); borde verde: tail (aquí lee el main).",
+    "emulatedNote": "En el emulador el buffer circular vive dentro del firmware real: ves su eco en el monitor serie, no sus casillas. Pega una línea larga para probarlo."
+  },
+  "emulated": {
+    "note": "Emulado: tu código C compilado con la HAL de ST y ejecutado en Renode, en el servidor. El lab guarda sus resultados en variables; el monitor las muestra como líneas [watch] cuando cambian, como un watch del depurador."
+  }
+}

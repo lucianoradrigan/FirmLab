@@ -1,0 +1,546 @@
+/* PhD Radrigan's floating button: bottom inline-end, above the page, out of the way of the content. */
+.fab {
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-end: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 56px;
+  padding-block: 4px;
+  padding-inline: 4px 18px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px var(--font-mono);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--pcb) 30%, transparent);
+  cursor: pointer;
+}
+.fab[hidden] {
+  display: none;
+}
+.fab:hover {
+  border-color: var(--ink);
+}
+.fab:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.fabFace {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg);
+}
+@media (max-width: 559px) {
+  .fab {
+    inset-block-end: 12px;
+    inset-inline-end: 12px;
+    padding: 3px;
+    padding-inline: 3px;
+  }
+  .fabLabel {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fab {
+    transition: transform 0.15s ease-out;
+  }
+  .fab:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* A side sheet at the inline end; full width on phones. Non-modal: the page stays usable. */
+.sheet {
+  position: fixed;
+  inset-block: 12px;
+  inset-inline: auto 12px;
+  z-index: 50;
+  width: min(440px, calc(100vw - 24px));
+  max-height: none;
+  height: auto;
+  margin: 0;
+  padding: 18px 18px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--pcb) 35%, transparent);
+  overflow: hidden;
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: slide 0.18s ease-out;
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+@media (max-width: 559px) {
+  .sheet {
+    inset: 0;
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.model {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+.iconButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.iconButton:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.textButton {
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 13px var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-block: 4px;
+  border-block: 1px solid var(--line);
+}
+.empty {
+  margin: auto 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.question {
+  align-self: flex-end;
+  max-width: 88%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: var(--leading);
+  font-size: 15px;
+}
+.prose {
+  margin: 0;
+}
+.prose + .prose,
+.example + .prose,
+.prose + .example {
+  margin-block-start: 8px;
+}
+.example {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.exampleLabel,
+.exampleSource {
+  margin: 0;
+  padding-block: 4px;
+  padding-inline: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.exampleLabel {
+  border-block-end: 1px solid var(--line);
+  font-weight: 600;
+}
+.exampleSource {
+  border-block-start: 1px solid var(--line);
+}
+.exampleCode {
+  margin: 0;
+  padding-block: 8px;
+  padding-inline: 10px;
+  /* Long lines wrap: no scroll box to reach with the keyboard, no overflow at 390 px. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px / 1.5 var(--font-mono);
+}
+.exampleCode code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+.syn-keyword {
+  color: var(--syn-keyword);
+  font-weight: 600;
+}
+.syn-type {
+  color: var(--syn-type);
+}
+.syn-string,
+.syn-char {
+  color: var(--syn-string);
+}
+.syn-number {
+  color: var(--syn-number);
+}
+.syn-comment {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+.syn-function {
+  color: var(--syn-fn);
+}
+.syn-constant {
+  color: var(--syn-const);
+}
+.syn-preproc {
+  color: var(--syn-preproc);
+}
+.answer code {
+  padding-inline: 3px;
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+  font: 0.9em var(--font-mono);
+}
+.cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  margin-inline: 2px;
+  padding-inline: 4px;
+  border-radius: var(--radius-s);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font: 700 0.75em var(--font-mono);
+  vertical-align: 0.15em;
+  text-decoration: none;
+}
+a.cite:hover,
+a.cite:focus-visible {
+  background: var(--accent);
+  color: var(--surface);
+}
+.status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+}
+.error,
+.warning {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 14px;
+}
+.error {
+  color: var(--danger);
+}
+.warning {
+  color: var(--warn);
+}
+.sources {
+  font-size: 13px;
+}
+.sources summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sources ol {
+  margin: 4px 0 0;
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sources li {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.sources li.cited {
+  color: var(--ink);
+}
+.sources li.cited::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.kind {
+  margin-inline-start: 6px;
+  padding-inline: 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 600 11px var(--font-mono);
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.chip {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  max-inline-size: 100%;
+  padding-block: 2px;
+  padding-inline: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+.chipRemove,
+.chipRestore {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.chipRemove {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  border-radius: 999px;
+}
+.chipRestore {
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+}
+.chipRemove:hover,
+.chipRestore:hover {
+  color: var(--ink);
+}
+.chipRemove:focus-visible,
+.chipRestore:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  padding: 8px 10px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px var(--font-body);
+}
+.input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.send {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--accent);
+  color: var(--surface);
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+}
+.send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.setup {
+  overflow-y: auto;
+  line-height: var(--leading);
+}
+.setup ol {
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.setup li p {
+  margin: 0 0 4px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header: avatar, name and what PhD Radrigan is doing (in words, also under reduced motion). */
+.who {
+  flex: 1;
+  min-inline-size: 0;
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.state[data-state="idle"] .dot,
+.state[data-state="talking"] .dot {
+  background: var(--ok);
+}
+.state[data-state="thinking"] .dot {
+  background: var(--accent);
+}
+
+.welcome p {
+  margin: 0 0 8px;
+}
+.startersLabel {
+  color: var(--muted);
+  font-size: 13px;
+}
+.starters {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.starter {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.starter:hover {
+  border-color: var(--accent);
+}
+
+.where {
+  margin-block-start: 8px;
+  padding: 8px 10px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: var(--radius-s);
+}
+.whereLabel {
+  margin: 0 0 4px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.where ul,
+.helpLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.where a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+}

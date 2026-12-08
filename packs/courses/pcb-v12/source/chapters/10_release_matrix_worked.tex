@@ -1,0 +1,18 @@
+\section{Example release decision with explicit evidence}\label{sec:release-example-evidence}
+Before sending a board for fabrication, convert the major physical risks into a finite verification matrix. For a converter plus sensor PCB, a plausible set of \emph{project-specific} gates is:
+\begin{table}[H]\centering\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} p{0.29\textwidth} p{0.28\textwidth} X}
+\toprule
+Gate & Requirement & Evidence / method & Release result\\\midrule
+Input hot loop & Smallest practical high-$di/dt$ loop & Layout screenshot + quantified local dimensions & Review required\\
+Supply voltage drop & Predicted drop within allocated budget & Resistance calculation incl. full return/vias; bench measurement later & Conditional\\
+Sensing return & ADC reference not shared with high-current neck & Net/stackup inspection, test plan & Review required\\
+Differential interface & Correct topology and termination & Schematic + edge/timing rationale & Conditional\\
+Thermal integrity & Worst-case part $T$ below approved targets & Loss model, thermal test plan; measured result after build & Pending test\\
+Manufacturing & Pads/holes/copper/fab build feasible & Fabricator signoff + Gerber/drill check & Pending fab\\\bottomrule
+\end{tabularx}
+\caption{Example \emph{planned} release matrix, not results for a fabricated product.}
+\end{table}
+\begin{engineeringrule}
+A passed DRC proves a defined set of geometrical and connectivity constraints. It does not certify electromagnetic compatibility, thermal margin, functional reliability, ESD robustness or regulatory safety. Release evidence must be tied to exact revision, component variant and test conditions.
+\end{engineeringrule}

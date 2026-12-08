@@ -1,0 +1,194 @@
+// An ATmega328P at 16 MHz (the Arduino Uno R3) on avr8js (MIT, github.com/wokwi/avr8js): CPU,
+// ports B/C/D, USART0, Timer0/1/2, the ADC and the clock prescaler. Pure: no timers, no
+// workers, so the tests run the real firmware in Node. worker.ts paces it in real time.
+//
+// Pins are named as the MCU pack names them (PB5, PD2, PC0). What the outside sees of a pin is
+// measured from its edges, the way a logic analyser would: over each window of WINDOW_MS, a pin
+// that rose at least twice is PWM (duty from its time high, frequency from the median period
+// between rising edges); otherwise it is its digital level. So PWM is reported the same whether
+// a timer or the code toggles the pin.
+import {
+  AVRADC,
+  AVRClock,
+  AVRIOPort,
+  AVRTimer,
+  AVRUSART,
+  adcConfig,
+  avrInstruction,
+  CPU,
+  clockConfig,
+  PinState as AvrPinState,
+  portBConfig,
+  portCConfig,
+  portDConfig,
+  timer0Config,
+  timer1Config,
+  timer2Config,
+  usart0Config,
+} from "avr8js";
+import type { PinState } from "../types.ts";
+
+export const CLOCK_HZ = 16_000_000;
+
+/**
+ * What this emulator was tried on, each with its own lab firmware (machine.test.ts); the same as
+ * the Arduino Uno R3 kit says (packs/boards/arduino-uno-r3/board.json, checked by the test).
+ */
+export const AVR8JS_PERIPHERALS = {
+  gpio: "ok",
+  usart0: "ok",
+  "timer-pwm": "ok",
+  adc: "ok",
+  twi: "missing",
+  spi: "missing",
+  eeprom: "missing",
+  watchdog: "missing",
+} as const;
+const WINDOW_MS = 50;
+const WINDOW_CYCLES = (CLOCK_HZ / 1000) * WINDOW_MS;
+// The crystal (PB6, PB7) and the reset pin (PC6) never carry the program's signals.
+const PORTS = [
+  { letter: "B", config: portBConfig, pins: [0, 1, 2, 3, 4, 5] },
+  { letter: "C", config: portCConfig, pins: [0, 1, 2, 3, 4, 5] },
+  { letter: "D", config: portDConfig, pins: [0, 1, 2, 3, 4, 5, 6, 7] },
+] as const;
+
+interface Trace {
+  level: 0 | 1;
+  since: number;
+  high: number;
+  rises: number[];
+}
+
+export interface MachineEvents {
+  serial(byte: number): void;
+  pin(name: string, state: PinState, atMs: number): void;
+}
+
+export class AvrMachine {
+  readonly cpu: CPU;
+  private readonly ports = new Map<string, { port: AVRIOPort; bit: number }>();
+  private readonly traces = new Map<string, Trace>();
+  private readonly reported = new Map<string, PinState>();
+  private readonly usart: AVRUSART;
+  private readonly adc: AVRADC;
+  private readonly rx: number[] = [];
+  private readonly events: MachineEvents;
+  private windowStart = 0;
+
+  constructor(program: Uint16Array, events: MachineEvents) {
+    this.events = events;
+    this.cpu = new CPU(program);
+    new AVRClock(this.cpu, CLOCK_HZ, clockConfig);
+    for (const config of [timer0Config, timer1Config, timer2Config]) new AVRTimer(this.cpu, config);
+    this.usart = new AVRUSART(this.cpu, usart0Config, CLOCK_HZ);
+    this.usart.onByteTransmit = (byte) => this.events.serial(byte);
+    this.adc = new AVRADC(this.cpu, adcConfig);
+    for (const { letter, config, pins } of PORTS) {
+      const port = new AVRIOPort(this.cpu, config);
+      for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
+      port.addListener(() => this.sample(letter));
+    }
+    for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [] });
+  }
+
+  /** Simulated milliseconds since reset. */
+  get ms(): number {
+    return this.cpu.cycles / (CLOCK_HZ / 1000);
+  }
+
+  /** Runs the CPU for `cycles` clock cycles (whole instructions: it may run a few more). */
+  run(cycles: number): void {
+    const end = this.cpu.cycles + cycles;
+    while (this.cpu.cycles < end) {
+      if (this.rx.length > 0 && !this.usart.rxBusy) this.usart.writeByte(this.rx.shift() ?? 0);
+      const next = Math.min(end, this.windowStart + WINDOW_CYCLES);
+      while (this.cpu.cycles < next) {
+        avrInstruction(this.cpu);
+        this.cpu.tick();
+        if (this.rx.length > 0 && !this.usart.rxBusy) this.usart.writeByte(this.rx.shift() ?? 0);
+      }
+      if (this.cpu.cycles >= this.windowStart + WINDOW_CYCLES) this.closeWindow();
+    }
+  }
+
+  /** Bytes for USART0's receiver, as typed in the serial monitor. */
+  writeSerial(bytes: Iterable<number>): void {
+    for (const b of bytes) this.rx.push(b & 0xff);
+  }
+
+  /**
+   * An input from the board's side: a digital level (0 or 1) on a port pin, or a voltage on an
+   * analog input (PC0…PC5 are ADC0…ADC5). A pin left floating reads its pull-up when it has one.
+   */
+  setInput(pin: string, value: number): void {
+    const where = this.ports.get(pin);
+    if (!where) throw new Error(`no pin ${pin} on the ATmega328P`);
+    if (pin.startsWith("PC") && !(value === 0 || value === 1)) {
+      this.adc.channelValues[where.bit] = Math.max(0, Math.min(this.adc.avcc, value));
+      return;
+    }
+    if (pin.startsWith("PC")) this.adc.channelValues[where.bit] = value ? this.adc.avcc : 0;
+    where.port.setPin(where.bit, value !== 0);
+  }
+
+  /** The last state reported for each pin the program drives. */
+  pins(): ReadonlyMap<string, PinState> {
+    return this.reported;
+  }
+
+  private level(name: string): 0 | 1 | null {
+    const where = this.ports.get(name);
+    if (!where) return null;
+    const state = where.port.pinState(where.bit);
+    if (state === AvrPinState.High) return 1;
+    if (state === AvrPinState.Low) return 0;
+    return null; // an input: not the program's output
+  }
+
+  private sample(letter: string): void {
+    const now = this.cpu.cycles;
+    for (const [name, trace] of this.traces) {
+      if (name[1] !== letter) continue;
+      const level = this.level(name);
+      if (level === null || level === trace.level) continue;
+      if (trace.level === 1) trace.high += now - Math.max(trace.since, this.windowStart);
+      if (level === 1) trace.rises.push(now);
+      trace.level = level;
+      trace.since = now;
+    }
+  }
+
+  private closeWindow(): void {
+    const end = this.windowStart + WINDOW_CYCLES;
+    for (const [name, trace] of this.traces) {
+      const driven = this.level(name) !== null;
+      if (trace.level === 1) trace.high += end - Math.max(trace.since, this.windowStart);
+      let state: PinState | null = null;
+      if (trace.rises.length >= 2) {
+        // The median period: a stretch held high or low inside the window (analogWrite 0 or 255
+        // switches the timer off) does not drag the frequency down.
+        const periods = trace.rises.slice(1).map((r, i) => r - (trace.rises[i] ?? r)).sort((x, y) => x - y);
+        const hz = CLOCK_HZ / Math.max(1, periods[Math.floor(periods.length / 2)] ?? 1);
+        state = { kind: "pwm", hz: Math.round(hz * 10) / 10, duty: Math.round((trace.high / WINDOW_CYCLES) * 1000) / 1000 };
+      } else if (driven) {
+        state = { kind: "digital", level: trace.level };
+      }
+      trace.high = 0;
+      trace.rises = [];
+      if (state && changed(this.reported.get(name), state)) {
+        this.reported.set(name, state);
+        this.events.pin(name, state, end / (CLOCK_HZ / 1000));
+      }
+    }
+    this.windowStart = end;
+  }
+}
+
+function changed(before: PinState | undefined, now: PinState): boolean {
+  if (!before || before.kind !== now.kind) return true;
+  if (before.kind === "digital" && now.kind === "digital") return before.level !== now.level;
+  if (before.kind === "pwm" && now.kind === "pwm")
+    return Math.abs(before.duty - now.duty) > 0.004 || Math.abs(before.hz - now.hz) > before.hz * 0.02;
+  return true;
+}

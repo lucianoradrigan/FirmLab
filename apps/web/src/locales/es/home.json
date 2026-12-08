@@ -1,0 +1,401 @@
+{
+  "hero": {
+    "kicker": "Microcontroladores · Diseño de PCB · Teoría",
+    "motto": {
+      "wire": "Cablea",
+      "flash": "Flashea",
+      "watch": "Observa",
+      "read": "Lee el código"
+    }
+  },
+  "hud": {
+    "title": "Laboratorios que funcionan",
+    "strip": "Todos los laboratorios, por tema",
+    "works": "en la placa",
+    "done": "hechos por ti",
+    "built": "listos para probar"
+  },
+  "continue": {
+    "resumed": "Sigue donde lo dejaste",
+    "start": "Empieza aquí",
+    "continue": "Continuar el laboratorio",
+    "open": "Abrir el laboratorio",
+    "code": "Leer su código"
+  },
+  "kit": {
+    "title": "¿Qué hay en tu banco?",
+    "intro": "Marca los componentes que tienes, o búscalos: se iluminan los laboratorios que puedes hacer, y los que están a un solo componente te dicen qué añadir.",
+    "basics": "Todos los laboratorios: la placa y un cable USB-C de datos",
+    "search": {
+      "label": "Buscar componentes",
+      "placeholder": "Busca: pantalla, RC522, micrófono…",
+      "none": "Ningún componente coincide con «{{query}}»."
+    },
+    "all": "Los tengo todos",
+    "clear": "Borrar",
+    "parts": "Componentes que quizá tengas",
+    "usedIn_one": "se usa en {{count}} laboratorio",
+    "usedIn_many": "se usa en {{count}} laboratorios",
+    "usedIn_other": "se usa en {{count}} laboratorios",
+    "readout": "<b>{{ready}}</b><small>/{{total}}</small><span>laboratorios que puedes hacer ya</span>",
+    "ready_one": "Listo para hacer: {{count}} laboratorio",
+    "ready_many": "Listos para hacer: {{count}} laboratorios",
+    "ready_other": "Listos para hacer: {{count}} laboratorios",
+    "near_one": "A un componente: {{count}} laboratorio",
+    "near_many": "A un componente: {{count}} laboratorios",
+    "near_other": "A un componente: {{count}} laboratorios",
+    "fewer": "Mostrar menos",
+    "add": "añade {{part}}",
+    "far_one": "{{count}} laboratorio más necesita dos componentes o más.",
+    "far_many": "{{count}} laboratorios más necesitan dos componentes o más.",
+    "far_other": "{{count}} laboratorios más necesitan dos componentes o más.",
+    "items": {
+      "led": "LED + resistencia de 220–330 Ω",
+      "tft": "Pantalla ST7789 de 1,9″",
+      "button": "Pulsador",
+      "rc522": "Lector de tarjetas RC522",
+      "tags": "Tarjeta MIFARE y llavero",
+      "wifi": "Red Wi-Fi de 2,4 GHz",
+      "phone": "Móvil (Bluetooth)",
+      "ky037": "Micrófono analógico KY-037",
+      "inmp441": "Micrófono I²S INMP441",
+      "amp": "Amplificador MAX98357A + altavoz",
+      "keyboard": "Teclado o ratón Bluetooth",
+      "pot": "Potenciómetro de 10 kΩ",
+      "mcp3008": "ADC SPI MCP3008",
+      "uart": "Adaptador USB-UART de 3,3 V"
+    }
+  },
+  "board": {
+    "title": "Conoce la placa",
+    "intro": "Seis piezas que usarás laboratorio tras laboratorio. Arrastra la placa para girarla; elige una pieza para iluminarla y ver qué laboratorios la usan.",
+    "introParts_one": "{{count}} pieza que usarás laboratorio tras laboratorio. Arrastra la placa para girarla; elige una pieza para iluminarla y ver qué laboratorios la usan.",
+    "introParts_many": "{{count}} piezas que usarás laboratorio tras laboratorio. Arrastra la placa para girarla; elige una pieza para iluminarla y ver qué laboratorios la usan.",
+    "introParts_other": "{{count}} piezas que usarás laboratorio tras laboratorio. Arrastra la placa para girarla; elige una pieza para iluminarla y ver qué laboratorios la usan.",
+    "model": "Modelo 3D de la ESP32-S3 DevKitC-1: el módulo con su antena, dos puertos USB-C, los botones BOOT y RST, el LED RGB y dos filas de pines. Arrastra para girarlo.",
+    "fallback": "Cada pieza se describe en las tarjetas.",
+    "usedIn": "Se usa en ",
+    "more_one": "+{{count}} laboratorio",
+    "more_many": "+{{count}} laboratorios",
+    "more_other": "+{{count}} laboratorios",
+    "parts": {
+      "usb": {
+        "title": "Puertos USB-C",
+        "text": "COM flashea la placa y lleva el monitor serie. USB es el puerto propio del S3."
+      },
+      "buttons": {
+        "title": "BOOT y RST",
+        "text": "RST reinicia tu programa. BOOT es el GPIO 0: un pulsador libre cuando la placa ya está en marcha."
+      },
+      "rgb": {
+        "title": "LED RGB",
+        "text": "Un WS2812 en el GPIO 48: 16 millones de colores con un solo pin de datos."
+      },
+      "module": {
+        "title": "Módulo ESP32-S3",
+        "text": "Dos núcleos a 240 MHz, 16 MB de flash y 8 MB de PSRAM bajo la tapa metálica."
+      },
+      "antenna": {
+        "title": "Antena de PCB",
+        "text": "El Wi-Fi 4 y el Bluetooth 5 salen de este zigzag de cobre: mantenlo lejos de metales."
+      },
+      "headers": {
+        "title": "Tiras de pines",
+        "text": "44 pines: 3V3, 5V, GND y los GPIO donde cableas pantallas, lectores y micrófonos."
+      },
+      "stlink": {
+        "title": "ST-LINK/V3E",
+        "text": "Flashea y depura el STM32 por USB, y lleva el puerto COM virtual (LPUART1)."
+      },
+      "user-button": {
+        "title": "Botón B1 USER",
+        "text": "El botón azul, en PC13. B2, el negro, reinicia el chip."
+      },
+      "user-led": {
+        "title": "LED LD2",
+        "text": "El LED verde de usuario, manejado desde PA5 (D13 de Arduino)."
+      },
+      "mcu": {
+        "title": "STM32G474RE",
+        "text": "Cortex-M4F a 170 MHz, 512 KB de flash, 128 KB de SRAM, timers avanzados, ADC, DAC y FDCAN."
+      },
+      "arduino": {
+        "title": "Headers Arduino Uno V3",
+        "text": "CN5, CN6, CN8 y CN9: aquí se enchufan los shields. Las filas morpho de fuera llegan a todos los pines."
+      },
+      "bcm2712": {
+        "title": "BCM2712 + RP1",
+        "text": "Cuatro núcleos Cortex-A76 con Linux; el chip RP1 maneja los GPIO, SPI, I2C y UART del conector de 40 pines."
+      },
+      "rp3a0": {
+        "title": "RP3A0",
+        "text": "Cuatro núcleos Cortex-A53 con 512 MB de RAM en un solo encapsulado, con Linux."
+      },
+      "gpio40": {
+        "title": "Conector de 40 pines",
+        "text": "GPIO de 3,3 V con I2C1, SPI0 y UART en pines fijos. No tolera 5 V; los pines 27/28 quedan para identificar el HAT."
+      },
+      "pi5-power": {
+        "title": "Alimentación USB-C",
+        "text": "Entrada de 5 V; para carga completa y periféricos USB se recomienda una fuente de clase 5 A."
+      },
+      "zero-power": {
+        "title": "Alimentación micro-USB",
+        "text": "Entrada de alimentación micro-USB aparte; el otro puerto micro-USB es de datos (OTG)."
+      },
+      "usb-b": {
+        "title": "USB-B y ATmega16U2",
+        "text": "Alimentación, carga del programa y monitor serie: el 16U2 convierte el USB en la USART0 del ATmega328P en D0/D1."
+      },
+      "dc-jack": {
+        "title": "Conector DC",
+        "text": "Entrada de 7–12 V; el regulador de la placa genera los 5 V. VIN en el header de alimentación es la misma entrada."
+      },
+      "atmega328p": {
+        "title": "ATmega328P",
+        "text": "El microcontrolador de la placa: AVR de 8 bits a 16 MHz, 32 KB de flash, 2 KB de SRAM y 1 KB de EEPROM, en zócalo."
+      },
+      "atmega16u2": {
+        "title": "ATmega16U2",
+        "text": "Un segundo AVR programado como puente USB-serie: nunca escribes código para él."
+      },
+      "led-l": {
+        "title": "LED L",
+        "text": "El LED amarillo en D13 (PB5), a través de un buffer. TX y RX parpadean con el tráfico serie."
+      },
+      "reset-button": {
+        "title": "RESET",
+        "text": "Reinicia el ATmega328P; el bootloader espera un momento por un programa nuevo."
+      },
+      "shield-headers": {
+        "title": "Headers digitales",
+        "text": "D0–D13, más SDA, SCL, AREF y GND. D3, D5, D6, D9, D10 y D11 tienen PWM."
+      },
+      "power-header": {
+        "title": "Headers de alimentación y analógicos",
+        "text": "IOREF, RESET, 3V3, 5V, GND, VIN y las entradas analógicas A0–A5."
+      },
+      "icsp": {
+        "title": "Header ICSP",
+        "text": "Programa el ATmega328P directamente por SPI, sin el bootloader."
+      },
+      "pi5-ram": {
+        "title": "Memoria LPDDR4X",
+        "text": "La memoria de la placa, junto al BCM2712: de 1 a 16 GB según el modelo."
+      },
+      "pi5-usb": {
+        "title": "Puertos USB",
+        "text": "Dos puertos USB 3.0 y dos USB 2.0 tipo A, que maneja el RP1."
+      },
+      "pi5-ethernet": {
+        "title": "Ethernet Gigabit",
+        "text": "Red cableada, también desde el RP1; PoE+ por el conector de 4 pines con un HAT."
+      },
+      "pi5-hdmi": {
+        "title": "2× micro-HDMI",
+        "text": "Dos pantallas 4K a la vez."
+      },
+      "pi5-pcie": {
+        "title": "Conector PCIe",
+        "text": "Un carril PCIe 2.0 ×1 por cable plano, para un SSD NVMe u otros HAT."
+      },
+      "pi5-mipi": {
+        "title": "2× MIPI cámara/pantalla",
+        "text": "Dos conectores de 4 carriles; cada uno, una cámara o una pantalla."
+      },
+      "pi5-fan": {
+        "title": "Conector del ventilador",
+        "text": "Conector de 4 pines con PWM para el Active Cooler."
+      },
+      "pi5-rtc": {
+        "title": "Batería del RTC",
+        "text": "Mantiene el reloj de tiempo real con la placa apagada."
+      },
+      "pi5-uart": {
+        "title": "UART de depuración",
+        "text": "Conector JST de 3 pines para la consola serie, aparte del header de 40 pines."
+      },
+      "pi5-button": {
+        "title": "Botón de encendido",
+        "text": "Enciende y apaga la placa (con un apagado ordenado)."
+      },
+      "pi5-leds": {
+        "title": "LED de estado",
+        "text": "Rojo: alimentación. Verde: actividad (la tarjeta microSD)."
+      },
+      "pi5-wireless": {
+        "title": "Wi-Fi y Bluetooth",
+        "text": "802.11ac de doble banda y Bluetooth 5.0, bajo un blindaje metálico."
+      },
+      "pi5-microsd": {
+        "title": "Ranura microSD",
+        "text": "Por debajo: la tarjeta con el sistema operativo."
+      },
+      "zero-usb": {
+        "title": "Puerto USB de datos",
+        "text": "Micro-USB OTG: un teclado, un dispositivo USB, un hub."
+      },
+      "zero-hdmi": {
+        "title": "mini-HDMI",
+        "text": "Una pantalla."
+      },
+      "zero-csi": {
+        "title": "Conector de cámara CSI",
+        "text": "Una cámara por cable plano."
+      },
+      "zero-microsd": {
+        "title": "Ranura microSD",
+        "text": "La tarjeta con el sistema operativo."
+      },
+      "zero-wireless": {
+        "title": "Wi-Fi y Bluetooth",
+        "text": "802.11n de 2,4 GHz y Bluetooth 4.2, bajo un blindaje metálico; la antena está en el PCB."
+      },
+      "zero-led": {
+        "title": "LED de actividad",
+        "text": "Verde: actividad."
+      }
+    },
+    "goInside": "Entra en el chip",
+    "modelNucleo": "Modelo 3D de la NUCLEO-G474RE: el depurador ST-LINK arriba, el STM32G474RE en el centro, los botones USER azul y RESET negro, el LED verde LD2 y los headers Arduino y morpho. Arrastra para girarlo.",
+    "modelGeneric": "Modelo 3D de la {{board}}, dibujado a partir de sus medidas y su lista de pines: la placa, sus pines y el microcontrolador. Arrástralo para girarlo.",
+    "modelFile": "Modelo 3D de la {{board}}, del archivo que trae su kit. Arrástralo para girarlo.",
+    "calibrate": {
+      "title": "Calibrar los puntos (desarrollo)",
+      "hint": "Elige una pieza, haz clic en el modelo donde va su punto y muévelo ahí. Exporta los puntos para board.json (parts[].anchor, mm en el marco de la placa).",
+      "part": "Pieza",
+      "offset": "Separación por la normal (mm)",
+      "use": "Poner {{part}} aquí",
+      "hit": "Impacto (mm)",
+      "normal": "Normal",
+      "node": "Nodo",
+      "none": "Haz clic en el modelo",
+      "views": {
+        "top": "Arriba",
+        "bottom": "Abajo",
+        "side": "Lado",
+        "iso": "Vista inicial"
+      },
+      "export_one": "Exportar {{count}} punto",
+      "export_many": "Exportar {{count}} puntos",
+      "export_other": "Exportar {{count}} puntos",
+      "import": "Importar un archivo",
+      "warnings": {
+        "badFile": "Ese archivo no es de calibración.",
+        "otherBoard": "El archivo se hizo para {{boardId}}.",
+        "modelChanged": "El modelo cambió desde que se hizo el archivo: revisa cada punto.",
+        "missingNode": "{{part}}: el modelo ya no tiene el nodo {{node}}.",
+        "unknownPart": "{{part}} no es una pieza de esta placa.",
+        "noAnchorNode": "{{part}}: el modelo no tiene nodo de anclaje; su punto no está verificado."
+      }
+    }
+  },
+  "map": {
+    "title": "Todos los laboratorios"
+  },
+  "track": {
+    "planned": "previsto",
+    "working": "<b>{{working}}</b>/{{total}}<span> funcionan</span>",
+    "state": ", {{state}}",
+    "loading": "Cargando…"
+  },
+  "gallery": {
+    "title": "Elige tu placa",
+    "intro": "Los laboratorios, el pinout y el modelo 3D siguen a la placa de tu banco. Elige una para ver qué puede hacer."
+  },
+  "overview": {
+    "pitch": "La barra de arriba lleva a cada sección. Laboratorios y Hoja de datos dependen de la placa que elijas; la teoría, PCB y los ajustes son los mismos para todo el curso.",
+    "actions": {
+      "board": "Elegir una placa",
+      "lab": "Empezar el primer lab en la {{board}}",
+      "theory": "Abrir la teoría"
+    },
+    "features": {
+      "title": "Qué hay en cada sección",
+      "labs": {
+        "title": "Laboratorios",
+        "text": "Prácticas guiadas con tu placa: conectas los componentes, lees el código paso a paso y lo pruebas en el simulador del navegador, en un emulador (QEMU, Renode) o en la placa real. Aquí eliges tu placa."
+      },
+      "boards": {
+        "title": "Placas",
+        "text": "Todas las placas compatibles con su pinout, su modelo 3D y sus documentos. También puedes agregar tu propia placa."
+      },
+      "theory": {
+        "title": "Teoría",
+        "text": "Los handbooks del curso (firmware y diseño de PCB) como un libro con índice, enlazados a los laboratorios que practican cada capítulo."
+      },
+      "pcb": {
+        "title": "PCB",
+        "text": "Diseño de placas con KiCad: tutoriales guiados, calculadoras, el proyecto de referencia y la revisión ERC/DRC de tu propio proyecto."
+      },
+      "assistant": {
+        "title": "PhD Radrigan, tu tutor",
+        "text": "Un tutor de IA local que explica el curso, te lleva a la página correcta y nunca te entrega el código."
+      },
+      "help": {
+        "title": "Cómo usar la plataforma",
+        "text": "Guías cortas: elegir una placa, hacer un lab, simulado o emulado, agregar una placa, el lector de teoría."
+      },
+      "chip": {
+        "title": "Hoja de datos",
+        "text": "El microcontrolador de tu placa explicado por dentro: pines y alimentación, periféricos, memoria y modos de energía. Cada dato cita la página del PDF del fabricante."
+      },
+      "settings": {
+        "title": "Ajustes",
+        "text": "Elige el idioma, cuánto detalle quieres en las explicaciones del código, cómo se ve el lector y el tema. Aquí también guardas o cargas tu avance."
+      }
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "board": {
+        "title": "Elige tu placa",
+        "text": "Entra a Laboratorios y elige arriba, en «Placa», la que tienes. Los laboratorios y la hoja de datos se adaptan a ella."
+      },
+      "lab": {
+        "title": "Sigue un lab",
+        "text": "Cablea, lee el código con una guía y marca cada paso."
+      },
+      "run": {
+        "title": "Simula, emula o graba",
+        "text": "Míralo en el simulador, corre el firmware real en un emulador o grábalo en tu placa."
+      },
+      "learn": {
+        "title": "Entiéndelo",
+        "text": "Lee la teoría detrás del lab o pregúntale a PhD Radrigan dónde buscar."
+      }
+    },
+    "continue": {
+      "title": "Sigue donde quedaste",
+      "none": "Aún no empiezas un lab en la {{board}}.",
+      "map": "Todos los labs de la {{board}}"
+    },
+    "credits": {
+      "title": "Créditos",
+      "upstream": "Basado en ESP32 Labs de Abderrehmen Gharsallah (MIT): los labs, la guía y sus simuladores.",
+      "handbooks": "La teoría, los labs y el avatar de PhD Radrigan son del autor del curso.",
+      "tools": "Hecho con herramientas abiertas: KiCad, QEMU (Espressif), Renode, Ollama, PDF.js, KaTeX y three.js."
+    },
+    "hero": {
+      "context": "Tu placa, sus labs y la teoría detrás: cabléala, lee el código, córrelo y sigue el firmware hasta los pines.",
+      "start": "Empezar: {{lesson}}",
+      "continue": "Continuar: {{lesson}}",
+      "inspect": "Explora {{board}} en 3D"
+    },
+    "platform": {
+      "eyebrow": "Plataforma de aprendizaje · sistemas embebidos y PCB",
+      "context": "Un laboratorio completo en tu navegador: practicas con placas reales (ESP32, STM32, Raspberry Pi y Arduino), lees la teoría del curso, diseñas tu PCB en KiCad y le preguntas a un tutor de IA. Todo corre en tu computador o en el servidor de tu curso.",
+      "start": "Ir a los laboratorios",
+      "how": "Cómo funciona",
+      "boards_one": "{{count}} placa compatible: elige la tuya dentro de Laboratorios.",
+      "boards_many": "{{count}} placas compatibles: elige la tuya dentro de Laboratorios.",
+      "boards_other": "{{count}} placas compatibles: elige la tuya dentro de Laboratorios."
+    }
+  },
+  "labsPage": {
+    "title": "Laboratorios",
+    "integration": {
+      "title": "Integración: proyectos con varias placas",
+      "text": "Microcontroladores con uno o más microprocesadores (Raspberry Pi), dos laboratorios guiados y tus proyectos, guardados por incrementos."
+    }
+  }
+}

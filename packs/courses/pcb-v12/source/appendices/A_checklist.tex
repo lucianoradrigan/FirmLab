@@ -1,0 +1,86 @@
+\chapter{Master PCB Design and Release Checklist}
+\chaptermark{APPENDIX A. MASTER PCB DESIGN AND RELEASE CHECKLIST}
+
+\section{Schematic and component data}
+\begin{itemize}[label=$\square$]
+\item Requirements and external interfaces are documented.
+\item Exact orderable part numbers and package codes are defined.
+\item Recommended operating conditions, not absolute maximum ratings, drive the design.
+\item Power pins, exposed pads, reset/boot pins, and unused inputs are handled intentionally.
+\item Footprints are verified against exact package drawings.
+\item ERC has been run; every exception has a recorded reason.
+\end{itemize}
+
+\section{Placement}
+\begin{itemize}[label=$\square$]
+\item Mechanical features and connectors are fixed and accessible.
+\item Functional blocks follow electrical relationships.
+\item Power-conversion loops can be routed compactly.
+\item Decoupling capacitors have a short complete loop.
+\item Sensitive analog circuitry is separated from major switching regions.
+\item Antenna keepouts and module-specific constraints are respected.
+\item Test and rework access is planned.
+\end{itemize}
+
+\section{Routing and reference paths}
+\begin{itemize}[label=$\square$]
+\item High-current paths meet drop and thermal requirements end-to-end.
+\item Critical signals have continuous reference return paths.
+\item Plane splits and voids do not interrupt important return currents.
+\item Layer changes include appropriate return-path transitions.
+\item Differential/controlled-impedance routes use confirmed stackup geometry.
+\item Length matching follows an actual timing/skew budget.
+\item Copper pours have no unintended floating islands or narrow high-impedance necks.
+\end{itemize}
+
+\section{Power and thermal}
+\begin{itemize}[label=$\square$]
+\item Regulator critical loops follow the datasheet/reference layout intent.
+\item Switching-node copper is controlled.
+\item Feedback routing avoids noisy fields and samples the intended point.
+\item Thermal pads/vias match the intended assembly process.
+\item Worst-case dissipation and temperature validation are defined.
+\end{itemize}
+
+\section{Protection and interfaces}
+\begin{itemize}[label=$\square$]
+\item TVS/protection components are physically close to the entry point.
+\item External interface topology and termination are correct.
+\item Pull-ups/bias resistors have been calculated or justified.
+\item Cable/common-mode current paths have been considered for EMC.
+\end{itemize}
+
+\section{Production readiness}
+\begin{itemize}[label=$\square$]
+\item Component tolerances and relevant derating / DC-bias effects have adequate margin.
+\item Critical fabrication tolerances (trace, dielectric, copper, via, registration, impedance) are understood.
+\item The intended assembly process has been considered for spacing, paste, orientation, and component height.
+\item DFM, DFA, and DFT each have explicit review evidence.
+\item Environmental or operating-condition tests required for release are defined.
+\item Any design change after validation has a defined retest scope.
+\end{itemize}
+
+\section{Peer review and traceability}
+\begin{itemize}[label=$\square$]
+\item An independent reviewer has checked footprints, polarities, critical loops, return paths, and mechanical interfaces.
+\item Accepted ERC/DRC/manufacturing exceptions have a recorded engineering reason.
+\item Board revision and identifier are visible on the design and match release documentation.
+\item Rework / bodge-wire / errata items from prototypes are either incorporated or explicitly dispositioned.
+\item The exact source commit/tag used to generate manufacturing outputs is recorded.
+\item Bring-up measurements and acceptance evidence are stored with the released revision.
+\end{itemize}
+
+\section{Manufacturing release}
+\begin{itemize}[label=$\square$]
+\item DRC passes with documented exceptions only.
+\item 3D/mechanical review completed.
+\item Gerbers include intended copper, Edge.Cuts, mask, legend, and paste layers as required.
+\item Drill files generated.
+\item BOM and position/CPL data reviewed.
+\item Exported Gerbers and drill files inspected in GerbView or equivalent.
+\item Schematic, PCB, BOM, outputs, and test plan share one revision baseline.
+\item Release commit/tag recorded in version control.
+\end{itemize}
+
+% Incremental extension: unchanged original content above.
+\input{appendices/A_thermal_checklist_supplement}

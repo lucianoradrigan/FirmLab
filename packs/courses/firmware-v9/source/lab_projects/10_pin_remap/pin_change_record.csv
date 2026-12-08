@@ -1,0 +1,8 @@
+platform,lab,signal,old_pin,new_pin,peripheral,old_channel,new_channel,old_connector,new_connector,mode,ownership_check,config_file,build_status,expected,measured,validation_status
+Raspberry Pi,RPI-21,marker,GPIO17,GPIO22,GPIO,,,11,15,output,,main.py,not_run,50 Hz nominal,,pending
+Raspberry Pi,RPI-22,CS,GPIO8,GPIO7,SPI0,CE0,CE1,24,26,chip select,,main.py,not_run,same ADC code at fixed voltage,,pending
+Raspberry Pi,RPI-23,SDA,GPIO2,GPIO23,I2C,1,verified alternate bus,3,16,open drain,,config.txt and main.py,not_run,same sensor register response,,pending
+ESP32-S3,ESP-21,LED,GPIO5,GPIO7,GPIO,,,,,output,,main.c,not_run,same LED behavior,,pending
+ESP32-S3,ESP-22,analog input,GPIO1,GPIO4,ADC1,CH0,CH3,,,analog,,main.c,not_run,same conditioned voltage within uncertainty,,pending
+STM32G474RE,ST-21,PWM,PA6,PB4,TIM3,CH1,CH1,D12,D5,AF2 push-pull,,.ioc,not_run,1 kHz at same duty,,pending
+STM32G474RE,ST-22,analog input,PA0,PA1,ADC1,IN1,IN2,A0,A1,analog,,.ioc,not_run,same conditioned voltage within uncertainty,,pending

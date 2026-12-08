@@ -1,0 +1,106 @@
+{
+  "title": "PhD Radrigan",
+  "model": "Local model {{model}} · nothing leaves this computer",
+  "close": "Close the assistant",
+  "clear": "New conversation",
+  "mode": {
+    "label": "How it answers",
+    "tutor": "Tutor",
+    "direct": "Direct",
+    "tutorHint": "Tutor: explains with hints and a question, without handing over the solution.",
+    "directHint": "Direct: answers the question straight away."
+  },
+  "question": "Your question",
+  "placeholder": "Why does my UART lose bytes?",
+  "send": "Ask",
+  "stop": "Stop",
+  "context": {
+    "shared": "Also sent: {{list}}",
+    "lesson": "lesson {{lesson}}",
+    "serial": "serial monitor",
+    "build": "compiler errors",
+    "drc": "KiCad report",
+    "board": "Context: {{board}} (you can ask about anything in the course)",
+    "noBoard": "No board context: the answer will not assume your board",
+    "removeBoard": "Send without the board context",
+    "restoreBoard": "Add the board context back"
+  },
+  "status": {
+    "searching": "Searching the course…",
+    "reading": "Reading the sources (the first answer on a CPU can take a minute)…",
+    "stopped": "Stopped.",
+    "queued_one": "PhD Radrigan is answering someone else: you are next.",
+    "queued_other": "PhD Radrigan is answering others: you are number {{count}} in line."
+  },
+  "uncited": "This answer cites no course source: treat it with care and check the handbooks.",
+  "cite": "Source {{n}}: {{title}}",
+  "sources_one": "{{count}} source",
+  "sources_other": "{{count}} sources",
+  "kind": {
+    "theory": "handbook",
+    "lab": "lab code",
+    "help": "platform help",
+    "page": "platform page"
+  },
+  "errors": {
+    "llm_offline": "The local LLM is not answering. Start it with make web-ai.",
+    "no_index": "The assistant has no index yet. Build it with make assistant-index.",
+    "embed_failed": "The embedding model is missing. Run make assistant-models.",
+    "chat_failed": "The model could not answer. Check that it is installed (make assistant-models).",
+    "timeout": "The model took too long. Try a shorter question, or run it on a GPU.",
+    "busy": "The assistant is answering other questions. Try again in a moment.",
+    "interrupted": "The answer was cut off. Ask again.",
+    "failed": "Something went wrong. Ask again."
+  },
+  "setup": {
+    "off": "The assistant runs a language model on this computer (Ollama), so it works without Internet. It is off now.",
+    "partial": "The local LLM is running, but something is missing:",
+    "models": "Download the models once (needs Internet, about 7 GB): {{models}}.",
+    "index": "Build the search index over the handbooks and the lab code.",
+    "run": "Start the guide with the assistant.",
+    "privacy": "Questions, code and logs go only to the model on this computer; the model's network has no route to the Internet."
+  },
+  "welcome": "Hi, I am PhD Radrigan. I answer about everything in the course: both handbooks (firmware and PCB design), the labs of every board and how to use this platform. I explain and point you to the right page; I don’t do your assignments for you.",
+  "startersLabel": "You could ask:",
+  "where": "Where to look",
+  "state": {
+    "idle": "Ready",
+    "thinking": "Thinking…",
+    "talking": "Answering…",
+    "offline": "Not available",
+    "connecting": "Checking whether PhD Radrigan is available…"
+  },
+  "starters": {
+    "labStuck": "My code builds but the lab does not behave as expected. What should I check first?",
+    "labWhy": "Why does this lab do it this way?",
+    "pcbDrc": "How do I read the DRC report of my board?",
+    "pcbTrace": "How wide should a trace that carries 1 A be?",
+    "theorySummary": "What are the key ideas of this chapter?",
+    "boardPins": "Which pins of the {{board}} should I avoid, and why?",
+    "boardLabs": "Which labs can I do with the {{board}}?",
+    "howLab": "How does a lab work on this platform?",
+    "whichBoard": "Which board should I start with?",
+    "addBoard": "How do I add my own board?",
+    "emulated": "What is the difference between simulated and emulated?",
+    "noCode": "Can you write the code for me?",
+    "pcbStackup": "How do I choose a four-layer PCB stackup?",
+    "rpiGpio": "How do I pick GPIO pins on a Raspberry Pi under Linux?",
+    "stm32Pwm": "How do I compute the PWM frequency of an STM32 timer?",
+    "canBus": "Why is the CAN bus differential?"
+  },
+  "unavailable": {
+    "text": "PhD Radrigan runs on a language model on the computer that serves this guide, and this copy of the guide runs without it.",
+    "meanwhile": "The help pages answer the most common questions:",
+    "help": "Platform help",
+    "about": "About PhD Radrigan: what he can and can’t do"
+  },
+  "example": {
+    "label": "Example — adapt it, don't copy it",
+    "explained": "Explained in:"
+  },
+  "device": {
+    "gpu": "on the GPU ({{backend}})",
+    "partial": "partly on the GPU ({{backend}}): slower",
+    "cpu": "on the CPU: answers take a while"
+  }
+}

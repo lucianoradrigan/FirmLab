@@ -1,0 +1,22 @@
+\section{Three evidence-driven failure investigations}\label{sec:diagnostics-worked}
+The following are \emph{teaching cases}. They are deliberately posed as observations and competing hypotheses, not as records from an existing PCB. A robust diagnosis predicts which measurement would distinguish each mechanism.
+
+\subsection{Case A: ADC reading changes when the motor PWM starts}
+\textbf{Observation:} a sensor reads stably with PWM disabled but shifts by several codes when motor switching begins. \textbf{Hypothesis 1:} shared ground copper develops a voltage drop; \textbf{hypothesis 2:} the sensor signal is capacitively coupled to the fast switch node; \textbf{hypothesis 3:} the analog supply/reference experiences ripple. \textbf{Discriminating evidence:} simultaneously capture local ADC reference, input signal, supply and PWM timing with safe ground-referenced or rated differential measurement as applicable. Compare the change in ADC code with measured reference/input displacement. Test one controlled routing or filtering change at a time.
+
+\subsection{Case B: a buck converter rings at each switching edge}
+\textbf{Observation:} an oscilloscope screenshot shows a strong high-frequency oscillation. \textbf{Hypothesis 1:} long probe return creates measurement artifacts; \textbf{hypothesis 2:} input-loop parasitic inductance resonates with capacitance; \textbf{hypothesis 3:} PCB and package inductance at the SW transition changes a real resonance. \textbf{Discriminating evidence:} first prove probe reference safety (Section~\ref{sec:scope-earth-safety}), then compare waveform at identical points with an appropriate short/low-inductance probing method and, if available, a qualified differential measurement. Examine input capacitor placement, switching-loop geometry and voltage/current operating condition before considering a snubber. A snubber that masks a poor loop layout does not fix the root cause.
+
+\subsection{Case C: 400-kHz I\texorpdfstring{$^2$}{2}C fails only with a long cable}
+\textbf{Observation:} the bus decodes reliably on a short bench connection but has missing ACK events with a long sensor cable. \textbf{Hypothesis 1:} increased line capacitance violates rise-time limits; \textbf{hypothesis 2:} excessive ringing/crosstalk creates threshold crossings; \textbf{hypothesis 3:} voltage levels or pull-up domains differ. \textbf{Discriminating evidence:} measure the actual 30--70\% rise time and logic-low level at the remote device, estimate cable-plus-device capacitance, and compare the admissible $R_p$ interval from Eqs.~\ref{eq:i2c-rise}--\ref{eq:i2c-pull-min}. A protocol analyzer cannot independently prove analog margin.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.2\textwidth} X X}
+\toprule
+Case & Minimum deliverable & What earns full credit\\\midrule
+ADC / PWM & Hypotheses + correlated analog and code data & Identifies actual return/reference or coupling mechanism\\
+Buck ringing & Safe method + waveforms + loop sketch & Separates probe artifact from genuine electrical response\\
+I\textsuperscript{2}C cable & Calculated $R_p$ window + rise time + decode & Connects capacitance and driver limits to observed failure\\\bottomrule
+\end{tabularx}
+\caption{Suggested evaluation rubric: mechanisms and measured evidence matter more than DRC screenshots.}
+\end{table}

@@ -1,0 +1,393 @@
+{
+  "hero": {
+    "kicker": "Microcontrollers · PCB design · Theory",
+    "motto": {
+      "wire": "Wire",
+      "flash": "Flash",
+      "watch": "Watch",
+      "read": "Read the code"
+    }
+  },
+  "hud": {
+    "title": "Labs working",
+    "strip": "Every lab, by theme",
+    "works": "on the board",
+    "done": "done by you",
+    "built": "ready to try"
+  },
+  "continue": {
+    "resumed": "Pick up where you left off",
+    "start": "Start here",
+    "continue": "Continue the lab",
+    "open": "Open the lab",
+    "code": "Read its code"
+  },
+  "kit": {
+    "title": "What's on your bench?",
+    "intro": "Tick the parts you have, or search for them: the labs you can build light up, and the ones a single part away show what to add.",
+    "basics": "Every lab: the board and a USB-C data cable",
+    "search": {
+      "label": "Search the parts",
+      "placeholder": "Search a part: screen, RC522, mic…",
+      "none": "No part matches “{{query}}”."
+    },
+    "all": "I have them all",
+    "clear": "Clear",
+    "parts": "Parts you might have",
+    "usedIn_one": "used in {{count}} lab",
+    "usedIn_other": "used in {{count}} labs",
+    "readout": "<b>{{ready}}</b><small>/{{total}}</small><span>labs you can build now</span>",
+    "ready_one": "Ready to build: {{count}} lab",
+    "ready_other": "Ready to build: {{count}} labs",
+    "near_one": "One part away: {{count}} lab",
+    "near_other": "One part away: {{count}} labs",
+    "fewer": "Show fewer",
+    "add": "add {{part}}",
+    "far_one": "{{count}} more lab needs two parts or more.",
+    "far_other": "{{count}} more labs need two parts or more.",
+    "items": {
+      "led": "LED + 220–330 Ω resistor",
+      "tft": "1.9″ ST7789 screen",
+      "button": "Push button",
+      "rc522": "RC522 card reader",
+      "tags": "MIFARE card and key fob",
+      "wifi": "2.4 GHz Wi-Fi network",
+      "phone": "Smartphone (Bluetooth)",
+      "ky037": "KY-037 analog microphone",
+      "inmp441": "INMP441 I²S microphone",
+      "amp": "MAX98357A amp + speaker",
+      "keyboard": "Bluetooth keyboard or mouse",
+      "pot": "10 kΩ potentiometer",
+      "mcp3008": "MCP3008 SPI ADC",
+      "uart": "3.3 V USB-UART adapter"
+    }
+  },
+  "board": {
+    "title": "Meet the board",
+    "intro": "Six parts you will use lab after lab. Drag the board to turn it; pick a part to light it up and see which labs use it.",
+    "introParts_one": "{{count}} part you will use lab after lab. Drag the board to turn it; pick a part to light it up and see which labs use it.",
+    "introParts_other": "{{count}} parts you will use lab after lab. Drag the board to turn it; pick a part to light it up and see which labs use it.",
+    "model": "3D model of the ESP32-S3 DevKitC-1: the module with its antenna, two USB-C ports, BOOT and RST buttons, the RGB LED and two rows of header pins. Drag to turn it.",
+    "fallback": "Every part is described in the cards.",
+    "usedIn": "Used in ",
+    "more_one": "+{{count}} lab",
+    "more_other": "+{{count}} labs",
+    "parts": {
+      "usb": {
+        "title": "USB-C ports",
+        "text": "COM flashes the board and carries the serial monitor. USB is the S3's own port."
+      },
+      "buttons": {
+        "title": "BOOT and RST",
+        "text": "RST restarts your program. BOOT is GPIO 0: a free push button once the board runs."
+      },
+      "rgb": {
+        "title": "RGB LED",
+        "text": "One WS2812 on GPIO 48: 16 million colours from a single data pin."
+      },
+      "module": {
+        "title": "ESP32-S3 module",
+        "text": "Two 240 MHz cores, 16 MB flash and 8 MB PSRAM under the metal can."
+      },
+      "antenna": {
+        "title": "PCB antenna",
+        "text": "Wi-Fi 4 and Bluetooth 5 leave from this copper zigzag: keep it clear of metal."
+      },
+      "headers": {
+        "title": "Pin headers",
+        "text": "44 pins: 3V3, 5V, GND and the GPIO you wire screens, readers and mics to."
+      },
+      "stlink": {
+        "title": "ST-LINK/V3E",
+        "text": "Flashes and debugs the STM32 over USB, and carries the virtual COM port (LPUART1)."
+      },
+      "user-button": {
+        "title": "B1 USER button",
+        "text": "The blue button, on PC13. B2, the black one, resets the chip."
+      },
+      "user-led": {
+        "title": "LED LD2",
+        "text": "The green user LED, driven from PA5 (Arduino D13)."
+      },
+      "mcu": {
+        "title": "STM32G474RE",
+        "text": "Cortex-M4F at 170 MHz, 512 KB flash, 128 KB SRAM, advanced timers, ADCs, DACs and FDCAN."
+      },
+      "arduino": {
+        "title": "Arduino Uno V3 headers",
+        "text": "CN5, CN6, CN8 and CN9: shields plug in here. The ST morpho rows outside reach every pin."
+      },
+      "bcm2712": {
+        "title": "BCM2712 + RP1",
+        "text": "Quad-core Cortex-A76 running Linux; the RP1 chip drives the 40-pin header's GPIO, SPI, I2C and UART."
+      },
+      "rp3a0": {
+        "title": "RP3A0",
+        "text": "Quad-core Cortex-A53 with 512 MB of RAM in one package, running Linux."
+      },
+      "gpio40": {
+        "title": "40-pin header",
+        "text": "3.3 V GPIO with I2C1, SPI0 and UART on fixed pins. Not 5 V tolerant; pins 27/28 are reserved for HAT identification."
+      },
+      "pi5-power": {
+        "title": "USB-C power",
+        "text": "5 V input; a 5 A class supply is recommended for full load and USB peripherals."
+      },
+      "zero-power": {
+        "title": "Micro-USB power",
+        "text": "Separate micro-USB power input; the other micro-USB port is for data (OTG)."
+      },
+      "usb-b": {
+        "title": "USB-B and ATmega16U2",
+        "text": "Power, upload and the serial monitor: the 16U2 turns USB into the ATmega328P's USART0 on D0/D1."
+      },
+      "dc-jack": {
+        "title": "DC jack",
+        "text": "7–12 V in; the on-board regulator makes the 5 V. VIN on the power header is the same input."
+      },
+      "atmega328p": {
+        "title": "ATmega328P",
+        "text": "The board's microcontroller: 8-bit AVR at 16 MHz, 32 KB flash, 2 KB SRAM, 1 KB EEPROM, in a socket."
+      },
+      "atmega16u2": {
+        "title": "ATmega16U2",
+        "text": "A second AVR, programmed as a USB-serial bridge: you never write code for it."
+      },
+      "led-l": {
+        "title": "LED L",
+        "text": "The yellow LED on D13 (PB5), through a buffer. TX and RX blink with serial traffic."
+      },
+      "reset-button": {
+        "title": "RESET",
+        "text": "Restarts the ATmega328P; the bootloader waits a moment for a new program."
+      },
+      "shield-headers": {
+        "title": "Digital headers",
+        "text": "D0–D13, plus SDA, SCL, AREF and GND. D3, D5, D6, D9, D10 and D11 do PWM."
+      },
+      "power-header": {
+        "title": "Power and analog headers",
+        "text": "IOREF, RESET, 3V3, 5V, GND, VIN, and the analog inputs A0–A5."
+      },
+      "icsp": {
+        "title": "ICSP header",
+        "text": "Programs the ATmega328P directly over SPI, without the bootloader."
+      },
+      "pi5-ram": {
+        "title": "LPDDR4X RAM",
+        "text": "The board's memory, next to the BCM2712: 1 to 16 GB depending on the model."
+      },
+      "pi5-usb": {
+        "title": "USB ports",
+        "text": "Two USB 3.0 and two USB 2.0 Type-A ports, driven by the RP1."
+      },
+      "pi5-ethernet": {
+        "title": "Gigabit Ethernet",
+        "text": "Wired network, also driven by the RP1; PoE+ through the 4-pin header with a HAT."
+      },
+      "pi5-hdmi": {
+        "title": "2× micro-HDMI",
+        "text": "Two 4K displays at once."
+      },
+      "pi5-pcie": {
+        "title": "PCIe connector",
+        "text": "A PCIe 2.0 ×1 lane on a flat cable, for an NVMe SSD or other HATs."
+      },
+      "pi5-mipi": {
+        "title": "2× MIPI camera/display",
+        "text": "Two 4-lane connectors, each a camera or a display."
+      },
+      "pi5-fan": {
+        "title": "Fan connector",
+        "text": "4-pin PWM fan header for the Active Cooler."
+      },
+      "pi5-rtc": {
+        "title": "RTC battery",
+        "text": "Keeps the real-time clock running while the board is off."
+      },
+      "pi5-uart": {
+        "title": "Debug UART",
+        "text": "A 3-pin JST connector for the serial console, separate from the 40-pin header."
+      },
+      "pi5-button": {
+        "title": "Power button",
+        "text": "Turns the board on and off (a clean shutdown)."
+      },
+      "pi5-leds": {
+        "title": "Status LEDs",
+        "text": "Red: power. Green: activity (the microSD card)."
+      },
+      "pi5-wireless": {
+        "title": "Wi-Fi and Bluetooth",
+        "text": "Dual-band 802.11ac and Bluetooth 5.0, under a metal shield."
+      },
+      "pi5-microsd": {
+        "title": "microSD slot",
+        "text": "Underneath: the card with the operating system."
+      },
+      "zero-usb": {
+        "title": "USB data port",
+        "text": "Micro-USB OTG: a keyboard, a USB gadget, a hub."
+      },
+      "zero-hdmi": {
+        "title": "mini-HDMI",
+        "text": "One display."
+      },
+      "zero-csi": {
+        "title": "CSI camera connector",
+        "text": "A camera on a flat cable."
+      },
+      "zero-microsd": {
+        "title": "microSD slot",
+        "text": "The card with the operating system."
+      },
+      "zero-wireless": {
+        "title": "Wi-Fi and Bluetooth",
+        "text": "2.4 GHz 802.11n and Bluetooth 4.2, under a metal shield; the antenna is on the PCB."
+      },
+      "zero-led": {
+        "title": "Activity LED",
+        "text": "Green: activity."
+      }
+    },
+    "goInside": "Go inside the chip",
+    "modelNucleo": "3D model of the NUCLEO-G474RE: the ST-LINK debugger on top, the STM32G474RE in the middle, the blue USER and black RESET buttons, the green LED LD2, and the Arduino and morpho headers. Drag to turn it.",
+    "modelGeneric": "3D model of the {{board}}, drawn from its size and pin list: the board, its header pins and the microcontroller. Drag to turn it.",
+    "modelFile": "3D model of the {{board}}, from the file its kit provides. Drag to turn it.",
+    "calibrate": {
+      "title": "Calibrate the callouts (development)",
+      "hint": "Pick a part, click the model where its point belongs, then move the point there. Export the points for board.json (parts[].anchor, mm in the board frame).",
+      "part": "Part",
+      "offset": "Offset along the normal (mm)",
+      "use": "Put {{part}} here",
+      "hit": "Hit (mm)",
+      "normal": "Normal",
+      "node": "Node",
+      "none": "Click the model",
+      "views": {
+        "top": "Top",
+        "bottom": "Bottom",
+        "side": "Side",
+        "iso": "Opening view"
+      },
+      "export_one": "Export {{count}} point",
+      "export_other": "Export {{count}} points",
+      "import": "Import a file",
+      "warnings": {
+        "badFile": "That file is not a calibration file.",
+        "otherBoard": "The file was made for {{boardId}}.",
+        "modelChanged": "The model changed since the file was made: check every point.",
+        "missingNode": "{{part}}: the model has no node {{node}} any more.",
+        "unknownPart": "{{part}} is not a part of this board.",
+        "noAnchorNode": "{{part}}: the model has no anchor node; its point is not verified."
+      }
+    }
+  },
+  "map": {
+    "title": "All labs"
+  },
+  "track": {
+    "planned": "planned",
+    "working": "<b>{{working}}</b>/{{total}}<span> working</span>",
+    "state": ", {{state}}",
+    "loading": "Loading…"
+  },
+  "gallery": {
+    "title": "Choose your board",
+    "intro": "The labs, the pinout and the 3D model follow the board on your bench. Pick one to see what it can do."
+  },
+  "overview": {
+    "pitch": "The bar at the top takes you to each section. Labs and Datasheet follow the board you pick; the theory, PCB and settings are the same for the whole course.",
+    "actions": {
+      "board": "Choose a board",
+      "lab": "Start the first lab on the {{board}}",
+      "theory": "Open the theory"
+    },
+    "features": {
+      "title": "What each section is for",
+      "labs": {
+        "title": "Labs",
+        "text": "Guided practice on your board: wire the parts, read the code step by step and try it in the browser simulator, an emulator (QEMU, Renode) or the real board. This is where you pick your board."
+      },
+      "boards": {
+        "title": "Boards",
+        "text": "Every supported board with its pinout, 3D model and documents. You can also add your own board."
+      },
+      "theory": {
+        "title": "Theory",
+        "text": "The course handbooks (firmware and PCB design) as a book with a table of contents, linked to the labs that practise each chapter."
+      },
+      "pcb": {
+        "title": "PCB",
+        "text": "Board design with KiCad: guided tutorials, calculators, the reference project and ERC/DRC checks of your own project."
+      },
+      "assistant": {
+        "title": "PhD Radrigan, your tutor",
+        "text": "A local AI tutor that explains the course, points you to the right page and never hands you the code."
+      },
+      "help": {
+        "title": "How to use the platform",
+        "text": "Short guides: choosing a board, running a lab, simulated or emulated, adding a board, the theory reader."
+      },
+      "chip": {
+        "title": "Datasheet",
+        "text": "Your board's microcontroller explained from the inside: pins and power, peripherals, memory and power modes. Every fact cites its page of the manufacturer's PDF."
+      },
+      "settings": {
+        "title": "Settings",
+        "text": "Choose the language, how much detail the code explanations give, how the reader looks and the theme. Save or load your progress here too."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "board": {
+        "title": "Pick your board",
+        "text": "Open Labs and pick the one you have under “Board” at the top. The labs and the datasheet follow it."
+      },
+      "lab": {
+        "title": "Follow a lab",
+        "text": "Wire it, read the code with a guide, tick each step."
+      },
+      "run": {
+        "title": "Simulate, emulate or flash",
+        "text": "Watch it in the simulator, run the real firmware in an emulator, or flash your own board."
+      },
+      "learn": {
+        "title": "Understand it",
+        "text": "Read the theory behind the lab, or ask PhD Radrigan where to look."
+      }
+    },
+    "continue": {
+      "title": "Continue where you left off",
+      "none": "No lab started yet on the {{board}}.",
+      "map": "All the labs for the {{board}}"
+    },
+    "credits": {
+      "title": "Credits",
+      "upstream": "Based on ESP32 Labs by Abderrehmen Gharsallah (MIT): the labs, the guide and its simulators.",
+      "handbooks": "Theory, labs and the PhD Radrigan avatar by the course author.",
+      "tools": "Built with open tools: KiCad, QEMU (Espressif), Renode, Ollama, PDF.js, KaTeX and three.js."
+    },
+    "hero": {
+      "context": "Your board, its labs and the theory behind them: wire it, read the code, run it, and follow the firmware to the pins.",
+      "start": "Start: {{lesson}}",
+      "continue": "Continue: {{lesson}}",
+      "inspect": "Explore the {{board}} in 3D"
+    },
+    "platform": {
+      "eyebrow": "Learning platform · embedded systems and PCB",
+      "context": "A complete lab in your browser: practise with real boards (ESP32, STM32, Raspberry Pi and Arduino), read the course theory, design your PCB in KiCad and ask an AI tutor. Everything runs on your computer or on your course's server.",
+      "start": "Go to the labs",
+      "how": "How it works",
+      "boards_one": "{{count}} supported board: pick yours in Labs.",
+      "boards_other": "{{count}} supported boards: pick yours in Labs."
+    }
+  },
+  "labsPage": {
+    "title": "Labs",
+    "integration": {
+      "title": "Integration: multi-board projects",
+      "text": "Microcontrollers with one or more microprocessors (Raspberry Pi), two guided labs and your own projects, saved by increments."
+    }
+  }
+}

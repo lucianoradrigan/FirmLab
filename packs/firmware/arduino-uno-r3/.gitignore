@@ -1,0 +1,3 @@
+# El lab que se compila (make uno lo copia de labs/; el runner usa su propia copia).
+/.pio/
+/src/

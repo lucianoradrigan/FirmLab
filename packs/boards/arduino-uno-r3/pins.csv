@@ -1,0 +1,39 @@
+header,position,row,col,label,mcu_pin,type,voltage,notes
+POWER,1,,,NC,,nc,,
+POWER,2,,,IOREF,,power,5,I/O reference: the board's logic level
+POWER,3,,,RESET,,reset,5,resets the ATmega328P (active low)
+POWER,4,,,3V3,,power,3.3,"from the on-board 3.3 V regulator, 50 mA"
+POWER,5,,,5V,,power,5,
+POWER,6,,,GND,,gnd,,
+POWER,7,,,GND,,gnd,,
+POWER,8,,,VIN,,power,,"input from the DC jack, 7–12 V"
+ANALOG,1,,,A0,PC0,io,5,
+ANALOG,2,,,A1,PC1,io,5,
+ANALOG,3,,,A2,PC2,io,5,
+ANALOG,4,,,A3,PC3,io,5,
+ANALOG,5,,,A4,PC4,io,5,SDA (TWI)
+ANALOG,6,,,A5,PC5,io,5,SCL (TWI)
+DIGITAL8,1,,,SCL,PC5,io,5,same pin as A5
+DIGITAL8,2,,,SDA,PC4,io,5,same pin as A4
+DIGITAL8,3,,,AREF,,power,,ADC reference input
+DIGITAL8,4,,,GND,,gnd,,
+DIGITAL8,5,,,D13,PB5,io,5,LED L; SPI SCK
+DIGITAL8,6,,,D12,PB4,io,5,SPI MISO
+DIGITAL8,7,,,D11,PB3,io,5,PWM (OC2A); SPI MOSI
+DIGITAL8,8,,,D10,PB2,io,5,PWM (OC1B); SPI SS
+DIGITAL8,9,,,D9,PB1,io,5,PWM (OC1A)
+DIGITAL8,10,,,D8,PB0,io,5,
+DIGITAL0,1,,,D7,PD7,io,5,
+DIGITAL0,2,,,D6,PD6,io,5,PWM (OC0A)
+DIGITAL0,3,,,D5,PD5,io,5,PWM (OC0B)
+DIGITAL0,4,,,D4,PD4,io,5,
+DIGITAL0,5,,,D3,PD3,io,5,PWM (OC2B); INT1
+DIGITAL0,6,,,D2,PD2,io,5,INT0
+DIGITAL0,7,,,D1,PD1,io,5,TX: USART0 to the ATmega16U2
+DIGITAL0,8,,,D0,PD0,io,5,RX: USART0 from the ATmega16U2
+ICSP,1,1,1,MISO,PB4,io,5,ATmega328P programming header
+ICSP,2,2,1,5V,,power,5,ATmega328P programming header
+ICSP,3,1,2,SCK,PB5,io,5,ATmega328P programming header
+ICSP,4,2,2,MOSI,PB3,io,5,ATmega328P programming header
+ICSP,5,1,3,RESET,,reset,5,ATmega328P programming header
+ICSP,6,2,3,GND,,gnd,,ATmega328P programming header

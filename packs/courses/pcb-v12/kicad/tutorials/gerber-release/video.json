@@ -1,0 +1,21 @@
+{
+  "tutorial": "guided-kicad-mini-tutorial-verified-gerber-drill-and-assembly",
+  "label": "10.18",
+  "scenes": [
+    { "state": "01-release", "view": "drc", "seconds": 6,
+      "en": "A verified release of the course's reference shield. First, zones refilled and DRC with schematic parity: no unjustified violations left.",
+      "es": "Una entrega verificada del escudo de referencia del curso. Primero, zonas rellenadas y DRC con paridad con el esquemático: sin violaciones injustificadas." },
+    { "state": "01-release", "view": "3d", "seconds": 6,
+      "en": "View → 3D Viewer: check connectors, polarity and collisions, and that the Edge.Cuts outline is closed.",
+      "es": "Ver → Visor 3D: revisa conectores, polaridad y colisiones, y que el contorno Edge.Cuts esté cerrado." },
+    { "state": "01-release", "view": "top", "seconds": 5,
+      "en": "File → Plot, Gerber format. The top side: F.Cu copper, solder mask, silkscreen and the outline.",
+      "es": "Archivo → Trazar, formato Gerber. La cara superior: cobre F.Cu, máscara de soldadura, serigrafía y el contorno." },
+    { "state": "01-release", "view": "bottom", "seconds": 5,
+      "en": "The bottom side, mirrored as seen from below: B.Cu with the 3V3 bus and the ground pour.",
+      "es": "La cara inferior, en espejo como se ve desde abajo: B.Cu con el bus de 3V3 y el plano de masa." },
+    { "state": "01-release", "view": "files", "seconds": 7,
+      "en": "Plot, then Generate Drill Files. The release folder as KiCad wrote it: every Gerber and drill file, with its size. Open them in GerbView before you send them.",
+      "es": "Trazar y luego Generar archivos de taladro. La carpeta de entrega tal como la escribió KiCad: cada Gerber y archivo de taladro, con su tamaño. Ábrelos en GerbView antes de enviarlos." }
+  ]
+}

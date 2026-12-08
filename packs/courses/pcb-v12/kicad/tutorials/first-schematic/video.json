@@ -1,0 +1,24 @@
+{
+  "tutorial": "guided-kicad-mini-tutorial-a-hierarchical-sensor-node-schematic",
+  "label": "2.15",
+  "scenes": [
+    { "state": "01-headers", "view": "sch", "seconds": 6,
+      "en": "A first schematic in KiCad 10, shown on the course's reference shield: one sheet. The tutorial then splits a sensor node into hierarchical sheets.",
+      "es": "Un primer esquemático en KiCad 10, mostrado sobre el escudo de referencia del curso: una sola hoja. El tutorial luego divide un nodo sensor en hojas jerárquicas." },
+    { "state": "01-headers", "view": "sch", "seconds": 5,
+      "en": "Start from the interface: the two DevKitC headers, each pin named as the board pack lists it. Power and ground get power symbols.",
+      "es": "Empieza por la interfaz: los dos conectores de la DevKitC, cada pin con el nombre que da el pack de la placa. Alimentación y masa llevan símbolos de potencia." },
+    { "state": "02-led", "view": "sch", "seconds": 5,
+      "en": "Press A to place symbols: the LED and its 470 Ω resistor on GPIO5. The highlight marks what this step added.",
+      "es": "Pulsa A para colocar símbolos: el LED y su resistencia de 470 Ω en GPIO5. El resaltado marca lo que agregó este paso." },
+    { "state": "03-button", "view": "sch", "seconds": 5,
+      "en": "The push button on GPIO4, with a 10 kΩ pull-up to 3V3: the line reads high until the button pulls it to ground.",
+      "es": "El pulsador en GPIO4, con un pull-up de 10 kΩ a 3V3: la línea lee alto hasta que el botón la lleva a masa." },
+    { "state": "04-i2c", "view": "sch", "seconds": 6,
+      "en": "The Qwiic I2C connector on GPIO8/GPIO9, its 2.2 kΩ pull-ups and a 100 nF decoupling capacitor. Every net now has a name.",
+      "es": "El conector I2C Qwiic en GPIO8/GPIO9, sus pull-ups de 2,2 kΩ y un condensador de desacoplo de 100 nF. Ahora cada red tiene nombre." },
+    { "state": "04-i2c", "view": "erc", "seconds": 6,
+      "en": "Inspect → Electrical Rules Checker. KiCad's own ERC report on this schematic: read every error and warning instead of hiding them.",
+      "es": "Inspeccionar → Comprobador de reglas eléctricas. El informe ERC de KiCad sobre este esquemático: lee cada error y advertencia en vez de ocultarlos." }
+  ]
+}

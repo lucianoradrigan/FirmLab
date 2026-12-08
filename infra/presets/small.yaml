@@ -1,0 +1,16 @@
+# Preset small (Etapa 12.6): a CPU-only VM of about 4 vCPU and 8 GB. Compiling, emulation and the
+# KiCad check; PhD Radrigan is off (its model needs 16 GB on CPU; see docs/servidor.md for capacity).
+# Use: DEPLOY_PRESET=small in .env.deploy (make deploy-up adds -f infra/presets/small.yaml).
+services:
+  api:
+    cpus: 1
+    mem_limit: 3g
+  runner:
+    cpus: 0.5
+    mem_limit: 512m
+    environment:
+      RUNNER_BUILD_SLOTS: 1
+      RUNNER_BUILD_QUEUE: 8
+      RUNNER_BUILD_CPUS: "2"
+      RUNNER_EMULATOR_SLOTS: 2
+      RUNNER_EMULATOR_CPUS: "1"

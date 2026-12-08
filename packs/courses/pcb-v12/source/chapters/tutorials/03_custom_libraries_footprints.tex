@@ -1,0 +1,30 @@
+\section{Guided KiCad mini-tutorial: portable libraries and a custom QFN footprint}\label{sec:tut-custom-footprint}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Build a \emph{project-local} symbol/footprint library for a selected IC with a QFN package and exposed pad. The end result is not just a symbol drawing: it is a verified electrical-to-physical pin map, a land pattern with dimension evidence, and a portable project that can be opened on another computer.
+\KiCadPrereq{Use an actual, orderable QFN IC with a manufacturer mechanical drawing, land-pattern recommendation and pin table. This tutorial deliberately does not invent universal pad dimensions for all QFN devices. Record the part number, package suffix, and datasheet revision before drawing.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In \textbf{Schematic Editor}, launch \textbf{Tools $\rightarrow$ Symbol Editor}, then choose \textbf{File $\rightarrow$ New Library}. Name it \texttt{Node\_Custom.kicad\_sym}; select the \textbf{Project} library table, not the global table.
+\item Choose \textbf{File $\rightarrow$ New Symbol}, give it the real manufacturer part name, and define reference prefix (normally \texttt{U}). Draw its outline and add pins with the datasheet's \emph{exact} pin numbers, names, types, and electrical functions; exposed-pad pins must not be forgotten.
+\item Save the symbol to the project library. In \textbf{Preferences $\rightarrow$ Manage Symbol Libraries}, check the \textbf{Project Specific Libraries} tab and verify a portable \texttt{\$\{KIPRJMOD\}}-relative library path.
+\item In \textbf{PCB Editor}, select \textbf{Tools $\rightarrow$ Footprint Editor}, then \textbf{File $\rightarrow$ New Library}. Create \texttt{Node\_Custom.pretty} in the project and add it to its \textbf{Project} footprint table.
+\item Choose \textbf{File $\rightarrow$ New Footprint}. Draw the QFN pads using the \textbf{Add Pad} tool; select one pad and press \texttt{E} to set its number, geometry, position, layers and solder-mask/paste behavior. Duplicate and position pads according to the recommended land pattern, not by eye.
+\item Add the exposed pad at its documented coordinate/size. Define the correct \texttt{F.CrtYd} courtyard, \texttt{F.Fab} body, pin-1 marker on \texttt{F.SilkS} where assembly allows, and a reasonable footprint anchor. Check courtyard and silk-to-mask clearances against your assembler's rules.
+\item If the datasheet specifies thermal-via-in-pad, stencil windowing, or solder-void targets, record that as an assembly requirement; do not improvise open via-in-pad structures without fabricator/assembler approval.
+\item Save the footprint, return to the schematic, open the symbol properties (\texttt{E}) and assign \texttt{Node\_Custom:<PartName>} as its footprint. Cross-check each symbol pin number against the physical pad and manufacturer pinout.
+\item Run ERC, synchronize the board with \texttt{F8}, and use \textbf{Inspect $\rightarrow$ Compare Footprint with Library} to compare a placed footprint with its library source. If the library changes, use \textbf{Tools $\rightarrow$ Update Footprints from Library} deliberately; existing board copies do not update automatically.
+\item Zip and reopen a copy of the project in a new folder. Verify that \texttt{sym-lib-table}, \texttt{fp-lib-table}, \texttt{Node\_Custom.kicad\_sym}, and \texttt{Node\_Custom.pretty} are included and resolve without an absolute path to your original machine.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{custom_qfn_footprint}{Footprint Editor: QFN land pattern}{Show pad numbers, exposed pad, F.Fab, F.CrtYd and pin-1 orientation.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/custom\_qfn\_footprint.png}. The screenshot should permit a reviewer to inspect the pad numbering, exposed pad and mechanical layers.}\label{fig:tut-qfn-footprint}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{custom_library_tables}{Project-specific footprint and symbol libraries}{Show both project library tables and relative paths.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/custom\_library\_tables.png}. Capture project-specific library entries and confirm the design is relocatable.}\label{fig:tut-qfn-libraries}
+\end{figure}
+\subsection*{3. Physical reason and common mistakes}
+A symbol/footprint mismatch is not a drawing defect but a wiring defect that will be manufactured in copper. A missing or rotated pin-1 reference can short supplies, while an incorrectly sized exposed pad can cause solder voiding or electrical isolation failure. A \texttt{.pretty} library is a directory of \texttt{.kicad\_mod} files; both library tables must travel with the project.
+\begin{commonmistake}Copying a similarly named QFN from another manufacturer, assuming its dimensions are interchangeable, or editing the board's footprint instance without updating the library source. Dimensioned mechanical drawings and package-specific assembly notes override tutorial illustrations.\end{commonmistake}
+\KiCadEvidence{Manufacturer dimensional drawing (with revision), a pin-to-pad verification table, symbol and footprint source files, ERC/DRC screenshots and proof that a relocated project resolves its local libraries.}

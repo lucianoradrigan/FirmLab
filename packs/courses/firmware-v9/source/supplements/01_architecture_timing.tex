@@ -1,0 +1,63 @@
+\section{From Peripheral Demos to an Engineering-Grade Firmware Architecture}
+\label{sec:fw_architecture}
+
+The preceding chapters introduce ESP-IDF peripherals individually. A deployed embedded system, however, must coordinate sensing, processing, communication, persistent data and failures over long periods. This section turns those demonstrations into a small, testable architecture. Unless otherwise stated, the examples assume an ESP32-S3 running a fixed ESP-IDF 5.5.x release; the course should record its exact patch version, board variant and component revisions.
+
+\subsection{What actually happens between a sensor and an application result?}
+A typical industrial sensor node has at least six stages: (1) signal conditioning and physical conversion; (2) peripheral acquisition; (3) timestamping and validation; (4) filtering or feature extraction; (5) transport and/or storage; and (6) diagnosis. The path has two separate dimensions: \emph{data flow} (which values move) and \emph{control flow} (who owns each resource, responds to errors, and decides when to retry).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex, node distance=5mm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=lightblue,minimum width=23mm,minimum height=11mm] (a) {Sensor};
+\node[draw,rounded corners,fill=lightblue,right=of a,minimum width=23mm,minimum height=11mm] (b) {I2C / ADC};
+\node[draw,rounded corners,fill=lightgreen,right=of b,minimum width=23mm,minimum height=11mm] (c) {Timestamp};
+\node[draw,rounded corners,fill=lightgreen,right=of c,minimum width=23mm,minimum height=11mm] (d) {Filter};
+\node[draw,rounded corners,fill=lightblue,right=of d,minimum width=23mm,minimum height=11mm] (e) {Queue};
+\node[draw,rounded corners,fill=lightblue,below=12mm of e,minimum width=23mm,minimum height=11mm] (f) {MQTT / SD};
+\node[draw,rounded corners,fill=lightred,below=12mm of c,minimum width=45mm,minimum height=11mm] (g) {Diagnostics and recovery};
+\draw[->,thick] (a)--(b); \draw[->,thick] (b)--(c); \draw[->,thick] (c)--(d); \draw[->,thick] (d)--(e); \draw[->,thick] (e)--(f);
+\draw[->,dashed] (b.south)--(g.north west); \draw[->,dashed] (e.south west)--(g.north east);
+\end{tikzpicture}
+\caption{Separation between physical acquisition, deterministic processing, buffered transport and error handling. Arrows are logical data dependencies, not fixed CPU-core assignments.}
+\label{fig:fw-pipeline}
+\end{figure}
+
+\begin{infobox}{Design invariant}
+A sensor acquisition should have a defined outcome even if the network is unavailable: keep a bounded queue, count dropped samples, record timestamps and choose whether to store, drop or retry. An unbounded queue or an endless blocking call is not a reliability policy.
+\end{infobox}
+
+\subsection{Layered software and explicit ownership}
+Separate the application into \texttt{board} (GPIO, buses and electrical pin mapping), \texttt{drivers} (transactions and peripheral handles), \texttt{services} (sampling, logging and communication) and \texttt{application} (state machine and configuration). Give one task or one synchronized service authority over a bus and document the boundary. Do not allow unrelated tasks to reconfigure the same ADC unit or I2C bus concurrently.
+
+\begin{table}[H]\centering\small\caption{Practical interfaces and their invariants.}\begin{tabularx}{\textwidth}{p{0.19\textwidth} X X}\toprule
+Layer & Responsibility & Contract to test \\\midrule
+Board & GPIO assignments, power rails, peripheral instances & Pin conflict check and revision ID \\
+Driver & Initialize, transfer, recover, deinitialize & Every transfer has explicit status and timeout \\
+Service & Acquire, filter, publish, persist & Bounded latency and memory ownership \\
+Application & Modes, degraded behavior, diagnostics & Deterministic transition on timeout or low supply \\\bottomrule\end{tabularx}\end{table}
+
+\subsection{Timing calculations: period, deadline, jitter and utilization}
+For a sampled process with frequency $f_s$, the nominal period is $T_s=1/f_s$. A 50~Hz accelerometer stream therefore has $T_s=20$~ms. The \emph{execution time} $C$ is the CPU time actually used; the \emph{response time} $R$ includes interference, scheduling and blocking. Meeting a sampling deadline requires $R\leq D$, not simply $C<D$. Measure jitter using the signed difference $J_k=(t_k-t_{k-1})-T_s$.
+
+For an illustrative \emph{single-core, fully preemptible} task set with no blocking, a first estimate is $U=\sum_i C_i/T_i$. If acquisition requires $C_1=1$~ms every 20~ms and filtering requires $C_2=3$~ms every 40~ms, then $U=0.05+0.075=0.125$, or 12.5\% of one core. This figure is not a schedulability proof: Wi-Fi, ISRs, critical sections, cache behavior and mutexes affect actual response time. On a dual-core SoC, scheduling and affinity must be considered explicitly rather than simply treating the processor as a single 480~MHz core.
+
+\begin{labbox}{Mini-tutorial: measure rather than guess}
+\begin{enumerate}
+\item Configure a periodic 20~ms task using \texttt{vTaskDelayUntil()} and a monotonic microsecond clock; do not use \texttt{vTaskDelay(20)} when phase and drift are being evaluated.
+\item Collect 1,000 timestamps in a buffer without printing inside the sampling loop; export timestamps afterward.
+\item Calculate minimum, maximum, mean, 99th-percentile interval and $\max|J_k|$. State whether the application meets its \emph{measured} interval tolerance.
+\item Repeat with Wi-Fi traffic and a second CPU-intensive task. Compare not just mean timing, but its worst-case tail.
+\end{enumerate}
+\end{labbox}
+
+\subsection{Interrupt latency, queues and DMA}
+Interrupt handling has a trigger-to-service latency plus ISR execution time. Defer logging and device transactions to normal task context. A FIFO queue makes producer/consumer rates observable; a queue with capacity $N$ must specify an overflow policy. At a producer rate of 100 samples/s and a disconnected network for 10~s, at least 1,000 sample slots would be needed to retain everything in RAM, ignoring metadata. If memory cannot support that, use controlled downsampling, file persistence or explicit loss accounting.
+
+DMA transfers data without requiring the CPU to handle every byte, but do not confuse DMA completion with application processing completion. Buffers may require alignment, DMA-capable memory and controlled lifetime. Never reuse a buffer while a peripheral still owns it. Check the selected ESP-IDF driver's API and cache constraints before combining DMA with external PSRAM.
+
+\subsection{State machines and degraded behavior}
+Define application states \texttt{BOOT}, \texttt{INITIALIZE}, \texttt{ACQUIRE}, \texttt{OFFLINE}, \texttt{RECOVER} and \texttt{FAULT}. Transitions should be caused by specific events (sensor response, link up, queue overflow, timeout or low voltage) rather than implicit delays. A transient network failure should not necessarily stop sensing; a failed sensor configuration should not silently produce plausible-looking data.
+
+\begin{warningbox}{Avoid a deceptive success path}
+A successful compilation does not demonstrate correct sampling, sensor wiring, physical signal integrity, adequate timing, secure transport or fault recovery. Define a separate acceptance test for each of these claims.
+\end{warningbox}

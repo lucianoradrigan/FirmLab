@@ -1,0 +1,145 @@
+// STM32G474RE (NUCLEO-G474RE) para Renode. Renode no trae el G474: se compone con modelos de
+// familias con el mismo IP. Direcciones: RM0440. Alcanza para la HAL de ST generada por CubeMX
+// (relojes por PLL, SysTick, GPIO, USART2 con interrupciones) y, desde la Etapa 11.3, EXTI, el PWM
+// de TIM2/3/4, ADC1 (con DMA1 y DMAMUX) e I2C1 con un BME280 virtual.
+// Pendiente: DAC, FDCAN, LPUART1.
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m4f"
+    nvic: nvic
+
+// SysTick a la frecuencia del núcleo tras SystemClock_Config (170 MHz): HAL_Delay en ms reales.
+nvic: IRQControllers.NVIC @ sysbus 0xE000E000
+    systickFrequency: 170000000
+    -> cpu@0
+
+flash: Memory.MappedMemory @ sysbus 0x08000000
+    size: 0x80000
+
+// SRAM1 (80 KB) + SRAM2 (16 KB) + CCM SRAM (32 KB): en el G474 la CCM también aparece en
+// 0x20018000, contigua, y el linker de CubeMX pone la pila al final de los 128 KB.
+sram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x20000
+
+// RCC: guarda lo que se escribe y responde las banderas de "listo" que espera la HAL:
+// HSIRDY/HSERDY/PLLRDY siguen a HSION/HSEON/PLLON y SWS sigue a SW (CFGR).
+rcc: Python.PythonPeripheral @ sysbus 0x40021000
+    size: 0x400
+    initable: true
+    script: '''
+if request.IsInit:
+    regs = {0x00: 0x00000500, 0x08: 0x00000005}
+elif request.IsWrite:
+    regs[request.Offset] = request.Value
+elif request.IsRead:
+    value = regs.get(request.Offset, 0)
+    if request.Offset == 0x00:
+        value &= ~((1 << 10) | (1 << 17) | (1 << 25))
+        if value & (1 << 8):
+            value |= 1 << 10
+        if value & (1 << 16):
+            value |= 1 << 17
+        if value & (1 << 24):
+            value |= 1 << 25
+    elif request.Offset == 0x08:
+        value = (value & ~0xC) | ((value & 0x3) << 2)
+    elif request.Offset == 0x90:
+        value |= (value & 1) << 1
+    elif request.Offset == 0x94:
+        value |= (value & 1) << 1
+    request.Value = value
+'''
+
+// PWR y la interfaz de la flash: la HAL escribe y relee (VOS, latencia); SR2.VOSF lee 0.
+pwr: Memory.MappedMemory @ sysbus 0x40007000
+    size: 0x400
+
+flashCtrl: Memory.MappedMemory @ sysbus 0x40022000
+    size: 0x400
+
+// USART2 (PA2/PA3), IRQ 38. El USART del G4 es el mismo IP que el del F7/G0.
+usart2: UART.STM32F7_USART @ sysbus 0x40004400
+    frequency: 170000000
+    IRQ -> nvic@38
+
+// EXTI (Etapa 11.3): las líneas 0–15 del G4 son el IP del F4, con las mismas IRQ (EXTI0…4 → 6…10,
+// EXTI9_5 → 23, EXTI15_10 → 40). Como en el F4 de Renode, cada puerto va directo a sus líneas:
+// la selección de puerto de SYSCFG (EXTICR) no se modela; SYSCFG es memoria para la HAL.
+exti: IRQControllers.STM32F4_EXTI @ sysbus 0x40010400
+    numberOfOutputLines: 24
+    [0-4] -> nvic@[6-10]
+    [5-9] -> nvicInput23@[0-4]
+    [10-15] -> nvicInput40@[0-5]
+
+nvicInput23: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 5
+    -> nvic@23
+
+nvicInput40: Miscellaneous.CombinedInput @ none
+    numberOfInputs: 6
+    -> nvic@40
+
+syscfg: Memory.MappedMemory @ sysbus 0x40010000
+    size: 0x400
+
+gpioPortA: GPIOPort.STM32_GPIOPort @ sysbus <0x48000000, +0x400>
+    modeResetValue: 0xABFFFFFF
+    pullUpPullDownResetValue: 0x64000000
+    numberOfAFs: 16
+
+gpioPortB: GPIOPort.STM32_GPIOPort @ sysbus <0x48000400, +0x400>
+    modeResetValue: 0xFFFFFEBF
+    pullUpPullDownResetValue: 0x00000100
+    numberOfAFs: 16
+    [0-15] -> exti@[0-15]
+
+gpioPortC: GPIOPort.STM32_GPIOPort @ sysbus <0x48000800, +0x400>
+    modeResetValue: 0xFFFFFFFF
+    numberOfAFs: 16
+    [0-15] -> exti@[0-15]
+
+// DMA1/DMA2 y DMAMUX en las mismas direcciones que en el L5 (el mismo IP).
+dma1: DMA.STM32LDMA @ sysbus 0x40020000
+    [0-6] -> nvic@[11-17]
+
+dma2: DMA.STM32LDMA @ sysbus 0x40020400
+    [0-4] -> nvic@[56-60]
+    [5-6] -> nvic@[97-98]
+
+dmamux: Miscellaneous.STM32_DMAMUX @ sysbus 0x40020800
+    numberOfInputRequestChannels: 116
+    numberOfOutputRequestChannels: 16
+    numberOfRequestGeneratorChannels: 4
+    [0-7] -> dma1@[0-7]
+    [8-15] -> dma2@[0-7]
+
+// ADC1 (y ADC2, con su bloque común en +0x300): el ADC del G4 es el mismo IP que el del L5.
+// Petición de DMA del ADC1 en el DMAMUX: 5 (RM0440, tabla 91).
+adc12: Analog.STM32L5_ADC @ sysbus 0x50000000
+    referenceVoltage: 3.3
+    externalEventFrequency: 1000
+    dmaChannel: 5
+    dmaPeripheral: dmamux
+    IRQ -> nvic@18
+
+// I2C1 (PB8/PB9): el I²C del G4 es el del F7. En el bus, un BME280 virtual en 0x76.
+i2c1: I2C.STM32F7_I2C @ sysbus 0x40005400
+    EventInterrupt -> nvic@31
+    ErrorInterrupt -> nvic@32
+
+bme280: I2C.BME280 @ i2c1 0x76
+
+// LD2 (verde) en PA5: el puente informa sus cambios.
+ld2: Miscellaneous.LED @ gpioPortA 5
+
+gpioPortA:
+    5 -> ld2@0
+    [0-4, 6-15] -> exti@[0-4, 6-15]
+
+// Botón azul B1 en PC13 (activo en alto en la Nucleo-64).
+b1: Miscellaneous.Button @ gpioPortC 13
+    -> gpioPortC@13
+
+// TIM2/TIM3/TIM4 (Etapa 11.3) no están aquí: son un PythonPeripheral (pwm_timer.py) y Renode solo
+// encuentra su archivo por ruta absoluta, que cambia de un equipo a otro. Los agrega el puente con
+// timers_description() (bridge.py), con la ruta de este directorio.

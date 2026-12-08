@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "short": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "short",
+        "variant",
+        "family"
+      ],
+      "additionalProperties": false
+    },
+    "type": {
+      "default": "devboard",
+      "type": "string",
+      "enum": [
+        "devboard",
+        "custom"
+      ]
+    },
+    "dimensions": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "src",
+        "license"
+      ],
+      "additionalProperties": false
+    },
+    "tracks": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "intro",
+          "display",
+          "wifi",
+          "rfid",
+          "sensors",
+          "ble",
+          "sound",
+          "stm32",
+          "idf",
+          "rpi",
+          "arduino"
+        ]
+      }
+    },
+    "mcu": {
+      "type": "string"
+    },
+    "headers": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "L",
+              "R"
+            ]
+          },
+          "pins": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "pins"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pinLabels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "pinClasses": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gnd": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "power",
+        "gnd",
+        "avoid"
+      ],
+      "additionalProperties": false
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "icon": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "uses": {
+            "type": "object",
+            "properties": {
+              "tracks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "intro",
+                    "display",
+                    "wifi",
+                    "rfid",
+                    "sensors",
+                    "ble",
+                    "sound",
+                    "stm32",
+                    "idf",
+                    "rpi",
+                    "arduino"
+                  ]
+                }
+              },
+              "pins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lessons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "firmware": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "string",
+                    "const": "main"
+                  }
+                ]
+              },
+              "usb": {
+                "type": "boolean"
+              },
+              "boot": {
+                "type": "boolean"
+              },
+              "anyPinExcept": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "anchor": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "id",
+          "icon",
+          "side",
+          "uses"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "model3d": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "frame": {
+              "type": "string",
+              "enum": [
+                "board",
+                "fit"
+              ]
+            },
+            "fallback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "src"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "procedural": {
+              "type": "string",
+              "enum": [
+                "esp32-devkitc",
+                "nucleo-64",
+                "generic-board"
+              ]
+            }
+          },
+          "required": [
+            "procedural"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "datasheets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license": {
+            "type": "string"
+          },
+          "refDocs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "license"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "properties": {
+        "behavioral": {
+          "type": "boolean"
+        },
+        "emulator": {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "peripherals": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "partial",
+                  "blocks",
+                  "missing"
+                ]
+              }
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "engine",
+            "peripherals"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "behavioral"
+      ],
+      "additionalProperties": false
+    },
+    "toolchains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "firmware": {
+      "type": "object",
+      "properties": {
+        "pack": {
+          "type": "string"
+        },
+        "platformioBoard": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pack"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "vendor",
+    "display",
+    "tracks",
+    "mcu",
+    "headers",
+    "pinLabels",
+    "pinClasses",
+    "parts",
+    "model3d",
+    "datasheets",
+    "simulation",
+    "toolchains"
+  ],
+  "additionalProperties": false
+}

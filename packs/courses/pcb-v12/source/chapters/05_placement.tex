@@ -1,0 +1,48 @@
+\chapter{Placement and Functional Partitioning}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Organize a board by electrical function, place parts in a deliberate priority order, minimize critical loop area, preserve mechanical access, and review placement before detailed routing begins.
+\end{learningoutcomes}
+
+\section{Placement drives routing quality}
+\handbookfigure[0.75\textwidth]{assets/fig5_1_placement.png}{A realistic placement comparison. The useful lesson is not visual neatness by itself, but shorter critical paths, clearer functional zoning, and easier return-current management.}
+Placement is an electrical decision disguised as a packaging problem. Long or crossing airwires are symptoms, but the deeper issue is whether components that exchange large, fast, or sensitive currents are physically arranged to make those paths short and predictable.
+
+\section{A practical placement sequence}
+\begin{enumerate}
+\item Fix board outline, mounting holes, keepouts, connectors, displays, antennas, and other mechanical constraints.
+\item Place major ICs and position-constrained modules.
+\item Place power-conversion components so critical loops can be compact.
+\item Place decoupling and local support components.
+\item Group sensitive analog circuitry away from strong switching fields and high-current paths.
+\item Establish corridors for critical buses and differential pairs.
+\item Reserve probe/test access.
+\item Fill remaining space with noncritical passives.
+\end{enumerate}
+
+\section{Decoupling is a loop problem}
+\begin{center}
+\begin{tikzpicture}[>=Latex]
+\node[draw=HBblue!55,fill=HBlightblue,rounded corners=1mm,minimum width=28mm,minimum height=12mm] (cap) {100 nF};
+\node[draw=HBnavy,fill=HBnavy!8,rounded corners=1mm,minimum width=31mm,minimum height=15mm,right=33mm of cap] (ic) {IC power pin};
+\draw[->,thick,HBred,bend left=18] (cap.north east) to node[above,font=\scriptsize]{high-frequency current} (ic.north west);
+\draw[->,thick,HBgreen,bend left=18] (ic.south west) to node[below,font=\scriptsize]{return} (cap.south east);
+\node[below=10mm of $(cap)!0.5!(ic)$,align=center,font=\small] {Short geometry $\Rightarrow$ low connection inductance\\$|Z_L|=2\pi fL$; at 100 MHz, 5 nH $\approx 3.1\ \Omega$};
+\end{tikzpicture}
+\end{center}
+\begin{engineeringrule}
+Visual proximity is not enough. Evaluate the entire path from plane or source to capacitor to IC pin and back through the reference connection.
+\end{engineeringrule}
+
+\section{Review placement before routing}
+Highlight only the critical nets. If their paths are long, cross functional boundaries, or require detours around component clusters, move parts now. Routing is cheaper to redo when almost no routing exists.
+\begin{checkdesign}
+Can each connector be plugged in? Are polarity/orientation marks visible? Are hot components separated from heat-sensitive parts? Is there room for rework? Can an oscilloscope probe reach the important nodes? Are antennas and mechanical keepouts respected?
+\end{checkdesign}
+\input{chapters/05_thermal_placement_supplement}
+\begin{takeaway}
+PCB design starts before routing. Placement, power, ground, heat, and manufacturability should constrain the board before traces are drawn. Routing should implement a good placement; it should not be used to repair a poor one.
+\end{takeaway}
+
+% Incremental extension: unchanged original content above.
+

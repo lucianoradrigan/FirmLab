@@ -1,0 +1,22 @@
+{
+  "interactiveLogin": false,
+  "tokenCallbacks": [
+    {
+      "issuerId": "default",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "grant_type",
+          "match": "*",
+          "claims": {
+            "sub": "alumno-prueba",
+            "email": "alumno@universidad.test",
+            "email_verified": true,
+            "name": "Alumno de prueba",
+            "aud": ["embedded-ia"]
+          }
+        }
+      ]
+    }
+  ]
+}

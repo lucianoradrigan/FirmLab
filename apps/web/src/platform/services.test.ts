@@ -1,0 +1,71 @@
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  apiBase,
+  courseServer,
+  loadLocalConfig,
+  normalizeServer,
+  serviceOrigin,
+  serviceUrl,
+  setCourseServer,
+} from "./services";
+
+const config = (body: unknown, status = 200): typeof fetch =>
+  () => Promise.resolve(new Response(JSON.stringify(body), { status }));
+
+afterEach(async () => {
+  setCourseServer("");
+  await loadLocalConfig(config({}, 404));
+});
+
+describe("course server", () => {
+  it("accepts https servers and this computer, nothing else", () => {
+    expect(normalizeServer(" https://embedded.example.edu/ ")).toBe("https://embedded.example.edu");
+    expect(normalizeServer("https://uni.example.edu/embedded//")).toBe("https://uni.example.edu/embedded");
+    expect(normalizeServer("http://localhost:8080")).toBe("http://localhost:8080");
+    expect(normalizeServer("http://embedded.example.edu")).toBeNull();
+    expect(normalizeServer("https://embedded.example.edu/?next=x")).toBeNull();
+    expect(normalizeServer("https://user:pw@embedded.example.edu")).toBeNull();
+    expect(normalizeServer("javascript:alert(1)")).toBeNull();
+    expect(normalizeServer("embedded.example.edu")).toBeNull();
+    expect(normalizeServer("")).toBeNull();
+  });
+
+  it("uses the guide's own services by default", () => {
+    expect(courseServer()).toBeNull();
+    expect(serviceUrl("/runner/health")).toBe("/api/runner/health");
+  });
+
+  it("takes the launcher's server, and the reader's choice over it", async () => {
+    await loadLocalConfig(config({ server: "https://launcher.example.edu" }));
+    expect(apiBase()).toBe("https://launcher.example.edu/api");
+
+    expect(setCourseServer("https://typed.example.edu")).toBe(true);
+    expect(serviceUrl("/assistant/chat")).toBe("https://typed.example.edu/api/assistant/chat");
+
+    expect(setCourseServer("")).toBe(true);
+    expect(courseServer()).toBe("https://launcher.example.edu");
+  });
+
+  it("keeps the last good choice when an address is invalid", () => {
+    expect(setCourseServer("https://typed.example.edu")).toBe(true);
+    expect(setCourseServer("http://insecure.example.edu")).toBe(false);
+    expect(courseServer()).toBe("https://typed.example.edu");
+  });
+
+  it("ignores a missing, malformed or insecure local-config.json", async () => {
+    await loadLocalConfig(() => Promise.reject(new TypeError("offline")));
+    expect(courseServer()).toBeNull();
+    await loadLocalConfig(config({ server: 42 }));
+    expect(courseServer()).toBeNull();
+    await loadLocalConfig(config({ server: "http://insecure.example.edu" }));
+    expect(courseServer()).toBeNull();
+  });
+
+  it("says where a missing service would come from", () => {
+    expect(serviceOrigin("localhost")).toBe("laptop");
+    expect(serviceOrigin("127.0.0.1")).toBe("laptop");
+    expect(serviceOrigin("embedded.example.edu")).toBe("hosted");
+    setCourseServer("https://embedded.example.edu");
+    expect(serviceOrigin("localhost")).toBe("course-server");
+  });
+});

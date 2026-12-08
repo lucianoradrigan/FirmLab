@@ -1,0 +1,184 @@
+
+\chapter{Pre-Fabrication Review: Fifteen Physical Failure Modes}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Perform a complete pre-fabrication review by testing the physical implementation against fifteen recurring failure mechanisms: placement, decoupling, current capacity, return paths, ground strategy, copper pours, vias, switching loops, analog coupling, signal integrity, protection, thermal design, manufacturing, test access, and release discipline.
+\end{learningoutcomes}
+
+A schematic proves intended connectivity; it does not prove that the physical implementation will preserve the intended electrical behavior. This chapter turns recurring PCB mistakes into a structured release review. The goal is not to memorize prohibitions. For every item, identify the physical mechanism, inspect the actual geometry, and require evidence before release.
+
+\section{1. Functional architecture before detailed placement}
+\textbf{Failure mechanism.} When parts are placed only to reduce ratsnest length or fill board area, electrical priorities become accidental. High-current loops grow, sensitive circuits are trapped beside noisy blocks, and decoupling parts may be forced away from the pins they serve.
+
+\textbf{Review.} Mark the board into functional zones before judging individual traces. Confirm mechanical features/connectors first, then major ICs, power conversion, local decoupling/support, sensitive analog circuitry, critical buses, test access, and remaining passives.
+
+\textbf{Evidence before release.} A reviewer should be able to identify the functional blocks and explain why each block is located where it is without relying on aesthetic arguments.
+
+\section{2. Decoupling as a complete current loop}
+A capacitor value can be correct while the mounted capacitor is ineffective at high frequency. The connection from capacitor to IC power pin and back through the reference path adds inductance. As an intuition check,
+\[
+|Z_L|=2\pi fL,
+\]
+so 5 nH is already about 3.1~$\Omega$ at 100 MHz.
+
+\textbf{Review.} Inspect the entire local loop: power pin, capacitor pad, trace or plane connection, ground connection, vias, and reference plane. ``Close'' in XY distance is not enough if the current must take a long via/plane detour.
+
+\textbf{Evidence before release.} Show the loop geometry and identify where rail disturbance will be measured during bring-up.
+
+\section{3. High-current paths sized end-to-end}
+A wide trace does not solve a current-capacity problem if the current still passes through a narrow neck, one small via, an undersized connector pin, or a weak terminal. Resistance and heating apply to the entire path.
+
+For example, a first-order copper calculation for a 50 mm long, 0.25 mm wide, 35 $\mu$m trace is approximately 0.096~$\Omega$ at room temperature; at 3 A that is about 0.86 W before temperature rise changes the resistance.
+
+\textbf{Review.} Trace the current from source to load and back. Include connectors, vias, plane necks, switches, shunts, fuses, and return paths.
+
+\textbf{Evidence before release.} Define voltage-drop and temperature-rise acceptance criteria and where they will be measured.
+
+\section{4. High-speed return path continuity}
+A fast signal and its return current are one electromagnetic loop. If the signal crosses a reference-plane gap, the return current must detour, increasing loop area, inductance, emissions, and coupling.
+
+\textbf{Review.} Follow every critical trace over its reference plane. At every layer transition, identify how the return current changes reference. When both references are ground, a nearby stitching via is a common way to provide a short transition.
+
+\textbf{Evidence before release.} For each high-speed interface, annotate the reference layer along the route and mark every reference transition.
+
+\section{5. Ground strategy based on current flow, not labels}
+Splitting ``analog ground'' and ``digital ground'' does not automatically isolate currents. A narrow bridge between regions can create shared impedance, and a signal crossing a split can force its return current through a long unintended route.
+
+\textbf{Review.} For ordinary mixed-signal boards, start from a continuous reference plane and use physical zoning. Use intentional splits only when there is a specific electrical requirement or component/manufacturer guidance.
+
+\textbf{Evidence before release.} Draw at least the major supply and return-current paths. If a split exists, state what problem it solves and which signals are allowed to cross it.
+
+\section{6. Copper pours with a defined electrical purpose}
+Copper that fills empty board area is not automatically useful. A floating island can couple capacitively; a ground island connected by one thin neck can be poor at high frequency; copper under a high-impedance node can add unwanted capacitance; copper under an antenna can violate the module's field assumptions.
+
+\textbf{Review.} Assign each zone a purpose: return/reference, current carrying, heat spreading, shielding, chassis connection, or another explicit function. Remove or manage islands and narrow necks.
+
+\textbf{Evidence before release.} Inspect the filled-zone result, not only the zone outline, and check antenna/module keepouts after refill.
+
+\section{7. Vias used deliberately}
+Vias add resistance, inductance, capacitance, manufacturing cost, and sometimes a resonant stub. The right question is not ``fewer vias is always better'' but whether each via serves the current, return, thermal, or routing function that justified it.
+
+\textbf{Review.} Keep decoupling connections direct, provide nearby return stitching for critical layer changes, size via arrays as part of high-current/thermal paths, and inspect unused stubs on demanding high-speed structures.
+
+\textbf{Evidence before release.} Identify the most heavily loaded via array and one high-speed layer transition; explain the current/field path in each.
+
+\section{8. Switching-regulator hot loops kept physically small}
+A switching regulator can use the correct schematic and still ring or radiate because parasitic loop inductance and switching-node capacitance form a resonant structure. The high-$di/dt$ input loop is especially important.
+
+\textbf{Review.} Trace the input-capacitor loop through both forward and return paths. Keep switch-node copper no larger than needed for current/thermal requirements. Route feedback away from the switching node and sample the intended point.
+
+\textbf{Evidence before release.} Annotate the hot loop, switch node, output-current path, feedback path, and heat-flow path before approving placement.
+
+\section{9. Sensitive analog paths separated from aggressors}
+Noise can couple capacitively from changing voltage, inductively from changing current, conductively through shared supply/return impedance, or by radiation. High-impedance and low-amplitude analog nodes are particularly vulnerable.
+
+\textbf{Review.} Keep the analog front end close to its sensor/ADC, keep high-impedance nodes short, and separate them from switch nodes, inductors, motor/PWM paths, and fast clocks. Check shared return impedance as carefully as physical distance.
+
+\textbf{Evidence before release.} Identify the three strongest expected aggressors and the most sensitive victim node; explain the coupling path you are preventing.
+
+\section{10. Controlled impedance and timing only where physics requires it}
+At sufficiently fast edges or long propagation delays, a PCB trace behaves as a transmission line. An impedance discontinuity reflects part of the traveling wave:
+\[
+\Gamma=\frac{Z_L-Z_0}{Z_L+Z_0}.
+\]
+A 50~$\Omega$ line terminated in 100~$\Omega$ gives $\Gamma\approx 1/3$.
+
+\textbf{Review.} Use the actual interface impedance, termination, and skew requirements. Do not add serpentine routing only for symmetry. Confirm the stackup used to calculate controlled impedance.
+
+\textbf{Evidence before release.} For each controlled interface, record target impedance, reference layer, stackup revision, and the timing/skew requirement that justified any length matching.
+
+\section{11. Protection placed on the transient-current path}
+A TVS can be present in the schematic and ineffective in layout if the transient must travel past the protected IC or through a long inductive return before reaching the clamp.
+
+\textbf{Review.} Follow the current from the external connector to the protection element and to its intended return/chassis reference. Keep that path short and direct while respecting the product's grounding/safety architecture.
+
+\textbf{Evidence before release.} Annotate the transient path at every externally exposed connector and identify the system-level test that will validate it.
+
+\section{12. Thermal design follows the heat path}
+A component can remain inside electrical ratings while exceeding junction temperature because the PCB cannot remove heat fast enough. For a simple sanity check,
+\[
+T_J\approx T_A+P\theta_{JA}.
+\]
+At 1.2 W, 45 $^\circ$C/W, and 50 $^\circ$C ambient, the illustrative estimate is about 104 $^\circ$C.
+
+\textbf{Review.} Check exposed pads, copper spreading area, thermal vias, airflow assumptions, and the location of temperature-sensitive analog circuitry relative to hot components.
+
+\textbf{Evidence before release.} Define worst-case load/ambient conditions and the temperature measurement locations for validation.
+
+\section{13. Manufacturing and assembly constraints reviewed explicitly}
+DRC encodes only the rules that were configured. It does not automatically prove solderability, pick-and-place access, inspection access, paste performance, panelization compatibility, or component availability.
+
+\textbf{Review.} Verify footprints against exact package drawings, inspect solder-mask and paste layers, check copper-to-edge/hole constraints, confirm the real stackup, and review the intended assembly process.
+
+\textbf{Evidence before release.} Complete separate DFM and DFA checks and inspect the exported fabrication/assembly data, not only the PCB editor view.
+
+\section{14. Test points and debug access planned before the board arrives}
+Without test access, diagnosing a rail, reset, clock, or communication fault may require wires soldered to fine-pitch pins, increasing time and the chance of creating new faults.
+
+\textbf{Review.} Reserve access to critical rails/ground, reset/boot, programming/debug, key buses, and fault signals. Consider whether production test uses handheld probes or a fixture and which side must remain accessible.
+
+\textbf{Evidence before release.} Show the bring-up run sheet and point to the physical pad/header used for every required measurement.
+
+\section{15. Final review includes the actual release outputs}
+The last failure mode is assuming that a finished layout is already a verified layout. Automated checks cannot judge every current loop, noise-coupling path, thermal path, or release-data mismatch.
+
+\textbf{Review.} Review the board by subsystem and physical mechanism, involve an independent reviewer where practical, inspect the actual exported manufacturing and assembly files, and establish one release baseline for schematic, PCB, BOM, fabrication data, assembly data, and test plan.
+
+\textbf{Evidence before release.} Record reviewer, source revision/tag, exported archive checksum or filename/version, outstanding deviations, and retest requirements.
+
+\section{How the fifteen failure modes interact}
+The categories above are coupled. A placement choice changes routing, return paths, thermal behavior, test access, and manufacturability at the same time. Debugging therefore works best when symptoms are connected to physical mechanisms and discriminating measurements.
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} p{0.36\textwidth} X}
+\toprule
+Symptom & Plausible physical causes & Useful evidence \\
+\midrule
+MCU resets during load change & supply impedance, shared return disturbance, regulator transient response & rail waveform at MCU pins; reset-pin waveform; load-current timing \\
+ADC changes with PWM & capacitive/inductive coupling, shared impedance, inadequate input/reference filtering & ADC input/reference waveform correlated with PWM timing \\
+Intermittent high-speed link & reflections, return discontinuity, crosstalk, connector/launch issue & clock/data waveform, eye/TDR/VNA evidence as appropriate \\
+Radiated emissions & large current loop, switch-node field, cable common-mode current & near-field scan, cable current, emissions measurement \\
+Localized hot spot & narrow neck, via/connector bottleneck, poor heat spreading & thermal image and voltage drop across the suspected path \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\section{Fifteen-question release gate}
+Use this compact gate after the detailed review above. Each ``yes'' should point to evidence, not only to confidence.
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.47\textwidth} X}
+\toprule
+Release question & Evidence to point to \\
+\midrule
+1. Are functional blocks placed by electrical priority? & zoning / placement review \\
+2. Does every critical IC have a short decoupling loop? & power-pin loop geometry \\
+3. Is every high-current path sized end-to-end? & drop/thermal calculation + path review \\
+4. Does each fast signal have a continuous return path? & reference-layer annotation \\
+5. Is the ground strategy justified by current flow? & return-current sketch / manufacturer guidance \\
+6. Does every copper pour have a defined purpose? & filled-zone inspection \\
+7. Are vias justified for signal, return, current, or thermal function? & via-transition / via-array review \\
+8. Are regulator hot loops and switch-node copper controlled? & annotated power-converter layout \\
+9. Are sensitive analog nodes protected from major aggressors? & aggressor/victim map \\
+10. Do impedance and length rules come from real interface requirements? & stackup + interface specification \\
+11. Are protection components on the real transient path? & connector-to-clamp current-path sketch \\
+12. Is heat flow validated for worst-case operation? & thermal path + test condition \\
+13. Have DFM and DFA been reviewed separately from DRC? & manufacturing / assembly review record \\
+14. Can critical functions be measured and isolated? & test-point / bring-up plan \\
+15. Were the actual Gerber/BOM/CPL outputs independently reviewed? & release record + source tag \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{checkdesign}
+Do not accept ``yes, probably.'' For a student release, the evidence can be a marked-up PCB screenshot, calculation, datasheet page, stackup, exported-file inspection, or measurement plan. The important habit is that the answer is reviewable by someone other than the designer.
+\end{checkdesign}
+
+\begin{engineeringrule}
+Use this chapter as a release review, not as a blame list. For each risk: identify the physical mechanism, show the geometry, define the evidence, and record the decision.
+\end{engineeringrule}
+
+\smallsource{Source basis: \emph{PCB Design Engineering Guide}, Part VIII, ``Fifteen Layout Mistakes That Undermine a Correct Schematic,'' rewritten and expanded into a pre-fabrication review workflow for this handbook.}

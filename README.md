@@ -1,0 +1,88 @@
+# Embedded IA
+
+*Embedded systems & PCB design lab* · Laboratorio de sistemas embebidos y diseño de PCB.
+
+Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un asistente con LLM local. La interfaz abre en inglés y se usa entera en español (menú de idioma).
+
+Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre, el subtítulo y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
+
+> Estado: etapas 0–12 completadas (la GPU del asistente, pendiente de instalar en el equipo de referencia; versión 0.12.0 sin publicar). Galería de placas con la ESP32‑S3 DevKitC‑1, la NUCLEO‑G474RE (labs ST‑21, ST‑22, ST‑25 y ST‑26 emulados), el Arduino Uno R3 (cinco labs emulados en el navegador) y las Raspberry Pi 5 y Zero 2 W y alta de placas nuevas sin código desde `#/boards/new` ([kit de placa](docs/board-kit.md)), con compilación y emulación real (QEMU y Renode), la teoría de los dos handbooks en `#/theory`, KiCad en `#/pcb`, el asistente con citas y el despliegue universitario. Ver [`PLAN.md`](PLAN.md).
+
+## Para alumnos y docentes
+
+- **Instalarla en tu computador** (Windows, macOS o Linux; Lite sin Docker): [docs/install-students.md](docs/install-students.md) · [en español](docs/instalar-alumnos.md).
+- **Montar el servidor del curso** y dimensionarlo: [docs/despliegue.md](docs/despliegue.md) y [docs/servidor.md](docs/servidor.md).
+- Cambios por versión: [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.es.md](CHANGELOG.es.md).
+
+Lo que sigue es para quien desarrolla la plataforma.
+
+## Requisitos
+- Linux x86_64 (verificado), o Windows con WSL2, macOS o Linux arm64 (sin verificar: [portabilidad](docs/portabilidad.md)). `make doctor` dice qué tiene el equipo y qué falta.
+- Docker con el plugin `compose` (`docker compose version`).
+- `make`.
+- Unos 7 GB de disco para las dependencias descargadas (`.cache/`), más unos 5 GB de la imagen de KiCad 10 para el API.
+
+## Puesta en marcha
+
+```sh
+make bootstrap        # una vez, con Internet: imágenes, dependencias y toolchains (~3 min)
+make web              # guía en http://localhost:5180 y API de KiCad en 127.0.0.1:8000
+```
+
+Después de `make bootstrap` todo funciona **sin Internet**.
+
+| Comando | Qué hace |
+|---|---|
+| `make doctor` | qué tiene este equipo, qué va a funcionar y qué falta, y el `LLM_BACKEND` que usará el asistente |
+| `make check` | typecheck + lint + tests de la web |
+| `make build` | build estático de la web en `apps/web/dist` |
+| `make fw LAB=02-led` | compila un lab de `upstream/esp-labs` |
+| `make host-tests` | tests C++ de los labs, sin placa |
+| `make spike-qemu LAB=02-led` | ejecuta un lab compilado en QEMU ESP32‑S3 |
+| `make spike-renode` | ejecuta el firmware de prueba del STM32G474 en Renode |
+| `make runner` | solo el runner (compila el código del alumno y lo emula en QEMU/Renode) en 127.0.0.1:8001; `make web` también lo levanta |
+| `make runner-test` | tests del runner; con `RUNNER_DOCKER_TESTS=1` compila y emula de verdad |
+| `make stm32 LAB=ST-26` | compila un lab ST‑2x del handbook con la HAL de ST para la NUCLEO‑G474RE |
+| `make uno LAB=UNO-01` / `make uno-fixtures` | compila un lab del Arduino Uno / regenera los `.hex` con que se prueba el emulador del navegador |
+| `make web-ai` | como `make web`, más el asistente del curso (LLM local en Ollama, sin Internet) ([guía](docs/asistente.md)); en GPU con `LLM_BACKEND=nvidia\|amd\|vulkan\|native` (se detecta solo) |
+| `make assistant-models` / `make assistant-index` | baja los modelos del asistente (una vez) / arma su índice sobre los handbooks y el código de los labs |
+| `make assistant-eval` | 30 preguntas del curso respondidas con cita, en un contenedor sin Internet |
+| `make assistant-eval-extended` | la evaluación ampliada de PhD Radrigan (132 casos; con `EVAL_ARGS="--set all"`, 263: curso, pedidos de código y de ejemplos, plataforma, fuera de tema, inyección de prompt, placas y preguntas sintéticas de los handbooks), con fugas de código, soluciones de lab, enlaces, rechazos y fuentes |
+| `make release VERSION=x.y.z` | los archivos de una versión en `dist/release` (Lite y completo, con el lanzador para 6 sistemas); local, no publica nada |
+| `make launcher-test` | tests del lanzador `embedded-ia` (Go) |
+| `make deploy-doctor` | si el servidor alcanza para el preset elegido (`DEPLOY_PRESET`: small, medium, large) |
+| `make deploy-config` / `make deploy-up` / `make deploy-check` | la guía en un servidor: Caddy con TLS, login institucional opcional y el asistente si se quiere ([guía](docs/despliegue.md)) |
+| `make backup` / `make restore FILE=…` | respalda lo que vive solo en el servidor (configuración, certificados, índice del asistente) |
+| `make theory` | regenera la teoría desde el LaTeX (pandoc y TeX Live en Docker) |
+| `make theory-pdf` | compila el PDF público de los handbooks para la vista Libro del lector (`latexmk` en Docker, sin las figuras excluidas) |
+| `make api` | solo el API (KiCad 10: ERC/DRC y búsqueda de piezas) en 127.0.0.1:8000 |
+| `make api-test` | tests del API contra KiCad real |
+| `make kicad-ref` | regenera los proyectos KiCad de referencia, sus vistas y los estados de los tutoriales |
+| `make tutorial-videos` | arma los videos de los tutoriales de KiCad desde la salida real de `kicad-cli` (MP4, WebM y subtítulos en/es) ([guía](docs/kicad.md)) |
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `apps/web/` | La guía web (React + Vite), copia de trabajo de esp-labs-web |
+| `apps/api/` | API en Python (FastAPI) que corre KiCad 10: revisión ERC/DRC y búsqueda de piezas ([guía](docs/kicad.md)); también el asistente del curso ([guía](docs/asistente.md)) |
+| `apps/runner/` | Runner (FastAPI): compila el código del alumno y lo emula, cada trabajo en un contenedor desechable ([guía](docs/emulacion.md)) |
+| `upstream/` | Copias fijadas de los repos base ([`UPSTREAM.md`](upstream/UPSTREAM.md)) |
+| `packages/pack-schema/` | Esquemas de los packs (zod) y su JSON Schema |
+| `packages/sim-core/` | Contrato `SimAdapter`: simulación conductual y protocolo WebSocket hacia los emuladores |
+| `packages/content-tools/` | Conversión de los handbooks LaTeX a la teoría de la web (`make theory`, [guía](docs/teoria.md)) |
+| `packs/boards/`, `packs/mcus/` | Una placa o un microcontrolador por carpeta (`board.json`; `mcu.json` y `chip.json`); `packs/boards/_template` es el kit de ejemplo. Las placas agregadas desde la web viven en `.cache/boards/` |
+| `packs/courses/` | Fuentes LaTeX de los handbooks de firmware (v9) y de PCB (v12), su teoría generada, `map.json` (teoría ↔ práctica) y los proyectos KiCad de referencia |
+| `packs/components/` | Piezas curadas con los datos de su datasheet, para cuando KiCad no las trae (`component.json`) |
+| `packs/emulators/` | Emuladores: el parche `qemu-esp32s3-edu`, la plataforma Renode del STM32G474 y el puente de cada uno hacia la web |
+| `packs/firmware/` | Proyectos de firmware propios: el proyecto tipo CubeMX de la NUCLEO‑G474RE donde entran los labs ST‑2x |
+| `infra/` | `compose.yaml` e imágenes Docker fijadas |
+| `tools/` | El lanzador `embedded-ia` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
+| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md)) |
+| `source/` | Insumos originales; no se versiona |
+
+Más contexto: [`PLAN.md`](PLAN.md) (arquitectura y etapas), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).
+
+## Licencia
+
+MIT para el código y el contenido propios ([`LICENSE`](LICENSE)), incluidos los handbooks del curso. El avatar de PhD Radrigan, el tutor del curso, es una ilustración del autor del curso (pendiente su confirmación para publicarlo bajo MIT; ver [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)). El material de terceros conserva su licencia y se excluye si no es redistribuible.

@@ -1,0 +1,30 @@
+% Incremental thermal placement supplement; source: Thermal Design Rules for Power Electronics PCBs, pp. 31-35.
+\section{Thermal-aware placement: coupling, airflow, and sensitive devices}\label{sec:thermal-placement}
+Electrical loop integrity remains the first constraint for a switching power stage, but placement must also account for heat transferred between nearby components. A well-routed converter can still operate at excessive temperature if two heat sources share the same small copper region or if hot exhaust air reaches a temperature-sensitive component.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X X}
+\toprule
+Part or region & Thermal concern & Placement review \\
+\midrule
+MOSFETs / power ICs & Concentrated loss and shared copper heating & Preserve the short hot loop; provide useful heat-spreading space without enlarging the switch node unnecessarily. \\
+Power inductors & Winding and core losses; nearby magnetic fields & Review both magnetic coupling and heat flow; moving an inductor is not worthwhile if it creates a large switching loop. \\
+Electrolytic capacitors & Elevated case temperature affects service life & Avoid placing next to the highest-loss devices; check case temperature at the final load and enclosure conditions. \\
+References, sense amplifiers, crystals & Offset, gain, and frequency drift with temperature & Keep away from hot power copper when compatible with signal integrity and return paths. \\
+Ambient-temperature sensors & Conducted board heat can bias the reading & Place at a representative air location; document exposure to airflow and nearby copper. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For interacting heat sources, a first-order steady-state approximation is
+\begin{equation}\label{eq:thermal-coupling}
+\Delta T_i \approx \sum_{j=1}^{n} R_{\theta,ij}P_j,
+\end{equation}
+where diagonal terms describe self-heating and the other terms describe coupling. The resistance matrix must be established by a relevant model or experiment; it cannot be deduced reliably from component spacing alone. The relationship is most useful for understanding why an apparently cool device becomes hot when a neighboring stage is enabled.
+
+\begin{engineeringrule}
+Do not adopt a universal ``minimum thermal spacing'' in millimeters. Place components to meet electrical-loop, thermal, mechanical, and airflow requirements together, and verify critical temperatures in the intended enclosure.
+\end{engineeringrule}
+\input{chapters/05_thermal_placement_detailed}
+\smallsource{Supplement adapted and condensed from \emph{Thermal Design Rules for Power Electronics PCBs}, Chapter 7 (pp. 31--35); figure and table content are newly prepared for this handbook.}

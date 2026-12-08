@@ -1,0 +1,49 @@
+\chapter{Case Study: Switching Regulator PCB}
+\chapterlevel{\levelintermediate}
+\begin{learningoutcomes}
+Apply the handbook's physical reasoning to a two-layer buck-regulator board and explain how identical schematics can produce different ripple, ringing, thermal behavior, and EMI.
+\end{learningoutcomes}
+
+\section{Project 2 scope}
+Use a well-documented buck-regulator IC with a manufacturer reference layout. The learning objective is not regulator theory in isolation; it is recognizing how a fast power stage constrains placement and routing.
+
+\section{Five paths to mark before placement}
+\begin{enumerate}
+\item input high-$di/dt$ loop;
+\item switching node;
+\item output current path;
+\item feedback/sense path;
+\item thermal path from the power device into copper and ambient.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 8mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1mm,minimum width=24mm,minimum height=11mm,align=center,font=\small\bfseries}}
+\node[b](cin){$C_{IN}$};\node[b,right=of cin](sw){SW IC};\node[b,right=of sw](l){L};\node[b,right=of l](cout){$C_{OUT}$};\node[b,right=of cout](load){LOAD};
+\draw[->,thick,HBnavy](cin)--(sw)--(l)--(cout)--(load);
+\draw[->,thick,HBred,bend left=28] (cin.north) to node[above,font=\scriptsize]{hot loop}(sw.north);
+\draw[->,thick,HBgreen,bend left=25] (sw.south) to node[below,font=\scriptsize]{short ground return}(cin.south);
+\draw[->,dashed,HBpurple,thick,bend right=20] (cout.south) to node[below,font=\scriptsize]{feedback sense kept away from SW node}(sw.south east);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{A useful pre-layout sketch: current, switching, feedback, and thermal paths are separate design objects.}
+
+\section{Revision A: electrically correct, physically weak}
+Input capacitor far from the switching devices; large switch-node copper; feedback trace passes beside the inductor; narrow current neck at the connector; measurement point only at the output connector.
+
+\section{Revision B: engineered layout}
+Input capacitor closes the hot loop locally; switch-node copper is limited; feedback samples at the intended sense point and avoids the noisy region; output current copper has no narrow bottleneck; probe points are present at input, output, and switch node.
+
+\section{What to measure}
+Input ripple, output ripple, switch-node ringing, load-step response, component temperature, efficiency, and current-limited startup behavior. A successful power board is demonstrated by measurements, not by a DRC screenshot.
+
+\begin{advancedtopic}
+Ringing can arise from parasitic inductance and capacitance forming an unintended resonant network. The ideal relation $f_r=1/(2\pi\sqrt{LC})$ is useful for intuition, but real damping and distributed effects require measurement or more detailed models.
+\end{advancedtopic}
+
+% Incremental extension: unchanged original content above.
+\input{chapters/12_buck_electrical_design_worked}
+\input{chapters/12_thermal_buck_supplement}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/12_buck_placement_route}

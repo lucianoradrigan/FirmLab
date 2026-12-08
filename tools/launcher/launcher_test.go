@@ -1,0 +1,169 @@
+package main
+
+import (
+	"archive/tar"
+	"bytes"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestImagesComeFromTheSharedList(t *testing.T) {
+	images, err := readImages(filepath.Join("..", "..", "infra", "images.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	standard := imagesFor(images, "standard")
+	tags := map[string]bool{}
+	for _, img := range standard {
+		tags[img.Tag] = true
+		if !exists(filepath.Join("..", "..", img.Dockerfile)) || !exists(filepath.Join("..", "..", img.Context)) {
+			t.Errorf("%s: %s or %s does not exist", img.Tag, img.Dockerfile, img.Context)
+		}
+	}
+	for _, want := range []string{"embedded-ia/runner:dev", "embedded-ia/kicad-worker:dev", "embedded-ia/build-worker:dev"} {
+		if !tags[want] {
+			t.Errorf("standard profile lacks %s", want)
+		}
+	}
+	if tags["embedded-ia/web:dev"] || len(imagesFor(images, "lite")) != 0 {
+		t.Error("a student install must not build the dev server, and Lite builds nothing")
+	}
+}
+
+func TestFindsTheInstallFromASubfolder(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "web", "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "web", "index.html"), []byte("<!doctype html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err := findRoot(filepath.Join(root, "web", "assets"))
+	if err != nil || got != root {
+		t.Fatalf("findRoot = %q, %v; want %q", got, err, root)
+	}
+	if _, err := findRoot(t.TempDir()); err == nil {
+		t.Error("an empty folder is not an install")
+	}
+}
+
+func TestRoutesFollowTheDeployment(t *testing.T) {
+	for path, runner := range map[string]bool{
+		"/api/build": true, "/api/build/abc/firmware": true, "/api/runner/health": true, "/api/emulate": true,
+		"/api/health": false, "/api/assistant/chat": false, "/api/buildings": false,
+	} {
+		if isRunnerPath(path) != runner {
+			t.Errorf("isRunnerPath(%q) = %v", path, !runner)
+		}
+	}
+}
+
+func TestLiteServesTheGuideAndItsConfig(t *testing.T) {
+	web := t.TempDir()
+	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("guide"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := guideHandler(web, "https://course.example.edu", 0, 0)
+	get := func(path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		return rec
+	}
+	if rec := get("/"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "guide") || rec.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("index: %d %q %q", rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
+	}
+	if rec := get("/local-config.json"); rec.Body.String() != `{"server":"https://course.example.edu"}` {
+		t.Errorf("local-config.json = %q", rec.Body.String())
+	}
+	if rec := get("/api/runner/health"); rec.Code != http.StatusServiceUnavailable {
+		t.Errorf("Lite has no services: got %d", rec.Code)
+	}
+}
+
+func TestStandardProxiesEachPathToItsService(t *testing.T) {
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "api "+r.URL.Path) }))
+	defer api.Close()
+	runner := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "runner "+r.URL.Path) }))
+	defer runner.Close()
+	h := guideHandler(t.TempDir(), "", port(t, api.URL), port(t, runner.URL))
+	for path, want := range map[string]string{"/api/health": "api /api/health", "/api/build": "runner /api/build"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Body.String() != want {
+			t.Errorf("%s → %q, want %q", path, rec.Body.String(), want)
+		}
+	}
+}
+
+func port(t *testing.T, raw string) int {
+	t.Helper()
+	var p int
+	if _, err := fmtSscan(raw[strings.LastIndex(raw, ":")+1:], &p); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestRecommendsByWhatTheComputerHas(t *testing.T) {
+	cases := []struct {
+		m    Machine
+		want string
+	}{
+		{Machine{Docker: false, MemoryMB: 32000, FreeDiskGB: 100, Backend: "cpu"}, "lite"},
+		{Machine{Docker: true, MemoryMB: 32000, FreeDiskGB: 5, Backend: "cpu"}, "lite"},
+		{Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "cpu"}, "standard"},
+		{Machine{Docker: true, MemoryMB: 16384, FreeDiskGB: 100, Backend: "cpu"}, "full"},
+		{Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "nvidia"}, "full"},
+	}
+	for _, c := range cases {
+		if got := recommend(c.m).Profile; got != c.want {
+			t.Errorf("recommend(%+v) = %s, want %s", c.m, got, c.want)
+		}
+	}
+	if backendFor(Machine{Docker: true, NvidiaRuntime: true}) != "nvidia" || backendFor(Machine{Docker: true, NvidiaGPU: "RTX"}) != "cpu" {
+		t.Error("a GPU counts only when Docker reaches it (tools/doctor.sh's rule)")
+	}
+}
+
+func TestABundleCannotWriteOutsideItsCache(t *testing.T) {
+	for _, entry := range []tar.Header{
+		{Name: "cache/../../evil", Typeflag: tar.TypeReg},
+		{Name: "elsewhere/file", Typeflag: tar.TypeReg},
+		{Name: "cache/platformio/link", Typeflag: tar.TypeSymlink, Linkname: "/etc/passwd"},
+		{Name: "cache/platformio/link", Typeflag: tar.TypeSymlink, Linkname: "../../../outside"},
+	} {
+		var buf bytes.Buffer
+		tw := tar.NewWriter(&buf)
+		entry.Mode = 0o644
+		if err := tw.WriteHeader(&entry); err != nil {
+			t.Fatal(err)
+		}
+		tw.Close()
+		root := t.TempDir()
+		file := filepath.Join(root, "b.tar")
+		if err := os.WriteFile(file, buf.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := unpackBundle(Install{Root: root}, file); err == nil || !strings.Contains(err.Error(), "outside .cache") {
+			t.Errorf("%q → %v, want a refusal", entry.Name, err)
+		}
+	}
+}
+
+func TestStateKeepsThePort(t *testing.T) {
+	in := Install{Root: t.TempDir()}
+	if err := in.SaveState(State{Profile: "lite", Port: 5181}); err != nil {
+		t.Fatal(err)
+	}
+	if s := in.LoadState(); s.Port != 5181 || s.Profile != "lite" {
+		t.Errorf("state = %+v", s)
+	}
+}
+
+func fmtSscan(s string, p *int) (int, error) { return fmt.Sscan(s, p) }

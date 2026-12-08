@@ -1,0 +1,31 @@
+\section{Pin engineering: from electrical pad to software resource}
+\label{sec:pin-engineering}
+A pin is a physical electrical terminal. A GPIO is a configurable digital input/output resource connected to a pad; a peripheral signal is a function generated or consumed by an internal hardware block. A package pin number, a module pad number, a board connector position, a GPIO identifier and a peripheral channel are different identifiers. Never infer one from another. A pin marked 5V, GND, RESET, VREF or BOOT is not an ordinary user GPIO. The pinout diagram describes the board; the silicon datasheet describes legal functions; the board schematic describes what is actually connected.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,font=\small,b/.style={draw=navy,rounded corners,fill=lightblue,text width=29mm,minimum height=12mm,align=center}]
+\node[b](a) at (0,0){Application\\logical signal};\node[b](b) at (3.8,0){Driver /\\peripheral};\node[b](c) at (7.6,0){Pin mux /\\pad control};\node[b](d) at (11.4,0){Package /\\board header};\draw[<->,thick,teal](a)--(b);\draw[<->,thick,teal](b)--(c);\draw[<->,thick,teal](c)--(d);
+\end{tikzpicture}\caption{Signal routing layers. A firmware change must agree with the electrical connection and the legal pin route.}
+\end{figure}
+\begin{tabularx}{\linewidth}{p{.24\linewidth}XX}\toprule Mode & Electrical meaning & Practical use\\\midrule
+Digital input & High impedance; input threshold must be satisfied & Button, interrupt, status signal\\
+Push-pull output & Actively drives high and low & LED with resistor, SPI clock, UART TX\\
+Open-drain output & Pulls low or releases; external pull-up sets high & I2C, shared active-low alerts\\
+Analog mode & Connects pad to an analog block where supported & ADC input or DAC output, no digital pull\\
+Alternate function & Peripheral owns the signal path rather than GPIO software & Timer PWM, SPI, I2C, UART, CAN controller\\
+High impedance & No intentional output drive & Safe idle where suitable; not a defined logic level\\\bottomrule\end{tabularx}
+
+\subsection{Electrical definitions before configuration}
+$V_{IL}$ and $V_{IH}$ define guaranteed input thresholds; $V_{OL}$ and $V_{OH}$ describe output levels under specified loading. Absolute maximum voltage is not a recommended operating voltage. Source current flows out of a high output; sink current enters a low output. Check the per-pin and total-port limits, rise/fall times and power-domain restrictions. Internal pull resistors are weak and variable; choose external resistors for a defined bus or safety state. A floating input may change randomly. For a 3.3 V output, a red LED with approximately 2 V forward drop and a 470 $\Omega$ resistor draws about 2.8 mA ideally; check the actual LED and GPIO characteristics. Never drive an inductive load directly.
+\subsection{A repeatable reassignment method}
+\begin{enumerate}
+\item Identify the exact silicon, package, module and board revision. Locate the connector and physical position with power removed.
+\item Write the signal requirement: input/output, voltage, peripheral instance, channel, speed, boot state, interrupt and DMA needs. Mark all power, ground, debug, boot and memory connections as reserved.
+\item Select a legal route from the platform-specific pin table. Check both the selected peripheral and existing resource ownership, including HATs and onboard LEDs.
+\item Record old and new mappings. Stop the application, power off, change wiring and confirm continuity. Never join two push-pull outputs.
+\item Update pin definitions, driver initialization or device tree/CubeMX configuration. Regenerate if required; keep initialization and application code consistent. Rebuild or restart the application.
+\item Verify power and idle levels, then run a simple known transaction or waveform. Compare it to the original using the same settings. Record actual observed results, not expected values as measurements.
+\end{enumerate}
+\begin{infobox}{Terminology to remember}
+A bus is a resource, a channel belongs to a peripheral, a pin carries a signal, and a connector exposes a physical terminal. Changing the pin does not necessarily change the channel, the bus instance or the protocol. Changing an ADC pin often changes the channel; changing an SPI chip-select can leave the bus unchanged.
+The editable CSV in \texttt{lab\_projects/10\_pin\_remap/} provides a baseline and alternate pin record for laboratory validation.
+\end{infobox}

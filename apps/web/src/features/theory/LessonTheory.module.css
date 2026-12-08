@@ -1,0 +1,23 @@
+.card {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font: 700 16px var(--font-display);
+}
+.list {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.list a {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}

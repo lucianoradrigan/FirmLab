@@ -1,0 +1,140 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[HBnavy] (current page.south west) rectangle (current page.north east);
+  \node[anchor=center,rounded corners=6mm,fill=white,minimum width=178mm,minimum height=265mm] at (current page.center) {};
+\end{tikzpicture}
+
+\vspace*{12mm}
+\begin{minipage}[t]{0.61\textwidth}
+  {\fontsize{18}{21}\selectfont\color{HBteal}PCB Design\par}
+  \vspace{2mm}
+  {\fontsize{32}{34}\selectfont\bfseries\color{HBnavy}Engineering\\Handbook\par}
+  \vspace{5mm}
+  {\large\color{HBgray}From Schematic Intent to Reliable Hardware\par}
+  \vspace{1.5mm}
+  {\normalsize\color{HBgray}A practical visual guide for third-year\\Electrical Engineering students\par}
+  \vspace{4mm}
+  \textcolor{HBgray!45}{\rule{\linewidth}{0.45pt}}
+  \vspace{5mm}
+
+  \begin{tcolorbox}[colback=HBlightblue,colframe=HBblue!55,boxrule=0.5pt,arc=2mm,left=4mm,right=4mm,top=3mm,bottom=3mm]
+    {\bfseries\color{HBteal}Author}\par
+    \vspace{1mm}
+    {\Large\bfseries\color{HBnavy}PhD. Luciano Radrigan Figueroa}\par
+    {\small\color{HBgray}Professor, Universidad de Concepci\'on}
+  \end{tcolorbox}
+
+  \vspace{5mm}
+  {\Large\bfseries\color{HBnavy}About the author}\par
+  \vspace{2mm}
+  \begin{tcolorbox}[colback=HBlightgray,colframe=HBgray!35,boxrule=0.45pt,arc=2mm,left=4mm,right=4mm,top=4mm,bottom=4mm]
+  \small\color{HBgray}
+  Luciano Radrigan Figueroa, PhD, is a professor at the Universidad de Concepci\'on and a postdoctoral researcher specializing in embedded systems, Industrial Internet of Things, and predictive maintenance. He holds B.Sc., M.Sc., and PhD degrees in Electronics and Electrical Engineering from the Universidad de Concepci\'on.
+
+  His work combines wireless sensors, PCB-based embedded hardware, signal processing, TinyML, deep learning, federated learning, and transfer learning to detect operational risks and predict failures in critical industrial machinery. This handbook brings that hardware-to-deployment perspective into PCB design education.
+  \end{tcolorbox}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.31\textwidth}
+  \vspace{13mm}
+  \centering
+  \begin{tcolorbox}[enhanced,colback=white,colframe=white,boxrule=0pt,arc=4mm,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=0pt]
+    \includegraphics[width=\linewidth]{assets/author_portrait.png}
+  \end{tcolorbox}
+  \vspace{6mm}
+  \begin{tcolorbox}[colback=HBlightgreen,colframe=HBgreen!45,boxrule=0.5pt,arc=2mm,left=4mm,right=4mm,top=4mm,bottom=4mm]
+    {\bfseries\color{HBgreen}Included guided lab}\par
+    \vspace{2mm}
+    {\large\bfseries\color{HBnavy}ESP32-S3 Sensor Node}\par
+    {\small\color{HBgray}KiCad 10 workflow}
+  \end{tcolorbox}
+\end{minipage}
+
+\vfill
+\begin{tcolorbox}[colback=HBlightgreen,colframe=HBgreen!40,boxrule=0.5pt,arc=2mm,left=5mm,right=5mm,top=4mm,bottom=4mm]
+{\Large\bfseries\color{HBgreen}What this handbook emphasizes}\par
+\vspace{2mm}
+\begin{itemize}[leftmargin=1.3em,itemsep=1pt]
+  \item design judgement: placement, current loops, return paths, power, thermal design, and EMC;
+  \item KiCad 10 workflow from schematic capture to manufacturing outputs;
+  \item realistic PCB examples, failure cases, and guided student exercises;
+  \item fabrication, bring-up, debugging, verification, and selected high-speed/RF fundamentals.
+\end{itemize}
+\end{tcolorbox}
+
+\vspace{7mm}
+{\small\color{HBgray}(c) 2026 Luciano Radrigan Figueroa. All rights reserved.\par}
+{\small\color{HBgray}Issues: github.com/lucianoradrigan/FirmLab/issues \quad | \quad Student Edition - Revised September 2026\par}
+\end{titlepage}
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\chapter*{How to Use This Handbook}
+\addcontentsline{toc}{chapter}{How to Use This Handbook}
+\chaptermark{HOW TO USE THIS HANDBOOK}
+This handbook is designed for students who already know basic circuit theory and electronics but are beginning to turn schematics into manufacturable printed circuit boards. It is intentionally visual: the goal is to develop engineering judgement, not to memorize isolated layout rules.
+
+\begin{learningoutcomes}
+By the end of the handbook you should be able to:
+\begin{itemize}
+  \item translate a small circuit from requirements to schematic, footprint assignment, PCB layout, verification, and manufacturing outputs;
+  \item explain how resistance, inductance, capacitance, return current, and heat affect layout decisions;
+  \item choose and verify symbols, packages, and footprints against a datasheet;
+  \item organize placement by functional and electrical relationships;
+  \item route ordinary digital, analog, power, and common communication interfaces with appropriate reference paths;
+  \item use KiCad 10 to configure board rules, perform ERC/DRC, inspect the 3D model, and generate manufacturing data;
+  \item plan a safe first power-up and diagnose common PCB failures.
+\end{itemize}
+\end{learningoutcomes}
+
+\section{Three learning levels}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\levelcore & \levelintermediate & \leveladvanced\\
+Must be mastered & Understand and apply & Know when it matters
+\end{tabularx}
+\end{center}
+
+\section{The project ladder}
+The handbook uses three projects of increasing complexity. The same core ideas reappear at a higher level each time.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\toprule
+\textbf{PROJECT 1} & \textbf{PROJECT 2} & \textbf{PROJECT 3}\\
+2-layer student board & 2-layer power board & 4-layer capstone\\
+LDO, LED, button, I$^2$C sensor & Buck regulator and load & MCU, sensor/ADC, bus, motor\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Visual PCB design roadmap}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 5mm,>=Latex]
+\tikzset{stage/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=2mm,minimum width=29mm,minimum height=17mm,align=center,font=\small\bfseries}}
+\node[stage] (req) {Requirements};
+\node[stage,right=of req] (sch) {Schematic\\capture};
+\node[stage,right=of sch] (foot) {Footprints\\+ placement};
+\node[stage,right=of foot] (route) {Routing\\+ return paths};
+\node[stage,right=of route] (verify) {Verification\\+ DRC};
+\node[stage,below=8mm of verify] (fab) {Manufacturing\\outputs};
+\node[stage,left=of fab] (bring) {Assembly\\+ bring-up};
+\node[stage,left=of bring] (measure) {Measure\\+ debug};
+\node[stage,left=of measure] (iterate) {Revise\\+ iterate};
+\draw[->,thick,HBnavy] (req)--(sch)--(foot)--(route)--(verify)--(fab)--(bring)--(measure)--(iterate);
+\draw[->,thick,HBteal,bend left=18] (iterate.north) to (req.south);
+\end{tikzpicture}
+\end{center}
+
+\begin{engineeringrule}
+Do not copy a layout rule without understanding the physical mechanism and the constraints of the actual circuit, package, stackup, and manufacturer.
+\end{engineeringrule}
+
+\section{Visual-source policy for this edition}
+Several visuals in this handbook provide real-PCB, 3D, manufacturing, and good/bad layout examples. Original diagrams are integrated with the handbook style; externally sourced visuals are treated as references rather than normative design rules. The surrounding text and cited standards/manuals provide the engineering interpretation and necessary caveats.
+
+\section{Software baseline}
+The KiCad material is aligned with the official KiCad 10 documentation, using the 10.0.6 reference manuals as the version-specific baseline for this edition. The handbook emphasizes workflow and engineering decisions rather than memorizing button locations, since appearance and details can vary between KiCad revisions.
+
+\clearpage

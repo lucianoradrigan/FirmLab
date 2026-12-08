@@ -1,0 +1,22 @@
+% Extended first-order equations supporting the new in-depth sections.
+\section{Extended thermal and power-stage equations}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.26\textwidth} p{0.35\textwidth} X}
+\toprule
+Purpose & First-order equation & Required interpretation \\
+\midrule
+Convection & $\dot Q=hA(T_s-T_{\mathrm{air}})$ & Effective $h$ is airflow/geometry dependent; use local air temperature. \\
+Radiation & $\dot Q=\epsilon\sigma A(T_s^4-T_{\mathrm{sur}}^4)$ & Absolute temperatures in kelvin; emissivity depends on finish. \\
+Parallel paths & $1/R_{\theta,\mathrm{eq}}=\sum_i1/R_{\theta,i}$ & Only for shared thermal endpoints, appropriate lumped network. \\
+MOSFET conduction & $P_{\mathrm{cond}}\simeq I_{\mathrm{RMS}}^2R_{\mathrm{DS(on)}}(T)$ & Relevant drive, RMS waveform and temperature. \\
+Hard switching & $P_{\mathrm{sw}}\simeq \tfrac12 V_{DS}I_D(t_r+t_f)f_{\mathrm{sw}}$ & First approximation; extra device effects not included. \\
+Dead-time conduction & $P_{\mathrm{diode}}\simeq V_F I t_{\mathrm{dead}}f_{\mathrm{sw}}N$ & Applicable conduction intervals and events required. \\
+Exact via barrel area & $A=\pi(D_o^2-D_i^2)/4$ & Use finished geometry, not drill diameter alone. \\
+Thermal interface & $R_{\theta,\mathrm{TIM}}\simeq t/(k_{\mathrm{TIM}}A)$ & Excludes contact/spreading resistance. \\
+Device coupling & $\Delta T_i=\sum_jR_{\theta,ij}P_j$ & Self/mutual resistance must be calibrated. \\
+First-order transient & $T(t)\simeq T_A+PR_\theta(1-e^{-t/\tau})$ & A populated board generally has several time constants. \\
+\bottomrule
+\end{tabularx}
+\caption{Expanded thermal formula card, with links to the full explanations in Chapters 5, 7 and 11.}
+\end{table}

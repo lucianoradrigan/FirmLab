@@ -1,0 +1,17 @@
+% KiCad 10 guided mini-tutorial screenshot support. No new LaTeX packages.
+% Place actual PNG files into assets/kicad_tutorials/; figures switch automatically
+% from a clearly marked placeholder to the image on the next compile.
+\newcommand{\KiCadShotSlot}[3]{%
+  \IfFileExists{assets/kicad_tutorials/#1.png}{%
+    \includegraphics[width=0.91\linewidth,height=73mm,keepaspectratio]{assets/kicad_tutorials/#1.png}%
+  }{%
+    \fcolorbox{HBblue!65}{HBlightblue}{%
+      \begin{minipage}[c][38mm][c]{0.91\linewidth}
+      \centering\color{HBnavy}\bfseries\small KICAD SCREENSHOT PLACEHOLDER\\[2mm]
+      \normalfont\footnotesize #2\\[2mm]
+      \textcolor{HBgray}{\scriptsize Expected evidence: #3}
+      \end{minipage}}%
+  }%
+}
+\newcommand{\KiCadPrereq}[1]{\begin{infobox}{Prerequisites / baseline}\small #1\end{infobox}}
+\newcommand{\KiCadEvidence}[1]{\begin{checkdesign}\textbf{Evidence to submit:} #1\end{checkdesign}}

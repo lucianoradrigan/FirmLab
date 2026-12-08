@@ -1,0 +1,186 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\DeclareUnicodeCharacter{03A9}{$\Omega$}
+\DeclareUnicodeCharacter{2500}{-}
+\DeclareUnicodeCharacter{2502}{|}
+\DeclareUnicodeCharacter{2514}{|--}
+\DeclareUnicodeCharacter{251C}{|--}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage{xurl}\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{ragged2e}
+\usepackage{soul}
+
+\definecolor{navy}{HTML}{123A63}
+\definecolor{teal}{HTML}{149E9A}
+\definecolor{lightblue}{HTML}{EAF3F9}
+\definecolor{lightgreen}{HTML}{ECF8F1}
+\definecolor{lightred}{HTML}{FCEEEE}
+\definecolor{codebg}{HTML}{F4F7FA}
+\definecolor{codeframe}{HTML}{CFD8E3}
+
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=navy,pdfauthor={Luciano Radrigan Figueroa},pdftitle={Embedded Systems and Firmware Engineering Handbook - v9 Detailed}}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{navy}}{\thesubsubsection}{0.55em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy}Embedded Systems and Firmware Engineering Handbook}
+\fancyhead[R]{\small\color{gray}Volume II / v9 Detailed}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\lstdefinestyle{espcode}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{teal!70!black},
+  stringstyle=\color{orange!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b,
+  xleftmargin=1em,
+  framexleftmargin=0.6em
+}
+\lstset{style=espcode}
+
+\newtcolorbox{infobox}[1]{enhanced,breakable,colback=lightblue,colframe=navy!35,title={#1},fonttitle=\bfseries\color{navy},boxrule=0.7pt,arc=2mm}
+\newtcolorbox{labbox}[1]{enhanced,breakable,colback=lightgreen,colframe=teal!65!black,title={#1},fonttitle=\bfseries\color{navy},boxrule=0.7pt,arc=2mm}
+\newtcolorbox{warningbox}[1]{enhanced,breakable,colback=lightred,colframe=red!45,title={#1},fonttitle=\bfseries\color{red!60!black},boxrule=0.7pt,arc=2mm}
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+
+% --- Cover ---
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % Page accents
+  \fill[navy] (current page.north west) rectangle ([yshift=-5mm]current page.north east);
+  \draw[teal,line width=2pt] ([xshift=14mm,yshift=-15mm]current page.north west) -- ++(22mm,0);
+  \draw[navy!12,line width=1.1pt] ([xshift=-8mm,yshift=-10mm]current page.north east) -- ++(-18mm,-18mm) -- ++(-30mm,0);
+  \draw[navy!12,line width=1.1pt] ([xshift=-1mm,yshift=-22mm]current page.north east) -- ++(-20mm,-20mm) -- ++(-36mm,0);
+
+  % Portrait: fixed position so it cannot push the title down
+  \node[anchor=north east,inner sep=0pt] at ([xshift=-14mm,yshift=-25mm]current page.north east)
+    {\includegraphics[width=50mm]{figures/image1.jpg}};
+
+  % Title block: fixed top-left position
+  \node[anchor=north west,text width=108mm,align=left,inner sep=0pt] at ([xshift=15mm,yshift=-30mm]current page.north west) {%
+    {\color{teal}\fontsize{23}{25}\selectfont\bfseries VOLUME II}\par
+    \vspace{3mm}
+    {\color{navy}\fontsize{28}{30}\selectfont\bfseries Embedded Systems\\and Firmware\\Engineering Handbook}\par
+    \vspace{4mm}
+    {\fontsize{13}{15}\selectfont Raspberry Pi, ESP32 and STM32}\par
+    \vspace{3mm}
+    {\color{gray}\fontsize{10.5}{14}\selectfont From computing architecture and peripheral theory to practical embedded Linux, real-time firmware and industrial IoT.}
+  };
+
+  % Author card
+  \node[anchor=north west,rounded corners=3mm,draw=navy!28,fill=lightblue,line width=0.7pt,
+        inner xsep=5mm,inner ysep=4mm,text width=107mm,align=left]
+    at ([xshift=15mm,yshift=-115mm]current page.north west) {%
+      {\color{teal}\bfseries Author}\par
+      \vspace{1mm}
+      {\color{navy}\fontsize{15}{17}\selectfont\bfseries PhD. Luciano Radrigan Figueroa}\par
+      \vspace{1mm}
+      {\fontsize{10.5}{12.5}\selectfont Professor, Universidad de Concepción}
+    };
+
+  % Guided lab card aligned with author card
+  \node[anchor=north east,rounded corners=3mm,draw=teal!35,fill=lightgreen,line width=0.7pt,
+        inner xsep=5mm,inner ysep=4mm,text width=51mm,align=left]
+    at ([xshift=-14mm,yshift=-115mm]current page.north east) {%
+      {\color{teal}\bfseries Included guided labs}\par
+      \vspace{1mm}
+      {\color{navy}\bfseries Multi-platform labs}\par
+      Raspberry Pi gateways, ESP-IDF, STM32Cube, communications and validation.
+    };
+
+  % About author heading
+  \node[anchor=north west,inner sep=0pt] at ([xshift=15mm,yshift=-151mm]current page.north west)
+    {{\color{navy}\fontsize{17}{19}\selectfont\bfseries About the author}};
+  \draw[teal,line width=1.5pt] ([xshift=15mm,yshift=-159mm]current page.north west) -- ++(16mm,0);
+
+  % About author body - fixed width and height area
+  \node[anchor=north west,rounded corners=3mm,draw=navy!15,fill=white,line width=0.6pt,
+        inner xsep=6mm,inner ysep=5mm,text width=164mm,align=left]
+    at ([xshift=15mm,yshift=-166mm]current page.north west) {%
+      {\fontsize{9.5}{12}\selectfont
+      Luciano Radrigan Figueroa, PhD., is a professor at the Universidad de Concepción and a postdoctoral researcher specializing in embedded systems, Industrial Internet of Things, and predictive maintenance. He holds B.Sc., M.Sc., and PhD degrees in Electronics and Electrical Engineering from the Universidad de Concepción.\par
+      \vspace{2mm}
+      His work combines wireless sensors, embedded hardware, signal processing, TinyML, deep learning, federated learning, and transfer learning to detect operational risks and predict failures in critical industrial machinery. This guide brings that hardware-to-deployment perspective into embedded firmware education.}
+    };
+
+  % Footer
+  \node[anchor=south west,inner sep=0pt] at ([xshift=15mm,yshift=10mm]current page.south west)
+    {\small\color{gray}Student edition - Volume II / v9 Detailed};
+  \node[anchor=south east,inner sep=0pt] at ([xshift=-14mm,yshift=10mm]current page.south east)
+    {\small\color{gray}2026};
+\end{tikzpicture}
+\null
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\section*{How to use this handbook}
+Read Parts I and II before selecting a platform. Part III introduces Raspberry Pi as an embedded Linux gateway; Part IV retains the ESP32-S3 and ESP-IDF material from version 7 and extends it with additional laboratories. Part V introduces STM32 and STM32Cube using a Nucleo-G474RE reference board. Part VI connects the platforms in an Industrial IoT project. The associated PCB Design Engineering Handbook (Volume I) covers schematic and physical implementation. The software baselines were reviewed against official documentation on 28 November 2026 (Trixie, ESP-IDF 5.5.6/6.1.1, STM32CubeIDE 2.x with standalone CubeMX and CubeG4 HAL1). New examples are instructional and have not been cross-compiled or validated on physical hardware in this edition; use the actual device manuals and record all configuration and measurements. The original ESP-IDF figures and walkthrough remain in their original context. The expanded edition adds 18 guided laboratories, five engineering studies, and extended gateway and qualification chapters. STM32 listings are integration modules for Cube-generated projects, not complete generated projects. This hardware revision adds dedicated Pi 5/Zero 2 W, ESP32-S3 and STM32G474RE engineering reviews, pin allocation tables, original functional diagrams and hardware qualification laboratories. Hardware references were checked on 1 December 2026. Hardware testing and target SDK builds remain outstanding.
+\input{parts/01_foundations.tex}
+\input{detailed/01_architecture.tex}
+\input{expanded/01.tex}
+\input{parts/02_theory.tex}
+\input{detailed/02_peripherals.tex}
+\input{expanded/02.tex}
+\clearpage
+\input{pins/01_pin_fundamentals.tex}
+\input{parts/03_raspberry.tex}
+\input{detailed/03_rpi_implementation.tex}
+\input{expanded/03.tex}
+\input{expanded/03b.tex}
+\clearpage\part{ESP32 and ESP-IDF firmware development}
+\input{body.tex}
+\input{parts/04_esp_extra.tex}
+\input{detailed/04_esp_implementation.tex}
+\input{expanded/04.tex}
+\input{parts/05_stm32.tex}
+\input{detailed/05_stm32_implementation.tex}
+\input{expanded/05.tex}
+\input{parts/06_integration.tex}
+\input{expanded/06.tex}
+
+\end{document}

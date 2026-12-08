@@ -1,0 +1,163 @@
+\chapter{KiCad Board Setup and Design Rules}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Translate manufacturing and electrical requirements into KiCad board setup, constraints, net classes, and selected custom rules. Understand why design rules should be defined before detailed routing.
+\end{learningoutcomes}
+
+\section{Board setup is an engineering step}
+A real project should match the intended fabricator and electrical requirements rather than relying blindly on software defaults.
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 4mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!50,fill=HBlightblue,rounded corners=1.5mm,minimum width=31mm,minimum height=14mm,align=center,font=\footnotesize\bfseries}}
+\node[b](a){Requirements\\current, voltage, interfaces};
+\node[b,right=of a](b){Fabricator\\track/space, drills, stackup};
+\node[b,right=of b](c){KiCad Board Setup\\constraints + stackup};
+\node[b,right=of c](d){Automated checking\\routing + DRC};
+\draw[->,thick,HBnavy](a)--(b)--(c)--(d);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{Design rules are the encoded form of real electrical and manufacturing constraints.}
+
+\section{Global constraints set the floor}
+Minimum clearances, track widths, via sizes, hole sizes, and related constraints should be manufacturable with margin. Avoid setting unrealistic minimums merely because the software accepts them.
+
+KiCad's rule system is easiest to understand as layers of intent. The \textbf{Constraints} page establishes absolute board-level minima. A net class then supplies default routing geometry for a family of nets. More specific custom rules can add conditional requirements. Rule areas can apply restrictions to a physical region of the board. For high-speed work, tuning profiles can associate layer-dependent geometry and propagation delay with a net class.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} p{0.25\textwidth} X}
+\toprule
+Mechanism & Main role & Typical use\\
+\midrule
+Constraints & Absolute board-level minima/capabilities & Fabricator minimum clearance, track width, drill/via limits\\
+Net classes & Repeated routing defaults and intent & Power, Motor, USB, SensitiveAnalog, 50ohm\\
+Custom rules & Conditional constraints & Special clearance, allowed layers, width limits, length/skew targets\\
+Rule areas & Region-specific restrictions & Antenna keepout, placement keepout, local copper restrictions\\
+Tuning profiles & Layer-specific geometry and propagation data & Controlled impedance and time-domain length tuning\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Net classes capture repeated intent}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} p{0.17\textwidth} p{0.18\textwidth} X}
+\toprule
+Example class & Track width & Clearance & Engineering reason\\
+\midrule
+Default & project-specific & project-specific & ordinary low-current signals\\
+Power & wider & standard or larger & lower drop and heating\\
+Motor current & much wider / pours & larger if needed & load current + thermal margin\\
+Controlled-Z & calculated & stackup-dependent & target impedance and coupling\\
+Sensitive analog & ordinary & spacing/keepout as needed & reduce coupling, preserve quiet routing\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{kicadbox}
+Net classes are recommended over manually choosing a width for each segment because they make intent explicit and let the interactive router start from the intended geometry. However, a net-class track width is a \emph{preferred/default} value, not automatically a hard minimum or maximum. If a width must be enforced, encode that requirement with an appropriate custom rule.
+\end{kicadbox}
+
+\section{Custom rules encode requirements that defaults cannot express}
+Custom design rules are useful when the engineering statement includes a condition: for example, ``objects in this high-voltage class need a larger clearance'', ``these footprints must stay on the top layer'', or ``this interface has a bounded skew''. The rule editor should be treated like source code: give rules meaningful names, check their syntax, keep them under version control, and document the engineering source of each non-obvious value.
+
+\begin{infobox}{Example custom-rule idea}
+A rule for a motor-power class might state that copper in \texttt{MotorPower} requires a larger minimum clearance than ordinary logic. A separate rule could constrain track width to a permitted range. The numerical values should come from the electrical requirement and the chosen fabricator, not from this handbook.
+\end{infobox}
+
+\section{Rule areas turn physical regions into design constraints}
+A rule area is a named region of the PCB that can prohibit or restrict objects. It is a practical way to encode an antenna keepout, a mechanical no-component zone, a copper exclusion beneath a sensor, or a placement corridor around a connector. Because the restriction is stored in the design database, DRC can help preserve it during later edits.
+
+\begin{engineeringrule}
+When a requirement is spatial, encode it spatially. A note saying ``do not route copper here'' is weaker than a rule area that makes an accidental violation visible to DRC.
+\end{engineeringrule}
+
+\section{KiCad 10 tuning profiles connect stackup to routing geometry}
+KiCad 10 adds a useful bridge between high-speed theory and layout practice through tuning profiles. A tuning profile can define per-layer single-ended or differential geometry, select reference layers, and store propagation delay for tracks and vias. When the profile is assigned to a net class, the interactive router can use those geometries and the tuning tools can work in the time domain.
+
+For a controlled-impedance route, the workflow should be:
+\begin{enumerate}
+\item Configure the real board stackup with dielectric thicknesses and materials.
+\item Define the target interface impedance from the component/interface specification.
+\item Create a tuning profile and calculate or enter the per-layer geometry.
+\item Assign that tuning profile to the relevant net class.
+\item Add a custom rule if an actual delay, length, or skew window must be enforced.
+\item Route, tune only as required, and run DRC with the intended rule severity enabled.
+\end{enumerate}
+
+\begin{commonmistake}
+Creating a ``90-ohm'' or ``50-ohm'' net class by copying a trace width from another board. Controlled impedance is a stackup result: dielectric thickness, material properties, copper geometry, solder mask, and manufacturer process all matter.
+\end{commonmistake}
+
+\section{The interactive router follows the rules you gave it}
+The router can work in Shove, Walk Around, or Highlight Collisions mode. In Shove mode it can move existing movable tracks and vias to create a legal path; in Walk Around it avoids obstacles without moving them; Highlight Collisions leaves more decisions to the designer and makes conflicts explicit. The tool becomes more useful when the rule database is credible, because routing then begins with meaningful widths, gaps, and clearances rather than arbitrary defaults.
+
+\section{Design-rule review before detailed routing}
+Before committing to a dense layout, review the rule database itself.
+\begin{checkdesign}
+\begin{itemize}
+\item Do global constraints match the intended fabricator with reasonable margin?
+\item Are power, high-current, controlled-impedance, and sensitive nets grouped intentionally?
+\item Are important spatial restrictions encoded as rule areas rather than remembered informally?
+\item Are hard requirements expressed as enforceable rules rather than only preferred net-class defaults?
+\item For high-speed nets, does the stackup correspond to the real reference plane and dielectric geometry?
+\item Can another engineer identify where every non-default rule value came from?
+\end{itemize}
+\end{checkdesign}
+
+\section{Do not copy example dimensions blindly}
+A handbook can show example values to illustrate the workflow, but the final numbers depend on board thickness, copper thickness, current, voltage, impedance, fabricator process, assembly, and environment.
+
+\section{Rule exceptions should be visible}
+A local override may be legitimate around a fine-pitch footprint or unusual connector. Document why the exception exists. A hidden override that only one designer remembers is a future manufacturing defect.
+\begin{labtask}
+Create a Project 1 rules table before opening KiCad. Then implement it as Board Setup constraints and net classes. Include a short sentence explaining the origin of every non-default value.
+\end{labtask}
+
+
+\section{Rule-definition worksheet}
+Complete a table like this before routing a new project. The goal is to force every important rule to have an engineering source and an implementation mechanism.
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.16\textwidth} p{0.22\textwidth} p{0.22\textwidth} X}
+\toprule
+Requirement & Source of value & KiCad mechanism & Verification\\
+\midrule
+Minimum copper clearance & Fabricator capability / electrical requirement & Constraints or custom rule & DRC + fab review\\
+Power-path width & Current and voltage-drop budget & Net class + width rule if required & DRC + voltage/thermal check\\
+Differential geometry & Interface spec + confirmed stackup & Net class + tuning profile & DRC + impedance review\\
+Antenna keepout & Module/antenna datasheet & Rule area & DRC + visual review\\
+Test-point access & Bring-up / DFT plan & Placement requirement / footprint choice & 3D + assembly review\\
+Length or delay window & Timing budget & Custom length/skew rule + tuning profile & DRC + interface validation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{takeaway}
+A mature KiCad project does not merely contain copper. It contains the assumptions that made the copper acceptable: stackup, classes, constraints, exceptions, spatial restrictions, and verification evidence.
+\end{takeaway}
+
+
+\subsection{Example rule plan for Project 1}
+For the introductory board, the rule set can stay simple while still being explicit. Use the table as a planning template, not as a source of universal dimensions.
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.19\textwidth} p{0.22\textwidth} X}
+\toprule
+Design item & KiCad implementation & Engineering source\\
+\midrule
+Ordinary logic & \texttt{Default} net class & Fabricator capability + low-current signal needs\\
+3.3 V / 5 V rails & \texttt{Power} net class & Expected current + voltage-drop/thermal budget\\
+Board edge & Edge clearance constraint & Fabricator specification\\
+Mounting holes & Mechanical footprints + local rule area if needed & Enclosure / fastener geometry\\
+Sensor region & Placement/routing keepout only if justified & Sensor/module datasheet and noise sensitivity\\
+I$^2$C bus & Default geometry unless rise-time/noise analysis says otherwise & Bus capacitance, pull-up design, routing environment\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The educational objective is that every non-default setting can be traced to a real requirement. Later projects can add controlled impedance, differential pairs, larger current classes, and time-domain tuning without changing this basic reasoning process.
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/09_drc_rules_walkthrough}

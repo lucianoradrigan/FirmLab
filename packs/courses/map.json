@@ -1,0 +1,848 @@
+{
+  "$schema": "../../packages/pack-schema/schema/theory-map.schema.json",
+  "links": [
+    {
+      "course": "firmware-v9",
+      "unit": "digital-inputs-outputs-and-electrical-interfaces",
+      "lessons": [
+        "02",
+        "ESP-21",
+        "UNO-01",
+        "UNO-04"
+      ],
+      "parts": [
+        "led",
+        "button"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "adc-dac-and-analog-signal-chains",
+      "lessons": [
+        "ESP-22",
+        "ESP-23",
+        "UNO-05",
+        "ST-22",
+        "ST-24"
+      ],
+      "parts": [
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "timers-counters-pwm-and-event-driven-acquisition",
+      "lessons": [
+        "ST-21",
+        "ESP-24",
+        "02",
+        "UNO-03"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "serial-links-electrical-and-protocol-layers",
+      "lessons": [
+        "ESP-25",
+        "ST-26",
+        "ESP-23",
+        "R1",
+        "03",
+        "UNO-02"
+      ],
+      "parts": [
+        "uart",
+        "mcp3008",
+        "rc522",
+        "tft"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "wireless-networking-and-application-protocols",
+      "lessons": [
+        "W1",
+        "W2",
+        "W3",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "parts": [
+        "wifi",
+        "phone"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "firmware-execution-dma-and-fault-tolerance",
+      "lessons": [
+        "ESP-21",
+        "ESP-26",
+        "ST-26",
+        "ST-23"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "timer-triggering-jitter-and-frequency-domain-measurement",
+      "lessons": [
+        "ESP-24",
+        "ST-21",
+        "S5"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "serial-framing-bandwidth-and-error-detection",
+      "lessons": [
+        "ESP-25",
+        "ST-26"
+      ],
+      "parts": [
+        "uart"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "analog-front-end-protection-and-calibration",
+      "lessons": [
+        "ESP-22",
+        "S1"
+      ],
+      "parts": [
+        "pot",
+        "ky037"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "real-time-concurrency-and-recovery-architecture",
+      "lessons": [
+        "ESP-21",
+        "ESP-24",
+        "ST-26"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "pin-engineering-from-electrical-pad-to-software-resource",
+      "lessons": [
+        "02",
+        "ESP-21"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1",
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "introduction-to-esp-idf",
+      "lessons": [
+        "00",
+        "ESP-21"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp32-s3-hardware-overview-and-specifications",
+      "lessons": [
+        "01"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp32-s3-silicon-module-and-development-board-hardware",
+      "lessons": [
+        "00",
+        "01"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp32-s3-pin-assignment-io-mux-gpio-matrix-and-fixed-functions",
+      "lessons": [
+        "02",
+        "ESP-21",
+        "ESP-23"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "gpio-pin-assignment-remapping-and-conflicts",
+      "lessons": [
+        "02",
+        "ESP-21"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "led",
+        "button"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "serial-communication-interfaces-uart-i2c-and-spi",
+      "lessons": [
+        "ESP-23",
+        "ESP-25",
+        "R1",
+        "03",
+        "ST-25"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "mcp3008",
+        "uart"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "adc-fundamentals-and-example",
+      "lessons": [
+        "ESP-22"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "interrupts-watchdogs-dual-core-programming-and-blocking",
+      "lessons": [
+        "ESP-21",
+        "ESP-24"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "wi-fi-station-and-tcp-client",
+      "lessons": [
+        "W1",
+        "W2"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "wifi"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "complete-hello-world-build-flash-and-monitor-example",
+      "lessons": [
+        "00",
+        "01"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "engineering-serial-interfaces-electrical-limits-transactions-and",
+      "lessons": [
+        "ESP-23",
+        "ESP-25"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "mcp3008",
+        "uart"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "adc-acquisition-noise-calibration-sampling-and-evidence",
+      "lessons": [
+        "ESP-22"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "real-time-firmware-task-design-synchronization-and-fault",
+      "lessons": [
+        "ESP-21",
+        "ESP-24"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "wi-fi-tcp-and-mqtt-connected-does-not-mean-reliable",
+      "lessons": [
+        "W1",
+        "W2",
+        "W3"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "wifi"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "persistence-energy-management-safe-updates-and-lifecycle",
+      "lessons": [
+        "ESP-26"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "extended-esp32-implementation-with-esp-idf-6-1-1",
+      "lessons": [
+        "ESP-21",
+        "ESP-22",
+        "ESP-23",
+        "ESP-24",
+        "ESP-25",
+        "ESP-26"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-21-gpio-interrupt-to-a-bounded-freertos-queue",
+      "lessons": [
+        "ESP-21"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "button",
+        "led"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-22-calibrated-adc-one-shot-measurement",
+      "lessons": [
+        "ESP-22"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-23-spi-external-adc-and-chip-select-transactions",
+      "lessons": [
+        "ESP-23"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "mcp3008",
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-24-gptimer-hardware-tick-and-task-notification",
+      "lessons": [
+        "ESP-24"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-25-uart-framed-messages-with-bounded-receive",
+      "lessons": [
+        "ESP-25"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "uart"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "esp-26-nvs-persistent-configuration-and-safe-defaults",
+      "lessons": [
+        "ESP-26"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "stm32-platform-selection-and-the-nucleo-development-board",
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "stm32g474re-and-nucleo-g474re-hardware-architecture-and-real",
+      "lessons": [
+        "ST-21",
+        "ST-26"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "stm32g474re-pin-assignment-ports-alternate-functions-and-cubemx",
+      "lessons": [
+        "ST-21",
+        "ST-26"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "stm32cube-development-workflow",
+      "lessons": [
+        "ST-21",
+        "ST-26"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "timers-and-analog-acquisition-on-stm32",
+      "lessons": [
+        "ST-21",
+        "ST-22",
+        "ST-23"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "stm32-serial-buses-and-industrial-communications",
+      "lessons": [
+        "ST-26",
+        "ST-25"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "extended-stm32-implementation-configuration-hal1-and-debugging",
+      "lessons": [
+        "ST-21",
+        "ST-26"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-21-timer-clock-calculation-and-pwm-verification",
+      "lessons": [
+        "ST-21"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-22-adc-calibration-and-polling-measurement",
+      "lessons": [
+        "ST-22"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-23-timer-triggered-adc-with-circular-dma-and-block-ownership",
+      "lessons": [
+        "ST-23"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-24-dac-waveform-from-a-lookup-table",
+      "lessons": [
+        "ST-24"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-25-i2c-register-transaction-and-sensor-identification",
+      "lessons": [
+        "ST-25"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "st-26-interrupt-driven-uart-receive-with-a-bounded-ring-buffer",
+      "lessons": [
+        "ST-26"
+      ],
+      "boards": [
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "equivalent-experiments-across-platforms",
+      "lessons": [
+        "ESP-22",
+        "ESP-23",
+        "ESP-25",
+        "ST-21",
+        "ST-26"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1",
+        "nucleo-g474re"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "worked-project-esp32-s3-industrial-iot-sensor-node-intro",
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "stage-4-esp32-s3-control-reset-and-pin-assignment",
+      "lessons": [
+        "02"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "stage-10-placement-and-antenna-constraints",
+      "lessons": [
+        "W1"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ],
+      "parts": [
+        "wifi"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "stage-14-bring-up-and-functional-verification",
+      "lessons": [
+        "00",
+        "01"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "guided-lab-a-esp32-s3-sensor-node-in-kicad-10-intro",
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "antennas-require-keepouts",
+      "lessons": [
+        "W1",
+        "B1"
+      ],
+      "boards": [
+        "esp32-s3-devkitc1"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "guided-kicad-laboratory-serial-link-routing-pull-ups-termination",
+      "lessons": [
+        "ESP-25",
+        "ST-26"
+      ],
+      "parts": [
+        "uart"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "oscilloscope-probing-loop-area-can-become-the-signal",
+      "lessons": [
+        "ST-21",
+        "ESP-24"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "logic-decoding-does-not-replace-waveform-verification",
+      "lessons": [
+        "ESP-23",
+        "ESP-25"
+      ]
+    },
+    {
+      "course": "pcb-v12",
+      "unit": "decoupling-local-energy-with-a-short-connection",
+      "lessons": [
+        "ESP-23"
+      ],
+      "parts": [
+        "mcp3008"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "raspberry-pi-hardware-selection-and-physical-integration",
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "raspberry-pi-5-and-zero-2-w-hardware-architecture-and-board",
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "raspberry-pi-pin-selection-and-linux-pin-multiplexing",
+      "lessons": [
+        "RPI-21",
+        "RPI-22",
+        "RPI-23"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ],
+      "parts": [
+        "led",
+        "mcp3008"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "linux-installation-and-development-environment",
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "digital-and-analog-peripheral-laboratories-on-raspberry-pi",
+      "lessons": [
+        "RPI-21",
+        "RPI-22",
+        "RPI-23"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ],
+      "parts": [
+        "led",
+        "mcp3008",
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "networking-and-gateway-applications",
+      "lessons": [
+        "RPI-24",
+        "RPI-25",
+        "RPI-GW"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "edge-inference-and-the-ai-hat",
+      "lessons": [
+        "RPI-28"
+      ],
+      "boards": [
+        "raspberry-pi-5"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "extended-raspberry-pi-implementation-from-interface-to-validated",
+      "lessons": [
+        "RPI-21",
+        "RPI-22",
+        "RPI-23",
+        "RPI-24",
+        "RPI-25",
+        "RPI-26"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-21-absolute-deadline-sampling-and-gpio-timing",
+      "lessons": [
+        "RPI-21"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ],
+      "parts": [
+        "led"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-22-external-spi-adc-with-mcp3008",
+      "lessons": [
+        "RPI-22"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ],
+      "parts": [
+        "mcp3008",
+        "pot"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-23-i2c-temperature-acquisition-with-tmp102",
+      "lessons": [
+        "RPI-23"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-24-bounded-tcp-receiver-with-length-prefixed-messages",
+      "lessons": [
+        "RPI-24"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-25-idempotent-sqlite-telemetry-ingestion",
+      "lessons": [
+        "RPI-25"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "rpi-26-signal-spectrum-and-gateway-feature-extraction",
+      "lessons": [
+        "RPI-26"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    },
+    {
+      "course": "firmware-v9",
+      "unit": "from-the-raspberry-pi-bench-to-an-industrial-gateway",
+      "lessons": [
+        "RPI-27",
+        "RPI-28",
+        "RPI-GW"
+      ],
+      "boards": [
+        "raspberry-pi-5",
+        "raspberry-pi-zero-2w"
+      ]
+    }
+  ]
+}

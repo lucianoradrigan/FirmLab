@@ -1,0 +1,62 @@
+\section{Validation Matrix, Common Errors and Instructor Checklist}
+\label{sec:fw_validation}
+
+\subsection{Verification stages and objective acceptance}
+\begin{table}[H]\centering\small\caption{Progressive validation with named evidence.}\begin{tabularx}{\textwidth}{p{0.19\textwidth}X X}\toprule
+Stage & Verifies & Required record \\\midrule
+Static review & API usage, memory lifetime, pin conflicts, formats & File revision, comments, peer checklist \\
+Host tests & Pure calculations, filters and serialization & Test version, input/output, assertions \\
+ESP-IDF build & Components, includes, syntax and linking & IDF version, target, successful build log \\
+Target run & Hardware configuration, drivers, reset behavior & Board identity, serial log, runtime version \\
+Instrumentation & Timing, analog behavior, power and interfaces & Scope/analyzer trace, settings and calibration \\
+Fault test & Recovery, bounded memory and valid state & Failure trigger, expected and observed response \\\bottomrule\end{tabularx}\end{table}
+
+\subsection{High-priority issues found in the supplied baseline}
+\begin{enumerate}
+\item \textbf{Fragmentary examples:} the original UART/I2C/SPI/ADC/network excerpts do not all include complete resource lifecycle, dependency initialization or cleanup. The new labs provide integration patterns; still use the version-specific Espressif examples as reference.
+\item \textbf{MQTT timing:} publishing just after \texttt{esp\_mqtt\_client\_start()} can occur before \texttt{MQTT\_EVENT\_CONNECTED}. Use event-driven readiness and handle reconnection.
+\item \textbf{TCP completeness:} one \texttt{send()} call does not guarantee transmission of the full application payload. Use framing and checked partial send/receive loops.
+\item \textbf{Storage semantics:} opening a CSV file in append mode and always printing a header can produce duplicate headers; define a creation/header policy and synchronization behavior.
+\item \textbf{Version drift:} cloning an unpinned ESP-IDF repository's default branch makes classroom installations non-reproducible. Pin the release/tag explicitly.
+\item \textbf{GPIO conflict:} physical availability depends on the module and external flash/PSRAM configuration, not solely on the SoC number.
+\item \textbf{Electrical I2C:} internal pull-ups are useful for a simple proof of concept, but speed/capacitance/current requirements must be calculated and measured.
+\item \textbf{Analog validation:} a raw ADC code is not an accurate calibrated voltage; ADC2 interactions with Wi-Fi and acquisition timing must be reviewed.
+\item \textbf{Scheduler examples:} a task function name such as \texttt{read\_sensors()} is pseudocode until linked to a real driver. Core pinning must be justified by measurements.
+\item \textbf{Console and credentials:} hardcoded network secrets, sensitive data printed in logs and unsafe use of a development broker must be excluded from production guidance.
+\end{enumerate}
+
+\subsection{Student-facing engineering checklist}
+\begin{itemize}
+\item \textbf{Hardware:} supply and logic levels checked, correct pin mapping, startup strapping respected, measurement reference connected safely.
+\item \textbf{Timing:} sample rate and worst-case deadline declared, measured jitter logged, ISR short, periodic task yields.
+\item \textbf{Data:} sequence/timestamp/units/validity present, buffer capacity bounded, loss accounting explicit.
+\item \textbf{Peripherals:} resource lifecycle checked, timeout set, errors handled, recovery tested.
+\item \textbf{Network:} service readiness distinct from Wi-Fi association, secure transport policy stated, reconnection and offline states designed.
+\item \textbf{Storage:} write budget, header rules, flush/power-loss consequences and wear considerations documented.
+\item \textbf{Release:} target, IDF/toolchain version, test evidence, known limitations and rollback path recorded.
+\end{itemize}
+
+\subsection{Pinned primary references and compatibility}
+\begin{itemize}
+\item \href{https://release-notes.espressif.com/}{Espressif release notes}: compare maintained branches and patch releases before classroom upgrades.
+\item \href{https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/}{ESP-IDF 5.5.6 documentation for ESP32-S3}: pin the reference used in new lab examples.
+\item \href{https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/i2c.html}{I2C bus/device API reference}: transaction formats and timeout contract.
+\item \href{https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/protocols/mqtt.html}{ESP-MQTT API reference}: connection and publication event lifecycle.
+\item \href{https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/adc_oneshot.html}{ADC one-shot driver}: raw values, ADC2 sharing and non-ISR constraints.
+\item \href{https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/}{ESP32-S3 hardware design guidelines}: strapping, PSRAM/flash, USB and ADC constraints.
+\end{itemize}
+
+\begin{warningbox}{Compatibility statement}
+This expanded edition was authored against ESP-IDF 5.5.x documentation, and the release reference \texttt{v5.5.6} was selected to make examples repeatable. ESP-IDF 6.1 is a newer series with possible API/build changes. The included C projects were not cross-compiled here because the complete ESP-IDF toolchain is not available in the document-generation environment. They must be compiled and tested by the instructor before graded laboratory deployment.
+\end{warningbox}
+
+\subsection{Reference laboratory source listings}
+The examples below are intended for code review and classroom modifications. Their original \texttt{CMakeLists.txt} and \texttt{README.md} files are located alongside the code in \texttt{lab\_projects/}. For larger deployments, refactor each into board, driver, service and application components as described in Section~\ref{sec:fw_architecture}.
+
+\lstinputlisting[language=C,caption={Complete classroom source: periodic producer, bounded FreeRTOS queue and slower consumer.},label={lst:fw-queue}]{lab_projects/01_freertos_pipeline/main/main.c}
+
+\lstinputlisting[language=C,caption={Complete classroom source: seven-bit I2C address probe with finite timeout.},label={lst:fw-i2c}]{lab_projects/02_i2c_probe/main/main.c}
+
+\lstinputlisting[language=C,caption={Complete classroom source: ADC statistics and optional calibration.},label={lst:fw-adc}]{lab_projects/03_adc_statistics/main/main.c}
+
+\lstinputlisting[language=C,caption={Complete classroom source: nonvolatile boot counter and commit.},label={lst:fw-nvs}]{lab_projects/04_nvs_counter/main/main.c}

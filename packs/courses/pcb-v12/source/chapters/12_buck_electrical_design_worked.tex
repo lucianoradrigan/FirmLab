@@ -1,0 +1,45 @@
+\section{Worked buck-converter pre-layout calculations}\label{sec:buck-electrical-worked}
+This \emph{teaching example} establishes a transparent electrical starting point. It is \textbf{not a substitute} for selecting a specific controller/regulator or following its reference layout. The 120\,W thermal scale-up in Section~\ref{sec:thermal-buck-exercise} is a separate case; do not mix its losses or stackup with the following calculation.
+
+\subsection{Define the design envelope before selecting parts}
+Assume a 24\,V to 12\,V synchronous buck converter at $I_{out}=2\,$A and $f_s=400\,$kHz, and use nominal ideal continuous-conduction-mode (CCM) relations. The output is $P_{out}=24\,$W. The ideal duty ratio is $D\approx V_{out}/V_{in}=0.5$, while real duty, efficiency and switching behavior are controller and device dependent.
+\begin{equation}\label{eq:buck-inductor-ripple}
+\Delta I_L\approx\frac{(V_{in}-V_{out})D}{Lf_s}=\frac{V_{out}(1-D)}{Lf_s}.
+\end{equation}
+Targeting 30\% peak-to-peak inductor ripple at nominal output current ($\Delta I_L=0.6\,$A) gives
+\[
+L\approx\frac{12(1-0.5)}{400000(0.6)}=25\,\mu\mathrm{H}.
+\]
+Choose a practical standard inductance \emph{after} checking minimum/maximum input voltage, switch frequency tolerance, saturation at $I_{L,peak}\approx2+0.6/2=2.3\,$A, winding RMS current, DC resistance at temperature and core loss. A larger $L$ reduces nominal ripple but changes dynamic response, size and losses; its value is not solely an electrical filtering choice.
+
+\subsection{Capacitor and ripple first estimates}
+Under idealized triangular inductor ripple and a simple output capacitor model,
+\begin{equation}\label{eq:buck-cap-ripple}
+\Delta V_{C,pp}\approx\frac{\Delta I_L}{8f_sC_{eff}},\qquad
+\Delta V_{ESR,pp}\approx\Delta I_L\,ESR.
+\end{equation}
+For a \emph{derated effective} $C_{eff}=22\,\mu$F, $\Delta I_L=0.6\,$A and $f_s=400\,$kHz, ideal capacitive ripple is about $8.5\,$mV p-p. If $ESR=15\,$m$\Omega$, ESR ripple is about $9\,$mV p-p. These are \emph{not} guaranteed additive peak values; real waveforms have phase, ESL, layout and control-loop components. A ceramic capacitor marked 22\,$\mu$F may have a much smaller effective capacitance under DC bias. The manufacturer datasheet and output stability requirements must determine the final BOM.
+
+\subsection{Ripple of input capacitors and device currents}
+For an idealized CCM synchronous buck the input capacitor's approximate RMS ripple current is $I_{Cin,rms}\approx I_{out}\sqrt{D(1-D)}$, which is $1\,$A at $I_{out}=2\,$A and $D=0.5$ before detailed ripple effects. Select capacitor RMS rating, voltage derating and placement from the actual topology. The highest-$di/dt$ input loop should close locally through the switching devices and input capacitor; a capacitor physically present but centimetres away does not solve the loop-inductance problem.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} p{0.25\textwidth} X}
+\toprule
+Nominal first estimate & Result & Remaining selection checks\\\midrule
+Duty ratio & 0.50 & Controller drops, $V_{in}$ range, minimum off-time\\
+Inductance target & $25\,\mu$H & Peak current, saturation, winding/core heat, transients\\
+Peak current & $2.3\,$A & Tolerances, transient overshoot and current limiting\\
+Output ripple, cap-only & $\sim8.5\,$mV p-p & Real $C_{eff}$, ESL/ESR, regulator compensation\\
+Output ripple, ESR-only & $\sim9\,$mV p-p & Capacitor bank, temperature, frequency\\
+Input-cap ripple RMS & $\sim1\,$A & Capacitor rating and input-loop placement\\\bottomrule
+\end{tabularx}
+\caption{Illustrative electrical design summary; none of these calculations validates closed-loop stability or production thermal performance.}
+\end{table}
+
+\subsection{Loss map, copper nets and validation}
+For each candidate part, obtain the exact orderable datasheet and record input range, current limit, thermal metrics, package pad nets, switching frequency, inductor recommendation and reference layout. Calculate major loss terms: MOSFET conduction $I_{rms}^{2}R_{DS(on)}(T)$; switching energy $f_s(E_{on}+E_{off})$ when justified by device waveforms; inductor $I_{L,rms}^{2}DCR(T)$ and vendor core-loss estimate; capacitor $I_{C,rms}^{2}ESR(f,T)$. The budget must close with $P_{in}-P_{out}$ measured using synchronized appropriate electrical instruments. Use Section~\ref{sec:trace-sizing-workflow} for supply-copper checks, and Section~\ref{sec:thermal-budget} for thermal margin.
+
+\begin{labtask}
+Prepare two layout variants on the \emph{same} schematic: Variant A has a deliberately long input hot loop, Variant B places the input capacitor and switching devices to minimize that loop while keeping SW copper compact. Predict which has greater ringing and justify the prediction from loop inductance; then verify using a \emph{safe} probing procedure (Section~\ref{sec:scope-earth-safety}). Record temperature, efficiency and load-step response with an explicit test fixture. The variants are design assignments, not existing measured PCBs.
+\end{labtask}

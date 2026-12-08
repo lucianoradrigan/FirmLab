@@ -1,0 +1,87 @@
+/* PhD Radrigan's drawing: a circle that shows the head and shoulders, animated per state. */
+.avatar {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--copper);
+}
+.avatar[data-state="offline"] {
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+.face,
+.drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.drawing :global(svg) {
+  display: block;
+  /* The head and shoulders fill the circle. */
+  inline-size: 190%;
+  block-size: auto;
+  margin-inline-start: -45%;
+  margin-block-start: -6%;
+}
+.drawing :global(#mouth),
+.drawing :global(#eyes),
+.drawing :global(#eye-right),
+.drawing :global(#arm-right),
+.drawing :global(#body) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.drawing :global(#arm-right) {
+  transform-origin: 20% 10%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="idle"] .drawing :global(#body) {
+    animation: breathe 4s ease-in-out infinite;
+  }
+  [data-state="idle"] .drawing :global(#eyes),
+  [data-state="idle"] .drawing :global(#eye-right),
+  [data-state="thinking"] .drawing :global(#eyes),
+  [data-state="thinking"] .drawing :global(#eye-right) {
+    animation: blink 5s infinite;
+  }
+  [data-state="thinking"] .drawing :global(#arm-right) {
+    animation: tap 1.2s ease-in-out infinite;
+  }
+  [data-state="talking"] .drawing :global(#mouth) {
+    animation: talk 0.32s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: translateY(-0.6%);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes tap {
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes talk {
+  from {
+    transform: scaleY(0.75);
+  }
+  to {
+    transform: scaleY(1.25);
+  }
+}

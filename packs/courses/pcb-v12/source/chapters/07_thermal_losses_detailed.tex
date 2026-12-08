@@ -1,0 +1,57 @@
+% Additional detail from source chapters 1 and 9, pp. 7-9, 40-43.
+\subsection{A power budget must identify each heat source}\label{sec:thermal-loss-breakdown}
+The overall converter efficiency gives the \emph{total} loss but not its location. Complete a component-level budget at the expected current, gate-drive voltage, switching frequency and hottest plausible operating temperature. For the illustrative 120\,W / 94\% example in Eq.~\ref{eq:thermal-converter-loss}, the source presents the following allocation:
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{0.92\textwidth}{X r}
+\toprule
+\textbf{Illustrative heat source} & \textbf{Loss (W)} \\
+\midrule
+High-side MOSFET & 2.10 \\
+Low-side MOSFET & 1.60 \\
+Power inductor & 2.00 \\
+Input capacitors and interconnects & 0.50 \\
+Output capacitors and interconnects & 0.40 \\
+Controller and other devices & 1.06 \\
+\midrule
+\textbf{Total} & \textbf{7.66} \\
+\bottomrule
+\end{tabularx}
+\caption{Illustrative dissipation distribution for a 120\,W converter with 94\% efficiency. This is not a measurement or device specification.}
+\label{tab:thermal-loss-allocation}
+\end{table}
+A 2.1\,W MOSFET may become hotter than a 2.0\,W inductor because package and board thermal paths differ. Therefore, \emph{maximum local temperature}, rather than only summed wattage, controls the design.
+
+\subsection{Semiconductor conduction and switching}\label{sec:thermal-loss-formulas}
+For a semiconductor with actual conduction current waveform, a first-order conduction-loss estimate is
+\begin{equation}\label{eq:thermal-mosfet-conduction}
+P_{\mathrm{cond}}\simeq I_{\mathrm{RMS,device}}^2R_{\mathrm{DS(on)}}(T_J,V_{GS}).
+\end{equation}
+In a synchronous buck under approximately continuous conduction, and neglecting dead time,
+\begin{align}
+P_{\mathrm{HS,cond}}&\simeq I_{L,\mathrm{RMS}}^2R_{\mathrm{HS}}D,\\
+P_{\mathrm{LS,cond}}&\simeq I_{L,\mathrm{RMS}}^2R_{\mathrm{LS}}(1-D),
+\end{align}
+where $D$ is duty ratio. These formulae assume the stated current normalization; use device-specific RMS waveforms when ripple is significant. For approximate hard switching,
+\begin{equation}\label{eq:thermal-switching-loss}
+P_{\mathrm{sw}}\simeq\tfrac12 V_{DS}I_D(t_r+t_f)f_{\mathrm{sw}}.
+\end{equation}
+This overlap approximation omits output-capacitance energy, reverse recovery and other device-specific terms. For a credible release budget, prefer manufacturer energy curves, suitably calibrated models or measurements under representative switching waveforms.
+
+\subsection{Dead time, magnetic components and current-carrying copper}
+A rough body-diode contribution is
+\begin{equation}\label{eq:thermal-deadtime}
+P_{\mathrm{diode}}\simeq V_F I_{\mathrm{during\ deadtime}}\,t_{\mathrm{dead}}f_{\mathrm{sw}}N_{\mathrm{events}}.
+\end{equation}
+Reverse recovery, reverse-channel conduction and gate-drive transitions must be reviewed separately when they matter. For magnetics, use $P_{\mathrm{L}}\simeq I_{\mathrm{RMS}}^2R_{\mathrm{winding}}+P_{\mathrm{core}}+P_{\mathrm{AC,additional}}$. Core loss depends on flux swing, frequency, material and temperature. A conductor's first-order loss remains $P_{\mathrm{Cu}}=I_{\mathrm{RMS}}^2\rho L/(wt)$, but not every via, pin and AC current path behaves like a uniform DC strip.
+
+\subsection{Temperature dependence requires iteration}\label{sec:thermal-electrical-iteration}
+Around room temperature, copper resistance changes approximately as
+\begin{equation}\label{eq:thermal-copper-alpha}
+R(T)\simeq R(T_0)\left[1+\alpha_{\mathrm{Cu}}(T-T_0)\right],\qquad
+\alpha_{\mathrm{Cu}}\approx0.0039\ \mathrm{K}^{-1}.
+\end{equation}
+Thus, going from 25 to 100\,$^\circ$C increases an illustrative copper resistance by a factor $1+0.0039(75)\simeq1.293$. Device $R_{\mathrm{DS(on)}}$, gate drive and magnetic loss can also change with temperature. An engineering thermal model should therefore repeatedly update \emph{losses $\rightarrow$ temperatures $\rightarrow$ losses}, rather than freezing all electrical parameters at 25\,$^\circ$C.
+\begin{checkdesign}
+For each major power component, record \emph{loss estimation method, worst-case load, switching frequency, operating-temperature assumption, allowed temperature, and planned thermal test point}. Every entry needs a traceable datasheet, model or measurement basis.
+\end{checkdesign}

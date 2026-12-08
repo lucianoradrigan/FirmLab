@@ -1,0 +1,291 @@
+\clearpage\part{Raspberry Pi: Embedded Linux and edge gateways}
+\section{Raspberry Pi hardware selection and physical integration}
+Raspberry Pi is an SBC for Linux workloads. Pi 4 and Pi 5 are useful gateways; Zero 2 W is suitable for compact low-throughput nodes. Select memory and storage for the actual workload, not just the CPU frequency. Linux userspace timing is subject to scheduling and I/O latency, so keep tight control loops on MCUs.
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{.21\textwidth}XXX}\toprule & Pi 4 Model B & Pi 5 & Zero 2 W\\\midrule
+CPU & 4 Cortex-A72 & 4 Cortex-A76 & 4 Cortex-A53\\
+Memory & Multiple RAM variants & Multiple RAM variants & 512 MB\\
+Wireless & Wi-Fi, Bluetooth & Wi-Fi, Bluetooth & 2.4 GHz Wi-Fi, Bluetooth\\
+Network & Gigabit Ethernet & Gigabit Ethernet & USB adapter if needed\\
+Display & micro-HDMI, DSI & micro-HDMI, MIPI connectors & mini-HDMI, no DSI\\
+Expansion & 40-pin GPIO, USB 3 & 40-pin GPIO, USB 3, PCIe FFC & 40-pin footprint (header may need soldering)\\
+Power & USB-C & USB-C; use adequate supply & micro-USB power\\
+Role & Standard gateway & AI, display, high-throughput & Lightweight gateway\\\bottomrule\end{tabularx}\caption{Platform selection; consult official hardware drawings for exact connector locations and revisions.}\end{table}
+\subsection{Connections and the 40-pin header}
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small]
+\draw[navy,rounded corners,fill=lightblue] (0,0) rectangle (8,5.5);
+\node[draw,fill=white,minimum width=2cm,minimum height=1.4cm] at (3.6,2.8){SoC / RAM};
+\node[draw,fill=white,minimum width=6cm] at (4,5){40-pin GPIO header};
+\node[draw,fill=lightgreen] at (1.2,.3){Power};\node[draw,fill=lightgreen] at (3.5,.3){HDMI};\node[draw,fill=lightgreen] at (6.2,.3){DSI / CSI};
+\node[draw,fill=white,align=center] at (7.25,3.7){USB};\node[draw,fill=white] at (7.25,2){LAN};\node[draw,fill=white] at (1.3,3.7){PCIe*};
+\node[align=left,text width=5.3cm,anchor=west] at (8.4,3.8){* Pi 5 exposes a PCIe connector. This functional map is not a mechanical drawing. Pi 4 and Zero 2 W have different connectors and locations.};
+\node[align=left,text width=5.3cm,anchor=west] at (8.4,1.5){Use physical pin numbers for wiring and BCM GPIO numbers in software. All logic GPIO are 3.3 V. Never connect an output to a 5 V rail.};
+\end{tikzpicture}\caption{SBC functional connector map; use official board photographs and pinout before wiring.}\end{figure}
+\begin{tabularx}{\textwidth}{p{.27\textwidth}p{.23\textwidth}X}\toprule Function & Physical pin & BCM numbering\\\midrule
+3.3 V / 5 V / GND & 1 / 2 / 6 & Supply pins, not GPIO\\
+I2C1 SDA/SCL & 3 / 5 & GPIO2 / GPIO3\\
+SPI0 MOSI/MISO/SCLK/CE0 & 19 / 21 / 23 / 24 & GPIO10 / 9 / 11 / 8\\
+UART TX/RX & 8 / 10 & GPIO14 / GPIO15\\
+Example LED / button & 11 / 13 & GPIO17 / GPIO27\\\bottomrule\end{tabularx}
+\subsection{Touch display, AI HAT and storage}
+Power off before attaching flat cables or HATs. For Touch Display 2 on Pi 4 or 5, use the correct DSI cable for that model, orient contacts according to the connector drawing, close the latch, and attach the supplied power harness to the specified GPIO header pins. Zero 2 W lacks DSI: use an appropriate HDMI or SPI display with its own touch interface. Boot, verify desktop orientation, and confirm touch coordinates at all four corners. Do not assume the touchscreen uses the same connector as a camera.
+
+For AI HAT+ on Pi 5, fit standoffs and adequate cooling, attach the PCIe ribbon cable in the documented orientation, and seat the stacking connector without bending pins. The original AI HAT+ variants use Hailo accelerators for compatible neural network workloads. AI HAT+ 2 has different hardware and model support; install software for the actual variant. An M.2 HAT with NVMe SSD and an AI HAT may compete for the exposed PCIe connection: do not assume they can be stacked together without an appropriate supported topology. Use USB SSD storage if necessary. Use the vendor instructions for installation and model compatibility: \url{https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html} and \url{https://www.raspberrypi.com/documentation/accessories/touch-display-2.html}.
+\input{hardware/03_rpi_hardware.tex}
+\section{Linux installation and development environment}
+\begin{labbox}{RPi-01: first boot and remote access}
+\begin{enumerate}
+\item Install Raspberry Pi Imager on your computer; select the exact board, Raspberry Pi OS Trixie (64-bit for the reference Pi 5), and target microSD. Back up the card: writing the image erases it.
+\item In OS customization set a unique hostname, user/password or SSH public key, locale, time zone and Wi-Fi SSID. Enable SSH if remote access is required. Do not use a shared default password.
+\item Boot with adequate power, Ethernet or Wi-Fi. Find the address using your router or the local terminal. Connect from a separate machine using \texttt{ssh user@hostname.local} if mDNS is available.
+\item Update packages, record OS/kernel version and verify the board. Enable I2C, SPI and serial in \texttt{sudo raspi-config} under Interface Options. Disable the serial login shell when using UART for application data; enable the hardware port.
+\end{enumerate}
+\end{labbox}
+\begin{lstlisting}[language=bash]
+cat /etc/os-release
+uname -a
+tr -d '\000' < /proc/device-tree/model; echo
+ip -br addr
+sudo apt update && sudo apt upgrade
+sudo apt install python3-venv python3-gpiozero python3-lgpio \
+  python3-smbus python3-spidev python3-serial python3-numpy i2c-tools \
+  mosquitto mosquitto-clients can-utils git
+ls /dev/i2c* /dev/spidev* /dev/serial* 2>/dev/null
+mkdir -p ~/embedded-lab && cd ~/embedded-lab
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install 'paho-mqtt>=2,<3'
+python -m pip freeze > requirements-lock.txt
+\end{lstlisting}
+Record actual package versions and errors. The Trixie baseline uses NetworkManager; use \texttt{nmcli device status} and \texttt{nmcli connection show} to inspect connections. Do not overwrite legacy dhcpcd or wpa\_supplicant configuration files for a NetworkManager-managed interface. Use the virtual environment rather than global pip or sudo pip. Use a user with appropriate device group permissions rather than running the application as root. A missing device file means the interface or driver is not configured; do not fix it by changing random GPIO numbers. On Pi 5 use a compatible GPIO backend such as lgpio with GPIO Zero, rather than relying on legacy direct register access. See \url{https://www.raspberrypi.com/documentation/computers/raspberry-pi.html}.
+\section{Digital and analog peripheral laboratories on Raspberry Pi}
+\subsection{RPi-02: GPIO and PWM}
+With power off, connect physical pin 11 (GPIO17) through a 330 $\Omega$ resistor to an LED anode, cathode to GND (pin 6). Connect a button between GPIO27 (pin 13) and GND. The internal pull-up makes a press active-low. Save as \texttt{gpio\_lab.py}; run in the virtual environment. Press the button to toggle the duty setting. The GPIO Zero PWM backend is useful for demonstration, but do not treat userspace/software PWM as a guaranteed hard-real-time output.
+\begin{lstlisting}[language=Python]
+from gpiozero import PWMLED, Button
+from signal import pause
+from threading import Lock
+led = PWMLED(17, frequency=100)
+button = Button(27, pull_up=True, bounce_time=0.03)
+lock = Lock()
+led.value = 0.25
+def toggle():
+    with lock:
+        led.value = 0.75 if led.value < 0.5 else 0.25
+button.when_pressed = toggle
+try:
+    pause()
+finally:
+    button.close(); led.close()
+\end{lstlisting}
+\textbf{Validation:} measure PWM period and high time with a logic analyzer. Repeat under CPU load and compare jitter. For hardware-clocked PWM, configure the documented kernel PWM driver and pin multiplexing or use an external controller; do not assume the same overlay works across Pi models.
+\begin{labbox}{Pin reassignment exercise}
+Baseline: LED GPIO17/physical 11 and button GPIO27/13. Power off; move LED/resistor to GPIO22/15 and button to GPIO23/16, retaining GND. Replace \texttt{PWMLED(17,...)} with \texttt{PWMLED(22,...)} and \texttt{Button(27,...)} with \texttt{Button(23,...)}. Keep frequency and pull-up unchanged. Confirm both pins are free with \texttt{pinctrl get 22,23}; repeat the duty-cycle measurement. Do not reuse GPIO23 if the software I2C lab is active.
+\end{labbox}
+\subsection{RPi-03: I2C environmental sensor identification}
+Connect a verified 3.3 V BME688 breakout to pin 1 (3.3 V), pin 6 (GND), pin 3 (SDA), pin 5 (SCL). Ensure the breakout is in I2C mode (CSB high) and address is 0x76 or 0x77 (SDO strap). Check existing pull-ups before adding more. On a simple isolated lab bus, \texttt{i2cdetect -y 1} can assist diagnosis; do not scan an unknown bus with sensitive devices. The following reads the device ID (0x61 expected for BME68x, not enough to distinguish all variants). Use Bosch's BME68x driver for compensated temperature, pressure, humidity and gas resistance; reading raw registers alone is not equivalent to calibrated readings.
+\begin{lstlisting}[language=Python]
+from smbus import SMBus
+address = 0x76  # change only after confirming the SDO strap
+with SMBus(1) as bus:
+    chip_id = bus.read_byte_data(address, 0xD0)
+    print(f'ID = 0x{chip_id:02x}')
+    if chip_id != 0x61:
+        raise RuntimeError('Unexpected BME68x chip ID')
+\end{lstlisting}
+If an I/O exception occurs, check ground, supply, mode and pull-ups before retrying. Capture a register transaction with SDA/SCL and identify repeated START and ACK. Record the driver version when collecting calibrated readings.
+\begin{labbox}{Pin reassignment exercise}
+Baseline I2C1: GPIO2/3 (physical 3/5). Alternative: GPIO23/24 (16/18), using the separate software bus in Section~\ref{sec:rpi-pin-remap}; attach external pull-ups and change \texttt{SMBus(1)} to the confirmed new bus number. Keep 0x76/0x77 according to SDO, not according to the pin. Confirm ID 0x61 and compare rise time. On Zero 2 W verify header soldering first.
+\end{labbox}
+\subsection{RPi-04: SPI accelerometer register access}
+Connect BMI270 breakout in SPI mode using MOSI pin 19, MISO pin 21, SCLK pin 23, CE0 pin 24, 3.3 V and GND. Use a board that exposes the necessary pins with correct voltage; verify the interface selection. BMI270 requires a dummy byte in SPI reads and a complete configuration file upload before normal sensor acquisition. The following is an identification-only experiment; use Bosch SensorAPI for initialization and data conversion.
+\begin{lstlisting}[language=Python]
+import spidev
+spi = spidev.SpiDev()
+spi.open(0, 0)
+spi.max_speed_hz = 1_000_000
+spi.mode = 0
+try:
+    spi.xfer2([0x80, 0, 0])  # dummy access for SPI selection
+    response = spi.xfer2([0x80, 0, 0])
+    print('ID:', hex(response[2]))  # expected 0x24
+finally:
+    spi.close()
+\end{lstlisting}
+Verify the exact sensor datasheet and capture CS, clock, MOSI and MISO together. For full acquisition port the Bosch callback functions to SPI transactions, load the vendor configuration, configure ODR and range, and convert signed counts using the selected sensitivity. Compare against static gravity; do not infer vibration accuracy from ID alone.
+\begin{labbox}{Pin reassignment exercise}
+To use a second SPI0 device, move only BMI270 CS from GPIO8/pin 24 to GPIO7/pin 26. Leave SCLK=GPIO11/pin 23, MOSI=GPIO10/pin 19, MISO=GPIO9/pin 21. Enable and verify CE1, then change \texttt{spi.open(0,0)} to \texttt{spi.open(0,1)}. Compare ID 0x24 and capture CS1 plus clock. A second slave must release MISO when its CS is inactive.
+\end{labbox}
+\subsection{RPi-05: external ADC and DAC}
+Raspberry Pi has no general-purpose analog input on its GPIO header. Use an MCP3008 at 3.3 V with VREF tied to a suitable 3.3 V reference, AVDD/DVDD and ground connected according to the datasheet, SPI0 and CE0. Connect a 10 k$\Omega$ potentiometer across reference and ground, wiper to CH0. Avoid exceeding the reference or input limits. Read ten-bit samples with the following code.
+\begin{lstlisting}[language=Python]
+from gpiozero import MCP3008
+from time import sleep, monotonic_ns
+with MCP3008(channel=0, device=0) as adc:
+    for _ in range(100):
+        t = monotonic_ns()
+        ratio = adc.value
+        print(t, ratio, ratio * 3.3, sep=',')
+        sleep(0.02)
+\end{lstlisting}
+The voltage estimate is only as accurate as reference and calibration. For a DAC, connect MCP4921 to a separate CE1 (physical pin 26), shared MOSI/SCLK/GND, documented supply/reference and LDAC connection. For a 3.3 V reference at gain 1, send a 16-bit word \texttt{0x3000 | (code \& 0x0FFF)} over SPI mode 0, MSB first; verify output with a high impedance meter and datasheet. Sweep 0, 1024, 2048, 3072 and 4095. Record step size, error and settling. Do not connect DAC output to a GPIO input without voltage verification.
+\begin{labbox}{Pin reassignment exercise}
+Move the potentiometer wiper from MCP3008 CH0 to CH1 and change \texttt{MCP3008(channel=0,device=0)} to \texttt{MCP3008(channel=1,device=0)}. This changes the external ADC channel, not a Pi GPIO. A separate change moves ADC CS from pin 24 to 26 and selects \texttt{device=1} (disconnect the DAC first if it already uses CE1). GPIO Zero still uses SPI0 unless explicitly configured otherwise.
+\end{labbox}
+\subsection{RPi-06: UART, RS-485 and CAN}
+For a local UART loopback, connect physical pin 8 to pin 10 after disabling serial console on that port. On Pi 5 the primary serial alias normally points to the dedicated debug UART (ttyAMA10), not the GPIO header. Enable the header UART with \texttt{dtoverlay=uart0-pi5} in \texttt{/boot/firmware/config.txt}, reboot, check the selected pins and device nodes, and identify the actual port (typically ttyAMA0). Ensure the login console is disabled on the selected port. On Pi 4 and Zero 2 W verify the primary alias and Bluetooth assignment. Use \texttt{ls -l /dev/serial* /dev/ttyAMA*} and \texttt{pinctrl get 14,15} where available. Pass the confirmed device explicitly to the program. Test 3.3 V UART only. A USB-to-RS485 adapter can avoid GPIO driver-enable timing; connect differential terminals with a second adapter or node using the manufacturer's polarity convention. Use appropriate termination and biasing.
+\begin{lstlisting}[language=Python]
+import serial, sys
+# Usage: python uart_lab.py /dev/ttyAMA0  (verified port)
+with serial.Serial(sys.argv[1], 115200, timeout=1) as port:
+    port.reset_input_buffer()
+    port.write(b'embedded-lab\n')
+    reply = port.readline()
+    assert reply == b'embedded-lab\n', repr(reply)
+    print('loopback passed')
+\end{lstlisting}
+For CAN, use a supported USB-CAN adapter or an SPI CAN controller plus transceiver and correct overlay (check oscillator, IRQ and HAT documentation). Connect to a second active CAN node with two end terminations. Linux SocketCAN provides an OS network interface; inspect error counters before sending test frames.
+\begin{lstlisting}[language=bash]
+ip link show
+sudo ip link set can0 down
+sudo ip link set can0 type can bitrate 500000
+sudo ip link set can0 up
+ip -details -statistics link show can0
+candump can0
+# In another terminal, with second active receiver:
+cansend can0 123#01020304
+\end{lstlisting}
+Do not use CAN FD settings unless both adapter and nodes support FD. A CAN controller in loopback verifies software only; physical test requires a transceiver and bus. If no ACK, inspect bit rate, terminations, wiring and transceiver standby pins.
+\begin{labbox}{Pin reassignment exercise}
+GPIO14/15 are the reference header UART; do not simply wire GPIO17/27 and expect the same kernel device to follow. For Pi 5 verify the RP1 overlay and device mapping; for Pi 4/Zero 2 W verify Bluetooth/console routing. A USB-to-3.3 V UART adapter offers a second mapping without pinmux changes: cross TX/RX, connect GND and pass the verified USB serial path instead. Retest the same loopback bytes. For CAN and RS-485 change the selected adapter/device and its IRQ/CS/DE configuration, not CANH/CANL into GPIOs.
+\end{labbox}
+\section{Networking and gateway applications}
+\subsection{RPi-07: TCP data receiver and UDP distinction}
+TCP is a byte stream: one send need not correspond to one receive. A newline-delimited ASCII/JSON protocol is a simple teaching framing choice. On an isolated lab LAN create the following receiver as \texttt{tcp\_server.py}. Bind only the intended interface in production, authenticate clients, enforce limits and TLS when needed.
+\begin{lstlisting}[language=Python]
+import socket
+with socket.socket() as server:
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind(('0.0.0.0', 5000)); server.listen(4)
+    while True:
+        conn, addr = server.accept()
+        with conn:
+            conn.settimeout(5)
+            try:
+                with conn.makefile('rb') as stream:
+                    while True:
+                        line = stream.readline(1025)
+                        if not line: break
+                        if len(line) > 1024 or not line.endswith(b'\n'):
+                            break
+                        print(addr, line.decode('utf-8', errors='replace'))
+            except (OSError, TimeoutError):
+                pass
+\end{lstlisting}
+Run \texttt{python tcp\_server.py}. From another device use \texttt{printf 'hello\\n' | nc -w 2 GATEWAY\_IP 5000}. Compare with UDP using a datagram socket and \texttt{recvfrom}; add sequence numbers, deliberately drop a datagram, and measure missing records. The single-client TCP implementation is intentionally simple; a multi-node production gateway requires bounded concurrent clients and timeouts.
+\subsection{RPi-08: MQTT broker with local authentication}
+Create a dedicated lab user with \texttt{sudo mosquitto\_passwd -c /etc/mosquitto/lab.passwd labuser}, then restrict password file ownership to root/mosquitto and mode 640. Create \texttt{/etc/mosquitto/conf.d/lab.conf} with the following contents. Use a non-routed lab network: password authentication without TLS is not encrypted.
+\begin{lstlisting}
+listener 1883
+allow_anonymous false
+password_file /etc/mosquitto/lab.passwd
+\end{lstlisting}
+\begin{lstlisting}[language=bash]
+sudo systemctl restart mosquitto
+sudo systemctl status mosquitto --no-pager
+# Use environment variables or a protected client config;
+# shell arguments can expose credentials on a shared host.
+mosquitto_sub -h localhost -u labuser -P "$LAB_PASSWORD" \
+  -t 'lab/+/telemetry' -q 1 -v
+# second terminal (set LAB_PASSWORD separately):
+mosquitto_pub -h localhost -u labuser -P "$LAB_PASSWORD" \
+  -t lab/node01/telemetry -q 1 -m '{"seq":1,"ax":0.1}'
+\end{lstlisting}
+Add topic ACLs for separate node credentials and TLS for deployed systems. Verify service logs via \texttt{journalctl -u mosquitto}. Disconnect a node and restore it; compare sequence numbers rather than counting all received messages as unique.
+\subsection{RPi-09: persistent MQTT telemetry gateway}
+This gateway validates records, deduplicates by node/boot/sequence and persists them using SQLite. Set \texttt{LAB\_PASSWORD} securely in the service environment. For this isolated network lab use QoS 1; QoS alone does not guarantee database durability end-to-end. Save as \texttt{gateway.py}.
+\begin{lstlisting}[language=Python]
+import json, os, sqlite3, time, math
+import paho.mqtt.client as mqtt
+
+def on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
+        client.subscribe('lab/+/telemetry', qos=1)
+
+def on_message(client, userdata, msg):
+    if len(msg.payload) > 4096: return
+    try:
+        node = msg.topic.split('/')[1]
+        r = json.loads(msg.payload)
+        boot, seq = r['boot'], r['seq']
+        ax = float(r['ax'])
+        if not isinstance(boot, str) or len(boot) > 64: return
+        if type(seq) is not int or not 0 <= seq < 2**63: return
+        if not math.isfinite(ax): return
+    except (ValueError, TypeError, KeyError, IndexError):
+        return
+    with sqlite3.connect('telemetry.db', timeout=2) as db:
+        db.execute('INSERT OR IGNORE INTO samples VALUES (?,?,?,?,?)',
+                   (node, boot, seq, time.time_ns(), ax))
+
+with sqlite3.connect('telemetry.db') as db:
+    db.execute('CREATE TABLE IF NOT EXISTS samples ('
+               'node TEXT, boot TEXT, seq INTEGER, '
+               'received_ns INTEGER, ax REAL, '
+               'PRIMARY KEY(node,boot,seq))')
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client.username_pw_set('labuser', os.environ['LAB_PASSWORD'])
+client.on_connect = on_connect
+client.on_message = on_message
+client.connect('localhost', 1883, 60)
+client.loop_forever()
+\end{lstlisting}
+Test with a message containing \texttt{boot}, \texttt{seq}, and \texttt{ax}. Publish the same tuple twice, then a new sequence. Query the database with Python sqlite3 or the sqlite3 CLI. The synchronous database callback is suitable for a small lab only; for sustained high throughput use a bounded writer queue, explicit acknowledgments/commit semantics, disk-full handling, retention and backup. Add an ingestion metric for rejected records and disconnects.
+\subsection{RPi-10: touchscreen dashboard and service}
+On the desktop, create a virtual environment and install \texttt{streamlit}. Place \texttt{dashboard.py} next to the database. The display refreshes on demand, avoiding an uncontrolled busy loop. Start it with \texttt{streamlit run dashboard.py --server.address 127.0.0.1} and open the local browser at port 8501. Add fullscreen mode at the desktop level for the touch display.
+\begin{lstlisting}[language=Python]
+import sqlite3, streamlit as st
+st.title('Industrial sensor gateway')
+if st.button('Refresh'): pass
+with sqlite3.connect('telemetry.db') as db:
+    rows = db.execute('SELECT node,boot,seq,ax FROM samples '
+                      'ORDER BY received_ns DESC LIMIT 200').fetchall()
+st.write('Latest records', len(rows))
+st.dataframe(rows)
+if rows:
+    st.line_chart([r[3] for r in reversed(rows)])
+\end{lstlisting}
+For unattended startup, create a systemd unit using actual absolute paths and a non-root service account (replace \texttt{student} below). Protect the environment file with mode 600; create the working directory with appropriate ownership. Ensure dependencies and database path exist. Enable the unit and inspect logs.
+\begin{lstlisting}
+[Unit]
+Description=Lab telemetry gateway
+After=network-online.target mosquitto.service
+Wants=network-online.target
+[Service]
+User=student
+WorkingDirectory=/home/student/embedded-lab
+EnvironmentFile=/home/student/embedded-lab/gateway.env
+ExecStart=/home/student/embedded-lab/.venv/bin/python gateway.py
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+\end{lstlisting}
+Save as \texttt{/etc/systemd/system/lab-gateway.service}, run \texttt{sudo systemctl daemon-reload}, then \texttt{sudo systemctl enable --now lab-gateway}. Check \texttt{journalctl -u lab-gateway -f}. Reboot, disconnect Wi-Fi, and verify service recovery. For remote connectivity use Ethernet/Wi-Fi, a supported USB LTE modem or a managed router; isolate the local sensor LAN, use authenticated VPN/TLS access, and do not expose the broker to the internet.
+\section{Edge inference and the AI HAT}
+\subsection{RPi-11: CPU baseline and Hailo acceleration}
+Start with a CPU baseline for a simple vibration feature classifier. Collect labeled, non-overlapping sessions; split by session/person/machine before windowing to avoid leakage. For 50 Hz input, a 100-sample window represents 2 s and 50\% overlap produces a new estimate each second. Use RMS, peak, standard deviation, spectral energy or a trained model. The following is a feature extraction example, not a trained classifier.
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+def features(window):  # array shape: (100, 3), acceleration in g
+    x = np.asarray(window, dtype=np.float32)
+    assert x.shape == (100, 3) and np.isfinite(x).all()
+    centered = x - x.mean(axis=0)
+    rms = np.sqrt(np.mean(centered**2, axis=0))
+    peak = np.max(np.abs(centered), axis=0)
+    return np.r_[rms, peak]
+\end{lstlisting}
+Measure end-to-end latency including decoding, buffering and preprocessing using \texttt{perf\_counter\_ns}; report median, p95 and maximum plus memory and CPU load. For the Hailo AI HAT+, follow the documented package installation for the actual OS and hardware. Use 64-bit Raspberry Pi OS Trixie on Pi 5. After updating the OS and firmware, install \texttt{dkms} and exactly one of the accelerator package families: \texttt{hailo-all} for AI Kit / AI HAT+ (Hailo-8/8L), or \texttt{hailo-h10-all} for AI HAT+ 2 (Hailo-10H). These two packages cannot coexist. Reboot and run \texttt{hailortcli fw-control identify}. For camera tests install \texttt{rpicam-apps} and run \texttt{rpicam-hello}; use the model and postprocessing configuration from the vendor guide. Confirm PCIe device enumeration with \texttt{lspci}; use the exact supported model and HEF compiled for that accelerator. A camera example is a useful first test: use the official AI demo and compatible postprocessing assets. Consult \url{https://www.raspberrypi.com/documentation/computers/ai.html}. Hailo does not automatically execute arbitrary scikit-learn or TensorFlow Lite models; conversion and supported operators determine deployment feasibility. Use CPU inference for unsupported sensor models and report it explicitly.
+\begin{labbox}{Gateway acceptance exercise}
+Run two ESP32 sensor publishers, the authenticated broker, SQLite receiver and touchscreen dashboard. Measure unique records, sequence gaps, CPU temperature and disk use for a 10-minute experiment. Disconnect one sensor and reconnect it. Compare normal and offline modes; test the AI accelerator separately with a supported model before integrating any classifier. Document actual hardware and software versions, rather than inventing throughput or latency results.
+\end{labbox}

@@ -1,0 +1,154 @@
+\chapter{Assembly, Bring-Up, and Debugging}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Plan a controlled first power-up, instrument the board before failure occurs, isolate subsystems, use measurement tools without introducing misleading artifacts, and preserve a traceable record of rework and evidence.
+\end{learningoutcomes}
+
+\section{Bring-up begins before fabrication}
+A board is easier to debug when test points, current-limited power entry, isolation links, status LEDs, programming headers, and measurement access were planned during schematic and placement.
+
+\section{A staged first-power sequence}
+\begin{enumerate}
+\item Inspect the unpowered board: polarity, component orientation, solder bridges, missing parts, mechanical damage.
+\item Check resistance from each supply rail to ground. Investigate suspiciously low values before applying power.
+\item Apply power with a current limit and conservative voltage when possible.
+\item Verify primary rails before enabling complex loads.
+\item Check clocks, resets, programming/debug access, and then interfaces one subsystem at a time.
+\item Compare current consumption and temperature to expectations.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[node distance=3.5mm and 3.5mm,>=Latex]
+\tikzset{s/.style={draw=HBblue!50,fill=HBlightblue,rounded corners=1mm,minimum width=23mm,minimum height=10mm,align=center,font=\scriptsize\bfseries}}
+\node[s](a){Visual};\node[s,right=of a](b){Resistance};\node[s,right=of b](c){Current-limited\\power};\node[s,right=of c](d){Rails};\node[s,right=of d](e){Clock/reset};\node[s,right=of e](f){Interfaces};
+\draw[->,HBnavy,thick](a)--(b)--(c)--(d)--(e)--(f);
+\end{tikzpicture}
+\end{center}
+
+\section{Measure without creating the problem}
+A measurement setup becomes part of the circuit being observed. A long oscilloscope ground lead adds loop inductance and can create apparent ringing; for fast switching nodes use a short ground spring or another low-inductance probe connection. Do not accept a waveform until the probe method is appropriate for the edge rate and node impedance.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X X}
+\toprule
+Tool / method & Best first question & Common trap \\
+\midrule
+Oscilloscope & Is the rail/node shape correct in time domain? & long ground lead creates a large measurement loop and false ringing \\
+Logic analyzer & Do hardware and firmware agree on digital bus transactions? & decoding a signal whose voltage/edge integrity is already marginal \\
+Bench supply & Is current consumption plausible and safely bounded? & applying full current before establishing a conservative limit \\
+DMM & Are static rails, resistance, polarity, and continuity plausible? & assuming a DC check proves high-frequency behavior \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{engineeringrule}
+When an observation looks surprising, change the \textbf{measurement method} before changing the circuit. A shorter probe ground, different bandwidth limit, or second instrument can distinguish a real failure from a measurement artifact.
+\end{engineeringrule}
+
+\section{Isolation features are cheap insurance}
+Zero-ohm links, removable jumpers, series resistors, or solder bridges can isolate rails and buses during bring-up. They also support configuration variants without creating an entirely different PCB.
+
+\section{Keep a rework and errata log}
+Every bodge wire, removed component, changed resistor value, cut trace, firmware workaround, and unexpected measurement should be recorded against the board revision. The purpose is not paperwork: it prevents a successful bench fix from disappearing when the next PCB revision is generated.
+
+\begin{infobox}{Minimum debug record}
+Record: board revision and serial/identifier; test condition; symptom; measurement point and instrument setup; change made; result; and whether the change must be incorporated into schematic, layout, BOM, firmware, or test procedure.
+\end{infobox}
+
+
+\section{Plan the first-power experiment before connecting power}
+For a new board, write down expected values and stop conditions before applying power. This converts bring-up from an improvised sequence into a reproducible test.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.20\textwidth} p{0.27\textwidth} X}
+\toprule
+Stage & Expected evidence & Stop / investigate when \\
+\midrule
+Unpowered inspection & correct orientation, no bridges, no visible damage & polarity or assembly is uncertain \\
+Rail-to-ground resistance & plausible resistance with capacitors charging as expected & hard short or unexpectedly low resistance persists \\
+Current-limited power & current remains below a conservative limit & limit is reached immediately or a part heats unexpectedly \\
+Primary rails & correct voltage, polarity, sequencing & a rail is missing, high, low, or unstable \\
+Clock/reset/debug & correct reset level and programming access & MCU cannot be identified or reset state is wrong \\
+Subsystem tests & one function enabled at a time & current or waveform changes unexpectedly \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{labtask}
+Before powering Project 3, prepare a one-page run sheet with expected rail voltages, initial current limit, acceptable current range, measurement points, and the condition that causes the test to stop. Record the measured values rather than only writing ``pass''.
+\end{labtask}
+
+\section{Oscilloscope probing: loop area can become the signal}
+The source guide emphasizes a common high-speed measurement error: a long probe ground lead forms a relatively large inductive loop. On a node with fast $di/dt$ or $dv/dt$, that loop can pick up magnetic field or create its own resonance, showing ringing that changes when the probe lead is moved.
+
+A useful diagnostic is to repeat the same measurement with a short ground spring or another low-inductance connection. If the apparent ringing changes dramatically with probe geometry, treat the original waveform as suspect until the measurement setup has been validated.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex]
+\node[font=\small\bfseries\color{HBnavy}] at (45,34){Large probe loop};
+\draw[HBred,line width=1.1pt] (12,12)--(12,26)--(72,26)--(72,12);
+\draw[HBgray,line width=1.3pt] (12,12)--(72,12);
+\node[font=\scriptsize,align=center] at (42,5){long ground lead\\more loop inductance / pickup};
+\node[font=\small\bfseries\color{HBnavy}] at (135,34){Short ground spring};
+\draw[HBgreen,line width=1.1pt] (112,15)--(112,23)--(148,23)--(148,15);
+\draw[HBgray,line width=1.3pt] (112,15)--(148,15);
+\node[font=\scriptsize,align=center] at (130,5){smaller loop\\more trustworthy fast-edge measurement};
+\end{tikzpicture}
+\end{center}
+
+\section{Logic decoding does not replace waveform verification}
+A logic analyzer is excellent for answering protocol questions: Was an I$^2$C address acknowledged? Did SPI clock the expected number of bits? Did a reset or interrupt occur at the expected time? But a successful digital decode does not prove that the analog waveform has adequate margin. When an interface is intermittent, combine protocol evidence with voltage, edge-shape, and timing measurements when needed.
+
+\begin{checkdesign}
+For each communication interface, identify one tool for protocol evidence and one method for electrical evidence. Example: logic analyzer for I$^2$C transaction decoding, oscilloscope for rise time and logic-level margin.
+\end{checkdesign}
+
+\section{Fault isolation should reduce the system, not add uncertainty}
+When a board fails, isolate the smallest subsystem that still reproduces the fault. Disable loads, open 0-ohm links, power rails separately where the design permits, replace a complex firmware sequence with a minimal diagnostic program, and change one variable at a time. The goal is to reduce the number of hypotheses while preserving the failure condition.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
+\toprule
+Observation & Useful isolation action \\
+\midrule
+Supply current too high & isolate downstream rails/loads; identify which branch removes the excess current \\
+MCU resets under load & reproduce with a fixed load event; measure the rail and reset pin at the MCU \\
+Bus errors & disconnect optional nodes; shorten the topology; compare protocol decode with the waveform \\
+Regulator ringing & validate probe method first; then compare layout loop, capacitor placement, and load condition \\
+Analog noise & turn suspected aggressors on/off one at a time and correlate noise with their timing \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Rework and errata log - use it as design input}
+A rework that makes the prototype function is only the beginning. The fix must be translated back into the design source or explicitly rejected with a reason. The next PCB revision should not depend on remembering which wire was added on the bench.
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.11\textwidth} p{0.16\textwidth} p{0.20\textwidth} p{0.19\textwidth} X}
+\toprule
+ID & Condition & Symptom / evidence & Rework tried & Disposition for next revision \\
+\midrule
+R1 &  &  &  &  \\
+R2 &  &  &  &  \\
+R3 &  &  &  &  \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\smallsource{Source basis: \emph{PCB Design Engineering Guide}, bring-up, lab-technique, version-control, and rework guidance. The run-sheet and worksheet formats are handbook implementations of that workflow.}
+
+\begin{commonmistake}
+Changing firmware, hardware, probe setup, and supply conditions simultaneously. Change one thing at a time and keep a short fault log so the evidence remains interpretable.
+\end{commonmistake}
+
+\begin{labtask}
+Write a bring-up checklist for Project 1 before the board exists. Specify expected rail voltages, maximum current limit for first power, where to measure, what must be true before programming, and the fallback action if the current limit is reached.
+\end{labtask}
+
+% Incremental extension: unchanged original content above.
+\input{chapters/11_safe_probing_detailed}
+\input{chapters/11_thermal_validation_supplement}

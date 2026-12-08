@@ -1,0 +1,54 @@
+\section{Real-Time Firmware: Task Design, Synchronization and Fault Injection}
+\label{sec:fw_rtos_practical}
+
+A real-time system is not one that always executes as fast as possible: it is one that produces a valid result before a specified deadline. In FreeRTOS, tasks can block correctly without consuming a core. A busy-loop is different: it can consume CPU time, starve lower-priority work and provoke watchdog warnings.
+
+\subsection{Periodic scheduling and phase stability}
+The pattern \texttt{vTaskDelay(pdMS\_TO\_TICKS(T))} sleeps \emph{after} each execution and therefore allows the phase to drift with execution time. In contrast, \texttt{vTaskDelayUntil(\&last\_wake, period)} uses a previous wake instant, which is normally preferable for periodic sampling. Its time resolution is limited by the RTOS tick. When sub-tick precision is required, evaluate dedicated peripheral timing or \texttt{esp\_timer}, and measure actual latency rather than assuming the timer callback is hard real-time.
+
+\begin{lstlisting}[language=C,caption={Minimal periodic worker: bounded work, fixed cadence and dropped-deadline diagnostics.}]
+static void sampling_task(void *arg)
+{
+    TickType_t last = xTaskGetTickCount();
+    const TickType_t period = pdMS_TO_TICKS(20);
+    configASSERT(period > 0);
+    for (;;) {
+        acquire_one_sample_with_timeout();
+        vTaskDelayUntil(&last, period);
+    }
+}
+\end{lstlisting}
+
+The function above is a \emph{pattern}, not a standalone application: \texttt{acquire\_one\_sample\_with\_timeout()} must be implemented and bounded. If processing repeatedly exceeds the period, \texttt{vTaskDelayUntil()} cannot restore missed deadlines. Track how many samples are late and choose a policy for overload.
+
+\subsection{Synchronization and ownership of shared data}
+Task A may update a structure while Task B reads it. Without synchronization, Task B can see partially updated data, even when both tasks are pinned to separate CPU cores. Protect multi-field shared state using a mutex, or transfer self-contained records by a queue. Use task notifications for lightweight one-to-one events; use queue messages when the payload and ordering matter. Never hold a mutex across a potentially indefinite network call.
+
+\begin{table}[H]\centering\small\caption{Choosing a FreeRTOS synchronization primitive.}\begin{tabularx}{\textwidth}{p{0.22\textwidth}X X}\toprule
+Primitive & Appropriate purpose & Common misuse \\\midrule
+Queue & Move complete records between producer and consumer & Overwrite/drop silently when full \\
+Mutex & Exclusive access to shared state or a peripheral & Holding it during blocking I/O; using in an ISR \\
+Semaphore & Signal event/count available resources & Assuming all signals carry data \\
+Task notification & Low-overhead event to a specific task & Incorrect counting/bit semantics \\
+Event group & Coordinate multiple bit-valued conditions & Treating events as a lossless FIFO \\\bottomrule\end{tabularx}\end{table}
+
+\subsection{Watchdogs: monitor progress rather than merely uptime}
+The interrupt watchdog detects excessive interrupt disruption; the task watchdog can monitor selected tasks and idle behavior. In ESP-IDF 5.5.x, \texttt{esp\_task\_wdt\_init()} takes a configuration structure and may already be initialized via project configuration. Subscribe a task with \texttt{esp\_task\_wdt\_add(NULL)} only after the system watchdog is ready. Check errors rather than ignoring \texttt{ESP\_ERR\_INVALID\_STATE}. Reset the watchdog only after a meaningful unit of work succeeds; blindly resetting it inside a stuck loop hides failure instead of solving it.
+
+\subsection{Overflow, priority inversion and overload}
+A bounded queue of $N$ records of $B$ bytes requires at least $N B$ payload bytes, excluding queue and allocator overhead. For $N=128$ and $B=24$, at least 3,072 bytes are consumed. A producer at 100~Hz and consumer at 80~Hz accumulates 20 records/s, so such a queue fills from empty in approximately 6.4~s if rates stay constant. Record dropped-message counts and design backpressure; a larger queue only postpones a sustained overload.
+
+Priority inversion can occur when a high-priority task waits for a mutex held by a lower-priority task. FreeRTOS mutexes support priority inheritance under relevant configurations, but the correct first remedy is to keep ownership duration short. Do not give every task the highest priority. Build a measured priority table with worst-case processing times and blocking causes.
+
+\begin{labbox}{Mini-tutorial: queue saturation and deadline verification}
+\begin{enumerate}
+\item Compile the companion project \texttt{lab\_projects/01\_freertos\_pipeline}; flash to an ESP32-S3 and record the output.
+\item Change the consumer delay so it becomes slower than the producer. Predict how many seconds pass before the queue fills. Compare the prediction with the logged overflow counter.
+\item Re-run with a 20~ms producer period. Record 500 timestamp intervals and calculate jitter, maximum gap and count of missed periods.
+\item Repeat while another task performs bounded computation. Evaluate whether queue length, core affinity and priority changes improve the \emph{measured} deadline performance.
+\item Disconnect or deliberately delay the consumer. Verify that the producer remains responsive, logs data loss and does not enter an infinite busy-wait.
+\end{enumerate}
+\end{labbox}
+
+\subsection{Firmware state-machine invariants}
+For each transition define: event, guard, action, timeout and failure outcome. Example: \texttt{OFFLINE -> ONLINE} only after the IP event and transport readiness; \texttt{RUNNING -> DEGRADED} on repeated sensor timeouts; \texttt{DEGRADED -> RECOVERING} under bounded backoff. A device should distinguish a sensor value of zero from a missing or invalid sample. Store a validity bit, timestamp and error code in every measurement record.

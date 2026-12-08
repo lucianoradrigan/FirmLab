@@ -1,0 +1,2077 @@
+{
+ "id": "pcb-v12",
+ "title": "PCB Design Engineering Handbook",
+ "subtitle": "Volume I · from circuit to manufactured board, in KiCad",
+ "edition": "v12",
+ "language": "en",
+ "groups": [
+  {
+   "id": "how-to-use-this-handbook",
+   "title": "How to Use This Handbook",
+   "units": [
+    {
+     "id": "how-to-use-this-handbook-intro",
+     "title": "How to Use This Handbook",
+     "words": 140,
+     "headings": 0
+    },
+    {
+     "id": "three-learning-levels",
+     "title": "Three learning levels",
+     "n": "0.1",
+     "words": 13,
+     "headings": 0
+    },
+    {
+     "id": "the-project-ladder",
+     "title": "The project ladder",
+     "n": "0.2",
+     "words": 47,
+     "headings": 0
+    },
+    {
+     "id": "visual-pcb-design-roadmap",
+     "title": "Visual PCB design roadmap",
+     "n": "0.3",
+     "words": 24,
+     "headings": 0
+    },
+    {
+     "id": "visual-source-policy-for-this-edition",
+     "title": "Visual-source policy for this edition",
+     "n": "0.4",
+     "words": 46,
+     "headings": 0
+    },
+    {
+     "id": "software-baseline",
+     "title": "Software baseline",
+     "n": "0.5",
+     "words": 44,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "from-circuit-to-physical-pcb",
+   "title": "From Circuit to Physical PCB",
+   "n": "1",
+   "units": [
+    {
+     "id": "from-circuit-to-physical-pcb-intro",
+     "title": "From Circuit to Physical PCB",
+     "n": "1",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "same-schematic-different-results",
+     "title": "Same schematic, different results",
+     "n": "1.1",
+     "words": 93,
+     "headings": 0
+    },
+    {
+     "id": "four-physical-effects-worth-recognizing-everywhere",
+     "title": "Four physical effects worth recognizing everywhere",
+     "n": "1.2",
+     "words": 97,
+     "headings": 0
+    },
+    {
+     "id": "what-a-pcb-engineer-actually-does",
+     "title": "What a PCB engineer actually does",
+     "n": "1.3",
+     "words": 139,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "your-first-pcb-in-kicad",
+   "title": "Your First PCB in KiCad",
+   "n": "2",
+   "units": [
+    {
+     "id": "your-first-pcb-in-kicad-intro",
+     "title": "Your First PCB in KiCad",
+     "n": "2",
+     "words": 45,
+     "headings": 0
+    },
+    {
+     "id": "the-first-project-is-intentionally-simple",
+     "title": "The first project is intentionally simple",
+     "n": "2.1",
+     "words": 44,
+     "headings": 0
+    },
+    {
+     "id": "step-1-create-the-project",
+     "title": "Step 1 - Create the project",
+     "n": "2.2",
+     "words": 330,
+     "headings": 2
+    },
+    {
+     "id": "step-2-draw-for-readability-not-for-decoration",
+     "title": "Step 2 - Draw for readability, not for decoration",
+     "n": "2.3",
+     "words": 206,
+     "headings": 1
+    },
+    {
+     "id": "step-3-assign-and-verify-footprints",
+     "title": "Step 3 - Assign and verify footprints",
+     "n": "2.4",
+     "words": 30,
+     "headings": 0
+    },
+    {
+     "id": "step-4-run-erc-before-layout",
+     "title": "Step 4 - Run ERC before layout",
+     "n": "2.5",
+     "words": 78,
+     "headings": 0
+    },
+    {
+     "id": "step-4a-synchronize-schematic-and-pcb-deliberately",
+     "title": "Step 4A - Synchronize schematic and PCB deliberately",
+     "n": "2.6",
+     "words": 108,
+     "headings": 0
+    },
+    {
+     "id": "step-5-configure-the-board-before-routing",
+     "title": "Step 5 - Configure the board before routing",
+     "n": "2.7",
+     "words": 61,
+     "headings": 0
+    },
+    {
+     "id": "step-6-place-in-electrical-priority-order",
+     "title": "Step 6 - Place in electrical priority order",
+     "n": "2.8",
+     "words": 35,
+     "headings": 0
+    },
+    {
+     "id": "step-7-route-the-important-paths-first",
+     "title": "Step 7 - Route the important paths first",
+     "n": "2.9",
+     "words": 163,
+     "headings": 1
+    },
+    {
+     "id": "step-8-add-and-inspect-the-ground-zone",
+     "title": "Step 8 - Add and inspect the ground zone",
+     "n": "2.10",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "step-9-drc-3d-and-outputs",
+     "title": "Step 9 - DRC, 3D, and outputs",
+     "n": "2.11",
+     "words": 146,
+     "headings": 1
+    },
+    {
+     "id": "optional-use-simulation-before-layout-when-it-answers-a-real",
+     "title": "Optional - use simulation before layout when it answers a real question",
+     "n": "2.12",
+     "words": 144,
+     "headings": 0
+    },
+    {
+     "id": "project-1-review-sheet",
+     "title": "Project 1 review sheet",
+     "n": "2.13",
+     "words": 91,
+     "headings": 0
+    },
+    {
+     "id": "reproducible-engineering-records-for-projects-1-3",
+     "title": "Reproducible engineering records for Projects 1–3",
+     "n": "2.14",
+     "words": 199,
+     "headings": 0
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-a-hierarchical-sensor-node-schematic",
+     "title": "Guided KiCad mini-tutorial: a hierarchical sensor-node schematic",
+     "n": "2.15",
+     "words": 559,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "datasheets-symbols-packages-and-footprints",
+   "title": "Datasheets, Symbols, Packages, and Footprints",
+   "n": "3",
+   "units": [
+    {
+     "id": "datasheets-symbols-packages-and-footprints-intro",
+     "title": "Datasheets, Symbols, Packages, and Footprints",
+     "n": "3",
+     "words": 35,
+     "headings": 0
+    },
+    {
+     "id": "logical-domain-versus-physical-domain",
+     "title": "Logical domain versus physical domain",
+     "n": "3.1",
+     "words": 0,
+     "headings": 0
+    },
+    {
+     "id": "a-datasheet-reading-order-for-pcb-work",
+     "title": "A datasheet reading order for PCB work",
+     "n": "3.2",
+     "words": 121,
+     "headings": 0
+    },
+    {
+     "id": "package-names-can-hide-important-differences",
+     "title": "Package names can hide important differences",
+     "n": "3.3",
+     "words": 90,
+     "headings": 0
+    },
+    {
+     "id": "through-hole-details-matter-too",
+     "title": "Through-hole details matter too",
+     "n": "3.4",
+     "words": 28,
+     "headings": 0
+    },
+    {
+     "id": "orientation-is-a-design-review-item",
+     "title": "Orientation is a design-review item",
+     "n": "3.5",
+     "words": 115,
+     "headings": 0
+    },
+    {
+     "id": "worked-footprint-audit-from-package-drawing-to-manufacturable",
+     "title": "Worked footprint audit: from package drawing to manufacturable land pattern",
+     "n": "3.6",
+     "words": 434,
+     "headings": 2
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-portable-libraries-and-a-custom-qfn",
+     "title": "Guided KiCad mini-tutorial: portable libraries and a custom QFN footprint",
+     "n": "3.7",
+     "words": 551,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "pcb-anatomy-materials-and-manufacturing",
+   "title": "PCB Anatomy, Materials, and Manufacturing",
+   "n": "4",
+   "units": [
+    {
+     "id": "pcb-anatomy-materials-and-manufacturing-intro",
+     "title": "PCB Anatomy, Materials, and Manufacturing",
+     "n": "4",
+     "words": 38,
+     "headings": 0
+    },
+    {
+     "id": "a-pcb-is-a-manufactured-laminate",
+     "title": "A PCB is a manufactured laminate",
+     "n": "4.1",
+     "words": 93,
+     "headings": 0
+    },
+    {
+     "id": "single-double-and-multilayer-boards",
+     "title": "Single-, double-, and multilayer boards",
+     "n": "4.2",
+     "words": 62,
+     "headings": 0
+    },
+    {
+     "id": "holes-are-not-all-the-same",
+     "title": "Holes are not all the same",
+     "n": "4.3",
+     "words": 74,
+     "headings": 0
+    },
+    {
+     "id": "surface-finish-and-assembly",
+     "title": "Surface finish and assembly",
+     "n": "4.4",
+     "words": 36,
+     "headings": 0
+    },
+    {
+     "id": "from-laminate-to-bare-board",
+     "title": "From laminate to bare board",
+     "n": "4.5",
+     "words": 97,
+     "headings": 0
+    },
+    {
+     "id": "the-manufactured-board-is-not-the-cad-sketch",
+     "title": "The manufactured board is not the CAD sketch",
+     "n": "4.6",
+     "words": 193,
+     "headings": 1
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-make-the-physical-stackup-explicit",
+     "title": "Guided KiCad mini-tutorial: make the physical stackup explicit",
+     "n": "4.7",
+     "words": 411,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "placement-and-functional-partitioning",
+   "title": "Placement and Functional Partitioning",
+   "n": "5",
+   "units": [
+    {
+     "id": "placement-and-functional-partitioning-intro",
+     "title": "Placement and Functional Partitioning",
+     "n": "5",
+     "words": 30,
+     "headings": 0
+    },
+    {
+     "id": "placement-drives-routing-quality",
+     "title": "Placement drives routing quality",
+     "n": "5.1",
+     "words": 64,
+     "headings": 0
+    },
+    {
+     "id": "a-practical-placement-sequence",
+     "title": "A practical placement sequence",
+     "n": "5.2",
+     "words": 63,
+     "headings": 0
+    },
+    {
+     "id": "decoupling-is-a-loop-problem",
+     "title": "Decoupling is a loop problem",
+     "n": "5.3",
+     "words": 26,
+     "headings": 0
+    },
+    {
+     "id": "review-placement-before-routing",
+     "title": "Review placement before routing",
+     "n": "5.4",
+     "words": 71,
+     "headings": 0
+    },
+    {
+     "id": "thermal-aware-placement-coupling-airflow-and-sensitive-devices",
+     "title": "Thermal-aware placement: coupling, airflow, and sensitive devices",
+     "n": "5.5",
+     "words": 664,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "routing-ground-and-return-paths",
+   "title": "Routing, Ground, and Return Paths",
+   "n": "6",
+   "units": [
+    {
+     "id": "routing-ground-and-return-paths-intro",
+     "title": "Routing, Ground, and Return Paths",
+     "n": "6",
+     "words": 33,
+     "headings": 0
+    },
+    {
+     "id": "every-signal-has-a-return-path",
+     "title": "Every signal has a return path",
+     "n": "6.1",
+     "words": 68,
+     "headings": 0
+    },
+    {
+     "id": "continuous-plane-versus-split-ground",
+     "title": "Continuous plane versus split ground",
+     "n": "6.2",
+     "words": 51,
+     "headings": 0
+    },
+    {
+     "id": "layer-transitions-need-a-return-transition",
+     "title": "Layer transitions need a return transition",
+     "n": "6.3",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "trace-corner-geometry-convention-versus-priority",
+     "title": "Trace corner geometry: convention versus priority",
+     "n": "6.4",
+     "words": 52,
+     "headings": 0
+    },
+    {
+     "id": "creepage-and-clearance-are-different",
+     "title": "Creepage and clearance are different",
+     "n": "6.5",
+     "words": 53,
+     "headings": 0
+    },
+    {
+     "id": "copper-pours-are-not-magic",
+     "title": "Copper pours are not magic",
+     "n": "6.6",
+     "words": 132,
+     "headings": 0
+    },
+    {
+     "id": "when-a-signal-changes-layer-where-does-its-return-current-flow",
+     "title": "When a signal changes layer, where does its return current flow?",
+     "n": "6.7",
+     "words": 238,
+     "headings": 1
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-gnd-reference-power-zones-and-return",
+     "title": "Guided KiCad mini-tutorial: GND reference, power zones, and return paths",
+     "n": "6.8",
+     "words": 491,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "power-decoupling-current-and-thermal-design",
+   "title": "Power, Decoupling, Current, and Thermal Design",
+   "n": "7",
+   "units": [
+    {
+     "id": "power-decoupling-current-and-thermal-design-intro",
+     "title": "Power, Decoupling, Current, and Thermal Design",
+     "n": "7",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "a-trace-can-be-connected-and-still-be-wrong",
+     "title": "A trace can be connected and still be wrong",
+     "n": "7.1",
+     "words": 91,
+     "headings": 0
+    },
+    {
+     "id": "size-the-complete-current-path",
+     "title": "Size the complete current path",
+     "n": "7.2",
+     "words": 0,
+     "headings": 0
+    },
+    {
+     "id": "decoupling-local-energy-with-a-short-connection",
+     "title": "Decoupling: local energy with a short connection",
+     "n": "7.3",
+     "words": 44,
+     "headings": 0
+    },
+    {
+     "id": "switching-regulators-find-the-hot-loop",
+     "title": "Switching regulators: find the hot loop",
+     "n": "7.4",
+     "words": 37,
+     "headings": 0
+    },
+    {
+     "id": "thermal-paths-are-part-of-placement",
+     "title": "Thermal paths are part of placement",
+     "n": "7.5",
+     "words": 76,
+     "headings": 0
+    },
+    {
+     "id": "worked-method-trace-width-from-resistance-loss-and-temperature",
+     "title": "Worked method: trace width from resistance, loss and temperature rise",
+     "n": "7.6",
+     "words": 500,
+     "headings": 2
+    },
+    {
+     "id": "thermal-design-begins-with-a-quantitative-budget",
+     "title": "Thermal design begins with a quantitative budget",
+     "n": "7.7",
+     "words": 573,
+     "headings": 4
+    },
+    {
+     "id": "follow-the-complete-heat-path",
+     "title": "Follow the complete heat path",
+     "n": "7.8",
+     "words": 591,
+     "headings": 4
+    },
+    {
+     "id": "copper-spreading-without-compromising-emi",
+     "title": "Copper spreading without compromising EMI",
+     "n": "7.9",
+     "words": 462,
+     "headings": 3
+    },
+    {
+     "id": "thermal-via-arrays-and-exposed-pad-assembly",
+     "title": "Thermal via arrays and exposed-pad assembly",
+     "n": "7.10",
+     "words": 569,
+     "headings": 2
+    },
+    {
+     "id": "stackup-and-cooling-are-one-design-decision",
+     "title": "Stackup and cooling are one design decision",
+     "n": "7.11",
+     "words": 577,
+     "headings": 2
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-design-a-thermal-via-array-without",
+     "title": "Guided KiCad mini-tutorial: design a thermal-via array without creating solder defects",
+     "n": "7.12",
+     "words": 500,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-laboratory-rechargeable-battery-mcp73831-charger",
+     "title": "Guided KiCad laboratory: rechargeable battery, MCP73831 charger and TLV755P LDO",
+     "n": "7.13",
+     "words": 1792,
+     "headings": 7
+    }
+   ]
+  },
+  {
+   "id": "interfaces-protection-and-practical-emc",
+   "title": "Interfaces, Protection, and Practical EMC",
+   "n": "8",
+   "units": [
+    {
+     "id": "interfaces-protection-and-practical-emc-intro",
+     "title": "Interfaces, Protection, and Practical EMC",
+     "n": "8",
+     "words": 28,
+     "headings": 0
+    },
+    {
+     "id": "interface-rules-come-from-electrical-behavior",
+     "title": "Interface rules come from electrical behavior",
+     "n": "8.1",
+     "words": 86,
+     "headings": 0
+    },
+    {
+     "id": "differential-does-not-mean-immune-to-layout",
+     "title": "Differential does not mean immune to layout",
+     "n": "8.2",
+     "words": 38,
+     "headings": 0
+    },
+    {
+     "id": "protection-devices-belong-at-the-entry-point",
+     "title": "Protection devices belong at the entry point",
+     "n": "8.3",
+     "words": 26,
+     "headings": 0
+    },
+    {
+     "id": "the-0-omega-resistor-as-a-practical-design-tool",
+     "title": "The 0-\\Omega resistor as a practical design tool",
+     "n": "8.4",
+     "words": 57,
+     "headings": 0
+    },
+    {
+     "id": "emc-starts-at-the-source",
+     "title": "EMC starts at the source",
+     "n": "8.5",
+     "words": 74,
+     "headings": 0
+    },
+    {
+     "id": "antennas-require-keepouts",
+     "title": "Antennas require keepouts",
+     "n": "8.6",
+     "words": 28,
+     "headings": 0
+    },
+    {
+     "id": "interface-design-calculations-rather-than-copied-values",
+     "title": "Interface design calculations rather than copied values",
+     "n": "8.7",
+     "words": 441,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-i-2c-pull-ups-connector-esd-and",
+     "title": "Guided KiCad mini-tutorial: I^2C pull-ups, connector ESD and placement",
+     "n": "8.8",
+     "words": 414,
+     "headings": 2
+    },
+    {
+     "id": "guided-kicad-laboratory-serial-link-routing-pull-ups-termination",
+     "title": "Guided KiCad laboratory: serial-link routing, pull-ups, termination and cable distance",
+     "n": "8.9",
+     "words": 1543,
+     "headings": 7
+    }
+   ]
+  },
+  {
+   "id": "kicad-board-setup-and-design-rules",
+   "title": "KiCad Board Setup and Design Rules",
+   "n": "9",
+   "units": [
+    {
+     "id": "kicad-board-setup-and-design-rules-intro",
+     "title": "KiCad Board Setup and Design Rules",
+     "n": "9",
+     "words": 29,
+     "headings": 0
+    },
+    {
+     "id": "board-setup-is-an-engineering-step",
+     "title": "Board setup is an engineering step",
+     "n": "9.1",
+     "words": 18,
+     "headings": 0
+    },
+    {
+     "id": "global-constraints-set-the-floor",
+     "title": "Global constraints set the floor",
+     "n": "9.2",
+     "words": 157,
+     "headings": 0
+    },
+    {
+     "id": "net-classes-capture-repeated-intent",
+     "title": "Net classes capture repeated intent",
+     "n": "9.3",
+     "words": 112,
+     "headings": 0
+    },
+    {
+     "id": "custom-rules-encode-requirements-that-defaults-cannot-express",
+     "title": "Custom rules encode requirements that defaults cannot express",
+     "n": "9.4",
+     "words": 118,
+     "headings": 0
+    },
+    {
+     "id": "rule-areas-turn-physical-regions-into-design-constraints",
+     "title": "Rule areas turn physical regions into design constraints",
+     "n": "9.5",
+     "words": 92,
+     "headings": 0
+    },
+    {
+     "id": "kicad-10-tuning-profiles-connect-stackup-to-routing-geometry",
+     "title": "KiCad 10 tuning profiles connect stackup to routing geometry",
+     "n": "9.6",
+     "words": 174,
+     "headings": 0
+    },
+    {
+     "id": "the-interactive-router-follows-the-rules-you-gave-it",
+     "title": "The interactive router follows the rules you gave it",
+     "n": "9.7",
+     "words": 74,
+     "headings": 0
+    },
+    {
+     "id": "design-rule-review-before-detailed-routing",
+     "title": "Design-rule review before detailed routing",
+     "n": "9.8",
+     "words": 84,
+     "headings": 0
+    },
+    {
+     "id": "do-not-copy-example-dimensions-blindly",
+     "title": "Do not copy example dimensions blindly",
+     "n": "9.9",
+     "words": 28,
+     "headings": 0
+    },
+    {
+     "id": "rule-exceptions-should-be-visible",
+     "title": "Rule exceptions should be visible",
+     "n": "9.10",
+     "words": 63,
+     "headings": 0
+    },
+    {
+     "id": "rule-definition-worksheet",
+     "title": "Rule-definition worksheet",
+     "n": "9.11",
+     "words": 298,
+     "headings": 1
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-enforce-a-real-rule-and-test-that-drc",
+     "title": "Guided KiCad mini-tutorial: enforce a real rule and test that DRC catches it",
+     "n": "9.12",
+     "words": 382,
+     "headings": 2
+    }
+   ]
+  },
+  {
+   "id": "verification-and-manufacturing-outputs",
+   "title": "Verification and Manufacturing Outputs",
+   "n": "10",
+   "units": [
+    {
+     "id": "verification-and-manufacturing-outputs-intro",
+     "title": "Verification and Manufacturing Outputs",
+     "n": "10",
+     "words": 35,
+     "headings": 0
+    },
+    {
+     "id": "verification-is-staged",
+     "title": "Verification is staged",
+     "n": "10.1",
+     "words": 43,
+     "headings": 0
+    },
+    {
+     "id": "erc-answers-limited-questions",
+     "title": "ERC answers limited questions",
+     "n": "10.2",
+     "words": 33,
+     "headings": 0
+    },
+    {
+     "id": "drc-checks-the-physical-database",
+     "title": "DRC checks the physical database",
+     "n": "10.3",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "3d-review-is-an-engineering-review",
+     "title": "3D review is an engineering review",
+     "n": "10.4",
+     "words": 34,
+     "headings": 0
+    },
+    {
+     "id": "fabrication-outputs",
+     "title": "Fabrication outputs",
+     "n": "10.5",
+     "words": 26,
+     "headings": 0
+    },
+    {
+     "id": "inspect-what-you-exported",
+     "title": "Inspect what you exported",
+     "n": "10.6",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "production-readiness-a-working-prototype-is-not-enough",
+     "title": "Production readiness: a working prototype is not enough",
+     "n": "10.7",
+     "words": 148,
+     "headings": 0
+    },
+    {
+     "id": "dfm-dfa-and-dft-are-different-questions",
+     "title": "DFM, DFA, and DFT are different questions",
+     "n": "10.8",
+     "words": 97,
+     "headings": 0
+    },
+    {
+     "id": "a-staged-verification-and-release-loop",
+     "title": "A staged verification and release loop",
+     "n": "10.9",
+     "words": 0,
+     "headings": 0
+    },
+    {
+     "id": "dfm-in-detail-verify-the-bare-board-process",
+     "title": "DFM in detail: verify the bare board process",
+     "n": "10.10",
+     "words": 256,
+     "headings": 3
+    },
+    {
+     "id": "dfa-in-detail-design-for-the-assembly-process",
+     "title": "DFA in detail: design for the assembly process",
+     "n": "10.11",
+     "words": 145,
+     "headings": 0
+    },
+    {
+     "id": "dft-in-detail-make-failures-observable",
+     "title": "DFT in detail: make failures observable",
+     "n": "10.12",
+     "words": 142,
+     "headings": 0
+    },
+    {
+     "id": "release-baseline-one-design-one-revision-one-package",
+     "title": "Release baseline: one design, one revision, one package",
+     "n": "10.13",
+     "words": 150,
+     "headings": 0
+    },
+    {
+     "id": "change-control-and-retest-scope",
+     "title": "Change control and retest scope",
+     "n": "10.14",
+     "words": 141,
+     "headings": 0
+    },
+    {
+     "id": "optional-automation-jlcpcb-tools",
+     "title": "Optional automation: JLCPCB Tools",
+     "n": "10.15",
+     "words": 36,
+     "headings": 0
+    },
+    {
+     "id": "example-release-decision-with-explicit-evidence",
+     "title": "Example release decision with explicit evidence",
+     "n": "10.16",
+     "words": 175,
+     "headings": 0
+    },
+    {
+     "id": "thermal-specific-dfm-dfa-and-verification-evidence",
+     "title": "Thermal-specific DFM, DFA, and verification evidence",
+     "n": "10.17",
+     "words": 575,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-verified-gerber-drill-and-assembly",
+     "title": "Guided KiCad mini-tutorial: verified Gerber, drill and assembly release",
+     "n": "10.18",
+     "words": 533,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "assembly-bring-up-and-debugging",
+   "title": "Assembly, Bring-Up, and Debugging",
+   "n": "11",
+   "units": [
+    {
+     "id": "assembly-bring-up-and-debugging-intro",
+     "title": "Assembly, Bring-Up, and Debugging",
+     "n": "11",
+     "words": 32,
+     "headings": 0
+    },
+    {
+     "id": "bring-up-begins-before-fabrication",
+     "title": "Bring-up begins before fabrication",
+     "n": "11.1",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "a-staged-first-power-sequence",
+     "title": "A staged first-power sequence",
+     "n": "11.2",
+     "words": 66,
+     "headings": 0
+    },
+    {
+     "id": "measure-without-creating-the-problem",
+     "title": "Measure without creating the problem",
+     "n": "11.3",
+     "words": 170,
+     "headings": 0
+    },
+    {
+     "id": "isolation-features-are-cheap-insurance",
+     "title": "Isolation features are cheap insurance",
+     "n": "11.4",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "keep-a-rework-and-errata-log",
+     "title": "Keep a rework and errata log",
+     "n": "11.5",
+     "words": 76,
+     "headings": 0
+    },
+    {
+     "id": "plan-the-first-power-experiment-before-connecting-power",
+     "title": "Plan the first-power experiment before connecting power",
+     "n": "11.6",
+     "words": 163,
+     "headings": 0
+    },
+    {
+     "id": "oscilloscope-probing-loop-area-can-become-the-signal",
+     "title": "Oscilloscope probing: loop area can become the signal",
+     "n": "11.7",
+     "words": 89,
+     "headings": 0
+    },
+    {
+     "id": "logic-decoding-does-not-replace-waveform-verification",
+     "title": "Logic decoding does not replace waveform verification",
+     "n": "11.8",
+     "words": 98,
+     "headings": 0
+    },
+    {
+     "id": "fault-isolation-should-reduce-the-system-not-add-uncertainty",
+     "title": "Fault isolation should reduce the system, not add uncertainty",
+     "n": "11.9",
+     "words": 138,
+     "headings": 0
+    },
+    {
+     "id": "rework-and-errata-log-use-it-as-design-input",
+     "title": "Rework and errata log - use it as design input",
+     "n": "11.10",
+     "words": 151,
+     "headings": 0
+    },
+    {
+     "id": "oscilloscope-grounding-and-safe-probing-of-power-circuits",
+     "title": "Oscilloscope grounding and safe probing of power circuits",
+     "n": "11.11",
+     "words": 541,
+     "headings": 3
+    },
+    {
+     "id": "thermal-characterization-of-a-populated-pcb",
+     "title": "Thermal characterization of a populated PCB",
+     "n": "11.12",
+     "words": 992,
+     "headings": 7
+    }
+   ]
+  },
+  {
+   "id": "case-study-switching-regulator-pcb",
+   "title": "Case Study: Switching Regulator PCB",
+   "n": "12",
+   "units": [
+    {
+     "id": "case-study-switching-regulator-pcb-intro",
+     "title": "Case Study: Switching Regulator PCB",
+     "n": "12",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "project-2-scope",
+     "title": "Project 2 scope",
+     "n": "12.1",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "five-paths-to-mark-before-placement",
+     "title": "Five paths to mark before placement",
+     "n": "12.2",
+     "words": 20,
+     "headings": 0
+    },
+    {
+     "id": "revision-a-electrically-correct-physically-weak",
+     "title": "Revision A: electrically correct, physically weak",
+     "n": "12.3",
+     "words": 29,
+     "headings": 0
+    },
+    {
+     "id": "revision-b-engineered-layout",
+     "title": "Revision B: engineered layout",
+     "n": "12.4",
+     "words": 40,
+     "headings": 0
+    },
+    {
+     "id": "what-to-measure",
+     "title": "What to measure",
+     "n": "12.5",
+     "words": 64,
+     "headings": 0
+    },
+    {
+     "id": "worked-buck-converter-pre-layout-calculations",
+     "title": "Worked buck-converter pre-layout calculations",
+     "n": "12.6",
+     "words": 543,
+     "headings": 4
+    },
+    {
+     "id": "optional-extension-thermal-scaling-of-a-120-w-buck-converter",
+     "title": "Optional extension: thermal scaling of a 120 W buck converter",
+     "n": "12.7",
+     "words": 702,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-compare-two-buck-converter-layouts",
+     "title": "Guided KiCad mini-tutorial: compare two buck-converter layouts",
+     "n": "12.8",
+     "words": 547,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "capstone-four-layer-mixed-signal-board",
+   "title": "Capstone: Four-Layer Mixed-Signal Board",
+   "n": "13",
+   "units": [
+    {
+     "id": "capstone-four-layer-mixed-signal-board-intro",
+     "title": "Capstone: Four-Layer Mixed-Signal Board",
+     "n": "13",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "functional-architecture",
+     "title": "Functional architecture",
+     "n": "13.1",
+     "words": 39,
+     "headings": 0
+    },
+    {
+     "id": "a-practical-four-layer-starting-stack",
+     "title": "A practical four-layer starting stack",
+     "n": "13.2",
+     "words": 54,
+     "headings": 0
+    },
+    {
+     "id": "placement-review-before-routing",
+     "title": "Placement review before routing",
+     "n": "13.3",
+     "words": 25,
+     "headings": 0
+    },
+    {
+     "id": "routing-priorities",
+     "title": "Routing priorities",
+     "n": "13.4",
+     "words": 49,
+     "headings": 0
+    },
+    {
+     "id": "test-and-release-features",
+     "title": "Test and release features",
+     "n": "13.5",
+     "words": 30,
+     "headings": 0
+    },
+    {
+     "id": "peer-review-gate-before-fabrication",
+     "title": "Peer review gate before fabrication",
+     "n": "13.6",
+     "words": 128,
+     "headings": 0
+    },
+    {
+     "id": "what-the-reviewer-should-receive",
+     "title": "What the reviewer should receive",
+     "n": "13.7",
+     "words": 98,
+     "headings": 0
+    },
+    {
+     "id": "review-by-physical-mechanism-and-subsystem",
+     "title": "Review by physical mechanism and subsystem",
+     "n": "13.8",
+     "words": 121,
+     "headings": 0
+    },
+    {
+     "id": "design-freeze-and-review-disposition",
+     "title": "Design freeze and review disposition",
+     "n": "13.9",
+     "words": 153,
+     "headings": 0
+    },
+    {
+     "id": "precision-analog-and-adc-layout-accuracy-has-a-physical-current",
+     "title": "Precision analog and ADC layout: accuracy has a physical current path",
+     "n": "13.10",
+     "words": 364,
+     "headings": 2
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-adc-filter-reference-return-and-noise",
+     "title": "Guided KiCad mini-tutorial: ADC filter, reference return, and noise-aware placement",
+     "n": "13.11",
+     "words": 443,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-laboratory-adc-noise-settling-filtering-and",
+     "title": "Guided KiCad laboratory: ADC noise, settling, filtering and repeatable evidence",
+     "n": "13.12",
+     "words": 1097,
+     "headings": 4
+    },
+    {
+     "id": "integrated-laboratory-challenge-battery-powered-sensor-node-with",
+     "title": "Integrated laboratory challenge: battery-powered sensor node with ADC and serial gateway",
+     "n": "13.13",
+     "words": 694,
+     "headings": 4
+    }
+   ]
+  },
+  {
+   "id": "high-speed-and-rf-pcb-fundamentals",
+   "title": "High-Speed and RF PCB Fundamentals",
+   "n": "14",
+   "units": [
+    {
+     "id": "high-speed-and-rf-pcb-fundamentals-intro",
+     "title": "High-Speed and RF PCB Fundamentals",
+     "n": "14",
+     "words": 53,
+     "headings": 0
+    },
+    {
+     "id": "when-a-trace-becomes-a-transmission-line",
+     "title": "When a trace becomes a transmission line",
+     "n": "14.1",
+     "words": 98,
+     "headings": 0
+    },
+    {
+     "id": "the-return-path-is-part-of-the-transmission-line",
+     "title": "The return path is part of the transmission line",
+     "n": "14.2",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "microstrip-stripline-and-grounded-coplanar-waveguide",
+     "title": "Microstrip, stripline, and grounded coplanar waveguide",
+     "n": "14.3",
+     "words": 144,
+     "headings": 0
+    },
+    {
+     "id": "50-omega-is-geometry-material-stackup",
+     "title": "50 \\Omega is geometry + material + stackup",
+     "n": "14.4",
+     "words": 131,
+     "headings": 0
+    },
+    {
+     "id": "losses-and-fabrication-tolerances",
+     "title": "Losses and fabrication tolerances",
+     "n": "14.5",
+     "words": 157,
+     "headings": 1
+    },
+    {
+     "id": "discontinuities-and-practical-rf-layout",
+     "title": "Discontinuities and practical RF layout",
+     "n": "14.6",
+     "words": 292,
+     "headings": 1
+    },
+    {
+     "id": "s-parameters-and-rf-verification",
+     "title": "S-parameters and RF verification",
+     "n": "14.7",
+     "words": 167,
+     "headings": 2
+    },
+    {
+     "id": "the-connector-launch-preserve-both-impedance-and-ground-current",
+     "title": "The connector launch: preserve both impedance and ground-current geometry",
+     "n": "14.8",
+     "words": 212,
+     "headings": 2
+    },
+    {
+     "id": "planar-line-choice-is-a-trade-off-not-a-hierarchy",
+     "title": "Planar-line choice is a trade-off, not a hierarchy",
+     "n": "14.9",
+     "words": 175,
+     "headings": 0
+    },
+    {
+     "id": "rf-fabrication-changes-the-circuit",
+     "title": "RF fabrication changes the circuit",
+     "n": "14.10",
+     "words": 285,
+     "headings": 3
+    },
+    {
+     "id": "what-exactly-does-the-vna-measurement-include",
+     "title": "What exactly does the VNA measurement include?",
+     "n": "14.11",
+     "words": 159,
+     "headings": 0
+    },
+    {
+     "id": "touchstone-as-the-bridge-between-simulation-and-hardware",
+     "title": "Touchstone as the bridge between simulation and hardware",
+     "n": "14.12",
+     "words": 92,
+     "headings": 0
+    },
+    {
+     "id": "rf-correlation-worksheet",
+     "title": "RF correlation worksheet",
+     "n": "14.13",
+     "words": 38,
+     "headings": 0
+    },
+    {
+     "id": "example-rf-verification-plan-for-a-pcb-interconnect",
+     "title": "Example RF verification plan for a PCB interconnect",
+     "n": "14.14",
+     "words": 319,
+     "headings": 0
+    },
+    {
+     "id": "worked-transmission-line-decisions-edge-time-geometry-and",
+     "title": "Worked transmission-line decisions: edge time, geometry and tolerance",
+     "n": "14.15",
+     "words": 347,
+     "headings": 3
+    },
+    {
+     "id": "reflection-s-parameters-and-a-reproducible-two-port-exercise",
+     "title": "Reflection, S-parameters and a reproducible two-port exercise",
+     "n": "14.16",
+     "words": 304,
+     "headings": 2
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-usb-2-0-differential-routing-with-a",
+     "title": "Guided KiCad mini-tutorial: USB 2.0 differential routing with a known stackup",
+     "n": "14.17",
+     "words": 561,
+     "headings": 3
+    },
+    {
+     "id": "guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector",
+     "title": "Guided KiCad mini-tutorial: 50-\\Omega RF microstrip and connector launch",
+     "n": "14.18",
+     "words": 519,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "pcb-failure-cases-learn-by-diagnosis",
+   "title": "PCB Failure Cases: Learn by Diagnosis",
+   "n": "15",
+   "units": [
+    {
+     "id": "pcb-failure-cases-learn-by-diagnosis-intro",
+     "title": "PCB Failure Cases: Learn by Diagnosis",
+     "n": "15",
+     "words": 27,
+     "headings": 0
+    },
+    {
+     "id": "case-1-mcu-resets-when-the-motor-starts",
+     "title": "Case 1 - MCU resets when the motor starts",
+     "n": "15.1",
+     "words": 58,
+     "headings": 0
+    },
+    {
+     "id": "case-2-adc-becomes-noisy-when-pwm-is-enabled",
+     "title": "Case 2 - ADC becomes noisy when PWM is enabled",
+     "n": "15.2",
+     "words": 43,
+     "headings": 0
+    },
+    {
+     "id": "case-3-i-2c-works-on-the-bench-but-fails-with-a-longer-cable",
+     "title": "Case 3 - I^2C works on the bench but fails with a longer cable",
+     "n": "15.3",
+     "words": 28,
+     "headings": 0
+    },
+    {
+     "id": "case-4-board-draws-excessive-current-at-first-power",
+     "title": "Case 4 - Board draws excessive current at first power",
+     "n": "15.4",
+     "words": 30,
+     "headings": 0
+    },
+    {
+     "id": "case-5-usb-differential-link-is-intermittent",
+     "title": "Case 5 - USB / differential link is intermittent",
+     "n": "15.5",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "case-6-regulator-rings-strongly",
+     "title": "Case 6 - Regulator rings strongly",
+     "n": "15.6",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "case-7-assembly-house-reports-rotated-parts",
+     "title": "Case 7 - Assembly house reports rotated parts",
+     "n": "15.7",
+     "words": 24,
+     "headings": 0
+    },
+    {
+     "id": "case-8-board-passes-drc-but-cannot-be-assembled",
+     "title": "Case 8 - Board passes DRC but cannot be assembled",
+     "n": "15.8",
+     "words": 67,
+     "headings": 0
+    },
+    {
+     "id": "three-evidence-driven-failure-investigations",
+     "title": "Three evidence-driven failure investigations",
+     "n": "15.9",
+     "words": 397,
+     "headings": 3
+    }
+   ]
+  },
+  {
+   "id": "pre-fabrication-review-fifteen-physical-failure-modes",
+   "title": "Pre-Fabrication Review: Fifteen Physical Failure Modes",
+   "n": "16",
+   "units": [
+    {
+     "id": "pre-fabrication-review-fifteen-physical-failure-modes-intro",
+     "title": "Pre-Fabrication Review: Fifteen Physical Failure Modes",
+     "n": "16",
+     "words": 97,
+     "headings": 0
+    },
+    {
+     "id": "1-functional-architecture-before-detailed-placement",
+     "title": "1. Functional architecture before detailed placement",
+     "n": "16.1",
+     "words": 101,
+     "headings": 0
+    },
+    {
+     "id": "2-decoupling-as-a-complete-current-loop",
+     "title": "2. Decoupling as a complete current loop",
+     "n": "16.2",
+     "words": 98,
+     "headings": 0
+    },
+    {
+     "id": "3-high-current-paths-sized-end-to-end",
+     "title": "3. High-current paths sized end-to-end",
+     "n": "16.3",
+     "words": 110,
+     "headings": 0
+    },
+    {
+     "id": "4-high-speed-return-path-continuity",
+     "title": "4. High-speed return path continuity",
+     "n": "16.4",
+     "words": 87,
+     "headings": 0
+    },
+    {
+     "id": "5-ground-strategy-based-on-current-flow-not-labels",
+     "title": "5. Ground strategy based on current flow, not labels",
+     "n": "16.5",
+     "words": 94,
+     "headings": 0
+    },
+    {
+     "id": "6-copper-pours-with-a-defined-electrical-purpose",
+     "title": "6. Copper pours with a defined electrical purpose",
+     "n": "16.6",
+     "words": 92,
+     "headings": 0
+    },
+    {
+     "id": "7-vias-used-deliberately",
+     "title": "7. Vias used deliberately",
+     "n": "16.7",
+     "words": 87,
+     "headings": 0
+    },
+    {
+     "id": "8-switching-regulator-hot-loops-kept-physically-small",
+     "title": "8. Switching-regulator hot loops kept physically small",
+     "n": "16.8",
+     "words": 83,
+     "headings": 0
+    },
+    {
+     "id": "9-sensitive-analog-paths-separated-from-aggressors",
+     "title": "9. Sensitive analog paths separated from aggressors",
+     "n": "16.9",
+     "words": 84,
+     "headings": 0
+    },
+    {
+     "id": "10-controlled-impedance-and-timing-only-where-physics-requires",
+     "title": "10. Controlled impedance and timing only where physics requires it",
+     "n": "16.10",
+     "words": 82,
+     "headings": 0
+    },
+    {
+     "id": "11-protection-placed-on-the-transient-current-path",
+     "title": "11. Protection placed on the transient-current path",
+     "n": "16.11",
+     "words": 82,
+     "headings": 0
+    },
+    {
+     "id": "12-thermal-design-follows-the-heat-path",
+     "title": "12. Thermal design follows the heat path",
+     "n": "16.12",
+     "words": 76,
+     "headings": 0
+    },
+    {
+     "id": "13-manufacturing-and-assembly-constraints-reviewed-explicitly",
+     "title": "13. Manufacturing and assembly constraints reviewed explicitly",
+     "n": "16.13",
+     "words": 71,
+     "headings": 0
+    },
+    {
+     "id": "14-test-points-and-debug-access-planned-before-the-board-arrives",
+     "title": "14. Test points and debug access planned before the board arrives",
+     "n": "16.14",
+     "words": 75,
+     "headings": 0
+    },
+    {
+     "id": "15-final-review-includes-the-actual-release-outputs",
+     "title": "15. Final review includes the actual release outputs",
+     "n": "16.15",
+     "words": 85,
+     "headings": 0
+    },
+    {
+     "id": "how-the-fifteen-failure-modes-interact",
+     "title": "How the fifteen failure modes interact",
+     "n": "16.16",
+     "words": 132,
+     "headings": 0
+    },
+    {
+     "id": "fifteen-question-release-gate",
+     "title": "Fifteen-question release gate",
+     "n": "16.17",
+     "words": 320,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "worked-project-esp32-s3-industrial-iot-sensor-node",
+   "title": "Worked Project: ESP32-S3 Industrial IoT Sensor Node",
+   "n": "17",
+   "units": [
+    {
+     "id": "worked-project-esp32-s3-industrial-iot-sensor-node-intro",
+     "title": "Worked Project: ESP32-S3 Industrial IoT Sensor Node",
+     "n": "17",
+     "words": 45,
+     "headings": 0
+    },
+    {
+     "id": "project-brief-and-milestones",
+     "title": "Project brief and milestones",
+     "n": "17.1",
+     "words": 230,
+     "headings": 0
+    },
+    {
+     "id": "step-by-step-visual-workflow-in-kicad",
+     "title": "Step-by-step visual workflow in KiCad",
+     "n": "17.2",
+     "words": 530,
+     "headings": 6
+    },
+    {
+     "id": "stage-1-establish-a-reproducible-kicad-project",
+     "title": "Stage 1: Establish a reproducible KiCad project",
+     "n": "17.3",
+     "words": 333,
+     "headings": 0
+    },
+    {
+     "id": "stage-2-usb-c-input-and-programming-path",
+     "title": "Stage 2: USB-C input and programming path",
+     "n": "17.4",
+     "words": 274,
+     "headings": 0
+    },
+    {
+     "id": "stage-3-supply-design-transient-margin-and-heat",
+     "title": "Stage 3: Supply design, transient margin and heat",
+     "n": "17.5",
+     "words": 293,
+     "headings": 0
+    },
+    {
+     "id": "stage-4-esp32-s3-control-reset-and-pin-assignment",
+     "title": "Stage 4: ESP32-S3 control, reset and pin assignment",
+     "n": "17.6",
+     "words": 284,
+     "headings": 0
+    },
+    {
+     "id": "stage-5-bmi270-inertial-sensor-spi",
+     "title": "Stage 5: BMI270 inertial sensor (SPI)",
+     "n": "17.7",
+     "words": 328,
+     "headings": 0
+    },
+    {
+     "id": "stage-6-bme688-environmental-sensor-i2c",
+     "title": "Stage 6: BME688 environmental sensor (I2C)",
+     "n": "17.8",
+     "words": 219,
+     "headings": 0
+    },
+    {
+     "id": "stage-7-optional-protected-li-ion-power-path",
+     "title": "Stage 7: Optional protected Li-ion power path",
+     "n": "17.9",
+     "words": 307,
+     "headings": 0
+    },
+    {
+     "id": "stage-8-footprints-pin-audit-and-erc",
+     "title": "Stage 8: Footprints, pin audit, and ERC",
+     "n": "17.10",
+     "words": 392,
+     "headings": 0
+    },
+    {
+     "id": "stage-9-transfer-and-configure-the-pcb-stackup",
+     "title": "Stage 9: Transfer and configure the PCB stackup",
+     "n": "17.11",
+     "words": 230,
+     "headings": 0
+    },
+    {
+     "id": "stage-10-placement-and-antenna-constraints",
+     "title": "Stage 10: Placement and antenna constraints",
+     "n": "17.12",
+     "words": 210,
+     "headings": 0
+    },
+    {
+     "id": "stage-11-route-power-differential-usb-and-signals",
+     "title": "Stage 11: Route power, differential USB, and signals",
+     "n": "17.13",
+     "words": 179,
+     "headings": 0
+    },
+    {
+     "id": "stage-12-copper-zones-and-drc-review",
+     "title": "Stage 12: Copper zones and DRC review",
+     "n": "17.14",
+     "words": 302,
+     "headings": 0
+    },
+    {
+     "id": "stage-13-fabrication-and-assembly-release",
+     "title": "Stage 13: Fabrication and assembly release",
+     "n": "17.15",
+     "words": 357,
+     "headings": 0
+    },
+    {
+     "id": "stage-14-bring-up-and-functional-verification",
+     "title": "Stage 14: Bring-up and functional verification",
+     "n": "17.16",
+     "words": 404,
+     "headings": 0
+    },
+    {
+     "id": "reference-projects-learn-from-real-kicad-examples",
+     "title": "Reference projects: learn from real KiCad examples",
+     "n": "17.17",
+     "words": 357,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "master-pcb-design-and-release-checklist",
+   "title": "Master PCB Design and Release Checklist",
+   "n": "A",
+   "units": [
+    {
+     "id": "schematic-and-component-data",
+     "title": "Schematic and component data",
+     "n": "A.1",
+     "words": 54,
+     "headings": 0
+    },
+    {
+     "id": "placement",
+     "title": "Placement",
+     "n": "A.2",
+     "words": 48,
+     "headings": 0
+    },
+    {
+     "id": "routing-and-reference-paths",
+     "title": "Routing and reference paths",
+     "n": "A.3",
+     "words": 55,
+     "headings": 0
+    },
+    {
+     "id": "power-and-thermal",
+     "title": "Power and thermal",
+     "n": "A.4",
+     "words": 36,
+     "headings": 0
+    },
+    {
+     "id": "protection-and-interfaces",
+     "title": "Protection and interfaces",
+     "n": "A.5",
+     "words": 31,
+     "headings": 0
+    },
+    {
+     "id": "production-readiness",
+     "title": "Production readiness",
+     "n": "A.6",
+     "words": 64,
+     "headings": 0
+    },
+    {
+     "id": "peer-review-and-traceability",
+     "title": "Peer review and traceability",
+     "n": "A.7",
+     "words": 71,
+     "headings": 0
+    },
+    {
+     "id": "manufacturing-release",
+     "title": "Manufacturing release",
+     "n": "A.8",
+     "words": 56,
+     "headings": 0
+    },
+    {
+     "id": "additional-thermal-release-checks",
+     "title": "Additional thermal release checks",
+     "n": "A.9",
+     "words": 110,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "quick-reference-formulas",
+   "title": "Quick-Reference Formulas",
+   "n": "B",
+   "units": [
+    {
+     "id": "quick-reference-formulas-intro",
+     "title": "Quick-Reference Formulas",
+     "n": "B",
+     "words": 136,
+     "headings": 0
+    },
+    {
+     "id": "conditions-of-use-electrical-power-distributed-lines-and-thermal",
+     "title": "Conditions of use: electrical power, distributed lines and thermal models",
+     "n": "B.1",
+     "words": 183,
+     "headings": 0
+    },
+    {
+     "id": "thermal-screening-formulas",
+     "title": "Thermal screening formulas",
+     "n": "B.2",
+     "words": 83,
+     "headings": 0
+    },
+    {
+     "id": "extended-thermal-and-power-stage-equations",
+     "title": "Extended thermal and power-stage equations",
+     "n": "B.3",
+     "words": 139,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "pcb-terminology-quick-reference",
+   "title": "PCB Terminology - Quick Reference",
+   "n": "C",
+   "units": [
+    {
+     "id": "pcb-terminology-quick-reference-intro",
+     "title": "PCB Terminology - Quick Reference",
+     "n": "C",
+     "words": 209,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "kicad-10-workflow-reference",
+   "title": "KiCad 10 Workflow Reference",
+   "n": "D",
+   "units": [
+    {
+     "id": "recommended-student-workflow",
+     "title": "Recommended student workflow",
+     "n": "D.1",
+     "words": 85,
+     "headings": 0
+    },
+    {
+     "id": "official-learning-path-used-by-this-handbook",
+     "title": "Official learning path used by this handbook",
+     "n": "D.2",
+     "words": 134,
+     "headings": 0
+    },
+    {
+     "id": "project-portability-checklist",
+     "title": "Project portability checklist",
+     "n": "D.3",
+     "words": 65,
+     "headings": 0
+    },
+    {
+     "id": "schematic-to-pcb-synchronization",
+     "title": "Schematic-to-PCB synchronization",
+     "n": "D.4",
+     "words": 82,
+     "headings": 0
+    },
+    {
+     "id": "interactive-router-quick-reference",
+     "title": "Interactive-router quick reference",
+     "n": "D.5",
+     "words": 88,
+     "headings": 0
+    },
+    {
+     "id": "manufacturing-output-discipline-in-kicad",
+     "title": "Manufacturing-output discipline in KiCad",
+     "n": "D.6",
+     "words": 121,
+     "headings": 0
+    },
+    {
+     "id": "automation-with-kicad-cli",
+     "title": "Automation with kicad-cli",
+     "n": "D.7",
+     "words": 143,
+     "headings": 0
+    },
+    {
+     "id": "simulation-learning-path",
+     "title": "Simulation learning path",
+     "n": "D.8",
+     "words": 86,
+     "headings": 0
+    },
+    {
+     "id": "optional-jlcpcb-workflow",
+     "title": "Optional JLCPCB workflow",
+     "n": "D.9",
+     "words": 49,
+     "headings": 0
+    },
+    {
+     "id": "practice-exercises-mapped-to-the-official-learning-resources",
+     "title": "Practice exercises mapped to the official learning resources",
+     "n": "D.10",
+     "words": 164,
+     "headings": 0
+    },
+    {
+     "id": "evidence-to-include-in-a-student-design-report",
+     "title": "Evidence to include in a student design report",
+     "n": "D.11",
+     "words": 101,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "standards-manuals-and-further-reading",
+   "title": "Standards, Manuals, and Further Reading",
+   "n": "E",
+   "units": [
+    {
+     "id": "standards-manuals-and-further-reading-intro",
+     "title": "Standards, Manuals, and Further Reading",
+     "n": "E",
+     "words": 714,
+     "headings": 0
+    },
+    {
+     "id": "source-note",
+     "title": "Source note",
+     "n": "E.1",
+     "words": 157,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "short-review-questions",
+   "title": "Short Review Questions",
+   "n": "F",
+   "units": [
+    {
+     "id": "short-review-questions-intro",
+     "title": "Short Review Questions",
+     "n": "F",
+     "words": 169,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "release-bring-up-and-review-records",
+   "title": "Release, Bring-Up, and Review Records",
+   "n": "G",
+   "units": [
+    {
+     "id": "release-bring-up-and-review-records-intro",
+     "title": "Release, Bring-Up, and Review Records",
+     "n": "G",
+     "words": 37,
+     "headings": 0
+    },
+    {
+     "id": "pre-fabrication-review-record",
+     "title": "Pre-fabrication review record",
+     "n": "G.1",
+     "words": 39,
+     "headings": 0
+    },
+    {
+     "id": "bring-up-run-sheet",
+     "title": "Bring-up run sheet",
+     "n": "G.2",
+     "words": 37,
+     "headings": 0
+    },
+    {
+     "id": "rework-errata-log",
+     "title": "Rework / errata log",
+     "n": "G.3",
+     "words": 19,
+     "headings": 0
+    },
+    {
+     "id": "manufacturing-release-manifest",
+     "title": "Manufacturing release manifest",
+     "n": "G.4",
+     "words": 43,
+     "headings": 0
+    },
+    {
+     "id": "rf-simulation-to-measurement-record",
+     "title": "RF simulation-to-measurement record",
+     "n": "G.5",
+     "words": 61,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "kicad-guided-tutorial-capture-and-validation-protocol",
+   "title": "KiCad Guided Tutorial: Capture and Validation Protocol",
+   "n": "H",
+   "units": [
+    {
+     "id": "kicad-guided-tutorial-capture-and-validation-protocol-intro",
+     "title": "KiCad Guided Tutorial: Capture and Validation Protocol",
+     "n": "H",
+     "words": 47,
+     "headings": 0
+    },
+    {
+     "id": "how-to-use-this-guided-laboratory",
+     "title": "How to use this guided laboratory",
+     "n": "H.1",
+     "words": 265,
+     "headings": 0
+    },
+    {
+     "id": "step-01-create-a-project-and-set-up-libraries",
+     "title": "Step 01: Create a project and set up libraries",
+     "n": "H.2",
+     "words": 177,
+     "headings": 0
+    },
+    {
+     "id": "step-02-enter-symbols-and-connect-the-schematic",
+     "title": "Step 02: Enter symbols and connect the schematic",
+     "n": "H.3",
+     "words": 254,
+     "headings": 0
+    },
+    {
+     "id": "step-03-hierarchical-sheets-and-erc",
+     "title": "Step 03: Hierarchical sheets and ERC",
+     "n": "H.4",
+     "words": 299,
+     "headings": 0
+    },
+    {
+     "id": "step-04-assign-footprints-and-audit-packages",
+     "title": "Step 04: Assign footprints and audit packages",
+     "n": "H.5",
+     "words": 228,
+     "headings": 0
+    },
+    {
+     "id": "step-05-transfer-to-pcb-and-configure-the-stackup",
+     "title": "Step 05: Transfer to PCB and configure the stackup",
+     "n": "H.6",
+     "words": 302,
+     "headings": 0
+    },
+    {
+     "id": "step-06-place-components-set-keepouts-and-inspect-ratsnest",
+     "title": "Step 06: Place components, set keepouts and inspect ratsnest",
+     "n": "H.7",
+     "words": 242,
+     "headings": 0
+    },
+    {
+     "id": "step-07-route-power-and-signal-nets",
+     "title": "Step 07: Route power and signal nets",
+     "n": "H.8",
+     "words": 262,
+     "headings": 0
+    },
+    {
+     "id": "step-08-copper-zones-and-return-paths",
+     "title": "Step 08: Copper zones and return paths",
+     "n": "H.9",
+     "words": 253,
+     "headings": 0
+    },
+    {
+     "id": "step-09-prove-that-the-design-rules-work",
+     "title": "Step 09: Prove that the design rules work",
+     "n": "H.10",
+     "words": 268,
+     "headings": 0
+    },
+    {
+     "id": "step-10-mechanical-inspection-and-fabrication-release",
+     "title": "Step 10: Mechanical inspection and fabrication release",
+     "n": "H.11",
+     "words": 256,
+     "headings": 0
+    },
+    {
+     "id": "step-11-specialized-capture-exercises-i2c-rs-485-rf",
+     "title": "Step 11: Specialized capture exercises (I2C, RS-485, RF)",
+     "n": "H.12",
+     "words": 254,
+     "headings": 2
+    },
+    {
+     "id": "step-12-specialized-capture-exercises-battery-adc-integrated",
+     "title": "Step 12: Specialized capture exercises (battery, ADC, integrated node)",
+     "n": "H.13",
+     "words": 228,
+     "headings": 3
+    },
+    {
+     "id": "step-13-capture-name-insert-and-validate-the-evidence",
+     "title": "Step 13: Capture, name, insert and validate the evidence",
+     "n": "H.14",
+     "words": 270,
+     "headings": 0
+    },
+    {
+     "id": "step-14-final-acceptance-and-bring-up-evidence",
+     "title": "Step 14: Final acceptance and bring-up evidence",
+     "n": "H.15",
+     "words": 192,
+     "headings": 0
+    },
+    {
+     "id": "official-kicad-10-documentation",
+     "title": "Official KiCad 10 documentation",
+     "n": "H.16",
+     "words": 37,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "guided-lab-a-esp32-s3-sensor-node-in-kicad-10",
+   "title": "Guided Lab A: ESP32-S3 Sensor Node in KiCad 10",
+   "units": [
+    {
+     "id": "guided-lab-a-esp32-s3-sensor-node-in-kicad-10-intro",
+     "title": "Guided Lab A: ESP32-S3 Sensor Node in KiCad 10",
+     "words": 45,
+     "headings": 0
+    },
+    {
+     "id": "editable-lab-guide-esp32-s3-sensor-node-from-requirements-to",
+     "title": "Editable lab guide: ESP32-S3 sensor node, from requirements to evidence",
+     "words": 888,
+     "headings": 5
+    },
+    {
+     "id": "original-visual-lab-sheets-preserved",
+     "title": "Original visual lab sheets (preserved)",
+     "words": 47,
+     "headings": 0
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "sectioning": 417,
+  "figures": 21,
+  "tikz": 47,
+  "excluded": 13,
+  "equations": 57,
+  "tables": 81,
+  "code": 3
+ }
+}

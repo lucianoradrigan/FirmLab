@@ -1,0 +1,11 @@
+{
+  "$comment": "Mechanical facts of the Raspberry Pi Zero 2 W, read from the official drawing (RP-008358-DS-1, 'Zero 2 Mechanical drawing', Raspberry Pi Ltd), https://pip-assets.raspberrypi.com/categories/584-raspberry-pi-zero-2-w/documents/RP-008358-DS-1-raspberry-pi-zero-2-w-mechanical-drawing.pdf, read 2026-12-06. The drawing gives no hole diameter: 2.75 mm (M2.5 clearance) is our assumption. mm, from the PCB's top-left corner with the 40-pin header along the top edge (x right, y down). tools/board3d/rpi.py builds models/board.glb from this file and the test checks the GLB against it.",
+  "outline": { "width": 65, "height": 30, "cornerRadius": 3 },
+  "holes": { "diameter": 2.75, "centres": [[3.5, 3.5], [61.5, 3.5], [3.5, 26.5], [61.5, 26.5]] },
+  "header": { "id": "J8", "pins": 40, "pitch": 2.54, "pin1": [8.37, 4.77], "evenRow": [8.37, 2.23], "populated": false, "note": "the footprint only: the Zero 2 W ships without the header soldered; same placement as the Pi 5's" },
+  "connectors": {
+    "mini-hdmi": { "x": 12.4, "edge": "bottom" },
+    "usb-data": { "x": 41.4, "edge": "bottom" },
+    "usb-power": { "x": 54.0, "edge": "bottom" }
+  }
+}

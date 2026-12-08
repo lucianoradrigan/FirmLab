@@ -1,0 +1,52 @@
+"""Dónde están las cosas y cuánto puede usar cada trabajo.
+
+El runner lanza contenedores hermanos con el Docker del host, así que las rutas que pasa a
+`docker run -v` son rutas del HOST. En compose el repo se monta en el runner en la misma ruta
+que tiene en el host (REPO_HOST), y así una sola ruta sirve para los dos lados.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+REPO = Path(os.environ.get("EMBEDDED_IA_REPO", Path(__file__).resolve().parents[3]))
+JOBS = Path(os.environ.get("EMBEDDED_IA_JOBS", REPO / ".cache" / "runner" / "jobs"))
+DOCKER = os.environ.get("DOCKER", "docker")
+# Los contenedores de los trabajos corren con el UID del usuario, como el resto del repo.
+UID = int(os.environ.get("RUNNER_UID", os.getuid()))
+GID = int(os.environ.get("RUNNER_GID", os.getgid()))
+
+BUILD_IMAGE = os.environ.get("RUNNER_BUILD_IMAGE", "embedded-ia/build-worker:dev")
+# Motor del pack de la placa (simulation.emulator.engine) -> imagen y memoria del contenedor.
+ENGINES = {
+    "qemu-esp32s3": {"image": "embedded-ia/emulator-qemu-edu:dev", "memory": "768m", "format": "bin"},
+    "renode-stm32g474": {"image": "embedded-ia/emulator-renode:dev", "memory": "1g", "format": "elf"},
+}
+
+# Lo que manda el alumno: pocos archivos de texto, chicos.
+MAX_FILES = 8
+MAX_FILE_BYTES = 128 * 1024
+MAX_TOTAL_BYTES = 256 * 1024
+# Compilación: tiempo, memoria, CPU y procesos por trabajo; cuántas a la vez.
+BUILD_TIMEOUT = int(os.environ.get("RUNNER_BUILD_TIMEOUT", 300))
+BUILD_MEMORY = "3g"
+BUILD_CPUS = os.environ.get("RUNNER_BUILD_CPUS", "2")
+BUILD_PIDS = 512
+BUILD_SLOTS = int(os.environ.get("RUNNER_BUILD_SLOTS", 2))
+# Compilaciones que pueden esperar turno; las demás reciben 429 "build_busy" (un curso entero
+# compilando a la vez no debe acumular minutos de cola invisibles).
+BUILD_QUEUE = int(os.environ.get("RUNNER_BUILD_QUEUE", 12))
+# Emulación: sesiones a la vez y duración máxima de cada una.
+EMULATOR_SLOTS = int(os.environ.get("RUNNER_EMULATOR_SLOTS", 4))
+EMULATOR_MAX_SECONDS = int(os.environ.get("RUNNER_EMULATOR_MAX_SECONDS", 15 * 60))
+EMULATOR_CPUS = os.environ.get("RUNNER_EMULATOR_CPUS", "1")
+EMULATOR_PIDS = 128
+# Firmwares compilados: se guardan una hora (para emular y descargar) y como mucho estos.
+KEEP_SECONDS = 3600
+KEEP_JOBS = 50
+LOG_LIMIT = 24 * 1024
+
+# Etapa 12.6: a WebSocket skips CORS, so a page on any site could open /api/emulate and use the
+# emulator slots. Accepted: no Origin (not a browser), the same host, a loopback guide (the
+# launcher's, or the dev server), and these (comma-separated, e.g. https://guide.example.edu).
+ALLOWED_ORIGINS = frozenset(o.strip().rstrip("/") for o in os.environ.get("RUNNER_ALLOWED_ORIGINS", "").split(",") if o.strip())

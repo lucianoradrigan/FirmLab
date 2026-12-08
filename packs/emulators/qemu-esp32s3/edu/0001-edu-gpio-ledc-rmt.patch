@@ -1,0 +1,1054 @@
+diff --git a/hw/gpio/esp32s3_edu_gpio.c b/hw/gpio/esp32s3_edu_gpio.c
+new file mode 100644
+index 0000000..03ed20b
+--- /dev/null
++++ b/hw/gpio/esp32s3_edu_gpio.c
+@@ -0,0 +1,268 @@
++/*
++ * ESP32-S3 GPIO matrix, observable (Embedded IA "edu" models).
++ *
++ * The upstream model only answers the strapping register. This one keeps the output, enable,
++ * matrix and interrupt registers, reports output and routing changes on the edu channel and
++ * takes input levels from it (a button press), raising the GPIO interrupt on the edges the
++ * guest asked for.
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qapi/error.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/misc/esp_edu.h"
++#include "hw/gpio/esp32s3_edu_gpio.h"
++
++#define R_OUT            0x04
++#define R_OUT_W1TS       0x08
++#define R_OUT_W1TC       0x0c
++#define R_OUT1           0x10
++#define R_OUT1_W1TS      0x14
++#define R_OUT1_W1TC      0x18
++#define R_ENABLE         0x20
++#define R_ENABLE_W1TS    0x24
++#define R_ENABLE_W1TC    0x28
++#define R_ENABLE1        0x2c
++#define R_ENABLE1_W1TS   0x30
++#define R_ENABLE1_W1TC   0x34
++#define R_STRAP          0x38
++#define R_IN             0x3c
++#define R_IN1            0x40
++#define R_STATUS         0x44
++#define R_STATUS_W1TS    0x48
++#define R_STATUS_W1TC    0x4c
++#define R_STATUS1        0x50
++#define R_STATUS1_W1TS   0x54
++#define R_STATUS1_W1TC   0x58
++#define R_PCPU_INT       0x5c
++#define R_PCPU_INT1      0x68
++#define R_PIN0           0x74
++#define R_STATUS_NEXT    0x14c
++#define R_STATUS_NEXT1   0x150
++#define R_FUNC_IN0       0x154
++#define R_FUNC_OUT0      0x554
++
++#define PIN_INT_TYPE(r)  (((r) >> 7) & 0x7)
++#define PIN_INT_ENA(r)   (((r) >> 13) & 0x1f)
++
++#define MASK_PINS        ((1ULL << ESP32S3_EDU_GPIO_PINS) - 1)
++
++static uint64_t edu_gpio_in(Esp32s3EduGpioState *s)
++{
++    return ((s->out & s->enable) | (s->ext & ~s->enable)) & MASK_PINS;
++}
++
++static void edu_gpio_update_irq(Esp32s3EduGpioState *s)
++{
++    uint64_t pending = 0;
++    for (int pin = 0; pin < ESP32S3_EDU_GPIO_PINS; pin++) {
++        if ((s->status >> pin) & 1 && PIN_INT_ENA(s->pin_reg[pin])) {
++            pending |= 1ULL << pin;
++        }
++    }
++    qemu_set_irq(s->irq, pending != 0);
++}
++
++/* Level-triggered types stay pending while the level holds; edges latch once. */
++static void edu_gpio_check_edges(Esp32s3EduGpioState *s)
++{
++    uint64_t now = edu_gpio_in(s);
++    uint64_t changed = now ^ s->last_in;
++    for (int pin = 0; pin < ESP32S3_EDU_GPIO_PINS; pin++) {
++        int level = (now >> pin) & 1;
++        bool hit = false;
++        switch (PIN_INT_TYPE(s->pin_reg[pin])) {
++        case 1: hit = ((changed >> pin) & 1) && level; break;   /* rising */
++        case 2: hit = ((changed >> pin) & 1) && !level; break;  /* falling */
++        case 3: hit = (changed >> pin) & 1; break;              /* any edge */
++        case 4: hit = !level; break;                            /* low level */
++        case 5: hit = level; break;                             /* high level */
++        }
++        if (hit) {
++            s->status |= 1ULL << pin;
++        }
++    }
++    s->last_in = now;
++    edu_gpio_update_irq(s);
++}
++
++static void edu_gpio_emit_outputs(Esp32s3EduGpioState *s)
++{
++    if (s->out == s->emitted_out && s->enable == s->emitted_enable) {
++        return;
++    }
++    s->emitted_out = s->out;
++    s->emitted_enable = s->enable;
++    esp_edu_emit("\"t\":\"gpio\",\"out\":%" PRIu64 ",\"en\":%" PRIu64,
++                 s->out & MASK_PINS, s->enable & MASK_PINS);
++}
++
++static void edu_gpio_input(void *opaque, int pin, int level)
++{
++    Esp32s3EduGpioState *s = opaque;
++    if (pin >= ESP32S3_EDU_GPIO_PINS) {
++        return;
++    }
++    if (level) {
++        s->ext |= 1ULL << pin;
++    } else {
++        s->ext &= ~(1ULL << pin);
++    }
++    edu_gpio_check_edges(s);
++}
++
++static uint64_t edu_gpio_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32s3EduGpioState *s = opaque;
++    switch (addr) {
++    case R_OUT: return (uint32_t)s->out;
++    case R_OUT1: return (uint32_t)(s->out >> 32);
++    case R_ENABLE: return (uint32_t)s->enable;
++    case R_ENABLE1: return (uint32_t)(s->enable >> 32);
++    case R_STRAP: return s->strap;
++    case R_IN: return (uint32_t)edu_gpio_in(s);
++    case R_IN1: return (uint32_t)(edu_gpio_in(s) >> 32);
++    case R_STATUS: return (uint32_t)s->status;
++    case R_STATUS1: return (uint32_t)(s->status >> 32);
++    case R_PCPU_INT: return (uint32_t)s->status;
++    case R_PCPU_INT1: return (uint32_t)(s->status >> 32);
++    }
++    if (addr >= R_PIN0 && addr < R_PIN0 + 4 * ESP32S3_EDU_GPIO_PINS) {
++        return s->pin_reg[(addr - R_PIN0) / 4];
++    }
++    if (addr >= R_FUNC_IN0 && addr < R_FUNC_IN0 + 4 * ESP32S3_EDU_GPIO_SIGS) {
++        return s->in_sel[(addr - R_FUNC_IN0) / 4];
++    }
++    if (addr >= R_FUNC_OUT0 && addr < R_FUNC_OUT0 + 4 * ESP32S3_EDU_GPIO_PINS) {
++        return s->out_sel[(addr - R_FUNC_OUT0) / 4];
++    }
++    return addr < sizeof(s->other) ? s->other[addr / 4] : 0;
++}
++
++static void set_lo(uint64_t *reg, uint32_t v) { *reg = (*reg & ~0xffffffffULL) | v; }
++static void set_hi(uint64_t *reg, uint32_t v) { *reg = (*reg & 0xffffffffULL) | ((uint64_t)v << 32); }
++
++static void edu_gpio_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32s3EduGpioState *s = opaque;
++    uint32_t v = (uint32_t)value;
++    switch (addr) {
++    case R_OUT: set_lo(&s->out, v); break;
++    case R_OUT_W1TS: s->out |= v; break;
++    case R_OUT_W1TC: s->out &= ~(uint64_t)v; break;
++    case R_OUT1: set_hi(&s->out, v); break;
++    case R_OUT1_W1TS: s->out |= (uint64_t)v << 32; break;
++    case R_OUT1_W1TC: s->out &= ~((uint64_t)v << 32); break;
++    case R_ENABLE: set_lo(&s->enable, v); break;
++    case R_ENABLE_W1TS: s->enable |= v; break;
++    case R_ENABLE_W1TC: s->enable &= ~(uint64_t)v; break;
++    case R_ENABLE1: set_hi(&s->enable, v); break;
++    case R_ENABLE1_W1TS: s->enable |= (uint64_t)v << 32; break;
++    case R_ENABLE1_W1TC: s->enable &= ~((uint64_t)v << 32); break;
++    case R_STATUS: set_lo(&s->status, v); edu_gpio_update_irq(s); return;
++    case R_STATUS_W1TS: s->status |= v; edu_gpio_update_irq(s); return;
++    case R_STATUS_W1TC: s->status &= ~(uint64_t)v; edu_gpio_update_irq(s); return;
++    case R_STATUS1: set_hi(&s->status, v); edu_gpio_update_irq(s); return;
++    case R_STATUS1_W1TS: s->status |= (uint64_t)v << 32; edu_gpio_update_irq(s); return;
++    case R_STATUS1_W1TC: s->status &= ~((uint64_t)v << 32); edu_gpio_update_irq(s); return;
++    default:
++        if (addr >= R_PIN0 && addr < R_PIN0 + 4 * ESP32S3_EDU_GPIO_PINS) {
++            s->pin_reg[(addr - R_PIN0) / 4] = v;
++            edu_gpio_check_edges(s);
++            return;
++        }
++        if (addr >= R_FUNC_IN0 && addr < R_FUNC_IN0 + 4 * ESP32S3_EDU_GPIO_SIGS) {
++            s->in_sel[(addr - R_FUNC_IN0) / 4] = v;
++            return;
++        }
++        if (addr >= R_FUNC_OUT0 && addr < R_FUNC_OUT0 + 4 * ESP32S3_EDU_GPIO_PINS) {
++            int pin = (addr - R_FUNC_OUT0) / 4;
++            if (s->out_sel[pin] != v) {
++                s->out_sel[pin] = v;
++                /* bits 8:0: the peripheral signal routed to the pin (256 = plain GPIO) */
++                esp_edu_emit("\"t\":\"sig\",\"pin\":%d,\"sig\":%u", pin, v & 0x1ff);
++            }
++            return;
++        }
++        if (addr < sizeof(s->other)) {
++            s->other[addr / 4] = v;
++        }
++        return;
++    }
++    s->out &= MASK_PINS;
++    s->enable &= MASK_PINS;
++    edu_gpio_emit_outputs(s);
++    edu_gpio_check_edges(s);
++}
++
++static const MemoryRegionOps edu_gpio_ops = {
++    .read = edu_gpio_read,
++    .write = edu_gpio_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static void edu_gpio_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduGpioState *s = ESP32S3_EDU_GPIO(obj);
++    s->out = s->enable = s->status = 0;
++    s->ext = MASK_PINS;
++    s->last_in = edu_gpio_in(s);
++    s->emitted_out = s->emitted_enable = 0;
++    memset(s->pin_reg, 0, sizeof(s->pin_reg));
++    for (int i = 0; i < ESP32S3_EDU_GPIO_PINS; i++) {
++        s->out_sel[i] = 0x100;   /* reset value: plain GPIO output */
++    }
++    memset(s->in_sel, 0, sizeof(s->in_sel));
++    memset(s->other, 0, sizeof(s->other));
++}
++
++static void edu_gpio_realize(DeviceState *dev, Error **errp)
++{
++    esp_edu_set_gpio_input(edu_gpio_input, ESP32S3_EDU_GPIO(dev));
++}
++
++static void edu_gpio_init(Object *obj)
++{
++    Esp32s3EduGpioState *s = ESP32S3_EDU_GPIO(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_gpio_ops, s, TYPE_ESP32S3_EDU_GPIO, 0x1000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++}
++
++static Property edu_gpio_properties[] = {
++    DEFINE_PROP_UINT32("strap", Esp32s3EduGpioState, strap, 0x4),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
++static void edu_gpio_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    dc->realize = edu_gpio_realize;
++    rc->phases.hold = edu_gpio_reset_hold;
++    device_class_set_props(dc, edu_gpio_properties);
++}
++
++static const TypeInfo edu_gpio_info = {
++    .name = TYPE_ESP32S3_EDU_GPIO,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduGpioState),
++    .instance_init = edu_gpio_init,
++    .class_init = edu_gpio_class_init,
++};
++
++static void edu_gpio_register_types(void)
++{
++    type_register_static(&edu_gpio_info);
++}
++
++type_init(edu_gpio_register_types)
+diff --git a/hw/gpio/meson.build b/hw/gpio/meson.build
+index bb965df..72faee8 100644
+--- a/hw/gpio/meson.build
++++ b/hw/gpio/meson.build
+@@ -25,5 +25,5 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32H4', if_true: files('esp32_gpio.c', 'esp3
+ system_ss.add(when: 'CONFIG_RISCV_ESP32P4', if_true: files('esp32_gpio.c', 'esp32c3_gpio.c', 'esp32p4_gpio.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files('esp32_gpio.c', 'esp32c3_gpio.c', 'esp32c6_gpio.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32H2', if_true: files('esp32_gpio.c', 'esp32c3_gpio.c', 'esp32h2_gpio.c'))
+-system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_gpio.c', 'esp32s3_gpio.c'))
++system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_gpio.c', 'esp32s3_gpio.c', 'esp32s3_edu_gpio.c'))
+ system_ss.add(when: 'CONFIG_PCF8574', if_true: files('pcf8574.c'))
+diff --git a/hw/misc/esp32s3_edu_ledc.c b/hw/misc/esp32s3_edu_ledc.c
+new file mode 100644
+index 0000000..72543a0
+--- /dev/null
++++ b/hw/misc/esp32s3_edu_ledc.c
+@@ -0,0 +1,162 @@
++/*
++ * ESP32-S3 LED PWM controller, observable (Embedded IA "edu" models).
++ *
++ * Keeps the registers (so the IDF driver reads back what it wrote) and reports each channel's
++ * duty, resolution and output enable on the edu channel when the guest latches an update
++ * (PARA_UP / DUTY_START). Fading is not modelled: a fade reports its target duty.
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "hw/misc/esp_edu.h"
++#include "hw/misc/esp32s3_edu_ledc.h"
++
++#define CH_STRIDE        0x14
++#define CH_CONF0         0x00
++#define CH_DUTY          0x08
++#define CH_CONF1         0x0c
++#define CH_DUTY_R        0x10
++#define TIMER_CONF(t)    (0xa0 + 8 * (t))
++#define R_INT_RAW        0xc0
++#define R_INT_ST         0xc4
++#define R_INT_ENA        0xc8
++#define R_INT_CLR        0xcc
++#define R_CONF           0xd0
++#define R_DATE           0xfc
++
++#define CONF0_TIMER_SEL(v)  ((v) & 0x3)
++#define CONF0_SIG_OUT_EN    (1u << 2)
++#define CONF0_PARA_UP       (1u << 4)
++#define CONF1_DUTY_START    (1u << 31)
++#define TIMER_PARA_UP       (1u << 25)
++
++static void edu_ledc_report(Esp32s3EduLedcState *s, int ch)
++{
++    uint32_t conf0 = s->regs[(ch * CH_STRIDE + CH_CONF0) / 4];
++    uint32_t duty = (s->regs[(ch * CH_STRIDE + CH_DUTY) / 4] >> 4) & 0x7fff;
++    uint32_t timer = s->regs[TIMER_CONF(CONF0_TIMER_SEL(conf0)) / 4];
++    uint32_t res = timer & 0xf;
++    uint32_t div = (timer >> 4) & 0x3ffff;      /* 10.8 fixed point */
++    uint32_t clk = s->regs[R_CONF / 4] & 0x3;   /* 1 APB 80 MHz, 2 RC_FAST, 3 XTAL 40 MHz */
++    int on = (conf0 & CONF0_SIG_OUT_EN) ? 1 : 0;
++    if (s->emitted[ch][0] == duty && s->emitted[ch][1] == res && s->emitted[ch][2] == on &&
++        s->emitted[ch][3] == div) {
++        return;
++    }
++    s->emitted[ch][3] = div;
++    s->emitted[ch][0] = duty;
++    s->emitted[ch][1] = res;
++    s->emitted[ch][2] = on;
++    esp_edu_emit("\"t\":\"ledc\",\"ch\":%d,\"duty\":%u,\"res\":%u,\"on\":%d,\"timer\":%u,"
++                 "\"div\":%u,\"clk\":%u",
++                 ch, duty, res, on, CONF0_TIMER_SEL(conf0), div, clk);
++}
++
++static uint64_t edu_ledc_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32s3EduLedcState *s = opaque;
++    if (addr < ESP32S3_EDU_LEDC_CHANNELS * CH_STRIDE && addr % CH_STRIDE == CH_DUTY_R) {
++        return s->regs[(addr - CH_DUTY_R + CH_DUTY) / 4];
++    }
++    if (addr == R_INT_ST) {
++        return s->regs[R_INT_RAW / 4] & s->regs[R_INT_ENA / 4];
++    }
++    if (addr == R_DATE) {
++        return 0x19072601;
++    }
++    return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++}
++
++static void edu_ledc_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32s3EduLedcState *s = opaque;
++    uint32_t v = (uint32_t)value;
++    if (addr >= sizeof(s->regs)) {
++        return;
++    }
++    if (addr == R_INT_CLR) {
++        s->regs[R_INT_RAW / 4] &= ~v;
++        return;
++    }
++    if (addr < ESP32S3_EDU_LEDC_CHANNELS * CH_STRIDE) {
++        int ch = addr / CH_STRIDE;
++        switch (addr % CH_STRIDE) {
++        case CH_CONF0:
++            s->regs[addr / 4] = v & ~CONF0_PARA_UP;   /* self-clearing */
++            if (v & CONF0_PARA_UP) {
++                edu_ledc_report(s, ch);
++            }
++            return;
++        case CH_CONF1:
++            s->regs[addr / 4] = v & ~CONF1_DUTY_START;
++            if (v & CONF1_DUTY_START) {
++                edu_ledc_report(s, ch);
++            }
++            return;
++        case CH_DUTY_R:
++            return;
++        }
++        s->regs[addr / 4] = v;
++        return;
++    }
++    if (addr >= TIMER_CONF(0) && addr <= TIMER_CONF(3) && (addr - TIMER_CONF(0)) % 8 == 0) {
++        s->regs[addr / 4] = v & ~TIMER_PARA_UP;
++        if (v & TIMER_PARA_UP) {
++            for (int ch = 0; ch < ESP32S3_EDU_LEDC_CHANNELS; ch++) {
++                edu_ledc_report(s, ch);
++            }
++        }
++        return;
++    }
++    s->regs[addr / 4] = v;
++}
++
++static const MemoryRegionOps edu_ledc_ops = {
++    .read = edu_ledc_read,
++    .write = edu_ledc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static void edu_ledc_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduLedcState *s = ESP32S3_EDU_LEDC(obj);
++    memset(s->regs, 0, sizeof(s->regs));
++    for (int ch = 0; ch < ESP32S3_EDU_LEDC_CHANNELS; ch++) {
++        s->emitted[ch][0] = s->emitted[ch][1] = s->emitted[ch][2] = s->emitted[ch][3] = -1;
++    }
++}
++
++static void edu_ledc_init(Object *obj)
++{
++    Esp32s3EduLedcState *s = ESP32S3_EDU_LEDC(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_ledc_ops, s, TYPE_ESP32S3_EDU_LEDC, 0x1000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++}
++
++static void edu_ledc_class_init(ObjectClass *klass, void *data)
++{
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    rc->phases.hold = edu_ledc_reset_hold;
++}
++
++static const TypeInfo edu_ledc_info = {
++    .name = TYPE_ESP32S3_EDU_LEDC,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduLedcState),
++    .instance_init = edu_ledc_init,
++    .class_init = edu_ledc_class_init,
++};
++
++static void edu_ledc_register_types(void)
++{
++    type_register_static(&edu_ledc_info);
++}
++
++type_init(edu_ledc_register_types)
+diff --git a/hw/misc/esp32s3_edu_rmt.c b/hw/misc/esp32s3_edu_rmt.c
+new file mode 100644
+index 0000000..5c0b714
+--- /dev/null
++++ b/hw/misc/esp32s3_edu_rmt.c
+@@ -0,0 +1,275 @@
++/*
++ * ESP32-S3 RMT transmitter, observable (Embedded IA "edu" models).
++ *
++ * Enough of the TX side for the IDF 5 driver to finish its transactions (so rgbLedWrite and
++ * other RMT writers stop blocking): the symbol RAM, the ping-pong threshold events, the
++ * end-of-transmission interrupt. Each finished transmission is decoded as a bit stream
++ * (high longer than low = 1, the WS2812 convention) and reported on the edu channel:
++ *   {"t":"rmt","ch":0,"bits":24,"hex":"00ff00",...}
++ * Symbols are consumed in batches separated by a short virtual delay; their real durations
++ * are not waited for. RX, carrier, loop mode and DMA are not modelled.
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "hw/irq.h"
++#include "hw/misc/esp_edu.h"
++#include "hw/misc/esp32s3_edu_rmt.h"
++
++#define R_CONF0(ch)       (0x20 + 4 * (ch))     /* TX channels 0-3 */
++#define R_STATUS(ch)      (0x50 + 4 * (ch))
++#define R_INT_RAW         0x70
++#define R_INT_ST          0x74
++#define R_INT_ENA         0x78
++#define R_INT_CLR         0x7c
++#define R_TX_LIM(ch)      (0xa0 + 4 * (ch))
++#define R_DATE            0xcc
++#define MEM_OFFSET        0x800
++
++#define CONF0_TX_START    (1u << 0)
++#define CONF0_MEM_RD_RST  (1u << 1)
++#define CONF0_WRAP_EN     (1u << 4)
++#define CONF0_TX_STOP     (1u << 7)
++#define CONF0_MEM_SIZE(v) (((v) >> 16) & 0xf)
++#define CONF0_CONF_UPDATE (1u << 24)
++#define CONF0_SELF_CLEAR  (CONF0_TX_START | CONF0_MEM_RD_RST | CONF0_TX_STOP | CONF0_CONF_UPDATE | (1u << 2) | (1u << 23))
++
++#define INT_TX_END(ch)    (1u << (ch))
++#define INT_TX_THR(ch)    (1u << (8 + (ch)))
++
++#define BATCH_DELAY_NS    200000   /* between symbol batches: time for the refill ISR */
++
++static void edu_rmt_update_irq(Esp32s3EduRmtState *s)
++{
++    qemu_set_irq(s->irq, (s->int_raw & s->int_ena) != 0);
++}
++
++static void edu_rmt_push_bit(Esp32s3EduRmtTx *t, int bit)
++{
++    if (t->nbits < ESP32S3_EDU_RMT_MAX_BITS) {
++        if (bit) {
++            t->bits[t->nbits / 8] |= 0x80 >> (t->nbits % 8);
++        }
++        t->nbits++;
++    }
++}
++
++static void edu_rmt_report(Esp32s3EduRmtState *s, int ch)
++{
++    Esp32s3EduRmtTx *t = &s->tx[ch];
++    uint32_t nbytes = (t->nbits + 7) / 8;
++    g_autoptr(GString) hex = g_string_sized_new(nbytes * 2 + 1);
++    for (uint32_t i = 0; i < nbytes; i++) {
++        g_string_append_printf(hex, "%02x", t->bits[i]);
++    }
++    esp_edu_emit("\"t\":\"rmt\",\"ch\":%d,\"bits\":%u,\"hex\":\"%s\",\"high\":%u,\"low\":%u",
++                 ch, t->nbits, hex->str, t->high_ticks, t->low_ticks);
++}
++
++/* One half of a symbol word: bit 15 level, bits 14:0 duration. */
++static bool edu_rmt_take_word(Esp32s3EduRmtTx *t, uint32_t word, bool *ended)
++{
++    uint32_t d0 = word & 0x7fff, l0 = (word >> 15) & 1;
++    uint32_t d1 = (word >> 16) & 0x7fff, l1 = (word >> 31) & 1;
++    if (d0 == 0) {
++        *ended = true;
++        return false;
++    }
++    uint32_t high = l0 ? d0 : (l1 ? d1 : 0);
++    uint32_t low = l0 ? d1 : d0;
++    if (t->nbits == 0) {
++        t->high_ticks = high;
++        t->low_ticks = low;
++    }
++    edu_rmt_push_bit(t, high > low);
++    if (d1 == 0) {
++        *ended = true;
++    }
++    return true;
++}
++
++static void edu_rmt_run(Esp32s3EduRmtState *s, int ch)
++{
++    Esp32s3EduRmtTx *t = &s->tx[ch];
++    uint32_t conf0 = s->regs[R_CONF0(ch) / 4];
++    uint32_t blocks = CONF0_MEM_SIZE(conf0) ? CONF0_MEM_SIZE(conf0) : 1;
++    uint32_t words = MIN(blocks * ESP32S3_EDU_RMT_WORDS,
++                         ESP32S3_EDU_RMT_MEM_WORDS - ch * ESP32S3_EDU_RMT_WORDS);
++    uint32_t limit = s->regs[R_TX_LIM(ch) / 4] & 0x1ff;
++    bool wrap = conf0 & CONF0_WRAP_EN;
++
++    if (!t->active) {
++        return;
++    }
++    for (;;) {
++        if (t->pos >= words) {
++            if (!wrap) {
++                break;                          /* ran off the block: end like the hardware */
++            }
++            t->pos = 0;
++        }
++        bool ended = false;
++        uint32_t word = s->mem[ch * ESP32S3_EDU_RMT_WORDS + t->pos];
++        edu_rmt_take_word(t, word, &ended);
++        t->pos++;
++        if (ended) {
++            break;
++        }
++        if (limit && ++t->since_thr >= limit) {
++            t->since_thr = 0;
++            s->int_raw |= INT_TX_THR(ch);
++            edu_rmt_update_irq(s);
++            timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + BATCH_DELAY_NS);
++            return;
++        }
++    }
++    t->active = false;
++    edu_rmt_report(s, ch);
++    s->int_raw |= INT_TX_END(ch);
++    edu_rmt_update_irq(s);
++}
++
++typedef struct { Esp32s3EduRmtState *s; int ch; } EduRmtTimerArg;
++static EduRmtTimerArg edu_rmt_args[ESP32S3_EDU_RMT_TX];
++
++static void edu_rmt_timer_cb(void *opaque)
++{
++    EduRmtTimerArg *a = opaque;
++    edu_rmt_run(a->s, a->ch);
++}
++
++static void edu_rmt_start(Esp32s3EduRmtState *s, int ch)
++{
++    Esp32s3EduRmtTx *t = &s->tx[ch];
++    t->active = true;
++    t->since_thr = 0;
++    t->nbits = 0;
++    memset(t->bits, 0, sizeof(t->bits));
++    /* The first batch runs after a delay too: the driver arms its interrupts after TX_START. */
++    timer_mod(t->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + BATCH_DELAY_NS);
++}
++
++static uint64_t edu_rmt_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32s3EduRmtState *s = opaque;
++    if (addr >= MEM_OFFSET && addr < MEM_OFFSET + sizeof(s->mem)) {
++        return s->mem[(addr - MEM_OFFSET) / 4];
++    }
++    switch (addr) {
++    case R_INT_RAW: return s->int_raw;
++    case R_INT_ST: return s->int_raw & s->int_ena;
++    case R_INT_ENA: return s->int_ena;
++    case R_DATE: return 0x2101150;
++    }
++    if (addr >= R_STATUS(0) && addr <= R_STATUS(3)) {
++        return 0;                               /* idle state machine */
++    }
++    return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++}
++
++static void edu_rmt_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32s3EduRmtState *s = opaque;
++    uint32_t v = (uint32_t)value;
++    if (addr >= MEM_OFFSET && addr < MEM_OFFSET + sizeof(s->mem)) {
++        s->mem[(addr - MEM_OFFSET) / 4] = v;
++        return;
++    }
++    switch (addr) {
++    case R_INT_RAW:
++        return;
++    case R_INT_ENA:
++        s->int_ena = v;
++        edu_rmt_update_irq(s);
++        return;
++    case R_INT_CLR:
++        s->int_raw &= ~v;
++        edu_rmt_update_irq(s);
++        return;
++    }
++    if (addr >= R_CONF0(0) && addr <= R_CONF0(ESP32S3_EDU_RMT_TX - 1)) {
++        int ch = (addr - R_CONF0(0)) / 4;
++        s->regs[addr / 4] = v & ~CONF0_SELF_CLEAR;
++        if (v & CONF0_MEM_RD_RST) {
++            s->tx[ch].pos = 0;
++        }
++        if (v & CONF0_TX_STOP) {
++            s->tx[ch].active = false;
++            timer_del(s->tx[ch].timer);
++        }
++        if (v & CONF0_TX_START) {
++            edu_rmt_start(s, ch);
++        }
++        return;
++    }
++    if (addr < sizeof(s->regs)) {
++        s->regs[addr / 4] = v;
++    }
++}
++
++static const MemoryRegionOps edu_rmt_ops = {
++    .read = edu_rmt_read,
++    .write = edu_rmt_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static void edu_rmt_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduRmtState *s = ESP32S3_EDU_RMT(obj);
++    memset(s->regs, 0, sizeof(s->regs));
++    memset(s->mem, 0, sizeof(s->mem));
++    s->int_raw = s->int_ena = 0;
++    for (int ch = 0; ch < ESP32S3_EDU_RMT_TX; ch++) {
++        s->tx[ch].active = false;
++        s->tx[ch].pos = 0;
++        timer_del(s->tx[ch].timer);
++    }
++    qemu_set_irq(s->irq, 0);
++}
++
++static void edu_rmt_realize(DeviceState *dev, Error **errp)
++{
++    Esp32s3EduRmtState *s = ESP32S3_EDU_RMT(dev);
++    for (int ch = 0; ch < ESP32S3_EDU_RMT_TX; ch++) {
++        edu_rmt_args[ch] = (EduRmtTimerArg){ s, ch };
++        s->tx[ch].timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_rmt_timer_cb, &edu_rmt_args[ch]);
++    }
++}
++
++static void edu_rmt_init(Object *obj)
++{
++    Esp32s3EduRmtState *s = ESP32S3_EDU_RMT(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_rmt_ops, s, TYPE_ESP32S3_EDU_RMT, 0x1000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++}
++
++static void edu_rmt_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    dc->realize = edu_rmt_realize;
++    rc->phases.hold = edu_rmt_reset_hold;
++}
++
++static const TypeInfo edu_rmt_info = {
++    .name = TYPE_ESP32S3_EDU_RMT,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduRmtState),
++    .instance_init = edu_rmt_init,
++    .class_init = edu_rmt_class_init,
++};
++
++static void edu_rmt_register_types(void)
++{
++    type_register_static(&edu_rmt_info);
++}
++
++type_init(edu_rmt_register_types)
+diff --git a/hw/misc/esp_edu.c b/hw/misc/esp_edu.c
+new file mode 100644
+index 0000000..33bef7e
+--- /dev/null
++++ b/hw/misc/esp_edu.c
+@@ -0,0 +1,96 @@
++/*
++ * Embedded IA "edu" event channel (see include/hw/misc/esp_edu.h).
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/timer.h"
++#include "qemu/error-report.h"
++#include "qapi/error.h"
++#include "chardev/char.h"
++#include "chardev/char-fe.h"
++#include "hw/misc/esp_edu.h"
++
++#define EDU_LINE_MAX 128
++
++static CharBackend edu_be;
++static bool edu_bound;
++static char edu_line[EDU_LINE_MAX];
++static size_t edu_line_len;
++static EspEduGpioInputFn edu_gpio_fn;
++static void *edu_gpio_opaque;
++
++bool esp_edu_active(void)
++{
++    return edu_bound;
++}
++
++void esp_edu_emit(const char *fmt, ...)
++{
++    if (!edu_bound) {
++        return;
++    }
++    char body[512];
++    va_list ap;
++    va_start(ap, fmt);
++    vsnprintf(body, sizeof(body), fmt, ap);
++    va_end(ap);
++    g_autofree char *line = g_strdup_printf("{\"ns\":%" PRId64 ",%s}\n",
++                                            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL), body);
++    qemu_chr_fe_write_all(&edu_be, (const uint8_t *)line, strlen(line));
++}
++
++void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque)
++{
++    edu_gpio_fn = fn;
++    edu_gpio_opaque = opaque;
++}
++
++static void edu_command(const char *line)
++{
++    int pin, level;
++    if (sscanf(line, "gpio %d %d", &pin, &level) == 2) {
++        if (edu_gpio_fn && pin >= 0 && pin < 64) {
++            edu_gpio_fn(edu_gpio_opaque, pin, level ? 1 : 0);
++        }
++    }
++}
++
++static int edu_can_read(void *opaque)
++{
++    return EDU_LINE_MAX;
++}
++
++static void edu_read(void *opaque, const uint8_t *buf, int size)
++{
++    for (int i = 0; i < size; i++) {
++        char c = (char)buf[i];
++        if (c == '\n' || c == '\r') {
++            edu_line[edu_line_len] = '\0';
++            if (edu_line_len) {
++                edu_command(edu_line);
++            }
++            edu_line_len = 0;
++        } else if (edu_line_len < EDU_LINE_MAX - 1) {
++            edu_line[edu_line_len++] = c;
++        }
++    }
++}
++
++void esp_edu_init(void)
++{
++    Chardev *chr = qemu_chr_find("edu");
++    if (!chr || edu_bound) {
++        return;
++    }
++    if (!qemu_chr_fe_init(&edu_be, chr, &error_warn)) {
++        return;
++    }
++    qemu_chr_fe_set_handlers(&edu_be, edu_can_read, edu_read, NULL, NULL, NULL, NULL, true);
++    edu_bound = true;
++}
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index dc9ff35..82a81ec 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -266,7 +266,10 @@ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32s3_rng.c',
+   'esp32s3_pms.c',
+   'esp_hmac.c',
+-  'esp32s3_hmac.c'
++  'esp32s3_hmac.c',
++  'esp_edu.c',
++  'esp32s3_edu_ledc.c',
++  'esp32s3_edu_rmt.c'
+ ))
+ 
+ if gcrypt.found()
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 5a60acf..526631d 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -69,6 +69,10 @@
+ 
+ #include "hw/misc/esp32c3_jtag.h"
+ #include "hw/display/esp_rgb.h"
++#include "hw/misc/esp_edu.h"
++#include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp32s3_edu_ledc.h"
++#include "hw/misc/esp32s3_edu_rmt.h"
+ 
+ #define TYPE_ESP32S3_SOC "xtensa.esp32s3"
+ #define ESP32S3_SOC(obj) OBJECT_CHECK(Esp32s3SocState, (obj), TYPE_ESP32S3_SOC)
+@@ -891,6 +895,31 @@ static void esp32s3_machine_init(MachineState *machine)
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
+     }
+ 
++    /* Embedded IA edu models: observable GPIO matrix, LEDC and RMT (see hw/misc/esp_edu.c).
++     * They sit above the upstream regions (priority 1) and report on the "edu" chardev. */
++    {
++        DeviceState *gpio = qdev_new(TYPE_ESP32S3_EDU_GPIO);
++        qdev_prop_set_uint32(gpio, "strap", ss->gpio.parent.strap_mode);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(gpio), &error_fatal);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE,
++                                            sysbus_mmio_get_region(SYS_BUS_DEVICE(gpio), 0), 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(gpio), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_GPIO_INTR_SOURCE));
++
++        DeviceState *ledc = qdev_new(TYPE_ESP32S3_EDU_LEDC);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(ledc), &error_fatal);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_LEDC_BASE,
++                                            sysbus_mmio_get_region(SYS_BUS_DEVICE(ledc), 0), 1);
++
++        DeviceState *rmt = qdev_new(TYPE_ESP32S3_EDU_RMT);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(rmt), &error_fatal);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_RMT_BASE,
++                                            sysbus_mmio_get_region(SYS_BUS_DEVICE(rmt), 0), 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(rmt), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE));
++        esp_edu_init();
++    }
++
+     {
+         qdev_realize(DEVICE(&ss->rng), &ss->periph_bus, &error_fatal);
+         esp32s3_soc_add_periph_device(sys_mem, &ss->rng, ESP32S3_RNG_BASE);
+diff --git a/include/hw/gpio/esp32s3_edu_gpio.h b/include/hw/gpio/esp32s3_edu_gpio.h
+new file mode 100644
+index 0000000..0e8828b
+--- /dev/null
++++ b/include/hw/gpio/esp32s3_edu_gpio.h
+@@ -0,0 +1,37 @@
++/*
++ * ESP32-S3 GPIO matrix, observable (Embedded IA "edu" models).
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++
++#define TYPE_ESP32S3_EDU_GPIO "esp32s3.edu-gpio"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduGpioState, ESP32S3_EDU_GPIO)
++
++#define ESP32S3_EDU_GPIO_PINS 49
++#define ESP32S3_EDU_GPIO_SIGS 256
++
++struct Esp32s3EduGpioState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    qemu_irq irq;
++    uint32_t strap;
++
++    uint64_t out;      /* GPIO_OUT (pins 0-31) and GPIO_OUT1 (32-48) */
++    uint64_t enable;
++    uint64_t ext;      /* level the outside world drives on each pin (1 = idle, pulled up) */
++    uint64_t status;   /* interrupt status */
++    uint64_t last_in;
++    uint32_t pin_reg[ESP32S3_EDU_GPIO_PINS];
++    uint32_t out_sel[ESP32S3_EDU_GPIO_PINS];
++    uint32_t in_sel[ESP32S3_EDU_GPIO_SIGS];
++    uint32_t other[0x1000 / 4];
++
++    uint64_t emitted_out, emitted_enable;
++};
+diff --git a/include/hw/misc/esp32s3_edu_ledc.h b/include/hw/misc/esp32s3_edu_ledc.h
+new file mode 100644
+index 0000000..a79af98
+--- /dev/null
++++ b/include/hw/misc/esp32s3_edu_ledc.h
+@@ -0,0 +1,25 @@
++/*
++ * ESP32-S3 LED PWM controller, observable (Embedded IA "edu" models).
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++
++#define TYPE_ESP32S3_EDU_LEDC "esp32s3.edu-ledc"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduLedcState, ESP32S3_EDU_LEDC)
++
++#define ESP32S3_EDU_LEDC_CHANNELS 8
++
++struct Esp32s3EduLedcState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    uint32_t regs[0x100 / 4];
++    /* last reported state per channel: duty, resolution, output enable, divider */
++    int64_t emitted[ESP32S3_EDU_LEDC_CHANNELS][4];
++};
+diff --git a/include/hw/misc/esp32s3_edu_rmt.h b/include/hw/misc/esp32s3_edu_rmt.h
+new file mode 100644
+index 0000000..6d16521
+--- /dev/null
++++ b/include/hw/misc/esp32s3_edu_rmt.h
+@@ -0,0 +1,43 @@
++/*
++ * ESP32-S3 RMT transmitter, observable (Embedded IA "edu" models).
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++#include "qemu/timer.h"
++
++#define TYPE_ESP32S3_EDU_RMT "esp32s3.edu-rmt"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduRmtState, ESP32S3_EDU_RMT)
++
++#define ESP32S3_EDU_RMT_CHANNELS   8
++#define ESP32S3_EDU_RMT_TX         4
++#define ESP32S3_EDU_RMT_WORDS      48            /* per channel block */
++#define ESP32S3_EDU_RMT_MEM_WORDS  (ESP32S3_EDU_RMT_WORDS * ESP32S3_EDU_RMT_CHANNELS)
++#define ESP32S3_EDU_RMT_MAX_BITS   1536          /* decoded per transmission, then cut */
++
++typedef struct Esp32s3EduRmtTx {
++    bool active;
++    uint32_t pos;          /* words read since the start, within the channel's blocks */
++    uint32_t since_thr;    /* words since the last threshold event */
++    uint32_t nbits;
++    uint8_t bits[ESP32S3_EDU_RMT_MAX_BITS / 8];
++    uint32_t high_ticks, low_ticks;   /* of the first symbol, for the report */
++    QEMUTimer *timer;
++} Esp32s3EduRmtTx;
++
++struct Esp32s3EduRmtState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    qemu_irq irq;
++    uint32_t regs[0x100 / 4];
++    uint32_t mem[ESP32S3_EDU_RMT_MEM_WORDS];
++    uint32_t int_raw;
++    uint32_t int_ena;
++    Esp32s3EduRmtTx tx[ESP32S3_EDU_RMT_TX];
++};
+diff --git a/include/hw/misc/esp_edu.h b/include/hw/misc/esp_edu.h
+new file mode 100644
+index 0000000..b180f31
+--- /dev/null
++++ b/include/hw/misc/esp_edu.h
+@@ -0,0 +1,26 @@
++/*
++ * Embedded IA "edu" event channel: what the guest does to its pins, as JSON lines.
++ *
++ * Copyright (c) 2026 Embedded IA contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ *
++ * Start QEMU with a character device named "edu", for example
++ *   -chardev socket,id=edu,path=/run/edu.sock
++ * Every line written to it is one JSON object with the virtual time in ns:
++ *   {"ns":1234,"t":"ledc","ch":0,"duty":128,"res":8,"on":1}
++ * Lines read from it drive inputs: "gpio <pin> <0|1>".
++ * Without the chardev nothing is emitted and the models behave the same.
++ */
++#pragma once
++
++typedef void (*EspEduGpioInputFn)(void *opaque, int pin, int level);
++
++/* Binds the "edu" chardev, if the command line has one. Call once, at machine init. */
++void esp_edu_init(void);
++bool esp_edu_active(void);
++/* body: the JSON members after "ns" (no braces), e.g. "\"t\":\"gpio\",\"pin\":4" */
++void esp_edu_emit(const char *fmt, ...) G_GNUC_PRINTF(1, 2);
++void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque);

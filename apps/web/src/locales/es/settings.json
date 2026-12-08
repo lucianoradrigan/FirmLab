@@ -1,0 +1,135 @@
+{
+  "page": {
+    "eyebrow": "Ajustes",
+    "heading": "Ajusta la plataforma a tu manera",
+    "lead": "Idioma, cuánto detalle quieres en las explicaciones, cómo se ve el código y el tema; al final, tu avance y el servidor del curso. Todo se guarda solo en este navegador y cada cambio se aplica al instante."
+  },
+  "language": {
+    "heading": "Idioma",
+    "hint": "Lecciones, explicaciones e interfaz. El código, los comandos y lo que imprime la placa siguen en inglés."
+  },
+  "levels": {
+    "heading": "Nivel de detalle de las explicaciones",
+    "beginner": {
+      "label": "Principiante",
+      "blurb": "El recorrido corto por los archivos del propio laboratorio, con palabras sencillas y términos nuevos de C++ de uno en uno."
+    },
+    "explorer": {
+      "label": "Explorador",
+      "blurb": "Cada parada de cada archivo del laboratorio, con el código de la biblioteca compartida a un toque."
+    },
+    "deep": {
+      "label": "A fondo",
+      "blurb": "Todo, incluida la explicación precisa de cada parada y palabra: tipos, tiempos, memoria."
+    },
+    "hint": "Cuánto te explica el lector de código de cada laboratorio. Puedes cambiarlo en cualquier momento."
+  },
+  "views": {
+    "heading": "Cómo se ve el lector de código",
+    "simple": {
+      "label": "Simple",
+      "blurb": "Una tarjeta, un botón. El código, su explicación y Siguiente: nada más en pantalla."
+    },
+    "full": {
+      "label": "Completa",
+      "blurb": "Todas las herramientas a mano: archivos, mapa, glosario, anillo de progreso, tarjetas de palabras, modo concentración."
+    },
+    "hint": "Cómo se ordenan el código y su explicación en la pantalla de un laboratorio."
+  },
+  "learning": {
+    "heading": "Aprendizaje",
+    "guessFirst": "Adivina primero",
+    "guessFirstHint": "Cada parada del recorrido te pregunta qué crees que hace el código antes de contártelo. Adivinar ayuda a recordar.",
+    "hints": "Pistas de C++",
+    "hintsHint": "Las palabras nuevas reciben una tarjeta pequeña la primera vez; las que ya conoces quedan subrayadas.",
+    "hintChoices": {
+      "pop": "Presentar cada palabra nueva",
+      "underline": "Solo subrayar",
+      "off": "Desactivado"
+    },
+    "pace": "Ritmo línea a línea",
+    "paceHint": "Cuánto se queda «Reproducir» en cada línea.",
+    "paces": {
+      "slow": "Lento",
+      "normal": "Normal",
+      "fast": "Rápido"
+    }
+  },
+  "code": {
+    "heading": "Visualización del código",
+    "size": "Tamaño del texto",
+    "sizeLabel": "Tamaño del texto del código",
+    "sizes": {
+      "s": "Pequeño",
+      "m": "Mediano",
+      "l": "Grande"
+    },
+    "lineNumbers": "Números de línea",
+    "wrap": "Ajustar líneas largas",
+    "wrapHint": "Útil en el móvil: sin desplazamiento lateral.",
+    "comments": "Atenuar comentarios",
+    "commentsHint": "Desvanece las notas del programador para que destaque el código.",
+    "fold": "Plegar datos largos",
+    "foldHint": "Las tablas largas y las páginas web integradas se pliegan en una línea hasta que las abras."
+  },
+  "look": {
+    "heading": "Aspecto y movimiento",
+    "theme": "Tema de color",
+    "motion": "Movimiento",
+    "motionHint": "Reduce los deslizamientos y pulsos en todas partes, simuladores incluidos.",
+    "motions": {
+      "system": "Seguir mi dispositivo",
+      "calm": "Reducido"
+    }
+  },
+  "preview": {
+    "label": "Vista previa",
+    "code": "Vista previa del código"
+  },
+  "progress": {
+    "heading": "Tu avance: guardar, cargar o borrar",
+    "words_one": "<b>{{met}}</b> de {{count}} palabra de C++ conocida",
+    "words_many": "<b>{{met}}</b> de {{count}} palabras de C++ conocidas",
+    "words_other": "<b>{{met}}</b> de {{count}} palabras de C++ conocidas",
+    "labs_one": "<b>{{count}}</b> laboratorio con código leído",
+    "labs_many": "<b>{{count}}</b> laboratorios con código leído",
+    "labs_other": "<b>{{count}}</b> laboratorios con código leído",
+    "forgetReading": {
+      "label": "Olvidar el código leído",
+      "confirm": "Sí, olvidar el código leído"
+    },
+    "forgetWords": {
+      "label": "Olvidar las palabras conocidas",
+      "confirm": "Sí, olvidar las palabras conocidas"
+    },
+    "reset": {
+      "label": "Restablecer estos ajustes",
+      "confirm": "Sí, restablecer estos ajustes"
+    },
+    "keep": "Conservar"
+  },
+  "server": {
+    "heading": "Servidor del curso",
+    "blurb": "Compilar, emular, la revisión de KiCad y PhD Radrigan pueden correr en este computador (si está instalado el perfil Standard o Full) o en el servidor de tu curso. La guía, tu avance y tus ajustes siempre quedan en este navegador.",
+    "usingLocal": "Se usan los servicios de esta instalación.",
+    "using": "Se usa el servidor del curso <code>{{server}}</code>.",
+    "fromLauncher": "(lo indicó el inicio de la plataforma)",
+    "label": "Dirección del servidor del curso",
+    "save": "Usar este servidor",
+    "clear": "Volver a este computador",
+    "invalid": "Esa no es la dirección de un servidor: debe empezar con https:// (o http://localhost), sin ? ni #."
+  },
+  "transfer": {
+    "hint": "Tu avance vive en este navegador. Guarda una copia, llévalo a otro computador o entrégalo:",
+    "download": "Descargar mi avance",
+    "load": "Cargar el avance desde un archivo",
+    "loaded_one": "Se cargó {{count}} elemento del avance.",
+    "loaded_other": "Se cargaron {{count}} elementos del avance.",
+    "loaded_many": "Se cargaron {{count}} elementos del avance.",
+    "error": {
+      "too-big": "Ese archivo es demasiado grande para ser un avance.",
+      "not-json": "Ese archivo no es un avance (no es JSON).",
+      "not-progress": "Ese archivo no es un avance de Embedded IA."
+    }
+  }
+}

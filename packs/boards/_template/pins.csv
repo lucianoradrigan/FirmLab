@@ -1,0 +1,19 @@
+header,position,row,col,label,mcu_pin,type,voltage,notes
+J1,1,1,1,3V3,,power,3.3,
+J1,2,1,2,GND,,gnd,,
+J1,3,1,3,BTN,GPIO4,io,3.3,SW1 to GND; internal pull-up
+J1,4,1,4,LED,GPIO5,io,3.3,LED1 through 330 Ω
+J1,5,1,5,IO6,GPIO6,io,3.3,
+J1,6,1,6,IO7,GPIO7,io,3.3,
+J1,7,1,7,SDA,GPIO8,io,3.3,BMI270 and the I2C header
+J1,8,1,8,SCL,GPIO9,io,3.3,BMI270 and the I2C header
+J1,9,1,9,TX,GPIO43,io,3.3,UART0 to the USB-UART bridge
+J1,10,1,10,RX,GPIO44,io,3.3,UART0 to the USB-UART bridge
+J2,1,1,1,5V,,power,5,from USB
+J2,2,1,2,GND,,gnd,,
+J2,3,1,3,EN,,reset,3.3,reset (active low)
+J2,4,1,4,BOOT,GPIO0,boot,3.3,"strapping pin: low at reset enters download mode"
+J2,5,1,5,IO1,GPIO1,io,3.3,ADC1_CH0
+J2,6,1,6,IO2,GPIO2,io,3.3,ADC1_CH1
+J2,7,1,7,IO15,GPIO15,io,3.3,
+J2,8,1,8,IO16,GPIO16,io,3.3,

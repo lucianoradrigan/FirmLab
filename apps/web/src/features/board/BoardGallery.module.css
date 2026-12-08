@@ -1,0 +1,113 @@
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.15s ease;
+}
+.card:hover,
+.card:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.card[data-active] {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.name {
+  margin: 0;
+  font-size: 17px;
+}
+/* The whole card is the link's target; the link text stays the board's name. */
+.pick {
+  color: var(--ink);
+  text-decoration: none;
+}
+.pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.pick:focus-visible {
+  outline: none;
+}
+.meta {
+  margin: 0;
+  font: 12px/1.4 var(--font-mono);
+  color: var(--muted);
+}
+.active {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  color: var(--ok);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badges li {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 600 11px var(--font-mono);
+  box-shadow: inset 0 0 0 1px currentColor;
+  color: var(--muted);
+}
+.badges li[data-level="simulated"] {
+  color: var(--accent);
+}
+.badges li[data-level="emulated"] {
+  color: var(--ok);
+}
+.badges li[data-level="custom"] {
+  color: var(--ink);
+}
+.add {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-block-size: 200px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.add::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card[data-add] {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed var(--line);
+}
+.plus {
+  font: 300 44px/1 var(--font-display);
+  color: var(--accent);
+}
+.addName {
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

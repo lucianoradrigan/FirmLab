@@ -1,0 +1,22 @@
+\section{Guided KiCad mini-tutorial: make the physical stackup explicit}\label{sec:tut-stackup}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Configure a four-layer \texttt{Telemetry\_Node} PCB before routing, ensuring that the conductor and dielectric geometry used in electrical calculations matches the board the fabricator will build. The goal is a documented physical stackup, \emph{not} an unverified claim of impedance control.
+\KiCadPrereq{Obtain the PCB manufacturer's approved 4-layer construction, minimum drills and copper thicknesses. For the teaching example, reserve \texttt{F.Cu} for components/signals, \texttt{In1.Cu} for a contiguous GND reference, \texttt{In2.Cu} for power distribution as appropriate, and \texttt{B.Cu} for secondary routing; this is only one possible architecture.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item Open the PCB and choose \textbf{File $\rightarrow$ Board Setup}. In \textbf{Board Stackup $\rightarrow$ Board Editor Layers}, set \textbf{Copper layers} to four, after checking that this matches the intended board budget.
+\item In \textbf{Board Stackup $\rightarrow$ Physical Stackup}, enter the \emph{manufacturer-provided} dielectric and copper layer thicknesses, material properties and the final nominal board thickness. Label the function of each layer in the design notes.
+\item Inspect \textbf{Design Rules $\rightarrow$ Constraints}: enter actual fabrication minima for clearance, trace width and finished hole/via geometry. Keep high-voltage \emph{functional clearance} and creepage requirements as additional engineering constraints, not merely factory minimums.
+\item Establish the basic net classes \texttt{Default}, \texttt{Power}, and \texttt{Sensitive} in \textbf{Design Rules $\rightarrow$ Net Classes}. Record why their initial widths and clearances are appropriate, including power-drop calculations.
+\item Draw a closed board perimeter on \texttt{Edge.Cuts}, or import a verified mechanical outline. Use \textbf{Inspect $\rightarrow$ Design Rules Checker} to confirm that the outline is valid and no impossible design limits were entered.
+\item Save the project and create a short fabrication note listing copper layers, board thickness tolerance, surface finish, impedance-control requirements (if any), and layer usage. Confirm with the manufacturer before committing to high-speed widths.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{stackup_physical}{Board Setup / Physical Stackup}{Show all four copper layers, dielectric thickness, material and layer sequence.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/stackup\_physical.png}. The Physical Stackup pane should expose the actual build parameters used for later impedance calculations.}\label{fig:tut-stackup-physical}
+\end{figure}
+\subsection*{3. Physics and verification}
+For a rough outer-layer microstrip, the impedance depends on $W/h$ and effective permittivity; moving the reference plane further from the trace changes the field distribution and typically requires a new width. Therefore, changing from two to four layers is not merely a software change: the electrostatic model, current-return geometry, fabrication cost and mechanical thickness all change. The PCB design file and the fabrication stackup drawing must tell the same story.
+\begin{commonmistake}Using the nominal total board thickness (for example, 1.6\,mm) as the distance from an external signal trace to its nearest reference plane. The actual outer dielectric distance can be much smaller and must be read from the approved stackup.\end{commonmistake}
+\KiCadEvidence{Board Setup stackup capture, approved fabrication stackup or supplier quotation, design-rule minima and the project layer-function table.}

@@ -1,0 +1,30 @@
+\section{Guided KiCad mini-tutorial: USB 2.0 differential routing with a known stackup}\label{sec:tut-usb-diff}
+\chapterlevel{\leveladvanced}
+\subsection*{1. Mini-tutorial objective}
+Route \texttt{USB\_D+} and \texttt{USB\_D-} as a coupled pair using an approved layer stackup, a 90-$\Omega$ differential target as an \emph{interface-dependent design objective}, and KiCad 10 tuning profiles. This is a geometry-and-return-path tutorial, not a claim that interactive routing alone verifies USB signal integrity.
+\KiCadPrereq{Use a USB device/controller reference design, connector pin map, protection recommendation and a confirmed 4-layer stackup. Decide whether the application is full-speed or high-speed; speed and controller requirements affect electrical validation. Verify the relevant USB impedance/tolerance requirements with the interface and fabricator.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In the schematic, name the two nets with KiCad-recognized pair suffixes, for example \texttt{USB\_D+} and \texttt{USB\_D-}. Ensure actual D+ and D- connector pins are correct; never swap pair members purely to make the route look convenient.
+\item Press \texttt{F8} to update the PCB. Place the USB connector and recommended ESD device adjacent to the entry edge. Route the protected path directly to the device without stubs that violate the interface manufacturer's guidelines.
+\item Choose \textbf{File $\rightarrow$ Board Setup $\rightarrow$ Board Stackup $\rightarrow$ Physical Stackup}; enter the approved layer order, dielectric separation, copper thickness and material. Use a contiguous \texttt{In1.Cu} reference plane beneath the outer signal layer.
+\item In \textbf{Design Rules $\rightarrow$ Tuning Profiles}, create a \textbf{Differential} profile \texttt{USB2\_90R}. Enter the differential target impedance and the reference layer(s). Provide at least one of track width or pair gap as an engineering constraint, then use KiCad's calculator for the other value. Confirm the resulting geometry and units with a manufacturer impedance solver.
+\item In \textbf{Design Rules $\rightarrow$ Net Classes}, create or select \texttt{USB} and assign the tuning profile to that class; assign both pair nets to the class. Confirm DRC severity settings do not silently ignore any required profile geometry checks.
+\item Select the \textbf{Route Differential Pairs} tool from \textbf{Route} or press \texttt{6}; click either pair pad and route both tracks toward the destination. Keep a consistent reference plane and avoid large asymmetries at the connector/ESD breakout.
+\item Where a layer transition is genuinely unavoidable, use \texttt{V} while pair routing; review the two via transitions and adjacent ground return. Avoid repeated unnecessary transitions just to force length equality.
+\item If a concrete length/skew requirement exists, set it as an enforceable custom rule or documented target and use \texttt{8} to tune differential pair length or \texttt{9} to tune intra-pair skew. Do not add serpentine patterns without a real timing/skew budget.
+\item Refill zones (\texttt{B}), run \textbf{Inspect $\rightarrow$ Design Rules Checker}, and review connector footprint, ESD parasitics, reference-plane continuity, pair width/gap and any tuning sections.
+\item Record the final routed geometry and stackup revision. For higher assurance, request an impedance coupon and consider channel simulation and/or measurements; DRC checks database geometry, not the completed USB eye diagram.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{usb_tuning_profile}{Board Setup: USB differential tuning profile}{Show target impedance, signal/reference layers, calculated W/gap, net-class assignment.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/usb\_tuning\_profile.png}. Report the fabricator/solver stackup used to obtain width and gap.}\label{fig:tut-usb-profile}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{usb_pair_routed}{PCB Editor: routed USB pair and ground reference}{Show D+/D-, connector, ESD, return plane and any two-via transition.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/usb\_pair\_routed.png}. Annotate controlled-width region, breakout discontinuity and any intentional skew tuning.}\label{fig:tut-usb-pair}
+\end{figure}
+\subsection*{3. Why geometry is not the whole signal-integrity problem}
+Differential impedance depends on trace width, gap, dielectric spacing, materials, copper thickness and nearby conductors. Even when the pair is balanced, common-mode conversion can arise from asymmetrical vias, connector breakouts and discontinuous return paths. Excessive serpentine adds discontinuities and coupling; length-matching is only meaningful relative to the actual channel timing/skew specification.
+\begin{commonmistake}Entering ``90\,$\Omega$'' as a net-class name and copying an arbitrary track width, drawing the two routes with separate single-track tools, or assuming that a zero-error DRC means the bus passes electrical compliance.\end{commonmistake}
+\KiCadEvidence{Target/specification source, approved stackup and solver record, tuning profile and net-class screenshots, pair-route screenshot, DRC report and discontinuity review.}

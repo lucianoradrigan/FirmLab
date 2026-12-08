@@ -1,0 +1,178 @@
+// A board drawn by a model file (a GLB, or a STEP the API converted). A model in the board's own
+// frame (`frame: "board"`: mm, origin at the PCB's centre, its top face at y = 0, x along the board)
+// is only scaled to scene units, so callouts in mm land exactly where they do on the real PCB. Any
+// other model is centred and scaled to the board's size: close, but its callouts are approximate.
+import type * as Three from "three";
+import type { Board } from "@/domain/board";
+import { createLogger, errorData } from "@/lib/logger";
+import { definePalette } from "@/lib/palette";
+import { OCCLUDER_LAYER, type Stage3d, type ThreeModule } from "@/ui/stage3d/stage3d";
+import { genericSize } from "./generic-scene";
+import type { BoardScene } from "./scene";
+
+const log = createLogger("board-glb");
+const colours = definePalette({ glow: "--hotspot" });
+
+/** Scene units per millimetre: 1 unit = 10 mm, as in the drawn models and the anchors. */
+export const UNITS_PER_MM = 0.1;
+
+/** Place a loaded model in its holder: exactly (board frame) or fitted to the board's size. */
+export function placeModel(
+  T: ThreeModule,
+  holder: Three.Object3D,
+  model: Three.Object3D,
+  pack: Board,
+): void {
+  holder.add(model);
+  if ("frame" in pack.model3d && pack.model3d.frame === "board") {
+    holder.scale.setScalar(UNITS_PER_MM);
+    return;
+  }
+  const box = new T.Box3().setFromObject(model);
+  const size = box.getSize(new T.Vector3());
+  model.position.sub(box.getCenter(new T.Vector3()));
+  // The longest side of the model becomes the longest side of the board.
+  const { l, w } = genericSize(pack);
+  holder.scale.setScalar(Math.max(l, w) / Math.max(size.x, size.y, size.z, 1e-9));
+  // Its top face at y = 0, like the drawn models.
+  holder.position.y = -(size.y / 2) * holder.scale.y + 0.1;
+}
+
+/** A node's name as the file wrote it (three.js strips ":" and other characters from `name`). */
+const fileName = (o: Three.Object3D): string =>
+  typeof o.userData["name"] === "string" ? o.userData["name"] : o.name;
+
+/**
+ * The component meshes each callout lights, read from the model: an empty `anchor:<part>` node
+ * whose extras list the component nodes (`lights: ["part:usb-c"]`, tools/board3d/glb.py).
+ */
+export function anchorLights(root: Three.Object3D): Map<string, Three.Mesh[]> {
+  const byName = new Map<string, Three.Object3D>();
+  root.traverse((o) => byName.set(fileName(o), o));
+  const lights = new Map<string, Three.Mesh[]>();
+  for (const [name, node] of byName) {
+    if (!name.startsWith("anchor:")) continue;
+    const listed: unknown = node.userData["lights"];
+    const meshes: Three.Mesh[] = [];
+    if (Array.isArray(listed))
+      for (const n of listed) {
+        const part = typeof n === "string" ? byName.get(n) : undefined;
+        part?.traverse((o) => {
+          if ((o as Partial<Three.Mesh>).isMesh) meshes.push(o as Three.Mesh);
+        });
+      }
+    lights.set(name.slice("anchor:".length), meshes);
+  }
+  return lights;
+}
+
+/**
+ * Where each callout points on a loaded model, in scene units: its `anchor:<part>` nodes. The points
+ * follow the model actually shown (the CAD one, or its fallback), never another model's numbers.
+ */
+export function modelAnchors(T: ThreeModule, root: Three.Object3D): Map<string, Three.Vector3> {
+  root.updateWorldMatrix(true, true);
+  const out = new Map<string, Three.Vector3>();
+  root.traverse((o) => {
+    const name = fileName(o);
+    if (name.startsWith("anchor:")) out.set(name.slice("anchor:".length), o.getWorldPosition(new T.Vector3()));
+  });
+  return out;
+}
+
+/**
+ * On a model with named components (`part:<id>`), only the PCB and those components hide a point:
+ * they join the occluder layer; the loose rest (`part:board`) does not. True when it marked any.
+ */
+export function markOccluders(root: Three.Object3D): boolean {
+  let marked = false;
+  root.traverse((o) => {
+    const name = fileName(o);
+    if (!name.startsWith("part:") || name === "part:board") return;
+    o.traverse((m) => {
+      if ((m as Partial<Three.Mesh>).isMesh) {
+        m.layers.enable(OCCLUDER_LAYER);
+        marked = true;
+      }
+    });
+  });
+  return marked;
+}
+
+/** Load a GLB, decoding meshopt compression (the CAD models are packed with gltfpack). */
+async function loadGlb(url: string): Promise<Three.Group> {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import("three/addons/loaders/GLTFLoader.js"),
+    import("three/addons/libs/meshopt_decoder.module.js"),
+  ]);
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  return (await loader.loadAsync(url)).scene;
+}
+
+export function buildGlbScene(
+  T: ThreeModule,
+  S: Stage3d,
+  pack: Board,
+  onFail: () => void,
+  onAnchors: (anchors: ReadonlyMap<string, Three.Vector3>) => void = () => {},
+): BoardScene {
+  const src = "src" in pack.model3d ? pack.model3d.src : null;
+  const fallback = "fallback" in pack.model3d ? pack.model3d.fallback : undefined;
+  const holder = new T.Group();
+  S.scene.add(holder);
+  let loaded = false;
+  let lights = new Map<string, Three.Mesh[]>();
+  // Lit meshes wear a glowing copy of their material; the original comes back when they go dark.
+  const worn = new Map<Three.Mesh, Three.Material | Three.Material[]>();
+  let want: string | null = null;
+  const light = (part: string | null) => {
+    want = part;
+    for (const [mesh, material] of worn) {
+      const glow = mesh.material;
+      (Array.isArray(glow) ? glow : [glow]).forEach((m) => m.dispose());
+      mesh.material = material;
+    }
+    worn.clear();
+    for (const mesh of (part && lights.get(part)) || []) {
+      worn.set(mesh, mesh.material);
+      const glow = (m: Three.Material) => {
+        const c = m.clone();
+        if ("emissive" in c && c.emissive instanceof T.Color) {
+          c.emissive.set(colours().glow);
+          if ("emissiveIntensity" in c) c.emissiveIntensity = 0.55;
+        }
+        return c;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(glow) : glow(mesh.material);
+    }
+  };
+  if (src)
+    loadGlb(src)
+      .catch((error: unknown) => {
+        if (!fallback) throw error;
+        // The detailed model did not load: the lighter one, with its own anchors, stands in.
+        log.warn("board model failed, using its fallback", { board: pack.id, src, fallback, ...errorData(error) });
+        return loadGlb(fallback);
+      })
+      .then((model) => {
+        // The explorer was closed or switched to another board while this loaded: drop it, so a
+        // late model never lands on the next board's stage.
+        if (S.disposed) return;
+        placeModel(T, holder, model, pack);
+        S.occludeWith(holder, markOccluders(model));
+        lights = anchorLights(model);
+        const anchors = modelAnchors(T, holder);
+        if (anchors.size) onAnchors(anchors);
+        loaded = true;
+        light(want);
+      })
+      .catch((error: unknown) => {
+        if (S.disposed) return;
+        log.error("board model failed to load", { board: pack.id, src, ...errorData(error) });
+        onFail();
+      });
+  const frame = () => {};
+  S.onFrame(frame);
+  return { highlight: light, frame, root: holder, ready: () => loaded };
+}

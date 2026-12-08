@@ -1,0 +1,7 @@
+checkpoint,review_item,evidence_file,status,reviewer,notes
+P0,Project opens on second machine,,,,
+P1,USB orientation and power contract,,,,
+P2,Symbol footprint pad audit and ERC,,,,
+P3,Stackup antenna keepout and mechanical fit,,,,
+P4,DRC zone fill and zero unrouted nets,,,,
+Release,Gerber drill BOM position inspection,,,,

@@ -1,0 +1,20 @@
+.thumb {
+  display: block;
+  inline-size: 100%;
+  block-size: 120px;
+  object-fit: contain;
+}
+.pcb {
+  fill: var(--pcb);
+  stroke: var(--pcb-edge);
+  stroke-width: 0.6;
+}
+.chip {
+  fill: var(--plastic);
+}
+.usb {
+  fill: var(--metal);
+}
+.pin {
+  fill: var(--gold);
+}

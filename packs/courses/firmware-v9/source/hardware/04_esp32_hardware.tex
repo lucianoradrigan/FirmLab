@@ -1,0 +1,134 @@
+\clearpage
+\section{ESP32-S3: silicon, module and development-board hardware}
+\label{sec:esp-hardware-deep}
+\begin{infobox}{Learning objectives}
+Distinguish the SoC from WROOM module and DevKitC board; understand memory buses, peripheral routing, power/reset and RF; select non-conflicting pins; and establish a hardware baseline for ESP-IDF projects.
+\end{infobox}
+\subsection{Three levels of integration}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,text width=42mm,minimum height=18mm}]
+\node[b](a){ESP32-S3 SoC\\CPU, SRAM, radio, peripherals};
+\node[b,right=8mm of a](b){WROOM module\\SoC + flash/PSRAM variant + RF};
+\node[b,right=8mm of b](c){DevKitC-1\\module + power + USB + headers};
+\draw[->,thick,teal](a)--(b);\draw[->,thick,teal](b)--(c);
+\end{tikzpicture}\caption{Integration hierarchy. A chip datasheet, module datasheet and board schematic answer different engineering questions.}\end{figure}
+A bare SoC requires RF design, supply filtering, clocking, memory implementation and PCB layout according to the exact package. A WROOM module includes much of that integration, but still needs a correctly designed host PCB and an antenna region consistent with its installation guide. A DevKitC adds a power regulator, programming interface, controls and accessible pins. A third-party board may use a USB-C connector, different LEDs or different pin routing; do not infer its schematic from the ESP32-S3 name alone.
+
+The dual Xtensa LX7 cores can run at up to 240 MHz, with a single-precision floating-point unit and vector instructions useful for DSP and neural-network kernels. The vector instructions accelerate suitably implemented workloads; they are not a separate general-purpose GPU or NPU. FreeRTOS scheduling and radio interrupts still introduce contention. Use hardware timers and DMA to reduce dependence on CPU execution timing.
+\subsection{Memory and internal data flow}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,text width=37mm,minimum height=11mm}]
+\node[b](c0) at (-4,3){LX7 core 0};\node[b](c1) at (0,3){LX7 core 1};\node[b](radio) at (4,3){2.4 GHz Wi-Fi / BLE};
+\node[b,text width=103mm,fill=lightgreen](bus) at (0,1.4){Internal interconnect, cache and arbitration};
+\node[b](ram) at (-5,-.3){Internal SRAM\\ROM / RTC domain};\node[b](ext) at (0,-.3){SPI0/1 + cache\\flash / PSRAM};\node[b](per) at (5,-.3){GDMA + peripherals\\GPIO matrix};
+\foreach \a in {c0,c1,radio}{\draw[<->,thick,teal](\a.south)--(\a.south|-bus.north);}
+\foreach \a in {ram,ext,per}{\draw[<->,thick,teal](\a.north)--(\a.north|-bus.south);}
+\end{tikzpicture}\caption{Conceptual data-path model. Actual buses, DMA-capable memory regions and cache constraints must be checked in the TRM and ESP-IDF documentation.}\end{figure}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.23\textwidth}p{.26\textwidth}X}\toprule Resource & Typical hardware resource & Firmware consequence\\\midrule
+ROM & 384 KB on chip & Immutable boot and utility routines; not application flash.\\
+SRAM & 512 KB on chip & Shared across data, instructions, RTOS, stacks and drivers; free heap is smaller.\\
+RTC SRAM & 16 KB total & Retention depends on power mode and configuration.\\
+Flash & Module variant dependent & Nonvolatile bootloader, partitions, applications and data.\\
+PSRAM & Optional, variant dependent & Larger buffers and models; cache latency and DMA support depend on configuration.\\
+Peripheral DMA & GDMA and dedicated paths & Alignment, memory capability and ownership matter.\\\bottomrule\end{tabularx}\par
+
+A module code such as N16R8 specifies nominal 16 MB flash and 8 MB PSRAM. Select the exact memory interface and speed in the SDK configuration. Incorrect mode can cause boot failures or corrupt transfers. N8 without PSRAM is not equivalent to N8R8; WROOM-1U changes the antenna connection, and WROOM-2 has different module construction. Inspect the label and orderable part code before choosing a project configuration. Some older development-board SKUs may be end-of-life; the hardware in an existing lab can still be used.
+
+\textbf{Worked allocation.} A six-axis IMU sampled at 2 kHz with six 16-bit channels requires 24 kB/s before timestamps or framing. A two-second raw buffer is 48 kB; double buffering requires 96 kB. Adding a 32-bit timestamp per sample raises the double-buffer requirement to 128 kB. This can consume a substantial fraction of usable internal memory before Wi-Fi, tasks and heap. Prefer bounded buffers and inspect internal free heap and largest contiguous block; use PSRAM for bulk data only where the driver permits it. External RAM is volatile and is not a replacement for flash storage.
+\subsection{Peripheral inventory and resource constraints}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.22\textwidth}p{.26\textwidth}X}\toprule Peripheral & Hardware capabilities & Constraints for board design\\\midrule
+GPIO & 45 chip GPIOs; GPIO matrix & Not every pin is exposed, free or output-capable.\\
+ADC & Two 12-bit SAR ADCs, up to 20 channels & ADC1 GPIO1--10; ADC2 GPIO11--20. Use calibration, verify ADC2 restrictions for Wi-Fi and continuous mode.\\
+DAC & No internal voltage-output DAC & External SPI/I2C DAC or filtered PWM.\\
+SPI & SPI0/1 memory; SPI2/3 general-purpose & Do not reuse flash or PSRAM pins. Audit CS and DMA.\\
+I2C / UART & Two I2C and three UART controllers & Open-drain pull-ups for I2C; UART signals at logic levels.\\
+I2S / LCD / camera & Digital streaming interfaces & Check pin count, clocking, DMA and PSRAM requirements.\\
+LEDC / MCPWM & PWM generation and motor-control hardware & External driver required for a power stage.\\
+GPTimer / RMT / PCNT & Timing, waveform and edge counting & Allocate channels and clock sources; avoid software bit-banging for precision.\\
+USB & Full-speed native USB and Serial/JTAG & Shared physical pins GPIO19/20; plan USB PHY ownership.\\
+TWAI & Classical CAN controller & External transceiver; no native CAN-FD on S3.\\
+Radio & 2.4 GHz Wi-Fi and Bluetooth LE & No 5 GHz Wi-Fi or Classic Bluetooth on this chip.\\\bottomrule\end{tabularx}\par
+
+\subsection{DevKitC-1 v1.1 header map and pin ownership}
+The table below is indexed by the board schematic header numbers, not by a guessed breadboard orientation. Use the official top-view photograph and pin layout to identify J1/J3 and pin 1 before wiring. The original v1.0 board has a different RGB LED assignment.
+\begin{table}[H]\centering\small
+\begin{tabular}{r l l r l l}\toprule J1 & Label & Note & J3 & Label & Note\\\midrule
+1 & 3V3 & supply & 1 & G & ground\\
+2 & 3V3 & supply & 2 & TX/43 & UART0 TX\\
+3 & RST & EN & 3 & RX/44 & UART0 RX\\
+4 & 4 & ADC1 & 4 & 1 & ADC1\\
+5 & 5 & ADC1 & 5 & 2 & ADC1\\
+6 & 6 & ADC1 & 6 & 42 & JTAG alt.\\
+7 & 7 & ADC1 & 7 & 41 & JTAG alt.\\
+8 & 15 & ADC2 & 8 & 40 & JTAG alt.\\
+9 & 16 & ADC2 & 9 & 39 & JTAG alt.\\
+10 & 17 & ADC2 & 10 & 38 & RGB v1.1\\
+11 & 18 & ADC2 & 11 & 37 & memory*\\
+12 & 8 & ADC1 & 12 & 36 & memory*\\
+13 & 3 & strap & 13 & 35 & memory*\\
+14 & 46 & strap/input & 14 & 0 & BOOT/strap\\
+15 & 9 & ADC1 & 15 & 45 & strap\\
+16 & 10 & ADC1 & 16 & 48 & RGB v1.0\\
+17 & 11 & ADC2 & 17 & 47 & GPIO\\
+18 & 12 & ADC2 & 18 & 21 & GPIO\\
+19 & 13 & ADC2 & 19 & 20 & USB D+\\
+20 & 14 & ADC2 & 20 & 19 & USB D-\\
+21 & 5V & supply & 21 & G & ground\\
+22 & G & ground & 22 & G & ground\\\bottomrule
+\end{tabular}\caption{DevKitC-1 v1.1 connector mapping, based on Espressif's board guide. * GPIO35--37 are not available when used by octal flash/PSRAM.}\end{table}
+\begin{warningbox}{Do not treat GPIO count as usable pin count}
+GPIO26--32 normally serve external memory, and GPIO33--37 may be occupied by octal memory at chip level. On the relevant WROOM/DevKit variants, GPIO35--37 on the header must be left unused when reserved. GPIO0, 3, 45 and 46 are strapping pins sampled at reset. GPIO46 is input-only. Avoid external pull networks on straps without a boot analysis. GPIO19/20 are reserved when using native USB. GPIO43/44 are commonly occupied by the USB-to-UART bridge. GPIO38 drives the addressable RGB LED on v1.1, GPIO48 on v1.0; a simple static GPIO output does not control an addressable LED correctly.
+\end{warningbox}
+\subsection{A reproducible sensor-node pin assignment}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.22\textwidth}p{.25\textwidth}X}\toprule Function & Proposed pin(s) & Engineering note\\\midrule
+BMI270 SPI2 & 12 SCLK, 11 MOSI, 13 MISO, 10 CS & Four-wire mode; keep CS inactive at startup and verify sensor VDDIO.\\
+BMI270 interrupt & GPIO6 & Verify active edge and push-pull/open-drain settings.\\
+BME688 I2C & GPIO8 SDA, GPIO9 SCL & External pull-ups sized for bus; configure sensor address.\\
+Analog input & GPIO1 / ADC1 CH0 & Condition to valid input range; use calibrated conversion.\\
+UART1 & GPIO17 TX, GPIO18 RX & Cross TX/RX with 3.3 V adapter.\\
+Native USB & GPIO19 D-, GPIO20 D+ & Reserved; do not assign ADC2 or another interface to them simultaneously.\\
+External LED/button & GPIO5 / GPIO4 & Resistor for LED, pull-up and debounce for button.\\\bottomrule\end{tabularx}\par
+
+This is a candidate for the hardware reference node, not a replacement for the wiring assignments in older individual labs. If combining examples, audit the merged allocation and modify configuration consistently. The GPIO matrix allows routing of many digital signals but does not make analog, USB or memory pins arbitrary.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=13mm,text width=35mm}]
+\node[b,text width=43mm](m) at (0,0){ESP32-S3\\DevKitC-1};\node[b](imu) at (6,2){BMI270\\SPI + INT};\node[b](env) at (6,0){BME688\\I2C};\node[b](adc) at (6,-2){Conditioned\\analog input};\node[b](pc) at (-5,0){PC\\USB/UART};
+\draw[<->,thick,teal](m.east)--++(.6,0)|-node[pos=.75,above,font=\scriptsize]{10--13, 6}(imu.west);
+\draw[<->,thick,teal](m.east)--node[above,font=\scriptsize]{8, 9}(env.west);
+\draw[->,thick,teal](adc.west)-|node[pos=.25,below,font=\scriptsize]{GPIO1}(m.south);
+\draw[<->,thick,navy](pc)--(m);
+\end{tikzpicture}\caption{Candidate sensor-node interfaces. Each sensor also requires appropriate supply and common reference; check the exact breakout or IC datasheet.}\end{figure}
+\subsection{Power, clock, reset and RF}
+The WROOM module requires a regulated supply in its specified voltage range, normally 3.3 V. Espressif recommends sufficient supply capability for radio bursts; a design budget of at least 500 mA for the module supply is a starting point, not a measured maximum for a complete board. The DevKitC includes a 5 V to 3.3 V regulator; its 5 V and 3V3 header supply options must not be combined arbitrarily with USB. Use the manufacturer's mutually exclusive supply arrangements (the documented USB ports are the default arrangement). Never drive a 3.3 V GPIO with 5 V.
+
+For an LDO at 5 V input, 3.3 V output and 0.35 A load, $P_D=(5-3.3)0.35=0.595$ W. Check junction temperature using the actual package and PCB thermal model. A buck regulator can reduce loss, but introduces switching noise and placement constraints. A capacitor-only hold-up estimate for a 200 mA load step over 20 $\mu$s and 100 mV droop is $C=\Delta I\Delta t/\Delta V=40~\mu$F. Actual transient behavior also depends on ESR, ESL, DC bias, regulator bandwidth and layout; measure at module supply pins.
+
+The module includes the high-frequency clock arrangement and RF front end. EN controls chip enable/reset; GPIO0 participates in the boot mode selection. To enter the ROM download mode on the DevKit, hold BOOT, press and release RESET, then release BOOT. Verify the other strap levels according to the datasheet. Native USB and the USB-to-UART bridge are different paths: identify which USB connector is connected before selecting a serial port or debug interface. Maintain RF antenna clearance according to the WROOM installation guide; a metal enclosure, battery or ground plane near the antenna can change performance.
+\subsection{Hardware discovery and qualification}
+\begin{lstlisting}[language=bash,caption={Inspect the connected ESP32-S3 in the selected ESP-IDF environment. Substitute the actual port.}]
+idf.py --version
+esptool --help
+esptool --chip esp32s3 --port /dev/ttyUSB0 chip-id
+esptool --chip esp32s3 --port /dev/ttyUSB0 flash-id
+idf.py set-target esp32s3
+idf.py menuconfig
+idf.py build
+idf.py -p /dev/ttyUSB0 flash monitor
+\end{lstlisting}
+Use the syntax supported by the installed esptool release; older releases use underscore-style subcommands. The chip/flash identifiers do not establish PSRAM capacity; record module markings and PSRAM initialization logs. Review flash mode, partition layout and PSRAM configuration before loading firmware. For USB native or UART bridge select the enumerated port; Windows uses COM names. Do not erase flash or change eFuses simply to diagnose a failed serial connection.
+\begin{labbox}{HW-ESP: inspect, reserve, wire, measure}
+\begin{enumerate}
+\item Photograph the board and module marking; record board revision, flash/PSRAM size, USB connectors and RGB LED assignment. Mark the actual header pin 1 from the official drawing.
+\item Draw a pin ownership table with boot straps, memory pins, USB, UART, debug and proposed sensors. Reject collisions before applying power.
+\item Boot the board by itself, inspect serial and PSRAM logs, then record the build target and sdkconfig. Confirm expected supply and reset behavior using a meter and scope.
+\item Connect one sensor at a time while unpowered. Confirm logic levels and inspect SPI/I2C transactions with an analyzer. Check supply droop during radio transmission and look for resets or missing samples.
+\item Repeat with both sensors and telemetry enabled. Record actual current, heap headroom, bus speed, sample losses and boot behavior over multiple power cycles. Record instrument settings and firmware commit.
+\end{enumerate}
+\end{labbox}
+\textbf{Primary hardware references.} ESP32-S3 silicon: \url{https://www.espressif.com/en/products/socs/esp32-s3}; module variants: \url{https://www.espressif.com/en/products/modules?id=ESP32-S3}; DevKitC v1.1 photo, block diagram, pin layout and board schematic: \url{https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html}; hardware integration checklist: \url{https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html}. Follow the datasheet and TRM links for the actual part, and consult ESP-IDF target-specific peripheral documentation for memory and driver limits.
+
+\clearpage
+\input{pins/04_esp.tex}

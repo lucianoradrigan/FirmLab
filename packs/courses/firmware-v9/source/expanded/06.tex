@@ -1,0 +1,60 @@
+
+\clearpage
+\section{Integrated project qualification: a repeatable acceptance campaign}
+\subsection{Interface control document}
+A design is not interoperable merely because each board can run its own demonstration. Freeze the interface between node firmware, gateway software and the HMI before adding features. This document should be version controlled alongside the schematic and firmware. A change to a sensor scale, acquisition period or timestamp origin requires a documented compatibility decision. For a BMI270 range configured to 4 g, the ideal signed 16-bit scaling is approximately 8192 counts/g; if the firmware changes to 8 g, the scale changes. Store the actual range setting, unit and calibration with the stream. A BME688 gas-resistance measurement also depends on heater configuration, timing, compensation and validity status. A raw gas-resistance value is not a pollutant concentration.
+\begin{tabularx}{\linewidth}{p{.22\linewidth}XX}\toprule
+Field & Example type & Contract\\\midrule
+schema & integer & Reject unsupported versions\\
+node & string & Stable identifier, not a network address\\
+boot & string & Unique acquisition epoch\\
+seq & nonnegative integer & Sequence advances at acquisition, not receipt\\
+t\_us & integer & Monotonic microseconds since boot\\
+value & number & Calibrated unit declared by stream contract\\
+quality & enumerated flag & Valid, invalid, saturated, lost, or stale\\
+config & string & Configuration revision or hash\\\bottomrule
+\end{tabularx}
+The existing CAN lab uses a two-byte diagnostic value. Do not claim it implements this complete schema. A classical CAN frame only holds up to eight payload bytes. Either define a compact fixed-point telemetry frame and reconstruct node identity and configuration at the gateway, or use an application protocol supporting segmentation. For CAN FD both controllers, transceivers, timing and network topology must support the intended frame type. Use MQTT for larger records where the network is available. Never compare CAN and MQTT throughput without stating the application payload and all transport overheads.
+\subsection{Clock alignment and traceable measurement}
+A monotonic counter is appropriate for intervals on one device but not for direct time subtraction across devices. Node clocks drift; gateway receive time also includes network queueing. A simple synchronization exchange can estimate an offset but asymmetric transport delays produce uncertainty. For cross-node vibration phase analysis use a common hardware timing mechanism or a documented synchronization method that meets the phase-error budget. At 1 kHz a timing offset of 50 microseconds corresponds to 18 degrees of phase. Even a small timestamp error can matter in distributed acquisition.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,font=\small,x=1cm,y=1cm]
+\node[anchor=east] at (0,2){Node};\node[anchor=east] at (0,0){Gateway};
+\draw[->,gray] (0,2)--(13,2);\draw[->,gray] (0,0)--(13,0);
+\foreach \x in {1,3,5,7,9}{\draw[teal,thick] (\x,2.1)--(\x,1.9);}
+\draw[->,navy,thick] (1,1.9)--(3.4,.1);\draw[->,navy,thick] (3,1.9)--(5.8,.1);\draw[->,navy,thick] (5,1.9)--(8.4,.1);
+\node[anchor=south] at (5,2.15){Periodic sample clock};\node[anchor=north] at (6,-.15){Variable receive delay};
+\end{tikzpicture}\caption{Illustrative sample and receive times: arrival spacing does not measure acquisition jitter.}\end{figure}
+Record a board-specific boot identity and node timestamp with every sample. Preserve receive time separately. In comparisons, use a common analyzer to measure GPIO markers at the node and output endpoints. If network measurements rely on clock synchronization, report the offset estimate, uncertainty and drift. Do not subtract arbitrary Linux wall time from an ESP32 boot-time counter.
+\subsection{A testable software boundary for telemetry}
+The pure Python module below validates data without hardware. It accepts a subset of the interface contract, records missing sequence numbers, recognizes duplicates and rejects invalid input. It is not an authorization mechanism: any network sender needs separate authentication. The tests exercise deterministic vectors rather than synthetic measurements presented as experimental results.
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/INT-01/telemetry.py}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/INT-01/test_telemetry.py}
+\begin{lstlisting}[language=bash]
+cd lab_projects/09_expanded/INT-01
+python3 -m unittest -v
+\end{lstlisting}
+The tracker assumes one ordered stream per node and boot ID. Out-of-order delivery and sequence wrap need additional policies. The dictionary is unbounded in this introductory example: a real gateway must limit recognized identities, expire inactive epochs and persist sufficient state to handle restarts. A large forward jump is marked as a gap, but cannot identify its cause; the sender may have dropped a queue entry, the network may have failed or the application may have rejected an invalid record. Correlate it with node error counters.
+\subsection{Bench protocol and evidence matrix}
+\begin{enumerate}
+\item Record board serial or lab ID, hardware revision, sensor range and wiring. Check rails with a DMM before connecting signals. Keep all experiments within documented low-voltage limits.
+\item Establish a single-node reference. Verify sensor ID, range, sample timing and calibration. Save raw data, not merely a screen image. Measure a GPIO marker and compare with the intended sample period.
+\item Verify the STM32 ADC/PWM example without any actuators. Use a scope or analyzer to check timer frequency and output. Keep control outputs isolated from real machinery during network tests.
+\item Verify each transport independently: USB UART loopback, I2C and SPI logic trace, classical CAN acknowledgement with two active nodes, and MQTT publish/subscribe on the local network.
+\item Bring up the gateway storage and dashboard. Send a known record, inspect the database, compare units and check stale-state indication. Repeat a record and check duplicate handling. Send an invalid record and verify rejection.
+\item Apply a bounded fault in the isolated lab: stop broker, disconnect network, restart service, or remove a sensor only when powered off. Record restoration, dropped events and any reset reason. Avoid uncontrolled power interruptions to production devices.
+\item Repeat under documented load: multiple nodes, realistic sampling rates and enabled inference. Inspect queue high-water mark, lost records, p95 and p99 latency, CPU, RAM, disk use and power. Compare platforms using the same definition of each metric.
+\end{enumerate}
+\begin{tabularx}{\linewidth}{p{.23\linewidth}XX}\toprule
+Test & Evidence to retain & Acceptance criterion example\\\midrule
+Sensor identity & Register transaction, supply reading & Correct documented ID; measurement requires further checks\\
+Sampling & Timestamp CSV and analyzer trace & No unreported sample gaps; deadline defined before test\\
+ADC accuracy & DMM reference and code residuals & Error below project requirement across range\\
+CAN & Peer frame log, error counters & Matching bit rate; expected payload received\\
+MQTT and storage & Broker log, database rows & Duplicates do not silently inflate count\\
+Gateway outage & Node and gateway logs & Local control remains independent\\
+HMI & Display capture with known input & Units and stale indication correct\\
+Inference & Model hash, held-out data, timing CSV & Meets documented accuracy and latency targets\\\bottomrule
+\end{tabularx}
+\subsection{Release artifacts and review}
+Package the native PCB design, exact wiring sheet, target firmware projects, CubeMX IOC configuration, SDK version, dependency lockfile, host installation scripts, measurement data and test report. Record source commit hashes and configuration revisions. Separate credentials and personal data from the distributable archive. A source listing that compiles in one SDK can still fail with a different chip target. Rebuild from a clean directory and capture logs. Distinguish compilation, simulation, static tests, bench verification and field qualification in the release record. A PDF page count does not establish any of these properties.

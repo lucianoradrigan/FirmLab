@@ -1,0 +1,138 @@
+{
+  "$comment": "What the platform adds to the Uno's board kit (board.json + pins.csv), for boards kept in git: tracks, callouts on the 3D model (anchors from board.json), display names and the firmware pack. See docs/board-kit.md §5.1.",
+  "display": {
+    "short": "Arduino Uno R3",
+    "variant": "ATmega328P · 16 MHz · 5 V",
+    "family": "AVR"
+  },
+  "tracks": [
+    "arduino"
+  ],
+  "parts": [
+    {
+      "id": "usb-b",
+      "icon": "usbc",
+      "side": "left",
+      "uses": {
+        "usb": true
+      },
+      "anchor": [
+        -32.5,
+        10.9,
+        -11.3
+      ]
+    },
+    {
+      "id": "dc-jack",
+      "icon": "cable",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      },
+      "anchor": [
+        -29.1,
+        10.9,
+        18.2
+      ]
+    },
+    {
+      "id": "atmega328p",
+      "icon": "module",
+      "side": "right",
+      "uses": {
+        "tracks": [
+          "arduino"
+        ]
+      },
+      "anchor": [
+        13.1,
+        6.4,
+        11.0
+      ]
+    },
+    {
+      "id": "atmega16u2",
+      "icon": "module",
+      "side": "left",
+      "uses": {
+        "usb": true
+      },
+      "anchor": [
+        -12.6,
+        0.9,
+        -13.4
+      ]
+    },
+    {
+      "id": "led-l",
+      "icon": "led",
+      "side": "left",
+      "uses": {
+        "pins": [
+          "PB5"
+        ]
+      },
+      "anchor": [
+        -7.3,
+        0.6,
+        -18.7
+      ]
+    },
+    {
+      "id": "reset-button",
+      "icon": "button",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      },
+      "anchor": [
+        -28.1,
+        3.2,
+        -21.7
+      ]
+    },
+    {
+      "id": "shield-headers",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "anyPinExcept": []
+      },
+      "anchor": [
+        22.9,
+        8.5,
+        -24.1
+      ]
+    },
+    {
+      "id": "power-header",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      },
+      "anchor": [
+        2.5,
+        8.5,
+        24.1
+      ]
+    },
+    {
+      "id": "icsp",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      },
+      "anchor": [
+        30.5,
+        8.5,
+        1.3
+      ]
+    }
+  ],
+  "firmware": {
+    "pack": "uno-labs",
+    "platformioBoard": "uno"
+  }
+}

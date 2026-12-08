@@ -1,0 +1,1 @@
+V10: main.tex compiled successfully with latexmk / pdfLaTeX. New Chapter 17 visually inspected as a rendered contact sheet. Native PCB source, ERC/DRC execution and fabrication are not claimed. Existing v9 source content and Guided Lab A retained. External examples referenced by URL only.

@@ -1,0 +1,37 @@
+\section{Precision analog and ADC layout: accuracy has a physical current path}\label{sec:analog-acquisition}
+A quiet-looking schematic can fail after routing because the ADC observes its \emph{input relative to its local reference}, not an ideal ground symbol. Transient power current flowing through shared copper and via impedance causes ground shift, and digital edges inject charge through parasitic capacitance. Component placement, return-path topology and acquisition timing can therefore change measured codes.
+\subsection{Three mechanisms students must separate}
+\begin{enumerate}
+\item \textbf{DC/low-frequency error:} finite resistance causes offset. If $10\,$mA crosses a shared $50\,$m$\Omega$ return, the offset can be $0.50\,$mV. For a $3.3\,$V 12-bit ADC, one ideal LSB is $3.3/4096\approx0.806\,$mV, so the shared return represents about $0.62$ LSB before reference and converter errors.
+\item \textbf{High-frequency coupling:} switching-loop $di/dt$ induces voltage $L\,di/dt$; capacitive coupling follows $i=C\,dv/dt$. Keep aggressor loops compact and avoid running sensitive high-impedance nodes near fast switch nodes.
+\item \textbf{Sampling kickback and settling:} a sample-and-hold input is not infinitely high impedance during acquisition. The source/filter network must charge its sampling capacitance within the acquisition time specified in the selected ADC datasheet.
+\end{enumerate}
+\subsection{Numerical input-filter example and what it misses}
+Consider a first-order RC anti-alias/EMI filter using $R=1.0\,$k$\Omega$ and $C=10\,$nF:
+\[
+f_c=\frac{1}{2\pi RC}\approx15.9\,\mathrm{kHz},\qquad \tau=RC=10\,\mu\mathrm{s}.
+\]
+For an ideal first-order step, settling to an error below half an ideal 12-bit LSB (as a \emph{fraction of full scale}) requires approximately
+\[
+t_{\mathrm{settle}}\ge \tau\ln(2^{13})\approx9.01\tau\approx90.1\,\mu\mathrm{s}.
+\]
+This is an intentionally conservative full-scale step in the \emph{external RC model}; a real sample-and-hold circuit's acquisition error also depends on internal switch resistance, sampling capacitance, driver output impedance, channel multiplexing and the sensor/driver waveform. It would be incorrect to claim that a converter with a $5\,\mu$s sampling window necessarily meets this target merely because $f_c$ looks appropriate. Adjust architecture and buffer selection to the actual ADC datasheet.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\scriptsize]
+\node[draw=HBblue,rounded corners,fill=HBlightblue,minimum width=2cm,minimum height=.8cm] (sens) at (1.1,1.7){sensor / driver};
+\draw[HBnavy,thick] (sens.east)--(3,1.7);
+\draw[HBnavy,thick] (3,1.5) rectangle (3.8,1.9);\node at (3.4,2.15){$R$};
+\draw[HBnavy,thick] (3.8,1.7)--(5.7,1.7);
+\draw[HBnavy,thick] (4.9,1.7)--(4.9,1.1);\draw[HBnavy,thick] (4.6,1.1)--(5.2,1.1);\draw[HBnavy,thick] (4.6,.9)--(5.2,.9);\draw[HBnavy,thick] (4.9,.9)--(4.9,.5);
+\node at (5.25,1.15){$C$};
+\node[draw=HBgreen,rounded corners,fill=HBlightgreen,minimum width=2.4cm,minimum height=.8cm] (adc) at (7.0,1.7) {ADC sample/hold};
+\draw[HBnavy,thick] (5.7,1.7)--(adc.west);
+\node[HBgray] at (5.0,.25){quiet local reference / controlled return};
+\end{tikzpicture}
+\captionof{figure}{An ADC front-end filter also changes the source impedance seen during sampling. Use the selected converter's acquisition requirements.}\label{fig:adc-filter}
+\end{center}
+\begin{labtask}
+Use a real MCU or external ADC datasheet to record sample capacitance, input resistance, acquisition window, allowable source resistance and the voltage-reference range. Choose an input RC and justify both anti-alias response and sample settling. Measure offset/noise with the power converter disabled/enabled, using identical bandwidth and acquisition settings. Do not label a quiet ADC waveform as accurate without reference and calibration checks.
+\end{labtask}
+\smallsource{See Analog Devices, \emph{How to Combine a Low-Pass Filter and an ADC Driver for a 20 V p-p Signal} (analog front-end acquisition and filtering interactions); device-specific ADC datasheets govern the final component values.}

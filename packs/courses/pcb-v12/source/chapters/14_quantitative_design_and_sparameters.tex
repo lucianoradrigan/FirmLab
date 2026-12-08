@@ -1,0 +1,65 @@
+\section{Worked transmission-line decisions: edge time, geometry and tolerance}\label{sec:rf-quant-worked}
+\subsection{Propagation time is more useful than ``clock frequency'' alone}
+For a transmission line with effective permittivity $\varepsilon_{\mathrm{eff}}$,
+\begin{equation}\label{eq:rf-delay}
+v_p\simeq\frac{c}{\sqrt{\varepsilon_{\mathrm{eff}}}},\qquad
+t_d\simeq\frac{\ell\sqrt{\varepsilon_{\mathrm{eff}}}}{c}.
+\end{equation}
+The approximation describes a roughly quasi-TEM mode; loss, modal dispersion and discontinuities change precise values. Consider a $100\,$mm line with $\varepsilon_{\mathrm{eff}}=3.1$: $v_p\approx170\,$mm/ns and $t_d\approx0.587\,$ns (one way). For a digital transition with $t_r=1\,$ns (10--90\%), the line has $2t_d/t_r\approx1.17$. A source may therefore see a reflection return during the edge. This ratio is a diagnostic \emph{comparison}, not a universal go/no-go threshold. The decision also depends on source impedance, load, allowed overshoot and timing margin.
+
+\subsection{What a 50-ohm geometry calculation assumes}
+In a zero-thickness-conductor, homogeneous-effective-medium microstrip approximation, let $u=W/h$ (trace width divided by dielectric distance to the reference plane). A standard first estimate of effective permittivity is
+\[
+\varepsilon_{\mathrm{eff}}\approx\frac{\varepsilon_r+1}{2}+\frac{\varepsilon_r-1}{2}\frac{1}{\sqrt{1+12/u}},
+\]
+with a small low-$u$ correction used by some approximations. For $u>1$, a common quasi-static estimate is
+\begin{equation}\label{eq:rf-microstrip-illustrative}
+Z_0\approx\frac{120\pi}{\sqrt{\varepsilon_{\mathrm{eff}}}\left[u+1.393+0.667\ln(u+1.444)\right]}.
+\end{equation}
+For $u\le1$ the corresponding narrow-line expression is $Z_0\approx60\ln(8/u+u/4)/\sqrt{\varepsilon_{\mathrm{eff}}}$. These formulas are \emph{screening models}; a real calculation also includes finite copper thickness, solder mask, actual $\varepsilon_r(f)$, etch profiles, nearby traces, conductor roughness and fabrication tolerances.
+
+\handbookfigure[0.92\textwidth]{assets/engineering/microstrip_width_sweep.png}{Illustrative microstrip-width sweep with $h=0.18\,$mm and $\varepsilon_r=4$. The plotted approximate 50-$\Omega$ width is about 0.37\,mm \emph{only under the stated idealizations}; it is not a manufacturing-approved width.\label{fig:rf-width-sweep}}
+
+\subsection{How to turn an estimate into a routed design}
+\begin{enumerate}
+\item Specify the actual reference layer, dielectric build, dielectric thickness, copper thickness, solder-mask coverage and target impedance tolerance with the fabricator.
+\item Use an impedance field solver or manufacturer stackup service for the \emph{built} geometry and frequency band. Record the model, assumptions and solver version.
+\item Create a KiCad net class or rule to drive the routed width/clearance. Ensure trace necks at IC pads, discontinuities and via transitions are reviewed, not assumed to preserve impedance.
+\item Request a manufacturer-controlled-impedance coupon, tolerance and report where needed. Verify the released panel/stackup matches the design drawing.
+\end{enumerate}
+\begin{whybox}
+When $W$ is increased at fixed $h$, the effective capacitance per length usually increases and the characteristic impedance falls. This is why a 50-$\Omega$ width cannot be copied from another board with a different dielectric separation. It also explains why manufacturer tolerance in core/prepreg thickness has a measurable electrical effect.
+\end{whybox}
+
+\section{Reflection, S-parameters and a reproducible two-port exercise}\label{sec:rf-touchstone-exercise}
+\subsection{The reflection coefficient has both amplitude and phase}
+For a purely real 100-$\Omega$ load on a nominally 50-$\Omega$ line,
+\[
+\Gamma_L=\frac{Z_L-Z_0}{Z_L+Z_0}=\frac{1}{3},\qquad
+RL=-20\log_{10}|\Gamma_L|\approx9.54\,\mathrm{dB}.
+\]
+The coefficient is defined at a particular reference plane. A different cable length can rotate its phase even if the physical load is unchanged. A high positive return-loss value means a \emph{smaller} reflection; plotted $S_{11}$ in dB is typically a \emph{negative} number for a passive, matched device.
+
+\handbookfigure[0.94\textwidth]{assets/engineering/rf_analytical_sparameters.png}{Two analytically generated two-port responses for a 100\,mm line: a matched launch and an illustrative 4\,nH series launch discontinuity. The graphs are educational model outputs, \textbf{not measured VNA data}.\label{fig:rf-sparameters-model}}
+
+\subsection{Reproducing the Touchstone workflow}
+\begin{enumerate}
+\item Run \texttt{examples/rf/make\_rf\_examples.py}. It creates illustrative two-port \texttt{.s2p} files and figures from an explicit lossy-line + series-inductance analytic model.
+\item Import \texttt{matched\_line\_analytical.s2p} and \texttt{line\_with\_4nH\_launch\_analytical.s2p} into any Touchstone-compatible plotter. Plot $20\log_{10}|S_{11}|$ and $20\log_{10}|S_{21}|$ against frequency.
+\item Explain which term represents length/phase, loss and a launch discontinuity. Repeat for a different line length or parasitic inductance and record the change.
+\item For a \emph{real} VNA measurement, choose the actual fixture reference planes, calibrate with appropriate standards, inspect connector torque and adapters, and note whether fixture or launch de-embedding is valid. Do not compare a fixture-inclusive measurement with a bare-trace simulation as if they described identical objects.
+\end{enumerate}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} X X}
+\toprule
+Quantity & Model meaning & Real measurement caveat\\\midrule
+$S_{11}$ & Input reflection at reference impedance & Connector, probe, launch and calibration plane influence result\\
+$S_{21}$ & Forward transmission including phase & Cable/adapter insertion loss and calibration affect comparison\\
+Time delay & Approx. $\ell/v_p$, phase slope & Dispersion, launches, mode conversion may matter\\
+Geometry width & Influence on $Z_0$ & Thickness, dielectric, etch and mask process vary\\\bottomrule
+\end{tabularx}
+\caption{RF interpretation from model to instrument.}
+\end{table}
+\begin{labtask}
+Deliver the generated $S$-parameter plots, the exact assumed line length and model parameters, and one paragraph describing what the data \emph{cannot} establish about your own manufactured board. Then choose a real PCB manufacturer stackup and calculate a revised width/tolerance. Do not label simulated values as empirical validation.
+\end{labtask}

@@ -1,0 +1,608 @@
+/* The PCB pages: KiCad tutorials, calculators, the reference project, checks and the part search. */
+
+.page {
+  display: grid;
+  gap: 20px;
+}
+.header h2 {
+  margin: 0;
+  font: 800 28px/1.15 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.header > p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  max-inline-size: 72ch;
+}
+.kicker {
+  margin: 0;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta);
+}
+.kicker a {
+  color: inherit;
+}
+.card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  min-inline-size: 0;
+}
+.card h2,
+.card h3 {
+  margin: 0 0 8px;
+  font: 700 17px/1.25 var(--font-display);
+}
+.card p {
+  margin: 0 0 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13.5px;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* #/pcb */
+.hubLink {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.hubLink:hover h3,
+.hubLink:focus-visible h3 {
+  color: var(--accent);
+}
+.hubLink h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tutorials {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.tutorials li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 9px 14px;
+  border-block-start: 1px solid var(--line);
+}
+.tutorials li:first-child {
+  border-block-start: none;
+}
+.tutorials a {
+  color: var(--ink);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.tag {
+  padding: 1px 8px;
+  border: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
+  border-radius: 999px;
+  font: 12px var(--font-mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.meta {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font: 12px var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Tutorial steps */
+.steps {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  margin-block-end: 8px;
+}
+.steps > li[data-done="true"] {
+  border-color: color-mix(in oklab, var(--ok) 55%, var(--line));
+  background: color-mix(in oklab, var(--ok) 6%, var(--surface));
+}
+.steps input,
+.check input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+  accent-color: var(--ok);
+}
+.steps p:last-child {
+  margin-block-end: 0;
+}
+.stepBody {
+  min-inline-size: 0;
+}
+.stepNumber {
+  font: 600 13px var(--font-mono);
+  color: var(--accent);
+  margin-inline-end: 6px;
+}
+.check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.progress {
+  font: 600 13px var(--font-mono);
+  color: var(--muted);
+}
+
+/* Calculators */
+.calc {
+  display: grid;
+  gap: 10px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.field input {
+  inline-size: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px var(--font-mono);
+}
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.results {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  font: 14px var(--font-mono);
+}
+.results div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.results dt {
+  color: var(--muted);
+}
+.results dd {
+  margin: 0;
+  font-weight: 700;
+}
+.verdict[data-ok="true"] {
+  color: var(--ok);
+}
+.verdict[data-ok="false"] {
+  color: var(--danger);
+}
+.formula {
+  overflow-x: auto;
+  font-size: 13.5px;
+}
+
+/* Reference project */
+.viewer {
+  display: grid;
+  gap: 12px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.paper {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 70vh;
+  object-fit: contain;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--card-white);
+}
+.board {
+  background: var(--pcb);
+}
+.stage {
+  min-block-size: 360px;
+}
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.downloads a {
+  color: var(--accent);
+}
+
+/* Reports */
+.report {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.count {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 13px var(--font-mono);
+}
+.count[data-tone="error"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.count[data-tone="warning"] {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.count[data-tone="ok"] {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.violations {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.violation {
+  padding: 10px 12px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--warn) 7%, var(--surface));
+}
+.violation[data-severity="error"] {
+  border-inline-start-color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 7%, var(--surface));
+}
+.violation p {
+  margin: 4px 0 0;
+}
+.violation ul {
+  margin: 6px 0 0;
+  padding-inline-start: 1.2em;
+  font: 12.5px var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.vtype {
+  font: 600 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Upload */
+.drop {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 18px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-l);
+}
+.drop[data-over="true"] {
+  border-color: var(--accent);
+}
+.notice {
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--warn) 8%, var(--surface));
+}
+.notice p {
+  margin: 0 0 6px;
+}
+.notice code,
+.code {
+  font: 0.92em var(--font-mono);
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+  overflow-wrap: anywhere;
+}
+
+/* Part search */
+.wizard {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1000px) {
+  .wizard {
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.stepper {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: wiz;
+}
+.stepper button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.stepper button[aria-current="step"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.stepper button[data-done="true"] .stepDot {
+  background: var(--ok);
+  color: var(--bg);
+}
+.stepDot {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font: 600 12px var(--font-mono);
+  flex: none;
+}
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.searchRow input {
+  flex: 1 1 220px;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px var(--font-body);
+}
+.hits {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hit {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.hit[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+.hit b {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.hit span {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.source {
+  justify-self: start;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font: 11.5px var(--font-mono);
+  color: var(--muted);
+}
+.compare {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.compare th,
+.compare td {
+  padding: 6px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.compare th {
+  background: color-mix(in oklab, var(--line) 35%, var(--surface));
+}
+.preview {
+  display: block;
+  /* KiCad's SVGs are sized in millimetres (a footprint is ~100 px wide): scale them up. */
+  inline-size: min(100%, 520px);
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 320px;
+  object-fit: contain;
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: var(--radius-m);
+  background: var(--card-white);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+.bare {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.libTable {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The reference shield is for one board: said plainly when another is active. */
+.boardNote {
+  padding: 8px 12px;
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+/* #/pcb/calculators: the list, then one calculator per page with a way back and a way across. */
+.calcList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calcList h3 {
+  margin: 0 0 6px;
+  font: 700 17px var(--font-display);
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 12.5px var(--font-mono);
+  color: var(--muted);
+}
+.crumbs li + li::before {
+  content: "›";
+  margin-inline-end: 4px;
+  color: var(--muted);
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  inline-size: fit-content;
+  min-block-size: 40px;
+  font-weight: 700;
+}
+.calcLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.calcSide ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calcSide a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  font-size: 14px;
+}
+.calcSide a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.calcPick {
+  display: none;
+}
+@media (max-width: 760px) {
+  .calcLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calcSide {
+    display: none;
+  }
+  .calcPick {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .calcPick select {
+    min-block-size: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--control-edge);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--ink);
+  }
+}

@@ -1,0 +1,65 @@
+# Cómo agregar una placa
+
+> **¿Solo quieres que la placa aparezca en la plataforma?** Usa un **kit de placa**: el asistente
+> `#/boards/new` (tarjeta «Add a board» de la galería) o `POST /api/boards`, sin tocar código. El
+> formato, los niveles (Catálogo, Simulada, Emulada) y los permisos están en
+> [`docs/board-kit.md`](board-kit.md); el ejemplo, en `packs/boards/_template/`.
+>
+> Esta guía es para lo que el kit no cubre: una placa **en git** con labs propios, modelo 3D
+> procedural, piezas señaladas en el explorador 3D o simuladores. Un kit sirve de punto de partida:
+> descomprímelo en `packs/boards/<id>/` y complétalo con los campos de abajo.
+
+Una placa es un **pack de datos**: una carpeta en `packs/boards/<id>/` con un `board.json`. La web encuentra los packs sola (`apps/web/src/platform/board-registry.ts`), los valida contra el esquema al arrancar y los muestra en `#/boards`. Agregar una placa no exige tocar rutas ni componentes, salvo en los tres puntos que se indican abajo.
+
+Ejemplos completos: `packs/boards/esp32-s3-devkitc1/board.json` (la placa de esp-labs) y `packs/boards/nucleo-g474re/board.json` (la NUCLEO-G474RE, agregada en la Etapa 3).
+
+## 1. El pack de la placa
+
+Crea `packs/boards/<id>/board.json`. El `id` debe coincidir con el nombre de la carpeta (minúsculas, números y guiones). Empieza el archivo con
+`"$schema": "../../../packages/pack-schema/schema/board.schema.json"` y tu editor validará y autocompletará cada campo.
+
+| Campo | Qué es | Cómo verificarlo |
+|---|---|---|
+| `name`, `vendor` | Nombre comercial completo y fabricante | Manual de usuario de la placa |
+| `display.short` / `variant` / `family` | Textos cortos para la portada y el pinout: `"NUCLEO-G474RE"`, `"STM32G474RE · Cortex-M4F"`, `"STM32"` | — |
+| `tracks` | Las pistas de laboratorios que se ven con esta placa, en orden | `TRACK_IDS` en `packages/pack-schema/src/constants.ts` |
+| `mcu` | Carpeta de `packs/mcus/` del microcontrolador | Ver §2 |
+| `headers` | Filas de pines por lado (`L`, `R`), de arriba abajo; varios headers por lado se dibujan seguidos, con un hueco entre ellos | **Tabla de conectores del manual oficial.** No transcribir de memoria: la de la Nucleo se verificó con UM2505 Rev 7, tabla 15 |
+| `pinLabels` | Lo que se imprime junto al pin cuando difiere de su nombre (`"PA6": "D12 PA6"`) | Serigrafía de la placa |
+| `pinClasses` | `power`, `gnd` y `avoid` (reset, strapping, depuración); el resto se pinta como seguro | Manual y datasheet |
+| `parts` | Las piezas que el explorador 3D señala: `id` (debe existir en el modelo 3D), `icon` (de `apps/web/src/ui/parts/registry.ts`), `side` y `uses`, la regla que dice qué lecciones usan la pieza | `UsageRuleSchema` en `packages/pack-schema/src/usage.ts` |
+| `model3d` | `{ "procedural": "<modelo>" }`, uno de `PROCEDURAL_MODELS` (los archivos GLB llegarán en otra etapa) | — |
+| `datasheets` | Documentos oficiales, **solo enlazados**, con su condición de uso en `license` | Que la URL responda |
+| `simulation` | `behavioral` y, si hay emulador, su motor y el estado verificado de cada periférico (`ok`, `partial`, `blocks`, `missing`) | Un spike como `docs/spikes/etapa-1-emulacion.md`. No declarar `ok` sin haberlo probado |
+| `toolchains`, `firmware` | Cómo se compila y qué pack de firmware usa | — |
+
+Los pines que usa una lección (`PinUse` en `apps/web/src/domain/lesson.ts`) se nombran como en `headers`, con su lado (`side`), así que una lección escrita para una placa queda ligada a su pack.
+
+## 2. El microcontrolador
+
+Cada placa nombra su MCU por el id de un pack en `packs/mcus/<mcu>/mcu.json` (pines con sus funciones y advertencias, periféricos, emulador, documentos): lo que pide está en [`docs/board-kit.md` §9](board-kit.md#9-mcu-packs-developer-task). Agregar una familia nueva es tarea de desarrollo.
+
+Crea `packs/mcus/<mcu>/`. Si todavía no hay atlas interactivo del chip, basta un `README.md` que lo diga: el menú "Hoja de datos" se oculta solo para esa placa y las páginas del chip avisan. Para tener atlas, agrega `chip.json` según `packages/pack-schema/schema/chip.schema.json`.
+
+## 3. Lo que sí pide código (una vez por modelo o por pista)
+
+1. **Modelo 3D procedural.** Si la placa usa un modelo nuevo, agrégalo a `PROCEDURAL_MODELS` (`packages/pack-schema/src/constants.ts`), escribe su escena en `apps/web/src/features/home/board3d/` (con `anchors` para cada pieza) y regístralo en `models.ts`. Agrega también su geometría y su decoración al pinout 2D (`apps/web/src/features/board/BoardPinout.tsx`). TypeScript marca lo que falta: los registros están tipados por modelo.
+2. **Textos de las piezas.** `board.parts.<id>.title` y `.text` en `apps/web/src/locales/{en,es}/home.json`. Un test exige que cada pieza de cada pack tenga texto en inglés y en español.
+3. **Pista de laboratorios.** Si la placa trae labs propios: el id de la pista en `TRACK_IDS`, su entrada en `apps/web/src/content/tracks.ts`, el archivo de lecciones en `content/lessons/<pista>.ts` (en inglés), su carga en `content/queries.ts` y en `content/catalogues.test.ts`. Después corre `pnpm i18n:extract` y escribe la traducción en `locales/es/content/lessons/<pista>.json`. También van su icono en `content/icons.ts` y su kit en `content/kit.ts`.
+
+## 4. Simuladores de los labs (`SimAdapter`)
+
+Cada simulador de un lab nuevo habla con `packages/sim-core`, nunca directamente con la vista:
+
+- **Conductual (en el navegador):** la lógica del firmware reescrita en TS como `BehavioralFirmware` (funciones puras del tiempo de simulación), con tests contra los números del handbook. En la vista, `useBehavioralSim()` (`apps/web/src/platform/use-behavioral-sim.ts`) avanza el tiempo con el bucle de frames y la vista dibuja lo que reporta el adaptador (pines, serie). Ejemplos: `apps/web/src/labs/stm32/`.
+- **Emulado (servidor, Etapa 6):** `createWebSocketAdapter()` cumple el mismo contrato hablando el protocolo de `packages/sim-core/src/protocol.ts` (JSON versionado, validado en ambos extremos). La vista no cambia: solo cambia el adaptador.
+
+## 5. Comprobar
+
+```sh
+make check   # esquema y packs, sim-core, web (incluye: piezas con texto, pines únicos, cambio de placa)
+make build
+make web     # http://localhost:5180/#/boards → "Usar la …" y recorrer inicio, una lección y la ficha
+```
+
+Revisa la placa nueva en el navegador a 1280 y a 390 px, sin errores de consola.

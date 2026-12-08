@@ -1,0 +1,132 @@
+{
+  "page": {
+    "eyebrow": "Settings",
+    "heading": "Make the platform yours",
+    "lead": "Language, how much detail the explanations give, how the code looks and the theme; then your progress and the course server. Everything is saved in this browser only, and every change applies at once."
+  },
+  "language": {
+    "heading": "Language",
+    "hint": "Lessons, explanations and the interface. Code, commands and what the board prints stay in English."
+  },
+  "levels": {
+    "heading": "Level of detail in the explanations",
+    "beginner": {
+      "label": "Beginner",
+      "blurb": "The short tour of the lab's own files, plain words, new C++ words introduced one at a time."
+    },
+    "explorer": {
+      "label": "Explorer",
+      "blurb": "Every stop of every lab file, with the shared library code a tap away."
+    },
+    "deep": {
+      "label": "Deep dive",
+      "blurb": "Everything, including the precise story behind each stop and word: types, timing, memory."
+    },
+    "hint": "How much each lab's code reader explains. You can change it at any time."
+  },
+  "views": {
+    "heading": "How the code reader looks",
+    "simple": {
+      "label": "Simple",
+      "blurb": "One card, one button. The code, its explanation and Next: nothing else on screen."
+    },
+    "full": {
+      "label": "Full",
+      "blurb": "Every tool at hand: files, map, phrasebook, progress ring, word cards, focus mode."
+    },
+    "hint": "How the code and its explanation are laid out on a lab's screen."
+  },
+  "learning": {
+    "heading": "Learning",
+    "guessFirst": "Guess first",
+    "guessFirstHint": "Each tour stop asks what you think the code does before it tells you. Guessing makes it stick.",
+    "hints": "C++ hints",
+    "hintsHint": "New words get a small card the first time you meet them; known words stay underlined.",
+    "hintChoices": {
+      "pop": "Introduce each new word",
+      "underline": "Underline only",
+      "off": "Off"
+    },
+    "pace": "Line by line pace",
+    "paceHint": "How long “Play” stays on each line.",
+    "paces": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
+  "code": {
+    "heading": "Code display",
+    "size": "Text size",
+    "sizeLabel": "Code text size",
+    "sizes": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large"
+    },
+    "lineNumbers": "Line numbers",
+    "wrap": "Wrap long lines",
+    "wrapHint": "Handy on a phone: no sideways scrolling.",
+    "comments": "Soften comments",
+    "commentsHint": "Fades the programmer's notes so the code itself stands out.",
+    "fold": "Fold long data",
+    "foldHint": "Long tables and built-in web pages fold into one line until you open them."
+  },
+  "look": {
+    "heading": "Look and motion",
+    "theme": "Colour theme",
+    "motion": "Motion",
+    "motionHint": "Calm turns sliding and pulsing down everywhere, simulators included.",
+    "motions": {
+      "system": "Follow my device",
+      "calm": "Calm"
+    }
+  },
+  "preview": {
+    "label": "Preview",
+    "code": "Preview of the code view"
+  },
+  "progress": {
+    "heading": "Your progress: save, load or reset",
+    "words_one": "<b>{{met}}</b> of {{count}} C++ word met",
+    "words_other": "<b>{{met}}</b> of {{count}} C++ words met",
+    "labs_one": "<b>{{count}}</b> lab with code read",
+    "labs_other": "<b>{{count}}</b> labs with code read",
+    "forgetReading": {
+      "label": "Forget code I read",
+      "confirm": "Yes, forget code I read"
+    },
+    "forgetWords": {
+      "label": "Forget words I met",
+      "confirm": "Yes, forget words I met"
+    },
+    "reset": {
+      "label": "Reset these settings",
+      "confirm": "Yes, reset these settings"
+    },
+    "keep": "Keep it"
+  },
+  "server": {
+    "heading": "Course server",
+    "blurb": "Compiling, emulation, the KiCad check and PhD Radrigan can run on this computer (if the Standard or Full profile is installed) or on your course's server. The guide, your progress and your settings always stay in this browser.",
+    "usingLocal": "Using this install's own services.",
+    "using": "Using the course server <code>{{server}}</code>.",
+    "fromLauncher": "(set when the platform was started)",
+    "label": "Course server address",
+    "save": "Use this server",
+    "clear": "Back to this computer",
+    "invalid": "That is not a server address: it must start with https:// (or http://localhost), without a ? or #."
+  },
+  "transfer": {
+    "hint": "Your progress lives in this browser. Keep a copy, move it to another computer, or hand it in:",
+    "download": "Download my progress",
+    "load": "Load progress from a file",
+    "loaded_one": "Loaded {{count}} item of progress.",
+    "loaded_other": "Loaded {{count}} items of progress.",
+    "error": {
+      "too-big": "That file is too big to be a progress file.",
+      "not-json": "That file is not a progress file (it is not JSON).",
+      "not-progress": "That file is not an Embedded IA progress file."
+    }
+  }
+}

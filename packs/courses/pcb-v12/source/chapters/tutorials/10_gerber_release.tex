@@ -1,0 +1,30 @@
+\section{Guided KiCad mini-tutorial: verified Gerber, drill and assembly release}\label{sec:tut-gerber}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Create a \emph{revision-controlled} manufacturing package for the four-layer sensor node: Gerber data, plated/non-plated drill information, schematic-sourced BOM, assembly position data when needed and a check record. Students should be able to explain every exported layer and independently inspect the result before sending it to a fabricator.
+\KiCadPrereq{A routed board, approved stackup and known assembler/fabricator requirements. File naming and layer requirements are supplier-specific; use this release procedure only after confirming the supplier's package instructions.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item Save a tagged source revision before output (for example \texttt{Rev\_A}). Include the approved board thickness, copper weights and layer order in a manufacturing note.
+\item In the \textbf{PCB Editor}, press \texttt{B} to refill zones, then use \textbf{Inspect $\rightarrow$ Design Rules Checker}. Enable zone refill and schematic-parity checks when applicable. Resolve all unjustified violations; export the full report.
+\item Open \textbf{View $\rightarrow$ 3D Viewer} and verify connectors, polarity and mechanical collisions; separately check that the physical \texttt{Edge.Cuts} outline is closed and dimensions are correct.
+\item Use \textbf{File $\rightarrow$ Plot\ldots} and select \textbf{Gerber} in \textbf{Plot format}. Define a revision-specific relative \textbf{Output directory}, for example \texttt{release/RevA/gerber}.
+\item Choose the copper layers actually present (\texttt{F.Cu}, \texttt{In1.Cu}, \texttt{In2.Cu}, \texttt{B.Cu}), top/bottom mask and relevant silkscreens, plus \texttt{Edge.Cuts}. Add paste layers when assembly requires a stencil. Verify fabrication-specific layers by agreement; do not output the drawing sheet border as the board outline.
+\item Click \textbf{Plot}, then \textbf{Generate Drill Files\ldots}. Choose the supplier-compatible Excellon or Gerber drill format, and ensure drill origin and units agree with the rest of the package. Confirm whether plated and non-plated drills are separate.
+\item If assembly is requested, generate position files using \textbf{File $\rightarrow$ Fabrication Outputs $\rightarrow$ Component Placement (.pos, .gbr)\ldots}. Verify origin, units, side conventions and rotations against the assembler's data format.
+\item In \textbf{Schematic Editor}, export the BOM using its \textbf{BOM Exporter} rather than assuming that a PCB-footprint BOM automatically includes all sourcing and variant data. Include manufacturer part numbers, quantity, reference designators, DNP status and assembly notes.
+\item Open the generated files in \textbf{GerbView} (KiCad's Gerber Viewer), overlay copper, mask, silkscreen, outline and drill layers, and compare drilled-hole alignment and solder-mask openings against the original board. Confirm the board outline's dimensions and that all intended layers exist.
+\item Place the approved release files, DRC/ERC reports, stackup/notes, BOM, assembly placement files and a manifest in \texttt{release/RevA}. Archive the folder without KiCad auto-backup, lock or temporary files and record the hash/size of the released archive.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{gerber_plot_dialog}{PCB Editor: Gerber Plot dialog}{Show Gerber selected, plotted layer list, output path, drilling settings.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/gerber\_plot\_dialog.png}. The capture must show precisely which physical layers are included in the release.}\label{fig:tut-gerber-plot}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{gerbview_inspection}{GerbView release inspection}{Show copper + mask + drill + board outline overlaid with aligned holes.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/gerbview\_inspection.png}. The screenshot should show a verified output, not merely the original PCB Editor canvas.}\label{fig:tut-gerbview}
+\end{figure}
+\subsection*{3. Why independent inspection is required}
+A PCB editor displays an editable database; a factory builds the exported manufacturing data. A missing drill file, wrong mask polarity, accidentally omitted copper layer, or wrong origin can invalidate an otherwise correct layout. A 3D image and a zero-error DRC report do not confirm that the \emph{exported} files contain the intended manufacturing information.
+\begin{commonmistake}Sending only \texttt{.gbr} files and omitting drills; reusing an older drill file after layout edits; confusing paste and solder-mask layers; exporting an assembly rotation file without checking the assembler's coordinate convention; or bundling a BOM that does not reflect the actual variant.\end{commonmistake}
+\KiCadEvidence{GerbView overlay, DRC/ERC report, fabrication layer checklist, drill file manifest, BOM and position file (when applicable), archive revision and a written release sign-off.}

@@ -1,0 +1,28 @@
+\section{Guided KiCad mini-tutorial: GND reference, power zones, and return paths}\label{sec:tut-planes}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Place a contiguous ground reference on \texttt{In1.Cu}, distribute \texttt{3V3} on a suitable layer or track network, and deliberately inspect the current-return path of a fast signal. The finished PCB should show a legal zone fill and a physically plausible return path without unintentionally shorting supply rails.
+\KiCadPrereq{The four-layer stackup from Section~\ref{sec:tut-stackup} and a schematic with \texttt{GND}, \texttt{3V3}, sensor signals and a connector. The net assignment of each zone must be checked against the schematic.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item Select \texttt{In1.Cu} as the active layer in the \textbf{Appearance} panel. Use \textbf{Place $\rightarrow$ Add Filled Zone} or \texttt{Ctrl+Shift+Z} to begin the GND polygon.
+\item In \textbf{Zone Properties}, choose \texttt{GND} as the \textbf{Net}, select \texttt{In1.Cu}, and choose appropriate clearance and thermal relief settings. Draw the polygon within the board edge; double-click to finish.
+\item Press \texttt{B} (\textbf{Edit $\rightarrow$ Fill All Zones}). Verify that the plane is uninterrupted beneath the MCU-to-sensor signal route and that copper fill is not removed by an unintended restriction.
+\item Add a \texttt{3V3} zone on \texttt{In2.Cu} \emph{only in regions where the power distribution is desired}, or route it with copper tracks. Confirm its pads and vias connect to \texttt{3V3}, never to \texttt{GND} simply for thermal convenience.
+\item Route the fast I$^2$C or SPI signal on \texttt{F.Cu} with \texttt{X}. Use \texttt{V} while routing to change layers only when needed, and inspect where the reference plane changes; a signal via does not automatically provide a good high-frequency return transition.
+\item Add GND stitching vias around a reference-plane transition or near a connector/shield area where mechanically and electrically justified. Use GND as the via net; respect clearance to all neighboring pads, mounting hardware and supply copper.
+\item Temporarily create a copy of the PCB and draw a keepout/rule-area interruption across \texttt{In1.Cu} under the signal route. Refill with \texttt{B}. Compare the return-current detour against the uninterrupted reference. Restore the original GND plane before release.
+\item Run \textbf{Inspect $\rightarrow$ Design Rules Checker}; enable zone refill and schematic parity checking where available. Inspect for isolated islands, unconnected items and zone clearances. Review the 3D Viewer only as a mechanical aid, not as a current-return simulator.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{ground_power_zones}{PCB Editor: ground zone and supply distribution}{Show In1.Cu GND, In2.Cu 3V3 and via net properties, with visible signal route.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/ground\_power\_zones.png}. Annotate signal direction, contiguous reference plane and supply zone boundaries.}\label{fig:tut-gnd-zone}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{ground_return_comparison}{Before-and-after plane interruption}{Show a signal traversing a hypothetical split plane in the copied PCB, then repaired.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/ground\_return\_comparison.png}. Explain why the return-current detour increases loop area and can worsen EMI even if DRC has no complaint.}\label{fig:tut-return-comparison}
+\end{figure}
+\subsection*{3. Why the geometry matters}
+At sufficiently high frequency, return current concentrates along the reference conductor near the signal trace because doing so minimizes loop inductance. Cutting a plane below the signal forces the current to detour and can increase magnetic coupling and radiation. This is an electromagnetic effect not fully covered by geometric DRC. When a signal changes reference planes, review whether a nearby return-via or suitable decoupling path can support its current return.
+\begin{commonmistake}Assuming that a visually large copper pour automatically makes a robust GND connection, ignoring isolated islands after refill, or placing a \texttt{GND} via into copper at a different potential. \texttt{B} must be run after changes, and GND continuity must be inspected in the real stackup.\end{commonmistake}
+\KiCadEvidence{Zone-properties capture, filled-layer comparison, screenshot of GND stitching vias (with net names), DRC report and short explanation of the return-loop detour.}

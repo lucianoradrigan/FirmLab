@@ -1,0 +1,47 @@
+\clearpage
+\section{Timer triggering, jitter and frequency-domain measurement}
+\subsection{Clock tree and time bases}
+A timer input clock depends on the actual clock tree and prescaler topology. The peripheral clock can differ from the CPU clock; on STM32 some timer clocks multiply the APB clock when a prescaler is active. On ESP32 LEDC and GPTimer use selected clock sources; dynamic clock changes must be considered. On Linux monotonic time is appropriate for elapsed intervals, but sleeping a thread is not equivalent to a hardware-triggered ADC.
+
+A periodic software loop that sleeps after processing accumulates the execution time in its period. An absolute-deadline loop prevents this particular drift, but late wake-ups remain possible. A hardware trigger and DMA can move the sample timing out of the scheduler path.
+\subsection{Jitter measurement}
+Collect timestamps at the physical acquisition boundary, not just when a broker receives messages. Distinguish period jitter from accumulated phase error. Report sample count, test duration, median, high percentile, maximum, missed deadlines and workload. Quantiles estimated from small samples cannot characterize rare failures. A scope or logic analyzer can timestamp a GPIO marker; account for instrumentation overhead.
+\subsection{Frequency and phase}
+A timing error changes the sampled phase of a sine wave. The approximate jitter-limited SNR for a sine with frequency f and RMS aperture jitter sigma is -20 log10(2 pi f sigma), under small independent jitter assumptions. For low-frequency environmental sensing other errors often dominate. For vibration at high frequencies, a stable hardware clock matters.
+\[T_s=\frac{1}{f_s},\qquad e_k=t_k-(t_0+kT_s),\qquad j_k=t_k-t_{k-1}-T_s.\]
+At 5 kHz and 100 ns RMS jitter, the approximate jitter-limited SNR is 50 dB. At 100 Hz the same jitter gives about 84 dB.
+\subsection{Worked design exercise}
+Collect a sequence at a nominal 1 kHz using a Raspberry Pi user-space thread, an ESP32 periodic task and a STM32 timer output. The measured distributions are not interchangeable: the GPIO marker represents a different layer of the stack. Define the same physical endpoint where possible. Repeat under CPU load and compare before drawing a platform-selection conclusion.
+\clearpage
+\section{Serial framing, bandwidth and error detection}
+\subsection{Physical layer versus message format}
+UART delivers bytes with start and stop bits; it does not define where a sensor record begins or ends. TCP gives an ordered byte stream rather than packet boundaries. CAN defines frames with arbitration and link-level CRC but still needs an application schema. MQTT defines topics and delivery semantics, not the units or calibration of a payload. A portable system specifies each layer separately.
+\subsection{Frame design}
+A binary frame can include synchronization bytes, protocol version, length, sequence, timestamp, data and checksum. Always bound the length before allocating or receiving a payload. Specify endianness, signedness and scaling. A checksum detects accidental corruption but is not authentication; authenticated communications require a suitable security protocol. For a stream, resynchronize on corruption and validate the checksum before interpreting the data.
+\subsection{Backpressure and rate conversion}
+A device that sends data faster than the gateway can store or forward it needs an explicit policy. A bounded queue makes memory usage predictable. Acknowledge only after durable storage when durability is required. An MQTT QoS 1 acknowledgement from a broker is not necessarily evidence that an application database committed the record. Use a unique event key to make redelivery idempotent.
+For 8N1 UART, payload rate is at most $B/10$ bytes/s. A 28-byte frame at 200 Hz consumes 56,000 bit/s; at 115200 baud this is 48.6\% line occupancy. An 8-byte CAN payload needs multiple frames for the same record unless the application compresses it or uses CAN FD with appropriate hardware.
+\subsection{Worked design exercise}
+Define a 16-bit sensor code using a signed integer with 0.001 g per count. Encode -1.234 g as -1234. Decide whether the field can represent 40 g; signed 16-bit storage only reaches 32.767 g at this scale, so change the scale or range. Document saturation, missing values and versioning before comparing nodes.
+\clearpage
+\section{Analog front-end, protection and calibration}
+\subsection{Source impedance and acquisition}
+An ADC reading reflects a circuit, not only a digital register. A potentiometer has a varying Thevenin resistance and can interact with ADC input capacitance. A series resistor protects the pin but increases settling time. A shunt capacitor can provide a local charge reservoir, yet makes the analog bandwidth lower. Check the acquisition time and permitted injection current from the device manual. Do not use internal protection diodes as a normal operating clamp.
+\subsection{Signal conditioning}
+A bipolar vibration signal cannot be connected directly to a unipolar ADC if it goes below ground. Bias the signal, scale it and add filtering. Verify the input range at both extremes and in power-off states. A rail-to-rail op-amp label does not guarantee ideal operation for every output load and input common-mode voltage.
+\subsection{Calibration and traceability}
+Measure reference voltages independently, record instrument accuracy, ambient temperature, board identity and firmware revision. Fit gain and offset on calibration data; test additional points. Report residuals separately from quantization noise. Repeat after warm-up or a supply change. A single nominal reading does not characterize the error distribution.
+A voltage divider with $R_1=20$ k$\Omega$ and $R_2=10$ k$\Omega$ yields $V_o=V_i/3$ and $R_{th}=6.67$ k$\Omega$. For $V_i=9$ V the output is 3 V, but source tolerance, overvoltage and the particular ADC range must be checked. A 100 nF shunt produces an illustrative pole at $1/(2\pi R_{th}C)=239$ Hz, before loading.
+\subsection{Worked design exercise}
+Design a 0--2 V signal chain for an ADC with a verified 0--2.5 V operating range. Calculate headroom for 5\% source tolerance and offset. Choose an antialias filter from an explicit bandwidth and attenuation requirement. Measure the real cutoff and compare with the ideal calculation. Never use a signal generator whose output has not been checked for offset and amplitude.
+\clearpage
+\section{Real-time concurrency and recovery architecture}
+\subsection{Interrupt versus task context}
+Interrupt handlers should capture the event, clear the source according to the peripheral rules and notify a worker. Blocking operations, logging, allocation and bus transactions in a high-priority interrupt can cause unpredictable latency. On an RTOS use its ISR-safe primitives and comply with priority restrictions. In a Linux application use driver notifications or event callbacks rather than claiming direct interrupt control.
+\subsection{Scheduling and resource contention}
+A mutex protects a shared object while a semaphore counts availability or signals an event. Priority inheritance helps with some forms of priority inversion, but nested locks and long critical sections still cause trouble. Prefer single-owner driver tasks with queues for shared buses. Establish a lock order where multiple resources must be held. Use a bounded timeout and propagate failure to the state machine.
+\subsection{Recoverable state machines}
+A sensor task can transition through INIT, RUN, DEGRADED and RECOVER. A single failed transaction increments an error counter; repeated failures initiate reconfiguration with a bounded backoff. A watchdog should detect loss of forward progress rather than merely prove that a timer interrupt still executes. Preserve the reset reason and a small fault record. Avoid immediate infinite reset loops.
+A fixed-priority example with two periodic tasks: $C_1=1$ ms, $T_1=5$ ms; $C_2=2$ ms, $T_2=10$ ms. Under ideal assumptions, the lower-priority response time is $R_2=C_2+\lceil R_2/T_1\rceil C_1=3$ ms. A 4 ms non-preemptible section changes the bound to at least 7 ms and may affect the higher-priority task as well.
+\subsection{Worked design exercise}
+Inject an I2C failure by disconnecting a low-voltage sensor with power off, then restart. Observe that the application reports an error without forwarding stale values as fresh measurements. Reconnect with power off, restart and check that the fault count and recovery events remain identifiable. Implement an application-level stale-data threshold independent of network status.

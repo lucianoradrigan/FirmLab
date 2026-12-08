@@ -1,0 +1,334 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board.schema.json",
+  "id": "raspberry-pi-5",
+  "name": "Raspberry Pi 5",
+  "vendor": "Raspberry Pi Ltd",
+  "display": {
+    "short": "Raspberry Pi 5",
+    "variant": "BCM2712 · Cortex-A76 · Linux",
+    "family": "Raspberry Pi"
+  },
+  "type": "devboard",
+  "dimensions": {
+    "width": 85,
+    "height": 56
+  },
+  "tracks": [
+    "rpi"
+  ],
+  "mcu": "bcm2712",
+  "headers": [
+    {
+      "id": "J8 odd",
+      "side": "L",
+      "pins": [
+        "3V3",
+        "GPIO2",
+        "GPIO3",
+        "GPIO4",
+        "GND",
+        "GPIO17",
+        "GPIO27",
+        "GPIO22",
+        "3V3",
+        "GPIO10",
+        "GPIO9",
+        "GPIO11",
+        "GND",
+        "GPIO0",
+        "GPIO5",
+        "GPIO6",
+        "GPIO13",
+        "GPIO19",
+        "GPIO26",
+        "GND"
+      ]
+    },
+    {
+      "id": "J8 even",
+      "side": "R",
+      "pins": [
+        "5V",
+        "5V",
+        "GND",
+        "GPIO14",
+        "GPIO15",
+        "GPIO18",
+        "GND",
+        "GPIO23",
+        "GPIO24",
+        "GND",
+        "GPIO25",
+        "GPIO8",
+        "GPIO7",
+        "GPIO1",
+        "GND",
+        "GPIO12",
+        "GND",
+        "GPIO16",
+        "GPIO20",
+        "GPIO21"
+      ]
+    }
+  ],
+  "pinLabels": {
+    "GPIO2": "3 2",
+    "GPIO3": "5 3",
+    "GPIO4": "7 4",
+    "GPIO14": "8 14",
+    "GPIO15": "10 15",
+    "GPIO17": "11 17",
+    "GPIO18": "12 18",
+    "GPIO27": "13 27",
+    "GPIO22": "15 22",
+    "GPIO23": "16 23",
+    "GPIO24": "18 24",
+    "GPIO10": "19 10",
+    "GPIO9": "21 9",
+    "GPIO25": "22 25",
+    "GPIO11": "23 11",
+    "GPIO8": "24 8",
+    "GPIO7": "26 7",
+    "GPIO0": "27 0",
+    "GPIO1": "28 1",
+    "GPIO5": "29 5",
+    "GPIO6": "31 6",
+    "GPIO12": "32 12",
+    "GPIO13": "33 13",
+    "GPIO19": "35 19",
+    "GPIO16": "36 16",
+    "GPIO26": "37 26",
+    "GPIO20": "38 20",
+    "GPIO21": "40 21"
+  },
+  "pinClasses": {
+    "power": [
+      "3V3",
+      "5V"
+    ],
+    "gnd": [
+      "GND"
+    ],
+    "avoid": [
+      "GPIO0",
+      "GPIO1"
+    ]
+  },
+  "parts": [
+    {
+      "id": "bcm2712",
+      "icon": "module",
+      "side": "left",
+      "uses": {
+        "tracks": [
+          "rpi"
+        ]
+      },
+      "anchor": [
+        -9.35,
+        2.35,
+        5.25
+      ]
+    },
+    {
+      "id": "gpio40",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "tracks": [
+          "rpi"
+        ]
+      },
+      "anchor": [
+        -10.0,
+        8.57,
+        -24.5
+      ]
+    },
+    {
+      "id": "pi5-power",
+      "icon": "usbc",
+      "side": "left",
+      "uses": {
+        "usb": true
+      },
+      "anchor": [
+        -31.3,
+        3.29,
+        25.53
+      ]
+    },
+    {
+      "id": "pi5-ram",
+      "icon": "memory",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        16.0,
+        1.23,
+        -7.1
+      ]
+    },
+    {
+      "id": "pi5-usb",
+      "icon": "usbc",
+      "side": "right",
+      "uses": {},
+      "anchor": [
+        36.74,
+        16.22,
+        -1.0
+      ]
+    },
+    {
+      "id": "pi5-ethernet",
+      "icon": "cable",
+      "side": "right",
+      "uses": {},
+      "anchor": [
+        34.75,
+        13.33,
+        17.75
+      ]
+    },
+    {
+      "id": "pi5-hdmi",
+      "icon": "cable",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -16.7,
+        3.38,
+        25.38
+      ]
+    },
+    {
+      "id": "pi5-pcie",
+      "icon": "cable",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -39.92,
+        3.33,
+        -2.0
+      ]
+    },
+    {
+      "id": "pi5-mipi",
+      "icon": "cable",
+      "side": "right",
+      "uses": {},
+      "anchor": [
+        6.5,
+        3.33,
+        19.5
+      ]
+    },
+    {
+      "id": "pi5-fan",
+      "icon": "header",
+      "side": "right",
+      "uses": {},
+      "anchor": [
+        24.7,
+        4.33,
+        -24.0
+      ]
+    },
+    {
+      "id": "pi5-rtc",
+      "icon": "header",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -23.5,
+        4.33,
+        22.8
+      ]
+    },
+    {
+      "id": "pi5-uart",
+      "icon": "header",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -10.0,
+        3.03,
+        23.17
+      ]
+    },
+    {
+      "id": "pi5-button",
+      "icon": "button",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -41.25,
+        3.33,
+        9.6
+      ]
+    },
+    {
+      "id": "pi5-leds",
+      "icon": "led",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -41.6,
+        1.03,
+        14.7
+      ]
+    },
+    {
+      "id": "pi5-wireless",
+      "icon": "antenna",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -30.2,
+        1.73,
+        -14.7
+      ]
+    },
+    {
+      "id": "pi5-microsd",
+      "icon": "memory",
+      "side": "left",
+      "uses": {},
+      "anchor": [
+        -36.06,
+        -2.4,
+        0.64
+      ]
+    }
+  ],
+  "model3d": {
+    "src": "models/board-cad.glb",
+    "frame": "board",
+    "fallback": "models/board.glb"
+  },
+  "datasheets": [
+    {
+      "title": "Raspberry Pi 5 product brief",
+      "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf",
+      "license": "© Raspberry Pi Ltd. Solo enlace."
+    },
+    {
+      "title": "RP1 peripherals (the Pi 5 I/O controller)",
+      "url": "https://datasheets.raspberrypi.com/rp1/rp1-peripherals.pdf",
+      "license": "© Raspberry Pi Ltd. Solo enlace."
+    },
+    {
+      "title": "Raspberry Pi documentation: GPIO and the 40-pin header",
+      "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio",
+      "license": "© Raspberry Pi Ltd, CC BY-SA 4.0. Solo enlace."
+    }
+  ],
+  "simulation": {
+    "behavioral": false
+  },
+  "toolchains": [
+    "python3",
+    "raspberry-pi-os"
+  ]
+}

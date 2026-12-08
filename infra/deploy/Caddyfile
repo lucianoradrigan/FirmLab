@@ -1,0 +1,166 @@
+# Embedded IA en un servidor (Etapa 8): Caddy sirve la guía ya compilada (apps/web/dist) y reparte
+# /api entre el API (KiCad, asistente) y el runner (compilar, emular por WebSocket).
+# Todo se elige en .env.deploy (ver .env.deploy.example y docs/despliegue.md):
+#   SITE_ADDRESS  embedded.ejemplo.cl | https://localhost:8443 | http://:80 (detrás de otro proxy con TLS)
+#   TLS_MODE      acme | internal | files | off
+#   AUTH          none | oidc
+# Las variables {$X} se sustituyen antes de leer el archivo, así `import tls-{$TLS_MODE}` elige
+# uno de los fragmentos de abajo.
+
+{
+	# Los mismos puertos dentro y fuera del contenedor: así el salto de HTTP a HTTPS apunta bien.
+	http_port {$HTTP_PORT:80}
+	https_port {$HTTPS_PORT:443}
+	# Detrás de otro proxy de la universidad: confiar en su X-Forwarded-For (TRUSTED_PROXIES=private_ranges).
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
+# ---------------------------------------------------------------- TLS
+# acme: certificado público automático (Let's Encrypt/ZeroSSL); el nombre debe resolver a este
+# servidor y los puertos 80/443 deben llegar desde Internet. ACME_EMAIL recibe los avisos.
+(tls-acme) {
+	tls {$ACME_EMAIL}
+}
+# internal: CA propia de Caddy, para la intranet o pruebas; los navegadores confían en ella si se
+# instala .cache/deploy/caddy-data/caddy/pki/authorities/local/root.crt (make deploy-ca).
+(tls-internal) {
+	tls internal
+}
+# files: el certificado que entrega la universidad, en infra/deploy/certs/.
+(tls-files) {
+	tls /certs/{$TLS_CERT_FILE:cert.pem} /certs/{$TLS_KEY_FILE:key.pem}
+}
+# off: HTTP plano; solo detrás de otro proxy que ya termina TLS.
+(tls-off) {
+}
+
+# ---------------------------------------------------------------- login
+(auth-none) {
+}
+# oidc: oauth2-proxy pide el login institucional (Google Workspace, Microsoft Entra ID, Keycloak…)
+# antes de cualquier página o API. /oauth2/* es suyo; el resto pasa por forward_auth.
+(auth-oidc) {
+	reverse_proxy /oauth2/* oauth2-proxy:4180 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Uri {uri}
+	}
+	forward_auth oauth2-proxy:4180 {
+		uri /oauth2/auth
+		header_up X-Real-IP {remote_host}
+		copy_headers X-Auth-Request-User X-Auth-Request-Email X-Auth-Request-Groups
+		@unauthorized status 401
+		handle_response @unauthorized {
+			redir * /oauth2/sign_in?rd={scheme}://{hostport}{uri} 302
+		}
+	}
+}
+
+# ------------------------------------------------- alumnos con la guía en su notebook (Etapa 12.1)
+# LAPTOP_CLIENTS=on: una guía instalada en un notebook (perfil Lite o Standard, servida en
+# http://127.0.0.1:<puerto> o http://localhost:<puerto> por el lanzador) puede usar el runner, la
+# revisión de KiCad y PhD Radrigan de este servidor. CORS solo para esos orígenes y esas rutas, sin
+# cookies: el servidor tiene que correr sin login (AUTH=none, dentro de la red del campus o una VPN),
+# porque la cookie de sesión sería de terceros en el notebook (docs/servidor.md). Las placas que
+# agrega un alumno no están: quedan en su propia instalación.
+(laptop-clients-off) {
+}
+(laptop-clients-on) {
+	@laptop {
+		header_regexp Origin ^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]{1,5}$
+		path /api/build /api/build/* /api/runner/* /api/emulate /api/health /api/kicad/* /api/parts/* /api/assistant/*
+	}
+	header @laptop {
+		Access-Control-Allow-Origin {header.Origin}
+		Access-Control-Allow-Methods "GET, POST, OPTIONS"
+		Access-Control-Allow-Headers "Content-Type, Accept"
+		Access-Control-Max-Age 600
+		Vary Origin
+	}
+	@preflight {
+		method OPTIONS
+		header_regexp Origin ^http://(127\.0\.0\.1|localhost|\[::1\]):[0-9]{1,5}$
+	}
+	respond @preflight 204
+}
+
+# ---------------------------------------------------------------- la aplicación
+(app) {
+	# La documentación interactiva de las APIs no se publica.
+	respond /api/docs* 404
+	respond /api/openapi.json 404
+	respond /api/runner/docs* 404
+	respond /api/runner/openapi.json 404
+
+	# Runner: compilar (POST /api/build), firmware, salud y el emulador por WebSocket.
+	@runner path /api/build /api/build/* /api/runner/* /api/emulate
+	reverse_proxy @runner runner:8001 {
+		# Una compilación en frío puede tardar minutos.
+		transport http {
+			response_header_timeout 360s
+		}
+	}
+
+	# Asistente: la respuesta llega por SSE; sin buffer y con tiempo para un modelo en CPU.
+	reverse_proxy /api/assistant/chat api:8000 {
+		flush_interval -1
+		transport http {
+			response_header_timeout 360s
+		}
+	}
+
+	# API: revisión de KiCad (sube ZIP de hasta 20 MB) y búsqueda de piezas.
+	@api path /api/*
+	handle @api {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy api:8000 {
+			transport http {
+				response_header_timeout 180s
+			}
+		}
+	}
+
+	# La guía: archivos estáticos. Los de assets/ llevan hash en el nombre: caché de un año.
+	# index.html y el service worker se revisan siempre, así una versión nueva llega al recargar.
+	handle {
+		root * /srv/web
+		@hashed path /assets/* /theory-media/* /workbox-*.js
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@fresh path / /index.html /sw.js /manifest.webmanifest /registerSW.js
+		header @fresh Cache-Control "no-cache"
+		file_server
+	}
+}
+
+{$SITE_ADDRESS} {
+	import tls-{$TLS_MODE:internal}
+	encode zstd gzip
+	log {
+		output stdout
+		format json
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(self), geolocation=(), usb=(self), serial=(self)"
+		# Todo sale del mismo origen. 'wasm-unsafe-eval': compiladores en WebAssembly del navegador;
+		# style 'unsafe-inline': atributos style de React; blob:/data: para imágenes, workers y fuentes.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	# route: el orden escrito manda (el login va antes que cualquier página o API).
+	route {
+		# Only the login may tell the API who someone is (and their groups, for BOARDS_EDITORS):
+		# whatever a browser sends in these headers is dropped first.
+		request_header -X-Auth-Request-User
+		request_header -X-Auth-Request-Email
+		request_header -X-Auth-Request-Groups
+		import laptop-clients-{$LAPTOP_CLIENTS:off}
+		import auth-{$AUTH:none}
+		import app
+	}
+}

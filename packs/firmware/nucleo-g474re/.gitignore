@@ -1,0 +1,3 @@
+.pio/
+# El lab que se compila (make stm32 lo copia del handbook; el runner usa su propia copia).
+src/lab/

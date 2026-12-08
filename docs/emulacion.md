@@ -1,0 +1,151 @@
+# Compilación y emulación real (Etapa 6)
+
+Cada widget de lab que lo admite tiene dos modos, y la etiqueta siempre está visible:
+
+- **Simulado.** La lógica del lab reescrita en TS. Es instantánea, funciona sin servidor y dibuja el interior: el buffer circular, la forma de onda.
+- **Emulado.** El alumno edita el código C/C++ del lab, el **runner** lo compila para el chip real y lo ejecuta en QEMU (ESP32‑S3) o en Renode (STM32G474). La web muestra el monitor serie, los pines que maneja el firmware y los botones de la placa. Es el mismo binario que se grabaría: se puede descargar.
+
+```
+make web           # guía (5180) + API de KiCad (8000) + runner (8001)
+make runner        # solo el runner
+make runner-test   # tests del runner; RUNNER_DOCKER_TESTS=1 compila y emula de verdad
+make stm32 LAB=ST-26   # compila un lab ST-2x del handbook a mano (sin el runner)
+```
+
+Las imágenes que usa se crean con `make images`: `embedded-ia/runner`, `build-worker`, `emulator-qemu-edu` y `emulator-renode`. Si falta alguna, el modo emulado dice cuál.
+
+## Qué se puede compilar y emular hoy
+
+| Placa | Labs | Toolchain | Emulador | Qué se ve |
+|---|---|---|---|---|
+| ESP32‑S3 DevKitC‑1 | Los de `upstream/esp-labs/labs.json` marcados `buildable` (Arduino sobre PlatformIO). **Verificado de punta a punta: `02-led`** | pioarduino (Arduino‑ESP32 3.x) | `qemu-esp32s3-edu` | UART0, GPIO, PWM de LEDC (frecuencia y duty), color del WS2812 por RMT y botón BOOT (GPIO0) |
+| NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 (VCP del ST‑LINK), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
+| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0) y botón en D2 |
+
+Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, SPI, I²C, ADC e I²S no están modelados en QEMU.
+
+### El Uno en el navegador (Etapa 11.2)
+
+El runner solo compila: el `.hex` lo descarga un Web Worker de la página
+(`apps/web/src/features/emulator/avr.worker.ts`) y lo corre en avr8js
+(`packages/sim-core/src/avr`). El worker habla el mismo protocolo JSON que QEMU y Renode por el
+WebSocket (`protocol.ts`), así que el panel del emulador no cambia: `workerSocket()` le da a
+`createWebSocketAdapter` un "socket" que es el worker. Una vez compilado no gasta CPU del
+servidor.
+
+- **Ritmo de tiempo real:** cada 10 ms el worker corre tantos ciclos como tiempo de reloj pasó
+  (16 000 por ms), con un tope de 50 ms por tajada: un equipo ocupado se atrasa en vez de
+  congelarse. Una vez por segundo informa la razón (`speed`), que el panel muestra como "×1.0".
+- **Pines:** se miden como un analizador lógico, en ventanas de 50 ms: un pin que subió dos veces
+  o más es PWM (frecuencia por la mediana de los periodos, duty por el tiempo en alto); si no, su
+  nivel digital.
+- **Periféricos:** `ok` solo lo que probó un firmware real
+  (`packages/sim-core/src/avr/machine.test.ts`, con los `.hex` de los cinco labs en
+  `packages/sim-core/fixtures/uno`): gpio, usart0, timer‑pwm y adc. TWI, SPI, EEPROM y watchdog
+  quedan `missing` hasta tener su lab y su test. Un test comprueba que `board.json` dice
+  exactamente lo mismo.
+
+## Arquitectura
+
+```
+web (EmulatorPanel)                    runner (apps/runner, FastAPI)                 contenedores desechables
+──────────────────                     ─────────────────────────────                 ────────────────────────
+POST /api/build {board,lab,files} ──►  labs.prepare + docker run build-worker  ──►  pio run  (sin red, cuotas)
+                                  ◄──  {ok, diagnostics, log, firmware}             └─ firmware.bin / .elf
+WS /api/emulate  load{url}        ──►  docker run -i emulator-<motor>          ──►  bridge.py ── QEMU / Renode
+  serial / input / reset          ◄─►  JSON por stdin/stdout (+ v, ritmo)      ◄─►  (sin red, raíz de solo lectura)
+```
+
+- **Protocolo.** El de `packages/sim-core/src/protocol.ts`, sin cambios de versión. Para el LED WS2812 se agregó el estado de pin `rgb`. Del lado de la web, el panel es un `SimAdapter` más (`createWebSocketAdapter`).
+- **Puentes** (`packs/emulators/<motor>/bridge.py`). Corren dentro de la imagen del emulador, solo con la biblioteca estándar, y traducen el emulador a ese protocolo:
+  - **QEMU.** UART0 y el chardev `edu` del parche, cada uno por un socket Unix. Los eventos de GPIO, LEDC y RMT, con el tiempo virtual, se convierten en estados de pin según cómo ruteó el firmware cada señal en la matriz GPIO.
+  - **Renode.** USART2 por un socket TCP que solo existe dentro del contenedor. LD2 y TIM3 se leen del log de Renode y B1 se maneja por su monitor.
+- **Runner** (`apps/runner`). Prepara el trabajo, lanza los contenedores y reenvía los mensajes:
+  - Agrega la versión del protocolo y valida lo que entra y sale.
+  - Limita los eventos de pin a uno cada 16 ms por pin y retiene siempre el último. Un blinky sin retardo genera miles por segundo.
+  - Mata el contenedor al cerrarse el WebSocket o a los 15 minutos.
+
+### Aislamiento y cuotas
+
+| | Compilación | Emulación |
+|---|---|---|
+| Red | `--network none` | `--network none` |
+| Privilegios | `--cap-drop ALL`, `no-new-privileges`, UID del usuario | igual, y raíz de solo lectura con `/tmp` en tmpfs (256 MB) |
+| Recursos | 3 GB, 2 CPU, 512 procesos, 300 s | 768 MB (QEMU) / 1 GB (Renode), 1 CPU, 128 procesos, 15 min |
+| Concurrencia | 2 a la vez | 4 sesiones |
+| Lo que manda el alumno | Solo fuentes (`.c .cpp .h .hpp`) con nombres simples: hasta 8 archivos y 256 KB. Nunca `platformio.ini` ni scripts, así que compilar no ejecuta nada suyo | Solo un firmware que compiló este runner (`api/build/<id>/firmware`), de la misma placa |
+
+Las compilaciones comparten `.cache/platformio` (los toolchains) y la caché de objetos de esp-labs, para que una compilación que solo cambia `main.cpp` tarde unos 5 s. Cada firmware se guarda una hora en `.cache/runner/jobs/` y como mucho se guardan 50.
+
+**El runner usa el socket de Docker del host, que equivale a root en el host.** Por eso:
+
+- es un servicio aparte del API (que recibe ZIP), escucha solo en `127.0.0.1` y no acepta nada más que lo descrito arriba;
+- en compose el repo se monta en la misma ruta que en el host (`REPO_HOST`, que exporta el Makefile), porque las rutas que pasa a `docker run -v` las resuelve el daemon del host.
+
+Para un despliegue con alumnos reales (Etapa 8) hay que cambiar esto. Las opciones son Docker sin root, un daemon dedicado en otra máquina o una VM, o un runtime como gVisor, además de autenticación.
+
+## `qemu-esp32s3-edu`
+
+El QEMU de Espressif (`esp-develop-9.2.2-20261109`) ejecuta el binario real de los labs, pero el spike de la Etapa 1 mostró tres limitaciones en el ESP32‑S3:
+
+- LEDC y RMT caen dentro de una región que descarta las escrituras;
+- el GPIO del S3 solo responde el registro de arranque;
+- `rgbLedWrite` (RMT) se queda esperando para siempre.
+
+El parche `packs/emulators/qemu-esp32s3/edu/0001-edu-gpio-ledc-rmt.patch` (GPL‑2.0‑or‑later, como QEMU) agrega tres modelos y un canal de eventos:
+
+| Modelo | Qué hace |
+|---|---|
+| `esp32s3.edu-gpio` | Los 49 pines: OUT/ENABLE con sus alias W1TS/W1TC, IN con los niveles de afuera, la matriz de salida (FUNC_OUT_SEL) e interrupciones por flanco y por nivel |
+| `esp32s3.edu-ledc` | Registros de los 8 canales y 4 timers. Informa duty, resolución, divisor y reloj cuando el firmware los actualiza (PARA_UP / DUTY_START) |
+| `esp32s3.edu-rmt` | Transmisión en los canales 0–3: lee la RAM de símbolos (con wrap y umbral), genera TX_END y THR, y decodifica la trama |
+| chardev `edu` | Escribe una línea JSON por evento con el tiempo virtual (`{"ns":…,"t":"ledc",…}`). Recibe `gpio <pin> <0|1>` para manejar entradas |
+
+`infra/docker/emulator-qemu-edu/Dockerfile` clona el tag fijado, aplica el parche y compila solo `qemu-system-xtensa`. La fuente modificada es el tag más el parche, los dos públicos. QEMU es un proceso aparte y nunca se enlaza con el código MIT.
+
+Para cambiar el parche:
+
+1. Trabaja en `.cache/qemu-src/qemu`, un clon del tag en la rama `edu`.
+2. Regenera el parche con `git add -A && git diff --cached > …/0001-edu-gpio-ledc-rmt.patch`.
+3. Reconstruye la imagen.
+
+## Renode y la HAL de ST (`packs/emulators/renode-stm32g474/stm32g474.repl`)
+
+Renode no trae el G474, así que la plataforma se compone con modelos de familias que tienen el mismo IP. Para que la HAL generada por CubeMX arranque hicieron falta tres cosas:
+
+- **RCC** como periférico Python que guarda lo que se escribe y responde las banderas de «listo» que espera la HAL: HSIRDY, HSERDY y PLLRDY siguen a su ON, y SWS sigue a SW.
+- **PWR y la interfaz de la flash** como memoria.
+- **SysTick** a 170 MHz, para que `HAL_Delay` dure lo que dice.
+
+**TIM2/TIM3/TIM4** son un periférico Python (`pwm_timer.py`) que guarda los registros y escribe en el log la configuración de cada canal. El puente la convierte en PWM sobre el pin del canal (`TIMER_PINS`). No cuenta ni interrumpe. Renode busca el archivo de un periférico Python **solo por ruta absoluta** (no usa `path add`), así que estos tres no están en el `.repl`: el puente los agrega con `LoadPlatformDescriptionFromString` y la ruta de su directorio. El archivo debe ser ASCII (IronPython 2).
+
+Etapa 11.3, con modelos de otras familias del mismo IP:
+
+- **EXTI** del F4 (`STM32F4_EXTI`), con las IRQ agrupadas (EXTI9_5, EXTI15_10) por `CombinedInput`. El SYSCFG no elige puerto: cada puerto va directo a sus líneas. B1 entra a `HAL_GPIO_EXTI_Callback`.
+- **ADC1/2** del L5 (`STM32L5_ADC`, el mismo IP del G4). El voltaje de un canal se fija por el monitor con `sysbus.adc12 SetVoltage <µV> <canal>`, en **microvoltios** (1 650 000 → 0x800 con referencia de 3,3 V: medido con ST‑22). La UI lo maneja con el deslizador de A0 (PA0 = IN1) y A1 (IN2).
+- **I2C1** del F7 (`STM32F7_I2C`) con un **BME280** virtual en 0x76. Su ID es **0x60**; el README de ST‑25 habla de un BME688 (0x61), que Renode no tiene: el lab lee 0x60 y la lección lo dice.
+- **DMA1/2 y DMAMUX** del L5 están en la plataforma, pero el ADC por DMA (ST‑23) no se verificó.
+- Las globales `lab_…` que el lab deja como resultado (`WATCH` en el puente) se leen por el monitor cada 200 ms con su tamaño del ELF (`ReadByte`/`ReadWord`/`ReadDoubleWord`) y se informan como líneas `[watch] nombre = v (0xV)` al cambiar.
+
+El proyecto «tipo CubeMX» (`packs/firmware/nucleo-g474re`) hace lo que generaría CubeMX: PLL a 170 MHz, GPIO, USART2 a 115200 8N1 con su IRQ y TIM3 en PWM a 1 kHz. Después llama a la función del lab, por ejemplo `uart_demo()`. El lab es el `main.c` del handbook sin cambios.
+
+Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
+
+Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores.
+
+## Verificación (2026-12-04)
+
+- **`make runner-test RUNNER_DOCKER_TESTS=1`: 40/40.** Incluye:
+  - ST‑26 compilado devuelve el eco en Renode;
+  - un error de compilación se informa con su línea en `main.c`;
+  - `02-led` compilado corre en QEMU y su PWM pasa a duty 1 con el comando `on`;
+  - la imagen factory que arma el runner es idéntica byte a byte a la de pioarduino.
+- **En Chrome a 1280 y 390 px, con `make web` y sin errores de consola ni scroll horizontal:**
+  - lección 02: el LED de la protoboard sigue el fade del PWM; `off` lleva GPIO4 a 0 % y el WS2812 de GPIO48 aparece;
+  - ST‑26: el banner de la HAL y el eco de lo escrito en el monitor;
+  - ST‑21: PA6 recorre 25/50/75 % a 1 kHz, un paso por segundo.
+
+## Lo que falta de la Etapa 6
+
+- **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
+- **6c.** Los dispositivos SPI/I²C virtuales (ST7789, RC522, BMI270) no están hechos. Los labs que los usan compilan y arrancan, pero sin el dispositivo.

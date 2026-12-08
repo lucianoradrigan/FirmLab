@@ -1,0 +1,16 @@
+net,module_gpio,module_pad,other_device,other_pin,notes
+USB_D-,19,13,J1,A7/B7,Via ESD and optional series resistor
+USB_D+,20,14,J1,A6/B6,Via ESD and optional series resistor
+IMU_CS,10,18,BMI270,12,CSB active low
+IMU_MOSI,11,19,BMI270,14,SDx
+IMU_SCK,12,20,BMI270,13,SCx
+IMU_MISO,13,21,BMI270,1,SDO
+IMU_INT1,14,22,BMI270,4,Data ready
+ENV_SDA,8,12,BME688,3,SDI pull-up
+ENV_SCL,9,17,BME688,4,SCK pull-up
+UART_TX,43,37,Header,RX,3.3V logic
+UART_RX,44,36,Header,TX,3.3V logic
+BOOT0,0,27,Switch,,10k pull-up
+MCU_EN,EN,3,Switch,,10k pull-up and 1uF
+3V3,,2,U1,2,Supply
+GND,,1/40/41,U1,1/40/41,All GND pads

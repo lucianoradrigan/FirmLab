@@ -1,0 +1,509 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/mcu.schema.json",
+  "id": "esp32s3",
+  "name": "ESP32-S3",
+  "vendor": "Espressif",
+  "family": "ESP32",
+  "core": "2 × Xtensa LX7 (FPU, SIMD), Wi-Fi 2.4 GHz and Bluetooth 5 LE",
+  "maxClockMHz": 240,
+  "memory": {
+    "ramKB": 512,
+    "notes": "Flash and PSRAM live outside the chip, in the module (16 MB flash and 8 MB octal PSRAM on the N16R8)."
+  },
+  "package": "QFN56",
+  "pins": [
+    {
+      "name": "GPIO0",
+      "functions": [
+        "RTC_GPIO0",
+        "sar_i2c_scl_0"
+      ],
+      "caution": "Strapping pin: Boot mode: high runs your firmware, low (with GPIO46 low) enters download mode"
+    },
+    {
+      "name": "GPIO1",
+      "functions": [
+        "RTC_GPIO1",
+        "TOUCH1",
+        "ADC1_CH0",
+        "sar_i2c_sda_0"
+      ]
+    },
+    {
+      "name": "GPIO2",
+      "functions": [
+        "RTC_GPIO2",
+        "TOUCH2",
+        "ADC1_CH1",
+        "sar_i2c_scl_1"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "functions": [
+        "RTC_GPIO3",
+        "TOUCH3",
+        "ADC1_CH2",
+        "sar_i2c_sda_1"
+      ],
+      "caution": "Strapping pin: JTAG source, read only when the eFuses ask for it. GPIO3 has no pull resistor at reset"
+    },
+    {
+      "name": "GPIO4",
+      "functions": [
+        "RTC_GPIO4",
+        "TOUCH4",
+        "ADC1_CH3"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "functions": [
+        "RTC_GPIO5",
+        "TOUCH5",
+        "ADC1_CH4"
+      ]
+    },
+    {
+      "name": "GPIO6",
+      "functions": [
+        "RTC_GPIO6",
+        "TOUCH6",
+        "ADC1_CH5"
+      ]
+    },
+    {
+      "name": "GPIO7",
+      "functions": [
+        "RTC_GPIO7",
+        "TOUCH7",
+        "ADC1_CH6"
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "functions": [
+        "RTC_GPIO8",
+        "TOUCH8",
+        "ADC1_CH7",
+        "SUBSPICS1"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "functions": [
+        "RTC_GPIO9",
+        "TOUCH9",
+        "ADC1_CH8",
+        "SUBSPIHD",
+        "FSPIHD"
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "functions": [
+        "RTC_GPIO10",
+        "TOUCH10",
+        "ADC1_CH9",
+        "FSPIIO4",
+        "SUBSPICS0",
+        "FSPICS0"
+      ]
+    },
+    {
+      "name": "GPIO11",
+      "functions": [
+        "RTC_GPIO11",
+        "TOUCH11",
+        "ADC2_CH0",
+        "FSPIIO5",
+        "SUBSPID",
+        "FSPID"
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "functions": [
+        "RTC_GPIO12",
+        "TOUCH12",
+        "ADC2_CH1",
+        "FSPIIO6",
+        "SUBSPICLK",
+        "FSPICLK"
+      ]
+    },
+    {
+      "name": "GPIO13",
+      "functions": [
+        "RTC_GPIO13",
+        "TOUCH13",
+        "ADC2_CH2",
+        "FSPIIO7",
+        "SUBSPIQ",
+        "FSPIQ"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "functions": [
+        "RTC_GPIO14",
+        "TOUCH14",
+        "ADC2_CH3",
+        "FSPIDQS",
+        "SUBSPIWP",
+        "FSPIWP"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "functions": [
+        "RTC_GPIO15",
+        "ADC2_CH4",
+        "XTAL_32K_P",
+        "U0RTS"
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "functions": [
+        "RTC_GPIO16",
+        "ADC2_CH5",
+        "XTAL_32K_N",
+        "U0CTS"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "functions": [
+        "RTC_GPIO17",
+        "ADC2_CH6",
+        "U1TXD"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "functions": [
+        "RTC_GPIO18",
+        "ADC2_CH7",
+        "U1RXD",
+        "CLK_OUT3"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "functions": [
+        "RTC_GPIO19",
+        "ADC2_CH8",
+        "USB_D-",
+        "U1RTS",
+        "CLK_OUT2"
+      ],
+      "caution": "GPIO19 and 20 are the USB wires"
+    },
+    {
+      "name": "GPIO20",
+      "functions": [
+        "RTC_GPIO20",
+        "ADC2_CH9",
+        "USB_D+",
+        "U1CTS",
+        "CLK_OUT1"
+      ],
+      "caution": "GPIO19 and 20 are the USB wires"
+    },
+    {
+      "name": "GPIO21",
+      "functions": [
+        "RTC_GPIO21"
+      ]
+    },
+    {
+      "name": "GPIO26",
+      "functions": [
+        "SPICS1"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO27",
+      "functions": [
+        "SPIHD"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO28",
+      "functions": [
+        "SPIWP"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO29",
+      "functions": [
+        "SPICS0"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO30",
+      "functions": [
+        "SPICLK"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO31",
+      "functions": [
+        "SPIQ"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO32",
+      "functions": [
+        "SPID"
+      ],
+      "caution": "GPIO26-32 belong to the flash"
+    },
+    {
+      "name": "GPIO33",
+      "functions": [
+        "FSPIHD",
+        "SUBSPIHD",
+        "SPIIO4"
+      ]
+    },
+    {
+      "name": "GPIO34",
+      "functions": [
+        "FSPICS0",
+        "SUBSPICS0",
+        "SPIIO5"
+      ]
+    },
+    {
+      "name": "GPIO35",
+      "functions": [
+        "FSPID",
+        "SUBSPID",
+        "SPIIO6"
+      ],
+      "caution": "GPIO35-37 are taken on octal-PSRAM modules"
+    },
+    {
+      "name": "GPIO36",
+      "functions": [
+        "FSPICLK",
+        "SUBSPICLK",
+        "SPIIO7"
+      ],
+      "caution": "GPIO35-37 are taken on octal-PSRAM modules"
+    },
+    {
+      "name": "GPIO37",
+      "functions": [
+        "FSPIQ",
+        "SUBSPIQ",
+        "SPIDQS"
+      ],
+      "caution": "GPIO35-37 are taken on octal-PSRAM modules"
+    },
+    {
+      "name": "GPIO38",
+      "functions": [
+        "FSPIWP",
+        "SUBSPIWP"
+      ],
+      "caution": "The RGB LED is on GPIO38 or GPIO48"
+    },
+    {
+      "name": "GPIO39",
+      "functions": [
+        "MTCK",
+        "CLK_OUT3",
+        "SUBSPICS1"
+      ],
+      "caution": "GPIO39-42 can be JTAG"
+    },
+    {
+      "name": "GPIO40",
+      "functions": [
+        "MTDO",
+        "CLK_OUT2"
+      ],
+      "caution": "GPIO39-42 can be JTAG"
+    },
+    {
+      "name": "GPIO41",
+      "functions": [
+        "MTDI",
+        "CLK_OUT1"
+      ],
+      "caution": "GPIO39-42 can be JTAG"
+    },
+    {
+      "name": "GPIO42",
+      "functions": [
+        "MTMS"
+      ],
+      "caution": "GPIO39-42 can be JTAG"
+    },
+    {
+      "name": "GPIO43",
+      "functions": [
+        "U0TXD",
+        "CLK_OUT1"
+      ],
+      "caution": "GPIO43 and 44 carry the boot log"
+    },
+    {
+      "name": "GPIO44",
+      "functions": [
+        "U0RXD",
+        "CLK_OUT2"
+      ],
+      "caution": "GPIO43 and 44 carry the boot log"
+    },
+    {
+      "name": "GPIO45",
+      "functions": [],
+      "caution": "Strapping pin: Flash voltage (VDD_SPI): low gives 3.3 V, high gives 1.8 V"
+    },
+    {
+      "name": "GPIO46",
+      "functions": [],
+      "caution": "Strapping pin: Boot mode (with GPIO0) and the ROM boot messages"
+    },
+    {
+      "name": "GPIO47",
+      "functions": [
+        "SPICLK_P_DIFF",
+        "SUBSPICLK_P_DIFF"
+      ],
+      "caution": "GPIO47 and 48 run at 1.8 V on R16V modules"
+    },
+    {
+      "name": "GPIO48",
+      "functions": [
+        "SPICLK_N_DIFF",
+        "SUBSPICLK_N_DIFF"
+      ],
+      "caution": "GPIO47 and 48 run at 1.8 V on R16V modules. The RGB LED is on GPIO38 or GPIO48"
+    }
+  ],
+  "functionsComplete": false,
+  "peripherals": [
+    {
+      "instance": "UART0",
+      "kind": "uart"
+    },
+    {
+      "instance": "UART1",
+      "kind": "uart"
+    },
+    {
+      "instance": "UART2",
+      "kind": "uart"
+    },
+    {
+      "instance": "SPI2",
+      "kind": "spi"
+    },
+    {
+      "instance": "SPI3",
+      "kind": "spi"
+    },
+    {
+      "instance": "I2C0",
+      "kind": "i2c"
+    },
+    {
+      "instance": "I2C1",
+      "kind": "i2c"
+    },
+    {
+      "instance": "I2S0",
+      "kind": "i2s"
+    },
+    {
+      "instance": "I2S1",
+      "kind": "i2s"
+    },
+    {
+      "instance": "LEDC",
+      "kind": "pwm"
+    },
+    {
+      "instance": "MCPWM0",
+      "kind": "pwm"
+    },
+    {
+      "instance": "MCPWM1",
+      "kind": "pwm"
+    },
+    {
+      "instance": "RMT",
+      "kind": "rmt"
+    },
+    {
+      "instance": "PCNT",
+      "kind": "counter"
+    },
+    {
+      "instance": "ADC1",
+      "kind": "adc"
+    },
+    {
+      "instance": "ADC2",
+      "kind": "adc"
+    },
+    {
+      "instance": "TWAI",
+      "kind": "can"
+    },
+    {
+      "instance": "USB_OTG",
+      "kind": "usb"
+    },
+    {
+      "instance": "USB_SERIAL_JTAG",
+      "kind": "usb"
+    },
+    {
+      "instance": "WIFI",
+      "kind": "radio"
+    },
+    {
+      "instance": "BLE",
+      "kind": "radio"
+    }
+  ],
+  "emulator": {
+    "engine": "qemu-esp32s3",
+    "notes": "Espressif's QEMU with the course patch (packs/emulators/qemu-esp32s3): UART, GPIO, LEDC and RMT observable."
+  },
+  "documents": [
+    {
+      "title": "ESP32-S3 Series Datasheet",
+      "url": "https://espressif.com/documentation/esp32-s3_datasheet_en.pdf",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "C"
+      ]
+    },
+    {
+      "title": "ESP32-S3 Technical Reference Manual",
+      "url": "https://espressif.com/documentation/esp32-s3_technical_reference_manual_en.pdf",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "T",
+        "X"
+      ]
+    }
+  ],
+  "toolchains": [
+    "pio-arduino",
+    "esp-idf"
+  ]
+}

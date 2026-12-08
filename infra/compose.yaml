@@ -1,0 +1,255 @@
+# Embedded IA: un solo compose, servicios por perfil. Uso habitual vía `make` (ver Makefile).
+#   docker compose -f infra/compose.yaml --profile web up          -> http://localhost:5180
+#   docker compose -f infra/compose.yaml run --rm build-worker pio run -d labs/02-led
+# El repo se monta en /repo; todo lo descargado vive en .cache/ (gitignored) para trabajar sin red.
+name: embedded-ia
+
+x-user: &user "${UID:-1000}:${GID:-1000}"
+# Registros de Docker con tope (un servidor corre meses): 5 archivos de 10 MB por servicio.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+services:
+  web:
+    profiles: [web]
+    build: { context: docker, dockerfile: web.Dockerfile }
+    image: embedded-ia/web:dev
+    user: *user
+    environment:
+      HOME: /tmp
+      FIRMWARE_REQUIRED: "1"
+      # Sin TTY, pnpm espera para siempre una confirmación si decide reinstalar antes de `pnpm run`;
+      # con CI=true no pregunta (y Vitest no entra en modo watch).
+      CI: "true"
+      # El servidor de desarrollo reenvía /api al servicio api, y compilar/emular al runner.
+      API_URL: http://api:8000
+      RUNNER_URL: http://runner:8001
+    working_dir: /repo
+    volumes: ["..:/repo"]
+    ports: ["127.0.0.1:5180:5180"]
+    command:
+      - bash
+      - -c
+      - pnpm install --frozen-lockfile --offline || pnpm install --frozen-lockfile; exec pnpm --filter web dev
+
+  build-worker:
+    profiles: [build-worker]
+    build: { context: docker, dockerfile: build-worker.Dockerfile }
+    image: embedded-ia/build-worker:dev
+    user: *user
+    volumes: ["..:/repo"]
+    working_dir: /repo/upstream/esp-labs
+    command: ["pio", "--version"]
+
+  # API: revisión ERC/DRC con kicad-cli y búsqueda guiada de componentes (KiCad 10 + FastAPI).
+  api:
+    profiles: [api, web, deploy]
+    restart: ${RESTART:-no}
+    logging: *logging
+    build: { context: ../apps/api, dockerfile: ../../infra/docker/kicad-worker.Dockerfile }
+    image: embedded-ia/kicad-worker:dev
+    user: *user
+    environment:
+      HOME: /tmp
+      EMBEDDED_IA_REPO: /repo
+      OLLAMA_URL: http://ollama:11434
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-qwen3.5:9b}
+      ASSISTANT_EMBED_MODEL: ${ASSISTANT_EMBED_MODEL:-qwen3-embedding:0.6b}
+      ASSISTANT_SLOTS: ${ASSISTANT_SLOTS:-1}
+      ASSISTANT_QUEUE: ${ASSISTANT_QUEUE:-4}
+      # Boards added through the web (.cache/boards): open in development, see .env.deploy.example.
+      BOARDS_EDITORS: ${BOARDS_EDITORS:-open}
+    working_dir: /repo/apps/api
+    volumes: ["..:/repo"]
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    # llm: la red interna donde está Ollama (sin salida a Internet).
+    networks: [default, llm]
+    command: ["uvicorn", "embedded_ia_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  # Asistente (Etapa 7): Ollama con sus modelos en .cache/ollama. Apagado salvo `make web-ai` o
+  # `make assistant`. Vive solo en la red interna `llm`: el modelo no puede salir a Internet.
+  # Bajar los modelos es un paso aparte y explícito (`make assistant-models`, servicio ollama-pull).
+  ollama:
+    profiles: [ollama]
+    restart: ${RESTART:-no}
+    logging: *logging
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.13}
+    user: *user
+    environment:
+      HOME: /tmp
+      OLLAMA_MODELS: /models
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-1}
+    volumes: ["../.cache/ollama:/models"]
+    networks: [llm]
+
+  ollama-pull:
+    profiles: [ollama-pull]
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.13}
+    user: *user
+    environment:
+      HOME: /tmp
+      OLLAMA_MODELS: /models
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-qwen3.5:9b}
+      ASSISTANT_EMBED_MODEL: ${ASSISTANT_EMBED_MODEL:-qwen3-embedding:0.6b}
+    volumes: ["../.cache/ollama:/models"]
+    entrypoint: ["sh", "-c"]
+    command:
+      - ollama serve >/tmp/serve.log 2>&1 & sleep 3; ollama pull "$$ASSISTANT_EMBED_MODEL" && ollama pull "$$ASSISTANT_MODEL" && ollama list
+
+  # La evaluación de 30 preguntas (make assistant-eval): la misma imagen del API, pero solo en la
+  # red interna, así se comprueba que el asistente responde sin Internet.
+  assistant-eval:
+    profiles: [assistant-eval]
+    image: embedded-ia/kicad-worker:dev
+    user: *user
+    environment:
+      HOME: /tmp
+      EMBEDDED_IA_REPO: /repo
+      PYTHONPATH: /repo/apps/api
+      OLLAMA_URL: http://ollama:11434
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-qwen3.5:9b}
+      ASSISTANT_EMBED_MODEL: ${ASSISTANT_EMBED_MODEL:-qwen3-embedding:0.6b}
+      ASSISTANT_SLOTS: ${ASSISTANT_SLOTS:-1}
+      ASSISTANT_QUEUE: ${ASSISTANT_QUEUE:-4}
+      # Boards added through the web (.cache/boards): open in development, see .env.deploy.example.
+      BOARDS_EDITORS: ${BOARDS_EDITORS:-open}
+    working_dir: /repo/apps/api
+    volumes: ["..:/repo"]
+    networks: [llm]
+    depends_on: [ollama]
+    command: ["python3", "-m", "embedded_ia_api.assistant.evaluate"]
+
+  # Runner: compila el código del alumno y lo emula (QEMU/Renode), cada trabajo en un contenedor
+  # hermano desechable, sin red y con cuotas. Es el único servicio con el socket de Docker: por eso
+  # va aparte del API (que recibe ZIPs) y escucha solo en 127.0.0.1 (docs/emulacion.md).
+  # El repo se monta en la MISMA ruta que en el host (REPO_HOST, lo exporta el Makefile): las rutas
+  # que el runner pasa a `docker run -v` las resuelve el daemon del host.
+  runner:
+    profiles: [runner, web, deploy]
+    restart: ${RESTART:-no}
+    logging: *logging
+    build: { context: ../apps/runner, dockerfile: ../../infra/docker/runner.Dockerfile }
+    image: embedded-ia/runner:dev
+    user: *user
+    group_add: ["${DOCKER_GID:-0}"]
+    environment:
+      HOME: /tmp
+      EMBEDDED_IA_REPO: ${REPO_HOST:-/repo}
+      RUNNER_UID: ${UID:-1000}
+      RUNNER_GID: ${GID:-1000}
+      RUNNER_BUILD_SLOTS: ${RUNNER_BUILD_SLOTS:-2}
+      RUNNER_BUILD_QUEUE: ${RUNNER_BUILD_QUEUE:-12}
+      RUNNER_EMULATOR_SLOTS: ${RUNNER_EMULATOR_SLOTS:-4}
+      RUNNER_BUILD_CPUS: ${RUNNER_BUILD_CPUS:-2}
+      RUNNER_EMULATOR_CPUS: ${RUNNER_EMULATOR_CPUS:-1}
+    working_dir: ${REPO_HOST:-/repo}/apps/runner
+    volumes:
+      - ..:${REPO_HOST:-/repo}
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports: ["127.0.0.1:${RUNNER_PORT:-8001}:8001"]
+    command: ["uvicorn", "embedded_ia_runner.main:app", "--host", "0.0.0.0", "--port", "8001"]
+
+  # ---------------------------------------------------------------- despliegue (Etapa 8)
+  # make deploy-up: Caddy sirve apps/web/dist y reparte /api entre api y runner, con TLS y, si se
+  # pide, login institucional (oauth2-proxy). Configuración en .env.deploy (docs/despliegue.md).
+  proxy:
+    profiles: [deploy]
+    image: caddy:2.11.9
+    restart: ${RESTART:-no}
+    logging: *logging
+    user: *user
+    # Puertos bajos sin root dentro del contenedor.
+    sysctls: { net.ipv4.ip_unprivileged_port_start: 0 }
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-https://localhost}
+      TLS_MODE: ${TLS_MODE:-internal}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      TLS_CERT_FILE: ${TLS_CERT_FILE:-cert.pem}
+      TLS_KEY_FILE: ${TLS_KEY_FILE:-key.pem}
+      AUTH: ${AUTH:-none}
+      LAPTOP_CLIENTS: ${LAPTOP_CLIENTS:-off}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
+      HTTP_PORT: ${HTTP_PORT:-80}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:${HTTP_PORT:-80}"
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+      - "${BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:${HTTPS_PORT:-443}/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../apps/web/dist:/srv/web:ro
+      - ./deploy/certs:/certs:ro
+      # Certificados y la CA interna: lo único del proxy que se respalda.
+      - ../.cache/deploy/caddy-data:/data
+      - ../.cache/deploy/caddy-config:/config
+    depends_on: [api, runner]
+
+  # Login institucional (AUTH=oidc): un proveedor OpenID Connect de la universidad. Necesita salida
+  # a Internet para hablar con él; no ve ningún otro servicio.
+  oauth2-proxy:
+    profiles: [auth]
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: ${RESTART:-no}
+    logging: *logging
+    environment:
+      OAUTH2_PROXY_PROVIDER: ${OIDC_PROVIDER:-oidc}
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: ${OIDC_DISPLAY_NAME:-Cuenta institucional}
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OAUTH2_PROXY_SCOPE: ${OIDC_SCOPE:-openid email profile}
+      # The claim with the user's groups (BOARDS_EDITORS); X-Auth-Request-Groups carries them.
+      OAUTH2_PROXY_OIDC_GROUPS_CLAIM: ${OIDC_GROUPS_CLAIM:-groups}
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${AUTH_EMAIL_DOMAINS:-*}
+      OAUTH2_PROXY_REDIRECT_URL: ${PUBLIC_URL:-https://localhost}/oauth2/callback
+      OAUTH2_PROXY_WHITELIST_DOMAINS: ${AUTH_REDIRECT_DOMAINS:-localhost}
+      OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-}
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_EXPIRE: ${AUTH_SESSION:-168h}
+      OAUTH2_PROXY_COOKIE_NAME: _embedded_ia
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_UPSTREAMS: static://202
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      # Solo para el proveedor de prueba (make deploy-test-auth): sin descubrimiento OIDC.
+      OAUTH2_PROXY_SKIP_OIDC_DISCOVERY: ${OIDC_SKIP_DISCOVERY:-false}
+      OAUTH2_PROXY_LOGIN_URL: ${OIDC_LOGIN_URL:-}
+      OAUTH2_PROXY_REDEEM_URL: ${OIDC_REDEEM_URL:-}
+      OAUTH2_PROXY_OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
+
+  # Proveedor OIDC falso, SOLO para probar el login sin la universidad (make deploy-test-auth).
+  mock-oidc:
+    profiles: [auth-test]
+    image: ghcr.io/navikt/mock-oauth2-server:7.0.2
+    environment:
+      SERVER_PORT: "8080"
+      JSON_CONFIG_PATH: /config.json
+    volumes: ["./deploy/test/mock-oidc.json:/config.json:ro"]
+    ports: ["127.0.0.1:9090:8080"]
+
+  emulator-qemu:
+    profiles: [emulator]
+    build: { context: docker/emulator-qemu }
+    image: embedded-ia/emulator-qemu:dev
+    user: *user
+    network_mode: none
+    volumes: ["..:/repo"]
+    working_dir: /repo
+
+  emulator-renode:
+    profiles: [emulator]
+    build: { context: docker/emulator-renode }
+    image: embedded-ia/emulator-renode:dev
+    user: *user
+    network_mode: none
+    volumes: ["../packs/emulators/renode-stm32g474:/work"]
+    working_dir: /work
+
+networks:
+  # internal: sin ruta hacia afuera. Ollama y la evaluación del asistente viven aquí.
+  llm:
+    internal: true

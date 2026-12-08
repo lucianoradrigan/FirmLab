@@ -1,0 +1,11 @@
+PCB Design Engineering Handbook v7 — QA build record
+Date: 2026-11-12
+Project entry point: main.tex
+LaTeX engine: pdfLaTeX (latexmk -pdf -interaction=nonstopmode -halt-on-error)
+Document: 120 pages, 11pt body text, A4.
+Build status: SUCCESS; no fatal LaTeX errors; no unresolved \ref or multiply defined \label errors; no overfull boxes in final build.
+Editorial warnings: package caption may emit benign notes for non-floating \captionof figures; low-priority underfull boxes in dense tables may remain. No known hyperref Unicode bookmark warnings after title fixes.
+Structure: all 16 original chapters + 7 appendices retained; native editable lab text precedes preserved eight-page screenshot annex.
+Assets: original PCB figures + attributed sourced thermal figures + calculated teaching figures.
+Validation limits: source compilation, visual rendering of selected pages, and math sanity checks are not electrical/thermal prototype validation.
+See PLAN_MEJORAS_V7.md for detailed scope, design assumptions, and remaining dependencies.

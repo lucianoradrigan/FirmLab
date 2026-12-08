@@ -1,0 +1,223 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/mcu.schema.json",
+  "id": "rp3a0",
+  "name": "RP3A0 (BCM2710A1 + 512 MB)",
+  "vendor": "Raspberry Pi Ltd / Broadcom",
+  "family": "Raspberry Pi",
+  "core": "Quad-core Arm Cortex-A53 (64-bit) · Linux",
+  "maxClockMHz": 1000,
+  "memory": {
+    "ramKB": 524288,
+    "notes": "512 MB LPDDR2 inside the package; storage on microSD."
+  },
+  "package": "System-in-package",
+  "pins": [
+    {
+      "name": "GPIO0",
+      "functions": [
+        "ID_SD (HAT EEPROM)"
+      ],
+      "caution": "Reserved for HAT identification (pins 27/28): do not use for lab wiring."
+    },
+    {
+      "name": "GPIO1",
+      "functions": [
+        "ID_SC (HAT EEPROM)"
+      ],
+      "caution": "Reserved for HAT identification (pins 27/28): do not use for lab wiring."
+    },
+    {
+      "name": "GPIO2",
+      "functions": [
+        "I2C1 SDA (lab: RPI-23)"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "functions": [
+        "I2C1 SCL (lab: RPI-23)"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO5",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO6",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO7",
+      "functions": [
+        "SPI0 CE1"
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "functions": [
+        "SPI0 CE0 (lab: RPI-22)"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "functions": [
+        "SPI0 MISO (lab: RPI-22)"
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "functions": [
+        "SPI0 MOSI (lab: RPI-22)"
+      ]
+    },
+    {
+      "name": "GPIO11",
+      "functions": [
+        "SPI0 SCLK (lab: RPI-22)"
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "functions": [
+        "PWM candidate"
+      ]
+    },
+    {
+      "name": "GPIO13",
+      "functions": [
+        "PWM candidate"
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "functions": [
+        "UART TX (header UART)"
+      ],
+      "caution": "3.3 V TTL, not RS-232. On the Pi 5 the debug UART is a separate connector."
+    },
+    {
+      "name": "GPIO15",
+      "functions": [
+        "UART RX (header UART)"
+      ],
+      "caution": "3.3 V TTL, not RS-232. On the Pi 5 the debug UART is a separate connector."
+    },
+    {
+      "name": "GPIO16",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "functions": [
+        "digital I/O (lab: RPI-21 LED)"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "functions": [
+        "PWM candidate"
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "functions": [
+        "PWM candidate"
+      ]
+    },
+    {
+      "name": "GPIO20",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO22",
+      "functions": [
+        "digital I/O (alternative LED)"
+      ]
+    },
+    {
+      "name": "GPIO23",
+      "functions": [
+        "digital I/O (software I2C SDA)"
+      ]
+    },
+    {
+      "name": "GPIO24",
+      "functions": [
+        "digital I/O (software I2C SCL)"
+      ]
+    },
+    {
+      "name": "GPIO25",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO26",
+      "functions": [
+        "digital I/O"
+      ]
+    },
+    {
+      "name": "GPIO27",
+      "functions": [
+        "digital I/O (button)"
+      ]
+    }
+  ],
+  "functionsComplete": false,
+  "peripherals": [
+    {
+      "instance": "I2C1",
+      "kind": "i2c"
+    },
+    {
+      "instance": "SPI0",
+      "kind": "spi"
+    },
+    {
+      "instance": "UART0",
+      "kind": "uart"
+    },
+    {
+      "instance": "PWM",
+      "kind": "timer"
+    }
+  ],
+  "documents": [
+    {
+      "title": "Raspberry Pi Zero 2 W product brief",
+      "url": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-product-brief.pdf",
+      "license": "© Raspberry Pi Ltd. Solo enlace."
+    },
+    {
+      "title": "Raspberry Pi documentation: GPIO and the 40-pin header",
+      "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#gpio",
+      "license": "© Raspberry Pi Ltd, CC BY-SA 4.0. Solo enlace."
+    }
+  ],
+  "toolchains": [
+    "python3",
+    "raspberry-pi-os"
+  ]
+}

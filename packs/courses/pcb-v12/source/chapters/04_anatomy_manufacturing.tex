@@ -1,0 +1,87 @@
+\chapter{PCB Anatomy, Materials, and Manufacturing}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Identify the physical layers and common hole types in a PCB, explain the purpose of solder mask and surface finish, and follow the main steps from copper-clad laminate to tested bare board and assembled PCBA.
+\end{learningoutcomes}
+
+\section{A PCB is a manufactured laminate}
+The board is a stack of copper conductors and dielectric material. The arrangement of those layers determines routing space, reference-plane proximity, impedance possibilities, and part of the thermal behavior before any trace is drawn.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \y/\c/\lab in {0/HBteal!55/Solder mask + silkscreen,5/HBnavy/Copper L1 - signals,8/HBlightblue/Prepreg dielectric,16/HBgreen!75/Copper L2 - ground,19/HBlightgray/Core FR-4,31/HBpurple!75/Copper L3 - power,34/HBlightblue/Prepreg dielectric,42/HBnavy/Copper L4 - signals,45/HBteal!55/Solder mask + silkscreen}{
+  \fill[\c] (0,\y) rectangle (105,\y+3.5);
+  \node[anchor=west,font=\small] at (110,\y+1.75) {\lab};
+}
+\draw[HBgray!50] (0,0) rectangle (105,48.5);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{Original four-layer stackup illustration. Exact dielectric thickness and copper weight are manufacturing parameters, not decorative labels.}
+
+\begin{infobox}{Layer count is not a quality metric}
+More layers can improve routing density, reference continuity, and power distribution, but only when each layer has a defined electrical purpose. Additional layers also increase cost, fabrication complexity, and the number of interfaces that must be verified. Choose the stackup from requirements, not from a belief that more layers are automatically better.
+\end{infobox}
+
+\section{Single-, double-, and multilayer boards}
+A single-layer board offers one copper routing layer and is suitable for very simple circuits. A two-layer board allows top and bottom routing, but good reference continuity still requires deliberate ground geometry. Multilayer boards add internal planes and routing layers, which can improve return-path control and density when the stackup is planned intentionally.
+
+\handbookfigure[0.69\textwidth]{assets/fig4_2_layers.png}{Realistic examples of single-layer, two-layer, and multilayer PCB structures.}
+
+\section{Holes are not all the same}
+\handbookfigure[0.54\textwidth]{assets/fig4_3_holes.png}{Common PCB holes and openings, including PTH, NPTH, vias, slots, castellations, and cutouts.}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.17\textwidth} X X}
+\toprule
+Feature & Purpose & Design note\\
+\midrule
+PTH & component lead or electrical hole & plated barrel connects copper layers\\
+NPTH & mechanical mounting/alignment & no conductive barrel\\
+Via & layer-to-layer electrical interconnect & through, blind, or buried\\
+Slot & connector tab or mechanical feature & can be plated or non-plated\\
+Castellation & edge connection for modules & plated half-hole intersected by board edge\\
+Cutout & mechanical opening or clearance & routed opening in board material\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm]
+\tikzset{feat/.style={font=\scriptsize\bfseries,align=center}}
+\foreach \x/\label in {0/PTH,32/NPTH,64/Via,96/Slot,128/Castellation}{
+  \node[feat] at (\x+12,22) {\label};
+  \fill[HBlightgray] (\x,0) rectangle (\x+24,17);
+  \draw[HBnavy,line width=1pt] (\x,0) rectangle (\x+24,17);
+}
+\draw[HBnavy,fill=white,line width=1.2pt] (12,0) -- (12,17);
+\draw[HBgray!70,line width=3pt] (44,0) -- (44,17);
+\draw[HBnavy,fill=white,line width=.7pt] (76,1) -- (76,16);
+\draw[HBnavy,line width=1.5pt,rounded corners=2pt] (100,8) -- (116,8);
+\draw[HBnavy,line width=1pt] (140,0) -- (140,17);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{Simplified cross-sections: similar-looking drilled or routed features serve different electrical and mechanical purposes.}
+
+\section{Surface finish and assembly}
+HASL is economical but less planar; ENIG is flatter and commonly chosen for fine-pitch work. Other finishes trade cost, storage life, process compatibility, and reliability. The correct choice depends on the assembly process rather than appearance.
+
+\section{From laminate to bare board}
+\handbookfigure[0.78\textwidth]{assets/fig4_5_fabrication.png}{Simplified bare-board fabrication sequence from imaging and etching through drilling, plating, solder mask, finishing, inspection, and electrical test.}
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{infobox}{Assembly is a second manufacturing process}
+For SMT assembly, solder paste is printed through a stencil, components are placed, the board is reflowed, and inspection may include AOI and X-ray. BOM and position data are therefore as important to assembly as Gerbers are to bare-board fabrication.
+\end{infobox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{engineeringrule}
+A manufacturable design uses the fabricator's real capabilities: minimum track/space, drill sizes, annular ring, board thickness, stackup, solder-mask rules, and any special process limits. Generic online rules are only starting points.
+\end{engineeringrule}
+\end{minipage}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/04_manufacturing_stackup_detail}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/04_stackup_construction}

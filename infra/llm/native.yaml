@@ -1,0 +1,20 @@
+# LLM_BACKEND=native (Etapa 11.10): the model server runs on the host, outside Docker: macOS on
+# Apple Silicon (Metal is not reachable from Docker), Windows with AMD/Intel GPUs, or anyone who
+# prefers a native install. Ollama (ASSISTANT_LLM_API=ollama) or any OpenAI-compatible server
+# (llama.cpp's llama-server, LM Studio: ASSISTANT_LLM_API=openai). The project's ollama container
+# does not start. This never changes a host's own Ollama: it is only an address to connect to.
+services:
+  api:
+    environment:
+      LLM_BACKEND: native
+      ASSISTANT_LLM_URL: ${ASSISTANT_LLM_URL:-http://host.docker.internal:11434}
+      ASSISTANT_LLM_API: ${ASSISTANT_LLM_API:-ollama}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  assistant-eval:
+    environment:
+      LLM_BACKEND: native
+      ASSISTANT_LLM_URL: ${ASSISTANT_LLM_URL:-http://host.docker.internal:11434}
+      ASSISTANT_LLM_API: ${ASSISTANT_LLM_API:-ollama}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # The eval runs on the internal network only; the host is reached through the default one.
+    networks: [default, llm]

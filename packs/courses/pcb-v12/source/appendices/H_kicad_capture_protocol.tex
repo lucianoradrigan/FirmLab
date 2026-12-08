@@ -1,0 +1,249 @@
+\chapter[KiCad Guided Tutorial: Capture and Validation Protocol]{KiCad Guided Tutorial:\\Capture and Validation Protocol}
+\label{app:kicad-tutorial-capture}
+\chapterlevel{\levelcore\quad\levelintermediate}
+\begin{learningoutcomes}
+Create a native KiCad project, enter a schematic, audit footprints, transfer the design to the PCB editor, configure a four-layer board, place and route components, test ERC/DRC, and release a reproducible fabrication package. Record an engineering justification and real CAD evidence at each milestone.
+\end{learningoutcomes}
+\section{How to use this guided laboratory}
+Use Chapter~\ref{ch:esp32-worked} as the electrical specification for the ESP32-S3-WROOM-1 node with BMI270 (SPI), BME688 (I2C), USB-C and a 3.3-V buck converter. Start with revision A (USB power only). The optional battery, RS-485 and analog modules are independent extensions, not prerequisites for a working base node. The earlier Guided Lab A illustrates a simpler two-layer LDO-based board. The cropped visual references below come from that lab and are \textbf{instructional UI reconstructions, not live KiCad screenshots of the four-layer board}. Use them to locate workflow elements, not to copy electrical connections or claim a passed check. The thirty conditional screenshot slots elsewhere in the handbook remain reserved for genuine captures.
+
+\begin{tabularx}{\textwidth}{p{.15\textwidth}X p{.23\textwidth}}
+\toprule Gate & Work product & Completion evidence\\\midrule
+G0 & Project and libraries & Reopen on another PC\\
+G1 & Schematic and footprint mapping & ERC + pad audit\\
+G2 & Stackup, placement, rule set & Board setup + ratsnest\\
+G3 & Critical routes and copper zones & Net and return review\\
+G4 & Verification and mechanical review & DRC + fault injection\\
+G5 & Manufacturing release & Independent Gerber check\\
+G6 & Physical verification & Measured bring-up log\\\bottomrule
+\end{tabularx}
+\textbf{Laboratory convention.} Each numbered action refers to the active editor named in the stage. Hotkeys refer to default English KiCad 10 mappings; inspect Preferences or the menus if a key differs. Keep copies at each gate. Values in the worked project are candidates to be checked against datasheets and the chosen fabricator, not universal constraints.
+\begin{checkdesign}
+Do not advance to the next gate until the current deliverable can be inspected. If a required component, rule or board file is missing, record the blocker. Do not substitute a mock screenshot for evidence.
+\end{checkdesign}
+
+\clearpage
+\section{Step 01: Create a project and set up libraries}
+\begin{enumerate}
+\item Open KiCad Manager; select \textbf{File $\rightarrow$ New Project}. Create a folder named \texttt{esp32\_sensor\_node}; do not create unrelated schematic and PCB files separately.
+\item Double-click the schematic file in the project tree. If prompted, initialize the standard symbol library table. Repeat for the footprint library table when opening PCB Editor.
+\item Record the KiCad version (Help $\rightarrow$ About), language, operating system and project revision. Create a project-local \texttt{lib} directory. For custom parts, use Preferences $\rightarrow$ Manage Symbol Libraries / Manage Footprint Libraries and the project-specific tab; use paths relative to \texttt{\$\{KIPRJMOD\}}.
+\item Copy the pin-map and preliminary BOM from \texttt{examples/esp32\_worked/}. Audit exact orderable parts, pinout diagrams, land patterns and datasheet revisions before drawing.
+\item Save, close and reopen the project. Verify custom libraries load without an absolute path. Archive this state as G0.
+\end{enumerate}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/manager.png}{Visual reference (reconstructed interface from Guided Lab A): project tree at left and editor launch controls at right. Create a new project, then open its schematic.}
+\KiCadEvidence{Save a real project-manager screenshot showing the three native files. Capture library tables for \texttt{custom\_library\_tables.png} only after adding actual project-specific libraries.}
+
+\clearpage
+\section{Step 02: Enter symbols and connect the schematic}
+\begin{enumerate}
+\item In Schematic Editor, press \textbf{A} to add a symbol. Search the exact ESP32-S3-WROOM-1 module, USB-C receptacle, regulator and sensors. If a symbol is absent, create one using Symbol Editor and verify each pin number and electrical type against the datasheet.
+\item Arrange blocks left to right: USB and power, MCU, sensors. Hover and press M to move, R to rotate, E to edit properties. Enter exact component values and manufacturer part numbers; keep reference designators unique.
+\item Press W to draw wires from pin endpoints. Press L to place net labels; check the label anchor touches the wire. Add GND and supply symbols. Use a junction where a branch must connect; do not assume crossing wires are connected.
+\item Implement the USB-C CC resistors, data polarity, regulator reference circuit and EN/BOOT network from Chapter~\ref{ch:esp32-worked}. Use the pin map for BMI270 and BME688, including supply, grounds, mode-selection pins and pull-ups. Mark genuinely unused pins with no-connect flags (Q).
+\item Highlight each critical net with the schematic net-highlighting tool. Verify USB D+ reaches GPIO20 and D-- reaches GPIO19, and ensure the two CC pins have separate pull-down resistors. Save and review the schematic with a peer.
+\end{enumerate}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/schematic.png}{Visual reference (reconstruction): functional organization of the simpler Guided Lab A circuit. The actual four-layer project requires the additional components and wiring specified in Chapter~\ref{ch:esp32-worked}.}
+\KiCadEvidence{Capture the actual complete schematic and zoomed power, MCU, SPI and I2C regions. Save readable net names and values; never rely on this reference drawing as a pin-level schematic.}
+
+\clearpage
+\section{Step 03: Hierarchical sheets and ERC}
+For the small base node, one well-organized sheet is acceptable. For the hierarchy exercise use three child sheets: Power, MCU and Sensors\_IO.
+\begin{enumerate}
+\item In the root sheet select Place $\rightarrow$ Hierarchical Sheet, draw the sheet rectangle, and assign a unique sheet name and filename. Enter each child sheet and build the appropriate circuit block.
+\item Place hierarchical labels in the child sheet for signals that cross its boundary (e.g. I2C\_SDA, I2C\_SCL, 3V3). Return to the parent, import/synchronize the corresponding sheet pins, and wire matching ports explicitly. Check direction types and naming; a local label in a child is not automatically visible in another sheet.
+\item Use Tools $\rightarrow$ Annotate Schematic if references need assignment. Open Inspect $\rightarrow$ Electrical Rules Checker; run ERC. Select a result to locate the offending item; read the actual error type.
+\item Fix missing connections, mismatched pin types and duplicate references at source. Use a PWR\_FLAG only on a net known to have a real supply driver if the electrical pin types require it. Re-run ERC. Record any justified exclusions; do not disable checks merely to get a clean report.
+\item In a disposable copy remove one required connection or disconnect a known input, run ERC and inspect the resulting diagnostic. Restore the wire, rerun ERC and save the actual report for the corrected project. If the chosen fault is not covered by ERC, document that limitation and choose another detectable fault.
+\end{enumerate}
+\begin{infobox}{Capture targets}
+\texttt{hierarchy\_root.png}: root sheet, named ports and explicit wires.\par
+\texttt{hierarchy\_pins.png}: child labels and matching parent pins or synchronization dialog.\par
+For G1, save separate ERC before/after screenshots plus the report. Include the fault description, the reported location and the correction.
+\end{infobox}
+\begin{commonmistake}
+A clean ERC does not verify CC resistor values, sensor addresses, regulator stability or pinout accuracy. ERC checks connectivity and declared electrical pin types. The datasheet audit remains mandatory.
+\end{commonmistake}
+
+\clearpage
+\section{Step 04: Assign footprints and audit packages}
+\begin{enumerate}
+\item Open Tools $\rightarrow$ Assign Footprints in Schematic Editor. Select a component in the middle list; filter the right-hand footprint list by library, name and pin count. Preview the selected footprint before assigning it.
+\item For the WROOM-1 module confirm the antenna version (not WROOM-1U), pad numbering, ground pad and keepout. For the receptacle confirm exact manufacturer drawing, board-edge offset, shell tabs and data-pad mapping. For BMI270/BME688 compare LGA pitch, pin 1, mask and paste.
+\item For a missing footprint open Footprint Editor, create a project-local library and footprint, set a suitable grid, then draw copper pads, F.Fab outline, F.CrtYd and silkscreen pin-1 indication using the recommended land pattern. Check the exposed pad number and paste windows, where applicable.
+\item Apply assignments and save. Use the footprint preview or editor to cross-check the symbol pin number, footprint pad number and manufacturer pin function. For each IC record the check in the BOM or review table.
+\item Re-run ERC and save the G1 checkpoint. Resolve missing footprint assignments before transfer. A footprint that matches a symbol name is not necessarily the correct physical package.
+\end{enumerate}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/footprints.png}{Visual reference (reconstruction): footprint assignment lists and package preview. The listed parts belong to the simpler lab, not the four-layer node BOM.}
+\KiCadEvidence{Capture the actual assignment dialog and the footprint detail. For the QFN exercise use \texttt{custom\_qfn\_footprint.png} with pad numbers, exposed pad and fabrication/courtyard layers visible.}
+
+\clearpage
+\section{Step 05: Transfer to PCB and configure the stackup}
+\begin{enumerate}
+\item Open PCB Editor from the same project. Choose Tools $\rightarrow$ Update PCB from Schematic (F8); inspect the change list for added footprints, nets, and errors. Click Update PCB, close the dialog and place the footprint group in free space.
+\item Open File $\rightarrow$ Board Setup. Under Board Stackup select four copper layers. Under Physical Stackup enter the copper and dielectric construction agreed with the fabricator. Set F.Cu for signals, In1.Cu as the uninterrupted GND reference, In2.Cu for power distribution and B.Cu for secondary routes as proposed in the worked project. Document any departure.
+\item Under Design Rules $\rightarrow$ Constraints enter the actual manufacturer minima for clearance, track width, copper-to-edge spacing, hole and annular-ring dimensions. Set via sizes and drills consistent with that manufacturing process.
+\item Under Net Classes create classes for power, USB, SPI and default signals. Add matching assignments for the actual schematic net names. Use the values in Chapter~\ref{ch:esp32-worked} as starting points. Check the assigned class for one member of each group in its properties.
+\item Calculate controlled-impedance geometries using the actual stackup and fabricator approval. KiCad 10 tuning profiles can store the target and per-layer width/gap. Do not infer a 90-ohm pair merely from the default track width.
+\item Select Edge.Cuts in the Appearance panel. Draw the illustrative 65-by-45-mm outline with a rectangle or closed connected segments. Inspect corners and check for duplicate or open contours. Save before placement.
+\end{enumerate}
+\begin{infobox}{Training settings to review, not manufacturing approvals}
+General track/clearance: 0.25/0.20 mm; initial power track/clearance: 0.60/0.25 mm. Use the actual copper thickness, current and temperature calculations to approve power tracks. Board thickness, via dimensions and USB width/gap must come from the chosen build, not the example dimensions.
+\end{infobox}
+\KiCadEvidence{Capture the update dialog, the stackup pane (\texttt{stackup\_physical.png}), the constraints and net-class pages, and the board outline. Include the fabricator stackup and rule-set revision.}
+
+\clearpage
+\section{Step 06: Place components, set keepouts and inspect ratsnest}
+\begin{enumerate}
+\item Move the USB-C connector to its mechanical board edge and rotate to the correct insertion direction. Place the module with the antenna outside or at the board edge as permitted by its integration guide. Lock the critical mechanical footprints after review.
+\item Create the required antenna rule area using Place $\rightarrow$ Add Rule Area (or the rule-area toolbar tool). Select the affected copper layers and prohibit tracks, vias, pours and other objects where required. Inspect the footprint's existing keepout before adding a second one.
+\item Place the USB ESD protection directly behind the connector, with a short ground path. Keep the buck VIN bypass, switching node, inductor and output capacitors arranged according to the regulator's layout guidance. Keep module decoupling at the relevant supply pads.
+\item Position BMI270 with a recorded axis direction and appropriate mechanical coupling. Place BME688 where ambient air can reach it, away from heat sources. Place buttons and test points where they remain accessible in the enclosure.
+\item Inspect the unrouted ratsnest. Use M/R to reduce crossings and create routing channels; verify courtyard and mechanical clearances. Save the unrouted G2 layout before drawing tracks.
+\end{enumerate}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/placement.png}{Visual reference (reconstruction): board outline, component groups, antenna keepout and ratsnest prior to routing. The real placement must include the exact sensors and buck components.}
+\KiCadEvidence{Save a top-side placement screenshot, a zoom of the antenna restriction and a power-stage zoom. Record the keepout dimensions and source, orientation of the IMU and mechanical assumptions.}
+
+\clearpage
+\section{Step 07: Route power and signal nets}
+\begin{enumerate}
+\item Select F.Cu and the desired router mode. Hover the pad of a supply net, press X and place the track. Confirm the displayed net and width. Route VIN and the buck hot loop first; keep the SW node small and the feedback route away from it.
+\item Route the output supply, decoupling and local GND connections. When a layer transition is necessary, insert a via (V while routing) and confirm the destination layer and net. Place a suitable return via near a signal transition when needed.
+\item For USB, assign consistent pair names ending in + and --, select Route $\rightarrow$ Route Differential Pair, and start on a pair pad. Check width/gap from the tuning profile, maintain coupling and a continuous reference, and avoid unnecessary vias or stubs. Verify both sections separately if series resistors divide the pair.
+\item Route SPI clock and data on a continuous reference; then route I2C and controls. Inspect pad escape, spacing and signal paths with the individual layers toggled. Use net highlighting to find the full route instead of assuming same-color tracks share a net.
+\item Compare the routed board with the schematic. Resolve remaining ratsnest connections deliberately; do not hide them using visibility controls. Save the pre-pour revision.
+\end{enumerate}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/routing.png}{Visual reference (reconstruction): relative routing priorities and ground region in the simpler lab. Track colors and geometry are schematic teaching cues, not a verified routing result.}
+\KiCadEvidence{Capture the buck close-up, USB pair with reference layer, SPI clock path and supply widths. Use \texttt{usb\_pair\_routed.png} for the actual USB pair and \texttt{buck\_revA\_revB.png} for a controlled comparison of two real layouts.}
+
+\clearpage
+\section{Step 08: Copper zones and return paths}
+\begin{enumerate}
+\item Select In1.Cu. Use Add Filled Zone (toolbar or Place menu) to draw a GND zone within the board outline; choose the GND net and approved clearance, thermal-relief and island settings. Respect the antenna rule area.
+\item Select In2.Cu and create the intended power distribution regions. Avoid a power split that forces an adjacent signal's reference return to detour. Keep In1.Cu as continuous as practical. Verify any other copper region has the intended net.
+\item Press B to refill all zones. Toggle other layers off and inspect the filled copper and pad connections. Inspect thermal spokes, narrow necks, isolated islands, voids and clearance around the antenna.
+\item Connect appropriate ground pads and copper regions with GND vias. Edit a via with E to verify drill, diameter, span and net. For an exposed pad use the approved thermal via/paste method; do not add vias blindly under solder paste.
+\item In a disposable copy create a split crossing underneath a representative signal. Capture the resulting reference interruption, then restore the continuous reference. Compare both layouts at the same zoom and explain the difference in loop area even if both pass DRC.
+\end{enumerate}
+\begin{infobox}{Capture targets}
+\texttt{ground\_power\_zones.png}: GND and power layers plus a selected via.\par
+\texttt{ground\_return\_comparison.png}: before/after views of the same net and reference layer.\par
+\texttt{thermal\_via\_array.png}: actual pad, via count, pitch, drill and connected net/layers.
+\end{infobox}
+\begin{checkdesign}
+For each critical net trace the intended return route back to the source. A zone fill may leave an unexpected slot or isolated island; a zero-violation DRC cannot prove adequate return-current geometry or thermal performance.
+\end{checkdesign}
+
+\clearpage
+\section{Step 09: Prove that the design rules work}
+\begin{enumerate}
+\item Open Board Setup $\rightarrow$ Design Rules $\rightarrow$ Custom Rules. For the training exercise only, create a net class named Power and assign a known supply net to it. Enter the following rule in the rule editor (keep the existing version header):
+\end{enumerate}
+\begin{verbatim}
+(rule "Power minimum example"
+  (condition "A.hasNetclass('Power')")
+  (constraint track_width (min 0.50mm)))
+\end{verbatim}
+\begin{enumerate}[start=2]
+\item Click Check Rule Syntax; fix errors before applying. Check that track-width violations are not ignored. Route a 0.60-mm track in the Power class; save the legal board. Verify the training rule does not conflict with approved manufacturing limits or required pad escape geometry.
+\item Save a disposable copy. Select a short Power track and press E; change width to 0.25 mm (or a value below the training rule and above the manufacturer's absolute minimum). Do not edit the release candidate.
+\item Open Inspect $\rightarrow$ Design Rules Checker. Enable zone refill and schematic parity where available. Run DRC. Select the width-violation entry and zoom to the marked segment. Record the rule, measured width and location.
+\item Restore the legal width, refill zones, rerun DRC and save the corrected report. Repeat on a copy with an intentionally unconnected net if useful. Do not count an excluded violation as a correction.
+\item On the real board, investigate remaining clearance, hole, courtyard, unrouted, footprint and parity problems. Correct at the source; document any reviewed exceptions with rationale and reviewer approval. Save G4.
+\end{enumerate}
+\begin{infobox}{Capture targets}
+\texttt{drc\_custom\_rule.png}: named rule, class assignment and successful syntax check.\par
+\texttt{drc\_violation.png}: actual failing marker and offending track; save a separate repaired-state capture and both reports. A screenshot showing zero errors alone does not demonstrate that the intended rule was enforced.
+\end{infobox}
+
+\clearpage
+\section{Step 10: Mechanical inspection and fabrication release}
+\begin{enumerate}
+\item Open View $\rightarrow$ 3D Viewer (Alt+3 by default). Rotate the board and inspect top/bottom, pin-1 marks, connector direction, component clearance, mounting holes and antenna position. Check missing 3D models separately; a model is not a verified land pattern.
+\item Return to PCB Editor. Save, refill zones, run DRC with parity and freeze the release revision. Create a new empty output folder such as \texttt{release/revA/gerber/}.
+\item Open File $\rightarrow$ Plot (or the Gerber generation command for the installed version). Select Gerber format and the four copper layers, F/B.Mask, F/B.Silkscreen and Edge.Cuts; include paste layers for stencil/assembly if needed. Confirm manufacturer-specific options and plot to the revision folder.
+\item Use Generate Drill Files; select Excellon and the fabricator's origin, plating and units requirements. Ensure plated and non-plated holes are represented as requested. Generate a drill map if helpful. Keep all output origins consistent.
+\item Export the position file and BOM from the native tools. Compare reference designators, sides, rotations and quantities against the schematic and assembly drawing. Confirm DNP components are handled consistently. Archive the stackup and approved impedance information.
+\item Launch GerbView independently from KiCad Manager. Load the actual generated Gerbers and drill files, not the PCB editor view. Toggle layers, inspect board outline and hole alignment, inner planes, mask openings, silkscreen overlap and expected layer count. Resolve errors in the source, then regenerate the full output set.
+\end{enumerate}
+\begin{infobox}{Capture targets}
+\texttt{gerber\_plot\_dialog.png}: selected layers, output directory and format.\par
+\texttt{gerbview\_inspection.png}: actual exported copper, mask, drill and outline aligned.\par
+Also capture the actual 3D view with connector insertion direction visible. Save G5 only after independent file review.
+\end{infobox}
+
+\clearpage
+\section{Step 11: Specialized capture exercises (I2C, RS-485, RF)}
+These are extensions of the corresponding mini-tutorials. Use separate projects or revisions and do not add unreviewed circuits to the base node.
+\subsection{I2C and cable interfaces}
+\begin{enumerate}
+\item Open the I2C schematic. Identify SDA/SCL, supply and pull-ups; enter the measured or estimated bus capacitance and the computed acceptable resistor interval as notes. Capture \texttt{i2c\_schematic.png}. Repeat with the two cable-capacitance cases from the serial-distance tutorial for \texttt{v9\_i2c\_distance\_schematic.png}.
+\item In the PCB, zoom at the connector. Place a rated ESD device with a short GND return and minimal stubs; highlight the signal route and reference plane. Capture \texttt{i2c\_esd\_layout.png} after routing.
+\item In a separate RS-485 schematic add the chosen transceiver, logic supply, DE/RE, connector, end-only termination and protection. Check the exact A/B pin convention in the datasheet. Capture \texttt{v9\_rs485\_schematic.png}; transfer and route the connector-to-TVS-to-transceiver region, then capture \texttt{v9\_rs485\_layout.png}. Document the termination policy and interface environment.
+\end{enumerate}
+\subsection{Controlled-impedance USB and RF}
+\begin{enumerate}
+\item In Board Setup use Physical Stackup and Tuning Profiles to enter the approved dielectric geometry, signal/reference layers and target impedance. For USB use a differential target of 90 ohms; for an RF launch use the specified single-ended 50-ohm target. Record calculated width/gap and fabricator confirmation.
+\item Capture \texttt{usb\_tuning\_profile.png} and \texttt{rf50\_geometry.png} from the corresponding actual settings. In the RF exercise route the center pad from the edge launch with appropriate nearby ground connections and vias. Capture \texttt{rf50\_launch.png} with board edge, launch geometry and return vias visible.
+\item Compare the routed geometry with the approved dimensions. Impedance calculation, CAD inspection and physical measurements are different evidence; do not claim a measured impedance or RF performance based on a screenshot.
+\end{enumerate}
+
+\clearpage
+\section{Step 12: Specialized capture exercises (battery, ADC, integrated node)}
+\subsection{Rechargeable supply extension}
+\begin{enumerate}
+\item In a separate design, reproduce the selected MCP73831/TLV755 circuit from the battery tutorial. Include protected cell, disconnect, USB CC network and charge-current setting. Explicitly identify whether the system load is disconnected during charging; a basic charger is not a power-path controller. Capture \texttt{v9\_battery\_schematic.png}.
+\item Transfer to PCB and place charger, regulator, battery connector, bypass capacitors and test points. Review heat spreading and the current-return path. Capture \texttt{v9\_battery\_layout.png}. Run ERC and DRC on the same revision and capture \texttt{v9\_battery\_drc.png}; attach actual reports and any exceptions.
+\end{enumerate}
+\subsection{Analog acquisition extension}
+\begin{enumerate}
+\item In the ADC exercise, identify the input source, anti-alias RC, ADC input, VREF and supply. Annotate the cutoff, sample rate and acquisition settling constraint from the device datasheet. Capture \texttt{v9\_adc\_schematic\_noise.png}.
+\item Place the filter and reference decoupling near the ADC; route the high-impedance input away from the PWM/switching region and preserve its reference. Capture \texttt{adc\_filter\_layout.png}. Compare two real revisions with identical layer visibility and zoom; capture \texttt{v9\_adc\_layout\_comparison.png}. An improvement in geometry is not a measured noise reduction.
+\end{enumerate}
+\subsection{Integrated design review}
+\begin{enumerate}
+\item Build the Power/MCU/Analog/Comms hierarchy from the integrated tutorial, synchronizing each sheet's ports. Audit charge/load-sharing policy, voltage domains, connector pinout and cross-sheet nets. Capture \texttt{v9\_integrated\_hierarchy.png} and ERC evidence.
+\item Transfer, place, route, refill and review each circuit according to its own constraints. Capture \texttt{v9\_integrated\_layout.png} plus the actual final DRC report. Do not assume each independent example can be combined without electrical and mechanical requalification.
+\end{enumerate}
+
+\clearpage
+\section{Step 13: Capture, name, insert and validate the evidence}
+\begin{enumerate}
+\item Open the specified project revision and editor. Choose a readable zoom; include relevant title, layer visibility, net names, rule values and selected objects. Prefer a native screenshot at 1600 pixels wide or greater. Use the operating system's screenshot utility and save losslessly as PNG.
+\item Keep the raw image in the project evidence directory. If a teaching annotation is useful, copy the PNG and add numbered callouts or arrows without covering pads or error text. Mark any joined before/after images with their revision identifiers. Never modify an error count.
+\item Open \texttt{assets/kicad\_tutorials/README.md}. Copy the applicable file into \texttt{assets/kicad\_tutorials/} using the exact filename (case sensitive). The 30 existing conditional figure slots will use the PNG when present; unmatched slots remain explicitly labelled placeholders. Do not rename the LaTeX figure label.
+\item Recompile \texttt{main.tex} in Overleaf (pdfLaTeX) or use \texttt{latexmk -pdf main.tex} locally. Inspect each changed figure at normal zoom. If text is too small, crop the raw screenshot around the relevant panel or use multiple detailed views; do not upscale a low-resolution capture as a substitute for a new one.
+\item Complete the evidence log, linking each capture to CAD file, gate, revision, ERC/DRC report, design assumption and reviewer. Preserve actual raw reports and Gerbers separately. Compare the final PDF against the evidence log; a capture alone never authorizes manufacturing.
+\end{enumerate}
+\begin{tabularx}{\textwidth}{p{.22\textwidth}X}
+\toprule Field & Example (illustrative record, not a result)\\\midrule
+Capture & \texttt{drc\_violation.png}\\
+Revision / gate & revA-test01 / G4 (disposable copy)\\
+Action & Change one supply-track width below the training minimum\\
+Expected / observed & Expected width violation; observed: fill from real DRC\\
+Resolution & Restore width, re-run, attach corrected report\\
+Review & Name/date and open issues; fill during laboratory\\\bottomrule
+\end{tabularx}
+\smallsource{A blank machine-readable capture log is supplied in examples/kicad\_protocol/capture\_log.csv.}
+
+\clearpage
+\section{Step 14: Final acceptance and bring-up evidence}
+\begin{enumerate}
+\item Independently reopen the release package from a clean folder. Check the project, schematic, PCB, project-local libraries, custom rules, BOM, assembly outputs, Gerbers, drills and documented stackup. Compare the frozen revision with all evidence filenames.
+\item When hardware is available, inspect it unpowered. Check component orientation, solder joints and supply-to-ground resistance; use the approved current-limited source and verify the 3.3-V rail before sensor or radio operation. Follow the handbook's safe probing procedure.
+\item Test USB enumeration/programming, EN/BOOT, SPI sensor identity and data, then I2C address and readings. Record supply current, rail droop, measurement setup, firmware revision and test conditions. Separate predictions, simulated estimates and measured values.
+\item Record failures and rework, repeat the affected electrical or mechanical checks and update the revision if layout changes. For a student submission, include the native CAD files, actual logs, screenshots and a brief explanation of each design choice. Leave unavailable evidence blank and mark it pending.
+\end{enumerate}
+\begin{tabularx}{\textwidth}{p{.28\textwidth}X}
+\toprule Acceptance item & Required evidence\\\midrule
+Schematic and packages & Actual ERC and audited pin/pad mapping\\
+Layout and rules & Actual DRC, negative-control result and repaired state\\
+Manufacturing & GerbView layer/drill review, BOM and placement file agreement\\
+Hardware (when built) & Measured voltage, current, sensor/USB tests and raw records\\\bottomrule
+\end{tabularx}
+\section{Official KiCad 10 documentation}
+Menu names and defaults can differ with patch release, platform and localization. The following official manuals are the source for the software workflow; the figures in this appendix are separately labelled instructional references.\par
+\url{https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html}\par
+\url{https://docs.kicad.org/10.0/en/eeschema/eeschema.html}\par
+\url{https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html}\par
+\url{https://docs.kicad.org/10.0/en/gerbview/gerbview.html}

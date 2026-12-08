@@ -1,0 +1,51 @@
+\section{ADC Acquisition: Noise, Calibration, Sampling and Evidence}
+\label{sec:fw_adc_engineering}
+
+The ADC chapter previously introduces one-shot raw conversion. A credible measurement, however, requires specifying the electrical front end, input range, sample timing, calibration method and uncertainty. Neither averaging nor increasing ADC resolution creates information that the physical signal chain never measured.
+
+\subsection{Quantization, accuracy and physical input constraints}
+For an ideal $N$-bit ADC over a \emph{specified effective span} $V_{FS}$, one LSB is approximately $q=V_{FS}/2^N$. An idealized 12-bit, 3.3~V span would have $q\approx0.806$~mV; this is a useful arithmetic illustration, \textbf{not} a claim that the ESP32-S3 ADC has a 3.3~V calibrated full-scale span or achieves 12 effective bits. The actual input range, nonlinearity, attenuation configuration, eFuse calibration and noise must be taken from the ESP32-S3 documentation and characterized on the board.
+
+Do not drive an analog input beyond its absolute maximum rating. Verify ground offsets and the voltage range of the sensor, especially when powered from 5~V. Prefer ADC1 during Wi-Fi experiments because coexistence restrictions can apply to ADC2. Mapping from \texttt{ADC\_CHANNEL\_n} to GPIO is target-specific and must be checked explicitly.
+
+\subsection{Sampling, anti-alias filtering and timing}
+Sampling above twice the maximum signal frequency is the familiar Nyquist condition, but it is not sufficient when substantial high-frequency noise remains at the input. Use an analog anti-alias filter before sampling and record its attenuation at the relevant interference frequencies. The first-order RC low-pass cutoff is
+\begin{equation}f_c=\frac{1}{2\pi R C}.\label{eq:fw-adc-rc}\end{equation}
+\textbf{Example:} $R=1$~k$\Omega$, $C=100$~nF yields $f_c\approx1592$~Hz. At $f=10$~kHz an ideal first-order filter has magnitude $|H(j2\pi f)|=1/\sqrt{1+(f/f_c)^2}\approx0.157$, about $-16.1$~dB. This is modest rejection: a precision measurement may need additional analog conditioning and a more carefully designed filter. Check sensor output impedance and ADC sample-and-hold acquisition requirements; an excessively large series resistor can introduce conversion errors.
+
+For a 50~Hz mechanical sensing activity, the sample period is 20~ms; the analog bandwidth must be chosen from the actual useful vibration spectrum, \emph{not} automatically from $f_s/2$ without any margin. Sampling jitter changes the effective time axis and can bias spectral estimates.
+
+\subsection{Averaging, effective noise and lost bandwidth}
+For independent, zero-mean noise samples with variance $\sigma^2$, an average of $M$ samples has variance $\sigma^2/M$ and standard deviation $\sigma/\sqrt{M}$. Thus averaging 16 independent samples reduces random standard deviation by a factor of four, but does \emph{not} remove ADC systematic offset, harmonic interference or correlated drift. Windowing/averaging also modifies effective bandwidth and response latency.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,node distance=7mm,every node/.style={font=\small}]
+\node[draw,rounded corners,fill=lightgreen,minimum width=24mm,minimum height=13mm] (s) {Sensor};
+\node[draw,rounded corners,fill=lightblue,right=of s,minimum width=27mm,minimum height=13mm] (r) {RC + bias};
+\node[draw,rounded corners,fill=lightblue,right=of r,minimum width=24mm,minimum height=13mm] (a) {ADC1};
+\node[draw,rounded corners,fill=lightgreen,right=of a,minimum width=30mm,minimum height=13mm] (c) {Calibration};
+\node[draw,rounded corners,fill=lightgreen,below=13mm of c,minimum width=30mm,minimum height=13mm] (f) {Filter + units};
+\draw[->,thick] (s)--(r);\draw[->,thick] (r)--(a);\draw[->,thick] (a)--(c);\draw[->,thick] (c)--(f);
+\node[below=13mm of a,align=center,font=\footnotesize] (t) {Timestamp each sample;\ log raw AND converted values.};
+\draw[->,dashed] (a.south)--(t.north);
+\end{tikzpicture}
+\caption{An ADC measurement is a complete chain: analog conditioning, acquisition, conversion, calibration, filtering and traceable output.}
+\label{fig:fw-adc-chain}\end{figure}
+
+\subsection{Calibration with the ESP-IDF driver}
+The one-shot driver returns \emph{raw codes}; applications that need millivolts should use the supported ADC calibration API. On ESP32-S3 with ESP-IDF 5.5.x, the curve-fitting scheme may be available; create a calibration handle with the chosen ADC unit, bit width and attenuation, call the voltage conversion routine, check return values, and free the handle when done. If calibration is unsupported, do not silently report raw codes as millivolts: state that measurements are uncalibrated and use a controlled external reference for a documented empirical calibration.
+
+\begin{labbox}{Mini-tutorial: quantify ADC noise in a real board}
+\begin{enumerate}
+\item Configure an ADC1-capable pin. Measure the physical input voltage with a meter and document its source impedance. Connect a known-safe, stable voltage inside the datasheet-defined ADC input range.
+\item Acquire at least 1,000 raw samples at a fixed rate while recording monotonic timestamps; use bounded buffers and avoid serial printing during the critical acquisition interval.
+\item Calculate the mean, standard deviation, peak-to-peak value and RMS deviation; repeat with 4-, 16- and 64-point averages, identifying the increased latency.
+\item Repeat with Wi-Fi transmission active and with a nearby digital output toggling. Compare raw dispersion and spectral artifacts. Explain which changes are physically plausible and which are not demonstrated by the data.
+\item Run a calibration step where supported, log output in millivolts alongside raw codes, and independently measure the voltage. Do not claim absolute accuracy from a single test point.
+\item For a deliberate high-frequency interfering signal, compare measurements with and without a verified RC anti-alias network. Always keep input voltage within device limits.
+\end{enumerate}
+\end{labbox}
+
+\begin{warningbox}{Safety and precision limitation}
+An ESP32-S3 ADC is useful for introductory measurements and monitoring, not automatically a precision instrument. A stable reference, instrumentation amplifier, external ADC or differential measurement technique may be required for low-amplitude sensor signals. Do not use a GPIO or its ESD structure as a substitute for correct protection and signal conditioning.
+\end{warningbox}

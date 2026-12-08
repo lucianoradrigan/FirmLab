@@ -1,0 +1,31 @@
+\section{Guided KiCad mini-tutorial: enforce a real rule and test that DRC catches it}\label{sec:tut-drc}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Translate a manufacturability/power requirement into \textbf{Board Setup}, \textbf{Net Classes}, and a simple KiCad custom rule. Prove that the rule is enforced by deliberately injecting one illegal segment in a \emph{copy} of the board and documenting the DRC violation.
+\KiCadPrereq{Select a real fabricator's minimums first. For this illustration only, the \texttt{Power} class must have tracks at least 0.50\,mm wide; this is a training value, not a universal current-capacity rule.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In the \textbf{PCB Editor}, choose \textbf{File $\rightarrow$ Board Setup $\rightarrow$ Design Rules $\rightarrow$ Constraints} and set manufacturer-compatible absolute minima. Do not use unrealistically small values to force routing through a narrow space.
+\item Open \textbf{Design Rules $\rightarrow$ Net Classes}; create \texttt{Power}. Assign the intended supply nets to that class, either through schematic net-class directives and synchronization or through supported net-class assignment controls.
+\item Give \texttt{Power} a sensible \emph{preferred} track width. Remember that the width configured here guides routing but may not establish a hard minimum.
+\item Choose \textbf{Design Rules $\rightarrow$ Custom Rules} and enter the following illustrative rule. Keep its full value traceable to calculations and manufacturing data:\par\smallskip
+\noindent\begin{minipage}{\linewidth}\ttfamily\footnotesize
+(rule "Power minimum example"\newline
+\hspace*{1.5em}(condition "A.hasNetclass('Power')")\newline
+\hspace*{1.5em}(constraint track\_width (min 0.50mm)))
+\end{minipage}\par\smallskip
+\item Select \textbf{Check Rule Syntax} and fix syntax errors before accepting Board Setup. Check \textbf{Violation Severity} so the relevant rule violations are not ignored.
+\item Route a legal \texttt{Power} track on the board. On a throwaway copy, select a short segment and press \texttt{E}; change its width to a value below the rule, such as 0.25\,mm. This is an intentional, reversible test only.
+\item Open \textbf{Inspect $\rightarrow$ Design Rules Checker}; enable \textbf{Refill all zones before performing DRC} and \textbf{Test for parity between PCB and schematic} if appropriate. Run DRC and capture the rule violation.
+\item Repair the segment or restore the untouched copy, rerun DRC and save the clean rule set and report. Record every approved exception in the revision documentation rather than hiding violations.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{drc_custom_rule}{Board Setup: Net Classes and Custom Rules}{Show Power class assignment, the named custom rule and Check Rule Syntax result.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/drc\_custom\_rule.png}. The capture must show the exact rule name and why the selected width is enforced.}\label{fig:tut-drc-rule}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{drc_violation}{DRC proof: an intentionally undersized track}{Show violation entry and selected offending segment, then repaired state.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/drc\_violation.png}. Demonstrate a failing test, not only a zero-error report.}\label{fig:tut-drc-fail}
+\end{figure}
+\begin{commonmistake}Mistaking a net-class default width for an enforced width, editing a custom-rule file outside KiCad without validating its syntax, or treating a clean DRC report as proof of SI/EMC or thermal reliability. DRC checks encoded constraints; it does not know unstated physical requirements.\end{commonmistake}
+\KiCadEvidence{Rule source, original requirement and value rationale, DRC screenshot with intentional violation, fixed board and clean DRC report.}

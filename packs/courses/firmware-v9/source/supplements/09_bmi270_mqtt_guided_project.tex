@@ -1,0 +1,292 @@
+% Added as an independent v6 tutorial. Original handbook text remains unchanged.
+\clearpage
+\section{Guided Capstone: BMI270 Vibration Monitoring with ESP32-S3, MQTT, and Python}
+\label{sec:bmi270-mqtt-capstone}
+
+\begin{infobox}{Learning objective and deliverables}
+Build a reproducible end-to-end embedded measurement system from the two supplied source files, \texttt{BMI270\_MQTT.c} and \texttt{servidor\_grafico\_MQTT.py}. By the end of this tutorial, the student will (i) wire and initialize a BMI270 over I\textsuperscript{2}C, (ii) create the CMake-based ESP-IDF project, (iii) configure and flash an ESP32-S3, (iv) run an MQTT broker and Python visualization on a computer, and (v) interpret RMS, FFT, timing, and data-quality results. The complete source files are included in \texttt{lab\_projects/05\_bmi270\_mqtt/}.
+\end{infobox}
+
+\subsection{The physical system: distinguish sensor, publisher, broker, and subscriber}
+The \textbf{BMI270} measures three-axis acceleration; the \textbf{ESP32-S3} is an I\textsuperscript{2}C master, a signal-processing node, and an MQTT \emph{publisher}; \textbf{Mosquitto} is the MQTT \emph{broker}; and the supplied Python program is an MQTT \emph{subscriber} and graphical client. The Python program is \emph{not} an MQTT server. It is normally installed on the same PC as Mosquitto, although they can run on different hosts.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, node distance=11mm, every node/.style={font=\small}]
+\tikzstyle{nodebox}=[draw=navy!65,fill=lightblue,rounded corners=2mm,align=center,minimum height=13mm,text width=33mm]
+\node[nodebox] (sensor) {\textbf{BMI270}\\3-axis acceleration};
+\node[nodebox,right=of sensor] (esp) {\textbf{ESP32-S3}\\I\textsuperscript{2}C, RMS, FFT};
+\node[nodebox,right=of esp] (broker) {\textbf{Mosquitto}\\TCP port 1883};
+\node[nodebox,below=of broker] (pc) {\textbf{Python client}\\RMS and spectrogram};
+\draw[->,very thick,teal] (sensor) -- node[above]{I\textsuperscript{2}C} (esp);
+\draw[->,very thick,teal] (esp) -- node[above]{Wi-Fi / MQTT} (broker);
+\draw[->,very thick,teal] (broker) -- node[right,align=left]{subscription\\\texttt{esp32/vibracion}} (pc);
+\end{tikzpicture}
+\caption{Data path of the laboratory. The ESP32 publishes one JSON message per processed window. The broker forwards messages to subscribing clients; it does not execute the Python plotting code.}
+\label{fig:bmi270-architecture}
+\end{figure}
+
+The \texttt{fs}, \texttt{df}, \texttt{n}, \texttt{rms\_x}, \texttt{rms\_y}, \texttt{rms\_z}, and \texttt{fft} fields are defined by the supplied C and Python code. The topic is \texttt{esp32/vibracion}. The ESP32 and the broker need IP connectivity on the same reachable network: \texttt{localhost} on a PC does \emph{not} refer to that PC from the ESP32.
+
+\subsection{Hardware and wiring: verify the board, not only the microcontroller}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X p{0.25\linewidth}@{}}
+\toprule
+\textbf{Connection} & \textbf{Function and required conditions} & \textbf{Lab code value}\\
+\midrule
+ESP32-S3 GPIO2 $\rightarrow$ BMI270 SCL & I\textsuperscript{2}C clock; verify the pin is accessible on the specific development board & \texttt{SCL\_IO = GPIO\_NUM\_2}\\
+ESP32-S3 GPIO42 $\rightarrow$ BMI270 SDA & Bidirectional I\textsuperscript{2}C data; verify pin assignment/board wiring & \texttt{SDA\_IO = GPIO\_NUM\_42}\\
+GND $\leftrightarrow$ GND & Common reference for I\textsuperscript{2}C signalling & Required\\
+Power $\rightarrow$ sensor module & Use the specified supply and I/O levels of the \emph{actual breakout board}; do not assume a bare BMI270 tolerates a 3.3 V core supply & Check schematic/data sheet\\
+SDA and SCL pull-ups & External resistors to the compatible I/O rail; typical starting point $4.7\,\mathrm{k}\Omega$ each on a short, low-capacitance bus & Check bus rise time\\
+SDO/SA0 and CSB & Check module strapping to select I\textsuperscript{2}C and address; \texttt{0x68} is the value expected by the supplied code & \texttt{0x68} (or adapt)\\
+\bottomrule
+\end{tabularx}
+
+\begin{warningbox}{Do not damage the sensor}
+A bare BMI270 and a BMI270 breakout board do not necessarily have the same supply-voltage requirements. Verify the module's regulator, level shifting, \texttt{CSB}/\texttt{SDO} wiring, and pull-ups before powering it. ESP32-S3 GPIOs are not 5 V tolerant. Internal pull-ups are usually too weak for reliable 400 kHz I\textsuperscript{2}C operation; the supplied laboratory code is configured to use external pull-ups. Never connect the ESP32-S3 to the PC's USB port while simultaneously using an unknown external supply without first checking the board's power arrangement.
+\end{warningbox}
+
+\subsection{Create the project on disk (not inside Overleaf)}
+Overleaf compiles the \emph{documentation}; it does not compile ESP-IDF firmware. Download the laboratory directory \path{lab_projects/05_bmi270_mqtt} from the Overleaf ZIP and open it \emph{locally} in the ESP-IDF terminal or VS Code with the Espressif extension.
+
+\begin{lstlisting}[caption={Directory structure of the supplied laboratory, including the ESP-IDF build files and the separate Python receiver.}]
+05_bmi270_mqtt/
+  CMakeLists.txt
+  sdkconfig.defaults
+  requirements.txt
+  main/
+    CMakeLists.txt
+    Kconfig.projbuild
+    BMI270_MQTT.c
+  pc/
+    servidor_grafico_MQTT.py
+    simular_telemetria.py
+  tools/
+    test_project_static.py
+  README.md
+\end{lstlisting}
+
+The top-level \texttt{CMakeLists.txt} declares an ESP-IDF project. The component's \texttt{main/CMakeLists.txt} explicitly depends on \texttt{esp\_driver\_i2c}, \texttt{esp\_wifi}, \texttt{esp\_event}, \texttt{esp\_netif}, \texttt{nvs\_flash}, \texttt{mqtt}, and \texttt{esp\_timer}. These are not Python modules. The \texttt{requirements.txt} lists the Python dependencies of the plotting application, \emph{not} the ESP-IDF toolchain.
+
+\begin{lstlisting}[language=C,caption={ESP-IDF component declaration; save as main/CMakeLists.txt (shipped with the project).}]
+idf_component_register(SRCS "BMI270_MQTT.c" INCLUDE_DIRS "."
+  PRIV_REQUIRES esp_driver_i2c esp_wifi esp_event
+                esp_netif nvs_flash mqtt esp_timer)
+\end{lstlisting}
+
+\begin{infobox}{Why use the build-system structure?}
+Unlike placing one C file in an Arduino sketch, ESP-IDF resolves include paths, component dependencies, compilation options, partition tables, bootloader, and binary images through CMake/Ninja. A \texttt{main.c} file alone is \emph{not} a complete ESP-IDF project. Keep the project in a short local path, and do not copy \texttt{build/} or \texttt{sdkconfig} across unrelated machines.
+\end{infobox}
+
+\subsection{Configure Wi-Fi, broker IP, and sampling rate}
+Use an \textbf{ESP-IDF 5.5.x environment} (this laboratory's reference branch). In an ESP-IDF terminal, go to the extracted project directory. The commands work in an ESP-IDF PowerShell/Command Prompt or a macOS/Linux shell after the ESP-IDF environment is activated.
+
+\begin{enumerate}
+\item Open an \emph{ESP-IDF Terminal} (Windows) or activate the installed ESP-IDF environment (Linux/macOS). Verify \texttt{idf.py --version}.
+\item Run \texttt{idf.py set-target esp32s3}. This selects the chip and regenerates configuration; do it before customizing settings because it can reset prior \texttt{sdkconfig} values.
+\item Run \texttt{idf.py menuconfig}. Under \emph{BMI270 lab: network settings}, set the 2.4 GHz Wi-Fi SSID, Wi-Fi password, and \texttt{mqtt://<BROKER\_IP>:1883} URI. The passwords are \emph{not} baked into the released C file.
+\item Under \emph{Component config $\rightarrow$ FreeRTOS $\rightarrow$ Kernel}, check \emph{Tick rate (Hz)} $=1000$. The supplied defaults set a 1 kHz FreeRTOS tick; verify the generated configuration before building.
+\item Confirm the sensor's I\textsuperscript{2}C address and GPIO wiring. The given exercise uses GPIO2/SCL, GPIO42/SDA, 400 kHz, BMI270 address \texttt{0x68}, target sampling $f_s=200\,\mathrm{Hz}$, $N=256$, and hop size $H=16$.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}[c][28mm][c]{0.90\linewidth}\centering
+\textbf{KI-01: Real screenshot to insert later}\\
+ESP-IDF \texttt{menuconfig}: BMI270 network settings and the FreeRTOS tick-rate value.\\
+Show parameter \emph{names}, but redact the Wi-Fi password and any credentials.
+\end{minipage}}
+\caption{Screenshot requirement KI-01: menuconfig for network settings and timing; do not publish credentials.}
+\end{figure}
+
+\begin{warningbox}{Configuration is not encryption}
+The credentials entered through \texttt{menuconfig} are normally embedded in the device's firmware image. They are not suitable for production secrets by themselves. This exercise uses local Wi-Fi and unencrypted \texttt{mqtt://} on a trusted laboratory network only. For deployments, adopt credential provisioning, broker authentication, TLS (\texttt{mqtts://}), secure boot and update policies as required.
+\end{warningbox}
+
+\subsection{Run Mosquitto on the PC and verify the network independently}
+The simplest setup uses the same laptop/desktop for both the broker and the Python visualizer. Install Mosquitto through your platform's supported package/installer, then create the following \emph{laboratory-only} configuration (save as \texttt{mosquitto-lab.conf}):
+
+\begin{lstlisting}[caption={Mosquitto development configuration. Use only on an isolated, trusted local network.}]
+listener 1883 0.0.0.0
+allow_anonymous true
+persistence false
+\end{lstlisting}
+
+\begin{enumerate}
+\item Start Mosquitto with the configuration using \texttt{mosquitto -c mosquitto-lab.conf -v}. If a Mosquitto service is already running, either stop that service or use its configured listener: two brokers cannot normally bind the same port.
+\item Determine the PC's \emph{LAN IPv4} address using \texttt{ipconfig} (Windows) or \texttt{ip addr}/\texttt{ifconfig} (Linux/macOS). Configure the ESP32's MQTT URI with this IP, not \texttt{localhost}, \texttt{127.0.0.1}, or the USB serial port.
+\item Permit incoming TCP/1883 in the operating-system firewall \emph{only for the lab's private network}. The ESP32 must be on a network that can route to that PC; public/guest Wi-Fi may isolate clients.
+\item Open a second terminal and run \texttt{mosquitto\_sub -h 127.0.0.1 -p 1883 -t esp32/vibracion -v}. In a third terminal, publish one text test with \texttt{mosquitto\_pub -h 127.0.0.1 -t esp32/vibracion -m test}. The subscriber should print the message. The text \texttt{test} is \emph{not} a valid FFT JSON packet and must not be used to validate the visualizer.
+\item Optionally test \texttt{python pc/simular\_telemetria.py --count 20} after installing the Python requirements. This transmits labeled \emph{synthetic} JSON with the correct schema and lets you confirm that the plotting GUI and broker work before attaching hardware.
+\end{enumerate}
+
+\begin{warningbox}{Security boundary of the laboratory}
+\texttt{allow\_anonymous true} and \texttt{listener ... 0.0.0.0} expose a broker endpoint to reachable hosts. Enable them only for a controlled teaching network, then disable them. Never expose the example broker to the Internet. Production systems need broker authentication, access-control rules and transport security.
+\end{warningbox}
+
+\subsection{Compile, flash, monitor, and diagnose boot output}
+Connect the ESP32-S3 using a \emph{data-capable} USB cable. Identify the actual serial port in Device Manager (Windows) or via \texttt{/dev/ttyACM*}, \texttt{/dev/ttyUSB*}, or \texttt{/dev/cu.*} (Linux/macOS). The port examples below are placeholders to be replaced with your port.
+
+\begin{lstlisting}[caption={The essential local ESP-IDF workflow. Run these inside 05\_bmi270\_mqtt/.}]
+idf.py --version
+idf.py set-target esp32s3
+idf.py menuconfig
+idf.py build
+idf.py -p COM5 flash monitor
+# Linux example: idf.py -p /dev/ttyACM0 flash monitor
+# macOS example: idf.py -p /dev/cu.usbmodemXXXX flash monitor
+\end{lstlisting}
+
+\begin{enumerate}
+\item First run \texttt{idf.py build}. Check for a successful firmware build, not just the presence of a \texttt{build/} folder. If it fails, read the \emph{first} compiler error and verify that the active ESP-IDF version and \texttt{main/CMakeLists.txt} are correct.
+\item Run \texttt{idf.py -p <PORT> flash monitor}. This writes bootloader, partition table and application as needed. Do not disconnect power during flashing. If the board is not automatically put into download mode, follow its BOOT/RESET sequence.
+\item Read the serial console. An expected boot sequence includes successful Wi-Fi association and IP assignment, MQTT connection, and a BMI270 initialization log. Text and order may vary with the installed ESP-IDF release.
+\item Exit the IDF monitor using \texttt{Ctrl+]}. Close other programs that hold the serial port before reflashing.
+\item If the BMI270 reports \texttt{CHIP\_ID} mismatch, stop and verify 3.3 V/I/O levels, wiring, address strap and pull-ups \emph{before} modifying its configuration blob.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}[c][27mm][c]{0.90\linewidth}\centering
+\textbf{KI-02: Real screenshot to insert later}\\
+VS Code ESP-IDF project tree showing \texttt{main/}, \texttt{CMakeLists.txt}, \texttt{sdkconfig.defaults}, plus a successful \texttt{idf.py build} terminal.
+\end{minipage}}
+\caption{Screenshot requirement KI-02: reproducible ESP-IDF build with a visible target and no compiler errors.}
+\end{figure}
+
+\subsection{Read the firmware in functional blocks}
+The updated exercise preserves the original algorithm and divides its responsibilities conceptually as follows. The complete C file remains in the project; the 8192-byte Bosch configuration array is deliberately \emph{not} reproduced in the body of this handbook.
+
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X@{}}
+\toprule
+\textbf{Firmware block} & \textbf{What to inspect and why it matters}\\
+\midrule
+Configuration and boot & GPIO/ODR constants; Wi-Fi/MQTT configuration in \texttt{menuconfig}; NVS initialization and error checking.\\
+I\textsuperscript{2}C and BMI270 & Read \texttt{CHIP\_ID=0x24}; disable advanced power saving; upload exactly 8192 configuration bytes; write \texttt{INIT\_CTRL}; confirm \texttt{INTERNAL\_STATUS=0x01}. The upload is split into 64-byte chunks for practical I\textsuperscript{2}C transfers.\\
+Sampling task (priority 6) & Wait for new BMI270 data; collect timestamped $x,y,z$ acceleration in a $N=256$ circular buffer; copy an overlapping window into a free buffer.\\
+Processing task (priority 4) & Compute AC RMS per axis; apply Hann window and radix-2 FFT to acceleration magnitude; serialize the JSON and publish it only while MQTT is connected.\\
+FreeRTOS queues & \texttt{s\_free\_q} contains available buffer pointers; \texttt{s\_filled\_q} transports completed windows without holding the sampling task during MQTT transmission.\\
+Python subscriber & Receive and parse JSON, update RMS history, display a 2-D magnitude spectrogram, and show $f_s$, $\Delta f$, $N$, and packet count.\\
+\bottomrule
+\end{tabularx}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,every node/.style={font=\small},node distance=6mm]
+\tikzstyle{taskbox}=[draw=navy!60,fill=lightblue,rounded corners=2mm,align=center,text width=36mm,minimum height=16mm]
+\node[taskbox] (acc) {BMI270\\I\textsuperscript{2}C read and DRDY};
+\node[taskbox,right=of acc] (ring) {Sampling task\\ring buffer, $N=256$};
+\node[taskbox,right=of ring] (queue) {Filled-buffer\\FreeRTOS queue};
+\node[taskbox,below=of queue] (fft) {Processing task\\RMS / Hann / FFT};
+\node[taskbox,left=of fft] (mqtt) {JSON + MQTT\\publication};
+\node[taskbox,left=of mqtt] (free) {Free-buffer\\FreeRTOS queue};
+\draw[->,thick,teal] (acc) -- (ring);
+\draw[->,thick,teal] (ring) -- (queue);
+\draw[->,thick,teal] (queue) -- (fft);
+\draw[->,thick,teal] (fft) -- (mqtt);
+\draw[->,thick,teal] (mqtt) -- (free);
+\draw[->,thick,teal] (free) -- (ring);
+\end{tikzpicture}
+\caption{Buffer ownership and nonblocking acquisition. Each buffer must be owned by exactly one stage; a full processing queue must not delay time-critical sensor acquisition.}
+\label{fig:bmi270-buffering}
+\end{figure}
+
+\input{supplements/10_bmi270_mqtt_code_walkthrough.tex}
+
+\subsection{Physical sampling, FFT resolution, and message throughput}
+With the supplied settings $f_s=200\,\mathrm{Hz}$, $N=256$ and hop $H=16$ samples, calculate:
+\begin{align}
+T_s &= 1/f_s=5\,\mathrm{ms}, & T_\mathrm{window} &= N/f_s=1.28\,\mathrm{s},\\
+\Delta f &= f_s/N=0.78125\,\mathrm{Hz}, & T_\mathrm{hop} &= H/f_s=0.08\,\mathrm{s},\\
+f_\mathrm{Nyquist} &=f_s/2=100\,\mathrm{Hz}, & R_\mathrm{messages} &\approx f_s/H=12.5\,\mathrm{s}^{-1}.
+\end{align}
+
+\textbf{Important distinctions.} A 1.28 s window does \emph{not} mean messages are generated once every 1.28 s: because windows overlap, a new message is eligible about every 80 ms once the first window is full. At $N=256$, the output array contains 128 values indexed 0--127. Its largest reported bin center is $127\Delta f\approx99.22\,\mathrm{Hz}$; the Nyquist bin at 100 Hz is not included. The first FFT bin is forced to zero. The Python horizontal axis labels the most recent \emph{packets}, not elapsed seconds. If message intervals vary due to networking, this axis is not a uniform time axis.
+
+The firmware \emph{requests} 200 Hz from the BMI270. It also polls the sensor data-ready flag and uses a 5 ms FreeRTOS sampling period. These cannot prove perfectly uniform acquisition: I\textsuperscript{2}C transaction time, task scheduling and sensor clock drift can create jitter or missed samples. Measure timestamps and accepted samples before trusting the spectral frequency calibration. For improved timing, use BMI270 data-ready interrupts or the FIFO and sensor timestamp where appropriate.
+
+\subsubsection{Meaning and limitations of the signal processing}
+For each axis, the firmware computes an AC (mean-subtracted) RMS value:
+\begin{equation}
+\mathrm{RMS}_{\mathrm{AC},x}=\sqrt{\max\!\left(0,\frac{1}{N}\sum_{i=0}^{N-1}x_i^2-\left(\frac{1}{N}\sum_{i=0}^{N-1}x_i\right)^2\right)}.
+\end{equation}
+Subtracting the window mean approximately removes the static gravity projection on that axis, but it also removes any very slow variation within the window. The FFT in the source is applied to \emph{acceleration-vector magnitude} $\sqrt{x^2+y^2+z^2}$ (after its own mean removal), not separately to $x$, $y$ and $z$. Because magnitude is nonlinear, it may generate different harmonics from an axis-wise FFT. The Hann window reduces spectral leakage; the source multiplies one-sided non-DC magnitudes approximately by $4/N$, an amplitude correction appropriate for well-resolved sinusoidal peaks away from DC/Nyquist, not a universal PSD normalization.
+
+\subsection{Run the Python visualization in a separate environment}
+Do \emph{not} install Python plotting libraries into the ESP-IDF C compiler. Use a Python virtual environment on the PC. In a terminal located at \texttt{05\_bmi270\_mqtt/}, run:
+
+\begin{lstlisting}[caption={PC commands for Python virtual environment and plotting.}]
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# Linux/macOS:
+# source .venv/bin/activate
+python -m pip install -r requirements.txt
+python pc/servidor_grafico_MQTT.py
+\end{lstlisting}
+
+By default, the script connects to \texttt{127.0.0.1:1883} with topic \texttt{esp32/vibracion}, assuming Mosquitto is on the same PC. If the broker runs elsewhere, set \texttt{MQTT\_HOST} and \texttt{MQTT\_PORT} in the PC's environment \emph{before} running Python, or edit those non-secret settings. Example for PowerShell: \texttt{\$env:MQTT\_HOST="192.168.1.10"}. The script opens a Matplotlib GUI, so use a desktop Python environment rather than a headless SSH terminal unless a graphical display is available.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}[c][30mm][c]{0.90\linewidth}\centering
+\textbf{KI-03: Real screenshot to insert later}\\
+Mosquitto \texttt{mosquitto\_sub} console with a complete JSON message and the ESP32-S3 serial log showing MQTT connected.
+\end{minipage}}
+\caption{Screenshot requirement KI-03: demonstrate actual packet delivery from device to broker, not only successful Wi-Fi association.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}[c][30mm][c]{0.90\linewidth}\centering
+\textbf{KI-04: Real screenshot to insert later}\\
+Python application with three RMS traces, 128-band spectrogram and a parameter panel displaying $f_s$, $\Delta f$, $N$ and packet count.
+\end{minipage}}
+\caption{Screenshot requirement KI-04: real subscriber output after moving or vibrating the BMI270. Record the measurement setup and sensor orientation.}
+\end{figure}
+
+\subsection{Validation sequence and observable acceptance criteria}
+\begin{enumerate}
+\item \textbf{PC-only smoke test.} Start Mosquitto and check the command-line publisher and subscriber. Use the Python simulator with \texttt{--dry-run} to inspect a synthetic JSON message; then run it normally to exercise the GUI. Label screenshots from this step \emph{simulation}.
+\item \textbf{Sensor electrical test.} With power off, inspect SCL/SDA pull-ups, voltage levels and continuity. Power on and verify I\textsuperscript{2}C \texttt{CHIP\_ID=0x24}; success is a \emph{register read}, not a network connection.
+\item \textbf{BMI270 initialization.} Verify that loading the 8192-byte configuration succeeds and \texttt{INTERNAL\_STATUS} indicates successful initialization. If not, inspect the upload chunk addressing and actual module variant; do not skip this check.
+\item \textbf{End-to-end data.} Subscribe with \texttt{mosquitto\_sub} and check that a received payload has $N=256$, $\mathrm{len}(\mathrm{fft})=128$, finite nonnegative RMS values and a plausible measured $f_s$. The first complete window needs approximately 1.28 s of accepted sensor data.
+\item \textbf{Frequency response.} Vibrate along one axis with a reproducible excitation source if available. Note the frequency bin of the strongest peak and compare it with $\Delta f=f_s/N$. If no calibrated actuator is available, describe the observation qualitatively rather than claiming a measured frequency accuracy.
+\item \textbf{Fault injection.} Disconnect Wi-Fi, stop Mosquitto, and restart the receiver separately. Record reconnect time, missing packets and whether the ESP32 continues acquiring locally. Reconnect behaviour and acceptable loss are deployment requirements, not guarantees of QoS 0.
+\item \textbf{Timing and resource check.} Record accepted sample count per second, sampling timestamp interval distribution, highest/lowest available heap, queue saturation and task stack high-water mark for a sustained run. The supplied project does not yet implement all of these counters: add them as a student extension.
+\end{enumerate}
+
+\begin{labbox}{Assessment: evidence to submit}
+Submit (1) the full ESP-IDF project and Python receiver, (2) \texttt{sdkconfig.defaults} and a description of configuration choices \emph{without passwords}, (3) a photograph or wiring diagram showing BMI270--ESP32 connections, (4) build and serial logs, (5) received JSON example, (6) RMS/spectrogram screenshot, (7) calculated $T_s$, $T_{\mathrm{window}}$, $\Delta f$, $T_{\mathrm{hop}}$ and expected message rate, and (8) one fault-injection result. Clearly distinguish calculated/synthetic evidence from real measurements.
+\end{labbox}
+
+\subsection{Troubleshooting: identify the failing boundary}
+\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}X@{}}
+\toprule
+\textbf{Symptom} & \textbf{First checks}\\
+\midrule
+\texttt{idf.py} not found & Open the ESP-IDF terminal; confirm \texttt{IDF\_PATH}; avoid a generic Python-only terminal.\\
+CMake cannot find \texttt{i2c\_master.h} & Confirm ESP-IDF 5.5.x and \texttt{esp\_driver\_i2c} dependency in \texttt{main/CMakeLists.txt}.\\
+Flash port not found & Verify USB data cable, correct COM/tty port, other monitor windows, and BOOT/RESET procedure.\\
+BMI270 chip ID mismatch & Check module power, common GND, SDA/SCL mapping, CSB/SDO strapping and address \texttt{0x68}/\texttt{0x69}.\\
+Initialization status is not 0x01 & Inspect 8192-byte configuration upload, register addresses, I\textsuperscript{2}C speed and data integrity.\\
+ESP32 joins Wi-Fi but MQTT fails & Compare broker LAN IP with the URI; confirm broker listener, PC firewall, port 1883 and network client isolation.\\
+MQTT data seen, Python plot empty & Check topic, JSON schema, Python package installation, graphical backend and host configuration.\\
+Spectral peak has implausible frequency & Verify \emph{actual} sample rate and missed data-ready events; confirm sensor configuration and sample timestamp jitter.\\
+RMS remains near zero & Verify physical excitation, axis orientation and that AC RMS removes the mean (gravity).\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Engineering review: what the provided code does not yet guarantee}
+The supplied code is an excellent instructional integration exercise but is \emph{not} a production-qualified condition-monitoring device. In particular, \texttt{volatile bool} is not a general cross-task synchronization mechanism; the sampling period is not an independent hardware acquisition clock; MQTT QoS 0 can drop messages without delivery acknowledgements; the FFT of a vector norm is not equal to a per-axis FFT; and the Python spectrogram currently plots packets, not measured timestamps on its horizontal axis. The code also needs prolonged heap/stack profiling, explicit queue-overflow counters, security provisioning, and sensor timestamp/FIFO validation before it is used for quantitative diagnostics.
+
+\begin{infobox}{Official technical references (verify against the installed toolchain)}
+\href{https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/tools/idf-py.html}{ESP-IDF 5.5 \texttt{idf.py} build, flash, monitor};
+\href{https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/i2c.html}{ESP-IDF 5.5.6 I\textsuperscript{2}C master API};
+\href{https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf}{Bosch BMI270 data sheet and initialization flow};
+\href{https://mosquitto.org/documentation/}{Mosquitto broker documentation};
+\href{https://eclipse.dev/paho/}{Paho MQTT Python client documentation}.
+\end{infobox}
+
+\begin{labbox}{BMI270 MQTT project: move the I2C pins}
+The retained project uses GPIO42 SDA and GPIO2 SCL. With power off move SDA to GPIO8 and SCL to GPIO9, including pull-ups to the compatible I/O rail. Change I2C\_MASTER\_SDA\_IO and I2C\_MASTER\_SCL\_IO in the source, rebuild with the retained SDK target, verify chip ID and sample stream before MQTT. Keep the I2C address and network configuration unchanged. This is an I2C example, separate from the SPI hardware reference node.\end{labbox}

@@ -1,0 +1,41 @@
+% Incremental prototype-validation module: Chapter 11, no changes to existing bring-up.
+\section{Thermal characterization of a populated PCB}\label{sec:thermal-validation}
+A thermal test is an instrumented operating experiment, not a single infrared-camera screenshot. Specify the dissipated power, the local ambient temperature, the final enclosure, the load and switching conditions, and the temperature limits \emph{before} starting the test. The predicted thermal budget is developed in Section~\ref{sec:thermal-budget}.
+
+\subsection{Choose appropriate measurement points}
+Measure the surfaces of the significant power devices, inductor, current-sense element, sensitive capacitors, and nearby copper. Also record the local cooling-air temperature and input/output electrical power. Thermocouple attachment, cable routing and the sensor's thermal mass influence the reading. When contacting energized switching circuits, use instrumentation with appropriate galvanic isolation, voltage rating and common-mode performance; do not let a conductive probe bridge nodes at different potentials.
+
+\subsection{IR imaging is a surface measurement}
+An infrared camera is valuable for locating hot spots, but shiny copper and unlike surface finishes can have very different emissivity and reflection behavior. Calibrate or compare a suitable high-emissivity reference region against a contact sensor when safe and practical. A displayed package temperature is \emph{not} the semiconductor junction temperature. If the manufacturer's junction-to-top parameter $\Psi_{JT}$ applies under the measurement conditions, one may estimate
+\begin{equation}\label{eq:thermal-psi-jt}
+T_J\approx T_{\mathrm{top}}+\Psi_{JT}P_{\mathrm{device}}.
+\end{equation}
+For an illustrative $T_{\mathrm{top}}=85\,^\circ$C, $\Psi_{JT}=3\,^\circ$C/W and 2\,W, the estimate is $91\,^\circ$C. The input parameter and the applicability of the characterization must be checked against the actual package datasheet.
+
+\subsection{Record the complete temperature rise}
+Allow enough time for the relevant parts and enclosure to approach thermal equilibrium. A single-pole approximation, $T(t)\approx T_A+PR_\theta(1-e^{-t/\tau})$, explains the need to wait, but a populated PCB usually has several time constants. Define a project-specific stabilization criterion instead of assuming that an arbitrary short soak is adequate.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X X}
+\toprule
+Stage & What to do & Evidence / stop condition \\
+\midrule
+Instrumented baseline & Verify sensors and record ambient, board revision, input and output power & Calibration/probe method and initial temperature map \\
+Nominal continuous load & Record temperatures and currents until the specified stabilization condition & Time series for hot spots and relevant parts \\
+Electrical and ambient extremes & Sweep allowed voltage/load corners, reduced airflow and elevated local ambient & Highest observed temperature per part with actual test conditions \\
+Protection behavior & Exercise temperature warnings, derating, shutdown and recovery as applicable & Thresholds, timestamps, reset behavior and safe-state evidence \\
+Production sampling & Repeat the critical test on representative assemblies when risk requires & Unit-to-unit temperature distribution and assembly identifiers \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{commonmistake}
+Comparing an uncooled PCB test at room temperature against a datasheet $R_{\theta JA}$ number characterized on an unrelated reference board. Instead, validate a model against the actual stackup, solder joints, local airflow and assembly. Repeat critical tests with the representative enclosure installed.
+\end{commonmistake}
+
+\begin{labtask}
+For the switching-regulator case study, create a thermal test log with: board/firmware revision, component identifier, sensor location, input and output power, airflow/enclosure state, local ambient, timestamped temperature, steady-state criterion and pass/fail limit. Compare your prediction with the measured trend, not only the peak value.
+\end{labtask}
+\input{chapters/11_thermal_measurement_detailed}
+\smallsource{Measurement and validation concepts adapted from \emph{Thermal Design Rules for Power Electronics PCBs}, Chapters 11 and 14 (pp. 50--54 and 65--71).}

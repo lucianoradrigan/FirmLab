@@ -1,0 +1,23 @@
+# Preset large (Etapa 12.6): a VM of about 16 vCPU and 32 GB with an NVIDIA GPU of 16 GB or more
+# (LLM_BACKEND=nvidia). PhD Radrigan answers several questions at once on the GPU.
+services:
+  api:
+    cpus: 2
+    mem_limit: 4g
+    environment:
+      ASSISTANT_SLOTS: 4
+      ASSISTANT_QUEUE: 16
+  runner:
+    cpus: 1
+    mem_limit: 1g
+    environment:
+      RUNNER_BUILD_SLOTS: 4
+      RUNNER_BUILD_QUEUE: 24
+      RUNNER_BUILD_CPUS: "2"
+      RUNNER_EMULATOR_SLOTS: 10
+      RUNNER_EMULATOR_CPUS: "1"
+  ollama:
+    cpus: 4
+    mem_limit: 12g
+    environment:
+      OLLAMA_NUM_PARALLEL: "4"

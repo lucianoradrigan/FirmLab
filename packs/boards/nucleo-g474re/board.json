@@ -1,0 +1,241 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board.schema.json",
+  "id": "nucleo-g474re",
+  "name": "NUCLEO-G474RE (MB1367)",
+  "vendor": "STMicroelectronics",
+  "display": {
+    "short": "NUCLEO-G474RE",
+    "variant": "STM32G474RE · Cortex-M4F",
+    "family": "STM32"
+  },
+  "type": "devboard",
+  "dimensions": {
+    "width": 82.5,
+    "height": 70
+  },
+  "tracks": [
+    "stm32"
+  ],
+  "mcu": "stm32g474",
+  "headers": [
+    {
+      "id": "CN6",
+      "side": "L",
+      "pins": [
+        "NC",
+        "IOREF",
+        "NRST",
+        "3V3",
+        "5V",
+        "GND",
+        "GND",
+        "VIN"
+      ]
+    },
+    {
+      "id": "CN8",
+      "side": "L",
+      "pins": [
+        "PA0",
+        "PA1",
+        "PA4",
+        "PB0",
+        "PC1",
+        "PC0"
+      ]
+    },
+    {
+      "id": "CN5",
+      "side": "R",
+      "pins": [
+        "PB8",
+        "PB9",
+        "VREF+",
+        "GND",
+        "PA5",
+        "PA6",
+        "PA7",
+        "PB6",
+        "PC7",
+        "PA9"
+      ]
+    },
+    {
+      "id": "CN9",
+      "side": "R",
+      "pins": [
+        "PA8",
+        "PB10",
+        "PB4",
+        "PB5",
+        "PB3",
+        "PA10",
+        "PC4",
+        "PC5"
+      ]
+    }
+  ],
+  "pinLabels": {
+    "PA0": "A0 PA0",
+    "PA1": "A1 PA1",
+    "PA4": "A2 PA4",
+    "PB0": "A3 PB0",
+    "PC1": "A4 PC1",
+    "PC0": "A5 PC0",
+    "PB8": "D15 PB8",
+    "PB9": "D14 PB9",
+    "PA5": "D13 PA5",
+    "PA6": "D12 PA6",
+    "PA7": "D11 PA7",
+    "PB6": "D10 PB6",
+    "PC7": "D9 PC7",
+    "PA9": "D8 PA9",
+    "PA8": "D7 PA8",
+    "PB10": "D6 PB10",
+    "PB4": "D5 PB4",
+    "PB5": "D4 PB5",
+    "PB3": "D3 PB3",
+    "PA10": "D2 PA10",
+    "PC4": "D1 PC4",
+    "PC5": "D0 PC5"
+  },
+  "pinClasses": {
+    "power": [
+      "IOREF",
+      "3V3",
+      "5V",
+      "VIN",
+      "VREF+"
+    ],
+    "gnd": [
+      "GND"
+    ],
+    "avoid": [
+      "NC",
+      "NRST",
+      "PB3"
+    ]
+  },
+  "parts": [
+    {
+      "id": "stlink",
+      "icon": "usbc",
+      "side": "left",
+      "uses": {
+        "usb": true
+      },
+      "anchor": [
+        -37.5,
+        2.5,
+        0
+      ]
+    },
+    {
+      "id": "user-button",
+      "icon": "button",
+      "side": "left",
+      "uses": {
+        "pins": [
+          "PC13"
+        ]
+      },
+      "anchor": [
+        -20,
+        2,
+        -10
+      ]
+    },
+    {
+      "id": "user-led",
+      "icon": "led",
+      "side": "left",
+      "uses": {
+        "pins": [
+          "PA5"
+        ]
+      },
+      "anchor": [
+        -4,
+        0.8,
+        16
+      ]
+    },
+    {
+      "id": "mcu",
+      "icon": "module",
+      "side": "right",
+      "uses": {
+        "tracks": [
+          "stm32"
+        ]
+      },
+      "anchor": [
+        9,
+        1.6,
+        0
+      ]
+    },
+    {
+      "id": "arduino",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "anyPinExcept": []
+      },
+      "anchor": [
+        12,
+        4.2,
+        27.5
+      ]
+    }
+  ],
+  "model3d": {
+    "procedural": "nucleo-64"
+  },
+  "datasheets": [
+    {
+      "title": "UM2505: STM32G4 Nucleo-64 boards (MB1367)",
+      "url": "https://www.st.com/resource/en/user_manual/um2505-stm32g4-nucleo64-boards-mb1367-stmicroelectronics.pdf",
+      "license": "© STMicroelectronics. Solo enlace; la tabla de conectores del pack se verificó con la Rev 7 (tabla 15)."
+    },
+    {
+      "title": "STM32G474xB/xC/xE Datasheet",
+      "url": "https://www.st.com/resource/en/datasheet/stm32g474re.pdf",
+      "license": "© STMicroelectronics. Solo enlace."
+    },
+    {
+      "title": "RM0440: STM32G4 Series Reference Manual",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+      "license": "© STMicroelectronics. Solo enlace."
+    }
+  ],
+  "simulation": {
+    "behavioral": true,
+    "emulator": {
+      "engine": "renode-stm32g474",
+      "peripherals": {
+        "usart2": "ok",
+        "gpio": "ok",
+        "nvic": "ok",
+        "rcc": "partial",
+        "systick": "ok",
+        "exti": "ok",
+        "tim": "partial",
+        "adc": "partial",
+        "dac": "missing",
+        "dma": "missing",
+        "i2c": "partial",
+        "lpuart1": "missing",
+        "fdcan": "missing"
+      },
+      "notes": "Plataforma propia (packs/emulators/renode-stm32g474, Etapa 6): la HAL de ST arranca (RCC con banderas de listo, PLL a 170 MHz, SysTick). rcc: banderas, sin frecuencias reales; tim: TIM3 informa su PWM, no cuenta ni interrumpe. Ver docs/emulacion.md."
+    }
+  },
+  "toolchains": [
+    "stm32cube-hal",
+    "arm-none-eabi-gcc"
+  ],
+  "firmware": {
+    "pack": "handbook-fw"
+  }
+}

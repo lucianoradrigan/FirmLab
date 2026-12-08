@@ -1,0 +1,256 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/mcu.schema.json",
+  "id": "atmega328p",
+  "name": "ATmega328P",
+  "vendor": "Microchip (Atmel)",
+  "family": "AVR",
+  "core": "8-bit AVR (enhanced RISC, 32 registers)",
+  "maxClockMHz": 20,
+  "memory": {
+    "flashKB": 32,
+    "ramKB": 2,
+    "notes": "1 KB EEPROM; on the Arduino Uno R3 the bootloader takes 0.5 KB of flash and the clock is 16 MHz"
+  },
+  "package": "DIP-28 (PDIP)",
+  "pins": [
+    {
+      "name": "PB0",
+      "functions": [
+        "PCINT0",
+        "CLKO",
+        "ICP1 (Timer1 input capture)"
+      ]
+    },
+    {
+      "name": "PB1",
+      "functions": [
+        "PCINT1",
+        "OC1A (Timer1 PWM)"
+      ]
+    },
+    {
+      "name": "PB2",
+      "functions": [
+        "PCINT2",
+        "SS (SPI)",
+        "OC1B (Timer1 PWM)"
+      ]
+    },
+    {
+      "name": "PB3",
+      "functions": [
+        "PCINT3",
+        "MOSI (SPI)",
+        "OC2A (Timer2 PWM)"
+      ],
+      "caution": "Arduino Uno R3: also on the ICSP header (MOSI)"
+    },
+    {
+      "name": "PB4",
+      "functions": [
+        "PCINT4",
+        "MISO (SPI)"
+      ],
+      "caution": "Arduino Uno R3: also on the ICSP header (MISO)"
+    },
+    {
+      "name": "PB5",
+      "functions": [
+        "PCINT5",
+        "SCK (SPI)"
+      ],
+      "caution": "Arduino Uno R3: drives the on-board LED L (D13) through a buffer; also ICSP SCK"
+    },
+    {
+      "name": "PB6",
+      "functions": [
+        "PCINT6",
+        "XTAL1",
+        "TOSC1"
+      ],
+      "caution": "Arduino Uno R3: 16 MHz crystal: not available"
+    },
+    {
+      "name": "PB7",
+      "functions": [
+        "PCINT7",
+        "XTAL2",
+        "TOSC2"
+      ],
+      "caution": "Arduino Uno R3: 16 MHz crystal: not available"
+    },
+    {
+      "name": "PC0",
+      "functions": [
+        "PCINT8",
+        "ADC0"
+      ]
+    },
+    {
+      "name": "PC1",
+      "functions": [
+        "PCINT9",
+        "ADC1"
+      ]
+    },
+    {
+      "name": "PC2",
+      "functions": [
+        "PCINT10",
+        "ADC2"
+      ]
+    },
+    {
+      "name": "PC3",
+      "functions": [
+        "PCINT11",
+        "ADC3"
+      ]
+    },
+    {
+      "name": "PC4",
+      "functions": [
+        "PCINT12",
+        "ADC4",
+        "SDA (TWI/I2C)"
+      ]
+    },
+    {
+      "name": "PC5",
+      "functions": [
+        "PCINT13",
+        "ADC5",
+        "SCL (TWI/I2C)"
+      ]
+    },
+    {
+      "name": "PC6",
+      "functions": [
+        "PCINT14",
+        "RESET"
+      ],
+      "caution": "The reset pin (RSTDISBL fuse not programmed): keep it for reset and programming"
+    },
+    {
+      "name": "PD0",
+      "functions": [
+        "PCINT16",
+        "RXD (USART0)"
+      ],
+      "caution": "Arduino Uno R3: USART0 RX, wired to the ATmega16U2 USB-serial bridge"
+    },
+    {
+      "name": "PD1",
+      "functions": [
+        "PCINT17",
+        "TXD (USART0)"
+      ],
+      "caution": "Arduino Uno R3: USART0 TX, wired to the ATmega16U2 USB-serial bridge"
+    },
+    {
+      "name": "PD2",
+      "functions": [
+        "PCINT18",
+        "INT0"
+      ]
+    },
+    {
+      "name": "PD3",
+      "functions": [
+        "PCINT19",
+        "OC2B (Timer2 PWM)",
+        "INT1"
+      ]
+    },
+    {
+      "name": "PD4",
+      "functions": [
+        "PCINT20",
+        "XCK (USART0)",
+        "T0 (Timer0 clock)"
+      ]
+    },
+    {
+      "name": "PD5",
+      "functions": [
+        "PCINT21",
+        "OC0B (Timer0 PWM)",
+        "T1 (Timer1 clock)"
+      ]
+    },
+    {
+      "name": "PD6",
+      "functions": [
+        "PCINT22",
+        "OC0A (Timer0 PWM)",
+        "AIN0 (comparator +)"
+      ]
+    },
+    {
+      "name": "PD7",
+      "functions": [
+        "PCINT23",
+        "AIN1 (comparator −)"
+      ]
+    }
+  ],
+  "functionsComplete": true,
+  "peripherals": [
+    {
+      "instance": "USART0",
+      "kind": "uart"
+    },
+    {
+      "instance": "SPI",
+      "kind": "spi"
+    },
+    {
+      "instance": "TWI",
+      "kind": "i2c"
+    },
+    {
+      "instance": "TIMER0",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIMER1",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIMER2",
+      "kind": "timer"
+    },
+    {
+      "instance": "ADC",
+      "kind": "adc"
+    },
+    {
+      "instance": "AC",
+      "kind": "comparator"
+    },
+    {
+      "instance": "WDT",
+      "kind": "watchdog"
+    },
+    {
+      "instance": "EEPROM",
+      "kind": "eeprom"
+    }
+  ],
+  "emulator": {
+    "engine": "avr8js",
+    "notes": "avr8js runs in the browser (a Web Worker): CPU, GPIO, USART0, timers with PWM and the ADC; each peripheral's status is in the Arduino Uno R3 kit."
+  },
+  "documents": [
+    {
+      "title": "ATmega48A/PA/88A/PA/168A/PA/328/P Datasheet (DS40002061)",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+      "license": "© Microchip Technology. Link only."
+    }
+  ],
+  "toolchains": [
+    "avr-gcc",
+    "platformio-atmelavr",
+    "arduino-avr-core"
+  ]
+}

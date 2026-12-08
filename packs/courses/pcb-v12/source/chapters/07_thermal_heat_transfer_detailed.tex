@@ -1,0 +1,59 @@
+% Heat-transfer detail and original source image, from PDF pp. 10-17.
+\subsection{Interpreting a multilayer heat-flow diagram}\label{sec:thermal-visual-heatflow}
+Figure~\ref{fig:thermal-source-heatflow} shows a power MOSFET rejecting heat by several mechanisms. The package first conducts heat into local copper, while an exposed pad and thermal vias provide a route into inner and bottom copper planes. Some heat also leaves through the top package or a mechanically coupled heat sink. An internal plane is thermally useful only when its electrical net and insulation requirements permit the intended via connections.
+\handbookfigure[0.98\textwidth]{assets/thermal_source/fig01_heat_flow.jpg}{Multilayer heat flow, exposed pad and cooling pathways. Reproduced from the supplied thermal-design PDF, Fig.\ 1 (p.\ 10). \label{fig:thermal-source-heatflow}}
+
+\subsection{Conduction, convection and radiation are distinct paths}\label{sec:thermal-three-modes}
+The solid-material conduction model in Eq.~\ref{eq:thermal-conduction} is only one part of the system. For convective heat exchange with local air,
+\begin{equation}\label{eq:thermal-convection}
+\dot Q_{\mathrm{conv}}=hA(T_{\mathrm{s}}-T_{\mathrm{air}}),
+\end{equation}
+where $h$ is the effective convection coefficient and $A$ is the exposed area. Both airflow and geometry can change $h$, and the \emph{local} air surrounding a component may be substantially warmer than the air at an enclosure inlet. For idealized gray-body radiative exchange with large surroundings,
+\begin{equation}\label{eq:thermal-radiation}
+\dot Q_{\mathrm{rad}}=\epsilon\sigma A(T_{\mathrm{s}}^4-T_{\mathrm{sur}}^4),
+\quad \sigma\simeq5.67\times10^{-8}\ \mathrm{W/(m^2K^4)},
+\end{equation}
+with \emph{absolute temperatures in kelvin}. Surface emissivity $\epsilon$ is material and finish dependent; bright exposed copper can behave differently from solder mask. These equations are screening tools, not an enclosure cooling guarantee.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.28\textwidth} X X}
+\toprule
+Heat-transfer route & Improvement lever & Frequent hidden limitation \\
+\midrule
+Conduction through solid & Shorter paths, greater effective area, higher conductivity & Solder voids, narrow copper necks, dielectric separation \\
+Convection to local air & Exposed area, airflow, air temperature & Stagnant enclosure and warmed downstream air \\
+Radiation to surrounding surfaces & Radiating area and emissivity & Low emissivity and hot adjacent surfaces \\
+Chassis/heatsink contact & Package access, interface design, clamp pressure & Electrical isolation and uneven interface thickness \\
+\bottomrule
+\end{tabularx}
+\caption{Main mechanisms and their limiting assumptions, adapted from the source PDF, Chapters 2 and 8.}
+\label{tab:thermal-transfer-modes}
+\end{table}
+
+\subsection{Parallel resistance networks and their limitations}
+If two heat paths share the same temperature endpoints, their ideal parallel equivalent obeys
+\begin{equation}\label{eq:thermal-parallel}
+\frac1{R_{\theta,\mathrm{eq}}}=\frac1{R_{\theta,1}}+\frac1{R_{\theta,2}}.
+\end{equation}
+A dominant series path may be represented conceptually as junction $\rightarrow$ package $\rightarrow$ solder $\rightarrow$ PCB $\rightarrow$ ambient. Real boards contain several coupled paths, making a literal series sum unreliable without checking heat-flow assumptions. In particular, adding a very low-resistance via does little when solder contact or final convection dominates.
+
+\subsection{Datasheet thermal parameters: what each one means}\label{sec:thermal-metrics-detailed}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.19\textwidth} X X}
+\toprule
+Parameter & Intended reference & Use and limitation \\
+\midrule
+$R_{\theta JA}$ & Junction to ambient on a specified test setup & Not an invariant device constant; depends on the PCB, airflow and enclosure \\
+$R_{\theta JC}$ & Junction to specified top or bottom case surface & Useful for a verified dominant case cooling path; reference surface matters \\
+$R_{\theta JB}$ & Junction to defined board reference location & Characterization under prescribed test conditions, not an arbitrary series element \\
+$\Psi_{JT}$ & Junction-to-top characterization parameter & May support $T_J\simeq T_{\mathrm{top}}+\Psi_{JT}P$ in qualified conditions; not $R_{\theta JC}$ \\
+\bottomrule
+\end{tabularx}
+\caption{Thermal semiconductor metrics that should not be interchanged.}
+\label{tab:thermal-parameter-map}
+\end{table}
+\begin{whybox}
+For an illustrative MOSFET dissipating 2.1\,W at local ambient 40\,$^\circ$C, $R_{\theta JA}=45\,^\circ$C/W predicts 134.5\,$^\circ$C; improving the \emph{actual system} to 25\,$^\circ$C/W predicts 92.5\,$^\circ$C. The 42\,$^\circ$C difference illustrates layout sensitivity; neither value should be substituted for a measured PCB result.
+\end{whybox}

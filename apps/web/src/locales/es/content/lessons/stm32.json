@@ -1,0 +1,298 @@
+{
+  "ST-21": {
+    "title": "PWM con timer",
+    "heading": "Cálculo del reloj del timer y verificación del PWM",
+    "goal": "Genera un PWM por hardware con el canal 1 de TIM3, predice su frecuencia a partir del reloj del timer, PSC y ARR, y comprueba frecuencia y ciclo de trabajo con el osciloscopio.",
+    "goalLine": "f = f_TIM / ((PSC + 1) · (ARR + 1))",
+    "learn": [
+      "reloj del timer",
+      "prescaler y auto-reload",
+      "PWM modo 1",
+      "funciones alternativas"
+    ],
+    "pins": {
+      "0": {
+        "role": "PWM"
+      },
+      "1": {
+        "role": "sonda −"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "D12 (PA6), AF2",
+          "punta de la sonda",
+          "salida TIM3_CH1"
+        ],
+        [
+          "GND (CN5)",
+          "pinza de masa de la sonda",
+          "masa común"
+        ],
+        [
+          "D12 (PA6)",
+          "470 Ω → LED (+), LED (−) → GND",
+          "opcional, para ver cambiar el ciclo"
+        ]
+      ]
+    },
+    "steps": [
+      "En CubeMX crea un proyecto para la NUCLEO-G474RE con el paquete STM32CubeG4 HAL1.",
+      "Pinout: TIM3 ▸ PWM Generation CH1, cuenta ascendente, auto-reload preload activado, PWM modo 1, pulse 250, activo en alto. Comprueba que PA6 muestra <code>TIM3_CH1</code> (AF2).",
+      "Clock Configuration: lee el reloj real de TIM3 y recalcula PSC y ARR a partir de él (ejemplo: 170 MHz, PSC = 169, ARR = 999 → 1 kHz).",
+      "Genera el código, añade <code>pwm_demo()</code> después de <code>MX_TIM3_Init()</code>, compila y depura por ST-LINK.",
+      "Mide en el osciloscopio: 1 kHz, y un ciclo de trabajo que pasa por 25 → 50 → 75 % una vez por segundo."
+    ],
+    "note": "¿No hay PWM? Revisa la función alternativa del pin, el canal y la habilitación de la salida. ¿Frecuencia incorrecta? Revisa la convención del prescaler (el timer divide por PSC + 1) y el reloj de timers del APB. Nunca conectes un motor ni la puerta de un MOSFET directamente al pin.",
+    "variants": {
+      "pa6": {
+        "label": "PA6 · D12",
+        "short": "D12"
+      },
+      "pb4": {
+        "label": "PB4 · D5",
+        "short": "D5",
+        "pins": {
+          "0": {
+            "role": "PWM"
+          },
+          "1": {
+            "role": "sonda −"
+          }
+        },
+        "wiring": {
+          "rows": [
+            [
+              "D5 (PB4), AF2",
+              "punta de la sonda",
+              "TIM3_CH1, ruta alternativa"
+            ],
+            [
+              "GND (CN5)",
+              "pinza de masa de la sonda",
+              "masa común"
+            ],
+            [
+              "D5 (PB4)",
+              "470 Ω → LED (+), LED (−) → GND",
+              "opcional"
+            ]
+          ]
+        },
+        "note": "PB4 es también SPI1 MISO y el pin NJTRST de JTAG: libéralos en CubeMX antes de llevar TIM3_CH1 aquí. El código no cambia: <code>htim3</code> y <code>TIM_CHANNEL_1</code> siguen igual, solo se mueve la configuración GPIO generada."
+      }
+    }
+  },
+  "ST-22": {
+    "title": "ADC por sondeo",
+    "heading": "Calibración del ADC y una conversión por sondeo",
+    "goal": "Calibra el ADC1 y luego convierte A0 (PA0, ADC1_IN1) cada 100 ms, con disparo por software y sondeo, y lee el resultado de 12 bits.",
+    "learn": [
+      "calibración del ADC",
+      "conversión disparada por software",
+      "sondeo con tiempo límite",
+      "resultados de 12 bits"
+    ],
+    "pins": {
+      "0": {
+        "role": "cursor"
+      },
+      "1": {
+        "role": "pot +"
+      },
+      "2": {
+        "role": "pot −"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "potenciómetro, un extremo",
+          "3V3 (CN6)",
+          "la alimentación analógica"
+        ],
+        [
+          "potenciómetro, cursor",
+          "A0 (PA0), ADC1_IN1",
+          "el voltaje que lees"
+        ],
+        [
+          "potenciómetro, otro extremo",
+          "GND (CN6)",
+          "tierra común"
+        ]
+      ]
+    },
+    "steps": [
+      "En CubeMX: ADC1 ▸ IN1 de entrada simple, 12 bits, disparo por software, conversión única, sin DMA; un tiempo de muestreo acorde a la impedancia de la fuente.",
+      "Genera el código y llama a <code>adc_demo()</code> después de <code>MX_ADC1_Init()</code>.",
+      "En el emulador: compila y ejecuta, y mueve el control de A0. El monitor muestra <code>lab_adc_raw</code> cada vez que cambia, como lo haría un watch del depurador.",
+      "Pon el control en 1,65 V: la lectura cruda queda cerca de 2048 con una referencia de 3,3 V."
+    ],
+    "note": "Calibra con el ADC deshabilitado, antes de la primera conversión. Nunca pongas más de 3,3 V en PA0: las entradas analógicas no toleran 5 V."
+  },
+  "ST-23": {
+    "title": "ADC con DMA",
+    "heading": "ADC disparado por timer con DMA circular",
+    "goal": "Muestrea A0 a 1 kHz con TIM2 TRGO como disparo del ADC, mueve cada muestra con DMA circular y calcula promedios por bloque fuera de la interrupción.",
+    "learn": [
+      "conversiones disparadas por timer",
+      "DMA circular",
+      "callbacks de media y transferencia completa",
+      "propiedad del buffer"
+    ],
+    "pins": {
+      "0": {
+        "role": "entrada"
+      },
+      "1": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "fuente de bajo voltaje (0–3,3 V)",
+          "A0 (PA0), ADC1_IN1",
+          "la señal muestreada"
+        ],
+        [
+          "tierra de la fuente",
+          "GND (CN6)",
+          "tierra común"
+        ]
+      ]
+    },
+    "steps": [
+      "TIM2: reloj interno, PSC y ARR para 1 kHz, disparo maestro = Update.",
+      "ADC1: disparo externo TIM2 TRGO por flanco de subida, peticiones DMA continuas, un canal regular; DMA circular, de periférico a memoria, media palabra, con su interrupción.",
+      "Genera el código, agrega el listado y llama a <code>dma_demo()</code> después de todas las inicializaciones MX.",
+      "Observa <code>lab_dma_mean</code> y <code>lab_dma_overruns</code>; luego frena el trabajo a propósito y mira subir los desbordes."
+    ],
+    "note": "Todavía no está en el emulador: el modelo de DMA de la plataforma no mueve las muestras del ADC en este chip (ver docs/emulacion.md). Córrelo en una placa, o lee el código y el presupuesto de tiempo: 64 muestras a 1 kHz llenan medio buffer cada 64 ms."
+  },
+  "ST-24": {
+    "title": "Forma de onda con el DAC",
+    "heading": "Una forma de onda del DAC desde una tabla, al ritmo de TIM6 y DMA",
+    "goal": "Reproduce una tabla de 16 muestras en el canal 1 del DAC1 (PA4) con DMA, una muestra por cada actualización de TIM6, y mide la forma de onda en el osciloscopio.",
+    "learn": [
+      "salida del DAC",
+      "DMA al ritmo de un timer",
+      "tablas de muestras",
+      "buffer de salida"
+    ],
+    "pins": {
+      "0": {
+        "role": "salida DAC"
+      },
+      "1": {
+        "role": "sonda −"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "A2 (PA4), DAC1_OUT1",
+          "punta de la sonda",
+          "la forma de onda"
+        ],
+        [
+          "GND (CN6)",
+          "pinza de tierra",
+          "tierra común"
+        ]
+      ]
+    },
+    "steps": [
+      "DAC1 ▸ OUT1 con su buffer de salida, disparo TIM6 TRGO; DMA circular, de memoria a periférico, palabra.",
+      "TIM6: PSC y ARR para la frecuencia de muestreo que quieras; disparo maestro = Update.",
+      "Genera el código y llama a <code>dac_demo()</code> después de las inicializaciones MX.",
+      "En el osciloscopio: una onda de 16 escalones; cambia ARR y mira cómo la sigue su frecuencia."
+    ],
+    "note": "Todavía no está en el emulador: la plataforma no tiene un modelo del DAC para este chip (ver docs/emulacion.md). La salida del DAC no es de potencia: maneja una carga a través de un buffer."
+  },
+  "ST-25": {
+    "title": "ID de un sensor I2C",
+    "heading": "Una lectura de registro por I2C: el ID del sensor",
+    "goal": "Lee el registro 0xD0 de un Bosch BME68x/BME280 en la dirección 0x76 del I2C1 (PB8 SCL, PB9 SDA) cada 500 ms, y cuenta los errores.",
+    "learn": [
+      "direcciones I2C",
+      "lectura de registros (HAL_I2C_Mem_Read)",
+      "ACK y repeated start",
+      "resistencias pull-up"
+    ],
+    "pins": {
+      "0": {
+        "role": "SCL"
+      },
+      "1": {
+        "role": "SDA"
+      },
+      "2": {
+        "role": "3,3 V"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "D15 (PB8), AF4",
+          "SCL del sensor",
+          "drenador abierto, con pull-up"
+        ],
+        [
+          "D14 (PB9), AF4",
+          "SDA del sensor",
+          "drenador abierto, con pull-up"
+        ],
+        [
+          "3V3 / GND",
+          "VCC / GND del sensor",
+          "SDO a GND para la dirección 0x76; CSB en alto para I2C"
+        ]
+      ]
+    },
+    "steps": [
+      "En CubeMX: I2C1 a 100 kHz con el timing del reloj real del periférico; revisa que PB8/PB9 tomen AF4.",
+      "Genera el código y llama a <code>bme_id_demo()</code> después de <code>MX_I2C1_Init()</code>.",
+      "En el emulador: compila y ejecuta; el monitor muestra <code>lab_bme_id</code>. El sensor virtual es un BME280, así que responde 0x60.",
+      "En la placa, un BME688 responde 0x61: compara, y lee el contador de errores con el sensor desconectado."
+    ],
+    "note": "¿Sin respuesta (NACK)? Revisa la dirección (SDO), los pull-ups y la tierra común antes que el código. 0x60 es un BME280 y 0x61 un BME68x: el ID solo no distingue todas las variantes."
+  },
+  "ST-26": {
+    "title": "Buffer circular UART",
+    "heading": "Recepción UART por interrupción con un buffer circular acotado",
+    "goal": "Recibe bytes en un callback de interrupción, pásalos al bucle principal por un buffer circular de 128 posiciones y cuenta los bytes que pierdes cuando el consumidor se queda atrás.",
+    "learn": [
+      "interrupciones UART",
+      "buffer circular de un productor",
+      "barreras de memoria",
+      "contabilidad de desbordes"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB del ST-LINK",
+          "tu computador",
+          "puerto COM virtual, 115200 8N1"
+        ],
+        [
+          "LPUART1 PA2 / PA3",
+          "VCP del ST-LINK (puentes de soldadura por defecto)",
+          "no hay que cablear nada"
+        ]
+      ]
+    },
+    "steps": [
+      "Activa en modo asíncrono, a 115200 8N1 y con su interrupción NVIC, la UART que llega al puerto COM virtual del ST-LINK.",
+      "Comprueba que el manejador de la IRQ llama a <code>HAL_UART_IRQHandler</code>; añade el callback y <code>uart_demo()</code> en USER CODE, después de iniciar la UART.",
+      "Abre un terminal serie a 115200 y escribe: cada byte vuelve (eco).",
+      "Pega una línea larga y observa <code>lab_uart_dropped</code> y <code>lab_uart_errors</code> en el depurador."
+    ],
+    "note": "En la NUCLEO-G474RE el puerto COM virtual del ST-LINK es <b>LPUART1</b> en PA2/PA3 (UM2505, tabla 11), no USART2: genera <code>hlpuart1</code> y úsalo en el filtro del callback, o pasa a USART2 con un adaptador externo de 3,3 V. Si la recepción se detiene tras un overrun, atiende las banderas de error de la HAL en el contexto de la tarea."
+  }
+}

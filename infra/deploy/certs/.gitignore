@@ -1,0 +1,3 @@
+# Aquí van cert.pem y key.pem cuando TLS_MODE=files (no se versionan).
+*
+!.gitignore

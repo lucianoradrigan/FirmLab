@@ -1,0 +1,6 @@
+# Runtime (fijado; ver THIRD_PARTY_NOTICES.md). El CLI de Docker viene en la imagen.
+fastapi==0.165.1
+uvicorn==0.55.0
+websockets==17.4
+# FastAPI 0.165.1 llama a opentelemetry._logs.get_logger con la firma de la 1.45: la 1.46 la rompe.
+opentelemetry-api==1.45.3

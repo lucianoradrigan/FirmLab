@@ -1,0 +1,31 @@
+% Optional extension only; the original two-layer Project 2 case study is untouched.
+\section{Optional extension: thermal scaling of a 120 W buck converter}\label{sec:thermal-buck-exercise}
+The preceding Project 2 remains a \textbf{two-layer layout exercise}. The following \emph{separate, illustrative four-layer scaling scenario} shows how to use the thermal budget from Section~\ref{sec:thermal-budget}. It is not a specification or measured result for Project 2.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.32\textwidth} X}
+\toprule
+Assumed condition & Illustrative value \\
+\midrule
+Converter & 24\,V to 12\,V synchronous buck; 10\,A continuous output \\
+Power and switching frequency & 120\,W output; 200\,kHz switching \\
+Local ambient and junction design target & $T_{A,\max}=50\,^\circ$C; $T_{J,\mathrm{target}}=125\,^\circ$C \\
+Candidate board & Four layers; 1.6\,mm; 2\,oz outer / 1\,oz inner copper \\
+Estimated losses & High-side MOSFET 1.8\,W; low-side 1.2\,W; inductor 1.5\,W; other 0.8\,W \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The sum of assumed dissipation is $5.3$\,W, corresponding to an approximate efficiency $120/(120+5.3)\approx95.8\%$. Under these assumptions, Equation~\ref{eq:thermal-rtheta-allowed} yields
+\[
+R_{\theta JA,\mathrm{HS,allowed}}=\frac{125-50}{1.8}\approx41.7\,^\circ\mathrm{C/W},\qquad
+R_{\theta JA,\mathrm{LS,allowed}}=\frac{125-50}{1.2}=62.5\,^\circ\mathrm{C/W}.
+\]
+If an \emph{illustrative board-level estimate} for the high-side MOSFET is $35\,^\circ$C/W, then $T_J\approx50+1.8\cdot35=113\,^\circ$C, leaving only $12\,^\circ$C to the internal target. Increasing its actual loss to 2.1\,W raises the prediction to $123.5\,^\circ$C, leaving merely $1.5\,^\circ$C. Neither temperature is a verified result; both expose the sensitivity of the margin to loss-estimation error.
+
+\begin{labtask}
+Use the same example to compare a candidate two-layer and four-layer thermal path. For each design: identify the MOSFET pad's electrical net, mark copper and via routes, preserve hot-loop geometry, and state the boundary conditions required by a credible thermal simulation or physical experiment. Then follow Section~\ref{sec:thermal-validation} to define the measurements that would establish whether the predicted margin is real.
+\end{labtask}
+\input{chapters/12_thermal_buck_detailed}
+\smallsource{Numerical assumptions are clearly identified as illustrative and are adapted from \emph{Thermal Design Rules for Power Electronics PCBs}, Chapter 10 (pp. 44--48).}

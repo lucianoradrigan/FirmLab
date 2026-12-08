@@ -1,0 +1,58 @@
+\section{Engineering Serial Interfaces: Electrical Limits, Transactions and Recovery}
+\label{sec:fw_serial_engineering}
+
+UART, I2C and SPI are not interchangeable wires carrying interchangeable bytes. Their timing, topology, electrical output structures and error handling are different. Before writing a driver, draw the bus, identify signal levels and return conductors, quantify the expected interconnect length and read the actual peripheral's timing diagram.
+
+\subsection{I2C pull-ups, bus capacitance and rise time}
+I2C SDA and SCL are typically open-drain nets. Logic HIGH is restored by pull-up resistors; the rising edge is approximately exponential. For a lumped bus capacitance $C_b$, the 30--70\% rise time is approximately
+\begin{equation}t_r\approx 0.8473 R_p C_b,\qquad R_{p,\max}=\frac{t_{r,\max}}{0.8473 C_b}.\label{eq:fw-i2c-rise}\end{equation}
+The resistor must also satisfy the LOW-level current requirement:
+\begin{equation} R_{p,\min}\approx\frac{V_{DD}-V_{OL,\max}}{I_{OL,\max}}.\label{eq:fw-i2c-low}\end{equation}
+\textbf{Example (illustrative bus):} assume $V_{DD}=3.3$~V, $V_{OL,\max}=0.4$~V, $I_{OL,\max}=3$~mA, $C_b=100$~pF and $t_{r,\max}=300$~ns. Then $R_{p,\min}\approx967~\Omega$ and $R_{p,\max}\approx3.54$~k$\Omega$. A 2.2~k$\Omega$ resistor is a candidate, subject to the sensor and board specifications. Its approximate $t_r=186$~ns. At $C_b=400$~pF, the maximum falls to about $885~\Omega$; with these illustrative current limits, no resistor satisfies both. This is why changing firmware cannot repair every long-cable I2C bus.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node[draw,rounded corners,minimum width=25mm,minimum height=21mm,fill=lightblue] (m) at (0,0) {ESP32-S3};
+\node[draw,rounded corners,minimum width=24mm,minimum height=21mm,fill=lightgreen] (s) at (9,0) {Sensor};
+\draw[very thick,teal] (m.east |- 0,0.45) -- (s.west |- 0,0.45) node[midway,above] {SDA};
+\draw[very thick,navy] (m.east |- 0,-0.45) -- (s.west |- 0,-0.45) node[midway,below] {SCL};
+\draw (3,0.45)--(3,1.15);\draw (2.75,1.15) rectangle (3.25,1.85);\draw (3,1.85)--(3,2.1);\node[right,font=\footnotesize] at (3.25,1.5) {$R_p$};
+\draw (6,-0.45)--(6,1.15);\draw (5.75,1.15) rectangle (6.25,1.85);\draw (6,1.85)--(6,2.1);\node[right,font=\footnotesize] at (6.25,1.5) {$R_p$};
+\draw (2.75,2.1)--(6.25,2.1); \node[above] at (4.5,2.1) {$3.3$ V};
+\node[below,align=center,font=\footnotesize] at (4.5,-1.1) {Connect GND and verify total pull-up\ resistance when breakout boards add resistors.};
+\end{tikzpicture}
+\caption{Conceptual open-drain bus and shared pull-ups. The bus is a physical RC network, not just a software pin assignment.}
+\label{fig:fw-i2c-bus}
+\end{figure}
+
+\begin{labbox}{Mini-tutorial: I2C bus configuration and address probing}
+\begin{enumerate}
+\item Connect a 3.3~V sensor and common ground; check its address-select pin and whether the module already includes pull-ups. Do not place an unverified 5~V pull-up on an ESP32-S3 GPIO.
+\item On ESP-IDF 5.5.x, use \texttt{driver/i2c\_master.h}, create a master bus with \texttt{i2c\_new\_master\_bus()}, then call \texttt{i2c\_master\_probe()} with the sensor's seven-bit address and a finite timeout.
+\item If the address acknowledges, add an \texttt{i2c\_device\_config\_t} and call \texttt{i2c\_master\_bus\_add\_device()}. For register reads, use \texttt{i2c\_master\_transmit\_receive()}; check return codes and the selected device's register format.
+\item Change \texttt{GPIO8/9} to \texttt{GPIO4/5}, move the wires and repeat. Use a logic analyzer to inspect start, address, ACK/NACK, repeated start and stop.
+\item Measure the rising edge and compare it with Eq.~\ref{eq:fw-i2c-rise}; record the effective pull-ups and measured waveform. Finally disconnect SDA to test finite-timeout recovery.
+\end{enumerate}
+\end{labbox}
+
+\begin{warningbox}{Important physical and API constraints}
+The I2C code earlier in this Handbook illustrates only bus initialization, not a complete sensor transaction. The pull-up range ``2 to 10 k$\Omega$'' is a starting heuristic, not a universal design rule. Driver versions can change between ESP-IDF branches; consult documentation for the exact installed release. Bus recovery for a physically stuck-low SDA line may require checking power, wiring and device state, not just endlessly repeating transfers.
+\end{warningbox}
+
+\subsection{UART framing, baud tolerance and cable length}
+At 115,200 baud, a nominal bit lasts about $8.68~\mu$s. In the common 8N1 format, a ten-bit frame carries eight data bits, so the theoretical payload maximum is 11,520 bytes/s without software overhead. The transmitter and receiver do not share a clock, so accumulated frequency error and electrical edge distortion matter. Define payload framing (length field, checksum/CRC, sequence number and timeout) if a packet has more meaning than human-readable console text.
+
+3.3~V TTL UART is intended for short links with a shared reference and compatible voltage levels; it is not RS-232 and does not become a robust 30~m interface by selecting a slower baud rate. For long or noisy interconnects, use a differential physical layer such as RS-485 or CAN with matching transceivers, cable termination and surge/ESD protection designed for the environment. A nominal distance is not a guarantee: baud rate, cable loss, topology and common-mode voltage are all constraints.
+
+\subsection{SPI signal return, chip select and transaction ownership}
+SPI offers high throughput but its clock edges create return-current and signal-integrity requirements. Keep clock and return paths short, use a continuous reference plane and verify the selected SPI mode (CPOL/CPHA) and maximum clock rating of the slave. On a shared bus, a dedicated CS per device does not automatically guarantee that all inactive devices release MISO; verify the device datasheets. In FreeRTOS, centralize SPI access or enforce transaction-level synchronization so that two tasks cannot interleave commands.
+
+\subsection{Worked comparison for laboratory notebooks}
+\begin{table}[H]\centering\small\caption{Protocol engineering checks.}\begin{tabularx}{\textwidth}{p{0.18\textwidth}X X}\toprule
+Interface & First calculation/measurement & Typical failure mode \\\midrule
+I2C & $t_r$, $R_{p,\min}$, $R_{p,\max}$, ACK on analyzer & Extra pull-ups, cable capacitance, wrong 7-bit address \\
+UART & Bit period, framing, CRC/timeout & Level mismatch, unframed packets, shared ground/noise \\
+SPI & Clock period, setup/hold, CS timing & Wrong mode, long traces, multiple MISO drivers \\
+RS-485 & Cable termination, common mode, bias & Star wiring, missing bus reference, contention \\\bottomrule\end{tabularx}\end{table}
+
+The accompanying computational worksheet in \texttt{tools/firmware\_calculations.py} reproduces the I2C pull-up arithmetic and can be reused for other supply voltages and capacitances. It does not replace an oscilloscope or a datasheet.

@@ -1,0 +1,119 @@
+# Avisos de terceros e inventario de licencias
+
+El código y el contenido propios de este repositorio se publican bajo la licencia MIT (`LICENSE`).
+El material de terceros **conserva su propia licencia**. Lo que no es redistribuible **se excluye** del repositorio y de cualquier distribución.
+
+Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación del autor de los handbooks. Se actualiza en cada etapa que incorpore material nuevo.
+
+---
+
+## 1. Insumos originales (`source/`, fuera de git)
+
+| Archivo | SHA‑256 | Origen |
+|---|---|---|
+| `esp-labs-main.zip` | `a7a7bcb88c439f7246f714b0c2e17075df15b1ded562320bd1f840043e8e18df` | github.com/agharsallah/esp-labs @ `72f1fc1f5cb81a5fadb4ccc97b29bf5fc68fa30b` |
+| `esp-labs-web-main.zip` | `f17174d29050ab245870640b0713a6e9016778271248fa7bdb9ee36795fdab51` | github.com/agharsallah/esp-labs-web @ `8661f1b2d493423913e2571a4cc76fa282cf8c65` |
+| `Embedded_Systems_Firmware_Handbook_v9_Detailed_Pin_Assignment_Overleaf.zip` | `000961e99bfdf1752a08fd816231069cef445bf8b4e42df62a55cc6c2f641ccd` | Handbook de firmware del curso (autor del curso) |
+| `Handbook_PCB_v12_Overleaf.zip` | `864197635de1abce6fa1e1f17a3a1227d9bd2265b938ca09115ca3594ad4d893` | Handbook de PCB del curso (autor del curso) |
+| `Now u can do this.mp4` | `63984b96427658d1a5ba2020dd308876dcc82eb542a3c1e0340b4852b97d87f1` | Grabación de esp-labs-web.vercel.app. Solo referencia visual; no se redistribuye |
+
+---
+
+## 2. Inventario
+
+| Material | Licencia | Decisión | Notas |
+|---|---|---|---|
+| `esp-labs` (firmware, kit, apps) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs/` | Las librerías que descarga PlatformIO tienen sus propias licencias (ver §3) |
+| `esp-labs-web` (código, ilustraciones SVG, traducciones) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs-web/` y `apps/web/` | Crédito visible en el diálogo "Acerca de" ("Hecho por…" original + "Embedded IA está construida sobre ESP32 Labs…") |
+| `esp-labs-web/docs/media/*.gif` | MIT (parte del repo) | ❌ No se copian | Capturas del sitio original (23 MB); no aportan a la plataforma |
+| `esp-labs-web/docs-llm/esp32-s3/` (Technical Reference fusionado + `images/`) | © Espressif Systems | ❌ Excluido de la distribución | Hasta confirmar licencia. La web ya funciona sin él: las citas enlazan a los PDF oficiales de Espressif |
+| Fuentes Archivo e IBM Plex Mono (Google Fonts) | SIL Open Font License 1.1 | ✅ Autoalojadas vía `@fontsource-variable/archivo` 5.3.0 y `@fontsource/ibm-plex-mono` 5.3.0 | Ya no hay peticiones a `fonts.googleapis.com` |
+| Handbook de firmware v9: texto, código de `lab_projects/`, `tools/` | Del autor del curso → MIT (decisión 5) | ✅ Incluido en `packs/courses/firmware-v9/source/` | `05_bmi270_mqtt/reference/*_original_redacted.c` es código propio con datos sensibles retirados |
+| Handbook de firmware v9: `figures/image1–18.jpg` | Del autor del curso → MIT | ✅ Incluido | Confirmado por el autor (2026-12-03): creación propia |
+| Handbook PCB v12: texto y `examples/` propios | Del autor del curso → MIT | ✅ Incluido en `packs/courses/pcb-v12/source/` | |
+| Handbook PCB v12: `assets/thermal_source/` (19 imágenes) | Extraídas de un PDF de terceros sin licencia de redistribución | ❌ Excluido | Lo indica el propio README del handbook. Los `.tex` las referencian 13 veces: la teoría de la web (`make theory`) y el PDF (`make handbook-pdf`) muestran en su lugar un marcador con la cita de la fuente |
+| Handbook PCB v12: texto *"adapted/condensed from"* | Basado en *Thermal Design Rules for Power Electronics PCB*, *PCB Design Engineering Guide*, Tektronix (*Probing Techniques*), Garg/Bahl/Bozzi, NXP UM10204, Analog Devices, Renesas | ✅ Incluido, con sus citas | Decisión del autor (2026-12-03): se publican dentro del handbook, consolidadas y referenciadas. Las referencias completas están en el apéndice E del handbook |
+| Handbook PCB v12: `assets/lab/` (imágenes `img-028…051.jpg` y `lab_pages.pdf`) | Del autor del curso → MIT | ✅ Incluido | Confirmado por el autor (2026-12-03): creación propia |
+| Handbook PCB v12: `assets/kicad_protocol/*.png` | Capturas de la interfaz de KiCad | ✅ Se incluye | Capturas de pantalla de software GPL con fines docentes |
+| Handbook PCB v12: `assets/author_portrait.png` | Retrato del autor | ❌ Excluido por ahora | El autor decidirá más adelante |
+| Documentación de STMicroelectronics (UM2505, datasheet STM32G474xB/xC/xE, RM0440) | © STMicroelectronics | 🔗 Solo enlazada desde `packs/boards/nucleo-g474re` | No se copia ni se cachea. Del UM2505 Rev 7 (tabla 15) se tomaron los datos de conexión de los pines (hechos, no texto) para el pack |
+| Video de referencia | Grabación de un sitio de terceros | ❌ No se redistribuye | Solo referencia de UX |
+| Librerías oficiales de KiCad 10.0.8 (símbolos, footprints, modelos 3D), dentro de la imagen `kicad/kicad:10.0.8-full` | CC‑BY‑SA 4.0 con excepción para los diseños que las usan | ✅ Usadas, no copiadas al repo salvo en diseños | El proyecto de referencia (`packs/courses/pcb-v12/kicad/`) incorpora símbolos y footprints, y su `board.glb` los modelos 3D: es un diseño, cubierto por la excepción. Las librerías de proyecto que arma el API copian un símbolo, un footprint y su STEP con un `README.txt` que indica su origen y licencia |
+| Datos del BMI270 (`packs/components/bmi270`) | Hechos del datasheet de Bosch Sensortec, tomados del handbook de PCB (cap. 17) | ✅ Incluido | Solo datos (números y nombres de pines); el datasheet se enlaza, no se copia |
+| Avatar de Dr. Siete (`apps/web/src/assets/assistant/dr-siete.svg` y `dr-siete-face.webp`) | Dibujo del dueño del curso, con su propia imagen | ✅ Incluido, **pendiente la confirmación del dueño** para publicarlo bajo MIT | Etapa 10.3. Crédito: ilustración del autor del curso. Si el dueño no lo confirma, se cambia por un avatar genérico sin tocar el código (dos archivos) |
+| Handbooks en PDF (`make theory-pdf`, vista Libro del lector) | Del autor del curso → MIT | ✅ Solo la variante pública | Compilada sin `assets/thermal_source/` ni el retrato (marcador «Figure not included (license)»); la compilación falla si se lee un archivo excluido. La variante `private` nunca se sirve |
+| Videos de los tutoriales de KiCad (`make tutorial-videos`) | Propios → MIT | ✅ Se generan, no se versionan | Cuadros armados con la salida de `kicad-cli` sobre el proyecto de referencia (librerías oficiales de KiCad, excepción de diseño). Sin material excluido ni el video de referencia |
+| Arduino Uno R3: kit `packs/boards/arduino-uno-r3` (dibujo `top.svg`, modelo `board.glb`, `pins.csv`) | Propios → MIT | ✅ Incluido | Dibujados y generados por el curso (`tools/board3d/uno.py`); de Arduino se tomaron solo hechos (medidas 68,58 × 53,34 mm, posiciones de los conectores, nombres de pines). Sin logos ni marcas en los dibujos. "Arduino" se usa solo para nombrar la placa |
+| Raspberry Pi 5: modelo 3D del fabricante (`packs/boards/raspberry-pi-5/models/board-cad.glb`) | © 2026 Raspberry Pi Ltd, MIT (`LICENSE-board-cad.txt` junto al modelo, y `asset.copyright` del GLB) | ✅ Incluido, convertido | Derivado del STEP oficial «RP‑010082‑CA‑1 With Graphics» (SHA‑256 `625683b4…478b3e0`) con `tools/board3d/pi5.sh` (OpenCascade 7.8 + gltfpack 1.1, sin simplificar). El STEP original no se versiona. El modelo dibujado por el curso (`board.glb`) queda como respaldo |
+| Imágenes de las placas en la portada (`apps/web/src/assets/board-renders/*.webp`) | Capturas de los modelos 3D de la propia guía (`tools/board3d/renders.sh`): las del curso → MIT; la de la Raspberry Pi 5, del modelo CAD de Raspberry Pi Ltd → MIT | ✅ Incluido | Sin fondo, recortadas; se regeneran con el script |
+| Candidatos CAD no publicados (Arduino Uno R3 de terceros, proyecto Altium MB1367 de ST, GOOUUU ESP32‑S3, Pi Zero 2 W 3MF/STL) | Sin licencia verificada, ST OPLA o CC BY‑SA ambigua | ❌ No se redistribuyen | Evaluados en local (docs/3d-board-audit.md); los modelos dibujados por el curso siguen en uso |
+| Plano de la ESP32‑S3‑DevKitC‑1 (Espressif) | © Espressif Systems | 🔗 Solo consultado | Se tomaron medidas (separación de 25,40 mm entre las filas de pines) para el proyecto de referencia |
+
+---
+
+## 3. Dependencias previstas (se fijarán en las etapas indicadas)
+
+| Componente | Licencia | Uso | Etapa |
+|---|---|---|---|
+| Dependencias npm de `esp-labs-web` (React, React Router, TanStack Query, zod, i18next, three.js, Vite…) | MIT / ISC / BSD / Apache‑2.0 (según cada paquete) | Frontend | 1 |
+| PlatformIO Core | Apache‑2.0 | Compilación de firmware | 1 |
+| Arduino‑ESP32 / pioarduino, ESP‑IDF | LGPL‑2.1 / Apache‑2.0 | Toolchains de firmware (se descargan, no se copian) | 1 |
+| Librerías Arduino (Adafruit GFX/ST7789/BusIO, ArduinoJson, ESPAsyncWebServer, AsyncTCP, WebSockets, NimBLE‑Arduino) | BSD / MIT / LGPL / GPL / Apache‑2.0 (según cada librería) | Firmware de los labs (se descargan, no se copian) | 1 |
+| QEMU de Espressif `esp-develop-9.2.2-20261109` (binarios oficiales) y `qemu-esp32s3-edu` | GPL‑2.0 (el parche: GPL‑2.0‑or‑later) | Emulación ESP32 (`infra/docker/emulator-qemu`, `infra/docker/emulator-qemu-edu`). `qemu-esp32s3-edu` es ese tag más el parche `packs/emulators/qemu-esp32s3/edu/0001-edu-gpio-ledc-rmt.patch`, ambos públicos: la imagen se compila desde esa fuente. Proceso aparte, nunca se enlaza con el código MIT | 1 (spike), 6 ✅ |
+| Renode 1.17.1 (portable) | MIT | Emulación STM32 (`infra/docker/emulator-renode`) | 1 (spike), 6 ✅ |
+| pandoc 3.6.4 (imagen `pandoc/core:3.6.4`) | GPL‑2.0 o posterior | Herramienta de build de la teoría (`make theory`): convierte el LaTeX a JSON. No se distribuye ni se enlaza; su salida (el texto del autor) sigue bajo MIT | 4 |
+| KaTeX 0.19.1 (código y fuentes) | MIT | Fórmulas de la teoría en la web; se distribuye en el build | 4 |
+| TeX Live (`pdflatex`, `latexmk`, TikZ, `standalone`) y poppler (`pdftocairo`) | LPPL / GPL (según cada paquete) | Imagen `embedded-ia/texlive`: compila los dibujos TikZ a SVG y el PDF de los handbooks. No se distribuyen | 4, 10 ✅ |
+| PDF.js (`pdfjs-dist` 6.5.438) | Apache‑2.0 | Visor de la vista Libro del lector de teoría. Se distribuye en el build (el worker es un archivo propio, sin CDN) | 10 ✅ |
+| FFmpeg 6.1 (imagen `jrottenberg/ffmpeg:6.1-ubuntu`, con libx264 y libvpx) | GPL‑2.0 o posterior (por libx264) | Herramienta de build de `make tutorial-videos`: codifica MP4 y WebM. No se distribuye; los videos son salida propia | 10 ✅ |
+| Ghostscript (dentro de la imagen de KiCad) | AGPL‑3.0 | Rasteriza los PDF de `kicad-cli` para los videos. Proceso aparte, no se distribuye | 10 ✅ |
+| GNU Arm Embedded (`gcc-arm-none-eabi` 12.2, Debian) + newlib | GPL‑3.0 con excepción de runtime / BSD | Compilación de firmware STM32 en el build worker | 1, 6 ✅ |
+| PlatformIO `ststm32@19.6.0` con `framework-stm32cubeg4` (STM32Cube HAL, CMSIS) | BSD‑3‑Clause / Apache‑2.0 | HAL de ST para los labs ST‑2x (`packs/firmware/nucleo-g474re`). Se descarga a `.cache/platformio`; no se copia al repo | 6 ✅ |
+| CLI de Docker 29.1.3 (binario estático) | Apache‑2.0 | Imagen `embedded-ia/runner`: lanza los contenedores de compilación y emulación | 6 ✅ |
+| FastAPI 0.165.1, uvicorn 0.55.0, websockets 17.4, opentelemetry-api 1.45.3 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/runner` (y `opentelemetry-api` también en `apps/api`) | 6 ✅ |
+| Caddy 2.11.9 (imagen `caddy:2.11.9`) | Apache‑2.0 | Proxy del despliegue: TLS, cabeceras y archivos estáticos (`infra/deploy/Caddyfile`). Proceso aparte | 8 ✅ |
+| oauth2-proxy v7.15.6 (imagen `quay.io/oauth2-proxy/oauth2-proxy`) | MIT | Login institucional opcional (OIDC). Proceso aparte | 8 ✅ |
+| mock-oauth2-server 7.0.2 (imagen `ghcr.io/navikt/mock-oauth2-server`) | MIT | Solo pruebas: proveedor OIDC falso de `make deploy-test-auth`. No se despliega | 8 ✅ |
+| `avr8js` 0.21.1 (© Uri Shaked, github.com/wokwi/avr8js) | MIT | Emulación del Arduino Uno en el navegador (`packages/sim-core/src/avr`, en un Web Worker) | 11 ✅ |
+| PlatformIO `atmelavr@5.1.0` con el núcleo Arduino AVR, avr-gcc y avr-libc | LGPL‑2.1 (núcleo Arduino) / GPL‑3.0 con excepción de runtime (avr-gcc) / BSD (avr-libc) | Compilación de los labs UNO‑0x (`packs/firmware/arduino-uno-r3`). Se descarga a `.cache/platformio`; no se copia al repo. Los `.hex` de prueba (`packages/sim-core/fixtures/uno`) llevan el núcleo compilado: se acompañan de su origen en el README de la carpeta; el código fuente del núcleo es el publicado por Arduino | 11 ✅ |
+| `rp2040js` | MIT | Emulación en navegador | según demanda |
+| KiCad 10.0.8 / `kicad-cli`, `pcbnew` (imagen `kicad/kicad:10.0.8-full`) | GPL‑3.0 | Imagen `embedded-ia/kicad-worker`: el API la llama como proceso aparte (y `pcbnew` desde Python dentro de esa imagen); el código MIT de la web nunca se enlaza con KiCad | 5 ✅ |
+| FastAPI 0.165.1, uvicorn 0.55.0, python-multipart 0.0.34 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/api` | 5 ✅ |
+| pytest 9.2.0, httpx2 2.17.1 | MIT / BSD‑3‑Clause | Tests del API (no se distribuyen) | 5 ✅ |
+| Librerías oficiales de KiCad (símbolos, footprints, modelos 3D) | CC‑BY‑SA 4.0 con excepción de uso en diseños | Búsqueda de componentes, índice local (ver §2) | 5 ✅ |
+| KiCanvas | MIT | Visor de esquemáticos y PCB. **Pendiente**: no está en npm; hoy se muestran las SVG de `kicad-cli` | 5 → pendiente |
+| SnapEDA | Términos propios del servicio | Solo enlace a la búsqueda; nada se descarga ni se cachea | 5 ✅ |
+| `easyeda2kicad` (opcional) | AGPL‑3.0 | CLI aparte, nunca enlazado. No se usó | — |
+| Ollama 0.40.13 (imagen `ollama/ollama:0.40.13`, incluye llama.cpp) | MIT | Servidor del LLM local (servicio `ollama`, perfil `ollama`, red interna sin Internet). Proceso aparte | 7 ✅ |
+| Qwen3.5‑9B (`qwen3.5:9b`) y Qwen3‑Embedding‑0.6B (`qwen3-embedding:0.6b`) | Apache‑2.0 | Pesos del asistente. Se descargan con `make assistant-models` a `.cache/ollama`; no se versionan ni se distribuyen | 7 ✅ |
+| sqlite-vec 0.1.9, httpx 0.29.0 | MIT o Apache‑2.0 / BSD‑3‑Clause | `apps/api`: índice vectorial del asistente en SQLite y cliente de Ollama | 7 ✅ |
+
+---
+
+## 4. Texto de la licencia MIT de los repositorios base
+
+Aplica a `esp-labs` y `esp-labs-web` y a todo el código derivado de ellos en este repositorio.
+
+```
+MIT License
+
+Copyright (c) 2026 Abderrehmen Gharsallah
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

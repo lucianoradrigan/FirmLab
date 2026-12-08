@@ -1,0 +1,199 @@
+import json
+import os
+import re
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from embedded_ia_runner import main
+from embedded_ia_runner.main import app
+
+from .conftest import docker
+
+client = TestClient(app)
+
+
+def _emulate():
+    """A websocket to /api/emulate once a slot is free. The runner frees a session's slot after it
+    kills the emulator container, which TestClient does not wait for when the socket closes: without
+    this, the fifth session in a row would be refused with "busy" (the runner's limit, as intended)."""
+    deadline = time.monotonic() + 30
+    while main._sessions > 0 and time.monotonic() < deadline:
+        time.sleep(0.2)
+    return client.websocket_connect("/api/emulate")
+
+
+def test_lab_list():
+    labs = client.get("/api/build/labs").json()["labs"]
+    st26 = next(lab for lab in labs if lab["id"] == "ST-26")
+    assert st26 == {"board": "nucleo-g474re", "id": "ST-26", "title": "Interrupt-driven UART", "format": "elf", "files": ["main.c"]}
+
+
+def test_lab_source():
+    body = client.get("/api/build/labs/esp32-s3-devkitc1/02-led").json()
+    assert "ledcWrite" in body["files"]["main.cpp"]
+    assert client.get("/api/build/labs/esp32-s3-devkitc1/nope").status_code == 404
+
+
+def test_build_rejects_bad_files():
+    r = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "ST-26", "files": {"../x.c": ""}})
+    assert r.status_code == 422 and r.json()["detail"] == "bad_file_name"
+
+
+def test_firmware_of_unknown_build():
+    assert client.get("/api/build/0123456789abcdef/firmware").status_code == 404
+    assert client.get("/api/build/..%2F..%2Fetc/firmware").status_code == 404
+
+
+def test_emulate_needs_a_load_first():
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "x"}))
+        assert ws.receive_json() == {"v": 1, "type": "status", "state": "error", "reason": "bad_request"}
+
+
+def _collect(ws, until, limit=400):
+    seen = []
+    for _ in range(limit):
+        message = ws.receive_json()
+        seen.append(message)
+        if until(seen):
+            return seen
+    raise AssertionError(seen[-5:])
+
+
+def _serial(seen):
+    return "".join(m["data"] for m in seen if m["type"] == "serial")
+
+
+@docker
+def test_st26_compiles_and_echoes_in_renode():
+    source = client.get("/api/build/labs/nucleo-g474re/ST-26").json()["files"]
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "ST-26", "files": source}).json()
+    assert build["ok"], build["log"]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "nucleo-g474re", "format": "elf", "url": build["firmware"]}))
+        assert (first := ws.receive_json())["type"] == "ready", first
+        _collect(ws, lambda seen: "ready (HAL" in _serial(seen))
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "eco\r\n"}))
+        _collect(ws, lambda seen: "eco" in _serial(seen))
+
+
+def _build_st(lab):
+    source = client.get(f"/api/build/labs/nucleo-g474re/{lab}").json()["files"]
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": lab, "files": source}).json()
+    assert build["ok"], build["log"]
+    return build
+
+
+def _load(ws, build):
+    ws.send_text(json.dumps({"v": 1, "type": "load", "board": "nucleo-g474re", "format": "elf", "url": build["firmware"]}))
+    assert (first := ws.receive_json())["type"] == "ready", first
+
+
+def _pins(seen, pin):
+    return [m["state"] for m in seen if m["type"] == "pin" and m["pin"] == pin]
+
+
+@docker
+def test_st21_pwm_reaches_the_pin_and_b1_runs_its_isr():
+    """Etapa 11.3: TIM3 CH1's duty on PA6, and B1 → EXTI13 → the ISR toggles LD2 and counts."""
+    build = _build_st("ST-21")
+    with _emulate() as ws:
+        _load(ws, build)
+        seen = _collect(ws, lambda seen: len({s.get("duty") for s in _pins(seen, "PA6")}) >= 2)
+        assert {round(s["duty"], 2) for s in _pins(seen, "PA6") if s["kind"] == "pwm"} & {0.25, 0.5, 0.75}
+        ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "PC13", "value": 1}))
+        ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "PC13", "value": 0}))
+        seen = _collect(ws, lambda seen: "lab_b1_presses = 1" in _serial(seen))
+        assert {"kind": "digital", "level": 1} in _pins(seen, "PA5")
+
+
+@docker
+def test_st22_adc_reads_the_voltage_set_from_the_ui():
+    """Etapa 11.3: 1.65 V on A0 (PA0, ADC1_IN1) reads about 2048 of 4095 with a 3.3 V reference."""
+    build = _build_st("ST-22")
+    with _emulate() as ws:
+        _load(ws, build)
+        _collect(ws, lambda seen: "ready (HAL" in _serial(seen))
+        ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "PA0", "value": 1.65}))
+        seen = _collect(ws, lambda seen: re.search(r"lab_adc_raw = 20[0-9]{2}", _serial(seen)) is not None)
+        assert "lab_adc_errors = 0" in _serial(seen) or "lab_adc_errors" not in _serial(seen)
+
+
+@docker
+def test_st25_reads_the_virtual_sensor_id_over_i2c():
+    """Etapa 11.3: I2C1 reads register 0xD0 of the virtual BME280 at 0x76 (0x60; a BME688 is 0x61)."""
+    build = _build_st("ST-25")
+    with _emulate() as ws:
+        _load(ws, build)
+        _collect(ws, lambda seen: "lab_bme_id = 96 (0x60)" in _serial(seen))
+
+
+@docker
+def test_uno_blink_builds_to_an_intel_hex():
+    """Etapa 11.1: built offline (--network none) with the atmelavr packages from bootstrap."""
+    source = client.get("/api/build/labs/arduino-uno-r3/UNO-01").json()["files"]
+    build = client.post("/api/build", json={"board": "arduino-uno-r3", "lab": "UNO-01", "files": source}).json()
+    assert build["ok"], build["log"]
+    hex_text = client.get(build["firmware"]).text
+    assert hex_text.startswith(":") and hex_text.rstrip().endswith(":00000001FF")
+
+
+@docker
+def test_compile_error_points_at_the_student_line():
+    r = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "ST-26", "files": {"main.c": "void uart_demo(void) {\n  int x = ;\n}\n"}})
+    body = r.json()
+    assert not body["ok"] and body["firmware"] is None
+    assert body["diagnostics"][0]["file"] == "main.c" and body["diagnostics"][0]["line"] == 2
+
+
+@docker
+def test_02_led_pwm_follows_the_serial_commands():
+    source = client.get("/api/build/labs/esp32-s3-devkitc1/02-led").json()["files"]
+    build = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "02-led", "files": source}).json()
+    assert build["ok"], build["log"]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "esp32-s3-devkitc1", "format": "bin", "url": build["firmware"]}))
+        assert (first := ws.receive_json())["type"] == "ready", first
+        seen = _collect(ws, lambda seen: "Now: mode=fade" in _serial(seen), limit=4000)
+        assert any(m["type"] == "pin" and m["pin"] == "4" and m["state"]["kind"] == "pwm" for m in seen)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "on\n"}))
+        _collect(
+            ws,
+            lambda seen: any(m["type"] == "pin" and m["pin"] == "4" and m["state"].get("duty") == 1 for m in seen),
+            limit=4000,
+        )
+
+
+def test_build_queue_is_bounded(monkeypatch):
+    """With every slot taken and the queue full, a build is refused at once instead of waiting."""
+    import embedded_ia_runner.main as main
+
+    monkeypatch.setattr(main.settings, "BUILD_QUEUE", 0)
+    monkeypatch.setattr(main, "_build_slot", __import__("asyncio").Semaphore(0))
+    r = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "ST-26", "files": {"main.c": ""}})
+    assert r.status_code == 429 and r.json()["detail"] == "build_busy"
+
+
+def test_emulator_origin_check():
+    """Etapa 12.6: a page on another site cannot open the emulator; the guide and tools can."""
+    from embedded_ia_runner.main import origin_allowed
+
+    assert origin_allowed(None, "runner:8001")  # not a browser
+    assert origin_allowed("https://guide.example.edu", "guide.example.edu")  # same host
+    assert origin_allowed("http://127.0.0.1:5180", "course.example.edu")  # the launcher's guide
+    assert origin_allowed("http://localhost:5173", "localhost:8001")
+    assert not origin_allowed("https://evil.example.com", "guide.example.edu")
+    assert not origin_allowed("null", "guide.example.edu")
+    assert not origin_allowed("https://guide.example.edu.evil.com", "guide.example.edu")
+
+
+def test_emulator_refuses_a_foreign_origin():
+    import pytest
+    from starlette.websockets import WebSocketDisconnect
+
+    with pytest.raises(WebSocketDisconnect) as closed:
+        with client.websocket_connect("/api/emulate", headers={"origin": "https://evil.example.com"}) as ws:
+            ws.receive_json()
+    assert closed.value.code == 1008

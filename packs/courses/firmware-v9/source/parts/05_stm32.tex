@@ -1,0 +1,210 @@
+\clearpage\part{STM32: Cortex-M firmware and real-time control}
+\section{STM32 platform selection and the Nucleo development board}
+STM32 is a family of ARM-based microcontrollers, not one interchangeable part. STM32F4 offers mature general-purpose Cortex-M4 development; STM32G4 combines Cortex-M4 with advanced analog and control peripherals; STM32H7 offers higher compute throughput with more complex memory/cache considerations. STM32L/U families target energy-sensitive designs. The reference here is NUCLEO-G474RE (STM32G474RET6), with a Cortex-M4 FPU, up to 170 MHz subject to clock/power limits, ADC, DAC, timers, DMA and FDCAN. Use the board's exact revision and user manual for pin routing, solder bridges, ST-LINK and any on-board CAN transceiver availability. Reference: \url{https://www.st.com/en/evaluation-tools/nucleo-g474re.html}.
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=10mm}]
+\draw[navy,rounded corners] (0,0) rectangle (9,5.5);
+\node[b] at (4.5,4.7){ST-LINK debugger / USB};\node[b,minimum width=4cm,minimum height=18mm] (m) at (4.5,2.7){STM32G474RE\\Cortex-M4 + peripherals};
+\node[b] at (1.5,2.7){Morpho};\node[b] at (7.5,2.7){Arduino};\node[b,fill=lightgreen] at (4.5,.65){LED / button / power};
+\draw[<->] (4.5,4.2)--(m.north);\draw[<->] (1.9,2.7)--(m.west);\draw[<->] (m.east)--(7.1,2.7);\draw[<->] (m.south)--(4.5,1.15);
+\node[anchor=west,text width=5cm,align=left] at (9.4,3.6){Use SWD for debugging and the virtual COM port if routed to the selected USART.};\node[anchor=west,text width=5cm,align=left] at (9.4,1.5){This is a functional board map, not the actual connector pinout.};
+\end{tikzpicture}\caption{Functional view of the Nucleo development platform.}\end{figure}
+\input{hardware/05_stm32_hardware.tex}
+\section{STM32Cube development workflow}
+Install standalone STM32CubeMX and STM32CubeIDE 2.x (Eclipse-based) or STM32CubeIDE for Visual Studio Code. Since CubeIDE 2.0, the graphical configurator is separate; configure and generate in CubeMX, then open/import or build the resulting project. STM32G4 is a HAL1 family (STM32CubeG4 v1.6.3 reference from ST GitHub (the CubeMX package manager can lag behind this tag)); use classic STM32CubeMX rather than STM32CubeMX2/HAL2 unless ST explicitly adds support for the exact target. For the VS Code workflow, choose CMake generation in CubeMX when offered and import using the official STM32 extension; select the installed toolchain, build configuration and ST-LINK target. Do not mix HAL2 calls into the HAL1 examples. Pin the package version and keep the \texttt{.ioc} file under revision control. ST-LINK USB drivers may be required on Windows; Linux may require udev rules. Use a data-capable USB cable, update debugger firmware when prompted by the official utility and check the board's supply jumper configuration.
+\begin{labbox}{ST-01: create, configure and flash a project}
+\begin{enumerate}
+\item Open standalone STM32CubeMX. Choose Board Selector, search NUCLEO-G474RE and select the exact board. Start with default board peripheral settings or explicitly configure the pins below; record this decision.
+\item In Pinout \& Configuration, set SYS Debug to Serial Wire. Keep SWD pins reserved. Under RCC and Clock Configuration, begin with a valid default clock tree, then review core, APB and timer kernel clocks. Resolve red clock/pin conflicts before generating.
+\item Configure PA5 as GPIO Output for the usual Nucleo user LED (confirm board schematic). Configure PC13 as input or EXTI for the user button only after checking polarity. Give pins user labels if desired.
+\item In Project Manager choose the project folder and STM32CubeIDE toolchain for the Eclipse route, or CMake for the supported VS Code route. Generate code; open/import the generated project. Keep edits in USER CODE blocks or separate application files so regeneration preserves them.
+\item Build the project, open Run/Debug configurations, select the ST-LINK SWD target, flash and start execution. If target detection fails check USB, supply, SWD, reset and debugger firmware before changing option bytes.
+\end{enumerate}
+\end{labbox}
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,fill=lightblue,rounded corners,minimum height=11mm,minimum width=27mm,align=center}]
+\node[b] (a) {Board / MCU};\node[b,right=5mm of a] (b) {Pinout};\node[b,right=5mm of b] (c) {Clock tree};\node[b,right=5mm of c] (d) {.ioc + code};\node[b,right=5mm of d,fill=lightgreen] (e) {Build / SWD};\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}\caption{Cube workflow. This is a process diagram rather than a screenshot. Record the actual configurator screens and tool versions for each project.}\end{figure}
+\subsection{Code structure, HAL, LL and registers}
+The generated project typically contains Core/Inc, Core/Src, Drivers and startup/linker files. \texttt{main.c} calls HAL\_Init, SystemClock\_Config and generated MX initialization functions. CMSIS defines core/device registers and intrinsics; HAL provides portable driver operations; LL exposes lower-level peripheral control. Avoid mixing HAL and direct register changes to the same peripheral unless ownership and state are clear.
+\begin{lstlisting}[language=C,caption={Blink: insert in USER CODE BEGIN 3, inside the generated while loop.}]
+HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+HAL_Delay(500);
+\end{lstlisting}
+Expected nominal period: 1 s. Compare with \texttt{LL\_GPIO\_TogglePin(GPIOA, LL\_GPIO\_PIN\_5)} after enabling the corresponding LL header and clock; at register level \texttt{GPIOA->BSRR = GPIO\_PIN\_5} sets the output and \texttt{GPIOA->BSRR = (uint32\_t)GPIO\_PIN\_5 << 16} resets it. BSRR avoids a read-modify-write race on unrelated output bits. Configure clock, mode and pin ownership first. The delay example assumes HAL tick is running.
+\subsection{ST-02: external interrupt and event handling}
+Configure PC13 for the active edge specified in the board schematic, enable EXTI15\_10 interrupt in NVIC if applicable, and confirm generated handler dispatch. Use a simple flag with debounce in foreground context; for multiple events use an appropriate queue or counter rather than a coalescing flag.
+\begin{lstlisting}[language=C,caption={Place state and callback in USER CODE sections outside main; call worker from the main loop.}]
+static volatile uint8_t pressed;
+void HAL_GPIO_EXTI_Callback(uint16_t pin) {
+    if (pin == GPIO_PIN_13) pressed = 1;
+}
+static void button_worker(void) {
+    static uint32_t last;
+    if (pressed) {
+        uint32_t mask = __get_PRIMASK();
+        __disable_irq();
+        pressed = 0;
+        __set_PRIMASK(mask);
+        uint32_t now = HAL_GetTick();
+        if ((uint32_t)(now - last) >= 30U) {
+            HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+            last = now;
+        }
+    }
+}
+\end{lstlisting}
+Check callback name against the exact generated HAL package. Never call HAL\_Delay inside the ISR. Capture the button input and LED output; measure latency and bounce. Add a counter for rejected edges if the experiment needs bounce statistics.
+\begin{labbox}{Pin reassignment exercise}
+PC13 is the onboard button path; an external button can use PA0/A0 with a 3.3 V-compatible pull-up and switch to GND. Select GPIO\_EXTI0 and falling edge, enable EXTI0 IRQ and update the callback mask to GPIO\_PIN\_0. Release PA0 from ADC/PWM first. Do not use PB0 EXTI simultaneously (same line 0).
+\end{labbox}
+\section{Timers and analog acquisition on STM32}
+\subsection{ST-03: timer PWM and input capture}
+In CubeMX select TIM2 PWM Generation CH1 on a free valid pin (e.g., PA0 if available, not shared with ADC for this lab). Configure internal clock, up-counting, prescaler, period and pulse. For a measured timer clock of 170 MHz choose PSC=169, ARR=999, Pulse=250 for 1 kHz at 25\%. If the clock differs, recalculate rather than copying these values. Enable preload when changing duty during operation. Generate code and start PWM after MX\_TIM2\_Init.
+\begin{lstlisting}[language=C]
+if (HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1) != HAL_OK)
+    Error_Handler();
+__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, 250);
+\end{lstlisting}
+Connect only a high-impedance probe or LED/resistor; verify 1 ms period and 250 us high time. Change duty to 750 and repeat. For input capture use a second timer channel on a free pin, connect output to input, select rising/falling edge or PWM-input mode as supported, and compute period from captured counter values with wraparound. Use the actual timer tick; for a 1 MHz counter, 1,000 ticks correspond to 1 ms. For motor control, TIM1 advanced outputs support complementary PWM/dead time and break inputs; study those with an unloaded scope before any power stage.
+\begin{labbox}{Pin reassignment exercise}
+For TIM2 CH1 move the probe from PA0/A0 to PA5/D13 after changing AF1 route in CubeMX and regenerating. Keep htim2 and TIM\_CHANNEL\_1. PA5 is loaded by the onboard LED and conflicts with SPI1 SCK and DAC1 OUT2; for an unloaded reference use PA0. Compare the same 1 kHz signal at both routes.
+\end{labbox}
+\subsection{ST-04: ADC single conversion and calibrated measurements}
+Select a free ADC1 input (PA0 may be ADC1\_IN1 depending on the exact configuration; release it from the PWM lab first). Connect potentiometer wiper to the selected pin, endpoints to the documented analog reference/supply and ground. Configure 12-bit resolution, single conversion, software trigger, sufficient sample time for source impedance, and no continuous mode. Generate code, calibrate after initialization, then start and poll with timeout.
+\begin{lstlisting}[language=C]
+if (HAL_ADCEx_Calibration_Start(&hadc1, ADC_SINGLE_ENDED) != HAL_OK)
+    Error_Handler();
+// Main loop:
+if (HAL_ADC_Start(&hadc1) == HAL_OK) {
+    if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK) {
+        uint32_t raw = HAL_ADC_GetValue(&hadc1);
+        // Inspect raw in debugger; log outside timing-critical code.
+        (void)raw;
+    }
+    HAL_ADC_Stop(&hadc1);
+}
+\end{lstlisting}
+Measure reference voltage and wiper voltage independently. At half reference expect roughly midscale, allowing device error and noise. Use a volatile debug variable if compiler optimization removes the local value. Report error at multiple levels and saturation. ADC self-calibration does not replace reference and system-level calibration.
+\begin{labbox}{Pin reassignment exercise}
+Change ADC1 rank 1 from IN1 on PA0/A0 to IN2 on PA1/A1 in CubeMX; disable the original channel and regenerate. Move the wiper only, retain common reference and ground. The HAL polling calls stay unchanged; the generated ADC channel configuration must change. Measure the same input with a DMM.
+\end{labbox}
+\subsection{ST-05: timer-triggered ADC with DMA}
+Configure a free timer (e.g., TIM6 if supported as the selected ADC trigger) with update TRGO at 1 kHz; set ADC external rising-edge trigger, continuous conversion disabled, DMA continuous requests enabled, and 12-bit right alignment. In DMA settings select peripheral-to-memory, circular mode, halfword transfers, memory increment, and enable DMA IRQ. The trigger selector must be supported by the exact ADC instance; if not, select a documented timer route. Initialize DMA before ADC, calibrate, start ADC DMA first and then timer.
+\begin{lstlisting}[language=C]
+static uint16_t samples[256];
+static volatile uint32_t half_events, full_events;
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *h) {
+    if (h == &hadc1) half_events++;
+}
+void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *h) {
+    if (h == &hadc1) full_events++;
+}
+// After generated initialization and calibration:
+// HAL_ADC_Start_DMA(&hadc1, (uint32_t *)samples, 256);
+// HAL_TIM_Base_Start(&htim6);
+\end{lstlisting}
+Check both return values before proceeding. At 1 kHz a half-buffer spans 128 ms. Process the completed half before DMA wraps to it; a counter gap indicates possible overwrite. On this MCU use the correct SRAM region and alignment; on cached MCUs such as some H7 variants additional cache maintenance may be necessary. Compare software polling and timer-driven acquisition on an oscilloscope or logic analyzer and measure effective sample rate. The commented start calls belong in main after initialization, not at file scope.
+\begin{labbox}{Pin reassignment exercise}
+Move ADC1 input PA0/IN1 to PA1/IN2, updating regular rank 1 in CubeMX. The trigger timer and DMA buffer size do not change; confirm the ADC instance remains ADC1, and check DMA requests and measured block interval. A pin reassignment alone does not change sampling frequency.
+\end{labbox}
+\subsection{ST-06: DAC output and waveform generation}
+Use DAC1 channel 1 if mapped to an exposed output (often PA4; verify exact board header). Configure external output, software trigger, output buffer as appropriate. Set code with the 12-bit right-aligned API and start the channel. Use a high-impedance load, verify allowed output swing and settling from datasheet.
+\begin{lstlisting}[language=C]
+if (HAL_DAC_SetValue(&hdac1, DAC_CHANNEL_1,
+                     DAC_ALIGN_12B_R, 2048) != HAL_OK)
+    Error_Handler();
+if (HAL_DAC_Start(&hdac1, DAC_CHANNEL_1) != HAL_OK)
+    Error_Handler();
+\end{lstlisting}
+Expected nominal output near half of reference, subject to buffer/headroom and reference errors. Sweep five codes. For periodic signals, set a supported DAC trigger timer, enable DMA circular memory-to-peripheral transfers, load a bounded lookup table and start DAC DMA before the trigger. With 64 samples and a 6.4 kHz update rate, expect a 100 Hz waveform. Choose amplitude and load to avoid saturation. Check actual frequency, amplitude and distortion.
+\begin{labbox}{Pin reassignment exercise}
+DAC1 OUT1 maps to PA4/A2. A second physical route PA5/D13 is DAC1 OUT2, not an alternate pin for channel 1. Enable channel 2, replace all channel arguments with DAC\_CHANNEL\_2 and move the probe. The onboard LED may load PA5; do not compare accuracy without accounting for it. Prefer unloaded PA4 for the reference measurement.
+\end{labbox}
+\section{STM32 serial buses and industrial communications}
+\subsection{ST-07: UART and virtual COM port}
+Configure USART2 asynchronous at 115200, 8 data bits, no parity, 1 stop bit on a free valid TX/RX pair; the listing below uses generated huart2. On the reference Nucleo the common ST-LINK VCP path uses PA2/PA3 with LPUART1 in many board examples, so verify the exact board schematic and select LPUART1 in CubeMX if using that route (replace huart2 with the generated hlpuart1 handle). For USART2, use an appropriate 3.3 V USB-to-UART adapter on the selected free TX/RX pins, with crossed lines and common ground. Transmit a short test message and inspect terminal output.
+\begin{lstlisting}[language=C]
+const uint8_t message[] = "STM32 ready\r\n";
+if (HAL_UART_Transmit(&huart2, (uint8_t *)message,
+                      sizeof(message)-1, 100) != HAL_OK)
+    Error_Handler();
+\end{lstlisting}
+For receive use \texttt{HAL\_UART\_Receive} with a finite timeout, then progress to interrupt/DMA and circular buffering. Never assume a serial read corresponds to a complete application record. For RS-485 add a compatible transceiver; configure driver-enable polarity and turnaround (hardware DE if supported), and wait for transmit complete rather than DMA complete before releasing the line. Compare a CRC-protected Modbus frame with analyzer evidence.
+\begin{labbox}{Pin reassignment exercise}
+For USART2 use PA2/PA3 AF7 only after verifying ST-LINK VCP isolation (the default board VCP is typically LPUART1 AF12 on these pins). An external adapter can use PB3 TX and PB4 RX AF7 with SWO/full JTAG disabled and no SPI/TIM3 conflict; retain huart2. To use USART1 instead, select PA9/PA10 AF7 and change all handle references to huart1. Always use a 3.3 V adapter.
+\end{labbox}
+\subsection{ST-08: BME688 over I2C}
+Choose an I2C instance and valid alternate-function pins in CubeMX (e.g., I2C1 PB8/PB9 if available); set standard mode 100 kHz and timing based on actual clock, rise/fall requirements. Connect SDA/SCL with proper pull-ups, 3.3 V and common ground. Use address 0x76 for the selected SDO strap. HAL memory read takes the 7-bit address shifted left by one. Check return code and chip ID.
+\begin{lstlisting}[language=C]
+uint8_t id = 0;
+HAL_StatusTypeDef rc = HAL_I2C_Mem_Read(&hi2c1, 0x76 << 1,
+    0xD0, I2C_MEMADD_SIZE_8BIT, &id, 1, 100);
+if (rc != HAL_OK || id != 0x61) Error_Handler();
+\end{lstlisting}
+Read chip ID first, then integrate Bosch BME68x SensorAPI through I2C callbacks and delay function. Configure oversampling, filter and heater according to the measurement requirement. Report calibrated physical units and validity flags; gas resistance is not directly a calibrated air-quality index. If no ACK, inspect wiring, address strap, CSB and voltage; test clock and data waveforms.
+\begin{labbox}{Pin reassignment exercise}
+I2C1 baseline PB8 SCL/PB9 SDA AF4. Move SDA to PB7 AF4 while retaining SCL and the same hi2c1 handle; verify morpho access and pull-ups. PB6 is not I2C1 SCL on G474. If PB8 is needed for FDCAN, choose PA15 SCL AF4 if available (SWD-only, inspect boot and board routing), or use the alternate CAN route instead. Regenerate and check the same ID 0x61.
+\end{labbox}
+\subsection{ST-09: BMI270 over SPI}
+Select SPI1 full-duplex master mode, 8-bit words, MSB first, software NSS, CPOL low and CPHA first edge (mode 0), and a clock divider giving a safe initial SPI rate near or below 1 MHz. Common SPI1 pins are PA5/PA6/PA7; if PA5 is connected to the board LED, choose a supported alternate mapping or account for loading. Configure a free output for CS, idle high. Wire according to the exact breakout pin labels. For illustration use PB6 as CS only if free and generated as output. Read device ID, then port Bosch BMI270 SensorAPI for full configuration and acceleration conversion.
+\begin{lstlisting}[language=C]
+uint8_t tx[3] = {0x80, 0, 0}, rx[3];
+for (int i = 0; i < 2; ++i) {
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, GPIO_PIN_RESET);
+    HAL_StatusTypeDef rc = HAL_SPI_TransmitReceive(
+        &hspi1, tx, rx, sizeof(tx), 100);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, GPIO_PIN_SET);
+    if (rc != HAL_OK) Error_Handler();
+}
+if (rx[2] != 0x24) Error_Handler();
+\end{lstlisting}
+Observe CS and clock edges with a logic analyzer. The initial access supports SPI selection; verify required startup delays and dummy bytes against the BMI270 datasheet. An ID read does not initialize the sensor. Upload the vendor configuration and confirm status before sampling; compare stationary acceleration to gravity and record ODR and range.
+\begin{labbox}{Pin reassignment exercise}
+Option A: PA5 SCK, PA6 MISO, PA7 MOSI AF5 and PB6 software CS. Option B: PB3 SCK, PB4 MISO, PB5 MOSI AF5 with PB6 CS retained; disable SWO and ensure PWM/UART conflicts are absent. Select the alternate SPI1 routes in CubeMX and regenerate; hspi1 and the GPIOB pin-6 CS calls stay unchanged. If CS moves, update both set/reset calls and initialize idle high.
+\end{labbox}
+\subsection{ST-10: FDCAN classical CAN and CAN FD}
+Enable FDCAN1 in CubeMX, configure normal mode, classic frame format for compatibility with ESP32-S3, nominal bit timing for 500 kbit/s and a valid RX/TX pin pair. Use the actual FDCAN kernel clock; with 40 MHz choose prescaler 4, nominal segment1 15, segment2 4 and valid SJW (e.g., 2). Select a CAN transceiver compatible with the board logic; some Nucleo revisions include CAN hardware, so consult the board's schematic before adding or enabling another transceiver. Connect a second active node and two 120-ohm end terminations. Configure receive filters and global filter policy for the required identifiers.
+\begin{lstlisting}[language=C]
+FDCAN_TxHeaderTypeDef hdr = {0};
+hdr.Identifier = 0x123;
+hdr.IdType = FDCAN_STANDARD_ID;
+hdr.TxFrameType = FDCAN_DATA_FRAME;
+hdr.DataLength = FDCAN_DLC_BYTES_2;
+hdr.ErrorStateIndicator = FDCAN_ESI_ACTIVE;
+hdr.BitRateSwitch = FDCAN_BRS_OFF;
+hdr.FDFormat = FDCAN_CLASSIC_CAN;
+hdr.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
+hdr.MessageMarker = 0;
+uint8_t payload[2] = {1, 0};
+// After filter setup and HAL_FDCAN_Start(&hfdcan1):
+if (HAL_FDCAN_AddMessageToTxFifoQ(&hfdcan1, &hdr, payload)
+    != HAL_OK) Error_Handler();
+\end{lstlisting}
+Start the controller and check status. On the receiving board configure a standard-ID filter routed to FIFO0, enable notifications or poll FIFO fill, and call HAL\_FDCAN\_GetRxMessage with a sufficiently sized buffer. Inspect protocol status and error counters. Enqueue success is not delivery evidence. For CAN FD use compatible nodes and transceivers, enable FD and optionally BRS, configure both nominal and data timing, and test on a separate network from classic-only devices. Use the STM32CubeG4 official FDCAN example for the exact package version as the starting template.
+\begin{labbox}{Pin reassignment exercise}
+FDCAN1 can route RX/TX to PB8/PB9 AF9 or PA11/PA12 AF9. To coexist with I2C1 on PB8/PB9, choose PA11/PA12 only if USB and board connections are free. Move the transceiver logic pins; keep the CAN differential bus and hfdcan1 unchanged. Verify AF9 and active peer acknowledgment.
+\end{labbox}
+\section{RTOS, debugging and DSP on STM32}
+\subsection{ST-11: FreeRTOS with CMSIS-RTOS2}
+Enable the available FreeRTOS middleware or add the supported package, select CMSIS-RTOS2 interface when available, and use a separate HAL timebase if required by the configuration. Define a producer thread, consumer thread and message queue holding complete sample records. Choose stack sizes and priorities from measured use and timing needs. Generate code, use the generated queue handle and keep application logic in protected sections. If the installed package only supports another API, use the matching documented example instead.
+\begin{lstlisting}[language=C]
+// CMSIS-RTOS2 application pattern, handles created at startup.
+typedef struct { uint32_t tick; uint16_t raw; } record_t;
+void producer(void *arg) {
+    uint32_t next = osKernelGetTickCount();
+    uint32_t period = osKernelGetTickFreq() / 50U;
+    if (!period) period = 1;
+    for (;;) {
+        record_t r = {osKernelGetTickCount(), read_adc_bounded()};
+        if (osMessageQueuePut(sampleQueue, &r, 0, 0) != osOK)
+            dropped_samples++;
+        next += period;
+        osDelayUntil(next);
+    }
+}
+\end{lstlisting}
+The functions/handles in this pattern must be supplied by the generated application; use a real ADC read with status propagation, an owned drop counter and a consumer with a bounded queue wait. For high-rate acquisition prefer timer/DMA instead of relying on RTOS wake timing. Measure stack watermarks, queue occupancy and deadline misses while the consumer is slowed down. Avoid unbounded logging in tasks with deadlines.
+\subsection{ST-12: debugging and numerical processing}
+Set a breakpoint after initialization in CubeIDE, start the debugger, inspect peripheral registers and variables, step over a HAL call, and use watchpoints for unexpected memory writes when supported. Note that halting the core may not halt every peripheral; do not debug a live power-control stage without safe independent shutdown. Use a scope pin toggled around processing to measure execution time, or a supported cycle counter with correct enable/setup. Compare release and debug optimization builds. For DSP, integrate CMSIS-DSP with the target's Cortex-M4/FPU settings, use the documented functions such as \texttt{arm\_rms\_f32}, verify input/output against a Python reference and measure execution time. For TinyML, use a supported STM32 AI toolchain (ST Edge AI / X-CUBE-AI as applicable), inspect generated memory/compute requirements, run numerical validation with held-out data and benchmark on-device. These workflows require the selected vendor package and model, not only C source.
+\begin{labbox}{STM32 capstone: sampled data and deterministic control}
+Configure a timer-driven ADC with DMA, process a completed block, and transmit a sequence-numbered result over CAN or UART. Independently generate a low-voltage PWM output. Test sensor disconnection, queue overrun, CAN errors and watchdog recovery. Record actual clock tree, interrupt priorities, pinout, HAL status, timing histograms, memory use and fault response. Do not connect a motor or power stage before separate electrical/safety review.
+\end{labbox}

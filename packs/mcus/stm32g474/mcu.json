@@ -1,0 +1,486 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/mcu.schema.json",
+  "id": "stm32g474",
+  "name": "STM32G474RE",
+  "vendor": "STMicroelectronics",
+  "family": "STM32",
+  "core": "Arm Cortex-M4F (FPU, DSP instructions)",
+  "maxClockMHz": 170,
+  "memory": {
+    "flashKB": 512,
+    "ramKB": 128
+  },
+  "package": "LQFP64",
+  "pins": [
+    {
+      "name": "PA0",
+      "functions": [
+        "TIM2_CH1 (AF1)",
+        "ADC1_IN1"
+      ]
+    },
+    {
+      "name": "PA1",
+      "functions": [
+        "ADC1_IN2"
+      ]
+    },
+    {
+      "name": "PA2",
+      "functions": [
+        "LPUART1_TX (AF12)"
+      ],
+      "caution": "NUCLEO-G474RE: the ST-LINK virtual COM port (LPUART1 TX)"
+    },
+    {
+      "name": "PA3",
+      "functions": [
+        "LPUART1_RX (AF12)"
+      ],
+      "caution": "NUCLEO-G474RE: the ST-LINK virtual COM port (LPUART1 RX)"
+    },
+    {
+      "name": "PA4",
+      "functions": [
+        "DAC1_OUT1"
+      ]
+    },
+    {
+      "name": "PA5",
+      "functions": [
+        "TIM2_CH1 (AF1)",
+        "SPI1_SCK (AF5)",
+        "DAC1_OUT2"
+      ],
+      "caution": "NUCLEO-G474RE: drives the green LED LD2 (D13)"
+    },
+    {
+      "name": "PA6",
+      "functions": [
+        "TIM3_CH1 (AF2)",
+        "SPI1_MISO (AF5)"
+      ]
+    },
+    {
+      "name": "PA7",
+      "functions": [
+        "SPI1_MOSI (AF5)"
+      ]
+    },
+    {
+      "name": "PA8",
+      "functions": []
+    },
+    {
+      "name": "PA9",
+      "functions": [
+        "USART1_TX (AF7)"
+      ]
+    },
+    {
+      "name": "PA10",
+      "functions": [
+        "USART1_RX (AF7)"
+      ]
+    },
+    {
+      "name": "PA11",
+      "functions": [
+        "FDCAN1_RX (AF9)",
+        "USB_DM"
+      ],
+      "caution": "USB D−: free only if USB is not used"
+    },
+    {
+      "name": "PA12",
+      "functions": [
+        "FDCAN1_TX (AF9)",
+        "USB_DP"
+      ],
+      "caution": "USB D+: free only if USB is not used"
+    },
+    {
+      "name": "PA13",
+      "functions": [
+        "SWDIO"
+      ],
+      "caution": "SWD debug (SWDIO): keep it for the debugger"
+    },
+    {
+      "name": "PA14",
+      "functions": [
+        "SWCLK"
+      ],
+      "caution": "SWD debug (SWCLK): keep it for the debugger"
+    },
+    {
+      "name": "PA15",
+      "functions": [
+        "I2C1_SCL (AF4)"
+      ]
+    },
+    {
+      "name": "PB0",
+      "functions": []
+    },
+    {
+      "name": "PB1",
+      "functions": []
+    },
+    {
+      "name": "PB2",
+      "functions": []
+    },
+    {
+      "name": "PB3",
+      "functions": [
+        "SPI1_SCK (AF5)",
+        "SWO"
+      ],
+      "caution": "SWO trace: disable trace before using it"
+    },
+    {
+      "name": "PB4",
+      "functions": [
+        "TIM3_CH1 (AF2)",
+        "SPI1_MISO (AF5)"
+      ]
+    },
+    {
+      "name": "PB5",
+      "functions": [
+        "SPI1_MOSI (AF5)"
+      ]
+    },
+    {
+      "name": "PB6",
+      "functions": [
+        "USART1_TX (AF7)"
+      ]
+    },
+    {
+      "name": "PB7",
+      "functions": [
+        "I2C1_SDA (AF4)",
+        "USART1_RX (AF7)"
+      ]
+    },
+    {
+      "name": "PB8",
+      "functions": [
+        "I2C1_SCL (AF4)",
+        "FDCAN1_RX (AF9)",
+        "BOOT0"
+      ],
+      "caution": "BOOT0 is read at reset on this pin: check the option bytes before driving it"
+    },
+    {
+      "name": "PB9",
+      "functions": [
+        "I2C1_SDA (AF4)",
+        "FDCAN1_TX (AF9)"
+      ]
+    },
+    {
+      "name": "PB10",
+      "functions": []
+    },
+    {
+      "name": "PB11",
+      "functions": []
+    },
+    {
+      "name": "PB12",
+      "functions": []
+    },
+    {
+      "name": "PB13",
+      "functions": []
+    },
+    {
+      "name": "PB14",
+      "functions": []
+    },
+    {
+      "name": "PB15",
+      "functions": []
+    },
+    {
+      "name": "PC0",
+      "functions": []
+    },
+    {
+      "name": "PC1",
+      "functions": []
+    },
+    {
+      "name": "PC2",
+      "functions": []
+    },
+    {
+      "name": "PC3",
+      "functions": []
+    },
+    {
+      "name": "PC4",
+      "functions": [
+        "USART1_TX (AF7)"
+      ]
+    },
+    {
+      "name": "PC5",
+      "functions": [
+        "USART1_RX (AF7)"
+      ]
+    },
+    {
+      "name": "PC6",
+      "functions": []
+    },
+    {
+      "name": "PC7",
+      "functions": []
+    },
+    {
+      "name": "PC8",
+      "functions": []
+    },
+    {
+      "name": "PC9",
+      "functions": []
+    },
+    {
+      "name": "PC10",
+      "functions": []
+    },
+    {
+      "name": "PC11",
+      "functions": []
+    },
+    {
+      "name": "PC12",
+      "functions": []
+    },
+    {
+      "name": "PC13",
+      "functions": [],
+      "caution": "NUCLEO-G474RE: the blue user button B1"
+    },
+    {
+      "name": "PC14",
+      "functions": [],
+      "caution": "LSE crystal (OSC32_IN) on the NUCLEO"
+    },
+    {
+      "name": "PC15",
+      "functions": [],
+      "caution": "LSE crystal (OSC32_OUT) on the NUCLEO"
+    },
+    {
+      "name": "PD2",
+      "functions": []
+    },
+    {
+      "name": "PF0",
+      "functions": [],
+      "caution": "HSE input (OSC_IN)"
+    },
+    {
+      "name": "PF1",
+      "functions": [],
+      "caution": "HSE output (OSC_OUT)"
+    },
+    {
+      "name": "PG10",
+      "functions": [],
+      "caution": "NRST: the reset pin"
+    }
+  ],
+  "functionsComplete": false,
+  "peripherals": [
+    {
+      "instance": "USART1",
+      "kind": "uart"
+    },
+    {
+      "instance": "USART2",
+      "kind": "uart"
+    },
+    {
+      "instance": "USART3",
+      "kind": "uart"
+    },
+    {
+      "instance": "UART4",
+      "kind": "uart"
+    },
+    {
+      "instance": "UART5",
+      "kind": "uart"
+    },
+    {
+      "instance": "LPUART1",
+      "kind": "uart"
+    },
+    {
+      "instance": "SPI1",
+      "kind": "spi"
+    },
+    {
+      "instance": "SPI2",
+      "kind": "spi"
+    },
+    {
+      "instance": "SPI3",
+      "kind": "spi"
+    },
+    {
+      "instance": "SPI4",
+      "kind": "spi"
+    },
+    {
+      "instance": "I2C1",
+      "kind": "i2c"
+    },
+    {
+      "instance": "I2C2",
+      "kind": "i2c"
+    },
+    {
+      "instance": "I2C3",
+      "kind": "i2c"
+    },
+    {
+      "instance": "I2C4",
+      "kind": "i2c"
+    },
+    {
+      "instance": "FDCAN1",
+      "kind": "can"
+    },
+    {
+      "instance": "FDCAN2",
+      "kind": "can"
+    },
+    {
+      "instance": "FDCAN3",
+      "kind": "can"
+    },
+    {
+      "instance": "TIM1",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM2",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM3",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM4",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM5",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM6",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM7",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM8",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM15",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM16",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM17",
+      "kind": "timer"
+    },
+    {
+      "instance": "TIM20",
+      "kind": "timer"
+    },
+    {
+      "instance": "HRTIM1",
+      "kind": "timer"
+    },
+    {
+      "instance": "ADC1",
+      "kind": "adc"
+    },
+    {
+      "instance": "ADC2",
+      "kind": "adc"
+    },
+    {
+      "instance": "ADC3",
+      "kind": "adc"
+    },
+    {
+      "instance": "ADC4",
+      "kind": "adc"
+    },
+    {
+      "instance": "ADC5",
+      "kind": "adc"
+    },
+    {
+      "instance": "DAC1",
+      "kind": "dac"
+    },
+    {
+      "instance": "DAC2",
+      "kind": "dac"
+    },
+    {
+      "instance": "DAC3",
+      "kind": "dac"
+    },
+    {
+      "instance": "DAC4",
+      "kind": "dac"
+    },
+    {
+      "instance": "USB",
+      "kind": "usb"
+    },
+    {
+      "instance": "RTC",
+      "kind": "rtc"
+    }
+  ],
+  "emulator": {
+    "engine": "renode-stm32g474",
+    "notes": "Renode 1.17.1 with the course's platform (packs/emulators/renode-stm32g474): USART2, GPIO, NVIC and SysTick work; each peripheral's status is in the NUCLEO-G474RE pack."
+  },
+  "documents": [
+    {
+      "title": "STM32G474xB/xC/xE Datasheet",
+      "url": "https://www.st.com/resource/en/datasheet/stm32g474re.pdf",
+      "license": "© STMicroelectronics. Solo enlace."
+    },
+    {
+      "title": "RM0440: STM32G4 Series Reference Manual",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+      "license": "© STMicroelectronics. Solo enlace."
+    }
+  ],
+  "toolchains": [
+    "stm32cube-hal",
+    "arm-none-eabi-gcc"
+  ]
+}

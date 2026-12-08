@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Puente entre el runner (apps/runner) y qemu-esp32s3-edu, dentro del contenedor del emulador.
+
+stdin/stdout: una línea JSON por mensaje, con la forma del protocolo de packages/sim-core
+(src/protocol.ts) sin el campo `v`, que agrega el runner.
+
+    entrada:  {"type":"serial","data":"..."} | {"type":"input","pin":"0","value":0} | {"type":"reset"}
+    salida:   {"type":"ready",...} | {"type":"serial",...} | {"type":"pin",...} | {"type":"status",...}
+
+QEMU expone dos sockets Unix: la consola (UART0) y el chardev "edu" del parche, que informa en JSON
+los cambios de GPIO, LEDC y RMT con el tiempo virtual. Este archivo los traduce a estados de pin:
+un pin ruteado a un canal LEDC es PWM, uno ruteado a RMT es un LED WS2812 (rgb), y uno de GPIO
+simple es digital. Solo usa la biblioteca estándar (la imagen trae python3, nada más).
+
+Uso: bridge.py <firmware.factory.bin>
+"""
+
+from __future__ import annotations
+
+import codecs
+import json
+import os
+import selectors
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
+
+FLASH_SIZE = 16 * 1024 * 1024
+# Señales de la matriz GPIO del ESP32-S3 (soc/gpio_sig_map.h).
+LEDC_SIG_FIRST = 73  # LEDC_LS_SIG_OUT0_IDX .. OUT7 = 80
+RMT_SIG_FIRST = 81  # RMT_SIG_OUT0_IDX .. OUT3 = 84
+SIG_GPIO = 256  # SIG_GPIO_OUT_IDX: el pin lo maneja el registro OUT
+# Reloj de los timers LEDC según LEDC_CONF.apb_clk_sel (TRM del ESP32-S3, cap. LED PWM).
+LEDC_CLOCKS = {1: 80_000_000, 2: 17_500_000, 3: 40_000_000}
+
+# Lo que este emulador hace con cada periférico (se anuncia al cargar; coincide con el pack).
+PERIPHERALS = {
+    "uart": "ok",
+    "timers": "ok",
+    "freertos": "ok",
+    "gpio": "ok",
+    "ledc": "ok",
+    "rmt": "partial",
+    "psram-octal": "missing",
+    "spi": "missing",
+    "i2c": "missing",
+    "adc": "missing",
+    "wifi": "missing",
+    "ble": "missing",
+}
+
+
+@dataclass
+class PinModel:
+    """Lo que el firmware configuró en la matriz GPIO, y lo último que se informó de cada pin."""
+
+    out: int = 0
+    enable: int = 0
+    signals: dict[int, int] = field(default_factory=dict)
+    ledc: dict[int, dict[str, int]] = field(default_factory=dict)
+    rmt: dict[int, tuple[int, int, int]] = field(default_factory=dict)
+    sent: dict[str, dict[str, object]] = field(default_factory=dict)
+
+    def state(self, pin: int) -> dict[str, object] | None:
+        """El estado visible del pin, o None si el firmware no lo usa como salida."""
+        sig = self.signals.get(pin, SIG_GPIO)
+        if LEDC_SIG_FIRST <= sig < LEDC_SIG_FIRST + 8:
+            ch = self.ledc.get(sig - LEDC_SIG_FIRST)
+            if ch is None:
+                return None
+            return ledc_state(ch)
+        if RMT_SIG_FIRST <= sig < RMT_SIG_FIRST + 4:
+            colour = self.rmt.get(sig - RMT_SIG_FIRST)
+            if colour is None:
+                return None
+            r, g, b = colour
+            return {"kind": "rgb", "r": r, "g": g, "b": b}
+        if sig == SIG_GPIO and self.enable >> pin & 1:
+            return {"kind": "digital", "level": self.out >> pin & 1}
+        return None
+
+    def apply(self, event: dict[str, object]) -> list[int]:
+        """Aplica un evento del chardev edu; devuelve los pines que pueden haber cambiado."""
+        kind = event.get("t")
+        if kind == "gpio":
+            out, enable = int(event["out"]), int(event["en"])  # type: ignore[arg-type]
+            changed = (out ^ self.out) | (enable ^ self.enable)
+            self.out, self.enable = out, enable
+            return [p for p in range(49) if changed >> p & 1]
+        if kind == "sig":
+            pin, sig = int(event["pin"]), int(event["sig"])  # type: ignore[arg-type]
+            self.signals[pin] = sig
+            return [pin]
+        if kind == "ledc":
+            ch = int(event["ch"])  # type: ignore[arg-type]
+            self.ledc[ch] = {k: int(event.get(k, 0)) for k in ("duty", "res", "on", "div", "clk")}  # type: ignore[arg-type]
+            return self.pins_with(LEDC_SIG_FIRST + ch)
+        if kind == "rmt":
+            ch = int(event["ch"])  # type: ignore[arg-type]
+            colour = ws2812_colour(str(event.get("hex", "")), int(event.get("bits", 0)))  # type: ignore[arg-type]
+            if colour is None:
+                return []
+            self.rmt[ch] = colour
+            return self.pins_with(RMT_SIG_FIRST + ch)
+        return []
+
+    def pins_with(self, sig: int) -> list[int]:
+        return [pin for pin, s in self.signals.items() if s == sig]
+
+    def changes(self, event: dict[str, object]) -> list[tuple[str, dict[str, object]]]:
+        """Los pines cuyo estado visible cambió con este evento (sin repetir lo ya informado)."""
+        out: list[tuple[str, dict[str, object]]] = []
+        for pin in self.apply(event):
+            state = self.state(pin)
+            name = str(pin)
+            if state is None or self.sent.get(name) == state:
+                continue
+            self.sent[name] = state
+            out.append((name, state))
+        return out
+
+
+def ledc_state(ch: dict[str, int]) -> dict[str, object]:
+    """Un canal LEDC como PWM: duty 0..1 y frecuencia del timer (reloj / divisor / 2^res)."""
+    res = ch.get("res", 0)
+    if not ch.get("on") or res == 0:
+        return {"kind": "digital", "level": 0}
+    steps = 1 << res
+    duty = min(ch.get("duty", 0), steps) / steps
+    div = ch.get("div", 0) / 256  # divisor en punto fijo 10.8
+    clock = LEDC_CLOCKS.get(ch.get("clk", 1), 80_000_000)
+    hz = round(clock / div / steps, 1) if div >= 1 else 0
+    return {"kind": "pwm", "hz": hz, "duty": round(duty, 4)}
+
+
+def ws2812_colour(hex_bits: str, bits: int) -> tuple[int, int, int] | None:
+    """Los primeros 24 bits de una trama WS2812 están en orden G, R, B."""
+    if bits < 24 or len(hex_bits) < 6:
+        return None
+    value = int(hex_bits[:6], 16)
+    g, r, b = value >> 16 & 0xFF, value >> 8 & 0xFF, value & 0xFF
+    return r, g, b
+
+
+def pin_input(message: dict[str, object]) -> bytes | None:
+    """Un mensaje `input` del protocolo como línea del chardev edu ("gpio <pin> <0|1>")."""
+    try:
+        pin = int(str(message["pin"]))
+        value = 1 if float(message["value"]) >= 0.5 else 0  # type: ignore[arg-type]
+    except (KeyError, ValueError):
+        return None
+    if not 0 <= pin < 49:
+        return None
+    return f"gpio {pin} {value}\n".encode()
+
+
+def emit(message: dict[str, object]) -> None:
+    sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def connect(path: str, timeout: float = 20.0) -> socket.socket:
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.connect(path)
+            s.setblocking(False)
+            return s
+        except OSError:
+            s.close()
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.05)
+
+
+class Session:
+    def __init__(self, firmware: str) -> None:
+        self.firmware = firmware
+        self.work = "/tmp/qemu"
+        self.proc: subprocess.Popen[bytes] | None = None
+        self.serial: socket.socket | None = None
+        self.edu: socket.socket | None = None
+        self.model = PinModel()
+        self.started = 0.0
+        self.edu_buffer = b""
+
+    def start(self) -> None:
+        os.makedirs(self.work, exist_ok=True)
+        flash = os.path.join(self.work, "flash.bin")
+        shutil.copyfile(self.firmware, flash)
+        with open(flash, "r+b") as f:
+            f.truncate(FLASH_SIZE)
+        serial_path, edu_path = (os.path.join(self.work, n) for n in ("serial.sock", "edu.sock"))
+        for path in (serial_path, edu_path):
+            if os.path.exists(path):
+                os.unlink(path)
+        # wait=on: QEMU no arranca la CPU hasta que el puente se conecta (no se pierde el arranque).
+        self.proc = subprocess.Popen(
+            [
+                "qemu-system-xtensa",
+                "-machine", "esp32s3",
+                "-display", "none",
+                "-monitor", "none",
+                "-drive", f"file={flash},if=mtd,format=raw",
+                "-chardev", f"socket,id=con,path={serial_path},server=on,wait=on",
+                "-serial", "chardev:con",
+                "-chardev", f"socket,id=edu,path={edu_path},server=on,wait=on",
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+        self.serial = connect(serial_path)
+        self.edu = connect(edu_path)
+        self.model = PinModel()
+        self.edu_buffer = b""
+        self.started = time.monotonic()
+
+    def stop(self) -> None:
+        for s in (self.serial, self.edu):
+            if s is not None:
+                s.close()
+        self.serial = self.edu = None
+        if self.proc is not None:
+            self.proc.kill()
+            self.proc.wait()
+            self.proc = None
+
+    def at(self) -> float:
+        return round((time.monotonic() - self.started) * 1000, 3)
+
+    def on_edu(self, data: bytes) -> None:
+        self.edu_buffer += data
+        *lines, self.edu_buffer = self.edu_buffer.split(b"\n")
+        for line in lines:
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            at = round(int(event.get("ns", 0)) / 1e6, 3)
+            for pin, state in self.model.changes(event):
+                emit({"type": "pin", "pin": pin, "state": state, "at": at})
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    session = Session(sys.argv[1])
+    session.start()
+    emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": PERIPHERALS})
+
+    sel = selectors.DefaultSelector()
+
+    def register() -> None:
+        assert session.serial and session.edu
+        sel.register(session.serial, selectors.EVENT_READ, "serial")
+        sel.register(session.edu, selectors.EVENT_READ, "edu")
+
+    def unregister() -> None:
+        for s in (session.serial, session.edu):
+            if s is not None:
+                sel.unregister(s)
+
+    register()
+    sel.register(sys.stdin.buffer, selectors.EVENT_READ, "stdin")
+    stdin_buffer = b""
+    # UTF-8 partido entre dos lecturas: el decodificador incremental guarda la cola incompleta.
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    # La salida serie llega de a pocos bytes: se junta hasta 20 ms (o 2 KB) en un mensaje.
+    pending: list[str] = []
+    pending_at: float | None = None
+    while True:
+        if session.proc is not None and session.proc.poll() is not None:
+            err = session.proc.stderr.read().decode(errors="replace") if session.proc.stderr else ""
+            emit({"type": "status", "state": "halted", "reason": err.strip()[-300:] or "qemu exited"})
+            return 0
+        if pending and (sum(map(len, pending)) >= 2048 or session.at() - (pending_at or 0) >= 20):
+            emit({"type": "serial", "data": "".join(pending), "at": pending_at})
+            pending, pending_at = [], None
+        for key, _ in sel.select(timeout=0.01 if pending else 0.5):
+            if key.data == "stdin":
+                chunk = os.read(sys.stdin.fileno(), 65536)
+                if not chunk:
+                    session.stop()
+                    return 0
+                stdin_buffer += chunk
+                *lines, stdin_buffer = stdin_buffer.split(b"\n")
+                for line in lines:
+                    try:
+                        message = json.loads(line)
+                    except ValueError:
+                        continue
+                    kind = message.get("type")
+                    if kind == "serial" and session.serial is not None:
+                        session.serial.sendall(str(message.get("data", "")).encode())
+                    elif kind == "input" and session.edu is not None:
+                        command = pin_input(message)
+                        if command:
+                            session.edu.sendall(command)
+                    elif kind == "reset":
+                        unregister()
+                        session.stop()
+                        session.start()
+                        register()
+                        emit({"type": "status", "state": "running"})
+                continue
+            sock: socket.socket = key.fileobj  # type: ignore[assignment]
+            try:
+                data = sock.recv(65536)
+            except BlockingIOError:
+                continue
+            if not data:
+                continue
+            if key.data == "serial":
+                text = decoder.decode(data)
+                if text:
+                    pending.append(text)
+                    if pending_at is None:
+                        pending_at = session.at()
+            else:
+                session.on_edu(data)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

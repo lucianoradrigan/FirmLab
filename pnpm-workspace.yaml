@@ -1,0 +1,12 @@
+# Monorepo de embedded-ia: la web (apps/web) y, en etapas siguientes, los paquetes compartidos.
+packages:
+  - apps/web
+  - packages/*
+# Instalaciones deterministas: `pnpm add` escribe versiones exactas (igual que upstream).
+savePrefix: ""
+allowBuilds:
+  esbuild: true
+# Store dentro del repo (.cache/, gitignored): lo llena `make bootstrap` y después se instala sin red.
+# Fijarlo aquí hace que toda invocación de pnpm (también la comprobación previa de `pnpm run`) use
+# la misma configuración.
+storeDir: .cache/pnpm-store

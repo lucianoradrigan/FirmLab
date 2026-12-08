@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { exportProgress, importProgress, isProgressKey, progressFileName } from "./progress-file";
+
+beforeEach(() => localStorage.clear());
+
+describe("progress file", () => {
+  it("carries the guide's progress and settings, not where the services run", () => {
+    localStorage.setItem("esp-ticks", JSON.stringify({ "02-led": [1, 2] }));
+    localStorage.setItem("embedded-ia.theory.read", JSON.stringify(["unit-1"]));
+    localStorage.setItem("embedded-ia-server", JSON.stringify("https://course.example.edu"));
+    localStorage.setItem("embedded-ia-user-boards", JSON.stringify({ boards: [] }));
+    localStorage.setItem("someone-else", "1");
+    const file = exportProgress(localStorage, new Date("2026-12-07T10:00:00Z"));
+    expect(Object.keys(file.data).sort()).toEqual(["embedded-ia.theory.read", "esp-ticks"]);
+    expect(file.exported).toBe("2026-12-07T10:00:00.000Z");
+  });
+
+  it("round-trips into another browser", () => {
+    localStorage.setItem("esp-ticks", JSON.stringify({ "02-led": [1, 2] }));
+    localStorage.setItem("esp-code-progress", JSON.stringify({ "02-led": { read: 3 } }));
+    const text = JSON.stringify(exportProgress(localStorage));
+    localStorage.clear();
+    expect(importProgress(localStorage, text)).toEqual({ ok: true, keys: 2 });
+    expect(JSON.parse(localStorage.getItem("esp-ticks") ?? "null")).toEqual({ "02-led": [1, 2] });
+  });
+
+  it("never lets a file change the course server, or write keys that are not progress", () => {
+    const text = JSON.stringify({
+      format: "embedded-ia-progress",
+      version: 1,
+      exported: "2026-12-07T10:00:00Z",
+      data: {
+        "embedded-ia-server": JSON.stringify("https://evil.example.com"),
+        "other-app": "1",
+        "esp-kit": "not json {",
+        "esp-theme": JSON.stringify("dark"),
+      },
+    });
+    expect(importProgress(localStorage, text)).toEqual({ ok: true, keys: 1 });
+    expect(localStorage.getItem("embedded-ia-server")).toBeNull();
+    expect(localStorage.getItem("other-app")).toBeNull();
+    expect(localStorage.getItem("esp-kit")).toBeNull();
+  });
+
+  it("refuses anything that is not a progress file, writing nothing", () => {
+    expect(importProgress(localStorage, "{")).toEqual({ ok: false, reason: "not-json" });
+    expect(importProgress(localStorage, JSON.stringify({ data: { "esp-ticks": "{}" } }))).toEqual({ ok: false, reason: "not-progress" });
+    expect(importProgress(localStorage, "x".repeat(3 * 1024 * 1024))).toEqual({ ok: false, reason: "too-big" });
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("names the file by date and knows its keys", () => {
+    expect(progressFileName(new Date("2026-12-07T23:00:00Z"))).toBe("embedded-ia-progress-2026-12-07.json");
+    expect(isProgressKey("esp-lesson")).toBe(true);
+    expect(isProgressKey("embedded-ia-server")).toBe(false);
+  });
+});

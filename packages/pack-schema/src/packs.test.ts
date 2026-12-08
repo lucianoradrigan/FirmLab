@@ -1,0 +1,144 @@
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import * as z from "zod/mini";
+import { BoardPackSchema } from "./board.ts";
+import { ChipContentSchema } from "./chip.ts";
+import { ComponentPackSchema } from "./component.ts";
+import { validateKit } from "./kit.ts";
+import { type McuPack, McuPackSchema } from "./mcu.ts";
+import { gitKitBoard } from "./platform.ts";
+
+const root = new URL("../../../packs/", import.meta.url);
+const read = (rel: string): unknown => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
+const dirs = (rel: string) =>
+  readdirSync(new URL(rel, root), { withFileTypes: true })
+    // "_template" is a board kit to copy (docs/board-kit.md), not a pack.
+    .filter((d) => d.isDirectory() && !d.name.startsWith("_"))
+    .map((d) => d.name);
+
+describe("the packs in packs/", () => {
+  const isKit = (id: string) => (read(`boards/${id}/board.json`) as { kit?: number }).kit === 1;
+  const mcuPacks = () =>
+    new Map<string, McuPack>(dirs("mcus/").map((m) => [m, McuPackSchema.parse(read(`mcus/${m}/mcu.json`))]));
+  const kitFiles = (id: string) => {
+    const out: Record<string, { size: number }> = {};
+    for (const sub of ["images", "models", "docs"]) {
+      const dir = new URL(`boards/${id}/${sub}/`, root);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir)) out[`${sub}/${f}`] = { size: statSync(new URL(f, dir)).size };
+    }
+    return out;
+  };
+
+  // Etapa 11.1: a board kept as a kit (`"kit": 1`) passes every check the wizard and the API run,
+  // and with its platform.json becomes a valid board pack.
+  it.each(dirs("boards/").filter(isKit))("board kit %s is valid and becomes a board pack", (id) => {
+    const pinsCsv = readFileSync(new URL(`boards/${id}/pins.csv`, root), "utf8");
+    const mcus = mcuPacks();
+    const others = new Set(dirs("boards/").filter((b) => b !== id));
+    const report = validateKit({ board: read(`boards/${id}/board.json`), pinsCsv, files: kitFiles(id), mcus, takenIds: others });
+    expect(report.issues).toEqual([]);
+    const platform = existsSync(new URL(`boards/${id}/platform.json`, root)) ? read(`boards/${id}/platform.json`) : undefined;
+    const board = gitKitBoard(id, read(`boards/${id}/board.json`), pinsCsv, platform, mcus, (f) => f);
+    if (board.tracks.length > 0) expect(() => BoardPackSchema.parse(board)).not.toThrow();
+  });
+
+  it.each(dirs("boards/").filter((id) => !isKit(id)))("board %s is valid and points at an existing microcontroller", (id) => {
+    const board = BoardPackSchema.parse(read(`boards/${id}/board.json`));
+    expect(board.id).toBe(id);
+    expect(dirs("mcus/")).toContain(board.mcu);
+    const pins = board.headers.flatMap((h) => h.pins);
+    const classified = Object.values(board.pinClasses).flat();
+    for (const pin of classified) expect(pins, `pinClasses names "${pin}"`).toContain(pin);
+    for (const pin of Object.keys(board.pinLabels)) expect(pins, `pinLabels names "${pin}"`).toContain(pin);
+  });
+
+  // A microcontroller folder may have no chip.json yet (no interactive datasheet): only a README.
+  const withChip = dirs("mcus/").filter((mcu) => existsSync(new URL(`mcus/${mcu}/chip.json`, root)));
+  it.each(withChip)("microcontroller %s has valid chip content", (mcu) => {
+    expect(() => ChipContentSchema.parse(read(`mcus/${mcu}/chip.json`))).not.toThrow();
+  });
+
+  it.each(dirs("mcus/"))("microcontroller %s has a valid MCU pack, one row per pin", (mcu) => {
+    const pack = McuPackSchema.parse(read(`mcus/${mcu}/mcu.json`));
+    expect(pack.id).toBe(mcu);
+    const names = pack.pins.map((p) => p.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("the ESP32-S3 MCU pack lists the same GPIOs as its chip atlas", () => {
+    const pack = McuPackSchema.parse(read("mcus/esp32s3/mcu.json"));
+    const chip = ChipContentSchema.parse(read("mcus/esp32s3/chip.json"));
+    expect(pack.pins.map((p) => p.name)).toEqual(chip.pins.map((p) => `GPIO${p.gpio}`));
+  });
+
+  const boardOf = (id: string) =>
+    isKit(id)
+      ? gitKitBoard(
+          id,
+          read(`boards/${id}/board.json`),
+          readFileSync(new URL(`boards/${id}/pins.csv`, root), "utf8"),
+          existsSync(new URL(`boards/${id}/platform.json`, root)) ? read(`boards/${id}/platform.json`) : undefined,
+          mcuPacks(),
+          (f) => f,
+        )
+      : BoardPackSchema.parse(read(`boards/${id}/board.json`));
+
+  it.each(dirs("boards/"))("board %s only names pins its microcontroller has", (id) => {
+    const board = boardOf(id);
+    const mcu = McuPackSchema.parse(read(`mcus/${board.mcu}/mcu.json`));
+    const known = new Set(mcu.pins.map((p) => p.name));
+    // ESP32 packs name GPIOs by number ("4"); STM32 packs by port ("PA5"). The rest are power,
+    // ground, reset and the like.
+    const gpio = board.headers
+      .flatMap((h) => h.pins)
+      .map((pin) => (/^\d+$/.test(pin) ? `GPIO${pin}` : pin))
+      .filter((pin) => /^(GPIO\d+|P[A-K]\d+)$/.test(pin));
+    expect(gpio.length).toBeGreaterThan(0);
+    for (const pin of gpio) expect(known, `${id}: ${pin}`).toContain(pin);
+  });
+
+  it.each(dirs("mcus/"))("microcontroller folder %s explains itself or has chip content", (mcu) => {
+    const has = (f: string) => existsSync(new URL(`mcus/${mcu}/${f}`, root));
+    expect(has("chip.json") || has("README.md")).toBe(true);
+  });
+
+  it.each(dirs("components/"))("component %s is valid, with one row per package pin", (id) => {
+    const part = ComponentPackSchema.parse(read(`components/${id}/component.json`));
+    expect(part.id).toBe(id);
+    const numbers = part.pins.map((p) => p.number).sort((a, b) => a - b);
+    expect(numbers).toEqual(Array.from({ length: part.package.pins }, (_, i) => i + 1));
+  });
+
+  // A kit may list one MCU pin on two headers on purpose (the Uno's A4 and SDA are both PC4, its
+  // ICSP repeats D11–D13): it says so pin by pin, and validateKit checks its positions instead.
+  it("header pins are unique per board pack, except power and ground", () => {
+    for (const id of dirs("boards/").filter((b) => !isKit(b))) {
+      const board = BoardPackSchema.parse(read(`boards/${id}/board.json`));
+      const shared = new Set([...board.pinClasses.power, ...board.pinClasses.gnd]);
+      const pins = board.headers.flatMap((h) => h.pins).filter((p) => !shared.has(p));
+      expect(pins.length, id).toBe(new Set(pins).size);
+    }
+  });
+});
+
+describe("the schemas", () => {
+  it("reject a pack with a typo instead of ignoring the field", () => {
+    const board = read("boards/esp32-s3-devkitc1/board.json") as Record<string, unknown>;
+    const result = BoardPackSchema.safeParse({ ...board, pinLable: {} });
+    expect(result.success).toBe(false);
+  });
+
+  it("are published as JSON Schema, up to date (run `pnpm schema` after changing them)", () => {
+    for (const [name, schema] of [
+      ["board", BoardPackSchema],
+      ["chip", ChipContentSchema],
+      ["component", ComponentPackSchema],
+    ] as const) {
+      const committed: unknown = JSON.parse(
+        readFileSync(new URL(`../schema/${name}.schema.json`, import.meta.url), "utf8"),
+      );
+      expect(committed).toEqual(z.toJSONSchema(schema, { io: "input" }));
+    }
+  });
+});

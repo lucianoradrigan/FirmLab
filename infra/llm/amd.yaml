@@ -1,0 +1,14 @@
+# LLM_BACKEND=amd (Etapa 11.10): Ollama's ROCm image on an AMD Radeon/Instinct GPU, Linux with
+# ROCm. The container reaches the GPU through /dev/kfd and /dev/dri; RENDER_GID is the host's
+# `render` group (make sets it).
+services:
+  ollama:
+    image: ${OLLAMA_ROCM_IMAGE:-ollama/ollama:0.40.13-rocm}
+    devices: ["/dev/kfd", "/dev/dri"]
+    group_add: ["${RENDER_GID:-0}", "${VIDEO_GID:-44}"]
+  api:
+    environment:
+      LLM_BACKEND: amd
+  assistant-eval:
+    environment:
+      LLM_BACKEND: amd

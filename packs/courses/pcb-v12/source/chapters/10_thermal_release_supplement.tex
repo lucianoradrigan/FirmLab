@@ -1,0 +1,26 @@
+% Added after the existing production readiness chapter to preserve its organization.
+\section{Thermal-specific DFM, DFA, and verification evidence}\label{sec:thermal-release}
+Electrical DRC and a successful prototype are not sufficient evidence for a thermally demanding PCB. Review the fabrication and assembly features that are part of the heat path, then link each acceptance criterion to a test or inspection record. The temperature budget and thermal-via assumptions are described in Sections~\ref{sec:thermal-budget} and~\ref{sec:thermal-via}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} p{0.36\textwidth} X}
+\toprule
+Release claim & Verification method & Retained evidence \\
+\midrule
+Loss budget is credible & Calculation, electrical input/output measurements, component estimates & Load condition, loss table, instrument setup \\
+Copper and vias are built as designed & Gerber/drill review and fabrication drawing check & Copper weight, stackup, drill/plating and via treatment \\
+Exposed pad makes the required contact & Stencil/land-pattern review; assembly inspection or X-ray if justified & Approved paste design and inspection record \\
+Operating temperatures meet limits & Instrumented continuous-load test at defined ambient & Temperature versus time and test configuration \\
+Thermal protection is effective & Controlled threshold, recovery and fault tests & Alarm/shutdown records and safe restart behavior \\
+Enclosure does not invalidate cooling & Integrated system test in representative mechanics & Airflow, mounting, ambient and worst-case results \\
+Production variation is controlled & Representative assembly sampling when risk requires it & Unit identifiers and variation summary \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{engineeringrule}
+Declare a test as a pass only against a stated component or product temperature limit, with measured conditions and revision recorded. For thermally critical designs, keep fabrication, assembly and thermal-test evidence linked to the same release baseline.
+\end{engineeringrule}
+\input{chapters/10_thermal_release_detailed}
+\smallsource{Thermal verification matrix and production issues adapted from \emph{Thermal Design Rules for Power Electronics PCBs}, Chapter 14 (pp. 65--73); table recomposed for this handbook's DFM/DFA/DFT workflow.}

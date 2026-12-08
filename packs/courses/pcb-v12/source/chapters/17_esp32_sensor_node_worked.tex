@@ -1,0 +1,480 @@
+\chapter{Worked Project: ESP32-S3 Industrial IoT Sensor Node}
+\label{ch:esp32-worked}
+\chaptermark{ESP32-S3 SENSOR NODE: WORKED PROJECT}
+\chapterlevel{\levelintermediate\quad \leveladvanced}
+\begin{learningoutcomes}
+Design a four-layer sensor-node PCB from a concrete net and pin specification, apply electrical and mechanical constraints in KiCad, route power and data, review manufacturing outputs, and establish a reproducible bring-up procedure. This project complements Guided Lab A rather than replacing it.
+\end{learningoutcomes}
+\section{Project brief and milestones}
+The target is a compact sensor acquisition node with native USB programming, Wi-Fi, an inertial sensor for motion/vibration measurements and an environmental sensor. Use an ESP32-S3-WROOM-1 module (example orderable variant ESP32-S3-WROOM-1-N8R8), not a bare SoC. Its integrated RF circuitry, flash and antenna simplify the host-board problem; the module antenna still imposes mechanical constraints. Use the Bosch BMI270 in four-wire SPI mode and the BME688 in I\textsuperscript{2}C mode. Revision A is USB-powered; battery charging is a separately reviewed extension, not a jumper onto the 3.3-V net.
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,scale=0.95,transform shape, b/.style={draw=HBnavy,fill=HBlightblue,rounded corners=2mm,minimum height=11mm,minimum width=29mm,align=center,font=\small}]
+\node[b] (usb) at (0,0) {USB-C\\5 V + data};
+\node[b] (pwr) at (3.6,1.35) {Protection\\3.3 V buck};
+\node[b,minimum width=34mm] (mcu) at (7.4,0) {ESP32-S3\\WROOM-1};
+\node[b] (imu) at (11.5,1.35) {BMI270\\SPI};
+\node[b] (env) at (11.5,-1.35) {BME688\\I2C};
+\node[b] (dbg) at (3.6,-1.35) {UART / EN\\BOOT / test};
+\draw[->,thick,HBteal] (usb.north) |- (pwr.west);
+\draw[->,thick,HBteal] (pwr.east) -| (mcu.north);
+\draw[<->,thick,HBblue] (usb.east) -- node[above,font=\scriptsize]{USB FS} (mcu.west);
+\draw[<->,thick,HBblue] (mcu.east) -- ++(.5,0) |- (imu.west);
+\draw[<->,thick,HBblue] (mcu.east) -- ++(.5,0) |- (env.west);
+\draw[<->,HBgray,thick] (dbg.east) -| (mcu.south);
+\end{tikzpicture}
+\captionof{figure}{Proposed functional architecture, drawn for this handbook. Sensor supply and ground branches are omitted for clarity.}
+\end{center}
+
+\begin{tabularx}{\textwidth}{p{.23\textwidth}X}
+\toprule
+\textbf{Requirement} & \textbf{Design target / verification method} \\\midrule
+Supply & 5 V USB-C; 3.3 V nominal; 0.6 A illustrative peak rail budget, verify radio transients.\\
+Interfaces & USB full speed; BMI270 SPI initially 1 MHz; BME688 I2C initially 100 kHz.\\
+PCB & Four layers; 65 by 45 mm illustrative outline; module antenna at top edge.\\
+Assembly & SMD components on top where practicable; test pads and accessible controls.\\
+Release & ERC/DRC evidence, native KiCad sources, fabrication and assembly files; separate physical test report.\\\bottomrule
+\end{tabularx}
+
+\smallsource{Scope: this is an original worked design specification and tutorial, not a completed or electrically validated PCB. This chapter now mixes teaching drawings with step-by-step KiCad screenshots adapted from Guided Lab A so the workflow is easier to follow. The screenshots are instructional recreations aligned to KiCad 10.0.6 and are intended to guide the process, not to claim that a board has already been fabricated or validated.}
+
+\section{Step-by-step visual workflow in KiCad}
+Before reading the detailed engineering notes, use the following visual roadmap to understand the sequence of actions in KiCad. Each screenshot corresponds to a major milestone in the ESP32-S3 project workflow and is paired with the engineering intent of that step.
+
+\subsection{Step 1: Create the project and keep the files together}
+\handbookfigure[0.92\textwidth]{assets/lab/img-029.jpg}{KiCad Project Manager view for the ESP32-S3 sensor-node project. Start with \texttt{File $\rightarrow$ New Project}, keep the project file, schematic and PCB under one controlled folder, and create dedicated directories for documentation and production outputs.}
+\begin{kicadbox}
+\textbf{What to do in KiCad.} Open the Project Manager, create a new project folder, and verify that \texttt{.kicad\_pro}, \texttt{.kicad\_sch} and \texttt{.kicad\_pcb} are created together. If you will use custom libraries, add them at project scope instead of relying on machine-specific global paths.
+\end{kicadbox}
+
+\subsection{Step 2: Draw the schematic by functional blocks}
+\handbookfigure[0.92\textwidth]{assets/lab/img-031.jpg}{Illustrative KiCad schematic-editor screenshot showing the main blocks: USB-C input, 3.3-V regulator, ESP32-S3-WROOM-1 module, RESET/BOOT network, LED and I\textsuperscript{2}C header. Organize the sheet so that power, USB and sensor interfaces are visually obvious.}
+\begin{takeaway}
+Start with electrical intent, not with board layout. Confirm module pins, USB D+/D-- pins, EN/BOOT behavior, and the pull-up/down networks from the actual datasheets before assigning footprints.
+\end{takeaway}
+
+\subsection{Step 3: Assign and verify footprints}
+\handbookfigure[0.92\textwidth]{assets/lab/img-036.jpg}{Assign Footprints tool in KiCad. After choosing each footprint, preview the package and compare pin numbering, orientation, exposed pads, shell tabs and antenna keepout implications against the manufacturer drawing.}
+\begin{engineeringrule}
+A footprint is never accepted only because the library name looks correct. For the ESP32-S3 module, the USB-C connector and every LGA/QFN package, verify the land pattern against the manufacturer-recommended drawing before continuing to layout.
+\end{engineeringrule}
+
+\subsection{Step 4: Place components and solve mechanics first}
+\handbookfigure[0.92\textwidth]{assets/lab/img-042.jpg}{Early PCB placement view in KiCad. Fix the connectors at the board edge, place the ESP32-S3 module so the antenna keepout is preserved, keep the regulator close to the input path, and arrange buttons and headers for bring-up and access.}
+\begin{whybox}
+Placement is where RF, power and mechanical decisions become visible. If the placement is wrong, routing quality usually cannot rescue the design. Preserve the antenna clearance, keep high-current loops compact, and place decouplers next to the pins they serve.
+\end{whybox}
+
+\subsection{Step 5: Route critical nets and then pour ground}
+\handbookfigure[0.92\textwidth]{assets/lab/img-044.jpg}{Routing stage in KiCad. Route the power input path, local 3.3-V distribution, USB D+/D-- pair and low-speed sensor/control signals first. Refill the ground zone only after the essential routes are stable and then inspect return-path continuity.}
+\begin{labtask}
+Use this order during routing: (1) input power and regulator loop, (2) local supply and decoupling, (3) native USB path if used, (4) SPI/I\textsuperscript{2}C and control signals, and finally (5) copper zones and stitching as required by the stackup and current-return needs.
+\end{labtask}
+
+\subsection{Step 6: Verify with ERC, DRC, 3D Viewer and GerbView}
+\handbookfigure[0.92\textwidth]{assets/lab/img-048.jpg}{Verification workflow in KiCad: ERC for schematic integrity, DRC for physical-rule compliance, 3D Viewer for mechanical plausibility, and GerbView for final manufacturing-file inspection. This sequence helps detect different classes of problems before release.}
+\begin{checkdesign}
+A board is not ready because DRC says zero violations. Review the 3D orientation of connectors, confirm the exported drill and copper files in GerbView, and maintain a revision-controlled release package with ERC/DRC evidence, BOM, pick-and-place and fabrication outputs.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 1: Establish a reproducible KiCad project}
+\begin{kicadbox}
+In KiCad Manager, select File $\rightarrow$ New Project. Name the project \texttt{esp32\_sensor\_node}. Keep the \texttt{.kicad\_pro}, \texttt{.kicad\_sch} and \texttt{.kicad\_pcb} together. Use project-local symbol and footprint libraries if a required device is missing. Add them through Preferences $\rightarrow$ Manage Symbol Libraries or Manage Footprint Libraries. Use relative paths based on \texttt{\$\{KIPRJMOD\}} so another student can open the project without your machine's absolute paths.
+\end{kicadbox}
+\begin{verbatim}
+esp32_sensor_node/
+  esp32_sensor_node.kicad_pro
+  esp32_sensor_node.kicad_sch
+  esp32_sensor_node.kicad_pcb
+  lib/                     project symbols and footprints
+  datasheets/              revision records or source links
+  review/                  ERC, DRC, pin audit, calculations
+  release/revA/            manufacturing and assembly package
+  test/                    measurements and firmware revision
+\end{verbatim}
+Use the schematic editor to create five functional areas: USB-C input, power conversion, ESP32-S3 control, SPI IMU, and I2C environmental sensing. A single sheet is acceptable at this scale if names and grouping are clear. For hierarchical sheets, expose power and data explicitly at sheet pins; avoid global labels that accidentally join unrelated signals.
+
+\textbf{Naming policy.} Name nets for physical function: \texttt{VBUS\_RAW}, \texttt{VBUS\_5V}, \texttt{+3V3}, \texttt{GND}, \texttt{USB\_D+}, \texttt{USB\_D-}, \texttt{IMU\_SCK}, \texttt{IMU\_MOSI}, \texttt{IMU\_MISO}, \texttt{IMU\_CS}, \texttt{IMU\_INT1}, \texttt{ENV\_SDA}, \texttt{ENV\_SCL}, \texttt{MCU\_EN}, \texttt{BOOT0}. Names ending in \texttt{+} and \texttt{-} support KiCad's differential-pair convention. If series resistors divide the USB path, give the connector-side and module-side pair distinct names with matching suffixes.
+
+\begin{enumerate}
+\item Insert symbols with A; place and rotate them using M and R. Use W for wires and L for local net labels. Use explicit no-connect markers only for deliberately unused pins.
+\item Use manufacturer orderable part numbers in fields, not just generic descriptions. Record datasheet and footprint source. Add an explicit connector, protection, regulator and passives, even if they appear as one functional block in the architecture diagram.
+\item Save a revision after the schematic is complete. Use the supplied \texttt{examples/esp32\_worked/} CSV tables as a starting point, not as a substitute for native schematic data.
+\end{enumerate}
+\begin{checkdesign}
+Checkpoint P0: a peer can open the project; the symbols are available; the exact module and sensor variants are recorded. Do not start physical layout until the pin mapping and supply architecture are settled.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 2: USB-C input and programming path}
+Select a USB 2.0 Type-C receptacle with documented mechanical tabs and a verified footprint. A device-side USB-C sink needs separate CC pull-down resistors: 5.1 k$\Omega$ from CC1 to GND and another from CC2 to GND. Join corresponding A/B USB 2.0 data pins close to the receptacle (A6/B6 to D+, A7/B7 to D-). Join all VBUS pins and all ground pins as required by the exact connector. Do not join CC1 to CC2. SBU pins are unused for this USB 2.0 device.
+
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small,block/.style={draw=HBnavy,rounded corners,fill=HBlightblue,minimum width=25mm,minimum height=11mm,align=center}]
+\node[block,minimum height=32mm] (j) at (0,0) {J1\\USB-C};
+\node[block] (f) at (4.1,2.3) {Input protection\\current limit};
+\node[block] (esd) at (4.1,0) {ESD array\\low $C$};
+\node[block,minimum width=30mm] (u) at (10,0) {U1 ESP32-S3\\USB PHY};
+\draw[HBteal,thick,->] (j.east) ++(0,1.2) -- (2.1,1.2) |- (f.west);
+\draw[HBteal,thick,->] (f.east) -- ++(1.4,0) node[right]{VBUS\_5V};
+\draw[HBblue,thick] (j.east) ++(0,.24) -- node[above,font=\scriptsize]{D+} ([yshift=2.4mm]esd.west);
+\draw[HBblue,thick] (j.east) ++(0,-.24) -- node[below,font=\scriptsize]{D-} ([yshift=-2.4mm]esd.west);
+\draw[HBblue,thick] ([yshift=2.4mm]esd.east) -- (6.1,.24) -- (6.1,.45) -- node[above,font=\scriptsize]{R1 22 $\Omega$} (8.0,.45) -- ([yshift=4.5mm]u.west);
+\draw[HBblue,thick] ([yshift=-2.4mm]esd.east) -- (6.1,-.24) -- (6.1,-.45) -- node[below,font=\scriptsize]{R2 22 $\Omega$} (8.0,-.45) -- ([yshift=-4.5mm]u.west);
+\node[font=\scriptsize,anchor=west] at (8.55,.73){IO20};\node[font=\scriptsize,anchor=west] at (8.55,-.76){IO19};
+\draw[HBgray,thick] (j.east) ++(0,-1.0) -- (2,-1) -- (2,-1.5) node[right,font=\scriptsize]{CC1: 5.1 k$\Omega$ to GND};
+\draw[HBgray,thick] (j.east) ++(0,-1.25) -- (1.6,-1.25) -- (1.6,-2.0) node[right,font=\scriptsize]{CC2: 5.1 k$\Omega$ to GND};
+\draw[HBgray,thick,->] (esd.south) -- ++(0,-.62) node[below,font=\scriptsize]{Short GND return};
+\end{tikzpicture}
+\captionof{figure}{USB connection intent. The ESD device is a shunt clamp to ground, not a series electrical element; its box indicates the physical flow-through location. Series resistors are candidate values; consult Espressif's reference.}
+\end{center}
+
+Choose a low-capacitance ESD diode array rated for USB data (e.g., TPD2EUSB30 subject to package audit), and add a separately rated VBUS protection path. Route the shield connection according to enclosure/chassis strategy; for a small standalone board a short configurable shield-to-GND link is a practical option, not a universal EMC prescription. The data pair should pass the ESD pads with minimal stubs. Leave optional series-resistor footprints near the module.
+
+\textbf{Power contract.} CC pull-downs alone do not authorize 1.5 A or 3 A from every USB source. Before drawing more than default current, implement and validate current-advertisement detection and the applicable USB power rules. For bring-up, use a current-limited bench supply or a documented USB source/sink arrangement. Limit firmware current on ordinary USB hosts; do not rely on a host to supply the design's peak budget. Check input inrush/capacitance and reverse-current protection. A configurable USB current-limited power switch is preferable to assuming that a fuse controls current draw.
+\begin{checkdesign}
+P1: compare the connector datasheet pin table to the symbol, then to footprint pad IDs. Check both cable orientations, native USB polarity and CC resistors. A power-only USB cable cannot validate USB data.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 3: Supply design, transient margin and heat}
+Use a fixed 3.3-V, 1-A TPS62162 buck converter for the USB-powered base case. Reproduce the exact fixed-output application circuit from TI: 2.2 $\mu$H inductor, nominal 10 $\mu$F input and 22 $\mu$F output ceramics are starting values. Verify DC-bias derating, current limit, output-capacitance range, exposed pad, EN, VOS, FB and PG connections for the specific package. Do not copy a divider from the adjustable TPS62160. Place a 10 $\mu$F plus 100 nF local bypass near U1 and independent 100 nF capacitors at both supply pins of each sensor.
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small, b/.style={draw=HBnavy,fill=HBlightblue,rounded corners,minimum height=13mm,minimum width=28mm,align=center}]
+\node[b](u) at (4.0,0){U2\\TPS62162};
+\draw[HBteal,thick] (0,0) node[left]{5 V} -- (u.west);
+\draw[HBteal,thick] (u.east) -- (6.4,0) node[above]{SW} -- (6.9,0);
+\draw[HBnavy,thick] (6.9,0) -- (7.0,0) arc(180:0:.15) arc(180:0:.15) arc(180:0:.15) arc(180:0:.15) -- (8.4,0) node[above]{L1};
+\draw[HBteal,thick,->] (8.4,0) -- (12,0) node[right]{3.3 V};
+\foreach \x/\lab in {1.6/{10 $\mu$F},9.2/{22 $\mu$F},11/{10 $\mu$F}}{
+\draw[HBnavy,thick] (\x,0) -- (\x,-.64);\draw[HBnavy,thick] (\x-.23,-.64)--(\x+.23,-.64);\draw[HBnavy,thick] (\x-.23,-.83)--(\x+.23,-.83);\draw[HBnavy,thick] (\x,-.83)--(\x,-1.5);\fill[HBnavy] (\x,0) circle(1.5pt);\node[font=\scriptsize,anchor=west] at (\x+.28,-.76){\lab};}
+\draw[HBgray,thick] (.8,-1.5)--(11.6,-1.5) node[right]{GND};
+\draw[HBgray,thick] (u.south)--(4,-1.5);
+\draw[HBblue,dashed,->] (9.0,0)--(9,1.1)--(4,1.1)--(u.north) node[midway,above,font=\scriptsize]{VOS sense};
+\end{tikzpicture}
+\captionof{figure}{Simplified buck topology, showing energy-storage and bypass elements. It is not the complete TI pin-level application circuit. The 10-$\mu$F output-side capacitor represents distributed module bypass.}
+\end{center}
+
+\textbf{Worked budget (assumptions, not measured):} allocate 500 mA to the module and 100 mA to sensors, indicators and margin. With 85\% assumed conversion efficiency at 0.6 A, the 5-V source current is
+\[I_{in}=\frac{3.3\times0.6}{5\times0.85}=0.466\ \mathrm{A}.\]
+The 0.6-A rail case is close to a 500-mA input budget even before tolerances; check worst-case input voltage and actual efficiency. A linear regulator would dissipate $(5-3.3)\times0.6=1.02$ W. At 85\% efficiency, estimated buck loss is $1.98(1/0.85-1)=0.35$ W, distributed across components. Do not turn these estimates into junction temperatures without package-specific thermal data and PCB conditions.
+
+For an ideal buck at 5 V, $D\approx0.66$. At 2.25 MHz and 2.2 $\mu$H, $\Delta I_L\approx (5-3.3)D/(Lf)=0.227$ A peak-to-peak. At 0.6 A, the nominal peak is 0.714 A. Choose the inductor using worst-case current, saturation, DCR, tolerance and regulator current-limit behavior, not the nominal result alone. A simplified transient estimate $\Delta V\approx\Delta I\Delta t/C$ gives 0.30 V for a 0.3-A, 20-$\mu$s step and 20 $\mu$F effective capacitance before feedback response. It motivates measuring droop at the module; it does not predict the real closed-loop waveform.
+\begin{engineeringrule}
+Keep the high-frequency input capacitor next to VIN/PGND; minimize the switching loop and SW copper. Keep the VOS sense and sensor traces away from SW and the inductor. Follow the vendor's reference layout and probe ripple at the actual load.
+\end{engineeringrule}
+
+\clearpage
+\section{Stage 4: ESP32-S3 control, reset and pin assignment}
+Select U1's exact module symbol and footprint, including its ground pad arrangement. Connect all specified ground pins and the exposed ground pad according to the module integration guide. At EN, use a 10-k$\Omega$ pull-up to 3.3 V and a 1-$\mu$F capacitor to GND as a starting reset delay. A normally open RESET switch pulls EN low. A second switch pulls GPIO0 low; a 10-k$\Omega$ pull-up keeps the BOOT input high during normal reset. To enter the ROM downloader, hold BOOT, pulse RESET, then release BOOT. Verify other strapping pins (GPIO3, GPIO45, GPIO46) against the module requirements; do not connect loads that alter their sampled logic states.
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex]
+\foreach \x/\signal/\sw in {0/{MCU\_EN}/{RESET},7/{BOOT0}/{BOOT}}{
+\begin{scope}[shift={(\x,0)}]
+\draw[HBteal,thick] (0,2.7) node[above]{3.3 V} -- (0,2.2);
+\draw[HBnavy,thick,fill=HBlightblue] (-.16,1.6) rectangle (.16,2.2);\node[right,font=\scriptsize] at (.23,1.9){10 k$\Omega$};
+\draw[HBnavy,thick] (0,1.6)--(0,1.15)--(2.7,1.15) node[right]{\signal};
+\fill[HBnavy] (0,1.15) circle(1.5pt);
+\draw[HBnavy,thick] (0,1.15)--(0,.55);\draw[HBnavy,thick] (0,.55)--(.27,.1);\draw[HBnavy,thick] (0,.03)--(0,-.35) node[below]{GND};\node[left,font=\scriptsize] at (-.1,.25){\sw};
+\end{scope}}
+\draw[HBnavy,thick] (1.1,1.15)--(1.1,.6);\fill[HBnavy] (1.1,1.15) circle(1.5pt);\draw[HBnavy,thick] (.87,.6)--(1.33,.6) (.87,.43)--(1.33,.43);\draw[HBnavy,thick] (1.1,.43)--(1.1,-.35) node[below]{GND};\node[right,font=\scriptsize] at (1.33,.5){1 $\mu$F};
+\end{tikzpicture}
+\captionof{figure}{Proposed reset and boot networks; switch contacts close to GND when pressed. The reset timing depends on actual rail rise and EN thresholds.}
+\end{center}
+\begin{tabularx}{\textwidth}{p{.23\textwidth}p{.19\textwidth}X}
+\toprule Net & U1 GPIO / pad & Other endpoint \\\midrule
+USB D$-$ / D$+$ & 19 / 13; 20 / 14 & USB-C through ESD and optional series resistors\\
+IMU CS / MOSI & 10 / 18; 11 / 19 & BMI270 CSB (12), SDx (14)\\
+IMU SCK / MISO & 12 / 20; 13 / 21 & BMI270 SCx (13), SDO (1)\\
+IMU INT1 & 14 / 22 & BMI270 INT1 (4)\\
+ENV SDA / SCL & 8 / 12; 9 / 17 & BME688 SDI (3), SCK (4)\\
+UART TX / RX & 43 / 37; 44 / 36 & Header RX/TX, 3.3-V logic only\\
+BOOT0 / EN & 0 / 27; EN / 3 & Reset/BOOT switches and bias\\
+\bottomrule
+\end{tabularx}
+
+GPIO numbers are not module pad numbers. UART0 TX/RX are module pads 37/36, respectively; connect all module GND pads (1, 40, 41) and supply pad 2. Verify all unused pins. GPIO35--37 may be reserved by particular flash/PSRAM variants. Add a labeled GND pin to the UART header and no 5-V injection path. Keep test pads on EN, GPIO0, 3V3 and GND. Reserve an LED only after reviewing spare pins and reset behavior.
+
+\clearpage
+\section{Stage 5: BMI270 inertial sensor (SPI)}
+Select the Bosch BMI270 LGA device. Its pad orientation and sensor axis coordinate system are distinct from the ESP32 module. With all digital I/O at 3.3 V, no logic level shifter is required for this proposed design. Connect separate 100-nF decouplers from VDD and VDDIO to their respective ground pins, then join ground locally to the common plane. In the Bosch section 7.2.2 connection diagram (primary four-wire SPI, no secondary interface), pads 2 (ASDx), 3 (ASCx), 10 (OCSB) and 11 (OSDO) are not connected. Leave INT2 (9) unconnected if not used, and use pin 5 (VDDIO), pin 8 (VDD), pin 6 (GNDIO) and pin 7 (GND) for the supplies and local bypass. Verify the current datasheet revision before release.
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw=HBnavy,fill=HBlightblue,minimum width=36mm,minimum height=48mm,align=center] (mcu) at (0,0) {U1\\ESP32-S3};
+\node[draw=HBnavy,fill=HBlightgreen,minimum width=37mm,minimum height=48mm,align=center] (imu) at (10,0) {U3\\BMI270};
+\foreach \y/\l/\r/\d in {1.55/{IO10}/{12 CSB}/{CS},.8/{IO11}/{14 SDx}/{MOSI},.05/{IO12}/{13 SCx}/{SCK},-.7/{IO13}/{1 SDO}/{MISO},-1.45/{IO14}/{4 INT1}/{INT1}}{
+\draw[HBblue,thick] (mcu.east |- 0,\y) -- (imu.west |- 0,\y);
+\node[anchor=west,font=\scriptsize] at (1.95,\y+.16){\l};\node[anchor=east,font=\scriptsize] at (8.0,\y+.16){\r};\node[fill=white,inner sep=1pt,font=\scriptsize] at (5,\y){\d};}
+\draw[HBteal,thick] (10,2.4)--(10,3.05) node[above]{3.3 V (VDD and VDDIO)};
+\draw[HBgray,thick] (10,-2.4)--(10,-2.9) node[below]{GND / GNDIO};
+\end{tikzpicture}
+\captionof{figure}{Logical SPI wiring for the selected GPIO map. The sensor's complete power, unused-interface and pin-specific wiring must follow the Bosch datasheet.}
+\end{center}
+\textbf{Schematic actions.} Insert U3, label each bus net, and set a candidate 10-k$\Omega$ CS pull-up to 3.3 V to avoid an active transaction during reset. SPI uses push-pull signals, so it does not require I2C-style pull-ups on SCK, MOSI or MISO. Reserve a 0--33-$\Omega$ source-series resistor footprint for SCK near the module if ringing is observed; do not add large capacitance to SCK. Route INT1 to a GPIO and provide an accessible ground-referenced probe point.
+
+\textbf{Placement actions.} Mount the IMU close to a mechanically rigid region of the host PCB and label X/Y axes on silkscreen. Keep it away from board flex, large connectors that bend the PCB, regulator heat and high-strain areas. For a vibration application, mounting method and mechanical coupling to the asset are part of the measurement system. Verify the sensor vendor's assembly stress and land-pattern requirements.
+
+\textbf{Test actions.} Start at 1 MHz, then increase clock speed only after checking timing and waveform quality. Use the Bosch driver initialization procedure, including the required configuration upload and status check, and handle the SPI read dummy byte. Read the device identifier, acquire stationary acceleration and gyro samples, check data-ready interrupts, and compare orientation with the physical axes. A successful identifier read does not establish valid calibrated vibration measurements.
+
+\clearpage
+\section{Stage 6: BME688 environmental sensor (I2C)}
+The BME688 requires a clear gas/ambient exposure path and can be biased by adjacent heat sources. Position U4 far from the switching regulator, ESP32 RF/power region and battery charger. Do not cover its vent with conformal coating, adhesive or enclosure walls; follow Bosch's handling and assembly restrictions. Connect VDD (pin 8) and VDDIO (pin 6) to 3.3 V, GND pins 1 and 7 to GND, CSB (pin 2) directly to VDDIO and SDO (pin 5) to GND for address 0x76. SDI (pin 3) is SDA; SCK (pin 4) is SCL. Fit one 100-nF capacitor per supply pin.
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw=HBnavy,fill=HBlightblue,minimum width=34mm,minimum height=24mm,align=center] (m) at (0,0){U1\\ESP32-S3};
+\node[draw=HBnavy,fill=HBlightgreen,minimum width=34mm,minimum height=24mm,align=center] (s) at (10.5,0){U4\\BME688};
+\foreach \y/\xx/\net/\gp in {.45/4.0/SDA/8,-.45/6.6/SCL/9}{
+\draw[HBblue,thick] (m.east |- 0,\y)--(s.west |- 0,\y);
+\node[anchor=west,font=\scriptsize] at (1.75,\y+.15){IO\gp};\node[anchor=east,font=\scriptsize] at (8.75,\y+.15){\net};
+\draw[HBteal,thick] (\xx,\y)--(\xx,1.1);\fill[HBnavy] (\xx,\y) circle(1.5pt);\draw[HBnavy,fill=HBlightblue] (\xx-.13,1.1) rectangle (\xx+.13,1.7);\draw[HBteal,thick] (\xx,1.7)--(\xx,2.2);\node[right,font=\scriptsize] at (\xx+.18,1.45){2.2 k$\Omega$};}
+\draw[HBteal,thick] (3.5,2.2)--(7.3,2.2) node[right]{3.3 V};
+\draw[HBgray,thick] (10.5,-1.2)--(10.5,-1.65) node[below,font=\scriptsize]{GND, SDO};
+\draw[HBteal,thick] (10.5,1.2)--(10.5,1.7) node[above,font=\scriptsize]{VDD, VDDIO, CSB};
+\end{tikzpicture}
+\captionof{figure}{I2C connection and candidate pull-up network. Supply bypass capacitors are not shown in this simplified connection diagram.}
+\end{center}
+For open-drain I2C, the RC rise time from 30\% to 70\% is approximately $t_r=0.8473R_p C_b$. Assume $C_b=100$ pF and Fast-mode's 300-ns rise-time limit. Then
+\[R_{p,max}=\frac{300\ \mathrm{ns}}{0.8473\times100\ \mathrm{pF}}=3.54\ \mathrm{k}\Omega.\]
+Assuming a device guarantees $V_{OL}\le0.4$ V at 3 mA, $R_{p,min}=(3.3-0.4)/0.003=967\ \Omega$. Verify that sink-current assumption for every device. With 2.2 k$\Omega$, $t_r\approx186$ ns and low-state current is about 1.3 mA at 0.4 V. With 4.7 k$\Omega$, $t_r\approx398$ ns; that would miss the assumed Fast-mode limit but may be fine at 100 kHz. Choose 2.2 k$\Omega$ initially, then measure the actual bus and revise.
+\begin{commonmistake}
+Parallel pull-ups on external modules reduce the effective resistance. Do not blindly add them. A measured slow rise, incorrect address strap or missing ground can all cause a communication fault; capture SDA/SCL before changing software at random.
+\end{commonmistake}
+
+\clearpage
+\section{Stage 7: Optional protected Li-ion power path}
+The battery option is a second design variant. Do not install a cell directly on the 5-V rail or in parallel with the 3.3-V regulator. A single-cell Li-ion/LiPo typically changes voltage over its charge/discharge window; a simple 3.3-V buck or LDO cannot guarantee 3.3 V throughout the usable range. A charge controller with load sharing and a buck-boost stage resolves these separate requirements.
+\begin{center}
+\begin{tikzpicture}[>=Latex,font=\small,b/.style={draw=HBnavy,rounded corners,fill=HBlightblue,minimum height=14mm,minimum width=29mm,align=center}]
+\node[b](usb) at (0,0){USB 5 V\\input limit};
+\node[b,minimum width=35mm](ch) at (4,0){Charger +\\power path};
+\node[b](bb) at (8.5,0){Buck-boost\\3.3 V};
+\node[b](out) at (12.1,0){System\\rail};
+\node[b,fill=HBlightgreen](cell) at (4,-2.2){Protected\\1S cell};
+\draw[->,thick,HBteal](usb)--(ch);\draw[->,thick,HBteal](ch)--node[above,font=\scriptsize]{SYS}(bb);\draw[->,thick,HBteal](bb)--(out);\draw[<->,thick,HBblue](ch)--node[right,font=\scriptsize]{BAT}(cell);
+\end{tikzpicture}
+\captionof{figure}{Separate battery-powered architecture. Use a verified charge/load-sharing design, not two paralleled regulators.}
+\end{center}
+Candidate components: Microchip MCP73871 (power-path charger) and TI TPS63070 (buck-boost). The example is an architectural extension, not a released pin-level schematic. Select the correct charge voltage for the cell chemistry, charger input and fast-charge currents, battery connector polarity, cell protection, temperature monitoring and undervoltage behavior using the actual cell and datasheets. Use a protected cell and an approved charging procedure. Do not use unprotected or damaged batteries for student bring-up.
+
+\textbf{Worked estimate.} For a 0.6-A peak rail load, $V_{BAT}=3.2$ V and assumed 85\% buck-boost efficiency,
+\[I_{BAT}\approx\frac{3.3\times0.6}{3.2\times0.85}=0.728\ \mathrm{A}.\]
+This is a nominal load calculation, not the charger rating or the battery's allowable discharge current. Add converter ripple, tolerance, thermal and protection margins. For an illustrative 1000-mAh battery at 3.7 V nominal and a 0.10-A average 3.3-V load, $t\approx3.7\times1\times0.85/(3.3\times0.10)=9.5$ h before capacity derating and standby loss. Verify by integrating current over a measured duty cycle.
+
+A linear charger with 5 V input and 3.3 V cell at 0.3 A would dissipate roughly 0.51 W in the charge path before system-load effects. Consider thermal regulation and USB input-current limits. A battery power path and a charger are not interchangeable. Provide clearance from the gas sensor and antenna for the cell and charger.
+\begin{labtask}
+Optional revision B: provide a separate schematic, BOM and power-path state table (USB absent/present, cell absent/present, cell low/full). Demonstrate no backfeed to USB, current-limit behavior, charge termination, safe cell cutoff and successful system operation in each applicable state. Review the actual device application circuits before ordering hardware.
+\end{labtask}
+
+\clearpage
+\section{Stage 8: Footprints, pin audit, and ERC}
+Open Tools $\rightarrow$ Assign Footprints. The following table is a package-selection checklist, not an assertion that all library names exist in every KiCad version. Search by manufacturer device, pitch and body dimensions, not just the electrical symbol name. Use the manufacturer's recommended land pattern for the exact orderable package.
+\begin{tabularx}{\textwidth}{p{.18\textwidth}p{.28\textwidth}X}
+\toprule Ref. & Package intent & Audit before transfer \\\midrule
+U1 & ESP32-S3-WROOM-1 & Module outline, antenna location, pad numbering and exposed ground. Do not select WROOM-1U accidentally.\\
+U2 & TPS62162 DSG package & 2-by-2-mm SON, exposed pad, pad pitch, paste and pin 1. Verify package suffix.\\
+U3 & BMI270 LGA-14 & Recommended pad pattern, pin 1, orientation, mask, paste and mechanical mounting.\\
+U4 & BME688 LGA-8 & Top versus bottom view, pin 1 and vent location, land pattern.\\
+J1 & USB-C USB 2.0 & Exact manufacturer part number, mounting tabs, board-edge offset, A/B data pads and shield.\\
+R/C & 0603 or 0402 & Voltage, tolerance, power; capacitor DC bias and physical fit.\\
+L1 & Shielded 2.2 $\mu$H & Saturation/current, height, DCR, supplier's land pattern.\\
+\bottomrule
+\end{tabularx}
+
+\begin{kicadbox}
+If no exact footprint exists: open Footprint Editor, create it in the project library, and set the origin to the intended assembly reference. Add copper pads with the manufacturer pad numbering, F.Fab body outline and pin-1 marker, F.SilkS labels outside pads, and a valid F.CrtYd. Verify mask/paste expansions, pad shapes, hole plating and dimensions against the mechanical drawing. Open the 3D viewer for mechanical plausibility, but do not use the 3D model as the pad-number authority.
+\end{kicadbox}
+\textbf{Two-pass audit.} Print the schematic pin map and compare each pad number, signal name and actual footprint pad. First review the pin count and numbering; then check the dimensions and assembly orientation independently. For fine-pitch LGA parts, verify the vendor's top/bottom view convention before copying geometry. A mirrored footprint can pass electrical checks while producing an unassemblable board.
+
+Annotate the schematic (Tools $\rightarrow$ Annotate Schematic), then run Inspect $\rightarrow$ Electrical Rules Checker. Investigate each issue, including unpowered power-input pins, output conflicts and floating inputs. A \texttt{PWR\_FLAG} describes a real externally supplied net to ERC; it is not an electrical voltage source and must not be used to conceal a missing regulator output. Mark intentionally unused pins with no-connect flags. Record any waivers, with reason and reviewer. Cross-probe the two sensors and the connector to verify each footprint assignment.
+\begin{checkdesign}
+P2: a clean or justified ERC, audited symbol-to-pad mapping, complete part-number fields, and revision-controlled schematic. Export the ERC report before physical design.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 9: Transfer and configure the PCB stackup}
+In the PCB Editor, use Tools $\rightarrow$ Update PCB from Schematic (F8); review the change list before applying it. Place the imported footprints temporarily outside the outline. The thin ratsnest lines are electrical connections, not copper tracks. Draw a closed board outline on Edge.Cuts; start with 65 by 45 mm and adapt to actual module, USB shell, enclosure and mounting-hole dimensions. Use dimension tools and lock the mechanical features once verified.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\foreach \y/\col/\lab in {2.7/HBred/{L1: F.Cu --- components, USB, SPI},1.85/HBgray/{L2: In1.Cu --- continuous GND},.95/HBteal/{L3: In2.Cu --- 3V3 / power distribution},0/HBblue/{L4: B.Cu --- secondary routing}}{
+\fill[\col!65] (0,\y) rectangle (7.3,\y+.19);\draw[\col] (0,\y) rectangle (7.3,\y+.19);\node[anchor=west] at (7.6,\y+.1){\lab};}
+\foreach \y in {.19,1.14,2.04}{\fill[HBgray!10] (0,\y) rectangle (7.3,\y+.64);}
+\draw[<->,HBnavy,thick] (-.3,.0)--(-.3,2.89) node[midway,left,font=\scriptsize]{Stack};
+\draw[HBnavy,very thick] (1.0,2.8)--(1.0,1.95);\fill[HBnavy] (1.0,1.95) circle(2pt);
+\node[font=\scriptsize,anchor=west] at (1.15,2.3){Short GND via};
+\end{tikzpicture}
+\captionof{figure}{Conceptual four-layer stack. Dielectric thicknesses are not to scale; obtain the exact stack from the PCB manufacturer.}
+\end{center}
+\begin{kicadbox}
+Open File $\rightarrow$ Board Setup. Configure four copper layers under Board Stackup; fill in actual core/prepreg and copper thickness under Physical Stackup. Under Design Rules, define global minimum constraints from the manufacturer's capability table. Add net classes, then assign actual nets using patterns or explicit entries. Use the differential pair calculator or manufacturer impedance service for the USB geometry. Do not accept default values solely because KiCad permits them.
+\end{kicadbox}
+\begin{tabularx}{\textwidth}{p{.22\textwidth}p{.23\textwidth}X}
+\toprule Class & Starting width / gap & Design basis \\\midrule
+DEFAULT & 0.25 / 0.20 mm & General local signals; verify spacing capability.\\
+POWER & 0.60 / 0.25 mm & Initial rail routing, then check current, length and temperature.\\
+SPI & 0.25 / 0.20 mm & Short, same-reference routing; minimize clock stubs.\\
+USB & Fabricator calculated & 90-$\Omega$ differential, stackup-specific width and gap.\\
+Via & 0.60 pad / 0.30 drill mm & Illustrative through via; verify annular ring and drill tolerance.\\
+\bottomrule
+\end{tabularx}
+\smallsource{Numerical entries are educational starting constraints, not certified manufacturing limits. Match the final supplier's finished copper, solder mask, spacing, drill and impedance requirements.}
+
+\clearpage
+\section{Stage 10: Placement and antenna constraints}
+\begin{center}
+\begin{tikzpicture}[x=.2cm,y=.2cm,font=\small]
+\fill[HBgray!10] (0,0) rectangle (65,45);\draw[HBnavy,very thick] (0,0) rectangle (65,45);
+\foreach \x/\y in {4/4,61/4,4/41,61/41}{\draw[HBgray,fill=white] (\x,\y) circle(1.5);}
+\fill[HBred!12] (21,39) rectangle (46,45);\draw[HBred,dashed,very thick] (21,39) rectangle (46,45);
+\fill[HBgray!35] (24,25) rectangle (43,44);\draw[HBnavy,thick] (24,25) rectangle (43,44);
+\fill[HBteal!50] (24,39) rectangle (43,44);\node[font=\scriptsize] at (33.5,41.5){ANTENNA};\node at (33.5,32){U1};
+\fill[HBblue!30] (0,18) rectangle (8,28);\draw[HBnavy] (0,18) rectangle (8,28);\node[font=\scriptsize] at (4,23){USB};
+\fill[HBblue!20] (10,19) rectangle (15,27);\draw[HBnavy] (10,19) rectangle (15,27);\node[font=\scriptsize] at (12.5,23){ESD};
+\fill[HBred!24] (9,4) rectangle (22,16);\draw[HBred] (9,4) rectangle (22,16);\node[align=center,font=\scriptsize] at (15.5,10){BUCK\\+ L1};
+\fill[HBteal!25] (31,17) rectangle (37,22);\draw[HBnavy] (31,17) rectangle (37,22);\node[font=\scriptsize] at (34,19.5){IMU};
+\fill[HBgreen!25] (54,9) rectangle (62,17);\draw[HBgreen] (54,9) rectangle (62,17);\node[font=\scriptsize] at (58,13){ENV};
+\fill[HBblue!18] (43,4) rectangle (51,11);\node[font=\scriptsize,align=center] at (47,7.5){UART\\TP};
+\foreach \x/\y/\t in {28/7/EN,35/7/BOOT}{\draw[HBnavy,fill=white] (\x-2,\y-2) rectangle (\x+2,\y+2);\node[font=\tiny] at (\x,\y){\t};}
+\draw[<->,HBnavy] (0,-3)--node[below]{65 mm (example)}(65,-3);\draw[<->,HBnavy] (-3,0)--node[left,rotate=90,anchor=south]{45 mm}( -3,45);
+\node[font=\scriptsize,HBred,anchor=south] at (33,46){Antenna zone: schematic only};
+\end{tikzpicture}
+\captionof{figure}{Illustrative top-side placement. The antenna drawing is intentionally not a dimensional keepout template. Prefer extending the antenna beyond the host PCB edge; otherwise follow the actual module's clearance drawing on every copper layer.}
+\end{center}
+\textbf{Place in dependency order:} (1) board edge, mounting holes and connector; (2) module antenna geometry; (3) ESD and power; (4) module bypass and sensors; (5) controls, UART, and test points. In this example the module antenna is directed toward the upper edge, the USB connector is at the left edge and the environmental sensor is far from the converter. Move blocks to satisfy the exact datasheet keepout; the illustrative diagram is not a routing-ready outline.
+
+Use a KiCad rule area for antenna restrictions on all applicable copper layers, vias and footprints; verify no zone pours under the antenna. Espressif recommends placing the antenna outside the baseboard where practicable; if that is impossible, follow its clearance guidance (including the recommended 15-mm clearance around the antenna area, per the actual reference geometry). Keep batteries, metal screws, display and enclosure conductors out of the corresponding RF volume. Place the IMU away from high-strain board regions and the BME688 near an exposed, thermally quiet edge. Mark the sensor vent and IMU orientation in the assembly drawing.
+\begin{checkdesign}
+P3: use the 3D viewer and a mechanical dimension check; review the actual module antenna template and enclosure. Lock critical mechanical placements. Capture an unrouted PCB image with ratsnest visible and a separate antenna-rule-area view.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 11: Route power, differential USB, and signals}
+First route U2's input loop, ground and inductor/output path. Use wide short copper, place the bypass components close to their device pins, and add GND vias adjacent to each local return. For a simple resistance check, assume 35-$\mu$m copper, 0.6-mm width, 30-mm length and room-temperature resistivity $1.72\times10^{-8}\ \Omega\mathrm{m}$. Then
+\[R=\rho\frac{l}{wt}\approx24.6\ \mathrm{m}\Omega,\quad \Delta V_{0.6A}\approx14.8\ \mathrm{mV}.\]
+The approximate $I^2R$ loss is 8.9 mW; current density, neck-downs, vias, temperature and dynamic impedance still need separate review. Use the handbook's power/thermal methods to check the actual route.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+\fill[HBgray!12] (0,0) rectangle (14,5.4);\draw[HBgray] (0,0) rectangle (14,5.4);
+\draw[HBnavy,fill=white] (.3,2.2) rectangle (2,3.8);\node at (1.15,3){J1};
+\draw[HBnavy,fill=white] (2.6,2.2) rectangle (3.6,3.8);\node[font=\scriptsize] at (3.1,3){ESD};
+\draw[HBnavy,fill=HBlightblue] (7.4,1.8) rectangle (10.1,4.4);\node at (8.75,3.2){U1};
+\draw[HBred,very thick] (2,3.15)--(2.6,3.15) (3.6,3.15)--(5.5,3.15)--(6.3,3.95)--(7.4,3.95);
+\draw[HBred,very thick] (2,2.85)--(2.6,2.85) (3.6,2.85)--(5.62,2.85)--(6.42,3.65)--(7.4,3.65);
+\node[HBred,font=\scriptsize] at (5.3,3.65){USB pair};
+\draw[HBnavy,fill=white] (2.4,.35) rectangle (4.4,1.45);\node[font=\scriptsize] at (3.4,.9){BUCK};
+\draw[HBteal,line width=2.3pt] (1.2,2.2)--(1.2,.9)--(2.4,.9);
+\draw[HBteal,line width=2.3pt] (4.4,.9)--(6.9,.9)--(6.9,2.1)--(7.4,2.1);
+\draw[HBnavy,fill=HBlightgreen] (11.5,3.65) rectangle (13.3,4.65);\node[font=\scriptsize] at (12.4,4.15){IMU};
+\draw[HBnavy,fill=HBlightgreen] (11.5,.55) rectangle (13.3,1.55);\node[font=\scriptsize] at (12.4,1.05){ENV};
+\foreach \d in {0,.18,.36}{\draw[HBblue,thick] (10.1,{3.2+\d})--({10.7+\d},{3.2+\d})--({10.7+\d},{3.9+\d})--(11.5,{3.9+\d});}
+\foreach \d in {0,.24}{\draw[HBblue,thick] (10.1,{2.1+\d})--({10.65+\d},{2.1+\d})--({10.65+\d},{.85+\d})--(11.5,{.85+\d});}
+\foreach \x/\y in {3.1/2,3.3/2,2.6/.25,4.1/.25,7.1/2.35,10.3/4.4,11.7/3.4,13.5/.9}{\fill[HBgray] (\x,\y) circle(2pt);\draw[white] (\x,\y) circle(.7pt);}
+\node[font=\scriptsize,anchor=west] at (.3,5){F.Cu routing concept over L2 GND};
+\end{tikzpicture}
+\captionof{figure}{Conceptual routing illustration, not actual KiCad copper or a netlist-complete board. Red: USB; teal: power; blue: sensor signals; dots: ground vias.}
+\end{center}
+\textbf{Route USB next.} Use KiCad Route Differential Pair for the corresponding D+/D- nets. Keep the 90-$\Omega$ differential geometry consistent, use the same reference plane, minimize connector escape stubs, avoid unnecessary vias and use gradual bends. Pair lengths and skew limits should be set from the design requirements; do not add long serpentine sections just to make a short pair numerically identical. If vias are unavoidable, use matched transitions and nearby ground return vias. For a changing reference plane, ensure an appropriate return path. Then route SPI (clock first), I2C and finally controls/LED/UART. Avoid routing under the antenna and near the switching node.
+
+\clearpage
+\section{Stage 12: Copper zones and DRC review}
+\begin{kicadbox}
+Select Add Filled Zone from the PCB Editor toolbar (check your local hotkey mapping). Select In1.Cu and GND. Draw a board-covering zone excluding the verified antenna rule area. Fill with B. Add the 3.3-V zone on In2.Cu only where it does not create unintended reference discontinuities. Add appropriate GND pours on outer layers if useful and stitch them to the reference plane. Refill after every placement or routing change. Always inspect the filled copper itself, not the zone boundary alone.
+\end{kicadbox}
+A continuous return plane matters even when nominal data rate is low because digital edges contain high-frequency energy. Avoid routes across plane splits, isolated copper islands or narrow ground necks. A GND via adjacent to a signal-layer transition provides a return-current path when both reference planes are GND. For pad connections, use thermal reliefs when assembly needs them and direct connections when the vendor's electrical/thermal recommendation requires it. Confirm relief spokes have enough current capacity and that all vias meet the manufacturing rules.
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\foreach \x/\label in {0/{Good: continuous reference},7.6/{Bad: split under signal}}{
+\fill[HBgray!32] (\x,0) rectangle ++(6.1,2.5);\draw[HBgray] (\x,0) rectangle ++(6.1,2.5);
+\node[font=\small\bfseries] at (\x+3.05,2.8){\label};
+\draw[HBred,line width=1.6pt,->] (\x+.4,1.5)--(\x+5.7,1.5);}
+\fill[white] (10.4,0) rectangle (10.9,2.15);\draw[HBred,line width=1.6pt,->] (10.35,1.5)--(11.1,1.5);
+\draw[HBblue,thick,dashed,->] (5.5,1.1)--(.6,1.1);
+\draw[HBblue,thick,dashed,->] (13.0,1.0)--(11.2,1.0)--(11.2,2.3)--(10.2,2.3)--(10.2,1.0)--(8.1,1.0);
+\node[font=\scriptsize] at (3.05,.4){Short return path};\node[font=\scriptsize] at (10.65,.4){Return forced around gap};
+\end{tikzpicture}
+\captionof{figure}{Signal trace and reference-plane return path (superimposed schematic view). The blue dashed path illustrates the return-current detour, not an exact electromagnetic field solution.}
+\end{center}
+Run Inspect $\rightarrow$ Design Rules Checker. Fix unconnected nets, clearance and hole violations, antenna-rule violations, courtyard conflicts and edge-cut problems. If a pair fails width/gap rules, verify the board stack and pair assignments rather than waiving the rule. Use the layer manager to hide all layers except In1.Cu, then inspect GND continuity and keepout. Repeat for each outer layer and the power zone. Inspect unconnected items even when DRC's violation count is zero. Run the schematic-to-board parity check if available in your KiCad release. A zero DRC count does not establish USB integrity, correct pad mapping or thermal performance.
+\begin{checkdesign}
+P4: no unexplained DRC errors, no unresolved unrouted nets, closed outline, correct layer assignments and zones refilled. Save top/bottom copper and inner-layer screenshots plus DRC report. Have a peer review the power loop and antenna keepout independently.
+\end{checkdesign}
+
+\clearpage
+\section{Stage 13: Fabrication and assembly release}
+Open the 3D viewer (Alt+3 in standard mappings) and check connector access, component orientation, height and mechanical interference. Use the drawing and a mechanical model rather than assuming the viewer contains every part. Inspect silk labels, pin 1, voltage markings, board revision and sensor axes; keep text off exposed pads. Verify assembly houses can place and inspect LGA and exposed-pad devices.
+
+\begin{kicadbox}
+In PCB Editor, open File $\rightarrow$ Fabrication Outputs (or the Plot dialog). Plot Gerbers for F.Cu, In1.Cu, In2.Cu, B.Cu, F.Mask, B.Mask, F.SilkS, B.SilkS as applicable, and Edge.Cuts. Generate Excellon drills, distinguishing plated and non-plated holes per supplier requirements. For assembly, include the relevant paste layers, BOM, component position files and assembly drawings. Use a common origin and consistent units; do not plot the dimension or courtyard layers as copper. Inspect the exported package in GerbView.
+\end{kicadbox}
+\begin{tabularx}{\textwidth}{p{.29\textwidth}X}
+\toprule Deliverable & Independent release check \\\midrule
+Gerbers + drill files & 4 copper layers, masks, silk, single closed outline, hole plating, registration, no unwanted copper near antenna.\\
+Stackup specification & Material, thickness, copper, impedance requirement and tolerance, manufacturer-approved geometry.\\
+BOM & Exact MPN, quantity, refdes, DNP flags, footprint and acceptable substitutes.\\
+Pick-and-place & Coordinate origin, rotation convention, side and units; inspect critical devices.\\
+Assembly drawing & Pin 1, polarity, USB mounting, vent clearance and test pads.\\
+Native project & Schematic, PCB, project settings, libraries, revision, ERC/DRC reports and source notes.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Gerber review sequence.} Start from Edge.Cuts and drills. Add the outer layers, then inner copper. Verify the antenna opening on every relevant layer, actual plane copper, pad connections and solder-mask clearance. Overlay paste with top copper for the LGA pads and exposed pads. Confirm BOM/position reference designators match, and preview the manufacturer assembly mapping; rotations are not universal between tools.
+
+\begin{verbatim}
+release/revA/
+  fab/gerbers_and_drill.zip
+  fab/stackup_impedance.pdf
+  assembly/bom.csv
+  assembly/positions.csv
+  assembly/assembly_drawing.pdf
+  review/erc_report.txt
+  review/drc_report.txt
+  review/pin_audit.csv
+  release_manifest.txt
+\end{verbatim}
+\smallsource{The file tree is a proposed release structure. These outputs must be generated from the student's real KiCad PCB; no Gerbers or DRC reports are supplied by this chapter.}
+
+\clearpage
+\section{Stage 14: Bring-up and functional verification}
+\begin{enumerate}
+\item \textbf{Unpowered inspection.} Compare assembled polarity and orientation against the assembly drawing. Inspect for solder bridges, missing parts and blocked sensor vents. Check rail resistance and continuity to ground, and confirm no unexpected VBUS-to-3.3-V short. Do not infer a fault solely from charging capacitors or a low initial resistance reading.
+\item \textbf{First power.} Use a current-limited 5-V source in a controlled fixture; begin at a low current limit and increase only after ruling out faults and accounting for normal startup. Verify 3.3 V at the converter and at the module. Monitor EN, current and temperature; stop if voltage collapses or current/temperature is unexplained. Do not simultaneously connect a PC USB VBUS and a separate supply unless the design explicitly supports it.
+\item \textbf{Programming.} Confirm EN and GPIO0 logic states; enter the ROM bootloader with buttons. Test enumeration, serial console and flash a minimal ESP-IDF firmware. Check UART fallback using 3.3-V logic and common ground. Repeat normal boot with both USB orientations.
+\item \textbf{Sensors.} Read BMI270 identifier and initialization status, then samples and interrupts. Read BME688 at 0x76, verify measurement configuration and compare ambient readings with an independent reference. Capture SPI timing and I2C rise time. For vibration work, document mechanical orientation and reference excitation; for gas/environment measurements, document airflow, warm-up and self-heating conditions.
+\item \textbf{Radio and thermal.} Enable periodic Wi-Fi transmissions while sampling. Observe module rail droop with a short probe ground, monitor packet errors and sensor bias, compare temperature with radio off/on, and inspect antenna orientation with the actual enclosure. Do not claim RF compliance from RSSI alone.
+\end{enumerate}
+\begin{tabularx}{\textwidth}{p{.28\textwidth}X p{.20\textwidth}}
+\toprule Test & Acceptance intent & Evidence \\\midrule
+3.3-V supply & Within module/sensor operating range under boot and radio load; engineering target 3.3 V $\pm$5\%. & DC + scope trace\\
+USB & Boot and enumerate with both plug orientations; no unintended backfeed. & Host log\\
+BMI270 & ID, init, valid samples and interrupt; orientation documented. & CSV + SPI trace\\
+BME688 & Correct address, valid samples, documented comparison reference. & CSV + I2C trace\\
+I2C rise time & At actual selected bus speed, meets applicable timing limit. & Scope capture\\
+Thermal/RF & No unreviewed excessive temperature or reset; compare representative load conditions. & Temperature, RSSI, current logs\\
+\bottomrule
+\end{tabularx}
+
+\begin{labtask}
+Submit the native project and a one-page design-review summary, including one measured result for each major subsystem if hardware is assembled. If fabrication has not occurred, mark the measurement fields as pending; distinguish design intent from physical results. Include a failed test and its diagnostic reasoning if encountered. Do not fill a measured-results column with predicted values.
+\end{labtask}
+
+\clearpage
+\section{Reference projects: learn from real KiCad examples}
+The external resources below supplement the native chapter with independently maintained visual instructions and project examples. Use them as reference boards, not as interchangeable schematics: ESP32-C3 and ESP32-S3 have different pin maps and peripherals. Follow their respective module datasheets. The content and files remain at the original sources; this handbook links to them rather than reproducing third-party images or archives without verified redistribution permission.
+\begin{infobox}{Reference A --- ESP32-C3 PCB Workshop Handbook}
+Start with the workshop's repository, read the written handbook, inspect the available intermediate design stages and open the native KiCad files provided by the authors. Compare USB-C circuitry, module decoupling, ground zones, placement and the four-layer layout with your own project. Record differences in module pinout and antenna requirements. Do not substitute the C3 schematic for an S3 schematic.\\
+\href{https://github.com/bulicp/FRI-ESP32-PCB-workshop}{Workshop repository} \quad | \quad \href{https://github.com/bulicp/FRI-ESP32-PCB-workshop/blob/main/ESP32-C3_PCB_Workshop_Handbook.md}{Written handbook} \quad | \quad \href{https://github.com/bulicp/FRI-ESP32-PCB-workshop/archive/refs/heads/main.zip}{Download source ZIP}
+\end{infobox}
+\begin{infobox}{Reference B --- Dilder: KiCad Schematic and PCB Guide}
+Use the step-by-step ESP32-S3 example for comparison with a more integrated portable device. Inspect how USB, battery power, microcontroller and peripherals are divided in the schematic. Review how the design proceeds to placement and physical layout. The Dilder design has its own sensors and loads; recalculate those of this chapter.\\
+\url{https://dilder.dev/docs/design/kicad-schematic-pcb-guide/}
+\end{infobox}
+\begin{infobox}{Reference C --- MIT PCB Design Course}
+Follow the progressive labs for schematic capture, layout and manufacturing. Compare the project's checkpoints with stages P0--P4 and add the review evidence missing from your design.\\
+\url{https://pcb.mit.edu/}
+\end{infobox}
+
+\textbf{Reading the visual lab.} The existing Guided Lab A, retained at the end of this handbook, provides eight fixed-layout visual sheets covering project setup, schematic, footprint assignment, stackup, placement, routing, verification and release. Treat the interface illustrations as teaching aids; capture the equivalent views in your own KiCad project. Use this new chapter for the more specific four-layer electrical design, not as an assertion that the older lab depicts this exact BOM or circuit.
+
+\textbf{Suggested assessment:} schematic and design calculations (25\%); footprint and physical design (30\%); manufacturing release (20\%); bring-up evidence or explicit verification plan (15\%); peer review and technical explanation (10\%). If a fabricated board is mandatory, require measured results rather than substituting a plan. The supplied blank CSV templates support traceable submissions.

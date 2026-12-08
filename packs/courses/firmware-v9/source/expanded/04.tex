@@ -1,0 +1,262 @@
+\clearpage
+\section{ESP-21 -- GPIO interrupt to a bounded FreeRTOS queue}
+\begin{labbox}{Objective and scope}
+Use a short ISR and a task that handles debouncing and output. Quantify queue loss rather than doing work inside the interrupt.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Board & ESP32-S3 DevKit; verify GPIO4 and GPIO5 are exposed and free \\
+Button & GPIO4 to GND; internal pull-up enabled, optional external pull-up \\
+LED & GPIO5 via 470 ohm resistor to LED to GND \\
+\bottomrule\end{tabularx}
+\begin{center}\begin{tikzpicture}[node distance=7mm,>=Latex, every node/.style={font=\small}, b/.style={draw=navy,rounded corners=2pt,fill=lightblue,align=center,minimum height=9mm,text width=38mm}]
+\node[b] (n0) {GPIO edge};
+\node[b,right=of n0] (n1) {ISR-safe queue};
+\node[b,right=of n1] (n2) {FreeRTOS task};
+\draw[->,thick,teal] (n0)--(n1);
+\draw[->,thick,teal] (n1)--(n2);
+\end{tikzpicture}\end{center}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{BUTTON\_GPIO} from 4 to 6 and \texttt{LED\_GPIO} from 5 to 7; move both wires. The code uses these names for masks, ISR and output. Confirm active-low button events and LED response; use independent labs, not conflicting merged assignments.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Build and flash using ESP-IDF 6.1 branch.
+\item Connect the button and LED with power removed.
+\item Press the button slowly, then rapidly; observe queue consumer output.
+\item Use a logic analyzer to see physical switch bounce.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-21/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item Create the queue before enabling the interrupt so the ISR never sees an uninitialized handle.
+\item xQueueSendFromISR copies a small value; it must not block. The example drops new events on overflow.
+\item The consumer applies a simple time gate, not a fully validated stable-level debounce. It is adequate for a button exercise but not an encoder.
+\end{enumerate}
+\subsection{Bench verification}
+Compare LED changes to intentional presses. Measure bounce duration. To quantify queue drops, add an ISR-safe counter with a defined synchronization strategy; the current listing does not count drops.
+\subsection{Fault isolation}
+Repeated transitions: inspect pull-up and debounce. If no interrupt, inspect GPIO routing and button grounding. Avoid strapping, flash and USB pins.
+\subsection{Extension and assessment}
+Replace the GPIO event with a data-ready interrupt from an IMU. Remove debounce and use sensor FIFO depth to choose a queue policy.
+\clearpage
+\section{ESP-22 -- Calibrated ADC one-shot measurement}
+\begin{labbox}{Objective and scope}
+Use modern ADC OneShot and curve-fitting calibration instead of the removed legacy ADC API.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Input & GPIO1 (ADC1 channel 0 on ESP32-S3); verify board routing \\
+Source & Adjustable low-voltage source, start near 0.5 V, never exceed the target attenuation range \\
+Reference & DMM and common GND \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{ADC\_GPIO} from 1 to 4, disconnecting the old input. The code resolves unit/channel using adc\_oneshot\_io\_to\_channel and uses the result in configuration, calibration and reads. Expected mapping is ADC1 CH0 to CH3. Use the same conditioned voltage and compare raw/mV results.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Check the ADC range and attenuation in the target datasheet.
+\item Select esp32s3 target and build.
+\item Start with a known safe input; log raw and calibrated millivolts.
+\item Repeat for at least five voltages across the valid range.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-22/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The unit owns ADC1; the channel has independent attenuation and bit-width settings.
+\item Curve-fitting calibration is target-specific and can fail; do not silently convert raw code with an arbitrary 3.3 V reference.
+\item The polling period is not a precision sample clock. Use continuous conversion for sampled vibration.
+\end{enumerate}
+\subsection{Bench verification}
+Plot measured millivolts against DMM voltage. Report mean, std and maximum residual. Calibrated voltage is not guaranteed accurate over every input range or temperature.
+\subsection{Fault isolation}
+If values saturate, lower the source voltage and verify the selected attenuation. No calibration handle: record the error and inspect eFuse support. ADC2 shares resources with Wi-Fi; this lab uses ADC1.
+\subsection{Extension and assessment}
+Add 16 samples per reported value, compare noise and latency, and use the residuals to assess whether an external ADC is needed.
+\clearpage
+\section{ESP-23 -- SPI external ADC and chip-select transactions}
+\begin{labbox}{Objective and scope}
+Demonstrate the ESP-IDF SPI master driver with a MCP3008, matching the Raspberry Pi ADC lab.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+MCP3008 & VDD, VREF=3.3 V; both grounds to GND; decouple locally \\
+SPI2 & GPIO12 SCLK, GPIO11 MOSI, GPIO13 MISO, GPIO10 CS; verify all are free \\
+Analog source & CH0 potentiometer, bounded by VREF \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{SPI\_CS} from 10 to 7 and move CS only; MOSI11, MISO13, SCLK12 remain. Optionally move the data and clock as a group to MOSI15, MISO16, SCLK17 (only if free); edit named definitions and keep initial clock 500 kHz. Verify mode 0 and CS framing.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Wire the ADC using package pin numbers from its data sheet.
+\item Set SPI mode 0 and initially use 500 kHz.
+\item Build and run; compare the result with the Pi implementation.
+\item Use a logic analyzer with CS trigger and inspect the three transferred bytes.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-23/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The bus and device are separate objects, allowing devices with different clock and mode to share a bus.
+\item Inline transaction data is appropriate for a 3-byte transfer; large transfers may need DMA-capable buffers and different ownership.
+\item The driver controls CS for the complete transaction, avoiding accidental deassertion between command and response.
+\end{enumerate}
+\subsection{Bench verification}
+At half VREF expect approximately 512. Check the MOSI sequence 01 80 00 for channel zero. Compare the response bits against the Python lab on the same ADC and input.
+\subsection{Fault isolation}
+Check wrong mode, swapped MOSI/MISO and CS mapping. On a custom PCB verify pin mapping and flash/PSRAM constraints rather than using the DevKit pin list blindly.
+\subsection{Extension and assessment}
+Add two SPI devices with distinct CS lines; measure the maximum service delay if a low-priority transaction is in progress.
+\clearpage
+\section{ESP-24 -- GPTimer hardware tick and task notification}
+\begin{labbox}{Objective and scope}
+Use the hardware timer as a periodic event source; distinguish its trigger from application response.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Hardware & ESP32-S3, optional GPIO5 output marker and 3.3 V analyzer \\
+Timer & 1 MHz resolution, 1000 ticks per alarm, auto reload \\
+Software & ESP-IDF GPTimer and FreeRTOS task notification \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{MARKER\_GPIO} from 5 to 7 and move the analyzer probe. The GPTimer alarm is internal; the GPIO is only a task-service marker. Timing configuration must not change.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Build and flash the example.
+\item Capture the marker output with a logic analyzer.
+\item Compare intervals under normal load and during Wi-Fi activity in a separate extension.
+\item Inspect notification counts greater than one as missed service opportunities.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-24/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item GPTimer is configured in ticks rather than CPU instruction cycles.
+\item The alarm callback runs in interrupt context; it notifies the app task without printing.
+\item The task may receive multiple notifications if not scheduled quickly enough. A single marker transition then represents a batch of events.
+\end{enumerate}
+\subsection{Bench verification}
+The intended alarm period is 1 ms; the GPIO task marker ideally alternates at 500 Hz. Measure actual intervals and identify missed service events. This marker does not directly measure the hardware alarm edge.
+\subsection{Fault isolation}
+An invalid timer state can result from wrong order of register, enable, start. Verify actual clock source. Large jitter may come from task contention rather than the timer itself.
+\subsection{Extension and assessment}
+Replace the marker with a notification to a sensor task. For deterministic ADC sampling use a hardware-supported continuous acquisition path, not software calls from this marker task.
+\clearpage
+\section{ESP-25 -- UART framed messages with bounded receive}
+\begin{labbox}{Objective and scope}
+Build an MCU-to-gateway serial exchange with explicit newline framing, overflow recovery and no indefinite blocking.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+UART1 & GPIO17 TX and GPIO18 RX; verify board availability \\
+Adapter & 3.3 V USB-UART; cross TX/RX, connect common GND; do not connect 5 V power \\
+Configuration & 115200 baud, 8N1, no hardware flow control \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{UART\_TX} 17 to 15 and \texttt{UART\_RX} 18 to 16. Cross wires with the external adapter and retain common GND, 115200 8N1 and UART1. Do not use native USB pins 19/20 or the console UART0 pair.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Keep USB debug console separate from UART1 data.
+\item Build the project and attach a 3.3 V serial adapter.
+\item Send lines of text from a serial terminal configured for LF or CRLF.
+\item Send more than 63 bytes and then a short valid line to verify resynchronization.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-25/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The hardware FIFO is serviced by the driver into a ring buffer; the application processes individual received bytes.
+\item The buffer is fixed size. Oversized frames are discarded until the next newline.
+\item This example echoes text only. Production binary framing needs escaping or length checks, versioning and an integrity mechanism.
+\end{enumerate}
+\subsection{Bench verification}
+Use a terminal to send hello followed by LF; expect RX hello. An oversized line returns ERR overflow; a subsequent valid line works. Check bit period near 8.68 microseconds.
+\subsection{Fault isolation}
+Garbled text: verify baud, common ground and 3.3 V signaling. No response: check TX/RX crossover and whether the terminal sends LF. Never connect RS-232 voltage levels directly.
+\subsection{Extension and assessment}
+Implement the same length-prefixed binary format as RPI-24. Add an application timeout and a sequence field; measure throughput and malformed-frame handling.
+\clearpage
+\section{ESP-26 -- NVS persistent configuration and safe defaults}
+\begin{labbox}{Objective and scope}
+Store a bounded sample-rate setting in nonvolatile memory, without writing on every acquisition cycle.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Hardware & ESP32-S3 DevKit with default NVS partition \\
+Setting & sample\_hz unsigned integer, allowed range 10 through 1000 \\
+Validation & Serial monitor and reboot; no secrets stored in this lab \\
+\bottomrule\end{tabularx}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Build and flash. The first boot loads 100 Hz if the key is absent.
+\item Change the compile-time requested value in the example and reflash without erasing NVS.
+\item Reboot and inspect the persisted value.
+\item Experiment with an out-of-range request and confirm rejection.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+source $IDF_PATH/export.sh
+idf.py set-target esp32s3
+idf.py build
+idf.py -p PORT flash monitor
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=C,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/ESP-26/main/main.c}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The namespace groups related keys; default values are application decisions.
+\item A change is committed explicitly; unchanged values are not written again.
+\item An initialization error is not treated as permission to erase credentials or configuration. Production firmware should define an authorized recovery path.
+\end{enumerate}
+\subsection{Bench verification}
+First boot on erased storage should print 100; the next boot should print 200. Record any partition or initialization errors. Flashing an application alone normally retains NVS but verify the selected flash procedure.
+\subsection{Fault isolation}
+If values disappear, inspect partition table and whether the flash operation erases all storage. If NVS is full or incompatible, preserve the data and use a documented migration.
+\subsection{Extension and assessment}
+Add a versioned configuration structure and CRC, with safe range checks on every field. Define what happens if an OTA image reads an older schema.

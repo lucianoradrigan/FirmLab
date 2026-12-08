@@ -1,0 +1,41 @@
+{
+  "pwm": {
+    "form": "TIM3 · CH1 on {{pin}} · PWM mode 1, up-counting",
+    "clock": "TIM3 clock (MHz)",
+    "flash": "Generate and flash",
+    "expect": "Expected: f = f_TIM / ((PSC + 1) · (ARR + 1)) = {{hz}} Hz",
+    "problem": {
+      "clock": "The timer clock must be above 0 MHz.",
+      "psc": "PSC is a 16-bit register: a whole number from 0 to 65535.",
+      "arr": "ARR is a 16-bit register: a whole number from 1 to 65535."
+    },
+    "scope": "Oscilloscope on {{pin}}: two periods of the PWM",
+    "freq": "Measured frequency",
+    "hz": "{{hz}} Hz",
+    "duty": "Measured duty",
+    "steps": "pwm_demo() changes the compare value once per second: {{duties}} % of the period.",
+    "emulatedNote": "In the emulator, PA6 shows the duty that HAL wrote to TIM3 (CCR1 over ARR + 1), changing every second as pwm_demo() does."
+  },
+  "uart": {
+    "boot": "uart_demo(): receive armed, {{baud}} 8N1.",
+    "hint": "Type a line: every byte comes back.",
+    "title": "ST-LINK VCP · {{baud}} 8N1",
+    "paste_one": "Paste {{count}} character",
+    "paste_other": "Paste {{count}} characters",
+    "slow": "Slow main loop (+{{ms}} ms per byte)",
+    "slowHint": "As if the loop did more work than the echo: it can no longer keep up with the line.",
+    "ring": "Ring buffer: {{used}} of {{size}} slots in use",
+    "count": {
+      "used": "In the ring",
+      "received": "Received (ISR)",
+      "echoed": "Echoed (main)",
+      "dropped": "lab_uart_dropped",
+      "errors": "lab_uart_errors"
+    },
+    "legend": "128 slots, one always empty to tell full from empty. Blue ring: head (the ISR writes here); green ring: tail (main reads here).",
+    "emulatedNote": "In the emulator the ring buffer lives inside the real firmware: you see its echo on the serial monitor, not its slots. Paste a long line to test it."
+  },
+  "emulated": {
+    "note": "Emulated: your C code compiled with ST's HAL and run in Renode on the server. The lab keeps its results in variables; the monitor shows them as [watch] lines when they change, like a debugger watch."
+  }
+}

@@ -1,0 +1,25 @@
+\section{Guided KiCad mini-tutorial: compare two buck-converter layouts}\label{sec:tut-buck-layout}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Implement the physical power-stage priorities developed in this chapter: a compact high-$di/dt$ input loop, a controlled switch-node area, quiet feedback routing and a credible heat-removal path. Build a deliberately weak \texttt{Revision A} for analysis and an improved \texttt{Revision B}; neither is assumed to be a validated power product without real measurement.
+\KiCadPrereq{Use a manufacturer-supported 24\,V to 12\,V buck reference design (or the worked theoretical case in this chapter), a particular controller/IC datasheet, verified land patterns and its recommended layout. Confirm voltage rating, current, inductance, compensation and protection requirements. Do not directly power an unverified student board from an uncontrolled supply.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item Identify and color-code on the schematic these functional nets: \texttt{VIN}, \texttt{GND\_POWER}, \texttt{SW}, \texttt{VOUT}, \texttt{FB}; if \texttt{GND\_POWER} and quiet GND are kept as different schematic nets, document their intended single physical connection and avoid arbitrary splits.
+\item Run ERC and \texttt{F8}. In \textbf{File $\rightarrow$ Board Setup}, enter the approved stackup, current/clearance constraints and suitable power net classes. Use a calculated voltage-drop/temperature budget for each high-current path.
+\item In a copy labelled \texttt{Revision A}, place the input capacitor far from the switching devices, the inductor next to the controller's sensitive circuitry, and a long \texttt{SW} trace. Keep this copy \emph{for analysis only}; do not release or energize it as a recommended design.
+\item In \texttt{Revision B}, place the primary input capacitor so that its connection to the high-side switch and power return forms a small current loop. Place power devices, bootstrap capacitor (if used), diode/synchronous switch and inductor following the regulator manufacturer's recommended topology.
+\item Route the switch node (\texttt{SW}) compactly using \texttt{X}; do not make a large copper antenna simply to reduce copper resistance. Route output power with sufficient copper and place output capacitors where current-loop and sense requirements demand.
+\item Connect the exposed thermal pad according to its actual electrical net and approved thermal-via assembly process; review any other planes receiving heat. Refill zones with \texttt{B}.
+\item Route feedback from the correct \emph{quiet} output-sense node and return, away from the \texttt{SW} copper and magnetic field of the inductor. Include compensation components and current-sense Kelvin connections where required by the chosen topology.
+\item Run DRC, review physical clearances, identify critical loop areas, and save top/bottom layout screenshots with highlighted nets for both revisions.
+\item Before powering the real board, perform continuity/polarity checks, use a current-limited supply and instrument power/temperature/oscillations with appropriately rated probes; never attach a grounded oscilloscope clip to a floating switch node. Compare input ripple, ringing, EMI and temperature only after validating the actual test setup.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{buck_revA_revB}{Buck Rev A/Rev B layout comparison}{Show VIN capacitor, switch devices, SW copper, inductor, FB trace and loop arrows.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/buck\_revA\_revB.png}. Side-by-side layouts should explicitly annotate the two major high-frequency current loops and feedback return.}\label{fig:tut-buck-comparison}
+\end{figure}
+\subsection*{3. Physical consequences to explain}
+Loop inductance scales with conductor geometry; a long, wide-area switching loop can increase voltage ringing approximately as $v_L=L_{\mathrm{par}}\,di/dt$. High-$dV/dt$ \texttt{SW} copper increases capacitive coupling to neighboring traces/planes. Wide copper reduces ohmic heating but cannot be applied indiscriminately to a noisy node. A thermal solution must preserve electrical net isolation and the controller's recommended return geometry.
+\begin{commonmistake}Separating input capacitors from the switch stage, making a huge switch-node pour, routing feedback beneath the inductor, and assuming every via on an exposed pad should be connected to GND. Always prioritize the selected device manufacturer's layout recommendations.\end{commonmistake}
+\KiCadEvidence{Two routed boards labelled A/B, marked loop geometry, DRC report, loss/thermal budget assumptions and a measurement plan (with measured results only if hardware was actually tested).}

@@ -1,0 +1,106 @@
+
+\chapter{Release, Bring-Up, and Review Records}
+\chaptermark{APPENDIX G. RELEASE, BRING-UP, AND REVIEW RECORDS}
+
+These templates convert the handbook's review and traceability principles into records that can be kept with the project source. They are intentionally simple enough to use in a student project and structured enough to support later revisions.
+
+\section{Pre-fabrication review record}
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.19\textwidth} p{0.23\textwidth} p{0.18\textwidth} X}
+\toprule
+Review item & Evidence / file & Status & Finding / owner / action \\
+\midrule
+Footprints and polarity & & & \\
+Power/current loops & & & \\
+Return paths / planes & & & \\
+Analog/noise zoning & & & \\
+Controlled impedance & & & \\
+Protection / connectors & & & \\
+Thermal path & & & \\
+Mechanical / enclosure & & & \\
+DFM / DFA / DFT & & & \\
+Gerber/BOM/CPL inspection & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bring-up run sheet}
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.12\textwidth} p{0.22\textwidth} p{0.20\textwidth} p{0.17\textwidth} X}
+\toprule
+Step & Measurement / action & Expected & Stop limit & Result / evidence \\
+\midrule
+1 & Unpowered visual inspection & & & \\
+2 & Rail-to-ground resistance & & & \\
+3 & Initial current limit & & & \\
+4 & Primary rails & & & \\
+5 & Reset / clock / debug & & & \\
+6 & Interfaces & & & \\
+7 & Load / thermal check & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Rework / errata log}
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.09\textwidth} p{0.15\textwidth} p{0.20\textwidth} p{0.20\textwidth} X}
+\toprule
+ID & Board / condition & Symptom / evidence & Rework / experiment & Source change / disposition \\
+\midrule
+E1 & & & & \\
+E2 & & & & \\
+E3 & & & & \\
+E4 & & & & \\
+E5 & & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Manufacturing release manifest}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.28\textwidth} X}
+\toprule
+Field & Release value \\
+\midrule
+Project / board name & \\
+PCB revision & \\
+Source commit / tag & \\
+KiCad version & \\
+Fabricator / stackup revision & \\
+Gerber + drill archive & \\
+BOM revision & \\
+Position/CPL revision & \\
+Assembly drawing / notes & \\
+Review record & \\
+Bring-up / acceptance plan & \\
+Known deviations & \\
+Release date / approver & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{RF simulation-to-measurement record}
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\textwidth}{p{0.19\textwidth} p{0.22\textwidth} p{0.22\textwidth} X}
+\toprule
+Item & Simulation assumption & As-built / measurement & Difference / action \\
+\midrule
+Stackup / $\varepsilon_r$ & & & \\
+Trace geometry & & & \\
+Connector / launch & & & \\
+Calibration reference plane & & & \\
+$S_{11}$ requirement & & & \\
+$S_{21}$ requirement & & & \\
+Touchstone file ID & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{takeaway}
+The value of these records is continuity between revisions. A later engineer should be able to answer what was built, what was measured, what changed, and why the next revision differs without reconstructing the story from memory.
+\end{takeaway}

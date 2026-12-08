@@ -1,0 +1,54 @@
+% Source pp. 50-55 and 65-70; measurement figure and new validation details.
+\subsection{Illustrated measurement bench and thermal evidence}\label{sec:thermal-measurement-setup}
+The source measurement figure combines a thermal camera, contact measurements, electrical power analyzers and a data logger. It is particularly useful because thermal characterization needs both \emph{heat-source power} and \emph{temperature response}; a hot spot image alone cannot determine why a component heated.
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig06_validation_top.jpg}{Reference thermal image and temperature-versus-time plots (source Fig.\ 6, p.\ 55, upper detail). \label{fig:thermal-validation-thermal-image}}
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig06_validation_instruments.jpg}{Example converter thermal test bench with electrical metrology, contact probes, IR imaging and data logging (source Fig.\ 6, p.\ 55, lower detail). \label{fig:thermal-validation-bench}}
+
+\subsection{Thermocouple attachment and camera emissivity}\label{sec:thermal-instrument-precision}
+Select thermocouple junction size and installation so it actually measures the intended device or copper surface. Excessive bead size, adhesive thickness, lead routing or direct airflow on the junction can bias the result. Electrically conductive probes must not short unrelated nets or exceed instrument common-mode and isolation ratings. For IR measurements, a reflective copper region can report reflected room radiation rather than the true copper temperature. Where safe, introduce a small high-emissivity reference surface and compare it with a calibrated contact sensor. Record emissivity, reflected-temperature assumptions, focus and camera angle when relevant.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} X X}
+\toprule
+Measurement & What it establishes & Common error \\
+\midrule
+Board thermocouple & Local copper/board temperature & Probe mass, electrical contact, poor thermal bond \\
+Package thermocouple & Accessible package surface & Confusing $T_{\mathrm{case}}$ with $T_J$ \\
+Thermal camera & Surface map and relative hot spots & Emissivity/reflection mismatch, shiny copper \\
+Air temperature at inlet & Effective local ambient & Using distant room temperature instead \\
+Electrical input/output power & Converter loss and loading context & Uncalibrated sensors or unsynchronized measurements \\
+Thermal time series & Steady-state approach and transients & Testing before enclosure and components stabilize \\
+\bottomrule
+\end{tabularx}
+\caption{Physical quantities and primary measurement pitfalls.}
+\end{table}
+
+\subsection{Test conditions and stabilization}\label{sec:thermal-soak}
+Capture temperatures throughout the warm-up; an illustrative first-order component response is
+\begin{equation}\label{eq:thermal-transient}
+T(t)\simeq T_A+PR_\theta\left(1-e^{-t/\tau}\right).
+\end{equation}
+Real populated boards have multiple time constants and changing local ambient temperatures. Define a stabilization criterion suitable for the product before measuring. Repeat with the actual enclosure, mounting position, airflow path and power cycling conditions: the laboratory bench alone cannot prove final thermal compliance.
+
+\subsection{Embedded protection must supplement physical design}\label{sec:thermal-firmware-protection}
+For an embedded converter, thermal warnings, output-current derating and shutdown can reduce exposure to sustained overtemperature. Thresholds must derive from sensor placement, junction-to-sensor lag, component limits and safe margins; the illustrative source threshold values are not suitable as universal defaults.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.21\textwidth} X}
+\toprule
+Logical condition & Minimum intended reaction \\
+\midrule
+Temperature valid and nominal & Allow nominal output subject to all other protection \\
+Warning or derating region & Reduce permitted current/power according to characterized safe curve \\
+Shutdown threshold exceeded & Enter safe output state, log cause and inhibit unsafe switching \\
+Invalid temperature measurement & Fail safely; never treat a missing reading as a cool device \\
+Temperature recovers & Apply defined hysteresis and restart policy; a hazardous system may require operator reset \\
+\bottomrule
+\end{tabularx}
+\caption{Thermal supervisory behavior; implementation and numerical thresholds require product-specific risk analysis.}
+\end{table}
+Software supervision cannot protect against every fast overcurrent/short-circuit event; hardware limiters and appropriate driver protection may be essential.
+\begin{labtask}
+Record for every thermally critical test: board build ID, component/PCB revisions, firmware version, power/voltage/current, switching frequency, local ambient, enclosure/airflow, thermocouple position, IR camera emissivity/reference, complete temperature trajectory and pass/fail limit. Add a photograph of each probe location to make the evidence reproducible.
+\end{labtask}

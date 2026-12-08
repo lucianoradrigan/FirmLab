@@ -1,0 +1,27 @@
+\section{ESP32-S3 pin assignment: IO MUX, GPIO Matrix and fixed functions}
+\label{sec:esp-pin-remap}
+The GPIO Matrix routes many digital peripheral inputs and outputs between controllers and pads. IO MUX provides dedicated routes with timing advantages for some peripherals. The matrix does not turn every pin into an ADC, DAC, USB or memory terminal. The GPIO driver configures pad direction, pulls, interrupts and level; peripheral drivers configure their signal routing. Choose pins before initialization and keep a single owner for each pad. Do not call a generic GPIO reconfiguration after assigning that pin to a peripheral without understanding the consequences.
+\begin{tabularx}{\linewidth}{p{.19\linewidth}p{.28\linewidth}X}\toprule Resource & Baseline & Alternative (independent lab, free pins only)\\\midrule
+LED / button & GPIO5 / GPIO4 & GPIO7 / GPIO6, update output and interrupt configuration\\
+ADC1 & GPIO1 = CH0 & GPIO4 = CH3 or GPIO2 = CH1; channel changes too\\
+ADC2 & GPIO11--20 = CH0--9 & Prefer ADC1 for Wi-Fi acquisition; check ADC2 driver restrictions, USB on 19/20\\
+LEDC PWM & GPIO4 & GPIO7, same LEDC timer/channel\\
+I2C master & SDA8, SCL9 & SDA16, SCL17, same port and device address; check UART conflicts\\
+SPI2 master & MOSI11, MISO13, SCLK12, CS10 & Keep data/clock; move CS to GPIO7; or route legal free digital pads at conservative speed\\
+UART1 & TX17, RX18 & TX15, RX16; cross lines and preserve UART0 logging\\
+TWAI & TX4, RX5 & TX15, RX16; transceiver required\\
+Native USB & GPIO19 D-, GPIO20 D+ & Fixed; not matrix remappable\\\bottomrule\end{tabularx}
+
+\subsection{Reserve resources before assigning pins}
+GPIO0, GPIO3, GPIO45 and GPIO46 affect startup strapping; GPIO46 is input-only. Reserve flash/PSRAM signals (including GPIO35--37 when used by octal memory), native USB 19/20, default serial console 43/44, and external JTAG 39--42 if enabled. On DevKitC-1 v1.1, GPIO38 is the addressable RGB LED; v1.0 uses GPIO48. Reserve the correct LED pin rather than treating it as an unconnected output. Inspect the module suffix and board schematic. For ADC, GPIO1--10 correspond to ADC1 channels 0--9. The mapping is not arbitrary; use the driver's IO-to-channel helper where available and validate the selected unit. Do not interpret attenuation as permission to exceed the pad voltage or characterized measurement range.
+\subsection{Worked digital and analog reassignment}
+The expanded labs use compile-time definitions to make pin ownership explicit. Set a different pin in the definition, not in only one of the driver calls. In an interrupt-driven input lab, update the bit mask, ISR registration and callback argument together. For ADC one-shot, changing GPIO1 to GPIO4 requires selecting ADC1 channel 3 in configuration, conversion and curve-fitting calibration. A convenient helper is shown below; on failure, stop rather than sampling a different channel silently.
+\begin{lstlisting}[language=C]
+// Include esp_adc/adc_oneshot.h and esp_err.h
+adc_unit_t unit_id;
+adc_channel_t channel;
+ESP_ERROR_CHECK(adc_oneshot_io_to_channel(4, &unit_id, &channel));
+// Use unit_id and channel consistently in init, config,
+// read and calibration. Verify ADC_UNIT_1 for this lab.
+\end{lstlisting}
+For diagnostics on ESP-IDF 6.1.1, \texttt{gpio\_dump\_io\_configuration(stdout, mask)} can show direction, pulls, IO MUX and matrix routing; include \texttt{stdio.h} and \texttt{driver/gpio.h}. Run after driver initialization and compare against the recorded pin allocation. This does not verify voltage or wiring. Official target documentation: \url{https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/api-reference/peripherals/gpio.html}; electrical and fixed functions: \url{https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html}.

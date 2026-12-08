@@ -1,0 +1,21 @@
+{
+  "name": "@embedded-ia/content-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Convierte los handbooks LaTeX de los cursos en la teoría de la guía (pandoc + JSON por unidad)",
+  "license": "MIT",
+  "bin": { "content-tools": "./src/cli.ts" },
+  "scripts": {
+    "prepare-theory": "node src/cli.ts prepare",
+    "convert-theory": "node src/cli.ts convert",
+    "test": "vitest run",
+    "check": "vitest run"
+  },
+  "dependencies": {
+    "@embedded-ia/pack-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.0.5"
+  }
+}

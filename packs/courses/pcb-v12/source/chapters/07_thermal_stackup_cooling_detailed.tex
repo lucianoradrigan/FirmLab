@@ -1,0 +1,32 @@
+% Detailed stackup and package/cooling decisions, pp. 28-30, 36-39.
+\subsection{Selecting two, four or more layers for thermal purposes}\label{sec:thermal-stackup-detailed}
+Two-layer construction offers simple routing and lower fabrication cost but fewer independent spreading planes. Four-layer construction can combine a local component layer, a reference plane, an appropriately net-connected power plane and a bottom spreading/routing layer. Six-layer boards give additional electrical separation and routing freedom, but also add cost and complexity. \emph{No plane that must remain electrically isolated can be connected directly for heat transport.}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.29\textwidth} X X}
+\toprule
+Constraint & Possible initial approach & Thermal check \\
+\midrule
+Low losses; spacious layout & Two layers & Enough copper and air exposure? \\
+Several power SMD devices & Four layers & Plane nets and via connections correct? \\
+High current with aggressive EMC targets & Four or more layers & Hot loop and return continuity preserved? \\
+Dense controls with high-power stage & Six or more, if justified & Copper planes truly useful for heat transport? \\
+Concentrated very high heat flux & IMS, metal base or dedicated chassis path & Dielectric, insulation and mechanical interface validated? \\
+\bottomrule
+\end{tabularx}
+\caption{Stackup tradeoffs adapted from source Chapter 6; these are starting strategies, not power classifications.}
+\label{tab:thermal-stackup-selection}
+\end{table}
+Through-thickness dielectric resistance is $R_{\theta,\mathrm{dielectric}}=L/(kA)$. Reducing dielectric thickness can lower this local contribution, but minimum insulation thickness, dielectric withstand, impedance and manufacturing capabilities remain constraints. The final multilayer system conducts heat in three dimensions; a single through-thickness value is not a board-level prediction.
+
+\subsection{Choose package and cooling architecture together}\label{sec:thermal-package-cooling}
+A bottom-cooled MOSFET primarily uses its PCB-facing thermal pad; a top-cooled package can couple into an external heat spreader or enclosure. An SO-8, DFN/QFN, TO-252, TO-263 or LFPAK-class package may differ sharply in electrical tab potential, lead geometry, exposed thermal interface and permitted cooling method. Do not select the package solely by $R_{\mathrm{DS(on)}}$ or by a nominal $R_{\theta JA}$ obtained on a different test board.
+
+The interface material itself has an idealized bulk contribution
+\begin{equation}\label{eq:thermal-tim}
+R_{\theta,\mathrm{TIM}}\simeq\frac{t_{\mathrm{bond}}}{k_{\mathrm{TIM}}A},
+\end{equation}
+\emph{before} adding contact and spreading resistance. Increasing advertised conductivity may not help if bond-line thickness, contact pressure, planarity, voids or aging dominate. The connection to a heat sink/chassis must also meet electrical isolation and mechanical strain requirements.
+\begin{infobox}{When a metal substrate or chassis makes sense}
+Consider insulated metal substrate (IMS) or intentional chassis coupling for high heat flux when the product mechanics can reliably reject heat. Review circuit-routing limitations, dielectric integrity, clamp pressure, component stress and assembly repeatability. These specialized structures are \emph{not} automatic replacements for a good multilayer FR-4 design.
+\end{infobox}

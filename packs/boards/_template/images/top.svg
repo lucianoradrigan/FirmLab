@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="720" fill="#ffffff"/>
+<rect x="6" y="6" width="1188" height="708" rx="30" fill="#1f5c3f" stroke="#123826" stroke-width="12"/>
+<rect x="740" y="170" width="400" height="380" rx="10" fill="#c9d1d4" stroke="#7d878a" stroke-width="6"/>
+<text x="940" y="370" font-family="monospace" font-size="34" text-anchor="middle" fill="#2b3331">ESP32-S3</text>
+<rect x="20" y="300" width="130" height="120" rx="10" fill="#c9d1d4" stroke="#7d878a" stroke-width="6"/>
+<circle cx="330" cy="470" r="34" fill="#2b3331"/><rect x="290" y="430" width="80" height="80" fill="none" stroke="#c9d1d4" stroke-width="6"/>
+<rect x="320" y="250" width="40" height="24" fill="#4caf50"/>
+<rect x="470" y="300" width="70" height="70" fill="#2b3331"/>
+<rect x="313.7" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="374.6" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="435.6" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="496.6" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="557.5" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="618.5" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="679.4" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="740.4" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="801.4" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="862.3" y="48.96" width="24" height="24" fill="#c9a227"/><rect x="374.6" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="435.6" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="496.6" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="557.5" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="618.5" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="679.4" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="740.4" y="647.04" width="24" height="24" fill="#c9a227"/><rect x="801.4" y="647.04" width="24" height="24" fill="#c9a227"/>
+<text x="313.68" y="112.96000000000001" font-family="monospace" font-size="26" fill="#ffffff">J1</text>
+<text x="374.64" y="631.04" font-family="monospace" font-size="26" fill="#ffffff">J2</text>
+<text x="300" y="560" font-family="monospace" font-size="24" fill="#ffffff">SW1</text>
+<text x="310" y="240" font-family="monospace" font-size="24" fill="#ffffff">LED1</text>
+<text x="455" y="400" font-family="monospace" font-size="24" fill="#ffffff">BMI270</text>
+</svg>

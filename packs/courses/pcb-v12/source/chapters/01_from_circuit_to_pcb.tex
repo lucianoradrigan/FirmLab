@@ -1,0 +1,75 @@
+\chapter{From Circuit to Physical PCB}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Explain why two PCBs implementing the same schematic can behave differently. Identify the physical quantities behind most layout decisions: resistance, inductance, capacitance, current-loop area, return paths, and temperature.
+\end{learningoutcomes}
+
+\section{Same schematic, different results}
+A schematic defines intended connectivity. A PCB defines geometry, current paths, field containment, parasitic elements, and the physical context in which the circuit operates.
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 5mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=30mm,minimum height=11mm,align=center,font=\small\bfseries}}
+\node[b] (a) {5 V input};
+\node[b,right=of a] (b) {3.3 V regulator};
+\node[b,right=of b] (c) {MCU};
+\node[b,right=of c] (d) {Sensor};
+\draw[->,thick,HBnavy] (a)--(b)--(c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{tcolorbox}[colback=HBlightred,colframe=HBred,boxrule=0.5pt,arc=2mm,title={POOR PHYSICAL IMPLEMENTATION},fonttitle=\bfseries\color{HBred!70!black},colbacktitle=HBlightred]
+\begin{itemize}
+\item long current loop / larger loop area;
+\item long regulator-to-load path;
+\item decoupling far from MCU supply pins;
+\item sensor placed near noisy switching current;
+\item possible reference-plane void beneath a critical signal.
+\end{itemize}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{tcolorbox}[colback=HBlightgreen,colframe=HBgreen,boxrule=0.5pt,arc=2mm,title={ENGINEERED IMPLEMENTATION},fonttitle=\bfseries\color{HBgreen!70!black},colbacktitle=HBlightgreen]
+\begin{itemize}
+\item short power and return paths;
+\item compact power loop and local decoupling;
+\item continuous reference plane beneath critical signals;
+\item sensitive sensor region separated from strong switching fields.
+\end{itemize}
+\end{tcolorbox}
+\end{minipage}
+
+\begin{takeaway}
+Engineering takeaway: the schematic defines connectivity; PCB geometry determines current paths, coupling, and return-path quality.
+\end{takeaway}
+
+\section{Four physical effects worth recognizing everywhere}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.20\textwidth} p{0.22\textwidth} X}
+\toprule
+Effect & Working relationship & What it means on a PCB\\
+\midrule
+Resistive heating & $P=I^2R$ & Narrow or long copper produces voltage drop and temperature rise.\\
+Inductive voltage & $V_L=L\,di/dt$ & Fast current changes make connection inductance important.\\
+Capacitive current & $i=C\,dv/dt$ & Fast voltage changes couple current into nearby conductors.\\
+Thermal rise & $T_J\approx T_A+P\theta_{JA}$ & Dissipation, copper, airflow, package, and board construction determine temperature.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{whybox}
+At DC, a short copper connection may look almost ideal. At high edge rates, the same connection can have enough inductive impedance to disturb a supply rail. That is why a PCB designer thinks in loops and return paths, not only in nodes and nets.
+\end{whybox}
+
+\section{What a PCB engineer actually does}
+The design process connects requirements to manufactured hardware: circuit architecture, component selection, schematic capture, footprint verification, placement, routing, stackup and plane decisions, design-rule verification, manufacturing release, bring-up, and revision control. In a small team one engineer may perform most of these roles; in a larger organization schematic, layout, SI/PI, mechanical, manufacturing, and test specialists collaborate.
+
+\begin{checkdesign}
+Before touching the PCB editor, answer: What are the power rails? Where are the largest currents? Which nodes are sensitive? Which interfaces leave the board? Which components are mechanically constrained? What must be measured during bring-up?
+\end{checkdesign}
+
+\begin{labtask}
+Pick any circuit you built on a breadboard. On one sheet of paper, draw the main current loops and identify at least one node that would be sensitive to noise. The goal is not precise layout yet; it is to begin thinking physically.
+\end{labtask}

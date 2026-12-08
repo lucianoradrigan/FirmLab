@@ -1,0 +1,23 @@
+// Genera los JSON Schema de los packs (schema/*.schema.json) a partir de los esquemas zod, para
+// que un editor valide y autocomplete board.json, chip.json y component.json. `pnpm --filter @embedded-ia/pack-schema schema`.
+import { writeFileSync } from "node:fs";
+import * as z from "zod/mini";
+import { BoardPackSchema } from "./board.ts";
+import { ChipContentSchema } from "./chip.ts";
+import { ComponentPackSchema } from "./component.ts";
+import { BoardKitSchema } from "./kit.ts";
+import { McuPackSchema } from "./mcu.ts";
+import { TheoryMapSchema } from "./theory.ts";
+
+const out = new URL("../schema/", import.meta.url);
+for (const [name, schema] of [
+  ["board", BoardPackSchema],
+  ["chip", ChipContentSchema],
+  ["component", ComponentPackSchema],
+  ["mcu", McuPackSchema],
+  ["board-kit", BoardKitSchema],
+  ["theory-map", TheoryMapSchema],
+] as const) {
+  const json = z.toJSONSchema(schema, { io: "input" });
+  writeFileSync(new URL(`${name}.schema.json`, out), `${JSON.stringify(json, null, 2)}\n`);
+}

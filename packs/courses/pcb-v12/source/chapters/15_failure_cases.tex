@@ -1,0 +1,36 @@
+\chapter{PCB Failure Cases: Learn by Diagnosis}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Diagnose common board failures by tracing the mechanism from symptom to physical cause, evidence, and corrective action. Avoid fixing symptoms with arbitrary component changes.
+\end{learningoutcomes}
+
+\section{Case 1 - MCU resets when the motor starts}
+Evidence to seek: shared high-current return, rail droop at the MCU pins, long decoupling loop, insufficient local/bulk energy, connector or via bottleneck. Fix path: measure the rail at the MCU pins, trace the motor supply/return loop, separate or strengthen the high-current path, improve local decoupling and bulk support as justified by measurement, then repeat the same test condition.
+
+\section{Case 2 - ADC becomes noisy when PWM is enabled}
+Look for sensitive analog routing beside the switching node, shared impedance in return paths, a large copper region coupling into a high-impedance input, or poor placement between power conversion and the analog front end. Compare the spectrum and time-domain noise with PWM off/on.
+
+\section{Case 3 - I\texorpdfstring{$^2$}{2}C works on the bench but fails with a longer cable}
+Check total bus capacitance, pull-up resistance, voltage levels, cable topology, noise environment, and edge shape. Do not immediately reduce pull-up resistance without verifying sink-current limits and waveform quality.
+
+\section{Case 4 - Board draws excessive current at first power}
+Do not repeatedly cycle power. Current-limit the supply, inspect thermal clues carefully, check resistance to ground, verify polarities and footprints, and isolate rails using links or removable components where possible.
+
+\section{Case 5 - USB / differential link is intermittent}
+Check connector/ESD placement, reference-plane continuity, pair geometry, stubs, layer transitions, and the actual stackup. Verify that the interface speed truly requires the chosen length/skew constraints instead of applying generic internet rules.
+
+\section{Case 6 - Regulator rings strongly}
+Use a short probe connection first. Then inspect the hot-loop geometry, switch-node area, capacitor placement and package, and any snubber recommended or justified by measurement. Separate measurement artifacts from real ringing.
+
+\section{Case 7 - Assembly house reports rotated parts}
+Compare footprint orientation, pin-1 indication, position-file angle, manufacturer conventions, and the assembly preview. This is a release-data failure as much as a layout failure.
+
+\section{Case 8 - Board passes DRC but cannot be assembled}
+Examples include connector body collisions with the enclosure, ignored courtyard overlap, inaccessible test pads, unsupported via-in-pad, unsuitable paste openings, or unavailable components. DRC only checks what has been encoded as a rule.
+
+\begin{engineeringrule}
+Debugging question sequence: What is the symptom? Under what condition does it occur? Which current or field changes at that moment? What measurement would distinguish the leading hypotheses? Change one variable, then repeat.
+\end{engineeringrule}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/15_diagnostic_casebook}

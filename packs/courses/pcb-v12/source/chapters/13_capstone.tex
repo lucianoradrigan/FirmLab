@@ -1,0 +1,126 @@
+\chapter{Capstone: Four-Layer Mixed-Signal Board}
+\chapterlevel{\levelintermediate}
+\begin{learningoutcomes}
+Integrate the handbook's placement, return-path, power, interface, thermal, manufacturing, and verification principles into a four-layer mixed-signal board, then pass an independent pre-fabrication design review.
+\end{learningoutcomes}
+
+\section{Functional architecture}
+The capstone combines input protection, a buck regulator, MCU and debug circuitry, sensor/ADC circuitry, CAN or RS-485 communication, and a motor-driver region. The floorplan should make the high-current and switching regions physically obvious while preserving a quieter measurement region.
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 7mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=31mm,minimum height=15mm,align=center,font=\small\bfseries}}
+\node[b](in){INPUT\\\& PROTECTION};\node[b,right=of in](buck){BUCK\\REGULATOR};\node[b,right=of buck](mcu){MCU\\+ DEBUG};\node[b,right=24mm of mcu](motor){MOTOR\\DRIVER};
+\node[b,above=8mm of $(mcu)!0.5!(motor)$](adc){ADC /\\SENSORS};
+\node[b,below=8mm of $(mcu)!0.5!(motor)$](bus){CAN /\\RS-485};
+\draw[->,thick,HBnavy](in)--(buck)--(mcu)--(motor);
+\draw[<->,HBteal,thick](mcu)--(adc);\draw[<->,HBteal,thick](mcu)--(bus);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{Conceptual floorplan: high-current power and motor regions are controlled while sensitive measurement circuitry occupies a quieter zone.}
+
+\section{A practical four-layer starting stack}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.12\textwidth} p{0.28\textwidth} X}
+\toprule
+Layer & Primary role & Design intent\\
+\midrule
+L1 & components + signals & short component connections and critical routing\\
+L2 & continuous ground & closest reference for most L1 traces\\
+L3 & power + secondary routing & rail distribution; preserve return awareness\\
+L4 & signals & low-priority signals, interfaces, secondary routing\\
+\bottomrule
+\end{tabularx}
+\end{table}
+The actual thicknesses must be confirmed with the manufacturer, especially for controlled impedance.
+
+\section{Placement review before routing}
+Use highlighted nets to inspect the regulator hot loop, ADC input path, communication connector-to-transceiver path, motor current path, clock/reset region, and decoupling around the MCU.
+
+\section{Routing priorities}
+\begin{enumerate}
+\item Close the regulator's critical loops.
+\item Route motor current with its return path and thermal requirements in mind.
+\item Protect sensitive ADC/sensor regions from switching nodes and high-current return paths.
+\item Route clocks and high-edge-rate digital interfaces over continuous reference.
+\item Route external differential interfaces with their required termination/topology.
+\item Route ordinary GPIO last.
+\end{enumerate}
+
+\section{Test and release features}
+Include rail test points, reset/programming access, communication test points, current-measurement options where appropriate, and clear revision/board identifiers. A four-layer board that is hard to probe will be hard to debug.
+
+\section{Peer review gate before fabrication}
+Whenever practical, a second person should review the board rather than relying only on the designer's own familiarity with it. The reviewer should challenge evidence and assumptions, not merely visual neatness.
+
+\begin{checkdesign}
+\textbf{Pre-fabrication peer review}
+\begin{itemize}
+\item Verify exact footprints, pin 1, polarity, connector orientation, and board-edge mechanics.
+\item Identify the regulator hot loop, motor/high-current loop, sensitive analog path, and their return paths.
+\item Check every decoupling capacitor as a complete current loop, including vias and reference planes.
+\item Confirm controlled-impedance and differential rules against the actual stackup/interface requirement.
+\item Check protection-device placement and transient-current path at every exposed connector.
+\item Confirm test points, programming/debug access, isolation links, and first-power current limit.
+\item Inspect BOM/CPL/Gerber outputs against the same revision and verify board/revision markings.
+\item Record every accepted exception with an engineering reason and owner.
+\end{itemize}
+\end{checkdesign}
+
+
+\section{What the reviewer should receive}
+A useful design review is based on evidence, not a live tour through whatever files happen to be open. Prepare a compact review package before the meeting.
+
+\begin{itemize}
+\item current schematic PDF and exact source revision;
+\item PCB plots showing functional zones, critical current paths, and reference planes;
+\item confirmed stackup and any controlled-impedance requirements;
+\item exact package/footprint evidence for critical or ambiguous parts;
+\item 3D/mechanical views for connectors, board edges, and tall parts;
+\item DRC/ERC status with a list of accepted exceptions;
+\item preliminary manufacturing/assembly outputs or at least the intended release format;
+\item bring-up plan with current limit, rail expectations, programming access, and test points.
+\end{itemize}
+
+\section{Review by physical mechanism and subsystem}
+Instead of reviewing the board only from top-left to bottom-right, review it several times with a different physical question each pass.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X X}
+\toprule
+Review pass & Primary question & Evidence to show \\
+\midrule
+Power & Where does high current flow out and return? & source/load path, bottlenecks, vias, hot loop, rail test points \\
+Signal/return & Where does each fast signal return? & reference planes, layer transitions, pair geometry, terminations \\
+Analog/noise & What are the aggressors and victims? & high-impedance nodes, PWM/switch nodes, zoning, filters \\
+Thermal & Where does heat enter and leave the board? & exposed pads, copper spreading, thermal vias, nearby sensitive parts \\
+Mechanical/assembly & Can it be built and installed? & connector direction, courtyard, enclosure, orientation, paste/mask issues \\
+Test/release & Can it be verified and reproduced? & test access, outputs, revision ID, source tag, review record \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Design freeze and review disposition}
+Once the review begins, establish a clear design baseline. If major changes are still being made while reviewers are checking screenshots from an older revision, review evidence becomes ambiguous. A practical student workflow is to mark findings as \textbf{must fix}, \textbf{accepted deviation with reason}, or \textbf{follow-up verification}. After fixes, rerun ERC/DRC and repeat the parts of the review affected by the change.
+
+\begin{engineeringrule}
+A design review is complete when the findings are resolved against a known revision, not when the meeting ends.
+\end{engineeringrule}
+
+\smallsource{Source basis: \emph{PCB Design Engineering Guide}, professional design-review practice and release discipline. The review-package and disposition format are structured for this capstone.}
+
+\begin{labtask}
+Capstone design review: each student must present one slide or page showing (1) functional zoning, (2) three critical current paths, (3) stackup, (4) test access, and (5) the most important DRC/net-class constraints. Reviewers should challenge the physical reasoning, not the visual neatness.
+\end{labtask}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/13_analog_precision_method}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/13_analog_adc_routing}
+
+% V9: ADC experimental qualification and integrated end-to-end design challenge.
+\input{chapters/tutorials/13_adc_noise_qualification}
+\input{chapters/tutorials/13_integrated_sensor_node_power_bus_adc}

@@ -1,0 +1,500 @@
+{
+  "app": {
+    "title": "{{brand}}",
+    "loading": "Loading {{brand}}…",
+    "loadingSettings": "Loading settings…"
+  },
+  "language": {
+    "label": "Language",
+    "auto": "Auto",
+    "autoHint": "Follows your browser: {{name}}",
+    "button": "Language: {{name}}. Change language"
+  },
+  "layout": {
+    "skip": "Skip to content",
+    "loading": "Loading",
+    "sections": "Sections",
+    "nav": {
+      "labs": "Labs",
+      "chip": "Datasheet",
+      "settings": "Settings",
+      "boards": "Boards",
+      "theory": "Theory",
+      "pcb": "PCB"
+    },
+    "footnote": "Pin layout follows the Espressif DevKitC-1 v1.0. Clones are nearly identical, but the labels printed on your board always win. Your ticks are saved in this browser only.",
+    "partsLink": "The parts library",
+    "new": "New",
+    "footnoteBoard": "The pinout follows the {{board}}'s official documentation. Your ticks are stored in this browser only.",
+    "assistant": "PhD Radrigan",
+    "assistantOpen": "Ask PhD Radrigan, the course tutor",
+    "credit": "Based on <link>ESP32 Labs</link> by Abderrehmen Gharsallah (MIT).",
+    "helpLink": "Help",
+    "navHint": {
+      "labs": "Guided practice on your board",
+      "chip": "Your board's microcontroller, explained with the manufacturer's datasheet",
+      "theory": "The course handbooks: firmware and PCB design",
+      "pcb": "KiCad tutorials, calculators and checks of your project",
+      "boards": "The supported boards, their pinout and 3D model",
+      "settings": "Language, level of detail, appearance and your progress"
+    }
+  },
+  "titles": {
+    "labs": "Labs · {{brand}}",
+    "lesson": "{{id}} · {{title}} · {{brand}}",
+    "code": "{{id}} code · {{title}} · {{brand}}",
+    "parts": "Parts library · {{brand}}",
+    "settings": "Settings · {{brand}}",
+    "chip": "{{page}} · Datasheet · {{brand}}",
+    "board": "{{name}} · {{brand}}",
+    "boards": "Boards · {{brand}}",
+    "theory": "Theory · {{brand}}",
+    "pcb": "{{page}} · PCB · {{brand}}",
+    "otherBoard": "{{title}} · {{brand}}",
+    "mcu": "{{mcu}} datasheet · {{brand}}",
+    "home": "{{brand}} · Embedded systems & PCB design lab",
+    "help": "Help · {{brand}}",
+    "helpPage": "{{title}} · Help · {{brand}}",
+    "integration": "Integration · {{brand}}"
+  },
+  "routeError": {
+    "code": "Error",
+    "notFound": "Nothing on this pin.",
+    "failed": "This page stopped working.",
+    "unknown": "Something went wrong.",
+    "back": "Back to your lesson",
+    "reasons": {
+      "noPage": "No such page",
+      "noTheme": "No theme called “{{id}}”",
+      "noLesson": "No lesson called “{{id}}”",
+      "plannedLesson": "Lesson {{id}} is planned, not written yet",
+      "noBlock": "No block called “{{id}}”",
+      "noBoard": "No board called “{{id}}”",
+      "noTheory": "No theory section called “{{id}}”",
+      "noTutorial": "No PCB tutorial called “{{id}}”",
+      "noCalculator": "No calculator called “{{id}}”",
+      "noHelp": "No help page called “{{id}}”"
+    }
+  },
+  "codeRoute": {
+    "none": "This lesson sets up your tools: there is no program for the board yet. The first code to read is in lesson 01."
+  },
+  "tracks": {
+    "intro": {
+      "title": "Intro",
+      "blurb": "Tools, first program, first circuit"
+    },
+    "display": {
+      "title": "Display & input",
+      "blurb": "The 1.9″ screen and buttons"
+    },
+    "wifi": {
+      "title": "Wi-Fi",
+      "blurb": "Scan, join, serve pages, update over the air"
+    },
+    "rfid": {
+      "title": "RFID & NFC",
+      "blurb": "Cards, tags and the 13.56 MHz field"
+    },
+    "sensors": {
+      "title": "Sensors",
+      "blurb": "Temperature, air, motion over I2C"
+    },
+    "ble": {
+      "title": "Bluetooth LE",
+      "blurb": "Listen, pair, control: phones, keyboards, music"
+    },
+    "sound": {
+      "title": "Sound",
+      "blurb": "Hear, measure, clap, record, see pitch, play"
+    },
+    "stm32": {
+      "title": "STM32 timers & UART",
+      "blurb": "HAL labs from the course handbook, on the NUCLEO-G474RE"
+    },
+    "idf": {
+      "title": "ESP-IDF in C",
+      "blurb": "Interrupts, ADC, SPI, timers, UART and NVS, from the course handbook"
+    },
+    "rpi": {
+      "title": "Raspberry Pi gateway",
+      "blurb": "Linux timing, SPI and I2C sensors, framing, SQLite, spectra and CAN, in Python"
+    },
+    "arduino": {
+      "title": "Arduino Uno",
+      "blurb": "Blink, serial commands, PWM, a button and the ADC on the ATmega328P"
+    }
+  },
+  "states": {
+    "legend": "What the marks mean",
+    "done": {
+      "label": "done by you",
+      "hint": "every step ticked"
+    },
+    "works": {
+      "label": "runs on the board",
+      "hint": "confirmed on the real board"
+    },
+    "built": {
+      "label": "built, not flashed",
+      "hint": "the firmware compiles; try it on your board"
+    },
+    "untested": {
+      "label": "not yet tested",
+      "hint": "written from the handbook or simulated; nobody has built and run it on a board yet"
+    },
+    "planned": {
+      "label": "planned",
+      "hint": "on the roadmap, not written yet"
+    }
+  },
+  "stepper": {
+    "label": "Lessons in this theme",
+    "state": ", {{state}}"
+  },
+  "trackNav": {
+    "label": "Themes",
+    "soon": "soon",
+    "count": "{{working}}/{{total}}",
+    "plannedTitle": "{{title}}: {{blurb}} (planned)",
+    "working": "{{title}}: {{working}} of {{total}} working",
+    "loading": "{{title}}: loading"
+  },
+  "theme": {
+    "label": "Colour theme",
+    "system": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "switchTo": {
+      "light": "Switch to light mode",
+      "dark": "Switch to dark mode"
+    }
+  },
+  "board": {
+    "label": "Board pinout",
+    "legend": {
+      "label": "Legend",
+      "used": "used in this lesson",
+      "safe": "safe GPIO",
+      "avoid": "avoid",
+      "power": "power",
+      "ground": "ground",
+      "button": "button input",
+      "rfid": "RC522"
+    },
+    "between": {
+      "title": "Between lessons",
+      "close": "<code>Ctrl+C</code> closes the monitor on the Mac only. The board keeps running.",
+      "unplug": "Unplug USB: this is what stops the program and the screen",
+      "rewire": "Rewire while off",
+      "check": "Check VCC is on 3V3, no loose ends",
+      "flash": "Plug in, flash the next lesson",
+      "warning": "Never unplug during <code>Writing at 0x…</code>. Pin changing from output to input? Flash first, then wire.",
+      "linux": {
+        "stop": "Stop the program with <code>Ctrl+C</code>",
+        "poweroff": "Shut down with <code>sudo poweroff</code>, then remove the power",
+        "rewire": "Rewire while off",
+        "check": "Check every signal is 3.3 V: the header is not 5 V tolerant",
+        "boot": "Power on and run the next lab"
+      }
+    },
+    "pinout": {
+      "title": "{{board}} pinout",
+      "use": "{{role}} on {{pin}}",
+      "uses": "This lesson uses: {{uses}}.",
+      "none": "This lesson uses no header pins."
+    }
+  },
+  "ui": {
+    "backToTop": "Back to top",
+    "copy": {
+      "label": "Copy command: {{command}}",
+      "idle": "Copy",
+      "copied": "Copied",
+      "selected": "Selected"
+    },
+    "errorBoundary": {
+      "message": "<b>{{name}}</b> stopped working: {{message}}",
+      "retry": "Try again"
+    },
+    "terminal": {
+      "label": "Simulated serial monitor",
+      "placeholder": "type a command, press Enter",
+      "command": "Command"
+    },
+    "stage": {
+      "toolbar": "Turn and zoom the 3D view",
+      "turnLeft": "Turn left",
+      "turnRight": "Turn right",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "recenter": "Back to the start view",
+      "hint": "drag to turn · pinch to zoom",
+      "loading": "Loading the 3D view…",
+      "failed": "The 3D view couldn't start in this browser (it needs WebGL). {{fallback}}"
+    },
+    "sequence": {
+      "flow": "Which flow",
+      "playback": "Playback",
+      "back": "◀ Back",
+      "play": "▶ Play",
+      "pause": "❚❚ Pause",
+      "next": "Next ▶",
+      "frame": "frame {{frame}}",
+      "label_one": "Sequence diagram: {{lanes}}. {{count}} step; the text below explains the current one.",
+      "label_other": "Sequence diagram: {{lanes}}. {{count}} steps; the text below explains the current one.",
+      "step": {
+        "self": "Step {{step}} of {{total}} · {{from}}",
+        "call": "Step {{step}} of {{total}} · {{from}} → {{to}}",
+        "selfTimed": "Step {{step}} of {{total}} · {{from}} · about {{duration}}",
+        "callTimed": "Step {{step}} of {{total}} · {{from}} → {{to}} · about {{duration}}"
+      }
+    }
+  },
+  "charts": {
+    "showTable": "Show as table",
+    "hideTable": "Hide table",
+    "item": "Item",
+    "value": "Value",
+    "valueIn": "Value ({{unit}})",
+    "min": "Min",
+    "typical": "Typical",
+    "max": "Max",
+    "start": "Start",
+    "end": "End",
+    "size": "Size",
+    "region": "Region",
+    "from": "From",
+    "to": "To",
+    "via": "Via",
+    "state": "State",
+    "count": "Count",
+    "keeps": "Stays on",
+    "gain": "×{{ratio}} less",
+    "none": "Not yet used",
+    "highlight": "Highlighted",
+    "warn": "Watch out",
+    "yes": "Yes",
+    "outOf": "{{value}} of {{max}}"
+  },
+  "offline": {
+    "ready": "The guide is saved on this device: it now works offline.",
+    "offline": "You're offline. Every lesson still works; reference figures you haven't opened before need a connection.",
+    "update": "A new version of the guide is ready.",
+    "reload": "Reload",
+    "later": "Later",
+    "dismiss": "OK"
+  },
+  "about": {
+    "button": "About",
+    "open": "About this guide",
+    "title": "About",
+    "close": "Close",
+    "tagline": "What this is, and what it is not.",
+    "intro": "A free, open lab for <b>embedded systems and PCB design</b>: hands-on labs you wire and flash on a real board, simulators and emulators to try them without one, every board in 3D with its pinout, the course theory, and KiCad checks for your own boards.",
+    "disclaimer": "This is an unofficial, independent project, not affiliated with or endorsed by Espressif, STMicroelectronics or any other chip maker. Each lab says honestly how far it was tested: some run on a real board, others only in the simulator so far. Wiring, pinouts and figures are reviewed, never guaranteed: the labels printed on your board and the maker's own documents always win.",
+    "feedback": "Spotted a mistake, or want a new lab? <issues>An issue on GitHub</issues> is the fastest way to get it fixed.",
+    "basedOn": "<b>{{brand}}</b> is built on ESP32 Labs, a free and open (MIT) guide:",
+    "madeBy": "Made by <b>Abderrahmen Gharsallah (Abdu)</b>.",
+    "thanks": "With help from these contributors on GitHub:",
+    "allContributors": "Everyone who contributed",
+    "connect": "Say hello, and let's connect:",
+    "links": {
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "x": "X",
+      "coffee": "Buy me a coffee"
+    },
+    "newTab": "(opens in a new tab)"
+  },
+  "boardPage": {
+    "label": "Board",
+    "by": "{{vendor}} · microcontroller {{mcu}}",
+    "datasheets": "Official documents",
+    "simulation": "Simulation",
+    "behavioral": "The labs' simulators run in the browser, rewritten from the firmware's logic.",
+    "emulator": "Emulator for the real firmware: {{engine}}",
+    "status": {
+      "ok": "works",
+      "partial": "runs, not observable yet",
+      "blocks": "blocks the firmware",
+      "missing": "not emulated"
+    },
+    "toolchains": "Toolchains",
+    "theory": "Theory about this board",
+    "model": "Meet the board",
+    "labs": "Labs for this board",
+    "noLabs": "No labs are written for this board yet. Its pinout, 3D model and documents are here; the labs for the {{mcu}} use the boards they were written on.",
+    "bySoc": "{{vendor}} · processor {{mcu}}",
+    "noSimulation": "Not simulated or emulated: this board's labs run on the real hardware (catalog level)."
+  },
+  "boards": {
+    "title": "Boards",
+    "intro": "Each board is a data pack: its pinout, 3D model, documents and the labs written for it. Pick the one on your bench; the labs, the pinout and the model follow it.",
+    "use": "Use the {{board}}",
+    "current": "On your bench"
+  },
+  "lessonTheory": {
+    "title": "Theory behind this lab"
+  },
+  "brand": {
+    "subtitle": "Embedded systems & PCB design lab",
+    "description": "Microcontroller labs with simulators and emulators, board pinouts, the course theory and KiCad, in one place."
+  },
+  "gallery": {
+    "active": "on your bench",
+    "add": "Add a board",
+    "addHint": "An STM32 or ESP32 board, or your own PCB",
+    "support": "What works with this board",
+    "level": {
+      "catalog": "Catalog",
+      "simulated": "Simulated",
+      "emulated": "Emulated"
+    },
+    "levelHint": {
+      "catalog": "Pinout, 3D model and documents",
+      "simulated": "The labs run in the browser's simulators",
+      "emulated": "Compile and run the real firmware in an emulator"
+    },
+    "custom": "Custom"
+  },
+  "otherBoard": {
+    "switch": "Switch to the {{board}}",
+    "labsOf": "Labs for the {{board}}",
+    "lessonTitle": "{{id}} is written for the {{board}}",
+    "lessonBody": "It belongs to “{{track}}”, which your active board, the {{active}}, does not run. Its pinout and wiring would be another board's, so it is not shown here. Switch board to open it, or pick a lab for your board.",
+    "similar": "Labs on the same theory for the {{board}}"
+  },
+  "switcher": {
+    "button": "Active board: {{board}}. Change board",
+    "label": "Boards",
+    "all": "All boards and adding one",
+    "groups": {
+      "mcu": "Microcontrollers",
+      "mpu": "Microprocessors (Linux)"
+    },
+    "integration": "Integration: multi-board projects",
+    "integrationMeta": "Microcontrollers with one or more microprocessors"
+  },
+  "mcuSheet": {
+    "kicker": "Datasheet · {{board}}",
+    "intro": "The microcontroller of the {{board}}, from its MCU pack: the facts, the official documents and every pin with its functions. The interactive chip pages exist for the ESP32-S3 so far.",
+    "introSoc": "The processor (SoC) of the {{board}}, from its pack: the facts, the official documents and every header pin with its functions. It runs Linux: there are no interactive chip pages for it.",
+    "vendor": "Vendor",
+    "core": "Core",
+    "clock": "Maximum clock",
+    "mhz": "{{value}} MHz",
+    "memory": "Memory",
+    "flash": "{{kb}} KB flash ·",
+    "ram": {
+      "kb": "{{value}} KB RAM",
+      "mb": "{{value}} MB RAM",
+      "gb": "{{value}} GB RAM"
+    },
+    "package": "Package",
+    "boardPage": "The {{board}}'s page: pinout, 3D model and labs",
+    "pins_one": "{{count}} pin",
+    "pins_other": "{{count}} pins",
+    "partial": "Only the functions the course uses and checked are listed; the datasheet has the rest.",
+    "pin": "Pin",
+    "functions": "Functions",
+    "caution": "Watch out"
+  },
+  "help": {
+    "title": "How to use the platform",
+    "intro": "Short guides to each part of Embedded IA. PhD Radrigan links here too.",
+    "others": "Help pages",
+    "all": "All help pages",
+    "ask": "Still stuck?",
+    "askButton": "Ask PhD Radrigan"
+  },
+  "catalog": {
+    "pages": {
+      "home": {
+        "title": "Home",
+        "text": "What the platform does, how to use it, the board gallery and where you left off."
+      },
+      "labs": {
+        "title": "Labs map",
+        "text": "Every lab of the active board, by theme, with your progress."
+      },
+      "boards": {
+        "title": "Board gallery",
+        "text": "All boards with their support level; pick the active board or add one."
+      },
+      "addBoard": {
+        "title": "Add a board",
+        "text": "The wizard to add your own board: basics, pins, hardware, visuals, documents, firmware, review."
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "text": "The active board's microcontroller: blocks, pins, memory, clocks and power, or its MCU sheet."
+      },
+      "theory": {
+        "title": "Theory",
+        "text": "The firmware and PCB handbooks, as a book with a chapter sidebar."
+      },
+      "pcb": {
+        "title": "PCB design in practice",
+        "text": "KiCad tutorials, calculators, the reference project, the ERC/DRC check and the part search."
+      },
+      "calculators": {
+        "title": "PCB calculators",
+        "text": "Trace width, I²C pull-ups, reflections, RS-485 bias, ADC settling, charger and LDO."
+      },
+      "reference": {
+        "title": "Reference KiCad project",
+        "text": "A 2-layer shield for the ESP32-S3 DevKitC-1 with ERC/DRC reports, and a copy with one DRC error."
+      },
+      "check": {
+        "title": "Check your KiCad project",
+        "text": "Upload a KiCad project as a ZIP and get its ERC and DRC explained."
+      },
+      "parts": {
+        "title": "From a part to KiCad",
+        "text": "Find a part, its datasheet, symbol and footprint, audit it and build a project library."
+      },
+      "help": {
+        "title": "Help",
+        "text": "How to use the platform: boards, labs, simulation and emulation, theory, PCB, the assistant."
+      },
+      "settings": {
+        "title": "Settings",
+        "text": "Language, theme and motion preferences."
+      },
+      "integration": {
+        "title": "Integration: multi-board projects",
+        "text": "Microcontrollers with one or more microprocessors (Raspberry Pi) in one project: two guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) and your own projects, with increments saved to come back to."
+      }
+    },
+    "code": "{{lesson}}: the code",
+    "codeText": "The lab's source code with a guided reader.",
+    "theory": "Theory, {{book}} · {{part}}",
+    "tutorial": {
+      "tutorial": "Guided KiCad mini-tutorial {{n}} of the PCB handbook.",
+      "laboratory": "Guided KiCad laboratory {{n}} of the PCB handbook.",
+      "challenge": "The integrated laboratory challenge of the PCB handbook."
+    },
+    "board": "Board page: pinout, 3D model, documents and labs ({{vendor}}, {{mcu}})."
+  },
+  "services": {
+    "profiles": {
+      "standard": "Standard",
+      "full": "Full"
+    },
+    "install": "This needs the <b>{{profile}}</b> profile on this computer: <code>{{command}}</code>, then <code>embedded-ia start</code>. Or use your course's server in <settings>Settings</settings>. Developers: <code>make web</code>.",
+    "serverDown": "Your course server <code>{{server}}</code> does not answer. Try again in a moment, or change it in <settings>Settings</settings>.",
+    "hostedDown": "This part of the platform is not answering on the course server right now. Try again in a moment; if it lasts, tell your teacher."
+  },
+  "boardBar": {
+    "board": "Board",
+    "labs": {
+      "name": "Labs:",
+      "text": "guided practice on your board. In each one you wire the parts, read the code step by step and try it in the simulator, the emulator or on the real board."
+    },
+    "chip": {
+      "name": "Datasheet:",
+      "text": "your board's microcontroller explained from the inside: its pins, peripherals, memory and power modes, each fact cited from the manufacturer's PDF."
+    }
+  }
+}

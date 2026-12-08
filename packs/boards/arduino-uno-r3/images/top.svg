@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -10 785 553" width="1460" height="1100">
+<title>Arduino Uno R3, top view (drawn from its mechanical data)</title>
+<rect x="0" y="0" width="685.8" height="533.4" rx="25" fill="#0f7f8c"/>
+<circle cx="139.7" cy="508.0" r="16.0" fill="#f4f4f4" stroke="#c9a64a" stroke-width="6"/>
+<circle cx="152.4" cy="25.4" r="16.0" fill="#f4f4f4" stroke="#c9a64a" stroke-width="6"/>
+<circle cx="660.4" cy="457.2" r="16.0" fill="#f4f4f4" stroke="#c9a64a" stroke-width="6"/>
+<circle cx="660.4" cy="177.8" r="16.0" fill="#f4f4f4" stroke="#c9a64a" stroke-width="6"/>
+<rect x="288.0" y="332.0" width="372.0" height="90.0" fill="#3a3a3a" rx="4"><title>socket</title></rect>
+<rect x="-63.5" y="94.0" width="162.5" height="120.0" fill="#c0c0c0" rx="4"><title>usb</title></rect>
+<rect x="-18.0" y="404.0" width="140.0" height="90.0" fill="#1b1b1b" rx="4"><title>dc-jack</title></rect>
+<rect x="296.0" y="339.0" width="356.0" height="76.0" fill="#2a2a2a" rx="4"><title>atmega328p</title></rect>
+<rect x="192.0" y="108.0" width="50.0" height="50.0" fill="#2a2a2a" rx="4"><title>atmega16u2</title></rect>
+<rect x="330.0" y="240.0" width="30.0" height="80.0" fill="#c0c0c0" rx="4"><title>crystal</title></rect>
+<rect x="30.0" y="330.0" width="66.0" height="60.0" fill="#2a2a2a" rx="4"><title>regulator</title></rect>
+<rect x="32.0" y="20.0" width="60.0" height="60.0" fill="#c0c0c0" rx="4"><title>reset</title></rect>
+<rect x="262.0" y="76.0" width="16.0" height="8.0" fill="#e8c547" rx="4"><title>led-l</title></rect>
+<rect x="262.0" y="110.0" width="16.0" height="8.0" fill="#e8c547" rx="4"><title>led-tx</title></rect>
+<rect x="262.0" y="128.0" width="16.0" height="8.0" fill="#e8c547" rx="4"><title>led-rx</title></rect>
+<rect x="583.0" y="190.0" width="16.0" height="8.0" fill="#5fbf52" rx="4"><title>led-on</title></rect>
+<rect x="266.7" y="495.3" width="203.2" height="25.4" fill="#1b1b1b"><title>POWER</title></rect>
+<rect x="274.4" y="503.0" width="10" height="10" fill="#c9a64a"/>
+<rect x="299.8" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="325.2" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="350.6" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="376.0" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="401.4" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="426.8" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="452.2" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="495.3" y="495.3" width="152.4" height="25.4" fill="#1b1b1b"><title>ANALOG</title></rect>
+<rect x="503.0" y="503.0" width="10" height="10" fill="#c9a64a"/>
+<rect x="528.4" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="553.8" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="579.2" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="604.6" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="630.0" y="503.0" width="10" height="10" fill="#555"/>
+<rect x="200.7" y="12.7" width="254.0" height="25.4" fill="#1b1b1b"><title>DIGITAL8</title></rect>
+<rect x="208.4" y="20.4" width="10" height="10" fill="#c9a64a"/>
+<rect x="233.8" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="259.2" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="284.6" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="310.0" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="335.4" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="360.8" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="386.2" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="411.6" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="437.0" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="469.9" y="12.7" width="203.2" height="25.4" fill="#1b1b1b"><title>DIGITAL0</title></rect>
+<rect x="477.6" y="20.4" width="10" height="10" fill="#c9a64a"/>
+<rect x="503.0" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="528.4" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="553.8" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="579.2" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="604.6" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="630.0" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="655.4" y="20.4" width="10" height="10" fill="#555"/>
+<rect x="622.3" y="241.3" width="50.8" height="76.2" fill="#1b1b1b"><title>ICSP</title></rect>
+<rect x="630.0" y="249.0" width="10" height="10" fill="#c9a64a"/>
+<rect x="655.4" y="249.0" width="10" height="10" fill="#555"/>
+<rect x="630.0" y="274.4" width="10" height="10" fill="#555"/>
+<rect x="655.4" y="274.4" width="10" height="10" fill="#555"/>
+<rect x="630.0" y="299.8" width="10" height="10" fill="#555"/>
+<rect x="655.4" y="299.8" width="10" height="10" fill="#555"/>
+</svg>

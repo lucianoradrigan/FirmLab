@@ -1,0 +1,63 @@
+\clearpage
+\section{Extended Raspberry Pi implementation: from interface to validated service}
+\subsection{Prepare a versioned Linux development environment}
+The Pi 5 reference runs 64-bit Raspberry Pi OS Trixie. For Pi 4 and Zero 2 W use the appropriate supported image; Lite saves RAM and storage on the Zero 2 W. Select Desktop only where the HMI needs it. First record the image, OS release, kernel, board identity and packages. If a classroom image is copied, regenerate host names, SSH keys and network credentials appropriately. Configure remote SSH access before disconnecting the display. The GPIO Zero application backend is preferable to direct register manipulation on Pi 5; the RP1 I/O controller makes old assumptions about peripheral addresses unsafe.
+\begin{lstlisting}[language=bash]
+cat /etc/os-release
+uname -r
+tr -d '\000' </proc/device-tree/model; echo
+nmcli device status
+ip -br address
+sudo apt update
+sudo apt install python3-gpiozero python3-lgpio python3-venv
+sudo apt install i2c-tools python3-smbus python3-spidev
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install 'paho-mqtt>=2,<3'
+python -m pip freeze > requirements-lock.txt
+\end{lstlisting}
+For physical connection use the exact 40-pin pinout, not a drawing from another computer. With power removed, verify pin 1 and common ground. On Zero 2 W fit a header only if necessary and verify solder joints. On Pi 5 use a suitable power supply and cooling. Do not draw unknown HAT loads from GPIO pins. For USB SSD and Hailo, budget power and avoid unsupported PCIe stacking.
+\subsection{Step-by-step CAN gateway with a virtual bus first}
+This example deliberately separates software protocol validation from electrical validation. Use the supplied \texttt{lab\_projects/06\_rpi\_gateway/} directory. The application defines a little-endian two-byte payload on standard identifier 0x123. It rejects extended, remote and error frames. A value of 513 is encoded as 01 02. The timestamp records host reception, not sensor sample time. First exercise the pure decoder without any CAN device.
+\begin{lstlisting}[language=bash]
+cd lab_projects/06_rpi_gateway
+python3 -m unittest -v test_decode.py
+sudo apt install can-utils
+sudo modprobe vcan
+sudo ip link add dev vcan0 type vcan
+sudo ip link set vcan0 up
+python3 can_logger.py vcan0
+# Another terminal:
+cansend vcan0 123#0102
+cansend vcan0 124#0102
+cansend vcan0 123#01
+\end{lstlisting}
+Expected: the first test frame produces a row with 513; the other two are ignored. Inspect the database with Python or SQLite. For physical CAN, attach the supported adapter, verify the device name, power and termination, then configure 500 kbit/s on both active nodes. Stop the virtual test and run the same application with the physical interface. Do not claim that vcan proves any physical-layer behavior.
+\lstinputlisting[language=Python,caption={Complete low-rate classical CAN logger.}]{lab_projects/06_rpi_gateway/can_logger.py}
+\begin{labbox}{Inspect and troubleshoot}
+Run \texttt{candump can0} in parallel with the logger. Compare the expected identifier and payload. Use \texttt{ip -details -statistics link show can0} to inspect bus counters. Check CANH/CANL, transceiver modes and bit rate before modifying software. A database commit per frame is a simple lab design; replace it with a bounded writer queue and batch transactions for a higher-rate gateway, including drop and disk-full counters. Measure actual arrival gaps and database latency.
+\end{labbox}
+\subsection{Make the network and service behavior explicit}
+A gateway receives packets even when its user interface is closed. Keep acquisition and visualization separate: the broker receives traffic, an ingestion process validates and persists it, and a dashboard reads a limited set of recent records. Use Paho callback API version 2, subscribe in the connection callback, record sequence and boot IDs, and distinguish receipt from storage completion. The simple synchronous callback in RPi-09 is suitable only for low data rates. For a larger gateway select a bounded queue, a documented overflow policy, explicit MQTT acknowledgment semantics and backpressure.
+\begin{enumerate}
+\item Confirm reachability with \texttt{ip route} and \texttt{nmcli device status}; do not confuse Wi-Fi association with broker reachability.
+\item Verify the isolated lab broker and credentials, then subscribe and publish a known message using the CLI clients. In production use TLS and scoped credentials; never publish passwords in code or logs.
+\item Run the ingestion service under a dedicated non-root account. Use a stable state directory and record the service user, environment and dependency versions. Keep database backups and retention limits.
+\item Introduce a controlled outage: stop the broker and restart it. Observe reconnect, subscription renewal, duplicate rows and gaps. Restart the receiver process and check the database is intact.
+\item Run the dashboard locally on the touch display. The HMI must expose stale data and last-reception time; it must not imply live acquisition when the node is disconnected.
+\end{enumerate}
+\subsection{AI HAT installation and evidence}
+Select the hardware before selecting packages. On the Pi 5 with Trixie 64-bit, follow the current vendor firmware and OS update instructions. For Hailo-8/8L install dkms and hailo-all; for Hailo-10H install dkms and hailo-h10-all instead. The packages conflict; use only the one matching the hardware. Reboot, inspect PCIe and device identification, install rpicam-apps, and confirm the camera before testing the vendor-supported example model. The exact HEF, runtime and postprocessing JSON must match the accelerator generation. Do not infer sensor-model support from a camera demonstration.
+\begin{lstlisting}[language=bash]
+# After OS/firmware update and power-off installation:
+sudo apt install dkms
+sudo apt install hailo-all  # ONLY Hailo-8/8L
+# Hailo-10H instead: sudo apt install hailo-h10-all
+sudo reboot
+# After reboot:
+lspci
+hailortcli fw-control identify
+sudo apt install rpicam-apps
+rpicam-hello
+\end{lstlisting}
+Record actual OS/kernel, accelerator architecture, installed runtime version, model hash and input shape. Compare end-to-end processing time with CPU-only baseline using equivalent preprocessing and outputs. If the vibration model cannot be compiled to the accelerator, document that limitation and retain CPU inference. Official references: \url{https://www.raspberrypi.com/documentation/computers/ai.html}, \url{https://www.raspberrypi.com/documentation/computers/configuration.html}.

@@ -1,0 +1,59 @@
+% New editable companion to the 8 fixed-layout pages that follow.
+\section*{Editable lab guide: ESP32-S3 sensor node, from requirements to evidence}
+\phantomsection\addcontentsline{toc}{section}{Editable lab guide: ESP32-S3 sensor node}
+This native-LaTeX guide complements the original eight visual lab pages retained after this section. The work is intended as a \emph{repeatable engineering exercise}; each student must generate a real KiCad project and real test evidence. No schematic, board or sensor reading is implied to exist merely because it appears as an assignment below.
+
+\subsection*{1. Functional requirements and schematic decisions}
+\begin{enumerate}
+\item Define the target application: one ESP32-S3 \emph{module or chip variant} and one or more named I\textsuperscript{2}C sensors (for example BMI270 and/or BME688). Record exact orderable manufacturer codes, package variants, operating-voltage domains, current budgets, I/O levels and datasheet revisions. The chip and module implementations are different design tasks: a bare SoC can require an RF network, flash/PSRAM, crystal and antenna design that a certified module may already integrate.
+\item Define power input, 3.3\,V regulator topology, maximum current including radio bursts, required decoupling and programming interface. For a regulator, document allowed input range, dropout or conversion efficiency, current margin and local capacitors from its reference schematic.
+\item Build the MCU/sensor pin map. Confirm all bootstrap/strapping pins, reset/enable, reserved pins, flash and USB/UART programming paths from the exact ESP32-S3 datasheet or module hardware integration guide. Do not assign a pin from a different ESP32 variant.
+\item Define SDA and SCL pull-ups with the worked method of Section~\ref{sec:bus-design-calculations}. Sum pad, component, trace, via, connector and any cable capacitance. Treat 2.2\,k$\Omega$ at 3.3\,V as one \emph{candidate}, not a universally correct value.
+\item Place an ESD/protection component at each exposed off-board interface only after verifying its working voltage, clamping, leakage, capacitance, return path and connector environment. An ESD component with a long inductive reference is not automatically effective.
+\end{enumerate}
+
+\subsection*{2. Placement and stackup before routing}
+\begin{enumerate}
+\item Select a fabricator-compatible 2-layer or 4-layer stackup and record finished copper thickness, trace/space and drill capabilities. A 2-layer board with fast radio activity and many connectors may be harder to route with reliable returns.
+\item Position connectors for access and mechanical support; place sensor(s) according to their physical measurand. A temperature sensor should not be adjacent to a high-power regulator if the goal is ambient temperature. An IMU must have a documented physical orientation and, if relevant, mounting constraints.
+\item Place local decoupling at device power pins with short, low-inductance supply and return connections. Mark the high-current regulator loop and the complete return. Avoid moving a decoupler a long distance simply to make routing aesthetically symmetrical.
+\item If using an ESP32-S3 module with an integrated antenna, follow \emph{its own} PCB keepout and host-board geometry guide. Antenna area, copper under/near the antenna, battery/display placement and enclosure materials all affect RF performance; do not substitute a generic keepout drawn here.
+\end{enumerate}
+
+\subsection*{3. KiCad workflow and design-rule evidence}
+\begin{enumerate}
+\item Create a native KiCad project and document software version and library sources. Use consistent reference identifiers, fields and BOM orderable part numbers. Perform ERC, investigate every error, and explicitly justify any accepted warning.
+\item Transfer schematic to PCB without losing the electrical net mapping. Audit footprint package dimensions, pad mapping, pin-1 marking, mask and paste layers as described in Section~\ref{sec:footprint-audit}.
+\item Configure Board Setup constraints using the fabricator's capability table and the selected stackup, not arbitrary default widths. Route power and returns before noncritical signals. Show the loop/path rationale, then run DRC again.
+\item Produce a visual layer audit: top and bottom copper, solder mask, silkscreen, drills, reference planes and copper zones. Inspect the finished Gerber/drill package in a viewer independently of the PCB Editor. Check drill coordinates, edge cuts, missing layers, expected hole plating and layer polarity.
+\item Export BOM, assembly positions, fabrication stackup, Gerbers and drill files. Record design revision and generated files; do not assume the BOM/position outputs agree with assembly without review.
+\end{enumerate}
+
+\subsection*{4. Bring-up and data collection}
+\begin{enumerate}
+\item With the board unpowered, inspect component orientation, soldering, shorts and protective-earth implications of the instruments. Measure the power-rail resistance to ground and compare with the expected topology; a low reading is not automatically a short when input capacitance or load paths affect the meter.
+\item First energize from an approved current-limited power source, monitor current and the rail sequence, and confirm regulator output and local MCU supply. Use the safety procedure in Section~\ref{sec:scope-earth-safety} for oscilloscope measurements.
+\item Test serial/programming access, then one sensor at a time. Record I\textsuperscript{2}C address/ACK evidence, voltage levels and rise time, sample rate, timestamp and supply current.
+\item If sensor accuracy matters, establish a reference and calibration method; stable digital samples alone do not demonstrate accurate sensing. For an IMU, record orientation, zero-rate and static acceleration conditions. For environmental sensors, document whether thermal coupling biases the ambient reading.
+\item Link each raw evidence file to the board and firmware revisions; use \texttt{examples/lab\_templates/measurements\_blank.csv}. Log all exceptions and rework for the next revision.
+\end{enumerate}
+
+\subsection*{5. Deliverables and marking criteria}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} p{0.17\textwidth} X}
+\toprule
+Dimension & Suggested weight & Evidence\\\midrule
+Schematic integrity & 20\% & Datasheet map, ERC, reproducible sources, power budget\\
+Physical design & 30\% & Stackup, current returns, footprint and antenna constraints, DRC\\
+Manufacturing readiness & 20\% & Gerbers/drills, BOM, assembly, revision control\\
+Electrical evidence & 20\% & Real measurements, calibrated/reference conditions, repeatability\\
+Engineering explanation & 10\% & Each key rule explained using a physical mechanism and result\\\bottomrule
+\end{tabularx}
+\caption{Suggested evaluation distribution, adaptable to the course syllabus.}
+\end{table}
+\begin{checkdesign}
+\textbf{Mandatory distinction:} an equation predicts; a simulation estimates behavior under model assumptions; a physical experiment measures one specific board and test configuration. All three can disagree. Record the hypotheses and investigate the difference rather than replacing experimental evidence with an attractive calculation.
+\end{checkdesign}
+\clearpage
+\section*{Original visual lab sheets (preserved)}
+The following eight fixed-layout pages are preserved from the previous project version for reference. Their screenshots have not been claimed to be editable; the native instructions above supply searchable text and explicit reproducibility requirements. Students must create their own \texttt{.kicad\_pro}, \texttt{.kicad\_sch} and \texttt{.kicad\_pcb} submissions.

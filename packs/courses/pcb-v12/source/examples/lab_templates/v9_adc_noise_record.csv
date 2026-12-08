@@ -1,0 +1,2 @@
+revision,date,adc_mpn,attenuation,reference_V,sample_rate_hz,source_resistance_ohm,filter_R_ohm,filter_C_F,aggressor_state,samples_count,mean_code,stdev_code,pkpk_code,measured_Vref_V,raw_csv_path,notes
+V9,,,,,,,,,,,,,,,,

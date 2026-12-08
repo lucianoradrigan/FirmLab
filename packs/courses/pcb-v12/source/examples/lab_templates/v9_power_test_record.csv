@@ -1,0 +1,2 @@
+revision,date,input_source,voltage_in_V,battery_voltage_V,load_current_A,charging_enabled,load_connected,V3V3_measured_V,charger_current_measured_A,charger_case_C,LDO_case_C,ambient_C,test_instrument,notes
+V9,,,,,,,,,,,,,,

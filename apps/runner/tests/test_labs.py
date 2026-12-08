@@ -1,0 +1,138 @@
+from pathlib import Path
+
+import pytest
+
+from embedded_ia_runner import labs, settings
+
+
+def test_catalogue_has_both_boards():
+    found = {(lab.board, lab.id) for lab in labs.catalogue()}
+    assert ("esp32-s3-devkitc1", "02-led") in found
+    assert ("nucleo-g474re", "ST-26") in found
+    assert ("nucleo-g474re", "ST-21") in found
+
+
+def test_lab_sources_are_the_originals():
+    led = labs.find("esp32-s3-devkitc1", "02-led")
+    assert led.format == "bin" and led.target == "02-led"
+    assert "ledcAttach" in led.files["main.cpp"]
+    st26 = labs.find("nucleo-g474re", "ST-26")
+    assert st26.format == "elf" and st26.target == "uart_demo"
+    assert "HAL_UART_Receive_IT" in st26.files["main.c"]
+
+
+def test_unknown_lab():
+    with pytest.raises(labs.LabError, match="unknown_lab"):
+        labs.find("nucleo-g474re", "ST-99")
+
+
+@pytest.mark.parametrize(
+    ("files", "code"),
+    [
+        ({}, "no_files"),
+        ({"../main.cpp": ""}, "bad_file_name"),
+        ({"platformio.ini": ""}, "bad_file_name"),
+        ({"src/main.cpp": ""}, "bad_file_name"),
+        ({".hidden.c": ""}, "bad_file_name"),
+        ({"main.cpp": "x" * (settings.MAX_FILE_BYTES + 1)}, "file_too_large"),
+        ({f"f{i}.c": "" for i in range(settings.MAX_FILES + 1)}, "too_many_files"),
+    ],
+)
+def test_rejected_files(files, code):
+    with pytest.raises(labs.LabError, match=code):
+        labs.check_files(labs.find("esp32-s3-devkitc1", "02-led"), files)
+
+
+def test_handbook_lab_takes_only_its_file():
+    st26 = labs.find("nucleo-g474re", "ST-26")
+    assert labs.check_files(st26, {"main.c": "void uart_demo(void) {}"})
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.check_files(st26, {"extra.c": ""})
+
+
+def test_prepare_esp_lab(tmp_path: Path):
+    lab = labs.find("esp32-s3-devkitc1", "02-led")
+    project = labs.prepare(lab, {"main.cpp": "// alumno", "extra.h": "#pragma once"}, tmp_path / "job")
+    assert project == tmp_path / "job" / "labs" / "02-led"
+    assert (project / "src" / "main.cpp").read_text() == "// alumno"
+    assert (project / "src" / "extra.h").is_file()
+    # La misma profundidad que en el monorepo: ../../common.ini y ../../kit
+    assert (project / ".." / ".." / "common.ini").resolve().is_file()
+    assert (project / ".." / ".." / "kit").resolve().is_dir()
+
+
+def test_prepare_handbook_lab(tmp_path: Path):
+    lab = labs.find("nucleo-g474re", "ST-26")
+    project = labs.prepare(lab, {"main.c": "// alumno"}, tmp_path / "job")
+    assert (project / "src" / "lab" / "lab.c").read_text() == "// alumno"
+    assert (project / "src" / "main.c").is_file() and (project / "include" / "main.h").is_file()
+
+
+def test_build_command_is_isolated(tmp_path: Path):
+    lab = labs.find("nucleo-g474re", "ST-26")
+    cmd = labs.build_command(lab, tmp_path, tmp_path / "project", "eia-build-x")
+    joined = " ".join(cmd)
+    for flag in ("--network none", "--cap-drop ALL", "no-new-privileges", "--pids-limit", "--memory"):
+        assert flag in joined
+    assert "LAB_ENTRY=uart_demo" in cmd
+    assert cmd[-2:] == ["pio", "run"]
+    assert "/var/run/docker.sock" not in joined
+
+
+def test_diagnostics_map_to_student_files():
+    st26 = labs.find("nucleo-g474re", "ST-26")
+    log = (
+        "src/lab/lab.c:12:5: error: 'huart3' undeclared (first use in this function)\n"
+        "src/main.c:40:1: warning: unused variable 'x'\n"
+        "src/lab/lab.c:20:9: warning: implicit declaration of function 'foo'\n"
+    )
+    found = labs.diagnostics(st26, log)
+    assert [(d["file"], d["line"], d["column"], d["severity"]) for d in found] == [
+        ("main.c", 12, 5, "error"),
+        ("main.c", 20, 9, "warning"),
+    ]
+    led = labs.find("esp32-s3-devkitc1", "02-led")
+    found = labs.diagnostics(led, "src/main.cpp:7:3: error: expected ';' before '}' token\n/pio/x.h:1:1: error: nope\n")
+    assert found == [
+        {"file": "main.cpp", "line": 7, "column": 3, "severity": "error", "message": "expected ';' before '}' token"}
+    ]
+
+
+def test_factory_image_layout(tmp_path: Path):
+    for name, data in (("bootloader.bin", b"B" * 10), ("partitions.bin", b"P" * 3), ("firmware.bin", b"F" * 4)):
+        (tmp_path / name).write_bytes(data)
+    (tmp_path / "boot_app0.bin").write_bytes(b"A" * 2)
+    image = labs.factory_image(tmp_path, tmp_path / "boot_app0.bin")
+    assert len(image) == 0x10000 + 4
+    assert image[:10] == b"B" * 10 and image[10:11] == b"\xff"
+    assert image[0x8000:0x8003] == b"PPP" and image[0xE000:0xE002] == b"AA"
+    assert image[0x10000:] == b"FFFF"
+
+
+def test_factory_image_matches_pioarduino():
+    """Con un build real de 02-led (make fw LAB=02-led), la imagen es la misma que arma pioarduino."""
+    build = settings.REPO / "upstream" / "esp-labs" / "labs" / "02-led" / ".pio" / "build" / "02-led"
+    boot_app0 = settings.REPO / ".cache" / "platformio" / labs.BOOT_APP0
+    reference = build / "firmware.factory.bin"
+    if not (reference.is_file() and boot_app0.is_file()):
+        pytest.skip("sin un build de 02-led")
+    assert labs.factory_image(build, boot_app0) == reference.read_bytes()
+
+
+def test_uno_labs_are_in_the_catalogue():
+    """Etapa 11.1: the Arduino track's labs build to a .hex for avr8js."""
+    found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3"}
+    assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"}
+    blink = labs.find("arduino-uno-r3", "UNO-01")
+    assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
+    assert "LED_BUILTIN" in blink.files["main.cpp"] and blink.title.startswith("UNO-01")
+
+
+def test_prepare_uno_lab(tmp_path: Path):
+    lab = labs.find("arduino-uno-r3", "UNO-03")
+    project = labs.prepare(lab, {"main.cpp": "// alumno"}, tmp_path / "job")
+    assert (project / "src" / "main.cpp").read_text() == "// alumno"
+    assert "atmelavr@" in (project / "platformio.ini").read_text()
+    assert labs.artifact(lab, project) == project / ".pio" / "build" / "uno" / "firmware.hex"
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.check_files(lab, {"other.cpp": ""})

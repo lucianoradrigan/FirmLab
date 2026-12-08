@@ -1,0 +1,276 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { DataRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// End to end through the real router, loaders and query client (only the network is faked).
+// The first render waits for lazily loaded chunks, which a cold transform can make slow.
+const LOAD = { timeout: 5000 };
+
+// resetModules gives each test a fresh i18n instance: load its catalogues like main.tsx does.
+// Each test's router is disposed after it, so it stops following (and rewriting) the shared URL.
+let router: DataRouter | null = null;
+async function loadApp() {
+  await (await import("@/i18n/i18n")).initI18n();
+  router = (await import("./router")).router;
+  return (await import("./App")).App;
+}
+describe("App", () => {
+  afterEach(() => {
+    router?.dispose();
+    router = null;
+  });
+  beforeEach(() => {
+    localStorage.clear();
+    vi.resetModules();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ overview: [], facts: [], entries: [] }))),
+    );
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  it("opens a lesson from its URL and remembers a ticked step", async () => {
+    window.location.hash = "#/lessons/02";
+    const App = await loadApp();
+    render(<App />);
+    expect(
+      await screen.findByRole("heading", { name: "An LED on the breadboard" }, LOAD),
+    ).toBeTruthy();
+
+    const first = screen.getAllByRole("checkbox")[0]!;
+    await userEvent.click(first);
+    expect(JSON.parse(localStorage.getItem("esp-ticks") ?? "{}")).toEqual({ "02-0": true });
+    expect(localStorage.getItem("esp-lesson")).toBe('"02"');
+  });
+
+  it("shows a 404 for an unknown lesson", async () => {
+    window.location.hash = "#/lessons/Z9";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByText("Nothing on this pin.", undefined, LOAD)).toBeTruthy();
+  });
+
+  it("shows a board from its pack", async () => {
+    window.location.hash = "#/boards/esp32-s3-devkitc1";
+    const App = await loadApp();
+    render(<App />);
+    expect(
+      await screen.findByRole("heading", { name: "ESP32-S3-DevKitC-1 v1.0 (N16R8)" }, LOAD),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "ESP32-S3 Technical Reference Manual" })).toBeTruthy();
+    expect(screen.getByText("Emulator for the real firmware: qemu-esp32s3")).toBeTruthy();
+    expect(screen.getAllByRole("status").some((s) => s.textContent?.includes("On your bench"))).toBe(true);
+    expect(screen.getByRole("heading", { name: "Labs for this board" })).toBeTruthy();
+  });
+
+  it("switching board switches the labs, the pinout, the documents and the sections", async () => {
+    window.location.hash = "#/boards";
+    const App = await loadApp();
+    render(<App />);
+    // The gallery: one click puts the NUCLEO on the bench and opens its page, with its labs.
+    await userEvent.click(await screen.findByRole("link", { name: "NUCLEO-G474RE" }, LOAD));
+    expect(localStorage.getItem("embedded-ia-board")).toBe('"nucleo-g474re"');
+    expect(await screen.findByRole("heading", { name: "Labs for this board" }, LOAD)).toBeTruthy();
+    expect((await screen.findAllByText("ST-26", undefined, LOAD)).length).toBeGreaterThan(0);
+    // The board is picked in the sections that depend on it, not in the top bar.
+    expect(screen.queryByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeNull();
+    // The datasheet section shows the NUCLEO's own microcontroller, not the ESP32-S3's pages.
+    const nav = screen.getByRole("navigation", { name: /section/i });
+    await userEvent.click(within(nav).getByRole("link", { name: /datasheet/i }));
+    expect(await screen.findByRole("heading", { name: "STM32G474RE" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "RM0440: STM32G4 Series Reference Manual" })).toBeTruthy();
+
+    // The labs map shows the board's own track.
+    await userEvent.click(within(nav).getByRole("link", { name: /labs/i }));
+    expect((await screen.findAllByText("STM32 timers & UART", undefined, LOAD)).length).toBeGreaterThan(0);
+    expect(screen.queryByText("RFID & NFC")).toBeNull();
+
+    // A lesson draws the Nucleo's pinout, with the pin it uses.
+    window.location.hash = "#/lessons/ST-21";
+    expect(await screen.findByText("NUCLEO-G474RE pinout", undefined, LOAD)).toBeTruthy();
+    expect(screen.getAllByText("D12 PA6").length).toBeGreaterThan(0);
+
+    // The board page lists ST's documents.
+    window.location.hash = "#/boards/nucleo-g474re";
+    expect(
+      await screen.findByRole("link", { name: "UM2505: STM32G4 Nucleo-64 boards (MB1367)" }, LOAD),
+    ).toBeTruthy();
+  });
+
+  it("reads the theory and goes from a section to its lab and back", async () => {
+    // The NUCLEO is active: an ESP-IDF lab is not drawn on it, nor silently on another board.
+    localStorage.setItem("embedded-ia-board", '"nucleo-g474re"');
+    window.location.hash = "#/theory";
+    const App = await loadApp();
+    render(<App />);
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Embedded Systems and Firmware Engineering Handbook" }, LOAD),
+    );
+    const contents = await screen.findByRole("navigation", { name: "Contents" }, LOAD);
+    await userEvent.click(within(contents).getByRole("link", { name: /ESP-21 – GPIO interrupt/ }));
+
+    // The section: its text from the LaTeX, a box, a code listing, and the lab that practises it.
+    expect(
+      await screen.findByRole("heading", { level: 2, name: /ESP-21 – GPIO interrupt to a bounded FreeRTOS queue/ }, LOAD),
+    ).toBeTruthy();
+    expect(screen.getByText("Objective and scope")).toBeTruthy();
+    expect(screen.getByText(/xQueueSendFromISR copies a small value/)).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Diagram: GPIO edge, ISR-safe queue, FreeRTOS task" })).toBeTruthy();
+    // Without the PDF (tests do not build it) the reader shows the web version, its chapters beside it.
+    expect(screen.getByText(/has no PDF of the handbooks/)).toBeTruthy();
+    const chapters = screen.getByRole("navigation", { name: "Chapters" });
+    expect(within(chapters).getByRole("link", { current: true }).textContent).toMatch(/ESP-21/);
+    const practice = screen.getByRole("region", { name: "Put it into practice" });
+    await userEvent.click(within(practice).getByRole("link", { name: /ESP-21/ }));
+
+    // ESP-21 is written for the ESP32-S3: with the NUCLEO active it says so, and offers the switch.
+    expect(
+      await screen.findByRole("heading", { name: "ESP-21 is written for the ESP32-S3 DevKitC" }, LOAD),
+    ).toBeTruthy();
+    expect(screen.queryByText("ESP32-S3 DevKitC pinout")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Switch to the ESP32-S3 DevKitC/ }));
+
+    // The lab: honest about its state, on the ESP32-S3's pinout, with its theory linked back.
+    expect(
+      await screen.findByRole("heading", { name: "GPIO interrupt to a bounded FreeRTOS queue" }, LOAD),
+    ).toBeTruthy();
+    expect(screen.getAllByText("not yet tested").length).toBeGreaterThan(0);
+    expect(screen.getByText("ESP32-S3 DevKitC pinout")).toBeTruthy();
+    const theory = await screen.findByRole("region", { name: "Theory behind this lab" }, LOAD);
+    expect(within(theory).getAllByRole("link").length).toBeGreaterThan(1);
+    expect(localStorage.getItem("embedded-ia-board")).toBe('"esp32-s3-devkitc1"');
+  });
+
+  it("shows a 404 for an unknown theory section", async () => {
+    window.location.hash = "#/theory/firmware-v9/no-such-section";
+    const App = await loadApp();
+    render(<App />);
+    expect(
+      await screen.findByText("No theory section called “firmware-v9/no-such-section”", undefined, LOAD),
+    ).toBeTruthy();
+  });
+
+  it("practises PCB design: the tutorial library and stepper, a calculator and the reference DRC error", async () => {
+    window.location.hash = "#/pcb";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "PCB design in practice" }, LOAD)).toBeTruthy();
+    // The tutorial library: grouped cards, filtered by search.
+    const library = screen.getByRole("region", { name: "Tutorial library" });
+    expect(within(library).getByRole("status").textContent).toMatch(/16 of 16 tutorials/);
+    await userEvent.type(within(library).getByRole("searchbox", { name: /Search/ }), "Gerber");
+    expect(within(library).getByRole("status").textContent).toMatch(/1 of 16 tutorials/);
+    await userEvent.click(within(library).getByRole("link", { name: /Verified Gerber/ }));
+
+    // A tutorial: one screen at a time, each step marked done and remembered.
+    expect(await screen.findByRole("heading", { name: "Before you start" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Progress through the tutorial" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: /Next/ }));
+    expect(await screen.findByRole("heading", { name: /Step 1 of 10/ })).toBeTruthy();
+    expect(window.location.hash).toMatch(/step=2/);
+    const mark = screen.getByRole("button", { name: /Mark done/ });
+    await userEvent.click(mark);
+    expect(mark.getAttribute("aria-pressed")).toBe("true");
+    expect(localStorage.getItem("embedded-ia-pcb-ticks")).toMatch(/:s0-0":true/);
+
+    // The calculators: a list, each on its own page with the handbook's worked example by default,
+    // its inputs in the URL, and a way back to the list.
+    window.location.hash = "#/pcb/calculators";
+    await userEvent.click(await screen.findByRole("link", { name: "Trace width from voltage drop" }, LOAD));
+    const trace = await screen.findByRole("region", { name: "Trace width from voltage drop" }, LOAD);
+    expect(within(trace).getByText("1.762 mm")).toBeTruthy();
+    const current = within(trace).getByRole("textbox", { name: /Current/ });
+    await userEvent.clear(current);
+    await userEvent.type(current, "5");
+    await vi.waitFor(() => expect(window.location.hash).toMatch(/current=5/));
+    expect(screen.getByRole("link", { name: "All calculators" }).getAttribute("href")).toMatch(/^#\/pcb\/calculators/);
+
+    // The reference project's error copy: KiCad's own report, explained.
+    window.location.hash = "#/pcb/reference";
+    await userEvent.click(await screen.findByRole("button", { name: "Shield with a DRC error" }, LOAD));
+    const drc = screen.getByRole("region", { name: "DRC (board)" });
+    expect(within(drc).getByText("1 error")).toBeTruthy();
+    expect(within(drc).getByText(/actual 0.1000 mm/)).toBeTruthy();
+  });
+
+  it("shows a 404 for an unknown PCB tutorial", async () => {
+    window.location.hash = "#/pcb/tutorials/no-such-tutorial";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByText("No PCB tutorial called “no-such-tutorial”", undefined, LOAD)).toBeTruthy();
+  });
+
+  it("shows a 404 for an unknown board", async () => {
+    window.location.hash = "#/boards/z80-board";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByText("No board called “z80-board”", undefined, LOAD)).toBeTruthy();
+  });
+
+  it("opens on the platform overview: what it does, how, the boards and where you left off", async () => {
+    localStorage.setItem("esp-lesson", '"02"');
+    window.location.hash = "#/";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Embedded IA" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Go to the labs/ }).getAttribute("href")).toBe("#/lessons");
+    // No board picker on the home page: it lives in the labs and the datasheet.
+    expect(screen.queryByRole("button", { name: /Change board/ })).toBeNull();
+    const features = screen.getByRole("region", { name: "What each section is for" });
+    const hrefs = within(features).getAllByRole("link").map((a) => a.getAttribute("href")?.split("?")[0]);
+    expect(hrefs).toEqual(["#/lessons", "#/datasheet", "#/theory", "#/pcb", "#/boards", "#/settings", "#/help"]);
+    expect(within(features).getByRole("button", { name: "PhD Radrigan, your tutor" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "How it works" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "NUCLEO-G474RE" })).toBeTruthy();
+    const resume = screen.getByRole("region", { name: "Continue where you left off" });
+    expect(within(resume).getByRole("link", { name: /Continue the lab/ }).getAttribute("href")).toMatch(/^#\/lessons\/02/);
+  });
+
+  it("opens on the labs map, with the last lesson one click away", async () => {
+    localStorage.setItem("esp-lesson", '"02"');
+    window.location.hash = "#/lessons";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "All labs" }, LOAD)).toBeTruthy();
+    expect(screen.getByText("Pick up where you left off")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Continue the lab/ }).getAttribute("href")).toBe(
+      "#/lessons/02",
+    );
+  });
+
+  // Last: the language it switches to outlives the test (its router keeps the page URL).
+  it("opens a shared link in its language, then keeps the language in the URL", async () => {
+    window.location.hash = "#/lessons/02?lang=fr";
+    const App = await loadApp();
+    render(<App />);
+    expect(
+      await screen.findByRole("heading", { name: "Une LED sur la plaque d'essai" }, LOAD),
+    ).toBeTruthy();
+    expect(document.documentElement.lang).toBe("fr");
+    expect(localStorage.getItem("esp-locale")).toBe('"fr"');
+
+    // An in-app link carries no ?lang: the URL gets it back once the page has loaded.
+    await (await import("./router")).router.navigate("/lessons/01");
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/lessons/01?lang=fr&board=esp32-s3-devkitc1"));
+  });
+
+  it("opens a shared link in Persian and applies RTL direction", async () => {
+    window.location.hash = "#/lessons/02?lang=fa";
+    const App = await loadApp();
+    render(<App />);
+    expect(
+      await screen.findByRole("heading", { name: "یک LED روی بردبورد" }, LOAD),
+    ).toBeTruthy();
+    expect(document.documentElement.lang).toBe("fa");
+    expect(document.documentElement.dir).toBe("rtl");
+    expect(localStorage.getItem("esp-locale")).toBe('"fa"');
+  });
+});

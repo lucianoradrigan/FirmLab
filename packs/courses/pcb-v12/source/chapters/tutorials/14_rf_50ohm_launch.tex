@@ -1,0 +1,29 @@
+\section{Guided KiCad mini-tutorial: 50-\texorpdfstring{$\Omega$}{ohm} RF microstrip and connector launch}\label{sec:tut-rf-50}
+\chapterlevel{\leveladvanced}
+\subsection*{1. Mini-tutorial objective}
+Create a single-ended RF trace between an SMA edge-launch connector and an RF IC/test pad with a nominal 50-$\Omega$ design target. Explicitly calculate the trace geometry from the \emph{actual} stackup, route with an uninterrupted reference plane, and define what a VNA measurement would or would not establish.
+\KiCadPrereq{An RF-qualified laminate/stackup and chosen connector launch with manufacturer drawing/reference layout. Real RF connector launches are often more restrictive than the generic 50-$\Omega$ trace and may require a particular board thickness and edge plating.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item Select a real SMA edge-launch connector or equivalent. Use the manufacturer footprint/reference implementation, including ground pads, board-edge cut geometry, and required solder-mask/paste conditions; confirm mechanical compatibility with the chosen board thickness.
+\item In \textbf{File $\rightarrow$ Board Setup $\rightarrow$ Board Stackup $\rightarrow$ Physical Stackup}, enter the real RF stackup and ensure the referenced ground plane is contiguous. Do not use total board thickness for the outer microstrip's dielectric distance.
+\item Obtain trace width from a suitable quasi-TEM field solver or fabricator-controlled impedance design. Cross-check the result using the analytical microstrip approximation in Section~\ref{sec:rf-quant-worked}, while documenting finite copper thickness, mask and dielectric tolerances that the simple estimate omits.
+\item In \textbf{Design Rules $\rightarrow$ Tuning Profiles}, create a \textbf{Single} profile \texttt{RF50\_L1}, enter 50\,$\Omega$ and the selected signal/reference layers; enter or calculate the width and record the propagation-delay estimate as appropriate.
+\item In \textbf{Design Rules $\rightarrow$ Net Classes}, assign the RF net (e.g., \texttt{RF\_IN}) to \texttt{RF50} and its tuning profile. Use a hard width rule only when an actual engineering or fabrication width window has been determined.
+\item Place connector and RF IC/test pad. Route the RF net with \texttt{X}; keep it as straight and direct as feasible, avoiding unnecessary vias, stubs, plane crossings or nearby aggressors.
+\item Stitch relevant GND return regions near the launch according to the connector's reference layout and manufacturing capabilities. Respect the reference plane and required copper keepouts; a ``via fence'' of arbitrary density is not a validated RF launch design.
+\item Run \textbf{Inspect $\rightarrow$ Design Rules Checker}; check the board edge, grounding, connector pad dimensions, mask openings and the change in geometry between connector pad and constant-width line.
+\item Export fabrication data and record how the reference plane at a real VNA measurement will include (or de-embed) connector, transition, adapters and cables. Compare measured $S_{11}/S_{21}$ with simulation only when they describe the \emph{same} reference planes and frequency band.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{rf50_geometry}{RF tuning profile and 50-ohm microstrip}{Show line width, reference plane, stackup and RF50 profile settings.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/rf50\_geometry.png}. Include reference layer, trace width and confirmed dielectric thickness.}\label{fig:tut-rf50-profile}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{rf50_launch}{Edge-launch connector and RF trace}{Show SMA center pad, ground launch pads, return vias and the board edge.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/rf50\_launch.png}. Annotate the transition region as a potential discontinuity needing simulation/measurement.}\label{fig:tut-rf50-launch}
+\end{figure}
+\subsection*{3. Numerical verification task}
+For the deliberately simplified $h=0.18\,$mm, $\epsilon_r=4$ model already studied in Section~\ref{sec:rf-quant-worked}, a width around $0.37\,$mm yields a near-50-$\Omega$ initial estimate. The number is \emph{not} valid for an arbitrary manufactured board: real dielectric variation, etched width, solder mask and connector fields alter the result. Ask students to calculate two candidate manufacturer stackups and state which geometrical change dominates their width difference.
+\begin{commonmistake}Treating a generic PCB trace as a fully characterized 50-$\Omega$ line because a calculator returned 50\,$\Omega$; ignoring board-edge connector mechanics or return via placement; mixing a connector-inclusive measurement with an interconnect-only model.\end{commonmistake}
+\KiCadEvidence{Source-controlled geometry calculation, connector footprint audit, routed capture, stackup approval, DRC result and a VNA reference-plane/test plan (not fabricated measurement data).}

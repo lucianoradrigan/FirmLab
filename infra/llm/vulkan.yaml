@@ -1,0 +1,14 @@
+# LLM_BACKEND=vulkan (Etapa 11.10): Intel and AMD GPUs on Linux without ROCm, through Vulkan, with
+# Ollama's default image. OLLAMA_VULKAN=1 turns the Vulkan runner on (experimental in Ollama).
+services:
+  ollama:
+    devices: ["/dev/dri"]
+    group_add: ["${RENDER_GID:-0}", "${VIDEO_GID:-44}"]
+    environment:
+      OLLAMA_VULKAN: "1"
+  api:
+    environment:
+      LLM_BACKEND: vulkan
+  assistant-eval:
+    environment:
+      LLM_BACKEND: vulkan

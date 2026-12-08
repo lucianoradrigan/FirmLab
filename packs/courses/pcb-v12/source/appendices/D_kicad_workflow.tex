@@ -1,0 +1,136 @@
+\chapter{KiCad 10 Workflow Reference}
+\chaptermark{APPENDIX D. KICAD 10 WORKFLOW REFERENCE}
+\section{Recommended student workflow}
+\begin{enumerate}
+\item Create project and revision structure.
+\item Capture schematic with readable functional blocks.
+\item Annotate and assign exact footprints.
+\item Run ERC and document exceptions.
+\item Update PCB from schematic.
+\item Configure stackup, constraints, and net classes.
+\item Place mechanical features and critical components.
+\item Route critical current/signal paths, then ordinary nets.
+\item Add/fill zones and review return-path continuity.
+\item Run DRC; resolve or document every issue.
+\item Inspect the board in 3D.
+\item Generate Gerbers and drill files; generate BOM/position data if assembling.
+\item Inspect the exported package in GerbView.
+\item Tag/version the exact release used for manufacturing.
+\end{enumerate}
+
+
+\section{Official learning path used by this handbook}
+KiCad's own Learning Resources page points learners toward the official Getting Started tutorial, the full documentation set, community FAQ material, circuit-simulation tutorials, and longer-form learning resources. For this handbook, use the official KiCad 10 documentation as the normative software reference and use community material as supplementary practice.
+
+A useful progression is:
+\begin{enumerate}
+\item \textbf{Getting Started in KiCad 10}: complete one small schematic-to-board tutorial end to end.
+\item \textbf{Schematic Editor manual}: return when you need hierarchical design, library management, symbol fields, ERC details, simulation, or custom symbols.
+\item \textbf{PCB Editor manual}: use for Board Setup, routing, zones, rule areas, custom rules, tuning profiles, DRC, and fabrication outputs.
+\item \textbf{Gerber Viewer manual}: use to inspect the files that will actually be fabricated.
+\item \textbf{Command-Line Interface manual}: use when the workflow needs reproducible checks or automated release generation.
+\end{enumerate}
+
+\section{Project portability checklist}
+\begin{itemize}
+\item Keep \texttt{.kicad\_pro}, \texttt{.kicad\_sch}, and \texttt{.kicad\_pcb} together.
+\item Keep custom project symbol and footprint libraries inside the repository when practical.
+\item Prefer project-relative paths through \texttt{\$\{KIPRJMOD\}} for project-owned libraries and assets.
+\item Commit rule files, drawing sheets, scripts, and release notes that are required to reproduce the design.
+\item Do not rely on the automatic backup directory as the only revision history.
+\item Tag the source state used to create each manufacturing release.
+\end{itemize}
+
+\section{Schematic-to-PCB synchronization}
+Use \textbf{Update PCB from Schematic} (\texttt{F8}) as the normal forward-annotation path. The modern KiCad workflow communicates directly between schematic and PCB data and does not require an exported netlist for ordinary KiCad projects. After applying an update, inspect what was added, removed, renamed, or replaced before continuing layout.
+
+\begin{kicadbox}
+Suggested checkpoint: run ERC, save the schematic, update the PCB with \texttt{F8}, inspect the change report, then commit or continue layout. This creates a visible boundary between electrical changes and physical-layout changes.
+\end{kicadbox}
+
+\section{Interactive-router quick reference}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X X}
+\toprule
+Mode/tool & What it does & When it is useful\\
+\midrule
+Shove & Routes while moving movable copper out of the way and respecting rules & Efficient ordinary routing after placement is stable\\
+Walk Around & Finds a legal path without moving existing obstacles & When existing routing should remain fixed\\
+Highlight Collisions & Manual routing with conflicts highlighted & Special geometry, free-angle work, or deliberate manual control\\
+Differential pair & Routes the two members as a pair & Interfaces with a defined differential geometry\\
+Length/skew tuner & Adds controlled tuning patterns & Only when a real timing/skew target requires it\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Manufacturing-output discipline in KiCad}
+The PCB Editor can generate Gerbers, drill data, component-placement files, PDF/SVG drawings, STEP models, and structured manufacturing formats. KiCad 10 can also make variant-aware outputs for designs that have different fitted component configurations.
+
+For a student release, the minimum manufacturing package normally includes the plotted copper/mask/silkscreen layers, board outline, drill data, and whatever BOM/position information the assembler requests. The release is not complete until those exported files have been opened and inspected independently.
+
+\begin{checkdesign}
+Before sending a board out, confirm: correct board revision; correct plotted layers; closed board outline; drill files present; polarity/orientation visible where needed; DNP/variant intent correct; BOM and position data correspond to the same source revision; and the package has been inspected outside the PCB editor.
+\end{checkdesign}
+
+\section{Automation with \texttt{kicad-cli}}
+KiCad 10 provides a command-line interface for repeatable checks and exports. This is especially useful in research groups, capstone teams, or CI systems where a release should be regenerated the same way every time.
+
+\begin{infobox}{Representative KiCad 10 CLI commands}
+\texttt{kicad-cli sch erc design.kicad\_sch}\par
+Run schematic ERC and generate a report.\par\medskip
+\texttt{kicad-cli pcb drc design.kicad\_pcb}\par
+Run PCB DRC and generate a report.\par\medskip
+\texttt{kicad-cli pcb export gerbers -o production/gerbers/ design.kicad\_pcb}\par
+Export Gerber layers.\par\medskip
+\texttt{kicad-cli pcb export drill -o production/drill/ design.kicad\_pcb}\par
+Export drill files.\par\medskip
+\texttt{kicad-cli sch export bom -o production/bom.csv design.kicad\_sch}\par
+Export a BOM from the schematic.
+\end{infobox}
+
+KiCad 10 also supports \textbf{jobsets}: predefined sequences of jobs that can be executed from the command line. A team can therefore store the release recipe with the project instead of relying on one person's memory of which export dialogs and options were used.
+
+\begin{engineeringrule}
+Automation is valuable only when the project rules and release configuration are trustworthy. A script can reproduce a bad rule set perfectly. Review the engineering intent first, then automate the repeatable parts.
+\end{engineeringrule}
+
+\section{Simulation learning path}
+The Schematic Editor includes an ngspice-based simulator and supports IBIS pin models. Start with small questions: RC transient response, filter frequency response, device bias point, or another circuit for which appropriate models are available. Assign and validate models before trusting plots, and document the analysis setup so another student can reproduce the result.
+
+Simulation belongs before and alongside hardware verification, not in place of it. Board geometry, parasitic return paths, connector launches, thermal effects, assembly variation, and measurement-fixture behavior may require additional models or physical measurements.
+
+\section{Optional JLCPCB workflow}
+The community JLCPCB Tools plugin for KiCad can create Gerber and Excellon files, BOM, and CPL data, assign LCSC part numbers using the JLCPCB parts database, and work with KiCad 10 named design variants. Treat this as a productivity layer on top of a manufacturing workflow you already understand.
+
+
+\section{Practice exercises mapped to the official learning resources}
+Use the official tutorials as a sequence of increasingly independent tasks rather than as click-by-click recipes.
+\begin{enumerate}
+\item \textbf{Project recovery exercise:} create a small project, inspect the \texttt{.kicad\_pro}, \texttt{.kicad\_sch}, \texttt{.kicad\_pcb}, and backup directory, then restore a previous state from version control rather than from memory.
+\item \textbf{Library exercise:} create one project-specific symbol and one footprint, store them with the project, and reopen the project on a second computer or clean environment to confirm the libraries resolve correctly.
+\item \textbf{ERC exercise:} intentionally create several electrical-rule problems, run ERC, fix the real issues, and document one deliberate exception instead of suppressing warnings blindly.
+\item \textbf{Rule exercise:} create at least three net classes, one rule area, and one conditional custom rule. Explain what physical/manufacturing requirement each encodes.
+\item \textbf{Routing exercise:} route the same short connection using Shove, Walk Around, and Highlight Collisions. Record what changes and what remains the designer's responsibility.
+\item \textbf{Release exercise:} generate Gerbers and drill data, inspect them in GerbView, then reproduce ERC, DRC, and the exports with \texttt{kicad-cli} or a jobset.
+\end{enumerate}
+
+\section{Evidence to include in a student design report}
+A KiCad report is more useful when it proves engineering decisions rather than showing only finished screenshots.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
+\toprule
+Evidence & What it demonstrates\\
+\midrule
+ERC report + exceptions & Schematic connectivity was reviewed intentionally\\
+Board Setup / rules summary & Fabrication and electrical constraints were encoded before routing\\
+Annotated placement view & Functional zoning and critical-loop intent\\
+DRC report & Physical rules were checked on the released board state\\
+3D view & Orientation and first-order mechanical plausibility\\
+Gerber/drill inspection & Manufacturing outputs were checked independently\\
+Release tag / commit ID & The manufactured data can be traced to source\\
+Bring-up notes & The physical board was verified with a repeatable test sequence\\
+\bottomrule
+\end{tabularx}
+\end{table}

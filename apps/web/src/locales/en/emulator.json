@@ -1,0 +1,93 @@
+{
+  "mode": {
+    "label": "How the lab runs",
+    "simulated": "Simulated",
+    "emulated": "Emulated",
+    "simulatedHint": "The lab's logic rewritten for the browser: instant, works offline.",
+    "emulatedHint": "Your C code compiled for the real chip and run by {{engine}} on the server: the same binary you would flash.",
+    "emulatedHintBrowser": "Your code compiled for the real chip and run by {{engine}} right here in your browser: the same .hex you would upload, no server needed once it is compiled."
+  },
+  "runner": {
+    "checking": "Looking for the runner…",
+    "offline": "The runner that compiles and emulates is not running.",
+    "missing": "The runner is up, but it is missing these Docker images:",
+    "retry": "Try again"
+  },
+  "editor": {
+    "files": "Files",
+    "label": "Code of {{file}}",
+    "loading": "Loading the lab's code…",
+    "loadFailed": "Could not load the lab's code from the runner.",
+    "restore": "Restore the lab's code",
+    "edited": "edited"
+  },
+  "run": {
+    "start": "Compile and run",
+    "again": "Compile and run again",
+    "stop": "Stop",
+    "reset": "Reset the board",
+    "download": "Download firmware (.{{format}})"
+  },
+  "phase": {
+    "idle": "Edit the code if you like, then compile it and run it in the emulator.",
+    "building": "Compiling on the server…",
+    "buildFailed_one": "It did not compile: {{count}} problem in your code.",
+    "buildFailed_other": "It did not compile: {{count}} problems in your code.",
+    "buildFailedNoLines": "It did not compile. The compiler output says why.",
+    "timedOut": "The compiler took too long and was stopped.",
+    "starting": "Compiled in {{seconds}} s. Starting the emulator…",
+    "running": "Running in {{engine}}.",
+    "stopped": "The emulator stopped.",
+    "failed": "The runner refused the request."
+  },
+  "reasons": {
+    "stopped": "You stopped it.",
+    "busy": "Every emulator slot is in use. Try again in a minute.",
+    "build_busy": "Too many builds are waiting. Try again in a minute.",
+    "time_limit": "A session lasts 15 minutes at most. Run it again to continue.",
+    "emulator_exited": "The emulator process ended.",
+    "unreachable": "The runner did not answer.",
+    "not_found": "That firmware is no longer on the server (builds are kept for an hour). Compile again.",
+    "bad_file_name": "Only source files (.c, .cpp, .h) with simple names can be sent.",
+    "file_too_large": "A file is too large.",
+    "too_large": "The files are too large together.",
+    "unknown_lab": "The runner does not know this lab.",
+    "other": "Details: {{reason}}"
+  },
+  "diagnostics": {
+    "title": "Problems",
+    "at": "{{file}} line {{line}}",
+    "error": "error",
+    "warning": "warning",
+    "go": "Go to {{file}} line {{line}}"
+  },
+  "log": "Compiler output",
+  "terminal": "Serial monitor · {{engine}}",
+  "pins": {
+    "title": "Pins the firmware drives",
+    "none": "No output pin changed yet.",
+    "gpio": "GPIO {{pin}}",
+    "high": "HIGH",
+    "low": "LOW",
+    "pwm": "PWM {{hz}} Hz · {{duty}} %",
+    "rgb": "colour R{{r}} G{{g}} B{{b}}",
+    "analog": "{{volts}} V"
+  },
+  "inputs": {
+    "title": "Buttons",
+    "boot": "Hold BOOT (GPIO 0)",
+    "b1": "Hold B1 (PC13)",
+    "d2": "Hold the button on D2"
+  },
+  "peripherals": {
+    "title": "What this emulator models",
+    "ok": "works",
+    "partial": "partly",
+    "blocks": "blocks",
+    "missing": "not modelled"
+  },
+  "speed": "Speed ×{{ratio}} (×1.0 is real time)",
+  "analog": {
+    "a0": "Potentiometer on A0: {{volts}} V"
+  }
+}

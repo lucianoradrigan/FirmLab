@@ -1,0 +1,35 @@
+\clearpage
+\section{Extended engineering study: selecting and budgeting computing resources}
+\subsection{From instruction execution to a real-time deadline}
+A clock cycle is not an instruction and an instruction is not a completed measurement. A load can stall while waiting for memory, a peripheral transaction can finish after the CPU has moved on, and a scheduler can interrupt the current task. The useful quantity for a controller is the elapsed time from a physical event to the intended output. Consider the acquisition, computation and actuation chain below.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,font=\small,b/.style={draw=navy,rounded corners,fill=lightblue,minimum height=12mm,minimum width=27mm,align=center}]
+\node[b](a){Sensor\\event};\node[b,right=5mm of a](b){Timer / ADC};\node[b,right=5mm of b](c){DMA / ISR};\node[b,right=5mm of c](d){CPU task};\node[b,right=5mm of d,fill=lightgreen](e){PWM update};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}\caption{A latency budget must include every boundary, not just the execution of the numerical algorithm.}\end{figure}
+
+\begin{tabularx}{\linewidth}{p{.3\linewidth}rX}\toprule Stage & Illustrative budget & Method of verification\\\midrule Trigger and conversion & 10 $\mu$s & ADC clock and trigger path; scope reference\\ISR / dispatch & 15 $\mu$s & GPIO instrumentation and trace\\Algorithm & 40 $\mu$s & Cycle counter or monotonic timer\\Actuation update & 25 $\mu$s & Observe timer register update and output edge\\Margin & 10 $\mu$s & Unallocated budget; investigate excursions\\\bottomrule\end{tabularx}
+
+For a 100-$\mu$s deadline the example reserves 90 $\mu$s for execution and 10 $\mu$s for margin. A mean latency of 55 $\mu$s is not sufficient evidence of meeting the deadline; a single 110-$\mu$s event violates it. Under periodic fixed-priority scheduling with independent preemptible tasks, response time can be estimated by the recurrence $R_i=C_i+B_i+\sum_{j\in hp(i)}\lceil R_i/T_j\rceil C_j$, with blocking $B_i$. The assumptions and measured bounds on execution must be documented. This equation is not a general guarantee for Linux, shared-bus contention or arbitrary interrupt loads.
+\begin{labbox}{Worked exercise: two periodic tasks}
+A high-priority task has $C_1=1$ ms and $T_1=5$ ms; a lower-priority task has $C_2=2$ ms and $T_2=10$ ms, with no blocking. Starting from $R_2^{(0)}=2$, the recurrence gives $R_2^{(1)}=3$ and $R_2^{(2)}=3$ ms. The total utilization is 40\%. Both meet their assumed implicit deadlines in this idealized example. Now introduce a 4-ms blocking interval: calculate again and identify which shared resource caused it. Measure the real system before claiming a bound.
+\end{labbox}
+\subsection{Memory layout, ownership and boot}
+A reset vector begins execution. Startup code initializes the stack, copies initialized data from nonvolatile storage into RAM, clears zero-initialized sections, and transfers control to the runtime. On an MCU, the linker script describes which memory regions contain code, constants, data and stack. On Linux the process has a virtual address space; the kernel and memory management unit establish mappings and isolation. Both systems can fail from memory exhaustion, but the failure modes differ.
+
+\begin{tabularx}{\linewidth}{p{.19\linewidth}XX}\toprule Region & Typical contents & Failure or inspection method\\\midrule Text / rodata & Instructions and constants & Image/map file, flash capacity\\Data / BSS & Initialized and zero-initialized globals & Linker report, RAM budget\\Stack & Call frames, local arrays & Stack watermark, fault frame\\Heap & Dynamic allocations & Allocation failures, fragmentation, leak test\\DMA buffer & Peripheral-accessible memory & Alignment, lifetime, cache and ownership\\\bottomrule\end{tabularx}
+
+\textbf{Example.} A 3-axis accelerometer at 2 kHz, using signed 16-bit samples, generates 12,000 B/s before timestamps. A 256-sample window needs 1,536 B. Three windows require 4,608 B. If a 32-bit timestamp is stored per sample, each window increases by 1,024 B. In addition, budget stack, queues, network buffers and model arena. At 50\% overlap, the processing deadline is the hop interval $128/2000=64$ ms, not the full 128-ms window.
+\begin{labbox}{Practical audit: memory and ownership}
+\begin{enumerate}
+\item Build a minimal application and save its map file; for ESP-IDF run \texttt{idf.py size} and \texttt{idf.py size-components}. For STM32 use the build memory report and map file. For Linux inspect the process resident memory rather than treating executable file size as RAM use.
+\item Add a static array of 4096 bytes that is actually referenced. Rebuild and identify the changed section. Then allocate the equivalent buffer at runtime and observe why the map cannot account for every allocation.
+\item Design a producer/consumer ownership rule: a buffer is free, being filled, ready or being processed. Only one owner can write at a time. Test the overloaded case by delaying the consumer and recording drops.
+\end{enumerate}
+\end{labbox}
+\subsection{Selecting a system with an explicit decision matrix}
+Use hard constraints first and weighted preferences second. A design that requires an ADC-triggered PWM update every 50 $\mu$s should not be scored purely on CPU throughput. If a gateway must run a database and graphical interface, a small MCU alone is a poor match. A heterogeneous architecture is justified when the local timing guarantees and system-level services cannot be obtained efficiently on the same target.
+
+\begin{tabularx}{\linewidth}{p{.29\linewidth}XXX}\toprule Design constraint & MCU & Linux SBC & Combined solution\\\midrule Tight hardware-triggered control & Natural fit & Requires hardware or RT design & MCU control loop\\Network storage and HMI & Resource-limited & Natural fit & SBC gateway\\Battery-powered remote sensing & Sleep-oriented & Usually higher idle power & MCU sensor node\\Complex model inference & Small model only & Larger CPU/accelerator & Local feature processing + gateway inference\\\bottomrule\end{tabularx}
+
+\textbf{Design review.} Specify the sampling rate, end-to-end latency, maximum tolerable lost samples, security boundaries and power budget before selecting a board. The decision matrix is not a substitute for measurements. Compare energy per processed observation rather than just instantaneous watts when workloads differ.

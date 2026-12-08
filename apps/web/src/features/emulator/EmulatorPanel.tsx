@@ -1,0 +1,228 @@
+import type { EmulatorAdapter, PinState } from "@embedded-ia/sim-core";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { describeBuild, serialTail } from "@/domain/assistant/screen";
+import { BOARD_ANALOG, BOARD_ENGINE, BOARD_INPUTS, SERIAL_EOL } from "@/domain/emulator/pins";
+import { type Diagnostic, firmwareDownloadUrl, labSourceQuery } from "@/domain/emulator/runner-api";
+import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { screenContext, usePublishScreen } from "@/features/assistant/screen-context";
+import { Button, ButtonRow } from "@/ui/Button";
+import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
+import { BuildReport } from "./BuildReport";
+import styles from "./emulator.module.css";
+import { PinReadout } from "./PinReadout";
+import { PhaseLine } from "./PhaseLine";
+import { RunnerGate } from "./RunnerGate";
+import { SourceEditor } from "./SourceEditor";
+import { useEmulator } from "./use-emulator";
+
+export interface EmulatorPanelProps {
+  /** Board pack id (packs/boards/<id>). */
+  readonly board: string;
+  /** Lab id in the runner's catalogue (esp-labs lab, or ST-2x from the firmware handbook). */
+  readonly lab: string;
+  /** Called with each new session, before it boots: a widget subscribes to draw its own parts. */
+  readonly onSession?: (adapter: EmulatorAdapter) => void;
+}
+
+/**
+ * The emulated mode of a lab widget: edit the lab's code, compile it on the runner, run the
+ * firmware in the board's emulator and watch its serial output and pins. Needs the runner.
+ */
+export function EmulatorPanel(props: EmulatorPanelProps) {
+  return (
+    <RunnerGate>
+      <Session {...props} />
+    </RunnerGate>
+  );
+}
+
+function Session({ board, lab, onSession }: EmulatorPanelProps) {
+  const { t } = useTranslation("emulator");
+  const source = useQuery(labSourceQuery(board, lab));
+  const [edits, setEdits] = useState<Readonly<Record<string, string>>>({});
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [pins, setPins] = useState<ReadonlyMap<string, PinState>>(new Map());
+  const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
+  const analog = BOARD_ANALOG[board] ?? [];
+  const [volts, setVolts] = useState<Readonly<Record<string, number>>>(() =>
+    Object.fromEntries(analog.map((a) => [a.pin, a.initial])),
+  );
+  const term = useTerminalLog();
+  const area = useRef<HTMLTextAreaElement>(null);
+  const frame = useRef(0);
+  const eol = SERIAL_EOL[board] ?? "\n";
+
+  const emulator = useEmulator(board, (adapter) => {
+    term.clear();
+    setPins(new Map());
+    setHeld(new Set());
+    // The slider keeps its place across runs: the new firmware starts reading where it was.
+    adapter.onStatus((status) => {
+      if (status.state === "running") for (const [pin, v] of Object.entries(volts)) adapter.setInput(pin, v);
+    });
+    let pending = "";
+    // The assistant sees the last lines of the monitor (features/assistant/screen-context).
+    const tail: string[] = [];
+    screenContext.publish("serial", "");
+    adapter.onSerial(({ text }) => {
+      const { lines, pending: rest } = splitSerial(pending, text);
+      pending = rest;
+      for (const line of lines) term.line(line, toneOf(line));
+      if (lines.length > 0) {
+        tail.push(...lines);
+        tail.splice(0, Math.max(tail.length - 60, 0));
+        screenContext.publish("serial", serialTail(tail));
+      }
+    });
+    // Pins can change thousands of times a second: redraw at most once per frame.
+    adapter.onPin(() => {
+      if (frame.current) return;
+      frame.current = requestAnimationFrame(() => {
+        frame.current = 0;
+        setPins(new Map(adapter.pins()));
+      });
+    });
+    onSession?.(adapter);
+  });
+
+  const failed = emulator.phase.kind === "build-failed" ? emulator.phase.build : null;
+  usePublishScreen("build", failed ? describeBuild(failed.diagnostics, failed.log) : "");
+  useEffect(() => () => screenContext.publish("serial", ""), []);
+
+  if (source.isPending) return <p role="status">{t("editor.loading")}</p>;
+  if (source.isError) return <p role="alert">{t("editor.loadFailed")}</p>;
+
+  const files = Object.keys(source.data.files);
+  const file = chosen !== null && files.includes(chosen) ? chosen : (files[0] ?? "");
+  const original = source.data.files;
+  const textOf = (name: string) => edits[name] ?? original[name] ?? "";
+  const edited = new Set(files.filter((name) => name in edits && edits[name] !== original[name]));
+  const { phase } = emulator;
+  const busy = phase.kind === "building" || phase.kind === "starting";
+  const live = phase.kind === "running" || phase.kind === "starting";
+  const build = "build" in phase ? phase.build : null;
+  const download = build ? firmwareDownloadUrl(build) : null;
+
+  function go(d: Diagnostic) {
+    setChosen(d.file);
+    // After the file switch renders: put the caret on the line the compiler pointed at.
+    requestAnimationFrame(() => {
+      const el = area.current;
+      if (!el) return;
+      const lines = el.value.split("\n");
+      const start = lines.slice(0, Math.max(d.line - 1, 0)).reduce((n, l) => n + l.length + 1, 0);
+      el.focus();
+      el.setSelectionRange(start, start + (lines[d.line - 1]?.length ?? 0));
+    });
+  }
+
+  function toggle(pin: string, pressed: number, released: number) {
+    const next = new Set(held);
+    if (next.has(pin)) next.delete(pin);
+    else next.add(pin);
+    setHeld(next);
+    emulator.setInput(pin, next.has(pin) ? pressed : released);
+  }
+
+  return (
+    <div className={styles.panel}>
+      <SourceEditor
+        files={files}
+        file={file}
+        onFile={setChosen}
+        text={textOf(file)}
+        onText={(text) => setEdits({ ...edits, [file]: text })}
+        edited={edited}
+        area={area}
+      />
+      <ButtonRow>
+        <Button
+          className={styles.primary}
+          disabled={busy}
+          onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])))}
+        >
+          {phase.kind === "idle" ? t("run.start") : t("run.again")}
+        </Button>
+        <Button disabled={!live} onClick={emulator.stop}>
+          {t("run.stop")}
+        </Button>
+        <Button disabled={phase.kind !== "running"} onClick={emulator.reset}>
+          {t("run.reset")}
+        </Button>
+        <Button disabled={edited.size === 0 || busy} onClick={() => setEdits({})}>
+          {t("editor.restore")}
+        </Button>
+        {download && build && (
+          <a className={styles.download} href={download} download>
+            {t("run.download", { format: build.format })}
+          </a>
+        )}
+      </ButtonRow>
+
+      <PhaseLine phase={phase} />
+      {phase.kind === "running" && emulator.speed !== null && (
+        <p className={styles.speed} data-slow={emulator.speed < 0.9 || undefined}>
+          {t("speed", { ratio: emulator.speed.toFixed(1) })}
+        </p>
+      )}
+      {build && (build.diagnostics.length > 0 || !build.ok) && <BuildReport build={build} onGo={go} />}
+
+      <Terminal
+        log={term}
+        title={t("terminal", { engine: BOARD_ENGINE[board] ?? board })}
+        onCommand={(line) => {
+          term.line(line, "you");
+          emulator.writeSerial(`${line}${eol}`);
+        }}
+      />
+
+      {(BOARD_INPUTS[board] ?? []).length > 0 && (
+        <ButtonRow aria-label={t("inputs.title")}>
+          {(BOARD_INPUTS[board] ?? []).map((input) => (
+            <Button
+              key={input.pin}
+              pressed={held.has(input.pin)}
+              disabled={phase.kind !== "running"}
+              onClick={() => toggle(input.pin, input.pressed, input.released)}
+            >
+              {t(`inputs.${input.key}`)}
+            </Button>
+          ))}
+        </ButtonRow>
+      )}
+      {analog.map((input) => (
+        <label key={input.pin} className={styles.analog}>
+          <span>{t(`analog.${input.key}`, { volts: (volts[input.pin] ?? input.initial).toFixed(2) })}</span>
+          <input
+            type="range"
+            min={0}
+            max={input.max}
+            step={0.01}
+            value={volts[input.pin] ?? input.initial}
+            disabled={phase.kind !== "running"}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setVolts({ ...volts, [input.pin]: v });
+              emulator.setInput(input.pin, v);
+            }}
+          />
+        </label>
+      ))}
+      <PinReadout pins={pins} />
+      {phase.kind === "running" && (
+        <details className={styles.peripherals}>
+          <summary>{t("peripherals.title")}</summary>
+          <ul>
+            {Object.entries(phase.peripherals).map(([name, support]) => (
+              <li key={name} data-support={support}>
+                <span className={styles.mono}>{name}</span> {t(`peripherals.${support}`)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

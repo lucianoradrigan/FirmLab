@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string"
+    },
+    "core": {
+      "type": "string"
+    },
+    "maxClockMHz": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "memory": {
+      "type": "object",
+      "properties": {
+        "flashKB": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ramKB": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ramKB"
+      ],
+      "additionalProperties": false
+    },
+    "package": {
+      "type": "string"
+    },
+    "pins": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "caution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "functions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "functionsComplete": {
+      "type": "boolean"
+    },
+    "peripherals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instance": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instance",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "emulator": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "additionalProperties": false
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license": {
+            "type": "string"
+          },
+          "refDocs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "license"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "toolchains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "vendor",
+    "family",
+    "core",
+    "maxClockMHz",
+    "memory",
+    "package",
+    "pins",
+    "functionsComplete",
+    "peripherals",
+    "documents",
+    "toolchains"
+  ],
+  "additionalProperties": false
+}

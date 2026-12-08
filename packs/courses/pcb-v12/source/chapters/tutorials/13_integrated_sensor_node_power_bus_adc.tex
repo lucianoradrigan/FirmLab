@@ -1,0 +1,59 @@
+% V9 final cross-chapter project connecting serial, analog and battery modules.
+\section{Integrated laboratory challenge: battery-powered sensor node with ADC and serial gateway}\label{sec:tut-v9-integrated-node}
+\chapterlevel{\leveladvanced}
+\subsection*{1. Mini-tutorial objective}
+Produce a single, reviewable KiCad design in which power, analog measurement and off-board communications share the same electrical/mechanical constraints. Rather than treating the charger, LDO, I$^2$C, ADC and RS-485 as independent drawings, students must show \emph{the entire current path, return geometry, noise boundaries, connector limits and test strategy}. Completion means a checked CAD design and a defensible bring-up plan; it does not imply tested hardware unless experimental results are supplied.
+\KiCadPrereq{Read Sections~\ref{sec:tut-battery-charger-ldo}, \ref{sec:tut-serial-distance} and \ref{sec:tut-adc-noise-lab}. Select the real MCU/ADC, battery, sensor, bus transceiver and manufacturable PCB stackup. For an always-on during charging system, use a power-path design rather than the minimal MCP73831-only charging branch.}
+\subsection*{2. System partition and requirements worksheet}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,node distance=4mm and 5mm]
+\tikzset{blk/.style={draw=HBblue!70,fill=HBlightblue,rounded corners=1mm,minimum width=22mm,minimum height=11mm,align=center,font=\scriptsize\bfseries}}
+\node[blk] (p) {USB/Battery\\Power sheet};
+\node[blk,right=of p] (m) {MCU\\Digital sheet};
+\node[blk,right=of m] (r) {RS-485\\Cable sheet};
+\node[blk,below=9mm of m] (a) {Sensor + ADC\\Analog sheet};
+\draw[->,thick,HBnavy] (p)--node[above,font=\tiny]{3V3}(m);
+\draw[->,thick,HBnavy] (m)--node[above,font=\tiny]{UART}(r);
+\draw[->,thick,HBnavy] (a)--node[right,font=\tiny]{analog codes}(m);
+\draw[->,thick,HBnavy] (p.east) -| ($(m.south)!0.5!(a.north)$);
+\end{tikzpicture}
+\caption{Four-sheet architecture for a traceable student PCB. The regulator, ADC reference and transceiver return all share actual copper paths requiring review.}\label{fig:v9-integrated-system}
+\end{figure}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X X}
+\toprule
+Requirement & Design parameter to choose & Validation artifact \\
+\midrule
+Battery operation & $V_{BAT}$ window, peak/average load, runtime target & Dropout/power conversion worksheet \\
+Charging mode & Charge voltage/current, USB budget, power-path policy & Exact charger suffix and topology \\
+Local sensors & SDA/SCL capacitance and pull-ups & $R_{p,\min}$/$R_{p,\max}$ calculation \\
+Remote gateway & Cable length, baud, transceiver, termination & Link and error test matrix \\
+ADC accuracy & Signal bandwidth, acquisition, reference and noise & RC/timing calculation and raw measurement plan \\
+Fabrication & Stackup, drills, component courtyards, BOM & DRC, Gerbers and release revision \\
+\bottomrule
+\end{tabularx}
+\caption{System-level review: each rule must have both a design input and a way to check it.}\label{tab:v9-integrated-review}
+\end{table}
+\subsection*{3. Step-by-step in KiCad}
+\begin{enumerate}
+\item Start a project \texttt{SensorNode\_Integrated\_V9}. In the \textbf{Schematic Editor}, create hierarchical sheets \texttt{POWER}, \texttt{MCU}, \texttt{ANALOG} and \texttt{COMMS}. Use clearly named hierarchical pins rather than hidden power-net assumptions; review all symbols and footprints by their \emph{exact} manufacturer references.
+\item In \texttt{POWER}, select either (a) the \emph{load-off-while-charging} MCP73831 baseline or (b) an actual power-path manager supporting simultaneous operation. For the intended 3.3-V output, show where TLV75533P regulation ceases or select a compatible buck-boost. Put battery safety, short-circuit protection and cell-voltage monitoring into the design requirements.
+\item In \texttt{ANALOG}, draw the sensor, its filter/buffer, ADC input and reference. Put the ADC sample-and-hold acquisition check into a visible text field. In \texttt{COMMS}, use RS-485 for the chosen cable length if local UART levels or direct I$^2$C cannot be justified. Populate termination only at actual bus ends.
+\item Run \textbf{Inspect $\rightarrow$ Electrical Rules Checker}. Correct pin-driving, NC and power-source errors. Assign footprints from controlled libraries; use \texttt{F8} to update PCB.
+\item In \textbf{File $\rightarrow$ Board Setup}, document physical stackup and minimum rules; create route classes \texttt{POWER}, \texttt{ANALOG}, \texttt{I2C} and \texttt{RS485}. Treat net-class settings as geometric checks, \emph{not} a guarantee of noise immunity, current capacity or impedance compliance.
+\item Place external connectors and protection first, then charger/regulator with bypass capacitors, then MCU, ADC/sensor and RS-485 driver. Keep the switching/high-current paths compact, route ADC above a continuous reference copper area, and prevent the battery/charger current from crossing the measurement reference return.
+\item Route with \texttt{X}, fill zones with \texttt{B}, run \textbf{Inspect $\rightarrow$ Design Rules Checker}, then compare the board with its schematic and mechanical constraints. Review the copper-zone fill around each test point; verify that power and ground are not inferred merely from matching colors.
+\item Generate the documented manufacturing release (Gerbers, drill files, BOM, placement files if assembly is planned, and a design revision) using the corresponding workflow in Chapter 10. Conduct a separate electrical design review focusing on \emph{real-world} failures: connector swapped, cell reversed, brownout, noisy ADC and incomplete differential termination.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_integrated_hierarchy}{Final schematic hierarchy}{POWER/MCU/ANALOG/COMMS sheets, labelled ports, no implicit power path and ERC result.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_integrated\_hierarchy.png}. Show the actual project hierarchy and named electrical boundaries.}\label{fig:v9-integrated-hierarchy}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_integrated_layout}{Integrated PCB review view}{Visible charger/battery, regulator, ADC, serial transceiver, connectors, ground region and final DRC status.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_integrated\_layout.png}. Annotate physical functional zones and three critical return-current paths.}\label{fig:v9-integrated-layout}
+\end{figure}
+\subsection*{4. Evidence required at evaluation}
+Submit a project archive containing \texttt{.kicad\_pro}, \texttt{.kicad\_sch}, \texttt{.kicad\_pcb}, project-local libraries, a locked component list and reference datasheets or links. Add a three-page engineering note: (i) power/autonomy/charging constraints, (ii) interfaces and ADC timing/noise, and (iii) placement/routing/DRC/bring-up. Submit raw measurements only after a real board exists and the test was actually executed; otherwise provide the proposed measurement procedure explicitly identified as such.
+\begin{commonmistake}A perfect ERC/DRC report does not demonstrate that a TLV755 remains regulated throughout discharge, that a cable can sustain the chosen serial bitrate, or that the ADC meets its noise budget. These are physical acceptance tests with explicit operating conditions.\end{commonmistake}
+\KiCadEvidence{One consistent KiCad project revision, clear functional zoning, all calculations, original manufacturer datasheets, passing ERC/DRC, a fabrication package and a validation plan with assumptions and tolerances.}

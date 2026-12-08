@@ -1,0 +1,21 @@
+{
+  "tutorial": "guided-kicad-mini-tutorial-enforce-a-real-rule-and-test-that-drc",
+  "label": "9.12",
+  "scenes": [
+    { "state": "01-clean", "view": "copper", "seconds": 6,
+      "en": "A rule DRC really checks, shown on the course's reference shield. Its net class sets a 0.2 mm clearance; the tutorial adds a custom track-width rule the same way.",
+      "es": "Una regla que el DRC realmente comprueba, mostrada sobre el escudo de referencia del curso. Su clase de red fija una separación de 0,2 mm; el tutorial agrega del mismo modo una regla de ancho de pista." },
+    { "state": "01-clean", "view": "drc", "seconds": 5,
+      "en": "Inspect → Design Rules Checker, with zones refilled: the routed board is clean.",
+      "es": "Inspeccionar → Comprobador de reglas de diseño, con las zonas rellenadas: la placa ruteada está limpia." },
+    { "state": "02-too-close", "view": "copper", "seconds": 6,
+      "en": "On a throwaway copy, break the rule on purpose: one SCL segment jogs 0.1 mm from SDA. The highlight marks the change.",
+      "es": "En una copia descartable, rompe la regla a propósito: un tramo de SCL se desvía a 0,1 mm de SDA. El resaltado marca el cambio." },
+    { "state": "02-too-close", "view": "drc", "seconds": 6,
+      "en": "Run DRC again: KiCad reports the clearance violations, one per segment of the jog, with the rule's value and the actual one. This is the evidence the test needs.",
+      "es": "Vuelve a correr el DRC: KiCad informa las violaciones de separación, una por tramo del desvío, con el valor de la regla y el real. Esta es la evidencia que la prueba necesita." },
+    { "state": "01-clean", "view": "drc", "seconds": 5,
+      "en": "Repair the segment or go back to the untouched copy, rerun DRC and save the clean report with the rule set.",
+      "es": "Repara el tramo o vuelve a la copia intacta, corre de nuevo el DRC y guarda el informe limpio junto con las reglas." }
+  ]
+}

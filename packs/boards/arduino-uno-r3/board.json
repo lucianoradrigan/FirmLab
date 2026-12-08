@@ -1,0 +1,225 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board-kit.schema.json",
+  "kit": 1,
+  "id": "arduino-uno-r3",
+  "name": "Arduino Uno R3",
+  "vendor": "Arduino",
+  "revision": "R3",
+  "type": "devboard",
+  "mcu": "atmega328p",
+  "description": "The classic 5 V development board: an ATmega328P at 16 MHz in a DIP-28 socket, an ATmega16U2 as its USB-serial bridge, the LED L on D13 and the shield headers.",
+  "dimensions": {
+    "width": 68.58,
+    "height": 53.34
+  },
+  "license": "CC-BY-4.0",
+  "authors": [
+    "Embedded IA course"
+  ],
+  "headers": [
+    {
+      "id": "POWER",
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "side": "bottom",
+      "position": {
+        "x": 27.94,
+        "y": 50.8
+      }
+    },
+    {
+      "id": "ANALOG",
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "side": "bottom",
+      "position": {
+        "x": 50.8,
+        "y": 50.8
+      }
+    },
+    {
+      "id": "DIGITAL8",
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "side": "top",
+      "position": {
+        "x": 21.336,
+        "y": 2.54
+      }
+    },
+    {
+      "id": "DIGITAL0",
+      "rows": 1,
+      "pitch_mm": 2.54,
+      "side": "top",
+      "position": {
+        "x": 48.26,
+        "y": 2.54
+      }
+    },
+    {
+      "id": "ICSP",
+      "rows": 2,
+      "pitch_mm": 2.54,
+      "side": "right",
+      "position": {
+        "x": 63.5,
+        "y": 25.4
+      }
+    }
+  ],
+  "onboard": [
+    {
+      "kind": "led",
+      "label": "L",
+      "pin": "PB5",
+      "active": "high",
+      "color": "yellow"
+    },
+    {
+      "kind": "console",
+      "peripheral": "USART0",
+      "tx": "PD1",
+      "rx": "PD0",
+      "via": "usb-uart"
+    },
+    {
+      "kind": "crystal",
+      "frequency_hz": 16000000,
+      "pins": [
+        "PB6",
+        "PB7"
+      ]
+    }
+  ],
+  "images": {
+    "top": {
+      "file": "images/top.svg",
+      "license": "CC-BY-4.0"
+    }
+  },
+  "model": {
+    "file": "models/board.glb",
+    "license": "CC-BY-4.0",
+    "frame": "board"
+  },
+  "anchors": [
+    {
+      "part": "usb-b",
+      "label": "usb-b",
+      "at": [
+        -32.515,
+        10.9,
+        -11.27
+      ]
+    },
+    {
+      "part": "dc-jack",
+      "label": "dc-jack",
+      "at": [
+        -29.09,
+        10.9,
+        18.23
+      ]
+    },
+    {
+      "part": "atmega328p",
+      "label": "atmega328p",
+      "at": [
+        13.11,
+        6.4,
+        11.03
+      ]
+    },
+    {
+      "part": "atmega16u2",
+      "label": "atmega16u2",
+      "at": [
+        -12.59,
+        0.9,
+        -13.37
+      ]
+    },
+    {
+      "part": "led-l",
+      "label": "led-l",
+      "at": [
+        -7.29,
+        0.6,
+        -18.67
+      ]
+    },
+    {
+      "part": "reset-button",
+      "label": "reset-button",
+      "at": [
+        -28.09,
+        3.2,
+        -21.67
+      ]
+    },
+    {
+      "part": "shield-headers",
+      "label": "shield-headers",
+      "at": [
+        22.86,
+        8.5,
+        -24.13
+      ]
+    },
+    {
+      "part": "power-header",
+      "label": "power-header",
+      "at": [
+        2.54,
+        8.5,
+        24.13
+      ]
+    },
+    {
+      "part": "icsp",
+      "label": "icsp",
+      "at": [
+        30.48,
+        8.5,
+        1.27
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title": "Arduino Uno Rev3 — product page, schematic and drawings",
+      "kind": "manual",
+      "url": "https://docs.arduino.cc/hardware/uno-rev3/",
+      "license": "© Arduino. Design files CC BY-SA 4.0 on the product page. Link only.",
+      "redistributable": false
+    },
+    {
+      "title": "ATmega328P Datasheet (DS40002061)",
+      "kind": "datasheet",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+      "license": "© Microchip Technology. Link only.",
+      "redistributable": false
+    }
+  ],
+  "toolchains": [
+    {
+      "kind": "pio-arduino",
+      "board": "uno"
+    }
+  ],
+  "emulator": {
+    "engine": "avr8js",
+    "console": "USART0",
+    "peripherals": {
+      "gpio": "ok",
+      "usart0": "ok",
+      "timer-pwm": "ok",
+      "adc": "ok",
+      "twi": "missing",
+      "spi": "missing",
+      "eeprom": "missing",
+      "watchdog": "missing"
+    }
+  }
+}

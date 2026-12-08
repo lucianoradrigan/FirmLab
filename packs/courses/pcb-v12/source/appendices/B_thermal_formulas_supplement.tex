@@ -1,0 +1,21 @@
+% Formula supplement: the existing quick reference table is unchanged.
+\section{Thermal screening formulas}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.26\textwidth} p{0.35\textwidth} X}
+\toprule
+Purpose & Relationship & Important limitation \\
+\midrule
+Converter losses & $P_{\mathrm{loss}}=P_{\mathrm{out}}(1/\eta-1)$ & Total heat, not its distribution among parts. \\
+Allowable resistance & $R_{\theta,\mathrm{allowed}}=(T_{\mathrm{limit}}-T_{A,\max})/P$ & Defines required effective performance, not guaranteed board performance. \\
+Conduction path & $R_\theta=L/(kA)$ & Uniform material and 1-D steady-state flow. \\
+Copper strip & $R_{\theta}=L/(k_{\mathrm{Cu}}wt)$ & Longitudinal copper path only; other paths act in parallel. \\
+Plated via & $R_{\theta,\mathrm{via}}\approx L/(k_{\mathrm{Cu}}\pi Dt_p)$ & Barrel-only approximation, not full via-array or junction resistance. \\
+Ideal via array & $R_{\theta,\mathrm{array}}\approx R_{\theta,\mathrm{via}}/N$ & Common endpoints, identical idealized barrels. \\
+Junction estimate & $T_J\approx T_{\mathrm{top}}+\Psi_{JT}P$ & Only with appropriate manufacturer $\Psi_{JT}$ and measurement conditions. \\
+Copper at temperature & $R(T)\approx R(T_0)[1+\alpha(T-T_0)]$ & Approximate linear model near its reference; copper $\alpha\approx0.0039$/K near room temperature. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\input{appendices/B_thermal_extended_formulas}
+\smallsource{Equations are standard first-order engineering relationships, included here as a compact reference to the thermal engineering supplement (Section~\ref{sec:thermal-budget}); source selection informed by \emph{Thermal Design Rules for Power Electronics PCBs}.}

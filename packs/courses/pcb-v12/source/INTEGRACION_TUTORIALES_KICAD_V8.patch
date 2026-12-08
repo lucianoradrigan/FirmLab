@@ -1,0 +1,120 @@
+--- a/chapters/02_first_pcb_kicad.tex
++++ b/chapters/02_first_pcb_kicad.tex
+@@ -146,3 +146,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/02_reproducible_labs}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/02_hierarchical_schematic}
+--- a/chapters/03_datasheets_footprints.tex
++++ b/chapters/03_datasheets_footprints.tex
+@@ -67,3 +67,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/03_footprint_audit_worked}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/03_custom_libraries_footprints}
+--- a/chapters/04_anatomy_manufacturing.tex
++++ b/chapters/04_anatomy_manufacturing.tex
+@@ -82,3 +82,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/04_manufacturing_stackup_detail}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/04_stackup_construction}
+--- a/chapters/06_routing_return.tex
++++ b/chapters/06_routing_return.tex
+@@ -60,3 +60,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/06_reference_plane_transitions}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/06_ground_power_zones}
+--- a/chapters/07_power_thermal.tex
++++ b/chapters/07_power_thermal.tex
+@@ -45,3 +45,6 @@
+ 
+ % Incremental extension: unchanged original content above.
+ 
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/07_thermal_via_assembly}
+--- a/chapters/08_interfaces_emc.tex
++++ b/chapters/08_interfaces_emc.tex
+@@ -50,3 +50,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/08_interface_calculations}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/08_i2c_protection_placement}
+--- a/chapters/09_kicad_rules.tex
++++ b/chapters/09_kicad_rules.tex
+@@ -158,3 +158,6 @@
+ \end{table}
+ 
+ The educational objective is that every non-default setting can be traced to a real requirement. Later projects can add controlled impedance, differential pairs, larger current classes, and time-domain tuning without changing this basic reasoning process.
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/09_drc_rules_walkthrough}
+--- a/chapters/10_verification_outputs.tex
++++ b/chapters/10_verification_outputs.tex
+@@ -191,3 +191,6 @@
+ % Incremental extension: unchanged original content above.
+ \input{chapters/10_release_matrix_worked}
+ \input{chapters/10_thermal_release_supplement}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/10_gerber_release}
+--- a/chapters/12_buck_case.tex
++++ b/chapters/12_buck_case.tex
+@@ -44,3 +44,6 @@
+ % Incremental extension: unchanged original content above.
+ \input{chapters/12_buck_electrical_design_worked}
+ \input{chapters/12_thermal_buck_supplement}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/12_buck_placement_route}
+--- a/chapters/13_capstone.tex
++++ b/chapters/13_capstone.tex
+@@ -117,3 +117,6 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/13_analog_precision_method}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/13_analog_adc_routing}
+--- a/chapters/14_highspeed_rf.tex
++++ b/chapters/14_highspeed_rf.tex
+@@ -438,3 +438,9 @@
+ 
+ % Quantitative teaching expansion (v7).
+ \input{chapters/14_quantitative_design_and_sparameters}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/14_usb_diffpair}
++
++% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
++\input{chapters/tutorials/14_rf_50ohm_launch}
+--- a/main.tex
++++ b/main.tex
+@@ -8,6 +8,7 @@
+ }
+ 
+ \begin{document}
++\input{chapters/tutorials/_tutorial_format}
+ \input{chapters/00_frontmatter}
+ \tableofcontents
+ \clearpage
+@@ -37,6 +38,7 @@
+ \input{appendices/E_references}
+ \input{appendices/F_review_questions}
+ \input{appendices/G_release_records}
++\input{appendices/H_kicad_capture_protocol}
+ 
+ \clearpage
+ \chapter*{Guided Lab A: ESP32-S3 Sensor Node in KiCad 10}

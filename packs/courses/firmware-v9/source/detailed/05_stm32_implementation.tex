@@ -1,0 +1,43 @@
+\clearpage
+\section{Extended STM32 implementation: configuration, HAL1 and debugging}
+\subsection{Choose the supported modern toolchain}
+Use NUCLEO-G474RE with the STM32CubeG4 HAL1 package. ST's GitHub release notes identify v1.6.3 dated 8 May 2026; if the graphical package manager offers an earlier version, record it explicitly or obtain the matching tagged package from ST's repository with its submodules. CubeMX2/HAL2 is a separate workflow for supported devices, not a mandatory replacement for a G4 project. Keep the classic CubeMX configuration file and generate either the Eclipse-based STM32CubeIDE project or a supported CMake project for the official STM32CubeIDE for VS Code extension. Record all installed tool versions.
+\begin{enumerate}
+\item Install standalone STM32CubeMX, the G4 firmware package and the chosen IDE. Install ST-LINK support and verify target connectivity with STM32CubeProgrammer if needed.
+\item Create a new project in CubeMX Board Selector for NUCLEO-G474RE. Read the board manual and actual schematic to confirm solder bridges, LEDs, VCP and transceiver hardware. Choose the required peripheral set rather than enabling conflicting default pins.
+\item Under SYS select Serial Wire debug; keep the SWD pins reserved. Review RCC and Clock Configuration. Record the actual FDCAN kernel clock, APB and timer clocks. Resolve invalid clocks and pin conflicts.
+\item In Project Manager enter the project location and toolchain, then generate code. For Eclipse open/import the generated CubeIDE project. For VS Code use the supported CMake generation and the official extension's project import and build workflow. Use the same configuration and generated sources for both routes.
+\item Save the .ioc file, generated code, application modules, linker script, package version and build configuration. Keep handwritten code in USER CODE regions or separate files and ensure regeneration does not erase it. Do not manually edit the generated clock settings without updating the configuration.
+\item Build before connecting additional circuits. Start a debug session using ST-LINK SWD, halt at main, and inspect SystemCoreClock and the peripheral register view. Verify the board LED example before proceeding.
+\end{enumerate}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=13mm,minimum width=40mm}]
+\node[b] (a) {Standalone CubeMX\\ .ioc / G4 HAL1};\node[b,below left=12mm and 7mm of a] (b) {CubeIDE 2.x\\ Eclipse project};\node[b,below right=12mm and 7mm of a] (c) {VS Code\\ CMake project};\node[b,fill=lightgreen,below=32mm of a] (d) {Build / flash / debug\\ ST-LINK SWD};\draw[->] (a)--(b);\draw[->] (a)--(c);\draw[->] (b)--(d);\draw[->] (c)--(d);
+\end{tikzpicture}
+\caption{Modern G4 workflow (conceptual, not a software screenshot).}
+\end{figure}
+\subsection{Configure FDCAN1 and transmit data to the Pi}
+Use the supplied app\_can module in \texttt{lab\_projects/08\_stm32\_g4\_can/}. It requires a CubeMX-generated project; do not compile it alone. This exercise uses classical CAN so the S3 and Pi can use the same receiver. Test the ESP32 and STM32 transmitters separately: both use ID 0x123 for the exercise. Assign unique producer IDs and update the receiver schema before operating both transmitters on the same bus. Select a valid FDCAN1 TX/RX pin pair and external transceiver if the board revision does not provide one. Verify any onboard transceiver mode and solder bridge configuration before wiring.
+\begin{table}[H]\centering\small\begin{tabularx}{\linewidth}{p{.31\linewidth}XX}\toprule CubeMX setting & Example selection & Reason\\\midrule Frame format & Classical CAN & ESP32-S3 interoperability\\Mode & Normal & Actual bus with active peer\\Kernel clock & 40 MHz example only & Read the actual clock tree\\Nominal prescaler / seg1 / seg2 & 4 / 15 / 4 & 500 kbit/s at 40 MHz\\Nominal SJW & 2 & Must fit timing limits\\TX queue/FIFO & Enable generated TX resources & Required by enqueue API\\Acceptance & Reject incoming application frames & Transmit-only exercise\\\bottomrule\end{tabularx}\caption{Illustrative FDCAN configuration. Adapt to actual clock and package; never copy bit timing without verification.}\end{table}
+At 40 MHz the nominal bit rate is $40\,\mathrm{MHz}/[4(1+15+4)]=500$ kbit/s, with 80\% sample point. If the actual kernel clock differs, recalculate prescaler and segments. Connect two active nodes and end terminations. Do not test an isolated transmitter in normal mode and interpret missing ACK as a software bug.
+\lstinputlisting[language=C,caption={Application module using CubeG4 HAL1 FDCAN.}]{lab_projects/08_stm32_g4_can/app_can.c}
+Copy the source into Core/Src and header into Core/Inc, or add the module explicitly to CMake. Add the header to the generated USER CODE includes and call the following after the generated initialization (USER CODE BEGIN 2).
+\begin{lstlisting}[language=C]
+if (app_can_start() != HAL_OK) Error_Handler();
+\end{lstlisting}
+In the generated main loop's protected section, add the transmit call and count failures. Define the counter in the USER CODE private variables section, and include the module header. For a first test use a constant code; subsequently use a calibrated ADC reading acquired with the preceding ADC lab. Never allow an unbounded retry loop to prevent safety-critical work.
+\begin{lstlisting}[language=C]
+/* Private variables section: uint32_t tx_errors = 0; */
+if (app_can_send(513) != HAL_OK) ++tx_errors;
+HAL_Delay(200);  // demonstration only, not a control deadline
+\end{lstlisting}
+The Pi should observe ID 0x123 and bytes 01 02. Enqueue success is not a wire-level acknowledgment: inspect the protocol status, error counters and actual frames. For a receive path, configure a standard ID filter to FIFO0, enable notifications or poll FIFO and consume messages in foreground context. For CAN FD configure a separate compatible network with both nominal and data timing and compatible transceivers. Do not transmit FD frames into a classical-only S3 network.
+\subsection{ADC/DMA, advanced timers and real-time diagnostics}
+Use the CubeMX ADC regular group with a hardware timer trigger and DMA circular mode. Confirm the sample time meets the analog front-end settling requirement. For a 1 kHz acquisition rate, configure a timer update TRGO from the measured timer clock. Enable DMA and the associated interrupt, generate code, then calibrate the ADC, start DMA and finally start the trigger timer. Use the correct peripheral and memory transfer widths for the ADC configuration. Half/full callbacks should signal a task or update a bounded event counter; never print a long message or perform blocking CAN in the DMA ISR. A two-half buffer has only one half-period of safe processing time before reuse, so measure execution time and count overrun rather than assuming sufficient margin.
+\begin{enumerate}
+\item With a calibrated low-voltage source, verify the ADC input pin and reference. Measure static code, gain and offset before using a periodic waveform.
+\item Configure a second timer for low-voltage PWM; calculate frequency and duty from the actual clock. Verify with a high-impedance scope probe. For complementary PWM use TIM1 break/dead-time configuration and a separate unloaded test; never connect a real power stage without a reviewed safety design.
+\item Use ST-LINK breakpoints only on a safe bench setup; stopping the CPU does not necessarily stop DMA, timers or power outputs. Check variable values and register configuration before start. For timing, prefer a GPIO marker and external logic analyzer instead of single-stepping.
+\item Compare a release and debug build. Record actual sampling intervals, ADC noise and queue drops. Use CMSIS-DSP for block processing and compare its numerical output with a Python reference.
+\end{enumerate}
+Primary references: \url{https://www.st.com/en/development-tools/stm32cubeide.html}, \url{https://www.st.com/content/st_com/en/stm32cubemx.html}, \url{https://github.com/STMicroelectronics/STM32CubeG4/blob/master/Release_Notes.html}. Source examples require actual CubeMX configuration and target validation; the generated .ioc, HAL and binaries are not bundled for these new ST modules.

@@ -1,0 +1,53 @@
+\chapter{Power, Decoupling, Current, and Thermal Design}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Size current paths as complete paths, place decoupling by loop inductance, identify high-$di/dt$ switching loops, reduce switching-node coupling, and plan thermal paths before fabrication.
+\end{learningoutcomes}
+
+\section{A trace can be connected and still be wrong}
+A high-current path must be sized for voltage drop, temperature rise, connectors, vias, and narrow necks - not just for whether DRC reports continuity.
+\begin{whybox}
+A simple resistance estimate is useful for intuition:
+\[
+R=\rho\frac{L}{wt}, \qquad P=I^2R.
+\]
+For a 60 mm long, 0.30 mm wide, 35 $\mu$m copper trace carrying 2.5 A, the idealized resistance is roughly $0.098\ \Omega$, producing about $0.61$ W of copper loss. The actual temperature rise depends on the complete board construction and environment.
+\end{whybox}
+
+\handbookfigure[0.58\textwidth]{assets/fig7_trace_width.jpg}{Trace width is an electrical decision; current, copper thickness, temperature rise, voltage drop, impedance, and manufacturing constraints all matter.}
+
+\section{Size the complete current path}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 6mm,>=Latex]
+\tikzset{p/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=29mm,minimum height=12mm,align=center,font=\small\bfseries}}
+\node[p] (a) {Connector};\node[p,right=of a](b){Trace / plane};\node[p,right=of b](c){Via array};\node[p,right=of c](d){Switch / load};
+\draw[->,thick,HBnavy](a)--(b)--(c)--(d);
+\node[below=8mm of $(b)!0.5!(c)$,align=center,font=\small]{The weakest neck, via, pin, connector, or terminal\\can dominate the path.};
+\end{tikzpicture}
+\end{center}
+
+\section{Decoupling: local energy with a short connection}
+Multiple capacitor values can be useful, but ``100 nF + 1 $\mu$F + 10 $\mu$F'' is not a universal recipe. Real capacitors have ESR, ESL, self-resonance, package dependence, and DC-bias behavior. Use the IC vendor's recommendations as the starting point and measure critical rails.
+
+\section{Switching regulators: find the hot loop}
+The input switching loop carries fast current edges. Keep the input capacitor, switching devices, and their return path compact. Control the switch-node copper area because it experiences high $dv/dt$ and can couple electric fields into nearby sensitive circuitry.
+
+\section{Thermal paths are part of placement}
+Copper spreads heat, thermal vias move heat between layers, and exposed pads often depend on the recommended land pattern for both electrical and thermal performance. Open vias in soldered thermal pads may wick solder unless the assembly process intentionally manages them.
+\begin{labtask}
+For Project 2, annotate a regulator schematic with: input hot loop, switch node, output current path, feedback sense path, and heat-flow path. Do not start PCB placement until these five paths are explicit.
+\end{labtask}
+\input{chapters/07_trace_sizing_workflow}
+\input{chapters/07_thermal_engineering_supplement}
+\begin{takeaway}
+Power integrity is a current-loop problem. For every rail, point to the source, the load, the decoupling path, and the return path. If that loop is ambiguous on the layout, the power design is not finished.
+\end{takeaway}
+
+% Incremental extension: unchanged original content above.
+
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/07_thermal_via_assembly}
+
+% V9: comprehensive rechargeable-battery and LDO KiCad laboratory (incremental).
+\input{chapters/tutorials/07_rechargeable_battery_mcp73831_tlv755}

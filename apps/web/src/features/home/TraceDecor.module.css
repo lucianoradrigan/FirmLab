@@ -1,0 +1,20 @@
+.decor {
+  position: absolute;
+  inset: 0 calc(var(--gutter) * -1) auto;
+  width: calc(100% + var(--gutter) * 2);
+  height: 760px;
+  z-index: -1;
+  pointer-events: none;
+  fill: none;
+  stroke: color-mix(in oklab, var(--copper) 35%, var(--line));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  /* The traces frame the hero and fade out before the rows of text under it. */
+  mask-image: linear-gradient(to bottom, var(--ink) 0 62%, transparent 82%);
+}
+.decor circle {
+  fill: var(--bg);
+  stroke-width: 2.5;
+}

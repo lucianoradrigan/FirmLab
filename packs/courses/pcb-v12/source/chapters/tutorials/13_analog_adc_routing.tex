@@ -1,0 +1,23 @@
+\section{Guided KiCad mini-tutorial: ADC filter, reference return, and noise-aware placement}\label{sec:tut-adc-analog}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Place and route a low-frequency analog sensor-to-ADC path so students can distinguish the \emph{schematic} transfer function from the board's parasitic pickup and reference-ground errors. Deliver a compact RC filter, protected input where required, local ADC reference decoupling and a documented return path.
+\KiCadPrereq{Pick a real ADC/MCU input with specified input sampling capacitance, acquisition time and input-current constraints. A 1\,k$\Omega$ / 10\,nF RC network is only a starting numerical example, not a generally safe ADC driver for every device.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In the schematic, label the analog sensor output \texttt{SENSOR\_A}, the filtered node \texttt{ADC\_IN}, the precision reference supply \texttt{VREF}, and the corresponding signal ground. Add $R=1\,$k$\Omega$ and $C=10\,$nF as an example shunt low-pass filter.
+\item Calculate $f_c=1/(2\pi RC)\approx15.9\,$kHz and $\tau=RC=10\,\mu$s. Explain that $f_c$ is not the ADC input bandwidth by itself: the sample-and-hold capacitor and acquisition time may require a lower driving impedance or an input buffer.
+\item Inspect datasheet values for maximum source resistance, acquisition cycles and reference decoupling. Record whether the RC network meets settling constraints, and revise it if necessary before layout.
+\item Run ERC and synchronize PCB with \texttt{F8}. In the PCB Editor place the sensor/connector, filter capacitor and ADC input close to each other, with the capacitor return tied into the intended low-impedance ground reference.
+\item Place decoupling on \texttt{VREF} according to datasheet pins and route it away from the power switch node, clocks or motor-current path. Use a contiguous ground plane; do not reflexively cut the plane to create separate analog/digital islands.
+\item Route \texttt{SENSOR\_A} and \texttt{ADC\_IN} with \texttt{X}; minimize loop area, avoid unnecessary layer transitions, and keep the high-impedance node short. Add connector/ESD protection only with appropriate leakage and capacitance characteristics.
+\item Run DRC and inspect the routed reference return. When hardware exists, measure the reference potential and input waveform with safe probe grounding, and compare ADC code variability under quiet and noisy operating conditions.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{adc_filter_layout}{Analog input filter placement around the ADC}{Show series R, shunt C, short ADC\_IN, VREF decoupling, and GND return.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/adc\_filter\_layout.png}. Annotate the analogue input path and the return of each decoupling/filter capacitor.}\label{fig:tut-adc-layout}
+\end{figure}
+\subsection*{3. Quantitative physical consequence}
+For a 12-bit ADC with $V_{REF}=3.3\,$V, one LSB is roughly $3.3/4096=0.806\,$mV. A ground-bounce error of $8\,$mV is therefore about \emph{ten} LSBs, before amplifier, converter and quantization errors are considered. This illustrates why routing and return geometry are part of the measurement budget. The simple estimate assumes a unipolar full-scale mapping and does not replace the ADC's specified INL/DNL/noise/error budget.
+\begin{commonmistake}Long routes to a high-impedance ADC pin, a capacitor whose ground return detours through a noisy load path, separating ground planes without a return strategy, or trusting the RC $f_c$ while ignoring ADC acquisition time and source impedance.\end{commonmistake}
+\KiCadEvidence{Calculation of $f_c$ and $\tau$, datasheet settling check, annotated placement capture and full DRC report; optional measured ADC noise histograms must identify real measurement conditions.}

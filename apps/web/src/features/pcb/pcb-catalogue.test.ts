@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import bmi270 from "../../../../../packs/components/bmi270/component.json";
+import en from "@/locales/en/pcb.json";
+import es from "@/locales/es/pcb.json";
+import { EXPLAINED } from "@/domain/pcb/report";
+import { CALCULATORS } from "./calculators";
+import { REFERENCE_PROJECTS } from "./reference";
+
+// The keys the PCB pages build from data (see i18n.ts): every one must exist in both catalogues.
+const has = (catalogue: unknown, key: string) =>
+  key.split(".").reduce<unknown>((node, k) => (node && typeof node === "object" ? (node as Record<string, unknown>)[k] : undefined), catalogue) !==
+  undefined;
+
+const KEYS = [
+  ...CALCULATORS.flatMap((c) => {
+    const result = c.compute(Object.fromEntries(c.fields.map((f) => [f.id, f.value])));
+    return [
+      `calc.${c.id}.title`,
+      `calc.${c.id}.intro`,
+      ...c.fields.map((f) => `calc.${c.id}.fields.${f.id}`),
+      ...result.rows.map((r) => `calc.${c.id}.results.${r.id}`),
+      ...(result.ok === undefined ? [] : [`calc.${c.id}.ok`, `calc.${c.id}.fail`]),
+    ];
+  }),
+  ...Object.keys(EXPLAINED).map((type) => `violations.${type}`),
+  ...bmi270.datasheet.find.map((f) => `parts.datasheet.what.${f.what}`),
+  ...["calculators", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`]),
+  ...["schematic", "top", "bottom"].map((v) => `reference.alt.${v}`),
+  ...["home.title", "kind.tutorial", "calc.title", "reference.title", "check.title", "parts.title"],
+  ...REFERENCE_PROJECTS.flatMap((p) => [`reference.projects.${p}.name`, `check.sample.${p}`]),
+  ...["failed", "not_zip", "too_large", "too_many_files", "unsafe_path", "no_project", "several_projects", "timeout", "kicad_failed"].map(
+    (r) => `check.errors.${r}`,
+  ),
+];
+
+describe("PCB catalogues", () => {
+  it.each([["en", en], ["es", es]] as const)("%s has every key built from data", (_, catalogue) => {
+    expect(KEYS.filter((k) => !has(catalogue, k))).toEqual([]);
+  });
+});

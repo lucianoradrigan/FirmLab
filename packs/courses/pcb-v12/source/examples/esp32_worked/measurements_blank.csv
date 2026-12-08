@@ -1,0 +1,8 @@
+board_revision,firmware_revision,test,condition,target,measured,unit,evidence_file,status,notes
+,,rail_voltage,boot and radio,3.3V +/-5%,,V,,pending,
+,,usb_enumeration,both orientations,success,,,,pending,
+,,imu_init,SPI,success,,,,pending,
+,,env_init,I2C,0x76,,,,pending,
+,,i2c_rise_time,actual bus mode,applicable timing limit,,ns,,pending,
+,,input_current,radio activity,within source contract,,mA,,pending,
+,,temperature,steady load,review applicable limits,,degC,,pending,

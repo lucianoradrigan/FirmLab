@@ -1,0 +1,46 @@
+/* A band at the top of the labs and the datasheet: the section in one sentence, the board picker. */
+.bar {
+  /* Above the section's own content, so the board menu opens over it. */
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.what {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  flex: 1 1 320px;
+  max-inline-size: 75ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.what > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--accent);
+}
+.what b {
+  color: var(--ink);
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.label {
+  font: 600 12px var(--font-mono);
+  color: var(--meta);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

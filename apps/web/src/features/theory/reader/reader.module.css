@@ -1,0 +1,347 @@
+/* #/theory/:book/:chapter — the reader: chapters at the inline start, the book beside them. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 290px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.main {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+/* Sidebar: sticky on wide screens, a drawer on narrow ones. */
+.side {
+  display: none;
+}
+@media (min-width: 900px) {
+  .side {
+    display: block;
+    position: sticky;
+    inset-block-start: 12px;
+    max-block-size: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .contentsButton {
+    display: none !important;
+  }
+}
+.drawer {
+  inset-block: 0;
+  inset-inline: 0 auto;
+  margin: 0;
+  inline-size: min(340px, 92vw);
+  max-block-size: none;
+  block-size: 100dvh;
+  padding: 12px 14px 20px;
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.drawer::backdrop {
+  background: color-mix(in srgb, var(--pcb) 55%, transparent);
+}
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 8px;
+}
+.drawerTitle {
+  margin: 0;
+  font-weight: 700;
+}
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sidebar {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.books {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.books a {
+  display: grid;
+  place-items: center;
+  min-block-size: 40px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+.books a[aria-current="page"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--muted);
+}
+.search input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.search input:focus {
+  outline: none;
+}
+.search:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.results ol,
+.tree ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.results a,
+.tree a {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 6px;
+  border-radius: var(--radius-s);
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.35;
+}
+.results a:hover,
+.tree a:hover {
+  background: var(--bg);
+}
+.tree a[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+.tree a[aria-current="true"]:dir(rtl) {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+.tree details {
+  border-block-end: 1px solid var(--line);
+}
+.tree summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 4px;
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tree details ol {
+  padding-block-end: 8px;
+}
+.count {
+  flex: none;
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+.tick {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 14px;
+  color: var(--ok);
+}
+.number {
+  flex: none;
+  margin-inline-end: 4px;
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+.small {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.labs:empty {
+  display: none;
+}
+
+/* The bar above the book: contents (narrow), title, Book/Web toggle. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.contentsButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 13px var(--font-mono);
+  cursor: pointer;
+}
+.bookTitle {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Book view */
+.book {
+  display: grid;
+  gap: 8px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  font-size: 14px;
+}
+.pageForm,
+.zoom,
+.find {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pageInput {
+  inline-size: 4.5ch;
+  min-block-size: 36px;
+  text-align: center;
+}
+.pageInput,
+.find input {
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.find {
+  flex: 1 1 220px;
+}
+.find input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding-inline: 8px;
+}
+.zoom button,
+.find button,
+.switch {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 13px var(--font-mono);
+  cursor: pointer;
+}
+.zoom button:disabled,
+.find button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.matches {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.stage {
+  position: relative;
+  block-size: calc(100dvh - 190px);
+  min-block-size: 420px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--pcb-edge);
+  overflow: hidden;
+}
+/* PDF.js measures this box: it must be absolutely positioned and scroll by itself. */
+.pdfContainer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+.pdfContainer:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 20px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  text-align: center;
+}
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 559px) {
+  .stage {
+    block-size: calc(100dvh - 230px);
+  }
+}

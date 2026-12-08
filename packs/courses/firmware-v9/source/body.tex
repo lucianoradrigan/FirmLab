@@ -1,0 +1,1892 @@
+\section{Introduction to ESP-IDF}\label{introduction-to-esp-idf}
+
+ESP-IDF (Espressif IoT Development Framework) is
+Espressif\textquotesingle s official development framework for the ESP32
+family. It includes the compiler toolchain, CMake/Ninja build system,
+FreeRTOS integration, peripheral drivers, networking stacks, security
+libraries, flashing tools, logging, debugging support, and a large
+collection of reference examples.
+
+For students, the most important idea is that ESP-IDF is not just a
+library. It is a complete embedded-software environment. A typical
+workflow moves from source code to project configuration, compilation,
+binary generation, flashing, and finally runtime monitoring on the
+target board.
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image2.jpg}
+
+\emph{Figure 1. Typical ESP-IDF development workflow.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Course recommendation:} Use one fixed stable ESP-IDF version for
+the whole class. This reduces differences between computers and keeps
+screenshots, APIs, examples, and troubleshooting steps consistent.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\section{ESP32-S3 Hardware Overview and
+Specifications}\label{esp32-s3-hardware-overview-and-specifications}
+
+The ESP32-S3 is a low-power system-on-chip designed for connected
+embedded systems. It combines two high-performance Xtensa LX7 CPU cores,
+Wi-Fi, Bluetooth Low Energy, extensive GPIO routing, analog peripherals,
+USB, hardware security, and multiple serial interfaces.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Feature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ESP32-S3 summary
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CPU & Dual-core 32-bit Xtensa LX7, up to 240 MHz \\
+Wireless & 2.4 GHz Wi-Fi (IEEE 802.11 b/g/n) and Bluetooth 5 LE \\
+Internal memory & 384 KB ROM, 512 KB SRAM, 16 KB RTC SRAM \\
+GPIO & 45 physical GPIOs at chip level; board exposure depends on
+module/dev board \\
+ADC & Two 12-bit SAR ADCs, up to 20 channels \\
+UART & 3 UART controllers \\
+I2C & 2 I2C controllers \\
+SPI & General-purpose SPI plus SPI used for flash/PSRAM \\
+PWM & LEDC (up to 8 channels) and MCPWM \\
+USB & Full-speed USB OTG and USB Serial/JTAG \\
+Other peripherals & I2S, SD/MMC, TWAI (CAN), RMT, pulse counter, timers,
+touch, temperature sensor \\
+Security & Secure boot, flash encryption, AES/SHA/RSA/HMAC
+accelerators \\
+\end{longtable}
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image3.jpg}
+
+\emph{Figure 2. Main ESP32-S3 peripherals exposed through ESP-IDF.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Voltage level:} ESP32-S3 GPIOs are 3.3 V logic. Do not assume 5
+V tolerance when connecting external modules.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\input{hardware/04_esp32_hardware.tex}
+\section{Installing ESP-IDF on Windows, macOS, and
+Linux}\label{installing-esp-idf-on-windows-macos-and-linux}
+
+A correct ESP-IDF installation must provide the framework source code,
+target toolchain, Python environment, build tools, flashing utilities,
+and an activated terminal where idf.py works. The installation procedure
+differs slightly by operating system, but the final development workflow
+is the same.
+
+\subsection{Common prerequisites}\label{common-prerequisites}
+
+\begin{itemize}
+\item
+  ESP32-S3 development board
+\item
+  USB data cable suitable for the board
+\item
+  Internet access
+\item
+  Administrator privileges when required
+\item
+  Visual Studio Code if the graphical workflow will be used
+\end{itemize}
+
+\subsection{Windows installation}\label{windows-installation}
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image4.jpg}
+
+\emph{Figure 3. Recommended ESP-IDF installation flow on Windows.}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Download the current ESP-IDF Installation Manager from Espressif.
+\item
+  Run the installer and select the stable ESP-IDF version used by the
+  course.
+\item
+  Allow the installer to set up Python, Git, CMake, Ninja, OpenOCD, and
+  the Xtensa/RISC-V toolchains.
+\item
+  Open the ESP-IDF PowerShell/terminal installed by Espressif.
+\item
+  Connect the ESP32-S3 and identify the COM port in Device Manager.
+\item
+  Verify the environment with idf.py -\/-version.
+\end{enumerate}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+idf.py -\/-version\\
+idf.py -\/-help\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Common Windows issue:} If the board powers on but no COM port
+appears, first check the USB cable and then the USB-to-UART or
+native-USB driver used by the board.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{macOS installation}\label{macos-installation}
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image5.jpg}
+
+\emph{Figure 4. ESP-IDF installation flow on macOS.}
+
+A practical manual workflow on macOS uses the Xcode command-line tools,
+the ESP-IDF repository, the install script, and export.sh. Homebrew is
+optional but convenient for package management.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+xcode-select -\/-install\\
+mkdir -p \textasciitilde/esp\\
+cd \textasciitilde/esp\\
+git clone -\/-recursive -\/-branch v5.5.6 https://github.com/espressif/esp-idf.git\\
+cd esp-idf\\
+./install.sh esp32,esp32s3\\
+. ./export.sh\\
+idf.py -\/-version\\
+ls /dev/cu.*\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Shell environment:} The command . ./export.sh modifies the
+current shell session. If the environment is not loaded, idf.py and the
+toolchain may not be found.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{Linux installation}\label{linux-installation}
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image6.jpg}
+
+\emph{Figure 5. ESP-IDF installation flow on Linux.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+sudo apt update\\
+sudo apt install git wget flex bison gperf python3 python3-pip
+python3-venv \textbackslash{}\\
+cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0\\
+mkdir -p \textasciitilde/esp\\
+cd \textasciitilde/esp\\
+git clone -\/-recursive -\/-branch v5.5.6 https://github.com/espressif/esp-idf.git\\
+cd esp-idf\\
+./install.sh esp32,esp32s3\\
+. ./export.sh\\
+idf.py -\/-version\\
+ls /dev/ttyUSB* /dev/ttyACM* 2\textgreater/dev/null\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Serial permissions:} On Ubuntu/Debian, a common solution for
+serial-port permission errors is sudo usermod -aG dialout \$USER
+followed by logging out and back in.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\section{Visual Studio Code and the ESP-IDF
+Extension}\label{visual-studio-code-and-the-esp-idf-extension}
+
+The official Espressif IDF extension provides an integrated workflow for
+configuring the framework, choosing a target, selecting a serial port,
+building, flashing, monitoring, and debugging. Students should still
+learn the equivalent idf.py commands because they make the development
+process reproducible and easier to troubleshoot.
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image7.jpg}
+
+\emph{Figure 6. Visual Studio Code with the official Espressif IDF
+extension.}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{6}
+\item
+  Install Visual Studio Code.
+\item
+  Install the official ``Espressif IDF'' extension from the Extensions
+  view.
+\item
+  Select an existing ESP-IDF installation or let the extension configure
+  one.
+\item
+  Select target esp32s3.
+\item
+  Select the correct serial port.
+\item
+  Use Build, Flash, Monitor, menuconfig, and debugging commands from the
+  extension.
+\end{enumerate}
+
+
+
+\subsection{Ubuntu: Recommended Classroom Setup for Reliable VS Code Detection}\label{ubuntu-vscode-reliable-setup}
+
+For current ESP-IDF releases, especially ESP-IDF v6.x, the most reliable classroom
+workflow on Ubuntu is to use the \textbf{ESP-IDF Installation Manager (EIM)} and
+let the VS Code extension discover the installation through EIM metadata. Espressif
+uses \texttt{eim\_idf.json} as the discovery database for installations created by
+EIM.
+
+\begin{warningbox}{Recommended VS Code package on Ubuntu}
+For laboratory computers, this guide recommends the official Microsoft
+\texttt{.deb} package of Visual Studio Code rather than the Snap package. Snap is
+an official VS Code distribution method, and recent versions of the Espressif
+extension include Snap-related fixes, but recent Ubuntu reports have still shown
+EIM GUI launch and setup-selection problems under Snap. The native \texttt{.deb}
+package avoids an additional sandbox layer and is therefore the preferred course
+configuration. This is a course reliability recommendation, not a statement that
+Snap can never work.
+\end{warningbox}
+
+\subsubsection{Step A: Check how VS Code is installed}
+
+Run:
+
+\begin{lstlisting}[language=bash]
+command -v code
+readlink -f "$(command -v code)"
+snap list code 2>/dev/null || true
+\end{lstlisting}
+
+If \texttt{code} resolves to \texttt{/snap/bin/code}, the Snap package is being
+used. For the controlled laboratory setup, install the official Debian package
+from Microsoft instead. The standard Ubuntu installation form is:
+
+\begin{lstlisting}[language=bash]
+sudo apt install ./code_*.deb
+\end{lstlisting}
+
+The official Microsoft package can also configure its APT repository so future
+updates arrive through \texttt{apt}.
+
+\subsubsection{Step B: Install EIM from Espressif's APT repository}
+
+On Ubuntu, installing EIM through Espressif's APT repository is a clean way to
+make the installer available system-wide while keeping each student's ESP-IDF
+installation in the user's home directory.
+
+\begin{lstlisting}[language=bash]
+sudo apt update
+sudo apt install -y curl
+
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://dl.espressif.com/dl/eim/eim.gpg \
+  -o /etc/apt/keyrings/eim.gpg
+sudo chmod 0644 /etc/apt/keyrings/eim.gpg
+
+sudo curl -fsSL https://dl.espressif.com/dl/eim/eim.sources \
+  -o /etc/apt/sources.list.d/espressif.sources
+
+sudo apt update
+sudo apt install -y eim
+\end{lstlisting}
+
+Do \textbf{not} run the ESP-IDF installation itself with \texttt{sudo}. Run EIM
+as the normal student account:
+
+\begin{lstlisting}[language=bash]
+eim --version
+eim wizard
+\end{lstlisting}
+
+The wizard checks prerequisites, asks for the ESP-IDF version and target features,
+and creates the required toolchain and Python environment.
+
+\subsubsection{Step C: Verify the installation before opening VS Code}
+
+After EIM finishes, verify that the metadata file exists:
+
+\begin{lstlisting}[language=bash]
+test -f "$HOME/.espressif/tools/eim_idf.json" \
+  && echo "EIM metadata: OK" \
+  || echo "EIM metadata: MISSING"
+
+ls -l "$HOME/.espressif/tools/eim_idf.json"
+find "$HOME/.espressif" -maxdepth 4 -type d -name esp-idf -print
+\end{lstlisting}
+
+Then activate the installed ESP-IDF environment using the activation script
+created by EIM, or open an EIM-activated terminal, and confirm:
+
+\begin{lstlisting}[language=bash]
+idf.py --version
+python --version
+\end{lstlisting}
+
+If \texttt{idf.py --version} does not work here, fix the ESP-IDF installation
+before attempting to configure the VS Code extension.
+
+\subsubsection{Step D: Configure the extension in VS Code}
+
+Install the official \textbf{Espressif IDF} extension, then open
+\textbf{Preferences: Open User Settings (JSON)}. On Ubuntu, the safest explicit
+metadata setting is:
+
+\begin{lstlisting}
+"idf.eimIdfJsonPath": "${env:HOME}/.espressif/tools/eim_idf.json"
+\end{lstlisting}
+
+Do not use a raw \texttt{\string~} or \texttt{\$HOME} in extension path settings.
+The extension documentation states that those forms are not expanded; use an
+absolute path or the VS Code form \texttt{\$\{env:HOME\}}.
+
+Next:
+
+\begin{enumerate}
+  \item Press \texttt{Ctrl+Shift+P}.
+  \item Run \textbf{ESP-IDF: Select Current ESP-IDF Version}.
+  \item Select the EIM-installed ESP-IDF version.
+  \item Run \textbf{Developer: Reload Window}.
+  \item Run \textbf{ESP-IDF: Doctor Command}.
+  \item Run \textbf{ESP-IDF: Open ESP-IDF Terminal} and verify
+        \texttt{idf.py --version} in that integrated terminal.
+\end{enumerate}
+
+At this point the extension should be using the same ESP-IDF setup that EIM
+registered for the user.
+
+\subsubsection{Step E: Ubuntu workaround if the installation is visible to EIM but not selected by VS Code}
+
+A recent issue in the official Espressif extension repository documented an
+Ubuntu 24.04 case where EIM had installed ESP-IDF correctly and
+\texttt{eim\_idf.json} was valid, but the extension did not persist the selected
+setup correctly. The working workaround was to set \texttt{idf.currentSetup} to
+the \textbf{actual ESP-IDF directory path}, not to the installation identifier.
+
+First inspect the EIM metadata file and identify the installed ESP-IDF path:
+
+\begin{lstlisting}[language=bash]
+cat "$HOME/.espressif/tools/eim_idf.json"
+\end{lstlisting}
+
+Then, in VS Code settings, use the real path shown by EIM, for example:
+
+\begin{lstlisting}
+"idf.eimIdfJsonPath": "${env:HOME}/.espressif/tools/eim_idf.json",
+"idf.currentSetup": "/home/student/.espressif/v6.x.x/esp-idf"
+\end{lstlisting}
+
+Replace the example with the actual path on the computer. After saving the
+settings, run \textbf{Developer: Reload Window} and then
+\textbf{ESP-IDF: Doctor Command} again.
+
+\begin{infobox}{Why this Ubuntu procedure is more robust}
+It removes several common sources of ambiguity at once: ESP-IDF is installed by
+EIM, the extension reads the default EIM database, VS Code is not isolated by a
+Snap sandbox, the selected setup is checked with Doctor, and the integrated
+ESP-IDF terminal is used as the final verification point.
+\end{infobox}
+
+\subsubsection{Step F: Serial and debug permissions on Ubuntu}
+
+For normal USB serial flashing, add the student account to \texttt{dialout} if
+required:
+
+\begin{lstlisting}[language=bash]
+sudo usermod -aG dialout "$USER"
+\end{lstlisting}
+
+Log out and back in after changing group membership. For JTAG/OpenOCD debugging,
+Linux may also require OpenOCD udev rules. This is a debugging requirement and is
+separate from basic \texttt{build}, \texttt{flash}, and \texttt{monitor} use.
+
+\subsubsection{Classroom acceptance test}
+
+Before considering the Ubuntu workstation ready for class, verify all five items:
+
+\begin{enumerate}
+  \item \texttt{idf.py --version} works in a normal EIM-activated terminal.
+  \item \texttt{ESP-IDF: Select Current ESP-IDF Version} shows the installed setup.
+  \item \texttt{ESP-IDF: Doctor Command} reports valid IDF, tools, and Python paths.
+  \item \texttt{ESP-IDF: Open ESP-IDF Terminal} also runs \texttt{idf.py --version}.
+  \item A \texttt{hello\_world} project can be built, flashed, and monitored from VS Code.
+\end{enumerate}
+
+Only after these checks pass should the machine be treated as correctly configured
+for the course.
+
+\subsection{Troubleshooting: VS Code Cannot Detect an Existing ESP-IDF Installation}\label{vscode-cannot-detect-esp-idf}
+
+A common installation problem is that ESP-IDF works from a terminal, but the
+Espressif IDF extension in Visual Studio Code reports that no ESP-IDF setup is
+available. This usually means that the framework itself is installed correctly,
+but the extension cannot locate the ESP-IDF setup metadata or the Python/tools
+environment associated with that installation.
+
+\begin{infobox}{Recommended diagnostic order}
+Do not reinstall everything immediately. First verify the command-line
+installation, then ask the extension to select the installed setup, then check
+the EIM metadata file, and only use manual path configuration as a fallback.
+\end{infobox}
+
+\subsubsection{Step 1: Verify ESP-IDF outside Visual Studio Code}
+
+Open an ESP-IDF-enabled terminal and run:
+
+\begin{lstlisting}[language=bash]
+idf.py --version
+python --version
+\end{lstlisting}
+
+If \texttt{idf.py --version} fails, the problem is not Visual Studio Code yet:
+the ESP-IDF environment has not been activated correctly. On Linux/macOS, for a
+manual installation, activate it with:
+
+\begin{lstlisting}[language=bash]
+cd ~/esp/esp-idf
+. ./export.sh
+idf.py --version
+\end{lstlisting}
+
+For an EIM installation, use the activation script created by the Installation
+Manager. The exact script name depends on the installed ESP-IDF version.
+
+\subsubsection{Step 2: Ask the extension to select the installed version}
+
+In Visual Studio Code:
+
+\begin{enumerate}
+  \item Press \texttt{F1} or \texttt{Ctrl+Shift+P} to open the Command Palette.
+  \item Run \textbf{ESP-IDF: Select Current ESP-IDF Version}.
+  \item Select the ESP-IDF installation that should be used by the current workspace.
+  \item Run \textbf{ESP-IDF: Doctor Command} and inspect the report.
+\end{enumerate}
+
+The selected installation is stored by the extension as the current ESP-IDF
+setup for the workspace. The Doctor command is especially useful because it
+reports missing paths, Python environments, tools, and configuration problems.
+
+\subsubsection{Step 3: If the list is empty, check the EIM metadata file}
+
+Recent versions of the extension automatically discover ESP-IDF installations
+created with the ESP-IDF Installation Manager (EIM) by reading
+\texttt{eim\_idf.json}. The default locations are:
+
+\begin{center}
+\begin{tabularx}{0.94\linewidth}{>{\bfseries}l X}
+\toprule
+Operating system & Default EIM metadata path \\
+\midrule
+Windows & \texttt{C:\textbackslash Espressif\textbackslash tools\textbackslash eim\_idf.json} \\
+Linux & \texttt{\$HOME/.espressif/tools/eim\_idf.json} \\
+macOS & \texttt{\$HOME/.espressif/tools/eim\_idf.json} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Check that the file exists. If it is stored elsewhere, open Visual Studio Code
+Settings and set:
+
+\begin{lstlisting}
+"idf.eimIdfJsonPath": "/absolute/path/to/eim_idf.json"
+\end{lstlisting}
+
+Then restart Visual Studio Code and run \textbf{ESP-IDF: Select Current ESP-IDF
+Version} again.
+
+\subsubsection{Step 4: Manual configuration when EIM detection still fails}
+
+If ESP-IDF was installed manually, or if EIM discovery is not working, the
+extension can be pointed to the installation explicitly. First obtain the
+required environment variables from a working ESP-IDF terminal:
+
+\begin{lstlisting}[language=bash]
+# Linux/macOS manual installation
+source /home/user/esp-idf/export.sh
+python /home/user/esp-idf/tools/idf_tools.py export --format key-value
+\end{lstlisting}
+
+Typical values are:
+
+\begin{itemize}
+  \item \texttt{IDF\_PATH}: location of the ESP-IDF source tree.
+  \item \texttt{IDF\_TOOLS\_PATH}: directory containing Espressif tools.
+  \item \texttt{IDF\_PYTHON\_ENV\_PATH}: Python virtual environment used by ESP-IDF.
+\end{itemize}
+
+Open \textbf{Preferences: Open Settings (JSON)} and add, using the real paths
+from your computer:
+
+\begin{lstlisting}
+"idf.customExtraVars": {
+    "IDF_PATH": "/home/user/esp-idf",
+    "IDF_TOOLS_PATH": "/home/user/.espressif",
+    "IDF_PYTHON_ENV_PATH":
+        "/home/user/.espressif/python_env/idf6.x_py3.x_env"
+}
+\end{lstlisting}
+
+On Windows, use absolute Windows paths, for example:
+
+\begin{lstlisting}
+"idf.customExtraVars": {
+    "IDF_PATH": "C:\\Espressif\\frameworks\\esp-idf-v6.1",
+    "IDF_TOOLS_PATH": "C:\\Espressif"
+}
+\end{lstlisting}
+
+\begin{warningbox}{Do not mix two configuration methods}
+If custom ESP-IDF environment variables are configured manually in the VS Code
+settings, they can override a setup selected with \textbf{ESP-IDF: Select
+Current ESP-IDF Version}. If switching back to EIM-based detection, remove the
+manual \texttt{IDF\_PATH}, \texttt{IDF\_TOOLS\_PATH}, and
+\texttt{IDF\_PYTHON\_ENV\_PATH} values first.
+\end{warningbox}
+
+\subsubsection{Step 5: Check User Settings versus Workspace Settings}
+
+VS Code settings can exist at User, Workspace, or Workspace Folder scope. A
+stale project-specific \path{.vscode/settings.json} can therefore override a
+correct global configuration. If detection behaves differently between
+projects, inspect:
+
+\begin{itemize}
+  \item \path{<project>/.vscode/settings.json}
+  \item the current \texttt{.code-workspace} file, if one is used
+  \item the global VS Code \texttt{settings.json}
+\end{itemize}
+
+Also avoid using raw \texttt{\textasciitilde}, \texttt{\$HOME}, or
+\texttt{\%VARNAME\%} inside ESP-IDF extension path settings. Use an absolute
+path, or the VS Code form \texttt{\$\{env:HOME\}} when supported.
+
+\subsubsection{Step 6: WSL, SSH, containers, and remote VS Code}
+
+When VS Code is connected to WSL, SSH, a Dev Container, or another remote
+environment, the ESP-IDF extension runs in that remote environment. Therefore,
+ESP-IDF must be installed or visible there, not only on the host operating
+system. Install/enable the extension in the remote side and verify
+\texttt{idf.py --version} from the integrated terminal of that same remote
+session.
+
+\subsubsection{Quick recovery checklist}
+
+\begin{enumerate}
+  \item Confirm \texttt{idf.py --version} works in an ESP-IDF terminal.
+  \item Run \textbf{ESP-IDF: Select Current ESP-IDF Version}.
+  \item Run \textbf{ESP-IDF: Doctor Command}.
+  \item Confirm that \texttt{eim\_idf.json} exists in the expected location.
+  \item Set \texttt{idf.eimIdfJsonPath} if the metadata file is stored elsewhere.
+  \item Check for stale values in User/Workspace \texttt{settings.json}.
+  \item Use \texttt{idf.customExtraVars} only as a manual fallback.
+  \item Restart VS Code after changing setup paths.
+\end{enumerate}
+
+\begin{infobox}{Official references}
+The current ESP-IDF VS Code extension documentation describes EIM discovery,
+\texttt{idf.eimIdfJsonPath}, \texttt{ESP-IDF: Select Current ESP-IDF Version},
+and the Doctor command. See
+\url{https://github.com/espressif/vscode-esp-idf-extension/blob/master/docs_espressif/en/installation.rst}
+and
+\url{https://github.com/espressif/vscode-esp-idf-extension/blob/master/docs_espressif/en/settings.rst}.
+\end{infobox}
+
+\section{ESP-IDF Project Structure and Development
+Workflow}\label{esp-idf-project-structure-and-development-workflow}
+
+ESP-IDF projects are component-based and use CMake. A minimal project
+contains a top-level CMakeLists.txt file, a main component, source code,
+and a generated sdkconfig file.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+my\_project/\\
+├── CMakeLists.txt\\
+├── sdkconfig\\
+├── sdkconfig.defaults \# optional\\
+├── partitions.csv \# optional\\
+├── main/\\
+│ ├── CMakeLists.txt\\
+│ └── main.c\\
+└── components/ \# optional reusable components\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\# Top-level CMakeLists.txt\\
+cmake\_minimum\_required(VERSION 3.16)\\
+include(\$ENV\{IDF\_PATH\}/tools/cmake/project.cmake)\\
+project(my\_project)\\
+\strut \\
+\# main/CMakeLists.txt\\
+idf\_component\_register(SRCS "main.c" INCLUDE\_DIRS ".")\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+ESP-IDF starts the user application through app\_main(). The framework
+already runs on FreeRTOS, so app\_main() executes in a task context and
+can create additional tasks, queues, timers, event groups, or
+synchronization objects.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "esp\_log.h"\\
+\strut \\
+static const char *TAG = "APP";\\
+\strut \\
+void app\_main(void)\\
+\{\\
+ESP\_LOGI(TAG, "Application started");\\
+\}\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Command
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Purpose
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+idf.py set-target esp32s3 & Select the ESP32-S3 build target \\
+idf.py menuconfig & Open the project configuration menu \\
+idf.py build & Configure and compile the application \\
+idf.py -p PORT flash & Write the firmware to the board \\
+idf.py -p PORT monitor & Open the serial monitor \\
+idf.py -p PORT flash monitor & Flash and immediately open the monitor \\
+idf.py fullclean & Remove generated build files \\
+idf.py size & Inspect binary memory usage \\
+\end{longtable}
+
+\section{GPIO, Pin Assignment, Remapping, and
+Conflicts}\label{gpio-pin-assignment-remapping-and-conflicts}
+
+The ESP32-S3 has a very flexible pin-routing architecture. Through the
+GPIO matrix and IO MUX, many internal peripheral signals can be routed
+to different physical GPIOs. This means that protocols such as I2C,
+UART, and general-purpose SPI are usually not limited to one fixed pin
+set. However, some pins have special roles and should be selected
+carefully.
+
+\subsection{What is a GPIO?}
+
+A \textbf{GPIO (General-Purpose Input/Output)} is a programmable digital pin that software can configure to read or drive logic levels. A GPIO can be used as a simple digital input or output, or it can be connected internally to a peripheral such as UART, I2C, SPI, LEDC/PWM, RMT, or a timer capture function through the ESP32-S3 GPIO matrix.
+
+A useful mental model is that the \textbf{physical pin} is only the electrical connection to the outside world, while the \textbf{GPIO matrix} is the internal routing network that connects that pin to a selected peripheral signal. This is why many ESP32-S3 peripheral signals can be moved to different GPIO numbers without changing the communication protocol itself.
+
+\begin{table}[H]
+\centering
+\caption{Common GPIO configurations in ESP-IDF.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} X X}
+\toprule
+Mode & Meaning & Typical use \\
+\midrule
+Input & Reads a digital logic level from the external circuit. & Buttons, digital sensors, interrupt inputs. \\
+Output & Drives the pin HIGH or LOW. & LEDs, enables, chip-select lines. \\
+Input/output & Allows reading and driving the same pin when the protocol requires it. & Bidirectional buses and open-drain interfaces. \\
+Pull-up & Weak internal resistor biases the pin toward logic HIGH. & Buttons, open-drain signals in simple experiments. \\
+Pull-down & Weak internal resistor biases the pin toward logic LOW. & Inputs that must not float when disconnected. \\
+Interrupt input & Generates an event on rising, falling, or level conditions. & Buttons, alarms, encoders, pulse signals. \\
+Peripheral signal & Routes an internal hardware peripheral to the selected GPIO. & UART TX/RX, I2C SDA/SCL, SPI signals, PWM. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}{Floating inputs}
+An unconnected digital input can randomly read HIGH or LOW because it is electrically floating. Use an internal or external pull-up/pull-down resistor when the external circuit does not actively define the input level.
+\end{infobox}
+
+\includegraphics[width=6.75in,height=3.94771in]{figures/image8.jpg}
+
+\emph{Figure 7. Practical GPIO selection rules for ESP32-S3.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pin group
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning / restriction
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GPIO0, GPIO3, GPIO45, GPIO46 & Strapping pins; external circuitry can
+affect boot behavior \\
+GPIO19, GPIO20 & Used by USB-JTAG by default; remapping can disable USB
+debugging/serial \\
+GPIO26-GPIO32 & Usually associated with SPI0/1 flash/PSRAM and not
+recommended as general-purpose GPIO \\
+GPIO33-GPIO37 & May also be occupied when octal flash/PSRAM is used \\
+GPIO1-GPIO20 & Many are ADC-capable, but exact ADC channel mapping must
+be checked \\
+Other exposed GPIOs & Often available for peripheral remapping,
+depending on the development board \\
+\end{longtable}
+
+\subsection{Example classroom pin
+plan}\label{example-classroom-pin-plan}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Function
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Example pins
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Reason
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+I2C & SDA=GPIO8, SCL=GPIO9 & Simple and easy to document \\
+Alternative I2C & SDA=GPIO4, SCL=GPIO5 & Useful for teaching
+remapping \\
+Application UART & TX=GPIO17, RX=GPIO18 & Keeps an external module
+separate from the console \\
+GP-SPI & CS=10, MOSI=11, SCK=12, MISO=13 & Compact group for
+microSD/display labs \\
+ADC & GPIO1-GPIO18 as available & Many are analog-capable; verify
+channel mapping \\
+\end{longtable}
+
+\subsection{Changing I2C pins}\label{changing-i2c-pins}
+
+\includegraphics[width=6.75in,height=4.50586in]{figures/image9.jpg}
+
+\emph{Figure 8. The same I2C sensor can be moved to another GPIO pair by
+changing wiring and configuration.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+// Option A: I2C on GPIO8/GPIO9\\
+i2c\_master\_bus\_config\_t bus\_cfg = \{\\
+.i2c\_port = I2C\_NUM\_0,\\
+.sda\_io\_num = GPIO\_NUM\_8,\\
+.scl\_io\_num = GPIO\_NUM\_9,\\
+.clk\_source = I2C\_CLK\_SRC\_DEFAULT,\\
+.glitch\_ignore\_cnt = 7,\\
+.flags.enable\_internal\_pullup = true,\\
+\};\\
+\strut \\
+// Option B: remap the same bus to GPIO4/GPIO5\\
+bus\_cfg.sda\_io\_num = GPIO\_NUM\_4;\\
+bus\_cfg.scl\_io\_num = GPIO\_NUM\_5;\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Important:} Changing the software pin numbers is not enough. The
+physical wires must also be moved to the same GPIOs.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{Typical conflicts to
+recognize}\label{typical-conflicts-to-recognize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Conflict
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Symptom
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recommendation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Boot/strapping & Board boots incorrectly or enters download mode
+unexpectedly & Avoid strapping pins in beginner labs \\
+USB-JTAG & USB serial/debugging disappears & Keep GPIO19/GPIO20 free if
+USB-JTAG is required \\
+Flash/PSRAM & Instability or failure to boot & Treat
+flash/PSRAM-connected GPIOs as reserved \\
+I2C address conflict & Two devices respond at the same address & Change
+address pin/configuration or use another bus \\
+SPI chip-select conflict & Two SPI devices respond simultaneously &
+Assign a unique CS pin to every device \\
+UART console conflict & External device corrupts or receives console
+traffic & Use a separate application UART \\
+\end{longtable}
+
+\section{Serial Communication Interfaces: UART, I2C, and
+SPI}\label{serial-communication-interfaces-uart-i2c-and-spi}
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image10.jpg}
+
+\emph{Figure 9. Conceptual comparison of UART, I2C, and SPI.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Interface
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Clocking
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Typical signals
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Topology
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Typical use
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+UART & Asynchronous & TX, RX, GND & Point-to-point & Console, GPS,
+modem, MCU-to-MCU \\
+I2C & Synchronous & SDA, SCL, GND & Addressed multi-device bus &
+Sensors, RTC, EEPROM, IMU \\
+SPI & Synchronous & MOSI, MISO, SCK, CS, GND & Controller with one or
+more devices & Displays, flash, microSD, fast sensors \\
+\end{longtable}
+
+\subsection{UART}\label{uart}
+
+UART is an asynchronous serial interface. Both endpoints must agree on
+baud rate, data bits, parity, and stop bits. There is no shared clock.
+UART is frequently used for console output, GNSS/GPS receivers, cellular
+modules, and communication between microcontrollers.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "driver/uart.h"\\
+\#define UART\_PORT UART\_NUM\_1\\
+\#define UART\_TX GPIO\_NUM\_17\\
+\#define UART\_RX GPIO\_NUM\_18\\
+\strut \\
+void init\_uart(void)\\
+\{\\
+uart\_config\_t cfg = \{\\
+.baud\_rate = 115200,\\
+.data\_bits = UART\_DATA\_8\_BITS,\\
+.parity = UART\_PARITY\_DISABLE,\\
+.stop\_bits = UART\_STOP\_BITS\_1,\\
+.flow\_ctrl = UART\_HW\_FLOWCTRL\_DISABLE,\\
+.source\_clk = UART\_SCLK\_DEFAULT,\\
+\};\\
+ESP\_ERROR\_CHECK(uart\_driver\_install(UART\_PORT, 2048, 0, 0, NULL,
+0));\\
+ESP\_ERROR\_CHECK(uart\_param\_config(UART\_PORT, \&cfg));\\
+ESP\_ERROR\_CHECK(uart\_set\_pin(UART\_PORT, UART\_TX, UART\_RX,\\
+UART\_PIN\_NO\_CHANGE, UART\_PIN\_NO\_CHANGE));\\
+\}\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{I2C}\label{i2c}
+
+I2C is a synchronous, half-duplex, addressed bus using two bidirectional
+open-drain signals: SDA for data and SCL for clock. Pull-up resistors
+are required. ESP32-S3 provides two I2C controllers and supports
+standard and fast mode up to 400 kHz.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "driver/i2c\_master.h"\\
+\strut \\
+i2c\_master\_bus\_config\_t bus\_cfg = \{\\
+.i2c\_port = I2C\_NUM\_0,\\
+.sda\_io\_num = GPIO\_NUM\_8,\\
+.scl\_io\_num = GPIO\_NUM\_9,\\
+.clk\_source = I2C\_CLK\_SRC\_DEFAULT,\\
+.glitch\_ignore\_cnt = 7,\\
+.flags.enable\_internal\_pullup = true,\\
+\};\\
+\strut \\
+i2c\_master\_bus\_handle\_t bus;\\
+ESP\_ERROR\_CHECK(i2c\_new\_master\_bus(\&bus\_cfg, \&bus));\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Pull-ups:} Internal pull-ups are useful for simple tests, but
+external pull-ups are normally preferred for robust I2C buses. Common
+values are around 2 kΩ to 10 kΩ depending on bus capacitance and speed.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{SPI}\label{spi}
+
+SPI is a synchronous, high-speed interface. A typical bus uses SCK,
+MOSI, MISO, and one chip-select line per device. Multiple peripherals
+can share SCK/MOSI/MISO as long as each device has its own CS signal and
+the devices are electrically compatible.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "driver/spi\_master.h"\\
+\strut \\
+spi\_bus\_config\_t buscfg = \{\\
+.mosi\_io\_num = GPIO\_NUM\_11,\\
+.miso\_io\_num = GPIO\_NUM\_13,\\
+.sclk\_io\_num = GPIO\_NUM\_12,\\
+.quadwp\_io\_num = -1,\\
+.quadhd\_io\_num = -1,\\
+\};\\
+ESP\_ERROR\_CHECK(spi\_bus\_initialize(SPI2\_HOST, \&buscfg,
+SPI\_DMA\_CH\_AUTO));\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\section{ADC Fundamentals and
+Example}\label{adc-fundamentals-and-example}
+
+An ADC converts an analog voltage into a digital value. The ESP32-S3
+includes two 12-bit SAR ADCs. In embedded sensor systems, students
+should understand resolution, sampling, attenuation/input range,
+quantization, noise, and calibration.
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image11.jpg}
+
+\emph{Figure 10. ADC signal chain from sensor voltage to application
+data.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Concept
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definition
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Resolution & Number of digital levels. A 12-bit result has 4096 nominal
+codes (0-4095). \\
+Attenuation & ADC front-end setting that changes the usable
+input-voltage range. \\
+Sampling rate & Number of samples acquired per second. \\
+Quantization & Mapping of a continuous analog value to a discrete
+digital code. \\
+Calibration & Correction used to estimate voltage more accurately from
+raw ADC readings. \\
+Aliasing & Distortion caused by sampling a signal too slowly for its
+bandwidth. \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "esp\_adc/adc\_oneshot.h"\\
+\strut \\
+adc\_oneshot\_unit\_handle\_t adc\_handle;\\
+adc\_oneshot\_unit\_init\_cfg\_t init\_cfg = \{\\
+.unit\_id = ADC\_UNIT\_1,\\
+\};\\
+ESP\_ERROR\_CHECK(adc\_oneshot\_new\_unit(\&init\_cfg,
+\&adc\_handle));\\
+\strut \\
+adc\_oneshot\_chan\_cfg\_t chan\_cfg = \{\\
+.atten = ADC\_ATTEN\_DB\_12,\\
+.bitwidth = ADC\_BITWIDTH\_DEFAULT,\\
+\};\\
+\strut \\
+const adc\_channel\_t channel = ADC\_CHANNEL\_3;\\
+ESP\_ERROR\_CHECK(adc\_oneshot\_config\_channel(adc\_handle, channel,
+\&chan\_cfg));\\
+\strut \\
+int raw = 0;\\
+ESP\_ERROR\_CHECK(adc\_oneshot\_read(adc\_handle, channel,
+\&raw));\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{GPIO vs ADC channel:} ADC channel numbers are not the same as
+GPIO numbers. Always check the ESP32-S3 ADC/GPIO mapping for the
+selected pin.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+
+\section{Interrupts, Watchdogs, Dual-Core Programming, and Blocking Functions}
+\label{sec:realtime_execution}
+
+The ESP32-S3 is more than a microcontroller that executes one statement after another. ESP-IDF runs on FreeRTOS and therefore supports concurrent tasks, interrupts, timers, synchronization primitives, watchdogs, and dual-core scheduling. These concepts are essential when firmware must read sensors, communicate, log data, and respond to events without becoming unresponsive.
+
+\subsection{Interrupts: reacting to asynchronous events}
+
+An \textbf{interrupt} is a hardware or software event that temporarily redirects CPU execution to an \textbf{Interrupt Service Routine (ISR)}. Instead of continuously polling an input, the CPU can execute other work and respond only when the event occurs. Typical examples are a GPIO edge, a timer expiration, arrival of serial data, or completion of a DMA transfer.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=12mm, >=Latex, every node/.style={font=\small}]
+\node[draw, rounded corners, fill=blue!5, minimum width=30mm, minimum height=12mm] (task) {Normal task};
+\node[draw, rounded corners, fill=orange!12, right=28mm of task, minimum width=30mm, minimum height=12mm] (event) {GPIO edge};
+\node[draw, rounded corners, fill=red!8, right=28mm of event, minimum width=30mm, minimum height=12mm] (isr) {Short ISR};
+\node[draw, rounded corners, fill=green!10, below=16mm of isr, minimum width=38mm, minimum height=12mm] (worker) {Worker task};
+\draw[->, thick] (task) -- node[above]{CPU executing} (event);
+\draw[->, thick] (event) -- node[above]{interrupt} (isr);
+\draw[->, thick] (isr) -- node[right]{queue / notification} (worker);
+\draw[->, thick, dashed] (isr.west) to[bend left=25] node[below]{return} (task.south east);
+\end{tikzpicture}
+\caption{Recommended interrupt pattern: keep the ISR short and defer substantial work to a FreeRTOS task.}
+\end{figure}
+
+\begin{infobox}{ISR design rule}
+An ISR should do the minimum work necessary: acknowledge the event, capture essential data, and notify a task. Avoid long loops, blocking calls, dynamic allocation, normal queue APIs, and slow formatted printing inside an ISR. Use ISR-safe APIs such as \texttt{xQueueSendFromISR()} or task notifications when data must be transferred to normal task context.
+\end{infobox}
+
+\begin{lstlisting}[language=C,caption={GPIO interrupt with a worker task.}]
+#include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+
+#define IRQ_GPIO GPIO_NUM_4
+static QueueHandle_t gpio_evt_queue;
+
+static void IRAM_ATTR gpio_isr_handler(void *arg)
+{
+    uint32_t gpio_num = (uint32_t)arg;
+    BaseType_t hp_task_woken = pdFALSE;
+    xQueueSendFromISR(gpio_evt_queue, &gpio_num, &hp_task_woken);
+    if (hp_task_woken) {
+        portYIELD_FROM_ISR();
+    }
+}
+
+static void gpio_worker(void *arg)
+{
+    uint32_t gpio_num;
+    while (1) {
+        if (xQueueReceive(gpio_evt_queue, &gpio_num, portMAX_DELAY)) {
+            // Safe place for logging, processing, I2C access, etc.
+            printf("Interrupt on GPIO %lu\n", (unsigned long)gpio_num);
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Watchdog timers}
+
+A \textbf{watchdog timer} is a safety mechanism that detects software that has stopped making progress. Firmware must periodically allow the system to run normally or explicitly reset (``feed'') the watchdog. If the timeout expires, ESP-IDF can report the problem and, depending on configuration, trigger a panic or reset.
+
+For introductory ESP32-S3 work, distinguish the following concepts:
+
+\begin{itemize}
+  \item \textbf{Interrupt Watchdog (IWDT):} detects cases where interrupts remain disabled or critical interrupt handling is blocked for too long.
+  \item \textbf{Task Watchdog Timer (TWDT):} detects tasks that monopolize a CPU for too long without yielding, or tasks/users that fail to reset their watchdog subscription.
+  \item \textbf{RTC watchdog mechanisms:} provide protection during early boot and low-level startup sequences.
+\end{itemize}
+
+\begin{lstlisting}[language=C,caption={Basic Task Watchdog pattern.}]
+#include "esp_task_wdt.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static void monitored_task(void *arg)
+{
+    // Assumes the TWDT is enabled/initialized by project configuration.
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+
+    while (1) {
+        do_one_bounded_piece_of_work();
+        ESP_ERROR_CHECK(esp_task_wdt_reset());
+
+        // Yield so other tasks and the idle task can execute.
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+\end{lstlisting}
+
+\begin{warningbox}{Do not ``fix'' a watchdog by simply increasing its timeout}
+A watchdog warning is often evidence that a task contains a busy loop, a long critical section, a peripheral wait without a timeout, or computation that should be split into smaller pieces. First identify why the task is not yielding; only then decide whether the timeout is genuinely too short.
+\end{warningbox}
+
+\subsection{Programming both ESP32-S3 cores}
+
+The ESP32-S3 has two Xtensa LX7 CPU cores. Under ESP-IDF FreeRTOS, applications normally do not write one \texttt{main()} function per core. Instead, the application creates \textbf{tasks}. The FreeRTOS SMP scheduler can run ready tasks on either core, while \textbf{core affinity} can be used when a task must remain on Core 0 or Core 1.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node[draw, rounded corners, fill=blue!8, minimum width=48mm, minimum height=46mm] (c0) at (0,0) {};
+\node[anchor=north, font=\bfseries] at (c0.north) {Core 0};
+\node[draw, rounded corners, fill=white, minimum width=36mm, minimum height=9mm] at (0,0.7) {Wi-Fi / protocol tasks};
+\node[draw, rounded corners, fill=white, minimum width=36mm, minimum height=9mm] at (0,-0.5) {Task A};
+\node[draw, rounded corners, fill=green!8, minimum width=48mm, minimum height=46mm] (c1) at (6,0) {};
+\node[anchor=north, font=\bfseries] at (c1.north) {Core 1};
+\node[draw, rounded corners, fill=white, minimum width=36mm, minimum height=9mm] at (6,0.7) {Sensor processing};
+\node[draw, rounded corners, fill=white, minimum width=36mm, minimum height=9mm] at (6,-0.5) {Task B};
+\node[draw, rounded corners, fill=yellow!15, minimum width=32mm, minimum height=10mm] (shared) at (3,-2.6) {Shared memory};
+\draw[<->, thick] (c0.south east) -- (shared.north west);
+\draw[<->, thick] (c1.south west) -- (shared.north east);
+\node[font=\footnotesize, align=center] at (3,-3.35) {Protect shared state with queues, mutexes,\\ critical sections, or atomic operations.};
+\end{tikzpicture}
+\caption{Conceptual dual-core task organization on the ESP32-S3.}
+\end{figure}
+
+\begin{lstlisting}[language=C,caption={Creating one task on each core.}]
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static void acquisition_task(void *arg)
+{
+    while (1) {
+        read_sensors();
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
+
+static void processing_task(void *arg)
+{
+    while (1) {
+        process_latest_data();
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
+}
+
+void app_main(void)
+{
+    xTaskCreatePinnedToCore(acquisition_task, "acq",
+                            4096, NULL, 5, NULL, 0);
+    xTaskCreatePinnedToCore(processing_task, "proc",
+                            4096, NULL, 5, NULL, 1);
+}
+\end{lstlisting}
+
+\begin{infobox}{Pinned vs. unpinned tasks}
+Use \texttt{xTaskCreatePinnedToCore(..., 0)} or \texttt{(..., 1)} when there is a real reason to fix a task to one core. Standard \texttt{xTaskCreate()} creates a task without a fixed affinity, allowing the scheduler more freedom. Pinning every task is usually unnecessary and can reduce scheduling flexibility.
+\end{infobox}
+
+\subsection{Blocking functions and responsive firmware}
+
+A \textbf{blocking function} does not return immediately; the calling task waits until an event occurs, a delay expires, data arrives, or a timeout is reached. Blocking is not automatically bad. In an RTOS, a well-designed blocking API normally places the current task in the \textbf{Blocked} state so that another task can use the CPU.
+
+The important distinction is between \textbf{RTOS-aware blocking} and \textbf{busy waiting}:
+
+\begin{table}[H]
+\centering
+\caption{Blocking patterns in embedded firmware.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X X}
+\toprule
+Pattern & Behavior & Recommendation \\
+\midrule
+\texttt{vTaskDelay()} & Current task sleeps; CPU runs other ready tasks. & Good for periodic tasks. \\
+Queue/semaphore wait & Task sleeps until data/resource is available or timeout expires. & Preferred synchronization method. \\
+Socket read with timeout & Task waits for network data for a bounded time. & Acceptable in a dedicated communication task. \\
+\texttt{portMAX\_DELAY} & Task can wait indefinitely for an event. & Good only when another subsystem is guaranteed to eventually signal it. \\
+Busy loop / polling & CPU repeatedly checks a condition without yielding. & Avoid; can waste power and trigger watchdogs. \\
+Long critical section & Scheduler/interrupts may be prevented from progressing. & Keep extremely short. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[language=C,caption={Busy waiting versus cooperative waiting.}]
+// Bad: consumes CPU continuously and may starve other tasks.
+while (!sensor_ready()) {
+    // busy wait
+}
+
+// Better: poll periodically while allowing other tasks to run.
+while (!sensor_ready()) {
+    vTaskDelay(pdMS_TO_TICKS(5));
+}
+
+// Best when supported: block on an interrupt, queue, semaphore, or event.
+xSemaphoreTake(sensor_ready_sem, pdMS_TO_TICKS(1000));
+\end{lstlisting}
+
+\begin{infobox}{Design rule for student projects}
+Every loop that may run for a long time should answer three questions: \textbf{Can it yield? Does it have a timeout? What happens if the expected event never occurs?} Thinking this way prevents many watchdog resets and ``frozen'' firmware problems.
+\end{infobox}
+
+\section{Wi-Fi Station and TCP
+Client}\label{wi-fi-station-and-tcp-client}
+
+A common IoT pattern is to connect the ESP32-S3 to an access point in
+station mode and then open an application-layer connection to a server.
+A TCP client is a good first networking example because it shows the
+relationship between Wi-Fi connectivity, IP configuration, sockets,
+server address, and application payloads.
+
+\subsection{Wi-Fi station
+initialization}\label{wi-fi-station-initialization}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+wifi\_config\_t wifi\_config = \{\\
+.sta = \{\\
+.ssid = "YOUR\_SSID",\\
+.password = "YOUR\_PASSWORD",\\
+.threshold.authmode = WIFI\_AUTH\_WPA2\_PSK,\\
+\},\\
+\};\\
+ESP\_ERROR\_CHECK(esp\_wifi\_set\_mode(WIFI\_MODE\_STA));\\
+ESP\_ERROR\_CHECK(esp\_wifi\_set\_config(WIFI\_IF\_STA,
+\&wifi\_config));\\
+ESP\_ERROR\_CHECK(esp\_wifi\_start());\\
+ESP\_ERROR\_CHECK(esp\_wifi\_connect());\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+In a complete application, initialize NVS, esp\_netif, and the event
+loop first, then create the default station interface and register
+Wi-Fi/IP event handlers. Do not open a TCP socket until the system has
+received an IP address.
+
+\subsection{TCP client example}\label{tcp-client-example}
+
+\includegraphics[width=6.75in,height=2.65568in]{figures/image12.jpg}
+
+\emph{Figure 11. Example data path for an ESP32-S3 TCP client over
+Wi-Fi.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+int sock = socket(AF\_INET, SOCK\_STREAM, IPPROTO\_IP);\\
+\strut \\
+struct sockaddr\_in dest = \{\\
+.sin\_family = AF\_INET,\\
+.sin\_port = htons(1234),\\
+\};\\
+inet\_pton(AF\_INET, "192.168.1.100", \&dest.sin\_addr);\\
+\strut \\
+if (connect(sock, (struct sockaddr *)\&dest, sizeof(dest)) == 0) \{\\
+const char *msg = "Hello from ESP32-S3\textbackslash n";\\
+send(sock, msg, strlen(msg), 0);\\
+\}\\
+close(sock);\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Classroom test:} A laptop on the same network can run a small
+TCP server or netcat listener. Students can then observe the complete
+path from sensor node to Wi-Fi router to server.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{infobox}{TCP example scope}
+The socket example above is deliberately minimal: it omits the Wi-Fi event-driven setup, checks neither the socket descriptor nor \texttt{inet\_pton()} thoroughly, and a single \texttt{send()} call may transmit only part of the message. Use Section~\ref{sec:fw_net_reliable} for the end-to-end framing and recovery requirements.
+\end{infobox}
+
+\section{MQTT Publish/Subscribe
+Example}\label{mqtt-publishsubscribe-example}
+
+MQTT is a lightweight publish/subscribe messaging protocol widely used
+in IoT. Instead of opening a direct application connection to every
+receiver, devices exchange messages through a broker. A publisher sends
+data to a topic; subscribers receive messages from topics they follow.
+
+\includegraphics[width=6.75in,height=2.89487in]{figures/image13.jpg}
+
+\emph{Figure 12. MQTT publish/subscribe flow.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include "mqtt\_client.h"\\
+\strut \\
+static void mqtt\_start(void)\\
+\{\\
+esp\_mqtt\_client\_config\_t mqtt\_cfg = \{\\
+.broker.address.uri = "mqtt://192.168.1.50",\\
+\};\\
+\strut \\
+esp\_mqtt\_client\_handle\_t client =
+esp\_mqtt\_client\_init(\&mqtt\_cfg);\\
+ESP\_ERROR\_CHECK(esp\_mqtt\_client\_start(client));\\
+\strut \\
+esp\_mqtt\_client\_publish(client,\\
+"lab/esp32s3/temperature",\\
+"23.7",\\
+0, 1, 0);\\
+\}\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{warningbox}{Do not copy the MQTT fragment as a complete application}
+\texttt{esp\_mqtt\_client\_start()} is asynchronous. The immediate publish illustrated above may run before broker connection. For reliable firmware, publish in response to \texttt{MQTT\_EVENT\_CONNECTED}, use the connection/error events, and adopt a deliberate offline queue policy; see Section~\ref{sec:fw_net_reliable}.
+\end{warningbox}
+
+For production systems, also configure reconnection behavior,
+authentication, TLS where required, message quality of service (QoS),
+topic naming, and event handling. For laboratory work, students should
+first understand broker, publisher, subscriber, topic, payload, QoS, and
+retained messages.
+
+\section{microSD Storage Example}\label{microsd-storage-example}
+
+Local storage is useful when the network is unavailable, when raw data
+must be preserved, or when a sensor node needs a local audit trail.
+ESP-IDF supports FAT filesystems on SD cards using SDMMC or SDSPI. A
+simple file example shows mount, open, write, close, and unmount
+operations.
+
+\includegraphics[width=6.75in,height=2.83507in]{figures/image14.jpg}
+
+\emph{Figure 13. Typical microSD logging flow in ESP-IDF.}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+FILE *f = fopen("/sdcard/data.csv", "a");\\
+if (f == NULL) \{\\
+ESP\_LOGE("SD", "Failed to open file");\\
+return;\\
+\}\\
+\strut \\
+fprintf(f, "timestamp,temperature,accel\_x\textbackslash n");\\
+fprintf(f, "\%ld,\%.2f,\%.3f\textbackslash n", time(NULL), 23.7,
+0.015);\\
+fclose(f);\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Data integrity:} Always close or flush files before power is
+removed. For frequent logging, define a buffering strategy rather than
+opening and closing the card for every sample.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\begin{warningbox}{CSV logging example scope}
+The CSV fragment illustrates a file write only. When opening with append mode, first check whether a header already exists; otherwise every restart may insert duplicate headers. Check write results and ensure the filesystem is mounted before \texttt{fopen()}. See Section~\ref{sec:fw_persistence} for power-loss and wear considerations.
+\end{warningbox}
+
+\section{Connection Diagrams for Common
+Modules}\label{connection-diagrams-for-common-modules}
+
+Software examples become much easier to understand when students can see
+the corresponding physical wiring. The diagrams below use a simplified
+ESP32-S3 development board. Exact header positions vary by development
+board, so students must verify the board pinout before wiring.
+
+\subsection{I2C sensor: BME280 /
+MPU6050}\label{i2c-sensor-bme280-mpu6050}
+
+\includegraphics[width=6.75in,height=4.4742in]{figures/image15.jpg}
+
+\emph{Figure 14. Typical I2C wiring between an ESP32-S3 development
+board and an I2C sensor.}
+
+\begin{itemize}
+\item
+  Connect 3.3 V and common ground.
+\item
+  Connect SDA to the GPIO configured as sda\_io\_num.
+\item
+  Connect SCL to the GPIO configured as scl\_io\_num.
+\item
+  Verify whether the breakout board already includes pull-up resistors.
+\end{itemize}
+
+\subsection{UART sensor: GPS module}\label{uart-sensor-gps-module}
+
+\includegraphics[width=6.75in,height=4.4742in]{figures/image16.jpg}
+
+\emph{Figure 15. Example UART wiring between the ESP32-S3 and a GPS
+module.}
+
+\begin{itemize}
+\item
+  Sensor TX connects to ESP32-S3 RX.
+\item
+  Sensor RX connects to ESP32-S3 TX.
+\item
+  Use the correct supply voltage and logic levels.
+\item
+  Keep the application UART separate from the console when possible.
+\end{itemize}
+
+\subsection{SPI storage: microSD
+module}\label{spi-storage-microsd-module}
+
+\includegraphics[width=6.75in,height=4.46722in]{figures/image17.jpg}
+
+\emph{Figure 16. Example SPI wiring between the ESP32-S3 and a microSD
+module.}
+
+\begin{itemize}
+\item
+  MOSI, MISO, and SCK may be shared by multiple SPI devices.
+\item
+  Each SPI device needs its own chip-select signal.
+\item
+  Do not use flash/PSRAM-connected GPIOs for general-purpose SPI
+  devices.
+\end{itemize}
+
+\section{Complete Hello World Build, Flash, and Monitor
+Example}\label{complete-hello-world-build-flash-and-monitor-example}
+
+The hello\_world example is the best first validation exercise because
+it tests the complete toolchain: project selection, target selection,
+compilation, firmware flashing, and runtime monitoring.
+
+\includegraphics[width=6.75in,height=5.0625in]{figures/image18.jpg}
+
+\emph{Figure 17. Complete Hello World workflow for ESP32-S3.}
+
+\subsection{Step 1 - Open the
+example}\label{step-1---open-the-example}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\# Windows (ESP-IDF PowerShell)\\
+cd \$env:IDF\_PATH\textbackslash examples\textbackslash get-started\textbackslash hello\_world\\
+\strut \\
+\# Linux/macOS\\
+cd \$IDF\_PATH/examples/get-started/hello\_world\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{Step 2 - Select the
+target}\label{step-2---select-the-target}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+idf.py set-target esp32s3
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+This command selects the ESP32-S3 architecture and regenerates
+target-specific project configuration as needed. Run it once when
+starting from a generic example or when changing target families.
+
+\subsection{Step 3 - Optional project
+configuration}\label{step-3---optional-project-configuration}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+idf.py menuconfig
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+menuconfig exposes project options through a text-based configuration
+interface. Students do not need to modify settings for the basic Hello
+World example, but they should learn where component, bootloader, flash,
+logging, and serial settings are configured.
+
+\subsection{Step 4 - Build the
+firmware}\label{step-4---build-the-firmware}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+idf.py build
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+The build step runs CMake and Ninja, compiles ESP-IDF components and
+application sources, links the firmware, and generates binary images. A
+successful build does not mean the board has been programmed yet.
+
+\subsection{Step 5 - Identify the serial
+port}\label{step-5---identify-the-serial-port}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\# Windows: example\\
+COM3\\
+\strut \\
+\# Linux: common examples\\
+/dev/ttyACM0\\
+/dev/ttyUSB0\\
+\strut \\
+\# macOS: common example\\
+/dev/cu.usbmodemXXXX\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{Step 6 - Flash the
+firmware}\label{step-6---flash-the-firmware}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\# Windows\\
+idf.py -p COM3 flash\\
+\strut \\
+\# Linux\\
+idf.py -p /dev/ttyACM0 flash\\
+\strut \\
+\# macOS\\
+idf.py -p /dev/cu.usbmodemXXXX flash\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+During flashing, esptool identifies the chip, synchronizes with the
+bootloader, writes the binary images to flash memory, and verifies the
+operation. If automatic download mode fails, some boards require holding
+BOOT while pressing RESET/EN.
+
+\subsection{Step 7 - Monitor the
+program}\label{step-7---monitor-the-program}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+idf.py -p PORT monitor\\
+\strut \\
+\# Or flash and monitor in one command:\\
+idf.py -p PORT flash monitor\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+The monitor displays both bootloader/system logs and application output.
+This is one of the most important debugging tools in ESP-IDF.
+
+\subsection{Minimal custom Hello
+World}\label{minimal-custom-hello-world}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#include \textless stdio.h\textgreater{}\\
+\#include "esp\_log.h"\\
+\strut \\
+static const char *TAG = "HELLO";\\
+\strut \\
+void app\_main(void)\\
+\{\\
+printf("Hello World!\textbackslash n");\\
+ESP\_LOGI(TAG, "ESP-IDF is running on ESP32-S3");\\
+\}\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\section{Troubleshooting and Best
+Practices}\label{troubleshooting-and-best-practices}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Problem
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Likely cause
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recommended action
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Board not detected & Charge-only cable or missing driver & Use a data
+cable, check USB driver and another port \\
+Permission denied on Linux & User cannot access /dev/tty* & Add user to
+the correct serial group and log in again \\
+idf.py not found & ESP-IDF environment not loaded & Open an ESP-IDF
+terminal or run export.sh \\
+Build fails after target/config change & Stale build directory & Run
+idf.py fullclean and rebuild \\
+Flash fails & Wrong port, board not in download mode, cable problem &
+Verify the port, reset/BOOT sequence, and cable \\
+Monitor shows garbage & Wrong interface/baud or another device using the
+UART & Verify console configuration and port \\
+I2C device not found & Wrong address, wrong pins, missing pull-ups & Run
+an address scan and check SDA/SCL wiring \\
+ADC values unstable & Noise, poor grounding, wrong attenuation & Improve
+grounding, average samples, configure ADC correctly \\
+Wi-Fi does not connect & SSID/password/security mismatch & Check event
+logs and access-point settings \\
+MQTT cannot connect & Wrong broker address/port or network path & Test
+IP connectivity first, then MQTT configuration \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Development habit:} Change one subsystem at a time. First prove
+the board and toolchain with Hello World, then test a peripheral by
+itself, then add networking, and only after that combine the pieces into
+a full application.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+% Editorial expansion: independent modular chapters, preserving the original text.
+\input{supplements/01_architecture_timing.tex}
+\input{supplements/02_serial_interfaces.tex}
+\input{supplements/03_adc_acquisition.tex}
+\input{supplements/04_rtos_reliability.tex}
+\input{supplements/05_networking_security.tex}
+\input{supplements/06_storage_power_ota.tex}
+\input{supplements/07_laboratory_workbook.tex}
+\input{supplements/08_validation_appendix.tex}
+\input{supplements/09_bmi270_mqtt_guided_project.tex}
+
+\section{Recommended References}\label{recommended-references}
+
+\begin{itemize}
+\item
+  \href{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/index.html}{\ul{ESP-IDF
+  Get Started - ESP32-S3}}
+\item
+  \href{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html}{\ul{ESP32-S3
+  GPIO and RTC GPIO}}
+\item
+  \href{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2c.html}{\ul{ESP32-S3
+  I2C Driver}}
+\item
+  \href{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/spi_master.html}{\ul{ESP32-S3
+  SPI Master Driver}}
+\item
+  \href{https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf}{\ul{ESP32-S3
+  Datasheet}}
+\item
+  \href{https://github.com/espressif/esp-idf}{\ul{ESP-IDF GitHub
+  Repository}}
+\item
+  \href{https://github.com/espressif/esp-idf/tree/master/examples}{\ul{ESP-IDF
+  Examples}}
+\item
+  \href{https://miot-rpi.github.io/practicas/RPI-I/P1/}{\ul{UCM IoT LAB1
+  - ESP-IDF Introduction}}
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 0\tabcolsep) * \real{1.0000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{End of guide:} Students should now be able to install ESP-IDF,
+understand the ESP32-S3 peripheral model, choose and remap GPIOs,
+connect common sensor modules, use ADC/UART/I2C/SPI, connect to Wi-Fi,
+create TCP and MQTT clients, write data to microSD, and validate a
+complete firmware build/flash/monitor workflow.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}

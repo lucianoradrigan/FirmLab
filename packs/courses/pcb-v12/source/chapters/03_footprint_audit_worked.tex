@@ -1,0 +1,29 @@
+\section{Worked footprint audit: from package drawing to manufacturable land pattern}\label{sec:footprint-audit}
+A datasheet package drawing and a PCB library footprint answer different questions. A mechanical drawing describes the package body, terminal geometry and tolerances; a recommended land pattern adds solder fillets, assembly process, placement tolerance and paste/solder-mask decisions. \textbf{Never infer a production footprint solely from the visible body outline.}
+
+\subsection{A four-stage audit}
+\begin{enumerate}
+\item \textbf{Electrical identity:} build a pin mapping from schematic pin name and number to the manufacturer package-terminal number. Check pin 1, keying and views (top versus bottom). For a MOSFET or regulator, identify whether the exposed pad connects to PGND, SW, drain, source or another net.
+\item \textbf{Mechanical geometry:} compare the package outline, courtyard, terminal pitch and lead span in the drawing with dimensions and location in the footprint. Check all tolerances and datum references; include actual housing overhang and connector mating accessibility.
+\item \textbf{Board artwork:} inspect copper pad dimensions, solder-mask expansion, paste apertures and their overlap with vias. Verify drill sizes are \emph{finished} sizes where applicable. Solder mask and silkscreen are different fabrication layers; keep reference marks outside exposed pads and openings.
+\item \textbf{Assembly evidence:} verify library/version provenance, 3D orientation, polarity marks, pad-1 marking, pick-and-place centroid/orientation, assembly drawing and the package manufacturer's explicit land pattern. If a custom land pattern is needed, have the PCB assembler review it.
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.26\textwidth} p{0.29\textwidth} X}
+\toprule
+Audit item & Documented source & Evidence retained\\\midrule
+Pin 1 and number map & Datasheet package + pinout tables & Annotated screenshot, explicit net-to-pad table\\
+Pitch, body, terminal geometry & Package mechanical drawing & Dimension comparison with tolerances and units\\
+Land and courtyard & Package land-pattern recommendation or IPC-based engineering design & Footprint screenshots and fab/assembly clearance check\\
+Mask/paste and via-in-pad & Assembly documentation and fabricator capabilities & Gerber-layer overlay and paste coverage drawing\\
+Polarity/mating & Manufacturer top view and mating counterpart & 3D alignment and physical/printed verification\\\bottomrule
+\end{tabularx}
+\caption{Minimum release evidence for a modified or non-standard footprint.}
+\end{table}
+
+\subsection{Worked thought exercise: 0.50-mm-pitch QFN}
+For a \emph{hypothetical} $0.50\,$mm terminal pitch, a $0.25\,$mm copper pad width leaves $0.25\,$mm nominal copper-to-copper gap between neighboring pads (assuming parallel rectangular pads on a uniform row). This simple subtraction is \emph{not} proof that the design can be fabricated or assembled: mask registration, stencil apertures, paste bridging, copper etch tolerance and package lead tolerances must be considered separately. The exposed pad requires its own electrical net and thermal via/paste treatment. Compare this provisional geometry with the real device land pattern rather than treating $0.25\,$mm as a recommendation.
+\begin{labtask}
+Choose a real QFN sensor or power IC and cite its exact orderable suffix and datasheet revision. Make a dimensioned footprint-audit table with every numerical measurement and drawing page. Export the four fabrication/assembly views: top copper, solder mask, paste and silkscreen, and explain why they must not be merged.
+\end{labtask}

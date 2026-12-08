@@ -1,0 +1,283 @@
+"""Qué labs se pueden compilar, qué archivos puede cambiar el alumno y cómo se arma cada trabajo.
+
+Tres familias:
+
+- **esp-labs** (ESP32-S3, Arduino sobre PlatformIO): cada lab de upstream/esp-labs/labs.json
+  marcado `buildable`. El trabajo copia common.ini, el kit y el lab con la misma estructura que el
+  monorepo, y comparte con todos los labs las librerías y la caché de compilación (.pio/), así
+  que una compilación que solo cambia main.cpp tarda segundos.
+- **handbook-fw** (NUCLEO-G474RE, HAL de ST): los labs ST-2x del handbook de firmware que entran
+  en el proyecto tipo CubeMX de packs/firmware/nucleo-g474re (src/main.c llama a la función del
+  lab). El C del lab va en src/lab/lab.c.
+- **uno-labs** (Arduino Uno R3, núcleo Arduino AVR, Etapa 11.1): los labs UNO-0x de
+  packs/firmware/arduino-uno-r3/labs/. El main.cpp del lab va en src/; el resultado es un .hex
+  que el navegador corre en avr8js (no hay emulación en el servidor).
+
+El alumno solo manda fuentes: nunca platformio.ini ni scripts, así que compilar no ejecuta nada suyo.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import settings
+
+SOURCE_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\.(?:c|cpp|h|hpp)$")
+# Los labs ST-2x que corren en Renode (Etapa 6: ST-21, ST-26; Etapa 11.3: ST-22 con el ADC,
+# ST-25 con I2C1 y un BME280 virtual). ST-23 (ADC + DMA) y ST-24 (DAC + DMA) no: ver
+# docs/emulacion.md.
+ST_LABS = {
+    "ST-21": {"entry": "pwm_demo", "title": "PWM with TIM3"},
+    "ST-22": {"entry": "adc_demo", "title": "ADC calibration and polling"},
+    "ST-25": {"entry": "bme_id_demo", "title": "I2C sensor identification"},
+    "ST-26": {"entry": "uart_demo", "title": "Interrupt-driven UART"},
+}
+
+
+class LabError(ValueError):
+    """Un pedido que no se puede compilar; el texto es el código que ve la web."""
+
+
+@dataclass(frozen=True)
+class Lab:
+    board: str
+    id: str
+    title: str
+    family: str
+    #: Archivos que el alumno puede cambiar, con su contenido original.
+    files: dict[str, str] = field(default_factory=dict)
+    #: Para esp-labs: el env de PlatformIO; para handbook-fw: la función del lab.
+    target: str = ""
+
+    @property
+    def format(self) -> str:
+        return {"esp-labs": "bin", "uno-labs": "hex"}.get(self.family, "elf")
+
+
+def _esp_labs_root() -> Path:
+    return settings.REPO / "upstream" / "esp-labs"
+
+
+def _handbook_labs() -> Path:
+    return settings.REPO / "packs" / "courses" / "firmware-v9" / "source" / "lab_projects" / "09_expanded"
+
+
+def _uno_project() -> Path:
+    return settings.REPO / "packs" / "firmware" / "arduino-uno-r3"
+
+
+def _uno_labs() -> list[Lab]:
+    out = []
+    labs_dir = _uno_project() / "labs"
+    for lab in sorted(labs_dir.iterdir()) if labs_dir.is_dir() else []:
+        main = lab / "src" / "main.cpp"
+        if not main.is_file():
+            continue
+        readme = lab / "README.md"
+        title = readme.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip() if readme.is_file() else lab.name
+        out.append(Lab("arduino-uno-r3", lab.name, title, "uno-labs", {"main.cpp": main.read_text(encoding="utf-8")}, "uno"))
+    return out
+
+
+def _esp_lab(entry: dict) -> Lab | None:
+    root = _esp_labs_root()
+    src = root / entry["path"] / "src"
+    envs = entry.get("envs") or []
+    if not entry.get("buildable") or not envs or not src.is_dir():
+        return None
+    files = {
+        p.name: p.read_text(encoding="utf-8")
+        for p in sorted(src.iterdir())
+        if p.is_file() and SOURCE_NAME.match(p.name)
+    }
+    return Lab("esp32-s3-devkitc1", entry["id"], entry["title"], "esp-labs", files, envs[0]["name"])
+
+
+def catalogue() -> list[Lab]:
+    labs: list[Lab] = []
+    index = _esp_labs_root() / "labs.json"
+    if index.is_file():
+        for track in json.loads(index.read_text(encoding="utf-8")).get("tracks", []):
+            for entry in track.get("labs", []):
+                lab = _esp_lab(entry)
+                if lab:
+                    labs.append(lab)
+    for lab_id, info in ST_LABS.items():
+        main = _handbook_labs() / lab_id / "main.c"
+        if main.is_file():
+            files = {"main.c": main.read_text(encoding="utf-8")}
+            labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
+    labs.extend(_uno_labs())
+    return labs
+
+
+def find(board: str, lab_id: str) -> Lab:
+    for lab in catalogue():
+        if lab.board == board and lab.id == lab_id:
+            return lab
+    raise LabError("unknown_lab")
+
+
+def check_files(lab: Lab, files: dict[str, str]) -> dict[str, str]:
+    """Los archivos del alumno, si son aceptables: nombres de fuente simples, pocos y chicos.
+
+    Un archivo que el lab ya trae se reemplaza; uno nuevo se agrega (esp-labs). Lo que no se
+    manda queda como en el lab original.
+    """
+    if not files:
+        raise LabError("no_files")
+    if len(files) > settings.MAX_FILES:
+        raise LabError("too_many_files")
+    total = 0
+    for name, text in files.items():
+        if not SOURCE_NAME.match(name):
+            raise LabError("bad_file_name")
+        if lab.family in ("handbook-fw", "uno-labs") and name not in lab.files:
+            raise LabError("bad_file_name")
+        size = len(text.encode("utf-8"))
+        if size > settings.MAX_FILE_BYTES:
+            raise LabError("file_too_large")
+        total += size
+    if total > settings.MAX_TOTAL_BYTES:
+        raise LabError("too_large")
+    return files
+
+
+def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
+    """Arma el árbol del trabajo en `job` y devuelve la carpeta donde se corre `pio run`."""
+    job.mkdir(parents=True)
+    if lab.family == "esp-labs":
+        root = _esp_labs_root()
+        shutil.copy2(root / "common.ini", job / "common.ini")
+        shutil.copytree(root / "kit", job / "kit")
+        project = job / "labs" / lab.id
+        project.mkdir(parents=True)
+        shutil.copy2(root / "labs" / lab.id / "platformio.ini", project / "platformio.ini")
+        shutil.copytree(root / "labs" / lab.id / "src", project / "src")
+        (job / ".pio").mkdir()
+        for name, text in files.items():
+            (project / "src" / name).write_text(text, encoding="utf-8")
+        return project
+    if lab.family == "uno-labs":
+        project = job / "project"
+        project.mkdir()
+        shutil.copy2(_uno_project() / "platformio.ini", project / "platformio.ini")
+        (project / "src").mkdir()
+        (project / "src" / "main.cpp").write_text(files.get("main.cpp", lab.files["main.cpp"]), encoding="utf-8")
+        return project
+    template = settings.REPO / "packs" / "firmware" / "nucleo-g474re"
+    project = job / "project"
+    project.mkdir()
+    shutil.copy2(template / "platformio.ini", project / "platformio.ini")
+    shutil.copytree(template / "include", project / "include")
+    (project / "src" / "lab").mkdir(parents=True)
+    shutil.copy2(template / "src" / "main.c", project / "src" / "main.c")
+    (project / "src" / "lab" / "lab.c").write_text(files.get("main.c", lab.files["main.c"]), encoding="utf-8")
+    return project
+
+
+# Imagen "factory" del ESP32-S3 (lo que se graba desde 0x0): las piezas y sus offsets son los de
+# pioarduino para Arduino. boot_app0 marca la partición app0 como la que arranca.
+FACTORY_PARTS = ((0x0, "bootloader.bin"), (0x8000, "partitions.bin"), (0xE000, None), (0x10000, "firmware.bin"))
+BOOT_APP0 = Path("packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin")
+
+
+def factory_image(build_dir: Path, boot_app0: Path) -> bytes:
+    """Une las piezas como lo hace `esptool merge_bin`, rellenando con 0xFF entre una y otra.
+
+    pioarduino la arma al enlazar, pero si firmware.bin sale de la caché de compilación (el código
+    no cambió) ese paso no corre: por eso el runner la arma siempre igual.
+    """
+    image = bytearray()
+    for offset, name in FACTORY_PARTS:
+        data = (build_dir / name).read_bytes() if name else boot_app0.read_bytes()
+        if len(image) > offset:
+            raise LabError("bad_image_layout")
+        image.extend(b"\xff" * (offset - len(image)))
+        image.extend(data)
+    return bytes(image)
+
+
+def artifact(lab: Lab, project: Path) -> Path:
+    if lab.family == "esp-labs":
+        build_dir = project / ".pio" / "build" / lab.target
+        factory = build_dir / "firmware.factory.bin"
+        if not factory.is_file() and (build_dir / "firmware.bin").is_file():
+            boot_app0 = settings.REPO / ".cache" / "platformio" / BOOT_APP0
+            factory.write_bytes(factory_image(build_dir, boot_app0))
+        return factory
+    if lab.family == "uno-labs":
+        return project / ".pio" / "build" / lab.target / "firmware.hex"
+    return project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"
+
+
+def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
+    """`docker run` de un trabajo de compilación: sin red, con cuotas y sin privilegios."""
+    repo = settings.REPO
+    pio_core = "/repo/.cache/platformio"  # el entorno de pioarduino guarda esta ruta absoluta
+    cmd = [
+        settings.DOCKER, "run", "--rm", "--name", name,
+        "--network", "none",
+        "--memory", settings.BUILD_MEMORY, "--memory-swap", settings.BUILD_MEMORY,
+        "--cpus", settings.BUILD_CPUS,
+        "--pids-limit", str(settings.BUILD_PIDS),
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "-u", f"{settings.UID}:{settings.GID}",
+        "-e", "HOME=/tmp",
+        "-e", f"PLATFORMIO_CORE_DIR={pio_core}",
+        "-e", "PLATFORMIO_SETTING_ENABLE_TELEMETRY=no",
+        "-v", f"{repo / '.cache' / 'platformio'}:{pio_core}",
+    ]
+    if lab.family == "esp-labs":
+        shared = settings.REPO / "upstream" / "esp-labs" / ".pio"
+        cmd += [
+            "-v", f"{job}:/job",
+            "-v", f"{shared / 'libdeps'}:/job/.pio/libdeps:ro",
+            "-v", f"{shared / 'build-cache'}:/job/.pio/build-cache",
+            "-w", f"/job/{project.relative_to(job)}",
+        ]
+    else:
+        cache = settings.REPO / ".cache" / "runner" / "build-cache" / lab.board
+        cache.mkdir(parents=True, exist_ok=True)
+        cmd += [
+            "-e", f"LAB_ENTRY={lab.target}",
+            "-e", "PLATFORMIO_BUILD_CACHE_DIR=/build-cache",
+            "-v", f"{cache}:/build-cache",
+            "-v", f"{project}:/job",
+            "-w", "/job",
+        ]
+    # Sin --silent: con él pioarduino no arma firmware.factory.bin.
+    return [*cmd, settings.BUILD_IMAGE, "pio", "run"]
+
+
+DIAGNOSTIC = re.compile(r"^(?P<path>[^\s:][^:]*):(?P<line>\d+):(?:(?P<col>\d+):)? (?P<kind>error|warning|fatal error): (?P<msg>.*)$")
+
+
+def diagnostics(lab: Lab, log: str) -> list[dict]:
+    """Errores y avisos del compilador sobre los archivos del alumno, con el nombre que él ve."""
+    out: list[dict] = []
+    for line in log.splitlines():
+        match = DIAGNOSTIC.match(line.strip())
+        if not match:
+            continue
+        path = match.group("path")
+        name = Path(path).name
+        if lab.family == "handbook-fw":
+            if name != "lab.c":
+                continue
+            name = "main.c"
+        elif "/src/" not in f"/{path}" and not path.startswith("src/"):
+            continue
+        out.append(
+            {
+                "file": name,
+                "line": int(match.group("line")),
+                "column": int(match.group("col") or 0),
+                "severity": "warning" if match.group("kind") == "warning" else "error",
+                "message": match.group("msg"),
+            }
+        )
+    return out[:50]

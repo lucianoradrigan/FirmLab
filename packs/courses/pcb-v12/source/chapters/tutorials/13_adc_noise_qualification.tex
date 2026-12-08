@@ -1,0 +1,88 @@
+% V9 incremental, adds practical ADC noise experiments to existing analog layout tutorial.
+\section{Guided KiCad laboratory: ADC noise, settling, filtering and repeatable evidence}\label{sec:tut-adc-noise-lab}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Create and compare two sensor-to-ADC signal paths: an intentionally noisy route near a switching power rail (Rev A), and a physically controlled layout with coherent reference return, an anti-alias strategy and local ADC-input conditioning (Rev B). Students must explain why the relevant noise depends on \emph{source impedance, the sampling network, bandwidth, common impedance and ground return}, not only on ADC resolution.
+\KiCadPrereq{Use a concrete ADC/MCU datasheet and a benign low-voltage sensor signal or signal generator. The numerical example uses a generic 12-bit 3.3-V ADC solely to teach calculation; do not substitute generic analog pin characteristics for the ESP32-S3 ADC's device-specific calibration, attenuation and linearity data.}
+
+\subsection*{2. Electrical model and worked design checks}
+\textbf{Quantization scale.} For a unipolar ideal 12-bit ADC with a 3.3-V full-scale range,
+\[
+V_{LSB}=\frac{3.3}{2^{12}}=0.806\,\mathrm{mV}.
+\]
+An $8\,$mV transient difference between sensor return and ADC reference appears as roughly $8/0.806\simeq9.9$ LSB of error before converter offset, gain, nonlinearity, noise and calibration. Measuring only the sensor output with a distant probe ground can hide the error introduced by the actual return path.
+
+\textbf{Filter and sampling.} A $1\,$k$\Omega$ / $100\,$nF first-order RC filter has
+\[
+f_c=\frac{1}{2\pi RC}\simeq1.59\,\mathrm{kHz},\qquad \tau=RC=100\,\mu\mathrm{s}.
+\]
+That network can suppress some high-frequency interference, but it is \emph{not sufficient anti-alias filtering} for a low-frequency data stream sampled at $f_s=200\,$samples/s (Nyquist = 100 Hz). The analog bandwidth and alias rejection must be chosen from the signal bandwidth and allowable alias error, not solely from an aesthetically convenient capacitor value. For a 10-Hz slowly varying sensor, a dedicated low-frequency analog filter and/or suitable buffer may be necessary; firmware averaging cannot remove energy that has already aliased into the signal band.
+
+\textbf{Sample-and-hold settling.} A simplified acquisition circuit can be modeled by $R_{TH}$ charging the internal $C_{S/H}$. To settle a full-scale step to within half of one ideal LSB of an $N$-bit ADC,
+\[
+ t_{ACQ}\gtrsim R_{TH}C_{S/H}\ln(2^{N+1}).
+\]
+For the \emph{illustrative, non-device-specific} values $R_{TH}=10\,$k$\Omega$, $C_{S/H}=10\,$pF and $N=12$, the theoretical lower bound is approximately $0.90\,\mu$s. Actual ADC requirements include the sampling switch, source output behavior, pin capacitance, channel switching and internal settling, and must be checked using the chosen device manufacturer's model. A large shunt capacitor can provide a local charge reservoir but must itself recharge between acquisitions and may overload an operational amplifier.
+
+\textbf{Statistics and bandwidth.} For \emph{independent}, zero-mean noise only, averaging $M=16$ samples reduces standard deviation by a factor of $\sqrt{16}=4$ at the cost of bandwidth/latency. Strongly correlated, periodic, reference or aliasing errors do \emph{not} obey that improvement. Compare raw RMS variability, filtered variability and step response to avoid teaching that smoothing always increases measurement accuracy.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm and 5mm]
+\tikzset{blk/.style={draw=HBblue!70,fill=HBlightblue,rounded corners=1.4mm,minimum width=25mm,minimum height=10mm,align=center,font=\small}}
+\node[blk] (src) {Analog\\sensor};
+\node[blk,right=of src] (anti) {Analog\\filter};
+\node[blk,right=of anti] (buf) {Buffer or\\ADC driver};
+\node[blk,right=of buf] (adc) {ADC\\sample/hold};
+\draw[->,thick,HBnavy] (src)--(anti)--(buf)--(adc);
+\draw[HBteal,very thick] (1.4,-0.9)--(10.9,-0.9);
+\node[font=\scriptsize,HBnavy] at (6,-1.16){Continuous reference copper and short local capacitor returns};
+\draw[->,HBteal,thick] (src.south)--(0,-0.9);
+\draw[->,HBteal,thick] (adc.south)--(10.4,-0.9);
+\node[draw=HBred,fill=HBlightred,rounded corners,font=\scriptsize,align=center] at (5.6,-1.75) {Keep PWM, inductor and digital-return currents\\out of the sensitive measurement loop};
+\end{tikzpicture}
+\caption{ADC acquisition is a signal-and-return problem. A low-pass filter does not repair reference bounce, incorrect sampling time or an already aliased disturbance.}\label{fig:v9-adc-chain}
+\end{figure}
+
+\subsection*{3. Step-by-step in KiCad: two intentionally different layouts}
+\begin{enumerate}
+\item Create \texttt{SensorNode\_ADC\_V9} using the actual ADC input and its specified reference scheme. In the schematic label \texttt{SENSOR\_RAW}, \texttt{ADC\_FILTERED}, \texttt{VREF}, \texttt{GND} and the noisy aggressor \texttt{PWM\_SW}. Add the chosen anti-alias path, any buffer, and the final ADC-input RC network with calculated values.
+\item Enter the ADC's specified sample time, sample capacitor/switch model (if published), input leakage and permissible source impedance in a \textbf{Schematic Text Box}. If the datasheet does not supply a particular quantity, write \emph{not specified---requires vendor guidance or test}, rather than inventing a number.
+\item Use \textbf{Inspect $\rightarrow$ Electrical Rules Checker}. Synchronize PCB with \texttt{F8}; create two layout variants from distinct saved revisions, not by mixing screenshots from incompatible states.
+\item \textbf{Rev A:} deliberately route \texttt{SENSOR\_RAW} close and parallel to a PWM or digital return corridor (at safe low voltage), place the filter capacitor away from the ADC and force the sensitive capacitor's return through a common-impedance section shared with the load. This is an analytical comparison board, \emph{not a recommended production routing style}.
+\item \textbf{Rev B:} place the filter and reference decoupling next to the actual destination pins, keep high-impedance nodes short, and route the analog path above a solid ground reference. Maintain ground-plane continuity under fast digital traces; do not produce a narrow split-plane crossing. Keep switching-current loops physically compact and separated from the measurement region.
+\item In \textbf{File $\rightarrow$ Board Setup}, create \texttt{ANALOG\_IN} and \texttt{SWITCH\_NODE} net classes for routing organization. Document the spacing justification; DRC clearance rules do not simulate noise coupling or ADC error. Refill copper with \texttt{B}, run \textbf{Inspect $\rightarrow$ Design Rules Checker}, and save screenshots with the board revision visible.
+\item Add test points for \texttt{SENSOR\_RAW}, \texttt{ADC\_FILTERED}, \texttt{VREF} and local reference near the ADC. Ensure probe access does not add excessive leakage/capacitance to a high-impedance node; use appropriate high-impedance instrumentation.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_adc_schematic_noise}{ADC input and anti-alias chain}{Sensor, filter stages, buffer/ADC driver as justified, VREF decoupling and PWM aggressor labels.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_adc\_schematic\_noise.png}. Include numeric $f_c$, sample rate, ADC acquisition requirement and the exact input pin.}\label{fig:v9-adc-schematic}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_adc_layout_comparison}{PCB Rev A/Rev B ADC return-path comparison}{Both revision identifiers, actual ground reference, ADC capacitor placement and highlighted PWM aggressor.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_adc\_layout\_comparison.png}. Show the \emph{real} CAD layouts side by side, not a fabricated measurement screenshot.}\label{fig:v9-adc-layout}
+\end{figure}
+
+\subsection*{4. Test method and acceptance evidence}
+\begin{enumerate}
+\item Feed a safe, known dc or low-frequency reference into the analog input. Acquire at least 1000 samples per condition while recording actual ADC resolution, input attenuation, sample rate, source resistance and calibration/firmware configuration.
+\item Compare \textbf{quiet condition} (aggressor off) and \textbf{noisy condition} (PWM/digital aggressor enabled). Report mean code, standard deviation, peak-to-peak excursion and observed spectral components as applicable. Preserve raw CSV, not only a screen image of an RMS number.
+\item Sweep the input over at least three dc levels to detect offset, clipping and nonlinearity that a single midpoint trial would hide. For a real ESP32-S3, use the platform's current ADC characterization/calibration guidance and do not equate the nominal 12-bit code width to 12 effective bits.
+\item Verify settling by applying a slow safe step and noting whether the first sample after a channel change differs systematically from subsequent ones. If it does, test a longer acquisition period or a lower source impedance within the MCU datasheet constraints.
+\item Compare filtering methods: raw codes, analog filter, 16-sample average and a combined approach. Include latency and lost signal bandwidth in the performance comparison.
+\end{enumerate}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} X X}
+\toprule
+Evidence & Expected artifact & What cannot be concluded \\
+\midrule
+Electrical design & Schematic, ADC timing and RC calculations & ``Any ADC will settle'' \\
+PCB layout & Two revisions with return paths documented & ``DRC proves low noise'' \\
+Bench waveform & Instrument and probe settings & ``Scope trace equals ADC internal reference'' \\
+ADC codes & Raw CSV, statistics and input conditions & ``Filtering recovers aliased signal'' \\
+\bottomrule
+\end{tabularx}
+\caption{Minimum evidence and limitations for the ADC noise qualification laboratory.}\label{tab:v9-adc-acceptance}
+\end{table}
+\begin{commonmistake}Adding a very large capacitor to an ADC input with no acquisition analysis, filtering at 1.6 kHz and claiming it is an anti-alias filter for 200 samples/s, splitting the reference plane below the ADC, or reporting \emph{effective bits} merely from the nominal 12-bit ADC register width.\end{commonmistake}
+\KiCadEvidence{Exact ADC datasheet and acquisition check, schematic/board revisions, quantitative filter worksheet, DRC results, and an actual CSV-based comparison of measured noise if hardware tests have been completed.}
+\smallsource{ADC acquisition theory follows Microchip onlinedocs \emph{ADC Sampling Requirements} and the general RC sample-and-hold model. Numerical values here are teaching assumptions; use the selected MCU's electrical parameters, especially for ESP32-S3.}

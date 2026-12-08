@@ -1,0 +1,270 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board.schema.json",
+  "id": "esp32-s3-devkitc1",
+  "name": "ESP32-S3-DevKitC-1 v1.0 (N16R8)",
+  "vendor": "Espressif",
+  "display": {
+    "short": "ESP32-S3 DevKitC",
+    "variant": "ESP32-S3 · N16R8",
+    "family": "ESP32"
+  },
+  "type": "devboard",
+  "dimensions": {
+    "width": 69,
+    "height": 25.4
+  },
+  "tracks": [
+    "intro",
+    "display",
+    "wifi",
+    "rfid",
+    "sensors",
+    "ble",
+    "sound",
+    "idf"
+  ],
+  "mcu": "esp32s3",
+  "headers": [
+    {
+      "id": "J1",
+      "side": "L",
+      "pins": [
+        "3V3",
+        "3V3",
+        "RST",
+        "4",
+        "5",
+        "6",
+        "7",
+        "15",
+        "16",
+        "17",
+        "18",
+        "8",
+        "3",
+        "46",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "5V",
+        "GND"
+      ]
+    },
+    {
+      "id": "J3",
+      "side": "R",
+      "pins": [
+        "GND",
+        "43",
+        "44",
+        "1",
+        "2",
+        "42",
+        "41",
+        "40",
+        "39",
+        "38",
+        "37",
+        "36",
+        "35",
+        "0",
+        "45",
+        "48",
+        "47",
+        "21",
+        "20",
+        "19",
+        "GND",
+        "GND"
+      ]
+    }
+  ],
+  "pinLabels": {
+    "43": "TX 43",
+    "44": "RX 44"
+  },
+  "pinClasses": {
+    "power": [
+      "3V3",
+      "5V"
+    ],
+    "gnd": [
+      "GND"
+    ],
+    "avoid": [
+      "RST",
+      "0",
+      "3",
+      "45",
+      "46",
+      "19",
+      "20",
+      "35",
+      "36",
+      "37",
+      "43",
+      "44"
+    ]
+  },
+  "parts": [
+    {
+      "id": "usb",
+      "icon": "usbc",
+      "side": "left",
+      "uses": {
+        "usb": true
+      },
+      "anchor": [
+        -33,
+        3.3,
+        -6
+      ]
+    },
+    {
+      "id": "buttons",
+      "icon": "button",
+      "side": "left",
+      "uses": {
+        "boot": true,
+        "pins": [
+          "0"
+        ]
+      },
+      "anchor": [
+        -27.8,
+        2.4,
+        8.6
+      ]
+    },
+    {
+      "id": "rgb",
+      "icon": "rgb-led",
+      "side": "left",
+      "uses": {
+        "pins": [
+          "48"
+        ]
+      },
+      "anchor": [
+        3,
+        1.2,
+        6.2
+      ]
+    },
+    {
+      "id": "module",
+      "icon": "module",
+      "side": "right",
+      "uses": {
+        "firmware": "main"
+      },
+      "anchor": [
+        16,
+        4.2,
+        -2
+      ]
+    },
+    {
+      "id": "antenna",
+      "icon": "antenna",
+      "side": "right",
+      "uses": {
+        "tracks": [
+          "wifi",
+          "ble"
+        ]
+      },
+      "anchor": [
+        31.8,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "headers",
+      "icon": "header",
+      "side": "right",
+      "uses": {
+        "anyPinExcept": [
+          "48"
+        ]
+      },
+      "anchor": [
+        -11.14,
+        0.6,
+        11.4
+      ]
+    }
+  ],
+  "model3d": {
+    "procedural": "esp32-devkitc"
+  },
+  "datasheets": [
+    {
+      "title": "ESP32-S3-DevKitC-1 User Guide",
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide.html",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "A"
+      ]
+    },
+    {
+      "title": "ESP32-S3-WROOM-1 / WROOM-1U Datasheet",
+      "url": "https://espressif.com/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "M"
+      ]
+    },
+    {
+      "title": "ESP32-S3 Series Datasheet",
+      "url": "https://espressif.com/documentation/esp32-s3_datasheet_en.pdf",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "C"
+      ]
+    },
+    {
+      "title": "ESP32-S3 Technical Reference Manual",
+      "url": "https://espressif.com/documentation/esp32-s3_technical_reference_manual_en.pdf",
+      "license": "© Espressif Systems. Enlace al documento oficial",
+      "refDocs": [
+        "T",
+        "X"
+      ]
+    }
+  ],
+  "simulation": {
+    "behavioral": true,
+    "emulator": {
+      "engine": "qemu-esp32s3",
+      "peripherals": {
+        "uart": "ok",
+        "timers": "ok",
+        "freertos": "ok",
+        "rmt": "partial",
+        "ledc": "ok",
+        "gpio": "ok",
+        "psram-octal": "missing",
+        "spi": "missing",
+        "i2c": "missing",
+        "i2s": "missing",
+        "adc": "missing",
+        "wifi": "missing",
+        "ble": "missing"
+      },
+      "notes": "qemu-esp32s3-edu (Etapa 6, docs/emulacion.md): QEMU de Espressif con GPIO, LEDC y RMT observables. rmt: transmite y decodifica tramas WS2812; no recibe. Spike de la Etapa 1 en docs/spikes/etapa-1-emulacion.md."
+    }
+  },
+  "toolchains": [
+    "pio-arduino",
+    "esp-idf"
+  ],
+  "firmware": {
+    "pack": "esp-labs",
+    "platformioBoard": "esp32-s3-devkitc1-n16r8"
+  }
+}

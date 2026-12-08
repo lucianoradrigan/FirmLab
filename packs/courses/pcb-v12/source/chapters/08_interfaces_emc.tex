@@ -1,0 +1,58 @@
+\chapter{Interfaces, Protection, and Practical EMC}
+\chapterlevel{\levelintermediate}
+\begin{learningoutcomes}
+Apply basic electrical requirements for common board interfaces, place protection components by transient-current path, and recognize layout features that can increase radiated or conducted noise.
+\end{learningoutcomes}
+
+\section{Interface rules come from electrical behavior}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.10\textwidth} p{0.19\textwidth} X X}
+\toprule
+Bus & Signaling idea & PCB priority & Common mistake\\
+\midrule
+I$^2$C & open-drain + pull-ups & bus capacitance, pull-up value, clean return & copying pull-ups without checking rise time\\
+SPI & single-ended synchronous & edge rate, return path, clock quality & treating a fast clock as ``low frequency''\\
+UART & single-ended async & levels, reference, cable environment & missing level compatibility\\
+CAN & differential bus & termination at bus ends, pair routing, EMC & arbitrary termination at every node\\
+RS-485 & differential bus & topology, termination, biasing & star wiring without reflection analysis\\
+USB & differential & impedance, pair geometry, reference continuity & excessive stubs/vias/ESD inductance\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Differential does not mean immune to layout}
+Differential signaling rejects disturbances that appear similarly on both conductors, but mismatch, poor reference transitions, common-mode conversion, and incorrect termination can still cause problems. The exact impedance target and length/skew rules come from the interface specification and stackup.
+
+\section{Protection devices belong at the entry point}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm and 7mm,>=Latex]
+\tikzset{b/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=35mm,minimum height=13mm,align=center,font=\small\bfseries}}
+\node[b](c){External connector};\node[b,right=of c](t){TVS / protection};\node[b,right=of t](i){Protected IC};
+\draw[->,thick,HBnavy](c)--(t)--(i);
+\draw[->,thick,HBred](t.south)--++(0,-10mm) node[below,font=\scriptsize,align=center]{short transient path\\to reference/chassis as designed};
+\end{tikzpicture}
+\end{center}
+A TVS device can be electrically present but physically ineffective if the transient current must travel a long inductive path before it reaches the protection component.
+
+\section{The 0-\texorpdfstring{$\Omega$}{ohm} resistor as a practical design tool}
+A zero-ohm resistor can act as a configurable link, isolation point, current-measurement location, or prototype rework option. It is useful when its purpose is explicit in the schematic and documentation rather than added as an unexplained patch point.
+\handbookfigure[0.58\textwidth]{assets/fig8_zero_ohm.png}{A practical visual reference for the 0-$\Omega$ link resistor as a configurable short, debug aid, or PCB routing option.}
+
+\section{EMC starts at the source}
+Large current-loop area, fast uncontrolled edges, long common-mode paths, and cables carrying unwanted common-mode current can produce emissions. Practical mitigation begins with placement, return continuity, short switching loops, controlled edge rates where allowed, and connector filtering/protection that has a short path to the intended reference.
+\begin{commonmistake}
+``Add a ferrite bead'' is not a substitute for identifying the noise source and current path. Filters work only within a defined source/load impedance and physical layout.
+\end{commonmistake}
+
+\section{Antennas require keepouts}
+Module or antenna vendor keepouts should be treated as hard constraints. Copper, planes, batteries, displays, enclosures, and cables near an antenna can change its impedance and radiation pattern.
+
+% Quantitative teaching expansion (v7).
+\input{chapters/08_interface_calculations}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/08_i2c_protection_placement}
+
+% V9: serial-link electrical layer, cable effects and RS-485 guided PCB laboratory.
+\input{chapters/tutorials/08_serial_link_distance_routing}

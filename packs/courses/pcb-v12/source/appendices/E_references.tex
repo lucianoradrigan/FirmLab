@@ -1,0 +1,51 @@
+\chapter{Standards, Manuals, and Further Reading}
+\chaptermark{APPENDIX E. STANDARDS, MANUALS, AND FURTHER READING}
+\begin{enumerate}
+\item KiCad Learning Resources. Official KiCad learning-resources index, including the Getting Started tutorial, documentation, forum FAQ, simulation tutorials, and selected community learning material. \url{https://www.kicad.org/help/learning-resources/}
+\item KiCad 10.0 Documentation. Official documentation index; this handbook uses the KiCad 10.0.6 documentation baseline where version-specific behavior matters. \url{https://docs.kicad.org/10.0/}
+\item Getting Started in KiCad 10. Official project/schematic/PCB tutorial and workflow, including project files, backups, libraries, schematic capture, footprint creation, and PCB transfer.
+\item KiCad 10 Schematic Editor Manual. Official reference for symbols, fields, ERC, annotation, hierarchy, simulation, and schematic/PCB synchronization.
+\item KiCad 10 PCB Editor Manual. Official reference for Board Setup, stackup, constraints, net classes, custom rules, rule areas, interactive routing, tuning profiles, DRC, and manufacturing outputs.
+\item KiCad 10 Command-Line Interface Manual. Official reference for automated ERC/DRC, manufacturing exports, BOM generation, and jobsets.
+\item KiCad 10 Gerber Viewer Manual. Official reference for independent inspection of Gerber and drill data.
+\item \texttt{kicad-jlcpcb-tools}. Community KiCad plugin; useful as a productivity layer after the underlying manufacturing-output workflow is understood.
+\item IPC-2221. Generic standard on printed board design. Consult the applicable revision and product requirements rather than copying a spacing number from a secondary source.
+\item IPC-2152. Guidance used in current-carrying-capacity work. Interpret results for the actual construction and validate thermally where critical.
+\item IEC 60664-1. Insulation coordination concepts relevant to creepage/clearance where applicable.
+\item \emph{PCB Design Engineering Guide: Foundations, Layout Best Practices, Manufacturing, and a Practical KiCad Workflow}, compiled reference edition. Used as a source basis for production-readiness, DFM/DFA/DFT, lab-technique, version-control, and design-review additions.
+\item C. J. Kikkert, \emph{RF Electronics Design and Simulation}, James Cook University, 2013. Used as a source basis for the practical RF extension.
+\item R. Garg, I. Bahl, M. Bozzi, \emph{Microstrip Lines and Slotlines}, 3rd ed. Used as a source basis for microstrip, losses, tolerances, and discontinuities.
+\item \emph{Thermal Design Rules for Power Electronics PCBs: A Practical Engineering Guide to Heat Dissipation, Copper Layout, Thermal Vias, and Temperature Validation}. Learning By Tutorials, supplied 76-page technical guide. Selected concepts incorporated as new, attributed thermal-design modules; examples in the guide are illustrative and are not verified measurements for this handbook. \url{https://www.youtube.com/@LearningByTutorials}
+
+\item NXP Semiconductors, \emph{UM10204: I\texorpdfstring{$^2$}{2}C-bus Specification and User Manual}, Rev. 7. Electrical characteristics and pull-up sizing. \url{https://www.nxp.com/docs/en/user-guide/UM10204.pdf}
+\item Texas Instruments, \emph{I2C Bus Pullup Resistor Calculation}, Application Report SLVA689, February 2015. \url{https://www.ti.com/lit/an/slva689/slva689.pdf}
+\item Tektronix, \emph{Probing Techniques for Accurate Voltage Measurements on Power Supplies with Oscilloscopes}, application note. \url{https://www.tek.com/en/documents/application-note/probing-techniques-accurate-voltage-measurements-power-converters-oscillos}
+\item IPC, \emph{IPC-2152: Standard for Determining Current Carrying Capacity in Printed Board Design}, August 2009. The standard's proprietary charts are not reproduced. \url{https://www.ipc.org/TOC/IPC-2152.pdf}
+\item Texas Instruments, \emph{LMR33630 Synchronous Step-down Voltage Converter}, Rev. F (2025): example of a device-specific design procedure and reference schematic; it is not the selected IC for the separate illustrative 24-to-12 V example. \url{https://www.ti.com/lit/ds/symlink/lmr33630.pdf}
+\item Infineon Technologies, \emph{Recommendations for PCB Assembly: thinPAK / Power Package Via and Exposed-Pad Considerations}, application note. \href{https://www.infineon.com/assets/row/public/documents/24/42/infineon-applicationnote-recommendations-for-assembly-vdson-packages-applicationnotes-en.pdf}{Infineon application note (online)}
+\item Analog Devices, \emph{How to Combine a Low-Pass Filter and an ADC Driver for a 20 V p-p Signal}, Analog Dialogue technical article. \url{https://www.analog.com/en/resources/analog-dialogue/raqs/raq-issue-209.html}
+
+\item Texas Instruments, \emph{TLV755P 500mA, Low-IQ, Small-Size, Low-Dropout Regulator}, SBVS320D (September 2024). Exact 3.3-V option, dropout limits, local capacitors and thermal calculation. \url{https://www.ti.com/lit/ds/symlink/tlv755p.pdf}
+\item Microchip Technology, \emph{MCP73831/MCP73832 Data Sheet}, DS20001984H. Single-cell linear charge management and \texttt{PROG} resistor relation. \url{https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP73831-Family-Data-Sheet-DS20001984H.pdf}
+\item Microchip Technology, \emph{MCP73871 USB/AC Battery Charger with Power Path Management}, product documentation and AN1260. System/load sharing is distinct from cell charging. \url{https://www.microchip.com/en-us/product/MCP73871}
+\item Microchip Technology, \emph{MCP1700 Low Quiescent Current LDO}, DS20001826F. Optional low-Iq LDO comparison. \url{https://www.microchip.com/en-us/product/MCP1700}
+\item Microchip Technology, \emph{Introduction to USB Type-C}, AN1953. Sink role and configuration-channel pull-downs. \url{https://www.microchip.com/content/dam/mchp/documents/OTH/ApplicationNotes/ApplicationNotes/00001953A.pdf}
+\item Renesas, \emph{RS-485 Design Tips Tutorial}, R15TB0005EU0100 (November 2023). Termination, topology, ground differences and data-rate/cable-length limits. \url{https://www.renesas.com/en/document/tcb/rs-485-design-tips-tutorial}
+\item Analog Devices, \emph{Guidelines for Proper Wiring of RS-485 Communications Networks}. Differential-line termination and failsafe. \url{https://www.analog.com/en/resources/technical-articles/2022/07/16/07/20/rs485-cable-specification-guide--maxim-integrated.html}
+\item Microchip Technology, \emph{ADC Sampling Requirements}, online ADC documentation. Generic sample-and-hold acquisition budget; actual values are device-specific. \url{https://onlinedocs.microchip.com/oxy/GUID-A299F4E7-F38C-4DF5-96C0-A87B9F519156-en-US-4/GUID-453EFDD7-7AC4-4A86-8D6F-B1587249F23B.html}
+
+\item FRI ESP32 PCB Workshop, \emph{ESP32-C3 PCB Workshop Handbook} and source repository. \url{https://github.com/bulicp/FRI-ESP32-PCB-workshop}
+\item Dilder, \emph{KiCad Schematic and PCB Guide}. \url{https://dilder.dev/docs/design/kicad-schematic-pcb-guide/}
+\item MIT, \emph{PCB Design Course}. \url{https://pcb.mit.edu/}
+\item Espressif, \emph{ESP32-S3 Hardware Design Guidelines}, schematic and PCB layout chapters. \url{https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/}
+\item Espressif, \emph{ESP32-S3-WROOM-1 and WROOM-1U Datasheet}, v1.7. \url{https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf}
+\item Bosch Sensortec, \emph{BMI270 Datasheet}, primary SPI, package and connection diagrams. \url{https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf}
+\item Bosch Sensortec, \emph{BME688 Datasheet}, I2C connection, package and handling. \url{https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf}
+\item Texas Instruments, \emph{TPS62162 1-A Step-Down Converter}, fixed-output application. \url{https://www.ti.com/product/TPS62162}
+\item Texas Instruments, \emph{TPS63070 Buck-Boost Converter}, optional battery variant. \url{https://www.ti.com/product/TPS63070}
+\end{enumerate}
+
+\section{Source note}
+This student edition was restructured from the instructor-provided \emph{PCB Design Engineering Guide: Foundations, Layout Best Practices, Manufacturing, and a Practical KiCad Workflow}. The original guide's core engineering themes - physical current paths, placement priority, decoupling, grounding, manufacturing readiness, verification, and bring-up - were preserved but reorganized into a progressive learning sequence. The high-speed/RF extension was synthesized and redrawn specifically for this handbook from the two RF references listed above. The later production-readiness, DFM/DFA/DFT, measurement-discipline, release-traceability, and peer-review additions were synthesized from the compiled PCB Design Engineering Guide and rewritten to match this handbook's structure.
+
+\smallsource{Thermal supplements added in this edition draw selectively on the preceding thermal guide. They are original summaries and teaching examples. Selected figures from the supplied PDF (Figs. 1--7, pp. 10, 22, 27, 35, 49, 55 and 74) are reproduced with attribution for the instructor-provided educational handbook. The original source file does not establish a redistribution license; verify image permissions before public/commercial redistribution.}

@@ -1,0 +1,47 @@
+\clearpage\part{Cross-platform comparison and Industrial IoT integration}
+\section{Equivalent experiments across platforms}
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{.24\textwidth}XXX}\toprule Experiment & Raspberry Pi & ESP32-S3 & STM32G474\\\midrule GPIO & GPIO Zero / kernel & GPIO driver & HAL / LL / registers\\
+PWM & Software or kernel PWM & LEDC/MCPWM & TIM peripheral\\
+ADC / DAC & External SPI converter & ADC internal; DAC external & ADC and DAC internal\\
+I2C/SPI & Linux device drivers & ESP-IDF drivers & HAL / LL\\
+CAN classic & External CAN hardware & TWAI + transceiver & FDCAN + transceiver\\
+CAN FD & FD-capable external adapter & External controller & FDCAN + FD transceiver\\
+MQTT & Linux broker/client & Wi-Fi client & Additional network interface or gateway\\
+Timing & Linux scheduler & FreeRTOS / peripherals & Bare metal / RTOS / peripherals\\
+Inference & CPU or supported Hailo model & MCU runtime & MCU runtime / CMSIS-DSP\\\bottomrule\end{tabularx}\caption{Equivalent functional goals; the hardware requirements differ.}\end{table}
+\subsection{Measurement methodology}
+For each lab, record toolchain version, board revision, wiring, supply voltage, clock and workload. Use a logic analyzer or oscilloscope for timing rather than log timestamps alone. Record at least 1,000 intervals where practical, compute mean, standard deviation, p95, p99 and maximum, and retain raw data. For power, measure at the system input using a suitable instrument and note display, radio and accelerator activity. A measured maximum is not a proof of worst-case bounds. Use matched test conditions for comparisons; do not compare a 100 Hz userspace loop to a 1 MHz hardware waveform without defining the metric.
+\begin{table}[H]\centering\small\begin{tabularx}{\textwidth}{p{.25\textwidth}XXX}\toprule Metric & Raspberry Pi & ESP32 & STM32\\\midrule Sampling period / p99 jitter & --- & --- & ---\\
+ADC noise / calibration error & --- & --- & ---\\
+PWM frequency / duty error & --- & --- & ---\\
+Packet loss / recovery time & --- & --- & ---\\
+Input power at idle / active & --- & --- & ---\\
+RAM / CPU usage & --- & --- & ---\\\bottomrule\end{tabularx}\caption{Blank experimental record. Fill with measurements, units, test conditions and source file IDs.}\end{table}
+\section{Integrated project: sensor nodes, real-time control and edge gateway}
+\begin{figure}[H]\centering\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,minimum width=47mm,minimum height=13mm,align=center}]
+\node[b] (a) at (0,3) {BMI270 / BME688};\node[b] (b) at (8,3) {ADC / encoder / PWM};\node[b,fill=lightgreen] (c) at (0,1) {ESP32-S3\\Sensor node};\node[b,fill=lightgreen] (d) at (8,1) {STM32G4\\Local controller};\node[b,minimum width=75mm] (g) at (4,-1.3) {Raspberry Pi gateway\\MQTT, CAN adapter, SQLite, HMI};\node[b] (h) at (4,-3.4) {Local CPU / supported Hailo inference};\draw[->](a)--(c);\draw[<->](b)--(d);\draw[->](c.south) |- node[pos=.25,left]{Wi-Fi / MQTT} (g.west);\draw[<->](d.south) |- node[pos=.25,right]{CAN / RS-485} (g.east);\draw[->](g)--(h);
+\end{tikzpicture}\caption{Integrated architecture. Local controller keeps its own safe state independent of gateway availability.}\end{figure}
+\subsection{Implementation sequence and acceptance criteria}
+\begin{enumerate}
+\item Assemble and qualify the ESP32-S3 board from the PCB handbook or a known DevKit with sensor breakouts. Verify the actual pin map, supplies, BMI270 SPI and BME688 I2C. The retained BMI270/MQTT example may use different wiring or message format; adapt only after reviewing its configuration.
+\item Establish the Raspberry Pi gateway with broker, persistent storage and dashboard. Convert existing telemetry to a common schema containing node ID, boot ID, sequence, monotonic sample time, units and quality flags. Define schema version and reject invalid records. Use a separate timestamp for gateway reception.
+\item Create the STM32 ADC/PWM experiment and send telemetry over classical CAN to the gateway. Use a supported USB-CAN interface and document byte order, scale, ID, counter wrap and payload length. Do not connect remote control commands to a power stage in this lab.
+\item Connect the independent data paths; validate sequence continuity and timing using two nodes, then increase traffic. Disconnect Wi-Fi, reboot the gateway, and verify the MCU continues its local operation. On reconnection count duplicate and lost records. Confirm CAN error recovery independently.
+\item Train a feature-based model with independent recording sessions; benchmark CPU inference and, if compatible, Hailo inference separately. Report preprocessing, model version, window duration, accuracy on held-out data and measured latency. Store model and firmware revision with results.
+\item Package schematic, firmware, generated Cube configuration, gateway service, dependencies, test scripts, raw measurements and a known-good configuration. Remove secrets and use scoped credentials. Include a rollback procedure and a fault matrix.
+\end{enumerate}
+\begin{infobox}{Deliverables and suggested assessment}
+Electrical interface and pin-map correctness (20\%); reproducible implementations on three platforms (25\%); timing and communication evidence (20\%); integrated gateway and visualization (20\%); fault handling, documentation and reproducibility (15\%). A demonstration without raw evidence does not establish quantitative performance.
+\end{infobox}
+\section{Primary documentation and further laboratories}
+The new laboratory listings are teaching implementations or integration patterns, not claimed hardware-tested releases. Check the referenced versioned manuals and vendor examples, capture actual configuration screens, compile on the selected SDK and test on hardware before using them for assessment or deployment.
+\begin{itemize}\raggedright
+\item Raspberry Pi hardware, OS and accessories: \url{https://www.raspberrypi.com/documentation/}; GPIO Zero: \url{https://gpiozero.readthedocs.io/}; SocketCAN: \url{https://docs.kernel.org/networking/can.html}.
+\item Raspberry Pi AI HAT installation and model deployment: \url{https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html}; \url{https://www.raspberrypi.com/documentation/computers/ai.html}.
+\item ESP-IDF retained 5.5 ESP32-S3 programming guide: \url{https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/}; official examples: \url{https://github.com/espressif/esp-idf/tree/release/v5.5/examples}.
+\item ESP-IDF 6.1.1 reference: \url{https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/}; releases: \url{https://github.com/espressif/esp-idf/releases}.
+\item STM32 NUCLEO-G474RE board documentation: \url{https://www.st.com/en/evaluation-tools/nucleo-g474re.html}; STM32CubeG4 v1.6.3 release notes: \url{https://github.com/STMicroelectronics/STM32CubeG4/blob/master/Release_Notes.html}; examples and HAL drivers: \url{https://github.com/STMicroelectronics/STM32CubeG4}; tools: \url{https://www.st.com/en/development-tools/stm32cubeide.html} and \url{https://www.st.com/en/development-tools/stm32cubemx.html}.
+\item Bosch sensor APIs: \url{https://github.com/boschsensortec/BMI270_SensorAPI} and \url{https://github.com/boschsensortec/BME68x_SensorAPI}.
+\item MQTT broker and Python client: \url{https://mosquitto.org/documentation/}; \url{https://eclipse.dev/paho/files/paho.mqtt.python/html/}.
+\item ARM CMSIS-DSP: \url{https://arm-software.github.io/CMSIS-DSP/latest/}; FreeRTOS: \url{https://www.freertos.org/}.
+\end{itemize}

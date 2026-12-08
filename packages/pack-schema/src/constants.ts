@@ -1,0 +1,33 @@
+// Listas cerradas de los packs, sin zod: el dominio de apps/web las importa sin cargar validación.
+
+export const BLOCK_FAMILIES = [
+  "system",
+  "memory",
+  "security",
+  "connectivity",
+  "timing",
+  "analog",
+  "radio",
+] as const;
+
+export const PIN_FUNCTION_KINDS = [
+  "adc",
+  "touch",
+  "rtc",
+  "uart",
+  "spi",
+  "usb",
+  "jtag",
+  "clock",
+  "strap",
+] as const;
+
+// Pistas del curso. Las reglas de uso las nombran y cada placa dice cuáles muestra; se revisará
+// cuando los cursos sean packs (Etapa 4).
+export const TRACK_IDS = ["intro", "display", "wifi", "rfid", "sensors", "ble", "sound", "stm32", "idf", "rpi", "arduino"] as const;
+
+// Modelos 3D que la web sabe construir sin archivo (apps/web/src/features/home/board3d).
+/** How a model file sits in the scene: in the board's own frame (mm, the anchors' frame) or fitted. */
+export const MODEL_FRAMES = ["board", "fit"] as const;
+
+export const PROCEDURAL_MODELS = ["esp32-devkitc", "nucleo-64", "generic-board"] as const;

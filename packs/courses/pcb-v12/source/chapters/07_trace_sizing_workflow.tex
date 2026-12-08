@@ -1,0 +1,46 @@
+% V7: quantitative physical trace-sizing sequence (not a universal width rule).
+\section{Worked method: trace width from resistance, loss and temperature rise}\label{sec:trace-sizing-workflow}
+\subsection{First derive electrical limits, then assess thermal capability}
+The same copper segment is constrained by at least three different questions: (i) how much voltage may be lost, (ii) how much power may be dissipated, and (iii) what conductor temperature rise is acceptable. A design that passes only one condition is not complete. The resistivity of copper increases approximately as
+\begin{equation}\label{eq:cu-temp-resistivity}
+\rho(T)=\rho_{20}\left[1+\alpha_{\mathrm{Cu}}(T-20\,^{\circ}\mathrm{C})\right],\quad
+\rho_{20}\simeq 1.72\times10^{-8}\,\Omega\,\mathrm{m},\ \alpha_{\mathrm{Cu}}\simeq0.0039\,\mathrm{K}^{-1}.
+\end{equation}
+Use actual finished copper thickness and surface treatment for production decisions. In a simple uniform segment,
+\begin{equation}\label{eq:trace-width-vdrop}
+R=\rho(T)\frac{L}{wt},\qquad \Delta V=I R,\qquad P_{\mathrm{Cu}}=I_{\mathrm{RMS}}^{2}R.
+\end{equation}
+\textbf{Example:} a single $60\,$mm trace at $2.5\,$A, with finished $t=35\,\mu$m, an allocated $\Delta V_{\max}=50\,$mV and a design copper temperature of $70\,^{\circ}$C. Equation~\ref{eq:cu-temp-resistivity} gives $\rho_{70}\approx2.06\times10^{-8}\,\Omega\,$m; therefore
+\[
+R_{\max}=\frac{0.050}{2.5}=0.020\,\Omega,\quad
+w_{\min,\Delta V}=\frac{\rho_{70}L I}{t\,\Delta V_{\max}}\approx1.76\,\mathrm{mm}.
+\]
+At that width, the theoretical conductor loss is $I\Delta V=0.125\,$W. If the layout contains \emph{both} a 60\,mm outgoing path and a similar return, the total loop drop may approach $100\,$mV; the voltage-drop budget must cover the \emph{complete} path including vias, connectors, contacts and copper necks. A 1.76\,mm trace is a \emph{voltage-drop result}, not a thermally qualified width.
+
+\subsection{Thermal rating is a separate analysis}
+IPC-2152 addresses the relationship between conductor cross-section, current, allowable temperature rise and board construction. A universal current-per-millimetre shortcut is not reliable. For a practical design:
+\begin{enumerate}
+\item Select the anticipated ambient, maximum conductor temperature, internal/external layer, plane adjacency, copper thickness and cooling mechanism.
+\item Establish a first width by \emph{voltage drop} using Eq.~\ref{eq:trace-width-vdrop}, checking the complete supply-and-return path.
+\item Check conductor temperature rise with a qualified method (for example an applicable IPC-2152 chart/data set, manufacturer tool or thermal analysis) using actual PCB construction. Increase width or change layers if needed.
+\item Inspect local necks, bends, contact interfaces and via arrays; a wide region is not useful if it narrows to an under-rated pad or bottleneck.
+\item Confirm solder mask, clearances, manufacturability, impedance-sensitive routing and connector ratings. Measure temperatures and drops on the prototype under worst intended operating conditions.
+\end{enumerate}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.27\textwidth} X X}
+\toprule
+Check & Required input & What the outcome does / does not establish\\\midrule
+Voltage drop & $I$, $L$, $t$, $\rho(T)$, allowed $\Delta V$ & Minimum conducting cross-section for a simple segment; not temperature rise\\
+Copper loss & $I_{\mathrm{RMS}}$, actual $R$ & Local generated heat; not junction or PCB surface temperature\\
+Temperature rise & geometry, layer, board, airflow, neighbours & Need IPC-2152-based interpretation or electrothermal analysis\\
+Production & finished thickness, trace etch tolerance, vias, pads & Correlates CAD intent with real board cross-section\\\bottomrule
+\end{tabularx}
+\caption{Trace-sizing checklist: each constraint answers a different physical question.}
+\end{table}
+\begin{whybox}
+A trace can satisfy a 50\,mV rail-drop target yet be thermally unacceptable, or be thermally cool while causing unacceptable sensor-reference error. In mixed-signal systems the return-path voltage drop can directly become an ADC measurement error. Always state the accepted design margin and expected measurement method.
+\end{whybox}
+\begin{labtask}
+Repeat the example with 1\,oz and 2\,oz finished copper and with $\Delta V_{\max}$ of 20, 50 and 100\,mV. Graph the calculated width. Explain why doubling copper thickness approximately halves the DC cross-section requirement but does not guarantee half the operating temperature rise. Use \texttt{examples/calculators/pcb\_sizing.py} to reproduce the arithmetic.
+\end{labtask}
+\smallsource{IPC-2152 (2009), \emph{Standard for Determining Current Carrying Capacity in Printed Board Design}; handbook relationships are screening equations, not a reproduction of the proprietary standard's charts.}

@@ -1,0 +1,425 @@
+{
+  "home": {
+    "kicker": "PCB · KiCad 10",
+    "title": "PCB design in practice",
+    "intro": "The PCB handbook's guided KiCad tutorials as labs you tick off, its calculators, a reference project to open, an ERC/DRC check of your own project and a guided search from a part's name to KiCad.",
+    "hub": {
+      "calculators": {
+        "title": "Calculators",
+        "text": "Trace width, I²C pull-ups, reflections, RS-485 bias, ADC settling, charger and LDO: the handbook's formulas, live."
+      },
+      "reference": {
+        "title": "Reference project",
+        "text": "A 2-layer shield for the DevKitC-1, in KiCad 10: schematic, both copper sides and the board in 3D."
+      },
+      "check": {
+        "title": "Check your project",
+        "text": "Upload a zipped KiCad project: KiCad 10 runs ERC and DRC and the report comes back explained."
+      },
+      "parts": {
+        "title": "From a part to KiCad",
+        "text": "Search a part, read its datasheet, pick and audit its symbol and footprint, add them to your project and see it in 3D."
+      }
+    }
+  },
+  "kind": {
+    "tutorial": "Tutorial",
+    "laboratory": "Laboratory",
+    "challenge": "Challenge"
+  },
+  "tutorial": {
+    "progress": "{{done}} of {{total}} ticked",
+    "inTheory": "Read it in the theory",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "calc": {
+    "title": "Calculators",
+    "intro": "First-order budgets from the PCB handbook, ported from its Python and tested with the same cases. They explain the physics; they do not replace datasheets, field solvers or an IPC-2152 thermal rating.",
+    "verdict": "Verdict",
+    "invalid": "Enter a valid number in every field.",
+    "handbook": "Where the handbook derives it",
+    "trace": {
+      "title": "Trace width from voltage drop",
+      "intro": "The width that keeps the drop of one copper path within budget at the copper's temperature.",
+      "fields": {
+        "current": "Current",
+        "length": "Length",
+        "copper": "Copper thickness",
+        "drop": "Allowed drop",
+        "temp": "Copper temperature"
+      },
+      "results": {
+        "width": "Minimum width",
+        "resistance": "Resistance",
+        "loss": "Loss"
+      }
+    },
+    "i2c": {
+      "title": "I²C pull-up window",
+      "intro": "The sink current sets the smallest pull-up; the rise time and the bus capacitance set the largest.",
+      "fields": {
+        "vdd": "VDD",
+        "vol": "VOL max",
+        "iol": "IOL",
+        "tr": "Max rise time",
+        "cbus": "Bus capacitance",
+        "rp": "Chosen Rp"
+      },
+      "results": {
+        "rmin": "Rp min",
+        "rmax": "Rp max",
+        "rise": "Rise time with Rp"
+      },
+      "ok": "a pull-up exists",
+      "fail": "no pull-up works: lower the capacitance or the speed"
+    },
+    "reflection": {
+      "title": "Reflection on a line",
+      "intro": "How much of a step a mismatched load sends back.",
+      "fields": {
+        "zl": "Load impedance",
+        "z0": "Line impedance"
+      },
+      "results": {
+        "gamma": "Γ",
+        "rl": "Return loss"
+      }
+    },
+    "rs485": {
+      "title": "RS-485 fail-safe bias",
+      "intro": "The idle differential voltage the bias resistors leave across the termination.",
+      "fields": {
+        "vcc": "VCC",
+        "rup": "Pull-up",
+        "rdown": "Pull-down",
+        "rdiff": "Termination seen"
+      },
+      "results": {
+        "idle": "Idle differential"
+      },
+      "ok": "at least 200 mV: receivers read idle as a defined state",
+      "fail": "below 200 mV: an idle bus may read as noise"
+    },
+    "adc": {
+      "title": "ADC settling and anti-alias filter",
+      "intro": "Time to settle within half an LSB through the source resistance, and the cutoff of the input RC.",
+      "fields": {
+        "r": "Source resistance",
+        "c": "Sample capacitor",
+        "bits": "Resolution",
+        "rf": "Filter R",
+        "cf": "Filter C"
+      },
+      "results": {
+        "settle": "Settling time",
+        "cutoff": "Filter cutoff"
+      }
+    },
+    "power": {
+      "title": "MCP73831 charger and LDO",
+      "intro": "The programmed charge current, and the heat the LDO burns.",
+      "fields": {
+        "rprog": "RPROG",
+        "vin": "LDO input",
+        "vout": "LDO output",
+        "load": "Load current"
+      },
+      "results": {
+        "charge": "Charge current",
+        "ldo": "LDO loss"
+      }
+    },
+    "all": "All calculators",
+    "breadcrumbs": "Breadcrumbs",
+    "others": "Other calculators"
+  },
+  "stage": {
+    "fallback": "The 2D views above still work."
+  },
+  "report": {
+    "erc": "ERC (schematic)",
+    "drc": "DRC (board)",
+    "skipped": {
+      "erc": "No schematic in the project: ERC not run.",
+      "drc": "No board in the project: DRC not run."
+    },
+    "clean": "No errors or warnings",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors",
+    "warnings_one": "{{count}} warning",
+    "warnings_other": "{{count}} warnings",
+    "parity": "with schematic parity",
+    "severity": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "readMore": "In the handbook"
+  },
+  "violations": {
+    "clearance": "Two copper items of different nets are closer than the board's rules allow: they may short in manufacture or arc in use.",
+    "unconnected_items": "A connection in the netlist has no copper yet: a track, zone or via is missing.",
+    "shorting_items": "Copper joins two different nets: a short circuit on the real board.",
+    "tracks_crossing": "Two tracks of different nets cross on the same layer.",
+    "courtyards_overlap": "Two footprints' courtyards overlap: the parts may not fit or be assembled.",
+    "solder_mask_bridge": "A solder-mask opening exposes copper of two nets together: solder can bridge them.",
+    "silk_over_copper": "Silkscreen runs over exposed copper and will be clipped or smear onto pads.",
+    "copper_edge_clearance": "Copper is too close to the board edge for routing and depaneling.",
+    "net_conflict": "The board and the schematic disagree about a pad's net: update the PCB from the schematic (F8).",
+    "missing_footprint": "A symbol in the schematic has no footprint on the board.",
+    "lib_footprint_issues": "A footprint's library is not in the project's tables: the project is not portable.",
+    "lib_symbol_issues": "A symbol's library is not in the project's tables: the project is not portable.",
+    "pin_not_connected": "A pin is left floating without a no-connect flag.",
+    "power_pin_not_driven": "A power input has nothing driving it: add the source or a PWR_FLAG where power enters the board.",
+    "label_dangling": "A label is not attached to any wire or pin.",
+    "pin_to_pin": "Two pins whose types should not meet are connected (for example two outputs)."
+  },
+  "api": {
+    "checking": "Looking for the API…",
+    "offline": "This needs the {{brand}} API (KiCad 10 on the server), and it does not answer.",
+    "retry": "Try again",
+    "online": "API ready · KiCad {{kicad}}"
+  },
+  "reference": {
+    "title": "Reference project: DevKitC-1 shield",
+    "intro": "A 2-layer carrier for the ESP32-S3-DevKitC-1, generated with KiCad 10's own libraries: an LED with its resistor (GPIO5), a button with a pull-up (GPIO4) and a Qwiic I²C connector with pull-ups (GPIO8, GPIO9). Open it in KiCad, or compare it with the copy that hides one DRC error.",
+    "project": "Project",
+    "projects": {
+      "devkitc-shield": {
+        "name": "Shield",
+        "text": "ERC and DRC clean, with schematic parity."
+      },
+      "devkitc-shield-drc-error": {
+        "name": "Shield with a DRC error",
+        "text": "The same board, with one known defect: part of the SCL track runs 0.1 mm from SDA, below the 0.2 mm clearance. Find it before you read the report."
+      }
+    },
+    "view": "View",
+    "views": {
+      "schematic": "Schematic",
+      "top": "Top copper",
+      "bottom": "Bottom copper",
+      "3d": "3D"
+    },
+    "alt": {
+      "schematic": "Schematic of the DevKitC-1 shield",
+      "top": "Top side of the shield: copper, mask and silkscreen",
+      "bottom": "Bottom side of the shield, mirrored: copper and the 3V3 bus"
+    },
+    "alt3d": "The shield in 3D, with its parts",
+    "download": "Download the KiCad project (.zip)",
+    "tryCheck": "Check it with KiCad",
+    "otherBoard": "Your active board is the {{board}}. This reference project is a shield for the ESP32-S3 DevKitC-1, the only one so far; the design steps are the same for any board."
+  },
+  "check": {
+    "title": "Check your KiCad project",
+    "intro": "Zip your project folder (.kicad_pro, .kicad_sch, .kicad_pcb and any project libraries). KiCad 10 runs its ERC and DRC, with the schematic-parity check, exactly as in the editor. Nothing is kept on the server.",
+    "pick": "Project (.zip)",
+    "limits": "Up to 20 MB. Only KiCad files and documents are read.",
+    "sample": {
+      "devkitc-shield": "Try the reference shield",
+      "devkitc-shield-drc-error": "Try the shield with an error"
+    },
+    "running": "KiCad is checking the project…",
+    "result": "{{project}} · KiCad {{kicad}} · {{seconds}} s",
+    "errors": {
+      "failed": "The check failed. Try again, or check the project opens in KiCad 10.",
+      "not_zip": "That is not a ZIP file.",
+      "too_large": "The project is too large (20 MB zipped, 120 MB unpacked at most).",
+      "too_many_files": "The ZIP has too many files.",
+      "unsafe_path": "The ZIP has unsafe paths (absolute, .. or links).",
+      "no_project": "No KiCad project in the ZIP.",
+      "several_projects": "The ZIP has several projects: send one at a time.",
+      "timeout": "KiCad took too long on this project.",
+      "kicad_failed": "KiCad could not read the project."
+    }
+  },
+  "parts": {
+    "title": "From a part to KiCad",
+    "intro": "The handbook's method in six steps: search the part, read its datasheet, choose a symbol and a footprint, audit them, add them to your project as a project library, and check the 3D model. KiCad's official libraries are searched locally; SnapEDA is only linked.",
+    "steps": "Steps",
+    "step": {
+      "search": "Search",
+      "datasheet": "Datasheet",
+      "choose": "Symbol and footprint",
+      "audit": "Audit",
+      "add": "Add to the project",
+      "model": "3D model"
+    },
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading…",
+    "failed": "That did not work. Try again.",
+    "newTab": "(opens in a new tab)",
+    "model": {
+      "alt": "3D model of {{name}}"
+    },
+    "search": {
+      "placeholder": "BMI270, LED 0805, SOT-23-5…",
+      "label": "Part name, MPN or package",
+      "go": "Search",
+      "searching": "Searching KiCad's libraries…",
+      "components": "Course components",
+      "symbols": "KiCad symbols",
+      "noSymbols": "KiCad's official libraries have no symbol for this.",
+      "elsewhere": "Not here? Look on",
+      "hint": "Try BMI270: KiCad has its package but no symbol, which is the case this guide is made for."
+    },
+    "source": {
+      "pack": "course pack · datasheet facts",
+      "kicad": "KiCad {{kicad}} · CC-BY-SA 4.0 + design exception"
+    },
+    "links": {
+      "snapeda": "SnapEDA"
+    },
+    "datasheet": {
+      "find": "Before choosing anything, find these in the datasheet:",
+      "what": {
+        "pinout": "Pinout",
+        "package": "Package",
+        "landPattern": "Land pattern",
+        "connection": "Connection"
+      },
+      "pins_one": "Pin table ({{count}} pin)",
+      "pins_other": "Pin table ({{count}} pins)",
+      "source": "Source: {{source}}.",
+      "open": "Open the datasheet",
+      "none": "This symbol names no datasheet: find the manufacturer's.",
+      "generic": "Find the pinout (with the view: top or bottom), the package drawing and the recommended land pattern, and keep the revision you used."
+    },
+    "table": {
+      "pin": "Pin",
+      "name": "Name",
+      "role": "Role",
+      "datasheet": "Datasheet",
+      "symbol": "Symbol",
+      "ok": "OK"
+    },
+    "choose": {
+      "symbol": "Symbol",
+      "generated": "KiCad has no {{mpn}} symbol: this one is generated from the pin table you just checked.",
+      "symbolAlt": "Symbol of {{name}}",
+      "compare": "Compared with {{related}}",
+      "same": "{{same}} of {{total}} pins match by number and name.",
+      "compareTable": "Pins: datasheet and symbol",
+      "footprint": "Footprint"
+    },
+    "audit": {
+      "alt": "Footprint {{name}}: copper, paste, mask, silkscreen, fabrication and courtyard",
+      "table": "Footprint against the datasheet",
+      "check": "Check",
+      "expected": "Datasheet",
+      "actual": "Footprint",
+      "rows": {
+        "pads": "Pads",
+        "pitch": "Pitch",
+        "body": "Body (fabrication layer)",
+        "pad1": "Pad 1",
+        "courtyard": "Courtyard",
+        "paste": "Paste and mask on every pad"
+      },
+      "manual": "Then check by eye (PCB handbook, chapter 3)",
+      "items": {
+        "view": "The datasheet's pinout is top view, and the footprint's numbering follows it.",
+        "pad1": "Pad 1 sits where the package's pin 1 marker is.",
+        "silk": "The silkscreen marks pin 1 and stays off the pads.",
+        "paste": "Pad and paste sizes match the recommended land pattern.",
+        "clearance": "The courtyard leaves room for assembly and rework."
+      }
+    },
+    "add": {
+      "intro": "The platform builds a project library: the symbol, the footprint and its 3D model, wired through ${KIPRJMOD} so the project works on any computer.",
+      "nickname": "Library nickname",
+      "models": "the 3D model next to the footprint",
+      "download": "Download the library (.zip)",
+      "done": "Downloaded.",
+      "how": {
+        "copy": "Unzip it into your project folder, next to the .kicad_pro.",
+        "merge": "If the project already has sym-lib-table or fp-lib-table, add the new line to each instead of replacing them.",
+        "place": "Reopen the project and place the symbol from the “{{nickname}}” library: its footprint is already assigned."
+      }
+    }
+  },
+  "level": {
+    "basic": "Basic",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "library": {
+    "title": "Tutorial library",
+    "intro_one": "{{count}} guided KiCad tutorial from the PCB handbook. Its text stays in English, as the handbook; tick each step as you do it in KiCad.",
+    "intro_other": "{{count}} guided KiCad tutorials from the PCB handbook. Their text stays in English, as the handbook; tick each step as you do it in KiCad.",
+    "search": "Search",
+    "searchHint": "Title or section, e.g. Gerber or 9.12",
+    "group": "Topic",
+    "level": "Level",
+    "progress": "Progress",
+    "all": "All",
+    "time": "Time",
+    "steps": "Steps",
+    "minutes_one": "about {{count}} min",
+    "minutes_other": "about {{count}} min",
+    "shown_one": "{{count}} of {{total}} tutorials",
+    "shown_other": "{{count}} of {{total}} tutorials",
+    "clear": "Clear filters",
+    "none": "No tutorial matches these filters.",
+    "after": "Do first:",
+    "noPrereq": "No tutorial needed first.",
+    "video": "video",
+    "state": {
+      "new": "Not started",
+      "started": "In progress",
+      "done": "Done"
+    },
+    "groups": {
+      "basics": {
+        "title": "Basics",
+        "text": "A first schematic and a board whose stackup is written down."
+      },
+      "libraries": {
+        "title": "Libraries & footprints",
+        "text": "Symbols and footprints you can carry between projects and check against the datasheet."
+      },
+      "power": {
+        "title": "Power",
+        "text": "Heat, charging and switching converters, laid out so the physics works."
+      },
+      "signal": {
+        "title": "Signal integrity & RF",
+        "text": "Return paths, buses, terminations, USB pairs and 50 Ω lines."
+      },
+      "verification": {
+        "title": "Verification & manufacturing",
+        "text": "Rules that DRC really checks, and outputs a factory can build from."
+      },
+      "projects": {
+        "title": "Projects",
+        "text": "Mixed-signal labs and the integrated challenge that pull the rest together."
+      }
+    }
+  },
+  "stepper": {
+    "overview": "Before you start",
+    "stepOf": "Step {{n}} of {{total}}",
+    "reading": "Why it works",
+    "check": "Check your design",
+    "progress": "Progress through the tutorial",
+    "screen": "Screen {{n}} of {{total}}",
+    "links": "Open alongside",
+    "reference": "Reference project in KiCad:",
+    "kicadFiles": "KiCad files:",
+    "more": "More detail",
+    "markDone": "Mark done",
+    "done": "Done",
+    "nav": "Tutorial steps",
+    "nextTutorial": "Next tutorial:",
+    "library": "Back to the library"
+  },
+  "video": {
+    "caption": "Generated from KiCad's own exports of each step ({{seconds}} s, no sound). Captions in English and Spanish.",
+    "lang": {
+      "en": "English",
+      "es": "Spanish"
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "RPI-21": {
+    "title": "Muestreo con plazos",
+    "heading": "Muestreo con plazos absolutos y tiempos de GPIO",
+    "goal": "Usa GPIO Zero como planificador de adquisición en Linux, no como un temporizador de tiempo real duro: conmuta un GPIO en plazos absolutos, cuenta los periodos perdidos y compara las marcas de tiempo del CSV con los flancos que ve un analizador lógico.",
+    "learn": [
+      "plazos absolutos",
+      "jitter del planificador de Linux",
+      "GPIO Zero y lgpio",
+      "evidencia de tiempos"
+    ],
+    "pins": {
+      "0": {
+        "role": "LED +"
+      },
+      "1": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO17 (pin 11)",
+          "470 Ω → LED (+), LED (−) → GND",
+          "la salida marcadora"
+        ],
+        [
+          "GPIO17 y GND",
+          "analizador lógico",
+          "entradas compatibles con 3,3 V"
+        ]
+      ]
+    },
+    "steps": [
+      "Instala los paquetes del sistema; usa la numeración BCM en el código y verifica el pinout de tu placa exacta.",
+      "Sin alimentación, conecta el LED y el analizador. Arranca y ejecuta el programa sin carga de fondo.",
+      "Ejecútalo de nuevo con actividad de CPU y de disco, con la misma configuración de muestreo.",
+      "Compara los errores de periodo de <code>timing.csv</code> con los intervalos físicos entre transiciones del GPIO."
+    ],
+    "note": "El LED debería cambiar cada 10 ms aproximadamente (una onda cuadrada de 50 Hz si no se salta ningún periodo); calcula el mayor retraso y los periodos saltados a partir de <code>timing.csv</code>. Linux no garantiza ninguna latencia. Pin alternativo: <code>MARKER_GPIO</code> 22, pin físico 15."
+  },
+  "RPI-22": {
+    "title": "ADC SPI (MCP3008)",
+    "heading": "ADC externo por SPI con el MCP3008",
+    "goal": "Mide una tensión con un ADC externo documentado, porque el conector de la Raspberry Pi no tiene entradas analógicas, y compárala con un multímetro en cinco posiciones.",
+    "goalCheck": [
+      "tensión del DMM, código medio, tensión convertida y residuo en cinco posiciones"
+    ],
+    "learn": [
+      "SPI0 y spidev",
+      "ADC externo",
+      "tensión de referencia",
+      "residuos de medición"
+    ],
+    "pins": {
+      "4": {
+        "role": "VREF"
+      },
+      "5": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO11 SCLK (pin 23)",
+          "CLK del MCP3008",
+          "SPI0"
+        ],
+        [
+          "GPIO10 MOSI (pin 19)",
+          "DIN del MCP3008",
+          "SPI0"
+        ],
+        [
+          "GPIO9 MISO (pin 21)",
+          "DOUT del MCP3008",
+          "SPI0"
+        ],
+        [
+          "GPIO8 CE0 (pin 24)",
+          "CS/SHDN del MCP3008",
+          "selección de chip"
+        ],
+        [
+          "3V3 y GND",
+          "VDD, VREF · AGND, DGND del MCP3008",
+          "agrega desacoplo local"
+        ],
+        [
+          "CH0 del MCP3008",
+          "cursor de un potenciómetro entre GND y VREF",
+          "compruébalo con un DMM"
+        ]
+      ]
+    },
+    "steps": [
+      "Activa SPI en raspi-config, reinicia si te lo pide y comprueba que existe <code>/dev/spidev0.0</code>.",
+      "Usa el pinout del encapsulado real de tu MCP3008. Nunca pongas 5 V en un pin lógico de la Raspberry Pi.",
+      "Conecta el ADC sin alimentación y después mide VREF y CH0.",
+      "Ejecuta el programa y compara la tensión medida con un DMM en cinco posiciones."
+    ],
+    "note": "Cerca de la mitad de VREF espera un código alrededor de 512, con margen para los errores del dispositivo y de la fuente. Revisa reloj, CS y MOSI/MISO con un analizador lógico. Alternativa: <code>SPI_DEVICE</code> 1 mueve solo el CS a CE1 (pin 26)."
+  },
+  "RPI-23": {
+    "title": "Temperatura por I2C",
+    "heading": "Adquisición de temperatura por I2C con el TMP102",
+    "goal": "Lee un sensor digital con signo mediante una transacción con repeated start, maneja sus errores y registra en CSV: el TMP102 es un compañero sencillo, a nivel de registros, del BME688.",
+    "learn": [
+      "bus I2C 1",
+      "repeated start",
+      "decodificación en complemento a dos",
+      "muestras inválidas"
+    ],
+    "pins": {
+      "2": {
+        "role": "VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO2 SDA (pin 3)",
+          "SDA del TMP102",
+          "la Pi tiene pull-ups en estos pines"
+        ],
+        [
+          "GPIO3 SCL (pin 5)",
+          "SCL del TMP102",
+          "cuenta también las resistencias del breakout"
+        ],
+        [
+          "3V3 y GND",
+          "VCC, GND del TMP102 · ADD0 → GND",
+          "dirección 0x48"
+        ]
+      ]
+    },
+    "steps": [
+      "Activa I2C y comprueba que existe el bus 1.",
+      "Conecta el sensor sin alimentación; usa su dirección conocida en vez de escanear un bus desconocido.",
+      "Confirma el modo normal de 12 bits (modo extendido desactivado).",
+      "Ejecuta el registrador y compáralo con una referencia de temperatura independiente."
+    ],
+    "note": "Calienta el sensor suavemente con la mano y comprueba el sentido del cambio; reinicia con el sensor desconectado (sin alimentación antes) para ver cómo se informa una muestra inválida. Alternativa: un bus I2C por software en GPIO23/24 (pines 16/18) con pull-ups externos."
+  },
+  "RPI-24": {
+    "title": "Receptor TCP con tramas",
+    "heading": "Receptor TCP acotado con mensajes prefijados por longitud",
+    "goal": "Construye un protocolo de tramas explícito (longitud de 4 bytes big-endian y luego de 1 a 4096 bytes de JSON en UTF-8) y rechaza registros demasiado grandes o truncados, en el loopback antes de conectar ningún nodo.",
+    "learn": [
+      "tramado sobre un flujo",
+      "lecturas parciales",
+      "límites de entrada",
+      "confianza en la red"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "127.0.0.1:9001",
+          "un cliente en una segunda terminal",
+          "solo loopback: sin cableado"
+        ]
+      ]
+    },
+    "steps": [
+      "Inicia <code>main.py</code> en una terminal y ejecuta el comando del cliente en otra.",
+      "Envía una trama normal y después una truncada.",
+      "Observa que <code>recv</code> puede devolver menos bytes de los pedidos.",
+      "Amplía el despliegue solo después de elegir un modelo de seguridad de red."
+    ],
+    "note": "Envía un objeto válido y comprueba el OK; envía una longitud de 5000 sin carga y comprueba que se rechaza; divide un mensaje en dos envíos y comprueba que se decodifica igual. El uso remoto necesita autenticación, TLS y una política de firewall."
+  },
+  "RPI-25": {
+    "title": "SQLite idempotente",
+    "heading": "Ingesta idempotente de telemetría en SQLite",
+    "goal": "Haz inofensiva la entrega duplicada con una clave compuesta (nodo, arranque, secuencia), rechaza los registros inválidos y separa el tiempo de medición del de recepción.",
+    "learn": [
+      "escrituras idempotentes",
+      "claves compuestas",
+      "validación de entrada",
+      "bases de tiempo"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "NDJSON por la entrada estándar",
+          "main.py → telemetry.db",
+          "cualquier Pi con Raspberry Pi OS: sin cableado"
+        ]
+      ]
+    },
+    "steps": [
+      "Crea un directorio en el que pueda escribir el usuario del servicio del gateway.",
+      "Ejecuta el ejemplo con dos registros válidos idénticos y uno mal formado.",
+      "Revisa el número de filas y la clave única.",
+      "Reinicia y repite: los duplicados no deben agregar filas."
+    ],
+    "note": "Después cambia el id de arranque y comprueba que aparece una segunda fila. Informa la latencia de inserción que midas, no una supuesta."
+  },
+  "RPI-26": {
+    "title": "Rasgos del espectro",
+    "heading": "Espectro de la señal y extracción de rasgos en el gateway",
+    "goal": "Calcula una estimación de frecuencia con la FFT de un solo lado y el RMS de una señal de prueba determinista antes de confiar en datos de vibración medidos.",
+    "learn": [
+      "FFT de un solo lado",
+      "RMS",
+      "separación entre bins",
+      "integridad de la ventana"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "seno sintético de 125 Hz a 1 kHz",
+          "main.py",
+          "sin hardware para la corrida de referencia"
+        ]
+      ]
+    },
+    "steps": [
+      "Instala NumPy en un entorno virtual o usa el paquete del sistema <code>python3-numpy</code>.",
+      "Ejecuta la referencia determinista: una sinusoide de 125 Hz muestreada a 1 kHz.",
+      "Reemplaza la referencia por una ventana medida y contigua solo después de revisar su frecuencia de muestreo y sus huecos.",
+      "Compara la frecuencia del pico y el RMS con una referencia calibrada."
+    ],
+    "note": "La referencia da un RMS de √2, un pico en 125 Hz y una amplitud cercana a 2. Con datos reales, registra el ODR del sensor, el largo de la ventana, las muestras perdidas y la calibración."
+  },
+  "RPI-27": {
+    "title": "HMI local",
+    "heading": "HMI local de solo lectura para el gateway",
+    "goal": "Muestra el último registro de RPI-25 en una pantalla táctil local mediante una conexión SQLite de solo lectura, escapando cada valor de la base antes de que llegue al HTML.",
+    "learn": [
+      "URI de SQLite de solo lectura",
+      "escape de HTML",
+      "servicio HTTP local",
+      "compatibilidad de pantallas"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "Pi 5 / Pi 4",
+          "Touch Display 2 por DSI, o HDMI + táctil USB",
+          "usa el cable plano correcto"
+        ],
+        [
+          "Zero 2 W",
+          "pantalla HDMI (mini-HDMI)",
+          "la Zero 2 W no tiene DSI"
+        ]
+      ]
+    },
+    "steps": [
+      "Ejecuta primero RPI-25 para que <code>telemetry.db</code> tenga registros.",
+      "Inicia la HMI desde el directorio que contiene la base de datos.",
+      "Abre <code>http://127.0.0.1:8080</code> en la pantalla local y comprueba que aparece el último registro.",
+      "Inserta un registro cuyo texto contenga HTML y comprueba que la página lo muestra como texto."
+    ],
+    "note": "La página solo lee el último registro; nunca escribe. Mantenla ligada al loopback salvo que agregues autenticación."
+  },
+  "RPI-28": {
+    "title": "Tiempos de inferencia",
+    "heading": "Arnés de medición de inferencia para el AI HAT",
+    "goal": "Mide con honestidad el tiempo de una función de inferencia: el calentamiento aparte del régimen estable, solo llamadas completadas, y la compatibilidad del modelo comprobada antes que su velocidad.",
+    "learn": [
+      "calentamiento frente a régimen estable",
+      "percentiles de latencia",
+      "compatibilidad del modelo",
+      "evidencia de benchmarks"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "AI HAT+ (Hailo) en el conector PCIe de la Pi 5",
+          "hailortcli fw-control identify",
+          "comprueba el dispositivo antes de medir"
+        ]
+      ]
+    },
+    "steps": [
+      "Identifica el acelerador con <code>hailortcli fw-control identify</code> y anota el SHA-256 del archivo del modelo.",
+      "Ejecuta el arnés con la línea base de CPU de ejemplo para ver cómo informa el calentamiento y el régimen estable.",
+      "Envuelve una llamada de un runtime compatible en la función; si es asíncrona, la función debe esperar su resultado.",
+      "Informa los percentiles junto con el modelo, la versión del runtime y la temperatura de la placa."
+    ],
+    "note": "El arnés no inventa APIs de Hailo: acepta cualquier función. Las cifras de TOPS en distintas precisiones no son comparables. Los resultados dependen del equipo y de su carga."
+  },
+  "RPI-GW": {
+    "title": "Registrador CAN",
+    "heading": "Registrador de CAN clásico sobre SocketCAN",
+    "goal": "Registra tramas de CAN clásico desde SocketCAN en una base de datos, primero en un bus virtual (vcan0) con pruebas en el equipo y después en un adaptador real.",
+    "learn": [
+      "SocketCAN",
+      "vcan para pruebas",
+      "decodificación de tramas",
+      "commit por trama"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "vcan0",
+          "cansend vcan0 123#0102",
+          "sin hardware CAN para el bus virtual"
+        ],
+        [
+          "adaptador CAN (USB o HAT)",
+          "transceptor, terminación y referencia común",
+          "la validación física va aparte"
+        ]
+      ]
+    },
+    "steps": [
+      "Ejecuta las pruebas puras en el equipo: <code>python3 -m unittest -v test_decode.py</code>.",
+      "Crea <code>vcan0</code> como explica el handbook e inicia <code>can_logger.py vcan0</code>.",
+      "Envía <code>cansend vcan0 123#0102</code> y comprueba la trama registrada.",
+      "Pasa a un adaptador SocketCAN real solo con la terminación y una referencia común en su lugar."
+    ],
+    "note": "Es un registrador didáctico: hace commit de cada trama, así que no es un registrador de alto rendimiento sin pérdidas. El conector GPIO no es el bus diferencial: CAN necesita un controlador y un transceptor."
+  }
+}

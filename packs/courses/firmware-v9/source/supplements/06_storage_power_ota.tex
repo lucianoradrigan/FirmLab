@@ -1,0 +1,38 @@
+\section{Persistence, Energy Management, Safe Updates and Lifecycle}
+\label{sec:fw_persistence}
+
+A sensor node may run for months without physical access. Reliable firmware therefore needs storage policies, boot-state decisions, energy accounting, an update mechanism and failure recovery. These are part of the embedded design, not optional post-processing.
+
+\subsection{NVS, microSD and data semantics}
+Use NVS for small configuration values and counters, not as an unbounded high-rate measurement stream. NVS uses key-value storage and requires \texttt{nvs\_commit()} to persist updates; do not assume the last \texttt{nvs\_set\_*()} call survived a reset. Avoid writing a counter on every sample because flash has finite erase/program endurance. For high-volume measurements, use SD/MMC or external flash with batching and a documented power-loss policy.
+
+For CSV logs, write the header only when a new file is created, not every time the file is opened for append. Add fields such as \texttt{firmware\_version}, \texttt{boot\_id}, \texttt{sequence}, \texttt{t\_us}, \texttt{units}, \texttt{validity} and \texttt{error\_code} so that two logs can be compared. A UNIX timestamp is meaningful only after a clock has been set; distinguish it from the monotonic time since boot.
+
+\begin{labbox}{Mini-tutorial: controlled loss of power}
+\begin{enumerate}
+\item Start an SD-backed CSV log at a documented write rate; record whether each \texttt{fprintf()} and \texttt{fclose()} succeeds. Include a header only once.
+\item In a repeated test, remove the supply at controlled phases (idle, buffered-data period, active write), then remount and inspect the card. Do not intentionally short rails or bypass battery protection to force a reset.
+\item Measure how much recent data may be lost and distinguish a \emph{complete file} from a \emph{complete record}. Consider newline-terminated records, rotation and periodic sync according to write rate and wear budget.
+\item Repeat with a bounded RAM queue and a longer batch interval; quantify the change in data loss and average power.
+\end{enumerate}
+\end{labbox}
+
+\subsection{Power states and realistic energy calculations}
+Differentiate deep sleep, light sleep, radio-on idle and active processing. If the node draws $I_a$ for active fraction $d$ and $I_s$ for sleep fraction $(1-d)$, average current is approximately $I_{avg}=d I_a+(1-d)I_s$; this assumes constant voltage, negligible transition energy and no other states. For $I_a=100$~mA, $I_s=0.2$~mA and $d=0.01$, the estimate is $I_{avg}\approx1.198$~mA. A nominal 2000~mAh cell would then imply $\sim1669$~h in an idealized division, \textbf{not a battery-life guarantee}: regulator efficiency, self-discharge, cutoff, temperature, charge profile and peak-current capability all matter.
+
+A Wi-Fi transmit burst can cause supply droop even when the long-term mean current is low. Review regulator current transients, decoupling, battery internal resistance, PCB impedance and brownout behavior. Firmware cannot compensate for an electrically insufficient 3.3~V rail. A battery-charger IC is not automatically a power-path controller, and a 3.3~V LDO cannot sustain regulation once its input falls below output plus dropout margin.
+
+\subsection{OTA, partitions and rollback}
+A robust over-the-air update uses a suitable partition table with two application slots and OTA metadata, downloads firmware over an authenticated transport and verifies the image before switching boot targets. Where supported, employ rollback so a new image that fails its self-test does not permanently strand the device. Plan what happens during a disconnect or brownout in the middle of download. Hardware security features such as secure boot and flash encryption require a deliberately controlled provisioning and recovery process; avoid enabling irreversible eFuse options casually in a teaching laboratory.
+
+\begin{table}[H]\centering\small\caption{Firmware-release verification before a field update.}\begin{tabularx}{\textwidth}{p{0.31\textwidth}X}\toprule
+Check & Evidence / criterion \\\midrule
+Compatibility & Target ESP32-S3 and partition sizes match image and board \\
+Authenticity & Image signature/certificate verified under configured trust model \\
+Power interruption & Partial download cannot erase the known-good application \\
+Self-test and rollback & New firmware declares healthy only after essential checks \\
+Persistent schema & Migration/rollback of NVS settings considered \\
+Observability & Version, reset cause, uptime and last update status logged \\\bottomrule\end{tabularx}\end{table}
+
+\subsection{Production-oriented security boundaries}
+Separate sample code from production design. Local teaching examples can use public test services and explicit placeholder credentials, but production devices need secure provisioning, access controls, TLS certificate validation, least-privilege task design and a tracked dependency/security-update process. Document exactly what is protected against accidental errors versus an adversary with physical access. The reference firmware used by this handbook must be version-pinned and scanned for breaking changes before upgrading.

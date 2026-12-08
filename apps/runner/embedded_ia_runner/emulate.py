@@ -1,0 +1,126 @@
+"""Una sesión de emulación: el WebSocket de la web <-> el puente del emulador, en su contenedor.
+
+El puente (packs/emulators/<motor>/bridge.py) corre dentro de la imagen del emulador y habla
+JSON por stdin/stdout con la forma del protocolo de packages/sim-core. Aquí se agrega la versión,
+se valida lo mínimo, se limita el ritmo de los eventos de pin y se corta la sesión al terminar el
+tiempo o al cerrarse el WebSocket (el contenedor se mata siempre).
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import builds, labs, settings
+
+PROTOCOL_VERSION = 1
+FIRMWARE_URL = re.compile(r"(?:^|/)api/build/(?P<id>[a-f0-9]{16})/firmware$")
+SERVER_TYPES = {"ready", "serial", "pin", "status"}
+CLIENT_TYPES = {"serial", "input", "reset"}
+MAX_CLIENT_MESSAGE = 8 * 1024
+
+
+def engine(board: str) -> str:
+    """El motor de emulación del pack de la placa (packs/boards/<id>/board.json)."""
+    if not re.fullmatch(r"[a-z0-9-]{1,64}", board):
+        raise labs.LabError("unknown_board")
+    path = settings.REPO / "packs" / "boards" / board / "board.json"
+    if not path.is_file():
+        raise labs.LabError("unknown_board")
+    emulator = json.loads(path.read_text(encoding="utf-8")).get("simulation", {}).get("emulator")
+    if not emulator or emulator.get("engine") not in settings.ENGINES:
+        raise labs.LabError("no_emulator")
+    return emulator["engine"]
+
+
+def firmware_for(board: str, url: str) -> tuple[str, Path]:
+    """El motor y el firmware de un mensaje `load`: solo firmwares que compiló este runner."""
+    match = FIRMWARE_URL.search(url)
+    if not match:
+        raise labs.LabError("bad_firmware_url")
+    meta = builds.load(match.group("id"))
+    if meta["board"] != board:
+        raise labs.LabError("wrong_board")
+    return engine(board), builds.firmware_path(match.group("id"))
+
+
+def emulator_command(engine_id: str, firmware: Path, name: str) -> list[str]:
+    """`docker run -i` del puente: sin red, raíz de solo lectura, cuotas y sin privilegios."""
+    spec = settings.ENGINES[engine_id]
+    bridge_dir = settings.REPO / "packs" / "emulators" / engine_id
+    target = f"/fw/firmware.{spec['format']}"
+    return [
+        settings.DOCKER, "run", "--rm", "-i", "--name", name,
+        "--network", "none",
+        "--read-only", "--tmpfs", "/tmp:size=256m,exec",
+        "--memory", spec["memory"], "--memory-swap", spec["memory"],
+        "--cpus", settings.EMULATOR_CPUS,
+        "--pids-limit", str(settings.EMULATOR_PIDS),
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "-u", f"{settings.UID}:{settings.GID}",
+        "-e", "HOME=/tmp",
+        "-v", f"{bridge_dir}:/bridge:ro",
+        "-v", f"{firmware}:{target}:ro",
+        spec["image"], "python3", "/bridge/bridge.py", target,
+    ]
+
+
+def to_bridge(raw: str) -> bytes | None:
+    """Un mensaje de la web para el puente (sin `v`), o None si no se acepta."""
+    if len(raw) > MAX_CLIENT_MESSAGE:
+        return None
+    try:
+        message = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(message, dict) or message.get("v") != PROTOCOL_VERSION:
+        return None
+    if message.get("type") not in CLIENT_TYPES:
+        return None
+    message.pop("v")
+    return (json.dumps(message, separators=(",", ":")) + "\n").encode()
+
+
+def from_bridge(line: bytes) -> dict | None:
+    """Una línea del puente como mensaje del protocolo, o None si no tiene la forma esperada."""
+    try:
+        message = json.loads(line)
+    except ValueError:
+        return None
+    if not isinstance(message, dict) or message.get("type") not in SERVER_TYPES:
+        return None
+    return {"v": PROTOCOL_VERSION, **message}
+
+
+@dataclass
+class PinThrottle:
+    """Como mucho un evento por pin cada `interval` ms; del resto queda el último, que sale después.
+
+    Un LED que el firmware conmuta sin retardo genera miles de cambios por segundo: la web solo
+    puede dibujar ~60, y el estado final es lo que importa.
+    """
+
+    interval: float = 16.0
+    last_sent: dict[str, float] = field(default_factory=dict)
+    held: dict[str, dict] = field(default_factory=dict)
+
+    def offer(self, message: dict, now: float) -> list[dict]:
+        if message.get("type") != "pin":
+            return [message]
+        pin = str(message.get("pin"))
+        if now - self.last_sent.get(pin, float("-inf")) >= self.interval:
+            self.last_sent[pin] = now
+            self.held.pop(pin, None)
+            return [message]
+        self.held[pin] = message
+        return []
+
+    def due(self, now: float) -> list[dict]:
+        out = []
+        for pin, message in list(self.held.items()):
+            if now - self.last_sent.get(pin, float("-inf")) >= self.interval:
+                self.last_sent[pin] = now
+                del self.held[pin]
+                out.append(message)
+        return out

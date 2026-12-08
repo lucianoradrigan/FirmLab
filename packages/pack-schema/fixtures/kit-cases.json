@@ -1,0 +1,279 @@
+{
+  "$comment": "Board kit cases, run by packages/pack-schema (kit.test.ts) and apps/api (test_boards.py) on top of packs/boards/_template. board: merged into board.json (arrays replace, null deletes); pins: [old line, new line] replacements in pins.csv ('' deletes the line), or pinsCsv: the whole file; files: replaces the kit's files; expect: the issue codes, in any order; level: the level a valid kit reaches.",
+  "cases": [
+    {
+      "name": "the template is valid and reaches Emulated",
+      "expect": [],
+      "level": "emulated"
+    },
+    {
+      "name": "without an emulator it is Simulated",
+      "board": {
+        "emulator": null
+      },
+      "expect": [],
+      "level": "simulated"
+    },
+    {
+      "name": "without on-board hardware it stays in the Catalog",
+      "board": {
+        "onboard": [],
+        "emulator": null
+      },
+      "expect": [],
+      "level": "catalog"
+    },
+    {
+      "name": "a header without pin 1",
+      "pins": [
+        [
+          "J1,1,1,1,3V3,,power,3.3,",
+          ""
+        ]
+      ],
+      "expect": [
+        "header-no-pin-1"
+      ]
+    },
+    {
+      "name": "two rows for the same pin",
+      "pins": [
+        [
+          "J1,2,1,2,GND,,gnd,,",
+          "J1,3,1,2,GND,,gnd,,"
+        ]
+      ],
+      "expect": [
+        "pin-duplicate"
+      ]
+    },
+    {
+      "name": "a pin mapped to a GPIO the MCU does not have",
+      "pins": [
+        [
+          "J1,3,1,3,BTN,GPIO4,io",
+          "J1,3,1,3,BTN,GPIO22,io"
+        ]
+      ],
+      "expect": [
+        "pin-unknown-mcu-pin"
+      ]
+    },
+    {
+      "name": "an io pin without its MCU pin",
+      "pins": [
+        [
+          "J1,5,1,5,IO6,GPIO6,io",
+          "J1,5,1,5,IO6,,io"
+        ]
+      ],
+      "expect": [
+        "pin-io-unmapped"
+      ]
+    },
+    {
+      "name": "a row for a header board.json does not declare",
+      "pins": [
+        [
+          "J2,8,1,8,IO16",
+          "J3,8,1,8,IO16"
+        ]
+      ],
+      "expect": [
+        "pin-unknown-header"
+      ]
+    },
+    {
+      "name": "a pin type that does not exist",
+      "pins": [
+        [
+          "J1,6,1,6,IO7,GPIO7,io",
+          "J1,6,1,6,IO7,GPIO7,analog"
+        ]
+      ],
+      "expect": [
+        "pin-type"
+      ]
+    },
+    {
+      "name": "pins.csv without its columns",
+      "pinsCsv": "header,position\nJ1,1\n",
+      "expect": [
+        "csv-columns"
+      ]
+    },
+    {
+      "name": "an unknown MCU",
+      "board": {
+        "mcu": "rp2040",
+        "emulator": null
+      },
+      "expect": [
+        "unknown-mcu"
+      ]
+    },
+    {
+      "name": "a reserved id",
+      "board": {
+        "id": "new"
+      },
+      "expect": [
+        "id-taken"
+      ]
+    },
+    {
+      "name": "an e-mail address as an author",
+      "board": {
+        "authors": [
+          "someone@example.org"
+        ]
+      },
+      "expect": [
+        "schema"
+      ]
+    },
+    {
+      "name": "an on-board LED on a pin the MCU does not have",
+      "board": {
+        "onboard": [
+          {
+            "kind": "led",
+            "pin": "GPIO99",
+            "active": "high"
+          },
+          {
+            "kind": "console",
+            "peripheral": "UART0",
+            "tx": "GPIO43",
+            "rx": "GPIO44",
+            "via": "usb-uart"
+          }
+        ]
+      },
+      "expect": [
+        "onboard-unknown-pin"
+      ]
+    },
+    {
+      "name": "a picture too small",
+      "board": {
+        "images": {
+          "top": {
+            "file": "images/top.png",
+            "license": "CC-BY-4.0"
+          }
+        }
+      },
+      "files": {
+        "images/top.png": {
+          "size": 40000,
+          "width": 800,
+          "height": 480
+        }
+      },
+      "expect": [
+        "image-too-small"
+      ]
+    },
+    {
+      "name": "no picture in the kit",
+      "files": {},
+      "expect": [
+        "file-missing"
+      ]
+    },
+    {
+      "name": "a picture in a format the kit does not take",
+      "board": {
+        "images": {
+          "top": {
+            "file": "images/top.bmp",
+            "license": "CC-BY-4.0"
+          }
+        }
+      },
+      "files": {
+        "images/top.bmp": {
+          "size": 40000
+        }
+      },
+      "expect": [
+        "file-type"
+      ]
+    },
+    {
+      "name": "a 3D model too large",
+      "board": {
+        "model": {
+          "file": "model.glb",
+          "license": "CC-BY-4.0"
+        }
+      },
+      "files": {
+        "images/top.svg": {
+          "size": 4000
+        },
+        "model.glb": {
+          "size": 25000000
+        }
+      },
+      "expect": [
+        "file-too-large"
+      ]
+    },
+    {
+      "name": "a document file without a licence to share it",
+      "board": {
+        "documents": [
+          {
+            "title": "Schematic",
+            "kind": "schematic",
+            "file": "docs/schematic.pdf",
+            "license": "All rights reserved",
+            "redistributable": false
+          }
+        ]
+      },
+      "files": {
+        "images/top.svg": {
+          "size": 4000
+        },
+        "docs/schematic.pdf": {
+          "size": 90000
+        }
+      },
+      "expect": [
+        "document-not-shareable"
+      ]
+    },
+    {
+      "name": "an emulator the MCU does not run in",
+      "board": {
+        "emulator": {
+          "engine": "renode-stm32g474",
+          "console": "UART0",
+          "peripherals": {
+            "uart0": "ok"
+          }
+        }
+      },
+      "expect": [
+        "emulator-unsupported"
+      ]
+    },
+    {
+      "name": "a file board.json does not name",
+      "files": {
+        "images/top.svg": {
+          "size": 4000
+        },
+        "notes.txt": {
+          "size": 10
+        }
+      },
+      "expect": [
+        "file-unused"
+      ]
+    }
+  ]
+}

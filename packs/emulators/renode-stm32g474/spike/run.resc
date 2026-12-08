@@ -1,0 +1,8 @@
+# Spike Etapa 1: carga blinky.elf en el G474 emulado y deja correr 2 s de tiempo virtual.
+mach create "nucleo-g474re"
+machine LoadPlatformDescription @/work/stm32g474.repl
+sysbus LoadELF @/work/spike/blinky.elf
+showAnalyzer sysbus.usart2
+logLevel -1 sysbus.gpioPortA.ld2
+emulation RunFor "0:0:2"
+quit

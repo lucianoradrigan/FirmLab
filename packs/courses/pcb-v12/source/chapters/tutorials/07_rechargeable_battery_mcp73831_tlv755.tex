@@ -1,0 +1,116 @@
+% V9 incremental, self-contained module. Uses existing handbook environments/macros only.
+\section{Guided KiCad laboratory: rechargeable battery, MCP73831 charger and TLV755P LDO}\label{sec:tut-battery-charger-ldo}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Design and review the power section of a low-power sensor node from a \emph{single protected Li-ion/Li-polymer cell}. The exercises deliberately separate three functions: (i) \textbf{charging} with an MCP73831, (ii) \textbf{system power regulation} with a fixed-output TLV75533P, and (iii) \textbf{battery/system protection and power-path management}, which neither of those two ICs provides by itself. Students will calculate charge current, LDO dropout headroom, dissipation and approximate autonomy, then implement a versioned schematic and PCB placement in KiCad 10.
+\KiCadPrereq{Prerequisites: KiCad 10; manufacturer datasheets for the \emph{exact} MCP73831 charging-voltage option and TLV75533P package; a protected, single-cell battery approved for the chosen charge current; a suitably current-limited laboratory supply for initial low-voltage tests. No unprotected or damaged Li-ion cell is to be used for a student experiment.}
+\subsection*{2. Select the correct system topology before drawing the schematic}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Latex,node distance=5mm and 5mm, every node/.style={font=\small}]
+\tikzset{blk/.style={draw=HBblue!70,fill=HBlightblue,rounded corners=1.5mm,minimum width=26mm,minimum height=12mm,align=center}}
+\node[blk] (usb) {USB 5 V\\protected input};
+\node[blk,right=of usb] (chg) {MCP73831\\charger};
+\node[blk,right=of chg] (cell) {Protected\\1S battery};
+\node[blk,below=12mm of cell] (ldo) {TLV75533P\\3.3 V LDO};
+\node[blk,left=of ldo] (load) {Sensor / MCU\\load};
+\draw[->,thick,HBnavy] (usb)--node[above,font=\scriptsize]{5 V} (chg);
+\draw[->,thick,HBnavy] (chg)--node[above,font=\scriptsize]{BAT} (cell);
+\draw[->,thick,HBnavy] (cell)--node[right,font=\scriptsize]{protected BATT} (ldo);
+\draw[->,thick,HBnavy] (ldo)--node[above,font=\scriptsize]{3V3} (load);
+\node[draw=HBred,fill=HBlightred,rounded corners,below=3mm of usb,align=left,text width=48mm,font=\scriptsize] {\textbf{Baseline restriction:} disconnect the system load while charging; this is \emph{not} a load-sharing charger.};
+\end{tikzpicture}
+\caption{Educational block diagram: a basic MCP73831 charging branch and a separate load rail. No MOSFET, fuse or protection feature is implied unless explicitly specified.}\label{fig:v9-batt-topology}
+\end{figure}
+\begin{commonmistake}Connecting the operating load directly to MCP73831 \texttt{VBAT} while claiming accurate charge termination and uninterrupted operation. The MCP73831 is a charger, not a dedicated system load-sharing manager. Its charge-end detection and current allocation can be disturbed by a load; do not infer a valid power path from the presence of a battery pin.\end{commonmistake}
+For a device that \emph{must keep operating} when USB is connected and removed, the appropriate architecture includes an IC with power-path management, such as MCP73871, and an independently selected regulator. The system node of a power-path IC is \emph{not automatically 3.3 V}; the downstream regulator still needs to satisfy the input range. If the required 3.3 V must be maintained across the battery's complete approved discharge range, investigate a suitably rated buck-boost converter rather than assuming that a 3.3 V LDO suffices.
+
+\subsection*{3. Worksheet A: electrical calculations before KiCad}
+\textbf{A1. Charger programming.} The MCP73831 regulates charge current through a resistor from \texttt{PROG} to ground. According to Microchip's simplified programming relation,
+\[
+I_{\mathrm{REG}}[\mathrm{mA}]\simeq\frac{1000}{R_{\mathrm{PROG}}[\mathrm{k}\Omega]}.
+\]
+An illustrative $R_{\mathrm{PROG}}=10\,\mathrm{k}\Omega$ targets approximately $100\,$mA. The selected battery manufacturer must permit that current and chemistry/termination voltage; thermal regulation, supply current limit, preconditioning and the device suffix can change actual charge behavior. The charger must never be used for LiFePO$_4$, multiple cells or an unknown cell chemistry without a compatible charging profile.
+
+\textbf{A2. Linear charger loss.} During the constant-current phase, a first-order maximum thermal check with $V_{USB}=5.0\,$V, $V_{BAT}=3.6\,$V and $I_{CHG}=0.10\,$A gives
+\[
+P_{CHG}\approx(5.0-3.6)(0.10)=0.14\,\mathrm{W}.
+\]
+This is an approximate power in the IC power path, \emph{not} a guaranteed die-temperature prediction. Repeat the check over battery voltage, ambient temperature and possible USB input variation; consult the exact package thermal data, exposed copper and the chip's thermal foldback behavior.
+
+\textbf{A3. LDO headroom and dropout.} The TLV75533P is a nominal 3.3-V fixed-output LDO with a maximum output-current rating of 500 mA. TI specifies an upper bound of approximately $V_{DO}=238\,$mV at 500 mA for the 3.3-V option under stated conditions. A conservative input requirement at that operating point is
+\[
+V_{IN,\min}\gtrsim3.3+0.238=3.538\,\mathrm{V},
+\]
+\emph{before} connector resistance, battery droop, tolerance, load transients and design margin. Consequently, a one-cell battery at 3.3--3.5 V cannot be assumed to supply a regulated 3.3 V at heavy load. The 238-mV figure is not a universal dropout value at all currents, temperatures or package options; refer to the exact datasheet curves. TI's minimum \emph{functional input} specification is not the same as sufficient \emph{regulation headroom} for a selected output voltage.
+
+\textbf{A4. LDO heat and efficiency.} For $V_{BAT}=4.2\,$V and $I_{LOAD}=200\,$mA,
+\[
+P_{LDO}\approx(4.2-3.3)\times0.2=0.18\,\mathrm{W},\qquad
+\eta_{\mathrm{ideal}}\approx\frac{3.3}{4.2}=78.6\%.
+\]
+This neglects ground current and assumes regulated operation. For $I=500\,$mA, estimated dissipation increases to $0.45\,$W at 4.2 V. Multiply by the thermal resistance \emph{appropriate to the actual package and PCB}, then check the complete $T_J$ budget; using the best-case package thermal figure for every footprint is invalid. Include startup and RF transmit peaks, not just average sensor current.
+
+\textbf{A5. Capacitors and battery life.} TI shows $\ge1\,\mu$F input capacitance and a stable effective output capacitance with the application requirements specified in the TLV755P datasheet; a nominal 1-$\mu$F X7R part is not guaranteed to retain that capacitance under DC bias. Place ceramic capacitors close to \texttt{IN}, \texttt{OUT} and the local return. For a purely illustrative $600\,$mAh cell and an average $60\,$mA load, $t\approx600/60=10\,$h is only an \emph{upper-level capacity/current ratio}; usable capacity, radio bursts, cutoff, dropout, efficiency and temperature will reduce or change real autonomy.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X X}
+\toprule
+Design checkpoint & Student calculation & Physical or assembly consequence \\
+\midrule
+MCP73831 charge current & $R_{PROG}$ from cell current limit & Temperature rise, charging time and USB input budget \\
+USB input & 5-V-only connector behavior, current budget & VBUS protection, Type-C CC resistors and cable rating \\
+TLV755P dropout & $V_{BAT,\min}>V_{OUT}+V_{DO}$ with margins & Loss of regulation before battery cutoff \\
+LDO dissipation & $(V_{BAT}-3.3)I_{OUT}$ & Copper, package temperature and supply efficiency \\
+Hold-up/decoupling & Effective $C$ under DC bias, load-step budget & Brownouts during radio transmission \\
+Battery protection & Cell protection, polarity, low-voltage policy & Safety and lifetime, not just DRC continuity \\
+\bottomrule
+\end{tabularx}
+\caption{Calculation-to-physical-effect checklist for the charger/LDO exercise.}\label{tab:v9-power-check}
+\end{table}
+
+\subsection*{3A. Optional comparison: MCP1700 versus TLV755P}
+If ``MCP'' refers to Microchip's \textbf{MCP1700} LDO rather than the MCP73831 battery charger, use it as a second regulated-rail design exercise. The MCP1700 family offers very low typical quiescent current ($1.6\,\mu$A) and is rated up to 250 mA for applicable output variants, whereas the TLV755P supports up to 500 mA with enable control and a higher typical quiescent current (about $25\,\mu$A). The frequently cited $178\,$mV \emph{typical} MCP1700 dropout specification is at a stated $V_{OUT}=2.8\,$V condition; it must not be copied as a guaranteed maximum for a 3.3-V output at every temperature. Neither part can boost a 3.0-V discharged battery back to a regulated 3.3-V rail. In KiCad, make Rev C by replacing the regulator and comparing the correct pinout, supply and output capacitors, package thermal limits, output-current peaks, idle power budget and low-battery loss-of-regulation point. This alternative does not change the charger choice or provide battery protection.
+
+\subsection*{4. Step-by-step in KiCad: schematic capture}
+\begin{enumerate}
+\item Create a project \texttt{SensorNode\_Power\_V9}; add a hierarchical sheet named \texttt{POWER\_CHARGE}. Use project-local libraries for any symbol whose exact variant is absent. Record the manufacturer part number and selected package, not merely the generic family name.
+\item Draw a 5-V input connector, input protection and charger branch. For a USB-C receptacle used \emph{solely as a 5-V power sink}, implement the appropriate independent \texttt{CC1}/\texttt{CC2} pull-downs (typically 5.1 k$\Omega$ each) to signal the sink role. The CC resistors do not implement USB Power Delivery or unlimited current entitlement; obey the negotiated/advertised input budget. Tie equivalent \texttt{VBUS} and \texttt{GND} connector contacts as recommended for the selected receptacle; verify exact pins and footprint.
+\item Add \texttt{MCP73831} with \texttt{VDD}, \texttt{VSS}, \texttt{VBAT}, \texttt{PROG} and \texttt{STAT} connections, verified against the exact package pin table. Assign $R_{PROG}=10\,$k$\Omega$ for the initial 100-mA worksheet only if the selected battery allows it. Populate manufacturer-recommended supply/battery bypass parts and a status LED circuit only after checking \texttt{STAT} polarity/current handling.
+\item Add a \emph{protected} single-cell connector with keyed polarity and mechanical strain relief; place a clearly identified system power disconnect between the protected battery output and the TLV755 LDO. Specify in the notes that the exercise \emph{does not support simultaneous system operation and charging}; verify that the disconnect actually enforces this state.
+\item Add the exact \texttt{TLV75533P} symbol, package variant, \texttt{EN} net and input/output capacitors. \texttt{EN} must not float. Name rails \texttt{USB5V}, \texttt{BATT\_PROT}, \texttt{3V3} and \texttt{GND}; add input/battery/output test points and a realistic dummy load connector.
+\item Add schematic text boxes listing the cell chemistry, charging-voltage suffix, permissible charge current, maximum load and the LDO's anticipated dropout boundary. \textbf{Inspect $\rightarrow$ Electrical Rules Checker} must pass without ignoring unresolved power-source errors; use power flags only when electrically justified.
+\item Choose footprints using the \textbf{Footprint Assignment} tool. Inspect the TLV755 package pins and any exposed-pad requirements, MCP73831 package, USB connector contacts and battery connector polarity against mechanical drawings before \texttt{F8} updates the PCB.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_battery_schematic}{Charging and regulation schematic}{MCP73831, 10-kOhm PROG, charge-enable policy, protected 1S cell, TLV75533P, VBUS and CC1/CC2 resistors.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_schematic.png}. Show the full charger/LDO sheet, explicit no-load-sharing restriction, rail labels and the exact part numbers.}\label{fig:v9-battery-schematic}
+\end{figure}
+
+\subsection*{5. Step-by-step in KiCad: placement and layout}
+\begin{enumerate}
+\item In \textbf{File $\rightarrow$ Board Setup}, configure the fabricator-supported copper layers, minimum holes/clearance and net classes. Set appropriately conservative widths for \texttt{USB5V}, \texttt{BATT\_PROT}, \texttt{3V3} based on their current, resistance and copper thickness; do not assign a width solely from the LDO's 500-mA output rating.
+\item In the PCB Editor, place the USB connector first, then input-protection components and MCP73831 near the board edge. Keep the charger's high-current input/battery return loop compact and distant from the ADC reference/input network.
+\item Place the LDO input and output capacitors as close to their respective pins and return path as mechanically possible. Do not run long traces or test-point branches between the LDO pin and its required local capacitor. Connect a continuous ground reference and refill zones with \texttt{B}.
+\item Place the battery connector away from hot charger copper and verify connector polarity, keepout, expected battery mechanical space and insulation. Bring the battery signal to its own labelled test point; use no test clip on a live uncovered cell.
+\item Route with \texttt{X}; show the system-disconnect location and the actual high-current paths. Run \textbf{Inspect $\rightarrow$ Design Rules Checker} and verify visually that the layout does not accidentally bypass the battery disconnect.
+\item Compare two layouts: Rev A with the LDO's output capacitor 25 mm away, Rev B with the manufacturer-recommended local placement. Predict qualitatively the difference in supply impedance during a load step; do not claim a specific voltage droop without a validated transient model or bench data.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_battery_layout}{PCB power-zone placement}{USB input and charger, protected battery connector, disconnect, TLV755, local bypass capacitors, copper and test points.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_layout.png}. Show the current path, charger thermal copper, LDO return loop and protected battery connector.}\label{fig:v9-battery-layout}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{v9_battery_drc}{ERC/DRC and verification evidence}{Schematic ERC and PCB DRC clean after the final update; reference and date visible.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_drc.png}. Show the actual checked revision and remaining accepted warnings, if any.}\label{fig:v9-battery-drc}
+\end{figure}
+
+\subsection*{6. Verification procedure and acceptance criteria}
+\begin{enumerate}
+\item \textbf{Before inserting any battery:} check PCB continuity, connector polarity, absence of power shorts, and battery mechanical protection. Check source voltage and input current limit with a laboratory supply; use a battery emulator or manufacturer evaluation board to practice charger bring-up. Never use a power supply as an arbitrary substitute for a Li-ion cell without a documented and suitable test arrangement.
+\item Verify the 3.3-V rail with an appropriately current-limited \textbf{non-battery} source at representative battery voltages. Record load current and output tolerance as $V_{IN}$ approaches the dropout threshold. Do not assert regulation at 3.0 V battery input.
+\item Verify charger \texttt{STAT} behavior, charge current, case temperature and disconnect operation only under an approved battery/charger test protocol supervised by qualified personnel. A thermal image is not a junction-temperature measurement.
+\item Document three \emph{separate} results: charging behavior, regulated operation, and the behavior of the disconnect/power path. Do not merge them into one ``power supply works'' acceptance claim.
+\end{enumerate}
+\begin{engineeringrule}For a system designed to remain on while USB is present, replace this teaching baseline with a properly engineered power-path manager (for example MCP73871), then independently justify the downstream regulator. A one-cell Li-ion source and a 3.3-V LDO do not create a guaranteed full-discharge 3.3-V supply.\end{engineeringrule}
+\KiCadEvidence{Annotated charger/LDO schematic and power path, exact manufacturer part numbers, RPROG and dropout/thermal worksheets, board placement view, ERC/DRC output, power-source mode table and a measured report only if safe real test hardware is available.}
+\smallsource{Datasheet basis: Microchip MCP73831/2 DS20001984H; Microchip MCP73871 product data and AN1260 for load sharing; Texas Instruments TLV755P SBVS320D (2024); Microchip MCP1700 DS20001826F; Microchip AN1953 for basic USB Type-C CC roles. These are design starting points; check the ordered part suffix, package and latest revision before fabrication.}

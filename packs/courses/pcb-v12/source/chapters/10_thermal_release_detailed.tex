@@ -1,0 +1,41 @@
+% Source pp. 65-74; original workflow graphic used in two enlarged panels.
+\subsection{Release process: translate a design decision into traceable evidence}\label{sec:thermal-release-workflow}
+The source's production workflow starts with a defined power/loss budget, proceeds through electrical and thermal co-design and ends with measured evidence and controlled production documentation. The enlarged source panels in Figures~\ref{fig:thermal-workflow-top}--\ref{fig:thermal-workflow-bottom} can be used as a visual release checklist.
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig07_workflow_top.jpg}{Source workflow, stages 1--8: requirements, electrical loss budget, package/stackup, layout, thermal simulation, experimental validation and production documentation (Fig.\ 7, p.\ 74). \label{fig:thermal-workflow-top}}
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig07_workflow_example.jpg}{Source workflow's associated buck-converter layout and release outputs, enlarged from Fig.\ 7 (p.\ 74). \label{fig:thermal-workflow-bottom}}
+
+\subsection{Fabrication and assembly information to freeze at release}
+The procurement and assembly packages should make each thermal assumption enforceable. Specify, as applicable:
+\begin{enumerate}
+\item Final stackup and copper thickness, not only nominal layer count.
+\item Finished-hole diameter, plating and drill registration for thermally significant vias.
+\item Via-in-pad construction: open, plugged, filled, capped or other approved treatment.
+\item Exposed thermal pad land pattern and stencil/paste coverage.
+\item Assembly inspection of thermal solder joints (including X-ray where justified).
+\item TIM identity, bond-line target, mounting hardware and clamp pressure for chassis-coupled designs.
+\item Representative heat-sink airflow/orientation and mechanical enclosure revision.
+\item Board and firmware revisions, thermal-fault thresholds and record of the qualification build.
+\end{enumerate}
+\begin{commonmistake}
+Passing thermal testing with one carefully hand-built prototype but not controlling solder contact, PCB copper, chassis pressure or airflow in production. Different manufacturing variation can change the heat path after layout release.
+\end{commonmistake}
+
+\subsection{Thermal design verification gates}\label{sec:thermal-release-gates}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.14\textwidth} p{0.32\textwidth} X}
+\toprule
+Gate & Verify & Keep as evidence \\
+\midrule
+Before layout & Loss budget, component targets, maximum local ambient & Versioned budget and data-sheet sources \\
+Before fabrication & Copper planes, via net/pitch, hot-loop compactness, full stackup & Gerbers, drills and fabrication drawing \\
+Before assembly & Solder pad, stencil, via filling/capping, TIM & Assembly drawing, inspection method \\
+Prototype & Nominal temperature, IR/contact correlation, equilibrium & Timestamped thermal log and model comparison \\
+Worst case & Maximum input/load/ambient, airflow faults, enclosure & Qualification report and limits \\
+Protection & Derating, shutdown, sensor fault and recovery & Controlled-test records \\
+Release & Variation and traceability & Build IDs, approved process and revision \\
+\bottomrule
+\end{tabularx}
+\caption{Thermal release gates adapted from source Chapter 14; criteria are project-specific rather than universal numerical limits.}
+\label{tab:thermal-release-gates}
+\end{table}

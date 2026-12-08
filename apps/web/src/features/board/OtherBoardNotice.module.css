@@ -1,0 +1,65 @@
+/* The empty state of content written for another board. */
+.notice {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-block: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+@media (max-width: 560px) {
+  .notice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .thumb {
+    max-inline-size: 160px;
+  }
+}
+.text {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.text h2 {
+  margin: 0;
+  font: 700 22px var(--font-display);
+}
+.text p {
+  margin: 0;
+  color: var(--muted);
+  max-inline-size: 65ch;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.link {
+  font-weight: 600;
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: 600 13px var(--font-mono);
+}
+.sub {
+  margin: 6px 0 0;
+  font: 700 15px var(--font-display);
+}

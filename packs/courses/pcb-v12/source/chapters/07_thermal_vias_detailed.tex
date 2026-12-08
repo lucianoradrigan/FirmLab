@@ -1,0 +1,39 @@
+% Source sections 5.1-5.8, pp. 23-27; original figures used in cropped enlarged panels.
+\subsection{Vertical transport: barrel geometry and ideal arrays}\label{sec:thermal-via-detailed}
+Ordinary plated-through vias consist mainly of an annular copper barrel. A refined approximation for its conducting area uses the actual inner and outer diameters,
+\begin{equation}\label{eq:thermal-via-exact}
+A_{\mathrm{Cu,via}}=\frac{\pi}{4}(D_{\mathrm{outer}}^2-D_{\mathrm{inner}}^2),\qquad
+R_{\theta,\mathrm{barrel}}\simeq\frac{L}{k_{\mathrm{Cu}}A_{\mathrm{Cu,via}}}.
+\end{equation}
+The thin-wall expression in Eq.~\ref{eq:thermal-via-barrel} is sufficient for a first screen when $t_p\ll D$. At $D=0.30$\,mm, $t_p=25$\,$\mu$m, $L=1.6$\,mm and $k=390$\,W/(m\,K), it gives a representative isolated-barrel estimate of $174\ ^\circ$C/W.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{ccc}
+\toprule
+Identical vias, $N$ & Ideal $R_{\theta,\mathrm{barrel}}/N$ ($^\circ$C/W) & Interpretation \\
+\midrule
+1 & 174.0 & One isolated barrel \\
+4 & 43.5 & Ideal parallel barrels \\
+9 & 19.3 & Ideal 3$\times$3 array \\
+16 & 10.9 & Ideal 4$\times$4 array \\
+\bottomrule
+\end{tabular}
+\caption{Barrel-only estimates from the supplied source; not junction-to-ambient resistance.}
+\end{table}
+These values exclude interface resistance, plane spreading, extra dielectric conduction and convection. Improvements decrease as non-via parts of the thermal path begin to dominate.
+
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig03_crosssection_array.jpg}{Copper-barrel thermal paths, cross-section and exposed-pad array, enlarged from source Fig.\ 3 (p.\ 27). \label{fig:thermal-source-via-cross}}
+\handbookfigure[0.96\textwidth]{assets/thermal_source/fig03_via_types.jpg}{Alternative via treatments (standard plated, plugged/capped and copper-filled), enlarged from source Fig.\ 3 (p.\ 27). \label{fig:thermal-source-via-types}}
+
+\subsection{Pad connection, solder wicking and via-in-pad treatment}\label{sec:thermal-pad-assembly}
+A thermal-via pattern must be manufacturable in the same process as the solder joints. Exposed-pad open vias can wick solder through the barrel, increasing voids and reducing effective contact area. Package-specific instructions may require capped/filled vias, plugging, tenting, paste-pattern changes, or moving the vias outside the solderable pad. These approaches are not interchangeable and should be documented on the fabrication and assembly drawings.
+\begin{enumerate}
+\item Determine the pad's \emph{electrical net} and the available area from the component's recommended land pattern.
+\item Ask the fabricator for finished-hole tolerance, plating thickness, minimum annular ring, plugging/filling options and cost.
+\item Ask the assembler whether open vias, stencil apertures and paste coverage are compatible with the target package and process.
+\item Connect via and spreading-plane copper solidly when heat transfer is the objective and electrical/assembly rules permit. Thermal relief spokes restrict operational heat flow.
+\item Inspect thermal-pad voiding and process repeatability when the risk warrants it; a simple DRC pass is not thermal evidence.
+\end{enumerate}
+\begin{engineeringrule}
+A suggested finished-hole range of 0.20--0.35\,mm and pitch around 0.8--1.2\,mm are \emph{starting candidates only}. Package documentation and fabrication/assembly capability override generic geometry. A premium copper-filled process must be justified by its heat-path requirement and production cost.
+\end{engineeringrule}

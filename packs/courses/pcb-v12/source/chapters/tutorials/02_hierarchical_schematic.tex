@@ -1,0 +1,30 @@
+\section{Guided KiCad mini-tutorial: a hierarchical sensor-node schematic}\label{sec:tut-hierarchy}
+\chapterlevel{\levelintermediate}
+\subsection*{1. Mini-tutorial objective}
+Create a maintainable, multi-sheet \texttt{Telemetry\_Node} schematic that separates \texttt{Power}, \texttt{MCU}, and \texttt{Sensors\_IO}. The concrete outcome is a readable project with explicit cross-sheet interfaces, one ERC report, and a correctly synchronized PCB. This exercise extends the simpler single-sheet Project~1; no specific MCU pinout is assumed until an actual datasheet is selected.
+\KiCadPrereq{KiCad 10.x in English; a saved \texttt{Telemetry\_Node.kicad\_pro} project; a datasheet for the selected MCU and sensor; ability to identify rail voltages, pin directions, and connector pin numbers. Menus may vary with language settings and future releases.}
+\subsection*{2. Step-by-step in KiCad}
+\begin{enumerate}
+\item In the \textbf{KiCad Project Manager}, use \textbf{File $\rightarrow$ New Project}; create a dedicated directory \texttt{Telemetry\_Node} and open its \textbf{Schematic Editor}.
+\item On the root page, press \texttt{S} (\textbf{Add Hierarchical Sheet}) and draw the first sheet rectangle. Set \textbf{Sheetname} to \texttt{Power} and the sheet file to \texttt{Power.kicad\_sch}; repeat for \texttt{MCU} and \texttt{Sensors\_IO}.
+\item Enter \texttt{Power} by double-clicking its sheet symbol. Press \texttt{A} to place a regulator symbol and add input/output capacitors, reverse-polarity protection if appropriate, and a power connector. Select actual ratings and symbol pin numbers from the manufacturer data.
+\item Place \textbf{hierarchical labels} for \texttt{VIN}, \texttt{3V3}, and \texttt{GND}. Use \textbf{Place $\rightarrow$ Hierarchical Label}, and set each label's direction to describe the intended signal/interface role. A label's displayed direction is an ERC aid, not an electrical power limit.
+\item Go back to the parent sheet. Use \textbf{Place $\rightarrow$ Sync Sheet Pins} to synchronize hierarchical sheet pins with the labels in the child. Connect these pins through wires on the root page; avoid incorrectly assuming same-named \emph{local} labels connect across independent sheets.
+\item Enter \texttt{MCU}; place the selected MCU, reset, programming header, boot strapping and decoupling circuits according to its datasheet. Create \texttt{I2C\_SCL}, \texttt{I2C\_SDA}, \texttt{3V3}, and \texttt{GND} hierarchical labels. Choose matching directions.
+\item Enter \texttt{Sensors\_IO}; add a sensor and external connector. Connect sensor SDA/SCL to the corresponding hierarchical labels, add bypass capacitors close to each IC symbol, and use \texttt{PWR\_FLAG} only if needed to truthfully represent a supplied rail in ERC.
+\item Use \textbf{Tools $\rightarrow$ Annotate Schematic} as needed. With the root schematic active, select \textbf{Inspect $\rightarrow$ Electrical Rules Checker}; investigate every error and justified warning rather than hiding them indiscriminately.
+\item Verify the selected symbol-to-footprint assignments, then press \texttt{F8} or choose \textbf{Tools $\rightarrow$ Update PCB from Schematic}. Review the \textbf{Changes To Be Applied} list before clicking \textbf{Update PCB}.
+\item Save the schematic and PCB. Inspect the hierarchy navigator (\texttt{Ctrl+H} in the Schematic Editor) and confirm that the three subsheets and their sheet-pin interfaces are preserved after reopening the project.
+\end{enumerate}
+\begin{figure}[H]\centering
+\KiCadShotSlot{hierarchy_root}{Root schematic: three hierarchical sheets}{Show sheet symbols Power, MCU and Sensors\_IO, with named cross-sheet connections.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/hierarchy\_root.png}. The root schematic must show the three functional blocks, sheet names and a clear hierarchy of cross-sheet nets.}\label{fig:tut-hierarchy-root}
+\end{figure}
+\begin{figure}[H]\centering
+\KiCadShotSlot{hierarchy_pins}{Hierarchical labels and matched sheet pins}{Show a child sheet and the Sync Sheet Pins dialog with matched names/directions.}
+\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/hierarchy\_pins.png}. Show \texttt{I2C\_SDA}, \texttt{I2C\_SCL} and power connections synchronized across the hierarchy.}\label{fig:tut-hierarchy-pins}
+\end{figure}
+\subsection*{3. Physical reason and a checkable design decision}
+Hierarchical partitioning is not merely cosmetic: it isolates functional interfaces so voltage domains, pull-ups, reset behavior and connectors can be reviewed. It also makes reuse and team review more reliable. However, a split page cannot create an electrical separation: \texttt{GND} is still the same net wherever it is intentionally connected. Verify that the power domain and the voltage rating of every pin match the circuit, even if the sheets are visually separate.
+\begin{commonmistake}Confusing a sheet \emph{pin} and a local \emph{label}, assigning contradictory label directions, or silencing ERC errors without understanding the circuit. ERC can identify structural mistakes but does not prove a regulator, I$^2$C pull-up, or reset circuit is physically correct.\end{commonmistake}
+\KiCadEvidence{Root-sheet capture, sheet-pin synchronization capture, ERC report, source \texttt{.kicad\_sch} files, and one-page interface table (net name, source sheet, destination sheet, voltage and direction).}

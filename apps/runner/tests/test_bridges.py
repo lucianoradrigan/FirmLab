@@ -1,0 +1,94 @@
+def test_ledc_pin_is_pwm(qemu_bridge):
+    model = qemu_bridge.PinModel()
+    assert model.changes({"t": "ledc", "ch": 0, "duty": 0, "res": 8, "on": 1, "div": 256 * 62, "clk": 1}) == []
+    # El pin aparece cuando el firmware rutea la señal LEDC0 (73) al GPIO 4
+    [(pin, state)] = model.changes({"t": "sig", "pin": 4, "sig": 73})
+    assert pin == "4" and state["kind"] == "pwm" and state["duty"] == 0
+    [(_, state)] = model.changes({"t": "ledc", "ch": 0, "duty": 128, "res": 8, "on": 1, "div": 256 * 62, "clk": 1})
+    assert state == {"kind": "pwm", "hz": round(80e6 / 62 / 256, 1), "duty": 0.5}
+    # Mismo estado: no se repite
+    assert model.changes({"t": "ledc", "ch": 0, "duty": 128, "res": 8, "on": 1, "div": 256 * 62, "clk": 1}) == []
+    [(_, state)] = model.changes({"t": "ledc", "ch": 0, "duty": 128, "res": 8, "on": 0, "div": 256 * 62, "clk": 1})
+    assert state == {"kind": "digital", "level": 0}
+
+
+def test_gpio_pins_are_digital(qemu_bridge):
+    model = qemu_bridge.PinModel()
+    assert model.changes({"t": "gpio", "out": 0, "en": 1 << 5}) == [("5", {"kind": "digital", "level": 0})]
+    assert model.changes({"t": "gpio", "out": 1 << 5, "en": 1 << 5}) == [("5", {"kind": "digital", "level": 1})]
+    # Un pin que no es salida no se informa
+    assert model.changes({"t": "gpio", "out": (1 << 5) | (1 << 6), "en": 1 << 5}) == []
+
+
+def test_rmt_frame_is_a_grb_colour(qemu_bridge):
+    model = qemu_bridge.PinModel()
+    model.changes({"t": "sig", "pin": 48, "sig": 81})
+    [(pin, state)] = model.changes({"t": "rmt", "ch": 0, "bits": 24, "hex": "10ff00"})
+    assert pin == "48" and state == {"kind": "rgb", "r": 255, "g": 16, "b": 0}
+    assert model.changes({"t": "rmt", "ch": 0, "bits": 8, "hex": "ff"}) == []
+
+
+def test_pin_input_line(qemu_bridge):
+    assert qemu_bridge.pin_input({"pin": "0", "value": 0}) == b"gpio 0 0\n"
+    assert qemu_bridge.pin_input({"pin": "21", "value": 1}) == b"gpio 21 1\n"
+    assert qemu_bridge.pin_input({"pin": "99", "value": 1}) is None
+    assert qemu_bridge.pin_input({"pin": "PA5", "value": 1}) is None
+
+
+def test_renode_led_and_pwm_lines(renode_bridge):
+    line = "[19:11:57.6454] [NOISY] gpioPortA.ld2: LED state changed to True"
+    assert renode_bridge.pin_change(line) == ("PA5", {"kind": "digital", "level": 1})
+    line = "[19:11:57.6] [NOISY] timer3: pwm ch1 psc=169 arr=999 ccr=250 on=1"
+    assert renode_bridge.pin_change(line) == ("PA6", {"kind": "pwm", "hz": 1000.0, "duty": 0.25})
+    line = "[19:11:57.6] [NOISY] timer3: pwm ch1 psc=169 arr=999 ccr=250 on=0"
+    assert renode_bridge.pin_change(line) == ("PA6", {"kind": "digital", "level": 0})
+    assert renode_bridge.pin_change("[INFO] usart2: hello") is None
+
+
+def test_renode_button(renode_bridge):
+    assert renode_bridge.button_command({"pin": "PC13", "value": 1}) == "sysbus.gpioPortC.b1 Press\n"
+    assert renode_bridge.button_command({"pin": "PC13", "value": 0}) == "sysbus.gpioPortC.b1 Release\n"
+    assert renode_bridge.button_command({"pin": "PB3", "value": 1}) is None
+
+
+def test_renode_pwm_on_every_timer_channel(renode_bridge):
+    """Etapa 11.3: TIM2/3/4, channels 1–4, each on its default Nucleo pin."""
+    line = "[NOISY] timer4: pwm ch2 psc=169 arr=499 ccr=125 on=1"
+    assert renode_bridge.pin_change(line) == ("PB7", {"kind": "pwm", "hz": 2000.0, "duty": 0.25})
+    line = "[NOISY] timer2: pwm ch1 psc=0 arr=169999 ccr=0 on=1"
+    assert renode_bridge.pin_change(line) == ("PA0", {"kind": "pwm", "hz": 1000.0, "duty": 0.0})
+
+
+def test_renode_analog_input(renode_bridge):
+    """A0 (PA0) is ADC1_IN1: the slider's volts go to the ADC model in mV, clamped to 0–3.3 V."""
+    assert renode_bridge.button_command({"pin": "PA0", "value": 1.65}) == "sysbus.adc12 SetVoltage 1650000 1\n"
+    assert renode_bridge.button_command({"pin": "PA0", "value": 9}) == "sysbus.adc12 SetVoltage 3300000 1\n"
+
+
+def test_renode_watch_reads_lab_globals(renode_bridge, tmp_path):
+    """The handbook labs leave their result in globals: the bridge reads them from the ELF's symbol
+    table and shows each change in the serial monitor."""
+    import struct
+
+    # A minimal 32-bit ELF: one SYMTAB with `lab_adc_raw` (4 bytes at 0x20000010) and its STRTAB.
+    names = b"\0lab_adc_raw\0"
+    symtab = bytes(16) + struct.pack("<IIIBBH", 1, 0x20000010, 4, 0x11, 0, 1)
+    header_size, section_size = 52, 40
+    strtab_off = header_size
+    symtab_off = strtab_off + len(names)
+    shoff = symtab_off + len(symtab)
+    sections = bytes(section_size)  # the null section
+    sections += struct.pack("<IIIIIIIIII", 0, 3, 0, 0, strtab_off, len(names), 0, 0, 1, 0)
+    sections += struct.pack("<IIIIIIIIII", 0, 2, 0, 0, symtab_off, len(symtab), 1, 0, 4, 16)
+    header = b"\x7fELF" + bytes([1, 1, 1]) + bytes(9) + struct.pack("<HHIIIIIHHHHHH", 2, 40, 1, 0, 0, shoff, 0, header_size, 0, 0, section_size, 3, 0)
+    elf = tmp_path / "lab.elf"
+    elf.write_bytes(header + names + symtab + sections)
+    assert renode_bridge.elf_symbols(str(elf), ("lab_adc_raw", "missing")) == {"lab_adc_raw": (0x20000010, 4)}
+
+    session = renode_bridge.Session(str(elf))
+    session.asked = ["lab_adc_raw"]
+    assert session.monitor_lines(b"(nucleo-g474re) sysbus ReadDoubleWord 0x20000010\n0x00000800\n") == [
+        "[watch] lab_adc_raw = 2048 (0x800)\r\n"
+    ]
+    session.asked = ["lab_adc_raw"]
+    assert session.monitor_lines(b"0x00000800\n") == []  # unchanged: not shown again

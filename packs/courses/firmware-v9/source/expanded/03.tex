@@ -1,0 +1,265 @@
+\clearpage
+\section{RPI-21 -- Absolute-deadline sampling and GPIO timing}
+\begin{labbox}{Objective and scope}
+Use GPIO Zero on the Pi as a Linux acquisition scheduler, not as a hard real-time timer. Quantify missed periods and export timestamp evidence.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+LED & BCM17 (physical pin 11) through 470 ohm resistor to LED and GND \\
+Reference & Logic analyzer on BCM17 and GND; 3.3 V compatible \\
+Software & Raspberry Pi OS, python3-gpiozero, python3-lgpio \\
+\bottomrule\end{tabularx}
+\begin{center}\begin{tikzpicture}[node distance=7mm,>=Latex, every node/.style={font=\small}, b/.style={draw=navy,rounded corners=2pt,fill=lightblue,align=center,minimum height=9mm,text width=38mm}]
+\node[b] (n0) {Monotonic deadline};
+\node[b,right=of n0] (n1) {Linux GPIO driver};
+\node[b,right=of n1] (n2) {Logic analyzer / CSV};
+\draw[->,thick,teal] (n0)--(n1);
+\draw[->,thick,teal] (n1)--(n2);
+\end{tikzpicture}\end{center}
+\begin{labbox}{Pin definitions and alternative wiring}
+Edit \texttt{MARKER\_GPIO} from 17 to 22; move the LED/resistor and analyzer from pin 11 to 15. Keep GND and timing unchanged. Check pinctrl and compare timestamp and physical edge results.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Install the system packages; use BCM numbering in code. Verify pinout on the exact board.
+\item With power removed wire LED and analyzer. Boot and run the program without background load.
+\item Run it again during CPU and disk activity. Use the same sampling configuration.
+\item Compare CSV period errors with physical GPIO transition intervals.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+sudo apt install python3-gpiozero python3-lgpio
+python3 main.py
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-21/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item monotonic\_ns avoids system wall-clock corrections; the deadline advances on an absolute time grid.
+\item If an entire period elapsed, the scheduler records the skip and moves forward instead of generating a burst of misleading samples.
+\item The CSV write and GPIO operation contribute workload; measured timestamp is before marker.toggle, so physical edge delay is additional.
+\end{enumerate}
+\subsection{Bench verification}
+Check that the LED toggles roughly every 10 ms, yielding a 50 Hz square wave if no periods are skipped. Calculate maximum lateness and number of skipped periods from timing.csv. No specific Linux latency is guaranteed.
+\subsection{Fault isolation}
+If GPIO access fails, check pin ownership and permissions; do not use root to hide a conflict. If the measured edge interval differs from the CSV, check the analyzer time base and the time between timestamp and driver action.
+\subsection{Extension and assessment}
+Change period to 1 ms. Compare results to an STM32 timer-generated 1 ms event. Explain why the gateway should receive hardware-timestamped samples from an MCU instead of replacing a deterministic sampling engine.
+\clearpage
+\section{RPI-22 -- External SPI ADC with MCP3008}
+\begin{labbox}{Objective and scope}
+Measure voltage with a documented external ADC because the Raspberry Pi GPIO header has no analog inputs.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+MCP3008 & VDD and VREF to 3.3 V; AGND and DGND to GND; add local decoupling \\
+SPI0 & BCM11 SCLK pin 23; BCM10 MOSI pin 19; BCM9 MISO pin 21; BCM8 CE0 pin 24 \\
+Input & CH0 potentiometer wiper between GND and VREF; verify voltage independently \\
+\bottomrule\end{tabularx}
+\begin{center}\begin{tikzpicture}[node distance=7mm,>=Latex, every node/.style={font=\small}, b/.style={draw=navy,rounded corners=2pt,fill=lightblue,align=center,minimum height=9mm,text width=38mm}]
+\node[b] (n0) {Analog source};
+\node[b,right=of n0] (n1) {MCP3008 / SPI};
+\node[b,right=of n1] (n2) {Pi acquisition};
+\draw[->,thick,teal] (n0)--(n1);
+\draw[->,thick,teal] (n1)--(n2);
+\end{tikzpicture}\end{center}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{SPI\_DEVICE} from 0 to 1 and move only CS from physical 24 to 26; verify spidev0.1 exists. Change \texttt{ADC\_CHANNEL} from 0 to 1 and move wiper to MCP3008 CH1 for a separate exercise. These are independent changes; data/clock wiring stays fixed.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Enable SPI in raspi-config, reboot if requested, and check /dev/spidev0.0.
+\item Use the actual MCP3008 package pinout. Avoid 5 V on Raspberry Pi logic pins.
+\item Wire the ADC with power off, then measure VREF and CH0.
+\item Run the program and compare measured voltage against a DMM at five positions.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+sudo apt install python3-spidev
+ls -l /dev/spidev*
+python3 main.py
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-22/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The first transfer byte supplies the start bit; the next includes single-ended mode and channel.
+\item The two least significant bits of the second response and all eight bits of the third reconstruct the 10-bit result.
+\item The scale uses VREF/1024 as the ideal code step; averaging reduces some random noise, not systematic error.
+\end{enumerate}
+\subsection{Bench verification}
+Record a table of DMM voltage, mean code, converted voltage and residual. At approximately half VREF expect a code near 512, allowing device and source errors. Check clock, CS and MOSI/MISO on a logic analyzer.
+\subsection{Fault isolation}
+All zeros: inspect power, chip select and the input voltage. All 1023: inspect reference and overrange. Random values: check common ground, mode, wiring and source settling.
+\subsection{Extension and assessment}
+Use two-point calibration and test three independent voltages. Compare 16-sample averaging and a median filter with a slowly moved potentiometer; report lag and residual.
+\clearpage
+\section{RPI-23 -- I2C temperature acquisition with TMP102}
+\begin{labbox}{Objective and scope}
+Decode a signed digital sensor measurement using a repeated-start transaction, with error handling and CSV output. TMP102 is chosen as a simpler register-level companion to BME688.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+TMP102 breakout & 3.3 V compatible, ADD0=GND for address 0x48; verify exact board \\
+I2C & BCM2 SDA pin 3, BCM3 SCL pin 5, common GND \\
+Pull-ups & Pi standard I2C pins already have pull-ups; account for breakout resistors \\
+\bottomrule\end{tabularx}
+\begin{labbox}{Pin definitions and alternative wiring}
+Change \texttt{I2C\_BUS} from 1 to the verified software bus (e.g. 3) after configuring the overlay and moving SDA/SCL from GPIO2/3 to 23/24, physical 16/18, with external pull-ups. Keep TMP102 address 0x48 only if its strap agrees. Test repeated START and compare temperatures.
+\end{labbox}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Enable I2C and verify bus 1 exists.
+\item Connect the sensor with power removed. Use a known address rather than scanning arbitrary industrial buses.
+\item Confirm normal 12-bit temperature mode (extended mode disabled).
+\item Run the logger and compare to an independent temperature reference.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+python -m pip install smbus2
+python main.py
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-23/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item i2c\_rdwr combines register selection and reading without releasing the bus between messages.
+\item The left-justified 12-bit word is shifted and sign extended; the conversion assumes normal mode.
+\item An I/O exception records an invalid sample instead of falsely repeating the last measurement.
+\end{enumerate}
+\subsection{Bench verification}
+Compare ambient readings after thermal stabilization. Warm the sensor gently with a hand near the board and inspect response direction. Test the invalid-sample behavior by restarting with the sensor disconnected (power off before changing wiring).
+\subsection{Fault isolation}
+Remote I/O error suggests missing ACK, wrong address or wiring. If temperatures are implausible, check mode and byte order. A plausible reading can still be biased by heat from the Pi.
+\subsection{Extension and assessment}
+Add a stale-data alarm after three consecutive invalid samples and distinguish the measurement timestamp from its database insertion time.
+\clearpage
+\section{RPI-24 -- Bounded TCP receiver with length-prefixed messages}
+\begin{labbox}{Objective and scope}
+Build an explicit application framing protocol; reject oversized or truncated records. Demonstrate local operation before connecting an embedded node.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Transport & Loopback 127.0.0.1, port 9001 \\
+Format & 4-byte big-endian unsigned length followed by UTF-8 JSON, 1 to 4096 bytes \\
+Security & Local lab only; remote deployment requires authentication, TLS and firewall policy \\
+\bottomrule\end{tabularx}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Save main.py, start it in one terminal and run the client command in another.
+\item Send a normal frame, then try a truncated frame.
+\item Observe that recv may return fewer bytes than requested.
+\item Extend the deployment only after choosing a network security model.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+python3 main.py
+# Another terminal:
+python3 -c 'import socket,struct; p=b"{}"; s=socket.create_connection(("127.0.0.1",9001)); s.sendall(struct.pack("!I",len(p))+p); print(s.recv(20))'
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-24/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item read\_exact loops over partial stream reads; recv is not a message API.
+\item The length check occurs before reading a payload, limiting memory usage.
+\item The timeout bounds a single blocking operation; a production server should also cap total connection lifetime and concurrency.
+\item OK denotes receipt only; it is not a durable database acknowledgement.
+\end{enumerate}
+\subsection{Bench verification}
+Send a valid object and verify OK. Send a length of 5000 without payload and confirm rejection. Split a message into two sends and verify it is still decoded.
+\subsection{Fault isolation}
+Address already in use means another process owns the port. On remote systems do not disable firewall protections just to make a test pass; start with loopback.
+\subsection{Extension and assessment}
+Design an acknowledgement that includes a node ID and sequence and is sent after a database transaction commits. Explain how the sender should retry without creating duplicate rows.
+\clearpage
+\section{RPI-25 -- Idempotent SQLite telemetry ingestion}
+\begin{labbox}{Objective and scope}
+Make duplicate delivery safe using a composite key; reject invalid data and separate measurement time from receive time.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Gateway & Any Pi model with supported Raspberry Pi OS \\
+Input & Local NDJSON stream, one JSON object per line \\
+Storage & Local SQLite database; retain node\_id and boot\_id and sequence \\
+\bottomrule\end{tabularx}
+\begin{center}\begin{tikzpicture}[node distance=7mm,>=Latex, every node/.style={font=\small}, b/.style={draw=navy,rounded corners=2pt,fill=lightblue,align=center,minimum height=9mm,text width=38mm}]
+\node[b] (n0) {Node event key};
+\node[b,right=of n0] (n1) {SQLite transaction};
+\node[b,right=of n1] (n2) {Dashboard query};
+\draw[->,thick,teal] (n0)--(n1);
+\draw[->,thick,teal] (n1)--(n2);
+\end{tikzpicture}\end{center}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Create a directory writable by the gateway service user.
+\item Run the example with two identical valid records and one malformed record.
+\item Inspect row count and the unique key.
+\item Restart and repeat: duplicate records should not create extra rows.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+printf '%s\n' '{"node":"n1","boot":"b1","seq":0,"t_us":0,"value":1.2}' | python3 main.py
+python3 -c 'import sqlite3; print(sqlite3.connect("telemetry.db").execute("select count(*) from samples").fetchone())'
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-25/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item The primary key represents an event identity including reboot epoch.
+\item Parameterized SQL avoids treating telemetry text as SQL.
+\item The transaction context commits on successful insertion. INSERT OR IGNORE is acceptable here for duplicate lab records; a production service should check for conflicting payloads sharing a key.
+\item WAL permits readers during many writes but is not a substitute for backups or power-loss qualification.
+\end{enumerate}
+\subsection{Bench verification}
+Pipe the same object twice, inspect one row, restart and send it again. Then change boot ID and verify a second row. Report actual insertion latency, not assumed latency.
+\subsection{Fault isolation}
+Database locked: look for concurrent writers and long transactions. Disk full: surface the failure, do not acknowledge successful storage. Keep network receive and database write queues bounded.
+\subsection{Extension and assessment}
+Add a rejection log and a conflict detector for two different values with the same key. Design retention by age and compare database size with and without a secondary time index.
+\clearpage
+\section{RPI-26 -- Signal spectrum and gateway feature extraction}
+\begin{labbox}{Objective and scope}
+Calculate a one-sided FFT frequency estimate and RMS from a deterministic test signal before using measured vibration data.
+\end{labbox}
+\subsection{Hardware and connections}
+\begin{tabularx}{\linewidth}{p{.27\linewidth}X}\toprule
+Item & Connection or configuration \\
+\midrule
+Software & Python with numpy; no hardware for synthetic unit test \\
+Physical extension & BMI270 acquisition with a known sample rate and timestamp integrity \\
+Input units & Acceleration in g or m/s\textasciicircum{}2; retain unit metadata \\
+\bottomrule\end{tabularx}
+\subsection{Step-by-step implementation}
+\begin{enumerate}
+\item Install NumPy in a virtual environment or use system python3-numpy.
+\item Run the deterministic reference with a 125 Hz sinusoid at 1 kHz.
+\item Replace the reference vector with a measured, contiguous window only after checking sample rate and gaps.
+\item Compare peak frequency and RMS to a calibrated reference.
+\end{enumerate}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+sudo apt install python3-numpy
+python3 main.py
+\end{lstlisting}
+\subsection{Source listing}
+\lstinputlisting[language=Python,basicstyle=\ttfamily\footnotesize]{lab_projects/09_expanded/RPI-26/main.py}
+\subsection{Code walkthrough}
+\begin{enumerate}
+\item Remove DC before frequency estimation and compute AC RMS separately.
+\item A Hann window reduces spectral leakage; coherent gain normalization estimates sinusoidal amplitude.
+\item The highest non-DC bin is not automatically the true mechanical fundamental, particularly with noise or harmonics.
+\item The reference is synthetic by design, a software test rather than an experimental result.
+\end{enumerate}
+\subsection{Bench verification}
+The reference produces RMS sqrt(2), peak 125 Hz and amplitude close to 2. The bin spacing is 0.9765625 Hz. For real data, record the actual sensor ODR, window length, missed samples and calibration.
+\subsection{Fault isolation}
+If a peak moves when sample rate changes, investigate aliasing or metadata errors. If amplitudes disagree, inspect range scaling and window normalization. Do not fill missing records with zeros without recording that choice.
+\subsection{Extension and assessment}
+Create a test with two frequencies 125 and 180 Hz; measure spectral leakage. Add three-axis features and compare computing time on Pi 4, Pi 5 and Zero 2 W.

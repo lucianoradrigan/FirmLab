@@ -1,0 +1,116 @@
+\clearpage
+\section{STM32G474RE and NUCLEO-G474RE: hardware architecture and real-time interfaces}
+\label{sec:st-hardware-deep}
+\begin{infobox}{Learning objectives}
+Understand STM32 family selection, the Cortex-M4 memory and bus architecture, pin multiplexing, clock and analog domains, and the physical Nucleo board. Map ADC, DAC, PWM, DMA and FDCAN applications to actual hardware resources before configuring CubeMX.
+\end{infobox}
+\subsection{Selecting an STM32 family and decoding the part number}
+STM32 denotes a broad range of devices, not a single architecture. Use the selection criteria below as a design taxonomy, not a specification for every chip within a family. Determine the number of peripherals and package pins from the exact datasheet rather than inferring it from a family name.
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.20\textwidth}p{.28\textwidth}X}\toprule Representative device & Typical application & Architectural selection criterion\\\midrule
+STM32F446RE (F4) & General embedded processing & Mature Cortex-M4 environment; check analog and connectivity requirements.\\
+STM32G474RE (G4) & Motor control, instrumentation & Fast ADCs, DACs, analog front end and advanced timing.\\
+STM32H743 (H7) & Compute-intensive signal processing & Cortex-M7 with caches; DMA coherency and memory domains need attention.\\
+STM32U5 family & Battery-operated sensing & Low-power modes and security; assess wakeup and peripheral retention.\\
+STM32WB / WBA & Connected low-power nodes & Radio and protocol stack resources vary by device.\\
+STM32MP family & Linux + real-time subsystem & Application processor family; not a drop-in replacement for a Cortex-M MCU.\\\bottomrule\end{tabularx}\par
+
+The reference device is STM32G474RET6: the G474 device line, R pin-count code (64 pins), E flash-density code (512 KB), T package code (LQFP) and 6 temperature grade code. Confirm the complete orderable suffix with ST's ordering table. The 64-pin package limits which functions can be exposed; a larger package may offer additional signals that the reference board does not expose. NUCLEO-G474RE is an evaluation board, not the chip part number.
+\subsection{Core, bus matrix and memory organization}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,text width=39mm,minimum height=12mm}]
+\node[b,text width=50mm](core) at (0,3.1){Cortex-M4F (170 MHz max)\\NVIC / SysTick / MPU};
+\node[b](flash) at (-5,3.1){512 KB flash\\dual bank / ECC};\node[b](ccm) at (5,3.1){32 KB CCM SRAM\\core-coupled};
+\node[b,text width=100mm,fill=lightgreen](bus) at (0,1.3){32-bit multi-AHB bus matrix and DMA / DMAMUX};
+\node[b](sram) at (-5,-.5){96 KB SRAM\\general memory};\node[b](apb) at (0,-.5){APB bridges\\serial / timers};\node[b](ana) at (5,-.5){Analog and control\\ADC / DAC / HRTIM};
+\draw[<->,thick,teal](core)--(flash);\draw[<->,thick,teal](core)--(ccm);\draw[<->,thick,teal](core)--(bus);\foreach \a in {sram,apb,ana}{\draw[<->,thick,teal](\a.north)--(\a.north|-bus.south);}
+\end{tikzpicture}\caption{Original conceptual architecture of STM32G474RE. The figure does not specify physical bus connectivity for every peripheral; consult RM0440 for the actual bus matrix and DMA-accessible address ranges.}\end{figure}
+The M4 core executes Thumb instructions and provides DSP instructions and a single-precision FPU. The NVIC prioritizes interrupt requests, and SysTick is a core timer often used for an OS tick. A memory protection unit can restrict accesses, but it is not the virtual-memory MMU used by a Linux application processor.
+
+Flash stores vector tables, program code and constants; SRAM holds runtime data and stacks. The 128 KB SRAM total includes 32 KB CCM SRAM in addition to 96 KB general SRAM. Place DMA buffers only in memory regions documented as reachable by the relevant DMA master; do not assume every CPU-accessible region is appropriate. The linker script defines placement; a C pointer alone does not establish the memory domain. Use the link map to verify sections and inspect stack usage during testing.
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.25\textwidth}X}\toprule Region & Typical purpose and review question\\\midrule
+Flash banks & Program and persistent data; are erase granularity, execution during flash operations and protection settings compatible?\\
+SRAM & Globals, heap, stacks and transfer buffers; is enough contiguous memory available?\\
+CCM SRAM & Fast routines or core-local data; have access paths and linker placement been checked?\\
+Peripheral registers & Memory-mapped control/status registers; are the clock, reset and access semantics correct?\\
+System memory / option bytes & Bootloader and configuration; avoid modifying protection or boot options without a recovery plan.\\\bottomrule\end{tabularx}\par
+
+\subsection{Clock and reset tree}
+The STM32G4 supports internal and external clock sources, PLL synthesis and independently selected peripheral kernel clocks. The maximum core frequency is an operating limit, not the default after reset. CubeMX must generate a configuration compatible with supply range, regulator mode, flash wait states and oscillator availability. Check the board revision's HSE source: a crystal, bypass clock or unpopulated footprint require different RCC configuration.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,text width=30mm,minimum height=12mm}]
+\node[b](src) at (0,0){HSI / HSE};\node[b](pll) at (4,0){PLL / mux};\node[b](sys) at (8,0){SYSCLK\\AHB prescaler};\node[b](apb) at (12,1.3){APB1 / APB2};\node[b](kern) at (12,-1.3){Peripheral\\kernel clocks};\draw[->,thick,teal](src)--(pll);\draw[->,thick,teal](pll)--(sys);\draw[->,thick,teal](sys.east)--++(.5,0)|-(apb.west);\draw[->,thick,teal](sys.east)--++(.5,0)|-(kern.west);
+\end{tikzpicture}\caption{Simplified clock reasoning diagram. Actual kernel-clock multiplexers and timer multipliers are peripheral-specific.}\end{figure}
+For an ordinary up-counting timer, $f_{CNT}=f_{TIM}/(PSC+1)$ and $f_{PWM}=f_{CNT}/(ARR+1)$. If $f_{TIM}=170$ MHz, PSC=0 and ARR=8499 yield 20 kHz. A CCR value of 2125 gives nominal 25\% duty in a standard PWM mode. At an APB prescaler greater than one, many STM32 timer clocks differ from APB clocks; check the exact timer clock rule, including exceptions, rather than using the CPU frequency blindly. HRTIM has a separate architecture and is not configured using this simple formula alone.
+
+Reset sources include power-on/brownout, NRST, watchdog and software reset. Preserve reset cause flags before clearing them, and avoid disabling brownout protection to conceal supply problems. For debugging, keep SYS configured for Serial Wire (SWD). Boot configuration and option bytes can affect the startup path; read them before changing them.
+\subsection{Peripheral capabilities and physical restrictions}
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.23\textwidth}p{.27\textwidth}X}\toprule Resource & G474 silicon capability & Engineering use and limitation\\\midrule
+ADC & Five 12-bit SAR ADCs, up to 4 MS/s under specified conditions & Timer-triggered acquisition; maximum rate depends on mode, clocks, sampling time and source impedance.\\
+DAC & Seven channels; three external, four internal & External analog outputs only on applicable package pins; internal channels may feed analog blocks.\\
+OPAMP / comparator & Six op-amps, seven comparators & Internal analog routing can reduce external parts; verify range, bandwidth and pin availability.\\
+Timers & General, advanced motor-control and high-resolution timer & PWM, encoder, input capture, complementary output and hardware fault response.\\
+CORDIC / FMAC & Math acceleration units & Trigonometric transforms and filters; fixed-point format/scaling must match the accelerator.\\
+Serial & I2C, SPI/I2S, USART/UART, LPUART and SAI & Alternate functions and shared pins constrain simultaneous use.\\
+FDCAN & Three controllers & Classical CAN/CAN-FD protocol support; external transceiver for a physical bus.\\
+USB / UCPD & USB device and Type-C/PD control resources & Not a complete USB connector or PD power-path circuit.\\
+DMA / DMAMUX & Hardware transfer and request routing & Configure trigger, width, destination, mode and buffer ownership.\\\bottomrule\end{tabularx}\par
+
+A peripheral listed at chip level does not imply it is connected to a header or populated on the evaluation board. In particular, Wi-Fi, Ethernet, CAN transceivers and motor power stages are not inherent features of the NUCLEO-G474RE target MCU. Use an external interface and appropriate drivers if needed.
+\subsection{Nucleo board topology and connectors}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,minimum height=10mm}]
+\draw[navy,rounded corners,thick,fill=lightgreen!35] (0,0) rectangle (9,6);
+\node[b,minimum width=60mm](dbg) at (4.5,5.15){ST-LINK / USB programming};
+\node[b,minimum width=40mm,minimum height=15mm](m) at (4.5,3){STM32G474RET6};
+\node[b,rotate=90] at (.6,2.7){ST morpho};\node[b,rotate=90] at (8.4,2.7){ST morpho};
+\node[b,rotate=90] at (2,2.3){Arduino};\node[b,rotate=90] at (7,2.3){Arduino};
+\node[b] at (4.5,.55){Power selection / user I/O};\draw[<->,thick,teal](dbg)--node[right,font=\scriptsize]{SWD / VCP}(m);
+\node[anchor=west,text width=5.5cm,align=left] at (9.25,4.6){ST-LINK is a separate debugger circuit. Use its USB port for programming and serial communication when the VCP path is routed.};
+\node[anchor=west,text width=5.5cm,align=left] at (9.25,2.1){Arduino-style and morpho headers expose selected target pins. Check solder bridges and power jumpers for the exact MB1367 revision.};
+\end{tikzpicture}\caption{Conceptual Nucleo board map; connector orientation and positions are not mechanical specifications. The official UM2505 includes the actual board photograph and pin drawings.}\end{figure}
+Record the PCB identification code and revision printed on the board. ST-LINK is the onboard programmer/debugger, not the application MCU. It provides SWD and may provide a USB virtual serial port; the actual target UART and routing depend on the board revision and solder bridges. The ST-LINK USB connector is not automatically a target USB device connector. Do not change solder bridges based on a different Nucleo model.
+\begin{table}[H]\centering\small
+\par
+\noindent\begin{tabularx}{\textwidth}{p{.23\textwidth}p{.22\textwidth}X}\toprule Board signal & Candidate MCU pin & Notes\\\midrule
+User LED / D13 & PA5 & Also SPI1 SCK / DAC function; LED circuitry can load the pin.\\
+User button & PC13 & Verify polarity, pull resistor and EXTI edge.\\
+Arduino A0 / A1 / A2 & PA0 / PA1 / PA4 & Candidate analog inputs; PA4 can also serve DAC output.\\
+Arduino A3 & PB0 & Analog-capable; verify selected ADC instance/channel.\\
+Arduino D11 / D12 / D13 & PA7 / PA6 / PA5 & SPI1 MOSI/MISO/SCK; use a separate CS.\\
+Arduino D14 / D15 & PB9 / PB8 & I2C1 SDA/SCL; potential alternate-function and BOOT conflict.\\
+SWDIO / SWCLK & PA13 / PA14 & Reserve for debug.\\
+VCP path (common) & PA2 / PA3 & LPUART1 or another valid mapping; verify revision and CubeMX settings.\\
+FDCAN1 candidate & PB8 RX / PB9 TX & Conflicts with I2C1 assignment above; check AF and board routing.\\\bottomrule\end{tabularx}\par
+\caption{Selected NUCLEO-G474RE mappings for laboratory planning. This is not the complete header pinout. Verify connector positions and bridges in UM2505 and the matching schematic; do not assume Arduino D0/D1 are the VCP.}\end{table}
+\subsection{Supply and analog reference domains}
+The G474 device operates from a low-voltage supply (datasheet operating range 1.71--3.6 V, with additional conditions). The Nucleo board normally provides a 3.3 V rail. VDD supplies digital circuits; VDDA and VREF+ determine analog behavior according to the device and board routing. VBAT supports the backup domain. An exposed 5 V pin is not permission to apply 5 V to every signal pin. Only pins explicitly classified as tolerant under the relevant conditions may accept such levels; analog inputs and unpowered pins require separate analysis. In laboratories use 3.3 V logic and keep inputs within their permitted range.
+
+The board can accept several power arrangements via its documented jumpers and connectors. Select one supported path and check the schematic for isolation/backfeed. For measurement, use the board's documented current-measurement arrangement if fitted; avoid assuming that total USB current equals target MCU current because ST-LINK and other circuits consume power. Never connect two external power supplies together without a reviewed power-path design.
+
+\textbf{ADC settling example.} If a simplified ADC input model has 10 pF sample capacitance and 20 k$\Omega$ total source plus switch resistance, $\tau=200$ ns. For settling to half a 12-bit LSB after a full-scale step, $t_s\geq\tau\ln(8192)\approx1.80~\mu$s. At 40 MHz ADC clock this corresponds to at least 72 sampling cycles. Choose the next supported setting with margin, then verify experimentally. The 10 pF and 20 k$\Omega$ are illustrative assumptions, not G474 datasheet values. Use the actual ADC electrical model and reference impedance when sizing the analog front end.
+\subsection{Hardware-triggered acquisition and motor-control path}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>=Latex,b/.style={draw=navy,rounded corners,fill=lightblue,align=center,text width=30mm,minimum height=12mm}]
+\node[b](timer) at (0,2){TIM / HRTIM\\trigger};\node[b](adc) at (4,2){ADC\\sample};\node[b](dma) at (8,2){DMA\\buffer};\node[b](cpu) at (12,2){CPU\\control law};\node[b,fill=lightgreen](out) at (8,0){PWM output\\gate driver};\node[b](fault) at (4,0){Comparator /\\break input};
+\draw[->,thick,teal](timer)--(adc);\draw[->,thick,teal](adc)--(dma);\draw[->,thick,teal](dma)--(cpu);\draw[->,thick,teal](cpu.south)|-(out.east);\draw[->,thick,navy](fault)--(out);\draw[->,dashed,navy](out.south)--++(0,-.5)-|(timer.south);
+\end{tikzpicture}\caption{Conceptual real-time acquisition and control chain. A real power stage requires external gate drive, isolation/protection and a separately verified hardware shutdown path.}\end{figure}
+At 20 kHz the control period is 50 $\mu$s. At 170 MHz this is 8500 core clock cycles, not 8500 guaranteed application instructions. ADC conversion, DMA arbitration, ISR entry, calculations and update timing share the budget. If ADC transfer plus scheduling takes an assumed 6 $\mu$s and control computation 18 $\mu$s, the remaining nominal margin is 26 $\mu$s. Measure maximum and percentile execution time using a timer/cycle counter and a scope marker; assess worst-case interrupts and missed update events. For the first lab use only logic-level signals and dummy loads. Do not energize a motor or power converter from an unverified PWM setup.
+
+For FDCAN, connect the controller TX/RX signals to a voltage-compatible external transceiver. Its differential CANH/CANL connect to a terminated bus, usually 120 $\Omega$ at each physical end. A powered-down two-termination bus is nominally 60 $\Omega$ across the pair; other connected circuitry may alter the reading. Bit timing is derived from the actual FDCAN kernel clock and the selected nominal/data segments. Classical CAN and CAN-FD participants must be configured compatibly. Use a common reference or properly isolated interface.
+\begin{labbox}{HW-ST: board and clock qualification}
+\begin{enumerate}
+\item Record the MCU marking, board revision, ST-LINK revision and supply jumper positions. Locate user LED/button, SWD, analog header and actual VCP route using the matching schematic. Do not connect any external load yet.
+\item Connect the ST-LINK USB cable. In STM32CubeProgrammer or the debugger, connect via SWD and read device identification; inspect the flash size and target voltage where supported. Record the evidence without modifying option bytes.
+\item In CubeMX select the exact board/MCU. Reserve SWD, configure one timer output and choose a valid clock tree. Export the .ioc; record clock source, SYSCLK, HCLK, APB and the selected timer kernel clock.
+\item Generate and build the project using the toolchain described later in this part. Toggle PA5 or an audited free pin. Measure timing, then verify a timer PWM signal at two duty cycles; compare against the computed values.
+\item Configure ADC and DMA in a separate project, using a known low-voltage source. Measure VREF+, input and recorded samples; verify the DMA buffer is in a supported memory region. For DAC, select a documented external channel and a high-impedance load.
+\item Save photographs, a pin allocation table, CubeMX pinout and clock screenshots, build logs, scope traces and measured results. A successful debugger connection is not evidence of valid analog or control performance.
+\end{enumerate}
+\end{labbox}
+\textbf{Primary hardware references.} Device product page and links to datasheet, RM0440 and ES0430 errata: \url{https://www.st.com/en/microcontrollers-microprocessors/stm32g474re.html}. Board product page (photo, UM2505, revision-specific schematics and CAD resources): \url{https://www.st.com/en/evaluation-tools/nucleo-g474re}. The data sheet defines pin electrical conditions and alternate functions, the reference manual defines registers and timing architecture, and the board schematic defines what is actually connected. Check the latest applicable silicon errata before commissioning.
+
+\clearpage
+\input{pins/05_st.tex}

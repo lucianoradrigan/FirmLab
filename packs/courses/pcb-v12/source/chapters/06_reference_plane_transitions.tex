@@ -1,0 +1,27 @@
+\section{When a signal changes layer, where does its return current flow?}\label{sec:reference-transition}
+At low frequencies the return current may occupy a broad conductor area; as edge rate increases, field energy and displacement currents favor paths near the outgoing conductor. Changing signal layer can change the reference plane that supports the electric and magnetic fields. A signal via without a usable nearby reference transition creates a local discontinuity and can enlarge the effective return loop.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\scriptsize]
+\foreach \base/\txt/\clr in {0/{L1 signal}/HBblue,20/{L2 GND}/HBgreen,40/{L3 GND}/HBgreen,60/{L4 signal}/HBblue} {
+\draw[fill=\clr!18,draw=\clr!80,line width=0.6pt] (0,68-\base) rectangle (146,75-\base);
+\node[anchor=west] at (3,72-\base){\txt};}
+\draw[HBred,very thick] (30,73)--(65,73)--(65,13)--(104,13);\draw[HBred,->,very thick] (102,13)--(116,13);
+\draw[HBgreen,very thick,->] (104,52)--(72,52);\draw[HBgreen,very thick] (72,52)--(72,32);\draw[HBgreen,very thick,->] (72,32)--(40,32);
+\node[anchor=west,HBred] at (94,79){signal via};
+\node[anchor=west,HBgreen] at (80,43){GND stitching via};
+\node[HBgray,anchor=west] at (0,1){Illustration: L2 and L3 are both GND and can share a nearby GND stitching via.};
+\end{tikzpicture}
+\captionof{figure}{Concept of a reference-preserving transition on a stackup where both reference layers are \emph{the same net}. Drawing is not to scale.}\label{fig:reference-transition}
+\end{center}
+\subsection{Two different plane situations}
+\begin{enumerate}
+\item \textbf{GND to GND:} place a ground stitching via close to the signal transition, subject to fabrication clearance and signal integrity, so the reference return can stay close to the signal via. An arbitrary via count without geometric proximity is not equivalent.
+\item \textbf{GND to a power plane:} \emph{never directly short the planes} just to make an RF return. A properly designed plane-to-plane decoupling path may supply AC return continuity, but its impedance and placement require PDN analysis. Prefer layer assignments and reference topology that avoid an avoidable reference change for fast signals.
+\end{enumerate}
+\begin{engineeringrule}
+Every fast signal needs an intentional reference conductor along its entire route, including vias, connector launch and any intervening slot or split. The net names of adjacent planes matter as much as their geometric proximity.
+\end{engineeringrule}
+\begin{labtask}
+On your actual stackup, mark the dominant reference plane for every high-speed signal segment. For each signal-layer transition write a one-line return-path justification. Draw the nearest acceptable ground stitching via for GND/GND transitions, and explain any GND/power transitions without accidentally shorting nets.
+\end{labtask}

@@ -1,0 +1,48 @@
+% V7: worked calculations for common board interfaces.
+\section{Interface design calculations rather than copied values}\label{sec:bus-design-calculations}
+\subsection{I\texorpdfstring{$^2$}{2}C: select pull-ups from two competing constraints}
+An open-drain bus releases SDA/SCL through a resistor and the combined line capacitance. Increasing resistance reduces current consumed when a line is low, but makes the rising edge slower. For a lumped RC approximation, the rise time between 30\% and 70\% of supply is
+\begin{equation}\label{eq:i2c-rise}
+t_r\approx0.8473R_pC_b,\qquad R_{p,\max}=\frac{t_{r,\max}}{0.8473C_b}.
+\end{equation}
+For the weakest compliant sinking output, the lower bound follows from the specified low level:
+\begin{equation}\label{eq:i2c-pull-min}
+R_{p,\min}=\frac{V_{DD}-V_{OL,\max}}{I_{OL,\mathrm{qualified}}}.
+\end{equation}
+\textbf{Example:} $3.3\,$V Fast-mode bus ($400\,$kHz), $C_b=100\,$pF, $t_{r,\max}=300\,$ns, $V_{OL,\max}=0.4\,$V, and $I_{OL}=3\,$mA. Then
+\[
+R_{p,\min}\approx967\,\Omega,\qquad R_{p,\max}\approx3.54\,\mathrm{k}\Omega.
+\]
+A candidate $R_p=2.2\,$k$\Omega$ gives $t_r\approx186\,$ns, and a line-low current $(3.3-0.4)/2200\approx1.32\,$mA at the specified $V_{OL}$ bound. These values are illustrative, not proof that every specific MCU pin satisfies the electrical limits. Check \emph{all} devices and total bus capacitance, including cables, input capacitance, connectors and test probes. Also check the minimum rise-time constraint where the mode specifies one, and measure actual SDA/SCL waveforms at the furthest node.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\draw[HBnavy,thick] (0,3.0)--(8.2,3.0) node[right,font=\scriptsize]{$3.3$ V};
+\draw[HBnavy,thick] (2.0,3.0)--(2.0,2.55);\draw[HBnavy,thick] (1.75,2.55) rectangle (2.25,1.8);
+\node[font=\scriptsize,right] at (2.3,2.25){$R_p=2.2\,\mathrm{k}\Omega$};
+\draw[HBnavy,thick] (2.0,1.8)--(2.0,1.2)--(7.3,1.2);
+\node[font=\scriptsize,above] at (5.5,1.2){SDA};
+\node[draw=HBblue,rounded corners,fill=HBlightblue,minimum width=2cm,minimum height=0.7cm] at (3.4,0.45){MCU open drain};
+\node[draw=HBblue,rounded corners,fill=HBlightblue,minimum width=2cm,minimum height=0.7cm] at (6.5,0.45){sensor open drain};
+\draw[HBnavy,thick] (3.4,0.82)--(3.4,1.2);\draw[HBnavy,thick] (6.5,0.82)--(6.5,1.2);
+\draw[HBnavy,thick] (7.0,1.2)--(7.0,0.9);\draw[HBnavy,thick] (6.8,0.9)--(7.2,0.9);\draw[HBnavy,thick] (6.8,0.9)--(6.8,0.45);\draw[HBnavy,thick] (7.2,0.9)--(7.2,0.45);\draw[HBnavy,thick] (7.0,0.45)--(7.0,0.27);
+\node[font=\scriptsize,align=center] at (8,0.6){$C_b$ includes\\all line loads};
+\end{tikzpicture}
+\captionof{figure}{Simplified single I\textsuperscript{2}C line. The same analysis applies independently to SDA and SCL; real buses may include active devices, distributed wiring and additional constraints.}
+\label{fig:i2c-pullup-physical}
+\end{center}
+
+\subsection{CAN: termination depends on the bus topology}
+Classical high-speed CAN uses a differential trunk with termination near \emph{both physical ends}. Two nominal $120\,\Omega$ termination resistors in parallel appear as roughly $60\,\Omega$ differential load to a low-frequency driver, but do not add a 120\,$\Omega$ resistor to every node. Choose termination and any split-termination network from the transceiver and network documentation; consider bus length, bitrate, common mode, cable characteristic impedance, stubs, connectors and protection parasitics. At a branch, stub propagation delay is compared with the differential edge time, not only the bit period.
+
+\subsection{RS-485: termination and idle fail-safe biasing are different jobs}
+End termination reduces reflections on a terminated line, while biasing defines a quiet idle state \emph{when needed} and is often integrated in modern transceivers. A simplified example of two $120\,\Omega$ parallel end terminations provides $60\,\Omega$ across the A/B pair. Add an external pull-up $R_u=680\,\Omega$ to 5\,V and pull-down $R_d=680\,\Omega$ to ground at one appropriate bias location; the idealized idle differential voltage is
+\[
+V_{AB}\approx5\frac{60}{680+60+680}\approx0.211\,\mathrm{V}.
+\]
+This calculation neglects loading by receivers, tolerance, supply variation, common-mode shifts and protective elements; it is near the traditional $200\,$mV receiver threshold and therefore \emph{does not establish a robust design margin}. It illustrates why blindly copying 680\,$\Omega$ biasing is inadequate. Compute worst-case bias and loading for the exact transceivers, and verify the receiver's built-in fail-safe behavior before installing external bias.
+
+\begin{checkdesign}
+For each bus, submit a short worksheet containing: source document/revision, signaling voltage, topology, physical length, worst receiver and driver limits, equivalent line capacitance/impedance, numerical component selection, schematic placement, and measurement points. A protocol decode alone is not acceptance evidence for an electrical interface.
+\end{checkdesign}
+\smallsource{I\textsuperscript{2}C calculations follow NXP UM10204 Rev. 7 and TI SLVA689 (2015), using 30--70\% RC rise-time conventions. CAN and RS-485 termination/bias values are educational examples; device-specific transceiver requirements control the final design.}

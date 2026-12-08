@@ -1,0 +1,72 @@
+\chapter{Datasheets, Symbols, Packages, and Footprints}
+\chapterlevel{\levelcore}
+\begin{learningoutcomes}
+Distinguish schematic symbols from physical packages and PCB footprints. Read a component datasheet specifically for PCB design and verify pin numbering, pitch, body size, exposed pads, holes, orientation, and recommended land patterns.
+\end{learningoutcomes}
+
+\section{Logical domain versus physical domain}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 9mm,>=Latex]
+\tikzset{d/.style={draw=HBblue!55,fill=HBlightblue,rounded corners=1.5mm,minimum width=38mm,minimum height=14mm,align=center,font=\small\bfseries}}
+\node[d] (data) {Electrical datasheet\\pin functions};
+\node[d,right=of data] (mech) {Mechanical drawing\\package dimensions};
+\node[d,below=of data] (sym) {Schematic symbol\\pins + electrical types};
+\node[d,below=of mech] (fp) {Footprint\\pads, holes, courtyard};
+\draw[->,thick,HBnavy] (data)--(sym);
+\draw[->,thick,HBnavy] (mech)--(fp);
+\draw[<->,thick,HBteal] (sym)--node[above,font=\scriptsize]{pin-number mapping}(fp);
+\end{tikzpicture}
+\end{center}
+\captionof{figure}{A correct schematic symbol is not enough: the symbol-to-footprint pin mapping must match the physical package exactly.}
+
+\section{A datasheet reading order for PCB work}
+When choosing a new part, do not read the datasheet linearly from page 1. Scan first for the sections that constrain the board.
+\begin{enumerate}
+\item \textbf{Orderable part number and package code.} Confirm the exact suffix.
+\item \textbf{Pinout and pin descriptions.} Check power, exposed pad, NC, and reserved pins.
+\item \textbf{Recommended operating conditions.} These are design targets; absolute maximum ratings are damage limits.
+\item \textbf{Application circuit.} Identify required capacitors, pull-ups, protection, bootstrap parts, feedback components, and recommended topology.
+\item \textbf{Layout recommendations.} For regulators, ADCs, RF parts, and fast interfaces, these can be as important as the circuit diagram.
+\item \textbf{Mechanical drawing and recommended land pattern.} Verify body, lead/pad size, pitch, tolerances, thermal pad, paste openings, and pin-1 marker.
+\item \textbf{Thermal data.} Understand what reference board was used before applying $\theta_{JA}$ blindly.
+\end{enumerate}
+
+\section{Package names can hide important differences}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} X X}
+\toprule
+Label & What still needs checking & Typical failure\\
+\midrule
+SOIC-8 & body width, lead pitch, exposed pad? & package too wide/narrow\\
+QFN-32 & body size, pitch, EP dimensions, pin 1 & wrong EP or rotation\\
+SOT-23 & pin count and manufacturer pin numbering & functional pins swapped\\
+Connector & mating direction, locating posts, hole diameters & footprint mirrored or inaccessible\\
+0603 / 0805 & metric versus imperial naming, hand-assembly needs & wrong physical size\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{commonmistake}
+Selecting a footprint because the library name ``looks right.'' The footprint must be verified against the exact mechanical drawing of the part that will be purchased.
+\end{commonmistake}
+
+\section{Through-hole details matter too}
+For through-hole parts, check finished-hole diameter, pin diagonal if rectangular, plating, annular ring, component body clearance, and whether a mechanical locator should be NPTH rather than electrically plated.
+
+\section{Orientation is a design-review item}
+Pin 1, diode polarity, electrolytic polarity, LED cathode/anode, connector orientation, and switch numbering should be visible in both the CAD view and silkscreen. When an assembly file is generated, component rotation conventions also need review.
+
+\begin{kicadbox}
+KiCad keeps symbols and footprints in separate libraries. Use the Assign Footprints workflow for ordinary parts and the Footprint Editor when a verified custom land pattern is required. Project-specific libraries are useful for custom components that should travel with the design.
+\end{kicadbox}
+
+\begin{labtask}
+Choose one QFN IC, one connector, and one through-hole terminal block. For each, capture the datasheet mechanical drawing and complete a footprint verification sheet: package name, pitch, body, pad/hole sizes, pin-1 convention, and selected KiCad footprint.
+\end{labtask}
+
+% Quantitative teaching expansion (v7).
+\input{chapters/03_footprint_audit_worked}
+
+% Supplemental KiCad guided tutorial (v8). Original chapter text preserved.
+\input{chapters/tutorials/03_custom_libraries_footprints}

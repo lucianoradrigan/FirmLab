@@ -1,0 +1,148 @@
+{
+  "eyebrow": "Labs · integration",
+  "title": "Multi-board projects",
+  "lead": "Join one or more microcontrollers with one or more microprocessors (a Raspberry Pi running Linux) for bigger projects: the microcontroller reads and drives the hardware in real time, the microprocessor stores, decides and shows. Build it in increments and save each one, so you can always look back or go back.",
+  "guided": {
+    "title": "Guided integration labs",
+    "intro": "Two complete examples, step by step, with the code for each board. Starting one creates a project you can change.",
+    "start": "Start this lab",
+    "open": "Continue it",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps"
+  },
+  "projects": {
+    "title": "Your projects",
+    "intro": "Saved in this browser and in the progress file (Settings).",
+    "none": "No projects yet: start a guided lab or a blank project.",
+    "new": "New blank project",
+    "namePlaceholder": "Name, e.g. Greenhouse monitor",
+    "create": "Create",
+    "defaultName": "My integration project",
+    "progress": "{{done}} of {{total}} increments done",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{{name}}” and its saved increments?"
+  },
+  "editor": {
+    "back": "All projects",
+    "name": "Project name",
+    "boards": "Boards",
+    "boardsHint": "At least one microcontroller and one microprocessor.",
+    "links": "Connections",
+    "linksHint": "Who talks to whom, and over what.",
+    "addLink": "Add a connection",
+    "from": "From",
+    "to": "To",
+    "bus": "Over",
+    "remove": "Remove",
+    "increments": "Increments",
+    "incrementsHint": "Small steps, each one working before the next.",
+    "addIncrement": "Add an increment",
+    "newIncrement": "New increment",
+    "incrementTitle": "Title",
+    "notes": "Notes",
+    "notesPlaceholder": "What you did, what worked, what is left",
+    "status": "Status",
+    "statuses": {
+      "todo": "To do",
+      "doing": "In progress",
+      "done": "Done"
+    },
+    "current": "Now",
+    "up": "Move up",
+    "down": "Move down",
+    "save": "Save increment",
+    "saveLabel": "What this saved increment is",
+    "savePlaceholder": "e.g. The Pi receives the temperature",
+    "saved": "Saved.",
+    "history": "Saved increments",
+    "historyNone": "Nothing saved yet. Save an increment each time something works.",
+    "restore": "Go back to this one",
+    "restoreConfirm": "Go back to “{{label}}”? The current state is replaced (the saved increments stay).",
+    "historyLine": "{{done}} of {{total}} done",
+    "guideStep": "Step {{n}} of the guided lab",
+    "code": "Code",
+    "check": "Check",
+    "notFound": "This project is not in this browser.",
+    "warnings": {
+      "noMcu": "Add a microcontroller (ESP32-S3, NUCLEO, Arduino…).",
+      "noMpu": "Add a microprocessor (Raspberry Pi 5 or Zero 2 W).",
+      "unlinked": "{{board}} is not connected to any other board.",
+      "strayLink": "Connection {{n}} uses a board that is not in the project.",
+      "selfLink": "Connection {{n}} goes from a board to itself."
+    }
+  },
+  "buses": {
+    "uart": "UART (pins)",
+    "usb-serial": "USB serial",
+    "i2c": "I²C",
+    "spi": "SPI",
+    "can": "CAN",
+    "wifi-mqtt": "Wi‑Fi · MQTT",
+    "ble": "Bluetooth LE",
+    "ethernet": "Ethernet"
+  },
+  "guides": {
+    "mqtt-gateway": {
+      "title": "Sensor node and gateway over MQTT",
+      "summary": "The ESP32-S3 measures and publishes over Wi‑Fi; the Raspberry Pi 5 runs the broker, logs every reading and sends commands back.",
+      "steps": {
+        "1": {
+          "title": "A broker on the Pi",
+          "text": "Install Mosquitto on the Raspberry Pi 5, open it to the lab network only and test it from the Pi itself: one terminal subscribes, another publishes.",
+          "check": "mosquitto_sub prints “lab/test hello”. Note the Pi's address."
+        },
+        "2": {
+          "title": "The ESP32-S3 joins and says hello",
+          "text": "Put your network and the Pi's address in the sketch, upload it and keep the subscriber from step 1 running.",
+          "check": "The Pi prints “lab/esp32/status online”."
+        },
+        "3": {
+          "title": "Telemetry every 2 seconds",
+          "text": "Publish the chip's own temperature as JSON on lab/esp32/telemetry. No wiring: the sensor is inside the ESP32-S3.",
+          "check": "A new JSON line every 2 s on the Pi."
+        },
+        "4": {
+          "title": "The Pi keeps every reading",
+          "text": "A Python subscriber writes each message to telemetry.csv with the time it arrived.",
+          "check": "telemetry.csv grows; open it in a spreadsheet and plot temp_c."
+        },
+        "5": {
+          "title": "Commands back to the board",
+          "text": "The ESP32-S3 subscribes to lab/esp32/cmd and lights its RGB LED; the Pi sends on/off and reads the answer.",
+          "check": "The LED follows the Pi's command and lab/esp32/led reports it."
+        }
+      }
+    },
+    "uart-supervisor": {
+      "title": "Real-time board, supervising Pi over serial",
+      "summary": "The NUCLEO-G474RE samples and acts in real time; the Raspberry Pi 5 logs, averages, sends commands and raises an alarm if the NUCLEO stops answering.",
+      "steps": {
+        "1": {
+          "title": "A heartbeat over USB",
+          "text": "The NUCLEO sends “HB <ms>” every second on LPUART1, which the ST-LINK carries over USB. Plug the NUCLEO into the Pi with its USB cable.",
+          "check": "miniterm on the Pi shows a new HB line every second."
+        },
+        "2": {
+          "title": "A measurement in each line",
+          "text": "Read a potentiometer on A0 (PA0) with ADC1 and add it to each line, five times per second.",
+          "check": "Turning the knob moves the ADC value between about 0 and 4095."
+        },
+        "3": {
+          "title": "The Pi logs and averages",
+          "text": "A Python supervisor parses each line, converts it to volts, keeps a mean of the last ten and writes adc.csv.",
+          "check": "The mean follows the knob smoothly; adc.csv grows."
+        },
+        "4": {
+          "title": "Commands to the NUCLEO",
+          "text": "The NUCLEO receives “LED 1/LED 0” lines by interrupt and drives LD2; the Pi switches it on above half scale.",
+          "check": "LD2 lights up when the knob passes the middle."
+        },
+        "5": {
+          "title": "A watchdog on the Pi",
+          "text": "If no heartbeat arrives for 3 seconds, the Pi raises an alarm, and clears it when the NUCLEO comes back.",
+          "check": "Hold the NUCLEO's RESET button: ALARM after 3 s, “NUCLEO back” when released."
+        }
+      }
+    }
+  }
+}

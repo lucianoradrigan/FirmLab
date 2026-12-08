@@ -1,0 +1,660 @@
+{
+ "id": "firmware-v9",
+ "title": "Embedded Systems and Firmware Engineering Handbook",
+ "subtitle": "Volume II · ESP32-S3, STM32G474RE and Raspberry Pi",
+ "edition": "v9",
+ "language": "en",
+ "groups": [
+  {
+   "id": "before-you-start",
+   "title": "Before you start",
+   "units": [
+    {
+     "id": "how-to-use-this-handbook",
+     "title": "How to use this handbook",
+     "words": 200,
+     "headings": 0
+    }
+   ]
+  },
+  {
+   "id": "computing-architectures-and-embedded-systems",
+   "title": "Computing architectures and embedded systems",
+   "n": "I",
+   "units": [
+    {
+     "id": "from-a-processor-to-an-embedded-system",
+     "title": "From a processor to an embedded system",
+     "n": "1",
+     "words": 733,
+     "headings": 5
+    },
+    {
+     "id": "extended-engineering-study-selecting-and-budgeting-computing",
+     "title": "Extended engineering study: selecting and budgeting computing resources",
+     "n": "2",
+     "words": 778,
+     "headings": 3
+    },
+    {
+     "id": "address-spaces-buses-and-memory-mapped-peripherals",
+     "title": "Address spaces, buses and memory-mapped peripherals",
+     "n": "3",
+     "words": 445,
+     "headings": 4
+    }
+   ]
+  },
+  {
+   "id": "platform-independent-peripherals-and-communications",
+   "title": "Platform-independent peripherals and communications",
+   "n": "II",
+   "units": [
+    {
+     "id": "digital-inputs-outputs-and-electrical-interfaces",
+     "title": "Digital inputs, outputs and electrical interfaces",
+     "n": "4",
+     "words": 161,
+     "headings": 0
+    },
+    {
+     "id": "adc-dac-and-analog-signal-chains",
+     "title": "ADC, DAC and analog signal chains",
+     "n": "5",
+     "words": 320,
+     "headings": 2
+    },
+    {
+     "id": "timers-counters-pwm-and-event-driven-acquisition",
+     "title": "Timers, counters, PWM and event-driven acquisition",
+     "n": "6",
+     "words": 153,
+     "headings": 0
+    },
+    {
+     "id": "serial-links-electrical-and-protocol-layers",
+     "title": "Serial links: electrical and protocol layers",
+     "n": "7",
+     "words": 366,
+     "headings": 2
+    },
+    {
+     "id": "controller-area-network-and-industrial-serial-buses",
+     "title": "Controller Area Network and industrial serial buses",
+     "n": "8",
+     "words": 215,
+     "headings": 0
+    },
+    {
+     "id": "wireless-networking-and-application-protocols",
+     "title": "Wireless networking and application protocols",
+     "n": "9",
+     "words": 199,
+     "headings": 0
+    },
+    {
+     "id": "firmware-execution-dma-and-fault-tolerance",
+     "title": "Firmware execution, DMA and fault tolerance",
+     "n": "10",
+     "words": 170,
+     "headings": 0
+    },
+    {
+     "id": "extended-peripheral-engineering-calculations-and-measurement",
+     "title": "Extended peripheral engineering: calculations and measurement",
+     "n": "11",
+     "words": 1006,
+     "headings": 6
+    },
+    {
+     "id": "timer-triggering-jitter-and-frequency-domain-measurement",
+     "title": "Timer triggering, jitter and frequency-domain measurement",
+     "n": "12",
+     "words": 320,
+     "headings": 4
+    },
+    {
+     "id": "serial-framing-bandwidth-and-error-detection",
+     "title": "Serial framing, bandwidth and error detection",
+     "n": "13",
+     "words": 301,
+     "headings": 4
+    },
+    {
+     "id": "analog-front-end-protection-and-calibration",
+     "title": "Analog front-end, protection and calibration",
+     "n": "14",
+     "words": 287,
+     "headings": 4
+    },
+    {
+     "id": "real-time-concurrency-and-recovery-architecture",
+     "title": "Real-time concurrency and recovery architecture",
+     "n": "15",
+     "words": 292,
+     "headings": 4
+    },
+    {
+     "id": "pin-engineering-from-electrical-pad-to-software-resource",
+     "title": "Pin engineering: from electrical pad to software resource",
+     "n": "16",
+     "words": 536,
+     "headings": 2
+    }
+   ]
+  },
+  {
+   "id": "raspberry-pi-embedded-linux-and-edge-gateways",
+   "title": "Raspberry Pi: Embedded Linux and edge gateways",
+   "n": "III",
+   "units": [
+    {
+     "id": "raspberry-pi-hardware-selection-and-physical-integration",
+     "title": "Raspberry Pi hardware selection and physical integration",
+     "n": "17",
+     "words": 431,
+     "headings": 2
+    },
+    {
+     "id": "raspberry-pi-5-and-zero-2-w-hardware-architecture-and-board",
+     "title": "Raspberry Pi 5 and Zero 2 W: hardware architecture and board-level engineering",
+     "n": "18",
+     "words": 1904,
+     "headings": 6
+    },
+    {
+     "id": "raspberry-pi-pin-selection-and-linux-pin-multiplexing",
+     "title": "Raspberry Pi pin selection and Linux pin multiplexing",
+     "n": "19",
+     "words": 522,
+     "headings": 2
+    },
+    {
+     "id": "linux-installation-and-development-environment",
+     "title": "Linux installation and development environment",
+     "n": "20",
+     "words": 302,
+     "headings": 0
+    },
+    {
+     "id": "digital-and-analog-peripheral-laboratories-on-raspberry-pi",
+     "title": "Digital and analog peripheral laboratories on Raspberry Pi",
+     "n": "21",
+     "words": 1348,
+     "headings": 5
+    },
+    {
+     "id": "networking-and-gateway-applications",
+     "title": "Networking and gateway applications",
+     "n": "22",
+     "words": 860,
+     "headings": 4
+    },
+    {
+     "id": "edge-inference-and-the-ai-hat",
+     "title": "Edge inference and the AI HAT",
+     "n": "23",
+     "words": 347,
+     "headings": 1
+    },
+    {
+     "id": "extended-raspberry-pi-implementation-from-interface-to-validated",
+     "title": "Extended Raspberry Pi implementation: from interface to validated service",
+     "n": "24",
+     "words": 1166,
+     "headings": 4
+    },
+    {
+     "id": "rpi-21-absolute-deadline-sampling-and-gpio-timing",
+     "title": "RPI-21 – Absolute-deadline sampling and GPIO timing",
+     "n": "25",
+     "words": 447,
+     "headings": 7
+    },
+    {
+     "id": "rpi-22-external-spi-adc-with-mcp3008",
+     "title": "RPI-22 – External SPI ADC with MCP3008",
+     "n": "26",
+     "words": 453,
+     "headings": 7
+    },
+    {
+     "id": "rpi-23-i2c-temperature-acquisition-with-tmp102",
+     "title": "RPI-23 – I2C temperature acquisition with TMP102",
+     "n": "27",
+     "words": 456,
+     "headings": 7
+    },
+    {
+     "id": "rpi-24-bounded-tcp-receiver-with-length-prefixed-messages",
+     "title": "RPI-24 – Bounded TCP receiver with length-prefixed messages",
+     "n": "28",
+     "words": 435,
+     "headings": 7
+    },
+    {
+     "id": "rpi-25-idempotent-sqlite-telemetry-ingestion",
+     "title": "RPI-25 – Idempotent SQLite telemetry ingestion",
+     "n": "29",
+     "words": 426,
+     "headings": 7
+    },
+    {
+     "id": "rpi-26-signal-spectrum-and-gateway-feature-extraction",
+     "title": "RPI-26 – Signal spectrum and gateway feature extraction",
+     "n": "30",
+     "words": 417,
+     "headings": 7
+    },
+    {
+     "id": "from-the-raspberry-pi-bench-to-an-industrial-gateway",
+     "title": "From the Raspberry Pi bench to an industrial gateway",
+     "n": "31",
+     "words": 1687,
+     "headings": 5
+    }
+   ]
+  },
+  {
+   "id": "esp32-and-esp-idf-firmware-development",
+   "title": "ESP32 and ESP-IDF firmware development",
+   "n": "IV",
+   "units": [
+    {
+     "id": "introduction-to-esp-idf",
+     "title": "Introduction to ESP-IDF",
+     "n": "32",
+     "words": 116,
+     "headings": 0
+    },
+    {
+     "id": "esp32-s3-hardware-overview-and-specifications",
+     "title": "ESP32-S3 Hardware Overview and Specifications",
+     "n": "33",
+     "words": 164,
+     "headings": 0
+    },
+    {
+     "id": "esp32-s3-silicon-module-and-development-board-hardware",
+     "title": "ESP32-S3: silicon, module and development-board hardware",
+     "n": "34",
+     "words": 1738,
+     "headings": 7
+    },
+    {
+     "id": "esp32-s3-pin-assignment-io-mux-gpio-matrix-and-fixed-functions",
+     "title": "ESP32-S3 pin assignment: IO MUX, GPIO Matrix and fixed functions",
+     "n": "35",
+     "words": 475,
+     "headings": 2
+    },
+    {
+     "id": "installing-esp-idf-on-windows-macos-and-linux",
+     "title": "Installing ESP-IDF on Windows, macOS, and Linux",
+     "n": "36",
+     "words": 262,
+     "headings": 4
+    },
+    {
+     "id": "visual-studio-code-and-the-esp-idf-extension",
+     "title": "Visual Studio Code and the ESP-IDF Extension",
+     "n": "37",
+     "words": 1745,
+     "headings": 16
+    },
+    {
+     "id": "esp-idf-project-structure-and-development-workflow",
+     "title": "ESP-IDF Project Structure and Development Workflow",
+     "n": "38",
+     "words": 122,
+     "headings": 0
+    },
+    {
+     "id": "gpio-pin-assignment-remapping-and-conflicts",
+     "title": "GPIO, Pin Assignment, Remapping, and Conflicts",
+     "n": "39",
+     "words": 602,
+     "headings": 4
+    },
+    {
+     "id": "serial-communication-interfaces-uart-i2c-and-spi",
+     "title": "Serial Communication Interfaces: UART, I2C, and SPI",
+     "n": "40",
+     "words": 209,
+     "headings": 3
+    },
+    {
+     "id": "adc-fundamentals-and-example",
+     "title": "ADC Fundamentals and Example",
+     "n": "41",
+     "words": 136,
+     "headings": 0
+    },
+    {
+     "id": "interrupts-watchdogs-dual-core-programming-and-blocking",
+     "title": "Interrupts, Watchdogs, Dual-Core Programming, and Blocking Functions",
+     "n": "42",
+     "words": 1093,
+     "headings": 4
+    },
+    {
+     "id": "wi-fi-station-and-tcp-client",
+     "title": "Wi-Fi Station and TCP Client",
+     "n": "43",
+     "words": 181,
+     "headings": 2
+    },
+    {
+     "id": "mqtt-publish-subscribe-example",
+     "title": "MQTT Publish/Subscribe Example",
+     "n": "44",
+     "words": 128,
+     "headings": 0
+    },
+    {
+     "id": "microsd-storage-example",
+     "title": "microSD Storage Example",
+     "n": "45",
+     "words": 134,
+     "headings": 0
+    },
+    {
+     "id": "connection-diagrams-for-common-modules",
+     "title": "Connection Diagrams for Common Modules",
+     "n": "46",
+     "words": 180,
+     "headings": 3
+    },
+    {
+     "id": "complete-hello-world-build-flash-and-monitor-example",
+     "title": "Complete Hello World Build, Flash, and Monitor Example",
+     "n": "47",
+     "words": 236,
+     "headings": 8
+    },
+    {
+     "id": "troubleshooting-and-best-practices",
+     "title": "Troubleshooting and Best Practices",
+     "n": "48",
+     "words": 201,
+     "headings": 0
+    },
+    {
+     "id": "from-peripheral-demos-to-an-engineering-grade-firmware",
+     "title": "From Peripheral Demos to an Engineering-Grade Firmware Architecture",
+     "n": "49",
+     "words": 756,
+     "headings": 5
+    },
+    {
+     "id": "engineering-serial-interfaces-electrical-limits-transactions-and",
+     "title": "Engineering Serial Interfaces: Electrical Limits, Transactions and Recovery",
+     "n": "50",
+     "words": 712,
+     "headings": 4
+    },
+    {
+     "id": "adc-acquisition-noise-calibration-sampling-and-evidence",
+     "title": "ADC Acquisition: Noise, Calibration, Sampling and Evidence",
+     "n": "51",
+     "words": 702,
+     "headings": 4
+    },
+    {
+     "id": "real-time-firmware-task-design-synchronization-and-fault",
+     "title": "Real-Time Firmware: Task Design, Synchronization and Fault Injection",
+     "n": "52",
+     "words": 733,
+     "headings": 5
+    },
+    {
+     "id": "wi-fi-tcp-and-mqtt-connected-does-not-mean-reliable",
+     "title": "Wi-Fi, TCP and MQTT: Connected Does Not Mean Reliable",
+     "n": "53",
+     "words": 721,
+     "headings": 4
+    },
+    {
+     "id": "persistence-energy-management-safe-updates-and-lifecycle",
+     "title": "Persistence, Energy Management, Safe Updates and Lifecycle",
+     "n": "54",
+     "words": 649,
+     "headings": 4
+    },
+    {
+     "id": "guided-esp-idf-laboratory-workbook",
+     "title": "Guided ESP-IDF Laboratory Workbook",
+     "n": "55",
+     "words": 1052,
+     "headings": 7
+    },
+    {
+     "id": "validation-matrix-common-errors-and-instructor-checklist",
+     "title": "Validation Matrix, Common Errors and Instructor Checklist",
+     "n": "56",
+     "words": 1561,
+     "headings": 5
+    },
+    {
+     "id": "guided-capstone-bmi270-vibration-monitoring-with-esp32-s3-mqtt",
+     "title": "Guided Capstone: BMI270 Vibration Monitoring with ESP32-S3, MQTT, and Python",
+     "n": "57",
+     "words": 5288,
+     "headings": 25
+    },
+    {
+     "id": "recommended-references",
+     "title": "Recommended References",
+     "n": "58",
+     "words": 75,
+     "headings": 0
+    },
+    {
+     "id": "esp32-family-selection-and-additional-peripheral-laboratories",
+     "title": "ESP32 family selection and additional peripheral laboratories",
+     "n": "59",
+     "words": 1407,
+     "headings": 5
+    },
+    {
+     "id": "extended-esp32-implementation-with-esp-idf-6-1-1",
+     "title": "Extended ESP32 implementation with ESP-IDF 6.1.1",
+     "n": "60",
+     "words": 1286,
+     "headings": 3
+    },
+    {
+     "id": "esp-21-gpio-interrupt-to-a-bounded-freertos-queue",
+     "title": "ESP-21 – GPIO interrupt to a bounded FreeRTOS queue",
+     "n": "61",
+     "words": 550,
+     "headings": 7
+    },
+    {
+     "id": "esp-22-calibrated-adc-one-shot-measurement",
+     "title": "ESP-22 – Calibrated ADC one-shot measurement",
+     "n": "62",
+     "words": 490,
+     "headings": 7
+    },
+    {
+     "id": "esp-23-spi-external-adc-and-chip-select-transactions",
+     "title": "ESP-23 – SPI external ADC and chip-select transactions",
+     "n": "63",
+     "words": 507,
+     "headings": 7
+    },
+    {
+     "id": "esp-24-gptimer-hardware-tick-and-task-notification",
+     "title": "ESP-24 – GPTimer hardware tick and task notification",
+     "n": "64",
+     "words": 493,
+     "headings": 7
+    },
+    {
+     "id": "esp-25-uart-framed-messages-with-bounded-receive",
+     "title": "ESP-25 – UART framed messages with bounded receive",
+     "n": "65",
+     "words": 505,
+     "headings": 7
+    },
+    {
+     "id": "esp-26-nvs-persistent-configuration-and-safe-defaults",
+     "title": "ESP-26 – NVS persistent configuration and safe defaults",
+     "n": "66",
+     "words": 408,
+     "headings": 7
+    }
+   ]
+  },
+  {
+   "id": "stm32-cortex-m-firmware-and-real-time-control",
+   "title": "STM32: Cortex-M firmware and real-time control",
+   "n": "V",
+   "units": [
+    {
+     "id": "stm32-platform-selection-and-the-nucleo-development-board",
+     "title": "STM32 platform selection and the Nucleo development board",
+     "n": "67",
+     "words": 95,
+     "headings": 0
+    },
+    {
+     "id": "stm32g474re-and-nucleo-g474re-hardware-architecture-and-real",
+     "title": "STM32G474RE and NUCLEO-G474RE: hardware architecture and real-time interfaces",
+     "n": "68",
+     "words": 1923,
+     "headings": 7
+    },
+    {
+     "id": "stm32g474re-pin-assignment-ports-alternate-functions-and-cubemx",
+     "title": "STM32G474RE pin assignment: ports, alternate functions and CubeMX",
+     "n": "69",
+     "words": 670,
+     "headings": 2
+    },
+    {
+     "id": "stm32cube-development-workflow",
+     "title": "STM32Cube development workflow",
+     "n": "70",
+     "words": 703,
+     "headings": 2
+    },
+    {
+     "id": "timers-and-analog-acquisition-on-stm32",
+     "title": "Timers and analog acquisition on STM32",
+     "n": "71",
+     "words": 942,
+     "headings": 4
+    },
+    {
+     "id": "stm32-serial-buses-and-industrial-communications",
+     "title": "STM32 serial buses and industrial communications",
+     "n": "72",
+     "words": 1029,
+     "headings": 4
+    },
+    {
+     "id": "rtos-debugging-and-dsp-on-stm32",
+     "title": "RTOS, debugging and DSP on STM32",
+     "n": "73",
+     "words": 434,
+     "headings": 2
+    },
+    {
+     "id": "extended-stm32-implementation-configuration-hal1-and-debugging",
+     "title": "Extended STM32 implementation: configuration, HAL1 and debugging",
+     "n": "74",
+     "words": 1172,
+     "headings": 3
+    },
+    {
+     "id": "st-21-timer-clock-calculation-and-pwm-verification",
+     "title": "ST-21 – Timer clock calculation and PWM verification",
+     "n": "75",
+     "words": 434,
+     "headings": 7
+    },
+    {
+     "id": "st-22-adc-calibration-and-polling-measurement",
+     "title": "ST-22 – ADC calibration and polling measurement",
+     "n": "76",
+     "words": 410,
+     "headings": 7
+    },
+    {
+     "id": "st-23-timer-triggered-adc-with-circular-dma-and-block-ownership",
+     "title": "ST-23 – Timer-triggered ADC with circular DMA and block ownership",
+     "n": "77",
+     "words": 592,
+     "headings": 7
+    },
+    {
+     "id": "st-24-dac-waveform-from-a-lookup-table",
+     "title": "ST-24 – DAC waveform from a lookup table",
+     "n": "78",
+     "words": 408,
+     "headings": 7
+    },
+    {
+     "id": "st-25-i2c-register-transaction-and-sensor-identification",
+     "title": "ST-25 – I2C register transaction and sensor identification",
+     "n": "79",
+     "words": 423,
+     "headings": 7
+    },
+    {
+     "id": "st-26-interrupt-driven-uart-receive-with-a-bounded-ring-buffer",
+     "title": "ST-26 – Interrupt-driven UART receive with a bounded ring buffer",
+     "n": "80",
+     "words": 469,
+     "headings": 7
+    }
+   ]
+  },
+  {
+   "id": "cross-platform-comparison-and-industrial-iot-integration",
+   "title": "Cross-platform comparison and Industrial IoT integration",
+   "n": "VI",
+   "units": [
+    {
+     "id": "equivalent-experiments-across-platforms",
+     "title": "Equivalent experiments across platforms",
+     "n": "81",
+     "words": 277,
+     "headings": 1
+    },
+    {
+     "id": "integrated-project-sensor-nodes-real-time-control-and-edge",
+     "title": "Integrated project: sensor nodes, real-time control and edge gateway",
+     "n": "82",
+     "words": 302,
+     "headings": 1
+    },
+    {
+     "id": "primary-documentation-and-further-laboratories",
+     "title": "Primary documentation and further laboratories",
+     "n": "83",
+     "words": 135,
+     "headings": 0
+    },
+    {
+     "id": "integrated-project-qualification-a-repeatable-acceptance",
+     "title": "Integrated project qualification: a repeatable acceptance campaign",
+     "n": "84",
+     "words": 1314,
+     "headings": 5
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "sectioning": 441,
+  "figures": 29,
+  "tikz": 41,
+  "excluded": 0,
+  "equations": 8,
+  "tables": 73,
+  "code": 115
+ }
+}
