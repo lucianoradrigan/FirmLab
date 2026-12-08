@@ -248,6 +248,9 @@ Arduino Uno R3 como kit de placa en git con 5 labs emulados en el navegador (avr
 ### Etapa 12 — Distribución: perfiles Lite, Standard y Full, servidor del curso medido
 Un lanzador (`embedded-ia`) para Windows, macOS y Linux con perfiles Lite (sin Docker), Standard y Full; las guías de los notebooks pueden usar el servidor del curso para lo pesado; el avance como archivo; release local (`make release`); presets de servidor con capacidad medida, la fila de Dr. Siete con lugar a la vista y `make deploy-doctor`.
 
+### Etapa 13 — FirmLab: laboratorios guiados, proyectos multiplaca, hoja de datos para todas y el tutor como personaje
+La plataforma pasa a llamarse FirmLab. Ajustes como engranaje; imágenes 3D en Placas; Laboratorios con Guiados (paso a paso, con check automático en el Uno) y Proyectos (piezas de un catálogo, cableado validado, código de pines por placa, diagrama, `.firmlab.json`); matriz de simulación por placa y sensor con TWI en avr8js; `simulationSupport(board)`; hoja de datos homogénea para los cinco chips; PhD Radrigan animado en ocho estados.
+
 ---
 
 ## 4. Decisiones aprobadas (2026-12-02)
@@ -732,3 +735,29 @@ Cinco commits: 12.1 (servicios locales o del servidor del curso), 12.5 (avance c
 4. Cadencia de versiones.
 
 Además: instalar `nvidia-container-toolkit` y medir el preset large y la latencia con GPU.
+
+### Etapa 13 — completada en local (2026-12-08, rama `etapa-13-firmlab`, sin push ni merge)
+
+Una tarea, un commit (`13.x: …`), cada uno con `make check` verde.
+
+- **13.1** FirmLab en toda la interfaz, la documentación y los datos (lo guardado con el nombre anterior se migra).
+- **13.2** Ajustes como engranaje en la barra superior.
+- **13.3** Imágenes 3D de cada placa en la sección Placas.
+- **13.4** Laboratorios con dos pestañas: Guiados y Proyectos.
+- **13.5** Labs guiados paso a paso (`domain/guided.ts`); contenido completo en UNO‑01, el lab 01 de la ESP32‑S3, ST‑21 y RPI‑21; el paso viaja al tutor como contexto.
+- **13.6** Proyectos: catálogo `packs/components/*/module.json` (13 piezas, con citas de sus hojas de datos), `logicVolts` y `codeNames` en las placas, validación del cableado, código de pines, diagrama SVG, archivo `.firmlab.json` y el proyecto como contexto del tutor.
+- **13.7** Esquema único de simulación por pieza, capa común de modelos en `sim-core/src/sensors`, TWI en avr8js con un modelo del MPU‑6050 probado con un sketch real, e investigación de QEMU ESP32‑S3, Renode, gpiozero MockFactory y QEMU raspi ([emulacion.md](docs/emulacion.md)).
+- **13.8** `simulationSupport(board)` desde el registro chip → motor, en la página de la placa, el alta de placas y Proyectos.
+- **13.9** `chip.json` del ATmega328P, el STM32G474, el BCM2712 (con el RP1) y el RP3A0, con citas; la hoja de datos sigue a la placa activa; el die dice «Esquema, no a escala»; la ficha MCU queda para microcontroladores sin `chip.json`.
+- **13.10** `tools/avatar` (separar grupos, svgo y prueba píxel a píxel), ocho estados en `avatar-state.ts`, bloque «Conoce a PhD Radrigan», reacciones en labs y proyectos.
+- **13.11** README, PLAN, CHANGELOG y guías.
+
+#### No verificado
+
+- `listening`, `thinking` y `talking` del avatar en el navegador: el entorno de prueba no tenía el servicio del tutor (probados con pruebas unitarias).
+- El MPU‑6050 desde la interfaz: el protocolo del emulador aún no tiene un mensaje para poner un dispositivo I²C.
+- Varias citas de la documentación web de Raspberry Pi se leyeron en un resumen, no en el texto literal.
+
+#### Pendientes del dueño
+
+Correo en `packs/courses/pcb-v12/source/chapters/00_frontmatter.tex` (línea 68); push de `etapa-13-firmlab`; modelos 3D; traducciones de los textos nuevos a los otros 10 idiomas; mock de Python o QEMU raspi3b para las Pi; licencia del avatar en `THIRD_PARTY_NOTICES.md` y renombrar `DrSiete*`.

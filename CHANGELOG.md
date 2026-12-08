@@ -3,6 +3,31 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.13.0 — unreleased
+
+The platform is now **FirmLab**: labs one step at a time, multi-board projects, a datasheet for
+every board and a tutor who reacts.
+
+- **New name:** FirmLab, with its tagline "Learn firmware by doing". Progress, installs and
+  `EMBEDDED_IA_*` variables saved under the old name keep working.
+- **Settings** is a gear in the top bar; the **Boards** section shows each board's 3D image.
+- **Labs → Guided:** each lab step by step: goal, what to do, what you should see, how it is
+  checked (on the Uno, the emulator's serial output passes the step by itself), hints from PhD
+  Radrigan one at a time, and why it works. Fully written for UNO-01, the ESP32-S3's first lab,
+  ST-21 and RPI-21.
+- **Labs → Projects:** several boards, parts from a catalogue (`packs/components`), links with
+  their wires, wiring checks (wrong pin, pin used twice, I²C address clash, 5 V into 3.3 V),
+  each board's pin map as code, an SVG diagram, `.firmlab.json` export and import, and what can
+  be simulated. The tutor sees the project.
+- **Simulation matrix** per board and part ([docs/emulacion.md](docs/emulacion.md)); the Uno's
+  emulator gains I²C (TWI) with an MPU-6050 model; every board says where it runs.
+- **Datasheet** for the ATmega328P, STM32G474, BCM2712 (with the RP1 behind the Pi 5's header)
+  and RP3A0, each fact cited from its official document. The die is labelled "Schematic, not to
+  scale".
+- **PhD Radrigan** comes alive: idle, listening, thinking, talking, happy, concerned, waving and
+  offline, still with reduced motion and paused off screen; "Meet PhD Radrigan" on the home
+  page; he reacts when a step passes or a build fails, and opens the wiring checks.
+
 ## 0.12.0 — unreleased
 
 The platform installs on a student's laptop, and a course server is sized and measured.

@@ -3,6 +3,33 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.13.0 — sin publicar
+
+La plataforma pasa a llamarse **FirmLab**: laboratorios paso a paso, proyectos de varias placas,
+hoja de datos para cada placa y un tutor que reacciona.
+
+- **Nombre nuevo:** FirmLab, con su lema «Aprende firmware haciendo». El avance, las
+  instalaciones y las variables `EMBEDDED_IA_*` del nombre anterior siguen funcionando.
+- **Ajustes** es un engranaje en la barra superior; la sección **Placas** muestra la imagen 3D
+  de cada placa.
+- **Laboratorios → Guiados:** cada lab paso a paso: objetivo, qué hacer, qué deberías ver, cómo
+  se comprueba (en el Uno, la salida serie del emulador da el paso por bueno solo), pistas de PhD
+  Radrigan una a una y por qué funciona. Escritos completos: UNO-01, el primer lab de la
+  ESP32-S3, ST-21 y RPI-21.
+- **Laboratorios → Proyectos:** varias placas, piezas de un catálogo (`packs/components`),
+  enlaces con sus cables, comprobaciones del cableado (pin equivocado, pin repetido, direcciones
+  I²C que chocan, 5 V hacia 3,3 V), el mapa de pines de cada placa como código, un diagrama SVG,
+  exportar e importar `.firmlab.json` y qué se puede simular. El tutor ve el proyecto.
+- **Matriz de simulación** por placa y pieza ([docs/emulacion.md](docs/emulacion.md)); el
+  emulador del Uno suma I²C (TWI) con un modelo del MPU-6050; cada placa dice dónde corre.
+- **Hoja de datos** del ATmega328P, el STM32G474, el BCM2712 (con el RP1 detrás del conector de
+  la Pi 5) y el RP3A0, cada dato citado de su documento oficial. El die dice «Esquema, no a
+  escala».
+- **PhD Radrigan** cobra vida: reposo, escucha, piensa, habla, contento, preocupado, saluda y
+  sin servicio; quieto con movimiento reducido y en pausa fuera de vista; «Conoce a PhD
+  Radrigan» en la portada; reacciona cuando un paso pasa o una compilación falla, y presenta
+  las comprobaciones del cableado.
+
 ## 0.12.0 — sin publicar
 
 La plataforma se instala en el notebook de un alumno, y el servidor del curso tiene tamaños

@@ -10,7 +10,14 @@ Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre, el subtítulo y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-> Estado: etapas 0–12 completadas (la GPU del asistente, pendiente de instalar en el equipo de referencia; versión 0.12.0 sin publicar). Galería de placas con la ESP32‑S3 DevKitC‑1, la NUCLEO‑G474RE (labs ST‑21, ST‑22, ST‑25 y ST‑26 emulados), el Arduino Uno R3 (cinco labs emulados en el navegador) y las Raspberry Pi 5 y Zero 2 W y alta de placas nuevas sin código desde `#/boards/new` ([kit de placa](docs/board-kit.md)), con compilación y emulación real (QEMU y Renode), la teoría de los dos handbooks en `#/theory`, KiCad en `#/pcb`, el asistente con citas y el despliegue universitario. Ver [`PLAN.md`](PLAN.md).
+> Estado: etapas 0–13 completadas en ramas locales (la Etapa 13, en `etapa-13-firmlab`, sin integrar a `main` ni publicar; la GPU del asistente sigue pendiente de instalar en el equipo de referencia). Galería de placas con la ESP32‑S3 DevKitC‑1, la NUCLEO‑G474RE (labs ST‑21, ST‑22, ST‑25 y ST‑26 emulados), el Arduino Uno R3 (cinco labs emulados en el navegador) y las Raspberry Pi 5 y Zero 2 W, cada una con su hoja de datos interactiva; alta de placas nuevas sin código desde `#/boards/new` ([kit de placa](docs/board-kit.md)), compilación y emulación real (QEMU y Renode), la teoría de los dos handbooks en `#/theory`, KiCad en `#/pcb`, el tutor PhD Radrigan con citas y el despliegue universitario. Ver [`PLAN.md`](PLAN.md).
+
+## Qué hay dentro
+
+- **Laboratorios → Guiados:** cada lab de la placa activa, paso a paso: qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba (en el Uno, la salida serie del emulador marca el paso solo), pistas de PhD Radrigan una a una y por qué funciona. UNO‑01, el primer lab de la ESP32‑S3, ST‑21 y RPI‑21 tienen todos los pasos escritos; los demás muestran sus pasos de siempre.
+- **Laboratorios → Proyectos:** sistemas de varias placas. Piezas de un catálogo (`packs/components`: pulsador, LED, potenciómetro, BME280, MPU‑6050, HC‑SR04, servo, SSD1306, relé…), enlaces entre placas con sus cables, comprobaciones de cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V), el código de pines de cada placa, un diagrama SVG, exportar e importar `.firmlab.json` y qué se puede simular. PhD Radrigan ve el proyecto como contexto.
+- **Hoja de datos:** el chip de la placa activa (ESP32‑S3, ATmega328P, STM32G474, BCM2712 con el RP1, RP3A0), con cada dato citado de su documento oficial.
+- **Qué se simula:** la matriz por placa y por pieza está en [docs/emulacion.md](docs/emulacion.md#matriz-de-simulación-por-placa-y-sensor-etapa-137), y cada placa dice dónde corre (en el navegador, en el runner o en ninguno) en su página, en el alta de placas y en Proyectos.
 
 ## Para alumnos y docentes
 

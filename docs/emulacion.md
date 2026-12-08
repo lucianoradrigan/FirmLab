@@ -178,6 +178,8 @@ Pendiente: el protocolo del emulador (`protocol.ts`) todavía no tiene un mensaj
 dispositivo I²C ni su valor. El MPU‑6050 corre en avr8js solo desde las pruebas. Es el siguiente
 paso para usarlo en un lab.
 
+Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain/simulation-support.ts`, Etapa 13.8): mira el `emulator` del pack de placa y, si no hay, el motor que el registro chip → motor da a su microcontrolador. La web lo muestra en la página de la placa, en el paso Firmware del alta de placas y en Proyectos. Detalle en [agregar-una-placa.md](agregar-una-placa.md).
+
 ### Investigación: ESP32‑S3 en QEMU, Renode y las Raspberry Pi (2026‑12‑08)
 
 - **QEMU de Espressif (ESP32‑S3).** La tabla «Supported features» de
