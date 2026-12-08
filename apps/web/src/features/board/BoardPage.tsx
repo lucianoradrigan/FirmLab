@@ -5,6 +5,7 @@ import { TheoryList } from "@/features/theory/LessonTheory";
 import { theoryOfBoard } from "@/features/theory/theory-map";
 import { BoardContext } from "@/platform/use-board";
 import { BoardPinout } from "./BoardPinout";
+import { BoardThumb } from "./BoardThumb";
 import { BoardSignalsProvider } from "./board-signals";
 import { BoardLabs } from "./BoardLabs";
 import { UseBoardButton } from "./UseBoardButton";
@@ -23,12 +24,17 @@ export function BoardPage({ board }: { board: Board }) {
   return (
     <BoardContext value={board}>
       <section className={styles.page} aria-labelledby="board-page-title">
-        <header>
-          <p className={styles.kicker}>{t("boardPage.label")}</p>
-          <h2 id="board-page-title">{board.name}</h2>
-          <p>
-            {t(runsLinux(board) ? "boardPage.bySoc" : "boardPage.by", { vendor: board.vendor, mcu: board.display.variant })}
-          </p>
+        <header className={styles.head}>
+          <div>
+            <p className={styles.kicker}>{t("boardPage.label")}</p>
+            <h2 id="board-page-title">{board.name}</h2>
+            <p>
+              {t(runsLinux(board) ? "boardPage.bySoc" : "boardPage.by", { vendor: board.vendor, mcu: board.display.variant })}
+            </p>
+          </div>
+          <div className={styles.picture}>
+            <BoardThumb board={board} />
+          </div>
         </header>
         <div className={styles.actions}>
           <UseBoardButton board={board} />

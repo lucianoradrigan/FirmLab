@@ -106,3 +106,26 @@
   align-items: flex-start;
   gap: 12px;
 }
+
+/* Etapa 13.3: the board's 3D image next to its name. On a phone the live 3D model follows right
+   under the name, so the picture would only repeat it: hidden there. */
+.head {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+.picture {
+  display: none;
+}
+.picture img,
+.picture svg {
+  block-size: 180px;
+}
+@media (min-width: 720px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .picture {
+    display: block;
+  }
+}

@@ -4,6 +4,12 @@
   block-size: 120px;
   object-fit: contain;
 }
+/* The 3D images have no background: a soft plate in the theme's tokens keeps the dark PCB edges
+   visible on the dark theme and the light ones on the light theme. */
+.render {
+  border-radius: var(--radius-m);
+  background: radial-gradient(closest-side, var(--surface), transparent);
+}
 .pcb {
   fill: var(--pcb);
   stroke: var(--pcb-edge);

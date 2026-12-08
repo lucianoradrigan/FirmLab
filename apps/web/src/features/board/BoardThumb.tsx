@@ -1,17 +1,28 @@
 import type { Board } from "@/domain/board";
-import { boardImage } from "./board-image";
+import { thumbSource } from "./board-image";
 import styles from "./BoardThumb.module.css";
 
 const PITCH = 2.54;
 
 /**
- * A board's picture: its own photo or drawing when the pack has one, otherwise a top view drawn
- * from the pack (the PCB at its size, the header pins of its pin list and the microcontroller).
+ * A board's picture: the image of its 3D model, else its pack's photo or drawing, else a top view
+ * drawn from the pack (the PCB at its size, the header pins of its pin list and the microcontroller).
  * Decorative: the card around it names the board.
  */
 export function BoardThumb({ board }: { board: Board }) {
-  const src = boardImage(board);
-  if (src) return <img className={styles.thumb} src={src} alt="" loading="lazy" decoding="async" />;
+  const source = thumbSource(board);
+  if (source.kind !== "drawing") {
+    return (
+      <img
+        className={`${styles.thumb} ${source.kind === "render" ? styles.render : ""}`}
+        src={source.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        data-kind={source.kind}
+      />
+    );
+  }
   const pins = (side: "L" | "R") =>
     board.headers.filter((h) => h.side === side).reduce((n, h) => n + h.pins.length, 0);
   const longest = Math.max(pins("L"), pins("R"), 1);
