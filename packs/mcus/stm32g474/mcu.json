@@ -30,14 +30,14 @@
       "functions": [
         "LPUART1_TX (AF12)"
       ],
-      "caution": "NUCLEO-G474RE: the ST-LINK virtual COM port (LPUART1 TX)"
+      "caution": "NUCLEO-G474RE: wired to the ST-LINK virtual COM port (UM2505 table 11), as LPUART1_TX or USART2_TX"
     },
     {
       "name": "PA3",
       "functions": [
         "LPUART1_RX (AF12)"
       ],
-      "caution": "NUCLEO-G474RE: the ST-LINK virtual COM port (LPUART1 RX)"
+      "caution": "NUCLEO-G474RE: wired to the ST-LINK virtual COM port (UM2505 table 11), as LPUART1_RX or USART2_RX"
     },
     {
       "name": "PA4",

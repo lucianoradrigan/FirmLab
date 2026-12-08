@@ -209,7 +209,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
     wiring: {
       rows: [
         ["ST-LINK USB", "your computer", "virtual COM port, 115200 8N1"],
-        ["LPUART1 PA2 / PA3", "ST-LINK VCP (default solder bridges)", "no wires to add"],
+        ["PA2 / PA3 (USART2 here; UM2505 names LPUART1)", "ST-LINK VCP (default solder bridges SB17, SB23)", "no wires to add"],
       ],
     },
     steps: [
@@ -218,7 +218,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
       "Open a serial terminal at 115200 and type: every byte comes back (echo).",
       "Paste a long line and watch <code>lab_uart_dropped</code> and <code>lab_uart_errors</code> in the debugger.",
     ],
-    note: "On the NUCLEO-G474RE the ST-LINK virtual COM port is <b>LPUART1</b> on PA2/PA3 (UM2505, table 11), not USART2: generate <code>hlpuart1</code> and use it in the callback filter, or move to USART2 with an external 3.3 V adapter. If reception stops after an overrun, handle the HAL error flags in task context.",
+    note: "On the NUCLEO-G474RE the ST-LINK virtual COM port is wired to <b>PA2/PA3</b> (UM2505 §7.6.5, table 11, default solder bridges SB17 and SB23). UM2505 names LPUART1, but PA2/PA3 also carry USART2_TX/RX (DS12288, table 12), so this lab's USART2 on PA2/PA3 reaches the same port; <code>hlpuart1</code> works too. D0/D1 on the Arduino header are USART1 (PC5/PC4), not the VCP. If reception stops after an overrun, handle the HAL error flags in task context.",
     preview: { widget: "st-uart" },
     panels: [],
   },

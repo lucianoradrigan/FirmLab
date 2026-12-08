@@ -99,7 +99,7 @@
       },
       "stlink": {
         "title": "ST-LINK/V3E",
-        "text": "Flashes and debugs the STM32 over USB, and carries the virtual COM port (LPUART1)."
+        "text": "Flashes and debugs the STM32 over USB, and carries the virtual COM port on PA2/PA3 (LPUART1, or USART2 on the same pins)."
       },
       "user-button": {
         "title": "B1 USER button",

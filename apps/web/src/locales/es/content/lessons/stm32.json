@@ -335,7 +335,7 @@
           "puerto COM virtual, 115200 8N1"
         ],
         [
-          "LPUART1 PA2 / PA3",
+          "PA2 / PA3 (aquí USART2; UM2505 nombra LPUART1)",
           "VCP del ST-LINK (puentes de soldadura por defecto)",
           "no hay que cablear nada"
         ]
@@ -347,6 +347,6 @@
       "Abre un terminal serie a 115200 y escribe: cada byte vuelve (eco).",
       "Pega una línea larga y observa <code>lab_uart_dropped</code> y <code>lab_uart_errors</code> en el depurador."
     ],
-    "note": "En la NUCLEO-G474RE el puerto COM virtual del ST-LINK es <b>LPUART1</b> en PA2/PA3 (UM2505, tabla 11), no USART2: genera <code>hlpuart1</code> y úsalo en el filtro del callback, o pasa a USART2 con un adaptador externo de 3,3 V. Si la recepción se detiene tras un overrun, atiende las banderas de error de la HAL en el contexto de la tarea."
+    "note": "En la NUCLEO-G474RE el puerto COM virtual del ST-LINK va cableado a <b>PA2/PA3</b> (UM2505 §7.6.5, tabla 11, puentes de soldadura SB17 y SB23 de fábrica). UM2505 nombra LPUART1, pero PA2/PA3 también llevan USART2_TX/RX (DS12288, tabla 12), así que el USART2 de este lab en PA2/PA3 llega al mismo puerto; <code>hlpuart1</code> también sirve. D0/D1 del conector Arduino son USART1 (PC5/PC4), no el VCP. Si la recepción se detiene tras un overrun, atiende las banderas de error de la HAL en el contexto de la tarea."
   }
 }

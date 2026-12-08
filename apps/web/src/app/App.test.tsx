@@ -4,9 +4,8 @@ import type { DataRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // End to end through the real router, loaders and query client (only the network is faked).
-// The first render waits for lazily loaded chunks, which a cold transform can make slow, and so
-// can a busy machine (another process using the CPU): generous waits, so only a real failure fails.
-const LOAD = { timeout: 12_000 };
+// The first render waits for lazily loaded chunks, which a cold transform can make slow.
+const LOAD = { timeout: 5000 };
 
 // resetModules gives each test a fresh i18n instance: load its catalogues like main.tsx does.
 // Each test's router is disposed after it, so it stops following (and rewriting) the shared URL.
@@ -16,7 +15,7 @@ async function loadApp() {
   router = (await import("./router")).router;
   return (await import("./App")).App;
 }
-describe("App", { timeout: 60_000 }, () => {
+describe("App", () => {
   afterEach(() => {
     router?.dispose();
     router = null;

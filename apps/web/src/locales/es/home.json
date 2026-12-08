@@ -105,7 +105,7 @@
       },
       "stlink": {
         "title": "ST-LINK/V3E",
-        "text": "Flashea y depura el STM32 por USB, y lleva el puerto COM virtual (LPUART1)."
+        "text": "Flashea y depura el STM32 por USB, y lleva el puerto COM virtual en PA2/PA3 (LPUART1, o USART2 en los mismos pines)."
       },
       "user-button": {
         "title": "Botón B1 USER",
