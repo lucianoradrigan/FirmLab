@@ -52,6 +52,6 @@
     "engines": [
       "renode-stm32g474"
     ],
-    "note": "Renode's BME280 model (ST-25)"
+    "note": "Renode's BME280 model (ST-25); sim-core models only its chip ID on avr8js (no compensated measurements)"
   }
 }

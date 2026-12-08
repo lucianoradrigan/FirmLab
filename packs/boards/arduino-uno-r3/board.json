@@ -216,7 +216,7 @@
       "usart0": "ok",
       "timer-pwm": "ok",
       "adc": "ok",
-      "twi": "missing",
+      "twi": "ok",
       "spi": "missing",
       "eeprom": "missing",
       "watchdog": "missing"

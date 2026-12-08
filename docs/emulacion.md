@@ -20,7 +20,7 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 |---|---|---|---|---|
 | ESP32‑S3 DevKitC‑1 | Los de `upstream/esp-labs/labs.json` marcados `buildable` (Arduino sobre PlatformIO). **Verificado de punta a punta: `02-led`** | pioarduino (Arduino‑ESP32 3.x) | `qemu-esp32s3-edu` | UART0, GPIO, PWM de LEDC (frecuencia y duty), color del WS2812 por RMT y botón BOOT (GPIO0) |
 | NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 (VCP del ST‑LINK), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
-| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0) y botón en D2 |
+| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con los modelos de `sim-core` (por ahora solo desde las pruebas) |
 
 Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, SPI, I²C, ADC e I²S no están modelados en QEMU.
 
@@ -41,9 +41,10 @@ servidor.
   nivel digital.
 - **Periféricos:** `ok` solo lo que probó un firmware real
   (`packages/sim-core/src/avr/machine.test.ts`, con los `.hex` de los cinco labs en
-  `packages/sim-core/fixtures/uno`): gpio, usart0, timer‑pwm y adc. TWI, SPI, EEPROM y watchdog
-  quedan `missing` hasta tener su lab y su test. Un test comprueba que `board.json` dice
-  exactamente lo mismo.
+  `packages/sim-core/fixtures/uno`): gpio, usart0, timer‑pwm, adc y, desde la Etapa 13.7, twi
+  (con el firmware de prueba `packs/firmware/arduino-uno-r3/fixtures/TWI-MPU6050`, que no es un
+  lab). SPI, EEPROM y watchdog quedan `missing` hasta tener su lab y su test. Un test comprueba
+  que `board.json` dice exactamente lo mismo.
 
 ## Arquitectura
 
@@ -132,6 +133,85 @@ El proyecto «tipo CubeMX» (`packs/firmware/nucleo-g474re`) hace lo que generar
 Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
 
 Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores.
+
+## Matriz de simulación por placa y sensor (Etapa 13.7)
+
+Un esquema único describe cada pieza de proyecto: `packs/components/<id>/module.json`
+(`packages/pack-schema/src/module.ts`). Su bloque `simulation` dice qué modelo la representa
+(`analog`, `digital-in`, `digital-out`, `pulse`, `i2c-registers` o `none`) y en qué motores
+funciona hoy **con el alumno cambiando su valor desde la interfaz**. Un test de
+`packages/pack-schema` rechaza una pieza que nombre un motor que ninguna placa corre.
+
+La capa común de modelos está en `packages/sim-core/src/sensors`. Cada modelo se escribe una
+vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por un adaptador
+(`applySensor`):
+
+- `RegisterDevice` es un dispositivo I²C de registros con puntero, como la mayoría de los
+  sensores.
+- `Mpu6050` implementa WHO_AM_I = 0x68, PWR_MGMT_1 = 0x40 al reset (dormido) y la aceleración a
+  16384 LSB/g, citando el mapa de registros y la especificación de InvenSense.
+- `Bme280Id` implementa solo el ID 0x60. Las medidas compensadas no están modeladas.
+
+| Pieza (modelo) | Uno · avr8js | ESP32‑S3 · qemu‑esp32s3‑edu | NUCLEO‑G474RE · Renode | Pi 5 / Zero 2 W |
+|---|---|---|---|---|
+| Pulsador (`digital-in`) | ✅ en D2 (UNO‑04) | ✅ BOOT (GPIO0) | ✅ B1 (PC13, EXTI) | — sin motor |
+| LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | ✅ GPIO | — |
+| LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | ✅ TIM2/3/4 (registros) · servo no probado | — |
+| Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | ✅ A0/A1 (ST‑22) | — |
+| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ✅ modelo propio de Renode (ST‑25, ID 0x60) | — |
+| MPU‑6050 (`i2c-registers`) | ⚠️ modelo y TWI probados con un sketch de Wire; sin control en la interfaz | ❌ sin I²C | no verificado | — |
+| BMI270, SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | — |
+| HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | ❌ | — |
+
+✅ verificado con firmware real · ⚠️ parcial · ❌ no se puede hoy · — no hay motor.
+
+Pruebas por motor:
+
+- **avr8js:** `packages/sim-core/src/avr/machine.test.ts`. Los labs UNO‑01…05 y
+  `TWI-MPU6050`: lee WHO_AM_I, lo despierta y lee la aceleración que fija la prueba. Sin
+  dispositivo, el mismo sketch recibe NACK.
+- **Modelos:** `packages/sim-core/src/sensors/sensors.test.ts`.
+- **Renode y QEMU:** `make runner-test RUNNER_DOCKER_TESTS=1` (ST‑21/22/25/26, `02-led`).
+- **Proyectos:** `apps/web/src/domain/project-wiring.test.ts` (qué pieza se simula en qué placa).
+
+Pendiente: el protocolo del emulador (`protocol.ts`) todavía no tiene un mensaje para poner un
+dispositivo I²C ni su valor. El MPU‑6050 corre en avr8js solo desde las pruebas. Es el siguiente
+paso para usarlo en un lab.
+
+### Investigación: ESP32‑S3 en QEMU, Renode y las Raspberry Pi (2026‑12‑08)
+
+- **QEMU de Espressif (ESP32‑S3).** La tabla «Supported features» de
+  `espressif/esp-toolchain-docs/qemu/README.md` marca ❌ en el S3 para I2C, GP SPI, GPIO matrix /
+  IOMUX, LEDC, RMT, I2S, Wi‑Fi, Bluetooth y USB. Marca ✅ para UART, Timer Groups, SysTimer, eFuse,
+  NOR flash, PSRAM QPI/OPI, GDMA, TWAI/CAN y las de cifrado. No tiene fila para el ADC. Nuestro
+  parche `edu` agrega GPIO, LEDC y RMT. Un sensor I²C en el S3 exige modelar el controlador
+  I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. El dueño
+  decide si vale la pena antes de empezarlo. La página aclara que Espressif no da soporte para
+  QEMU.
+- **Renode (STM32G474).** I2C1 ya está (modelo del F7) con el BME280 de Renode. Renode trae
+  otros sensores I²C de serie, pero **no está verificado** cuáles corren con la HAL del G4 en esta
+  plataforma. Cada uno se agrega en el `.repl` y se prueba con un lab, como ST‑25.
+- **Raspberry Pi: mock de Python.** gpiozero trae `MockFactory`, que se elige con
+  `GPIOZERO_PIN_FACTORY=mock` o `Device.pin_factory = MockFactory()`. Tiene estas clases:
+  - `MockPin`: entradas con `drive_low()`/`drive_high()` y salidas por `state`;
+  - `MockPWMPin`: el duty en `state`, según la documentación general de `Pin.state`; para el mock
+    **no está verificado**;
+  - `MockTriggerPin`: un sensor de distancia con su eco;
+  - `MockSPIDevice`: el lado esclavo de un SPI simple, como un MCP3xxx.
+
+  La documentación no menciona I²C. Fuente: gpiozero.readthedocs.io/en/stable/api_pins.html. Sirve
+  para los labs RPI‑2x en Python (GPIO, PWM, SPI con MCP3008), es liviano y no emula Linux.
+- **Raspberry Pi: QEMU.** QEMU emula `raspi0`, `raspi1ap`, `raspi2b`, `raspi3ap`, `raspi3b` y
+  `raspi4b`. Tiene GPIO, SPI, I²C (BSC) y UART, pero no PWM. No hay máquina para la Pi 5 (BCM2712)
+  ni para la Zero 2 W. Fuente: qemu.org/docs/master/system/arm/raspi.html. `raspi3b` comparte el
+  Cortex‑A53 con la Zero 2 W (RP3A0), pero:
+  - es otra placa;
+  - arranca un Linux completo, con su imagen y minutos de arranque;
+  - no tiene ningún modelo de sensor conectado a sus pines.
+- **Recomendación (decisión del dueño, §4):** empezar por el mock de gpiozero para las dos Pi.
+  Corre en el runner sin imagen de sistema, cubre GPIO, PWM y SPI, y se prueba con pytest. QEMU
+  `raspi3b` queda para cuando haga falta el Linux entero. Nada de esto está construido: ninguna
+  pieza puede declarar el motor `python-mock` hasta que exista.
 
 ## Verificación (2026-12-04)
 

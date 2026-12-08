@@ -1,5 +1,6 @@
 // An ATmega328P at 16 MHz (the Arduino Uno R3) on avr8js (MIT, github.com/wokwi/avr8js): CPU,
-// ports B/C/D, USART0, Timer0/1/2, the ADC and the clock prescaler. Pure: no timers, no
+// ports B/C/D, USART0, Timer0/1/2, the ADC, the TWI (I²C, Etapa 13.7: the sensor models of
+// ../sensors on its bus) and the clock prescaler. Pure: no timers, no
 // workers, so the tests run the real firmware in Node. worker.ts paces it in real time.
 //
 // Pins are named as the MCU pack names them (PB5, PD2, PC0). What the outside sees of a pin is
@@ -12,6 +13,7 @@ import {
   AVRClock,
   AVRIOPort,
   AVRTimer,
+  AVRTWI,
   AVRUSART,
   adcConfig,
   avrInstruction,
@@ -24,8 +26,11 @@ import {
   timer0Config,
   timer1Config,
   timer2Config,
+  type TWIEventHandler,
+  twiConfig,
   usart0Config,
 } from "avr8js";
+import { type I2cDevice, I2cBus } from "../sensors/i2c.ts";
 import type { PinState } from "../types.ts";
 
 export const CLOCK_HZ = 16_000_000;
@@ -39,7 +44,7 @@ export const AVR8JS_PERIPHERALS = {
   usart0: "ok",
   "timer-pwm": "ok",
   adc: "ok",
-  twi: "missing",
+  twi: "ok",
   spi: "missing",
   eeprom: "missing",
   watchdog: "missing",
@@ -73,6 +78,7 @@ export class AvrMachine {
   private readonly usart: AVRUSART;
   private readonly adc: AVRADC;
   private readonly rx: number[] = [];
+  private readonly i2c = new I2cBus();
   private readonly events: MachineEvents;
   private windowStart = 0;
 
@@ -84,6 +90,8 @@ export class AvrMachine {
     this.usart = new AVRUSART(this.cpu, usart0Config, CLOCK_HZ);
     this.usart.onByteTransmit = (byte) => this.events.serial(byte);
     this.adc = new AVRADC(this.cpu, adcConfig);
+    const twi = new AVRTWI(this.cpu, twiConfig, CLOCK_HZ);
+    twi.eventHandler = twiHandler(twi, this.i2c);
     for (const { letter, config, pins } of PORTS) {
       const port = new AVRIOPort(this.cpu, config);
       for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
@@ -130,6 +138,11 @@ export class AvrMachine {
     }
     if (pin.startsWith("PC")) this.adc.channelValues[where.bit] = value ? this.adc.avcc : 0;
     where.port.setPin(where.bit, value !== 0);
+  }
+
+  /** A device on the TWI bus (SDA PC4, SCL PC5): a sensor model from ../sensors. */
+  attachI2c(device: I2cDevice): void {
+    this.i2c.attach(device);
   }
 
   /** The last state reported for each pin the program drives. */
@@ -183,6 +196,20 @@ export class AvrMachine {
     }
     this.windowStart = end;
   }
+}
+
+/** avr8js's TWI asks; the bus answers at once (an ideal bus: no clock stretching, no arbitration). */
+function twiHandler(twi: AVRTWI, bus: I2cBus): TWIEventHandler {
+  return {
+    start: () => twi.completeStart(),
+    stop: () => {
+      bus.stop();
+      twi.completeStop();
+    },
+    connectToSlave: (addr, write) => twi.completeConnect(bus.connect(addr, write)),
+    writeByte: (value) => twi.completeWrite(bus.write(value)),
+    readByte: () => twi.completeRead(bus.read()),
+  };
 }
 
 function changed(before: PinState | undefined, now: PinState): boolean {

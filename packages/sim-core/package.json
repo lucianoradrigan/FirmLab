@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./avr": "./src/avr/index.ts",
     "./behavioral": "./src/behavioral.ts",
+    "./sensors": "./src/sensors/index.ts",
     "./protocol": "./src/protocol.ts",
     "./types": "./src/types.ts"
   },

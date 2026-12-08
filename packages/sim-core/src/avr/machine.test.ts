@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { PinState } from "../types.ts";
+import { Mpu6050 } from "../sensors/models.ts";
 import { parseIntelHex } from "./hex.ts";
 import { AvrMachine, CLOCK_HZ } from "./machine.ts";
 
@@ -90,5 +91,29 @@ describe("the ATmega328P on avr8js", () => {
     expect(text()).toMatch(/A0 = 51[12] -> 2\.50 V/);
     expect(text()).toContain("A0 = 1023 -> 5.00 V");
     expect(text()).toContain("A0 = 0 -> 0.00 V");
+  });
+
+  it("twi: a Wire sketch (fixtures TWI-MPU6050) reads the MPU-6050 model on SDA/SCL", () => {
+    const { machine, text, run } = boot("TWI-MPU6050");
+    const mpu = new Mpu6050();
+    mpu.setAccel(0.5, -1, 1);
+    machine.attachI2c(mpu);
+    run(150);
+    expect(text()).toContain("WHO_AM_I 0x68");
+    // endTransmission() returns 0: the device acknowledged.
+    expect(text()).toContain("wake 0");
+    expect(mpu.asleep).toBe(false);
+    expect(text()).toContain("accel 8192 -16384 16384");
+    mpu.setAccel(0, 0, -1);
+    run(120);
+    expect(text()).toContain("accel 0 0 -16384");
+  });
+
+  it("twi: with no device on the bus the sketch reads no answer", () => {
+    const { text, run } = boot("TWI-MPU6050");
+    run(50);
+    expect(text()).toContain("WHO_AM_I 0xFF");
+    // 2: address sent, NACK received (Wire's endTransmission).
+    expect(text()).toContain("wake 2");
   });
 });

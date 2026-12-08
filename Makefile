@@ -40,7 +40,7 @@ help:
 	@echo "make runner-test tests del runner; RUNNER_DOCKER_TESTS=1 compila y emula de verdad"
 	@echo "make stm32 LAB=ST-26   compila un lab ST-2x del handbook para la NUCLEO-G474RE"
 	@echo "make uno LAB=UNO-01    compila un lab UNO-0x para el Arduino Uno R3 (.hex para avr8js)"
-	@echo "make uno-fixtures      los .hex de UNO-01…05 para los tests de avr8js (packages/sim-core)"
+	@echo "make uno-fixtures      los .hex de UNO-01…05 y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
 	@echo "make web-ai      como make web, más el asistente (Ollama local)"
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
 	@echo "make assistant-index    arma el índice del asistente (handbooks y código de los labs)"
@@ -152,6 +152,9 @@ uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\
 	  set -e; mkdir -p src; for lab in labs/UNO-*; do id=$$(basename $$lab); \
 	  cp $$lab/src/main.cpp src/main.cpp; pio run -s; \
+	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done; \
+	  for fx in fixtures/*; do id=$$(basename $$fx); \
+	  cp $$fx/src/main.cpp src/main.cpp; pio run -s; \
 	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done'
 
 kicad-ref:

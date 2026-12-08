@@ -129,6 +129,22 @@ describe("the packs in packs/", () => {
     if (part.supply) expect(part.supply.min).toBeLessThanOrEqual(part.supply.max);
   });
 
+  // Etapa 13.7: a part only claims an engine some board really runs (the Python mock for the Pis
+  // is not built yet, docs/emulacion.md: no part may claim it).
+  it("project parts claim only engines the boards run", () => {
+    const engines = new Set(
+      dirs("boards/").flatMap((id) => {
+        const b = read(`boards/${id}/board.json`) as { simulation?: { emulator?: { engine: string } }; emulator?: { engine: string } };
+        const engine = b.simulation?.emulator?.engine ?? b.emulator?.engine;
+        return engine ? [engine] : [];
+      }),
+    );
+    for (const id of dirs("components/").filter((c) => has(`components/${c}/module.json`))) {
+      const part = ModulePackSchema.parse(read(`components/${id}/module.json`));
+      for (const e of part.simulation.engines) expect(engines, `${id}: ${e}`).toContain(e);
+    }
+  });
+
   // A kit may list one MCU pin on two headers on purpose (the Uno's A4 and SDA are both PC4, its
   // ICSP repeats D11–D13): it says so pin by pin, and validateKit checks its positions instead.
   it("header pins are unique per board pack, except power and ground", () => {
