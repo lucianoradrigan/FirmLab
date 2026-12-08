@@ -37,6 +37,60 @@
         ]
       ]
     },
+    "guided": {
+      "project": {
+        "goal": "Start a project for this board.",
+        "do": "In CubeMX create a NUCLEO-G474RE project with the STM32CubeG4 HAL1 package.",
+        "expect": "A project with the board's default pins and clock.",
+        "hints": [
+          "Start from the board selector (NUCLEO-G474RE), not from the bare chip, so the board's pins come set."
+        ],
+        "why": "CubeMX writes the start-up code (clock, pins, peripherals), so your own code starts in <code>main()</code>.",
+        "link": {
+          "label": "The NUCLEO-G474RE's pins and documents"
+        }
+      },
+      "route": {
+        "goal": "Send TIM3 channel 1 to a pin.",
+        "do": "Pinout: TIM3 ▸ PWM Generation CH1, up-counting, auto-reload preload on, PWM mode 1, pulse 250, active high. Check that PA6 shows <code>TIM3_CH1</code> (AF2).",
+        "expect": "PA6 (D12 on the Arduino header) is marked <code>TIM3_CH1</code>.",
+        "hints": [
+          "If CubeMX puts the channel on another pin, click PA6 and pick <code>TIM3_CH1</code> there.",
+          "PB4 (D5) can carry the same channel: see the PB4 variant of this lab."
+        ],
+        "why": "A pin can take one of several alternate functions; AF2 connects PA6 to TIM3's channel 1."
+      },
+      "clock": {
+        "goal": "Predict the PWM frequency before you measure it.",
+        "do": "Clock Configuration: read the real TIM3 kernel clock and recompute PSC and ARR from it (example: 170 MHz, PSC = 169, ARR = 999 → 1 kHz).",
+        "expect": "Your PSC and ARR give 1 kHz with the clock CubeMX shows.",
+        "hints": [
+          "The timer divides by PSC + 1, not by PSC.",
+          "f = f_TIM / ((PSC + 1) · (ARR + 1)): 170 MHz / (170 · 1000) = 1 kHz."
+        ],
+        "why": "The prescaler slows the timer clock, and the counter counts ARR + 1 ticks per period: the two divisions multiply."
+      },
+      "code": {
+        "goal": "Add the lab's code and run it.",
+        "do": "Generate code, add <code>pwm_demo()</code> after <code>MX_TIM3_Init()</code>, then build and debug over ST-LINK.",
+        "expect": "It builds without errors and starts on the board (or in Preview's emulator).",
+        "hints": [
+          "Put the call inside a <code>USER CODE</code> block, so CubeMX keeps it when it regenerates.",
+          "<code>pwm_demo()</code> never returns: it loops changing the duty."
+        ],
+        "why": "<code>pwm_demo()</code> starts the PWM output and sets the compare value for 25, 50 and 75 % of the period, one second each."
+      },
+      "measure": {
+        "goal": "Check frequency and duty with an instrument.",
+        "do": "Measure on the scope: 1 kHz, and a duty that steps 25 → 50 → 75 % once per second.",
+        "expect": "1 kHz on PA6; the duty changes every second.",
+        "hints": [
+          "No PWM? Check the pin's alternate function, the channel and the output enable.",
+          "Wrong frequency? Recheck the PSC + 1 convention and the APB timer clock."
+        ],
+        "why": "The duty is the compare value over ARR + 1: the frequency stays, only the high time changes."
+      }
+    },
     "steps": [
       "In CubeMX create a NUCLEO-G474RE project with the STM32CubeG4 HAL1 package.",
       "Pinout: TIM3 ▸ PWM Generation CH1, up-counting, auto-reload preload on, PWM mode 1, pulse 250, active high. Check that PA6 shows <code>TIM3_CH1</code> (AF2).",

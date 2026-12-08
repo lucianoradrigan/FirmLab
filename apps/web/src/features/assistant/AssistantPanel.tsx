@@ -96,6 +96,8 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
     screen.serial ? t("context.serial") : null,
     screen.build ? t("context.build") : null,
     screen.drc ? t("context.drc") : null,
+    screen.step ? t("context.step") : null,
+    screen.project ? t("context.project") : null,
   ].filter((s): s is string => s !== null);
 
   const ask = (q: string) => {
@@ -114,6 +116,8 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
         serial: screen.serial,
         build: screen.build,
         drc: screen.drc,
+        step: screen.step,
+        project: screen.project,
       },
     });
   };

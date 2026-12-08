@@ -1,4 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
+import { ST_21 } from "@/content/guided/first-labs";
 
 // The STM32 track, on the NUCLEO-G474RE: labs ST-21…26 of the course's firmware handbook
 // (packs/courses/firmware-v9/source/expanded/05.tex, code in lab_projects/09_expanded/ST-2x).
@@ -31,6 +32,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
         ["D12 (PA6)", "470 Ω → LED (+), LED (−) → GND", "optional, to see the duty change"],
       ],
     },
+    guided: ST_21,
     steps: [
       "In CubeMX create a NUCLEO-G474RE project with the STM32CubeG4 HAL1 package.",
       "Pinout: TIM3 ▸ PWM Generation CH1, up-counting, auto-reload preload on, PWM mode 1, pulse 250, active high. Check that PA6 shows <code>TIM3_CH1</code> (AF2).",

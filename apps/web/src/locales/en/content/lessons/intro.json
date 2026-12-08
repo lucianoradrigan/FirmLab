@@ -32,6 +32,61 @@
         "role": "RGB"
       }
     },
+    "guided": {
+      "plug": {
+        "goal": "Get the board ready.",
+        "do": "Nothing to wire. Keep the cable in the <code>COM</code> port.",
+        "expect": "The red power LED is on.",
+        "hints": [
+          "Use a data cable: some USB-C cables only charge."
+        ],
+        "why": "The serial monitor reads the board through the port labelled <code>COM</code>.",
+        "link": {
+          "label": "Lab 00: plug in and find the board"
+        }
+      },
+      "flash": {
+        "goal": "Flash your first program and open the monitor.",
+        "do": "Run the command above. Wait for <code>Hard resetting via RTS pin…</code>.",
+        "expect": "The monitor shows the <b>ESP32 identity card</b>: chip, flash, PSRAM, free heap, MAC and SDK.",
+        "hints": [
+          "“Failed to connect”? Hold BOOT, tap RST, release BOOT, then flash again.",
+          "The program waits 1.5 s before printing, so the monitor has time to connect."
+        ],
+        "why": "<code>setup()</code> opens the serial port, waits 1.5 s and prints the card once, asking the chip itself."
+      },
+      "card": {
+        "goal": "Check that the chip is the one you bought.",
+        "do": "Read the flash and PSRAM lines of the card.",
+        "expect": "Flash says <b>16 MB</b> and PSRAM about <b>8 MB</b>: the N16R8 part.",
+        "hints": [
+          "The program warns on the monitor if there is no PSRAM or less than 16 MB of flash.",
+          "No PSRAM usually means the board setting in <code>platformio.ini</code> is not an R8 board."
+        ],
+        "why": "<code>ESP.getFlashChipSize()</code> and <code>ESP.getPsramSize()</code> read the sizes from the chip, so the card shows what is really there.",
+        "link": {
+          "label": "The ESP32-S3 datasheet pages: memory"
+        }
+      },
+      "rainbow": {
+        "goal": "See the on-board RGB LED driven by your code.",
+        "do": "Watch the RGB LED next to the chip.",
+        "expect": "A slow rainbow of colours.",
+        "hints": [
+          "No colour on the LED? Some boards wire it to GPIO 38: change <code>PIN_RGB</code> in <code>kit/include/pins.h</code>."
+        ],
+        "why": "<code>rgbLedWrite</code> speaks the LED's WS2812 protocol on one GPIO (48 here). <code>millis()</code> lets <code>loop()</code> do things every N ms without freezing in <code>delay()</code>."
+      },
+      "leave": {
+        "goal": "Leave the monitor cleanly.",
+        "do": "Press <code>Ctrl+C</code> to leave the monitor.",
+        "expect": "The command line comes back; the board keeps running its program.",
+        "hints": [
+          "The next lab flashes over the same port: the monitor must be closed first."
+        ],
+        "why": "Only one program can hold the serial port: closing the monitor frees it for the next upload."
+      }
+    },
     "steps": [
       "Nothing to wire. Keep the cable in the <code>COM</code> port.",
       "Run the command. Wait for <code>Hard resetting via RTS pin…</code>.",

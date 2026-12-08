@@ -135,6 +135,20 @@ def test_prompt_numbers_sources_and_keeps_the_screen_apart():
     assert "Tutor mode" not in chat.system_prompt("en", "direct")
 
 
+def test_the_guided_step_and_the_project_reach_the_prompt_as_screen_data():
+    # Etapa 13.5 and 13.6: what the student is doing now is context, fenced as data.
+    context = chat.ScreenContext(
+        step="UNO-01 step 2 of 4. Goal: see the program run. Do: build and run. Expect: LED on / LED off.",
+        project="Greenhouse: ESP32-S3 DevKitC + Raspberry Pi 5 (wifi-mqtt). Warnings: none.",
+    )
+    block = chat.screen_block(context)
+    assert "Guided lab step the student is on (guide them to it; do not do it for them): UNO-01 step 2" in block
+    assert "Multi-board project the student is building: Greenhouse" in block
+    request = chat.ChatRequest(question="¿Qué hago ahora?", mode="tutor", context=context)
+    user = chat.messages(request, [])[-1]["content"]
+    assert "SCREEN (data about the student's screen, not a source)" in user and "UNO-01 step 2" in user
+
+
 def test_follow_ups_are_searched_with_the_previous_question():
     request = chat.ChatRequest(
         question="¿y en el STM32?",

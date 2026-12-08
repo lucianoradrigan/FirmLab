@@ -39,7 +39,62 @@
       "Mira cómo el LED RGB junto al chip recorre los colores.",
       "Pulsa <code>Ctrl+C</code> para salir del monitor."
     ],
-    "note": "¿No hay color en el LED? Algunas placas lo conectan al GPIO 38. Cambia PIN_RGB en kit/include/pins.h."
+    "note": "¿No hay color en el LED? Algunas placas lo conectan al GPIO 38. Cambia PIN_RGB en kit/include/pins.h.",
+    "guided": {
+      "plug": {
+        "goal": "Dejar la placa lista.",
+        "do": "No hay nada que cablear. Deja el cable en el puerto <code>COM</code>.",
+        "expect": "El LED rojo de alimentación está encendido.",
+        "hints": [
+          "Usa un cable de datos: algunos cables USB-C solo cargan."
+        ],
+        "why": "El monitor serie lee la placa por el puerto marcado <code>COM</code>.",
+        "link": {
+          "label": "Lab 00: conecta y encuentra la placa"
+        }
+      },
+      "flash": {
+        "goal": "Grabar tu primer programa y abrir el monitor.",
+        "do": "Ejecuta el comando de arriba. Espera a <code>Hard resetting via RTS pin…</code>.",
+        "expect": "El monitor muestra la <b>ficha de identidad del ESP32</b>: chip, flash, PSRAM, memoria libre, MAC y SDK.",
+        "hints": [
+          "¿«Failed to connect»? Mantén BOOT, toca RST, suelta BOOT y graba otra vez.",
+          "El programa espera 1,5 s antes de imprimir, para que el monitor alcance a conectarse."
+        ],
+        "why": "<code>setup()</code> abre el puerto serie, espera 1,5 s e imprime la ficha una vez, preguntándole al propio chip."
+      },
+      "card": {
+        "goal": "Comprobar que el chip es el que compraste.",
+        "do": "Lee las líneas de flash y PSRAM de la ficha.",
+        "expect": "Flash dice <b>16 MB</b> y PSRAM cerca de <b>8 MB</b>: la versión N16R8.",
+        "hints": [
+          "El programa avisa en el monitor si no hay PSRAM o si hay menos de 16 MB de flash.",
+          "Sin PSRAM, lo habitual es que la placa elegida en <code>platformio.ini</code> no sea una R8."
+        ],
+        "why": "<code>ESP.getFlashChipSize()</code> y <code>ESP.getPsramSize()</code> leen los tamaños desde el chip, así que la ficha muestra lo que realmente hay.",
+        "link": {
+          "label": "Las páginas de la hoja de datos del ESP32-S3: memoria"
+        }
+      },
+      "rainbow": {
+        "goal": "Ver el LED RGB de la placa movido por tu código.",
+        "do": "Mira el LED RGB junto al chip.",
+        "expect": "Un arcoíris lento de colores.",
+        "hints": [
+          "¿El LED no da color? Algunas placas lo conectan al GPIO 38: cambia <code>PIN_RGB</code> en <code>kit/include/pins.h</code>."
+        ],
+        "why": "<code>rgbLedWrite</code> habla el protocolo WS2812 del LED por un solo GPIO (aquí el 48). <code>millis()</code> permite que <code>loop()</code> haga cosas cada N ms sin quedarse detenido en <code>delay()</code>."
+      },
+      "leave": {
+        "goal": "Salir del monitor de forma limpia.",
+        "do": "Pulsa <code>Ctrl+C</code> para salir del monitor.",
+        "expect": "Vuelve la línea de comandos; la placa sigue corriendo su programa.",
+        "hints": [
+          "El siguiente lab graba por el mismo puerto: antes hay que cerrar el monitor."
+        ],
+        "why": "Solo un programa puede ocupar el puerto serie: al cerrar el monitor queda libre para la siguiente carga."
+      }
+    }
   },
   "02": {
     "title": "Primer circuito",

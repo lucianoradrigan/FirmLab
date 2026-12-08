@@ -82,6 +82,60 @@
         },
         "note": "PB4 es también SPI1 MISO y el pin NJTRST de JTAG: libéralos en CubeMX antes de llevar TIM3_CH1 aquí. El código no cambia: <code>htim3</code> y <code>TIM_CHANNEL_1</code> siguen igual, solo se mueve la configuración GPIO generada."
       }
+    },
+    "guided": {
+      "project": {
+        "goal": "Crear un proyecto para esta placa.",
+        "do": "En CubeMX crea un proyecto para la NUCLEO-G474RE con el paquete STM32CubeG4 HAL1.",
+        "expect": "Un proyecto con los pines y el reloj por defecto de la placa.",
+        "hints": [
+          "Parte desde el selector de placas (NUCLEO-G474RE), no desde el chip solo, para que los pines de la placa vengan configurados."
+        ],
+        "why": "CubeMX escribe el código de arranque (reloj, pines, periféricos), así tu propio código empieza en <code>main()</code>.",
+        "link": {
+          "label": "Los pines y documentos de la NUCLEO-G474RE"
+        }
+      },
+      "route": {
+        "goal": "Llevar el canal 1 de TIM3 a un pin.",
+        "do": "Pinout: TIM3 ▸ PWM Generation CH1, conteo ascendente, auto-reload preload activado, modo PWM 1, pulso 250, activo en alto. Revisa que PA6 muestre <code>TIM3_CH1</code> (AF2).",
+        "expect": "PA6 (D12 en el conector Arduino) queda marcado como <code>TIM3_CH1</code>.",
+        "hints": [
+          "Si CubeMX pone el canal en otro pin, haz clic en PA6 y elige <code>TIM3_CH1</code> ahí.",
+          "PB4 (D5) puede llevar el mismo canal: mira la variante PB4 de este lab."
+        ],
+        "why": "Un pin puede tomar una de varias funciones alternativas; AF2 conecta PA6 con el canal 1 de TIM3."
+      },
+      "clock": {
+        "goal": "Predecir la frecuencia del PWM antes de medirla.",
+        "do": "Clock Configuration: lee el reloj real de TIM3 y recalcula PSC y ARR a partir de él (ejemplo: 170 MHz, PSC = 169, ARR = 999 → 1 kHz).",
+        "expect": "Tus PSC y ARR dan 1 kHz con el reloj que muestra CubeMX.",
+        "hints": [
+          "El timer divide por PSC + 1, no por PSC.",
+          "f = f_TIM / ((PSC + 1) · (ARR + 1)): 170 MHz / (170 · 1000) = 1 kHz."
+        ],
+        "why": "El prescaler hace más lento el reloj del timer y el contador cuenta ARR + 1 ticks por período: las dos divisiones se multiplican."
+      },
+      "code": {
+        "goal": "Agregar el código del lab y correrlo.",
+        "do": "Genera el código, agrega <code>pwm_demo()</code> después de <code>MX_TIM3_Init()</code>, compila y depura por ST-LINK.",
+        "expect": "Compila sin errores y parte en la placa (o en el emulador de la Vista previa).",
+        "hints": [
+          "Pon la llamada dentro de un bloque <code>USER CODE</code>, para que CubeMX la conserve al regenerar.",
+          "<code>pwm_demo()</code> nunca retorna: se queda cambiando el ciclo de trabajo."
+        ],
+        "why": "<code>pwm_demo()</code> arranca la salida PWM y fija el valor de comparación en el 25, 50 y 75 % del período, un segundo cada uno."
+      },
+      "measure": {
+        "goal": "Comprobar frecuencia y ciclo de trabajo con un instrumento.",
+        "do": "Mide en el osciloscopio: 1 kHz y un ciclo de trabajo que pasa por 25 → 50 → 75 % una vez por segundo.",
+        "expect": "1 kHz en PA6; el ciclo de trabajo cambia cada segundo.",
+        "hints": [
+          "¿No hay PWM? Revisa la función alternativa del pin, el canal y la habilitación de la salida.",
+          "¿Frecuencia equivocada? Revisa la convención PSC + 1 y el reloj de timers del APB."
+        ],
+        "why": "El ciclo de trabajo es el valor de comparación sobre ARR + 1: la frecuencia se mantiene, solo cambia el tiempo en alto."
+      }
     }
   },
   "ST-22": {

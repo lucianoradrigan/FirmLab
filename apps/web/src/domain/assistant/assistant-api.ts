@@ -73,6 +73,8 @@ export interface ScreenContext {
   readonly serial: string;
   readonly build: string;
   readonly drc: string;
+  readonly step: string;
+  readonly project: string;
 }
 
 export interface ChatRequest {

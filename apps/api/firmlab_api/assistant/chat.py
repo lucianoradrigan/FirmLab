@@ -87,6 +87,9 @@ class ScreenContext(BaseModel):
     serial: str = Field(default="", max_length=4000)
     build: str = Field(default="", max_length=3000)
     drc: str = Field(default="", max_length=3000)
+    # Etapa 13.5 and 13.6: the guided step and the multi-board project on screen.
+    step: str = Field(default="", max_length=1500)
+    project: str = Field(default="", max_length=2000)
 
 
 class Turn(BaseModel):
@@ -126,6 +129,8 @@ def screen_block(context: ScreenContext) -> str:
         ("Serial monitor (last lines)", context.serial, 2000),
         ("Compiler report", context.build, 2000),
         ("KiCad ERC/DRC report", context.drc, 2000),
+        ("Guided lab step the student is on (guide them to it; do not do it for them)", context.step, 1500),
+        ("Multi-board project the student is building", context.project, 2000),
     ):
         value = guard.sanitise(value, limit).strip()
         if value:

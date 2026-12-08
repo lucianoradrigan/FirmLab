@@ -6,6 +6,7 @@ import type { LessonEntry, ResolvedLesson } from "@/domain/lesson";
 import type { LessonSection as Section } from "@/domain/lesson-sections";
 import { lessonState, stepsTicked } from "@/domain/progress";
 import { BoardCard } from "@/features/board/BoardCard";
+import { GuidedSteps } from "@/features/guided/GuidedSteps";
 import { useTicks } from "@/features/progress/progress-store";
 import { CommandsPanel } from "./CommandsPanel";
 import { LessonHeader } from "./LessonHeader";
@@ -14,7 +15,6 @@ import { LessonSection } from "./LessonSection";
 import { LessonTheory } from "@/features/theory/LessonTheory";
 import { NextUp } from "./NextUp";
 import { sectionTitle } from "./section-labels";
-import { StepsChecklist } from "./StepsChecklist";
 import { WidgetSlot } from "./WidgetSlot";
 import { WiringTable } from "./WiringTable";
 
@@ -68,7 +68,7 @@ export function LessonPage({
       case "commands":
         return lesson.commands ? <CommandsPanel commands={lesson.commands} /> : null;
       case "steps":
-        return <StepsChecklist lesson={lesson} />;
+        return <GuidedSteps lesson={lesson} />;
       case "preview":
         return lesson.preview ? (
           <div className={styles.stage}>

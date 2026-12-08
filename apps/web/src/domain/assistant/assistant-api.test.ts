@@ -5,7 +5,7 @@ const request = {
   question: "¿Qué es LEDC?",
   locale: "es",
   mode: "direct" as const,
-  context: { route: "", title: "", lesson: "", board: "", boardName: "", serial: "", build: "", drc: "" },
+  context: { route: "", title: "", lesson: "", board: "", boardName: "", serial: "", build: "", drc: "", step: "", project: "" },
   history: [],
 };
 

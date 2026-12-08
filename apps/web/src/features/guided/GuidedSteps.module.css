@@ -1,0 +1,228 @@
+/* A guided lab: the position and a bar, one step's card, then back and next. */
+.guided {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.progressRow {
+  display: grid;
+  gap: 8px;
+}
+.position {
+  margin: 0;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta);
+}
+.progress {
+  inline-size: 100%;
+  block-size: 8px;
+  accent-color: var(--ok);
+}
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  min-inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 13px var(--font-mono);
+  cursor: pointer;
+}
+.dot[data-done] {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.dot[aria-current="step"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  min-inline-size: 0;
+}
+.card[data-passed] {
+  border-inline-start-color: var(--ok);
+}
+.goal {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.facts dt {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta);
+}
+.facts dd {
+  margin: 2px 0 0;
+  line-height: 1.55;
+}
+.diff {
+  margin: 0;
+  min-inline-size: 0;
+}
+.diff figcaption {
+  font: 600 11px var(--font-mono);
+  color: var(--meta);
+  margin-block-end: 4px;
+}
+.diff pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: var(--radius-s);
+  background: var(--code-bg);
+  font: 13px/1.5 var(--font-mono);
+}
+.diff [data-change="add"] {
+  color: var(--ok);
+}
+.diff [data-change="remove"] {
+  color: var(--danger);
+}
+.check {
+  display: grid;
+  gap: 6px;
+}
+.check p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+.check [data-state="pass"] {
+  color: var(--ok);
+  font-weight: 600;
+}
+.check [data-state="wait"] {
+  color: var(--muted);
+}
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+.tick input {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--ok);
+}
+.hints {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+/* PhD Radrigan's hint: his face and a speech bubble. */
+.bubble {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  inline-size: 100%;
+}
+.face {
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+.bubble > div {
+  position: relative;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  border-start-start-radius: 4px;
+  background: var(--bg);
+  min-inline-size: 0;
+}
+.who {
+  margin: 0 0 4px;
+  font: 600 12px var(--font-mono);
+  color: var(--accent);
+}
+.bubble ol {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 4px;
+}
+.why summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-block-size: 32px;
+}
+.why p {
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quiet,
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-m);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quiet {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.next {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.quiet:disabled,
+.next:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.gate,
+.adapted,
+.status,
+.note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.status[data-complete] {
+  color: var(--ok);
+  font-weight: 600;
+}

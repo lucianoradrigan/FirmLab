@@ -20,6 +20,8 @@
     "serial": "monitor serie",
     "build": "errores de compilación",
     "drc": "informe de KiCad",
+    "step": "el paso guiado",
+    "project": "el proyecto",
     "board": "Contexto: {{board}} (puedes preguntar de cualquier tema del curso)",
     "noBoard": "Sin contexto de placa: la respuesta no supondrá tu placa",
     "removeBoard": "Enviar sin el contexto de la placa",

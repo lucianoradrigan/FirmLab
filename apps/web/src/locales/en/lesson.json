@@ -119,5 +119,28 @@
   },
   "widget": {
     "loading": "Loading…"
+  },
+  "guided": {
+    "position": "Step {{index}} of {{count}}",
+    "progress_one": "{{ticked}} of {{count}} step done",
+    "progress_other": "{{ticked}} of {{count}} steps done",
+    "jump": "Steps",
+    "goTo": "Go to step {{index}}",
+    "stepTitle": "Step {{index}}",
+    "do": "Do",
+    "expect": "You should see",
+    "diff": "The change in the code",
+    "autoPassed": "Checked: the emulator's output matches.",
+    "autoWaiting": "Checked automatically when the emulator prints the expected output.",
+    "mark": "I did it: mark this step done",
+    "markAnyway": "Mark it done by hand (on a real board)",
+    "hint": "Ask PhD Radrigan for a hint",
+    "moreHint": "Another hint",
+    "hintFrom": "PhD Radrigan",
+    "why": "Why does it work?",
+    "previous": "Previous",
+    "next": "Next step",
+    "gate": "Next opens when the step's check passes or you mark it done.",
+    "adapted": "This lab's steps are its checklist, one at a time: it does not have goals, hints and explanations for each step yet."
   }
 }

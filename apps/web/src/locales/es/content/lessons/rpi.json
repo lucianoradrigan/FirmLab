@@ -37,7 +37,49 @@
       "Ejecútalo de nuevo con actividad de CPU y de disco, con la misma configuración de muestreo.",
       "Compara los errores de periodo de <code>timing.csv</code> con los intervalos físicos entre transiciones del GPIO."
     ],
-    "note": "El LED debería cambiar cada 10 ms aproximadamente (una onda cuadrada de 50 Hz si no se salta ningún periodo); calcula el mayor retraso y los periodos saltados a partir de <code>timing.csv</code>. Linux no garantiza ninguna latencia. Pin alternativo: <code>MARKER_GPIO</code> 22, pin físico 15."
+    "note": "El LED debería cambiar cada 10 ms aproximadamente (una onda cuadrada de 50 Hz si no se salta ningún periodo); calcula el mayor retraso y los periodos saltados a partir de <code>timing.csv</code>. Linux no garantiza ninguna latencia. Pin alternativo: <code>MARKER_GPIO</code> 22, pin físico 15.",
+    "guided": {
+      "install": {
+        "goal": "Preparar la Raspberry Pi.",
+        "do": "Instala los paquetes del sistema; usa la numeración BCM en el código y revisa el pinout de tu placa exacta.",
+        "expect": "Los paquetes se instalan y sabes qué pin físico es GPIO17 (el pin 11).",
+        "hints": [
+          "Los números BCM son los GPIO del chip, no los números de pin del conector."
+        ],
+        "why": "GPIO Zero nombra los pines por su número BCM (GPIO); la posición física en el conector es otro número.",
+        "link": {
+          "label": "El pinout del conector de la Raspberry Pi"
+        }
+      },
+      "run": {
+        "goal": "Cambiar un pin en plazos fijos.",
+        "do": "Sin alimentación, cablea el LED y el analizador. Arranca y corre el programa sin carga de fondo.",
+        "expect": "El LED cambia cerca de cada 10 ms (una onda cuadrada de 50 Hz si no se salta ningún período) y <code>timing.csv</code> se va llenando.",
+        "hints": [
+          "Cablea sin alimentación y revisa la polaridad del LED.",
+          "Pin alternativo: <code>MARKER_GPIO</code> 22, pin físico 15."
+        ],
+        "why": "El programa duerme hasta un plazo absoluto cada 10 ms, en vez de 10 ms después de cada cambio, así los errores no se acumulan."
+      },
+      "load": {
+        "goal": "Ver qué le hace a tus tiempos el resto del trabajo de Linux.",
+        "do": "Córrelo de nuevo con actividad de CPU y de disco, con la misma configuración de muestreo.",
+        "expect": "Más atraso y algunos períodos saltados en <code>timing.csv</code>.",
+        "hints": [
+          "Mantén el mismo período y la misma cantidad de muestras, para comparar las dos corridas."
+        ],
+        "why": "Linux no garantiza latencia: otro trabajo puede atrasar tu proceso más allá de un plazo."
+      },
+      "compare": {
+        "goal": "Contrastar las marcas de tiempo del programa con el pin mismo.",
+        "do": "Compara los errores de período de <code>timing.csv</code> con los intervalos de las transiciones físicas del GPIO.",
+        "expect": "Puedes dar el mayor atraso y los períodos saltados, y coinciden con el analizador.",
+        "hints": [
+          "<code>lateness_ns</code> y <code>skipped</code> son columnas de <code>timing.csv</code>."
+        ],
+        "why": "El CSV dice cuándo cambió el pin según el programa; el analizador muestra cuándo cambió de verdad."
+      }
+    }
   },
   "RPI-22": {
     "title": "ADC SPI (MCP3008)",

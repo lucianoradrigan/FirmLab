@@ -3,6 +3,7 @@
 // widget registry, so content never imports code.
 import type { TRACK_IDS } from "@firmlab/pack-schema/constants";
 import type { WidgetId } from "@/widgets/registry";
+import type { GuidedStep } from "./guided";
 
 /** A theme of lessons; the list lives with the packs, which say which tracks each board shows. */
 export type TrackId = (typeof TRACK_IDS)[number];
@@ -90,6 +91,8 @@ export interface LessonBody {
   readonly commands?: readonly CommandStep[];
   readonly panels?: readonly PanelSpec[];
   readonly steps: readonly Rich[];
+  /** The steps in the guided model (Etapa 13.5): goal, action, expectation, check, hints, why. */
+  readonly guided?: readonly GuidedStep[];
   readonly note: Rich;
 }
 
@@ -153,7 +156,8 @@ export function resolveLesson(base: ActiveLesson, variantKey?: string): Resolved
     learn: merged.learn ?? [],
     pins: merged.pins ?? [],
     cmd: merged.cmd ?? "",
-    steps: merged.steps ?? [],
+    // A guided lesson's checklist is its guided steps' actions, so progress counts the same steps.
+    steps: merged.guided?.length ? merged.guided.map((s) => s.do) : (merged.steps ?? []),
     note: merged.note ?? "",
     panels: merged.panels ?? [],
     ...(key ? { variantKey: key } : {}),

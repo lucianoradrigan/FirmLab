@@ -123,5 +123,29 @@
   },
   "widget": {
     "loading": "Cargando…"
+  },
+  "guided": {
+    "position": "Paso {{index}} de {{count}}",
+    "progress_one": "{{ticked}} de {{count}} paso hecho",
+    "progress_many": "{{ticked}} de {{count}} pasos hechos",
+    "progress_other": "{{ticked}} de {{count}} pasos hechos",
+    "jump": "Pasos",
+    "goTo": "Ir al paso {{index}}",
+    "stepTitle": "Paso {{index}}",
+    "do": "Haz",
+    "expect": "Deberías ver",
+    "diff": "El cambio en el código",
+    "autoPassed": "Comprobado: la salida del emulador coincide.",
+    "autoWaiting": "Se comprueba solo cuando el emulador imprime la salida esperada.",
+    "mark": "Lo hice: marcar este paso como hecho",
+    "markAnyway": "Marcarlo a mano (en una placa real)",
+    "hint": "Pedirle una pista a PhD Radrigan",
+    "moreHint": "Otra pista",
+    "hintFrom": "PhD Radrigan",
+    "why": "¿Por qué funciona?",
+    "previous": "Anterior",
+    "next": "Siguiente paso",
+    "gate": "«Siguiente» se habilita cuando el paso pasa su comprobación o lo marcas como hecho.",
+    "adapted": "Los pasos de este laboratorio son su lista, de a uno: todavía no tiene objetivo, pistas ni explicación para cada paso."
   }
 }

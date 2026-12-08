@@ -1,15 +1,19 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 // What the screens publish for the assistant: the emulator its serial tail and failed builds,
-// the KiCad check its report. A screen clears its part when it goes away.
+// the KiCad check its report, a guided lab its current step, a project its summary. A screen clears its part when it goes away.
 
 export interface PublishedScreen {
   readonly serial: string;
   readonly build: string;
   readonly drc: string;
+  /** The guided step on screen (Etapa 13.5): the tutor guides from it, without the solution. */
+  readonly step: string;
+  /** The multi-board project being edited (Etapa 13.6): boards, parts, links and warnings. */
+  readonly project: string;
 }
 
-const EMPTY: PublishedScreen = { serial: "", build: "", drc: "" };
+const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "" };
 let state: PublishedScreen = EMPTY;
 const listeners = new Set<() => void>();
 

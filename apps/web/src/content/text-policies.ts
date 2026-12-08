@@ -23,6 +23,11 @@ export const LESSON_TEXT: TextPolicy = {
     "note",
     "label",
     "short",
+    // Guided steps (Etapa 13.5): "goal" and "label" are above; "check" and "diff" are structure.
+    "do",
+    "expect",
+    "hints",
+    "why",
   ]),
   itemKey: ["id", "key"],
 };

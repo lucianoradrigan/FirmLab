@@ -20,6 +20,8 @@
     "serial": "serial monitor",
     "build": "compiler errors",
     "drc": "KiCad report",
+    "step": "the guided step",
+    "project": "the project",
     "board": "Context: {{board}} (you can ask about anything in the course)",
     "noBoard": "No board context: the answer will not assume your board",
     "removeBoard": "Send without the board context",

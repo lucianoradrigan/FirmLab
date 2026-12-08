@@ -35,7 +35,52 @@
       "Cambia <code>HALF_PERIOD_MS</code> a 100 y córrelo de nuevo: cinco parpadeos por segundo.",
       "En un Uno real: carga el programa con PlatformIO y abre el monitor a 115200 baudios."
     ],
-    "note": "¿Nada en el monitor? Revisa la velocidad (115200) y que solo un programa tenga el puerto abierto. D13 también lleva la entrada del buffer del LED: sigue funcionando como salida normal para tus circuitos."
+    "note": "¿Nada en el monitor? Revisa la velocidad (115200) y que solo un programa tenga el puerto abierto. D13 también lleva la entrada del buffer del LED: sigue funcionando como salida normal para tus circuitos.",
+    "guided": {
+      "read": {
+        "goal": "Saber qué hace el programa antes de correrlo.",
+        "do": "Abre el código del lab (el editor en <b>Vista previa</b>) y busca <code>setup()</code> y <code>loop()</code>.",
+        "expect": "<code>setup()</code> deja D13 como salida y abre el puerto serie a 115200 baudios; <code>loop()</code> enciende el LED, espera, lo apaga y espera.",
+        "hints": [
+          "<code>setup()</code> corre una vez al encender; <code>loop()</code> corre una y otra vez.",
+          "Busca <code>pinMode</code>, <code>Serial.begin</code> y las dos llamadas a <code>digitalWrite</code>."
+        ],
+        "why": "El núcleo de Arduino llama a <code>setup()</code> una vez y después a <code>loop()</code> para siempre: todo programa de Arduino tiene esta forma.",
+        "link": {
+          "label": "El pinout del Uno: D13 es PB5"
+        }
+      },
+      "run": {
+        "goal": "Ver el programa corriendo en el emulador.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Se compila en el runner y corre en este navegador (avr8js).",
+        "expect": "El monitor imprime <code>UNO-01 blink: LED L on D13</code> y después <code>LED on</code> y <code>LED off</code> cada medio segundo.",
+        "hints": [
+          "Para compilar hace falta el runner: <code>make web</code>, el perfil Standard o el servidor de tu curso.",
+          "Mira la línea de estado bajo los botones: dice cuándo parte la ejecución o por qué falló la compilación."
+        ],
+        "why": "<code>Serial.println</code> envía texto por USART0. En un Uno real el ATmega16U2 lo convierte a USB; en el emulador llega directo al monitor."
+      },
+      "faster": {
+        "goal": "Cambiar los tiempos y ver el efecto.",
+        "do": "Cambia <code>HALF_PERIOD_MS</code> de 500 a 100 y corre el lab de nuevo.",
+        "expect": "Cinco parpadeos por segundo: las líneas del monitor llegan cinco veces más rápido.",
+        "hints": [
+          "Es una constante cerca del inicio de <code>main.cpp</code>.",
+          "Un parpadeo son dos mitades: 2 × 100 ms = 200 ms, o sea cinco por segundo."
+        ],
+        "why": "<code>delay()</code> detiene el programa esa cantidad de milisegundos; un parpadeo completo dura el doble del medio período."
+      },
+      "board": {
+        "goal": "Correr el mismo programa en un Uno real, si tienes uno.",
+        "do": "Carga el programa con PlatformIO y abre el monitor a 115200 baudios.",
+        "expect": "El LED L parpadea y el monitor muestra las mismas líneas que el emulador.",
+        "hints": [
+          "¿Nada en el monitor? Revisa la velocidad: 115200.",
+          "Solo un programa puede tener abierto el puerto serie a la vez."
+        ],
+        "why": "D13 también maneja el LED L a través de un buffer de la placa, así que sigue funcionando como salida normal para tus circuitos."
+      }
+    }
   },
   "UNO-02": {
     "title": "Comandos por serie",

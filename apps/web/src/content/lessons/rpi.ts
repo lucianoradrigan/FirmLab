@@ -1,4 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
+import { RPI_21 } from "@/content/guided/first-labs";
 
 // The Raspberry Pi track (Raspberry Pi 5 or Zero 2 W, Linux): labs RPI-21…RPI-28 of the course's
 // firmware handbook, Part III (expanded/03.tex, 03b.tex; code in lab_projects/09_expanded/RPI-2x)
@@ -32,6 +33,7 @@ export const rpiLessons: readonly LessonEntry[] = [
         ["GPIO17 and GND", "logic analyser", "3.3 V compatible inputs"],
       ],
     },
+    guided: RPI_21,
     steps: [
       "Install the system packages; use BCM numbering in the code and check the pinout on your exact board.",
       "With the power removed, wire the LED and the analyser. Boot and run the program without background load.",
