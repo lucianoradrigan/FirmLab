@@ -26,7 +26,7 @@ const FEATURES: readonly Feature[] = [
   { key: "theory", icon: "book", to: "/theory" },
   { key: "pcb", icon: "wire", to: "/pcb" },
   { key: "boards", icon: "module", to: "/boards" },
-  { key: "settings", icon: "sliders", to: "/settings" },
+  { key: "settings", icon: "gear", to: "/settings" },
   { key: "assistant", icon: "bulb", action: "assistant" },
   { key: "help", icon: "info", to: "/help" },
 ];

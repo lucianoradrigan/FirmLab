@@ -5,6 +5,7 @@ import { BRAND } from "@/config/brand";
 import { AboutDialog } from "@/features/about/AboutDialog";
 import { AssistantLauncher } from "@/features/assistant/AssistantLauncher";
 import { LanguageMenu } from "@/features/language/LanguageMenu";
+import { SettingsLink } from "@/features/settings/SettingsLink";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { runsEspLabsKit } from "@/domain/board";
 import { useActiveBoard } from "@/platform/board-store";
@@ -22,7 +23,6 @@ const SECTIONS = [
   { to: "/theory", key: "theory", icon: "book", match: /^\/theory/ },
   { to: "/pcb", key: "pcb", icon: "wire", match: /^\/pcb/ },
   { to: "/boards", key: "boards", icon: "module", match: /^\/boards/ },
-  { to: "/settings", key: "settings", icon: "sliders", match: /^\/settings/ },
 ] as const satisfies readonly {
   to: string;
   key: string;
@@ -92,6 +92,7 @@ export function AppLayout() {
             <AboutDialog />
             <ThemeToggle />
             <LanguageMenu />
+            <SettingsLink />
           </div>
         </header>
         <main id="main" tabIndex={-1} className={styles.main}>

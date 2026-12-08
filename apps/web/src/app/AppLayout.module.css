@@ -98,11 +98,13 @@
   font-size: 19px;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  /* "FirmLab" is one word: never split across lines. */
+  white-space: nowrap;
 }
 .part {
   color: var(--accent);
 }
-/* The about and language buttons, kept together when the bar wraps. */
+/* The about, theme, language and settings buttons, kept together when the bar wraps. */
 .tools {
   grid-area: tools;
   display: flex;
@@ -196,9 +198,6 @@
   .name {
     font-size: 15px;
     font-stretch: 100%;
-  }
-  .part {
-    display: block;
   }
 }
 .main {

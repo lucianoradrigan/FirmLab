@@ -4,8 +4,9 @@ import type { DataRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // End to end through the real router, loaders and query client (only the network is faked).
-// The first render waits for lazily loaded chunks, which a cold transform can make slow.
-const LOAD = { timeout: 5000 };
+// The first render waits for lazily loaded chunks, which a cold transform can make slow, and so
+// can a busy machine (another process using the CPU): generous waits, so only a real failure fails.
+const LOAD = { timeout: 12_000 };
 
 // resetModules gives each test a fresh i18n instance: load its catalogues like main.tsx does.
 // Each test's router is disposed after it, so it stops following (and rewriting) the shared URL.
@@ -15,7 +16,7 @@ async function loadApp() {
   router = (await import("./router")).router;
   return (await import("./App")).App;
 }
-describe("App", () => {
+describe("App", { timeout: 60_000 }, () => {
   afterEach(() => {
     router?.dispose();
     router = null;
@@ -247,6 +248,21 @@ describe("App", () => {
   });
 
   // Last: the language it switches to outlives the test (its router keeps the page URL).
+  it("keeps Settings as a gear in the top bar, not among the sections", async () => {
+    window.location.hash = "#/lessons";
+    const App = await loadApp();
+    render(<App />);
+    const nav = await screen.findByRole("navigation", { name: /section/i }, LOAD);
+    const sections = within(nav).getAllByRole("link").map((a) => a.getAttribute("href"));
+    expect(sections).toEqual(["#/lessons", "#/datasheet", "#/theory", "#/pcb", "#/boards"]);
+    const gear = screen.getByRole("link", { name: "Settings" });
+    expect(gear.getAttribute("href")).toBe("#/settings");
+    expect(gear.getAttribute("aria-current")).toBeNull();
+    await userEvent.click(gear);
+    expect(await screen.findByRole("heading", { name: "Make the platform yours" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
+  });
+
   it("opens a shared link in its language, then keeps the language in the URL", async () => {
     window.location.hash = "#/lessons/02?lang=fr";
     const App = await loadApp();

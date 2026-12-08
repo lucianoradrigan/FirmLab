@@ -22,3 +22,8 @@
     transition: none;
   }
 }
+/* The settings gear shares the look; on its own page it shows where you are. */
+.button[aria-current="page"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
