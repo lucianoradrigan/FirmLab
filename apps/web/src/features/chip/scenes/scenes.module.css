@@ -141,6 +141,28 @@
   display: none;
 }
 
+/* Without 3D (Etapa 15.1): the active board's picture, then its chip's floor plan. */
+.flatDescent {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.boardFigure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  justify-items: center;
+}
+.boardFigure img {
+  inline-size: min(100%, 420px);
+  block-size: auto;
+}
+.boardFigure figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 /* The flat floor plan: a grid of tiles in their family colours, a bar for coverage. */
 .flat {
   display: grid;

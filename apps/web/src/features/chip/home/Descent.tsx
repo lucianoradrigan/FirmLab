@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import type { ChipBlock, ChipPackage, Coverage } from "@/domain/chip";
+import type { ChipBlock, Coverage } from "@/domain/chip";
 import { useActiveBoard } from "@/platform/board-store";
 import { RichText } from "@/ui/RichText";
 import { ChipDescent } from "../scenes/ChipDescent";
+import type { DescentSource } from "../scenes/descent-source";
 import { PACKAGE_LAYERS } from "../scenes/package-descent";
 import { FamilyLegend } from "../ui/FamilyLegend";
 import { SourceLink } from "../ui/SourceLink";
@@ -19,18 +20,20 @@ export const LAYERS = ["board", "module", "can", "package", "die"] as const;
  */
 export function Descent({
   chip,
-  pkg,
+  source,
   blocks,
   coverage,
 }: {
   chip: string;
-  pkg?: ChipPackage;
+  /** Etapa 15.1: the active board's descent (descentSource). */
+  source: DescentSource;
   blocks: readonly ChipBlock[];
   coverage: ReadonlyMap<string, Coverage>;
 }) {
   const { t } = useTranslation("chip");
   const navigate = useNavigate();
   const board = useActiveBoard();
+  const pkg = source.kind === "package" ? source.pkg : null;
   const die = blocks.map((b) => ({
     id: b.id,
     family: b.family,
@@ -53,7 +56,8 @@ export function Descent({
   return (
     <ChipDescent
       blocks={die}
-      pkg={pkg}
+      chip={chip}
+      source={source}
       layerCaptions={cards.map((c) => c.title)}
       onBlockPick={(id) => void navigate(`/datasheet/blocks/${id}`, { viewTransition: true })}
     >

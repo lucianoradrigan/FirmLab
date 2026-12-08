@@ -14,7 +14,8 @@
       "prev": "Capa anterior",
       "next": "Capa siguiente",
       "layer": "Capa {{n}} de {{count}}: {{caption}}",
-      "model_package": "La {{board}}, de la placa al die"
+      "model_package": "La {{board}}, de la placa al die",
+      "boardFigure": "Sin 3D: la {{board}}, cuyo {{chip}} abre el descenso, y debajo el plano de planta del chip."
     },
     "die": {
       "model": "El die del {{chip}}: bloques agrupados por familia y más altos cuanto más los usaron los laboratorios",

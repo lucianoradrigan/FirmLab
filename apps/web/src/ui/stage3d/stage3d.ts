@@ -533,6 +533,10 @@ export class Stage3d {
       });
     });
     this.renderer.dispose();
+    // A canvas that left the page gives its WebGL context back now, not when it is collected: a
+    // reader switching boards fast would otherwise reach the browser's context limit (Etapa 15.1).
+    // A canvas still on the page (React's development double mount) keeps it for the next stage.
+    if (!this.renderer.domElement.isConnected) this.renderer.forceContextLoss();
   }
 }
 

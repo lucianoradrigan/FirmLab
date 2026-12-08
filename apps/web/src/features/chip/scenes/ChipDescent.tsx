@@ -1,8 +1,10 @@
-import type { ChipPackage } from "@/domain/chip";
 import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { boardRender } from "@/features/board/board-render";
+import { useActiveBoard } from "@/platform/board-store";
 import { useReducedMotion } from "@/lib/media";
 import { useScrollProgress } from "@/lib/use-scroll-progress";
+import type { DescentSource } from "./descent-source";
 import { DescentStage } from "./DescentStage";
 import { FlatFloorplan } from "./FlatFloorplan";
 import { type DieBlock, floorplan } from "./floorplan";
@@ -13,8 +15,10 @@ export interface ChipDescentProps {
   blocks: readonly DieBlock[];
   /** One caption per layer, for the stepper and screen readers: their count is the layer count. */
   layerCaptions: readonly string[];
-  /** Etapa 14.4: the package to open (any chip but the ESP32-S3); none: the ESP32-S3's descent. */
-  pkg?: ChipPackage;
+  /** The chip's name, for the fallback's caption. */
+  chip: string;
+  /** Etapa 15.1: the active board's descent (descentSource). */
+  source: DescentSource;
   onBlockPick?: (id: string) => void;
   /** Called when the layer changes. */
   onLayerChange?: (layer: number) => void;
@@ -30,7 +34,8 @@ export interface ChipDescentProps {
 export function ChipDescent({
   blocks,
   layerCaptions,
-  pkg,
+  chip,
+  source,
   onBlockPick,
   onLayerChange,
   children,
@@ -45,6 +50,8 @@ export function ChipDescent({
   const { progress, layer: scrolled } = useScrollProgress(section, layers, scrubbing);
   const layer = scrubbing ? scrolled : step;
   const plan = floorplan(blocks);
+  const board = useActiveBoard();
+  const render = boardRender(board);
 
   const changed = useEffectEvent((l: number) => onLayerChange?.(l));
   useEffect(() => changed(layer), [layer]);
@@ -58,12 +65,21 @@ export function ChipDescent({
     >
       <div className={styles.pinned}>
         {flat ? (
-          <FlatFloorplan plan={plan} onPick={onBlockPick} />
+          <div className={styles.flatDescent}>
+            {/* Without 3D the active board still comes first (Etapa 15.1): its picture, then the die. */}
+            {render ? (
+              <figure className={styles.boardFigure}>
+                <img src={render} alt="" />
+                <figcaption>{t("scenes.descent.boardFigure", { board: board.name, chip })}</figcaption>
+              </figure>
+            ) : null}
+            <FlatFloorplan plan={plan} onPick={onBlockPick} />
+          </div>
         ) : (
           <DescentStage
             plan={plan}
             layers={layers}
-            pkg={pkg}
+            source={source}
             progress={progress}
             step={scrubbing ? null : step}
             onBlockPick={onBlockPick}

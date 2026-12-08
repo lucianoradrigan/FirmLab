@@ -1,9 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { boardStore } from "@/platform/board-store";
+import { chipFor } from "@/platform/chip-registry";
 import { BlockBus } from "./BlockBus";
 import { ChipDescent } from "./ChipDescent";
+import { descentSource, type DescentSource } from "./descent-source";
 import { DieFloorplan } from "./DieFloorplan";
 import type { DieBlock } from "./floorplan";
 
@@ -14,14 +17,17 @@ const blocks: DieBlock[] = [
   { id: "wifi", family: "radio", name: "Wi-Fi", coverage: "none" },
 ];
 const captions = ["Board", "Module", "Can", "Package", "Die"];
+const MODULE: DescentSource = { kind: "module", part: "module", anchor: [1.6, 0.42, -0.2] };
 
 describe("scene fallbacks without WebGL", () => {
+  afterEach(() => boardStore.set("esp32-s3-devkitc1"));
+
   it("the descent swaps the 3D stage for the flat floor plan, and its tiles pick blocks", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const pick = vi.fn();
     render(
       <Suspense>
-        <ChipDescent blocks={blocks} layerCaptions={captions} onBlockPick={pick}>
+        <ChipDescent blocks={blocks} layerCaptions={captions} chip="ESP32-S3" source={MODULE} onBlockPick={pick}>
           {(layer) => <p>caption {layer}</p>}
         </ChipDescent>
       </Suspense>,
@@ -33,6 +39,24 @@ describe("scene fallbacks without WebGL", () => {
     expect(tiles.map((b) => b.textContent)).toEqual(["CPU", "UART", "Wi-Fi"]);
     await userEvent.click(within(list).getByRole("button", { name: /UART, works/ }));
     expect(pick).toHaveBeenCalledWith("uart");
+  });
+
+  it("the descent's fallback shows the active board, not the DevKitC (Etapa 15.1)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    boardStore.set("nucleo-g474re");
+    const board = boardStore.get();
+    const source = descentSource(board, chipFor(board.mcu).about);
+    if (!source) throw new Error("the NUCLEO has a descent");
+    render(
+      <Suspense>
+        <ChipDescent blocks={blocks} layerCaptions={captions.slice(0, 4)} chip="STM32G474" source={source}>
+          {(layer) => <p>caption {layer}</p>}
+        </ChipDescent>
+      </Suspense>,
+    );
+    const caption = await screen.findByText(/NUCLEO-G474RE/, { selector: "figcaption" }, { timeout: 5000 });
+    expect(caption.textContent).toContain("STM32G474");
+    expect(caption.closest("figure")?.querySelector("img")?.getAttribute("src")).toMatch(/nucleo-g474re/);
   });
 
   it("the die keeps its list of blocks and drops the canvas", async () => {

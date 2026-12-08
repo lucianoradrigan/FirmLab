@@ -4,8 +4,8 @@ import { scenePosition } from "@/lib/scroll-progress";
 import { useActiveBoard } from "@/platform/board-store";
 import { StageBox } from "@/ui/stage3d/StageBox";
 import { useStage3d } from "@/ui/stage3d/use-stage";
-import type { ChipPackage } from "@/domain/chip";
 import { buildDescentScene, DESCENT_STAGE, type DescentScene } from "./descent-scene";
+import type { DescentSource } from "./descent-source";
 import { buildPackageDescent, packageStage } from "./package-descent";
 import type { Floorplan } from "./floorplan";
 import styles from "./scenes.module.css";
@@ -15,8 +15,8 @@ import { useSceneFallback } from "./use-scene-fallback";
 interface DescentStageProps {
   plan: Floorplan;
   layers: number;
-  /** Etapa 14.4: the package to open; none: the ESP32-S3's descent through its module. */
-  pkg?: ChipPackage;
+  /** Etapa 15.1: the active board's descent (its model, the chip's part and anchor). */
+  source: DescentSource;
   /** The scroll progress (0-1), read every frame while scrubbing. */
   progress: RefObject<number>;
   /** A layer to show instead of following the scroll (the stepper, with reduced motion). */
@@ -26,15 +26,19 @@ interface DescentStageProps {
 }
 
 /** The descent's 3D stage: builds the scene once and points it at the scroll or the stepper. */
-export function DescentStage({ plan, layers, pkg, progress, step, onBlockPick, onFallback }: DescentStageProps) {
+export function DescentStage({ plan, layers, source, progress, step, onBlockPick, onFallback }: DescentStageProps) {
   const { t } = useTranslation("chip");
   const scene = useRef<DescentScene | null>(null);
   const board = useActiveBoard();
-  const stage = pkg ? packageStage(board) : DESCENT_STAGE;
+  const stage = source.kind === "package" ? packageStage(board) : DESCENT_STAGE;
+  // Built once: the page keys this stage by board and chip (descentKey), so a switch builds anew.
   const { boxRef, canvasRef, labelsRef, stageRef, status } = useStage3d(stage, (T, S) => {
-    // A chip with a package to open starts from its own board's model (Etapa 14.4); the ESP32-S3
-    // dives through the DevKitC's module and can.
-    scene.current = pkg ? buildPackageDescent(T, S, plan, board, pkg, onFallback) : buildDescentScene(T, S, plan, board);
+    // Every board starts from its own model (Etapa 15.1): the DevKitC dives through its module and
+    // can; any other board raises the chip's package from where the chip sits on it.
+    scene.current =
+      source.kind === "package"
+        ? buildPackageDescent(T, S, plan, board, source, onFallback)
+        : buildDescentScene(T, S, plan, board, source.anchor);
   });
   useSceneFallback(boxRef, status, onFallback);
 
@@ -58,7 +62,7 @@ export function DescentStage({ plan, layers, pkg, progress, step, onBlockPick, o
       stageRef={stageRef}
       status={status}
       className={styles.fill}
-      label={t("scenes.descent.model", { context: pkg ? "package" : undefined, board: board.name })}
+      label={t("scenes.descent.model", { context: source.kind === "package" ? "package" : undefined, board: board.name })}
       fallback={t("scenes.descent.fallback")}
       onClick={(e) => {
         const id = stageRef.current?.wasClick() ? at(e) : null;

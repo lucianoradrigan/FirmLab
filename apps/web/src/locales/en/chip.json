@@ -14,7 +14,8 @@
       "prev": "Previous layer",
       "next": "Next layer",
       "layer": "Layer {{n}} of {{count}}: {{caption}}",
-      "model_package": "The {{board}}, from the board down to the die"
+      "model_package": "The {{board}}, from the board down to the die",
+      "boardFigure": "Without 3D: the {{board}}, whose {{chip}} the descent opens, and the chip's floor plan below."
     },
     "die": {
       "model": "The {{chip}} die: block tiles grouped by family, raised by how far the labs used them",

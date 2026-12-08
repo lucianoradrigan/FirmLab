@@ -3,6 +3,7 @@ import { useFrameLoop } from "@/lib/animation";
 import { createLogger, errorData } from "@/lib/logger";
 import { prefersReducedMotion } from "@/lib/media";
 import { Stage3d, type StageOptions, type ThreeModule } from "./stage3d";
+import { webglAvailable } from "./webgl";
 
 const log = createLogger("stage-3d");
 
@@ -39,6 +40,16 @@ export function useStage3d(
   useEffect(() => {
     let cancelled = false;
     let stage: Stage3d | null = null;
+    // No WebGL: straight to the fallback, without asking three.js (which logs errors).
+    if (!webglAvailable()) {
+      log.info("no WebGL: the flat fallback is shown");
+      queueMicrotask(() => {
+        if (!cancelled) setStatus("failed");
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     import("three")
       .then((T) => {
         if (cancelled) return;

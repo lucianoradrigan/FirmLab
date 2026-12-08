@@ -28,8 +28,9 @@ interface Shot {
   readonly az: number;
   readonly el: number;
 }
-const SHOTS: readonly Shot[] = [
-  { at: [0.1, -0.15, 0], radius: 10, az: 1.22, el: 0.74 },
+// The first shot frames the whole DevKitC, aimed at the module (its pack anchor, Etapa 15.1).
+const shotsAt = (module: readonly [number, number, number]): readonly Shot[] => [
+  { at: [module[0], -0.15, 0], radius: 13.5, az: 1.22, el: 0.74 },
   { at: [CAN.x, 0.25, 0], radius: 4.4, az: 1.0, el: 0.8 },
   { at: [CAN.x, 0.7, 0], radius: 5, az: 0.85, el: 0.62 },
   { at: [CAN.x, 0.15, 0], radius: 2.3, az: 0.9, el: 0.95 },
@@ -63,7 +64,9 @@ export function buildDescentScene(
   S: Stage3d,
   plan: Floorplan,
   pack: Board,
+  module: readonly [number, number, number],
 ): DescentScene {
+  const SHOTS = shotsAt(module);
   const C = colours();
   // The home board, built as is. A stage has one frame callback, so ours (registered below)
   // replaces the board's and runs the board's animation (the LED, the radio waves) itself.

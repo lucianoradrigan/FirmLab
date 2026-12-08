@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { useActiveBoard } from "@/platform/board-store";
 import { Descent } from "../home/Descent";
 import { FamilyChips } from "../home/FamilyChips";
 import { Headline } from "../home/Headline";
 import { ProgressPanel } from "../home/ProgressPanel";
 import { useChipContent } from "../hooks/use-chip-content";
 import { useChipCoverage } from "../hooks/use-chip-coverage";
+import { descentKey, descentSource } from "../scenes/descent-source";
 import { FactCard } from "../ui/FactCard";
 import { GotchaCard } from "../ui/GotchaCard";
 import { PageTitle } from "../ui/PageTitle";
@@ -19,6 +21,8 @@ export function ChipHome() {
   const { t } = useTranslation("chip");
   const chip = useChipContent();
   const { lessons, coverage, tally, ticks } = useChipCoverage(chip.blocks);
+  const board = useActiveBoard();
+  const source = descentSource(board, chip.about);
   return (
     <div className={styles.page}>
       <PageTitle page={t("pages.home", { chip: chip.about.name })} />
@@ -28,10 +32,12 @@ export function ChipHome() {
           <FactCard key={f.id} fact={f} />
         ))}
       </ul>
-      {chip.about.descent || chip.about.package ? (
+      {source ? (
         <Descent
+          // A new board (or chip) builds a new scene: one canvas, the old one disposed (Etapa 15.1).
+          key={descentKey(board, chip.about.name)}
           chip={chip.about.name}
-          pkg={chip.about.descent ? undefined : chip.about.package}
+          source={source}
           blocks={chip.blocks}
           coverage={coverage}
         />
