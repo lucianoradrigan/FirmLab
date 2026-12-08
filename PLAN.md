@@ -786,3 +786,30 @@ Una tarea, un commit (`14.x: …`), cada uno con `make check` verde; desde aquí
 
 Licencia del dibujo del avatar en `THIRD_PARTY_NOTICES.md`; renombrar `DrSiete*`; el force push de `main` reescrito y el push de las ramas; nivel 2 de la Pi (QEMU raspi3b); modelos 3D del Uno, la Zero 2 W y la ESP32.
 
+
+### Etapa 15 — completada en local (2026-12-08, rama `etapa-15` sobre `etapa-14`, sin push ni merge)
+
+Una tarea, un commit (`15.x: …`) con `Co-Authored-By: Claude Opus 5.5`, cada uno con `make check` verde.
+
+- **15.1** La Hoja de datos parte de la placa activa: `descentSource(board, about)` elige el modelo 3D de la placa y el ancla de su chip (`board.parts`); la cámara apunta al chip; al cambiar de placa se reconstruye (un solo canvas, sin contextos WebGL de más: `forceContextLoss` al desmontar); sin WebGL, la imagen de la placa activa antes del plano (y sin errores de three.js: `webglAvailable()` antes de cargarlo). El die (Atlas) y la escena de bus también siguen a la placa. Una prueba por placa.
+- **15.2** Diseño de PCB rediseñado: color por tema (`--topic-<tema>`, `-ink`, `-soft` en claro y oscuro; AA y separación para daltonismo probadas desde `tokens.css`), ícono por tema; portada `#/pcb` con el shield en 3D, «Tu ruta» de seis estaciones con anillo de avance, «Sigue donde quedaste» y cuatro herramientas; biblioteca en `#/pcb/tutorials` con el filtro en la URL; tema en el tutorial; calculadoras con veredicto bien / cuidado / mal; revisión ERC/DRC agrupada por severidad con resumen. URLs, progreso y contenido de antes intactos.
+- **15.3** Raspberry Pi: RPI‑24, 26, 27 y el gateway dicen por qué no corren en el navegador (`browserLimit`); sin JSPI (Safari) el panel avisa, deja leer y editar y desactiva Ejecutar; Detener pide primero (`stop` en el protocolo, `KeyboardInterrupt` en Python, `workerSocket` con gracia de 1 s) y Firefox ya no registra «uncaught exception: undefined».
+- **15.4** PLAN, CHANGELOG, `docs/emulacion.md` y el traspaso para Claude (no versionado).
+
+#### Decisiones (reversibles)
+
+- Decidí no incluir NumPy (RPI‑26) porque ejecutar la rueda descargada no quedó autorizado en la sesión; para cambiarlo, agregar `numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl` (sha256 en `pyodide-lock.json` de Pyodide 314.0.8) a `apps/web/vendor/pi/README.md`, cargarla solo cuando el programa importe `numpy` y quitar `browserLimit` de RPI‑26.
+- Decidí que sin JSPI no se pueda ejecutar (aunque `sleep` funcionaría ocupado) porque el aviso pedido dice «puedes leer y editar»; para cambiarlo, quitar `|| noJspi` del botón en `EmulatorPanel.tsx`.
+- Decidí veredictos «cuidado» solo donde el handbook da la regla (I²C: Rp fuera de la ventana) porque inventar umbrales en las demás calculadoras sería enseñar algo sin fuente; para cambiarlo, devolver `verdict` en `domain/pcb/calculators.ts`.
+- La estación de potencia se llama «Potencia» (la etiqueta existente), no «Energía» como decía el pedido; para cambiarlo, `library.groups.power.title` en `locales/es/pcb.json`.
+- El LOAD de `App.test.tsx` pasó de 5 s a 15 s: con las pruebas de Pyodide en paralelo una corrida superó 5 s.
+
+#### No verificado
+
+- Safari real (el caso sin JSPI se probó en Chromium quitando `WebAssembly.Suspending` y `promising`).
+- `#/pcb/check` con el API real (necesita el runner); la agrupación por severidad se vio en el proyecto de referencia con su copia con error DRC.
+- El ancla del RP1 en la Pi 5 (las páginas GPIO no tienen 3D de placa).
+
+#### Pendientes del dueño
+
+Correo de autor en los commits (hace falta su dirección noreply de GitHub); licencia del dibujo del avatar y renombrar `DrSiete*`; push de las ramas; nivel 2 de la Pi (QEMU); modelos 3D del Uno, la Zero 2 W y la ESP32; NumPy para RPI‑26.

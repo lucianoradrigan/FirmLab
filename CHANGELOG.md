@@ -3,6 +3,24 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.15.0 — unreleased
+
+The datasheet starts from your board, PCB design has a home page and a colour per topic, and the
+browser's Pi explains what it cannot do.
+
+- **Datasheet:** the 3D descent starts at the active board and aims at its chip; switching board
+  rebuilds it (the die and the bus scene too). Without WebGL you see your board's picture.
+- **PCB design:** a new home with the reference shield in 3D, "Your route" through the six topics
+  with your progress, "Pick up where you left off" and the four tools; the tutorial library on its
+  own page, with colour filters kept in the URL (Back works). Each topic has a colour, an icon and
+  a name, AA contrast and distinct for colour-blind readers.
+- **Calculators:** a good / take care / wrong verdict with icon and text; the **ERC/DRC review**
+  grouped by severity with a summary ("3 errors, 5 warnings").
+- **Raspberry Pi:** RPI-24, RPI-26, RPI-27 and the CAN gateway say why they do not run in the
+  browser. In Safari (no JSPI) you can read and edit the code, with a notice. Stop ends the
+  program as Ctrl+C does (`finally` and `except KeyboardInterrupt` run) and Firefox no longer logs
+  an error.
+
 ## 0.14.0 — unreleased
 
 The Raspberry Pi runs in the browser, the datasheet is even across all five boards, and the guide

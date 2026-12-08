@@ -3,6 +3,24 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.15.0 — sin publicar
+
+La Hoja de datos parte de tu placa, Diseño de PCB tiene portada y colores por tema, y la Pi del
+navegador explica lo que no puede hacer.
+
+- **Hoja de datos:** el descenso 3D empieza en la placa activa y apunta a su chip; al cambiar de
+  placa se rehace (también el die y la escena de bus). Sin WebGL se ve la imagen de tu placa.
+- **Diseño de PCB:** portada nueva con el shield de referencia en 3D, «Tu ruta» por los seis temas
+  con tu avance, «Sigue donde quedaste» y las cuatro herramientas; la biblioteca de tutoriales en
+  su propia página, con filtros de color que quedan en la URL (Atrás funciona). Cada tema tiene
+  color, ícono y nombre, con contraste AA y distinguibles con daltonismo.
+- **Calculadoras:** veredicto bien / cuidado / mal con ícono y texto; **revisión ERC/DRC**
+  agrupada por severidad con un resumen («3 errores, 5 avisos»).
+- **Raspberry Pi:** RPI-24, RPI-26, RPI-27 y el gateway CAN dicen por qué no corren en el
+  navegador. En Safari (sin JSPI) se puede leer y editar el código, con un aviso. Detener termina
+  el programa como Ctrl+C (corren `finally` y `except KeyboardInterrupt`) y Firefox ya no muestra
+  un error en la consola.
+
 ## 0.14.0 — sin publicar
 
 La Raspberry Pi corre en el navegador, la hoja de datos es pareja en las cinco placas y la guía
