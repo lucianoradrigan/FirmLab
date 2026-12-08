@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "potentiometer",
+  "name": "Potentiometer",
+  "kind": "input",
+  "description": "A 10 kΩ potentiometer between the board's supply and GND; its wiper gives a voltage to an analog input.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "WIPER",
+      "needs": "adc",
+      "note": "ends to 3V3 (5V on the Uno) and GND"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js",
+      "renode-stm32g474"
+    ],
+    "note": "a slider sets the voltage, today on A0 (Uno PC0, NUCLEO PA0)"
+  }
+}

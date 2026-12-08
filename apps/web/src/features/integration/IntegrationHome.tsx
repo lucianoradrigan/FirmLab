@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { newProject, progressOf } from "@/domain/integration";
+import { PROJECT_EXTENSION, readProjectFile } from "@/domain/project-file";
 import { BoardBar } from "@/features/board/BoardBar";
 import { LabsTabs } from "@/features/labs/LabsTabs";
 import { useBoardList } from "@/platform/board-store";
@@ -23,6 +24,7 @@ export function IntegrationHome() {
   const boards = useBoardList();
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [opened, setOpened] = useState<{ readonly ok: boolean; readonly text: string } | null>(null);
   const boardOf = (id: string) => boards.find((b) => b.id === id);
 
   const create = (e: FormEvent) => {
@@ -30,6 +32,15 @@ export function IntegrationHome() {
     const project = newProject(name.trim() || t("projects.defaultName"), { boards: [], links: [], increments: [] });
     projectStore.put(project);
     void navigate(projectPath(project.id));
+  };
+
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    const r = readProjectFile(await file.text(), new Set(projects.map((p) => p.id)));
+    if (r.ok) {
+      projectStore.put(r.project);
+      setOpened({ ok: true, text: t("file.imported", { name: r.project.name }) });
+    } else setOpened({ ok: false, text: t(`file.errors.${r.reason}`) });
   };
 
   return (
@@ -96,6 +107,23 @@ export function IntegrationHome() {
             {t("projects.create")}
           </button>
         </form>
+        <div className={styles.fileRow}>
+          <label className={styles.secondary}>
+            <input
+              className={styles.fileInput}
+              type="file"
+              accept={`${PROJECT_EXTENSION},application/json`}
+              onChange={(e) => {
+                void open(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {t("file.import")}
+          </label>
+          <span role={opened?.ok === false ? "alert" : "status"} className={styles.meta}>
+            {opened?.text ?? ""}
+          </span>
+        </div>
       </section>
     </div>
   );

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ssd1306",
+  "name": "OLED display SSD1306 (I²C)",
+  "kind": "display",
+  "description": "128×64 monochrome OLED controller on I²C; most modules add a regulator for their panel.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      60,
+      61
+    ],
+    "default": 60,
+    "select": "SA0 (D/C#) low: 0x3C; high: 0x3D"
+  },
+  "supply": {
+    "min": 1.65,
+    "max": 3.3,
+    "note": "the controller's logic; modules usually take 3.3–5 V"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "SSD1306 datasheet (Solomon Systech, rev 1.1)",
+    "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+    "cite": [
+      {
+        "what": "logic VDD 1.65–3.3 V",
+        "where": "1 General description, features"
+      },
+      {
+        "what": "I²C address 0111100 (0x3C) or 0111101 (0x3D) by SA0 (D/C#)",
+        "where": "8.1.5 MCU I²C interface"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [],
+    "note": "no model yet"
+  }
+}

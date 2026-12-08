@@ -1,0 +1,344 @@
+import type { McuPack } from "@firmlab/pack-schema/mcu";
+import type { ModulePack } from "@firmlab/pack-schema/module";
+import { type Board, classifyPin, runsLinux } from "./board";
+import type { Part, ProjectState } from "./integration";
+
+// Etapa 13.6: the wiring of a multi-board project, checked against the data the packs already
+// have (board headers and logic level, each MCU's pin functions, each part's module.json). Pure:
+// the caller hands in a catalogue, so the rules test without the registries.
+
+export interface Catalog {
+  board(id: string): Board | undefined;
+  mcu(id: string): McuPack | undefined;
+  module(id: string): ModulePack | undefined;
+}
+
+export type SignalNeed = ModulePack["signals"][number]["needs"];
+type Kind = "gpio" | "adc" | "pwm" | "i2c" | "spi" | "uart";
+
+const KIND: Readonly<Record<SignalNeed, Kind>> = {
+  "gpio-in": "gpio",
+  "gpio-out": "gpio",
+  adc: "adc",
+  pwm: "pwm",
+  "i2c-sda": "i2c",
+  "i2c-scl": "i2c",
+  "spi-mosi": "spi",
+  "spi-miso": "spi",
+  "spi-sck": "spi",
+  "spi-cs": "spi",
+  "uart-tx": "uart",
+  "uart-rx": "uart",
+};
+
+/** How each need shows in an MCU pack's pin functions ("ADC1_IN1", "OC1A (Timer1 PWM)", "SDA (TWI/I2C)"…). */
+const FUNCTION: Readonly<Record<Exclude<SignalNeed, "gpio-in" | "gpio-out">, RegExp>> = {
+  adc: /\bADC/i,
+  pwm: /PWM|\bOC\d[AB]?\b|\bTIM\d+_CH\d/i,
+  "i2c-sda": /\bSDA\b/i,
+  "i2c-scl": /\bSCL\b/i,
+  "spi-mosi": /\bMOSI\b|\bSDI\b/i,
+  "spi-miso": /\bMISO\b/i,
+  "spi-sck": /\bSCK\b|\bSCLK\b/i,
+  "spi-cs": /\bSS\b|\bNSS\b|\bCE\d\b|\bCS\b/i,
+  "uart-tx": /\bTXD?\b|_TX\b/i,
+  "uart-rx": /\bRXD?\b|_RX\b/i,
+};
+
+/** The MCU pin behind a header pin: the ESP32-S3 DevKitC names its pins by GPIO number. */
+export const mcuPinOf = (pin: string): string => (/^\d+$/.test(pin) ? `GPIO${pin}` : pin);
+
+/** The header pins a part can use: every pin but power and ground, each once, in header order. */
+export function usablePins(board: Board): string[] {
+  const pins = board.headers.flatMap((h) => h.pins);
+  return [...new Set(pins)].filter((p) => {
+    const c = classifyPin(board, p);
+    return c === "safe" || c === "avoid";
+  });
+}
+
+export type Fit = "yes" | "no" | "unknown";
+
+/**
+ * Whether a header pin can carry a signal: any I/O pin reads or drives a level; the rest needs the
+ * function in the MCU pack's pin list (or the MCU's signal matrix). When the pack's list is not
+ * complete, a missing function is "unknown", not "no".
+ */
+export function pinFits(board: Board, mcu: McuPack | undefined, pin: string, need: SignalNeed): Fit {
+  if (!usablePins(board).includes(pin)) return "no";
+  if (need === "gpio-in" || need === "gpio-out") return "yes";
+  if (!mcu) return "unknown";
+  const kind = KIND[need];
+  if (kind !== "adc" && kind !== "gpio" && mcu.gpioMatrix?.kinds.includes(kind)) return "yes";
+  const info = mcu.pins.find((p) => p.name === mcuPinOf(pin));
+  if (!info) return "unknown";
+  if (info.functions.some((f) => FUNCTION[need].test(f))) return "yes";
+  return mcu.functionsComplete ? "no" : "unknown";
+}
+
+/** The I²C address a part answers on: the one the student chose, else its usual strap. */
+export const addressOf = (part: Part, module: ModulePack | undefined): number | undefined =>
+  part.address ?? module?.i2c?.default;
+
+export type WiringWarning =
+  | { readonly kind: "unknownModule"; readonly part: string }
+  | { readonly kind: "partOffBoard"; readonly part: string }
+  | { readonly kind: "unwired"; readonly part: string; readonly signal: string }
+  | { readonly kind: "notAPin"; readonly part: string; readonly signal: string; readonly pin: string }
+  | { readonly kind: "wrongPin"; readonly part: string; readonly signal: string; readonly pin: string; readonly need: SignalNeed }
+  | { readonly kind: "unsure"; readonly part: string; readonly signal: string; readonly pin: string; readonly need: SignalNeed }
+  | { readonly kind: "avoidPin"; readonly part: string; readonly signal: string; readonly pin: string }
+  | { readonly kind: "pinTaken"; readonly board: string; readonly pin: string; readonly users: readonly string[] }
+  | { readonly kind: "badAddress"; readonly part: string; readonly address: number }
+  | { readonly kind: "addressClash"; readonly board: string; readonly address: number; readonly parts: readonly string[] }
+  | { readonly kind: "overVoltage"; readonly part: string; readonly volts: number; readonly logic: number }
+  | { readonly kind: "supplyLow"; readonly part: string; readonly min: number; readonly logic: number }
+  | { readonly kind: "supplyHigh"; readonly part: string; readonly max: number; readonly logic: number }
+  | { readonly kind: "levelShift"; readonly link: number; readonly from: number; readonly to: number }
+  | { readonly kind: "logicUnknown"; readonly board: string }
+  | { readonly kind: "wireNotAPin"; readonly link: number; readonly wire: number; readonly board: string; readonly pin: string };
+
+/** How much a warning matters: a mistake, a risk to look at, or something the data cannot settle. */
+export type Severity = "error" | "warn" | "check";
+
+export function severityOf(w: WiringWarning): Severity {
+  switch (w.kind) {
+    case "unknownModule":
+    case "partOffBoard":
+    case "notAPin":
+    case "wrongPin":
+    case "pinTaken":
+    case "badAddress":
+    case "addressClash":
+    case "overVoltage":
+    case "wireNotAPin":
+      return "error";
+    case "unwired":
+    case "avoidPin":
+    case "supplyLow":
+    case "supplyHigh":
+    case "levelShift":
+      return "warn";
+    case "unsure":
+    case "logicUnknown":
+      return "check";
+  }
+}
+
+/** Buses that are wires between the boards (a level matters); radio and USB links are not. */
+const WIRED = new Set(["uart", "i2c", "spi", "can"]);
+
+/** Everything wrong or doubtful in the parts and the wires, errors first. */
+export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
+  const out: WiringWarning[] = [];
+  const parts = p.parts ?? [];
+  // board → pin → who uses it (a part's signal, or a link's wire), and its need when a part's.
+  const uses = new Map<string, Map<string, { who: string; need?: SignalNeed }[]>>();
+  const claim = (board: string, pin: string, who: string, need?: SignalNeed) => {
+    const pins = uses.get(board) ?? new Map<string, { who: string; need?: SignalNeed }[]>();
+    pins.set(pin, [...(pins.get(pin) ?? []), { who, ...(need ? { need } : {}) }]);
+    uses.set(board, pins);
+  };
+  const needsLogic = new Set<string>();
+
+  for (const part of parts) {
+    const module = cat.module(part.module);
+    if (!module) {
+      out.push({ kind: "unknownModule", part: part.id });
+      continue;
+    }
+    const board = p.boards.includes(part.board) ? cat.board(part.board) : undefined;
+    if (!board) {
+      out.push({ kind: "partOffBoard", part: part.id });
+      continue;
+    }
+    const mcu = cat.mcu(board.mcu);
+    for (const signal of module.signals) {
+      const pin = part.pins[signal.name];
+      if (!pin) {
+        out.push({ kind: "unwired", part: part.id, signal: signal.name });
+        continue;
+      }
+      claim(board.id, pin, part.id, signal.needs);
+      const fit = pinFits(board, mcu, pin, signal.needs);
+      if (!usablePins(board).includes(pin)) out.push({ kind: "notAPin", part: part.id, signal: signal.name, pin });
+      else if (fit === "no") out.push({ kind: "wrongPin", part: part.id, signal: signal.name, pin, need: signal.needs });
+      else if (fit === "unknown") out.push({ kind: "unsure", part: part.id, signal: signal.name, pin, need: signal.needs });
+      if (fit !== "no" && classifyPin(board, pin) === "avoid") out.push({ kind: "avoidPin", part: part.id, signal: signal.name, pin });
+    }
+    const address = addressOf(part, module);
+    if (module.i2c && address !== undefined && !module.i2c.addresses.includes(address)) {
+      out.push({ kind: "badAddress", part: part.id, address });
+    }
+    const logic = board.logicVolts;
+    if (module.drives !== undefined || module.supply) {
+      if (logic === undefined) needsLogic.add(board.id);
+      else {
+        if (module.drives !== undefined && module.drives > logic) {
+          out.push({ kind: "overVoltage", part: part.id, volts: module.drives, logic });
+        }
+        if (module.supply && module.supply.min > logic) out.push({ kind: "supplyLow", part: part.id, min: module.supply.min, logic });
+        if (module.supply && module.supply.max < logic) out.push({ kind: "supplyHigh", part: part.id, max: module.supply.max, logic });
+      }
+    }
+  }
+
+  p.links.forEach((link, index) => {
+    (link.wires ?? []).forEach((wire, w) => {
+      for (const [boardId, pin] of [
+        [link.from, wire.from],
+        [link.to, wire.to],
+      ] as const) {
+        const board = cat.board(boardId);
+        if (!board || !pin) continue;
+        if (!board.headers.some((h) => h.pins.includes(pin))) {
+          out.push({ kind: "wireNotAPin", link: index, wire: w, board: boardId, pin });
+        } else if (usablePins(board).includes(pin)) claim(boardId, pin, `link:${index}`);
+      }
+    });
+    if (!WIRED.has(link.bus) || link.from === link.to) return;
+    const a = cat.board(link.from)?.logicVolts;
+    const b = cat.board(link.to)?.logicVolts;
+    if (a === undefined || b === undefined) {
+      for (const [id, v] of [
+        [link.from, a],
+        [link.to, b],
+      ] as const)
+        if (v === undefined && cat.board(id)) needsLogic.add(id);
+    } else if (a !== b) out.push({ kind: "levelShift", link: index, from: a, to: b });
+  });
+
+  for (const [board, pins] of uses) {
+    for (const [pin, users] of pins) {
+      const who = [...new Set(users.map((u) => u.who))];
+      if (who.length < 2) continue;
+      // Parts on one I²C bus share SDA and SCL: that is the point of the bus.
+      const needs = new Set(users.map((u) => u.need));
+      const sharedBus = needs.size === 1 && (needs.has("i2c-sda") || needs.has("i2c-scl"));
+      if (!sharedBus) out.push({ kind: "pinTaken", board, pin, users: who });
+    }
+  }
+
+  const byAddress = new Map<string, string[]>();
+  for (const part of parts) {
+    const module = cat.module(part.module);
+    const address = addressOf(part, module);
+    if (!module?.i2c || address === undefined) continue;
+    const key = `${part.board}|${address}`;
+    byAddress.set(key, [...(byAddress.get(key) ?? []), part.id]);
+  }
+  for (const [key, ids] of byAddress) {
+    const [board = "", address = "0"] = key.split("|");
+    if (ids.length > 1) out.push({ kind: "addressClash", board, address: Number(address), parts: ids });
+  }
+
+  for (const board of needsLogic) out.push({ kind: "logicUnknown", board });
+  const rank: Record<Severity, number> = { error: 0, warn: 1, check: 2 };
+  return out.map((w, i) => ({ w, i })).sort((x, y) => rank[severityOf(x.w)] - rank[severityOf(y.w)] || x.i - y.i).map((x) => x.w);
+}
+
+/** A name for a part in code and text: its module id, numbered when the board has two. */
+export function partNames(parts: readonly Part[]): ReadonlyMap<string, string> {
+  const count = new Map<string, number>();
+  const names = new Map<string, string>();
+  for (const part of parts) {
+    const n = (count.get(part.module) ?? 0) + 1;
+    count.set(part.module, n);
+    names.set(part.id, n === 1 ? part.module : `${part.module}-${n}`);
+  }
+  return names;
+}
+
+const constant = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+
+/**
+ * The pin map of one board as the start of its program: Python constants with BCM numbers on a
+ * Raspberry Pi, Arduino pin numbers on a board whose pins carry them (D13, A0), the bare GPIO
+ * number on the ESP32-S3, and port plus bit on an STM32 Nucleo.
+ */
+export function pinMapCode(p: ProjectState, boardId: string, cat: Catalog): string {
+  const board = cat.board(boardId);
+  if (!board) return "";
+  const linux = runsLinux(board);
+  const comment = linux ? "#" : "//";
+  const parts = (p.parts ?? []).filter((x) => x.board === boardId);
+  const names = partNames(parts);
+  const lines = [`${comment} ${board.display.short}: pin map from the FirmLab project`];
+  for (const part of parts) {
+    const module = cat.module(part.module);
+    if (!module) continue;
+    const base = constant(names.get(part.id) ?? part.module);
+    for (const signal of module.signals) {
+      const pin = part.pins[signal.name];
+      if (!pin) continue;
+      const name = `${base}_${constant(signal.name)}`;
+      const label = board.pinLabels[pin] ?? pin;
+      lines.push(...pinLine(name, pin, board.codeNames?.[pin] ?? label, linux, comment));
+    }
+    const address = addressOf(part, module);
+    if (module.i2c && address !== undefined) {
+      const hex = `0x${address.toString(16).toUpperCase().padStart(2, "0")}`;
+      lines.push(linux ? `${base}_ADDR = ${hex}` : `#define ${base}_ADDR ${hex}`);
+    }
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+function pinLine(name: string, pin: string, label: string, linux: boolean, comment: string): string[] {
+  const gpio = /^GPIO(\d+)$/.exec(pin);
+  if (linux && gpio) return [`${name} = ${gpio[1]}  ${comment} ${pin} (${label})`];
+  if (/^\d+$/.test(pin)) return [`#define ${name} ${pin}  ${comment} GPIO${pin}`];
+  const arduino = /^([DA])(\d+)$/.exec(label);
+  if (arduino) return [`#define ${name} ${arduino[1] === "D" ? arduino[2] : label}  ${comment} ${pin}`];
+  const port = /^P([A-Z])(\d+)$/.exec(pin);
+  if (port) {
+    return [`#define ${name}_PORT GPIO${port[1]}  ${comment} ${pin} (${label})`, `#define ${name}_PIN ${port[2]}U`];
+  }
+  return [`${comment} ${name}: ${pin} (${label})`];
+}
+
+/** Where one board of the project can run in the browser's emulators, and which of its parts work there. */
+export interface BoardSimulation {
+  readonly board: string;
+  readonly engine: string | null;
+  readonly parts: readonly { readonly part: string; readonly simulated: boolean }[];
+}
+
+/**
+ * Each board runs alone in its own emulator: no engine connects two boards yet, so a link is
+ * never simulated. A part is simulated when its module lists the board's engine.
+ */
+export function simulationOf(p: ProjectState, cat: Catalog): BoardSimulation[] {
+  return p.boards.map((id) => {
+    const engine = cat.board(id)?.simulation.emulator?.engine ?? null;
+    const parts = (p.parts ?? [])
+      .filter((x) => x.board === id)
+      .map((x) => {
+        const engines: readonly string[] = cat.module(x.module)?.simulation.engines ?? [];
+        return { part: x.id, simulated: engine !== null && engines.includes(engine) };
+      });
+    return { board: id, engine, parts };
+  });
+}
+
+/** The project in plain text for the tutor: boards, links and their wires, parts and their pins. */
+export function describeProject(name: string, p: ProjectState, cat: Catalog, warnings: readonly WiringWarning[]): string {
+  const boardName = (id: string) => cat.board(id)?.display.short ?? id;
+  const names = partNames(p.parts ?? []);
+  const lines = [`Project "${name}". Boards: ${p.boards.map(boardName).join(", ") || "none"}.`];
+  p.links.forEach((l) => {
+    const wires = (l.wires ?? []).map((w) => `${w.from}→${w.to}`).join(", ");
+    lines.push(`Link ${boardName(l.from)} → ${boardName(l.to)} over ${l.bus}${wires ? ` (wires ${wires})` : ""}.`);
+  });
+  for (const part of p.parts ?? []) {
+    const module = cat.module(part.module);
+    const pins = Object.entries(part.pins)
+      .map(([s, pin]) => `${s}=${pin}`)
+      .join(", ");
+    const address = addressOf(part, module);
+    const at = module?.i2c && address !== undefined ? `, I2C 0x${address.toString(16)}` : "";
+    lines.push(`Part ${names.get(part.id) ?? part.module} (${module?.name ?? part.module}) on ${boardName(part.board)}: ${pins || "not wired"}${at}.`);
+  }
+  if (warnings.length) lines.push(`Checks: ${warnings.map((w) => `${w.kind}${"pin" in w ? ` ${w.pin}` : ""}`).join("; ")}.`);
+  return lines.join("\n");
+}

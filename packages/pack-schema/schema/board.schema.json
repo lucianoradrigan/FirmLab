@@ -143,6 +143,15 @@
         "type": "string"
       }
     },
+    "codeNames": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "pinClasses": {
       "type": "object",
       "properties": {
@@ -277,6 +286,10 @@
         ],
         "additionalProperties": false
       }
+    },
+    "logicVolts": {
+      "type": "number",
+      "exclusiveMinimum": 0
     },
     "model3d": {
       "anyOf": [

@@ -1,0 +1,77 @@
+import * as z from "zod/mini";
+
+// Etapa 13.6: a part as a project uses it (packs/components/<id>/module.json), next to the
+// component.json of the KiCad part search when there is one (same id, same datasheet header).
+// What a project needs to place it on a board and check the wiring: its bus and signals, its I²C
+// addresses, its supply and logic levels, the datasheet sections those facts come from, and the
+// engines that can simulate it (Etapa 13.7).
+
+/** How the part talks to the board. */
+export const MODULE_BUSES = ["gpio", "adc", "pwm", "i2c", "spi", "onewire", "uart"] as const;
+
+/** What one of its signals needs from the board pin it goes to. */
+export const SIGNAL_NEEDS = [
+  "gpio-in",
+  "gpio-out",
+  "adc",
+  "pwm",
+  "i2c-sda",
+  "i2c-scl",
+  "spi-mosi",
+  "spi-miso",
+  "spi-sck",
+  "spi-cs",
+  "uart-tx",
+  "uart-rx",
+] as const;
+
+/** Simulation engines: the in-browser behavioural models, the emulators, and the Python mock for Linux boards. */
+export const SIM_ENGINES = ["avr8js", "qemu-esp32s3", "renode-stm32g474", "python-mock"] as const;
+
+/** How the part's behaviour is described once for every engine (Etapa 13.7). */
+export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i2c-registers", "none"] as const;
+
+const Text = z.string().check(z.minLength(1));
+const Volts = z.number().check(z.positive());
+
+export const ModulePackSchema = z.strictObject({
+  $schema: z.optional(z.string()),
+  id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
+  name: Text,
+  kind: z.enum(["input", "sensor", "actuator", "display"]),
+  description: Text,
+  bus: z.enum(MODULE_BUSES),
+  signals: z
+    .array(z.strictObject({ name: Text, needs: z.enum(SIGNAL_NEEDS), note: z.optional(Text) }))
+    .check(z.minLength(1)),
+  /** 7-bit addresses it can answer on; `default` is the usual strap, `select` says how to change it. */
+  i2c: z.optional(
+    z.strictObject({
+      addresses: z.array(z.number().check(z.int(), z.minimum(0x08), z.maximum(0x77))).check(z.minLength(1)),
+      default: z.number().check(z.int()),
+      select: z.optional(Text),
+    }),
+  ),
+  /** Supply range of the part itself (a breakout board may add a regulator: say so in `note`). */
+  supply: z.optional(z.strictObject({ min: Volts, max: Volts, note: z.optional(Text) })),
+  /** The highest voltage its outputs drive into the board (an HC-SR04's echo is 5 V). */
+  drives: z.optional(Volts),
+  /** A generic part (a button, an LED) has no single datasheet: facts are the usual ones. */
+  generic: z.boolean(),
+  datasheet: z.nullable(
+    z.strictObject({
+      title: Text,
+      url: z.url(),
+      /** Where each fact comes from. */
+      cite: z.array(z.strictObject({ what: Text, where: Text })).check(z.minLength(1)),
+    }),
+  ),
+  simulation: z.strictObject({
+    model: z.enum(SENSOR_MODELS),
+    /** Engines where the part works today, with the student changing its value from the interface. */
+    engines: z.array(z.enum(SIM_ENGINES)),
+    note: z.optional(Text),
+  }),
+});
+
+export type ModulePack = z.infer<typeof ModulePackSchema>;

@@ -71,6 +71,11 @@ export const BoardPackSchema = z.strictObject({
   headers: z.array(HeaderSchema).check(z.minLength(1)),
   /** Etiqueta visible de un pin cuando difiere de su nombre ("43" → "TX 43"). */
   pinLabels: z.record(z.string(), z.string()),
+  /**
+   * Etapa 13.6: el nombre que usa el código para un pin cuando difiere de su etiqueta (en un kit, el
+   * de su primer conector en pins.csv: el PB5 del Uno es D13, aunque el ICSP lo rotule SCK).
+   */
+  codeNames: z.optional(z.record(z.string(), z.string())),
   /** Clasificación para colorear el pinout. Los pines no listados son "safe". */
   pinClasses: z.strictObject({
     power: z.array(z.string()),
@@ -79,6 +84,12 @@ export const BoardPackSchema = z.strictObject({
     avoid: z.array(z.string()),
   }),
   parts: z.array(BoardPartSchema),
+  /**
+   * Etapa 13.6: tensión lógica de sus pines de E/S en V (3.3 en ESP32-S3, STM32 y Raspberry Pi; 5 en
+   * el Uno). Los proyectos la comparan con la de cada pieza y con la de la otra placa de un enlace.
+   * Sin ella, esas comprobaciones quedan «por verificar».
+   */
+  logicVolts: z.optional(z.number().check(z.positive())),
   model3d: z.union([
     z.strictObject({
       src: z.string(),

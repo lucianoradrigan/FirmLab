@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "button",
+  "name": "Push button",
+  "kind": "input",
+  "description": "A momentary push button to GND, read with the pin's internal pull-up (pressed reads 0).",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "gpio-in",
+      "note": "other leg to GND"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474"
+    ],
+    "note": "today on each board's own button pin (Uno D2, ESP32-S3 BOOT, NUCLEO B1)"
+  }
+}

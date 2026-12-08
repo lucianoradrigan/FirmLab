@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bme280",
+  "name": "BME280 pressure, temperature and humidity",
+  "kind": "sensor",
+  "description": "Bosch environmental sensor on I²C (or SPI); breakout boards often add a regulator and level shifters.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      118,
+      119
+    ],
+    "default": 118,
+    "select": "SDO to GND: 0x76; SDO to VDDIO: 0x77"
+  },
+  "supply": {
+    "min": 1.71,
+    "max": 3.6,
+    "note": "the chip; a breakout with a regulator may take 5 V"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BME280 datasheet (Bosch Sensortec, BST-BME280-DS002)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+    "cite": [
+      {
+        "what": "supply 1.71–3.6 V",
+        "where": "Table 1, electrical parameter specification"
+      },
+      {
+        "what": "I²C address 0x76 / 0x77 by SDO",
+        "where": "6.2 I²C interface"
+      },
+      {
+        "what": "chip ID 0x60 in register 0xD0",
+        "where": "5.4.1 Register 0xD0 “id”"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "renode-stm32g474"
+    ],
+    "note": "Renode's BME280 model (ST-25)"
+  }
+}

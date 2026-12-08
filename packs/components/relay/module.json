@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "relay",
+  "name": "Relay module",
+  "kind": "actuator",
+  "description": "A relay with its driver transistor and diode on a module: a logic pin switches a separate load circuit.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "IN",
+      "needs": "gpio-out"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474"
+    ],
+    "note": "check the module's coil voltage (often 5 V) on its own label"
+  }
+}

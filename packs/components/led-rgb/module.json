@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "led-rgb",
+  "name": "RGB LED (common cathode)",
+  "kind": "actuator",
+  "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "R",
+      "needs": "pwm"
+    },
+    {
+      "name": "G",
+      "needs": "pwm"
+    },
+    {
+      "name": "B",
+      "needs": "pwm"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "the duty of each channel"
+  }
+}

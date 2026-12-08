@@ -1,5 +1,5 @@
 // Genera los JSON Schema de los packs (schema/*.schema.json) a partir de los esquemas zod, para
-// que un editor valide y autocomplete board.json, chip.json y component.json. `pnpm --filter @firmlab/pack-schema schema`.
+// que un editor valide y autocomplete board.json, chip.json, component.json y module.json. `pnpm --filter @firmlab/pack-schema schema`.
 import { writeFileSync } from "node:fs";
 import * as z from "zod/mini";
 import { BoardPackSchema } from "./board.ts";
@@ -7,6 +7,7 @@ import { ChipContentSchema } from "./chip.ts";
 import { ComponentPackSchema } from "./component.ts";
 import { BoardKitSchema } from "./kit.ts";
 import { McuPackSchema } from "./mcu.ts";
+import { ModulePackSchema } from "./module.ts";
 import { TheoryMapSchema } from "./theory.ts";
 
 const out = new URL("../schema/", import.meta.url);
@@ -15,6 +16,7 @@ for (const [name, schema] of [
   ["chip", ChipContentSchema],
   ["component", ComponentPackSchema],
   ["mcu", McuPackSchema],
+  ["module", ModulePackSchema],
   ["board-kit", BoardKitSchema],
   ["theory-map", TheoryMapSchema],
 ] as const) {

@@ -406,3 +406,141 @@ progress {
   flex: 1 1 220px;
   font-weight: 600;
 }
+
+/* Etapa 13.6: parts, wires, checks, code and simulation. */
+.parts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.part {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.partHead,
+.pins,
+.wire {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.partName {
+  font: 700 15px var(--font-display);
+  margin-inline-end: auto;
+}
+.pins .field {
+  min-inline-size: min(220px, 100%);
+}
+.field select[data-fit="no"] {
+  border-color: var(--danger);
+}
+.field select[data-fit="unknown"] {
+  border-color: var(--warn);
+}
+.fitNote {
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+.wires {
+  display: grid;
+  gap: 6px;
+  inline-size: 100%;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--line);
+}
+.wires ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--line);
+}
+.checks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--muted);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.checks li[data-level="error"] {
+  border-inline-start-color: var(--danger);
+}
+.checks li[data-level="warn"] {
+  border-inline-start-color: var(--warn);
+}
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 11.5px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--meta);
+}
+.ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ok);
+}
+.codeArea {
+  font: 500 13px / 1.5 var(--font-mono);
+  min-block-size: 12em;
+}
+.sim {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sim > li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.sim ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--muted);
+}
+.fileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.fileInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+.fileRow label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

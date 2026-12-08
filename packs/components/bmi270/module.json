@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bmi270",
+  "name": "BMI270 accelerometer and gyroscope",
+  "kind": "sensor",
+  "description": "Bosch 6-axis IMU on I²C or SPI (the PCB handbook's sensor node).",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDx",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCx",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      104,
+      105
+    ],
+    "default": 104,
+    "select": "SDO low: 0x68; SDO high: 0x69"
+  },
+  "supply": {
+    "min": 1.71,
+    "max": 3.6
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BMI270 datasheet (Bosch Sensortec, BST-BMI270-DS000)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf",
+    "cite": [
+      {
+        "what": "supply 1.71–3.6 V and I²C address 0x68 / 0x69 by SDO",
+        "where": "Pin-out and connection diagram (section 7), as in its component.json"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [],
+    "note": "no model yet"
+  }
+}

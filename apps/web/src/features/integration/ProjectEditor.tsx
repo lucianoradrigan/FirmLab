@@ -16,12 +16,23 @@ import {
   type Status,
   saveSnapshot,
 } from "@/domain/integration";
+import { projectFile, projectFileName } from "@/domain/project-file";
+import { checkWiring, describeProject, partNames, simulationOf } from "@/domain/project-wiring";
+import { usePublishScreen } from "@/features/assistant/screen-context";
 import { BoardThumb } from "@/features/board/BoardThumb";
 import { useBoardList } from "@/platform/board-store";
+import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
 import { useGuideText } from "./guide-text";
 import { guideById } from "./guides";
 import styles from "./Integration.module.css";
+import { LinkWires } from "./LinkWires";
+import { useModuleText } from "./module-text";
+import { ProjectChecks } from "./ProjectChecks";
+import { ProjectCode } from "./ProjectCode";
+import { ProjectDiagram } from "./ProjectDiagram";
+import { ProjectParts } from "./ProjectParts";
+import { ProjectSimulation } from "./ProjectSimulation";
 import { PROJECTS_PATH } from "./paths";
 import { projectStore, useProjects } from "./project-store";
 
@@ -39,6 +50,10 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
   const boards = useBoardList();
   const [label, setLabel] = useState("");
   const [saved, setSaved] = useState(false);
+  const moduleText = useModuleText();
+  const wiring = project ? checkWiring(project, catalog) : [];
+  // PhD Radrigan sees the project the student has open (boards, wires, parts, what the checks found).
+  usePublishScreen("project", project ? describeProject(project.name, project, catalog, wiring) : "");
 
   if (!project) {
     return (
@@ -73,6 +88,21 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
   const { done, total } = progressOf(project);
   const now = currentIncrement(project);
   const warnings = checkProject(project, isMpu);
+  const parts = project.parts ?? [];
+  const names = partNames(parts);
+  const partName = (id: string) => {
+    const part = parts.find((x) => x.id === id);
+    return part ? `${moduleText.name(part.module)}${names.get(id) !== part.module ? ` (${names.get(id) ?? ""})` : ""}` : id;
+  };
+  const projectBoards = project.boards.flatMap((id) => boardOf(id) ?? []);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([projectFile(project)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = projectFileName(project);
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -90,6 +120,11 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         {guide ? <p className={styles.lead}>{text.summary(guide.id)}</p> : null}
         <p className={styles.meta}>{t("projects.progress", { done, total })}</p>
         <progress max={Math.max(total, 1)} value={done} aria-label={t("projects.progress", { done, total })} />
+        <p className={styles.fileRow}>
+          <button type="button" className={styles.secondary} onClick={download}>
+            {t("file.export")}
+          </button>
+        </p>
       </header>
 
       {warnings.length ? (
@@ -183,6 +218,9 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
                 <button type="button" className={styles.quiet} onClick={() => update({ links: project.links.filter((_, k) => k !== i) })}>
                   {t("editor.remove")}
                 </button>
+                {["wifi-mqtt", "ble", "ethernet", "usb-serial"].includes(l.bus) ? null : (
+                  <LinkWires from={boardOf(l.from)} to={boardOf(l.to)} wires={l.wires ?? []} onChange={(wires) => set({ wires })} />
+                )}
               </li>
             );
           })}
@@ -201,6 +239,17 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
           </button>
         </p>
       </section>
+
+      <ProjectParts boards={projectBoards} parts={parts} names={names} onChange={(next) => update({ parts: next })} />
+      <ProjectChecks
+        warnings={wiring}
+        partName={partName}
+        partBoard={(id) => parts.find((x) => x.id === id)?.board ?? ""}
+        boardOf={boardOf}
+      />
+      <ProjectDiagram state={project} boardOf={boardOf} partLabel={(id) => names.get(id) ?? id} />
+      <ProjectCode state={project} boards={projectBoards} onCode={(board, code) => update({ code: { ...project.code, [board]: code } })} />
+      <ProjectSimulation sim={simulationOf(project, catalog)} boardOf={boardOf} partName={partName} />
 
       <section aria-labelledby="increments-title" className={styles.section}>
         <div className={styles.sectionHead}>

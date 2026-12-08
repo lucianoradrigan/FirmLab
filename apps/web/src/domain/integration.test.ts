@@ -65,3 +65,18 @@ describe("integration projects", () => {
     expect(parseProjects("not a list")).toEqual([]);
   });
 });
+
+describe("projects saved before parts and code", () => {
+  it("still parse, and a restore brings back the snapshot's parts", () => {
+    const old = { id: "x", name: "Old", created: "t", updated: "t", boards: ["esp32"], links: [{ from: "a", to: "b", bus: "uart" }], increments: [], snapshots: [] };
+    const [p] = parseProjects([old]);
+    expect(p?.parts).toBeUndefined();
+    if (!p) return;
+    const snap = saveSnapshot(p, "before parts", at);
+    const withParts = { ...snap, parts: [{ id: "q", module: "led", board: "esp32", pins: { ANODE: "4" } }] };
+    const saved = saveSnapshot(withParts, "with parts", at);
+    expect(saved.snapshots[0]?.state.parts).toHaveLength(1);
+    const back = restoreSnapshot(saved, snap.snapshots[0]?.id ?? "", at);
+    expect(back.parts).toBeUndefined();
+  });
+});

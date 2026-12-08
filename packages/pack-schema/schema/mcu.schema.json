@@ -78,6 +78,31 @@
     "functionsComplete": {
       "type": "boolean"
     },
+    "gpioMatrix": {
+      "type": "object",
+      "properties": {
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "i2c",
+              "uart",
+              "spi",
+              "pwm"
+            ]
+          }
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kinds",
+        "source"
+      ],
+      "additionalProperties": false
+    },
     "peripherals": {
       "type": "array",
       "items": {

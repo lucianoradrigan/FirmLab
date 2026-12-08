@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic distance",
+  "kind": "sensor",
+  "description": "Distance by the time of an ultrasound echo: a 10 µs trigger pulse, then an echo pulse as long as the round trip.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "TRIG",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "ECHO",
+      "needs": "gpio-in",
+      "note": "a 5 V pulse: divide it for a 3.3 V board"
+    }
+  ],
+  "supply": {
+    "min": 5,
+    "max": 5
+  },
+  "drives": 5,
+  "generic": false,
+  "datasheet": {
+    "title": "HC-SR04 ultrasonic ranging module (Elecfreaks)",
+    "url": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+    "cite": [
+      {
+        "what": "working voltage DC 5 V; echo is a TTL (5 V) pulse",
+        "where": "Electric parameter table"
+      },
+      {
+        "what": "10 µs trigger pulse; distance = echo time / 58 (cm); measure every 60 ms or more",
+        "where": "Timing diagram"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "pulse",
+    "engines": [],
+    "note": "no model yet"
+  }
+}

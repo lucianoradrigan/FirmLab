@@ -1,0 +1,88 @@
+import { useTranslation } from "react-i18next";
+import type { Board } from "@/domain/board";
+import { severityOf, type WiringWarning } from "@/domain/project-wiring";
+import { Icon } from "@/ui/Icon";
+import styles from "./Integration.module.css";
+
+/** The wiring checks, errors first, each one saying what to do about it. */
+export function ProjectChecks(props: {
+  readonly warnings: readonly WiringWarning[];
+  readonly partName: (id: string) => string;
+  /** The board a part is on, for its pin's label. */
+  readonly partBoard: (id: string) => string;
+  readonly boardOf: (id: string) => Board | undefined;
+}) {
+  const { t, i18n } = useTranslation("integration");
+  const num = new Intl.NumberFormat(i18n.language);
+  const v = (n: number) => num.format(n);
+  const { warnings, partName, partBoard, boardOf } = props;
+  const board = (id: string) => boardOf(id)?.display.short ?? id;
+  const pin = (boardId: string, p: string) => {
+    const label = boardOf(boardId)?.pinLabels[p];
+    return label && label !== p ? `${label} (${p})` : p;
+  };
+  const say = (w: WiringWarning): string => {
+    switch (w.kind) {
+      case "unknownModule":
+        return t("checks.unknownModule");
+      case "partOffBoard":
+        return t("checks.partOffBoard", { part: partName(w.part) });
+      case "unwired":
+        return t("checks.unwired", { part: partName(w.part), signal: w.signal });
+      case "notAPin":
+      case "avoidPin":
+        return t(`checks.${w.kind}`, { part: partName(w.part), pin: pin(partBoard(w.part), w.pin) });
+      case "wrongPin":
+      case "unsure":
+        return t(`checks.${w.kind}`, { part: partName(w.part), pin: pin(partBoard(w.part), w.pin), need: t(`needs.${w.need}`) });
+      case "pinTaken":
+        return t("checks.pinTaken", {
+          pin: pin(w.board, w.pin),
+          board: board(w.board),
+          users: w.users.map((u) => (u.startsWith("link:") ? `#${Number(u.slice(5)) + 1}` : partName(u))).join(", "),
+        });
+      case "badAddress":
+        return t("checks.badAddress", { part: partName(w.part), address: w.address.toString(16).toUpperCase() });
+      case "addressClash":
+        return t("checks.addressClash", { address: w.address.toString(16).toUpperCase(), board: board(w.board), users: w.parts.map(partName).join(", ") });
+      case "overVoltage":
+        return t("checks.overVoltage", { part: partName(w.part), volts: v(w.volts), logic: v(w.logic) });
+      case "supplyLow":
+        return t("checks.supplyLow", { part: partName(w.part), min: v(w.min), logic: v(w.logic) });
+      case "supplyHigh":
+        return t("checks.supplyHigh", { part: partName(w.part), max: v(w.max), logic: v(w.logic) });
+      case "levelShift":
+        return t("checks.levelShift", { n: w.link + 1, from: v(w.from), to: v(w.to) });
+      case "logicUnknown":
+        return t("checks.logicUnknown", { board: board(w.board) });
+      case "wireNotAPin":
+        return t("checks.wireNotAPin", { n: w.link + 1, pin: w.pin, board: board(w.board) });
+    }
+  };
+  return (
+    <section aria-labelledby="checks-title" className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h3 id="checks-title">{t("checks.title")}</h3>
+      </div>
+      {warnings.length ? (
+        <ul className={styles.checks} aria-live="polite">
+          {warnings.map((w, i) => {
+            const level = severityOf(w);
+            return (
+              <li key={`${w.kind}-${i}`} data-level={level}>
+                <span className={styles.level}>
+                  <Icon name={level === "check" ? "info" : "warning"} size={16} /> {t(`checks.severity.${level}`)}
+                </span>
+                <span>{say(w)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className={styles.ok}>
+          <Icon name="check" size={16} /> {t("checks.none")}
+        </p>
+      )}
+    </section>
+  );
+}

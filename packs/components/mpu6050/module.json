@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "mpu6050",
+  "name": "MPU-6050 accelerometer and gyroscope",
+  "kind": "sensor",
+  "description": "InvenSense 6-axis motion sensor on I²C.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      104,
+      105
+    ],
+    "default": 104,
+    "select": "AD0 low: 0x68; AD0 high: 0x69"
+  },
+  "supply": {
+    "min": 2.375,
+    "max": 3.46,
+    "note": "the chip; GY-521 breakouts add a 3.3 V regulator"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "MPU-6000/MPU-6050 product specification (InvenSense PS-MPU-6000A-00) and register map (RM-MPU-6000A-00)",
+    "url": "https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf",
+    "cite": [
+      {
+        "what": "supply 2.375–3.46 V",
+        "where": "product specification, 6.2 and the VDD row of the comparison table"
+      },
+      {
+        "what": "I²C address 0x68 (AD0 = 0) / 0x69 (AD0 = 1)",
+        "where": "product specification, 6.4 electrical specifications (I²C address)"
+      },
+      {
+        "what": "WHO_AM_I register 0x75 reads 0x68",
+        "where": "register map, 4.32 Register 117 – Who Am I"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [],
+    "note": "no model yet"
+  }
+}

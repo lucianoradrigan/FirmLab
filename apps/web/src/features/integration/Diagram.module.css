@@ -1,0 +1,72 @@
+/* The project diagram (ProjectDiagram): an SVG in a box that scrolls on its own on a phone. */
+.section {
+  display: grid;
+  gap: 14px;
+}
+.head {
+  display: grid;
+  gap: 4px;
+}
+.head h3 {
+  margin: 0;
+  font: 700 15px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.head p {
+  margin: 0;
+  color: var(--muted);
+}
+.scroll {
+  overflow-x: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.svg {
+  display: block;
+  max-inline-size: none;
+}
+.board {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.boardName {
+  font: 700 14px var(--font-display);
+  fill: var(--ink);
+}
+.boardMeta {
+  font: 500 11px var(--font-mono);
+  fill: var(--muted);
+}
+.part {
+  fill: var(--bg);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.partName {
+  font: 600 12px var(--font-mono);
+  fill: var(--ink);
+}
+.link {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.linkLabel {
+  font: 700 11px var(--font-mono);
+  fill: var(--accent-ink);
+}
+.wire {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.pinLabel {
+  font: 500 11px var(--font-mono);
+  fill: var(--muted);
+}

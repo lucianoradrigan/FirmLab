@@ -13,6 +13,7 @@
     "./constants": "./src/constants.ts",
     "./kit": "./src/kit.ts",
     "./mcu": "./src/mcu.ts",
+    "./module": "./src/module.ts",
     "./platform": "./src/platform.ts",
     "./theory": "./src/theory.ts"
   },

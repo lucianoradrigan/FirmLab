@@ -189,6 +189,7 @@
       ]
     }
   ],
+  "logicVolts": 3.3,
   "model3d": {
     "procedural": "nucleo-64"
   },

@@ -302,6 +302,7 @@
       ]
     }
   ],
+  "logicVolts": 3.3,
   "model3d": {
     "src": "models/board-cad.glb",
     "frame": "board",

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "led",
+  "name": "LED",
+  "kind": "actuator",
+  "description": "An LED with its series resistor (220–470 Ω) from a pin to GND.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "ANODE",
+      "needs": "gpio-out",
+      "note": "through the resistor; cathode to GND"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474"
+    ]
+  }
+}

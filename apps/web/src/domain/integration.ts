@@ -12,7 +12,22 @@ export type Bus = (typeof BUSES)[number];
 export const STATUSES = ["todo", "doing", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 
-const Link = z.object({ from: z.string(), to: z.string(), bus: z.enum(BUSES) });
+/** A wire of a link: a pin on the `from` board to a pin on the `to` board (Etapa 13.6). */
+const Wire = z.object({ from: z.string(), to: z.string() });
+const Link = z.object({ from: z.string(), to: z.string(), bus: z.enum(BUSES), wires: z.optional(z.array(Wire)) });
+/**
+ * A part of the catalogue (packs/components/<module>/module.json) on one of the project's boards:
+ * which board pin each of its signals goes to, and the I²C address it answers on.
+ */
+const Part = z.object({
+  id: z.string(),
+  module: z.string(),
+  board: z.string(),
+  pins: z.record(z.string(), z.string()),
+  address: z.optional(z.number()),
+});
+/** The program of one board, as the student writes it in the project. */
+const Code = z.record(z.string(), z.string());
 const Increment = z.object({
   id: z.string(),
   title: z.string(),
@@ -21,10 +36,13 @@ const Increment = z.object({
   /** The step of a guided lab this increment follows, if any. */
   step: z.optional(z.number()),
 });
+// Projects saved before Etapa 13.6 have no parts and no code: both are optional, so they still parse.
 const State = z.object({
   boards: z.array(z.string()),
   links: z.array(Link),
   increments: z.array(Increment),
+  parts: z.optional(z.array(Part)),
+  code: z.optional(Code),
 });
 const Snapshot = z.object({ id: z.string(), at: z.string(), label: z.string(), state: State });
 const Project = z.object({
@@ -39,10 +57,18 @@ const Project = z.object({
 });
 
 export type Link = z.infer<typeof Link>;
+export type Wire = z.infer<typeof Wire>;
+export type Part = z.infer<typeof Part>;
 export type Increment = z.infer<typeof Increment>;
 export type ProjectState = z.infer<typeof State>;
 export type Snapshot = z.infer<typeof Snapshot>;
 export type Project = z.infer<typeof Project>;
+
+/** One stored project, or null when it is not one. */
+export function parseProject(raw: unknown): Project | null {
+  const r = Project.safeParse(raw);
+  return r.success ? r.data : null;
+}
 
 /** What a stored list turns into: the projects that parse; anything else is dropped, never thrown. */
 export function parseProjects(raw: unknown): Project[] {
@@ -71,9 +97,7 @@ export function newProject(
     ...(guide ? { guide } : {}),
     created: at,
     updated: at,
-    boards: [...state.boards],
-    links: state.links.map((l) => ({ ...l })),
-    increments: state.increments.map((i) => ({ ...i })),
+    ...stateOf(state),
     snapshots: [],
   };
 }
@@ -81,8 +105,10 @@ export function newProject(
 /** The project's working state, copied (a snapshot must not change with the project). */
 export const stateOf = (p: ProjectState): ProjectState => ({
   boards: [...p.boards],
-  links: p.links.map((l) => ({ ...l })),
+  links: p.links.map((l) => ({ ...l, ...(l.wires ? { wires: l.wires.map((w) => ({ ...w })) } : {}) })),
   increments: p.increments.map((i) => ({ ...i })),
+  ...(p.parts ? { parts: p.parts.map((x) => ({ ...x, pins: { ...x.pins } })) } : {}),
+  ...(p.code ? { code: { ...p.code } } : {}),
 });
 
 /** Save the current state as a named increment, newest first. */
@@ -95,7 +121,8 @@ export function saveSnapshot(p: Project, label: string, now: Date = new Date()):
 export function restoreSnapshot(p: Project, snapshotId: string, now: Date = new Date()): Project {
   const snap = p.snapshots.find((s) => s.id === snapshotId);
   if (!snap) return p;
-  return { ...p, ...stateOf(snap.state), updated: now.toISOString() };
+  // A snapshot from before parts and code existed brings the project back to none of either.
+  return { ...p, parts: undefined, code: undefined, ...stateOf(snap.state), updated: now.toISOString() };
 }
 
 export function progressOf(p: ProjectState): { done: number; total: number } {

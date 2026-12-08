@@ -151,5 +151,162 @@
   "multi": {
     "title": "Varias placas",
     "intro": "Laboratorios guiados que unen un microcontrolador con una Raspberry Pi, paso a paso, con el código de cada placa. Al empezar uno se crea un proyecto que puedes cambiar en Proyectos."
+  },
+  "parts": {
+    "title": "Piezas",
+    "hint": "Sensores, entradas y actuadores, cada uno en una de las placas del proyecto.",
+    "add": "Agregar una pieza",
+    "part": "Pieza",
+    "board": "En la placa",
+    "pinFor": "Pin para {{signal}}",
+    "choose": "Elige un pin",
+    "address": "Dirección I²C",
+    "datasheet": "Hoja de datos",
+    "generic": "Pieza genérica: los valores habituales, sin una hoja de datos única.",
+    "supply": "Alimentación {{min}}–{{max}} V",
+    "noBoards": "Primero agrega una placa.",
+    "fit": {
+      "yes": "puede",
+      "no": "no puede",
+      "unknown": "no está en la lista del pack: revisa la hoja de datos"
+    }
+  },
+  "kinds": {
+    "input": "Entrada",
+    "sensor": "Sensor",
+    "actuator": "Actuador",
+    "display": "Pantalla"
+  },
+  "needs": {
+    "gpio-in": "entrada digital",
+    "gpio-out": "salida digital",
+    "adc": "entrada analógica (ADC)",
+    "pwm": "PWM",
+    "i2c-sda": "SDA de I²C",
+    "i2c-scl": "SCL de I²C",
+    "spi-mosi": "MOSI de SPI",
+    "spi-miso": "MISO de SPI",
+    "spi-sck": "SCK de SPI",
+    "spi-cs": "CS de SPI",
+    "uart-tx": "TX de UART",
+    "uart-rx": "RX de UART"
+  },
+  "wires": {
+    "title": "Cables",
+    "add": "Agregar un cable",
+    "from": "Pin en {{board}}",
+    "to": "Pin en {{board}}",
+    "none": "Sin cables todavía: agrega uno por señal (y una GND común)."
+  },
+  "checks": {
+    "title": "Comprobaciones",
+    "none": "No hay nada que corregir en el cableado.",
+    "severity": {
+      "error": "Corrige",
+      "warn": "Revisa",
+      "check": "Por verificar"
+    },
+    "unknownModule": "Una pieza no está en el catálogo de este FirmLab.",
+    "partOffBoard": "{{part}} está en una placa que no es del proyecto.",
+    "unwired": "{{part}}: {{signal}} no va a ningún pin.",
+    "notAPin": "{{part}}: {{pin}} no es un pin de E/S de su placa.",
+    "wrongPin": "{{part}}: {{pin}} no puede ser {{need}}. Elige un pin que pueda.",
+    "unsure": "{{part}}: el pack no indica {{need}} para {{pin}}. Revisa la hoja de datos de la placa.",
+    "avoidPin": "{{part}}: {{pin}} es un pin que conviene evitar (arranque, consola o reset). Puede funcionar, pero con sorpresas.",
+    "pinTaken": "{{pin}} de {{board}} está usado dos veces ({{users}}).",
+    "badAddress": "{{part}}: 0x{{address}} no es una de sus direcciones I²C.",
+    "addressClash": "Dos piezas responden en 0x{{address}} en {{board}} ({{users}}): cambia la dirección de una.",
+    "overVoltage": "{{part}} entrega {{volts}} V a un pin de {{logic}} V: agrega un divisor o un conversor de nivel.",
+    "supplyLow": "{{part}} necesita al menos {{min}} V y la lógica de la placa es de {{logic}} V: aliméntalo con 5 V y cuida sus salidas.",
+    "supplyHigh": "{{part}} admite como máximo {{max}} V y la lógica de la placa es de {{logic}} V: usa un módulo con regulador, o 3,3 V.",
+    "levelShift": "La conexión {{n}} une lógica de {{from}} V y de {{to}} V: agrega un conversor de nivel.",
+    "logicUnknown": "El nivel lógico de {{board}} no está en su pack: revísalo antes de cablear.",
+    "wireNotAPin": "Conexión {{n}}: {{pin}} no es un pin de {{board}}."
+  },
+  "diagram": {
+    "title": "Diagrama",
+    "hint": "Dibujado a partir de las placas, conexiones y piezas de arriba.",
+    "label": "Diagrama del proyecto: {{boards}}"
+  },
+  "code": {
+    "title": "Código por placa",
+    "hint": "El programa de cada placa, guardado con el proyecto.",
+    "board": "Placa",
+    "insert": "Insertar el mapa de pines",
+    "placeholder": "Escribe aquí el programa de esta placa, o empieza por el mapa de pines.",
+    "preview": "Mapa de pines según el cableado"
+  },
+  "sim": {
+    "title": "Simulación",
+    "hint": "Lo que corre hoy en este navegador. Cada placa corre sola: todavía ningún emulador conecta dos placas.",
+    "engine": "{{board}}: {{engine}}",
+    "none": "{{board}}: sin emulador; córrelo en la placa real.",
+    "part": "{{part}}: simulada",
+    "partNo": "{{part}}: no se simula en este motor",
+    "open": "Abrir sus laboratorios"
+  },
+  "file": {
+    "export": "Descargar (.firmlab.json)",
+    "import": "Abrir un archivo de proyecto",
+    "imported": "«{{name}}» ya está en tus proyectos.",
+    "errors": {
+      "notJson": "Ese archivo no es JSON.",
+      "notProject": "Ese archivo no es un proyecto de FirmLab.",
+      "newerVersion": "Ese proyecto viene de un FirmLab más nuevo."
+    }
+  },
+  "catalog": {
+    "bme280": {
+      "name": "BME280 presión, temperatura y humedad",
+      "description": "Sensor ambiental de Bosch por I²C (o SPI); los módulos suelen agregar regulador y conversores de nivel."
+    },
+    "bmi270": {
+      "name": "BMI270 acelerómetro y giroscopio",
+      "description": "IMU de 6 ejes de Bosch por I²C o SPI (el nodo sensor del manual de PCB)."
+    },
+    "button": {
+      "name": "Pulsador",
+      "description": "Un pulsador a GND, leído con el pull-up interno del pin (pulsado lee 0)."
+    },
+    "dht22": {
+      "name": "DHT22 (AM2302) temperatura y humedad",
+      "description": "Temperatura y humedad por su propio protocolo de un hilo (no es el 1-Wire de Dallas); una lectura cada 2 s como mucho."
+    },
+    "hc-sr04": {
+      "name": "HC-SR04 distancia por ultrasonido",
+      "description": "Distancia por el tiempo de un eco de ultrasonido: un pulso de disparo de 10 µs y luego un pulso de eco tan largo como el viaje de ida y vuelta."
+    },
+    "ldr": {
+      "name": "Fotorresistencia (LDR)",
+      "description": "Una LDR con una resistencia fija como divisor de tensión: más luz, menos resistencia y otra tensión en la entrada analógica."
+    },
+    "led": {
+      "name": "LED",
+      "description": "Un LED con su resistencia en serie (220–470 Ω) de un pin a GND."
+    },
+    "led-rgb": {
+      "name": "LED RGB (cátodo común)",
+      "description": "Tres LED en un encapsulado, cada uno con su resistencia; el PWM de cada uno fija el color."
+    },
+    "mpu6050": {
+      "name": "MPU-6050 acelerómetro y giroscopio",
+      "description": "Sensor de movimiento de 6 ejes de InvenSense por I²C."
+    },
+    "potentiometer": {
+      "name": "Potenciómetro",
+      "description": "Un potenciómetro de 10 kΩ entre la alimentación de la placa y GND; su cursor da una tensión a una entrada analógica."
+    },
+    "relay": {
+      "name": "Módulo de relé",
+      "description": "Un relé con su transistor y diodo en un módulo: un pin lógico conmuta un circuito de carga aparte."
+    },
+    "servo": {
+      "name": "Servo de modelismo (tipo SG90)",
+      "description": "Un servo de posición controlado por un pulso cada 20 ms; el ancho del pulso fija el ángulo."
+    },
+    "ssd1306": {
+      "name": "Pantalla OLED SSD1306 (I²C)",
+      "description": "Controlador de OLED monocromo de 128×64 por I²C; la mayoría de los módulos agregan un regulador para el panel."
+    }
   }
 }

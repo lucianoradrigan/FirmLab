@@ -6,6 +6,7 @@ import { ChipContentSchema } from "./chip.ts";
 import { ComponentPackSchema } from "./component.ts";
 import { validateKit } from "./kit.ts";
 import { type McuPack, McuPackSchema } from "./mcu.ts";
+import { ModulePackSchema } from "./module.ts";
 import { gitKitBoard } from "./platform.ts";
 
 const root = new URL("../../../packs/", import.meta.url);
@@ -103,11 +104,29 @@ describe("the packs in packs/", () => {
     expect(has("chip.json") || has("README.md")).toBe(true);
   });
 
-  it.each(dirs("components/"))("component %s is valid, with one row per package pin", (id) => {
+  const has = (rel: string) => existsSync(new URL(rel, root));
+  it.each(dirs("components/").filter((id) => has(`components/${id}/component.json`)))("component %s is valid, with one row per package pin", (id) => {
     const part = ComponentPackSchema.parse(read(`components/${id}/component.json`));
     expect(part.id).toBe(id);
     const numbers = part.pins.map((p) => p.number).sort((a, b) => a - b);
     expect(numbers).toEqual(Array.from({ length: part.package.pins }, (_, i) => i + 1));
+  });
+
+  // Etapa 13.6: every part folder is a KiCad part, a project part, or both.
+  it.each(dirs("components/"))("part %s has a component.json or a module.json", (id) => {
+    expect(has(`components/${id}/component.json`) || has(`components/${id}/module.json`)).toBe(true);
+  });
+
+  it.each(dirs("components/").filter((id) => has(`components/${id}/module.json`)))("project part %s is valid and cites its facts", (id) => {
+    const part = ModulePackSchema.parse(read(`components/${id}/module.json`));
+    expect(part.id).toBe(id);
+    // A specific part names its datasheet; a generic one (a button, an LED) says it is generic.
+    expect(part.generic || part.datasheet !== null).toBe(true);
+    if (part.i2c) {
+      expect(part.bus).toBe("i2c");
+      expect(part.i2c.addresses).toContain(part.i2c.default);
+    }
+    if (part.supply) expect(part.supply.min).toBeLessThanOrEqual(part.supply.max);
   });
 
   // A kit may list one MCU pin on two headers on purpose (the Uno's A4 and SDA are both PC4, its
@@ -134,6 +153,7 @@ describe("the schemas", () => {
       ["board", BoardPackSchema],
       ["chip", ChipContentSchema],
       ["component", ComponentPackSchema],
+      ["module", ModulePackSchema],
     ] as const) {
       const committed: unknown = JSON.parse(
         readFileSync(new URL(`../schema/${name}.schema.json`, import.meta.url), "utf8"),

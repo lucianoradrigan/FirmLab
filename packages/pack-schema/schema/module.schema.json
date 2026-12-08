@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "input",
+        "sensor",
+        "actuator",
+        "display"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bus": {
+      "type": "string",
+      "enum": [
+        "gpio",
+        "adc",
+        "pwm",
+        "i2c",
+        "spi",
+        "onewire",
+        "uart"
+      ]
+    },
+    "signals": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "type": "string",
+            "enum": [
+              "gpio-in",
+              "gpio-out",
+              "adc",
+              "pwm",
+              "i2c-sda",
+              "i2c-scl",
+              "spi-mosi",
+              "spi-miso",
+              "spi-sck",
+              "spi-cs",
+              "uart-tx",
+              "uart-rx"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "needs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "i2c": {
+      "type": "object",
+      "properties": {
+        "addresses": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 119
+          }
+        },
+        "default": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "select": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "addresses",
+        "default"
+      ],
+      "additionalProperties": false
+    },
+    "supply": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "drives": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "generic": {
+      "type": "boolean"
+    },
+    "datasheet": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "cite": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "where": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "what",
+                  "where"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "cite"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "simulation": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "enum": [
+            "analog",
+            "digital-in",
+            "digital-out",
+            "pulse",
+            "i2c-registers",
+            "none"
+          ]
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "avr8js",
+              "qemu-esp32s3",
+              "renode-stm32g474",
+              "python-mock"
+            ]
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "model",
+        "engines"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "description",
+    "bus",
+    "signals",
+    "generic",
+    "datasheet",
+    "simulation"
+  ],
+  "additionalProperties": false
+}

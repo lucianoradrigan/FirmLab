@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "servo",
+  "name": "Hobby servo (SG90 class)",
+  "kind": "actuator",
+  "description": "A position servo driven by a pulse every 20 ms; the pulse width sets the angle.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "SIGNAL",
+      "needs": "pwm"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "the pulse width on the pin"
+  }
+}

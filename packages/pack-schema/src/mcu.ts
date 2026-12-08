@@ -39,6 +39,12 @@ export const McuPackSchema = z.strictObject({
    * está en el datasheet (documents).
    */
   functionsComplete: z.boolean(),
+  /**
+   * Etapa 13.6: tipos de periférico que llegan a cualquier GPIO por una matriz de señales (el GPIO
+   * matrix del ESP32-S3), con la sección del manual que lo dice. Un proyecto acepta esas señales
+   * en cualquier pin de E/S; las demás tienen que estar en la lista de funciones del pin.
+   */
+  gpioMatrix: z.optional(z.strictObject({ kinds: z.array(z.enum(["i2c", "uart", "spi", "pwm"])), source: z.string() })),
   /** Instancias de periféricos, con su tipo: { "instance": "USART1", "kind": "uart" }. */
   peripherals: z.array(z.strictObject({ instance: z.string(), kind: z.string() })),
   /** Emulador que ejecuta su firmware real, si hay (paquete en packs/emulators). */

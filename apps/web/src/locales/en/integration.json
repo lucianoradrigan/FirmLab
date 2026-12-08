@@ -150,5 +150,162 @@
   "multi": {
     "title": "Several boards",
     "intro": "Guided labs that join a microcontroller with a Raspberry Pi, step by step, with the code for each board. Starting one makes a project you can change in Projects."
+  },
+  "parts": {
+    "title": "Parts",
+    "hint": "Sensors, inputs and actuators, each on one of the project's boards.",
+    "add": "Add a part",
+    "part": "Part",
+    "board": "On board",
+    "pinFor": "Pin for {{signal}}",
+    "choose": "Choose a pin",
+    "address": "I²C address",
+    "datasheet": "Datasheet",
+    "generic": "Generic part: the usual values, no single datasheet.",
+    "supply": "Supply {{min}}–{{max}} V",
+    "noBoards": "Add a board first.",
+    "fit": {
+      "yes": "can do it",
+      "no": "cannot do it",
+      "unknown": "not in the pack's list: check the datasheet"
+    }
+  },
+  "kinds": {
+    "input": "Input",
+    "sensor": "Sensor",
+    "actuator": "Actuator",
+    "display": "Display"
+  },
+  "needs": {
+    "gpio-in": "digital input",
+    "gpio-out": "digital output",
+    "adc": "analog input (ADC)",
+    "pwm": "PWM",
+    "i2c-sda": "I²C SDA",
+    "i2c-scl": "I²C SCL",
+    "spi-mosi": "SPI MOSI",
+    "spi-miso": "SPI MISO",
+    "spi-sck": "SPI SCK",
+    "spi-cs": "SPI CS",
+    "uart-tx": "UART TX",
+    "uart-rx": "UART RX"
+  },
+  "wires": {
+    "title": "Wires",
+    "add": "Add a wire",
+    "from": "Pin on {{board}}",
+    "to": "Pin on {{board}}",
+    "none": "No wires yet: add one per signal (and a common GND)."
+  },
+  "checks": {
+    "title": "Checks",
+    "none": "Nothing to fix in the wiring.",
+    "severity": {
+      "error": "Fix",
+      "warn": "Look",
+      "check": "To verify"
+    },
+    "unknownModule": "A part is not in this FirmLab's catalogue.",
+    "partOffBoard": "{{part}} is on a board that is not in the project.",
+    "unwired": "{{part}}: {{signal}} goes to no pin.",
+    "notAPin": "{{part}}: {{pin}} is not an I/O pin of its board.",
+    "wrongPin": "{{part}}: {{pin}} cannot be {{need}}. Pick a pin that can.",
+    "unsure": "{{part}}: the pack does not list {{need}} for {{pin}}. Check the board's datasheet.",
+    "avoidPin": "{{part}}: {{pin}} is a pin to avoid (boot, console or reset). It may work, but expect surprises.",
+    "pinTaken": "{{pin}} on {{board}} is used twice ({{users}}).",
+    "badAddress": "{{part}}: 0x{{address}} is not one of its I²C addresses.",
+    "addressClash": "Two parts answer on 0x{{address}} on {{board}} ({{users}}): change one's address strap.",
+    "overVoltage": "{{part}} drives {{volts}} V into a {{logic}} V pin: add a divider or a level shifter.",
+    "supplyLow": "{{part}} needs at least {{min}} V; the board's logic is {{logic}} V: power it from 5 V and mind its outputs.",
+    "supplyHigh": "{{part}} takes at most {{max}} V and the board's logic is {{logic}} V: use a module with a regulator, or 3.3 V.",
+    "levelShift": "Connection {{n}} joins {{from}} V and {{to}} V logic: add a level shifter.",
+    "logicUnknown": "The logic level of {{board}} is not in its pack: check it before wiring.",
+    "wireNotAPin": "Connection {{n}}: {{pin}} is not a pin of {{board}}."
+  },
+  "diagram": {
+    "title": "Diagram",
+    "hint": "Drawn from the boards, connections and parts above.",
+    "label": "Diagram of the project: {{boards}}"
+  },
+  "code": {
+    "title": "Code per board",
+    "hint": "Each board's program, saved with the project.",
+    "board": "Board",
+    "insert": "Insert the pin map",
+    "placeholder": "Write this board's program here, or start from the pin map.",
+    "preview": "Pin map from the wiring"
+  },
+  "sim": {
+    "title": "Simulation",
+    "hint": "What runs in this browser today. Each board runs on its own: no emulator connects two boards yet.",
+    "engine": "{{board}}: {{engine}}",
+    "none": "{{board}}: no emulator; run it on the real board.",
+    "part": "{{part}}: simulated",
+    "partNo": "{{part}}: not simulated on this engine",
+    "open": "Open its labs"
+  },
+  "file": {
+    "export": "Download (.firmlab.json)",
+    "import": "Open a project file",
+    "imported": "“{{name}}” is now in your projects.",
+    "errors": {
+      "notJson": "That file is not JSON.",
+      "notProject": "That file is not a FirmLab project.",
+      "newerVersion": "That project comes from a newer FirmLab."
+    }
+  },
+  "catalog": {
+    "bme280": {
+      "name": "BME280 pressure, temperature and humidity",
+      "description": "Bosch environmental sensor on I²C (or SPI); breakout boards often add a regulator and level shifters."
+    },
+    "bmi270": {
+      "name": "BMI270 accelerometer and gyroscope",
+      "description": "Bosch 6-axis IMU on I²C or SPI (the PCB handbook's sensor node)."
+    },
+    "button": {
+      "name": "Push button",
+      "description": "A momentary push button to GND, read with the pin's internal pull-up (pressed reads 0)."
+    },
+    "dht22": {
+      "name": "DHT22 (AM2302) temperature and humidity",
+      "description": "Temperature and humidity over its own single-wire protocol (not Dallas 1-Wire); a reading every 2 s at most."
+    },
+    "hc-sr04": {
+      "name": "HC-SR04 ultrasonic distance",
+      "description": "Distance by the time of an ultrasound echo: a 10 µs trigger pulse, then an echo pulse as long as the round trip."
+    },
+    "ldr": {
+      "name": "Light-dependent resistor (LDR)",
+      "description": "An LDR with a fixed resistor as a voltage divider: more light, lower resistance, a different voltage at the analog input."
+    },
+    "led": {
+      "name": "LED",
+      "description": "An LED with its series resistor (220–470 Ω) from a pin to GND."
+    },
+    "led-rgb": {
+      "name": "RGB LED (common cathode)",
+      "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour."
+    },
+    "mpu6050": {
+      "name": "MPU-6050 accelerometer and gyroscope",
+      "description": "InvenSense 6-axis motion sensor on I²C."
+    },
+    "potentiometer": {
+      "name": "Potentiometer",
+      "description": "A 10 kΩ potentiometer between the board's supply and GND; its wiper gives a voltage to an analog input."
+    },
+    "relay": {
+      "name": "Relay module",
+      "description": "A relay with its driver transistor and diode on a module: a logic pin switches a separate load circuit."
+    },
+    "servo": {
+      "name": "Hobby servo (SG90 class)",
+      "description": "A position servo driven by a pulse every 20 ms; the pulse width sets the angle."
+    },
+    "ssd1306": {
+      "name": "OLED display SSD1306 (I²C)",
+      "description": "128×64 monochrome OLED controller on I²C; most modules add a regulator for their panel."
+    }
   }
 }

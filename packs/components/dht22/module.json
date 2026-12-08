@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "dht22",
+  "name": "DHT22 (AM2302) temperature and humidity",
+  "kind": "sensor",
+  "description": "Temperature and humidity over its own single-wire protocol (not Dallas 1-Wire); a reading every 2 s at most.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "DATA",
+      "needs": "gpio-in",
+      "note": "bidirectional single-bus with a pull-up"
+    }
+  ],
+  "supply": {
+    "min": 3.3,
+    "max": 6
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "DHT22 (AM2302) digital temperature and humidity sensor (Aosong)",
+    "url": "https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf",
+    "cite": [
+      {
+        "what": "power supply 3.3–6 V DC; digital signal via single-bus",
+        "where": "3. Technical specification"
+      },
+      {
+        "what": "sensing period 2 s on average",
+        "where": "3. Technical specification"
+      },
+      {
+        "what": "single-bus protocol (not Dallas 1-Wire)",
+        "where": "7. Electrical characteristics and the communication description"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "its timing protocol has no model yet"
+  }
+}

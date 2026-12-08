@@ -393,6 +393,15 @@
     }
   ],
   "functionsComplete": false,
+  "gpioMatrix": {
+    "kinds": [
+      "i2c",
+      "uart",
+      "spi",
+      "pwm"
+    ],
+    "source": "ESP32-S3 Technical Reference Manual, 6.2 (GPIO matrix: any peripheral signal to any GPIO; LEDC for PWM)"
+  },
   "peripherals": [
     {
       "instance": "UART0",

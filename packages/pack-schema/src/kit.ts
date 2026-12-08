@@ -571,6 +571,13 @@ export function levelOf(kit: BoardKit, mcu: McuPack | undefined): { level: KitLe
 
 const SIDE = { left: "L", top: "L", right: "R", bottom: "R" } as const;
 
+/** The kit's logic level: the one voltage all its io pins share in pins.csv, if they agree. */
+function logicOf(pins: readonly KitPin[]): { logicVolts?: number } {
+  const volts = new Set(pins.filter((p) => p.type === "io" && p.voltage !== undefined).map((p) => p.voltage));
+  const [only] = volts;
+  return volts.size === 1 && only !== undefined ? { logicVolts: only } : {};
+}
+
 /**
  * The Board the platform draws for a valid kit. `url` turns a path inside the kit into the URL
  * its file is served at. A kit board has no lessons of its own (tracks: []) yet.
@@ -593,6 +600,10 @@ export function kitToBoard(
   }));
   const pinLabels: Record<string, string> = {};
   for (const p of pins) if (p.mcuPin && p.label !== p.mcuPin) pinLabels[p.mcuPin] = p.label;
+  // A pin on two headers (the Uno's PB5 is D13 and ICSP's SCK): code names it after the first one
+  // in pins.csv (D13 → Arduino pin 13).
+  const codeNames: Record<string, string> = {};
+  for (const p of pins) if (p.mcuPin && p.label !== p.mcuPin && !(p.mcuPin in codeNames)) codeNames[p.mcuPin] = p.label;
   const cautious = new Set(mcu.pins.filter((p) => p.caution).map((p) => p.name));
   const names = (types: readonly PinType[]) => [
     ...new Set(pins.filter((p) => types.includes(p.type)).map(nameOf)),
@@ -616,8 +627,10 @@ export function kitToBoard(
     mcu: kit.mcu,
     headers,
     pinLabels,
+    codeNames,
     pinClasses: { power: names(["power"]), gnd: names(["gnd"]), avoid },
     parts: [],
+    ...logicOf(pins),
     model3d: kit.model
       ? {
           src: url(kit.model.file.replace(/\.(step|stp|wrl)$/i, ".glb")),

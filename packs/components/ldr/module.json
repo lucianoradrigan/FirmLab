@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ldr",
+  "name": "Light-dependent resistor (LDR)",
+  "kind": "sensor",
+  "description": "An LDR with a fixed resistor as a voltage divider: more light, lower resistance, a different voltage at the analog input.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "DIVIDER",
+      "needs": "adc",
+      "note": "the joint of the LDR and a 10 kΩ resistor"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js",
+      "renode-stm32g474"
+    ],
+    "note": "a slider sets the voltage, today on A0 (Uno PC0, NUCLEO PA0)"
+  }
+}
