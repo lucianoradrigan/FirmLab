@@ -10,7 +10,7 @@
   min-width: 0;
 }
 @media (min-width: 900px) {
-  .hero[data-depth="full"] {
+  .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
   }

@@ -51,7 +51,11 @@ export function BlockPage() {
             <CoverageGlyph coverage={coverage.get(block.id) ?? "none"} />
           </div>
         </div>
-        {full ? <BlockHero block={block} /> : <p className={styles.muted}>{t("block.listedNote")}</p>}
+        {/* Etapa 14.4: every block has its bus scene; a listed one also says it is listed. */}
+        <div>
+          <BlockHero block={block} />
+          {full ? null : <p className={styles.muted}>{t("block.listedNote")}</p>}
+        </div>
       </header>
       <Reveal labelledBy="block-facts">
         <h2 id="block-facts" className={styles.h2}>

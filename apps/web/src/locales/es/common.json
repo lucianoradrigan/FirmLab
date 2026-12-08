@@ -488,5 +488,31 @@
     "ok": "Funciona:",
     "partial": "En parte:",
     "missing": "Todavía no:"
+  },
+  "charts": {
+    "showTable": "Ver como tabla",
+    "hideTable": "Ocultar la tabla",
+    "item": "Elemento",
+    "value": "Valor",
+    "valueIn": "Valor ({{unit}})",
+    "min": "Mín.",
+    "typical": "Típico",
+    "max": "Máx.",
+    "start": "Inicio",
+    "end": "Fin",
+    "size": "Tamaño",
+    "region": "Región",
+    "from": "Desde",
+    "to": "Hasta",
+    "via": "Vía",
+    "state": "Estado",
+    "count": "Cantidad",
+    "keeps": "Sigue encendido",
+    "gain": "×{{ratio}} menos",
+    "none": "Aún sin usar",
+    "highlight": "Destacado",
+    "warn": "Cuidado",
+    "yes": "Sí",
+    "outOf": "{{value}} de {{max}}"
   }
 }

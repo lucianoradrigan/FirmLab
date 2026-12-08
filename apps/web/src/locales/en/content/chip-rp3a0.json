@@ -10,8 +10,20 @@
         "title": "BCM2835 ARM Peripherals"
       },
       "X": {
-        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)"
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware"
+      },
+      "A": {
+        "title": "Raspberry Pi documentation: Processors"
+      },
+      "M": {
+        "title": "BCM2836 ARM-local peripherals (QA7)"
       }
+    },
+    "package": {
+      "text": "A system-in-package: the BCM2710A1 die (the silicon inside the BCM2837 of the Raspberry Pi 3) and 512 MB of DRAM in one package. Raspberry Pi's cross-section shows its layers: solder balls, the substrate, a bottom die, an interposer, a top die and the mould, with wire bonds. No package drawing with sizes is public: the scene draws those layers, not to scale."
+    },
+    "boot": {
+      "text": "No pin on the header chooses the boot. The boot ROM reads its one-time-programmable memory for the enabled boot modes and looks for bootcode.bin on each source, the SD card first. GPIO boot mode exists only on the Raspberry Pi 3A+, 3B, 3B+ and Compute Module 3: the documentation gives it no Zero 2 W pins."
     }
   },
   "headline": {
@@ -111,6 +123,63 @@
     "no-header": {
       "title": "The header comes unsoldered",
       "text": "The Zero 2 W has only the footprint of the 40-pin header: solder one before wiring."
+    }
+  },
+  "memory": {
+    "ram": {
+      "name": "GPU access: the RAM (512 MB LPDDR2 in the package)",
+      "note": "Linux loads your Python program and its data here. Raspberry Pi says the BCM2836 document applies to the RP3A0."
+    },
+    "periph": {
+      "name": "GPU peripheral access",
+      "note": "The BCM2835 manual's peripherals, GPIO included, which Linux's driver writes for you."
+    },
+    "local": {
+      "name": "ARM timer, IRQs, mailboxes"
+    },
+    "debug-rom": {
+      "name": "Debug ROM"
+    },
+    "dap": {
+      "name": "DAP"
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "osc": {
+        "name": "Oscillator (crystal)"
+      },
+      "plla": {
+        "name": "PLLA per"
+      },
+      "pllc": {
+        "name": "PLLC per"
+      },
+      "plld": {
+        "name": "PLLD per"
+      },
+      "hdmi": {
+        "name": "HDMI auxiliary"
+      },
+      "gpclk": {
+        "name": "General-purpose clocks GPCLK0-2 (SRC, DIVI, DIVF)"
+      },
+      "gpclk-pins": {
+        "name": "GPCLK pins (GPIO4, 5, 6, 20, 21)"
+      },
+      "core-timer": {
+        "name": "The cores' 64-bit timer (32-bit prescaler)"
+      }
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Zero 2 W running, bare board",
+      "keepsOn": [
+        "RP3A0",
+        "the whole board"
+      ],
+      "note": "Typical bare-board active current at 5 V: the whole board, not the RP3A0 alone. No public document gives the chip's own figures or any sleep mode."
     }
   }
 }

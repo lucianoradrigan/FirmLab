@@ -1,6 +1,12 @@
 {
   "about": {
-    "lead": "Cuatro núcleos Cortex-A53 y 512 MB de RAM en un solo encapsulado, corriendo Linux en una placa de 65 × 30 mm."
+    "lead": "Cuatro núcleos Cortex-A53 y 512 MB de RAM en un solo encapsulado, corriendo Linux en una placa de 65 × 30 mm.",
+    "package": {
+      "text": "Un sistema en encapsulado: el chip BCM2710A1 (el silicio dentro del BCM2837 de la Raspberry Pi 3) y 512 MB de DRAM en un solo encapsulado. La sección transversal de Raspberry Pi muestra sus capas: bolas de soldadura, el sustrato, un die inferior, un interposer, un die superior y el molde, con hilos de conexión. No hay dibujo público con medidas (sin documentación pública): la escena dibuja esas capas, sin escala."
+    },
+    "boot": {
+      "text": "Ningún pin del conector elige el arranque. La ROM de arranque lee su memoria programable una sola vez (OTP) para saber qué modos están activos y busca bootcode.bin en cada fuente, primero la tarjeta SD. El modo de arranque por GPIO solo existe en las Raspberry Pi 3A+, 3B, 3B+ y Compute Module 3: la documentación no le da pines en la Zero 2 W."
+    }
   },
   "headline": {
     "cpu-ghz": {
@@ -99,6 +105,63 @@
     "no-header": {
       "title": "El conector viene sin soldar",
       "text": "La Zero 2 W solo trae la huella del conector de 40 pines: suelda uno antes de cablear."
+    }
+  },
+  "memory": {
+    "ram": {
+      "name": "Acceso de la GPU: la RAM (512 MB LPDDR2 en el encapsulado)",
+      "note": "Linux carga aquí tu programa en Python y sus datos. Raspberry Pi indica que el documento del BCM2836 vale para el RP3A0."
+    },
+    "periph": {
+      "name": "Acceso a periféricos de la GPU",
+      "note": "Los periféricos del manual del BCM2835, GPIO incluido, que escribe por ti el driver de Linux."
+    },
+    "local": {
+      "name": "Timer ARM, IRQ, buzones"
+    },
+    "debug-rom": {
+      "name": "ROM de depuración"
+    },
+    "dap": {
+      "name": "DAP"
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Zero 2 W funcionando, placa sola",
+      "keepsOn": [
+        "RP3A0",
+        "toda la placa"
+      ],
+      "note": "Corriente activa típica de la placa sola a 5 V: toda la placa, no el RP3A0 solo. Ningún documento público da las cifras del propio chip ni modos de reposo."
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "osc": {
+        "name": "Oscilador (cristal)"
+      },
+      "plla": {
+        "name": "PLLA per"
+      },
+      "pllc": {
+        "name": "PLLC per"
+      },
+      "plld": {
+        "name": "PLLD per"
+      },
+      "hdmi": {
+        "name": "HDMI auxiliar"
+      },
+      "gpclk": {
+        "name": "Relojes de uso general GPCLK0-2 (SRC, DIVI, DIVF)"
+      },
+      "gpclk-pins": {
+        "name": "Pines GPCLK (GPIO4, 5, 6, 20, 21)"
+      },
+      "core-timer": {
+        "name": "El timer de 64 bits de los núcleos (preescalador de 32 bits)"
+      }
     }
   }
 }

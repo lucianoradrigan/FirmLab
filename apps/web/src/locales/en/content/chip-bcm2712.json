@@ -10,8 +10,17 @@
         "title": "RP1 peripherals"
       },
       "X": {
-        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)"
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware"
+      },
+      "A": {
+        "title": "Raspberry Pi documentation: Processors"
       }
+    },
+    "package": {
+      "text": "Broadcom publishes no package drawing for the BCM2712: no size, ball count or pitch. The scene draws a generic ball-grid package, not to scale."
+    },
+    "boot": {
+      "text": "No pin on the header chooses the boot. The boot ROM loads a second-stage boot loader from an SPI EEPROM on the board, and that loader tries the boot modes (SD card, USB, NVMe, network) in the order its BOOT_ORDER setting gives."
     }
   },
   "headline": {
@@ -117,6 +126,90 @@
     "hat-id": {
       "title": "GPIO0 and GPIO1 identify HATs",
       "text": "Pins 27 and 28 read the HAT's EEPROM at boot: keep them free."
+    }
+  },
+  "memory": {
+    "rp1-rom": {
+      "name": "RP1 Proc ROM",
+      "note": "RP1's map, as its own processors see it: Broadcom publishes no address map for the BCM2712."
+    },
+    "rp1-isram": {
+      "name": "RP1 Proc ISRAM"
+    },
+    "rp1-dsram": {
+      "name": "RP1 Proc DSRAM"
+    },
+    "rp1-shared": {
+      "name": "Shared SRAM (64 KB)"
+    },
+    "rp1-apb0": {
+      "name": "Peripherals APB0"
+    },
+    "rp1-apb1": {
+      "name": "Peripherals APB1"
+    },
+    "rp1-apb2": {
+      "name": "Peripherals APB2"
+    },
+    "rp1-apb3": {
+      "name": "Peripherals APB3 (io_bank0 at 0x400D0000)",
+      "note": "The header's GPIO registers (io_bank0) live here. Your Python program never writes them itself: Linux's GPIO driver does, reaching RP1 through PCIe."
+    },
+    "rp1-apb4": {
+      "name": "Peripherals APB4"
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "xosc": {
+        "name": "Crystal (XOSC)"
+      },
+      "pll-core": {
+        "name": "CORE PLL (VCO 2 GHz)"
+      },
+      "pll-audio": {
+        "name": "AUDIO PLL (VCO 1.536 GHz)"
+      },
+      "pll-video": {
+        "name": "VIDEO PLL"
+      },
+      "clk-sys": {
+        "name": "clk_sys: core, SPI and I²C"
+      },
+      "rgmii": {
+        "name": "RGMII (Ethernet)"
+      },
+      "audio": {
+        "name": "AUDIO_IN, AUDIO_OUT, I2S master clock"
+      },
+      "video": {
+        "name": "Video output (DAC / VEC)"
+      },
+      "clk-uart": {
+        "name": "clk_uart, the UARTs' baud clock"
+      },
+      "clk-pwm": {
+        "name": "clk_pwm, up to"
+      }
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Raspberry Pi 5 running, bare board",
+      "keepsOn": [
+        "BCM2712",
+        "RP1",
+        "the whole board"
+      ],
+      "note": "Typical bare-board active current at 5 V: the whole board, not the BCM2712 alone. No public document gives the SoC's own figures."
+    },
+    "halt": {
+      "name": "Halted (POWER_OFF_ON_HALT)",
+      "keepsOn": [
+        "PMIC in STANDBY",
+        "power button"
+      ],
+      "note": "After sudo halt the PMIC goes to STANDBY with every output off; the power button boots the board again."
     }
   }
 }

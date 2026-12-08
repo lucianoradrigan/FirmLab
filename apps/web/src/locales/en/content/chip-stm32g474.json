@@ -9,6 +9,12 @@
       "T": {
         "title": "RM0440: STM32G4 Series reference manual"
       }
+    },
+    "package": {
+      "text": "LQFP64: a 10 × 10 mm low-profile quad flat package, 1.4 mm thick, 16 leads a side at 0.5 mm pitch."
+    },
+    "boot": {
+      "text": "At startup the BOOT0 value (the PB8-BOOT0 pin, or the nBOOT0 option bit when nBOOT_SEL says so) and the nBOOT1 option bit pick one of three boots: the user flash, the system memory (ST's boot loader, over USART, I²C, SPI or USB DFU) or the embedded SRAM."
     }
   },
   "headline": {
@@ -268,7 +274,8 @@
       "name": "PB7"
     },
     "24": {
-      "name": "PB8"
+      "name": "PB8",
+      "strapping": "BOOT0: read at startup with the nBOOT1 option bit to boot from user flash, the system-memory boot loader or SRAM (unless nBOOT_SEL hands the choice to the nBOOT0 option bit)."
     },
     "25": {
       "name": "PB9"

@@ -13,12 +13,32 @@
         "url": "https://datasheets.raspberrypi.com/rp1/rp1-peripherals.pdf"
       },
       "X": {
-        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)",
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware",
         "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      },
+      "A": {
+        "title": "Raspberry Pi documentation: Processors",
+        "url": "https://www.raspberrypi.com/documentation/computers/processors.html"
       }
     },
     "descent": false,
-    "book": false
+    "book": false,
+    "package": {
+      "kind": "bga",
+      "part": "bcm2712",
+      "text": "Broadcom publishes no package drawing for the BCM2712: no size, ball count or pitch. The scene draws a generic ball-grid package, not to scale.",
+      "source": {
+        "doc": "A",
+        "section": "BCM2712"
+      }
+    },
+    "boot": {
+      "text": "No pin on the header chooses the boot. The boot ROM loads a second-stage boot loader from an SPI EEPROM on the board, and that loader tries the boot modes (SD card, USB, NVMe, network) in the order its BOOT_ORDER setting gives.",
+      "source": {
+        "doc": "X",
+        "section": "EEPROM boot flow"
+      }
+    }
   },
   "headline": [
     {
@@ -188,7 +208,11 @@
       "chapter": {
         "doc": "T",
         "section": "3.2"
-      }
+      },
+      "lines": [
+        "UART0_TX",
+        "UART0_RX"
+      ]
     },
     {
       "id": "i2c",
@@ -216,7 +240,11 @@
       "chapter": {
         "doc": "T",
         "section": "3.5"
-      }
+      },
+      "lines": [
+        "I2C1_SDA",
+        "I2C1_SCL"
+      ]
     },
     {
       "id": "spi",
@@ -244,7 +272,13 @@
       "chapter": {
         "doc": "T",
         "section": "3.6"
-      }
+      },
+      "lines": [
+        "SPI0_SCLK",
+        "SPI0_SIO[0]",
+        "SPI0_SIO[1]",
+        "SPI0_CSn[0]"
+      ]
     },
     {
       "id": "pwm",
@@ -270,13 +304,42 @@
       "chapter": {
         "doc": "T",
         "section": "3.4"
-      }
+      },
+      "lines": [
+        "PWM0[0]",
+        "PWM0[1]"
+      ]
     }
   ],
   "pins": [
     {
       "gpio": 0,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0_SIO[3]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_PCLK"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART1_TX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C0_SDA"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[0]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI2_CSn[0]"
+        }
+      ],
       "onHeader": true,
       "gotchas": [
         "hat-id"
@@ -284,7 +347,32 @@
     },
     {
       "gpio": 1,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0_SIO[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_DE"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART1_RX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C0_SCL"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[1]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI2_SIO[1]"
+        }
+      ],
       "onHeader": true,
       "gotchas": [
         "hat-id"
@@ -294,8 +382,32 @@
       "gpio": 2,
       "functions": [
         {
+          "kind": "spi",
+          "symbol": "SPI0_CSn[3]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_VSYNC"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART1_CTS"
+        },
+        {
           "kind": "i2c",
-          "symbol": "I2C1 SDA"
+          "symbol": "I2C1_SDA"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_IR_RX"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[2]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI2_SIO[0]"
         }
       ],
       "onHeader": true
@@ -304,25 +416,136 @@
       "gpio": 3,
       "functions": [
         {
+          "kind": "spi",
+          "symbol": "SPI0_CSn[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_HSYNC"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART1_RTS"
+        },
+        {
           "kind": "i2c",
-          "symbol": "I2C1 SCL"
+          "symbol": "I2C1_SCL"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_IR_TX"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[3]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI2_SCLK"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 4,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[0]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART2_TX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C2_SDA"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_RI"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[4]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI3_CSn[0]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 5,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[1]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART2_RX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C2_SCL"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_DTR"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[5]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI3_SIO[1]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 6,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[2]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART2_CTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C3_SDA"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_DCD"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[6]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI3_SIO[0]"
+        }
+      ],
       "onHeader": true
     },
     {
@@ -330,7 +553,31 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 CE1"
+          "symbol": "SPI0_CSn[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[3]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART2_RTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C3_SCL"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_DSR"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[7]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI3_SCLK"
         }
       ],
       "onHeader": true
@@ -340,7 +587,27 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 CE0"
+          "symbol": "SPI0_CSn[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[4]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART3_TX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C0_SDA"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[8]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI4_CSn[0]"
         }
       ],
       "onHeader": true
@@ -350,7 +617,27 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 MISO"
+          "symbol": "SPI0_SIO[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[5]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART3_RX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C0_SCL"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[9]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI4_SIO[0]"
         }
       ],
       "onHeader": true
@@ -360,7 +647,27 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 MOSI"
+          "symbol": "SPI0_SIO[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[6]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART3_CTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SDA"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[10]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI4_SIO[1]"
         }
       ],
       "onHeader": true
@@ -370,7 +677,27 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 SCLK"
+          "symbol": "SPI0_SCLK"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[7]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART3_RTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SCL"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[11]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI4_SCLK"
         }
       ],
       "onHeader": true
@@ -380,7 +707,31 @@
       "functions": [
         {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[8]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART4_TX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C2_SDA"
+        },
+        {
+          "kind": "audio",
+          "symbol": "AUDIO_OUT_L"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[12]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI5_CSn[0]"
         }
       ],
       "onHeader": true
@@ -390,7 +741,31 @@
       "functions": [
         {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[9]"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART4_RX"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C2_SCL"
+        },
+        {
+          "kind": "audio",
+          "symbol": "AUDIO_OUT_R"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[13]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI5_SIO[1]"
         }
       ],
       "onHeader": true
@@ -399,8 +774,32 @@
       "gpio": 14,
       "functions": [
         {
+          "kind": "pwm",
+          "symbol": "PWM0[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[10]"
+        },
+        {
           "kind": "uart",
-          "symbol": "UART TX"
+          "symbol": "UART4_CTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C3_SDA"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_TX"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[14]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI5_SIO[0]"
         }
       ],
       "onHeader": true
@@ -409,28 +808,118 @@
       "gpio": 15,
       "functions": [
         {
+          "kind": "pwm",
+          "symbol": "PWM0[3]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[11]"
+        },
+        {
           "kind": "uart",
-          "symbol": "UART RX"
+          "symbol": "UART4_RTS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C3_SCL"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_RX"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[15]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI5_SCLK"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 16,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CSn[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[12]"
+        },
+        {
+          "kind": "display",
+          "symbol": "MIPI0_DSI_TE"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_CTS"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[16]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 17,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CSn[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[13]"
+        },
+        {
+          "kind": "display",
+          "symbol": "MIPI1_DSI_TE"
+        },
+        {
+          "kind": "uart",
+          "symbol": "UART0_RTS"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[17]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 18,
       "functions": [
         {
+          "kind": "spi",
+          "symbol": "SPI1_CSn[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[14]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SCLK"
+        },
+        {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0[2]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SCLK"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[18]"
+        },
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[1]"
         }
       ],
       "onHeader": true
@@ -439,33 +928,148 @@
       "gpio": 19,
       "functions": [
         {
+          "kind": "spi",
+          "symbol": "SPI1_SIO[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[15]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_WS"
+        },
+        {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0[3]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_WS"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[19]"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 20,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_SIO[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[16]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDI[0]"
+        },
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[0]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDI[0]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[20]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 21,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_SCLK"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[17]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDO[0]"
+        },
+        {
+          "kind": "clock",
+          "symbol": "GPCLK[1]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDO[0]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[21]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 22,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SDIO0_CLK"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[18]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDI[1]"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "I2C3_SDA"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDI[1]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[22]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 23,
       "functions": [
         {
+          "kind": "sdio",
+          "symbol": "SDIO0_CMD"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[19]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDO[1]"
+        },
+        {
           "kind": "i2c",
-          "symbol": "digital I/O"
+          "symbol": "I2C3_SCL"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDO[1]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[23]"
         }
       ],
       "onHeader": true
@@ -474,25 +1078,132 @@
       "gpio": 24,
       "functions": [
         {
-          "kind": "i2c",
-          "symbol": "digital I/O"
+          "kind": "sdio",
+          "symbol": "SDIO0_DAT[0]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[20]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDI[2]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDI[2]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[24]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI2_CSn[1]"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 25,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SDIO0_DAT[1]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[21]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDO[2]"
+        },
+        {
+          "kind": "audio",
+          "symbol": "AUDIO_IN_CLK"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDO[2]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[25]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI3_CSn[1]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 26,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SDIO0_DAT[2]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[22]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDI[3]"
+        },
+        {
+          "kind": "audio",
+          "symbol": "AUDIO_IN_DAT0"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDI[3]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[26]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI5_CSn[1]"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 27,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SDIO0_DAT[3]"
+        },
+        {
+          "kind": "display",
+          "symbol": "DPI_D[23]"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S0_SDO[3]"
+        },
+        {
+          "kind": "audio",
+          "symbol": "AUDIO_IN_DAT1"
+        },
+        {
+          "kind": "i2s",
+          "symbol": "I2S1_SDO[3]"
+        },
+        {
+          "kind": "pio",
+          "symbol": "PIO[27]"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CSn[1]"
+        }
+      ],
       "onHeader": true
     }
   ],
@@ -532,10 +1243,299 @@
       ]
     }
   ],
-  "memory": [],
+  "memory": [
+    {
+      "id": "rp1-rom",
+      "name": "RP1 Proc ROM",
+      "kind": "rom",
+      "bus": "instruction",
+      "start": "0x00000000",
+      "end": "0x0000FFFF",
+      "note": "RP1's map, as its own processors see it: Broadcom publishes no address map for the BCM2712.",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-isram",
+      "name": "RP1 Proc ISRAM",
+      "kind": "sram",
+      "bus": "instruction",
+      "start": "0x10000000",
+      "end": "0x10001FFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-dsram",
+      "name": "RP1 Proc DSRAM",
+      "kind": "sram",
+      "bus": "data",
+      "start": "0x10002000",
+      "end": "0x10003FFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-shared",
+      "name": "Shared SRAM (64 KB)",
+      "kind": "sram",
+      "bus": "both",
+      "start": "0x20000000",
+      "end": "0x2003FFFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-apb0",
+      "name": "Peripherals APB0",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40000000",
+      "end": "0x4003FFFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-apb1",
+      "name": "Peripherals APB1",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40040000",
+      "end": "0x4007FFFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-apb2",
+      "name": "Peripherals APB2",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40080000",
+      "end": "0x400BFFFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    },
+    {
+      "id": "rp1-apb3",
+      "name": "Peripherals APB3 (io_bank0 at 0x400D0000)",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x400C0000",
+      "end": "0x400FFFFF",
+      "yours": true,
+      "note": "The header's GPIO registers (io_bank0) live here. Your Python program never writes them itself: Linux's GPIO driver does, reaching RP1 through PCIe.",
+      "source": {
+        "doc": "T",
+        "section": "2.3"
+      }
+    },
+    {
+      "id": "rp1-apb4",
+      "name": "Peripherals APB4",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40100000",
+      "end": "0x4013FFFF",
+      "source": {
+        "doc": "T",
+        "section": "2.2"
+      }
+    }
+  ],
   "clocks": {
-    "nodes": [],
-    "edges": []
+    "nodes": [
+      {
+        "id": "xosc",
+        "name": "Crystal (XOSC)",
+        "kind": "source",
+        "mhz": [
+          50
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5"
+        }
+      },
+      {
+        "id": "pll-core",
+        "name": "CORE PLL (VCO 2 GHz)",
+        "kind": "pll",
+        "mhz": [
+          2000
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.2"
+        }
+      },
+      {
+        "id": "pll-audio",
+        "name": "AUDIO PLL (VCO 1.536 GHz)",
+        "kind": "pll",
+        "mhz": [
+          1536
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.4"
+        }
+      },
+      {
+        "id": "pll-video",
+        "name": "VIDEO PLL",
+        "kind": "pll",
+        "source": {
+          "doc": "T",
+          "section": "2.5"
+        }
+      },
+      {
+        "id": "clk-sys",
+        "name": "clk_sys: core, SPI and I²C",
+        "kind": "consumer",
+        "mhz": [
+          200
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.2"
+        }
+      },
+      {
+        "id": "rgmii",
+        "name": "RGMII (Ethernet)",
+        "kind": "consumer",
+        "mhz": [
+          125
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.3"
+        }
+      },
+      {
+        "id": "audio",
+        "name": "AUDIO_IN, AUDIO_OUT, I2S master clock",
+        "kind": "consumer",
+        "mhz": [
+          76.8,
+          153.6,
+          12.288
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.4"
+        }
+      },
+      {
+        "id": "video",
+        "name": "Video output (DAC / VEC)",
+        "kind": "consumer",
+        "source": {
+          "doc": "T",
+          "section": "2.5"
+        }
+      },
+      {
+        "id": "clk-uart",
+        "name": "clk_uart, the UARTs' baud clock",
+        "kind": "consumer",
+        "mhz": [
+          48
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.5"
+        }
+      },
+      {
+        "id": "clk-pwm",
+        "name": "clk_pwm, up to",
+        "kind": "consumer",
+        "mhz": [
+          150
+        ],
+        "source": {
+          "doc": "T",
+          "section": "2.5.5"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "xosc",
+        "to": "pll-core"
+      },
+      {
+        "from": "xosc",
+        "to": "pll-audio"
+      },
+      {
+        "from": "xosc",
+        "to": "pll-video"
+      },
+      {
+        "from": "pll-core",
+        "to": "clk-sys"
+      },
+      {
+        "from": "pll-core",
+        "to": "rgmii"
+      },
+      {
+        "from": "pll-audio",
+        "to": "audio"
+      },
+      {
+        "from": "pll-video",
+        "to": "video"
+      }
+    ]
   },
-  "power": []
+  "power": [
+    {
+      "id": "active",
+      "name": "Raspberry Pi 5 running, bare board",
+      "currentMa": {
+        "typ": 800
+      },
+      "keepsOn": [
+        "BCM2712",
+        "RP1",
+        "the whole board"
+      ],
+      "note": "Typical bare-board active current at 5 V: the whole board, not the BCM2712 alone. No public document gives the SoC's own figures.",
+      "source": {
+        "doc": "X",
+        "section": "Power supply"
+      }
+    },
+    {
+      "id": "halt",
+      "name": "Halted (POWER_OFF_ON_HALT)",
+      "keepsOn": [
+        "PMIC in STANDBY",
+        "power button"
+      ],
+      "note": "After sudo halt the PMIC goes to STANDBY with every output off; the power button boots the board again.",
+      "source": {
+        "doc": "X",
+        "section": "POWER_OFF_ON_HALT"
+      }
+    }
+  ]
 }

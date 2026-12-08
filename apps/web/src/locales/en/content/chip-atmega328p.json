@@ -6,6 +6,12 @@
       "C": {
         "title": "ATmega48A/PA/88A/PA/168A/PA/328/P datasheet (DS40002061B)"
       }
+    },
+    "package": {
+      "text": "28-lead skinny plastic DIP (28P3, 300 mil): a 34.7 × 7.2 mm body, 3.4 mm thick, with legs every 2.54 mm. Nominal sizes from the package drawing."
+    },
+    "boot": {
+      "text": "No pin is read to choose the boot. The BOOTRST fuse decides: unprogrammed, the chip starts your program at address 0x0000; programmed, it starts the boot loader at the top of the flash. The chip cannot change its own fuses: only a programmer can."
     }
   },
   "headline": {

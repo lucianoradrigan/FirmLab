@@ -77,6 +77,8 @@ export interface ChipBlock {
   readonly spark?: { readonly value: number; readonly unit: string; readonly max: number };
   readonly facts: readonly ChipFact[];
   readonly registers?: readonly KeyRegister[];
+  /** Etapa 14.4: the signals the block's scene draws, by their datasheet names. */
+  readonly lines?: readonly string[];
   readonly usage: UsageRule;
   /** Chapter of the reference for "Read the full section". */
   readonly chapter: SourceRef;
@@ -177,10 +179,27 @@ export interface ChipAbout {
   readonly lead?: string;
   /** Citation letter → official document. Without it, citations point at Espressif's reference. */
   readonly docs?: Partial<Record<SourceRef["doc"], { readonly title: string; readonly url: string }>>;
-  /** The 3D descent from the DevKitC (ESP32-S3 only). */
+  /** The ESP32-S3's own 3D descent from the DevKitC (its module and can); other chips use `package`. */
   readonly descent: boolean;
   /** The reference as one book, and the reader the citations open (ESP32-S3 only). */
   readonly book: boolean;
+  /** Etapa 14.4: the package the descent opens; without `bodyMm` its drawing is not public. */
+  readonly package?: ChipPackage;
+  /** Etapa 14.4: how the chip picks what it boots, beside (or instead of) strapping pins. */
+  readonly boot?: { readonly text: Rich; readonly source: SourceRef };
+}
+
+/** A chip's package, as the descent draws it (Etapa 14.4). */
+export interface ChipPackage {
+  readonly kind: "dip" | "lqfp" | "bga" | "sip";
+  readonly pins?: number;
+  /** Length, width and height in mm, from the package drawing. */
+  readonly bodyMm?: readonly [number, number, number];
+  readonly pitchMm?: number;
+  /** The board pack's part (anchor or hotspot) where the chip sits. */
+  readonly part: string;
+  readonly text: Rich;
+  readonly source: SourceRef;
 }
 
 /** A pitfall that breaks boards or wastes a day. Always shown with the warning shape. */
@@ -225,7 +244,8 @@ export interface ClockEdge {
 export interface PowerMode {
   readonly id: string;
   readonly name: string;
-  readonly currentMa: { readonly min?: number; readonly typ: number; readonly max?: number };
+  /** Absent when no public document gives the figure (Etapa 14.4): the page says so. */
+  readonly currentMa?: { readonly min?: number; readonly typ: number; readonly max?: number };
   readonly keepsOn: readonly string[];
   readonly note?: Rich;
   readonly source: SourceRef;

@@ -13,12 +13,36 @@
         "url": "https://datasheets.raspberrypi.com/bcm2835/bcm2835-peripherals.pdf"
       },
       "X": {
-        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)",
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware",
         "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      },
+      "A": {
+        "title": "Raspberry Pi documentation: Processors",
+        "url": "https://www.raspberrypi.com/documentation/computers/processors.html"
+      },
+      "M": {
+        "title": "BCM2836 ARM-local peripherals (QA7)",
+        "url": "https://pip.raspberrypi.com/documents/RP-008250-DS"
       }
     },
     "descent": false,
-    "book": false
+    "book": false,
+    "package": {
+      "kind": "sip",
+      "part": "rp3a0",
+      "text": "A system-in-package: the BCM2710A1 die (the silicon inside the BCM2837 of the Raspberry Pi 3) and 512 MB of DRAM in one package. Raspberry Pi's cross-section shows its layers: solder balls, the substrate, a bottom die, an interposer, a top die and the mould, with wire bonds. No package drawing with sizes is public: the scene draws those layers, not to scale.",
+      "source": {
+        "doc": "A",
+        "section": "RP3A0"
+      }
+    },
+    "boot": {
+      "text": "No pin on the header chooses the boot. The boot ROM reads its one-time-programmable memory for the enabled boot modes and looks for bootcode.bin on each source, the SD card first. GPIO boot mode exists only on the Raspberry Pi 3A+, 3B, 3B+ and Compute Module 3: the documentation gives it no Zero 2 W pins.",
+      "source": {
+        "doc": "X",
+        "section": "Boot sequence"
+      }
+    }
   },
   "headline": [
     {
@@ -134,7 +158,13 @@
       "chapter": {
         "doc": "T",
         "section": "6"
-      }
+      },
+      "lines": [
+        "GPFSEL",
+        "GPSET",
+        "GPCLR",
+        "GPLEV"
+      ]
     },
     {
       "id": "uart",
@@ -160,7 +190,11 @@
       "chapter": {
         "doc": "T",
         "section": "13"
-      }
+      },
+      "lines": [
+        "TXD0",
+        "RXD0"
+      ]
     },
     {
       "id": "i2c",
@@ -188,7 +222,11 @@
       "chapter": {
         "doc": "T",
         "section": "3"
-      }
+      },
+      "lines": [
+        "SDA1",
+        "SCL1"
+      ]
     },
     {
       "id": "spi",
@@ -216,7 +254,13 @@
       "chapter": {
         "doc": "T",
         "section": "10"
-      }
+      },
+      "lines": [
+        "SPI0_SCLK",
+        "SPI0_MOSI",
+        "SPI0_MISO",
+        "SPI0_CE0_N"
+      ]
     },
     {
       "id": "pwm",
@@ -242,13 +286,22 @@
       "chapter": {
         "doc": "T",
         "section": "9"
-      }
+      },
+      "lines": [
+        "PWM0",
+        "PWM1"
+      ]
     }
   ],
   "pins": [
     {
       "gpio": 0,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "SDA0"
+        }
+      ],
       "onHeader": true,
       "gotchas": [
         "hat-id"
@@ -256,7 +309,12 @@
     },
     {
       "gpio": 1,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "SCL0"
+        }
+      ],
       "onHeader": true,
       "gotchas": [
         "hat-id"
@@ -267,7 +325,7 @@
       "functions": [
         {
           "kind": "i2c",
-          "symbol": "I2C1 SDA"
+          "symbol": "SDA1"
         }
       ],
       "onHeader": true
@@ -277,24 +335,51 @@
       "functions": [
         {
           "kind": "i2c",
-          "symbol": "I2C1 SCL"
+          "symbol": "SCL1"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 4,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK0"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TDI"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 5,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK1"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TDO"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 6,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "clock",
+          "symbol": "GPCLK2"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_RTCK"
+        }
+      ],
       "onHeader": true
     },
     {
@@ -302,7 +387,7 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 CE1"
+          "symbol": "SPI0_CE1_N"
         }
       ],
       "onHeader": true
@@ -312,7 +397,7 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 CE0"
+          "symbol": "SPI0_CE0_N"
         }
       ],
       "onHeader": true
@@ -322,7 +407,7 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 MISO"
+          "symbol": "SPI0_MISO"
         }
       ],
       "onHeader": true
@@ -332,7 +417,7 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 MOSI"
+          "symbol": "SPI0_MOSI"
         }
       ],
       "onHeader": true
@@ -342,7 +427,7 @@
       "functions": [
         {
           "kind": "spi",
-          "symbol": "SPI0 SCLK"
+          "symbol": "SPI0_SCLK"
         }
       ],
       "onHeader": true
@@ -352,7 +437,11 @@
       "functions": [
         {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TMS"
         }
       ],
       "onHeader": true
@@ -362,7 +451,11 @@
       "functions": [
         {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM1"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TCK"
         }
       ],
       "onHeader": true
@@ -372,7 +465,11 @@
       "functions": [
         {
           "kind": "uart",
-          "symbol": "UART TX"
+          "symbol": "TXD0"
+        },
+        {
+          "kind": "uart",
+          "symbol": "TXD1"
         }
       ],
       "onHeader": true
@@ -382,27 +479,69 @@
       "functions": [
         {
           "kind": "uart",
-          "symbol": "UART RX"
+          "symbol": "RXD0"
+        },
+        {
+          "kind": "uart",
+          "symbol": "RXD1"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 16,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "CTS0"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CE2_N"
+        },
+        {
+          "kind": "uart",
+          "symbol": "CTS1"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 17,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "RTS0"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CE1_N"
+        },
+        {
+          "kind": "uart",
+          "symbol": "RTS1"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 18,
       "functions": [
         {
+          "kind": "i2s",
+          "symbol": "PCM_CLK"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "BSCSL SDA / MOSI"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_CE0_N"
+        },
+        {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM0"
         }
       ],
       "onHeader": true
@@ -411,33 +550,92 @@
       "gpio": 19,
       "functions": [
         {
+          "kind": "i2s",
+          "symbol": "PCM_FS"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "BSCSL SCL / SCLK"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MISO"
+        },
+        {
           "kind": "pwm",
-          "symbol": "PWM"
+          "symbol": "PWM1"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 20,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "i2s",
+          "symbol": "PCM_DIN"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "BSCSL / MISO"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MOSI"
+        },
+        {
+          "kind": "clock",
+          "symbol": "GPCLK0"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 21,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "i2s",
+          "symbol": "PCM_DOUT"
+        },
+        {
+          "kind": "i2c",
+          "symbol": "BSCSL / CE_N"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_SCLK"
+        },
+        {
+          "kind": "clock",
+          "symbol": "GPCLK1"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 22,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SD1_CLK"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TRST"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 23,
       "functions": [
         {
-          "kind": "i2c",
-          "symbol": "digital I/O"
+          "kind": "sdio",
+          "symbol": "SD1_CMD"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_RTCK"
         }
       ],
       "onHeader": true
@@ -446,25 +644,56 @@
       "gpio": 24,
       "functions": [
         {
-          "kind": "i2c",
-          "symbol": "digital I/O"
+          "kind": "sdio",
+          "symbol": "SD1_DAT0"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TDO"
         }
       ],
       "onHeader": true
     },
     {
       "gpio": 25,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SD1_DAT1"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TCK"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 26,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SD1_DAT2"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TDI"
+        }
+      ],
       "onHeader": true
     },
     {
       "gpio": 27,
-      "functions": [],
+      "functions": [
+        {
+          "kind": "sdio",
+          "symbol": "SD1_DAT3"
+        },
+        {
+          "kind": "jtag",
+          "symbol": "ARM_TMS"
+        }
+      ],
       "onHeader": true
     }
   ],
@@ -513,10 +742,193 @@
       }
     }
   ],
-  "memory": [],
+  "memory": [
+    {
+      "id": "ram",
+      "name": "GPU access: the RAM (512 MB LPDDR2 in the package)",
+      "kind": "sram",
+      "bus": "both",
+      "start": "0x00000000",
+      "end": "0x3DFFFFFF",
+      "yours": true,
+      "note": "Linux loads your Python program and its data here. Raspberry Pi says the BCM2836 document applies to the RP3A0.",
+      "source": {
+        "doc": "M",
+        "section": "2"
+      }
+    },
+    {
+      "id": "periph",
+      "name": "GPU peripheral access",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x3E000000",
+      "end": "0x3FFFFFFF",
+      "note": "The BCM2835 manual's peripherals, GPIO included, which Linux's driver writes for you.",
+      "source": {
+        "doc": "M",
+        "section": "2"
+      }
+    },
+    {
+      "id": "local",
+      "name": "ARM timer, IRQs, mailboxes",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40000000",
+      "end": "0x4001FFFF",
+      "source": {
+        "doc": "M",
+        "section": "2"
+      }
+    },
+    {
+      "id": "debug-rom",
+      "name": "Debug ROM",
+      "kind": "rom",
+      "bus": "data",
+      "start": "0x40020000",
+      "end": "0x4002FFFF",
+      "source": {
+        "doc": "M",
+        "section": "2"
+      }
+    },
+    {
+      "id": "dap",
+      "name": "DAP",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x40030000",
+      "end": "0x4003FFFF",
+      "source": {
+        "doc": "M",
+        "section": "2"
+      }
+    }
+  ],
   "clocks": {
-    "nodes": [],
-    "edges": []
+    "nodes": [
+      {
+        "id": "osc",
+        "name": "Oscillator (crystal)",
+        "kind": "source",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "plla",
+        "name": "PLLA per",
+        "kind": "pll",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "pllc",
+        "name": "PLLC per",
+        "kind": "pll",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "plld",
+        "name": "PLLD per",
+        "kind": "pll",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "hdmi",
+        "name": "HDMI auxiliary",
+        "kind": "source",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "gpclk",
+        "name": "General-purpose clocks GPCLK0-2 (SRC, DIVI, DIVF)",
+        "kind": "divider",
+        "source": {
+          "doc": "T",
+          "section": "6.3"
+        }
+      },
+      {
+        "id": "gpclk-pins",
+        "name": "GPCLK pins (GPIO4, 5, 6, 20, 21)",
+        "kind": "consumer",
+        "source": {
+          "doc": "T",
+          "section": "6.2"
+        }
+      },
+      {
+        "id": "core-timer",
+        "name": "The cores' 64-bit timer (32-bit prescaler)",
+        "kind": "consumer",
+        "source": {
+          "doc": "M",
+          "section": "3.1.1"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "osc",
+        "to": "gpclk"
+      },
+      {
+        "from": "plla",
+        "to": "gpclk"
+      },
+      {
+        "from": "pllc",
+        "to": "gpclk"
+      },
+      {
+        "from": "plld",
+        "to": "gpclk"
+      },
+      {
+        "from": "hdmi",
+        "to": "gpclk"
+      },
+      {
+        "from": "gpclk",
+        "to": "gpclk-pins"
+      },
+      {
+        "from": "osc",
+        "to": "core-timer"
+      }
+    ]
   },
-  "power": []
+  "power": [
+    {
+      "id": "active",
+      "name": "Zero 2 W running, bare board",
+      "currentMa": {
+        "typ": 350
+      },
+      "keepsOn": [
+        "RP3A0",
+        "the whole board"
+      ],
+      "note": "Typical bare-board active current at 5 V: the whole board, not the RP3A0 alone. No public document gives the chip's own figures or any sleep mode.",
+      "source": {
+        "doc": "X",
+        "section": "Power supply"
+      }
+    }
+  ]
 }

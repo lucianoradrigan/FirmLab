@@ -1,8 +1,8 @@
+import type { ChipPackage } from "@/domain/chip";
 import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useReducedMotion } from "@/lib/media";
 import { useScrollProgress } from "@/lib/use-scroll-progress";
-import { DESCENT_LAYERS } from "./descent-scene";
 import { DescentStage } from "./DescentStage";
 import { FlatFloorplan } from "./FlatFloorplan";
 import { type DieBlock, floorplan } from "./floorplan";
@@ -11,8 +11,10 @@ import styles from "./scenes.module.css";
 
 export interface ChipDescentProps {
   blocks: readonly DieBlock[];
-  /** One caption per layer (board, module, can, package, die), for the stepper and screen readers. */
+  /** One caption per layer, for the stepper and screen readers: their count is the layer count. */
   layerCaptions: readonly string[];
+  /** Etapa 14.4: the package to open (any chip but the ESP32-S3); none: the ESP32-S3's descent. */
+  pkg?: ChipPackage;
   onBlockPick?: (id: string) => void;
   /** Called when the layer changes. */
   onLayerChange?: (layer: number) => void;
@@ -22,23 +24,25 @@ export interface ChipDescentProps {
 
 /**
  * From the board down to the die. Scrolling through the tall section scrubs the camera through
- * five layers; with reduced motion it is one screen with a layer stepper instead. Falls back to
+ * its layers; with reduced motion it is one screen with a layer stepper instead. Falls back to
  * the flat floor plan when 3D can't run or is too slow on a phone.
  */
 export function ChipDescent({
   blocks,
   layerCaptions,
+  pkg,
   onBlockPick,
   onLayerChange,
   children,
 }: ChipDescentProps) {
+  const layers = layerCaptions.length;
   const { t } = useTranslation("chip");
   const section = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [flat, setFlat] = useState(false);
   const [step, setStep] = useState(0);
   const scrubbing = !reduced && !flat;
-  const { progress, layer: scrolled } = useScrollProgress(section, DESCENT_LAYERS, scrubbing);
+  const { progress, layer: scrolled } = useScrollProgress(section, layers, scrubbing);
   const layer = scrubbing ? scrolled : step;
   const plan = floorplan(blocks);
 
@@ -50,7 +54,7 @@ export function ChipDescent({
       ref={section}
       className={styles.descent}
       data-mode={scrubbing ? "scroll" : "step"}
-      style={{ "--layers": DESCENT_LAYERS } as CSSProperties}
+      style={{ "--layers": layers } as CSSProperties}
     >
       <div className={styles.pinned}>
         {flat ? (
@@ -58,6 +62,8 @@ export function ChipDescent({
         ) : (
           <DescentStage
             plan={plan}
+            layers={layers}
+            pkg={pkg}
             progress={progress}
             step={scrubbing ? null : step}
             onBlockPick={onBlockPick}
@@ -72,7 +78,7 @@ export function ChipDescent({
           <p className="visually-hidden" aria-live="polite">
             {t("scenes.descent.layer", {
               n: layer + 1,
-              count: DESCENT_LAYERS,
+              count: layers,
               caption: layerCaptions[layer] ?? "",
             })}
           </p>

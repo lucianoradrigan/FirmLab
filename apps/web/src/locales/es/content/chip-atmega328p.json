@@ -1,6 +1,12 @@
 {
   "about": {
-    "lead": "El microcontrolador de 8 bits del Arduino Uno: 32 KB de flash, 2 KB de RAM y pines de 5 V que puedes manejar directamente."
+    "lead": "El microcontrolador de 8 bits del Arduino Uno: 32 KB de flash, 2 KB de RAM y pines de 5 V que puedes manejar directamente.",
+    "package": {
+      "text": "DIP de plástico estrecho de 28 patas (28P3, 300 mil): cuerpo de 34,7 × 7,2 mm y 3,4 mm de alto, con patas cada 2,54 mm. Medidas nominales del dibujo del encapsulado."
+    },
+    "boot": {
+      "text": "Ningún pin se lee para elegir el arranque. Lo decide el fusible BOOTRST: sin programar, el chip arranca tu programa en la dirección 0x0000; programado, arranca el cargador de arranque al final de la flash. El chip no puede cambiar sus propios fusibles: solo un programador puede."
+    }
   },
   "headline": {
     "cpu-mhz": {

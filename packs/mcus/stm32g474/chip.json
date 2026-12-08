@@ -14,7 +14,30 @@
       }
     },
     "descent": false,
-    "book": false
+    "book": false,
+    "package": {
+      "kind": "lqfp",
+      "pins": 64,
+      "bodyMm": [
+        10,
+        10,
+        1.4
+      ],
+      "pitchMm": 0.5,
+      "part": "mcu",
+      "text": "LQFP64: a 10 × 10 mm low-profile quad flat package, 1.4 mm thick, 16 leads a side at 0.5 mm pitch.",
+      "source": {
+        "doc": "C",
+        "section": "6.4"
+      }
+    },
+    "boot": {
+      "text": "At startup the BOOT0 value (the PB8-BOOT0 pin, or the nBOOT0 option bit when nBOOT_SEL says so) and the nBOOT1 option bit pick one of three boots: the user flash, the system memory (ST's boot loader, over USART, I²C, SPI or USB DFU) or the embedded SRAM.",
+      "source": {
+        "doc": "C",
+        "section": "3.7"
+      }
+    }
   },
   "headline": [
     {
@@ -178,7 +201,12 @@
       "chapter": {
         "doc": "C",
         "section": "3.14"
-      }
+      },
+      "lines": [
+        "MODER",
+        "ODR",
+        "IDR"
+      ]
     },
     {
       "id": "dma",
@@ -312,7 +340,13 @@
       "chapter": {
         "doc": "C",
         "section": "3.29"
-      }
+      },
+      "lines": [
+        "USART1_TX",
+        "USART1_RX",
+        "LPUART1_TX",
+        "LPUART1_RX"
+      ]
     },
     {
       "id": "i2c",
@@ -340,7 +374,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.28"
-      }
+      },
+      "lines": [
+        "I2C1_SCL",
+        "I2C1_SDA"
+      ]
     },
     {
       "id": "spi",
@@ -366,7 +404,12 @@
       "chapter": {
         "doc": "C",
         "section": "3.31"
-      }
+      },
+      "lines": [
+        "SPI1_SCK",
+        "SPI1_MOSI",
+        "SPI1_MISO"
+      ]
     },
     {
       "id": "fdcan",
@@ -392,7 +435,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.33"
-      }
+      },
+      "lines": [
+        "FDCAN1_TX",
+        "FDCAN1_RX"
+      ]
     },
     {
       "id": "usb",
@@ -418,7 +465,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.34"
-      }
+      },
+      "lines": [
+        "USB_DM",
+        "USB_DP"
+      ]
     },
     {
       "id": "timers",
@@ -455,7 +506,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.24"
-      }
+      },
+      "lines": [
+        "TIM2_CH1",
+        "TIM3_CH1"
+      ]
     },
     {
       "id": "wdt",
@@ -510,7 +565,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.18"
-      }
+      },
+      "lines": [
+        "ADC1_IN1",
+        "ADC1_IN2"
+      ]
     },
     {
       "id": "dac",
@@ -538,7 +597,11 @@
       "chapter": {
         "doc": "C",
         "section": "3.19"
-      }
+      },
+      "lines": [
+        "DAC1_OUT1",
+        "DAC1_OUT2"
+      ]
     }
   ],
   "pins": [
@@ -819,7 +882,8 @@
       "onHeader": true,
       "gotchas": [
         "boot0-pin"
-      ]
+      ],
+      "strapping": "BOOT0: read at startup with the nBOOT1 option bit to boot from user flash, the system-memory boot loader or SRAM (unless nBOOT_SEL hands the choice to the nBOOT0 option bit)."
     },
     {
       "gpio": 25,

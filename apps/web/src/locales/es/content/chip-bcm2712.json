@@ -1,6 +1,12 @@
 {
   "about": {
-    "lead": "Un ordenador con Linux en dos chips: el BCM2712 piensa y el RP1 habla con el conector de 40 pines."
+    "lead": "Un ordenador con Linux en dos chips: el BCM2712 piensa y el RP1 habla con el conector de 40 pines.",
+    "package": {
+      "text": "Broadcom no publica el dibujo del encapsulado del BCM2712: ni medidas, ni número de bolas, ni paso (sin documentación pública). La escena dibuja un encapsulado de bolas genérico, sin escala."
+    },
+    "boot": {
+      "text": "Ningún pin del conector elige el arranque. La ROM de arranque carga un cargador de segunda etapa desde una EEPROM SPI de la placa, y ese cargador prueba los modos de arranque (tarjeta SD, USB, NVMe, red) en el orden que da su ajuste BOOT_ORDER."
+    }
   },
   "headline": {
     "cpu-ghz": {
@@ -105,6 +111,90 @@
     "hat-id": {
       "title": "GPIO0 y GPIO1 identifican los HAT",
       "text": "Los pines 27 y 28 leen la EEPROM del HAT al arrancar: déjalos libres."
+    }
+  },
+  "memory": {
+    "rp1-rom": {
+      "name": "ROM de los procesadores del RP1",
+      "note": "El mapa del RP1, como lo ven sus propios procesadores: Broadcom no publica el mapa de direcciones del BCM2712 (sin documentación pública)."
+    },
+    "rp1-isram": {
+      "name": "ISRAM de los procesadores del RP1"
+    },
+    "rp1-dsram": {
+      "name": "DSRAM de los procesadores del RP1"
+    },
+    "rp1-shared": {
+      "name": "SRAM compartida (64 KB)"
+    },
+    "rp1-apb0": {
+      "name": "Periféricos APB0"
+    },
+    "rp1-apb1": {
+      "name": "Periféricos APB1"
+    },
+    "rp1-apb2": {
+      "name": "Periféricos APB2"
+    },
+    "rp1-apb3": {
+      "name": "Periféricos APB3 (io_bank0 en 0x400D0000)",
+      "note": "Aquí viven los registros GPIO del conector (io_bank0). Tu programa en Python nunca los escribe él mismo: lo hace el driver GPIO de Linux, que llega al RP1 por PCIe."
+    },
+    "rp1-apb4": {
+      "name": "Periféricos APB4"
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Raspberry Pi 5 funcionando, placa sola",
+      "keepsOn": [
+        "BCM2712",
+        "RP1",
+        "toda la placa"
+      ],
+      "note": "Corriente activa típica de la placa sola a 5 V: toda la placa, no el BCM2712 solo. Ningún documento público da las cifras del propio SoC."
+    },
+    "halt": {
+      "name": "Apagada con halt (POWER_OFF_ON_HALT)",
+      "keepsOn": [
+        "PMIC en STANDBY",
+        "botón de encendido"
+      ],
+      "note": "Tras sudo halt el PMIC pasa a STANDBY con todas sus salidas apagadas; el botón de encendido vuelve a arrancar la placa."
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "xosc": {
+        "name": "Cristal (XOSC)"
+      },
+      "pll-core": {
+        "name": "PLL CORE (VCO de 2 GHz)"
+      },
+      "pll-audio": {
+        "name": "PLL AUDIO (VCO de 1,536 GHz)"
+      },
+      "pll-video": {
+        "name": "PLL VIDEO"
+      },
+      "clk-sys": {
+        "name": "clk_sys: núcleo, SPI e I²C"
+      },
+      "rgmii": {
+        "name": "RGMII (Ethernet)"
+      },
+      "audio": {
+        "name": "AUDIO_IN, AUDIO_OUT, reloj maestro I2S"
+      },
+      "video": {
+        "name": "Salida de vídeo (DAC / VEC)"
+      },
+      "clk-uart": {
+        "name": "clk_uart, el reloj de baudios de las UART"
+      },
+      "clk-pwm": {
+        "name": "clk_pwm, hasta"
+      }
     }
   }
 }

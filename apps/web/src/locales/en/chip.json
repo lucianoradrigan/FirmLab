@@ -13,7 +13,8 @@
       "stepper": "Layers",
       "prev": "Previous layer",
       "next": "Next layer",
-      "layer": "Layer {{n}} of {{count}}: {{caption}}"
+      "layer": "Layer {{n}} of {{count}}: {{caption}}",
+      "model_package": "The {{board}}, from the board down to the die"
     },
     "die": {
       "model": "The {{chip}} die: block tiles grouped by family, raised by how far the labs used them",
@@ -117,7 +118,25 @@
     "families": "Families",
     "familyCount_one": "{{count}} block",
     "familyCount_other": "{{count}} blocks",
-    "gotchas": "Five things that bite"
+    "gotchas": "Five things that bite",
+    "packageLayers": {
+      "board": {
+        "title": "Board",
+        "text": "The {{board}}, as its board page draws it. The {{chip}} is the chip the camera is heading for."
+      },
+      "package": {
+        "title": "Package"
+      },
+      "open": {
+        "title": "Opened",
+        "text": "Lift the top of the package off and the silicon shows: the die, wired to the leads or balls underneath."
+      },
+      "die": {
+        "title": "Die",
+        "text_one": "The {{chip}}'s silicon, drawn as {{count}} block by family: a map of what is inside, not its real floor plan. The ones your labs have used stand taller.",
+        "text_other": "The {{chip}}'s silicon, drawn as {{count}} blocks by family: a map of what is inside, not its real floor plan. The ones your labs have used stand taller."
+      }
+    }
   },
   "atlas": {
     "kicker": "Every block on the die",
@@ -159,7 +178,12 @@
       "i2c": "I²C",
       "pwm": "PWM",
       "timer": "Timer",
-      "interrupt": "Interrupt"
+      "interrupt": "Interrupt",
+      "i2s": "I²S / PCM",
+      "sdio": "SDIO",
+      "display": "Display",
+      "audio": "Audio",
+      "pio": "PIO"
     },
     "pick": "Pick a pin",
     "pickHint": "Pick a pin to see its functions, its strapping role and the hazards that apply to it.",
@@ -174,7 +198,9 @@
     "gotchasLead": "A few pins have a job before your code runs, or belong to something else. The rest of the rules hold for every pin.",
     "gotchasPins": "Specific pins",
     "gotchasChip": "Whole chip",
-    "lead_generic": "{{count}} pins, each with several jobs."
+    "lead_generic": "{{count}} pins, each with several jobs.",
+    "strappingTitle_none": "How it boots",
+    "strappingLead_none": "The documents give this chip no strapping pins: this is what decides what runs when it leaves reset."
   },
   "block": {
     "back": "All blocks",
@@ -282,7 +308,8 @@
       "lead": "Each step down the ladder switches more of the chip off, and the current drops by orders of magnitude.",
       "caption": "Typical current in each power mode, on a log scale, and what stays on",
       "gain": "{{last}} draws {{gain}} times less than {{first}}.",
-      "lead_generic": "Each step down the ladder switches more of the chip off, and the current drops with it."
+      "lead_generic": "Each step down the ladder switches more of the chip off, and the current drops with it.",
+      "unpublished": "No public document gives this mode's current."
     },
     "none": "The {{chip}} content lists no address map, clocks or power modes: on a board that runs Linux, the operating system manages them."
   },

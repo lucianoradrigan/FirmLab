@@ -24,6 +24,8 @@ export function PinsPage() {
   const { pin, kind } = parsePinParams(params, chip.pins.map((p) => p.gpio));
   const picked = chip.pins.find((p) => p.gpio === pin);
   const groups = splitGotchas(chip.gotchas);
+  // Etapa 14.4: a chip with no strapping pins says how it boots instead.
+  const straps = chip.pins.some((p) => p.strapping) ? undefined : "none";
 
   const change = (next: Parameters<typeof withPinParams>[1]) =>
     setParams((p) => withPinParams(p, next), { replace: true, preventScrollReset: true });
@@ -63,10 +65,10 @@ export function PinsPage() {
       </section>
       <Reveal labelledBy="pins-straps">
         <h2 id="pins-straps" className={styles.h2}>
-          {t("pins.strappingTitle")}
+          {t("pins.strappingTitle", { context: straps })}
         </h2>
-        <p className={styles.lead}>{t("pins.strappingLead")}</p>
-        <StrappingPanel pins={chip.pins} />
+        <p className={styles.lead}>{t("pins.strappingLead", { context: straps })}</p>
+        <StrappingPanel pins={chip.pins} boot={chip.about.boot} />
       </Reveal>
       <Reveal labelledBy="pins-gotchas">
         <h2 id="pins-gotchas" className={styles.h2}>

@@ -104,3 +104,21 @@
   border-radius: var(--radius-m);
   background: var(--surface);
 }
+/* Etapa 14.4: how the chip picks what it boots, under (or instead of) the strapping pins. */
+.boot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: baseline;
+  margin-block-start: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.boot p {
+  margin: 0;
+}
+.boot > :last-child {
+  grid-column: 2;
+}

@@ -50,6 +50,119 @@
         },
         "book": {
           "type": "boolean"
+        },
+        "package": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "dip",
+                "lqfp",
+                "bga",
+                "sip"
+              ]
+            },
+            "pins": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bodyMm": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "pitchMm": {
+              "type": "number"
+            },
+            "part": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "doc": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "M",
+                    "C",
+                    "T",
+                    "X"
+                  ]
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "doc",
+                "section"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "part",
+            "text",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "boot": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "doc": {
+                  "type": "string",
+                  "enum": [
+                    "A",
+                    "M",
+                    "C",
+                    "T",
+                    "X"
+                  ]
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "doc",
+                "section"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "text",
+            "source"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -345,6 +458,14 @@
               "additionalProperties": false
             }
           },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "usage": {
             "type": "object",
             "properties": {
@@ -477,7 +598,12 @@
                     "i2c",
                     "pwm",
                     "timer",
-                    "interrupt"
+                    "interrupt",
+                    "i2s",
+                    "sdio",
+                    "display",
+                    "audio",
+                    "pio"
                   ]
                 },
                 "symbol": {
@@ -815,7 +941,6 @@
         "required": [
           "id",
           "name",
-          "currentMa",
           "keepsOn",
           "source"
         ],

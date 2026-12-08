@@ -25,6 +25,12 @@ export const PIN_FUNCTION_KINDS = [
   "pwm",
   "timer",
   "interrupt",
+  // Etapa 14.4: las funciones de los conectores de las Raspberry Pi (RP1 y BCM2835).
+  "i2s",
+  "sdio",
+  "display",
+  "audio",
+  "pio",
 ] as const;
 
 // Pistas del curso. Las reglas de uso las nombran y cada placa dice cuáles muestra; se revisará

@@ -48,6 +48,8 @@ export const ChipBlockSchema = z.strictObject({
   spark: z.optional(z.strictObject({ value: z.number(), unit: z.string(), max: z.number() })),
   facts: z.array(ChipFactSchema),
   registers: z.optional(z.array(KeyRegisterSchema)),
+  /** Etapa 14.4: las señales de la escena del bloque, con los nombres del datasheet (los de sus pines). */
+  lines: z.optional(z.array(z.string()).check(z.minLength(1), z.maxLength(6))),
   usage: UsageRuleSchema,
   chapter: SourceRefSchema,
 });
@@ -101,11 +103,12 @@ export const ClockEdgeSchema = z.strictObject({
 export const PowerModeSchema = z.strictObject({
   id: Id,
   name: z.string(),
-  currentMa: z.strictObject({
+  /** Etapa 14.4: ausente cuando ningún documento público da la cifra. */
+  currentMa: z.optional(z.strictObject({
     min: z.optional(z.number()),
     typ: z.number(),
     max: z.optional(z.number()),
-  }),
+  })),
   keepsOn: z.array(z.string()),
   note: z.optional(Rich),
   source: SourceRefSchema,
@@ -117,6 +120,24 @@ export const PowerModeSchema = z.strictObject({
  * lector de la referencia de Espressif (el ESP32-S3). `descent` y `book`: las páginas que solo
  * existen para un chip (el descenso 3D desde la DevKitC, el libro de la referencia).
  */
+/**
+ * Etapa 14.4: el encapsulado que dibuja el descenso 3D. Con `bodyMm` (largo, ancho, alto) y
+ * `pitchMm`, a escala y citado; sin ellos, el fabricante no publica el dibujo y la escena lo
+ * dibuja esquemático (el texto lo dice). `part`: la pieza del pack de la placa donde está el chip.
+ */
+export const ChipPackageSchema = z.strictObject({
+  kind: z.enum(["dip", "lqfp", "bga", "sip"]),
+  pins: z.optional(z.int().check(z.positive())),
+  bodyMm: z.optional(z.tuple([z.number(), z.number(), z.number()])),
+  pitchMm: z.optional(z.number()),
+  part: z.string(),
+  text: Rich,
+  source: SourceRefSchema,
+});
+
+/** Etapa 14.4: cómo elige el chip su arranque cuando ningún pin lo decide (o además de los pines). */
+export const ChipBootSchema = z.strictObject({ text: Rich, source: SourceRefSchema });
+
 export const ChipAboutSchema = z.strictObject({
   name: z.string().check(z.minLength(1)),
   /** La frase de la portada del chip; sin ella, la del ESP32-S3 en el texto de la interfaz. */
@@ -124,6 +145,8 @@ export const ChipAboutSchema = z.strictObject({
   docs: z.optional(z.partialRecord(z.enum(["A", "M", "C", "T", "X"]), z.strictObject({ title: z.string(), url: z.url() }))),
   descent: z.boolean(),
   book: z.boolean(),
+  package: z.optional(ChipPackageSchema),
+  boot: z.optional(ChipBootSchema),
 });
 
 export const ChipContentSchema = z.strictObject({

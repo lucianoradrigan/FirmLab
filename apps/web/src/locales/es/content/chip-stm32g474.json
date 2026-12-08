@@ -1,6 +1,12 @@
 {
   "about": {
-    "lead": "Un Cortex-M4 de 170 MHz con coma flotante y lleno de analógico: ADC, DAC, comparadores y amplificadores operacionales."
+    "lead": "Un Cortex-M4 de 170 MHz con coma flotante y lleno de analógico: ADC, DAC, comparadores y amplificadores operacionales.",
+    "package": {
+      "text": "LQFP64: encapsulado plano cuadrado de perfil bajo de 10 × 10 mm y 1,4 mm de alto, 16 patas por lado con paso de 0,5 mm."
+    },
+    "boot": {
+      "text": "Al arrancar, el valor de BOOT0 (el pin PB8-BOOT0, o el bit de opción nBOOT0 cuando nBOOT_SEL lo indica) y el bit de opción nBOOT1 eligen uno de tres arranques: la flash de usuario, la memoria de sistema (el cargador de ST, por USART, I²C, SPI o USB DFU) o la SRAM interna."
+    }
   },
   "headline": {
     "cpu-mhz": {
@@ -273,6 +279,11 @@
         "RTC",
         "registros de respaldo"
       ]
+    }
+  },
+  "pins": {
+    "24": {
+      "strapping": "BOOT0: se lee al arrancar junto con el bit de opción nBOOT1 para arrancar de la flash de usuario, del cargador de la memoria de sistema o de la SRAM (salvo que nBOOT_SEL pase la elección al bit de opción nBOOT0)."
     }
   }
 }

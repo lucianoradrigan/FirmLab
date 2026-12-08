@@ -28,7 +28,14 @@ export function ChipHome() {
           <FactCard key={f.id} fact={f} />
         ))}
       </ul>
-      {chip.about.descent ? <Descent blocks={chip.blocks} coverage={coverage} /> : null}
+      {chip.about.descent || chip.about.package ? (
+        <Descent
+          chip={chip.about.name}
+          pkg={chip.about.descent ? undefined : chip.about.package}
+          blocks={chip.blocks}
+          coverage={coverage}
+        />
+      ) : null}
       <Reveal labelledBy="chip-progress">
         <h2 id="chip-progress" className={styles.h2}>
           {t("home.progress")}

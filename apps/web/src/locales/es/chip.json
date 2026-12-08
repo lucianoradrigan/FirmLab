@@ -13,7 +13,8 @@
       "stepper": "Capas",
       "prev": "Capa anterior",
       "next": "Capa siguiente",
-      "layer": "Capa {{n}} de {{count}}: {{caption}}"
+      "layer": "Capa {{n}} de {{count}}: {{caption}}",
+      "model_package": "La {{board}}, de la placa al die"
     },
     "die": {
       "model": "El die del {{chip}}: bloques agrupados por familia y más altos cuanto más los usaron los laboratorios",
@@ -118,7 +119,26 @@
     "familyCount_one": "{{count}} bloque",
     "familyCount_many": "{{count}} bloques",
     "familyCount_other": "{{count}} bloques",
-    "gotchas": "Cinco cosas que muerden"
+    "gotchas": "Cinco cosas que muerden",
+    "packageLayers": {
+      "board": {
+        "title": "Placa",
+        "text": "La {{board}}, como la dibuja su página de placa. El {{chip}} es el chip hacia el que va la cámara."
+      },
+      "package": {
+        "title": "Encapsulado"
+      },
+      "open": {
+        "title": "Abierto",
+        "text": "Quita la tapa del encapsulado y aparece el silicio: el die, unido a las patas o bolas de abajo."
+      },
+      "die": {
+        "title": "Die",
+        "text_one": "El silicio del {{chip}}, dibujado como {{count}} bloque por familia: un mapa de lo que hay dentro, no su plano real. Los que han usado tus labs se elevan más.",
+        "text_many": "El silicio del {{chip}}, dibujado como {{count}} bloques por familia: un mapa de lo que hay dentro, no su plano real. Los que han usado tus labs se elevan más.",
+        "text_other": "El silicio del {{chip}}, dibujado como {{count}} bloques por familia: un mapa de lo que hay dentro, no su plano real. Los que han usado tus labs se elevan más."
+      }
+    }
   },
   "atlas": {
     "kicker": "Todos los bloques del die",
@@ -162,7 +182,12 @@
       "i2c": "I²C",
       "pwm": "PWM",
       "timer": "Timer",
-      "interrupt": "Interrupción"
+      "interrupt": "Interrupción",
+      "i2s": "I²S / PCM",
+      "sdio": "SDIO",
+      "display": "Pantalla",
+      "audio": "Audio",
+      "pio": "PIO"
     },
     "pick": "Elige un pin",
     "pickHint": "Elige un pin para ver sus funciones, su papel de strapping y los peligros que le afectan.",
@@ -177,7 +202,9 @@
     "gotchasLead": "Algunos pines tienen una tarea antes de que corra tu código, o pertenecen a otra cosa. El resto de las reglas valen para todos los pines.",
     "gotchasPins": "Pines concretos",
     "gotchasChip": "Todo el chip",
-    "lead_generic": "{{count}} pines, cada uno con varias funciones."
+    "lead_generic": "{{count}} pines, cada uno con varias funciones.",
+    "strappingTitle_none": "Cómo arranca",
+    "strappingLead_none": "Los documentos no dan a este chip pines de strapping: esto es lo que decide qué se ejecuta al salir de reset."
   },
   "block": {
     "back": "Todos los bloques",
@@ -287,7 +314,8 @@
       "lead": "Cada escalón hacia abajo apaga más partes del chip, y la corriente cae en órdenes de magnitud.",
       "caption": "Corriente típica en cada modo de energía, en escala logarítmica, y qué sigue encendido",
       "gain": "{{last}} consume {{gain}} veces menos que {{first}}.",
-      "lead_generic": "Cada escalón hacia abajo apaga más partes del chip, y la corriente baja con él."
+      "lead_generic": "Cada escalón hacia abajo apaga más partes del chip, y la corriente baja con él.",
+      "unpublished": "Ningún documento público da la corriente de este modo (sin documentación pública)."
     },
     "none": "El contenido del {{chip}} no trae mapa de direcciones, relojes ni modos de consumo: en una placa con Linux, los gestiona el sistema operativo."
   },

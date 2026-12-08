@@ -10,7 +10,30 @@
       }
     },
     "descent": false,
-    "book": false
+    "book": false,
+    "package": {
+      "kind": "dip",
+      "pins": 28,
+      "bodyMm": [
+        34.67,
+        7.24,
+        3.43
+      ],
+      "pitchMm": 2.54,
+      "part": "atmega328p",
+      "text": "28-lead skinny plastic DIP (28P3, 300 mil): a 34.7 × 7.2 mm body, 3.4 mm thick, with legs every 2.54 mm. Nominal sizes from the package drawing.",
+      "source": {
+        "doc": "C",
+        "section": "39.4"
+      }
+    },
+    "boot": {
+      "text": "No pin is read to choose the boot. The BOOTRST fuse decides: unprogrammed, the chip starts your program at address 0x0000; programmed, it starts the boot loader at the top of the flash. The chip cannot change its own fuses: only a programmer can.",
+      "source": {
+        "doc": "C",
+        "section": "27.6"
+      }
+    }
   },
   "headline": [
     {
@@ -175,7 +198,12 @@
       "chapter": {
         "doc": "C",
         "section": "14"
-      }
+      },
+      "lines": [
+        "PORTx",
+        "DDRx",
+        "PINx"
+      ]
     },
     {
       "id": "flash",
@@ -282,7 +310,12 @@
       "chapter": {
         "doc": "C",
         "section": "20"
-      }
+      },
+      "lines": [
+        "TXD",
+        "RXD",
+        "XCK"
+      ]
     },
     {
       "id": "spi",
@@ -308,7 +341,13 @@
       "chapter": {
         "doc": "C",
         "section": "19"
-      }
+      },
+      "lines": [
+        "SCK",
+        "MOSI",
+        "MISO",
+        "SS"
+      ]
     },
     {
       "id": "twi",
@@ -334,7 +373,11 @@
       "chapter": {
         "doc": "C",
         "section": "22"
-      }
+      },
+      "lines": [
+        "SDA",
+        "SCL"
+      ]
     },
     {
       "id": "timers",
@@ -371,7 +414,13 @@
       "chapter": {
         "doc": "C",
         "section": "15"
-      }
+      },
+      "lines": [
+        "OC0A",
+        "OC1A",
+        "ICP1",
+        "T0"
+      ]
     },
     {
       "id": "wdt",
@@ -434,7 +483,11 @@
       "chapter": {
         "doc": "C",
         "section": "24"
-      }
+      },
+      "lines": [
+        "ADC0",
+        "AREF"
+      ]
     },
     {
       "id": "comparator",
@@ -460,7 +513,11 @@
       "chapter": {
         "doc": "C",
         "section": "23"
-      }
+      },
+      "lines": [
+        "AIN0",
+        "AIN1"
+      ]
     }
   ],
   "pins": [
