@@ -221,7 +221,10 @@
     "supplyHigh": "{{part}} admite como máximo {{max}} V y la lógica de la placa es de {{logic}} V: usa un módulo con regulador, o 3,3 V.",
     "levelShift": "La conexión {{n}} une lógica de {{from}} V y de {{to}} V: agrega un conversor de nivel.",
     "logicUnknown": "El nivel lógico de {{board}} no está en su pack: revísalo antes de cablear.",
-    "wireNotAPin": "Conexión {{n}}: {{pin}} no es un pin de {{board}}."
+    "wireNotAPin": "Conexión {{n}}: {{pin}} no es un pin de {{board}}.",
+    "fromRadrigan_one": "Revisé tu cableado: hay una cosa que mirar. Nada que no tenga arreglo.",
+    "fromRadrigan_many": "Revisé tu cableado: hay {{count}} cosas que mirar, primero las que hay que arreglar. Nada que no tenga arreglo.",
+    "fromRadrigan_other": "Revisé tu cableado: hay {{count}} cosas que mirar, primero las que hay que arreglar. Nada que no tenga arreglo."
   },
   "diagram": {
     "title": "Diagrama",

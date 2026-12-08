@@ -1,0 +1,31 @@
+.slot:empty {
+  display: none;
+}
+.reaction {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bubble {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  min-inline-size: 0;
+}
+.bubble p {
+  margin: 0;
+}
+.who {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+}
+.face {
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--copper);
+}

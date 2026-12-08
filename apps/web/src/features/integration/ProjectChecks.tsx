@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import { severityOf, type WiringWarning } from "@/domain/project-wiring";
+import { RadriganSays } from "@/features/assistant/RadriganSays";
 import { Icon } from "@/ui/Icon";
 import styles from "./Integration.module.css";
 
@@ -64,6 +65,12 @@ export function ProjectChecks(props: {
       <div className={styles.sectionHead}>
         <h3 id="checks-title">{t("checks.title")}</h3>
       </div>
+      {warnings.length ? (
+        // Etapa 13.10: the checks come from PhD Radrigan, in a friendly word before the list.
+        <RadriganSays>
+          <p>{t("checks.fromRadrigan", { count: warnings.length })}</p>
+        </RadriganSays>
+      ) : null}
       {warnings.length ? (
         <ul className={styles.checks} aria-live="polite">
           {warnings.map((w, i) => {

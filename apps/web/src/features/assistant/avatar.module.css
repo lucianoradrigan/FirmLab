@@ -1,4 +1,7 @@
-/* PhD Radrigan's drawing: a circle that shows the head and shoulders, animated per state. */
+/* PhD Radrigan's drawing: a circle that shows the head and shoulders, animated per state
+   (Etapa 13.10). Only transform and opacity move, on the groups tools/avatar/split_avatar.py
+   makes. The dark base and the glow are one outline around the whole figure, so the head and the
+   brows move a few drawing units at most: enough to read, never enough to open a seam. */
 .avatar {
   position: relative;
   display: inline-block;
@@ -7,6 +10,16 @@
   border-radius: 50%;
   background: var(--bg);
   border: 2px solid var(--copper);
+}
+/* The whole drawing (home): no circle, no frame, so the waving hand shows. */
+.avatar[data-framing="full"] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.avatar[data-framing="full"] .drawing :global(svg) {
+  inline-size: 100%;
+  margin: 0;
 }
 .avatar[data-state="offline"] {
   filter: grayscale(1);
@@ -27,33 +40,101 @@
   margin-inline-start: -45%;
   margin-block-start: -6%;
 }
+.drawing :global(#body),
+.drawing :global(#head),
+.drawing :global(#brows),
+.drawing :global(#brow-left),
+.drawing :global(#brow-right),
 .drawing :global(#mouth),
 .drawing :global(#eyes),
 .drawing :global(#eye-right),
-.drawing :global(#arm-right),
-.drawing :global(#body) {
+.drawing :global(#arm-left),
+.drawing :global(#arm-right) {
   transform-box: fill-box;
   transform-origin: center;
+}
+/* The head turns on the neck; each hand from its wrist. */
+.drawing :global(#head) {
+  transform-origin: 50% 95%;
 }
 .drawing :global(#arm-right) {
   transform-origin: 20% 10%;
 }
+.drawing :global(#arm-left) {
+  transform-origin: 80% 95%;
+}
+/* Eyelids: the eyes close from the upper lid down. */
+.drawing :global(#eyes),
+.drawing :global(#eye-right) {
+  transform-origin: 50% 30%;
+}
+
+/* Poses (also the whole story with reduced motion): where the state is held, not how it moves. */
+[data-state="listening"] .drawing :global(#eyes),
+[data-state="listening"] .drawing :global(#eye-right) {
+  transform: translate(2px, 2px);
+}
+[data-state="listening"] .drawing :global(#brows) {
+  transform: translateY(-3px);
+}
+[data-state="thinking"] .drawing :global(#eyes),
+[data-state="thinking"] .drawing :global(#eye-right) {
+  transform: translateY(-2px);
+}
+[data-state="thinking"] .drawing :global(#brow-left) {
+  transform: translateY(-3px);
+}
+[data-state="happy"] .drawing :global(#mouth) {
+  transform: scale(1.06);
+}
+[data-state="concerned"] .drawing :global(#brow-left) {
+  transform: translateY(2px) rotate(5deg);
+}
+[data-state="concerned"] .drawing :global(#brow-right) {
+  transform: translateY(2px) rotate(-5deg);
+}
+[data-state="concerned"] .drawing :global(#mouth) {
+  transform: scaleY(0.85);
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-state="idle"] .drawing :global(#body) {
+  /* Idle: breathes, blinks at uneven intervals, and the head drifts a little. */
+  [data-state="idle"] .drawing :global(#body),
+  [data-state="listening"] .drawing :global(#body) {
     animation: breathe 4s ease-in-out infinite;
+  }
+  [data-state="idle"] .drawing :global(#head) {
+    animation: drift 11s ease-in-out infinite;
   }
   [data-state="idle"] .drawing :global(#eyes),
   [data-state="idle"] .drawing :global(#eye-right),
-  [data-state="thinking"] .drawing :global(#eyes),
-  [data-state="thinking"] .drawing :global(#eye-right) {
-    animation: blink 5s infinite;
+  [data-state="talking"] .drawing :global(#eyes),
+  [data-state="talking"] .drawing :global(#eye-right) {
+    animation: blink 7.3s infinite;
   }
+  /* Thinking: a finger taps. */
   [data-state="thinking"] .drawing :global(#arm-right) {
     animation: tap 1.2s ease-in-out infinite;
   }
+  /* Talking: the mouth goes through its shapes while text arrives; at rest when it stops. */
   [data-state="talking"] .drawing :global(#mouth) {
-    animation: talk 0.32s ease-in-out infinite alternate;
+    animation: talk 0.9s steps(1, end) infinite;
+  }
+  /* One-shot states play once (their length matches MOMENT_MS in avatar-state.ts). */
+  [data-state="happy"] .drawing :global(#arm-left) {
+    animation: flourish 1.8s ease-in-out 1;
+  }
+  [data-state="happy"] .drawing :global(#head) {
+    animation: nod 1.8s ease-in-out 1;
+  }
+  [data-state="waving"] .drawing :global(#arm-left) {
+    animation: wave 2.2s ease-in-out 1;
+  }
+  [data-state="concerned"] .drawing :global(#head) {
+    animation: tilt 2.6s ease-in-out 1 forwards;
+  }
+  [data-paused] .drawing :global(*) {
+    animation-play-state: paused;
   }
 }
 
@@ -62,14 +143,31 @@
     transform: translateY(-0.6%);
   }
 }
+/* Two blinks, unevenly spaced, in each 7.3 s. */
 @keyframes blink {
   0%,
-  94%,
+  27%,
+  31%,
+  77%,
+  81%,
   100% {
     transform: scaleY(1);
   }
-  97% {
+  29%,
+  79% {
     transform: scaleY(0.1);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(0.6deg);
+  }
+  70% {
+    transform: rotate(-0.4deg);
   }
 }
 @keyframes tap {
@@ -77,11 +175,56 @@
     transform: rotate(-6deg);
   }
 }
+/* Three mouth shapes from the drawn one: rest, open and half-open. */
 @keyframes talk {
-  from {
-    transform: scaleY(0.75);
+  0% {
+    transform: scaleY(1);
   }
+  33% {
+    transform: scaleY(1.22);
+  }
+  66% {
+    transform: scaleY(0.84);
+  }
+}
+@keyframes flourish {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-7deg) translateY(-6px);
+  }
+  60% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: translateY(2px);
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15%,
+  45%,
+  75% {
+    transform: rotate(-9deg);
+  }
+  30%,
+  60% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tilt {
   to {
-    transform: scaleY(1.25);
+    transform: rotate(-0.8deg);
   }
 }

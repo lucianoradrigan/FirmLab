@@ -67,8 +67,12 @@
   "where": "Where to look",
   "state": {
     "idle": "Ready",
+    "listening": "Listening…",
     "thinking": "Thinking…",
     "talking": "Answering…",
+    "happy": "Well done!",
+    "concerned": "Let's look at it together",
+    "waving": "Hello!",
     "offline": "Not available",
     "connecting": "Checking whether PhD Radrigan is available…"
   },
@@ -104,5 +108,14 @@
     "gpu": "on the GPU ({{backend}})",
     "partial": "partly on the GPU ({{backend}}): slower",
     "cpu": "on the CPU: answers take a while"
+  },
+  "meet": {
+    "title": "Meet PhD Radrigan",
+    "text": "I'm the course tutor. Ask me about a lab, a register or a PCB rule: I'll explain it, show you where it's written and help you find the bug, without handing you the solution.",
+    "open": "Talk to PhD Radrigan"
+  },
+  "reaction": {
+    "happy": "Well done! That worked.",
+    "concerned": "That didn't work yet. Read the first error: it usually points at the real cause. Want a hint?"
   }
 }

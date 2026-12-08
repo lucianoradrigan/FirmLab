@@ -1,0 +1,11 @@
+{
+  "name": "firmlab-avatar-tools",
+  "private": true,
+  "type": "module",
+  "description": "Prepara el dibujo de PhD Radrigan (Etapa 13.10): svgo y la prueba de igualdad visual con Playwright.",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.65.2",
+    "svgo": "4.1.0"
+  }
+}

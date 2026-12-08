@@ -1,0 +1,42 @@
+.meet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.text {
+  display: grid;
+  gap: 10px;
+  flex: 1 1 240px;
+  min-inline-size: 0;
+}
+.title {
+  margin: 0;
+  font: 700 22px var(--font-display);
+}
+.text p {
+  margin: 0;
+  color: var(--muted);
+}
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  max-inline-size: max-content;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+.open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

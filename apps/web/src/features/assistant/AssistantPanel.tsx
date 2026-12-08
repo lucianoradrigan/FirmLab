@@ -13,7 +13,9 @@ import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { CopyCommand } from "@/ui/CopyCommand";
 import { Icon } from "@/ui/Icon";
 import styles from "./assistant.module.css";
-import { type AvatarState, DrSieteAvatar } from "./DrSieteAvatar";
+import { avatarMoments, usePlayingMoment } from "./avatar-moments";
+import { avatarState, dayStamp, firstSightToday } from "./avatar-state";
+import { DrSieteAvatar } from "./DrSieteAvatar";
 import { ExampleCode } from "./ExampleCode";
 import { usePublishedScreen } from "./screen-context";
 import { type Exchange, useAssistantChat } from "./use-assistant-chat";
@@ -42,12 +44,22 @@ interface AssistantPanelProps {
   readonly onClose: () => void;
 }
 
-function avatarState(health: AssistantHealth | null, last: Exchange | undefined): AvatarState {
-  if (!health?.enabled) return "offline";
-  if (last?.status === "searching" || (last?.status === "answering" && !last.answer)) return "thinking";
-  if (last?.status === "answering") return "talking";
-  return "idle";
-}
+// The day PhD Radrigan last waved (Etapa 13.10): he waves at the first sight of the day.
+const SEEN_DAY_KEY = "firmlab-radrigan-day";
+const readSeenDay = (): string | null => {
+  try {
+    return localStorage.getItem(SEEN_DAY_KEY);
+  } catch {
+    return null;
+  }
+};
+const writeSeenDay = (day: string) => {
+  try {
+    localStorage.setItem(SEEN_DAY_KEY, day);
+  } catch {
+    // Private mode: he waves again next time, which is harmless.
+  }
+};
 
 /**
  * PhD Radrigan's chat: a non-modal <dialog> at the inline end (a full-screen sheet on phones), so the
@@ -65,6 +77,9 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
   // Etapa 11.5: the board is context that ranks its material first, never a filter; the student
   // can drop it for a question about something else.
   const [withBoard, setWithBoard] = useState(true);
+  // Listening: the question box has focus and text in it.
+  const [focused, setFocused] = useState(false);
+  const moment = usePlayingMoment();
   const chat = useAssistantChat();
   const locale = useLocale();
   const { pathname } = useLocation();
@@ -76,6 +91,11 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
     if (!box) return;
     if (open && !box.open) {
       box.show();
+      const today = dayStamp(new Date());
+      if (firstSightToday(readSeenDay(), today)) {
+        writeSeenDay(today);
+        avatarMoments.play("waving");
+      }
       (input.current ?? box.querySelector<HTMLElement>("button"))?.focus();
     } else if (!open && box.open) {
       box.close();
@@ -90,7 +110,14 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
     if (box && lastLength > 0) box.scrollTop = box.scrollHeight;
   }, [lastLength]);
 
-  const state = avatarState(health, last);
+  const state = avatarState({
+    online: health?.enabled === true,
+    typing: focused && question.trim().length > 0,
+    waiting: last?.status === "searching" || (last?.status === "answering" && !last.answer),
+    streaming: last?.status === "answering" && last.answer.length > 0,
+    moment,
+    now: moment?.at ?? 0,
+  });
   const shared = [
     lessonOfRoute(pathname) ? t("context.lesson", { lesson: lessonOfRoute(pathname) }) : null,
     screen.serial ? t("context.serial") : null,
@@ -229,6 +256,8 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
                 value={question}
                 placeholder={t("placeholder")}
                 onChange={(e) => setQuestion(e.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();

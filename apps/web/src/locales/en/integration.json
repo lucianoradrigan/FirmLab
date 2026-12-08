@@ -220,7 +220,9 @@
     "supplyHigh": "{{part}} takes at most {{max}} V and the board's logic is {{logic}} V: use a module with a regulator, or 3.3 V.",
     "levelShift": "Connection {{n}} joins {{from}} V and {{to}} V logic: add a level shifter.",
     "logicUnknown": "The logic level of {{board}} is not in its pack: check it before wiring.",
-    "wireNotAPin": "Connection {{n}}: {{pin}} is not a pin of {{board}}."
+    "wireNotAPin": "Connection {{n}}: {{pin}} is not a pin of {{board}}.",
+    "fromRadrigan_one": "I looked at your wiring: there is one thing to look at. Nothing that can't be fixed.",
+    "fromRadrigan_other": "I looked at your wiring: there are {{count}} things to look at, the ones to fix first. Nothing that can't be fixed."
   },
   "diagram": {
     "title": "Diagram",

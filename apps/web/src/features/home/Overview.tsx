@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { DEFAULT_LESSON_ID } from "@/content/tracks";
 import { continueLesson, lessonState } from "@/domain/progress";
 import { assistantChat } from "@/features/assistant/assistant-open";
+import { MeetRadrigan } from "@/features/assistant/MeetRadrigan";
 import { boardRender } from "@/features/board/board-render";
 import { BoardThumb } from "@/features/board/BoardThumb";
 import { useTracks } from "@/features/navigation/use-tracks";
@@ -125,6 +126,8 @@ export function Overview() {
           ))}
         </ul>
       </section>
+
+      <MeetRadrigan />
 
       <section aria-labelledby="how-title" className={styles.section}>
         <h2 id="how-title" className={styles.head}>

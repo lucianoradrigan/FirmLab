@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import face from "@/assets/assistant/dr-siete-face.webp";
 import { canGoNext, checkPasses, guidedSteps, hintsShown, isFullyGuided, resumeAt } from "@/domain/guided";
 import { type ResolvedLesson, stepKey } from "@/domain/lesson";
 import { stepsTicked } from "@/domain/progress";
+import { avatarMoments } from "@/features/assistant/avatar-moments";
+import { RadriganReaction } from "@/features/assistant/RadriganReaction";
 import { usePublishedScreen, usePublishScreen } from "@/features/assistant/screen-context";
 import { progress, useTicks } from "@/features/progress/progress-store";
 import { useStore } from "@/lib/storage";
@@ -40,6 +42,15 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
   useEffect(() => {
     if (passed && !ticked) progress.setTick(key, true);
   }, [passed, ticked, key]);
+
+  // PhD Radrigan is pleased when the step on screen becomes done (Etapa 13.10), not when a lab
+  // opens on a step done before.
+  const doneNow = passed || ticked;
+  const seen = useRef({ key, done: doneNow });
+  useEffect(() => {
+    if (seen.current.key === key && !seen.current.done && doneNow) avatarMoments.play("happy");
+    seen.current = { key, done: doneNow };
+  }, [key, doneNow]);
 
   usePublishScreen("step", step ? describeStep(lesson.id, step, index, steps.length, passed || ticked) : "");
 
@@ -131,6 +142,7 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
             <span>{step.check.kind === "serial" ? t("guided.markAnyway") : t("guided.mark")}</span>
           </label>
         </div>
+        <RadriganReaction />
 
         {step.hints.length ? (
           <div className={styles.hints}>

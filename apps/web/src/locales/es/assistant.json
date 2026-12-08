@@ -69,8 +69,12 @@
   "where": "Dónde mirar",
   "state": {
     "idle": "Listo",
+    "listening": "Escuchando…",
     "thinking": "Pensando…",
     "talking": "Respondiendo…",
+    "happy": "¡Bien hecho!",
+    "concerned": "Veámoslo juntos",
+    "waving": "¡Hola!",
     "offline": "No disponible",
     "connecting": "Revisando si PhD Radrigan está disponible…"
   },
@@ -106,5 +110,14 @@
     "gpu": "en la GPU ({{backend}})",
     "partial": "en parte en la GPU ({{backend}}): más lento",
     "cpu": "en la CPU: las respuestas tardan"
+  },
+  "meet": {
+    "title": "Conoce a PhD Radrigan",
+    "text": "Soy el tutor del curso. Pregúntame por un laboratorio, un registro o una regla de PCB: te lo explico, te muestro dónde está escrito y te ayudo a encontrar el error, sin darte la solución hecha.",
+    "open": "Hablar con PhD Radrigan"
+  },
+  "reaction": {
+    "happy": "¡Bien hecho! Eso funcionó.",
+    "concerned": "Todavía no funciona. Lee el primer error: casi siempre apunta a la causa real. ¿Quieres una pista?"
   }
 }

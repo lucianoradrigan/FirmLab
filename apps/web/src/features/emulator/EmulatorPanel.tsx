@@ -6,6 +6,8 @@ import { describeBuild, serialTail } from "@/domain/assistant/screen";
 import { BOARD_ANALOG, BOARD_ENGINE, BOARD_INPUTS, SERIAL_EOL } from "@/domain/emulator/pins";
 import { type Diagnostic, firmwareDownloadUrl, labSourceQuery } from "@/domain/emulator/runner-api";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { avatarMoments } from "@/features/assistant/avatar-moments";
+import { momentOfBuild } from "@/features/assistant/avatar-state";
 import { screenContext, usePublishScreen } from "@/features/assistant/screen-context";
 import { Button, ButtonRow } from "@/ui/Button";
 import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
@@ -86,6 +88,15 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     });
     onSession?.(adapter);
   });
+
+  // PhD Radrigan reacts to the build (Etapa 13.10): worried when it fails, pleased when it runs.
+  const phaseKind = emulator.phase.kind;
+  const lastPhase = useRef(phaseKind);
+  useEffect(() => {
+    const moment = momentOfBuild(lastPhase.current, phaseKind);
+    lastPhase.current = phaseKind;
+    if (moment) avatarMoments.play(moment);
+  }, [phaseKind]);
 
   const failed = emulator.phase.kind === "build-failed" ? emulator.phase.build : null;
   usePublishScreen("build", failed ? describeBuild(failed.diagnostics, failed.log) : "");
