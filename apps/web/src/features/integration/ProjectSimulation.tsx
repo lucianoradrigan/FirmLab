@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import type { Board } from "@/domain/board";
 import type { BoardSimulation } from "@/domain/project-wiring";
+import { ENGINES } from "@/domain/simulation-support";
 import { boardStore } from "@/platform/board-store";
 import styles from "./Integration.module.css";
 
@@ -27,7 +28,7 @@ export function ProjectSimulation(props: {
           const name = board?.display.short ?? s.board;
           return (
             <li key={s.board}>
-              <span>{s.engine ? t("sim.engine", { board: name, engine: s.engine }) : t("sim.none", { board: name })}</span>
+              <span>{s.engine ? t("sim.engine", { board: name, engine: ENGINES[s.engine]?.name ?? s.engine }) : t("sim.none", { board: name })}</span>
               {s.parts.length ? (
                 <ul>
                   {s.parts.map((p) => (

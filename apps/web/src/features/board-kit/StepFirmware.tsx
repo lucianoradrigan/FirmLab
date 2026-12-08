@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SimulationSupportNote } from "@/features/board/SimulationSupportNote";
 import { MCUS } from "@/platform/mcu-registry";
 import { Button } from "@/ui/Button";
 import type { KitBoard } from "./draft";
@@ -50,6 +51,7 @@ export function StepFirmware({ draft, setBoard, issues }: StepProps) {
 
       <fieldset className={styles.group}>
         <legend>{t("firmware.emulator")}</legend>
+        <SimulationSupportNote board={{ mcu: b.mcu, emulator: b.emulator }} />
         {mcu?.emulator ? (
           <p className={styles.hint}>{t("firmware.emulatorHint", { mcu: mcu.name, engine: mcu.emulator.engine })}</p>
         ) : (

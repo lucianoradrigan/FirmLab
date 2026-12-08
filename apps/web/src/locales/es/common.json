@@ -288,7 +288,6 @@
     "datasheets": "Documentos oficiales",
     "simulation": "Simulación",
     "behavioral": "Los simuladores de los labs corren en el navegador, reescritos a partir de la lógica del firmware.",
-    "emulator": "Emulador del firmware real: {{engine}}",
     "status": {
       "ok": "funciona",
       "partial": "corre, aún no observable",
@@ -300,8 +299,7 @@
     "model": "Conoce la placa",
     "labs": "Laboratorios de esta placa",
     "noLabs": "Todavía no hay laboratorios escritos para esta placa. Aquí están su pinout, su modelo 3D y sus documentos; los laboratorios del {{mcu}} usan las placas para las que se escribieron.",
-    "bySoc": "{{vendor}} · procesador {{mcu}}",
-    "noSimulation": "Sin simulación ni emulación: los labs de esta placa se ejecutan en el hardware real (nivel Catálogo)."
+    "bySoc": "{{vendor}} · procesador {{mcu}}"
   },
   "boards": {
     "title": "Placas",
@@ -472,5 +470,18 @@
       "name": "Hoja de datos:",
       "text": "el microcontrolador de tu placa explicado por dentro: sus pines, sus periféricos, la memoria y los modos de energía, con cada dato citado del PDF del fabricante."
     }
+  },
+  "simSupport": {
+    "board": "Corre en {{engine}} ({{where}}), con lo que probaron sus laboratorios.",
+    "chip": "Su chip, el {{mcu}}, corre en {{engine}} ({{where}}). Todavía no se probó nada de esta placa ahí: prueba un laboratorio y marca lo que funciona.",
+    "none": "Ningún emulador corre todavía el {{mcu}}: corre sus laboratorios en la placa real.",
+    "mismatch": "El {{mcu}} corre en {{engine}}, no en el motor que indica esta placa.",
+    "runs": {
+      "browser": "en este navegador",
+      "server": "en el runner"
+    },
+    "ok": "Funciona:",
+    "partial": "En parte:",
+    "missing": "Todavía no:"
   }
 }

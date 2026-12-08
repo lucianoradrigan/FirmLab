@@ -31,6 +31,7 @@ Crea `packs/boards/<id>/board.json`. El `id` debe coincidir con el nombre de la 
 | `model3d` | `{ "procedural": "<modelo>" }`, uno de `PROCEDURAL_MODELS` (los archivos GLB llegarán en otra etapa) | — |
 | `datasheets` | Documentos oficiales, **solo enlazados**, con su condición de uso en `license` | Que la URL responda |
 | `simulation` | `behavioral` y, si hay emulador, su motor y el estado verificado de cada periférico (`ok`, `partial`, `blocks`, `missing`) | Un spike como `docs/spikes/etapa-1-emulacion.md`. No declarar `ok` sin haberlo probado |
+| `logicVolts` | Tensión lógica de sus pines de E/S en V (3.3 o 5). Los proyectos la usan para avisar de 5 V hacia 3,3 V (Etapa 13.6). Sin ella, esas comprobaciones quedan «por verificar» | Manual de la placa (tensión de E/S) |
 | `toolchains`, `firmware` | Cómo se compila y qué pack de firmware usa | — |
 
 Los pines que usa una lección (`PinUse` en `apps/web/src/domain/lesson.ts`) se nombran como en `headers`, con su lado (`side`), así que una lección escrita para una placa queda ligada a su pack.
@@ -53,6 +54,39 @@ Cada simulador de un lab nuevo habla con `packages/sim-core`, nunca directamente
 
 - **Conductual (en el navegador):** la lógica del firmware reescrita en TS como `BehavioralFirmware` (funciones puras del tiempo de simulación), con tests contra los números del handbook. En la vista, `useBehavioralSim()` (`apps/web/src/platform/use-behavioral-sim.ts`) avanza el tiempo con el bucle de frames y la vista dibuja lo que reporta el adaptador (pines, serie). Ejemplos: `apps/web/src/labs/stm32/`.
 - **Emulado (servidor, Etapa 6):** `createWebSocketAdapter()` cumple el mismo contrato hablando el protocolo de `packages/sim-core/src/protocol.ts` (JSON versionado, validado en ambos extremos). La vista no cambia: solo cambia el adaptador.
+
+### Dónde corre la placa: `simulationSupport` (Etapa 13.8)
+
+La pregunta «¿dónde corre esta placa?» tiene una sola respuesta:
+`simulationSupport(board, MCUS)` en `apps/web/src/domain/simulation-support.ts`. La usan la
+página de la placa, el paso «Firmware y emulación» del asistente de placa nueva y la sección
+Simulación de un proyecto (`SimulationSupportNote`).
+
+- **El chip decide el motor.** El `emulator.engine` del pack del MCU (`packs/mcus/<mcu>/mcu.json`)
+  es el registro chip → motor. `ENGINES`, en el mismo archivo, dice dónde corre cada motor (en
+  el navegador o en el runner) y su nombre en pantalla. Un test exige que todo motor que nombre
+  un pack de MCU esté en `ENGINES`.
+- **La placa dice qué se probó.** Su `simulation.emulator.peripherals` (o el `emulator` de un kit)
+  lleva cada periférico con `ok`, `partial`, `blocks` o `missing`.
+- **Tres respuestas:**
+  - `board`: la placa nombra el motor y al menos un periférico está en `ok`;
+  - `chip`: su chip corre en un motor, pero de esta placa no se probó nada todavía;
+  - `none`: ningún motor corre ese chip. Hoy es el caso de las Raspberry Pi; la decisión está
+    en `docs/emulacion.md`.
+- **Un motor que no corresponde.** Si la placa nombra un motor que no es el de su chip, aparece
+  `mismatch` y la nota lo avisa.
+
+Una placa nueva con un chip que ya tiene motor (por ejemplo, otra placa con ATmega328P) muestra
+`chip` desde el primer momento. Para que pase a `board`, prueba un lab en el emulador y marca lo
+que funcionó.
+
+Para sumar un motor nuevo:
+
+1. Agrégalo al `emulator` del pack del MCU.
+2. Regístralo en `ENGINES`.
+3. Asígnalo a las piezas de proyecto que soporte (`simulation.engines` de
+   `packs/components/<id>/module.json`). Un test de `packages/pack-schema` rechaza un motor que
+   ninguna placa corre.
 
 ## 5. Comprobar
 

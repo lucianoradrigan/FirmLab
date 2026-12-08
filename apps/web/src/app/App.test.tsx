@@ -66,7 +66,7 @@ describe("App", { timeout: 60_000 }, () => {
       await screen.findByRole("heading", { name: "ESP32-S3-DevKitC-1 v1.0 (N16R8)" }, LOAD),
     ).toBeTruthy();
     expect(screen.getByRole("link", { name: "ESP32-S3 Technical Reference Manual" })).toBeTruthy();
-    expect(screen.getByText("Emulator for the real firmware: qemu-esp32s3")).toBeTruthy();
+    expect(screen.getByText("Runs in QEMU ESP32-S3 (on the runner), with what its labs tested.")).toBeTruthy();
     expect(screen.getAllByRole("status").some((s) => s.textContent?.includes("On your bench"))).toBe(true);
     expect(screen.getByRole("heading", { name: "Labs for this board" })).toBeTruthy();
   });

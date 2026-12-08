@@ -1,0 +1,27 @@
+.note {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--muted);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.note[data-source="board"] {
+  border-inline-start-color: var(--ok);
+}
+.note[data-source="chip"] {
+  border-inline-start-color: var(--accent);
+}
+.note p {
+  margin: 0;
+}
+.lists {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12.5px var(--font-mono);
+  color: var(--muted);
+}

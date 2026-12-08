@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { getBoard } from "@/platform/board-registry";
+import { MCUS } from "@/platform/mcu-registry";
+import { ENGINES, simulationSupport } from "./simulation-support";
+
+const of = (id: string) => {
+  const b = getBoard(id);
+  if (!b) throw new Error(id);
+  return simulationSupport({ mcu: b.mcu, emulator: b.simulation.emulator }, MCUS);
+};
+
+describe("where a board runs", () => {
+  it("reads the course boards' own tests", () => {
+    const uno = of("arduino-uno-r3");
+    expect(uno).toMatchObject({ source: "board", engine: "avr8js", runs: "browser", mismatch: false });
+    expect(uno.ok).toContain("twi");
+    expect(uno.missing).toContain("spi");
+    expect(of("esp32-s3-devkitc1")).toMatchObject({ source: "board", engine: "qemu-esp32s3", runs: "server" });
+    expect(of("esp32-s3-devkitc1").missing).toContain("i2c");
+    expect(of("nucleo-g474re")).toMatchObject({ source: "board", name: "Renode" });
+  });
+
+  it("says a Raspberry Pi has no engine yet", () => {
+    expect(of("raspberry-pi-5")).toMatchObject({ source: "none", engine: null, chipEngine: null });
+    expect(of("raspberry-pi-zero-2w").source).toBe("none");
+  });
+
+  it("offers a new board its chip's engine, and catches the wrong one", () => {
+    expect(simulationSupport({ mcu: "atmega328p" }, MCUS)).toMatchObject({ source: "chip", engine: "avr8js", ok: [] });
+    expect(simulationSupport({ mcu: "atmega328p", emulator: { engine: "avr8js", peripherals: { gpio: "missing" } } }, MCUS).source).toBe("chip");
+    expect(simulationSupport({ mcu: "stm32g474", emulator: { engine: "avr8js", peripherals: {} } }, MCUS).mismatch).toBe(true);
+  });
+
+  it("knows every engine an MCU pack names", () => {
+    for (const mcu of MCUS.values()) if (mcu.emulator) expect(ENGINES, mcu.id).toHaveProperty([mcu.emulator.engine]);
+  });
+});

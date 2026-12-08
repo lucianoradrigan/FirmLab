@@ -313,7 +313,6 @@
     "datasheets": "Official documents",
     "simulation": "Simulation",
     "behavioral": "The labs' simulators run in the browser, rewritten from the firmware's logic.",
-    "emulator": "Emulator for the real firmware: {{engine}}",
     "status": {
       "ok": "works",
       "partial": "runs, not observable yet",
@@ -325,8 +324,7 @@
     "model": "Meet the board",
     "labs": "Labs for this board",
     "noLabs": "No labs are written for this board yet. Its pinout, 3D model and documents are here; the labs for the {{mcu}} use the boards they were written on.",
-    "bySoc": "{{vendor}} · processor {{mcu}}",
-    "noSimulation": "Not simulated or emulated: this board's labs run on the real hardware (catalog level)."
+    "bySoc": "{{vendor}} · processor {{mcu}}"
   },
   "boards": {
     "title": "Boards",
@@ -496,5 +494,18 @@
       "name": "Datasheet:",
       "text": "your board's microcontroller explained from the inside: its pins, peripherals, memory and power modes, each fact cited from the manufacturer's PDF."
     }
+  },
+  "simSupport": {
+    "board": "Runs in {{engine}} ({{where}}), with what its labs tested.",
+    "chip": "Its chip, the {{mcu}}, runs in {{engine}} ({{where}}). Nothing of this board has been tested there yet: try a lab and mark what works.",
+    "none": "No emulator runs the {{mcu}} yet: run its labs on the real board.",
+    "mismatch": "The {{mcu}} runs in {{engine}}, not in the engine this board names.",
+    "runs": {
+      "browser": "in this browser",
+      "server": "on the runner"
+    },
+    "ok": "Works:",
+    "partial": "Partly:",
+    "missing": "Not yet:"
   }
 }

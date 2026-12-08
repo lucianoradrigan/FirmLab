@@ -8,6 +8,7 @@ import { BoardPinout } from "./BoardPinout";
 import { BoardThumb } from "./BoardThumb";
 import { BoardSignalsProvider } from "./board-signals";
 import { BoardLabs } from "./BoardLabs";
+import { SimulationSupportNote } from "./SimulationSupportNote";
 import { UseBoardButton } from "./UseBoardButton";
 import styles from "./BoardPage.module.css";
 
@@ -73,10 +74,9 @@ export function BoardPage({ board }: { board: Board }) {
             <section aria-labelledby="board-sim">
               <h3 id="board-sim">{t("boardPage.simulation")}</h3>
               {board.simulation.behavioral ? <p>{t("boardPage.behavioral")}</p> : null}
-              {!board.simulation.behavioral && !emulator ? <p>{t("boardPage.noSimulation")}</p> : null}
+              <SimulationSupportNote board={{ mcu: board.mcu, emulator }} brief />
               {emulator ? (
                 <>
-                  <p>{t("boardPage.emulator", { engine: emulator.engine })}</p>
                   <dl className={styles.status}>
                     {Object.entries(emulator.peripherals).map(([name, status]) => (
                       <div key={name} data-status={status}>

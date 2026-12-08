@@ -70,7 +70,7 @@ describe("AssistantPanel", () => {
     show(ready);
     expect(await screen.findByText(/Context: ESP32-S3-DevKitC-1 v1.0 \(N16R8\)/)).toBeTruthy();
     expect(screen.getByText("Also sent: lesson ST-26 · serial monitor")).toBeTruthy();
-    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "Why do I lose bytes?{Enter}");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Your question" }), "Why do I lose bytes?{Enter}");
 
     const cite = await screen.findByRole("link", { name: "Source 1: ST-26 › Ring buffer" });
     expect(cite.getAttribute("href")).toBe("/theory/firmware-v9/st-26?at=ring");
@@ -104,7 +104,7 @@ describe("AssistantPanel", () => {
       ),
     );
     show(ready, true, "/");
-    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "Show me an I2C read example{Enter}");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Your question" }), "Show me an I2C read example{Enter}");
     const label = await screen.findByText("Example — adapt it, don't copy it");
     const code = label.closest("figure")?.querySelector("pre");
     if (!code) throw new Error("no example block");
@@ -119,7 +119,7 @@ describe("AssistantPanel", () => {
     show(ready, true, "/");
     await userEvent.click(screen.getByRole("button", { name: "Send without the board context" }));
     expect(screen.queryByText(/Context: ESP32/)).toBeNull();
-    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "What is a stackup?{Enter}");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Your question" }), "What is a stackup?{Enter}");
     const body = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)) as { context: { board: string; boardName: string } };
     expect(body.context).toMatchObject({ board: "", boardName: "" });
     await userEvent.click(screen.getByRole("button", { name: /Add the board context back/ }));
