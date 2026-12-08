@@ -4,7 +4,7 @@
 
 Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32 and Raspberry Pi guides, interactive 3D boards, multi-board integration projects and a local AI tutor that guides without giving away the answer. Self-hosted, offline-first, classroom-ready.
 
-*Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un tutor con LLM local (PhD Radrigan). La interfaz abre en inglés y se usa entera en español (menú de idioma).
+*Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un tutor con LLM local (PhD Radrigan). La interfaz está en inglés y español, los dos únicos idiomas desde la Etapa 14.5 (menú de idioma).
 
 > Antes se llamaba **Embedded IA**. Lo guardado con el nombre anterior (el avance en el navegador, los archivos de avance, las instalaciones y las variables `EMBEDDED_IA_*`) sigue funcionando.
 

@@ -1,27 +1,8 @@
 /* The cards follow Settings' level cards (SettingsPage.module.css .level). */
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* English and Spanish (Etapa 14.5) */
   gap: 8px;
-}
-@media (min-width: 560px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-/* Auto spans a whole row on phones: it is the one most readers keep. */
-.card[data-auto] {
-  grid-column: 1 / -1;
-}
-@media (min-width: 900px) {
-  .card[data-auto] {
-    grid-column: auto / span 2;
-  }
 }
 .card {
   display: flex;

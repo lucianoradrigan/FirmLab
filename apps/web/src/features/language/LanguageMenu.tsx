@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
-import { browserLanguages, localeChoiceStore, useLocaleChoice } from "@/i18n/locale-store";
-import { LOCALE_INFO, type LocaleChoice } from "@/i18n/locales";
+import { localeChoiceStore } from "@/i18n/locale-store";
+import { LOCALE_INFO, type Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 import { Icon } from "@/ui/Icon";
 import { languageOptions } from "./language-options";
@@ -16,7 +16,6 @@ import styles from "./LanguageMenu.module.css";
 export function LanguageMenu() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const choice = useLocaleChoice();
   // Open on one page only: following a link closes the menu without an effect.
   const { key: page } = useLocation();
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -26,7 +25,7 @@ export function LanguageMenu() {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const options = languageOptions(locale, browserLanguages());
+  const options = languageOptions(locale);
 
   useEffect(() => {
     if (!open) return;
@@ -43,7 +42,7 @@ export function LanguageMenu() {
     setOpen(false);
     button.current?.focus();
   };
-  const pick = (next: LocaleChoice) => {
+  const pick = (next: Locale) => {
     localeChoiceStore.set(next);
     close();
   };
@@ -95,35 +94,25 @@ export function LanguageMenu() {
           onKeyDown={onKey}
         >
           {options.map((o) => (
-            <li key={o.choice} role="none">
+            <li key={o.locale} role="none">
               <button
                 type="button"
                 role="menuitemradio"
-                aria-checked={choice === o.choice}
+                aria-checked={locale === o.locale}
                 tabIndex={-1}
                 className={styles.item}
-                onClick={() => pick(o.choice)}
+                onClick={() => pick(o.locale)}
               >
                 <span className={styles.check} aria-hidden="true">
-                  {choice === o.choice ? <Icon name="check" size={16} stroke={2.4} /> : null}
+                  {locale === o.locale ? <Icon name="check" size={16} stroke={2.4} /> : null}
                 </span>
-                {o.choice === "auto" ? (
-                  <span className={styles.names}>
-                    <span className={styles.native}>{t("language.auto")}</span>
-                    <span className={styles.translated}>
-                      {t("language.autoHint", { name: o.native })}
-                    </span>
+                <span className={styles.names}>
+                  <span className={styles.native} lang={LOCALE_INFO[o.locale].tag}>
+                    {o.native}
                   </span>
-                ) : (
-                  <span className={styles.names}>
-                    <span className={styles.native} lang={LOCALE_INFO[o.locale].tag}>
-                      {o.native}
-                    </span>
-                    {o.translated ? <span className={styles.translated}>{o.translated}</span> : null}
-                  </span>
-                )}
+                  {o.translated ? <span className={styles.translated}>{o.translated}</span> : null}
+                </span>
               </button>
-              {o.choice === "auto" ? <hr className={styles.rule} /> : null}
             </li>
           ))}
         </ul>

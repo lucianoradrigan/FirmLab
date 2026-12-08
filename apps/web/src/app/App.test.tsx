@@ -291,29 +291,25 @@ describe("App", { timeout: 60_000 }, () => {
   });
 
   it("opens a shared link in its language, then keeps the language in the URL", async () => {
-    window.location.hash = "#/lessons/02?lang=fr";
+    window.location.hash = "#/lessons/02?lang=es";
     const App = await loadApp();
     render(<App />);
-    expect(
-      await screen.findByRole("heading", { name: "Une LED sur la plaque d'essai" }, LOAD),
-    ).toBeTruthy();
-    expect(document.documentElement.lang).toBe("fr");
-    expect(localStorage.getItem("esp-locale")).toBe('"fr"');
+    expect(await screen.findByRole("heading", { name: "Un LED en la protoboard" }, LOAD)).toBeTruthy();
+    expect(document.documentElement.lang).toBe("es");
+    expect(localStorage.getItem("esp-locale")).toBe('"es"');
 
     // An in-app link carries no ?lang: the URL gets it back once the page has loaded.
     await (await import("./router")).router.navigate("/lessons/01");
-    await vi.waitFor(() => expect(window.location.hash).toBe("#/lessons/01?lang=fr&board=esp32-s3-devkitc1"));
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/lessons/01?lang=es&board=esp32-s3-devkitc1"));
   });
 
-  it("opens a shared link in Persian and applies RTL direction", async () => {
-    window.location.hash = "#/lessons/02?lang=fa";
+  it("brings back in English a reader who had picked a removed language (Etapa 14.5)", async () => {
+    localStorage.setItem("esp-locale", '"fr"');
+    window.location.hash = "#/lessons/02";
     const App = await loadApp();
     render(<App />);
-    expect(
-      await screen.findByRole("heading", { name: "یک LED روی بردبورد" }, LOAD),
-    ).toBeTruthy();
-    expect(document.documentElement.lang).toBe("fa");
-    expect(document.documentElement.dir).toBe("rtl");
-    expect(localStorage.getItem("esp-locale")).toBe('"fa"');
+    expect(await screen.findByRole("heading", { name: "An LED on the breadboard" }, LOAD)).toBeTruthy();
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dir).toBe("ltr");
   });
 });

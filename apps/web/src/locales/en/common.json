@@ -6,8 +6,6 @@
   },
   "language": {
     "label": "Language",
-    "auto": "Auto",
-    "autoHint": "Follows your browser: {{name}}",
     "button": "Language: {{name}}. Change language"
   },
   "layout": {

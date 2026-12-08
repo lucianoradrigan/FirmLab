@@ -291,35 +291,6 @@
   --hotspot: #4fd1c5;
 }
 
-/* Scripts Archivo has no glyphs for: Archivo still sets the Latin words (code terms, units), the
-   platform's own font for that script sets the rest. System fonts only, nothing to download. */
-:root:lang(zh) {
-  --font-script: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-display: "Archivo Variable", "Archivo", var(--font-script);
-  --font-body: "Archivo Variable", "Archivo", var(--font-script);
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, var(--font-script);
-  --leading: 1.75;
-}
-:root:lang(zh-Hant) {
-  --font-script: "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-}
-:root:lang(ja) {
-  --font-script:
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo,
-    sans-serif;
-  --font-display: "Archivo Variable", "Archivo", var(--font-script);
-  --font-body: "Archivo Variable", "Archivo", var(--font-script);
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, var(--font-script);
-  --leading: 1.75;
-}
-:root:is(:lang(ar), :lang(fa)) {
-  --font-script: "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Archivo Variable", "Archivo", var(--font-script);
-  --font-body: "Archivo Variable", "Archivo", var(--font-script);
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, var(--font-script);
-  --leading: 1.8;
-}
-
 /* Reading direction as a sign, for sideways motion: translateX(calc(4px * var(--dir))). */
 :root {
   --dir: 1;

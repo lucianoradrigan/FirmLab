@@ -120,22 +120,3 @@ a {
   transform: scaleX(-1);
 }
 
-/* Arabic and Persian letters join: tracking pulls words apart, and the script has no italic.
-   Chinese and Japanese are set solid too; tracked-out small caps are a Latin habit. */
-:root:is(:lang(ar), :lang(fa), :lang(zh), :lang(ja)) :not(code, kbd, pre, samp) {
-  letter-spacing: normal !important;
-}
-:root:is(:lang(ar), :lang(fa)) :is(i, em) {
-  font-style: normal;
-  font-weight: 600;
-}
-
-/* Chinese and Japanese break between characters: keep the strict rules for punctuation and small
-   kana, and let Japanese wrap at phrase boundaries where the browser can find them. */
-:root:is(:lang(zh), :lang(ja)) {
-  line-break: strict;
-  word-break: normal;
-}
-:root:lang(ja) {
-  word-break: auto-phrase;
-}

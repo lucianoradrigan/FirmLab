@@ -1,19 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { languageOptions } from "./language-options";
 
-describe("languageOptions", () => {
-  it("puts auto first, showing the language the browser asks for", () => {
-    const [auto] = languageOptions("en", ["ja-JP"]);
-    expect(auto).toMatchObject({ choice: "auto", locale: "ja", native: "日本語" });
+describe("languageOptions (Etapa 14.5)", () => {
+  it("lists English and Spanish only", () => {
+    expect(languageOptions("en").map((o) => o.locale)).toEqual(["en", "es"]);
   });
 
   it("names each language in itself and in the language on screen", () => {
-    const fr = languageOptions("de", []).find((o) => o.choice === "fr");
-    expect(fr).toMatchObject({ native: "Français", translated: "Französisch" });
+    const es = languageOptions("en").find((o) => o.locale === "es");
+    expect(es).toMatchObject({ native: "Español", translated: "Spanish" });
   });
 
   it("does not repeat a name that is the same both ways", () => {
-    const de = languageOptions("de", []).find((o) => o.choice === "de");
-    expect(de?.translated).toBe("");
+    const es = languageOptions("es").find((o) => o.locale === "es");
+    expect(es?.translated).toBe("");
   });
 });

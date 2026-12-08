@@ -10,7 +10,7 @@ An interactive guide to the ESP32-S3: 32 hands-on labs with live simulators, a 3
 [![React 19](https://img.shields.io/badge/React-19.3-149eca?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-6.0_strict-3178c6?logo=typescript&logoColor=white)](tsconfig.app.json)
 [![Vite 8](https://img.shields.io/badge/Vite-8.3-646cff?logo=vite&logoColor=white)](https://vite.dev)
-[![12 languages](https://img.shields.io/badge/languages-12_incl._RTL-b5651d)](docs/I18N.md)
+[![2 languages](https://img.shields.io/badge/languages-English_·_Español-b5651d)](docs/I18N.md)
 [![CI](https://github.com/agharsallah/esp-labs-web/actions/workflows/ci.yml/badge.svg)](https://github.com/agharsallah/esp-labs-web/actions/workflows/ci.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-1f7a55)](CONTRIBUTING.md)
 [![MIT License](https://img.shields.io/badge/license-MIT-1f7a55)](LICENSE)
@@ -66,11 +66,10 @@ A citation opens that section of the reference in a side reader, and **Read** tu
 
 ### In your language, on your phone
 
-The guide is in English, French, Spanish, Italian, German, Polish, Turkish, Chinese (Simplified and Traditional), Japanese, Arabic (right to left) and Persian (right to left). Add `?lang=fr` to any link to share it in a language. It works on a phone at 390 px, in light and dark themes, and respects reduced motion.
+The guide is in English and Spanish (until Etapa 14.5 it spoke twelve languages; the other ten were removed to keep every text current). Add `?lang=es` to any link to share it in Spanish. It works on a phone at 390 px, in light and dark themes, and respects reduced motion.
 
 <table>
   <tr>
-    <td width="70%"><img src="docs/media/languages.gif" alt="Switching the guide from English to French, Japanese and Arabic, where the whole layout mirrors right to left"></td>
     <td width="30%"><img src="docs/media/phone-dark.gif" alt="The guide on a phone in dark mode: the labs map, then the S5 spectrum lesson and its simulator"></td>
   </tr>
 </table>
