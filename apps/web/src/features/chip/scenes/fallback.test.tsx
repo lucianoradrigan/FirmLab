@@ -41,6 +41,31 @@ describe("scene fallbacks without WebGL", () => {
     expect(pick).toHaveBeenCalledWith("uart");
   });
 
+  it("the descent is a player of its own: play, step and pick a layer, no scrolling (Etapa 15.6)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Suspense>
+        <ChipDescent blocks={blocks} layerCaptions={captions} chip="ESP32-S3" source={MODULE}>
+          {(layer) => <p>caption {layer}</p>}
+        </ChipDescent>
+      </Suspense>,
+    );
+    const controls = await screen.findByRole("navigation", { name: /layer/i }, { timeout: 5000 });
+    // Not playing: jsdom has no IntersectionObserver, so nothing starts by itself.
+    const play = within(controls).getByRole("button", { name: "Play" });
+    expect(play.getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(within(controls).getByRole("button", { name: "Next layer" }));
+    expect(screen.getByText("caption 1")).toBeTruthy();
+    await userEvent.click(within(controls).getByRole("button", { name: /Layer 5 of 5/ }));
+    expect(screen.getByText("caption 4")).toBeTruthy();
+    // From the last layer, play starts again from the board.
+    await userEvent.click(within(controls).getByRole("button", { name: "Play again" }));
+    expect(screen.getByText("caption 0")).toBeTruthy();
+    expect(within(controls).getByRole("button", { name: "Pause" }).getAttribute("aria-pressed")).toBe("true");
+    // The section is one screen: no tall scroll track.
+    expect(document.querySelector("section")?.getAttribute("style")).toBeNull();
+  });
+
   it("the descent's fallback shows the active board, not the DevKitC (Etapa 15.1)", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     boardStore.set("nucleo-g474re");

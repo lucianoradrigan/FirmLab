@@ -14,6 +14,9 @@ navegador explica lo que no puede hacer.
   con tu avance, «Sigue donde quedaste» y las cuatro herramientas; la biblioteca de tutoriales en
   su propia página, con filtros de color que quedan en la URL (Atrás funciona). Cada tema tiene
   color, ícono y nombre, con contraste AA y distinguibles con daltonismo.
+- **El descenso de la Hoja de datos** se reproduce solo, con sus propios controles (ya no hay que
+  bajar por la página), y cada capa muestra lo que distingue a cada chip: sus cifras, su
+  encapsulado y los bloques del die por familia.
 - **Calculadoras:** veredicto bien / cuidado / mal con ícono y texto; **revisión ERC/DRC**
   agrupada por severidad con un resumen («3 errores, 5 avisos»).
 - **Raspberry Pi:** RPI-24, RPI-26, RPI-27 y el gateway CAN dicen por qué no corren en el

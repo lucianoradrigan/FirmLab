@@ -1,15 +1,15 @@
-import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { boardRender } from "@/features/board/board-render";
 import { useActiveBoard } from "@/platform/board-store";
 import { useReducedMotion } from "@/lib/media";
-import { useScrollProgress } from "@/lib/use-scroll-progress";
 import type { DescentSource } from "./descent-source";
 import { DescentStage } from "./DescentStage";
 import { FlatFloorplan } from "./FlatFloorplan";
 import { type DieBlock, floorplan } from "./floorplan";
 import { LayerStepper } from "./LayerStepper";
 import styles from "./scenes.module.css";
+import { useDescentPlayer } from "./use-descent-player";
 
 export interface ChipDescentProps {
   blocks: readonly DieBlock[];
@@ -27,9 +27,10 @@ export interface ChipDescentProps {
 }
 
 /**
- * From the board down to the die. Scrolling through the tall section scrubs the camera through
- * its layers; with reduced motion it is one screen with a layer stepper instead. Falls back to
- * the flat floor plan when 3D can't run or is too slow on a phone.
+ * From the board down to the die, as a player of its own (Etapa 15.6): it plays by itself the
+ * first time it comes into view, layer by layer, and the reader can pause, step or pick a layer;
+ * the page's scroll no longer drives it. With reduced motion it does not play by itself and each
+ * step is immediate. Falls back to the flat floor plan when 3D can't run or is too slow.
  */
 export function ChipDescent({
   blocks,
@@ -42,13 +43,9 @@ export function ChipDescent({
 }: ChipDescentProps) {
   const layers = layerCaptions.length;
   const { t } = useTranslation("chip");
-  const section = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [flat, setFlat] = useState(false);
-  const [step, setStep] = useState(0);
-  const scrubbing = !reduced && !flat;
-  const { progress, layer: scrolled } = useScrollProgress(section, layers, scrubbing);
-  const layer = scrubbing ? scrolled : step;
+  const { layer, playing, viewRef, step, play, pause } = useDescentPlayer(layers, !reduced);
   const plan = floorplan(blocks);
   const board = useActiveBoard();
   const render = boardRender(board);
@@ -57,12 +54,7 @@ export function ChipDescent({
   useEffect(() => changed(layer), [layer]);
 
   return (
-    <section
-      ref={section}
-      className={styles.descent}
-      data-mode={scrubbing ? "scroll" : "step"}
-      style={{ "--layers": layers } as CSSProperties}
-    >
+    <section ref={viewRef} className={styles.descent}>
       <div className={styles.pinned}>
         {flat ? (
           <div className={styles.flatDescent}>
@@ -78,19 +70,22 @@ export function ChipDescent({
         ) : (
           <DescentStage
             plan={plan}
-            layers={layers}
             source={source}
-            progress={progress}
-            step={scrubbing ? null : step}
+            step={layer}
             onBlockPick={onBlockPick}
             onFallback={() => setFlat(true)}
           />
         )}
         <div className={styles.caption}>
           {children?.(layer)}
-          {!scrubbing && !flat ? (
-            <LayerStepper captions={layerCaptions} layer={step} onStep={setStep} />
-          ) : null}
+          <LayerStepper
+            captions={layerCaptions}
+            layer={layer}
+            onStep={step}
+            playing={playing}
+            onPlay={play}
+            onPause={pause}
+          />
           <p className="visually-hidden" aria-live="polite">
             {t("scenes.descent.layer", {
               n: layer + 1,

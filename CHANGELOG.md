@@ -14,6 +14,9 @@ browser's Pi explains what it cannot do.
   with your progress, "Pick up where you left off" and the four tools; the tutorial library on its
   own page, with colour filters kept in the URL (Back works). Each topic has a colour, an icon and
   a name, AA contrast and distinct for colour-blind readers.
+- **The datasheet descent** plays by itself, with its own controls (no more scrolling through the
+  page), and each layer shows what sets each chip apart: its numbers, its package and the die's
+  blocks by family.
 - **Calculators:** a good / take care / wrong verdict with icon and text; the **ERC/DRC review**
   grouped by severity with a summary ("3 errors, 5 warnings").
 - **Raspberry Pi:** RPI-24, RPI-26, RPI-27 and the CAN gateway say why they do not run in the

@@ -6,14 +6,29 @@ interface LayerStepperProps {
   captions: readonly string[];
   layer: number;
   onStep: (layer: number) => void;
+  /** Etapa 15.6: the player's play / pause (from the last layer, play starts again). */
+  playing?: boolean;
+  onPlay?: () => void;
+  onPause?: () => void;
 }
 
-/** Previous, a dot per layer, next: the descent without scrolling, for reduced motion. */
-export function LayerStepper({ captions, layer, onStep }: LayerStepperProps) {
+/** Play or pause, previous, a dot per layer, next: the descent's own controls. */
+export function LayerStepper({ captions, layer, onStep, playing, onPlay, onPause }: LayerStepperProps) {
   const { t } = useTranslation("chip");
   const last = captions.length - 1;
   return (
     <nav className={styles.stepper} aria-label={t("scenes.descent.stepper")}>
+      {onPlay && onPause ? (
+        <button
+          type="button"
+          className={styles.play}
+          aria-pressed={playing ?? false}
+          onClick={playing ? onPause : onPlay}
+        >
+          <Icon name={playing ? "pause" : layer >= last ? "replay" : "play"} size={16} />
+          <span>{t(playing ? "scenes.descent.pause" : layer >= last ? "scenes.descent.replay" : "scenes.descent.play")}</span>
+        </button>
+      ) : null}
       <button
         type="button"
         disabled={layer <= 0}

@@ -15,7 +15,10 @@
       "next": "Next layer",
       "layer": "Layer {{n}} of {{count}}: {{caption}}",
       "model_package": "The {{board}}, from the board down to the die",
-      "boardFigure": "Without 3D: the {{board}}, whose {{chip}} the descent opens, and the chip's floor plan below."
+      "boardFigure": "Without 3D: the {{board}}, whose {{chip}} the descent opens, and the chip's floor plan below.",
+      "play": "Play",
+      "pause": "Pause",
+      "replay": "Play again"
     },
     "die": {
       "model": "The {{chip}} die: block tiles grouped by family, raised by how far the labs used them",
@@ -137,6 +140,23 @@
         "text_one": "The {{chip}}'s silicon, drawn as {{count}} block by family: a map of what is inside, not its real floor plan. The ones your labs have used stand taller.",
         "text_other": "The {{chip}}'s silicon, drawn as {{count}} blocks by family: a map of what is inside, not its real floor plan. The ones your labs have used stand taller."
       }
+    },
+    "specs": {
+      "title": "What sets this chip apart",
+      "package": "The package",
+      "die": "Blocks on the die by family",
+      "kind": "Package",
+      "pins": "Pins",
+      "body": "Body",
+      "pitch": "Pin pitch",
+      "mm": "{{value}} mm",
+      "kinds": {
+        "dip": "DIP (through-hole)",
+        "lqfp": "LQFP (quad flat)",
+        "bga": "BGA (ball grid)",
+        "sip": "SiP (system in package)"
+      },
+      "noDrawing": "No public package drawing with sizes: the 3D is drawn not to scale."
     }
   },
   "atlas": {

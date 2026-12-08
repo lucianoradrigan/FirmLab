@@ -1,20 +1,22 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import type { ChipBlock, Coverage } from "@/domain/chip";
+import type { ChipBlock, ChipPackage, Coverage, HeadlineNumber } from "@/domain/chip";
 import { useActiveBoard } from "@/platform/board-store";
 import { RichText } from "@/ui/RichText";
 import { ChipDescent } from "../scenes/ChipDescent";
 import type { DescentSource } from "../scenes/descent-source";
+import { layerSpecs } from "../scenes/descent-specs";
 import { PACKAGE_LAYERS } from "../scenes/package-descent";
-import { FamilyLegend } from "../ui/FamilyLegend";
 import { SourceLink } from "../ui/SourceLink";
 import styles from "./home.module.css";
+import { LayerSpecs } from "./LayerSpecs";
 
 export const LAYERS = ["board", "module", "can", "package", "die"] as const;
 
 /**
- * The scroll descent from the board to the die, with a caption card for each layer (the die's
- * carries the family key). The ESP32-S3 dives through its module; any other chip with a package
+ * The descent from the board to the die, with a caption card for each layer and, beside it, what
+ * the chip brings at that layer (Etapa 15.6: numbers, package, blocks by family, which also key
+ * the die's colours). The ESP32-S3 dives through its module; any other chip with a package
  * (Etapa 14.4) rises out of its own board, opens, and its package card is the chip pack's own,
  * cited text.
  */
@@ -23,12 +25,17 @@ export function Descent({
   source,
   blocks,
   coverage,
+  headline,
+  pkgFacts,
 }: {
   chip: string;
   /** Etapa 15.1: the active board's descent (descentSource). */
   source: DescentSource;
   blocks: readonly ChipBlock[];
   coverage: ReadonlyMap<string, Coverage>;
+  /** Etapa 15.6: the chip's headline numbers and package, for each layer's specs. */
+  headline: readonly HeadlineNumber[];
+  pkgFacts?: ChipPackage;
 }) {
   const { t } = useTranslation("chip");
   const navigate = useNavigate();
@@ -79,7 +86,7 @@ export function Descent({
             ) : (
               <p>{card.text}</p>
             )}
-            {id === "die" ? <FamilyLegend className={styles.layerLegend} /> : null}
+            <LayerSpecs layer={id} specs={layerSpecs(id, { headline, package: pkgFacts, blocks })} />
           </article>
         );
       }}

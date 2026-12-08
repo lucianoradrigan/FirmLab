@@ -40,6 +40,8 @@ export function ChipHome() {
           source={source}
           blocks={chip.blocks}
           coverage={coverage}
+          headline={chip.headline}
+          pkgFacts={chip.about.package}
         />
       ) : null}
       <Reveal labelledBy="chip-progress">

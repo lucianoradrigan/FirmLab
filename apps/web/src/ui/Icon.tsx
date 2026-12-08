@@ -66,6 +66,10 @@ const PATHS = {
   "topic-libraries": "M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.2l3.4-.9 3.6 15.3-3.4.9zM4 8h4M10 8h4",
   "topic-verification": `${o(12, 12, 9)}M8 12.5l3 3 5-6`,
   flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9",
+  // The datasheet descent's player (Etapa 15.6).
+  play: "M8 5v14l11-7z",
+  pause: "M8 5v14M16 5v14",
+  replay: "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",
 
   // The theme button
   sun: `${o(12, 12, 4)}M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4`,

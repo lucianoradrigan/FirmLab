@@ -1,23 +1,34 @@
 /* The chip scenes: the scroll-scrubbed descent, the die and the bus, with their flat fallbacks. */
 
-/* The descent: a tall section whose stage stays pinned while it scrolls past, a screen a layer.
-   Stepped (reduced motion), it is one screen with buttons. */
+/* The descent (Etapa 15.6): one screen, a player of its own; the page's scroll no longer drives it. */
 .descent {
   position: relative;
 }
-.descent[data-mode="scroll"] {
-  height: calc(var(--layers) * 100svh);
-}
+/* Stage over the card on a phone; on a wide screen the card and the controls beside the stage, so
+   the model, what it shows and the controls fit on one screen. */
 .pinned {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 12px;
-  min-height: min(100svh, 760px);
 }
-.descent[data-mode="scroll"] .pinned {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+.descent .fill {
+  min-height: clamp(280px, 48svh, 460px);
+}
+@media (min-width: 1000px) {
+  .pinned {
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    grid-template-rows: auto;
+    align-items: stretch;
+  }
+  .descent .fill {
+    min-height: clamp(380px, 72svh, 620px);
+  }
+  .descent .caption {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
 }
 /* The standalone die: a wide, low header on large screens (dieStage frames the slab for 2 / 1). */
 .dieStage {
@@ -30,7 +41,7 @@
 }
 .fill {
   aspect-ratio: auto;
-  min-height: 320px;
+  min-height: clamp(320px, 62svh, 640px);
 }
 .view canvas {
   cursor: grab;
@@ -42,6 +53,7 @@
 
 .stepper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -54,6 +66,24 @@
   background: var(--surface);
   color: var(--ink);
   cursor: pointer;
+}
+.stepper > .play {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding-inline: 14px 16px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.stepper > .play[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+}
+.stepper > button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 .stepper > button:disabled {
   opacity: 0.4;
