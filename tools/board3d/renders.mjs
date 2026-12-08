@@ -17,7 +17,8 @@ const context = await browser.newContext({ viewport: { width: 1600, height: 1100
 for (const id of BOARDS) {
   // A page each: the style added below must not carry over (a new hash keeps the same document).
   const page = await context.newPage();
-  await page.goto(`${base}/?lang=en#/lessons?board=${id}`, { waitUntil: "networkidle" });
+  // Etapa 14.7: the explorer lives on each board's page since the Etapa 13 labs redesign.
+  await page.goto(`${base}/?lang=en#/boards/${id}?board=${id}`, { waitUntil: "networkidle" });
   const stage = page.locator("[class*='explorer'] canvas").first();
   await stage.scrollIntoViewIfNeeded();
   // A GLB model is ready when its callouts are placed (they wait for the model).

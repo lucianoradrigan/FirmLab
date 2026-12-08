@@ -38,6 +38,12 @@ const SOCKET_Z = W / 2 - 0.75;
 const socketX = (i: number, gap: number) => SOCKET_X0 + i * PITCH + gap;
 
 /** The parts this model can light up. Where each callout points is the board pack's (parts[].anchor). */
+// Etapa 14.7: positions along the board (x, scene units of 10 mm from the centre, negative towards
+// the ST-LINK) from UM2505's MB1367 rev. D top layout (figure 4) and mechanical drawing (figure 6).
+export const BUTTONS_X = -1.2;
+export const LD2_X = -1.1;
+export const MCU_X = 1.7;
+
 export const NUCLEO_PARTS = ["stlink", "user-button", "user-led", "mcu", "arduino"] as const;
 
 type Part = (typeof NUCLEO_PARTS)[number];
@@ -103,18 +109,19 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
   const powerLed = toon(T, C.power, { emissive: new T.Color(C.power), emissiveIntensity: 0.8 });
   mesh(new T.BoxGeometry(0.16, 0.06, 0.09), powerLed, -3.0, 0.03, -1.4, false);
 
-  // B1 USER (blue cap) and B2 RESET (black cap).
+  // B1 USER (blue cap) and B2 RESET (black cap), 12 mm towards the ST-LINK from the board's centre
+  // (UM2505, figures 4 and 6, MB1367 rev. D layout: 29.2 mm from the ST-LINK edge of 82.5 mm).
   for (const [z, cap] of [
     [-1.0, C.blue],
     [-2.0, C.plastic],
   ] as const) {
-    mesh(new T.BoxGeometry(0.6, 0.18, 0.6), mat("user-button", C.metal), -2.0, 0.09, z);
-    mesh(new T.CylinderGeometry(0.18, 0.18, 0.14, 24), mat("user-button", cap), -2.0, 0.25, z);
+    mesh(new T.BoxGeometry(0.6, 0.18, 0.6), mat("user-button", C.metal), BUTTONS_X, 0.09, z);
+    mesh(new T.CylinderGeometry(0.18, 0.18, 0.14, 24), mat("user-button", cap), BUTTONS_X, 0.25, z);
   }
 
   // LD2, the green user LED on PA5; it blinks like the Nucleo's demo firmware.
   const ledMat = mat("user-led", C.green, { emissive: new T.Color(C.green), emissiveIntensity: 0.9 });
-  mesh(new T.BoxGeometry(0.16, 0.07, 0.09), ledMat, -0.4, 0.035, 1.6, false);
+  mesh(new T.BoxGeometry(0.16, 0.07, 0.09), ledMat, LD2_X, 0.035, 1.6, false);
   const glowMat = new T.SpriteMaterial({
     map: glowTexture(T),
     color: new T.Color(C.green),
@@ -123,23 +130,23 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
     transparent: true,
   });
   const glow = new T.Sprite(glowMat);
-  glow.position.set(-0.4, 0.15, 1.6);
+  glow.position.set(LD2_X, 0.15, 1.6);
   glow.scale.setScalar(0.8);
   board.add(glow);
 
   // The STM32G474RE: a 10 × 10 mm LQFP64 with gull-wing leads on four sides.
   const chip = mat("mcu", C.plastic, { map: chipLabel(T, C) });
-  mesh(new T.BoxGeometry(1.0, 0.14, 1.0), [chip, chip, chip, chip, chip, chip], 0.9, 0.07, 0);
+  mesh(new T.BoxGeometry(1.0, 0.14, 1.0), [chip, chip, chip, chip, chip, chip], MCU_X, 0.07, 0);
   const lead = mat("mcu", C.metal);
   for (let i = 0; i < 16; i++) {
     const o = -0.375 + i * 0.05;
-    mesh(new T.BoxGeometry(0.1, 0.02, 0.025), lead, 0.9 - 0.55, 0.01, o, false);
-    mesh(new T.BoxGeometry(0.1, 0.02, 0.025), lead, 0.9 + 0.55, 0.01, o, false);
-    mesh(new T.BoxGeometry(0.025, 0.02, 0.1), lead, 0.9 + o, 0.01, -0.55, false);
-    mesh(new T.BoxGeometry(0.025, 0.02, 0.1), lead, 0.9 + o, 0.01, 0.55, false);
+    mesh(new T.BoxGeometry(0.1, 0.02, 0.025), lead, MCU_X - 0.55, 0.01, o, false);
+    mesh(new T.BoxGeometry(0.1, 0.02, 0.025), lead, MCU_X + 0.55, 0.01, o, false);
+    mesh(new T.BoxGeometry(0.025, 0.02, 0.1), lead, MCU_X + o, 0.01, -0.55, false);
+    mesh(new T.BoxGeometry(0.025, 0.02, 0.1), lead, MCU_X + o, 0.01, 0.55, false);
   }
-  // The 24 MHz crystal (X3) next to it.
-  mesh(new T.BoxGeometry(0.32, 0.08, 0.2), toon(T, C.metal), 2.0, 0.04, 0.6);
+  // The 24 MHz crystal (X3), about 10 mm past the MCU towards the Arduino end (UM2505, figure 4).
+  mesh(new T.BoxGeometry(0.32, 0.08, 0.2), toon(T, C.metal), MCU_X + 1.0, 0.04, 0.6);
 
   // Arduino Uno V3 sockets: black female headers, one per pack header.
   const socket = mat("arduino", C.plastic);
@@ -260,9 +267,9 @@ function silkscreen(
   g.fillText(pack.display.short, px(1.4), pz(-1.3));
   g.font = `600 ${Math.round(0.09 * k)}px ${font}`;
   g.fillText("ST-LINK V3E", px(-3.3), pz(-0.9));
-  g.fillText("B1 USER", px(-1.45), pz(-1.0));
-  g.fillText("B2 RESET", px(-1.4), pz(-2.0));
-  g.fillText("LD2", px(-0.4), pz(1.35));
+  g.fillText("B1 USER", px(BUTTONS_X + 0.55), pz(-1.0));
+  g.fillText("B2 RESET", px(BUTTONS_X + 0.6), pz(-2.0));
+  g.fillText("LD2", px(LD2_X), pz(1.35));
   return tex;
 }
 
