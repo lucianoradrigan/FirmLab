@@ -1,0 +1,1295 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/chip.schema.json",
+  "about": {
+    "name": "STM32G474RE",
+    "lead": "A 170 MHz Cortex-M4 with floating point, packed with analog: ADCs, DACs, comparators and op-amps.",
+    "docs": {
+      "C": {
+        "title": "STM32G474xB/xC/xE datasheet (DS12288 Rev 6)",
+        "url": "https://www.st.com/resource/en/datasheet/stm32g474re.pdf"
+      },
+      "T": {
+        "title": "RM0440: STM32G4 Series reference manual",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+      }
+    },
+    "descent": false,
+    "book": false
+  },
+  "headline": [
+    {
+      "id": "cpu-mhz",
+      "value": 170,
+      "unit": "MHz",
+      "label": "Cortex-M4 with FPU, top clock",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    },
+    {
+      "id": "flash",
+      "value": 512,
+      "unit": "KB",
+      "label": "Flash with ECC, two banks",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    },
+    {
+      "id": "sram",
+      "value": 128,
+      "unit": "KB",
+      "label": "SRAM, CCM SRAM included",
+      "source": {
+        "doc": "C",
+        "section": "3.5"
+      }
+    },
+    {
+      "id": "adcs",
+      "value": 5,
+      "unit": "ADCs",
+      "label": "12-bit ADCs, 4 Msps each",
+      "source": {
+        "doc": "C",
+        "section": "3.18"
+      }
+    },
+    {
+      "id": "timers",
+      "value": 17,
+      "unit": "timers",
+      "label": "Timers, HRTIM included",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    },
+    {
+      "id": "fdcan",
+      "value": 3,
+      "unit": "FDCAN",
+      "label": "CAN FD controllers",
+      "source": {
+        "doc": "C",
+        "section": "3.33"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "home-m4",
+      "text": "An Arm Cortex-M4 with a floating-point unit, DSP instructions and an MPU, at up to 170 MHz (213 DMIPS); the ART accelerator runs it from flash without wait states.",
+      "importance": "key",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    },
+    {
+      "id": "home-analog",
+      "text": "Rich analog: five 12-bit ADCs, seven DAC channels, seven comparators and six op-amps on the same chip.",
+      "importance": "key",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    },
+    {
+      "id": "home-math",
+      "text": "Two math accelerators: CORDIC for trigonometry and FMAC for digital filters, working beside the CPU.",
+      "importance": "detail",
+      "source": {
+        "doc": "C",
+        "section": "3.8"
+      }
+    },
+    {
+      "id": "home-supply",
+      "text": "It runs from 1.71 to 3.6 V; several I/Os tolerate 5 V.",
+      "importance": "key",
+      "source": {
+        "doc": "C",
+        "section": "Features"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cpu",
+      "family": "system",
+      "name": "CPU",
+      "short": "Cortex-M4F at 170 MHz",
+      "icon": "blk-cpu",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "cpu-art",
+          "text": "The ART accelerator caches flash reads so the core runs at full speed from flash.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.2"
+          }
+        }
+      ],
+      "usage": {
+        "firmware": true
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.1"
+      }
+    },
+    {
+      "id": "gpio",
+      "family": "system",
+      "name": "GPIO",
+      "short": "Ports A to G, each pin push-pull, open-drain or alternate function",
+      "icon": "blk-gpio",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "gpio-modes",
+          "text": "Each pin is an output (push-pull or open-drain), an input with or without pull-up or pull-down, or a peripheral's alternate function.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.14"
+          }
+        },
+        {
+          "id": "gpio-exti",
+          "text": "Every I/O can be mapped to an external interrupt line (EXTI).",
+          "importance": "detail",
+          "source": {
+            "doc": "C",
+            "section": "3.17.2"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-21"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.14"
+      }
+    },
+    {
+      "id": "dma",
+      "family": "system",
+      "name": "DMA and DMAMUX",
+      "short": "16 channels that move data without the CPU",
+      "icon": "blk-gdma",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "dma-channels",
+          "text": "Two DMA controllers with 16 channels in total; DMAMUX routes any peripheral request to any channel.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.15"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-23"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.15"
+      }
+    },
+    {
+      "id": "flash",
+      "family": "memory",
+      "name": "Flash",
+      "short": "512 KB, two banks, read-while-write",
+      "icon": "blk-flash",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "flash-rww",
+          "text": "In dual-bank mode one bank can be read while the other is erased or programmed.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.4"
+          }
+        }
+      ],
+      "usage": {
+        "firmware": true
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.4"
+      }
+    },
+    {
+      "id": "sram",
+      "family": "memory",
+      "name": "SRAM",
+      "short": "SRAM1, SRAM2 and CCM SRAM",
+      "icon": "blk-sram",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "sram-blocks",
+          "text": "80 KB of SRAM1 at 0x2000 0000, 16 KB of SRAM2 at 0x2001 4000 and 32 KB of CCM SRAM at 0x1000 0000, which the CPU reaches on its instruction and data buses.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.5"
+          }
+        }
+      ],
+      "usage": {
+        "firmware": true
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.5"
+      }
+    },
+    {
+      "id": "rng",
+      "family": "security",
+      "name": "RNG",
+      "short": "True random number generator",
+      "icon": "blk-rng",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "rng-true",
+          "text": "A true random number generator, not a pseudo-random sequence.",
+          "importance": "detail",
+          "source": {
+            "doc": "C",
+            "section": "3.23"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.23"
+      }
+    },
+    {
+      "id": "usart",
+      "family": "connectivity",
+      "name": "USART and LPUART",
+      "short": "Five USART/UARTs and one low-power UART",
+      "icon": "blk-uart",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "usart-count",
+          "text": "USART1, USART2 and USART3 are synchronous or asynchronous; UART4 and UART5 asynchronous; all with hardware CTS/RTS.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.29"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-26"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.29"
+      }
+    },
+    {
+      "id": "i2c",
+      "family": "connectivity",
+      "name": "I²C",
+      "short": "Four I²C, up to Fast-mode Plus (1 Mbit/s)",
+      "icon": "blk-i2c",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "i2c-modes",
+          "text": "Master and slave, multimaster, up to 1 Mbit/s with a 20 mA sink; SMBus and PMBus.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.28"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-25"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.28"
+      }
+    },
+    {
+      "id": "spi",
+      "family": "connectivity",
+      "name": "SPI and I²S",
+      "short": "Four SPIs, two with I²S",
+      "icon": "blk-spi",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "spi-speed",
+          "text": "Up to 75 Mbit/s as master and 41 Mbit/s as slave, frames of 4 to 16 bits, hardware CRC.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.31"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.31"
+      }
+    },
+    {
+      "id": "fdcan",
+      "family": "connectivity",
+      "name": "FDCAN",
+      "short": "Three CAN FD controllers",
+      "icon": "blk-twai",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "fdcan-ram",
+          "text": "FDCAN1, FDCAN2 and FDCAN3 follow CAN 2.0 A/B and CAN FD 1.0, sharing 3 KB of message RAM.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.33"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.33"
+      }
+    },
+    {
+      "id": "usb",
+      "family": "connectivity",
+      "name": "USB FS",
+      "short": "USB 2.0 full-speed device",
+      "icon": "blk-usb-otg",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "usb-48",
+          "text": "12 Mbit/s with an internal PHY; it needs a precise 48 MHz clock.",
+          "importance": "gotcha",
+          "source": {
+            "doc": "C",
+            "section": "3.34"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.34"
+      }
+    },
+    {
+      "id": "timers",
+      "family": "timing",
+      "name": "Timers",
+      "short": "General-purpose, advanced, basic and the HRTIM",
+      "icon": "blk-timers",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "timers-gp",
+          "text": "TIM2 to TIM5 are full general-purpose timers; TIM2 and TIM5 have 32-bit counters. Each can make PWM or be a time base.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.24.3"
+          }
+        },
+        {
+          "id": "timers-hrtim",
+          "text": "The HRTIM has six 16-bit counters with 184 ps resolution and 12 PWM outputs, for power conversion.",
+          "importance": "detail",
+          "source": {
+            "doc": "C",
+            "section": "3.24.1"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-21"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.24"
+      }
+    },
+    {
+      "id": "wdt",
+      "family": "timing",
+      "name": "Watchdogs",
+      "short": "Independent and window watchdogs",
+      "icon": "blk-wdt",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "wdt-two",
+          "text": "IWDG runs from its own clock; WWDG resets if refreshed too early or too late.",
+          "importance": "detail",
+          "source": {
+            "doc": "C",
+            "section": "3.24.6"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.24.6"
+      }
+    },
+    {
+      "id": "adc",
+      "family": "analog",
+      "name": "ADC",
+      "short": "Five 12-bit ADCs, 4 Msps",
+      "icon": "blk-adc",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "adc-rate",
+          "text": "12-bit successive approximation with built-in calibration, 4 Msps at full resolution; hardware oversampling reaches 16 bits.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.18"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-22",
+          "ST-23"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.18"
+      }
+    },
+    {
+      "id": "dac",
+      "family": "analog",
+      "name": "DAC",
+      "short": "Seven 12-bit channels",
+      "icon": "blk-adc",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "dac-split",
+          "text": "Three buffered channels go out to pins (1 Msps); four unbuffered stay inside, for the comparators and op-amps (15 Msps).",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "3.19"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "ST-24"
+        ]
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "3.19"
+      }
+    }
+  ],
+  "pins": [
+    {
+      "gpio": 0,
+      "name": "PA0",
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "TIM2_CH1"
+        },
+        {
+          "kind": "adc",
+          "symbol": "ADC1_IN1"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 1,
+      "name": "PA1",
+      "functions": [
+        {
+          "kind": "adc",
+          "symbol": "ADC1_IN2"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 2,
+      "name": "PA2",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "LPUART1_TX"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 3,
+      "name": "PA3",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "LPUART1_RX"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 4,
+      "name": "PA4",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 5,
+      "name": "PA5",
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "TIM2_CH1"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_SCK"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 6,
+      "name": "PA6",
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "TIM3_CH1"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MISO"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 7,
+      "name": "PA7",
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MOSI"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 8,
+      "name": "PA8",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 9,
+      "name": "PA9",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "USART1_TX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 10,
+      "name": "PA10",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "USART1_RX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 11,
+      "name": "PA11",
+      "functions": [
+        {
+          "kind": "usb",
+          "symbol": "USB_DM"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 12,
+      "name": "PA12",
+      "functions": [
+        {
+          "kind": "usb",
+          "symbol": "USB_DP"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 13,
+      "name": "PA13",
+      "functions": [
+        {
+          "kind": "jtag",
+          "symbol": "SWDIO"
+        }
+      ],
+      "onHeader": false,
+      "gotchas": [
+        "swd-pins"
+      ]
+    },
+    {
+      "gpio": 14,
+      "name": "PA14",
+      "functions": [
+        {
+          "kind": "jtag",
+          "symbol": "SWCLK"
+        }
+      ],
+      "onHeader": false,
+      "gotchas": [
+        "swd-pins"
+      ]
+    },
+    {
+      "gpio": 15,
+      "name": "PA15",
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SCL"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 16,
+      "name": "PB0",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 17,
+      "name": "PB1",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 18,
+      "name": "PB2",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 19,
+      "name": "PB3",
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_SCK"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 20,
+      "name": "PB4",
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "TIM3_CH1"
+        },
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MISO"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 21,
+      "name": "PB5",
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI1_MOSI"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 22,
+      "name": "PB6",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "USART1_TX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 23,
+      "name": "PB7",
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SDA"
+        },
+        {
+          "kind": "uart",
+          "symbol": "USART1_RX"
+        }
+      ],
+      "onHeader": false
+    },
+    {
+      "gpio": 24,
+      "name": "PB8",
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SCL"
+        }
+      ],
+      "onHeader": true,
+      "gotchas": [
+        "boot0-pin"
+      ]
+    },
+    {
+      "gpio": 25,
+      "name": "PB9",
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1_SDA"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 26,
+      "name": "PB10",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 27,
+      "name": "PB11",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 28,
+      "name": "PB12",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 29,
+      "name": "PB13",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 30,
+      "name": "PB14",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 31,
+      "name": "PB15",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 32,
+      "name": "PC0",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 33,
+      "name": "PC1",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 34,
+      "name": "PC2",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 35,
+      "name": "PC3",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 36,
+      "name": "PC4",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "USART1_TX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 37,
+      "name": "PC5",
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "USART1_RX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 38,
+      "name": "PC6",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 39,
+      "name": "PC7",
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 40,
+      "name": "PC8",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 41,
+      "name": "PC9",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 42,
+      "name": "PC10",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 43,
+      "name": "PC11",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 44,
+      "name": "PC12",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 45,
+      "name": "PC13",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 46,
+      "name": "PC14",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 47,
+      "name": "PC15",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 48,
+      "name": "PD2",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 49,
+      "name": "PF0",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 50,
+      "name": "PF1",
+      "functions": [],
+      "onHeader": false
+    },
+    {
+      "gpio": 51,
+      "name": "PG10",
+      "functions": [],
+      "onHeader": false
+    }
+  ],
+  "gotchas": [
+    {
+      "id": "current-limits",
+      "title": "20 mA per pin, 100 mA in total",
+      "text": "Absolute maximum: 20 mA sunk or sourced by any I/O, and 100 mA for all the I/Os together.",
+      "source": {
+        "doc": "C",
+        "section": "5.2"
+      },
+      "blocks": [
+        "gpio"
+      ]
+    },
+    {
+      "id": "boot0-pin",
+      "title": "PB8 is BOOT0",
+      "text": "At reset, BOOT0 (the PB8 pin, or an option bit) chooses between user flash, system memory and SRAM. Wiring PB8 to something that pulls it high can start the boot loader instead of your program.",
+      "source": {
+        "doc": "C",
+        "section": "3.7"
+      },
+      "pins": [
+        24
+      ]
+    },
+    {
+      "id": "swd-pins",
+      "title": "PA13 and PA14 are the debugger",
+      "text": "SWDIO and SWCLK: reconfiguring them cuts the debugger off until the next reset under the probe.",
+      "source": {
+        "doc": "C",
+        "section": "3.39.1"
+      },
+      "pins": [
+        13,
+        14
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "id": "flash",
+      "name": "Main flash",
+      "kind": "flash",
+      "bus": "instruction",
+      "start": "0x0800_0000",
+      "end": "0x0807_FFFF",
+      "yours": true,
+      "note": "512 KB: your program. Also seen at 0x0000_0000 when booting from flash.",
+      "source": {
+        "doc": "T",
+        "section": "2.2.2"
+      }
+    },
+    {
+      "id": "ccm",
+      "name": "CCM SRAM",
+      "kind": "sram",
+      "bus": "both",
+      "start": "0x1000_0000",
+      "end": "0x1000_7FFF",
+      "yours": true,
+      "note": "32 KB on the CPU's instruction and data buses: fast code and data.",
+      "source": {
+        "doc": "T",
+        "section": "2.4"
+      }
+    },
+    {
+      "id": "system",
+      "name": "System memory",
+      "kind": "rom",
+      "bus": "instruction",
+      "start": "0x1FFF_0000",
+      "end": "0x1FFF_6FFF",
+      "note": "ST's boot loader.",
+      "source": {
+        "doc": "T",
+        "section": "2.2.2"
+      }
+    },
+    {
+      "id": "sram1",
+      "name": "SRAM1",
+      "kind": "sram",
+      "bus": "data",
+      "start": "0x2000_0000",
+      "end": "0x2001_3FFF",
+      "yours": true,
+      "note": "80 KB: variables, heap and stack.",
+      "source": {
+        "doc": "T",
+        "section": "2.4"
+      }
+    },
+    {
+      "id": "sram2",
+      "name": "SRAM2",
+      "kind": "sram",
+      "bus": "data",
+      "start": "0x2001_4000",
+      "end": "0x2001_7FFF",
+      "yours": true,
+      "source": {
+        "doc": "T",
+        "section": "2.4"
+      }
+    },
+    {
+      "id": "periph",
+      "name": "Peripherals",
+      "kind": "peripheral",
+      "bus": "data",
+      "start": "0x4000_0000",
+      "end": "0x5FFF_FFFF",
+      "note": "The registers of every peripheral: TIM2 at 0x4000 0000, the ADCs at 0x5000 0000…",
+      "source": {
+        "doc": "T",
+        "section": "2.2.2"
+      }
+    }
+  ],
+  "clocks": {
+    "nodes": [
+      {
+        "id": "hse",
+        "name": "HSE, external crystal",
+        "kind": "source",
+        "mhz": [
+          4,
+          48
+        ],
+        "source": {
+          "doc": "C",
+          "section": "Features"
+        }
+      },
+      {
+        "id": "hsi16",
+        "name": "HSI16, internal RC",
+        "kind": "source",
+        "mhz": [
+          16
+        ],
+        "source": {
+          "doc": "C",
+          "section": "Features"
+        }
+      },
+      {
+        "id": "hsi48",
+        "name": "HSI48, for USB and the RNG",
+        "kind": "source",
+        "mhz": [
+          48
+        ],
+        "source": {
+          "doc": "C",
+          "section": "3.13"
+        }
+      },
+      {
+        "id": "lse",
+        "name": "LSE, 32 kHz crystal",
+        "kind": "source",
+        "mhz": [
+          0.032
+        ],
+        "source": {
+          "doc": "C",
+          "section": "Features"
+        }
+      },
+      {
+        "id": "lsi",
+        "name": "LSI, 32 kHz internal RC",
+        "kind": "source",
+        "mhz": [
+          0.032
+        ],
+        "source": {
+          "doc": "C",
+          "section": "Features"
+        }
+      },
+      {
+        "id": "pll",
+        "name": "PLL",
+        "kind": "pll",
+        "source": {
+          "doc": "C",
+          "section": "3.13"
+        }
+      },
+      {
+        "id": "sysclk",
+        "name": "SYSCLK and HCLK",
+        "kind": "consumer",
+        "mhz": [
+          170
+        ],
+        "source": {
+          "doc": "C",
+          "section": "Features"
+        }
+      },
+      {
+        "id": "rtc",
+        "name": "RTC and IWDG",
+        "kind": "consumer",
+        "source": {
+          "doc": "C",
+          "section": "3.25"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "hse",
+        "to": "pll"
+      },
+      {
+        "from": "hsi16",
+        "to": "pll"
+      },
+      {
+        "from": "pll",
+        "to": "sysclk",
+        "label": "up to 170 MHz"
+      },
+      {
+        "from": "hsi16",
+        "to": "sysclk"
+      },
+      {
+        "from": "lse",
+        "to": "rtc"
+      },
+      {
+        "from": "lsi",
+        "to": "rtc"
+      }
+    ]
+  },
+  "power": [
+    {
+      "id": "run",
+      "name": "Run, 170 MHz from flash, peripherals off",
+      "currentMa": {
+        "typ": 29.5,
+        "max": 31
+      },
+      "keepsOn": [
+        "CPU"
+      ],
+      "source": {
+        "doc": "C",
+        "section": "5.3.5"
+      }
+    },
+    {
+      "id": "standby",
+      "name": "Standby, RTC on LSI, 3 V",
+      "currentMa": {
+        "typ": 0.000885,
+        "max": 0.0011
+      },
+      "keepsOn": [
+        "RTC",
+        "backup registers"
+      ],
+      "note": "SRAM and registers are lost, except the backup domain; a reset or a wake-up pin starts it again.",
+      "source": {
+        "doc": "C",
+        "section": "5.3.5"
+      }
+    },
+    {
+      "id": "shutdown",
+      "name": "Shutdown, RTC on LSE, 3 V",
+      "currentMa": {
+        "typ": 0.000745
+      },
+      "keepsOn": [
+        "RTC",
+        "backup registers"
+      ],
+      "source": {
+        "doc": "C",
+        "section": "5.3.5"
+      }
+    }
+  ]
+}

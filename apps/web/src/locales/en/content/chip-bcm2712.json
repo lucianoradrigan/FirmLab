@@ -1,0 +1,122 @@
+{
+  "about": {
+    "name": "BCM2712 + RP1",
+    "lead": "A Linux computer on two chips: the BCM2712 thinks, the RP1 talks to the 40-pin header.",
+    "docs": {
+      "C": {
+        "title": "Raspberry Pi 5 product brief"
+      },
+      "T": {
+        "title": "RP1 peripherals"
+      },
+      "X": {
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)"
+      }
+    }
+  },
+  "headline": {
+    "cpu-ghz": {
+      "unit": "GHz",
+      "label": "Four Cortex-A76 cores"
+    },
+    "l3": {
+      "unit": "MB",
+      "label": "Shared L3 cache"
+    },
+    "gpio": {
+      "unit": "GPIO",
+      "label": "Header pins, driven by RP1"
+    },
+    "i2c": {
+      "unit": "I²C",
+      "label": "I²C controllers on the header"
+    }
+  },
+  "facts": {
+    "home-two-chips": {
+      "text": "Two chips: the BCM2712 runs Linux on four Cortex-A76 cores; the RP1, designed by Raspberry Pi, hangs off it on PCIe and provides most of the I/O, the 40-pin header included."
+    },
+    "home-linux": {
+      "text": "It runs Linux: your program is a process, and it reaches the pins through the kernel's GPIO driver (gpiozero, libgpiod), not by writing registers."
+    },
+    "home-compat": {
+      "text": "The RP1 puts its UART, SPI, I²C and PWM on the same header pins as the Raspberry Pi 4, so pinouts from earlier boards still apply."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU (BCM2712)",
+      "short": "Four 64-bit Cortex-A76 at 2.4 GHz",
+      "facts": {
+        "cpu-caches": {
+          "text": "512 KB of L2 per core and 2 MB of shared L3, with the Arm cryptographic extension."
+        }
+      }
+    },
+    "rp1": {
+      "name": "RP1 (southbridge)",
+      "short": "The I/O chip behind the header, on PCIe",
+      "facts": {
+        "rp1-pcie": {
+          "text": "Connected to the BCM2712 by a four-lane PCIe 2.0 link; it carries USB, Ethernet, the camera and display interfaces, and the GPIO."
+        },
+        "rp1-gpio": {
+          "text": "28 GPIOs in one electrical bank (IO_BANK0), each driven by software or by a peripheral; IO_BANK1 and IO_BANK2 are for internal use."
+        },
+        "rp1-rio": {
+          "text": "RIO, the registered I/O interface, sets and reads pins directly; every access crosses the PCIe link, which adds about 1 µs (a read, at least twice that). Bit-banged protocols feel it."
+        }
+      }
+    },
+    "uart": {
+      "name": "UART",
+      "short": "Five PL011 UARTs on the header",
+      "facts": {
+        "uart-count": {
+          "text": "Six UART instances based on the Arm PL011; five of them reach the GPIO bank."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C",
+      "short": "Four controllers on the header",
+      "facts": {
+        "i2c-count": {
+          "text": "Seven identical I²C controllers; four reach the GPIO bank."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "Six controllers on the header",
+      "facts": {
+        "spi-count": {
+          "text": "Nine synchronous serial (SSI) controllers; six reach the GPIO bank."
+        }
+      }
+    },
+    "pwm": {
+      "name": "PWM",
+      "short": "Four PWM channels on the header",
+      "facts": {
+        "pwm-count": {
+          "text": "Two PWM peripherals; one reaches the GPIO bank, with four channels."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "no-5v": {
+      "title": "3.3 V only",
+      "text": "The GPIOs work at 3.3 V and are not 5 V tolerant: a 5 V sensor needs a level shifter or a divider."
+    },
+    "rp1-numbers": {
+      "title": "GPIO numbers are RP1's",
+      "text": "GPIO17 on the header is RP1's GPIO 17, not a BCM2712 pin: the registers live in RP1, behind PCIe. Go through the kernel (gpiozero, libgpiod) rather than through register addresses from older Pi models."
+    },
+    "hat-id": {
+      "title": "GPIO0 and GPIO1 identify HATs",
+      "text": "Pins 27 and 28 read the HAT's EEPROM at boot: keep them free."
+    }
+  }
+}

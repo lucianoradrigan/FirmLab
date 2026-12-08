@@ -14,10 +14,15 @@ export function InsidePage() {
   const { t } = useTranslation("chip");
   const chip = useChipContent();
   const body = {
-    memory: <MemorySection regions={chip.memory} />,
+    memory: <MemorySection chip={chip.about.name} regions={chip.memory} />,
     clocks: <ClockSection nodes={chip.clocks.nodes} edges={chip.clocks.edges} />,
     power: <PowerSection modes={chip.power} />,
   };
+  // Etapa 13.9: a section shows only when the chip's content has it (a Linux SoC lists none), and
+  // its lead is the ESP32-S3's own text only for the ESP32-S3.
+  const has = { memory: chip.memory.length > 0, clocks: chip.clocks.nodes.length > 0, power: chip.power.length > 0 };
+  const shown = SECTIONS.filter((s) => has[s]);
+  const generic = chip.about.book ? undefined : "generic";
   return (
     <div className={styles.page}>
       <PageTitle page={t("pages.inside")} />
@@ -26,12 +31,13 @@ export function InsidePage() {
         <h1 className={styles.title}>{t("pages.inside")}</h1>
         <p className={styles.lead}>{t("inside.lead")}</p>
       </header>
-      {SECTIONS.map((s) => (
+      {shown.length ? null : <p className={styles.lead}>{t("inside.none", { chip: chip.about.name })}</p>}
+      {shown.map((s) => (
         <Reveal key={s} labelledBy={`inside-${s}`}>
           <h2 id={`inside-${s}`} className={styles.h2}>
             {t(`inside.${s}.title`)}
           </h2>
-          <p className={styles.lead}>{t(`inside.${s}.lead`)}</p>
+          <p className={styles.lead}>{t(`inside.${s}.lead`, { context: generic })}</p>
           {body[s]}
         </Reveal>
       ))}

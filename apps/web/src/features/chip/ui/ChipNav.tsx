@@ -7,9 +7,11 @@ import styles from "./ChipNav.module.css";
 
 /** The chip section as a strip of pills, one per page, each with a meter of the blocks used. */
 export function ChipNav({
+  chip,
   blocks,
   coverage,
 }: {
+  chip: string;
   blocks: readonly ChipBlock[];
   coverage: ReadonlyMap<string, Coverage>;
 }) {
@@ -20,7 +22,7 @@ export function ChipNav({
         {CHIP_PAGES.map((page) => {
           const { used, total } = pageCoverage(blocks, coverage, page.families);
           const share = total ? used / total : 0;
-          const title = t(`pages.${page.id}`);
+          const title = t(`pages.${page.id}`, { chip });
           return (
             <li key={page.id}>
               <NavLink

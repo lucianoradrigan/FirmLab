@@ -1,4 +1,5 @@
 import type {
+  ChipAbout,
   ChipBlock,
   ChipFact,
   ChipPin,
@@ -16,6 +17,7 @@ import { chipFor } from "@/platform/chip-registry";
 // microcontroller pack (packs/mcus/<mcu>/chip.json).
 
 export interface ChipContent {
+  readonly about: ChipAbout;
   readonly headline: readonly HeadlineNumber[];
   readonly facts: readonly ChipFact[];
   readonly blocks: readonly ChipBlock[];
@@ -26,6 +28,6 @@ export interface ChipContent {
   readonly power: readonly PowerMode[];
 }
 
-// The interactive chip pages are the ESP32-S3's: the only microcontroller with a chip.json. They
-// show only while the active board has one (app/routes/chip/chip-layout-route.tsx).
-export const CHIP: ChipContent = chipFor("esp32s3");
+// The chip pages show the active board's microcontroller when it has a chip.json
+// (app/routes/chip/chip-layout-route.tsx); the reference reader and the book are the ESP32-S3's.
+export { chipFor };

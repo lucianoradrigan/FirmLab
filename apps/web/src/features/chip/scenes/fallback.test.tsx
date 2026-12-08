@@ -39,7 +39,7 @@ describe("scene fallbacks without WebGL", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     render(
       <Suspense>
-        <DieFloorplan blocks={blocks} />
+        <DieFloorplan chip="ESP32-S3" blocks={blocks} />
       </Suspense>,
     );
     await screen.findByRole("list", { name: "Blocks on the die" });

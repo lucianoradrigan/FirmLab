@@ -20,6 +20,11 @@ export const PIN_FUNCTION_KINDS = [
   "jtag",
   "clock",
   "strap",
+  // Etapa 13.9: los chips que no tienen GPIO matrix nombran estas funciones pin a pin.
+  "i2c",
+  "pwm",
+  "timer",
+  "interrupt",
 ] as const;
 
 // Pistas del curso. Las reglas de uso las nombran y cada placa dice cuáles muestra; se revisará

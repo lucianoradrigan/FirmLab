@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
+import { REFERENCE_MCU } from "@/content/queries";
 import { useChipContent } from "@/features/chip/hooks/use-chip-content";
 import { useLocale } from "@/i18n/use-locale";
 import { useReducedMotion } from "@/lib/media";
@@ -31,7 +32,7 @@ export function ReaderSection({ id, titleId, onClose }: { id: string; titleId: s
   const locale = useLocale();
   const section = useSuspenseQuery(referenceSectionQuery(id, locale)).data;
   const index = useSuspenseQuery(referenceIndexQuery(locale)).data?.sections ?? [];
-  const content = useChipContent();
+  const content = useChipContent(REFERENCE_MCU);
   const reduced = useReducedMotion();
   const scroller = useRef<HTMLDivElement>(null);
 

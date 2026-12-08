@@ -1,5 +1,10 @@
 {
   "$schema": "../../../packages/pack-schema/schema/chip.schema.json",
+  "about": {
+    "name": "ESP32-S3",
+    "descent": true,
+    "book": true
+  },
   "headline": [
     {
       "id": "cores",

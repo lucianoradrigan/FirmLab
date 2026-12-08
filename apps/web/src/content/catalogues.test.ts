@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LOCALES, SOURCE_LOCALE } from "@/i18n/locales";
 import { checkOverlay, extractOverlay, type TextPolicy } from "@/i18n/overlay";
-import { CHIP } from "./chip";
+import { CHIPS } from "@/platform/chip-registry";
 import { GLOSSARY, TOPIC_LABELS } from "./code/glossary";
 import { TOURS } from "./code/tours";
 import { bleLessons } from "./lessons/ble";
@@ -12,6 +12,7 @@ import { soundLessons } from "./lessons/sound";
 import { idfLessons } from "./lessons/idf";
 import { stm32Lessons } from "./lessons/stm32";
 import { wifiLessons } from "./lessons/wifi";
+import { chipOverlayName } from "./queries";
 import { CHIP_TEXT, GLOSSARY_TEXT, LESSON_TEXT, TOUR_TEXT } from "./text-policies";
 
 // The English content catalogues (src/locales/en/content) are generated from the TypeScript
@@ -30,7 +31,8 @@ const CATALOGUES: readonly { name: string; source: unknown; policy: TextPolicy }
   { name: "lessons/idf", source: idfLessons, policy: LESSON_TEXT },
   { name: "glossary", source: { entries: GLOSSARY, topics: TOPIC_LABELS }, policy: GLOSSARY_TEXT },
   { name: "tours", source: TOURS, policy: TOUR_TEXT },
-  { name: "chip", source: CHIP, policy: CHIP_TEXT },
+  // Every microcontroller with a chip.json: "chip" (the ESP32-S3) and "chip-<mcu>" (Etapa 13.9).
+  ...[...CHIPS].map(([mcu, chip]) => ({ name: chipOverlayName(mcu), source: chip, policy: CHIP_TEXT })),
 ];
 
 const translations = import.meta.glob<unknown>("../locales/*/content/**/*.json", {

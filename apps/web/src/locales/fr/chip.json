@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "À l'intérieur de l'ESP32-S3",
+    "home": "À l'intérieur de l'{{chip}}",
     "pins": "Broches et alimentation",
     "blocks": "Atlas des périphériques",
     "inside": "Mémoire, horloges et modes d'alimentation",
@@ -16,7 +16,7 @@
       "layer": "Couche {{n}} sur {{count}} : {{caption}}"
     },
     "die": {
-      "model": "Le silicium de l'ESP32-S3 : des tuiles de blocs groupées par famille, d'autant plus hautes que les labos les ont utilisées",
+      "model": "Le silicium de l'{{chip}} : des tuiles de blocs groupées par famille, d'autant plus hautes que les labos les ont utilisées",
       "fallback": "la liste des blocs",
       "list": "Blocs du silicium",
       "legend": "Familles de blocs et leurs couleurs",
@@ -75,7 +75,7 @@
     "none": "Pas encore"
   },
   "gotchas": {
-    "seePin": "Voir GPIO{{n}}",
+    "seePin": "Voir {{pin}}",
     "seeBlock": "Voir le bloc"
   },
   "home": {
@@ -120,7 +120,7 @@
   },
   "atlas": {
     "kicker": "Tous les blocs du silicium",
-    "lead": "Les {{count}} blocs de l'ESP32-S3, groupés par famille. Les tuiles plus hautes sur le silicium et l'état affiché sur chaque carte montrent jusqu'où les labos les ont menés.",
+    "lead": "Les {{count}} blocs de l'{{chip}}, groupés par famille. Les tuiles plus hautes sur le silicium et l'état affiché sur chaque carte montrent jusqu'où les labos les ont menés.",
     "filters": "Filtrer les blocs",
     "family": "Famille",
     "all": "Tous",
@@ -264,7 +264,7 @@
     "memory": {
       "title": "La carte des adresses",
       "lead": "Le CPU voit un grand espace d'adresses : la ROM, la SRAM interne, la flash et la PSRAM à travers les caches, et les registres des périphériques.",
-      "caption": "La carte des adresses de l'ESP32-S3, adresses basses en haut",
+      "caption": "La carte des adresses de l'{{chip}}, adresses basses en haut",
       "yours": "Où vit ton sketch"
     },
     "clocks": {

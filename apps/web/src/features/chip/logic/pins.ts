@@ -9,6 +9,11 @@ export function gotchasForPin(pin: ChipPin, gotchas: readonly Gotcha[]): Gotcha[
   return gotchas.filter((g) => named.has(g.id) || (g.pins ?? []).includes(pin.gpio));
 }
 
+/** A pin's name on screen: its own (PB5) or "GPIO n" through the interface text. */
+export function pinName(pin: Pick<ChipPin, "gpio" | "name">, gpio: (n: number) => string): string {
+  return pin.name ?? gpio(pin.gpio);
+}
+
 /** GPIO numbers (as strings, "4") wired in any open lesson or its variants. */
 export function pinsUsedByLessons(lessons: readonly LessonEntry[]): Set<string> {
   const used = new Set<string>();

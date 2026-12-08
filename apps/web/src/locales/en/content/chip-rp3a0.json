@@ -1,0 +1,116 @@
+{
+  "about": {
+    "name": "RP3A0",
+    "lead": "Four Cortex-A53 cores and 512 MB of RAM in one package, running Linux on a 65 × 30 mm board.",
+    "docs": {
+      "C": {
+        "title": "Raspberry Pi Zero 2 W product brief"
+      },
+      "T": {
+        "title": "BCM2835 ARM Peripherals"
+      },
+      "X": {
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)"
+      }
+    }
+  },
+  "headline": {
+    "cpu-ghz": {
+      "unit": "GHz",
+      "label": "Four Cortex-A53 cores"
+    },
+    "ram": {
+      "unit": "MB",
+      "label": "LPDDR2 inside the package"
+    },
+    "gpio": {
+      "unit": "GPIO",
+      "label": "On the 40-pin header"
+    }
+  },
+  "facts": {
+    "home-sip": {
+      "text": "A system-in-package: a Broadcom BCM2710A1 die and 512 MB of LPDDR2 in one package."
+    },
+    "home-linux": {
+      "text": "It runs Linux: your program is a process, and it reaches the pins through the kernel's GPIO driver (gpiozero, libgpiod), not by writing registers."
+    },
+    "home-doc": {
+      "text": "The peripheral sections cited here come from the BCM2835 ARM Peripherals document, the family's reference; that it applies unchanged to this die is por verificar."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "Four 64-bit Cortex-A53 at 1 GHz",
+      "facts": {
+        "cpu-perf": {
+          "text": "40% more single-threaded and five times more multi-threaded performance than the single-core Pi Zero."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "54 lines in the chip, 28 on the header",
+      "facts": {
+        "gpio-banks": {
+          "text": "54 GPIO lines in two banks, each with at least two alternate functions."
+        }
+      }
+    },
+    "uart": {
+      "name": "UART",
+      "short": "A PL011 UART and a mini UART",
+      "facts": {
+        "uart-two": {
+          "text": "Two UARTs: the full PL011 and a low-throughput mini UART meant for a console."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C (BSC)",
+      "short": "Three BSC masters, up to 400 kbit/s",
+      "facts": {
+        "bsc-fast": {
+          "text": "Broadcom Serial Controllers: I²C-compatible masters in fast mode (400 kbit/s)."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "SPI0 plus two auxiliary SPI masters",
+      "facts": {
+        "spi-modes": {
+          "text": "SPI0 works in standard, bidirectional and LoSSI modes; the auxiliary block adds two more SPI masters."
+        }
+      }
+    },
+    "pwm": {
+      "name": "PWM",
+      "short": "Two independent channels",
+      "facts": {
+        "pwm-two": {
+          "text": "Two independent output bit-streams, PWM or serialised, from clk_pwm, nominally 100 MHz."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "no-5v": {
+      "title": "3.3 V only",
+      "text": "The GPIOs work at 3.3 V and are not 5 V tolerant: a 5 V sensor needs a level shifter or a divider."
+    },
+    "pad-current": {
+      "title": "16 mA per pin, 50 mA in all",
+      "text": "The pads are designed for 16 mA, and all the GPIOs together should not pass 50 mA: drive anything bigger than an LED through a transistor."
+    },
+    "hat-id": {
+      "title": "GPIO0 and GPIO1 identify HATs",
+      "text": "Pins 27 and 28 read the HAT's EEPROM at boot: keep them free."
+    },
+    "no-header": {
+      "title": "The header comes unsoldered",
+      "text": "The Zero 2 W has only the footprint of the 40-pin header: solder one before wiring."
+    }
+  }
+}

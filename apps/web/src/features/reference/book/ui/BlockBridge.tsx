@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { REFERENCE_MCU } from "@/content/queries";
 import { useChipContent } from "@/features/chip/hooks/use-chip-content";
 import { BlockIcon } from "@/features/chip/ui/BlockIcon";
 import { Icon } from "@/ui/Icon";
@@ -9,7 +10,7 @@ import styles from "../book.module.css";
 /** From a block's chapter in the book to its page in the explorer, with the block's own drawing. */
 export function BlockBridge({ sectionId }: { sectionId: string }) {
   const { t } = useTranslation("chip");
-  const blocks = blocksAt(useChipContent().blocks, sectionId);
+  const blocks = blocksAt(useChipContent(REFERENCE_MCU).blocks, sectionId);
   return blocks.length > 0 ? (
     <ul className={styles.bridges}>
       {blocks.map((block) => (

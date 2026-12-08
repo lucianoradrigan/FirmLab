@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Dentro del ESP32-S3",
+    "home": "Dentro del {{chip}}",
     "pins": "Pines y alimentación",
     "blocks": "Atlas de periféricos",
     "inside": "Memoria, relojes y modos de energía",
@@ -16,11 +16,12 @@
       "layer": "Capa {{n}} de {{count}}: {{caption}}"
     },
     "die": {
-      "model": "El die del ESP32-S3: bloques agrupados por familia y más altos cuanto más los usaron los laboratorios",
+      "model": "El die del {{chip}}: bloques agrupados por familia y más altos cuanto más los usaron los laboratorios",
       "fallback": "la lista de bloques",
       "list": "Bloques del die",
       "legend": "Familias de bloques y sus colores",
-      "pick": "{{name}}, {{coverage}}"
+      "pick": "{{name}}, {{coverage}}",
+      "schematic": "Esquema, no a escala: los bloques se agrupan por familia, no donde están en el silicio."
     },
     "coverage": {
       "done": "completo",
@@ -63,7 +64,7 @@
   "source": {
     "read": "Lee la sección completa",
     "cite": "{{doc}} §{{section}}",
-    "note": "Sección de la referencia del ESP32-S3 con la que se escribió la guía",
+    "note": "Sección del documento oficial con el que se escribió",
     "docs": {
       "A": "Guía de la placa",
       "M": "Hoja de datos del módulo",
@@ -76,7 +77,7 @@
     "none": "Aún no"
   },
   "gotchas": {
-    "seePin": "Ver GPIO{{n}}",
+    "seePin": "Ver {{pin}}",
     "seeBlock": "Ver el bloque"
   },
   "home": {
@@ -121,7 +122,7 @@
   },
   "atlas": {
     "kicker": "Todos los bloques del die",
-    "lead": "Los {{count}} bloques del ESP32-S3, agrupados por familia. Los bloques más altos en el die y un estado en cada tarjeta muestran hasta dónde los han llevado los laboratorios.",
+    "lead": "Los {{count}} bloques del {{chip}}, agrupados por familia. Los bloques más altos en el die y un estado en cada tarjeta muestran hasta dónde los han llevado los laboratorios.",
     "filters": "Filtrar los bloques",
     "family": "Familia",
     "all": "Todos",
@@ -157,7 +158,11 @@
       "usb": "USB",
       "jtag": "JTAG",
       "clock": "Reloj",
-      "strap": "Strapping"
+      "strap": "Strapping",
+      "i2c": "I²C",
+      "pwm": "PWM",
+      "timer": "Timer",
+      "interrupt": "Interrupción"
     },
     "pick": "Elige un pin",
     "pickHint": "Elige un pin para ver sus funciones, su papel de strapping y los peligros que le afectan.",
@@ -171,7 +176,8 @@
     "gotchasTitle": "Pines que muerden",
     "gotchasLead": "Algunos pines tienen una tarea antes de que corra tu código, o pertenecen a otra cosa. El resto de las reglas valen para todos los pines.",
     "gotchasPins": "Pines concretos",
-    "gotchasChip": "Todo el chip"
+    "gotchasChip": "Todo el chip",
+    "lead_generic": "{{count}} pines, cada uno con varias funciones."
   },
   "block": {
     "back": "Todos los bloques",
@@ -265,21 +271,25 @@
     "memory": {
       "title": "El mapa de direcciones",
       "lead": "La CPU ve un único espacio de direcciones grande: ROM, SRAM interna, la flash y la PSRAM a través de las cachés, y los registros de los periféricos.",
-      "caption": "El mapa de direcciones del ESP32-S3, con las direcciones bajas arriba",
-      "yours": "Dónde vive tu sketch"
+      "caption": "El mapa de direcciones del {{chip}}, con las direcciones bajas arriba",
+      "yours": "Dónde vive tu sketch",
+      "lead_generic": "Dónde encuentra la CPU tu programa, tus variables y los registros de cada periférico."
     },
     "clocks": {
       "title": "El árbol de relojes",
       "lead": "Un cristal de 40 MHz alimenta una PLL; los divisores sacan de ahí los relojes de la CPU, del APB y de los periféricos, mientras los osciladores RC lentos mantienen en marcha el RTC durante el sueño.",
       "caption": "Fuentes de reloj, divisores y los bloques que alimentan",
-      "mhz": "{{value}} MHz"
+      "mhz": "{{value}} MHz",
+      "lead_generic": "Qué oscilador alimenta qué, y cómo salen de él los relojes de la CPU y de los periféricos."
     },
     "power": {
       "title": "Modos de energía",
       "lead": "Cada escalón hacia abajo apaga más partes del chip, y la corriente cae en órdenes de magnitud.",
       "caption": "Corriente típica en cada modo de energía, en escala logarítmica, y qué sigue encendido",
-      "gain": "{{last}} consume {{gain}} veces menos que {{first}}."
-    }
+      "gain": "{{last}} consume {{gain}} veces menos que {{first}}.",
+      "lead_generic": "Cada escalón hacia abajo apaga más partes del chip, y la corriente baja con él."
+    },
+    "none": "El contenido del {{chip}} no trae mapa de direcciones, relojes ni modos de consumo: en una placa con Linux, los gestiona el sistema operativo."
   },
   "reader": {
     "dialog": "Sección de la referencia",
@@ -342,7 +352,8 @@
     "cite": {
       "open": "Abrir {{doc}} §{{section}} en el lector",
       "pdf": "PDF",
-      "pdfLabel": "Abrir {{doc}} en el sitio de Espressif (pestaña nueva)"
+      "pdfLabel": "Abrir {{doc}} en el sitio de Espressif (pestaña nueva)",
+      "pdfLabelOwn": "Abrir {{doc}} en el sitio del fabricante (pestaña nueva)"
     },
     "newTab": "(se abre en una pestaña nueva)"
   },

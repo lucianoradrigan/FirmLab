@@ -1,0 +1,278 @@
+{
+  "about": {
+    "lead": "Un Cortex-M4 de 170 MHz con coma flotante y lleno de analógico: ADC, DAC, comparadores y amplificadores operacionales."
+  },
+  "headline": {
+    "cpu-mhz": {
+      "unit": "MHz",
+      "label": "Cortex-M4 con FPU, reloj máximo"
+    },
+    "flash": {
+      "unit": "KB",
+      "label": "Flash con ECC, dos bancos"
+    },
+    "sram": {
+      "unit": "KB",
+      "label": "SRAM, con la CCM SRAM"
+    },
+    "adcs": {
+      "unit": "ADC",
+      "label": "ADC de 12 bits, 4 Msps cada uno"
+    },
+    "timers": {
+      "unit": "timers",
+      "label": "Timers, con el HRTIM"
+    },
+    "fdcan": {
+      "unit": "FDCAN",
+      "label": "Controladores CAN FD"
+    }
+  },
+  "facts": {
+    "home-m4": {
+      "text": "Un Arm Cortex-M4 con unidad de coma flotante, instrucciones DSP y MPU, a hasta 170 MHz (213 DMIPS); el acelerador ART lo hace correr desde la flash sin esperas."
+    },
+    "home-analog": {
+      "text": "Mucho analógico: cinco ADC de 12 bits, siete canales de DAC, siete comparadores y seis amplificadores operacionales en el mismo chip."
+    },
+    "home-math": {
+      "text": "Dos aceleradores matemáticos: CORDIC para trigonometría y FMAC para filtros digitales, que trabajan junto a la CPU."
+    },
+    "home-supply": {
+      "text": "Funciona de 1,71 a 3,6 V; varias E/S toleran 5 V."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "Cortex-M4F a 170 MHz",
+      "facts": {
+        "cpu-art": {
+          "text": "El acelerador ART guarda lecturas de la flash para que el núcleo corra a velocidad completa desde ella."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "Puertos A a G, cada pin push-pull, open-drain o función alternativa",
+      "facts": {
+        "gpio-modes": {
+          "text": "Cada pin es salida (push-pull u open-drain), entrada con o sin pull-up o pull-down, o la función alternativa de un periférico."
+        },
+        "gpio-exti": {
+          "text": "Toda E/S puede ir a una línea de interrupción externa (EXTI)."
+        }
+      }
+    },
+    "dma": {
+      "name": "DMA y DMAMUX",
+      "short": "16 canales que mueven datos sin la CPU",
+      "facts": {
+        "dma-channels": {
+          "text": "Dos controladores DMA con 16 canales en total; el DMAMUX lleva cualquier pedido de un periférico a cualquier canal."
+        }
+      }
+    },
+    "flash": {
+      "name": "Flash",
+      "short": "512 KB, dos bancos, lectura mientras se escribe",
+      "facts": {
+        "flash-rww": {
+          "text": "En modo de doble banco se puede leer un banco mientras el otro se borra o programa."
+        }
+      }
+    },
+    "sram": {
+      "name": "SRAM",
+      "short": "SRAM1, SRAM2 y CCM SRAM",
+      "facts": {
+        "sram-blocks": {
+          "text": "80 KB de SRAM1 en 0x2000 0000, 16 KB de SRAM2 en 0x2001 4000 y 32 KB de CCM SRAM en 0x1000 0000, a la que la CPU llega por sus buses de instrucciones y de datos."
+        }
+      }
+    },
+    "rng": {
+      "name": "RNG",
+      "short": "Generador de números aleatorios verdaderos",
+      "facts": {
+        "rng-true": {
+          "text": "Un generador de números aleatorios verdaderos, no una secuencia pseudoaleatoria."
+        }
+      }
+    },
+    "usart": {
+      "name": "USART y LPUART",
+      "short": "Cinco USART/UART y una UART de bajo consumo",
+      "facts": {
+        "usart-count": {
+          "text": "USART1, USART2 y USART3 son síncronas o asíncronas; UART4 y UART5, asíncronas; todas con CTS/RTS por hardware."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C",
+      "short": "Cuatro I²C, hasta Fast-mode Plus (1 Mbit/s)",
+      "facts": {
+        "i2c-modes": {
+          "text": "Maestro y esclavo, multimaestro, hasta 1 Mbit/s con 20 mA de drenaje; SMBus y PMBus."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI e I²S",
+      "short": "Cuatro SPI, dos con I²S",
+      "facts": {
+        "spi-speed": {
+          "text": "Hasta 75 Mbit/s como maestro y 41 Mbit/s como esclavo, tramas de 4 a 16 bits, CRC por hardware."
+        }
+      }
+    },
+    "fdcan": {
+      "name": "FDCAN",
+      "short": "Tres controladores CAN FD",
+      "facts": {
+        "fdcan-ram": {
+          "text": "FDCAN1, FDCAN2 y FDCAN3 cumplen CAN 2.0 A/B y CAN FD 1.0, y comparten 3 KB de RAM de mensajes."
+        }
+      }
+    },
+    "usb": {
+      "name": "USB FS",
+      "short": "Dispositivo USB 2.0 full-speed",
+      "facts": {
+        "usb-48": {
+          "text": "12 Mbit/s con PHY interna; necesita un reloj preciso de 48 MHz."
+        }
+      }
+    },
+    "timers": {
+      "name": "Timers",
+      "short": "De propósito general, avanzados, básicos y el HRTIM",
+      "facts": {
+        "timers-gp": {
+          "text": "TIM2 a TIM5 son timers completos de propósito general; TIM2 y TIM5 tienen contadores de 32 bits. Cada uno genera PWM o sirve de base de tiempo."
+        },
+        "timers-hrtim": {
+          "text": "El HRTIM tiene seis contadores de 16 bits con 184 ps de resolución y 12 salidas PWM, para conversión de potencia."
+        }
+      }
+    },
+    "wdt": {
+      "name": "Watchdogs",
+      "short": "Watchdog independiente y de ventana",
+      "facts": {
+        "wdt-two": {
+          "text": "El IWDG corre con su propio reloj; el WWDG reinicia si se refresca demasiado pronto o demasiado tarde."
+        }
+      }
+    },
+    "adc": {
+      "name": "ADC",
+      "short": "Cinco ADC de 12 bits, 4 Msps",
+      "facts": {
+        "adc-rate": {
+          "text": "Aproximaciones sucesivas de 12 bits con calibración integrada, 4 Msps a resolución completa; el sobremuestreo por hardware llega a 16 bits."
+        }
+      }
+    },
+    "dac": {
+      "name": "DAC",
+      "short": "Siete canales de 12 bits",
+      "facts": {
+        "dac-split": {
+          "text": "Tres canales con buffer salen a los pines (1 Msps); cuatro sin buffer quedan dentro, para los comparadores y amplificadores (15 Msps)."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "current-limits": {
+      "title": "20 mA por pin, 100 mA en total",
+      "text": "Máximo absoluto: 20 mA que entra o sale de cualquier E/S, y 100 mA para todas las E/S juntas."
+    },
+    "boot0-pin": {
+      "title": "PB8 es BOOT0",
+      "text": "Al reset, BOOT0 (el pin PB8, o un bit de opción) elige entre la flash del usuario, la memoria de sistema y la SRAM. Conectar PB8 a algo que lo suba puede arrancar el cargador en vez de tu programa."
+    },
+    "swd-pins": {
+      "title": "PA13 y PA14 son el depurador",
+      "text": "SWDIO y SWCLK: reconfigurarlos deja al depurador sin conexión hasta el próximo reset con la sonda."
+    }
+  },
+  "memory": {
+    "flash": {
+      "name": "Flash principal",
+      "note": "512 KB: tu programa. También aparece en 0x0000_0000 al arrancar desde la flash."
+    },
+    "ccm": {
+      "name": "CCM SRAM",
+      "note": "32 KB en los buses de instrucciones y datos de la CPU: código y datos rápidos."
+    },
+    "system": {
+      "name": "Memoria de sistema",
+      "note": "El cargador de ST."
+    },
+    "sram1": {
+      "name": "SRAM1",
+      "note": "80 KB: variables, heap y pila."
+    },
+    "sram2": {
+      "name": "SRAM2"
+    },
+    "periph": {
+      "name": "Periféricos",
+      "note": "Los registros de cada periférico: TIM2 en 0x4000 0000, los ADC en 0x5000 0000…"
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "hse": {
+        "name": "HSE, cristal externo"
+      },
+      "hsi16": {
+        "name": "HSI16, RC interno"
+      },
+      "hsi48": {
+        "name": "HSI48, para el USB y el RNG"
+      },
+      "lse": {
+        "name": "LSE, cristal de 32 kHz"
+      },
+      "lsi": {
+        "name": "LSI, RC interno de 32 kHz"
+      },
+      "pll": {
+        "name": "PLL"
+      },
+      "sysclk": {
+        "name": "SYSCLK y HCLK"
+      },
+      "rtc": {
+        "name": "RTC e IWDG"
+      }
+    }
+  },
+  "power": {
+    "run": {
+      "name": "Run, 170 MHz desde la flash, periféricos apagados",
+      "keepsOn": [
+        "CPU"
+      ]
+    },
+    "standby": {
+      "name": "Standby, RTC con LSI, 3 V",
+      "keepsOn": [
+        "RTC",
+        "registros de respaldo"
+      ],
+      "note": "Se pierden la SRAM y los registros, salvo el dominio de respaldo; un reset o un pin de despertar lo arrancan otra vez."
+    },
+    "shutdown": {
+      "name": "Shutdown, RTC con LSE, 3 V",
+      "keepsOn": [
+        "RTC",
+        "registros de respaldo"
+      ]
+    }
+  }
+}

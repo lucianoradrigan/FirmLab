@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { ChipPin } from "@/domain/chip";
 import { Marker } from "../ui/Marker";
 import styles from "./pins.module.css";
+import { pinName } from "../logic/pins";
 
 /** The pins read at reset, with what each one picks. */
 export function StrappingPanel({ pins }: { pins: readonly ChipPin[] }) {
@@ -12,7 +13,7 @@ export function StrappingPanel({ pins }: { pins: readonly ChipPin[] }) {
       {straps.map((p) => (
         <li key={p.gpio}>
           <Marker kind="gotcha" />
-          <strong>{t("pins.pin", { n: p.gpio })}</strong>
+          <strong>{pinName(p, (n) => t("pins.pin", { n }))}</strong>
           <span>{p.strapping}</span>
         </li>
       ))}

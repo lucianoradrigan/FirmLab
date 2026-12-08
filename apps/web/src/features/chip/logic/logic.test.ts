@@ -6,8 +6,11 @@ import { filterBlocks, groupByFamily, parseAtlasFilter, withAtlasFilter } from "
 import { countUpValue, decimalsOf, easeOutCubic } from "./count-up";
 import { neighbours } from "./neighbours";
 import { pageCoverage } from "./nav-pages";
-import { CHIP } from "@/content/chip";
-import { functionsOfKind, gotchasForPin, pinsUsedByLessons, pinWarns, splitGotchas } from "./pins";
+import { chipFor } from "@/content/chip";
+
+const CHIP = chipFor("esp32s3");
+import { functionsOfKind, gotchasForPin, pinName, pinsUsedByLessons, pinWarns, splitGotchas } from "./pins";
+import { chipOverlayName } from "@/content/queries";
 import { groupByTrack } from "./lab-groups";
 import { layoutRegister, parseBits } from "./register-layout";
 
@@ -201,5 +204,24 @@ describe("lab groups", () => {
 
   it("returns nothing for no lessons", () => {
     expect(groupByTrack([], tracks)).toEqual([]);
+  });
+});
+
+describe("chips other than the ESP32-S3 (Etapa 13.9)", () => {
+  it("names a pin by its own name, else as a GPIO", () => {
+    const gpio = (n: number) => `GPIO${n}`;
+    expect(pinName({ gpio: 5, name: "PB5" }, gpio)).toBe("PB5");
+    expect(pinName({ gpio: 17 }, gpio)).toBe("GPIO17");
+  });
+
+  it("keeps the ESP32-S3's overlay name and gives the rest their own", () => {
+    expect(chipOverlayName("esp32s3")).toBe("chip");
+    expect(chipOverlayName("atmega328p")).toBe("chip-atmega328p");
+  });
+
+  it("has every chip's pins in its MCU pack's order, named when they are not GPIOs", () => {
+    expect(chipFor("atmega328p").pins.slice(0, 2).map((p) => p.name)).toEqual(["PB0", "PB1"]);
+    expect(chipFor("bcm2712").pins.every((p) => p.name === undefined)).toBe(true);
+    expect(chipFor("bcm2712").blocks.map((b) => b.id)).toContain("rp1");
   });
 });

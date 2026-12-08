@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Gotcha } from "@/domain/chip";
+import { useChipContent } from "../hooks/use-chip-content";
+import { pinName } from "../logic/pins";
 import { RichText } from "@/ui/RichText";
 import { Marker } from "./Marker";
 import { SourceLink } from "./SourceLink";
@@ -9,7 +11,9 @@ import styles from "./cards.module.css";
 /** A pitfall, always with the warning triangle, linking to its first pin or block. */
 export function GotchaCard({ gotcha, linked = true }: { gotcha: Gotcha; linked?: boolean }) {
   const { t } = useTranslation("chip");
+  const { pins } = useChipContent();
   const pin = gotcha.pins?.[0];
+  const pinOf = pins.find((p) => p.gpio === pin);
   const block = gotcha.blocks?.[0];
   const to =
     pin !== undefined ? `/datasheet/pins?pin=${pin}` : block !== undefined ? `/datasheet/blocks/${block}` : null;
@@ -26,7 +30,7 @@ export function GotchaCard({ gotcha, linked = true }: { gotcha: Gotcha; linked?:
         <SourceLink source={gotcha.source} compact />
         {linked && to ? (
           <Link to={to} viewTransition className={styles.more}>
-            {pin !== undefined ? t("gotchas.seePin", { n: pin }) : t("gotchas.seeBlock")}
+            {pin !== undefined ? t("gotchas.seePin", { pin: pinOf ? pinName(pinOf, (n) => t("pins.pin", { n })) : t("pins.pin", { n: pin }) }) : t("gotchas.seeBlock")}
           </Link>
         ) : null}
       </footer>

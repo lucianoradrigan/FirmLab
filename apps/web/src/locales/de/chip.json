@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Im ESP32-S3",
+    "home": "Im {{chip}}",
     "pins": "Pins und Strom",
     "blocks": "Peripherie-Atlas",
     "inside": "Speicher, Takte und Schlafmodi",
@@ -16,7 +16,7 @@
       "layer": "Ebene {{n}} von {{count}}: {{caption}}"
     },
     "die": {
-      "model": "Der ESP32-S3-Die: Block-Kacheln nach Familie gruppiert, höher je weiter die Labs sie genutzt haben",
+      "model": "Der {{chip}}-Die: Block-Kacheln nach Familie gruppiert, höher je weiter die Labs sie genutzt haben",
       "fallback": "die Liste der Blöcke",
       "list": "Blöcke auf dem Die",
       "legend": "Block-Familien und ihre Farben",
@@ -75,7 +75,7 @@
     "none": "Noch nicht"
   },
   "gotchas": {
-    "seePin": "Siehe GPIO{{n}}",
+    "seePin": "Siehe {{pin}}",
     "seeBlock": "Zum Block"
   },
   "home": {
@@ -119,7 +119,7 @@
   },
   "atlas": {
     "kicker": "Jeder Block auf dem Die",
-    "lead": "Alle {{count}} Blöcke des ESP32-S3, nach Familie gruppiert. Höhere Kacheln auf dem Die und ein Status auf jeder Karte zeigen, wie weit die Labs sie geführt haben.",
+    "lead": "Alle {{count}} Blöcke des {{chip}}, nach Familie gruppiert. Höhere Kacheln auf dem Die und ein Status auf jeder Karte zeigen, wie weit die Labs sie geführt haben.",
     "filters": "Blöcke filtern",
     "family": "Familie",
     "all": "Alle",
@@ -259,7 +259,7 @@
     "memory": {
       "title": "Die Adresskarte",
       "lead": "Die CPU sieht einen großen Adressraum: ROM, internes SRAM, Flash und PSRAM über die Caches und die Register der Peripherie.",
-      "caption": "Die Adresskarte des ESP32-S3, niedrige Adressen oben",
+      "caption": "Die Adresskarte des {{chip}}, niedrige Adressen oben",
       "yours": "Wo dein Sketch liegt"
     },
     "clocks": {

@@ -3,7 +3,9 @@
 // ANTERIOR a la extracción (commit 2937da7) y no se regeneran: cualquier diferencia de datos o de
 // reglas falla aquí. El test se adaptó a la API nueva; la forma de su salida es la misma.
 import { describe, expect, it } from "vitest";
-import { CHIP } from "@/content/chip";
+import { chipFor } from "@/content/chip";
+
+const CHIP = chipFor("esp32s3");
 import { bleLessons } from "@/content/lessons/ble";
 import { displayLessons } from "@/content/lessons/display";
 import { introLessons } from "@/content/lessons/intro";
@@ -46,7 +48,9 @@ describe("board pack parity (ESP32-S3 DevKitC-1)", () => {
 
   // zod returns an object's keys in schema order, so the chip is compared by value (key order is
   // not data) against the same baseline file, which is never rewritten.
+  // `about` (Etapa 13.9) is new: the baseline predates it and keeps everything else.
   it("keeps the chip content", () => {
-    expect(JSON.parse(json(CHIP))).toEqual(chipBaseline);
+    const { about: _about, ...content } = CHIP;
+    expect(JSON.parse(json(content))).toEqual(chipBaseline);
   });
 });

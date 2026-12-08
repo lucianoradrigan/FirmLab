@@ -154,7 +154,10 @@ export function nextBlocks(
 
 /** A GPIO and everything it can be. */
 export interface ChipPin {
+  /** The GPIO number, or the pin's place in the list when the chip names pins by port. */
   readonly gpio: number;
+  /** The pin's name when it is not "GPIO n" (PB5, PA0). */
+  readonly name?: string;
   /** Functions by kind: "ADC1_CH0", "TOUCH1", "RTC_GPIO1", "U0TXD", "FSPICLK"... */
   readonly functions: readonly { readonly kind: PinFunctionKind; readonly symbol: string }[];
   /** Strapping role, if any: "boot mode", "JTAG source"... */
@@ -166,6 +169,19 @@ export interface ChipPin {
 }
 
 export type PinFunctionKind = (typeof PIN_FUNCTION_KINDS)[number];
+
+/** What chip the content is about, and the documents its citations name (Etapa 13.9). */
+export interface ChipAbout {
+  readonly name: string;
+  /** The home page's one-line portrait; without it, the ESP32-S3's interface text. */
+  readonly lead?: string;
+  /** Citation letter → official document. Without it, citations point at Espressif's reference. */
+  readonly docs?: Partial<Record<SourceRef["doc"], { readonly title: string; readonly url: string }>>;
+  /** The 3D descent from the DevKitC (ESP32-S3 only). */
+  readonly descent: boolean;
+  /** The reference as one book, and the reader the citations open (ESP32-S3 only). */
+  readonly book: boolean;
+}
 
 /** A pitfall that breaks boards or wastes a day. Always shown with the warning shape. */
 export interface Gotcha {

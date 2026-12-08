@@ -1,13 +1,15 @@
 import { BoardBar } from "@/features/board/BoardBar";
 import { ChipSection } from "@/features/chip/ChipSection";
+import { ChipMcuContext } from "@/features/chip/hooks/chip-mcu";
 import { McuSheet } from "@/features/chip/McuSheet";
 import { ReferenceDrawer } from "@/features/reference/ReferenceDrawer";
 import { useActiveBoard } from "@/platform/board-store";
 import { hasChipAtlas } from "@/platform/chip-atlas";
 
 // Lazy route module: the chip section, its page pills and the page under them, and the reference
-// reader that any page's citation opens with `?ref=`. The interactive pages exist for the ESP32-S3
-// only: on a board with another microcontroller, its MCU sheet takes their place.
+// reader that any page's citation opens with `?ref=`. The pages show the active board's
+// microcontroller when it has a chip.json (Etapa 13.9); a microcontroller without one (a board
+// the student added) gets its MCU sheet instead.
 export function Component() {
   const board = useActiveBoard();
   if (!hasChipAtlas(board.mcu)) {
@@ -19,10 +21,10 @@ export function Component() {
     );
   }
   return (
-    <>
+    <ChipMcuContext value={board.mcu}>
       <BoardBar section="chip" icon="chip" />
       <ChipSection />
       <ReferenceDrawer />
-    </>
+    </ChipMcuContext>
   );
 }

@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Dentro l'ESP32-S3",
+    "home": "Dentro l'{{chip}}",
     "pins": "Pin e alimentazione",
     "blocks": "Atlante delle periferiche",
     "inside": "Memoria, clock e modalità di risparmio",
@@ -16,7 +16,7 @@
       "layer": "Livello {{n}} di {{count}}: {{caption}}"
     },
     "die": {
-      "model": "Il die dell'ESP32-S3: tessere dei blocchi raggruppate per famiglia, più alte quanto più i lab le hanno usate",
+      "model": "Il die dell'{{chip}}: tessere dei blocchi raggruppate per famiglia, più alte quanto più i lab le hanno usate",
       "fallback": "l'elenco dei blocchi",
       "list": "Blocchi sul die",
       "legend": "Famiglie di blocchi e i loro colori",
@@ -75,7 +75,7 @@
     "none": "Non ancora"
   },
   "gotchas": {
-    "seePin": "Vedi GPIO{{n}}",
+    "seePin": "Vedi {{pin}}",
     "seeBlock": "Vedi il blocco"
   },
   "home": {
@@ -120,7 +120,7 @@
   },
   "atlas": {
     "kicker": "Ogni blocco del die",
-    "lead": "Tutti i {{count}} blocchi dell'ESP32-S3, raggruppati per famiglia. Le tessere più alte sul die e uno stato su ogni scheda mostrano quanto lontano i lab li hanno portati.",
+    "lead": "Tutti i {{count}} blocchi dell'{{chip}}, raggruppati per famiglia. Le tessere più alte sul die e uno stato su ogni scheda mostrano quanto lontano i lab li hanno portati.",
     "filters": "Filtra i blocchi",
     "family": "Famiglia",
     "all": "Tutti",
@@ -264,7 +264,7 @@
     "memory": {
       "title": "La mappa degli indirizzi",
       "lead": "La CPU vede un unico grande spazio di indirizzi: ROM, SRAM interna, la flash e la PSRAM attraverso le cache, e i registri delle periferiche.",
-      "caption": "La mappa degli indirizzi dell'ESP32-S3, indirizzi bassi in alto",
+      "caption": "La mappa degli indirizzi dell'{{chip}}, indirizzi bassi in alto",
       "yours": "Dove vive il tuo sketch"
     },
     "clocks": {

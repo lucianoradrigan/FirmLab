@@ -1,0 +1,522 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/chip.schema.json",
+  "about": {
+    "name": "RP3A0",
+    "lead": "Four Cortex-A53 cores and 512 MB of RAM in one package, running Linux on a 65 × 30 mm board.",
+    "docs": {
+      "C": {
+        "title": "Raspberry Pi Zero 2 W product brief",
+        "url": "https://datasheets.raspberrypi.com/rpizero2/raspberry-pi-zero-2-w-product-brief.pdf"
+      },
+      "T": {
+        "title": "BCM2835 ARM Peripherals",
+        "url": "https://datasheets.raspberrypi.com/bcm2835/bcm2835-peripherals.pdf"
+      },
+      "X": {
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)",
+        "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      }
+    },
+    "descent": false,
+    "book": false
+  },
+  "headline": [
+    {
+      "id": "cpu-ghz",
+      "value": 1,
+      "unit": "GHz",
+      "label": "Four Cortex-A53 cores",
+      "source": {
+        "doc": "C",
+        "section": "Specification"
+      }
+    },
+    {
+      "id": "ram",
+      "value": 512,
+      "unit": "MB",
+      "label": "LPDDR2 inside the package",
+      "source": {
+        "doc": "C",
+        "section": "Overview"
+      }
+    },
+    {
+      "id": "gpio",
+      "value": 28,
+      "unit": "GPIO",
+      "label": "On the 40-pin header",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "home-sip",
+      "text": "A system-in-package: a Broadcom BCM2710A1 die and 512 MB of LPDDR2 in one package.",
+      "importance": "key",
+      "source": {
+        "doc": "C",
+        "section": "Overview"
+      }
+    },
+    {
+      "id": "home-linux",
+      "text": "It runs Linux: your program is a process, and it reaches the pins through the kernel's GPIO driver (gpiozero, libgpiod), not by writing registers.",
+      "importance": "key",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      }
+    },
+    {
+      "id": "home-doc",
+      "text": "The peripheral sections cited here come from the BCM2835 ARM Peripherals document, the family's reference; that it applies unchanged to this die is por verificar.",
+      "importance": "gotcha",
+      "source": {
+        "doc": "T",
+        "section": "1.1"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cpu",
+      "family": "system",
+      "name": "CPU",
+      "short": "Four 64-bit Cortex-A53 at 1 GHz",
+      "icon": "blk-cpu",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "cpu-perf",
+          "text": "40% more single-threaded and five times more multi-threaded performance than the single-core Pi Zero.",
+          "importance": "detail",
+          "source": {
+            "doc": "C",
+            "section": "Overview"
+          }
+        }
+      ],
+      "usage": {
+        "firmware": true
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "Specification"
+      }
+    },
+    {
+      "id": "gpio",
+      "family": "system",
+      "name": "GPIO",
+      "short": "54 lines in the chip, 28 on the header",
+      "icon": "blk-gpio",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "gpio-banks",
+          "text": "54 GPIO lines in two banks, each with at least two alternate functions.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "6"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-21"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "6"
+      }
+    },
+    {
+      "id": "uart",
+      "family": "connectivity",
+      "name": "UART",
+      "short": "A PL011 UART and a mini UART",
+      "icon": "blk-uart",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "uart-two",
+          "text": "Two UARTs: the full PL011 and a low-throughput mini UART meant for a console.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "13"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "13"
+      }
+    },
+    {
+      "id": "i2c",
+      "family": "connectivity",
+      "name": "I²C (BSC)",
+      "short": "Three BSC masters, up to 400 kbit/s",
+      "icon": "blk-i2c",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "bsc-fast",
+          "text": "Broadcom Serial Controllers: I²C-compatible masters in fast mode (400 kbit/s).",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.1"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-23"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3"
+      }
+    },
+    {
+      "id": "spi",
+      "family": "connectivity",
+      "name": "SPI",
+      "short": "SPI0 plus two auxiliary SPI masters",
+      "icon": "blk-spi",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "spi-modes",
+          "text": "SPI0 works in standard, bidirectional and LoSSI modes; the auxiliary block adds two more SPI masters.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "10"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-22"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "10"
+      }
+    },
+    {
+      "id": "pwm",
+      "family": "timing",
+      "name": "PWM",
+      "short": "Two independent channels",
+      "icon": "blk-ledc",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "pwm-two",
+          "text": "Two independent output bit-streams, PWM or serialised, from clk_pwm, nominally 100 MHz.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "9.1"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "9"
+      }
+    }
+  ],
+  "pins": [
+    {
+      "gpio": 0,
+      "functions": [],
+      "onHeader": true,
+      "gotchas": [
+        "hat-id"
+      ]
+    },
+    {
+      "gpio": 1,
+      "functions": [],
+      "onHeader": true,
+      "gotchas": [
+        "hat-id"
+      ]
+    },
+    {
+      "gpio": 2,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1 SDA"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 3,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1 SCL"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 4,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 5,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 6,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 7,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 CE1"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 8,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 CE0"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 9,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 MISO"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 10,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 MOSI"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 11,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 SCLK"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 12,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 13,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 14,
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "UART TX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 15,
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "UART RX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 16,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 17,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 18,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 19,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 20,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 21,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 22,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 23,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "digital I/O"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 24,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "digital I/O"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 25,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 26,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 27,
+      "functions": [],
+      "onHeader": true
+    }
+  ],
+  "gotchas": [
+    {
+      "id": "no-5v",
+      "title": "3.3 V only",
+      "text": "The GPIOs work at 3.3 V and are not 5 V tolerant: a 5 V sensor needs a level shifter or a divider.",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      }
+    },
+    {
+      "id": "pad-current",
+      "title": "16 mA per pin, 50 mA in all",
+      "text": "The pads are designed for 16 mA, and all the GPIOs together should not pass 50 mA: drive anything bigger than an LED through a transistor.",
+      "source": {
+        "doc": "X",
+        "section": "GPIO pads control"
+      },
+      "blocks": [
+        "gpio"
+      ]
+    },
+    {
+      "id": "hat-id",
+      "title": "GPIO0 and GPIO1 identify HATs",
+      "text": "Pins 27 and 28 read the HAT's EEPROM at boot: keep them free.",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      },
+      "pins": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "no-header",
+      "title": "The header comes unsoldered",
+      "text": "The Zero 2 W has only the footprint of the 40-pin header: solder one before wiring.",
+      "source": {
+        "doc": "C",
+        "section": "Overview"
+      }
+    }
+  ],
+  "memory": [],
+  "clocks": {
+    "nodes": [],
+    "edges": []
+  },
+  "power": []
+}

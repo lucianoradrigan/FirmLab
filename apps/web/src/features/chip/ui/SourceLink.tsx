@@ -7,6 +7,7 @@ import { useReader } from "@/features/reference/ui/reader-context";
 import { SectionLinkTo } from "@/features/reference/ui/SectionLinkTo";
 import { useOpenSection } from "@/features/reference/use-reader-nav";
 import { Icon } from "@/ui/Icon";
+import { useChipContent } from "../hooks/use-chip-content";
 import cite from "@/features/reference/ui/cite.module.css";
 import styles from "./SourceLink.module.css";
 
@@ -17,12 +18,17 @@ import styles from "./SourceLink.module.css";
  */
 export function SourceLink({ source, compact = false }: { source: SourceRef; compact?: boolean }) {
   const { t } = useTranslation("chip");
-  const available = isReferenceBuilt();
+  // A chip with its own documents (Etapa 13.9) names them and links their official PDF; the
+  // reader only holds the ESP32-S3's reference.
+  const own = useChipContent().about.docs;
+  const ownDoc = own?.[source.doc];
+  const available = !own && isReferenceBuilt();
   // The section on screen (in the reader or the book) is cited as text, not as a link to itself.
   const open = useOpenSection();
   const { sectionId: reading } = useReader();
   const id = sectionOfParam(refParam(source));
-  const doc = t(`source.docs.${source.doc}`);
+  const doc = ownDoc?.title ?? t(`source.docs.${source.doc}`);
+  const pdf = own ? ownDoc?.url : OFFICIAL_DOCS[source.doc];
   const label = t("source.cite", { doc, section: source.section });
   return (
     <p className={styles.source} data-compact={compact || undefined}>
@@ -41,13 +47,13 @@ export function SourceLink({ source, compact = false }: { source: SourceRef; com
           {label}
         </cite>
       )}
-      {available ? null : (
+      {available || !pdf ? null : (
         <a
           className={cite.pdf}
-          href={OFFICIAL_DOCS[source.doc]}
+          href={pdf}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={t("reader.cite.pdfLabel", { doc })}
+          aria-label={t(own ? "reader.cite.pdfLabelOwn" : "reader.cite.pdfLabel", { doc })}
         >
           {t("reader.cite.pdf")}
           <Icon name="external" size={12} />

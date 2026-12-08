@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { REFERENCE_MCU } from "@/content/queries";
 import { useChipContent } from "@/features/chip/hooks/use-chip-content";
 import { useLocale } from "@/i18n/use-locale";
 import { prefersReducedMotion } from "@/lib/media";
@@ -87,7 +88,7 @@ function Placeholder({ size }: { size: number }) {
 function SectionText({ id }: { id: string }) {
   const locale = useLocale();
   const section = useSuspenseQuery(referenceSectionQuery(id, locale)).data;
-  const content = useChipContent();
+  const content = useChipContent(REFERENCE_MCU);
   const box = useRef<HTMLDivElement>(null);
   // "Key information" cards scroll the page to their passage, numbered within this section.
   const jumpTo = (n: number) => {

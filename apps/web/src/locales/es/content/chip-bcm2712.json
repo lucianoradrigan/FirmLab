@@ -1,0 +1,110 @@
+{
+  "about": {
+    "lead": "Un ordenador con Linux en dos chips: el BCM2712 piensa y el RP1 habla con el conector de 40 pines."
+  },
+  "headline": {
+    "cpu-ghz": {
+      "unit": "GHz",
+      "label": "Cuatro núcleos Cortex-A76"
+    },
+    "l3": {
+      "unit": "MB",
+      "label": "Caché L3 compartida"
+    },
+    "gpio": {
+      "unit": "GPIO",
+      "label": "Pines del conector, los maneja el RP1"
+    },
+    "i2c": {
+      "unit": "I²C",
+      "label": "Controladores I²C en el conector"
+    }
+  },
+  "facts": {
+    "home-two-chips": {
+      "text": "Dos chips: el BCM2712 corre Linux en cuatro núcleos Cortex-A76; el RP1, diseñado por Raspberry Pi, cuelga de él por PCIe y da casi toda la E/S, el conector de 40 pines incluido."
+    },
+    "home-linux": {
+      "text": "Corre Linux: tu programa es un proceso y llega a los pines por el driver GPIO del kernel (gpiozero, libgpiod), no escribiendo registros."
+    },
+    "home-compat": {
+      "text": "El RP1 pone su UART, SPI, I²C y PWM en los mismos pines del conector que la Raspberry Pi 4, así que los pinouts de placas anteriores siguen valiendo."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU (BCM2712)",
+      "short": "Cuatro Cortex-A76 de 64 bits a 2,4 GHz",
+      "facts": {
+        "cpu-caches": {
+          "text": "512 KB de L2 por núcleo y 2 MB de L3 compartida, con la extensión criptográfica de Arm."
+        }
+      }
+    },
+    "rp1": {
+      "name": "RP1 (puente sur)",
+      "short": "El chip de E/S detrás del conector, por PCIe",
+      "facts": {
+        "rp1-pcie": {
+          "text": "Conectado al BCM2712 por un enlace PCIe 2.0 de cuatro carriles; lleva el USB, el Ethernet, las interfaces de cámara y pantalla, y el GPIO."
+        },
+        "rp1-gpio": {
+          "text": "28 GPIO en un solo banco eléctrico (IO_BANK0), cada uno manejado por software o por un periférico; IO_BANK1 e IO_BANK2 son de uso interno."
+        },
+        "rp1-rio": {
+          "text": "RIO, la interfaz de E/S registrada, fija y lee pines directamente; cada acceso cruza el enlace PCIe, que suma alrededor de 1 µs (una lectura, al menos el doble). Los protocolos por bit-banging lo notan."
+        }
+      }
+    },
+    "uart": {
+      "name": "UART",
+      "short": "Cinco UART PL011 en el conector",
+      "facts": {
+        "uart-count": {
+          "text": "Seis instancias de UART basadas en la PL011 de Arm; cinco llegan al banco de GPIO."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C",
+      "short": "Cuatro controladores en el conector",
+      "facts": {
+        "i2c-count": {
+          "text": "Siete controladores I²C idénticos; cuatro llegan al banco de GPIO."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "Seis controladores en el conector",
+      "facts": {
+        "spi-count": {
+          "text": "Nueve controladores serie síncronos (SSI); seis llegan al banco de GPIO."
+        }
+      }
+    },
+    "pwm": {
+      "name": "PWM",
+      "short": "Cuatro canales PWM en el conector",
+      "facts": {
+        "pwm-count": {
+          "text": "Dos periféricos PWM; uno llega al banco de GPIO, con cuatro canales."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "no-5v": {
+      "title": "Solo 3,3 V",
+      "text": "Los GPIO trabajan a 3,3 V y no toleran 5 V: un sensor de 5 V necesita un adaptador de nivel o un divisor."
+    },
+    "rp1-numbers": {
+      "title": "Los números de GPIO son del RP1",
+      "text": "El GPIO17 del conector es el GPIO 17 del RP1, no un pin del BCM2712: los registros están en el RP1, detrás del PCIe. Pasa por el kernel (gpiozero, libgpiod) en vez de usar direcciones de registros de modelos anteriores de Pi."
+    },
+    "hat-id": {
+      "title": "GPIO0 y GPIO1 identifican los HAT",
+      "text": "Los pines 27 y 28 leen la EEPROM del HAT al arrancar: déjalos libres."
+    }
+  }
+}

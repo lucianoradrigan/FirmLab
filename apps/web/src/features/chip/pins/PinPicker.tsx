@@ -28,7 +28,7 @@ export function PinPicker({
           data-off={!p.onHeader || undefined}
           onClick={() => onPick(picked === p.gpio ? null : p.gpio)}
         >
-          {p.gpio}
+          {p.name ?? p.gpio}
         </button>
       ))}
     </div>

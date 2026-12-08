@@ -1,0 +1,260 @@
+{
+  "about": {
+    "lead": "El microcontrolador de 8 bits del Arduino Uno: 32 KB de flash, 2 KB de RAM y pines de 5 V que puedes manejar directamente."
+  },
+  "headline": {
+    "cpu-mhz": {
+      "unit": "MHz",
+      "label": "Reloj máximo (4,5–5,5 V)"
+    },
+    "flash": {
+      "unit": "KB",
+      "label": "Flash para el programa"
+    },
+    "sram": {
+      "unit": "KB",
+      "label": "SRAM para tus datos"
+    },
+    "eeprom": {
+      "unit": "KB",
+      "label": "EEPROM que sobrevive al apagado"
+    },
+    "io": {
+      "unit": "E/S",
+      "label": "Líneas de E/S programables"
+    },
+    "adc-channels": {
+      "unit": "canales",
+      "label": "Entradas del ADC de 10 bits (DIP-28)"
+    }
+  },
+  "facts": {
+    "home-risc": {
+      "text": "Un núcleo AVR RISC de 8 bits: 131 instrucciones, casi todas en un ciclo de reloj, y 32 registros de trabajo. Hasta 20 MIPS a 20 MHz."
+    },
+    "home-harvard": {
+      "text": "Programa y datos viven en memorias separadas: el programa en la flash y las variables en la SRAM, cada uno con su bus."
+    },
+    "home-5v": {
+      "text": "Funciona de 1,8 a 5,5 V; qué tan rápido puede ir depende de la alimentación: 20 MHz piden 4,5 V o más."
+    },
+    "home-peripherals": {
+      "text": "Tres timers con seis salidas PWM, una USART, SPI, una interfaz de dos hilos compatible con I²C, un ADC de 10 bits y un comparador analógico."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "Núcleo AVR de 8 bits, una instrucción por ciclo",
+      "facts": {
+        "cpu-registers": {
+          "text": "32 registros de 8 bits conectados directo a la ALU: una operación entre dos registros tarda un ciclo."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "Puertos B, C y D: 23 pines",
+      "facts": {
+        "gpio-pullup": {
+          "text": "Cada pin es entrada o salida, con un pull-up interno que puedes activar en las entradas."
+        },
+        "gpio-pcint": {
+          "text": "Todos los pines pueden interrumpir al cambiar (PCINT); INT0 e INT1 (PD2, PD3), además, por un flanco o nivel elegido."
+        }
+      }
+    },
+    "flash": {
+      "name": "Flash",
+      "short": "32 KB para el programa, con sección de boot loader",
+      "facts": {
+        "flash-cycles": {
+          "text": "10 000 ciclos de escritura/borrado. Una sección de boot loader puede reescribir el resto mientras el programa la lee (read-while-write)."
+        }
+      }
+    },
+    "sram": {
+      "name": "SRAM",
+      "short": "2 KB para variables y la pila",
+      "facts": {
+        "sram-map": {
+          "text": "2 KB de SRAM de 0x0100 a 0x08FF, después de los registros y del espacio de E/S en el mismo mapa de datos."
+        }
+      }
+    },
+    "eeprom": {
+      "name": "EEPROM",
+      "short": "1 KB que guarda sus bytes sin alimentación",
+      "facts": {
+        "eeprom-cycles": {
+          "text": "100 000 ciclos de escritura/borrado, en su propio espacio de direcciones, escrita byte a byte por registros."
+        }
+      }
+    },
+    "usart": {
+      "name": "USART0",
+      "short": "El puerto serie",
+      "facts": {
+        "usart-frame": {
+          "text": "Asíncrona o síncrona, de 5 a 9 bits de datos; la velocidad sale del reloj del sistema a través de UBRR0."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "Serie síncrona rápida, maestro o esclavo",
+      "facts": {
+        "spi-pins": {
+          "text": "MOSI, MISO, SCK y SS son PB3, PB4, PB5 y PB2; como maestro, SS debe quedar como salida o en alto."
+        }
+      }
+    },
+    "twi": {
+      "name": "TWI (I²C)",
+      "short": "Interfaz de dos hilos para sensores",
+      "facts": {
+        "twi-speed": {
+          "text": "Orientada a bytes, compatible con I²C, hasta 400 kHz, como maestro o esclavo. SDA es PC4 y SCL es PC5."
+        }
+      }
+    },
+    "timers": {
+      "name": "Timers 0, 1 y 2",
+      "short": "Dos timers de 8 bits y uno de 16, seis salidas PWM",
+      "facts": {
+        "timer1": {
+          "text": "El Timer1 es de 16 bits, con captura de entrada y dos salidas de comparación (OC1A en PB1, OC1B en PB2)."
+        },
+        "timer2-async": {
+          "text": "El Timer2 puede correr con su propio cristal de 32 kHz, como contador de tiempo real mientras la CPU duerme."
+        }
+      }
+    },
+    "wdt": {
+      "name": "Watchdog",
+      "short": "Reinicia un programa que dejó de responder",
+      "facts": {
+        "wdt-osc": {
+          "text": "Lo marca su propio oscilador de 128 kHz; puede interrumpir, reiniciar, o interrumpir primero y reiniciar después."
+        }
+      }
+    },
+    "adc": {
+      "name": "ADC",
+      "short": "Conversor de 10 bits, seis entradas en el DIP",
+      "facts": {
+        "adc-sar": {
+          "text": "Aproximaciones sucesivas de 10 bits, de 13 a 260 µs por conversión, con referencia AVCC o interna de 1,1 V."
+        },
+        "adc-clock": {
+          "text": "Para la resolución completa de 10 bits su reloj debe estar entre 50 y 200 kHz: el prescaler divide el reloj del sistema."
+        }
+      }
+    },
+    "comparator": {
+      "name": "Comparador analógico",
+      "short": "Compara dos tensiones e interrumpe",
+      "facts": {
+        "ac-pins": {
+          "text": "Compara AIN0 (PD6) con AIN1 (PD7), o con una entrada del ADC; su salida puede disparar la captura del Timer1."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "ckdiv8": {
+      "title": "Un chip nuevo arranca a 1 MHz",
+      "text": "Sale de fábrica con el oscilador RC interno de 8 MHz y el fusible CKDIV8 programado: el reloj se divide por 8. Revisa los fusibles antes de fiarte de un retardo."
+    },
+    "current-limits": {
+      "title": "40 mA por pin, 200 mA en total",
+      "text": "Máximo absoluto: 40 mA por pin de E/S y 200 mA por los pines de VCC y GND. Un LED necesita su resistencia; un motor o la bobina de un relé, un transistor."
+    },
+    "crystal-pins": {
+      "title": "PB6 y PB7 llevan el cristal",
+      "text": "Con un cristal externo, XTAL1 y XTAL2 ocupan PB6 y PB7: no son E/S libres."
+    },
+    "reset-pin": {
+      "title": "PC6 es RESET",
+      "text": "PC6 es la entrada de reset mientras el fusible RSTDISBL no esté programado; programarlo lo convierte en un pin de E/S."
+    },
+    "usart-pins": {
+      "title": "PD0 y PD1 son el puerto serie",
+      "text": "RXD y TXD de la USART0 comparten PD0 y PD1: conectarles otra cosa interfiere con el monitor serie y con la carga."
+    }
+  },
+  "memory": {
+    "flash": {
+      "name": "Flash de programa",
+      "note": "16K palabras de 16 bits: tu programa, y el boot loader al final."
+    },
+    "regs": {
+      "name": "Registros",
+      "note": "Los 32 registros de trabajo, también accesibles como direcciones de datos."
+    },
+    "io": {
+      "name": "Registros de E/S",
+      "note": "64 registros de E/S: los puertos, los timers, la USART…"
+    },
+    "ext-io": {
+      "name": "E/S extendida"
+    },
+    "sram": {
+      "name": "SRAM",
+      "note": "2 KB: variables globales abajo, la pila creciendo hacia abajo desde arriba."
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "xtal": {
+        "name": "Cristal externo"
+      },
+      "rc8": {
+        "name": "RC interno calibrado"
+      },
+      "rc128": {
+        "name": "Oscilador interno de 128 kHz"
+      },
+      "prescaler": {
+        "name": "Prescaler del reloj del sistema (CLKPR)"
+      },
+      "clk-cpu": {
+        "name": "clkCPU, clkIO, clkADC"
+      },
+      "wdt": {
+        "name": "Watchdog"
+      }
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Activo, 8 MHz a 5 V",
+      "keepsOn": [
+        "CPU",
+        "todos los periféricos"
+      ]
+    },
+    "idle": {
+      "name": "Idle, 8 MHz a 5 V",
+      "keepsOn": [
+        "timers",
+        "USART",
+        "ADC",
+        "interrupciones"
+      ],
+      "note": "La CPU se detiene; los periféricos siguen y cualquier interrupción la despierta."
+    },
+    "power-save": {
+      "name": "Power-save, cristal de 32 kHz en el Timer2, 3 V",
+      "keepsOn": [
+        "Timer2"
+      ]
+    },
+    "power-down": {
+      "name": "Power-down, watchdog apagado, 3 V",
+      "keepsOn": [
+        "interrupciones externas y por cambio de pin"
+      ]
+    }
+  }
+}

@@ -18,7 +18,8 @@ export function PinsPage() {
   const { t } = useTranslation("chip");
   const chip = useChipContent();
   const { lessons } = useChipCoverage(chip.blocks);
-  const used = pinsUsedByLessons(lessons);
+  // The labs' pin numbers are the ESP32-S3's GPIOs: other chips don't count them (Etapa 13.9).
+  const used = chip.about.book ? pinsUsedByLessons(lessons) : new Set<string>();
   const [params, setParams] = useSearchParams();
   const { pin, kind } = parsePinParams(params, chip.pins.map((p) => p.gpio));
   const picked = chip.pins.find((p) => p.gpio === pin);
@@ -33,7 +34,7 @@ export function PinsPage() {
       <header className={styles.hero}>
         <p className={styles.kicker}>{t("pins.kicker")}</p>
         <h1 className={styles.title}>{t("pages.pins")}</h1>
-        <p className={styles.lead}>{t("pins.lead", { count: chip.pins.length, used: used.size })}</p>
+        <p className={styles.lead}>{t("pins.lead", { count: chip.pins.length, used: used.size, context: chip.about.book ? undefined : "generic" })}</p>
       </header>
       <section className={styles.pickStrip} aria-labelledby="pins-pick">
         <div className={styles.pickList}>

@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "Wnętrze ESP32-S3",
+    "home": "Wnętrze {{chip}}",
     "pins": "Piny i zasilanie",
     "blocks": "Atlas bloków peryferyjnych",
     "inside": "Pamięć, zegary i tryby zasilania",
@@ -16,7 +16,7 @@
       "layer": "Warstwa {{n}} z {{count}}: {{caption}}"
     },
     "die": {
-      "model": "Krzem ESP32-S3: kafelki bloków pogrupowane według rodzin, podniesione zależnie od tego, jak bardzo ćwiczenia ich używały",
+      "model": "Krzem {{chip}}: kafelki bloków pogrupowane według rodzin, podniesione zależnie od tego, jak bardzo ćwiczenia ich używały",
       "fallback": "lista bloków",
       "list": "Bloki na krzemie",
       "legend": "Rodziny bloków i ich kolory",
@@ -75,7 +75,7 @@
     "none": "Jeszcze nie"
   },
   "gotchas": {
-    "seePin": "Zobacz GPIO{{n}}",
+    "seePin": "Zobacz {{pin}}",
     "seeBlock": "Zobacz blok"
   },
   "home": {
@@ -121,7 +121,7 @@
   },
   "atlas": {
     "kicker": "Każdy blok na krzemie",
-    "lead": "Wszystkich bloków ESP32-S3: {{count}}, pogrupowanych według rodzin. Wyższe kafelki na krzemie i stan na każdej karcie pokazują, jak daleko zaszły ćwiczenia.",
+    "lead": "Wszystkich bloków {{chip}}: {{count}}, pogrupowanych według rodzin. Wyższe kafelki na krzemie i stan na każdej karcie pokazują, jak daleko zaszły ćwiczenia.",
     "filters": "Filtruj bloki",
     "family": "Rodzina",
     "all": "Wszystkie",
@@ -269,7 +269,7 @@
     "memory": {
       "title": "Mapa adresów",
       "lead": "CPU widzi jedną dużą przestrzeń adresową: ROM, wewnętrzną SRAM, flash i PSRAM przez pamięci podręczne oraz rejestry peryferiów.",
-      "caption": "Mapa adresów ESP32-S3, niskie adresy u góry",
+      "caption": "Mapa adresów {{chip}}, niskie adresy u góry",
       "yours": "Gdzie leży twój szkic"
     },
     "clocks": {

@@ -9,7 +9,7 @@ import page from "../pages/page.module.css";
 import styles from "./inside.module.css";
 
 /** The address map as a tower, with the regions your sketch lives in highlighted and explained. */
-export function MemorySection({ regions }: { regions: readonly MemoryRegion[] }) {
+export function MemorySection({ chip, regions }: { chip: string; regions: readonly MemoryRegion[] }) {
   const { t } = useTranslation("chip");
   const tower = regions.flatMap((r) => {
     const start = parseAddress(r.start);
@@ -21,7 +21,7 @@ export function MemorySection({ regions }: { regions: readonly MemoryRegion[] })
   const yours = regions.filter((r) => r.yours);
   return (
     <div className={page.split}>
-      <AddressMap caption={t("inside.memory.caption")} regions={tower} color="--fam-memory" />
+      <AddressMap caption={t("inside.memory.caption", { chip })} regions={tower} color="--fam-memory" />
       <div className={styles.side}>
         <h3 className={styles.sideHead}>
           <Marker kind="key" />

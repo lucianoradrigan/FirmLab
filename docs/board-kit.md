@@ -304,8 +304,11 @@ A kit names an MCU by its pack id; it cannot add one. An MCU pack is `packs/mcus
 Adding a family also means: a firmware pack and a build image (`packs/firmware`, the runner), an
 emulator package if there is one, and, for an interactive chip atlas, `chip.json`. Every
 `board.json` in `packs/boards` may only name pins its MCU pack has (`packs.test.ts`).
-The two packs today: `esp32s3` (complete, from `chip.json`) and `stm32g474` (52 LQFP64 I/Os;
-alternate functions partly listed, `functionsComplete: false`).
+Every pack in the repository has a `chip.json` since Etapa 13.9: `esp32s3` (complete; its
+`mcu.json` is generated from it), `atmega328p`, `stm32g474` (52 LQFP64 I/Os; alternate functions
+partly listed, `functionsComplete: false`), `bcm2712` (the Pi 5; the header GPIO is RP1's) and
+`rp3a0`. A chip's `about.docs` names the documents its citations point at. A board whose MCU has no
+`chip.json` gets the MCU sheet (`McuSheet`, from `mcu.json`) instead.
 
 ## Model frames, fallbacks and anchors in the model
 

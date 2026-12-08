@@ -1,0 +1,541 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/chip.schema.json",
+  "about": {
+    "name": "BCM2712 + RP1",
+    "lead": "A Linux computer on two chips: the BCM2712 thinks, the RP1 talks to the 40-pin header.",
+    "docs": {
+      "C": {
+        "title": "Raspberry Pi 5 product brief",
+        "url": "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf"
+      },
+      "T": {
+        "title": "RP1 peripherals",
+        "url": "https://datasheets.raspberrypi.com/rp1/rp1-peripherals.pdf"
+      },
+      "X": {
+        "title": "Raspberry Pi documentation: Raspberry Pi hardware (40-pin GPIO header)",
+        "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      }
+    },
+    "descent": false,
+    "book": false
+  },
+  "headline": [
+    {
+      "id": "cpu-ghz",
+      "value": 2.4,
+      "unit": "GHz",
+      "label": "Four Cortex-A76 cores",
+      "source": {
+        "doc": "C",
+        "section": "Specification"
+      }
+    },
+    {
+      "id": "l3",
+      "value": 2,
+      "unit": "MB",
+      "label": "Shared L3 cache",
+      "source": {
+        "doc": "C",
+        "section": "Specification"
+      }
+    },
+    {
+      "id": "gpio",
+      "value": 28,
+      "unit": "GPIO",
+      "label": "Header pins, driven by RP1",
+      "source": {
+        "doc": "T",
+        "section": "3.1"
+      }
+    },
+    {
+      "id": "i2c",
+      "value": 4,
+      "unit": "I²C",
+      "label": "I²C controllers on the header",
+      "source": {
+        "doc": "T",
+        "section": "3.5"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "home-two-chips",
+      "text": "Two chips: the BCM2712 runs Linux on four Cortex-A76 cores; the RP1, designed by Raspberry Pi, hangs off it on PCIe and provides most of the I/O, the 40-pin header included.",
+      "importance": "key",
+      "source": {
+        "doc": "T",
+        "section": "1"
+      }
+    },
+    {
+      "id": "home-linux",
+      "text": "It runs Linux: your program is a process, and it reaches the pins through the kernel's GPIO driver (gpiozero, libgpiod), not by writing registers.",
+      "importance": "key",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      }
+    },
+    {
+      "id": "home-compat",
+      "text": "The RP1 puts its UART, SPI, I²C and PWM on the same header pins as the Raspberry Pi 4, so pinouts from earlier boards still apply.",
+      "importance": "key",
+      "source": {
+        "doc": "T",
+        "section": "3.1"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cpu",
+      "family": "system",
+      "name": "CPU (BCM2712)",
+      "short": "Four 64-bit Cortex-A76 at 2.4 GHz",
+      "icon": "blk-cpu",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "cpu-caches",
+          "text": "512 KB of L2 per core and 2 MB of shared L3, with the Arm cryptographic extension.",
+          "importance": "key",
+          "source": {
+            "doc": "C",
+            "section": "Specification"
+          }
+        }
+      ],
+      "usage": {
+        "firmware": true
+      },
+      "chapter": {
+        "doc": "C",
+        "section": "Specification"
+      }
+    },
+    {
+      "id": "rp1",
+      "family": "system",
+      "name": "RP1 (southbridge)",
+      "short": "The I/O chip behind the header, on PCIe",
+      "icon": "blk-gpio",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "rp1-pcie",
+          "text": "Connected to the BCM2712 by a four-lane PCIe 2.0 link; it carries USB, Ethernet, the camera and display interfaces, and the GPIO.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "1"
+          }
+        },
+        {
+          "id": "rp1-gpio",
+          "text": "28 GPIOs in one electrical bank (IO_BANK0), each driven by software or by a peripheral; IO_BANK1 and IO_BANK2 are for internal use.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.1"
+          }
+        },
+        {
+          "id": "rp1-rio",
+          "text": "RIO, the registered I/O interface, sets and reads pins directly; every access crosses the PCIe link, which adds about 1 µs (a read, at least twice that). Bit-banged protocols feel it.",
+          "importance": "detail",
+          "source": {
+            "doc": "T",
+            "section": "3.3.1"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-21"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3.1"
+      }
+    },
+    {
+      "id": "uart",
+      "family": "connectivity",
+      "name": "UART",
+      "short": "Five PL011 UARTs on the header",
+      "icon": "blk-uart",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "uart-count",
+          "text": "Six UART instances based on the Arm PL011; five of them reach the GPIO bank.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.2"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3.2"
+      }
+    },
+    {
+      "id": "i2c",
+      "family": "connectivity",
+      "name": "I²C",
+      "short": "Four controllers on the header",
+      "icon": "blk-i2c",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "i2c-count",
+          "text": "Seven identical I²C controllers; four reach the GPIO bank.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.5"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-23"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3.5"
+      }
+    },
+    {
+      "id": "spi",
+      "family": "connectivity",
+      "name": "SPI",
+      "short": "Six controllers on the header",
+      "icon": "blk-spi",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "spi-count",
+          "text": "Nine synchronous serial (SSI) controllers; six reach the GPIO bank.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.6"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": [
+          "RPI-22"
+        ]
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3.6"
+      }
+    },
+    {
+      "id": "pwm",
+      "family": "timing",
+      "name": "PWM",
+      "short": "Four PWM channels on the header",
+      "icon": "blk-ledc",
+      "depth": "listed",
+      "facts": [
+        {
+          "id": "pwm-count",
+          "text": "Two PWM peripherals; one reaches the GPIO bank, with four channels.",
+          "importance": "key",
+          "source": {
+            "doc": "T",
+            "section": "3.4"
+          }
+        }
+      ],
+      "usage": {
+        "lessons": []
+      },
+      "chapter": {
+        "doc": "T",
+        "section": "3.4"
+      }
+    }
+  ],
+  "pins": [
+    {
+      "gpio": 0,
+      "functions": [],
+      "onHeader": true,
+      "gotchas": [
+        "hat-id"
+      ]
+    },
+    {
+      "gpio": 1,
+      "functions": [],
+      "onHeader": true,
+      "gotchas": [
+        "hat-id"
+      ]
+    },
+    {
+      "gpio": 2,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1 SDA"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 3,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "I2C1 SCL"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 4,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 5,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 6,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 7,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 CE1"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 8,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 CE0"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 9,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 MISO"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 10,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 MOSI"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 11,
+      "functions": [
+        {
+          "kind": "spi",
+          "symbol": "SPI0 SCLK"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 12,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 13,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 14,
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "UART TX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 15,
+      "functions": [
+        {
+          "kind": "uart",
+          "symbol": "UART RX"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 16,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 17,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 18,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 19,
+      "functions": [
+        {
+          "kind": "pwm",
+          "symbol": "PWM"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 20,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 21,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 22,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 23,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "digital I/O"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 24,
+      "functions": [
+        {
+          "kind": "i2c",
+          "symbol": "digital I/O"
+        }
+      ],
+      "onHeader": true
+    },
+    {
+      "gpio": 25,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 26,
+      "functions": [],
+      "onHeader": true
+    },
+    {
+      "gpio": 27,
+      "functions": [],
+      "onHeader": true
+    }
+  ],
+  "gotchas": [
+    {
+      "id": "no-5v",
+      "title": "3.3 V only",
+      "text": "The GPIOs work at 3.3 V and are not 5 V tolerant: a 5 V sensor needs a level shifter or a divider.",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      }
+    },
+    {
+      "id": "rp1-numbers",
+      "title": "GPIO numbers are RP1's",
+      "text": "GPIO17 on the header is RP1's GPIO 17, not a BCM2712 pin: the registers live in RP1, behind PCIe. Go through the kernel (gpiozero, libgpiod) rather than through register addresses from older Pi models.",
+      "source": {
+        "doc": "T",
+        "section": "3.1"
+      },
+      "blocks": [
+        "rp1"
+      ]
+    },
+    {
+      "id": "hat-id",
+      "title": "GPIO0 and GPIO1 identify HATs",
+      "text": "Pins 27 and 28 read the HAT's EEPROM at boot: keep them free.",
+      "source": {
+        "doc": "X",
+        "section": "40-pin GPIO header"
+      },
+      "pins": [
+        0,
+        1
+      ]
+    }
+  ],
+  "memory": [],
+  "clocks": {
+    "nodes": [],
+    "edges": []
+  },
+  "power": []
+}

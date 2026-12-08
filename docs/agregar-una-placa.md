@@ -40,7 +40,13 @@ Los pines que usa una lección (`PinUse` en `apps/web/src/domain/lesson.ts`) se 
 
 Cada placa nombra su MCU por el id de un pack en `packs/mcus/<mcu>/mcu.json` (pines con sus funciones y advertencias, periféricos, emulador, documentos): lo que pide está en [`docs/board-kit.md` §9](board-kit.md#9-mcu-packs-developer-task). Agregar una familia nueva es tarea de desarrollo.
 
-Crea `packs/mcus/<mcu>/`. Si todavía no hay atlas interactivo del chip, basta un `README.md` que lo diga: el menú "Hoja de datos" se oculta solo para esa placa y las páginas del chip avisan. Para tener atlas, agrega `chip.json` según `packages/pack-schema/schema/chip.schema.json`.
+Crea `packs/mcus/<mcu>/`. Sin `chip.json`, la sección «Hoja de datos» muestra la **ficha MCU** (`McuSheet`, sacada de `mcu.json`), pensada para un microcontrolador nuevo que todavía no tiene hoja de datos. Con `chip.json` (esquema `packages/pack-schema/schema/chip.schema.json`), la placa tiene la hoja de datos completa, igual que el ESP32-S3, el ATmega328P, el STM32G474, el BCM2712 y el RP3A0 (Etapa 13.9):
+
+- `about`: el nombre del chip, una frase de portada (`lead`) y `docs`, la letra de cada cita (`C`, `T`, `X`…) con el título y la URL oficial del documento. Las citas de esos chips abren el PDF del fabricante; el lector integrado y el libro son solo de la referencia del ESP32-S3 (`descent` y `book` en `false` para los demás).
+- `pins` en el mismo orden que `mcu.json`; si los pines se llaman por puerto (PB5), cada uno lleva `name`. Las columnas de la tabla de pines son solo los tipos de función que el chip tiene.
+- `memory`, `clocks` y `power` pueden ir vacíos (un SoC con Linux): la página «Por dentro» lo explica en vez de mostrar secciones vacías.
+- Cada dato con su sección del documento. Lo que no tenga fuente se marca «por verificar» en el texto.
+- La traducción va en `apps/web/src/locales/es/content/chip-<mcu>.json`; el inglés se genera con `pnpm i18n:extract`. `packs.test.ts` comprueba que los pines sigan a `mcu.json`, que los avisos citados existan y que cada letra de cita tenga su documento.
 
 ## 3. Lo que sí pide código (una vez por modelo o por pista)
 

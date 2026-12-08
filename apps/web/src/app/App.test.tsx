@@ -82,12 +82,14 @@ describe("App", { timeout: 60_000 }, () => {
     expect((await screen.findAllByText("ST-26", undefined, LOAD)).length).toBeGreaterThan(0);
     // The board is picked in the sections that depend on it, not in the top bar.
     expect(screen.queryByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeNull();
-    // The datasheet section shows the NUCLEO's own microcontroller, not the ESP32-S3's pages.
+    // The datasheet section shows the NUCLEO's own microcontroller (its chip.json, Etapa 13.9),
+    // citing ST's documents, not the ESP32-S3's pages.
     const nav = screen.getByRole("navigation", { name: /section/i });
     await userEvent.click(within(nav).getByRole("link", { name: /datasheet/i }));
-    expect(await screen.findByRole("heading", { name: "STM32G474RE" }, LOAD)).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Inside the STM32G474RE" }, LOAD)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "RM0440: STM32G4 Series Reference Manual" })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /STM32G474xB\/xC\/xE datasheet \(DS12288 Rev 6\) on its maker's site/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/ESP32-S3/)).toBeNull();
 
     // The labs map shows the board's own track.
     await userEvent.click(within(nav).getByRole("link", { name: /labs/i }));

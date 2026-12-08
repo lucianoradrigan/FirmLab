@@ -53,7 +53,10 @@ export const ChipBlockSchema = z.strictObject({
 });
 
 export const ChipPinSchema = z.strictObject({
+  /** Número del GPIO, o la posición del pin en la lista cuando el chip nombra sus pines por puerto. */
   gpio: z.int(),
+  /** Etapa 13.9: el nombre del pin cuando no es «GPIO n» (PB5, PA0). */
+  name: z.optional(z.string()),
   functions: z.array(z.strictObject({ kind: z.enum(PIN_FUNCTION_KINDS), symbol: z.string() })),
   strapping: z.optional(z.string()),
   gotchas: z.optional(z.array(z.string())),
@@ -108,8 +111,24 @@ export const PowerModeSchema = z.strictObject({
   source: SourceRefSchema,
 });
 
+/**
+ * Etapa 13.9: de qué chip es el contenido y en qué documentos se apoyan sus citas. Las letras de
+ * `source.doc` se resuelven contra `docs` (título y URL oficial). Sin `docs`, las citas abren el
+ * lector de la referencia de Espressif (el ESP32-S3). `descent` y `book`: las páginas que solo
+ * existen para un chip (el descenso 3D desde la DevKitC, el libro de la referencia).
+ */
+export const ChipAboutSchema = z.strictObject({
+  name: z.string().check(z.minLength(1)),
+  /** La frase de la portada del chip; sin ella, la del ESP32-S3 en el texto de la interfaz. */
+  lead: z.optional(z.string()),
+  docs: z.optional(z.partialRecord(z.enum(["A", "M", "C", "T", "X"]), z.strictObject({ title: z.string(), url: z.url() }))),
+  descent: z.boolean(),
+  book: z.boolean(),
+});
+
 export const ChipContentSchema = z.strictObject({
   $schema: z.optional(z.string()),
+  about: ChipAboutSchema,
   headline: z.array(HeadlineNumberSchema),
   facts: z.array(ChipFactSchema),
   blocks: z.array(ChipBlockSchema),

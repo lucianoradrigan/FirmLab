@@ -1,6 +1,6 @@
 {
   "pages": {
-    "home": "ESP32-S3'ün içi",
+    "home": "{{chip}}'ün içi",
     "pins": "Pinler ve güç",
     "blocks": "Çevre birimi atlası",
     "inside": "Bellek, saatler ve güç modları",
@@ -16,7 +16,7 @@
       "layer": "Katman {{n}} / {{count}}: {{caption}}"
     },
     "die": {
-      "model": "ESP32-S3 kalıbı: blok kareleri aileye göre gruplanmış, deneylerin ne kadar kullandığına göre yükseltilmiş",
+      "model": "{{chip}} kalıbı: blok kareleri aileye göre gruplanmış, deneylerin ne kadar kullandığına göre yükseltilmiş",
       "fallback": "blok listesi",
       "list": "Kalıptaki bloklar",
       "legend": "Blok aileleri ve renkleri",
@@ -75,7 +75,7 @@
     "none": "Henüz değil"
   },
   "gotchas": {
-    "seePin": "Bak: GPIO{{n}}",
+    "seePin": "Bak: {{pin}}",
     "seeBlock": "Bloğa bak"
   },
   "home": {
@@ -119,7 +119,6 @@
   },
   "atlas": {
     "kicker": "Kalıptaki her blok",
-    "lead": "Toplam {{count}} blok, ailelerine göre gruplu. Kalıptaki yükseklik ve her kartaki durum, deneylerin onları ne kadar ilerlettiğini gösterir.",
     "filters": "Blokları filtrele",
     "family": "Aile",
     "all": "Tümü",
@@ -259,7 +258,7 @@
     "memory": {
       "title": "Adres haritası",
       "lead": "CPU tek bir büyük adres alanı görür: ROM, dahili SRAM, önbellekler üzerinden flash ve PSRAM, bir de çevre birimlerinin yazmaçları.",
-      "caption": "ESP32-S3 adres haritası, düşük adresler üstte",
+      "caption": "{{chip}} adres haritası, düşük adresler üstte",
       "yours": "Eskizin nerede yaşıyor"
     },
     "clocks": {

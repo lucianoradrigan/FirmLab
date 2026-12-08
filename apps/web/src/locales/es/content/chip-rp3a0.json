@@ -1,0 +1,104 @@
+{
+  "about": {
+    "lead": "Cuatro núcleos Cortex-A53 y 512 MB de RAM en un solo encapsulado, corriendo Linux en una placa de 65 × 30 mm."
+  },
+  "headline": {
+    "cpu-ghz": {
+      "unit": "GHz",
+      "label": "Cuatro núcleos Cortex-A53"
+    },
+    "ram": {
+      "unit": "MB",
+      "label": "LPDDR2 dentro del encapsulado"
+    },
+    "gpio": {
+      "unit": "GPIO",
+      "label": "En el conector de 40 pines"
+    }
+  },
+  "facts": {
+    "home-sip": {
+      "text": "Un system-in-package: un chip Broadcom BCM2710A1 y 512 MB de LPDDR2 en un mismo encapsulado."
+    },
+    "home-linux": {
+      "text": "Corre Linux: tu programa es un proceso y llega a los pines por el driver GPIO del kernel (gpiozero, libgpiod), no escribiendo registros."
+    },
+    "home-doc": {
+      "text": "Las secciones de periféricos citadas aquí vienen del documento BCM2835 ARM Peripherals, la referencia de la familia; que valga sin cambios para este chip está por verificar."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "Cuatro Cortex-A53 de 64 bits a 1 GHz",
+      "facts": {
+        "cpu-perf": {
+          "text": "40 % más rendimiento en un hilo y cinco veces más en varios que la Pi Zero de un núcleo."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "54 líneas en el chip, 28 en el conector",
+      "facts": {
+        "gpio-banks": {
+          "text": "54 líneas de GPIO en dos bancos, cada una con al menos dos funciones alternativas."
+        }
+      }
+    },
+    "uart": {
+      "name": "UART",
+      "short": "Una UART PL011 y una mini UART",
+      "facts": {
+        "uart-two": {
+          "text": "Dos UART: la PL011 completa y una mini UART de poco caudal pensada para consola."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C (BSC)",
+      "short": "Tres maestros BSC, hasta 400 kbit/s",
+      "facts": {
+        "bsc-fast": {
+          "text": "Broadcom Serial Controllers: maestros compatibles con I²C en modo rápido (400 kbit/s)."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "SPI0 y dos maestros SPI auxiliares",
+      "facts": {
+        "spi-modes": {
+          "text": "SPI0 funciona en modo estándar, bidireccional y LoSSI; el bloque auxiliar suma dos maestros SPI más."
+        }
+      }
+    },
+    "pwm": {
+      "name": "PWM",
+      "short": "Dos canales independientes",
+      "facts": {
+        "pwm-two": {
+          "text": "Dos flujos de salida independientes, PWM o serializados, desde clk_pwm, nominalmente 100 MHz."
+        }
+      }
+    }
+  },
+  "gotchas": {
+    "no-5v": {
+      "title": "Solo 3,3 V",
+      "text": "Los GPIO trabajan a 3,3 V y no toleran 5 V: un sensor de 5 V necesita un adaptador de nivel o un divisor."
+    },
+    "pad-current": {
+      "title": "16 mA por pin, 50 mA en total",
+      "text": "Los pads están diseñados para 16 mA, y todos los GPIO juntos no deberían pasar de 50 mA: maneja lo que sea más grande que un LED con un transistor."
+    },
+    "hat-id": {
+      "title": "GPIO0 y GPIO1 identifican los HAT",
+      "text": "Los pines 27 y 28 leen la EEPROM del HAT al arrancar: déjalos libres."
+    },
+    "no-header": {
+      "title": "El conector viene sin soldar",
+      "text": "La Zero 2 W solo trae la huella del conector de 40 pines: suelda uno antes de cablear."
+    }
+  }
+}

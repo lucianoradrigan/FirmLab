@@ -67,6 +67,27 @@ describe("the packs in packs/", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  // Etapa 13.9: every chip.json is self-consistent: its pins follow mcu.json, what it points to
+  // exists, and each citation's document letter names a document the chip lists.
+  it.each(withChip)("chip %s is consistent with its MCU pack and its own references", (mcu) => {
+    const chip = ChipContentSchema.parse(read(`mcus/${mcu}/chip.json`));
+    const pack = McuPackSchema.parse(read(`mcus/${mcu}/mcu.json`));
+    expect(chip.pins.map((p) => p.name ?? `GPIO${p.gpio}`)).toEqual(pack.pins.map((p) => p.name));
+    const gotchas = new Set(chip.gotchas.map((g) => g.id));
+    const blocks = new Set(chip.blocks.map((b) => b.id));
+    const gpios = new Set(chip.pins.map((p) => p.gpio));
+    for (const pin of chip.pins) for (const g of pin.gotchas ?? []) expect(gotchas, `pin ${pin.gpio}`).toContain(g);
+    for (const g of chip.gotchas) {
+      for (const pin of g.pins ?? []) expect(gpios, g.id).toContain(pin);
+      for (const b of g.blocks ?? []) expect(blocks, g.id).toContain(b);
+    }
+    const docs = chip.about.docs;
+    if (docs) {
+      const letters = JSON.stringify(chip).matchAll(/"doc":"([A-Z])"/g);
+      for (const [, letter] of letters) expect(Object.keys(docs), mcu).toContain(letter);
+    }
+  });
+
   it("the ESP32-S3 MCU pack lists the same GPIOs as its chip atlas", () => {
     const pack = McuPackSchema.parse(read("mcus/esp32s3/mcu.json"));
     const chip = ChipContentSchema.parse(read("mcus/esp32s3/chip.json"));

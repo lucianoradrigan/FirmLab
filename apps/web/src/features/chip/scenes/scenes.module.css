@@ -89,6 +89,12 @@
 }
 
 /* The standalone die: canvas, then the tiles as a list of buttons. */
+.schematic {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .die {
   display: grid;
   gap: 12px;

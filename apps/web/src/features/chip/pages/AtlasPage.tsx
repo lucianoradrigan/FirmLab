@@ -30,9 +30,10 @@ export function AtlasPage() {
       <header className={styles.hero}>
         <p className={styles.kicker}>{t("atlas.kicker")}</p>
         <h1 className={styles.title}>{t("pages.blocks")}</h1>
-        <p className={styles.lead}>{t("atlas.lead", { count: chip.blocks.length })}</p>
+        <p className={styles.lead}>{t("atlas.lead", { count: chip.blocks.length, chip: chip.about.name })}</p>
       </header>
       <DieFloorplan
+        chip={chip.about.name}
         blocks={chip.blocks.map((b) => ({ id: b.id, family: b.family, name: b.name, coverage: coverage.get(b.id) ?? "none" }))}
         onBlockPick={(id) => void navigate(`/datasheet/blocks/${id}`, { viewTransition: true })}
       />

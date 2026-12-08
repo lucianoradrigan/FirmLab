@@ -1,0 +1,342 @@
+{
+  "about": {
+    "name": "ATmega328P",
+    "lead": "The 8-bit microcontroller of the Arduino Uno: 32 KB of flash, 2 KB of RAM and 5 V pins you can drive straight.",
+    "docs": {
+      "C": {
+        "title": "ATmega48A/PA/88A/PA/168A/PA/328/P datasheet (DS40002061B)"
+      }
+    }
+  },
+  "headline": {
+    "cpu-mhz": {
+      "unit": "MHz",
+      "label": "Top clock (4.5–5.5 V)"
+    },
+    "flash": {
+      "unit": "KB",
+      "label": "Flash for the program"
+    },
+    "sram": {
+      "unit": "KB",
+      "label": "SRAM for your data"
+    },
+    "eeprom": {
+      "unit": "KB",
+      "label": "EEPROM that survives power-off"
+    },
+    "io": {
+      "unit": "I/O",
+      "label": "Programmable I/O lines"
+    },
+    "adc-channels": {
+      "unit": "channels",
+      "label": "10-bit ADC inputs (DIP-28)"
+    }
+  },
+  "facts": {
+    "home-risc": {
+      "text": "An 8-bit AVR RISC core: 131 instructions, most of them in one clock cycle, and 32 working registers. Up to 20 MIPS at 20 MHz."
+    },
+    "home-harvard": {
+      "text": "Program and data live in separate memories: the program in flash, the variables in SRAM, each on its own bus."
+    },
+    "home-5v": {
+      "text": "It runs from 1.8 to 5.5 V; how fast it can go depends on the supply: 20 MHz needs 4.5 V or more."
+    },
+    "home-peripherals": {
+      "text": "Three timers with six PWM outputs, a USART, SPI, a two-wire (I²C-compatible) interface, a 10-bit ADC and an analog comparator."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "8-bit AVR core, one instruction per clock",
+      "facts": {
+        "cpu-registers": {
+          "text": "32 general-purpose 8-bit registers, all wired straight to the ALU: an operation on two registers takes one cycle."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "Ports B, C and D: 23 pins",
+      "facts": {
+        "gpio-pullup": {
+          "text": "Each pin is an input or an output, with an internal pull-up you can switch on for inputs."
+        },
+        "gpio-pcint": {
+          "text": "Every pin can interrupt on a change (PCINT); INT0 and INT1 (PD2, PD3) also on a chosen edge or level."
+        }
+      }
+    },
+    "flash": {
+      "name": "Flash",
+      "short": "32 KB for the program, with a boot loader section",
+      "facts": {
+        "flash-cycles": {
+          "text": "10,000 write/erase cycles. A boot loader section can rewrite the rest while the program reads it (read-while-write)."
+        }
+      }
+    },
+    "sram": {
+      "name": "SRAM",
+      "short": "2 KB for variables and the stack",
+      "facts": {
+        "sram-map": {
+          "text": "2 KB of SRAM from 0x0100 to 0x08FF, after the registers and the I/O space in the same data map."
+        }
+      }
+    },
+    "eeprom": {
+      "name": "EEPROM",
+      "short": "1 KB that keeps its bytes without power",
+      "facts": {
+        "eeprom-cycles": {
+          "text": "100,000 write/erase cycles, in its own address space, written byte by byte through registers."
+        }
+      }
+    },
+    "usart": {
+      "name": "USART0",
+      "short": "The serial port",
+      "facts": {
+        "usart-frame": {
+          "text": "Asynchronous or synchronous, 5 to 9 data bits; the baud rate comes from the system clock through UBRR0."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI",
+      "short": "Fast synchronous serial, master or slave",
+      "facts": {
+        "spi-pins": {
+          "text": "MOSI, MISO, SCK and SS are PB3, PB4, PB5 and PB2; as master, SS must stay an output or held high."
+        }
+      }
+    },
+    "twi": {
+      "name": "TWI (I²C)",
+      "short": "Two-wire interface for sensors",
+      "facts": {
+        "twi-speed": {
+          "text": "Byte-oriented, compatible with I²C, up to 400 kHz, as master or slave. SDA is PC4 and SCL is PC5."
+        }
+      }
+    },
+    "timers": {
+      "name": "Timers 0, 1, 2",
+      "short": "Two 8-bit timers and one 16-bit, six PWM outputs",
+      "facts": {
+        "timer1": {
+          "text": "Timer1 is 16-bit, with input capture and two compare outputs (OC1A on PB1, OC1B on PB2)."
+        },
+        "timer2-async": {
+          "text": "Timer2 can run from its own 32 kHz crystal, as a real-time counter while the CPU sleeps."
+        }
+      }
+    },
+    "wdt": {
+      "name": "Watchdog",
+      "short": "Resets a program that stopped answering",
+      "facts": {
+        "wdt-osc": {
+          "text": "Clocked by its own 128 kHz oscillator; it can interrupt, reset, or interrupt first and reset after."
+        }
+      }
+    },
+    "adc": {
+      "name": "ADC",
+      "short": "10-bit converter, six inputs on the DIP",
+      "facts": {
+        "adc-sar": {
+          "text": "10-bit successive approximation, 13 to 260 µs per conversion, with AVCC or an internal 1.1 V reference."
+        },
+        "adc-clock": {
+          "text": "For full 10-bit resolution its clock must be between 50 and 200 kHz: the prescaler divides the system clock down."
+        }
+      }
+    },
+    "comparator": {
+      "name": "Analog comparator",
+      "short": "Compares two voltages and interrupts",
+      "facts": {
+        "ac-pins": {
+          "text": "Compares AIN0 (PD6) with AIN1 (PD7), or with an ADC input; its output can trigger Timer1's input capture."
+        }
+      }
+    }
+  },
+  "pins": {
+    "0": {
+      "name": "PB0"
+    },
+    "1": {
+      "name": "PB1"
+    },
+    "2": {
+      "name": "PB2"
+    },
+    "3": {
+      "name": "PB3"
+    },
+    "4": {
+      "name": "PB4"
+    },
+    "5": {
+      "name": "PB5"
+    },
+    "6": {
+      "name": "PB6"
+    },
+    "7": {
+      "name": "PB7"
+    },
+    "8": {
+      "name": "PC0"
+    },
+    "9": {
+      "name": "PC1"
+    },
+    "10": {
+      "name": "PC2"
+    },
+    "11": {
+      "name": "PC3"
+    },
+    "12": {
+      "name": "PC4"
+    },
+    "13": {
+      "name": "PC5"
+    },
+    "14": {
+      "name": "PC6"
+    },
+    "15": {
+      "name": "PD0"
+    },
+    "16": {
+      "name": "PD1"
+    },
+    "17": {
+      "name": "PD2"
+    },
+    "18": {
+      "name": "PD3"
+    },
+    "19": {
+      "name": "PD4"
+    },
+    "20": {
+      "name": "PD5"
+    },
+    "21": {
+      "name": "PD6"
+    },
+    "22": {
+      "name": "PD7"
+    }
+  },
+  "gotchas": {
+    "ckdiv8": {
+      "title": "A bare chip starts at 1 MHz",
+      "text": "It ships running from the internal 8 MHz RC oscillator with the CKDIV8 fuse programmed: the clock is divided by 8. Check the fuses before trusting a delay."
+    },
+    "current-limits": {
+      "title": "40 mA per pin, 200 mA in total",
+      "text": "Absolute maximum: 40 mA per I/O pin and 200 mA through the VCC and GND pins. An LED needs its resistor; a motor or a relay coil needs a transistor."
+    },
+    "crystal-pins": {
+      "title": "PB6 and PB7 hold the crystal",
+      "text": "With an external crystal, XTAL1 and XTAL2 take PB6 and PB7: they are not free I/O."
+    },
+    "reset-pin": {
+      "title": "PC6 is RESET",
+      "text": "PC6 is the reset input while the RSTDISBL fuse is unprogrammed; programming that fuse turns it into an I/O pin."
+    },
+    "usart-pins": {
+      "title": "PD0 and PD1 are the serial port",
+      "text": "RXD and TXD of USART0 share PD0 and PD1: wiring something else to them disturbs the serial monitor and the upload."
+    }
+  },
+  "memory": {
+    "flash": {
+      "name": "Program flash",
+      "note": "16K words of 16 bits: your program, and the boot loader at the top."
+    },
+    "regs": {
+      "name": "Registers",
+      "note": "The 32 working registers, also reachable as data addresses."
+    },
+    "io": {
+      "name": "I/O registers",
+      "note": "64 I/O registers: the ports, the timers, the USART…"
+    },
+    "ext-io": {
+      "name": "Extended I/O"
+    },
+    "sram": {
+      "name": "SRAM",
+      "note": "2 KB: global variables at the bottom, the stack growing down from the top."
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "xtal": {
+        "name": "External crystal"
+      },
+      "rc8": {
+        "name": "Calibrated internal RC"
+      },
+      "rc128": {
+        "name": "128 kHz internal oscillator"
+      },
+      "prescaler": {
+        "name": "System clock prescaler (CLKPR)"
+      },
+      "clk-cpu": {
+        "name": "clkCPU, clkIO, clkADC"
+      },
+      "wdt": {
+        "name": "Watchdog"
+      }
+    },
+    "edges": {
+      "3": {
+        "label": "÷ 1…256"
+      }
+    }
+  },
+  "power": {
+    "active": {
+      "name": "Active, 8 MHz at 5 V",
+      "keepsOn": [
+        "CPU",
+        "all peripherals"
+      ]
+    },
+    "idle": {
+      "name": "Idle, 8 MHz at 5 V",
+      "keepsOn": [
+        "timers",
+        "USART",
+        "ADC",
+        "interrupts"
+      ],
+      "note": "The CPU stops; the peripherals keep running and any interrupt wakes it."
+    },
+    "power-save": {
+      "name": "Power-save, 32 kHz crystal on Timer2, 3 V",
+      "keepsOn": [
+        "Timer2"
+      ]
+    },
+    "power-down": {
+      "name": "Power-down, watchdog off, 3 V",
+      "keepsOn": [
+        "pin-change and external interrupts"
+      ]
+    }
+  }
+}

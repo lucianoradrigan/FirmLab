@@ -35,16 +35,22 @@ export const trackLessonsQuery = (track: TrackId, locale: Locale) =>
     gcTime: Infinity,
   });
 
+/** The ESP32-S3: the chip of the reference reader and the book, and the default chip. */
+export const REFERENCE_MCU = "esp32s3";
+
+/** A microcontroller's chip overlay: "chip" for the ESP32-S3 (the first), "chip-<mcu>" for the rest. */
+export const chipOverlayName = (mcu: string): string => (mcu === REFERENCE_MCU ? "chip" : `chip-${mcu}`);
+
 /**
- * The chip pages' content (blocks, pins, memory, clocks, power) in one language, as one lazy
- * chunk with the "chip" overlay (src/locales/<locale>/content/chip.json) laid over it.
+ * One microcontroller's chip pages (blocks, pins, memory, clocks, power) in one language, as one
+ * lazy chunk with its overlay (src/locales/<locale>/content/chip[-<mcu>].json) laid over it.
  */
-export const chipContentQuery = (locale: Locale) =>
+export const chipContentQuery = (locale: Locale, mcu: string = REFERENCE_MCU) =>
   queryOptions({
-    queryKey: ["content", "chip", locale] as const,
+    queryKey: ["content", "chip", mcu, locale] as const,
     queryFn: async () => {
-      const { CHIP } = await import("./chip");
-      return localize(CHIP, locale, "chip", CHIP_TEXT);
+      const { chipFor } = await import("./chip");
+      return localize(chipFor(mcu), locale, chipOverlayName(mcu), CHIP_TEXT);
     },
     staleTime: "static",
     gcTime: Infinity,

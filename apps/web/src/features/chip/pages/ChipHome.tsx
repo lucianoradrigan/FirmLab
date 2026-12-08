@@ -21,14 +21,14 @@ export function ChipHome() {
   const { lessons, coverage, tally, ticks } = useChipCoverage(chip.blocks);
   return (
     <div className={styles.page}>
-      <PageTitle page={t("pages.home")} />
-      <Headline numbers={chip.headline} />
+      <PageTitle page={t("pages.home", { chip: chip.about.name })} />
+      <Headline about={chip.about} numbers={chip.headline} />
       <ul className={cards.facts}>
         {chip.facts.map((f) => (
           <FactCard key={f.id} fact={f} />
         ))}
       </ul>
-      <Descent blocks={chip.blocks} coverage={coverage} />
+      {chip.about.descent ? <Descent blocks={chip.blocks} coverage={coverage} /> : null}
       <Reveal labelledBy="chip-progress">
         <h2 id="chip-progress" className={styles.h2}>
           {t("home.progress")}

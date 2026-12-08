@@ -1,0 +1,450 @@
+{
+  "about": {
+    "name": "STM32G474RE",
+    "lead": "A 170 MHz Cortex-M4 with floating point, packed with analog: ADCs, DACs, comparators and op-amps.",
+    "docs": {
+      "C": {
+        "title": "STM32G474xB/xC/xE datasheet (DS12288 Rev 6)"
+      },
+      "T": {
+        "title": "RM0440: STM32G4 Series reference manual"
+      }
+    }
+  },
+  "headline": {
+    "cpu-mhz": {
+      "unit": "MHz",
+      "label": "Cortex-M4 with FPU, top clock"
+    },
+    "flash": {
+      "unit": "KB",
+      "label": "Flash with ECC, two banks"
+    },
+    "sram": {
+      "unit": "KB",
+      "label": "SRAM, CCM SRAM included"
+    },
+    "adcs": {
+      "unit": "ADCs",
+      "label": "12-bit ADCs, 4 Msps each"
+    },
+    "timers": {
+      "unit": "timers",
+      "label": "Timers, HRTIM included"
+    },
+    "fdcan": {
+      "unit": "FDCAN",
+      "label": "CAN FD controllers"
+    }
+  },
+  "facts": {
+    "home-m4": {
+      "text": "An Arm Cortex-M4 with a floating-point unit, DSP instructions and an MPU, at up to 170 MHz (213 DMIPS); the ART accelerator runs it from flash without wait states."
+    },
+    "home-analog": {
+      "text": "Rich analog: five 12-bit ADCs, seven DAC channels, seven comparators and six op-amps on the same chip."
+    },
+    "home-math": {
+      "text": "Two math accelerators: CORDIC for trigonometry and FMAC for digital filters, working beside the CPU."
+    },
+    "home-supply": {
+      "text": "It runs from 1.71 to 3.6 V; several I/Os tolerate 5 V."
+    }
+  },
+  "blocks": {
+    "cpu": {
+      "name": "CPU",
+      "short": "Cortex-M4F at 170 MHz",
+      "facts": {
+        "cpu-art": {
+          "text": "The ART accelerator caches flash reads so the core runs at full speed from flash."
+        }
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "short": "Ports A to G, each pin push-pull, open-drain or alternate function",
+      "facts": {
+        "gpio-modes": {
+          "text": "Each pin is an output (push-pull or open-drain), an input with or without pull-up or pull-down, or a peripheral's alternate function."
+        },
+        "gpio-exti": {
+          "text": "Every I/O can be mapped to an external interrupt line (EXTI)."
+        }
+      }
+    },
+    "dma": {
+      "name": "DMA and DMAMUX",
+      "short": "16 channels that move data without the CPU",
+      "facts": {
+        "dma-channels": {
+          "text": "Two DMA controllers with 16 channels in total; DMAMUX routes any peripheral request to any channel."
+        }
+      }
+    },
+    "flash": {
+      "name": "Flash",
+      "short": "512 KB, two banks, read-while-write",
+      "facts": {
+        "flash-rww": {
+          "text": "In dual-bank mode one bank can be read while the other is erased or programmed."
+        }
+      }
+    },
+    "sram": {
+      "name": "SRAM",
+      "short": "SRAM1, SRAM2 and CCM SRAM",
+      "facts": {
+        "sram-blocks": {
+          "text": "80 KB of SRAM1 at 0x2000 0000, 16 KB of SRAM2 at 0x2001 4000 and 32 KB of CCM SRAM at 0x1000 0000, which the CPU reaches on its instruction and data buses."
+        }
+      }
+    },
+    "rng": {
+      "name": "RNG",
+      "short": "True random number generator",
+      "facts": {
+        "rng-true": {
+          "text": "A true random number generator, not a pseudo-random sequence."
+        }
+      }
+    },
+    "usart": {
+      "name": "USART and LPUART",
+      "short": "Five USART/UARTs and one low-power UART",
+      "facts": {
+        "usart-count": {
+          "text": "USART1, USART2 and USART3 are synchronous or asynchronous; UART4 and UART5 asynchronous; all with hardware CTS/RTS."
+        }
+      }
+    },
+    "i2c": {
+      "name": "I²C",
+      "short": "Four I²C, up to Fast-mode Plus (1 Mbit/s)",
+      "facts": {
+        "i2c-modes": {
+          "text": "Master and slave, multimaster, up to 1 Mbit/s with a 20 mA sink; SMBus and PMBus."
+        }
+      }
+    },
+    "spi": {
+      "name": "SPI and I²S",
+      "short": "Four SPIs, two with I²S",
+      "facts": {
+        "spi-speed": {
+          "text": "Up to 75 Mbit/s as master and 41 Mbit/s as slave, frames of 4 to 16 bits, hardware CRC."
+        }
+      }
+    },
+    "fdcan": {
+      "name": "FDCAN",
+      "short": "Three CAN FD controllers",
+      "facts": {
+        "fdcan-ram": {
+          "text": "FDCAN1, FDCAN2 and FDCAN3 follow CAN 2.0 A/B and CAN FD 1.0, sharing 3 KB of message RAM."
+        }
+      }
+    },
+    "usb": {
+      "name": "USB FS",
+      "short": "USB 2.0 full-speed device",
+      "facts": {
+        "usb-48": {
+          "text": "12 Mbit/s with an internal PHY; it needs a precise 48 MHz clock."
+        }
+      }
+    },
+    "timers": {
+      "name": "Timers",
+      "short": "General-purpose, advanced, basic and the HRTIM",
+      "facts": {
+        "timers-gp": {
+          "text": "TIM2 to TIM5 are full general-purpose timers; TIM2 and TIM5 have 32-bit counters. Each can make PWM or be a time base."
+        },
+        "timers-hrtim": {
+          "text": "The HRTIM has six 16-bit counters with 184 ps resolution and 12 PWM outputs, for power conversion."
+        }
+      }
+    },
+    "wdt": {
+      "name": "Watchdogs",
+      "short": "Independent and window watchdogs",
+      "facts": {
+        "wdt-two": {
+          "text": "IWDG runs from its own clock; WWDG resets if refreshed too early or too late."
+        }
+      }
+    },
+    "adc": {
+      "name": "ADC",
+      "short": "Five 12-bit ADCs, 4 Msps",
+      "facts": {
+        "adc-rate": {
+          "text": "12-bit successive approximation with built-in calibration, 4 Msps at full resolution; hardware oversampling reaches 16 bits."
+        }
+      }
+    },
+    "dac": {
+      "name": "DAC",
+      "short": "Seven 12-bit channels",
+      "facts": {
+        "dac-split": {
+          "text": "Three buffered channels go out to pins (1 Msps); four unbuffered stay inside, for the comparators and op-amps (15 Msps)."
+        }
+      }
+    }
+  },
+  "pins": {
+    "0": {
+      "name": "PA0"
+    },
+    "1": {
+      "name": "PA1"
+    },
+    "2": {
+      "name": "PA2"
+    },
+    "3": {
+      "name": "PA3"
+    },
+    "4": {
+      "name": "PA4"
+    },
+    "5": {
+      "name": "PA5"
+    },
+    "6": {
+      "name": "PA6"
+    },
+    "7": {
+      "name": "PA7"
+    },
+    "8": {
+      "name": "PA8"
+    },
+    "9": {
+      "name": "PA9"
+    },
+    "10": {
+      "name": "PA10"
+    },
+    "11": {
+      "name": "PA11"
+    },
+    "12": {
+      "name": "PA12"
+    },
+    "13": {
+      "name": "PA13"
+    },
+    "14": {
+      "name": "PA14"
+    },
+    "15": {
+      "name": "PA15"
+    },
+    "16": {
+      "name": "PB0"
+    },
+    "17": {
+      "name": "PB1"
+    },
+    "18": {
+      "name": "PB2"
+    },
+    "19": {
+      "name": "PB3"
+    },
+    "20": {
+      "name": "PB4"
+    },
+    "21": {
+      "name": "PB5"
+    },
+    "22": {
+      "name": "PB6"
+    },
+    "23": {
+      "name": "PB7"
+    },
+    "24": {
+      "name": "PB8"
+    },
+    "25": {
+      "name": "PB9"
+    },
+    "26": {
+      "name": "PB10"
+    },
+    "27": {
+      "name": "PB11"
+    },
+    "28": {
+      "name": "PB12"
+    },
+    "29": {
+      "name": "PB13"
+    },
+    "30": {
+      "name": "PB14"
+    },
+    "31": {
+      "name": "PB15"
+    },
+    "32": {
+      "name": "PC0"
+    },
+    "33": {
+      "name": "PC1"
+    },
+    "34": {
+      "name": "PC2"
+    },
+    "35": {
+      "name": "PC3"
+    },
+    "36": {
+      "name": "PC4"
+    },
+    "37": {
+      "name": "PC5"
+    },
+    "38": {
+      "name": "PC6"
+    },
+    "39": {
+      "name": "PC7"
+    },
+    "40": {
+      "name": "PC8"
+    },
+    "41": {
+      "name": "PC9"
+    },
+    "42": {
+      "name": "PC10"
+    },
+    "43": {
+      "name": "PC11"
+    },
+    "44": {
+      "name": "PC12"
+    },
+    "45": {
+      "name": "PC13"
+    },
+    "46": {
+      "name": "PC14"
+    },
+    "47": {
+      "name": "PC15"
+    },
+    "48": {
+      "name": "PD2"
+    },
+    "49": {
+      "name": "PF0"
+    },
+    "50": {
+      "name": "PF1"
+    },
+    "51": {
+      "name": "PG10"
+    }
+  },
+  "gotchas": {
+    "current-limits": {
+      "title": "20 mA per pin, 100 mA in total",
+      "text": "Absolute maximum: 20 mA sunk or sourced by any I/O, and 100 mA for all the I/Os together."
+    },
+    "boot0-pin": {
+      "title": "PB8 is BOOT0",
+      "text": "At reset, BOOT0 (the PB8 pin, or an option bit) chooses between user flash, system memory and SRAM. Wiring PB8 to something that pulls it high can start the boot loader instead of your program."
+    },
+    "swd-pins": {
+      "title": "PA13 and PA14 are the debugger",
+      "text": "SWDIO and SWCLK: reconfiguring them cuts the debugger off until the next reset under the probe."
+    }
+  },
+  "memory": {
+    "flash": {
+      "name": "Main flash",
+      "note": "512 KB: your program. Also seen at 0x0000_0000 when booting from flash."
+    },
+    "ccm": {
+      "name": "CCM SRAM",
+      "note": "32 KB on the CPU's instruction and data buses: fast code and data."
+    },
+    "system": {
+      "name": "System memory",
+      "note": "ST's boot loader."
+    },
+    "sram1": {
+      "name": "SRAM1",
+      "note": "80 KB: variables, heap and stack."
+    },
+    "sram2": {
+      "name": "SRAM2"
+    },
+    "periph": {
+      "name": "Peripherals",
+      "note": "The registers of every peripheral: TIM2 at 0x4000 0000, the ADCs at 0x5000 0000…"
+    }
+  },
+  "clocks": {
+    "nodes": {
+      "hse": {
+        "name": "HSE, external crystal"
+      },
+      "hsi16": {
+        "name": "HSI16, internal RC"
+      },
+      "hsi48": {
+        "name": "HSI48, for USB and the RNG"
+      },
+      "lse": {
+        "name": "LSE, 32 kHz crystal"
+      },
+      "lsi": {
+        "name": "LSI, 32 kHz internal RC"
+      },
+      "pll": {
+        "name": "PLL"
+      },
+      "sysclk": {
+        "name": "SYSCLK and HCLK"
+      },
+      "rtc": {
+        "name": "RTC and IWDG"
+      }
+    },
+    "edges": {
+      "2": {
+        "label": "up to 170 MHz"
+      }
+    }
+  },
+  "power": {
+    "run": {
+      "name": "Run, 170 MHz from flash, peripherals off",
+      "keepsOn": [
+        "CPU"
+      ]
+    },
+    "standby": {
+      "name": "Standby, RTC on LSI, 3 V",
+      "keepsOn": [
+        "RTC",
+        "backup registers"
+      ],
+      "note": "SRAM and registers are lost, except the backup domain; a reset or a wake-up pin starts it again."
+    },
+    "shutdown": {
+      "name": "Shutdown, RTC on LSE, 3 V",
+      "keepsOn": [
+        "RTC",
+        "backup registers"
+      ]
+    }
+  }
+}

@@ -14,13 +14,13 @@ import styles from "./pages/page.module.css";
  */
 export function ChipSection() {
   const { t } = useTranslation();
-  const { blocks } = useChipContent();
+  const { about, blocks } = useChipContent();
   const { coverage } = useChipCoverage(blocks);
   const reading = useLocation().pathname.startsWith(BOOK_PATH);
   return (
     <div className={styles.section}>
-      <ModeSwitch />
-      {reading ? null : <ChipNav blocks={blocks} coverage={coverage} />}
+      {about.book ? <ModeSwitch /> : null}
+      {reading ? null : <ChipNav chip={about.name} blocks={blocks} coverage={coverage} />}
       <Suspense fallback={<p className="visually-hidden">{t("app.loading")}</p>}>
         <Outlet />
       </Suspense>

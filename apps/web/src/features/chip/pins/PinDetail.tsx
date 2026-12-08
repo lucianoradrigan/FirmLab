@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { ChipPin, Gotcha } from "@/domain/chip";
+import { pinName } from "../logic/pins";
 import { GotchaCard } from "../ui/GotchaCard";
 import { Marker } from "../ui/Marker";
 import styles from "./pins.module.css";
@@ -10,7 +11,7 @@ export function PinDetail({ pin, gotchas, used }: { pin: ChipPin; gotchas: reado
   return (
     <article className={styles.detail} aria-labelledby="pin-detail">
       <h3 id="pin-detail" className={styles.detailTitle}>
-        {t("pins.pin", { n: pin.gpio })}
+        {pinName(pin, (n) => t("pins.pin", { n }))}
         {used ? (
           <span className={styles.used}>
             <Marker kind="used" />

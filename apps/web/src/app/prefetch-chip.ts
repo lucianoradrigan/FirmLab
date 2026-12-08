@@ -1,5 +1,7 @@
 import { chipContentQuery } from "@/content/queries";
 import { currentLocale, i18n } from "@/i18n/i18n";
+import { activeBoard } from "@/platform/board-store";
+import { hasChipAtlas } from "@/platform/chip-atlas";
 import { queryClient } from "./query-client";
 
 // Nothing of the chip section ships with the first page. When the reader points at (or focuses)
@@ -13,5 +15,6 @@ export function prefetchChip(): void {
   void import("./routes/chip/chip-layout-route");
   void import("./routes/chip/chip-home-route");
   void i18n.loadNamespaces("chip");
-  void queryClient.prefetchQuery(chipContentQuery(currentLocale()));
+  const { mcu } = activeBoard();
+  if (hasChipAtlas(mcu)) void queryClient.prefetchQuery(chipContentQuery(currentLocale(), mcu));
 }

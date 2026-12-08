@@ -5,6 +5,60 @@
     "$schema": {
       "type": "string"
     },
+    "about": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lead": {
+          "type": "string"
+        },
+        "docs": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "A",
+              "M",
+              "C",
+              "T",
+              "X"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "title",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "descent": {
+          "type": "boolean"
+        },
+        "book": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "descent",
+        "book"
+      ],
+      "additionalProperties": false
+    },
     "headline": {
       "type": "array",
       "items": {
@@ -400,6 +454,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "name": {
+            "type": "string"
+          },
           "functions": {
             "type": "array",
             "items": {
@@ -416,7 +473,11 @@
                     "usb",
                     "jtag",
                     "clock",
-                    "strap"
+                    "strap",
+                    "i2c",
+                    "pwm",
+                    "timer",
+                    "interrupt"
                   ]
                 },
                 "symbol": {
@@ -763,6 +824,7 @@
     }
   },
   "required": [
+    "about",
     "headline",
     "facts",
     "blocks",

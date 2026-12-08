@@ -55,6 +55,7 @@ export const CHIP_TEXT: TextPolicy = {
     "keepsOn",
     "strapping",
     "does",
+    "lead",
   ]),
   itemKey: ["id"],
 };

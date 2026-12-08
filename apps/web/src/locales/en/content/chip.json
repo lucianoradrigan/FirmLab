@@ -1,4 +1,7 @@
 {
+  "about": {
+    "name": "ESP32-S3"
+  },
   "headline": {
     "cores": {
       "unit": "cores",

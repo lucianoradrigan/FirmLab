@@ -10,7 +10,10 @@ import { rfidLessons } from "../lessons/rfid";
 import { soundLessons } from "../lessons/sound";
 import { wifiLessons } from "../lessons/wifi";
 import { defaultBoard } from "@/platform/board-registry";
-import { CHIP } from ".";
+import { chipFor } from ".";
+
+// The ESP32-S3: the chip the brief below describes (the other chips are checked in pack-schema).
+const CHIP = chipFor("esp32s3");
 
 // The brief's block list (docs/plans-chip-brief.md): id → family, and the twelve written in full.
 const FAMILIES: Readonly<Record<BlockFamily, readonly string[]>> = {
