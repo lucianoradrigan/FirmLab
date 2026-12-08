@@ -760,4 +760,29 @@ Una tarea, un commit (`13.x: …`), cada uno con `make check` verde.
 
 #### Pendientes del dueño
 
-Correo en `packs/courses/pcb-v12/source/chapters/00_frontmatter.tex` (línea 68); push de `etapa-13-firmlab`; modelos 3D; traducciones de los textos nuevos a los otros 10 idiomas; mock de Python o QEMU raspi3b para las Pi; licencia del avatar en `THIRD_PARTY_NOTICES.md` y renombrar `DrSiete*`.
+Correo en `packs/courses/pcb-v12/source/chapters/00_frontmatter.tex` (línea 68, resuelto en 14.9); push de `etapa-13-firmlab`; modelos 3D; traducciones de los textos nuevos a los otros 10 idiomas (ya no aplica: 14.5); mock de Python o QEMU raspi3b para las Pi; licencia del avatar en `THIRD_PARTY_NOTICES.md` y renombrar `DrSiete*`.
+
+### Etapa 14 — completada en local (2026-12-08, rama `etapa-14`, sin push ni merge)
+
+Una tarea, un commit (`14.x: …`), cada uno con `make check` verde; desde aquí los commits llevan `Co-Authored-By: Claude Opus 5.5`.
+
+- **14.1** Avatar nuevo de PhD Radrigan (las capas del dueño, sin círculo): `tools/avatar` (sharp + comparación píxel a píxel con Playwright), 2 079 420 → 234 067 bytes en la web, límites de las manos probados.
+- **14.2** Laboratorios en tres páginas: entrada (`#/lessons`, calculada desde los packs en `domain/labs-overview.ts`), Guiados (`#/lessons/guided`) y Proyectos (`#/lessons/projects`).
+- **14.3** Raspberry Pi en el navegador, nivel 1: Pyodide 314.0.8 en un Web Worker con gpiozero `MockFactory`, `smbus2` y `spidev` propios sobre `sim-core`; RPI‑21, 22, 23, 25 y 28 corren sin red; Pyodide pesa 13 708 574 bytes y arranca en ~2,0 s (dev) / 2,4 s (build). Mensaje `i2c` en el protocolo del emulador (también para el MPU‑6050 del Uno).
+- **14.4** Hoja de datos pareja para las cinco placas: descenso 3D con el encapsulado de cada chip (DIP‑28 y LQFP64 a escala; BGA y SiP esquemáticos, dicho), escena de bus en todos los bloques, pines completos de las Pi (RP1 tabla 4, BCM2835 §6.2), panel «Cómo arranca», memoria, relojes y energía de las Pi con citas o «sin documentación pública».
+- **14.5** Solo inglés y español: fuera diez idiomas, sus fuentes y pruebas; selector de dos opciones; una elección guardada de un idioma eliminado vuelve en inglés. Build 96 031 767 → 80 791 967 bytes (−15,9 %).
+- **14.6** Aviso del VCP de la NUCLEO corregido con UM2505 §7.6.5 y DS12288 (PA2/PA3: LPUART1 o USART2); `make check` 5/5 en verde con los tiempos normales de `App.test.tsx`.
+- **14.7** NUCLEO según el MB1367 rev. D (UM2505 figuras 4 y 6): B1/B2 a −12 mm, LD2 a −11 mm, MCU a +17 mm; anclas probadas; `renders.sh` arreglado y render nuevo.
+- **14.8** README, `docs/emulacion.md`, `docs/I18N.md`, PLAN y CHANGELOG.
+- **14.9–14.10** Correo del dueño fuera del handbook y de la historia (commit raíz reescrito, ramas rebasadas con el trailer); copias en `backup/*`.
+
+#### No verificado
+
+- Pyodide sin JSPI (Safari): no probado. Firefox registra «uncaught exception: undefined» al Detener un bucle sin pausas (Chromium limpio).
+- Las evaluaciones del tutor no se corrieron (FirmLab no tiene modelos en `.cache/ollama`).
+- El PDF del handbook de PCB debe regenerarse con `make theory-pdf` tras quitar el correo (no está versionado).
+
+#### Pendientes del dueño
+
+Licencia del dibujo del avatar en `THIRD_PARTY_NOTICES.md`; renombrar `DrSiete*`; el force push de `main` reescrito y el push de las ramas; nivel 2 de la Pi (QEMU raspi3b); modelos 3D del Uno, la Zero 2 W y la ESP32.
+

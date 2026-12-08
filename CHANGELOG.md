@@ -3,6 +3,28 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.14.0 — unreleased
+
+The Raspberry Pi runs in the browser, the datasheet is even across all five boards, and the guide
+is in English and Spanish.
+
+- **PhD Radrigan** in his new drawing, without a circle, animated by the interaction (234 KB on
+  the web).
+- **Labs** in three pages: an entrance that says what there is (computed from the packs), Guided
+  and Projects.
+- **Raspberry Pi in the browser:** real Python (Pyodide) with simulated gpiozero, `smbus2` and
+  `spidev`; RPI-21, 22, 23, 25 and 28 run with no server and no network, with a button, sensor
+  sliders and Stop. The Uno's MPU-6050 gets a slider too.
+- **An even datasheet:** each chip descends from its 3D board to its package (DIP-28, LQFP64,
+  BGA, SiP) and its die; a bus scene on every block; the Pis' full pin functions; "How it boots"
+  (BOOT0, BOOTRST, the Pi 5's EEPROM); the Pis' memory, clocks and power, cited or marked as
+  unpublished.
+- **Languages:** English and Spanish. A reader who had picked another language comes back in
+  English. The site is 15 MB lighter.
+- **NUCLEO:** buttons, LD2 and the MCU where the manual draws them (MB1367 rev. D); the virtual
+  COM port warning, corrected (PA2/PA3, LPUART1 or USART2).
+- The PCB handbook's contact e-mail is replaced by the project's issues page.
+
 ## 0.13.0 — unreleased
 
 The platform is now **FirmLab**: labs one step at a time, multi-board projects, a datasheet for

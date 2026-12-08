@@ -3,6 +3,28 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.14.0 — sin publicar
+
+La Raspberry Pi corre en el navegador, la hoja de datos es pareja en las cinco placas y la guía
+queda en inglés y español.
+
+- **PhD Radrigan** con su dibujo nuevo, sin círculo, animado con la interacción (234 KB en la
+  web).
+- **Laboratorios** en tres páginas: una entrada que dice qué hay (calculado desde los packs),
+  Guiados y Proyectos.
+- **Raspberry Pi en el navegador:** Python real (Pyodide) con gpiozero simulado, `smbus2` y
+  `spidev`; RPI-21, 22, 23, 25 y 28 corren sin servidor y sin red, con botón, deslizadores de
+  sensores y Detener. El MPU-6050 del Uno también tiene deslizador.
+- **Hoja de datos pareja:** cada chip baja desde su placa en 3D hasta su encapsulado (DIP-28,
+  LQFP64, BGA, SiP) y su die; escena de bus en todos los bloques; pines completos de las Pi;
+  «Cómo arranca» (BOOT0, BOOTRST, EEPROM de la Pi 5); memoria, relojes y energía de las Pi, con
+  citas o «sin documentación pública».
+- **Idiomas:** inglés y español. Quien había elegido otro idioma vuelve en inglés. El sitio pesa
+  15 MB menos.
+- **NUCLEO:** botones, LD2 y el MCU donde los dibuja el manual (MB1367 rev. D); el aviso del
+  puerto COM virtual, corregido (PA2/PA3, LPUART1 o USART2).
+- El correo de contacto del handbook de PCB se reemplaza por la página de issues del proyecto.
+
 ## 0.13.0 — sin publicar
 
 La plataforma pasa a llamarse **FirmLab**: laboratorios paso a paso, proyectos de varias placas,
