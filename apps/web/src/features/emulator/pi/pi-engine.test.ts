@@ -117,4 +117,34 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.serial()).toMatch(/File ".*main\.py", line 2/);
     expect(pi.status()).toMatchObject({ state: "error", reason: "NameError: name 'y' is not defined" });
   });
+
+  // Etapa 15.3: Stop asks first; the program ends as with Ctrl+C and the worker answers, so the
+  // page can terminate it while it waits (Firefox logs an error if it is cut mid-WebAssembly).
+  it("Stop ends a while True that never sleeps, as Ctrl+C does, and says so", async () => {
+    const pi = start("print('spin')\nx = 0\ntry:\n    while True:\n        x += 1\nfinally:\n    print('cleaned', x > 0)\n");
+    await expect.poll(pi.serial, { timeout: 30_000 }).toContain("spin");
+    pi.send({ type: "stop" });
+    await pi.finished;
+    expect(pi.serial()).toContain("cleaned True");
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "stopped" });
+  });
+
+  it("Stop ends a loop that sleeps", async () => {
+    const pi = start("import time\nprint('on')\nwhile True:\n    time.sleep(0.05)\n");
+    await expect.poll(pi.serial, { timeout: 30_000 }).toContain("on");
+    pi.send({ type: "stop" });
+    await pi.finished;
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "stopped" });
+  });
+
+  it("a button reaches a loop that never sleeps", async () => {
+    const pi = start(
+      "from gpiozero import Button\nb = Button(2)\nprint('waiting')\nwhile not b.is_pressed:\n    pass\nprint('pressed')\n",
+    );
+    await expect.poll(pi.serial, { timeout: 30_000 }).toContain("waiting");
+    pi.send({ type: "input", pin: "GPIO2", value: 0 });
+    await pi.finished;
+    expect(pi.serial()).toContain("pressed");
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
+  });
 });

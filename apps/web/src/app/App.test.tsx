@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // End to end through the real router, loaders and query client (only the network is faked).
 // The first render waits for lazily loaded chunks, which a cold transform can make slow.
-const LOAD = { timeout: 5000 };
+// Generous: with the Pi engine tests (real Pyodide) in parallel, the first route can take > 5 s.
+const LOAD = { timeout: 15_000 };
 
 // resetModules gives each test a fresh i18n instance: load its catalogues like main.tsx does.
 // Each test's router is disposed after it, so it stops following (and rewriting) the shared URL.
@@ -105,6 +106,16 @@ describe("App", () => {
     expect(
       await screen.findByRole("link", { name: "UM2505: STM32G4 Nucleo-64 boards (MB1367)" }, LOAD),
     ).toBeTruthy();
+  });
+
+  it("says why a Raspberry Pi lab cannot run in the browser (Etapa 15.3)", async () => {
+    localStorage.setItem("firmlab-board", '"raspberry-pi-5"');
+    window.location.hash = "#/lessons/RPI-26";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByText(/it needs NumPy/, undefined, LOAD)).toBeTruthy();
+    window.location.hash = "#/lessons/RPI-24";
+    expect(await screen.findByText(/cannot listen on a port/, undefined, LOAD)).toBeTruthy();
   });
 
   it("reads the theory and goes from a section to its lab and back", async () => {

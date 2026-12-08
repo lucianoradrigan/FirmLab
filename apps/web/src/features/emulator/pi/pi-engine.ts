@@ -93,6 +93,10 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   let out = "";
   let flushedAt = deps.now();
   let started = false;
+  // Etapa 15.3: Stop asks first (the program ends as with Ctrl+C); the page terminates the worker
+  // once it answers, or after a grace period.
+  let stopping = false;
+  let running = false;
 
   const flush = () => {
     flushedAt = deps.now();
@@ -122,9 +126,11 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
       board.i2c(address, numbers(write), readLength) ?? undefined,
     spi: (bus: number, device: number, outBytes: unknown) => board.spi(bus, device, numbers(outBytes)),
     read_line: () => board.readLine() ?? undefined,
+    stopping: () => stopping,
   };
 
   async function run(program: PiProgram): Promise<void> {
+    running = true;
     const py = await deps.loadRuntime(program.index);
     py.setStdout({ batched: write });
     py.setStderr({ batched: write });
@@ -144,8 +150,10 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
     );
     post({ v: PROTOCOL_VERSION, type: "ready", engine: "Pyodide", peripherals: { ...PI_PERIPHERALS } });
     const status: unknown = await py.runPythonAsync(RUN(program.entry));
+    running = false;
     flush();
-    if (typeof status === "string") fail(status);
+    if (stopping) post({ v: PROTOCOL_VERSION, type: "status", state: "halted", reason: "stopped" });
+    else if (typeof status === "string") fail(status);
     else post({ v: PROTOCOL_VERSION, type: "status", state: "halted", reason: "program_ended" });
   }
 
@@ -175,6 +183,11 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         return;
       }
       case "reset":
+        return;
+      case "stop":
+        stopping = true;
+        // Still loading Pyodide, or already ended: nothing to wait for.
+        if (!running) post({ v: PROTOCOL_VERSION, type: "status", state: "halted", reason: "stopped" });
         return;
       case "serial":
         for (const line of m.data.split(/(?<=\n)/)) if (line) board.typed(line);

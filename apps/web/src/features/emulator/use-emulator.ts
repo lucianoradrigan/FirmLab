@@ -1,4 +1,5 @@
 import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@firmlab/sim-core";
+import { PROTOCOL_VERSION } from "@firmlab/sim-core/protocol";
 import type { I2cModelName } from "@firmlab/sim-core/sensors";
 import { workerSocket } from "@firmlab/sim-core/avr";
 import { useEffect, useRef, useState } from "react";
@@ -35,11 +36,18 @@ const reasonOf = (error: unknown): string => (error instanceof RunnerError ? err
  * QEMU or Renode behind the runner's WebSocket. Closing a worker's socket terminates the worker:
  * that is how Stop cuts a Python `while True`.
  */
+/** How long a Pi program has to end on Stop before its worker is terminated anyway. */
+const STOP_GRACE_MS = 1000;
+
 function connectionFor(build: BuildResult): () => SocketLike {
   if (build.format === "hex")
     return () => workerSocket(new Worker(new URL("./avr.worker.ts", import.meta.url), { type: "module" }));
   if (build.format === "py")
-    return () => workerSocket(new Worker(new URL("./pi/pi.worker.ts", import.meta.url), { type: "module" }));
+    return () =>
+      workerSocket(new Worker(new URL("./pi/pi.worker.ts", import.meta.url), { type: "module" }), {
+        // Etapa 15.3: Python ends as with Ctrl+C before its worker goes, so Firefox logs nothing.
+        stop: { message: JSON.stringify({ v: PROTOCOL_VERSION, type: "stop" }), graceMs: STOP_GRACE_MS },
+      });
   return () => new WebSocket(emulatorSocketUrl());
 }
 

@@ -208,14 +208,27 @@ comprobaciones automáticas de los labs guiados funcionan igual.
 - **Entradas mientras el programa corre:** `time.sleep` se reemplaza por una espera con JSPI
   (`pyodide.ffi.run_sync`). Mientras Python espera, el worker recibe los mensajes de la página y
   después los aplica. Un bucle que solo lee una entrada también cede cada 20 ms. Chromium y
-  Firefox 159 tienen JSPI. Sin JSPI, `sleep` espera ocupado y las entradas se aplican en la
-  siguiente pausa; ese caso no se probó (Safari).
-- **Detener:** cierra el worker (`worker.terminate()`), lo que corta cualquier `while True`,
-  incluso uno que nunca duerme. No se usa el búfer de interrupción de Pyodide porque necesita
-  `SharedArrayBuffer`, es decir cabeceras COOP/COEP en todo el sitio, y eso puede romper los
-  recursos de otro origen. Reiniciar vuelve a ejecutar el programa en un worker nuevo. Firefox
-  escribe en la consola `uncaught exception: undefined` (desde `pyodide.asm.mjs`) al cortar un
-  bucle que no duerme; Chromium no escribe nada.
+  Firefox 159 tienen JSPI. **Sin JSPI (Safari, Etapa 15.3)** el panel lo detecta
+  (`features/emulator/pi/jspi.ts`: `WebAssembly.Suspending` y `WebAssembly.promising`), muestra
+  «La simulación de Raspberry Pi necesita Chrome, Edge o Firefox; en Safari puedes leer y editar
+  el código» y desactiva «Ejecutar»; el editor sigue funcionando. Probado con `jspi.test.ts`,
+  `EmulatorPanel.test.tsx` y en Chromium sin JSPI (quitado al cargar la página) a 1280 y 390; no
+  se probó en un Safari real.
+- **Detener (Etapa 15.3):** primero pide y después corta. La página envía el mensaje `stop`
+  del protocolo y deja de escuchar al worker; Python termina como con Ctrl+C (`KeyboardInterrupt`,
+  así que un `finally` o un `except KeyboardInterrupt` del alumno se ejecutan), el worker responde
+  con un `status` y recién entonces `workerSocket` lo cierra con `worker.terminate()`; si no
+  responde en 1 s, lo cierra igual. Un bucle que nunca duerme también se entera: `firmlab_pi.py`
+  vigila los saltos hacia atrás con `sys.monitoring` (herramienta 4, evento `JUMP`; los saltos
+  hacia delante se apagan donde ocurren) y cada 20 ms deja entrar los mensajes. Como una
+  excepción lanzada desde un callback de `sys.monitoring` se salta los `try` del propio bucle
+  (CPython 3.14, comprobado), la interrupción se lanza en la línea siguiente del bucle con un
+  `settrace` de un solo uso. Esto quitó el `uncaught exception: undefined` que Firefox escribía
+  en la consola al cortar un bucle sin pausas (cortar un worker en medio de WebAssembly); queda
+  el aviso de Firefox sobre la instrucción `try` de WebAssembly, que viene de la compilación de
+  Pyodide. No se usa el búfer de interrupción de Pyodide porque necesita `SharedArrayBuffer`, es
+  decir cabeceras COOP/COEP en todo el sitio. Reiniciar vuelve a ejecutar el programa en un
+  worker nuevo.
 - **Sensores:** los modelos de `packages/sim-core/src/sensors`, los mismos que lee avr8js:
   - el `smbus2` falso (`i2c_rdwr`, `read_byte_data`, `read_i2c_block_data`…) usa el `I2cBus`, con
     el TMP102, el MPU‑6050 y el ID del BME280;
@@ -227,7 +240,14 @@ comprobaciones automáticas de los labs guiados funcionan igual.
 - **Nivel 1, límites:** no hay hilos. `blink()`, `pulse()`, `source`/`values` y `when_held`
   lanzan un error que lo explica. Tampoco hay red: los sockets, SocketCAN y `http.server` no
   funcionan. NumPy no viene en el paquete npm de Pyodide. Por eso **RPI‑24, RPI‑26, RPI‑27 y el
-  gateway CAN** siguen marcados «hardware real».
+  gateway CAN** siguen marcados «hardware real», y desde la Etapa 15.3 cada uno dice en su
+  cabecera por qué (`browserLimit` en `content/lessons/rpi.ts`): RPI‑24 y RPI‑27 abren sockets
+  (un servidor TCP, un `http.server`) y una página no puede escuchar en un puerto; RPI‑26 necesita
+  NumPy; el gateway usa SocketCAN. RPI‑26 sería barato de simular: Pyodide 314.0.8 publica
+  `numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl` (2 960 568 bytes, BSD‑3‑Clause y
+  otras permisivas, sha256 `a292c1f5…7fabdf` en su `pyodide-lock.json`) y bastaría servirla junto
+  a las otras ruedas. No se incluyó en la Etapa 15 porque ejecutar esa rueda descargada no quedó
+  autorizado en la sesión; queda como decisión del dueño.
 - **Pruebas:**
   - `apps/web/src/features/emulator/pi/pi-board.test.ts` (el puente de pines, el I²C del
     TMP102 y el SPI del MCP3008);

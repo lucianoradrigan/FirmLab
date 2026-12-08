@@ -2,4 +2,4 @@
 export { parseIntelHex } from "./hex.ts";
 export { AVR8JS_PERIPHERALS, AvrMachine, CLOCK_HZ } from "./machine.ts";
 export { type Clock, serveAvr, type WorkerScopeLike } from "./worker.ts";
-export { type WorkerLike, workerSocket } from "./worker-socket.ts";
+export { type WorkerLike, type WorkerSocketOptions, workerSocket } from "./worker-socket.ts";

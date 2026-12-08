@@ -101,6 +101,33 @@ beforeEach(() => {
 });
 
 describe("EmulatorPanel", () => {
+  it("in a browser without JSPI (Safari) shows the Pi's code to read and edit, and says where it runs", async () => {
+    fakeFetch({
+      "/RPI-22.json": {
+        env: "RPI-22",
+        about: "",
+        files: [{ path: "RPI-22/main.py", role: "lab", group: "lab", lines: 1, text: "print('hi')\n" }],
+      },
+    });
+    // jsdom's WebAssembly, as Safari's: no Suspending, no promising.
+    vi.stubGlobal("WebAssembly", { ...WebAssembly, Suspending: undefined, promising: undefined });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <EmulatorPanel board="raspberry-pi-5" lab="RPI-22" />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const editor = await screen.findByRole("textbox", { name: "Code of main.py" });
+    expect(screen.getByText(/The Raspberry Pi simulation needs Chrome, Edge or Firefox/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Run" }).hasAttribute("disabled")).toBe(true);
+    // No "run it here" line under a notice that says it cannot.
+    expect(screen.queryByText(/runs right here/)).toBeNull();
+    await userEvent.type(editor, "#");
+    expect((editor as HTMLTextAreaElement).value).toContain("#");
+  });
+
   it("says how to get the runner when it does not answer: the profile, or the course server", async () => {
     fakeFetch({});
     renderPanel();

@@ -75,6 +75,12 @@ export function LessonHeader({
               </span>
             </p>
           ) : null}
+          {lesson.browserLimit ? (
+            <p className={styles.hardware} role="note">
+              <Icon name="info" size={14} />
+              <span>{t(`header.browserLimit.${lesson.browserLimit}`)}</span>
+            </p>
+          ) : null}
         </div>
         <StateBadge state={state} />
       </div>

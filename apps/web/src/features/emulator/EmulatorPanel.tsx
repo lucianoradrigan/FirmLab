@@ -17,6 +17,7 @@ import styles from "./emulator.module.css";
 import { PinReadout } from "./PinReadout";
 import { PhaseLine } from "./PhaseLine";
 import { RunnerGate } from "./RunnerGate";
+import { hasJspi } from "./pi/jspi";
 import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
 
@@ -46,6 +47,8 @@ export function EmulatorPanel(props: EmulatorPanelProps) {
 function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const { t } = useTranslation("emulator");
   const python = PYTHON_BOARDS.has(board);
+  // Without JSPI (Safari) Python cannot pause for the page: the code is there to read and edit only.
+  const noJspi = python && !hasJspi();
   // The code to edit: the runner's copy of the lab, or (a Pi) the handbook's, bundled with the guide.
   const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python });
   const bundledSource = useQuery({
@@ -162,6 +165,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
   return (
     <div className={styles.panel}>
+      {noJspi ? (
+        <p className={styles.notice} role="note">
+          {t("pi.noJspi")}
+        </p>
+      ) : null}
       <SourceEditor
         files={files}
         file={file}
@@ -174,7 +182,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
       <ButtonRow>
         <Button
           className={styles.primary}
-          disabled={busy}
+          disabled={busy || noJspi}
           onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])))}
         >
           {python
@@ -201,7 +209,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         )}
       </ButtonRow>
 
-      <PhaseLine phase={phase} python={python} />
+      {noJspi ? null : <PhaseLine phase={phase} python={python} />}
       {phase.kind === "running" && emulator.speed !== null && (
         <p className={styles.speed} data-slow={emulator.speed < 0.9 || undefined}>
           {t("speed", { ratio: emulator.speed.toFixed(1) })}

@@ -42,7 +42,12 @@
     "ticked_one": "{{ticked}} of {{count}} step ticked",
     "ticked_other": "{{ticked}} of {{count}} steps ticked",
     "realHardware": "Real hardware",
-    "realHardwareNote": "· Python on Linux, run on the board itself: nothing here is simulated."
+    "realHardwareNote": "· Python on Linux, run on the board itself: nothing here is simulated.",
+    "browserLimit": {
+      "network": "Why not in the browser: it opens network sockets (a TCP server, an HTTP server), and a web page cannot listen on a port. The browser's Pi (Pyodide) has no network; run it on the Pi itself.",
+      "numpy": "Why not in the browser: it needs NumPy, which the site does not ship yet (the browser's Pi brings only gpiozero). Run it on the Pi itself, with python3-numpy.",
+      "socketcan": "Why not in the browser: it uses SocketCAN, a Linux kernel interface that a web page cannot reach. Run it on the Pi, first on vcan0."
+    }
   },
   "pins": {
     "label": "On the board",

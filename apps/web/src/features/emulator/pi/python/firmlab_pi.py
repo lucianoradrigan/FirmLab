@@ -19,6 +19,9 @@ from gpiozero.pins.mock import MockFactory, MockPWMPin
 _YIELD_EVERY = 0.02
 _last_yield = time.monotonic()
 _levels = {}
+_interrupted = False
+# sys.monitoring tool for the loops (below); 4 is unassigned.
+_LOOPS = 4
 
 
 def _apply_inputs():
@@ -33,7 +36,7 @@ def _apply_inputs():
 
 def _pause(seconds):
     """Waits on the wall clock while the page's messages come in (JSPI), then applies them."""
-    global _last_yield
+    global _last_yield, _interrupted
     if can_run_sync():
         run_sync(_firmlab.sleep(max(0.0, seconds) * 1000))
     else:
@@ -42,6 +45,12 @@ def _pause(seconds):
         while time.monotonic() < end:
             pass
     _last_yield = time.monotonic()
+    if _firmlab.stopping() and not _interrupted:
+        # Stop on the page: end the program as Ctrl+C does on the Pi, once, so a `finally` or an
+        # `except KeyboardInterrupt` runs to the end (if it loops on, the page cuts the worker).
+        _interrupted = True
+        sys.monitoring.set_events(_LOOPS, 0)
+        raise KeyboardInterrupt
     _apply_inputs()
 
 
@@ -71,6 +80,45 @@ def _wait(self, timeout=None):
 
 
 threading.Event.wait = _wait
+
+
+# Etapa 15.3: a loop that never sleeps still lets the page's messages in (Stop above all), at most
+# every _YIELD_EVERY: each backward jump (a loop's next turn) checks the clock. Forward jumps are
+# switched off where they happen, so only loops pay.
+
+
+def _on_jump(code, offset, destination):
+    if destination >= offset:
+        return sys.monitoring.DISABLE
+    try:
+        _maybe_yield()
+    except KeyboardInterrupt:
+        # Raised by a monitoring callback it would skip the loop's own try blocks (CPython): raise
+        # it from the loop's next line instead, through a trace that runs once.
+        frame = sys._getframe(1)
+        frame.f_trace_lines = True
+        frame.f_trace = _interrupt_here
+        sys.settrace(_no_trace)
+
+
+def _no_trace(frame, event, arg):
+    return None
+
+
+def _interrupt_here(frame, event, arg):
+    if event != "line":
+        return _interrupt_here
+    frame.f_trace = None
+    sys.settrace(None)
+    raise KeyboardInterrupt
+
+
+def _watch_loops():
+    mon = sys.monitoring
+    if mon.get_tool(_LOOPS) is None:
+        mon.use_tool_id(_LOOPS, "firmlab")
+        mon.register_callback(_LOOPS, mon.events.JUMP, _on_jump)
+    mon.set_events(_LOOPS, mon.events.JUMP)
 
 
 class BridgePin(MockPWMPin):
@@ -156,3 +204,4 @@ sys.stdin = _Stdin()
 def setup(revision):
     """A fresh mock factory for the board (its revision code picks gpiozero's header map)."""
     Device.pin_factory = MockFactory(revision=revision, pin_class=BridgePin)
+    _watch_loops()

@@ -102,5 +102,8 @@
   "i2c": {
     "mpuAx": "MPU-6050 acceleration, X axis: {{value}} g",
     "tmp102": "TMP102 temperature: {{value}} °C"
+  },
+  "pi": {
+    "noJspi": "The Raspberry Pi simulation needs Chrome, Edge or Firefox; in Safari you can read and edit the code."
   }
 }

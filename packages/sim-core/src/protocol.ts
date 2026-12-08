@@ -32,6 +32,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     url: z.string(),
   }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("reset") }),
+  // Etapa 15.3: ask the program to end before its worker is terminated (the Pi's Python stops as
+  // with Ctrl+C and answers with a status). A server emulator, or avr8js, needs no notice.
+  z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("stop") }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("serial"), data: z.string() }),
   z.strictObject({
     v: z.literal(PROTOCOL_VERSION),

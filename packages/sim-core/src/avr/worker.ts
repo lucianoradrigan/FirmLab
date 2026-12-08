@@ -109,6 +109,9 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       case "reset":
         start();
         return;
+      case "stop":
+        // Closing the socket terminates this worker: nothing to finish first.
+        return;
       case "serial":
         machine?.writeSerial(new TextEncoder().encode(m.data));
         return;
