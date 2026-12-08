@@ -1,0 +1,132 @@
+/* Labs entry (Etapa 14.2): a short explanation, two big ways in, then what there is. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.head {
+  display: grid;
+  gap: 8px;
+  max-inline-size: 72ch;
+}
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font: 600 13px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.15;
+}
+.lead {
+  margin: 0;
+  color: var(--muted);
+  line-height: var(--leading);
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.way {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-inline-size: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pcb) 12%, transparent);
+}
+.way:hover {
+  border-color: var(--accent);
+}
+.way:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.wayIcon {
+  color: var(--accent);
+}
+.wayTitle {
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+.wayStats {
+  color: var(--muted);
+  font: 13px var(--font-mono);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .way {
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .way:hover {
+    transform: translateY(-2px);
+  }
+}
+.section {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.section h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.section p {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.table thead th {
+  color: var(--muted);
+  font: 600 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+.sensors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

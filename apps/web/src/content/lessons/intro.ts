@@ -1,7 +1,7 @@
 // Lessons of the "intro" track. Strings may carry the inline markup RichText understands:
 // <b>, <i>, <code> and <span class="snd-parts|need|opt">.
 import type { LessonEntry } from "@/domain/lesson";
-import { ESP32_HELLO } from "@/content/guided/first-labs";
+import { GUIDED } from "@/content/guided";
 
 export const introLessons = [
   {
@@ -45,7 +45,7 @@ export const introLessons = [
       },
     ],
     cmd: "uv run pio run -d labs/01-hello -e 01-hello -t upload -t monitor",
-    guided: ESP32_HELLO,
+    guided: GUIDED["01"],
     steps: [
       "Nothing to wire. Keep the cable in the <code>COM</code> port.",
       "Run the command. Wait for <code>Hard resetting via RTS pin…</code>.",

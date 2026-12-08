@@ -394,15 +394,74 @@
   "labsPage": {
     "title": "Laboratorios"
   },
-  "labsTabs": {
-    "label": "Laboratorios",
+  "labsEntry": {
+    "kicker": "Laboratorios",
+    "title": "Aprende paso a paso y después arma lo tuyo",
+    "lead": "Dos formas de entrar. Los Guiados te llevan por una placa paso a paso: qué hacer, qué deberías ver, cómo se comprueba y pistas de PhD Radrigan. Los Proyectos son tuyos: varias placas y sensores conectados, con el cableado revisado y el mapa de pines de cada placa como código.",
     "guided": {
       "title": "Guiados",
-      "text": "Paso a paso, para aprender: los laboratorios de tu placa y las guías con varias placas."
+      "text": "Aprende paso a paso en la placa que elijas, desde encender un LED hasta buses y temporizadores.",
+      "labs_one": "{{count}} laboratorio",
+      "labs_many": "{{count}} laboratorios",
+      "labs_other": "{{count}} laboratorios",
+      "stepByStep_one": "{{count}} escrito paso a paso",
+      "stepByStep_many": "{{count}} escritos paso a paso",
+      "stepByStep_other": "{{count}} escritos paso a paso",
+      "go": "Ir a Guiados"
     },
     "projects": {
       "title": "Proyectos",
-      "text": "Crea lo tuyo: varias placas, sus componentes, el código y las conexiones."
+      "text": "Arma algo propio con varias placas y sensores: conéctalo, revísalo y obtén el código de cada placa.",
+      "mine_one": "{{count}} proyecto tuyo",
+      "mine_many": "{{count}} proyectos tuyos",
+      "mine_other": "{{count}} proyectos tuyos",
+      "none": "todavía sin proyectos",
+      "guides_one": "{{count}} guía para empezar",
+      "guides_many": "{{count}} guías para empezar",
+      "guides_other": "{{count}} guías para empezar",
+      "go": "Ir a Proyectos"
+    },
+    "continue": {
+      "title": "Sigue donde quedaste",
+      "progress": "{{works}} de {{total}} laboratorios funcionando en la {{board}}."
+    },
+    "available": {
+      "title": "Qué hay disponible",
+      "intro": "Contado desde los packs de placa del curso: si cambia un pack, cambia esta tabla.",
+      "board": "Placa",
+      "labs": "Laboratorios guiados",
+      "sim": "Simulación",
+      "labsCount_one": "{{count}} laboratorio",
+      "labsCount_many": "{{count}} laboratorios",
+      "labsCount_other": "{{count}} laboratorios",
+      "guidedCount_one": "{{count}} escrito paso a paso",
+      "guidedCount_many": "{{count}} escritos paso a paso",
+      "guidedCount_other": "{{count}} escritos paso a paso",
+      "runs": {
+        "browser": "en el navegador",
+        "server": "en el servidor del curso"
+      },
+      "tried": "Probado ahí: {{list}}",
+      "chipOnly": "Su chip corre ahí; de esta placa todavía no se probó nada.",
+      "noSim": "Sin simulador todavía: los labs corren en la placa real."
+    },
+    "sensors": {
+      "title": "Sensores del catálogo",
+      "intro_one": "{{count}} sensor para tus proyectos, y dónde se puede simular hoy.",
+      "intro_many": "{{count}} sensores para tus proyectos, y dónde se puede simular cada uno hoy.",
+      "intro_other": "{{count}} sensores para tus proyectos, y dónde se puede simular cada uno hoy.",
+      "simulatedOn": "se simula en {{boards}}",
+      "notSimulated": "todavía no se simula"
     }
+  },
+  "crumbs": {
+    "label": "Dónde estás",
+    "labs": "Laboratorios",
+    "guided": "Guiados",
+    "projects": "Proyectos"
+  },
+  "guidedPage": {
+    "title": "Laboratorios guiados",
+    "lead": "Todos los laboratorios de la {{board}}, por tema; cambia la placa en la barra de arriba. Después, las guías que usan varias placas."
   }
 }

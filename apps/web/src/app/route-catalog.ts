@@ -35,6 +35,7 @@ export interface CatalogInput {
 const PAGES = [
   { route: "/", key: "home" },
   { route: "/lessons", key: "labs" },
+  { route: "/lessons/guided", key: "guided" },
   { route: "/lessons/projects", key: "integration" },
   { route: "/boards", key: "boards" },
   { route: "/boards/new", key: "addBoard" },

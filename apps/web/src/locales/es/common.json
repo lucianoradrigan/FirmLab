@@ -55,7 +55,8 @@
     "home": "{{brand}} · Laboratorio de sistemas embebidos y diseño de PCB",
     "help": "Ayuda · {{brand}}",
     "helpPage": "{{title}} · Ayuda · {{brand}}",
-    "integration": "Proyectos · {{brand}}"
+    "integration": "Proyectos · {{brand}}",
+    "guided": "Laboratorios guiados · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -389,8 +390,8 @@
         "text": "Qué hace la plataforma, cómo usarla, la galería de placas y dónde quedaste."
       },
       "labs": {
-        "title": "Mapa de labs",
-        "text": "Todos los labs de la placa activa, por tema, con tu avance."
+        "title": "Laboratorios",
+        "text": "Qué son los Guiados y los Proyectos, qué hay en cada placa (laboratorios, simulación) y dónde quedaste."
       },
       "boards": {
         "title": "Galería de placas",
@@ -439,6 +440,10 @@
       "integration": {
         "title": "Laboratorios → Proyectos: varias placas",
         "text": "Tus proyectos con varias placas (microcontroladores y Raspberry Pi): sus componentes, el código y las conexiones, guardados por incrementos para volver cuando quieras. Los dos laboratorios guiados con varias placas (ESP32-S3 y Pi 5 por MQTT, NUCLEO y Pi 5 por serie) están en Laboratorios → Guiados."
+      },
+      "guided": {
+        "title": "Laboratorios guiados",
+        "text": "Todos los laboratorios de la placa activa, por tema, con tu avance, y las guías de varias placas."
       }
     },
     "code": "{{lesson}}: el código",

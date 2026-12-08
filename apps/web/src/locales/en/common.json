@@ -55,7 +55,8 @@
     "home": "{{brand}} · Embedded systems & PCB design lab",
     "help": "Help · {{brand}}",
     "helpPage": "{{title}} · Help · {{brand}}",
-    "integration": "Projects · {{brand}}"
+    "integration": "Projects · {{brand}}",
+    "guided": "Guided labs · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -413,8 +414,8 @@
         "text": "What the platform does, how to use it, the board gallery and where you left off."
       },
       "labs": {
-        "title": "Labs map",
-        "text": "Every lab of the active board, by theme, with your progress."
+        "title": "Labs",
+        "text": "What Guided and Projects are, what there is per board (labs, simulation) and where you left off."
       },
       "boards": {
         "title": "Board gallery",
@@ -463,6 +464,10 @@
       "integration": {
         "title": "Labs → Projects: multi-board projects",
         "text": "Your own projects with several boards (microcontrollers and Raspberry Pi): their parts, code and connections, saved by increments to come back to. The two multi-board guided labs (ESP32-S3 and Pi 5 over MQTT, NUCLEO and Pi 5 over serial) are under Labs → Guided."
+      },
+      "guided": {
+        "title": "Guided labs",
+        "text": "Every lab of the active board, by theme, with your progress, and the multi-board guides."
       }
     },
     "code": "{{lesson}}: the code",

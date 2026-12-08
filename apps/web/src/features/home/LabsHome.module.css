@@ -222,3 +222,15 @@
 }
 
 /* The way to multi-board projects: one wide link between the board and the labs map. */
+
+/* Guided (Etapa 14.2): a plain heading instead of the old dashboard. */
+.guidedHead {
+  display: grid;
+  gap: 6px;
+}
+.guidedLead {
+  margin: 0;
+  max-inline-size: 72ch;
+  color: var(--muted);
+  line-height: var(--leading);
+}

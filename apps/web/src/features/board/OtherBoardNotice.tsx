@@ -7,6 +7,7 @@ import { Button } from "@/ui/Button";
 import { Icon } from "@/ui/Icon";
 import { BoardThumb } from "./BoardThumb";
 import styles from "./OtherBoardNotice.module.css";
+import { GUIDED_PATH } from "@/features/labs/paths";
 
 /**
  * In place of content written for another board: says whose it is, offers to switch, and lists
@@ -45,7 +46,7 @@ export function OtherBoardNotice({
               <Icon name="module" size={16} /> {t("otherBoard.switch", { board: owner.display.short })}
             </Button>
           ) : null}
-          <Link className={styles.link} to="/lessons">
+          <Link className={styles.link} to={GUIDED_PATH}>
             {t("otherBoard.labsOf", { board: active.display.short })}
           </Link>
         </div>

@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { trackLessonsQuery } from "@/content/queries";
 import { tracksFor } from "@/content/tracks";
 import { LabsHome } from "@/features/home/LabsHome";
+import { LabsEntry } from "@/features/labs/LabsEntry";
 import { Overview } from "@/features/home/Overview";
 import { currentLocale } from "@/i18n/i18n";
 import { activeBoard } from "@/platform/board-store";
 
-// "/" is the platform overview, "/lessons" the labs map of the active board. Both show its lessons
-// (the overview, where you left off), so they share the loader.
+// "/" is the platform overview, "/lessons" the Labs entry and "/lessons/guided" the labs map of the
+// active board. All show its lessons (where you left off, the map), so they share the loader.
 // The labs map: Every theme's content chunk is small, so the loader brings
 // them all in before the page shows (no row fills in late).
 export const homeLoader = (queryClient: QueryClient) => async () => {
@@ -35,6 +36,16 @@ export function LabsRoute() {
   return (
     <>
       <title>{t("titles.labs")}</title>
+      <LabsEntry />
+    </>
+  );
+}
+
+export function GuidedRoute() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <title>{t("titles.guided")}</title>
       <LabsHome />
     </>
   );

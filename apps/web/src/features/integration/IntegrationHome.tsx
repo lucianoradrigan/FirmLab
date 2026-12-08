@@ -3,18 +3,19 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { newProject, progressOf } from "@/domain/integration";
 import { PROJECT_EXTENSION, readProjectFile } from "@/domain/project-file";
-import { BoardBar } from "@/features/board/BoardBar";
-import { LabsTabs } from "@/features/labs/LabsTabs";
+import { LabsCrumbs } from "@/features/labs/LabsCrumbs";
 import { useBoardList } from "@/platform/board-store";
 import { Icon } from "@/ui/Icon";
 import { useGuideText } from "./guide-text";
 import { guideById } from "./guides";
+import { MultiBoardGuides } from "./MultiBoardGuides";
 import styles from "./Integration.module.css";
 import { projectPath } from "./paths";
 import { projectStore, useProjects } from "./project-store";
+import { GUIDED_PATH } from "@/features/labs/paths";
 
 /**
- * Labs → Projects (Etapa 13.4): free building with several boards. The student's projects, each
+ * Labs → Projects (Etapa 13.4, its own page since 14.2): free building with several boards. The student's projects, each
  * one click from its editor (those started from a guided lab say which), and a blank one.
  */
 export function IntegrationHome() {
@@ -45,8 +46,7 @@ export function IntegrationHome() {
 
   return (
     <div className={styles.page}>
-      <BoardBar section="labs" icon="board" />
-      <LabsTabs current="projects" />
+      <LabsCrumbs current="projects" />
       <header className={styles.head}>
         <p className={styles.eyebrow}>{t("eyebrow")}</p>
         <h2 className={styles.title}>{t("title")}</h2>
@@ -95,7 +95,7 @@ export function IntegrationHome() {
           </ul>
         ) : (
           <p className={styles.empty}>
-            {t("projects.none")} <Link to="/lessons">{t("projects.toGuided")}</Link>
+            {t("projects.none")} <Link to={GUIDED_PATH}>{t("projects.toGuided")}</Link>
           </p>
         )}
         <form className={styles.newForm} onSubmit={create}>
@@ -125,6 +125,9 @@ export function IntegrationHome() {
           </span>
         </div>
       </section>
+
+      {/* Start from a guide: the same multi-board guides Guided lists. */}
+      <MultiBoardGuides />
     </div>
   );
 }

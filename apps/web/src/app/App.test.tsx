@@ -237,16 +237,18 @@ describe("App", { timeout: 60_000 }, () => {
     expect(within(resume).getByRole("link", { name: /Continue the lab/ }).getAttribute("href")).toMatch(/^#\/lessons\/02/);
   });
 
-  it("opens on the labs map, with the last lesson one click away", async () => {
+  it("opens Labs on its entry: the two ways in, where you left off and what there is", async () => {
     localStorage.setItem("esp-lesson", '"02"');
     window.location.hash = "#/lessons";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "All labs" }, LOAD)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Learn step by step, then build your own" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Go to Guided/ }).getAttribute("href")).toBe("#/lessons/guided");
+    expect(screen.getByRole("link", { name: /Go to Projects/ }).getAttribute("href")).toBe("#/lessons/projects");
     expect(screen.getByText("Pick up where you left off")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Continue the lab/ }).getAttribute("href")).toBe(
-      "#/lessons/02",
-    );
+    expect(screen.getByRole("link", { name: /Continue the lab/ }).getAttribute("href")).toBe("#/lessons/02");
+    // Counted from the packs: one row per board.
+    expect(screen.getByRole("rowheader", { name: "Arduino Uno R3" })).toBeTruthy();
   });
 
   // Last: the language it switches to outlives the test (its router keeps the page URL).
@@ -265,21 +267,23 @@ describe("App", { timeout: 60_000 }, () => {
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("splits Labs into Guided and Projects, and old project links still open", async () => {
+  it("gives Guided and Projects their own pages, each with the way back, and old project links still open", async () => {
     localStorage.setItem(
       "firmlab-projects",
       JSON.stringify([{ id: "p1", name: "Greenhouse", created: "2026-12-07T10:00:00.000Z", updated: "2026-12-07T10:00:00.000Z", boards: [], links: [], increments: [], snapshots: [] }]),
     );
-    window.location.hash = "#/lessons";
+    window.location.hash = "#/lessons/guided";
     const App = await loadApp();
     render(<App />);
-    const tabs = await screen.findByRole("navigation", { name: "Labs" }, LOAD);
-    expect(within(tabs).getByRole("link", { name: /Guided/ }).getAttribute("aria-current")).toBe("page");
-    expect(await screen.findByRole("heading", { name: "Several boards" }, LOAD)).toBeTruthy();
-    await userEvent.click(within(tabs).getByRole("link", { name: /Projects/ }));
+    expect(await screen.findByRole("heading", { name: "All labs" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Several boards" })).toBeTruthy();
+    const crumbs = screen.getByRole("navigation", { name: "Where you are" });
+    await userEvent.click(within(crumbs).getByRole("link", { name: "Labs" }));
+    await userEvent.click(await screen.findByRole("link", { name: /Go to Projects/ }, LOAD));
     expect(await screen.findByRole("heading", { name: "Your projects" }, LOAD)).toBeTruthy();
     expect(window.location.hash.split("?")[0]).toBe("#/lessons/projects");
     expect(screen.getByRole("link", { name: "Greenhouse" })).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Where you are" })).getByText("Projects").getAttribute("aria-current")).toBe("page");
 
     window.location.hash = "#/integration/p1";
     expect(await screen.findByDisplayValue("Greenhouse", undefined, LOAD)).toBeTruthy();

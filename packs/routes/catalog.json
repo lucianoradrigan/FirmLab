@@ -17,12 +17,24 @@
    "route": "/lessons",
    "kind": "page",
    "title": {
-    "en": "Labs map",
-    "es": "Mapa de labs"
+    "en": "Labs",
+    "es": "Laboratorios"
    },
    "text": {
-    "en": "Every lab of the active board, by theme, with your progress.",
-    "es": "Todos los labs de la placa activa, por tema, con tu avance."
+    "en": "What Guided and Projects are, what there is per board (labs, simulation) and where you left off.",
+    "es": "Qué son los Guiados y los Proyectos, qué hay en cada placa (laboratorios, simulación) y dónde quedaste."
+   }
+  },
+  {
+   "route": "/lessons/guided",
+   "kind": "page",
+   "title": {
+    "en": "Guided labs",
+    "es": "Laboratorios guiados"
+   },
+   "text": {
+    "en": "Every lab of the active board, by theme, with your progress, and the multi-board guides.",
+    "es": "Todos los laboratorios de la placa activa, por tema, con tu avance, y las guías de varias placas."
    }
   },
   {

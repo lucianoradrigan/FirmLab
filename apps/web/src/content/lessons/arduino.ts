@@ -1,5 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
-import { UNO_01 } from "@/content/guided/first-labs";
+import { GUIDED } from "@/content/guided";
 
 // The Arduino track, on the Arduino Uno R3 (packs/boards/arduino-uno-r3, a board kit): five first
 // labs with the Arduino AVR core. Code: packs/firmware/arduino-uno-r3/labs/UNO-0x/src/main.cpp,
@@ -36,7 +36,7 @@ export const arduinoLessons: readonly LessonEntry[] = [
         ["D13 (PB5)", "LED L on the board", "no wires to add"],
       ],
     },
-    guided: UNO_01,
+    guided: GUIDED["UNO-01"],
     steps: [
       "Open the lab's code: <code>setup()</code> makes D13 an output and opens the serial port; <code>loop()</code> switches the LED every 500 ms.",
       "Run it in the emulator: the LED L blinks and the monitor prints <code>LED on</code> / <code>LED off</code>.",

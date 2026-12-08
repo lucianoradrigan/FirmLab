@@ -1,0 +1,22 @@
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+.crumbs li + li::before {
+  content: "›";
+  margin-inline-end: 6px;
+  color: var(--muted);
+}
+.crumbs a {
+  color: var(--accent);
+}
+.crumbs [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}

@@ -16,6 +16,7 @@ import { Icon, type IconName } from "@/ui/Icon";
 import { ContinueCard } from "./ContinueCard";
 import styles from "./Overview.module.css";
 import { TraceDecor } from "./TraceDecor";
+import { GUIDED_PATH } from "@/features/labs/paths";
 
 type FeatureKey = "labs" | "chip" | "theory" | "pcb" | "boards" | "settings" | "assistant" | "help";
 type Feature = { key: FeatureKey; icon: IconName } & ({ to: string } | { action: "assistant" });
@@ -156,7 +157,7 @@ export function Overview() {
           <p>{t("overview.continue.none", { board: board.display.short })}</p>
         )}
         <p>
-          <Link to="/lessons">{t("overview.continue.map", { board: board.display.short })}</Link>
+          <Link to={GUIDED_PATH}>{t("overview.continue.map", { board: board.display.short })}</Link>
         </p>
       </section>
 

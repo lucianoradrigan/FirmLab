@@ -7,7 +7,7 @@ import { AppLayout } from "./AppLayout";
 import { queryClient } from "./query-client";
 import { RouteError } from "./RouteError";
 import type { RouteErrorReason } from "./route-errors";
-import { HomeRoute, homeLoader, LabsRoute } from "./routes/home-route";
+import { GuidedRoute, HomeRoute, homeLoader, LabsRoute } from "./routes/home-route";
 import { LessonRoute, lessonLoader, trackLoader } from "./routes/lesson-route";
 
 // A hash router: the guide is a static bundle that must work on any static host (any subfolder) and a
@@ -30,7 +30,10 @@ export const router = createHashRouter([
         ErrorBoundary: RouteError,
         children: [
           { index: true, loader: homeLoader(queryClient), Component: HomeRoute },
+          // Labs in three pages (Etapa 14.2): the entry, Guided and Projects. Static segments win
+          // over lessons/:lessonId.
           { path: "lessons", loader: homeLoader(queryClient), Component: LabsRoute },
+          { path: "lessons/guided", loader: homeLoader(queryClient), Component: GuidedRoute },
           { path: "tracks/:trackId", loader: trackLoader(queryClient) },
           { path: "lessons/:lessonId", loader: lessonLoader(queryClient), Component: LessonRoute },
           {

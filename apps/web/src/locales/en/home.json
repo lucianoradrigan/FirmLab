@@ -386,15 +386,67 @@
   "labsPage": {
     "title": "Labs"
   },
-  "labsTabs": {
-    "label": "Labs",
+  "labsEntry": {
+    "kicker": "Labs",
+    "title": "Learn step by step, then build your own",
+    "lead": "Two ways in. Guided labs take you through one board a step at a time: what to do, what you should see, how it is checked, and hints from PhD Radrigan. Projects are yours: several boards and sensors wired together, with the wiring checked and each board's pin map as code.",
     "guided": {
       "title": "Guided",
-      "text": "Step by step, to learn: the labs of your board and the multi-board guides."
+      "text": "Learn step by step on the board you pick, from blinking an LED to buses and timers.",
+      "labs_one": "{{count}} lab",
+      "labs_other": "{{count}} labs",
+      "stepByStep_one": "{{count}} written step by step",
+      "stepByStep_other": "{{count}} written step by step",
+      "go": "Go to Guided"
     },
     "projects": {
       "title": "Projects",
-      "text": "Build your own: several boards, their parts, code and connections."
+      "text": "Build something of your own with several boards and sensors: wire it, check it, get each board's code.",
+      "mine_one": "{{count}} project of yours",
+      "mine_other": "{{count}} projects of yours",
+      "none": "no projects yet",
+      "guides_one": "{{count}} guide to start from",
+      "guides_other": "{{count}} guides to start from",
+      "go": "Go to Projects"
+    },
+    "continue": {
+      "title": "Pick up where you left off",
+      "progress": "{{works}} of {{total}} labs working on the {{board}}."
+    },
+    "available": {
+      "title": "What there is",
+      "intro": "Counted from the course's board packs: change a pack and this table changes.",
+      "board": "Board",
+      "labs": "Guided labs",
+      "sim": "Simulation",
+      "labsCount_one": "{{count}} lab",
+      "labsCount_other": "{{count}} labs",
+      "guidedCount_one": "{{count}} written step by step",
+      "guidedCount_other": "{{count}} written step by step",
+      "runs": {
+        "browser": "in the browser",
+        "server": "on the course server"
+      },
+      "tried": "Tried there: {{list}}",
+      "chipOnly": "Its chip runs there; nothing of this board was tried yet.",
+      "noSim": "No simulator yet: the labs run on the real board."
+    },
+    "sensors": {
+      "title": "Sensors in the catalogue",
+      "intro_one": "{{count}} sensor for your projects, and where it can be simulated today.",
+      "intro_other": "{{count}} sensors for your projects, and where each one can be simulated today.",
+      "simulatedOn": "simulated on {{boards}}",
+      "notSimulated": "not simulated yet"
     }
+  },
+  "crumbs": {
+    "label": "Where you are",
+    "labs": "Labs",
+    "guided": "Guided",
+    "projects": "Projects"
+  },
+  "guidedPage": {
+    "title": "Guided labs",
+    "lead": "Every lab of the {{board}}, by theme; change the board in the bar above. Then the guides that use several boards."
   }
 }

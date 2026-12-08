@@ -5,6 +5,7 @@ import type { BoardSimulation } from "@/domain/project-wiring";
 import { ENGINES } from "@/domain/simulation-support";
 import { boardStore } from "@/platform/board-store";
 import styles from "./Integration.module.css";
+import { GUIDED_PATH } from "@/features/labs/paths";
 
 /** Where each board of the project runs in this browser, and which of its parts the emulator models. */
 export function ProjectSimulation(props: {
@@ -43,7 +44,7 @@ export function ProjectSimulation(props: {
                     className={styles.quiet}
                     onClick={() => {
                       boardStore.set(board.id);
-                      void navigate("/lessons");
+                      void navigate(GUIDED_PATH);
                     }}
                   >
                     {t("sim.open")}
