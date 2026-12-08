@@ -2,6 +2,7 @@
 // JSON, un mensaje por frame, con versión: el servidor rechaza una versión que no conoce.
 // Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa.
 import * as z from "zod/mini";
+import { I2C_MODELS } from "./sensors/catalog.ts";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -25,8 +26,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     v: z.literal(PROTOCOL_VERSION),
     type: z.literal("load"),
     board: z.string(),
-    // "hex": an Intel HEX for an emulator in the browser (avr8js, Etapa 11.2).
-    format: z.enum(["elf", "bin", "hex"]),
+    // "hex": an Intel HEX for an emulator in the browser (avr8js, Etapa 11.2). "py": a Python
+    // program for the Raspberry Pi in the browser (Pyodide, Etapa 14.3).
+    format: z.enum(["elf", "bin", "hex", "py"]),
     url: z.string(),
   }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("reset") }),
@@ -36,6 +38,16 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("input"),
     pin: Pin,
     value: z.number(),
+  }),
+  // Etapa 14.3 / 14.6: an I²C sensor on the board's bus (sim-core's model, by name), attached the
+  // first time and then given the values the student sets, in the part's units ("ax" in g…).
+  // The engines in the browser take it (avr8js, the Pi); a server emulator ignores it.
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("i2c"),
+    model: z.enum(I2C_MODELS),
+    address: z.int().check(z.gte(0x08), z.lte(0x77)),
+    values: z.record(z.string(), z.number()),
   }),
 ]);
 

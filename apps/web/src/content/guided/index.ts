@@ -1,5 +1,5 @@
 import type { GuidedStep } from "@/domain/guided";
-import { ESP32_HELLO, RPI_21, ST_21, UNO_01 } from "./first-labs";
+import { ESP32_HELLO, RPI_21, RPI_22, ST_21, UNO_01 } from "./first-labs";
 
 /**
  * The labs written step by step for the guided model (Etapa 13.5), by lesson id: the one place
@@ -10,6 +10,7 @@ export const GUIDED: Readonly<Record<string, readonly GuidedStep[]>> = {
   "01": ESP32_HELLO,
   "ST-21": ST_21,
   "RPI-21": RPI_21,
+  "RPI-22": RPI_22,
 };
 
 export const GUIDED_IDS: ReadonlySet<string> = new Set(Object.keys(GUIDED));

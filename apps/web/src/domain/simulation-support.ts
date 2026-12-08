@@ -10,6 +10,8 @@ export const ENGINES: Readonly<Record<string, { readonly name: string; readonly 
   avr8js: { name: "avr8js", runs: "browser" },
   "qemu-esp32s3": { name: "QEMU ESP32-S3", runs: "server" },
   "renode-stm32g474": { name: "Renode", runs: "server" },
+  // Etapa 14.3: the Pis' Python, not their chip (Pyodide with gpiozero's mock pins).
+  "python-mock": { name: "Python (Pyodide)", runs: "browser" },
 };
 
 type Status = "ok" | "partial" | "blocks" | "missing";

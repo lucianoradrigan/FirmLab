@@ -18,7 +18,8 @@
     "engines": [
       "avr8js",
       "qemu-esp32s3",
-      "renode-stm32g474"
+      "renode-stm32g474",
+      "python-mock"
     ],
     "note": "check the module's coil voltage (often 5 V) on its own label"
   }

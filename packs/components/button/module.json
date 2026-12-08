@@ -19,7 +19,8 @@
     "engines": [
       "avr8js",
       "qemu-esp32s3",
-      "renode-stm32g474"
+      "renode-stm32g474",
+      "python-mock"
     ],
     "note": "today on each board's own button pin (Uno D2, ESP32-S3 BOOT, NUCLEO B1)"
   }

@@ -1,6 +1,6 @@
 import { lazy, type ReactNode, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { BOARD_ENGINE, IN_BROWSER } from "@/domain/emulator/pins";
+import { BOARD_ENGINE, IN_BROWSER, PYTHON_BOARDS } from "@/domain/emulator/pins";
 import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import styles from "./emulator.module.css";
 
@@ -32,7 +32,13 @@ export function RunModeSwitch({ board, value, onChange }: RunModeSwitchProps) {
       <p className={styles.modeHint}>
         {value === "simulated"
           ? t("mode.simulatedHint")
-          : t(IN_BROWSER.has(board) ? "mode.emulatedHintBrowser" : "mode.emulatedHint", {
+          : t(
+              PYTHON_BOARDS.has(board)
+                ? "mode.emulatedHintPython"
+                : IN_BROWSER.has(board)
+                  ? "mode.emulatedHintBrowser"
+                  : "mode.emulatedHint",
+              {
               engine: BOARD_ENGINE[board] ?? board,
             })}
       </p>

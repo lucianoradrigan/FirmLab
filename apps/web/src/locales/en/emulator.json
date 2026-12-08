@@ -5,7 +5,8 @@
     "emulated": "Emulated",
     "simulatedHint": "The lab's logic rewritten for the browser: instant, works offline.",
     "emulatedHint": "Your C code compiled for the real chip and run by {{engine}} on the server: the same binary you would flash.",
-    "emulatedHintBrowser": "Your code compiled for the real chip and run by {{engine}} right here in your browser: the same .hex you would upload, no server needed once it is compiled."
+    "emulatedHintBrowser": "Your code compiled for the real chip and run by {{engine}} right here in your browser: the same .hex you would upload, no server needed once it is compiled.",
+    "emulatedHintPython": "Your Python program run by Pyodide right here in your browser, with gpiozero on simulated pins: no board and no server."
   },
   "runner": {
     "checking": "Looking for the runner…",
@@ -26,7 +27,9 @@
     "again": "Compile and run again",
     "stop": "Stop",
     "reset": "Reset the board",
-    "download": "Download firmware (.{{format}})"
+    "download": "Download firmware (.{{format}})",
+    "startPython": "Run",
+    "againPython": "Run again"
   },
   "phase": {
     "idle": "Edit the code if you like, then compile it and run it in the emulator.",
@@ -38,7 +41,9 @@
     "starting": "Compiled in {{seconds}} s. Starting the emulator…",
     "running": "Running in {{engine}}.",
     "stopped": "The emulator stopped.",
-    "failed": "The runner refused the request."
+    "failed": "The runner refused the request.",
+    "idlePython": "Edit the code if you like, then run it: Python runs right here in your browser.",
+    "startingPython": "Loading Python in this browser… The first time it downloads about 14 MB, then it is cached."
   },
   "reasons": {
     "stopped": "You stopped it.",
@@ -52,7 +57,8 @@
     "file_too_large": "A file is too large.",
     "too_large": "The files are too large together.",
     "unknown_lab": "The runner does not know this lab.",
-    "other": "Details: {{reason}}"
+    "other": "Details: {{reason}}",
+    "program_ended": "The program ended."
   },
   "diagnostics": {
     "title": "Problems",
@@ -77,7 +83,8 @@
     "title": "Buttons",
     "boot": "Hold BOOT (GPIO 0)",
     "b1": "Hold B1 (PC13)",
-    "d2": "Hold the button on D2"
+    "d2": "Hold the button on D2",
+    "gpio2": "Hold the button on GPIO2 (pin 3)"
   },
   "peripherals": {
     "title": "What this emulator models",
@@ -88,6 +95,12 @@
   },
   "speed": "Speed ×{{ratio}} (×1.0 is real time)",
   "analog": {
-    "a0": "Potentiometer on A0: {{volts}} V"
+    "a0": "Potentiometer on A0: {{volts}} V",
+    "ch0": "Potentiometer on MCP3008 CH0: {{volts}} V"
+  },
+  "terminalPython": "Console · {{engine}} (Python in the browser)",
+  "i2c": {
+    "mpuAx": "MPU-6050 acceleration, X axis: {{value}} g",
+    "tmp102": "TMP102 temperature: {{value}} °C"
   }
 }

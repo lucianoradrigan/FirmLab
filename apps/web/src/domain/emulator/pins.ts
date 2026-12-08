@@ -1,4 +1,5 @@
 import type { PinState } from "@firmlab/sim-core";
+import type { I2cModelName } from "@firmlab/sim-core/sensors";
 
 // How the emulated board looks from outside: the pins its firmware drives and the buttons the
 // student can press. Pin names are the board packs' (packs/boards/<id>/board.json): GPIO numbers
@@ -30,7 +31,7 @@ export function comparePins(a: string, b: string): number {
 
 export interface BoardInput {
   /** i18n key under `inputs` */
-  readonly key: "boot" | "b1" | "d2";
+  readonly key: "boot" | "b1" | "d2" | "gpio2";
   readonly pin: string;
   /** Pin value while held, and when released. */
   readonly pressed: number;
@@ -43,11 +44,15 @@ export const BOARD_INPUTS: Readonly<Record<string, readonly BoardInput[]>> = {
   "nucleo-g474re": [{ key: "b1", pin: "PC13", pressed: 1, released: 0 }],
   // The Uno has no user button: UNO-04's push button from D2 to GND (the pull-up reads 1 released).
   "arduino-uno-r3": [{ key: "d2", pin: "PD2", pressed: 0, released: 1 }],
+  // The Pis: a button from GPIO2 to GND, as in gpiozero's recipes (Button(2)); gpiozero's
+  // Button pulls up by default, so it reads 0 pressed.
+  "raspberry-pi-5": [{ key: "gpio2", pin: "GPIO2", pressed: 0, released: 1 }],
+  "raspberry-pi-zero-2w": [{ key: "gpio2", pin: "GPIO2", pressed: 0, released: 1 }],
 };
 
 export interface BoardAnalogInput {
   /** i18n key under `analog` */
-  readonly key: "a0";
+  readonly key: "a0" | "ch0";
   readonly pin: string;
   /** Volts at the slider's ends, and where it starts. */
   readonly max: number;
@@ -59,16 +64,48 @@ export const BOARD_ANALOG: Readonly<Record<string, readonly BoardAnalogInput[]>>
   "arduino-uno-r3": [{ key: "a0", pin: "PC0", max: 5, initial: 2.5 }],
   // ST-22: a potentiometer on A0 (PA0, ADC1_IN1), 0–3.3 V (Renode's ADC, Etapa 11.3).
   "nucleo-g474re": [{ key: "a0", pin: "PA0", max: 3.3, initial: 1.65 }],
+  // RPI-22: the Pi has no ADC; a potentiometer on the MCP3008's CH0, 0 V to VREF (3.3 V).
+  "raspberry-pi-5": [{ key: "ch0", pin: "CH0", max: 3.3, initial: 1.65 }],
+  "raspberry-pi-zero-2w": [{ key: "ch0", pin: "CH0", max: 3.3, initial: 1.65 }],
 };
 
+export interface BoardI2cInput {
+  /** i18n key under `i2c` */
+  readonly key: "mpuAx" | "tmp102";
+  readonly model: I2cModelName;
+  readonly address: number;
+  /** The model's value it sets (sim-core/sensors setI2cValues), in the part's units. */
+  readonly value: "ax" | "celsius";
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly initial: number;
+}
+
+const MPU_AX: BoardI2cInput = { key: "mpuAx", model: "mpu6050", address: 0x68, value: "ax", min: -2, max: 2, step: 0.05, initial: 0 };
+// RPI-23's TMP102 at 0x48; -40 °C to 125 °C is its specified range (TI SBOS397, front page).
+const TMP102: BoardI2cInput = { key: "tmp102", model: "tmp102", address: 0x48, value: "celsius", min: -40, max: 125, step: 0.5, initial: 25 };
+
+/** I²C sensors on the board's bus (sim-core's models), with a slider each (Etapa 14.3 / 14.6). */
+export const BOARD_I2C: Readonly<Record<string, readonly BoardI2cInput[]>> = {
+  "arduino-uno-r3": [MPU_AX],
+  "raspberry-pi-5": [TMP102, MPU_AX],
+  "raspberry-pi-zero-2w": [TMP102, MPU_AX],
+};
+
+/** Boards that run Python in this browser (Pyodide, Etapa 14.3): no compile step, no runner. */
+export const PYTHON_BOARDS: ReadonlySet<string> = new Set(["raspberry-pi-5", "raspberry-pi-zero-2w"]);
+
 /** Boards whose emulator runs in the browser (a Web Worker), not on the runner's server. */
-export const IN_BROWSER: ReadonlySet<string> = new Set(["arduino-uno-r3"]);
+export const IN_BROWSER: ReadonlySet<string> = new Set(["arduino-uno-r3", ...PYTHON_BOARDS]);
 
 /** The emulator each board runs in (packs/boards/<id>: simulation.emulator.engine), by its name. */
 export const BOARD_ENGINE: Readonly<Record<string, string>> = {
   "esp32-s3-devkitc1": "QEMU ESP32-S3",
   "nucleo-g474re": "Renode",
   "arduino-uno-r3": "avr8js",
+  "raspberry-pi-5": "Pyodide",
+  "raspberry-pi-zero-2w": "Pyodide",
 };
 
 /** What the serial monitor appends to a typed line: the esp-labs monitor sends LF (monitor_eol). */
@@ -77,4 +114,7 @@ export const SERIAL_EOL: Readonly<Record<string, string>> = {
   "nucleo-g474re": "\r\n",
   // UNO-02 ends a command at '\n' (the Arduino IDE's "Newline").
   "arduino-uno-r3": "\n",
+  // A line typed in the Pi's console reaches sys.stdin with its newline (RPI-25 reads lines).
+  "raspberry-pi-5": "\n",
+  "raspberry-pi-zero-2w": "\n",
 };

@@ -1,4 +1,5 @@
 import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@firmlab/sim-core";
+import type { I2cModelName } from "@firmlab/sim-core/sensors";
 import { workerSocket } from "@firmlab/sim-core/avr";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,6 +8,10 @@ import {
   emulatorSocketUrl,
   RunnerError,
 } from "@/domain/emulator/runner-api";
+import { PYTHON_BOARDS } from "@/domain/emulator/pins";
+import { PI_REVISION } from "./pi/pi-board";
+import type { PiProgram } from "./pi/pi-engine";
+import { pyodideIndex } from "./pi/pyodide-version";
 
 /** Where a compile-and-run is: each phase carries what the panel shows for it. */
 export type EmulatorPhase =
@@ -26,12 +31,43 @@ const reasonOf = (error: unknown): string => (error instanceof RunnerError ? err
 
 /**
  * Where a compiled firmware runs: an Intel HEX (the Arduino Uno) in avr8js in a Web Worker on
- * this device; anything else in QEMU or Renode behind the runner's WebSocket.
+ * this device; a Pi's Python program in Pyodide in a Web Worker (Etapa 14.3); anything else in
+ * QEMU or Renode behind the runner's WebSocket. Closing a worker's socket terminates the worker:
+ * that is how Stop cuts a Python `while True`.
  */
 function connectionFor(build: BuildResult): () => SocketLike {
   if (build.format === "hex")
     return () => workerSocket(new Worker(new URL("./avr.worker.ts", import.meta.url), { type: "module" }));
+  if (build.format === "py")
+    return () => workerSocket(new Worker(new URL("./pi/pi.worker.ts", import.meta.url), { type: "module" }));
   return () => new WebSocket(emulatorSocketUrl());
+}
+
+/**
+ * A Pi's program needs no build: the "build" is the files themselves, handed to the worker as a
+ * blob (with where Pyodide is served and the board's revision for gpiozero).
+ */
+function pythonBuild(board: string, lab: string, files: Readonly<Record<string, string>>): BuildResult {
+  const entry = "main.py" in files ? "main.py" : (Object.keys(files).find((f) => f.endsWith(".py")) ?? "main.py");
+  const program: PiProgram = {
+    files: { ...files },
+    entry,
+    index: pyodideIndex(document.baseURI),
+    revision: PI_REVISION[board] ?? "c04170",
+  };
+  const blob = new Blob([JSON.stringify(program)], { type: "application/json" });
+  return {
+    id: "",
+    board,
+    lab,
+    format: "py",
+    ok: true,
+    timedOut: false,
+    ms: 0,
+    log: "",
+    diagnostics: [],
+    firmware: URL.createObjectURL(blob),
+  };
 }
 
 /**
@@ -46,6 +82,9 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
   const [speed, setSpeed] = useState<number | null>(null);
   const adapter = useRef<EmulatorAdapter | null>(null);
   const pending = useRef<AbortController | null>(null);
+  // The last program run, so a Pi's reset runs it again in a fresh interpreter.
+  const last = useRef<{ lab: string; files: Readonly<Record<string, string>> } | null>(null);
+  const blobUrl = useRef<string | null>(null);
   // `run` is an event handler that awaits: it reads the latest `connect` through a ref.
   const latestConnect = useRef(connect);
   useEffect(() => {
@@ -57,22 +96,28 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     pending.current = null;
     adapter.current?.dispose();
     adapter.current = null;
+    if (blobUrl.current) URL.revokeObjectURL(blobUrl.current);
+    blobUrl.current = null;
   };
 
   useEffect(() => close, []);
 
   async function run(lab: string, files: Readonly<Record<string, string>>) {
     close();
+    last.current = { lab, files };
     const controller = new AbortController();
     pending.current = controller;
     setPhase({ kind: "building" });
     let build: BuildResult;
     try {
-      build = await buildFirmware({ board, lab, files }, controller.signal);
+      build = PYTHON_BOARDS.has(board)
+        ? pythonBuild(board, lab, files)
+        : await buildFirmware({ board, lab, files }, controller.signal);
     } catch (error) {
       if (!controller.signal.aborted) setPhase({ kind: "failed", reason: reasonOf(error) });
       return;
     }
+    if (build.format === "py") blobUrl.current = build.firmware;
     if (controller.signal.aborted) return;
     if (!build.ok || build.firmware === null) {
       setPhase({ kind: "build-failed", build });
@@ -97,6 +142,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     try {
       // The worker fetches from its own location: give it the firmware's full address.
       const url = build.format === "hex" ? new URL(build.firmware, document.baseURI).href : build.firmware;
+      // (A Pi's blob URL is already absolute.)
       await session.load({ kind: "firmware", board, format: build.format, url });
     } catch {
       // onStatus already moved the phase to "stopped" with the reason
@@ -115,7 +161,14 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     speed,
     run,
     stop,
-    reset: () => adapter.current?.reset(),
+    // A Pi resets by running its program again in a new worker (a busy loop would never read
+    // a reset message); the other engines reset their chip.
+    reset: () => {
+      if (PYTHON_BOARDS.has(board) && last.current) void run(last.current.lab, last.current.files);
+      else adapter.current?.reset();
+    },
+    setI2c: (model: I2cModelName, address: number, values: Readonly<Record<string, number>>) =>
+      adapter.current?.setI2c(model, address, values),
     writeSerial: (text: string) => adapter.current?.writeSerial(text),
     setInput: (pin: string, value: number) => adapter.current?.setInput(pin, value),
   };

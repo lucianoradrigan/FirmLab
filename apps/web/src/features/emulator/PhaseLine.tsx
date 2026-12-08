@@ -16,19 +16,20 @@ const KNOWN_REASONS = [
   "file_too_large",
   "too_large",
   "unknown_lab",
+  "program_ended",
 ] as const;
 type KnownReason = (typeof KNOWN_REASONS)[number];
 const isKnown = (reason: string): reason is KnownReason => (KNOWN_REASONS as readonly string[]).includes(reason);
 
 /** One live line that says where the compile-and-run is, and why it stopped. */
-export function PhaseLine({ phase }: { readonly phase: EmulatorPhase }) {
+export function PhaseLine({ phase, python = false }: { readonly phase: EmulatorPhase; readonly python?: boolean }) {
   const { t } = useTranslation("emulator");
   const reason = (r: string) => (isKnown(r) ? t(`reasons.${r}`) : t("reasons.other", { reason: r }));
 
   let text: string;
   switch (phase.kind) {
     case "idle":
-      text = t("phase.idle");
+      text = t(python ? "phase.idlePython" : "phase.idle");
       break;
     case "building":
       text = t("phase.building");
@@ -43,7 +44,7 @@ export function PhaseLine({ phase }: { readonly phase: EmulatorPhase }) {
       break;
     }
     case "starting":
-      text = t("phase.starting", { seconds: (phase.build.ms / 1000).toFixed(1) });
+      text = python ? t("phase.startingPython") : t("phase.starting", { seconds: (phase.build.ms / 1000).toFixed(1) });
       break;
     case "running":
       text = t("phase.running", { engine: BOARD_ENGINE[phase.build.board] ?? phase.build.board });

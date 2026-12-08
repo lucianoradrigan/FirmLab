@@ -1,0 +1,120 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
+import { loadPyodide } from "pyodide";
+import { describe, expect, it } from "vitest";
+import { PI_WHEELS, servePi } from "./pi-engine";
+
+// Etapa 14.3: the Pi engine with the real Pyodide (npm, in Node) and the real gpiozero wheel: the
+// pin bridge, the fake smbus2 and spidev, and the page's inputs reaching Python mid-run.
+
+const web = resolve(__dirname, "../../../..");
+const index = `${resolve(web, "node_modules/pyodide")}/`;
+const python = Object.fromEntries(
+  ["firmlab_pi.py", "smbus2.py", "spidev.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
+);
+
+function start(code: string) {
+  const messages: ServerMessage[] = [];
+  const toWorker: ((event: { data: unknown }) => void)[] = [];
+  let done: () => void = () => {};
+  const finished = new Promise<void>((r) => {
+    done = r;
+  });
+  servePi(
+    {
+      postMessage: (m) => {
+        const message = JSON.parse(m) as ServerMessage;
+        messages.push(message);
+        if (message.type === "status") done();
+      },
+      addEventListener: (_t, l) => toWorker.push(l),
+    },
+    {
+      loadRuntime: (i) => loadPyodide({ indexURL: i }),
+      fetchBytes: (url) => {
+        const name = url.split("/").pop() ?? "";
+        expect(PI_WHEELS).toContain(name);
+        const b = readFileSync(resolve(web, "vendor/pi", name));
+        return Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+      },
+      fetchText: () =>
+        Promise.resolve(JSON.stringify({ files: { "main.py": code }, entry: "main.py", index, revision: "c04170" })),
+      python,
+      now: () => performance.now(),
+    },
+  );
+  const send = (m: object) => toWorker.forEach((l) => l({ data: JSON.stringify({ v: PROTOCOL_VERSION, ...m }) }));
+  send({ type: "load", board: "raspberry-pi-5", format: "py", url: "program.json" });
+  const serial = () => messages.flatMap((m) => (m.type === "serial" ? [m.data] : [])).join("");
+  const pins = (pin: string) => messages.flatMap((m) => (m.type === "pin" && m.pin === pin ? [m.state] : []));
+  const status = () => messages.find((m) => m.type === "status");
+  const ready = () => messages.some((m) => m.type === "ready");
+  return { send, finished, serial, pins, status, ready };
+}
+
+describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => {
+  it("drives the LED pin through gpiozero's mock pins, prints, and ends", async () => {
+    const pi = start(
+      "from gpiozero import LED, PWMLED\nimport time\nled = LED(17)\nfor _ in range(3):\n    led.toggle()\n    time.sleep(0.01)\npwm = PWMLED(18)\npwm.value = 0.25\nprint('done')\n",
+    );
+    await pi.finished;
+    expect(pi.serial()).toContain("done");
+    // Set up off, three toggles; at the end gpiozero closes the devices, as on a real Pi.
+    expect(pi.pins("GPIO17").map((s) => (s.kind === "digital" ? s.level : -1)).slice(0, 4)).toEqual([0, 1, 0, 1]);
+    expect(pi.pins("GPIO18")).toContainEqual({ kind: "pwm", hz: 100, duty: 0.25 });
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
+  });
+
+  it("a button pressed on the page reaches Python while it sleeps", async () => {
+    const pi = start(
+      "from gpiozero import Button, LED\nimport time\nb = Button(2)\nled = LED(17)\nb.when_pressed = led.on\nprint('waiting')\nwhile not led.is_lit:\n    time.sleep(0.01)\nprint('lit')\n",
+    );
+    // Pressed only once the program listens: a button already held at start has no press edge,
+    // as on a real Pi.
+    await expect.poll(pi.serial, { timeout: 30_000 }).toContain("waiting");
+    pi.send({ type: "input", pin: "GPIO2", value: 0 });
+    await pi.finished;
+    expect(pi.serial()).toContain("lit");
+    expect(pi.pins("GPIO17")).toContainEqual({ kind: "digital", level: 1 });
+  });
+
+  it("smbus2 reads the TMP102 model (RPI-23's transaction) and spidev the MCP3008 (RPI-22's)", async () => {
+    const pi = start(
+      [
+        "from smbus2 import SMBus, i2c_msg",
+        "import spidev",
+        "with SMBus(1) as bus:",
+        "    w = i2c_msg.write(0x48, [0]); r = i2c_msg.read(0x48, 2); bus.i2c_rdwr(w, r)",
+        "    b0, b1 = list(r); print('temp', (((b0 << 8) | b1) >> 4) * 0.0625)",
+        "    try:\n        bus.read_byte_data(0x50, 0)\n    except OSError as e:\n        print('nack', e.errno)",
+        "s = spidev.SpiDev(); s.open(0, 0)",
+        "rx = s.xfer2([1, 0x80, 0]); print('code', ((rx[1] & 3) << 8) | rx[2])",
+      ].join("\n"),
+    );
+    pi.send({ type: "i2c", model: "tmp102", address: 0x48, values: { celsius: 30.5 } });
+    pi.send({ type: "input", pin: "CH0", value: 3.3 / 4 });
+    await pi.finished;
+    expect(pi.serial()).toContain("temp 30.5");
+    expect(pi.serial()).toContain("nack 121");
+    expect(pi.serial()).toContain("code 256");
+  });
+
+  it("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {
+    const lab = resolve(web, "../../packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-25/main.py");
+    const pi = start(readFileSync(lab, "utf8"));
+    await expect.poll(pi.ready, { timeout: 30_000 }).toBe(true);
+    pi.send({ type: "serial", data: '{"node":"n1","boot":"b1","seq":1,"t_us":5,"value":2.5}\n' });
+    pi.send({ type: "serial", data: '{"node":"n1","boot":"b1","seq":"x","t_us":5,"value":1}\n' });
+    await expect.poll(pi.serial, { timeout: 10_000 }).toContain("reject: invalid counter");
+    expect(pi.status()).toBeUndefined();
+  });
+
+  it("reports the student's error with the line in their file", async () => {
+    const pi = start("x = 1\nprint(y)\n");
+    await pi.finished;
+    expect(pi.serial()).toMatch(/File ".*main\.py", line 2/);
+    expect(pi.status()).toMatchObject({ state: "error", reason: "NameError: name 'y' is not defined" });
+  });
+});

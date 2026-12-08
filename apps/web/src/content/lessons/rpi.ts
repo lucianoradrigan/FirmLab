@@ -3,12 +3,16 @@ import { GUIDED } from "@/content/guided";
 
 // The Raspberry Pi track (Raspberry Pi 5 or Zero 2 W, Linux): labs RPI-21…RPI-28 of the course's
 // firmware handbook, Part III (expanded/03.tex, 03b.tex; code in lab_projects/09_expanded/RPI-2x)
-// and the CAN gateway (lab_projects/06_rpi_gateway). Python on Linux: the code tab is read-only
-// and nothing is simulated or emulated — every lab says "real hardware". The handbook states these
-// examples have not been validated on hardware: so does `status`. Pins are the handbook's
+// and the CAN gateway (lab_projects/06_rpi_gateway). Python on Linux. Etapa 14.3: the labs whose
+// libraries run in Pyodide (gpiozero on mock pins, spidev and smbus2 stand-ins, sqlite3, stdin)
+// run in the browser (`pi-run`); the others (sockets, SocketCAN, numpy, http.server) say "real
+// hardware". The handbook states these examples have not been validated on hardware: so does
+// `status`. Pins are the handbook's
 // (hardware/03_rpi_hardware.tex, BCM numbering; physical pin in brackets).
 
 const STATUS = "real hardware · from the handbook, not yet run on a board";
+const SIM_STATUS = "runs in the browser (Pyodide) · from the handbook, not yet run on a board";
+const PREVIEW = { widget: "pi-run" } as const;
 const RUN = "python3 main.py";
 const GND_L = { pin: "GND", idx: 4, role: "GND", side: "L", kind: "gnd" } as const; // physical 9
 const GND_R = { pin: "GND", idx: 2, role: "GND", side: "R", kind: "gnd" } as const; // physical 6
@@ -19,13 +23,13 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-21",
     track: "rpi",
     title: "Deadline sampling",
-    status: STATUS,
-    hardware: "real",
+    status: SIM_STATUS,
     heading: "Absolute-deadline sampling and GPIO timing",
     goal: "Use GPIO Zero as a Linux acquisition scheduler, not as a hard real-time timer: toggle a GPIO on absolute deadlines, count the periods you miss and compare the CSV timestamps with the edges a logic analyser sees.",
     learn: ["absolute deadlines", "Linux scheduling jitter", "GPIO Zero and lgpio", "timing evidence"],
     pins: [{ pin: "GPIO17", role: "LED +", side: "L" }, GND_L],
     cmd: "sudo apt install python3-gpiozero python3-lgpio && python3 main.py",
+    preview: PREVIEW,
     code: "RPI-21",
     wiring: {
       rows: [
@@ -47,8 +51,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-22",
     track: "rpi",
     title: "SPI ADC (MCP3008)",
-    status: STATUS,
-    hardware: "real",
+    status: SIM_STATUS,
     heading: "External SPI ADC with MCP3008",
     goal: "Measure a voltage with a documented external ADC, because the Raspberry Pi header has no analog inputs, and check it against a multimeter at five positions.",
     goalCheck: ["DMM voltage, mean code, converted voltage and residual at five positions"],
@@ -62,6 +65,8 @@ export const rpiLessons: readonly LessonEntry[] = [
       GND_R,
     ],
     cmd: "sudo apt install python3-spidev && python3 main.py",
+    guided: GUIDED["RPI-22"],
+    preview: PREVIEW,
     code: "RPI-22",
     wiring: {
       rows: [
@@ -86,8 +91,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-23",
     track: "rpi",
     title: "I2C temperature",
-    status: STATUS,
-    hardware: "real",
+    status: SIM_STATUS,
     heading: "I2C temperature acquisition with TMP102",
     goal: "Read a signed digital sensor with a repeated-start transaction, handle its errors and log CSV: the TMP102 is a simple register-level companion to the BME688.",
     learn: ["I2C bus 1", "repeated start", "two's-complement decoding", "invalid samples"],
@@ -98,6 +102,7 @@ export const rpiLessons: readonly LessonEntry[] = [
       GND_R,
     ],
     cmd: "python3 -m venv --system-site-packages .venv && . .venv/bin/activate && pip install smbus2 && python main.py",
+    preview: PREVIEW,
     code: "RPI-23",
     wiring: {
       rows: [
@@ -141,13 +146,13 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-25",
     track: "rpi",
     title: "Idempotent SQLite",
-    status: STATUS,
-    hardware: "real",
+    status: SIM_STATUS,
     heading: "Idempotent SQLite telemetry ingestion",
     goal: "Make duplicate delivery harmless with a composite key (node, boot, sequence), reject invalid records and keep measurement time apart from receive time.",
     learn: ["idempotent writes", "composite keys", "input validation", "time bases"],
     pins: [],
     cmd: RUN,
+    preview: PREVIEW,
     code: "RPI-25",
     wiring: { rows: [["NDJSON on standard input", "main.py → telemetry.db", "any Pi with Raspberry Pi OS: no wiring"]] },
     steps: [
@@ -213,13 +218,13 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-28",
     track: "rpi",
     title: "Inference timing",
-    status: STATUS,
-    hardware: "real",
+    status: SIM_STATUS,
     heading: "Inference timing harness for the AI HAT",
     goal: "Time an inference callable honestly: warm-up apart from steady state, completed calls only, and the model's compatibility checked before its speed.",
     learn: ["warm-up versus steady state", "latency percentiles", "model compatibility", "benchmark evidence"],
     pins: [],
     cmd: RUN,
+    preview: PREVIEW,
     code: "RPI-28",
     wiring: { rows: [["AI HAT+ (Hailo) on the Pi 5 PCIe connector", "hailortcli fw-control identify", "check the device before timing"]] },
     steps: [

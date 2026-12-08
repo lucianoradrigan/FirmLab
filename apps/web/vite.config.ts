@@ -5,8 +5,10 @@ import { loadEnv } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import { BRAND } from "./src/config/brand.ts";
+import { PYODIDE_VERSION } from "./src/features/emulator/pi/pyodide-version.ts";
 import { contributorsPlugin } from "./tools/contributors/vite-plugin.ts";
 import { firmwarePlugin } from "./tools/firmware/vite-plugin.ts";
+import { pyodidePlugin } from "./tools/pyodide/vite-plugin.ts";
 import { referencePlugin } from "./tools/reference/vite-plugin.ts";
 import { theoryPlugin } from "./tools/theory/vite-plugin.ts";
 import { tutorialVideosPlugin } from "./tools/tutorials/vite-plugin.ts";
@@ -54,6 +56,11 @@ export default defineConfig(({ mode }) => ({
       pdfs: fileURLToPath(new URL("../../.cache/theory-pdf/public", import.meta.url)),
     }),
     // The KiCad tutorials' generated videos (make tutorial-videos), when this build has them.
+    pyodidePlugin({
+      pyodide: fileURLToPath(new URL("./node_modules/pyodide", import.meta.url)),
+      wheels: fileURLToPath(new URL("./vendor/pi", import.meta.url)),
+      version: PYODIDE_VERSION,
+    }),
     tutorialVideosPlugin({ dir: fileURLToPath(new URL("../../.cache/tutorial-videos/public", import.meta.url)) }),
     // The about dialog thanks upstream's contributors. Fetching them calls the GitHub API, so it is
     // off unless CONTRIBUTORS_FETCH=1: builds must work without Internet (PLAN.md §2.1).
@@ -114,6 +121,13 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /\/tutorial-videos\/.*\.(?:json|jpg|vtt)$/,
             handler: "StaleWhileRevalidate",
             options: { cacheName: "tutorial-videos", expiration: { maxEntries: 40 } },
+          },
+          {
+            // Pyodide (about 13 MB) is not precached: it loads when a Pi program first runs, then
+            // stays (its folder is versioned, so a cached file never goes stale).
+            urlPattern: /\/pyodide\/[\d.]+\//,
+            handler: "CacheFirst",
+            options: { cacheName: "pyodide", expiration: { maxEntries: 12 } },
           },
           {
             // The PCB reference project's drawings, 3D board and ZIP: hashed, so cached once seen.

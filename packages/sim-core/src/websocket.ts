@@ -1,4 +1,5 @@
 import { Emitter } from "./emitter.ts";
+import type { I2cModelName } from "./sensors/catalog.ts";
 import {
   type ClientMessage,
   PROTOCOL_VERSION,
@@ -33,6 +34,8 @@ export interface EmulatorAdapter extends SimAdapter {
   /** Velocidad del tiempo simulado frente al real (1 = tiempo real); null si el emulador no la informa. */
   speed(): number | null;
   onSpeed(listener: (ratio: number) => void): Unsubscribe;
+  /** Puts an I²C sensor model on the bus and sets its values (engines in the browser, Etapa 14.6). */
+  setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>): void;
 }
 
 /**
@@ -140,6 +143,9 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
     },
     setInput(pin, value) {
       send({ v: PROTOCOL_VERSION, type: "input", pin, value });
+    },
+    setI2c(model, address, values) {
+      send({ v: PROTOCOL_VERSION, type: "i2c", model, address, values: { ...values } });
     },
     pins: () => pinMap,
     status: () => status,

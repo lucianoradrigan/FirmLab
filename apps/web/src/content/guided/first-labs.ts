@@ -220,3 +220,43 @@ export const RPI_21: readonly GuidedStep[] = [
     why: "The CSV says when the program toggled; the analyser shows when the pin really changed.",
   },
 ];
+
+// Etapa 14.3: RPI-22, the first Pi lab with an automatic check, because it prints. From
+// lab_projects/09_expanded/RPI-22/main.py and its README (half VREF reads a code near 512).
+// In the browser the MCP3008 is sim-core's model and the potentiometer is the CH0 slider.
+export const RPI_22: readonly GuidedStep[] = [
+  {
+    id: "read",
+    goal: "Know what the program asks the ADC.",
+    do: "Open the lab's code and find <code>read_code()</code> and the line that prints.",
+    expect: "It sends three bytes, <code>[1, (8 | channel) &lt;&lt; 4, 0]</code>, takes the 10-bit code from the last two, and prints the mean of 16 codes and its voltage.",
+    check: { kind: "manual" },
+    hints: [
+      "The first byte is the start bit; the second says single-ended and which channel.",
+      "<code>(rx[1] &amp; 3) &lt;&lt; 8</code> takes the two high bits of the code.",
+    ],
+    why: "The Raspberry Pi has no analog inputs: an external ADC on SPI does the conversion and the Pi reads the number.",
+    link: { to: "/boards/raspberry-pi-5", label: "The header pinout: SPI0 is GPIO8 to GPIO11" },
+  },
+  {
+    id: "run",
+    goal: "Read half of VREF.",
+    do: "In <b>Preview</b>, leave the potentiometer on CH0 at 1.65 V (half of 3.3 V) and run the program.",
+    expect: "The console prints a line like <code>512.00,1.6500</code> every 0.1 s: a code near 512, the voltage next to it.",
+    check: { kind: "serial", pattern: "(?:^|\\n)5[01]\\d\\.\\d{2},1\\.6\\d{3}" },
+    hints: [
+      "Each line is <code>mean,volts</code>.",
+      "Half of VREF gives half of 1024 codes.",
+    ],
+    why: "The MCP3008's code is 1024 × VIN / VREF, so 1.65 V with VREF at 3.3 V gives 512.",
+  },
+  {
+    id: "compare",
+    goal: "Check the conversion at five positions.",
+    do: "Move the potentiometer to five positions and note the mean code and the voltage each time. On the board, measure each with a multimeter too.",
+    expect: "A table of voltage, mean code, converted voltage and residual; on the real board the residuals come from the device and the source.",
+    check: { kind: "manual" },
+    hints: ["Use the two ends and three points between them."],
+    why: "Comparing with an independent meter is how you know the reference voltage and the wiring are right.",
+  },
+];

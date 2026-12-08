@@ -57,6 +57,11 @@ export class Mpu6050 extends RegisterDevice {
     this.refresh();
   }
 
+  /** The acceleration last set, in g. */
+  accelG(): readonly [number, number, number] {
+    return this.accel;
+  }
+
   get asleep(): boolean {
     return (this.peek(Mpu6050.PWR_MGMT_1) & 0x40) !== 0;
   }
@@ -79,5 +84,27 @@ export class Bme280Id extends RegisterDevice {
   static readonly ID = 0xd0;
   constructor(address: 0x76 | 0x77 = 0x76) {
     super(address, { [Bme280Id.ID]: 0x60 });
+  }
+}
+
+/**
+ * The TMP102 temperature sensor (Texas Instruments SBOS397, "Temperature Register"; section
+ * number por verificar): the pointer starts at 0x00, the temperature register, which reads as
+ * two bytes, high first: a 12-bit two's-complement value in D15…D4, 0.0625 °C per LSB, in the
+ * normal (not extended) mode the RPI-23 lab uses.
+ */
+export class Tmp102 extends RegisterDevice {
+  static readonly TEMPERATURE = 0x00;
+  static readonly LSB_C = 0.0625;
+  constructor(address: 0x48 | 0x49 | 0x4a | 0x4b = 0x48) {
+    super(address);
+    this.setTemperature(25);
+  }
+  /** The temperature it measures, in °C (clamped to the 12-bit range). */
+  setTemperature(celsius: number): void {
+    const code = Math.max(-2048, Math.min(2047, Math.round(celsius / Tmp102.LSB_C)));
+    const word = (code << 4) & 0xffff;
+    this.poke(Tmp102.TEMPERATURE, word >> 8);
+    this.poke(Tmp102.TEMPERATURE + 1, word & 0xff);
   }
 }

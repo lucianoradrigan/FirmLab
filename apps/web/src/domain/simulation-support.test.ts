@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getBoard } from "@/platform/board-registry";
 import { MCUS } from "@/platform/mcu-registry";
+import { PI_PERIPHERALS } from "@/features/emulator/pi/pi-engine";
 import { ENGINES, simulationSupport } from "./simulation-support";
 
 const of = (id: string) => {
@@ -20,9 +21,16 @@ describe("where a board runs", () => {
     expect(of("nucleo-g474re")).toMatchObject({ source: "board", name: "Renode" });
   });
 
-  it("says a Raspberry Pi has no engine yet", () => {
-    expect(of("raspberry-pi-5")).toMatchObject({ source: "none", engine: null, chipEngine: null });
-    expect(of("raspberry-pi-zero-2w").source).toBe("none");
+  it("runs both Raspberry Pis' Python in the browser (Etapa 14.3)", () => {
+    for (const id of ["raspberry-pi-5", "raspberry-pi-zero-2w"]) {
+      const pi = of(id);
+      expect(pi).toMatchObject({ source: "board", engine: "python-mock", name: "Python (Pyodide)", runs: "browser", mismatch: false });
+      expect(pi.ok).toContain("gpio");
+      expect(pi.partial).toEqual(expect.arrayContaining(["i2c", "spi", "pwm"]));
+      expect(pi.missing).toContain("uart");
+      // What the worker announces is what the pack declares.
+      expect(getBoard(id)?.simulation.emulator?.peripherals).toEqual(PI_PERIPHERALS);
+    }
   });
 
   it("offers a new board its chip's engine, and catches the wrong one", () => {

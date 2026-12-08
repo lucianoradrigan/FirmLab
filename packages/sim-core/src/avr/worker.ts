@@ -6,6 +6,8 @@
 // (`speed`, the "×1.0" indicator).
 import { PROTOCOL_VERSION, type ServerMessage, ClientMessageSchema } from "../protocol.ts";
 import { parseIntelHex } from "./hex.ts";
+import type { RegisterDevice } from "../sensors/i2c.ts";
+import { i2cModel, setI2cValues } from "../sensors/catalog.ts";
 import { AVR8JS_PERIPHERALS, AvrMachine, CLOCK_HZ } from "./machine.ts";
 
 const SLICE_MS = 10;
@@ -39,6 +41,8 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
   const post = (message: ServerMessage) => scope.postMessage(JSON.stringify(message));
   const decoder = new TextDecoder("utf-8");
   let out: number[] = [];
+  // I²C sensors the page put on the bus (Etapa 14.6): they outlive a reset or a new firmware.
+  const sensors = new Map<number, RegisterDevice>();
 
   const start = () => {
     stop?.();
@@ -48,6 +52,7 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       serial: (byte) => out.push(byte),
       pin: (pin, state, at) => post({ v: PROTOCOL_VERSION, type: "pin", pin, state, at }),
     });
+    for (const device of sensors.values()) machine.attachI2c(device);
     let last = clock.now();
     let measuredFrom = last;
     let simulatedFrom = 0;
@@ -114,6 +119,17 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
           // A pin the ATmega328P does not have: ignored, like a wire to nowhere.
         }
         return;
+      case "i2c": {
+        let device = sensors.get(m.address);
+        if (!device) {
+          device = i2cModel(m.model, m.address) ?? undefined;
+          if (!device) return;
+          sensors.set(m.address, device);
+          machine?.attachI2c(device);
+        }
+        setI2cValues(device, m.values);
+        return;
+      }
     }
   });
 }

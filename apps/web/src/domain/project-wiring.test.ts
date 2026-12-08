@@ -144,7 +144,8 @@ describe("what a project produces", () => {
         { part: "f", simulated: true },
       ],
     });
-    expect(sim.find((b) => b.board === PI)?.engine).toBeNull();
+    // Etapa 14.3: the Pi runs its Python in the browser; the BME280 is only its identity there.
+    expect(sim.find((b) => b.board === PI)).toEqual({ board: PI, engine: "python-mock", parts: [{ part: "e", simulated: false }] });
   });
 
   it("describes itself to the tutor in plain text", () => {

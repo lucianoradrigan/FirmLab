@@ -224,5 +224,9 @@
   "toolchains": [
     "python3",
     "raspberry-pi-os"
-  ]
+  ],
+  "emulator": {
+    "engine": "python-mock",
+    "notes": "Not the chip: the Python program, in Pyodide in the browser, with gpiozero on its mock pin factory and stand-ins for smbus2 and spidev on FirmLab's sensor models (Etapa 14.3, docs/emulacion.md). Linux, the kernel drivers and the timing are not emulated."
+  }
 }

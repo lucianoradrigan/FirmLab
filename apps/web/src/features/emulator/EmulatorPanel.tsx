@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { describeBuild, serialTail } from "@/domain/assistant/screen";
-import { BOARD_ANALOG, BOARD_ENGINE, BOARD_INPUTS, SERIAL_EOL } from "@/domain/emulator/pins";
+import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SERIAL_EOL } from "@/domain/emulator/pins";
 import { type Diagnostic, firmwareDownloadUrl, labSourceQuery } from "@/domain/emulator/runner-api";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
+import { firmwareEnvQuery } from "@/features/code/queries";
 import { momentOfBuild } from "@/features/assistant/avatar-state";
 import { screenContext, usePublishScreen } from "@/features/assistant/screen-context";
 import { Button, ButtonRow } from "@/ui/Button";
@@ -33,6 +34,8 @@ export interface EmulatorPanelProps {
  * firmware in the board's emulator and watch its serial output and pins. Needs the runner.
  */
 export function EmulatorPanel(props: EmulatorPanelProps) {
+  // A Raspberry Pi's Python runs in this browser (Etapa 14.3): it needs no runner.
+  if (PYTHON_BOARDS.has(props.board)) return <Session {...props} />;
   return (
     <RunnerGate>
       <Session {...props} />
@@ -42,7 +45,23 @@ export function EmulatorPanel(props: EmulatorPanelProps) {
 
 function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const { t } = useTranslation("emulator");
-  const source = useQuery(labSourceQuery(board, lab));
+  const python = PYTHON_BOARDS.has(board);
+  // The code to edit: the runner's copy of the lab, or (a Pi) the handbook's, bundled with the guide.
+  const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python });
+  const bundledSource = useQuery({
+    ...firmwareEnvQuery(lab),
+    enabled: python,
+    select: (doc) => ({
+      files: Object.fromEntries(
+        doc.files.filter((f) => f.role === "lab").map((f) => [f.path.split("/").slice(1).join("/"), f.text]),
+      ),
+    }),
+  });
+  const source = python ? bundledSource : runnerSource;
+  const sensors = BOARD_I2C[board] ?? [];
+  const [sensorValues, setSensorValues] = useState<Readonly<Record<string, number>>>(() =>
+    Object.fromEntries(sensors.map((s) => [s.key, s.initial])),
+  );
   const [edits, setEdits] = useState<Readonly<Record<string, string>>>({});
   const [chosen, setChosen] = useState<string | null>(null);
   const [pins, setPins] = useState<ReadonlyMap<string, PinState>>(new Map());
@@ -60,6 +79,10 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     term.clear();
     setPins(new Map());
     setHeld(new Set());
+    // The I²C sensors go on the bus before the program starts, at the sliders' values.
+    for (const s of sensors) adapter.setI2c(s.model, s.address, { [s.value]: sensorValues[s.key] ?? s.initial });
+    // A Pi's program reads the ADC from its first line: its voltages go in before it starts too.
+    if (python) for (const [pin, v] of Object.entries(volts)) adapter.setInput(pin, v);
     // The slider keeps its place across runs: the new firmware starts reading where it was.
     adapter.onStatus((status) => {
       if (status.state === "running") for (const [pin, v] of Object.entries(volts)) adapter.setInput(pin, v);
@@ -154,7 +177,13 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
           disabled={busy}
           onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])))}
         >
-          {phase.kind === "idle" ? t("run.start") : t("run.again")}
+          {python
+            ? phase.kind === "idle"
+              ? t("run.startPython")
+              : t("run.againPython")
+            : phase.kind === "idle"
+              ? t("run.start")
+              : t("run.again")}
         </Button>
         <Button disabled={!live} onClick={emulator.stop}>
           {t("run.stop")}
@@ -172,7 +201,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         )}
       </ButtonRow>
 
-      <PhaseLine phase={phase} />
+      <PhaseLine phase={phase} python={python} />
       {phase.kind === "running" && emulator.speed !== null && (
         <p className={styles.speed} data-slow={emulator.speed < 0.9 || undefined}>
           {t("speed", { ratio: emulator.speed.toFixed(1) })}
@@ -182,7 +211,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
       <Terminal
         log={term}
-        title={t("terminal", { engine: BOARD_ENGINE[board] ?? board })}
+        title={t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
         onCommand={(line) => {
           term.line(line, "you");
           emulator.writeSerial(`${line}${eol}`);
@@ -217,6 +246,24 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
               const v = Number(e.target.value);
               setVolts({ ...volts, [input.pin]: v });
               emulator.setInput(input.pin, v);
+            }}
+          />
+        </label>
+      ))}
+      {sensors.map((s) => (
+        <label key={s.key} className={styles.analog}>
+          <span>{t(`i2c.${s.key}`, { value: (sensorValues[s.key] ?? s.initial).toFixed(s.step < 0.1 ? 2 : 1) })}</span>
+          <input
+            type="range"
+            min={s.min}
+            max={s.max}
+            step={s.step}
+            value={sensorValues[s.key] ?? s.initial}
+            disabled={phase.kind !== "running"}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setSensorValues({ ...sensorValues, [s.key]: v });
+              emulator.setI2c(s.model, s.address, { [s.value]: v });
             }}
           />
         </label>

@@ -142,7 +142,41 @@
       "Conecta el ADC sin alimentación y después mide VREF y CH0.",
       "Ejecuta el programa y compara la tensión medida con un DMM en cinco posiciones."
     ],
-    "note": "Cerca de la mitad de VREF espera un código alrededor de 512, con margen para los errores del dispositivo y de la fuente. Revisa reloj, CS y MOSI/MISO con un analizador lógico. Alternativa: <code>SPI_DEVICE</code> 1 mueve solo el CS a CE1 (pin 26)."
+    "note": "Cerca de la mitad de VREF espera un código alrededor de 512, con margen para los errores del dispositivo y de la fuente. Revisa reloj, CS y MOSI/MISO con un analizador lógico. Alternativa: <code>SPI_DEVICE</code> 1 mueve solo el CS a CE1 (pin 26).",
+    "guided": {
+      "read": {
+        "goal": "Saber qué le pide el programa al ADC.",
+        "do": "Abre el código del lab y busca <code>read_code()</code> y la línea que imprime.",
+        "expect": "Envía tres bytes, <code>[1, (8 | channel) &lt;&lt; 4, 0]</code>, toma el código de 10 bits de los dos últimos e imprime la media de 16 códigos y su tensión.",
+        "hints": [
+          "El primer byte es el bit de inicio; el segundo dice modo simple y qué canal.",
+          "<code>(rx[1] &amp; 3) &lt;&lt; 8</code> toma los dos bits altos del código."
+        ],
+        "why": "La Raspberry Pi no tiene entradas analógicas: un ADC externo por SPI hace la conversión y la Pi lee el número.",
+        "link": {
+          "label": "El pinout del conector: SPI0 va de GPIO8 a GPIO11"
+        }
+      },
+      "run": {
+        "goal": "Leer la mitad de VREF.",
+        "do": "En <b>Vista previa</b>, deja el potenciómetro del CH0 en 1,65 V (la mitad de 3,3 V) y ejecuta el programa.",
+        "expect": "La consola imprime una línea como <code>512.00,1.6500</code> cada 0,1 s: un código cerca de 512 y la tensión al lado.",
+        "hints": [
+          "Cada línea es <code>media,voltios</code>.",
+          "La mitad de VREF da la mitad de 1024 códigos."
+        ],
+        "why": "El código del MCP3008 es 1024 × VIN / VREF, así que 1,65 V con VREF en 3,3 V da 512."
+      },
+      "compare": {
+        "goal": "Comprobar la conversión en cinco posiciones.",
+        "do": "Mueve el potenciómetro a cinco posiciones y anota cada vez el código medio y la tensión. En la placa, mide además cada una con un multímetro.",
+        "expect": "Una tabla de tensión, código medio, tensión convertida y residuo; en la placa real los residuos vienen del dispositivo y de la fuente.",
+        "hints": [
+          "Usa los dos extremos y tres puntos entre ellos."
+        ],
+        "why": "Comparar con un instrumento independiente es como sabes que la tensión de referencia y el cableado están bien."
+      }
+    }
   },
   "RPI-23": {
     "title": "Temperatura por I2C",

@@ -14,7 +14,8 @@ const url = serviceUrl;
 const seg = (s: string) => encodeURIComponent(s);
 
 // "hex": the Arduino Uno's Intel HEX, run in the browser (avr8js) rather than on the server.
-const Format = z.enum(["bin", "elf", "hex"]);
+// "py": a Raspberry Pi's Python program (Etapa 14.3): never built by the runner, run as written.
+const Format = z.enum(["bin", "elf", "hex", "py"]);
 
 const LabSource = z.object({
   board: z.string(),
@@ -109,7 +110,7 @@ export async function buildFirmware(
 
 /** Where to download a compiled firmware (to flash a real board with it). */
 export const firmwareDownloadUrl = (build: BuildResult): string | null =>
-  build.firmware === null ? null : url(`/build/${seg(build.id)}/firmware`);
+  build.firmware === null || build.format === "py" ? null : url(`/build/${seg(build.id)}/firmware`);
 
 /** The emulator's WebSocket, next to the API: same origin (the dev server proxies it) or the course server. */
 export function emulatorSocketUrl(base: string = window.location.href): string {

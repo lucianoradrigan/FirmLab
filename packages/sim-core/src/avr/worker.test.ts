@@ -6,9 +6,10 @@ import { type Clock, serveAvr } from "./worker.ts";
 import { workerSocket } from "./worker-socket.ts";
 
 const blink = readFileSync(new URL("../../fixtures/uno/UNO-01.hex", import.meta.url), "utf8");
+const twiMpu = readFileSync(new URL("../../fixtures/uno/TWI-MPU6050.hex", import.meta.url), "utf8");
 
 /** A worker in the same thread, on a clock the test moves by hand. */
-function fakeWorker(gapMs = 10) {
+function fakeWorker(gapMs = 10, hex = blink) {
   let now = 0;
   let tick: (() => void) | null = null;
   const clock: Clock = {
@@ -25,7 +26,7 @@ function fakeWorker(gapMs = 10) {
   serveAvr(
     { postMessage: (m) => toPage.forEach((l) => l({ data: m })), addEventListener: (_t, l) => toWorker.push(l) },
     clock,
-    () => Promise.resolve(blink),
+    () => Promise.resolve(hex),
   );
   const worker = {
     postMessage: (m: string) => toWorker.forEach((l) => l({ data: m })),
@@ -80,5 +81,25 @@ describe("the Arduino Uno R3 kit", () => {
     };
     expect(kit.emulator.engine).toBe("avr8js");
     expect(kit.emulator.peripherals).toEqual(AVR8JS_PERIPHERALS);
+  });
+});
+
+describe("the protocol's i2c message (Etapa 14.6)", () => {
+  it("puts an MPU-6050 on the Uno's bus and the slider's values reach the sketch", async () => {
+    const { worker, advance } = fakeWorker(10, twiMpu);
+    const adapter = createWebSocketAdapter(() => workerSocket(worker));
+    let text = "";
+    adapter.onSerial(({ text: t }) => {
+      text += t;
+    });
+    adapter.setI2c("mpu6050", 0x68, { ax: 0.5, ay: -1, az: 1 });
+    await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "x.hex" });
+    advance(300);
+    expect(text).toContain("WHO_AM_I 0x68");
+    expect(text).toContain("accel 8192 -16384 16384");
+    adapter.setI2c("mpu6050", 0x68, { ax: 0, ay: 0, az: -1 });
+    advance(200);
+    expect(text).toContain("accel 0 0 -16384");
+    adapter.dispose();
   });
 });

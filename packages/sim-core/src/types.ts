@@ -44,7 +44,7 @@ export type SimProgram =
       readonly kind: "firmware";
       /** Placa del pack (packs/boards/<id>). */
       readonly board: string;
-      readonly format: "elf" | "bin" | "hex";
+      readonly format: "elf" | "bin" | "hex" | "py";
       /** Dónde lo publicó el servicio de compilación. */
       readonly url: string;
     };

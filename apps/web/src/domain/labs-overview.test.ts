@@ -14,7 +14,7 @@ describe("Labs at a glance, from the packs (Etapa 14.2)", () => {
     expect(of("arduino-uno-r3")).toMatchObject({ labs: 5, guided: 1 });
     expect(of("nucleo-g474re")).toMatchObject({ labs: 6, guided: 1 });
     // Both Raspberry Pis share the Pi track (RPI-21 … RPI-28 and the gateway).
-    expect(of("raspberry-pi-5")).toMatchObject({ labs: 9, guided: 1 });
+    expect(of("raspberry-pi-5")).toMatchObject({ labs: 9, guided: 2 });
     expect(of("raspberry-pi-zero-2w")?.labs).toBe(9);
   });
 
@@ -22,6 +22,7 @@ describe("Labs at a glance, from the packs (Etapa 14.2)", () => {
     expect(of("arduino-uno-r3")?.sim).toMatchObject({ engine: "avr8js", source: "board", runs: "browser" });
     expect(of("arduino-uno-r3")?.sim.ok).toContain("twi");
     expect(of("nucleo-g474re")?.sim.engine).toBe("renode-stm32g474");
+    expect(of("raspberry-pi-5")?.sim).toMatchObject({ engine: "python-mock", runs: "browser" });
   });
 
   it("lists the catalogue's sensors with the boards that can simulate each one", () => {

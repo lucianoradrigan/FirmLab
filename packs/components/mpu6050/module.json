@@ -49,7 +49,10 @@
   },
   "simulation": {
     "model": "i2c-registers",
-    "engines": [],
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
     "note": "sim-core has its register model (WHO_AM_I, sleep, acceleration) on avr8js's TWI, tested with a Wire sketch; the interface cannot set it yet"
   }
 }

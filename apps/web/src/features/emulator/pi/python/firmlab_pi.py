@@ -1,0 +1,158 @@
+# Etapa 14.3: the Raspberry Pi in the browser, level 1. Runs in Pyodide before the student's
+# program: gpiozero gets a mock pin factory (gpiozero.pins.mock, "Mock pins" in its API docs)
+# whose pins report to the page, time.sleep lets the page's messages in, and sys.stdin reads
+# what the student types in the console. Nothing here imitates hardware timing: a sleep lasts
+# as long on the wall clock, and the pins change when the program says so.
+import sys
+import time
+import threading
+
+import _firmlab
+from pyodide.ffi import can_run_sync, run_sync
+
+from gpiozero import Device
+from gpiozero import threads as _threads
+from gpiozero.mixins import HoldThread
+from gpiozero.pins.mock import MockFactory, MockPWMPin
+
+# How often a loop that only reads inputs lets the page's messages in, in seconds.
+_YIELD_EVERY = 0.02
+_last_yield = time.monotonic()
+_levels = {}
+
+
+def _apply_inputs():
+    """Applies the buttons pressed on the page since the last pause, in order."""
+    for name, level in _firmlab.inputs().to_py():
+        _levels[name] = level
+        factory = Device.pin_factory
+        for pin in list(factory.pins.values()):
+            if pin.info.name == name and pin._function == "input":
+                pin.drive_high() if level else pin.drive_low()
+
+
+def _pause(seconds):
+    """Waits on the wall clock while the page's messages come in (JSPI), then applies them."""
+    global _last_yield
+    if can_run_sync():
+        run_sync(_firmlab.sleep(max(0.0, seconds) * 1000))
+    else:
+        # Without JSPI the browser cannot pause Python: wait here; inputs wait for the next pause.
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            pass
+    _last_yield = time.monotonic()
+    _apply_inputs()
+
+
+def _sleep(seconds):
+    if seconds < 0:
+        raise ValueError("sleep length must be non-negative")
+    _pause(seconds)
+
+
+time.sleep = _sleep
+
+
+def _maybe_yield():
+    if time.monotonic() - _last_yield >= _YIELD_EVERY:
+        _pause(0)
+
+
+def _wait(self, timeout=None):
+    """threading.Event.wait without threads: pauses until the event is set or the time is up."""
+    end = None if timeout is None else time.monotonic() + timeout
+    while not self.is_set():
+        left = None if end is None else end - time.monotonic()
+        if left is not None and left <= 0:
+            break
+        _pause(0.01 if left is None else min(0.01, left))
+    return self.is_set()
+
+
+threading.Event.wait = _wait
+
+
+class BridgePin(MockPWMPin):
+    """A mock pin that tells the page each time an output changes (and reads inputs fresh)."""
+
+    def _report(self):
+        if self._function != "output":
+            return
+        if self._frequency is not None:
+            _firmlab.pin(self.info.name, "pwm", float(self._state), float(self._frequency))
+        else:
+            _firmlab.pin(self.info.name, "digital", 1.0 if self._state else 0.0, 0.0)
+
+    def _change_state(self, value):
+        changed = super()._change_state(value)
+        if changed:
+            self._report()
+        return changed
+
+    def _set_function(self, value):
+        super()._set_function(value)
+        self._report()
+
+    def _set_frequency(self, value):
+        super()._set_frequency(value)
+        self._report()
+
+    def _set_pull(self, value):
+        super()._set_pull(value)
+        # A button held on the page before the program set this pin up.
+        level = _levels.get(self.info.name)
+        if level is not None:
+            self.drive_high() if level else self.drive_low()
+
+    def _get_state(self):
+        if self._function == "input":
+            _maybe_yield()
+        return super()._get_state()
+
+
+def _start(self):
+    # The thread that fires when_held: level 1 has no threads, so when_held never fires.
+    if isinstance(self, HoldThread):
+        return
+    raise NotImplementedError(
+        "This runs in the browser without threads (level 1): blink(), pulse(), source/values "
+        "and when_held are not available. Use a loop with time.sleep() instead."
+    )
+
+
+_threads.GPIOThread.start = _start
+_threads.GPIOThread.join = lambda self, timeout=None: None
+
+
+class _Stdin:
+    """sys.stdin: each line typed in the page's console, waiting for it."""
+
+    encoding = "utf-8"
+
+    def readline(self):
+        while True:
+            line = _firmlab.read_line()
+            if line is not None:
+                return line
+            _pause(0.05)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return self.readline()
+
+    def read(self, size=-1):
+        return self.readline()
+
+    def isatty(self):
+        return False
+
+
+sys.stdin = _Stdin()
+
+
+def setup(revision):
+    """A fresh mock factory for the board (its revision code picks gpiozero's header map)."""
+    Device.pin_factory = MockFactory(revision=revision, pin_class=BridgePin)

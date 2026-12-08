@@ -150,8 +150,8 @@ describe("the packs in packs/", () => {
     if (part.supply) expect(part.supply.min).toBeLessThanOrEqual(part.supply.max);
   });
 
-  // Etapa 13.7: a part only claims an engine some board really runs (the Python mock for the Pis
-  // is not built yet, docs/emulacion.md: no part may claim it).
+  // Etapa 13.7: a part only claims an engine some board really runs (the Pis' python-mock since
+  // Etapa 14.3).
   it("project parts claim only engines the boards run", () => {
     const engines = new Set(
       dirs("boards/").flatMap((id) => {

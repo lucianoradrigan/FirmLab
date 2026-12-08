@@ -48,3 +48,50 @@ describe("the I²C sensor models", () => {
     ]);
   });
 });
+
+describe("Etapa 14.3: TMP102 and MCP3008", () => {
+  it("TMP102: reads 12 bits in D15…D4 at 0.0625 °C, signed", async () => {
+    const { I2cBus, Tmp102 } = await import("./index.ts");
+    const bus = new I2cBus();
+    const tmp = new Tmp102(0x48);
+    bus.attach(tmp);
+    const read = () => {
+      bus.connect(0x48, true);
+      bus.write(0x00);
+      bus.connect(0x48, false);
+      const hi = bus.read();
+      const lo = bus.read();
+      bus.stop();
+      let code = ((hi << 8) | lo) >> 4;
+      if (code & 0x800) code -= 0x1000;
+      return code * 0.0625;
+    };
+    tmp.setTemperature(23.5);
+    expect(read()).toBe(23.5);
+    tmp.setTemperature(-10.25);
+    expect(read()).toBe(-10.25);
+  });
+
+  it("MCP3008: answers the lab's three-byte frame with the 10-bit code", async () => {
+    const { Mcp3008 } = await import("./index.ts");
+    const adc = new Mcp3008(3.3);
+    adc.setVolts(0, 1.65);
+    const rx = adc.transfer([1, (8 | 0) << 4, 0]);
+    expect(((rx[1] ?? 0) & 3) * 256 + (rx[2] ?? 0)).toBe(512);
+    adc.setVolts(3, 3.3);
+    expect(adc.transfer([1, (8 | 3) << 4, 0])[2]).toBe(0xff);
+    expect(adc.code(3)).toBe(1023);
+    // No start bit: nothing comes back.
+    expect(adc.transfer([0, 0x80, 0])).toEqual([0, 0, 0]);
+  });
+
+  it("builds models by name and sets their values", async () => {
+    const { i2cModel, setI2cValues, Mpu6050 } = await import("./index.ts");
+    expect(i2cModel("tmp102", 0x10)).toBeNull();
+    const mpu = i2cModel("mpu6050", 0x68);
+    expect(mpu).toBeInstanceOf(Mpu6050);
+    if (!(mpu instanceof Mpu6050)) return;
+    setI2cValues(mpu, { ax: 0.5 });
+    expect(mpu.accelG()).toEqual([0.5, 0, 1]);
+  });
+});

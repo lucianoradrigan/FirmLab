@@ -20,7 +20,8 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 |---|---|---|---|---|
 | ESP32‑S3 DevKitC‑1 | Los de `upstream/esp-labs/labs.json` marcados `buildable` (Arduino sobre PlatformIO). **Verificado de punta a punta: `02-led`** | pioarduino (Arduino‑ESP32 3.x) | `qemu-esp32s3-edu` | UART0, GPIO, PWM de LEDC (frecuencia y duty), color del WS2812 por RMT y botón BOOT (GPIO0) |
 | NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 (VCP del ST‑LINK), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
-| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con los modelos de `sim-core` (por ahora solo desde las pruebas) |
+| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
+| Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
 Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, SPI, I²C, ADC e I²S no están modelados en QEMU.
 
@@ -154,16 +155,17 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 
 | Pieza (modelo) | Uno · avr8js | ESP32‑S3 · qemu‑esp32s3‑edu | NUCLEO‑G474RE · Renode | Pi 5 / Zero 2 W |
 |---|---|---|---|---|
-| Pulsador (`digital-in`) | ✅ en D2 (UNO‑04) | ✅ BOOT (GPIO0) | ✅ B1 (PC13, EXTI) | — sin motor |
-| LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | ✅ GPIO | — |
-| LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | ✅ TIM2/3/4 (registros) · servo no probado | — |
-| Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | ✅ A0/A1 (ST‑22) | — |
-| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ✅ modelo propio de Renode (ST‑25, ID 0x60) | — |
-| MPU‑6050 (`i2c-registers`) | ⚠️ modelo y TWI probados con un sketch de Wire; sin control en la interfaz | ❌ sin I²C | no verificado | — |
-| BMI270, SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | — |
-| HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | ❌ | — |
+| Pulsador (`digital-in`) | ✅ en D2 (UNO‑04) | ✅ BOOT (GPIO0) | ✅ B1 (PC13, EXTI) | ✅ GPIO2 (`Button(2)` de gpiozero) |
+| LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | ✅ GPIO | ✅ cualquier GPIO (gpiozero) |
+| LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | ✅ TIM2/3/4 (registros) · servo no probado | ⚠️ duty y frecuencia que fija gpiozero, sin forma de onda (`PWMLED` probado; servo no probado) |
+| Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | ✅ A0/A1 (ST‑22) | ⚠️ solo por el MCP3008 en SPI0 (RPI‑22); la Pi no tiene ADC |
+| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ✅ modelo propio de Renode (ST‑25, ID 0x60) | ⚠️ solo el ID, por smbus2 |
+| MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | no verificado | ✅ smbus2 con el deslizador del eje X |
+| TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
+| BMI270, SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | ❌ sin modelo |
+| HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | ❌ | ❌ |
 
-✅ verificado con firmware real · ⚠️ parcial · ❌ no se puede hoy · — no hay motor.
+✅ verificado con el programa real · ⚠️ parcial · ❌ no se puede hoy · — no aplica.
 
 Pruebas por motor:
 
@@ -174,9 +176,71 @@ Pruebas por motor:
 - **Renode y QEMU:** `make runner-test RUNNER_DOCKER_TESTS=1` (ST‑21/22/25/26, `02-led`).
 - **Proyectos:** `apps/web/src/domain/project-wiring.test.ts` (qué pieza se simula en qué placa).
 
-Pendiente: el protocolo del emulador (`protocol.ts`) todavía no tiene un mensaje para poner un
-dispositivo I²C ni su valor. El MPU‑6050 corre en avr8js solo desde las pruebas. Es el siguiente
-paso para usarlo en un lab.
+El protocolo del emulador (`protocol.ts`) tiene desde la Etapa 14.6 el mensaje `i2c`
+(`model`, `address`, `values`). La página pone el sensor en el bus antes de arrancar y le manda
+cada valor del deslizador. Lo aceptan los dos motores del navegador (avr8js y la Pi); un emulador
+del servidor lo ignora. Pruebas: `packages/sim-core/src/avr/worker.test.ts` (el sketch
+`TWI-MPU6050` sigue al mensaje) y el navegador (UNO‑01 con ese sketch: de `accel 0 0 16384` a
+`accel 8192 0 16384` al mover el deslizador a 0,5 g).
+
+### La Raspberry Pi en el navegador (Etapa 14.3)
+
+No se emula el chip ni Linux: se ejecuta el **programa Python del lab** en Pyodide (CPython
+compilado a WebAssembly) dentro de un Web Worker (`apps/web/src/features/emulator/pi/`). El worker
+habla el mismo protocolo que avr8js, así que el panel del emulador, la consola y las
+comprobaciones automáticas de los labs guiados funcionan igual.
+
+- **Archivos:** Pyodide 314.0.8 (npm `pyodide`, MPL‑2.0) y las ruedas de gpiozero y colorzero
+  (BSD‑3‑Clause, `apps/web/vendor/pi/`, sha256 comprobados en el build) se sirven desde el propio
+  sitio, en `pyodide/314.0.8/` (`apps/web/tools/pyodide/vite-plugin.ts`). No hay CDN. Se cargan
+  solo cuando se ejecuta un programa de la Pi y el service worker los guarda después
+  (`CacheFirst`, no en el precache). Pesan 13 708 574 bytes: `pyodide.asm.wasm` 9 597 892,
+  `python_stdlib.zip` 2 545 550, `pyodide.asm.mjs` 1 250 259, `pyodide-lock.json` 119 077,
+  `pyodide.mjs` 17 758 y las dos ruedas 178 038. Del clic en «Ejecutar» a «Corriendo» pasan unos
+  2,0 s con el servidor de desarrollo y 2,4 s con el build, en Chromium de Playwright con la
+  caché vacía.
+- **Pines:** `firmlab_pi.py` instala `MockFactory(revision, pin_class=BridgePin)`. Es la fábrica
+  de pines simulados de gpiozero (sección «Mock pins» de
+  https://gpiozero.readthedocs.io/en/stable/api_pins.html). `BridgePin` hereda de `MockPWMPin` y
+  avisa a la página cada vez que cambia una salida. La revisión es `c04170` para la Pi 5 (código
+  nuevo: 4 GB, Sony, BCM2712, tipo 0x17) y `902120` para la Zero 2 W (la que trae gpiozero).
+  Los botones de la interfaz llegan a los pines de entrada con `drive_low()`/`drive_high()`.
+- **Entradas mientras el programa corre:** `time.sleep` se reemplaza por una espera con JSPI
+  (`pyodide.ffi.run_sync`). Mientras Python espera, el worker recibe los mensajes de la página y
+  después los aplica. Un bucle que solo lee una entrada también cede cada 20 ms. Chromium y
+  Firefox 159 tienen JSPI. Sin JSPI, `sleep` espera ocupado y las entradas se aplican en la
+  siguiente pausa; ese caso no se probó (Safari).
+- **Detener:** cierra el worker (`worker.terminate()`), lo que corta cualquier `while True`,
+  incluso uno que nunca duerme. No se usa el búfer de interrupción de Pyodide porque necesita
+  `SharedArrayBuffer`, es decir cabeceras COOP/COEP en todo el sitio, y eso puede romper los
+  recursos de otro origen. Reiniciar vuelve a ejecutar el programa en un worker nuevo. Firefox
+  escribe en la consola `uncaught exception: undefined` (desde `pyodide.asm.mjs`) al cortar un
+  bucle que no duerme; Chromium no escribe nada.
+- **Sensores:** los modelos de `packages/sim-core/src/sensors`, los mismos que lee avr8js:
+  - el `smbus2` falso (`i2c_rdwr`, `read_byte_data`, `read_i2c_block_data`…) usa el `I2cBus`, con
+    el TMP102, el MPU‑6050 y el ID del BME280;
+  - el `spidev` falso (`xfer2`) usa el `Mcp3008`;
+  - un dispositivo que no responde lanza `OSError` 121, como en la Pi.
+
+  Los dos módulos están escritos aquí, sin copiar código de esos paquetes. No hay `RPi.GPIO`,
+  `lgpio`, 1‑Wire ni Sense HAT porque ningún lab los usa.
+- **Nivel 1, límites:** no hay hilos. `blink()`, `pulse()`, `source`/`values` y `when_held`
+  lanzan un error que lo explica. Tampoco hay red: los sockets, SocketCAN y `http.server` no
+  funcionan. NumPy no viene en el paquete npm de Pyodide. Por eso **RPI‑24, RPI‑26, RPI‑27 y el
+  gateway CAN** siguen marcados «hardware real».
+- **Pruebas:**
+  - `apps/web/src/features/emulator/pi/pi-board.test.ts` (el puente de pines, el I²C del
+    TMP102 y el SPI del MCP3008);
+  - `pi-engine.test.ts`, con el Pyodide real en Node: el LED y el PWM, un botón que llega a
+    mitad de la ejecución, smbus2 y spidev, RPI‑25 tal cual con `sys.stdin` y SQLite, y el error
+    con la línea del alumno.
+
+  En el navegador (Playwright, Chromium a 1280 y 390, y Firefox a 1280, con toda la red fuera de
+  `localhost` cortada):
+  - RPI‑22 guiado pasa su comprobación automática;
+  - el botón GPIO2 enciende el LED de GPIO17 desde Python;
+  - el MPU‑6050 por smbus2 sigue al deslizador;
+  - Detener corta un `while True` con y sin `sleep`.
 
 Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain/simulation-support.ts`, Etapa 13.8): mira el `emulator` del pack de placa y, si no hay, el motor que el registro chip → motor da a su microcontrolador. La web lo muestra en la página de la placa, en el paso Firmware del alta de placas y en Proyectos. Detalle en [agregar-una-placa.md](agregar-una-placa.md).
 
@@ -211,9 +275,9 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   - arranca un Linux completo, con su imagen y minutos de arranque;
   - no tiene ningún modelo de sensor conectado a sus pines.
 - **Recomendación (decisión del dueño, §4):** empezar por el mock de gpiozero para las dos Pi.
-  Corre en el runner sin imagen de sistema, cubre GPIO, PWM y SPI, y se prueba con pytest. QEMU
-  `raspi3b` queda para cuando haga falta el Linux entero. Nada de esto está construido: ninguna
-  pieza puede declarar el motor `python-mock` hasta que exista.
+  QEMU `raspi3b` queda para cuando haga falta el Linux entero (nivel 2, decisión del dueño).
+  **Hecho en la Etapa 14.3** como nivel 1: el mock corre en el navegador con Pyodide, no en el
+  runner. Ver «La Raspberry Pi en el navegador».
 
 ## Verificación (2026-12-04)
 
