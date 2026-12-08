@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CourseIndexSchema, UnitSchema } from "@embedded-ia/pack-schema/theory";
+import { CourseIndexSchema, UnitSchema } from "@firmlab/pack-schema/theory";
 import { COURSES, type Course, courseById } from "./courses.ts";
 import { convertCourse } from "./convert.ts";
 import { countSectioning, flattenCourse } from "./latex.ts";

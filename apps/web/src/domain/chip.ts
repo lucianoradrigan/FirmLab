@@ -1,7 +1,7 @@
 // The chip model: pure data and rules, no React. A microcontroller pack (packs/mcus/<mcu>/chip.json,
-// validated against @embedded-ia/pack-schema) describes the chip with these types; the chip pages
+// validated against @firmlab/pack-schema) describes the chip with these types; the chip pages
 // render them and light up what the labs have used.
-import { BLOCK_FAMILIES, PIN_FUNCTION_KINDS } from "@embedded-ia/pack-schema/constants";
+import { BLOCK_FAMILIES, PIN_FUNCTION_KINDS } from "@firmlab/pack-schema/constants";
 import type { ActiveLesson, LessonEntry, PinUse, Rich, TrackId } from "./lesson";
 import { type LessonState, lessonState, type Ticks } from "./progress";
 

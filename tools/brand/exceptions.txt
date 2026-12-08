@@ -1,0 +1,41 @@
+# Files allowed to keep the old name "Embedded IA" (embedded-ia, embedded_ia, EMBEDDED_IA…).
+# tools/check-brand.sh fails on any other file that has it. One path or glob per line, then why.
+
+# History: what was true when it was written
+README.md                                     # one line: "formerly Embedded IA"
+CHANGELOG.md                                  # past releases
+CHANGELOG.es.md                               # past releases
+PLAN.md                                       # stage entries before 13
+LICENSE                                       # copyright line: changing it is the owner's call
+
+# Third-party code and generated binaries
+upstream/*                                    # ESP32 Labs, third party
+*.glb                                         # glTF "generator" written when the model was made
+packs/emulators/qemu-esp32s3/edu/0001-edu-gpio-ledc-rmt.patch   # QEMU patch, untouched on purpose
+packs/boards/raspberry-pi-5/models/LICENSE-board-cad.txt        # provenance of board-cad.glb as built
+
+# KiCad reference projects: regenerated together by make kicad-ref (pending, see docs)
+packs/courses/pcb-v12/kicad/generate.py
+*.kicad_sch
+*.kicad_pcb
+
+# Compatibility with what students and installs saved under the old name
+apps/api/firmlab_api/env.py                   # EMBEDDED_IA_* still read, with a warning
+apps/runner/firmlab_runner/env.py             # same
+apps/api/tests/test_env.py
+apps/runner/tests/test_env.py
+apps/web/src/lib/legacy-keys.ts               # old browser keys copied once
+apps/web/src/lib/legacy-keys.test.ts
+apps/web/src/platform/progress-file.ts        # old progress files load
+apps/web/src/platform/progress-file.test.ts
+apps/web/src/features/home/board3d/calibrate/calibrate.ts   # old calibration files load
+tools/launcher/root.go                        # old .embedded-ia/state.json read
+tools/launcher/main.go                        # update stops the old compose project
+tools/launcher/launcher_test.go
+install.sh                                    # update over an old install
+install.ps1                                   # same
+.gitignore                                    # old launcher state stays out of git
+
+# This check and its list
+tools/check-brand.sh
+tools/brand/exceptions.txt

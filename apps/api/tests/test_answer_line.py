@@ -1,7 +1,7 @@
 """Etapa 12.6: PhD Radrigan's line: slots, first come first served, places, a full line, leaving."""
 import asyncio
 
-from embedded_ia_api.assistant import answer_line
+from firmlab_api.assistant import answer_line
 
 
 async def _until_turn(line: answer_line.Line, ticket: int, seen: list[int]) -> None:

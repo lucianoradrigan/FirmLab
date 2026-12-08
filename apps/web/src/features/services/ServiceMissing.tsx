@@ -24,7 +24,7 @@ export function ServiceMissing({ profile }: { readonly profile: "standard" | "fu
       <Trans
         t={t}
         i18nKey="services.install"
-        values={{ profile: t(`services.profiles.${profile}`), command: `embedded-ia install --profile ${profile}` }}
+        values={{ profile: t(`services.profiles.${profile}`), command: `firmlab install --profile ${profile}` }}
         components={{ b: <b />, code: <code />, settings: <Link to="/settings" /> }}
       />
     </p>

@@ -1,4 +1,4 @@
-import type { Block, Inline } from "@embedded-ia/pack-schema/theory";
+import type { Block, Inline } from "@firmlab/pack-schema/theory";
 import { type TutorialPart, inlineText } from "./tutorials";
 
 // The tutorial library and stepper, as plain logic: a tutorial's level and time, the library's

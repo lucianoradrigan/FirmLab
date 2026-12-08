@@ -1,7 +1,7 @@
 #!/bin/sh
 # The PlatformIO toolchains and libraries the labs compile with (Etapa 12.3), downloaded once into
 # .cache/platformio so compiling works offline afterwards. Runs inside the build-worker image, for
-# `make bootstrap` and for `embedded-ia install --profile standard`:
+# `make bootstrap` and for `firmlab install --profile standard`:
 #   docker compose -f infra/compose.yaml run --rm -T -w /repo build-worker sh tools/toolchains.sh
 set -eu
 cd /repo/upstream/esp-labs

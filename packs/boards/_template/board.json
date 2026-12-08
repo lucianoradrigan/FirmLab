@@ -3,14 +3,14 @@
   "kit": 1,
   "id": "example-sensor-node",
   "name": "Example sensor node",
-  "vendor": "Embedded IA course",
+  "vendor": "FirmLab course",
   "revision": "A",
   "type": "custom",
   "mcu": "esp32s3",
   "description": "An example custom PCB around an ESP32-S3-WROOM-1: a user LED, a button, a BMI270 on I2C and two headers. Copy this folder to start your own kit.",
   "dimensions": { "width": 50, "height": 30 },
   "license": "CC-BY-4.0",
-  "authors": ["Embedded IA course"],
+  "authors": ["FirmLab course"],
   "headers": [
     { "id": "J1", "rows": 1, "pitch_mm": 2.54, "side": "top", "position": { "x": 13.57, "y": 2.54 } },
     { "id": "J2", "rows": 1, "pitch_mm": 2.54, "side": "bottom", "position": { "x": 16.11, "y": 27.46 } }

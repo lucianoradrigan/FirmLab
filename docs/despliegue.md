@@ -24,8 +24,8 @@ alumnos ──HTTPS──▶ proxy (Caddy 2.11.9) ──┬─ /              ap
 | Servicio | Imagen | Perfil | Notas |
 |---|---|---|---|
 | `proxy` | `caddy:2.11.9` | `deploy` | El único que escucha hacia fuera (`BIND_ADDRESS`, `HTTP_PORT`, `HTTPS_PORT`). Corre sin root |
-| `api` | `embedded-ia/kicad-worker:dev` | `deploy` | KiCad 10 y el asistente. Solo en 127.0.0.1:8000 |
-| `runner` | `embedded-ia/runner:dev` | `deploy` | Tiene el socket de Docker: lanza un contenedor sin red y con cuotas por compilación o emulación. Solo en 127.0.0.1:8001 |
+| `api` | `firmlab/kicad-worker:dev` | `deploy` | KiCad 10 y el asistente. Solo en 127.0.0.1:8000 |
+| `runner` | `firmlab/runner:dev` | `deploy` | Tiene el socket de Docker: lanza un contenedor sin red y con cuotas por compilación o emulación. Solo en 127.0.0.1:8001 |
 | `ollama` | `ollama/ollama:0.40.13` | `ollama` (`ASSISTANT=on`) | Solo en la red interna `llm` |
 | `oauth2-proxy` | `quay.io/oauth2-proxy/oauth2-proxy:v7.15.6` | `auth` (`AUTH=oidc`) | Habla con el proveedor OIDC |
 
@@ -116,14 +116,14 @@ Lo único que vive solo en el servidor, y entra en `make backup`:
 Cada respaldo es un `.tar.gz` con su `.sha256`, en `BACKUP_DIR` (mejor otro disco), y se guardan los últimos `BACKUP_KEEP`. Respaldo diario con cron, desde la carpeta del repo:
 
 ```
-15 3 * * *  cd /srv/embedded-ia && make -s backup >> .cache/backups/backup.log 2>&1
+15 3 * * *  cd /srv/firmlab && make -s backup >> .cache/backups/backup.log 2>&1
 ```
 
 Para restaurar (en este servidor o en uno nuevo, con el repo clonado y `make bootstrap` hecho):
 
 ```
 make deploy-down
-make restore FILE=/ruta/embedded-ia-AAAAMMDD-HHMMSS.tar.gz   # comprueba la suma antes de tocar nada
+make restore FILE=/ruta/firmlab-AAAAMMDD-HHMMSS.tar.gz   # comprueba la suma antes de tocar nada
 make deploy-up
 ```
 

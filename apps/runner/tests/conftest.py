@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-os.environ.setdefault("EMBEDDED_IA_REPO", str(REPO))
+os.environ.setdefault("FIRMLAB_REPO", str(REPO))
 
 
 def load_bridge(engine: str):

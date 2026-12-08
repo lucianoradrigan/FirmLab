@@ -6,7 +6,7 @@ El LaTeX de los handbooks (`packs/courses/<curso>/source/`) es la **fuente de ve
 make theory
   1. content-tools prepare   main.tex → .cache/theory/<curso>/flat.tex   (\input resueltos)
                                         .cache/theory/<curso>/tikz/<hash>.tex (cada dibujo TikZ, standalone)
-  2. tikz-to-svg.sh  (docker embedded-ia/texlive)  pdflatex + pdftocairo → packs/courses/<curso>/theory/figures/<hash>.svg
+  2. tikz-to-svg.sh  (docker firmlab/texlive)  pdflatex + pdftocairo → packs/courses/<curso>/theory/figures/<hash>.svg
   3. pandoc 3.6.4 (docker, sin red)  flat.tex → .cache/theory/<curso>/pandoc.json
   4. content-tools convert   pandoc.json → packs/courses/<curso>/theory/index.json + units/<id>.json
 ```
@@ -64,7 +64,7 @@ Corrige el `.tex`, ejecuta `make theory` y commitea juntos la fuente y `theory/`
 - **Libro**: el PDF del handbook en el visor de PDF.js (`pdfjs-dist`, Apache‑2.0, el worker es un archivo de la build: sin CDN). Tiene desplazamiento continuo, zoom, número de página y búsqueda. Al elegir un capítulo, salta a la página y a la altura de su título. Al desplazarse, el índice marca el capítulo que está en pantalla.
 - **Web**: el texto convertido (`?view=web`). Es lo que enlazan el asistente y las referencias cruzadas (`?at=<sección>`).
 
-Si la build no trae los PDF, el lector abre en Web y lo dice. Lo leído se guarda en el navegador (`embedded-ia.theory.read`).
+Si la build no trae los PDF, el lector abre en Web y lo dice. Lo leído se guarda en el navegador (`firmlab.theory.read`).
 
 ### `make theory-pdf`
 
@@ -73,7 +73,7 @@ make theory-pdf                 # variante pública (la única que se sirve)
 make theory-pdf VARIANT=private # copia del dueño, con las figuras excluidas; nunca se sirve
 ```
 
-- Compila los dos handbooks con `latexmk` en la imagen `embedded-ia/texlive` (`infra/docker/texlive.Dockerfile`, incluida en `make images`), sobre una copia en `.cache/theory-pdf/`.
+- Compila los dos handbooks con `latexmk` en la imagen `firmlab/texlive` (`infra/docker/texlive.Dockerfile`, incluida en `make images`), sobre una copia en `.cache/theory-pdf/`.
 - **Variante pública:** cada figura de `packs/courses/excluded-media.txt` (las imágenes térmicas de terceros y el retrato) se cambia por un marcador «Figure not included (license)» y conserva su pie. La compilación **falla** si el registro de `latexmk` (`-recorder`) muestra que se leyó un archivo excluido.
 - `apps/web/tools/theory/check-public-pdf.mjs` comprueba el PDF público:
   - que el número de marcadores sea igual al de citas excluidas en el `.tex`;

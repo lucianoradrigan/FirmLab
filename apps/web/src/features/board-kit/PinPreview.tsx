@@ -1,4 +1,4 @@
-import type { KitPin } from "@embedded-ia/pack-schema/kit";
+import type { KitPin } from "@firmlab/pack-schema/kit";
 import { useTranslation } from "react-i18next";
 import { BoardPinout } from "@/features/board/BoardPinout";
 import { BoardSignalsProvider } from "@/features/board/board-signals";

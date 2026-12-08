@@ -1,4 +1,4 @@
-# Runner de Embedded IA (apps/runner): compila el código del alumno y lo emula, cada trabajo en un
+# Runner de FirmLab (apps/runner): compila el código del alumno y lo emula, cada trabajo en un
 # contenedor hermano desechable. Solo necesita Python y el CLI de Docker (el daemon es el del host,
 # por el socket montado en compose: ver docs/emulacion.md). Contexto de build: apps/runner.
 FROM python:3.13.18-slim-bookworm
@@ -16,4 +16,4 @@ COPY requirements.txt requirements-dev.txt /opt/runner-src/
 RUN pip install --no-cache-dir -r /opt/runner-src/requirements-dev.txt
 
 ENV PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
-CMD ["uvicorn", "embedded_ia_runner.main:app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "firmlab_runner.main:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -1,4 +1,4 @@
-import type { Inline } from "@embedded-ia/pack-schema/theory";
+import type { Inline } from "@firmlab/pack-schema/theory";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";

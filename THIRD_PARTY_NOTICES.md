@@ -24,7 +24,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Material | Licencia | Decisión | Notas |
 |---|---|---|---|
 | `esp-labs` (firmware, kit, apps) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs/` | Las librerías que descarga PlatformIO tienen sus propias licencias (ver §3) |
-| `esp-labs-web` (código, ilustraciones SVG, traducciones) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs-web/` y `apps/web/` | Crédito visible en el diálogo "Acerca de" ("Hecho por…" original + "Embedded IA está construida sobre ESP32 Labs…") |
+| `esp-labs-web` (código, ilustraciones SVG, traducciones) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs-web/` y `apps/web/` | Crédito visible en el diálogo "Acerca de" ("Hecho por…" original + "FirmLab está construida sobre ESP32 Labs…") |
 | `esp-labs-web/docs/media/*.gif` | MIT (parte del repo) | ❌ No se copian | Capturas del sitio original (23 MB); no aportan a la plataforma |
 | `esp-labs-web/docs-llm/esp32-s3/` (Technical Reference fusionado + `images/`) | © Espressif Systems | ❌ Excluido de la distribución | Hasta confirmar licencia. La web ya funciona sin él: las citas enlazan a los PDF oficiales de Espressif |
 | Fuentes Archivo e IBM Plex Mono (Google Fonts) | SIL Open Font License 1.1 | ✅ Autoalojadas vía `@fontsource-variable/archivo` 5.3.0 y `@fontsource/ibm-plex-mono` 5.3.0 | Ya no hay peticiones a `fonts.googleapis.com` |
@@ -63,13 +63,13 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Renode 1.17.1 (portable) | MIT | Emulación STM32 (`infra/docker/emulator-renode`) | 1 (spike), 6 ✅ |
 | pandoc 3.6.4 (imagen `pandoc/core:3.6.4`) | GPL‑2.0 o posterior | Herramienta de build de la teoría (`make theory`): convierte el LaTeX a JSON. No se distribuye ni se enlaza; su salida (el texto del autor) sigue bajo MIT | 4 |
 | KaTeX 0.19.1 (código y fuentes) | MIT | Fórmulas de la teoría en la web; se distribuye en el build | 4 |
-| TeX Live (`pdflatex`, `latexmk`, TikZ, `standalone`) y poppler (`pdftocairo`) | LPPL / GPL (según cada paquete) | Imagen `embedded-ia/texlive`: compila los dibujos TikZ a SVG y el PDF de los handbooks. No se distribuyen | 4, 10 ✅ |
+| TeX Live (`pdflatex`, `latexmk`, TikZ, `standalone`) y poppler (`pdftocairo`) | LPPL / GPL (según cada paquete) | Imagen `firmlab/texlive`: compila los dibujos TikZ a SVG y el PDF de los handbooks. No se distribuyen | 4, 10 ✅ |
 | PDF.js (`pdfjs-dist` 6.5.438) | Apache‑2.0 | Visor de la vista Libro del lector de teoría. Se distribuye en el build (el worker es un archivo propio, sin CDN) | 10 ✅ |
 | FFmpeg 6.1 (imagen `jrottenberg/ffmpeg:6.1-ubuntu`, con libx264 y libvpx) | GPL‑2.0 o posterior (por libx264) | Herramienta de build de `make tutorial-videos`: codifica MP4 y WebM. No se distribuye; los videos son salida propia | 10 ✅ |
 | Ghostscript (dentro de la imagen de KiCad) | AGPL‑3.0 | Rasteriza los PDF de `kicad-cli` para los videos. Proceso aparte, no se distribuye | 10 ✅ |
 | GNU Arm Embedded (`gcc-arm-none-eabi` 12.2, Debian) + newlib | GPL‑3.0 con excepción de runtime / BSD | Compilación de firmware STM32 en el build worker | 1, 6 ✅ |
 | PlatformIO `ststm32@19.6.0` con `framework-stm32cubeg4` (STM32Cube HAL, CMSIS) | BSD‑3‑Clause / Apache‑2.0 | HAL de ST para los labs ST‑2x (`packs/firmware/nucleo-g474re`). Se descarga a `.cache/platformio`; no se copia al repo | 6 ✅ |
-| CLI de Docker 29.1.3 (binario estático) | Apache‑2.0 | Imagen `embedded-ia/runner`: lanza los contenedores de compilación y emulación | 6 ✅ |
+| CLI de Docker 29.1.3 (binario estático) | Apache‑2.0 | Imagen `firmlab/runner`: lanza los contenedores de compilación y emulación | 6 ✅ |
 | FastAPI 0.165.1, uvicorn 0.55.0, websockets 17.4, opentelemetry-api 1.45.3 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/runner` (y `opentelemetry-api` también en `apps/api`) | 6 ✅ |
 | Caddy 2.11.9 (imagen `caddy:2.11.9`) | Apache‑2.0 | Proxy del despliegue: TLS, cabeceras y archivos estáticos (`infra/deploy/Caddyfile`). Proceso aparte | 8 ✅ |
 | oauth2-proxy v7.15.6 (imagen `quay.io/oauth2-proxy/oauth2-proxy`) | MIT | Login institucional opcional (OIDC). Proceso aparte | 8 ✅ |
@@ -77,7 +77,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | `avr8js` 0.21.1 (© Uri Shaked, github.com/wokwi/avr8js) | MIT | Emulación del Arduino Uno en el navegador (`packages/sim-core/src/avr`, en un Web Worker) | 11 ✅ |
 | PlatformIO `atmelavr@5.1.0` con el núcleo Arduino AVR, avr-gcc y avr-libc | LGPL‑2.1 (núcleo Arduino) / GPL‑3.0 con excepción de runtime (avr-gcc) / BSD (avr-libc) | Compilación de los labs UNO‑0x (`packs/firmware/arduino-uno-r3`). Se descarga a `.cache/platformio`; no se copia al repo. Los `.hex` de prueba (`packages/sim-core/fixtures/uno`) llevan el núcleo compilado: se acompañan de su origen en el README de la carpeta; el código fuente del núcleo es el publicado por Arduino | 11 ✅ |
 | `rp2040js` | MIT | Emulación en navegador | según demanda |
-| KiCad 10.0.8 / `kicad-cli`, `pcbnew` (imagen `kicad/kicad:10.0.8-full`) | GPL‑3.0 | Imagen `embedded-ia/kicad-worker`: el API la llama como proceso aparte (y `pcbnew` desde Python dentro de esa imagen); el código MIT de la web nunca se enlaza con KiCad | 5 ✅ |
+| KiCad 10.0.8 / `kicad-cli`, `pcbnew` (imagen `kicad/kicad:10.0.8-full`) | GPL‑3.0 | Imagen `firmlab/kicad-worker`: el API la llama como proceso aparte (y `pcbnew` desde Python dentro de esa imagen); el código MIT de la web nunca se enlaza con KiCad | 5 ✅ |
 | FastAPI 0.165.1, uvicorn 0.55.0, python-multipart 0.0.34 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/api` | 5 ✅ |
 | pytest 9.2.0, httpx2 2.17.1 | MIT / BSD‑3‑Clause | Tests del API (no se distribuyen) | 5 ✅ |
 | Librerías oficiales de KiCad (símbolos, footprints, modelos 3D) | CC‑BY‑SA 4.0 con excepción de uso en diseños | Búsqueda de componentes, índice local (ver §2) | 5 ✅ |

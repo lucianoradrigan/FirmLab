@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from embedded_ia_api import settings
-from embedded_ia_api.boards import kit as kitlib
-from embedded_ia_api.boards import store
-from embedded_ia_api.main import app
+from firmlab_api import settings
+from firmlab_api.boards import kit as kitlib
+from firmlab_api.boards import store
+from firmlab_api.main import app
 
 TEMPLATE = settings.REPO / "packs" / "boards" / "_template"
 CASES = json.loads((settings.REPO / "packages" / "pack-schema" / "fixtures" / "kit-cases.json").read_text())["cases"]

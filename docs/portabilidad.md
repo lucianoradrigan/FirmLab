@@ -23,7 +23,7 @@ Dos públicos:
 | Firefox y WebKit (motor de Safari), 1280 y 390 px | ✅ verificados sin interfaz con Playwright 1.65.2 (2026-12-07): las páginas de la Etapa 11 sin errores de consola ni scroll horizontal, y UNO-02 compilado y corriendo en el navegador a ×1.0. Firefox sin GPU no crea WebGL: la vista 3D lo explica y las tarjetas describen cada parte |
 | Safari en macOS/iOS, Edge, Android | ⚠️ no verificados en un equipo real |
 
-## El lanzador `embedded-ia` (Etapa 12)
+## El lanzador `firmlab` (Etapa 12)
 
 Un binario estático por destino (Go, sin dependencias), en cada release:
 
@@ -32,7 +32,7 @@ Un binario estático por destino (Go, sin dependencias), en cada release:
 | linux/amd64 | ✅ verificado: el perfil Lite instalado y arrancado desde el archivo de release, sin red ni Docker (Alpine), y con Docker en el equipo de referencia |
 | linux/arm64, darwin/amd64, darwin/arm64, windows/amd64, windows/arm64 | ⚠️ compilan y pasan `go vet`; **no probados en un equipo real** |
 
-En macOS el binario no está firmado: la primera vez hay que abrir `Embedded IA.command` con clic derecho → Abrir. En Windows, SmartScreen puede pedir confirmación.
+En macOS el binario no está firmado: la primera vez hay que abrir `FirmLab.command` con clic derecho → Abrir. En Windows, SmartScreen puede pedir confirmación.
 
 ## El asistente y la GPU: `LLM_BACKEND`
 
@@ -49,7 +49,7 @@ Cada modo es un override de compose en `infra/llm/<modo>.yaml`; nunca hay que ed
 | `vulkan` | contenedor, imagen normal, `/dev/dri` | Intel y AMD en Linux sin ROCm | ⚠️ no verificado (experimental en Ollama) |
 | `native` | el anfitrión, fuera de Docker | macOS Apple Silicon (Docker no llega a Metal), Windows con GPU AMD/Intel, o quien prefiera instalarlo | ⚠️ no verificado |
 
-El API habla con el modelo por un solo cliente (`apps/api/embedded_ia_api/assistant/llm.py`) que
+El API habla con el modelo por un solo cliente (`apps/api/firmlab_api/assistant/llm.py`) que
 entiende Ollama y cualquier servidor compatible con la API de OpenAI (llama.cpp `llama-server`, LM
 Studio): `ASSISTANT_LLM_API=ollama|openai` y `ASSISTANT_LLM_URL`. `/api/assistant/health` dice qué
 backend, modelo y dispositivo (GPU o CPU) está en uso.

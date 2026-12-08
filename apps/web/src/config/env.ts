@@ -14,7 +14,7 @@ const EnvSchema = z.object({
   // The language a new reader starts in: a code from LOCALES, or "auto" to follow the browser.
   // English by default (owner's decision, Stage 9); Spanish is one click away and remembered.
   VITE_DEFAULT_LOCALE: z._default(z.string(), "en"),
-  // The Embedded IA API (apps/api): same origin by default, Vite proxies it in development.
+  // The FirmLab API (apps/api): same origin by default, Vite proxies it in development.
   VITE_API_BASE: z._default(z.string().check(z.minLength(1)), "/api"),
   VITE_LOG_LEVEL: z._default(z.enum(["debug", "info", "warn", "error", "silent"]), "info"),
   DEV: z.boolean(),

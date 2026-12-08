@@ -6,8 +6,8 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from embedded_ia_runner import main
-from embedded_ia_runner.main import app
+from firmlab_runner import main
+from firmlab_runner.main import app
 
 from .conftest import docker
 
@@ -168,7 +168,7 @@ def test_02_led_pwm_follows_the_serial_commands():
 
 def test_build_queue_is_bounded(monkeypatch):
     """With every slot taken and the queue full, a build is refused at once instead of waiting."""
-    import embedded_ia_runner.main as main
+    import firmlab_runner.main as main
 
     monkeypatch.setattr(main.settings, "BUILD_QUEUE", 0)
     monkeypatch.setattr(main, "_build_slot", __import__("asyncio").Semaphore(0))
@@ -178,7 +178,7 @@ def test_build_queue_is_bounded(monkeypatch):
 
 def test_emulator_origin_check():
     """Etapa 12.6: a page on another site cannot open the emulator; the guide and tools can."""
-    from embedded_ia_runner.main import origin_allowed
+    from firmlab_runner.main import origin_allowed
 
     assert origin_allowed(None, "runner:8001")  # not a browser
     assert origin_allowed("https://guide.example.edu", "guide.example.edu")  # same host

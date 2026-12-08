@@ -1,7 +1,7 @@
 """Synthetic questions from the handbooks (Etapa 11.7): grows the evaluation with one question per
 sampled section, each expecting its own section as the source.
 
-    python3 -m embedded_ia_api.assistant.synth_questions [--n 90] [--seed 11]
+    python3 -m firmlab_api.assistant.synth_questions [--n 90] [--seed 11]
 
 The sample is stratified (both handbooks in proportion, labs and appendices included) and fixed by
 the seed, so the set is reproducible; the model writes the question (in English or Spanish, half
@@ -20,8 +20,8 @@ import re
 import sqlite3
 from pathlib import Path
 
-from embedded_ia_api import settings
-from embedded_ia_api.assistant import llm
+from firmlab_api import settings
+from firmlab_api.assistant import llm
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "eval_synthetic.json"

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Block, CourseIndexSchema, type Inline, UnitSchema } from "@embedded-ia/pack-schema/theory";
+import { type Block, CourseIndexSchema, type Inline, UnitSchema } from "@firmlab/pack-schema/theory";
 import { describe, expect, it } from "vitest";
 import { COURSES } from "./courses.ts";
 import { countSectioning, flattenCourse } from "./latex.ts";

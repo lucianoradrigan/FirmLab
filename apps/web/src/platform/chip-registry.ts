@@ -1,6 +1,6 @@
 // The chip content of every microcontroller pack (packs/mcus/<mcu>/chip.json), validated on load.
 // Imported only by content/chip (its own lazy chunk), so the chip data never weighs on the first load.
-import { ChipContentSchema } from "@embedded-ia/pack-schema/chip";
+import { ChipContentSchema } from "@firmlab/pack-schema/chip";
 import * as z from "zod/mini";
 import type { ChipContent } from "@/content/chip";
 

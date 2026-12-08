@@ -12,7 +12,7 @@ KEEP=${BACKUP_KEEP:-14}
 mkdir -p "$DIR"
 chmod 700 "$DIR"
 stamp=$(date +%Y%m%d-%H%M%S)
-out="$DIR/embedded-ia-$stamp.tar.gz"
+out="$DIR/firmlab-$stamp.tar.gz"
 
 set --
 for p in .env.deploy infra/deploy/certs .cache/deploy/caddy-data .cache/assistant .cache/boards; do
@@ -30,7 +30,7 @@ mv "$out.part" "$out"
 echo "Respaldo: $out ($(du -h "$out" | cut -f1)) con: $*"
 
 # Rotación: quedan los últimos KEEP.
-ls -1t "$DIR"/embedded-ia-*.tar.gz | tail -n +$((KEEP + 1)) | while read -r old; do
+ls -1t "$DIR"/firmlab-*.tar.gz | tail -n +$((KEEP + 1)) | while read -r old; do
   rm -f "$old" "$old.sha256"
   echo "Borrado el respaldo antiguo $old"
 done

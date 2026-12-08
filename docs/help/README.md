@@ -1,6 +1,6 @@
 # Platform help (`docs/help/`)
 
-Short guides on how to use Embedded IA, one Markdown file per topic and language
+Short guides on how to use FirmLab, one Markdown file per topic and language
 (`en/<id>.md`, `es/<id>.md`, same ids). They are:
 
 - shown in the web at `#/help` and `#/help/<id>` (`apps/web/src/features/help/`);

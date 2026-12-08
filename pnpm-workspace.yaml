@@ -1,4 +1,4 @@
-# Monorepo de embedded-ia: la web (apps/web) y, en etapas siguientes, los paquetes compartidos.
+# Monorepo de firmlab: la web (apps/web) y, en etapas siguientes, los paquetes compartidos.
 packages:
   - apps/web
   - packages/*

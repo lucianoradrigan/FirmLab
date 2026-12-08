@@ -6,8 +6,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from embedded_ia_api.main import app
-from embedded_ia_api.parts import index
+from firmlab_api.main import app
+from firmlab_api.parts import index
 
 client = TestClient(app)
 LGA14 = ("Package_LGA", "Bosch_LGA-14_3x2.5mm_P0.5mm")

@@ -1,4 +1,4 @@
-# Embedded IA en un servidor (Etapa 8): Caddy sirve la guía ya compilada (apps/web/dist) y reparte
+# FirmLab en un servidor (Etapa 8): Caddy sirve la guía ya compilada (apps/web/dist) y reparte
 # /api entre el API (KiCad, asistente) y el runner (compilar, emular por WebSocket).
 # Todo se elige en .env.deploy (ver .env.deploy.example y docs/despliegue.md):
 #   SITE_ADDRESS  embedded.ejemplo.cl | https://localhost:8443 | http://:80 (detrás de otro proxy con TLS)

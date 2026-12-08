@@ -1,4 +1,4 @@
-"""Embedded IA API. Run: uvicorn embedded_ia_api.main:app (make api, in the kicad-worker image).
+"""FirmLab API. Run: uvicorn firmlab_api.main:app (make api, in the kicad-worker image).
 
 Every route is under /api; the web guide works without it and says what needs it.
 """
@@ -22,7 +22,7 @@ from .assistant import answer_line
 from .parts import index, kicad_lib
 
 # The assistant logs one line of timings per answer (no question text): INFO goes to stderr.
-logging.getLogger("embedded_ia_api").setLevel(logging.INFO)
+logging.getLogger("firmlab_api").setLevel(logging.INFO)
 if not logging.getLogger().handlers:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 
@@ -40,7 +40,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Embedded IA API", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan
+    title="FirmLab API", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan
 )
 
 # KiCad runs are CPU-heavy: one at a time per kind, the rest wait their turn.

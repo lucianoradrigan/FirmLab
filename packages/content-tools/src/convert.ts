@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Block, Cell, CourseIndex, Inline, Unit, UnitEntry } from "@embedded-ia/pack-schema/theory";
+import type { Block, Cell, CourseIndex, Inline, Unit, UnitEntry } from "@firmlab/pack-schema/theory";
 import { type Course, EXCLUDED_MEDIA } from "./courses.ts";
 import { TIKZ_PREFIX } from "./latex.ts";
 import { at, attr, isNode, list, node, nodes, num, plain, type PNode, text } from "./pandoc.ts";

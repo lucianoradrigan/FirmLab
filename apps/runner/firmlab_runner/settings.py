@@ -9,18 +9,20 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-REPO = Path(os.environ.get("EMBEDDED_IA_REPO", Path(__file__).resolve().parents[3]))
-JOBS = Path(os.environ.get("EMBEDDED_IA_JOBS", REPO / ".cache" / "runner" / "jobs"))
+from .env import setting
+
+REPO = Path(setting("REPO", str(Path(__file__).resolve().parents[3])))
+JOBS = Path(setting("JOBS", str(REPO / ".cache" / "runner" / "jobs")))
 DOCKER = os.environ.get("DOCKER", "docker")
 # Los contenedores de los trabajos corren con el UID del usuario, como el resto del repo.
 UID = int(os.environ.get("RUNNER_UID", os.getuid()))
 GID = int(os.environ.get("RUNNER_GID", os.getgid()))
 
-BUILD_IMAGE = os.environ.get("RUNNER_BUILD_IMAGE", "embedded-ia/build-worker:dev")
+BUILD_IMAGE = os.environ.get("RUNNER_BUILD_IMAGE", "firmlab/build-worker:dev")
 # Motor del pack de la placa (simulation.emulator.engine) -> imagen y memoria del contenedor.
 ENGINES = {
-    "qemu-esp32s3": {"image": "embedded-ia/emulator-qemu-edu:dev", "memory": "768m", "format": "bin"},
-    "renode-stm32g474": {"image": "embedded-ia/emulator-renode:dev", "memory": "1g", "format": "elf"},
+    "qemu-esp32s3": {"image": "firmlab/emulator-qemu-edu:dev", "memory": "768m", "format": "bin"},
+    "renode-stm32g474": {"image": "firmlab/emulator-renode:dev", "memory": "1g", "format": "elf"},
 }
 
 # Lo que manda el alumno: pocos archivos de texto, chicos.

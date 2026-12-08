@@ -74,7 +74,7 @@ la guía del servidor, no la del notebook. Para limitar quién llega, sirve una 
 universidad o una VPN (`BIND_ADDRESS`).
 
 El servidor nunca se configura por un enlace (`?server=…`): solo desde Ajustes o desde el
-lanzador (`embedded-ia start --server https://…`), para que un enlace no pueda mandar el código
+lanzador (`firmlab start --server https://…`), para que un enlace no pueda mandar el código
 del alumno a otro sitio. El WebSocket del emulador rechaza páginas de otros sitios. Para agregar
 otro origen: `RUNNER_ALLOWED_ORIGINS=https://otra-guia.ejemplo.edu`.
 

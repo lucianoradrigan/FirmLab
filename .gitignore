@@ -18,5 +18,11 @@ __pycache__/
 # Firmware compilado de los spikes de emulación
 packs/emulators/*/spike/*.elf
 /.pnpm-store/
-# Estado del lanzador (embedded-ia): perfil, puertos
+# Estado del lanzador (firmlab): perfil, puertos
+/.firmlab/
+# El mismo estado antes del cambio de nombre (Etapa 13.1)
 /.embedded-ia/
+
+# Insumos del dueño para las sesiones de Claude: no se versionan
+/docs/claude/
+/style/

@@ -16,7 +16,7 @@ import { createPersistentStore } from "@/lib/storage";
 // Two sources, both trusted, and never a URL parameter (a link could otherwise send a student's
 // code and questions to any server):
 //   1. what the reader typed in Settings (stored in this browser), which wins;
-//   2. local-config.json next to index.html, written by the local launcher (`embedded-ia start
+//   2. local-config.json next to index.html, written by the local launcher (`firmlab start
 //      --server …`). A hosted guide does not serve it.
 
 const log = createLogger("services");
@@ -40,7 +40,7 @@ export function normalizeServer(raw: string): string | null {
   return `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
 }
 
-const chosen = createPersistentStore<unknown>("embedded-ia-server", "");
+const chosen = createPersistentStore<unknown>("firmlab-server", "");
 let launcherServer: string | null = null;
 
 const LocalConfig = z.object({ server: z.optional(z.string()) });

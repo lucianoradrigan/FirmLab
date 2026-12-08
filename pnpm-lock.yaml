@@ -10,10 +10,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@embedded-ia/pack-schema':
+      '@firmlab/pack-schema':
         specifier: workspace:*
         version: link:../../packages/pack-schema
-      '@embedded-ia/sim-core':
+      '@firmlab/sim-core':
         specifier: workspace:*
         version: link:../../packages/sim-core
       '@fontsource-variable/archivo':
@@ -137,7 +137,7 @@ importers:
 
   packages/content-tools:
     dependencies:
-      '@embedded-ia/pack-schema':
+      '@firmlab/pack-schema':
         specifier: workspace:*
         version: link:../pack-schema
     devDependencies:

@@ -1,10 +1,10 @@
-// embedded-ia: the platform's launcher for students (Etapa 12.3). One binary per OS, no runtime
+// firmlab: the platform's launcher for students (Etapa 12.3). One binary per OS, no runtime
 // to install; `make` stays for developers and calls the same compose files and image list.
 //
-//	embedded-ia doctor
-//	embedded-ia install [--profile lite|standard|full] [--from <bundle>]
-//	embedded-ia start [--server https://…] [--no-browser]
-//	embedded-ia stop | status | update | uninstall
+//	firmlab doctor
+//	firmlab install [--profile lite|standard|full] [--from <bundle>]
+//	firmlab start [--server https://…] [--no-browser]
+//	firmlab stop | status | update | uninstall
 package main
 
 import (
@@ -27,7 +27,7 @@ var version = "0.12.0-dev" // set by the release build: -ldflags "-X main.versio
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "embedded-ia:", err)
+		fmt.Fprintln(os.Stderr, "firmlab:", err)
 		os.Exit(1)
 	}
 }
@@ -67,19 +67,19 @@ func run(args []string) error {
 	case "bundle":
 		return cmdBundle(in, args[1:])
 	}
-	return fmt.Errorf("unknown command %q (embedded-ia help)", args[0])
+	return fmt.Errorf("unknown command %q (firmlab help)", args[0])
 }
 
-const usage = `Embedded IA · launcher
+const usage = `FirmLab · launcher
 
-  embedded-ia doctor                 what this computer has, and the profile to install
-  embedded-ia install [--profile P]  P = lite (no Docker), standard (compile and emulate), full (+ Dr. Siete)
+  firmlab doctor                 what this computer has, and the profile to install
+  firmlab install [--profile P]  P = lite (no Docker), standard (compile and emulate), full (+ PhD Radrigan, the tutor)
           [--from bundle.tar]        install from an offline bundle (USB stick) instead of the network
-  embedded-ia start [--server URL]   open the platform (URL: your course server, for the heavy parts)
-  embedded-ia stop | status
-  embedded-ia update                 a newer version; keeps your progress and your boards
-  embedded-ia uninstall              removes what install added; asks before deleting your data
-  embedded-ia bundle [--profile P]   (teachers) one file with everything, for computers without Internet
+  firmlab start [--server URL]   open the platform (URL: your course server, for the heavy parts)
+  firmlab stop | status
+  firmlab update                 a newer version; keeps your progress and your boards
+  firmlab uninstall              removes what install added; asks before deleting your data
+  firmlab bundle [--profile P]   (teachers) one file with everything, for computers without Internet
 `
 
 func validProfile(p string) bool { return p == "lite" || p == "standard" || p == "full" }
@@ -87,7 +87,7 @@ func validProfile(p string) bool { return p == "lite" || p == "standard" || p ==
 func cmdInstall(in Install, args []string) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	profile := fs.String("profile", "", "lite, standard or full (default: what doctor recommends)")
-	from := fs.String("from", "", "an offline bundle made with `embedded-ia bundle`")
+	from := fs.String("from", "", "an offline bundle made with `firmlab bundle`")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -112,7 +112,7 @@ func cmdInstall(in Install, args []string) error {
 	state.Backend = m.Backend
 	if *profile != "lite" {
 		if !m.Docker {
-			return errors.New("the " + *profile + " profile needs Docker, which does not answer here (embedded-ia doctor)")
+			return errors.New("the " + *profile + " profile needs Docker, which does not answer here (firmlab doctor)")
 		}
 		if !in.HasServices() {
 			return errors.New("this download is the Lite release: the " + *profile + " profile needs the full archive")
@@ -124,7 +124,7 @@ func cmdInstall(in Install, args []string) error {
 	if err := in.SaveState(state); err != nil {
 		return err
 	}
-	fmt.Printf("\nInstalled: %s. Next: embedded-ia start\n", *profile)
+	fmt.Printf("\nInstalled: %s. Next: firmlab start\n", *profile)
 	return nil
 }
 
@@ -158,7 +158,7 @@ func installServices(in Install, state State, fromBundle bool) error {
 		if err := c.run("--profile", "ollama", "up", "-d", "ollama"); err != nil {
 			return err
 		}
-		if err := c.run("run", "--rm", "--no-deps", "-T", "api", "python3", "-m", "embedded_ia_api.assistant.index"); err != nil {
+		if err := c.run("run", "--rm", "--no-deps", "-T", "api", "python3", "-m", "firmlab_api.assistant.index"); err != nil {
 			return fmt.Errorf("building the tutor's index: %w", err)
 		}
 	}
@@ -174,7 +174,7 @@ func cmdStart(in Install, args []string) error {
 	}
 	state := in.LoadState()
 	if state.Profile == "" {
-		return errors.New("not installed yet: embedded-ia install")
+		return errors.New("not installed yet: firmlab install")
 	}
 	if *server != "" {
 		state.Server = *server
@@ -207,7 +207,7 @@ func cmdStart(in Install, args []string) error {
 	address := fmt.Sprintf("http://127.0.0.1:%d/", state.Port)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
-	fmt.Printf("\nEmbedded IA (%s) at %s\nKeep this window open; close it or press Ctrl+C to stop.\n", state.Profile, address)
+	fmt.Printf("\nFirmLab (%s) at %s\nKeep this window open; close it or press Ctrl+C to stop.\n", state.Profile, address)
 	if !*noBrowser {
 		openBrowser(address)
 	}
@@ -257,7 +257,7 @@ func cmdStop(in Install) error {
 func cmdStatus(in Install) error {
 	state := in.LoadState()
 	if state.Profile == "" {
-		fmt.Println("Not installed. Next: embedded-ia doctor, then embedded-ia install")
+		fmt.Println("Not installed. Next: firmlab doctor, then firmlab install")
 		return nil
 	}
 	fmt.Printf("Profile: %s · version %s\n", state.Profile, version)
@@ -270,7 +270,7 @@ func cmdStatus(in Install) error {
 		resp.Body.Close()
 		fmt.Printf("Running at %s\n", address)
 	} else {
-		fmt.Println("Stopped. Next: embedded-ia start")
+		fmt.Println("Stopped. Next: firmlab start")
 	}
 	if state.Profile != "lite" {
 		c := compose{in: in, backend: state.Backend, state: state}
@@ -284,6 +284,19 @@ func cmdStatus(in Install) error {
 // neither is touched.
 func cmdUpdate(in Install) error {
 	state := in.LoadState()
+	if in.IsLegacy() {
+		// Installed before the rename: the services run as the old compose project. Stop them (the
+		// data lives in bind mounts under .cache, untouched) and keep the state under the new name.
+		if in.HasServices() && state.Profile != "" && state.Profile != "lite" {
+			c := compose{in: in, backend: state.Backend, state: state}
+			_ = c.run(append(append([]string{"-p", legacyProject}, profileFlags(state.Profile)...), "down")...)
+		}
+		state.PID = 0
+		if err := in.SaveState(state); err != nil {
+			return err
+		}
+		fmt.Println("Renamed: this install is now FirmLab (state in .firmlab/; the old .embedded-ia/ can be deleted).")
+	}
 	if exists(filepath.Join(in.Root, ".git")) {
 		cmd := exec.Command("git", "pull", "--ff-only")
 		cmd.Dir, cmd.Stdout, cmd.Stderr = in.Root, os.Stdout, os.Stderr
@@ -319,7 +332,7 @@ func cmdUninstall(in Install, input *os.File) error {
 				_ = dockerRun(in.Root, "image", "rm", img.Tag)
 			}
 		}
-		if exists(filepath.Join(in.Root, ".cache", "ollama")) && ask("Delete Dr. Siete's downloaded models (.cache/ollama, several GB)?") {
+		if exists(filepath.Join(in.Root, ".cache", "ollama")) && ask("Delete the tutor's downloaded models (.cache/ollama, several GB)?") {
 			_ = os.RemoveAll(filepath.Join(in.Root, ".cache", "ollama"))
 		}
 		if ask("Delete the downloaded toolchains (.cache/platformio, several GB)?") {
@@ -329,7 +342,8 @@ func cmdUninstall(in Install, input *os.File) error {
 	if exists(filepath.Join(in.Root, ".cache", "boards")) && ask("Delete the boards you added (.cache/boards)? They cannot be recovered") {
 		_ = os.RemoveAll(filepath.Join(in.Root, ".cache", "boards"))
 	}
-	_ = os.RemoveAll(filepath.Join(in.Root, ".embedded-ia"))
+	_ = os.RemoveAll(filepath.Join(in.Root, ".firmlab"))
+	_ = os.RemoveAll(filepath.Join(in.Root, legacyStateDir))
 	fmt.Println("Done. Your reading progress lives in the browser: export it from Settings before clearing the browser's data.")
 	return nil
 }

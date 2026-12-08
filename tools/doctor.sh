@@ -41,7 +41,7 @@ ok() { printf '  [ok]    %s\n' "$1"; }
 warn() { printf '  [falta] %s\n' "$1"; [ -n "${2:-}" ] && printf '          → %s\n' "$2"; return 0; }
 info() { printf '  [info]  %s\n' "$1"; }
 
-echo "Embedded IA · make doctor"
+echo "FirmLab · make doctor"
 echo
 echo "Equipo"
 case "$os" in

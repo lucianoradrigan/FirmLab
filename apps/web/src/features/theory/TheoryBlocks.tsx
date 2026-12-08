@@ -1,4 +1,4 @@
-import type { Block, Cell } from "@embedded-ia/pack-schema/theory";
+import type { Block, Cell } from "@firmlab/pack-schema/theory";
 import { useTranslation } from "react-i18next";
 import { ScrollBox } from "@/ui/ScrollBox";
 import { useCourse } from "./course-context";

@@ -1,5 +1,5 @@
 // KiCad's ERC/DRC JSON reports (kicad-cli --format json), in the shape the API returns
-// (apps/api/embedded_ia_api/kicad_check.py does the same): one list of violations per check,
+// (apps/api/firmlab_api/kicad_check.py does the same): one list of violations per check,
 // with their group, severity and the items they name. Also: which handbook section explains each
 // kind of violation, for the ones a first board meets most.
 

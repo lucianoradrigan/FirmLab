@@ -129,7 +129,7 @@ export default function Calibrator({
 
   const save = () => {
     const file: CalibrationFile = {
-      format: "embedded-ia-anchors",
+      format: "firmlab-anchors",
       version: 1,
       boardId: board.id,
       model,

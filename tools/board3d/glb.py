@@ -147,7 +147,7 @@ class Board:
         while len(buffers) % 4:
             buffers.append(0)
         gltf = {
-            "asset": {"version": "2.0", "generator": "embedded-ia tools/board3d/glb.py"},
+            "asset": {"version": "2.0", "generator": "firmlab tools/board3d/glb.py"},
             "extras": {"units": "mm", "width": self.width, "height": self.height},
             "scene": 0,
             "scenes": [{"nodes": list(range(len(self.nodes)))}],

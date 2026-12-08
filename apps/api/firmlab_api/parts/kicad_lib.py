@@ -98,7 +98,7 @@ def symbol_details(lib: str, name: str) -> dict:
 
 def _lib_file(symbols: list[str]) -> str:
     body = "\n".join("\t" + s.replace("\n", "\n") for s in symbols)
-    return f'(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "embedded-ia")\n\t(generator_version "10.0")\n{body}\n)\n'
+    return f'(kicad_symbol_lib\n\t(version 20251024)\n\t(generator "firmlab")\n\t(generator_version "10.0")\n{body}\n)\n'
 
 
 def _svg_from(cmd: list[str], out: Path) -> str:
@@ -356,7 +356,7 @@ def project_library(symbol: dict, footprint: dict, nickname: str = "project") ->
         ' (options "") (descr "Project footprints"))\n)\n'
     ).encode()
     files["libs/README.txt"] = (
-        f"Project library '{nickname}' made by Embedded IA's part search.\n\n"
+        f"Project library '{nickname}' made by FirmLab's part search.\n\n"
         f"Symbol {sym_name}: {origin}.\n"
         f"Footprint {footprint['lib']}:{footprint['name']}: copied from KiCad's official library;"
         " its 3D model sits in libs/3d and is referenced through ${KIPRJMOD}.\n\n"

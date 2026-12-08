@@ -12,7 +12,7 @@ sha=$(sha256sum "$work/$step" | cut -d' ' -f1)
 cd "$work"
 "$here/cad.sh" convert "$step" raw.glb 0.2 0.5
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$work:/work" -v "$repo:/repo:ro" -w /work \
-  embedded-ia-local/cad:dev python3 -I /repo/tools/board3d/pi5_cad.py build raw.glb grouped.glb report.json "$sha"
+  firmlab-local/cad:dev python3 -I /repo/tools/board3d/pi5_cad.py build raw.glb grouped.glb report.json "$sha"
 # meshopt compression and quantisation; simplified within 0.05 % of each mesh (≈0.05 mm: the
 # silkscreen stays legible), 950k → 370k triangles. gltfpack 1.1 matches three.js's decoder.
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/work/.npm -v "$work:/work" -w /work \

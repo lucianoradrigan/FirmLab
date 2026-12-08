@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from embedded_ia_runner import labs, settings
+from firmlab_runner import labs, settings
 
 
 def test_catalogue_has_both_boards():

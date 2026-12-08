@@ -20,4 +20,4 @@ RUN mkdir -p /opt/kicad-config/10.0 \
 ENV PATH=/opt/api/bin:$PATH PYTHONDONTWRITEBYTECODE=1
 USER kicad
 WORKDIR /repo/apps/api
-CMD ["uvicorn", "embedded_ia_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "firmlab_api.main:app", "--host", "0.0.0.0", "--port", "8000"]

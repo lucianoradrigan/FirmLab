@@ -12,7 +12,7 @@ make runner-test   # tests del runner; RUNNER_DOCKER_TESTS=1 compila y emula de 
 make stm32 LAB=ST-26   # compila un lab ST-2x del handbook a mano (sin el runner)
 ```
 
-Las imágenes que usa se crean con `make images`: `embedded-ia/runner`, `build-worker`, `emulator-qemu-edu` y `emulator-renode`. Si falta alguna, el modo emulado dice cuál.
+Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worker`, `emulator-qemu-edu` y `emulator-renode`. Si falta alguna, el modo emulado dice cuál.
 
 ## Qué se puede compilar y emular hoy
 

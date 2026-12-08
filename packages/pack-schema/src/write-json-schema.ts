@@ -1,5 +1,5 @@
 // Genera los JSON Schema de los packs (schema/*.schema.json) a partir de los esquemas zod, para
-// que un editor valide y autocomplete board.json, chip.json y component.json. `pnpm --filter @embedded-ia/pack-schema schema`.
+// que un editor valide y autocomplete board.json, chip.json y component.json. `pnpm --filter @firmlab/pack-schema schema`.
 import { writeFileSync } from "node:fs";
 import * as z from "zod/mini";
 import { BoardPackSchema } from "./board.ts";

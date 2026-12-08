@@ -1,4 +1,4 @@
-"""Embedded IA runner. Run: uvicorn embedded_ia_runner.main:app (make web / make runner).
+"""FirmLab runner. Run: uvicorn firmlab_runner.main:app (make web / make runner).
 
     GET  /api/runner/health                   Docker y las imágenes que hacen falta
     GET  /api/build/labs                      labs compilables (placa, id, título, archivos)
@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from . import builds, emulate, labs, settings
 
 app = FastAPI(
-    title="Embedded IA runner", version="0.1.0", docs_url="/api/runner/docs", openapi_url="/api/runner/openapi.json"
+    title="FirmLab runner", version="0.1.0", docs_url="/api/runner/docs", openapi_url="/api/runner/openapi.json"
 )
 
 _build_slot = asyncio.Semaphore(settings.BUILD_SLOTS)

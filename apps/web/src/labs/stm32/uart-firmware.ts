@@ -3,7 +3,7 @@
 // counting the bytes it must drop; uart_demo() pops and echoes them with a blocking transmit.
 // Bytes arrive at the line rate; the echo takes as long as a byte on the line, plus whatever the
 // main loop does per byte (the "slow consumer" the lab asks you to provoke).
-import type { BehavioralFirmware, Step } from "@embedded-ia/sim-core/behavioral";
+import type { BehavioralFirmware, Step } from "@firmlab/sim-core/behavioral";
 
 export const RING = 128;
 

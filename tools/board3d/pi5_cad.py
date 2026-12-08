@@ -223,8 +223,8 @@ def write_glb(out: str, placed, groups, callouts, W: float, H: float, source_sha
         if c["anchor"]:
             nodes.append({"name": f"anchor:{c['part']}", "translation": c["anchor"], "extras": {"lights": [c["node"]]}})
     gltf = {
-        "asset": {"version": "2.0", "generator": "embedded-ia tools/board3d/pi5_cad.py",
-                  "copyright": "3D model (c) 2026 Raspberry Pi Ltd, MIT License; converted by Embedded IA"},
+        "asset": {"version": "2.0", "generator": "firmlab tools/board3d/pi5_cad.py",
+                  "copyright": "3D model (c) 2026 Raspberry Pi Ltd, MIT License; converted by FirmLab"},
         "extras": {"units": "mm", "width": W, "height": H, "frame": "board",
                    "source": "RP-010082-CA-1 rpi-5b_with_graphics.step", "sourceSha256": source_sha},
         "scene": 0,
@@ -246,7 +246,7 @@ def write_glb(out: str, placed, groups, callouts, W: float, H: float, source_sha
         fh.write(struct.pack("<II", len(binary), 0x004E4942) + binary)
 
 
-COPYRIGHT = "3D model (c) 2026 Raspberry Pi Ltd, MIT License (see LICENSE-board-cad.txt); converted by Embedded IA"
+COPYRIGHT = "3D model (c) 2026 Raspberry Pi Ltd, MIT License (see LICENSE-board-cad.txt); converted by FirmLab"
 
 
 def stamp(packed: str, report: str) -> None:

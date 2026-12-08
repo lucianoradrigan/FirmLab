@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Embedded IA web: lessons, simulators, pinout and theory (based on ESP32 Labs by Abderrehmen Gharsallah, MIT).",
+  "description": "FirmLab web: lessons, simulators, pinout and theory (based on ESP32 Labs by Abderrehmen Gharsallah, MIT).",
   "type": "module",
   "packageManager": "pnpm@11.10.0",
   "engines": {
@@ -21,8 +21,8 @@
     "chip:refs": "node tools/chip/check-refs.ts"
   },
   "dependencies": {
-    "@embedded-ia/pack-schema": "workspace:*",
-    "@embedded-ia/sim-core": "workspace:*",
+    "@firmlab/pack-schema": "workspace:*",
+    "@firmlab/sim-core": "workspace:*",
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@tanstack/react-query": "5.104.3",

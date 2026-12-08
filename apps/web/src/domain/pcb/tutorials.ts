@@ -1,4 +1,4 @@
-import type { Block, CourseIndex, Inline, UnitEntry } from "@embedded-ia/pack-schema/theory";
+import type { Block, CourseIndex, Inline, UnitEntry } from "@firmlab/pack-schema/theory";
 
 // The PCB handbook's guided KiCad tutorials (chapters/tutorials/*.tex) as labs: the reader ticks
 // each step of the handbook's numbered procedures, and the "Check your design" box. Which units

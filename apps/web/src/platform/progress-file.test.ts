@@ -6,12 +6,12 @@ beforeEach(() => localStorage.clear());
 describe("progress file", () => {
   it("carries the guide's progress and settings, not where the services run", () => {
     localStorage.setItem("esp-ticks", JSON.stringify({ "02-led": [1, 2] }));
-    localStorage.setItem("embedded-ia.theory.read", JSON.stringify(["unit-1"]));
-    localStorage.setItem("embedded-ia-server", JSON.stringify("https://course.example.edu"));
-    localStorage.setItem("embedded-ia-user-boards", JSON.stringify({ boards: [] }));
+    localStorage.setItem("firmlab.theory.read", JSON.stringify(["unit-1"]));
+    localStorage.setItem("firmlab-server", JSON.stringify("https://course.example.edu"));
+    localStorage.setItem("firmlab-user-boards", JSON.stringify({ boards: [] }));
     localStorage.setItem("someone-else", "1");
     const file = exportProgress(localStorage, new Date("2026-12-07T10:00:00Z"));
-    expect(Object.keys(file.data).sort()).toEqual(["embedded-ia.theory.read", "esp-ticks"]);
+    expect(Object.keys(file.data).sort()).toEqual(["esp-ticks", "firmlab.theory.read"]);
     expect(file.exported).toBe("2026-12-07T10:00:00.000Z");
   });
 
@@ -26,18 +26,18 @@ describe("progress file", () => {
 
   it("never lets a file change the course server, or write keys that are not progress", () => {
     const text = JSON.stringify({
-      format: "embedded-ia-progress",
+      format: "firmlab-progress",
       version: 1,
       exported: "2026-12-07T10:00:00Z",
       data: {
-        "embedded-ia-server": JSON.stringify("https://evil.example.com"),
+        "firmlab-server": JSON.stringify("https://evil.example.com"),
         "other-app": "1",
         "esp-kit": "not json {",
         "esp-theme": JSON.stringify("dark"),
       },
     });
     expect(importProgress(localStorage, text)).toEqual({ ok: true, keys: 1 });
-    expect(localStorage.getItem("embedded-ia-server")).toBeNull();
+    expect(localStorage.getItem("firmlab-server")).toBeNull();
     expect(localStorage.getItem("other-app")).toBeNull();
     expect(localStorage.getItem("esp-kit")).toBeNull();
   });
@@ -49,9 +49,29 @@ describe("progress file", () => {
     expect(localStorage.length).toBe(0);
   });
 
+  it("loads a file exported before the rename, under the new key names", () => {
+    localStorage.clear();
+    const old = {
+      format: "embedded-ia-progress",
+      version: 1,
+      exported: "2026-12-06T10:00:00.000Z",
+      data: {
+        "embedded-ia.theory.read": JSON.stringify(["unit-1"]),
+        "embedded-ia-projects": JSON.stringify([]),
+        "embedded-ia-server": JSON.stringify("https://evil.example.com"),
+        "esp-ticks": JSON.stringify({ a: true }),
+      },
+    };
+    expect(importProgress(localStorage, JSON.stringify(old))).toEqual({ ok: true, keys: 3 });
+    expect(localStorage.getItem("firmlab.theory.read")).toBe(JSON.stringify(["unit-1"]));
+    expect(localStorage.getItem("firmlab-projects")).toBe("[]");
+    expect(localStorage.getItem("firmlab-server")).toBeNull();
+    expect(localStorage.getItem("embedded-ia-server")).toBeNull();
+  });
+
   it("names the file by date and knows its keys", () => {
-    expect(progressFileName(new Date("2026-12-07T23:00:00Z"))).toBe("embedded-ia-progress-2026-12-07.json");
+    expect(progressFileName(new Date("2026-12-07T23:00:00Z"))).toBe("firmlab-progress-2026-12-07.json");
     expect(isProgressKey("esp-lesson")).toBe(true);
-    expect(isProgressKey("embedded-ia-server")).toBe(false);
+    expect(isProgressKey("firmlab-server")).toBe(false);
   });
 });

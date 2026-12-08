@@ -129,7 +129,7 @@
     "error": {
       "too-big": "Ese archivo es demasiado grande para ser un avance.",
       "not-json": "Ese archivo no es un avance (no es JSON).",
-      "not-progress": "Ese archivo no es un avance de Embedded IA."
+      "not-progress": "Ese archivo no es un avance de FirmLab."
     }
   }
 }

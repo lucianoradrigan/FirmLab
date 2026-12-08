@@ -1,4 +1,4 @@
-import type { CourseIndex, Unit } from "@embedded-ia/pack-schema/theory";
+import type { CourseIndex, Unit } from "@firmlab/pack-schema/theory";
 import { TUTORIAL_META, type TutorialGroup } from "@/content/pcb-tutorials";
 import { estimateMinutes, type TutorialLevel, tutorialLevel } from "@/domain/pcb/tutorial-library";
 import { PCB_COURSE, type TutorialEntry, tutorialKeys, tutorialParts, tutorialsOf } from "@/domain/pcb/tutorials";

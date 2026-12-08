@@ -10,7 +10,7 @@ import (
 )
 
 // Install is one copy of the platform on this computer: a clone of the repository or an unpacked
-// release (the same tree), plus the launcher's state in .embedded-ia/state.json.
+// release (the same tree), plus the launcher's state in .firmlab/state.json.
 type Install struct {
 	Root string
 }
@@ -46,7 +46,7 @@ func findRoot(starts ...string) (string, error) {
 			dir = parent
 		}
 	}
-	return "", errors.New("no Embedded IA install here: run the launcher from the folder you downloaded")
+	return "", errors.New("no FirmLab install here: run the launcher from the folder you downloaded")
 }
 
 func exists(path string) bool {
@@ -67,11 +67,30 @@ func (in Install) HasServices() bool {
 	return exists(filepath.Join(in.Root, "infra", "compose.yaml"))
 }
 
-func (in Install) statePath() string { return filepath.Join(in.Root, ".embedded-ia", "state.json") }
+func (in Install) statePath() string { return filepath.Join(in.Root, ".firmlab", "state.json") }
+
+// legacyStateDir is where the launcher kept its state before the platform was renamed FirmLab
+// (Etapa 13.1). It is still read, so an install made with the old name keeps its port (and the
+// progress the browser keeps for that address) and its profile.
+const legacyStateDir = ".embedded-ia"
+
+// legacyProject is the docker compose project name before the rename.
+const legacyProject = "embedded-ia"
+
+func (in Install) legacyStatePath() string {
+	return filepath.Join(in.Root, legacyStateDir, "state.json")
+}
+
+// IsLegacy says whether this install still has only the state written under the old name.
+func (in Install) IsLegacy() bool { return !exists(in.statePath()) && exists(in.legacyStatePath()) }
 
 func (in Install) LoadState() State {
 	var s State
-	if data, err := os.ReadFile(in.statePath()); err == nil {
+	path := in.statePath()
+	if in.IsLegacy() {
+		path = in.legacyStatePath()
+	}
+	if data, err := os.ReadFile(path); err == nil {
 		_ = json.Unmarshal(data, &s)
 	}
 	return s

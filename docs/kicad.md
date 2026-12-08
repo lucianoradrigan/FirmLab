@@ -5,7 +5,7 @@ La parte práctica del curso de PCB tiene dos mitades:
 - **La web** (`#/pcb…`). Muestra los tutoriales, las calculadoras y el proyecto de referencia. Funciona sin servidor y sin Internet.
 - **El API** (`apps/api`). Corre KiCad 10 de verdad: revisa proyectos (ERC/DRC) y hace la búsqueda guiada de piezas.
 
-KiCad nunca se enlaza con el código MIT. Es un proceso aparte (`kicad-cli` y `pcbnew`) dentro de la imagen `embedded-ia/kicad-worker`.
+KiCad nunca se enlaza con el código MIT. Es un proceso aparte (`kicad-cli` y `pcbnew`) dentro de la imagen `firmlab/kicad-worker`.
 
 ```
 make web        # guía (5180) + API (127.0.0.1:8000); Vite reenvía /api al API
@@ -20,7 +20,7 @@ make tutorial-videos [TUTORIAL=id]   # videos de los tutoriales (ver «Videos de
 | Ruta | Qué hace | ¿Necesita el API? |
 |---|---|---|
 | `#/pcb` | Las herramientas y la **biblioteca de tutoriales**: los 16 tutoriales guiados del handbook (12 mini‑tutoriales, 3 laboratorios y el desafío integrador) en tarjetas agrupadas por tema (Fundamentos, Bibliotecas y footprints, Potencia, Integridad de señal y RF, Verificación y fabricación, Proyectos), con búsqueda, filtros de tema, nivel y avance, tiempo estimado, qué hacer antes y el avance del alumno | No |
-| `#/pcb/tutorials/:sección?step=n` | El tutorial como **stepper**: primero el objetivo y los prerrequisitos (con el video, si lo hay, y los enlaces al capítulo, al proyecto de referencia y a las calculadoras), luego un paso por pantalla, la explicación y «Check your design». Barra de progreso, anterior/siguiente, «Marcar como hecho» y «Más detalle» para los pasos largos. Lo marcado se guarda en el navegador (`embedded-ia-pcb-ticks`, las mismas claves de antes) | No |
+| `#/pcb/tutorials/:sección?step=n` | El tutorial como **stepper**: primero el objetivo y los prerrequisitos (con el video, si lo hay, y los enlaces al capítulo, al proyecto de referencia y a las calculadoras), luego un paso por pantalla, la explicación y «Check your design». Barra de progreso, anterior/siguiente, «Marcar como hecho» y «Más detalle» para los pasos largos. Lo marcado se guarda en el navegador (`firmlab-pcb-ticks`, las mismas claves de antes) | No |
 | `#/pcb/calculators` | Ancho de pista, ventana de pull‑up de I²C, reflexión, polarización de RS‑485, asentamiento del ADC con su filtro, cargador MCP73831 y pérdida del LDO. Son las fórmulas del handbook, portadas desde su Python y probadas con los mismos casos (`domain/pcb/calc.test.ts`) | No |
 | `#/pcb/reference` | El proyecto de referencia: esquemático, cobre de cada cara, la placa en 3D (GLB en Stage3d), el ZIP del proyecto y los informes ERC/DRC que escribió KiCad | No |
 | `#/pcb/check` | Sube un proyecto en ZIP y recibe el ERC y el DRC (con paridad del esquemático), cada violación explicada y enlazada a su sección del handbook | Sí |
@@ -57,7 +57,7 @@ packs/courses/pcb-v12/kicad/tutorials/
   states.py            make kicad-ref: escribe los estados de cada paso con generate.py
   <id>/steps/NN-…/     un proyecto KiCad por paso clave (.kicad_sch / .kicad_pcb), commiteado
   <id>/video.json      las escenas: estado, vista, segundos y el texto en inglés y español
-  render.py            make tutorial-videos, en embedded-ia/kicad-worker
+  render.py            make tutorial-videos, en firmlab/kicad-worker
   publish.py           copia a .cache/tutorial-videos/public y escribe manifest.json
 ```
 

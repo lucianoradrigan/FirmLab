@@ -14,7 +14,7 @@
 This is the reference for the kit format, the checks it goes through and how the platform uses
 it. The format is defined once, in `packages/pack-schema/src/kit.ts` (JSON Schema:
 `packages/pack-schema/schema/board-kit.schema.json`); the API repeats the same checks in Python
-(`apps/api/embedded_ia_api/boards/kit.py`), and `packages/pack-schema/fixtures/kit-cases.json`
+(`apps/api/firmlab_api/boards/kit.py`), and `packages/pack-schema/fixtures/kit-cases.json`
 holds the cases both must agree on.
 
 ## 1. Support levels

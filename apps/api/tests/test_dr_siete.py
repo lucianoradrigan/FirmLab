@@ -6,9 +6,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from embedded_ia_api import settings
-from embedded_ia_api.assistant import catalog, chat, corpus, guard, llm, store
-from embedded_ia_api.main import app
+from firmlab_api import settings
+from firmlab_api.assistant import catalog, chat, corpus, guard, llm, store
+from firmlab_api.main import app
 
 from test_assistant import events, fake_embed  # tests/ is on sys.path (rootdir conftest)
 

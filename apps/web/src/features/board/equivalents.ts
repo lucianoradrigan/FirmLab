@@ -1,4 +1,4 @@
-import type { TheoryMap } from "@embedded-ia/pack-schema/theory";
+import type { TheoryMap } from "@firmlab/pack-schema/theory";
 import type { Board } from "@/domain/board";
 import type { TrackId } from "@/domain/lesson";
 

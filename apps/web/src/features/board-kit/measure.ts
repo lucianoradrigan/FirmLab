@@ -1,4 +1,4 @@
-import type { KitFile } from "@embedded-ia/pack-schema/kit";
+import type { KitFile } from "@firmlab/pack-schema/kit";
 
 const RASTER = /\.(png|jpe?g)$/i;
 

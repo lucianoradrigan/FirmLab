@@ -1,4 +1,4 @@
-# Embedded IA: atajos sobre docker compose. Requiere Docker con el plugin compose.
+# FirmLab: atajos sobre docker compose. Requiere Docker con el plugin compose.
 export UID := $(shell id -u)
 export GID := $(shell id -g)
 # El runner lanza contenedores con el Docker del host: necesita la ruta real del repo y el grupo
@@ -30,7 +30,7 @@ help:
 	@echo "make doctor      qué tiene este equipo, qué va a funcionar y qué falta (y el LLM_BACKEND)"
 	@echo "make bootstrap   descarga todo lo necesario una vez (imágenes, dependencias, toolchain ESP32)"
 	@echo "make web         guía en modo desarrollo: http://localhost:5180"
-	@echo "make check       typecheck + lint + tests de la web y de los paquetes"
+	@echo "make check       nombre FirmLab + typecheck + lint + tests de la web y de los paquetes"
 	@echo "make build       build estático de la web en apps/web/dist"
 	@echo "make theory      regenera la teoría (packs/courses/*/theory) desde los handbooks LaTeX"
 	@echo "make theory-pdf  PDF público de los handbooks para la vista Libro (Docker; VARIANT=private: copia del dueño)"
@@ -61,7 +61,7 @@ help:
 	@echo "make spike-qemu LAB=01-hello   ejecuta un lab compilado en QEMU ESP32-S3 (15 s)"
 	@echo "make spike-renode  compila y ejecuta el blinky del STM32G474 en Renode"
 
-# The images come from infra/images.tsv, the same list the launcher reads (embedded-ia install).
+# The images come from infra/images.tsv, the same list the launcher reads (firmlab install).
 images:
 	@grep -v '^#' infra/images.tsv | while IFS='	' read -r tag file context profile; do \
 	  [ -n "$$tag" ] || continue; echo "docker build -t $$tag ($$profile)"; \
@@ -93,7 +93,7 @@ doctor:
 release:
 	sh tools/release.sh
 
-# Etapa 12.3: tests del lanzador (embedded-ia), en Go dentro de Docker.
+# Etapa 12.3: tests del lanzador (firmlab), en Go dentro de Docker.
 launcher-test:
 	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -e GOCACHE=/tmp/gocache -v $(CURDIR):/repo -w /repo/tools/launcher golang:1.27.4-alpine sh -c 'test -z "$$(gofmt -l .)" && go vet ./... && go test ./...'
 
@@ -111,7 +111,7 @@ assistant-models:
 
 assistant-index:
 	$(AI) --profile ollama up -d ollama
-	$(AI) run --rm --no-deps -T api python3 -m embedded_ia_api.assistant.index
+	$(AI) run --rm --no-deps -T api python3 -m firmlab_api.assistant.index
 
 assistant-eval:
 	$(AI) --profile ollama up -d ollama
@@ -121,11 +121,11 @@ assistant-eval:
 # model, or an older copy of the package: docs/asistente.md).
 assistant-eval-extended:
 	$(AI) --profile ollama up -d ollama
-	$(AI) --profile ollama --profile assistant-eval run --rm -T $(EVAL_ENV) assistant-eval python3 /repo/apps/api/embedded_ia_api/assistant/evaluate_extended.py $(EVAL_ARGS)
+	$(AI) --profile ollama --profile assistant-eval run --rm -T $(EVAL_ENV) assistant-eval python3 /repo/apps/api/firmlab_api/assistant/evaluate_extended.py $(EVAL_ARGS)
 
 assistant-synth:
 	$(AI) --profile ollama up -d ollama
-	$(AI) --profile ollama --profile assistant-eval run --rm -T $(EVAL_ENV) assistant-eval python3 /repo/apps/api/embedded_ia_api/assistant/synth_questions.py $(SYNTH_ARGS)
+	$(AI) --profile ollama --profile assistant-eval run --rm -T $(EVAL_ENV) assistant-eval python3 /repo/apps/api/firmlab_api/assistant/synth_questions.py $(SYNTH_ARGS)
 
 runner-test:
 	$(COMPOSE) run --rm --no-deps -T -e RUNNER_DOCKER_TESTS=$(RUNNER_DOCKER_TESTS) runner python3 -m pytest
@@ -158,6 +158,7 @@ kicad-ref:
 	$(COMPOSE) run --rm --no-deps -T -w /repo/packs/courses/pcb-v12/kicad api sh build.sh
 
 check:
+	@sh tools/check-brand.sh
 	$(WEB) pnpm -r run check
 
 build:
@@ -184,7 +185,7 @@ spike-renode:
 theory:
 	$(WEB) node packages/content-tools/src/cli.ts prepare
 	docker run --rm -u $(UID):$(GID) --network none -e HOME=/tmp -v $(CURDIR):$(CURDIR) -w $(CURDIR) \
-	  embedded-ia/texlive:dev packages/content-tools/tikz-to-svg.sh
+	  firmlab/texlive:dev packages/content-tools/tikz-to-svg.sh
 	for c in $(COURSES); do \
 	  docker run --rm -u $(UID):$(GID) --network none -v $(CURDIR)/packs/courses/$$c/source:/data:ro \
 	    -v $(CURDIR)/.cache/theory/$$c:/work -w /data $(PANDOC) /work/flat.tex -f latex -t json -o /work/pandoc.json || exit 1; \
@@ -196,7 +197,7 @@ theory:
 # owner's copy with them, never served.
 theory-pdf:
 	docker run --rm -u $(UID):$(GID) --network none -e HOME=/tmp -e VARIANT=$(or $(VARIANT),public) \
-	  -v $(CURDIR):$(CURDIR) -w $(CURDIR) embedded-ia/texlive:dev packages/content-tools/theory-pdf.sh $(BOOK)
+	  -v $(CURDIR):$(CURDIR) -w $(CURDIR) firmlab/texlive:dev packages/content-tools/theory-pdf.sh $(BOOK)
 	$(WEB) node apps/web/tools/theory/check-public-pdf.mjs
 
 handbook-pdf: theory-pdf
@@ -205,7 +206,7 @@ handbook-pdf: theory-pdf
 # packs/courses/pcb-v12/kicad/tutorials/<id>/steps, ffmpeg los une. Salida: .cache/tutorial-videos/public.
 TUTORIAL_VIDEOS := first-schematic drc-walkthrough gerber-release
 KICAD_TUT := docker run --rm -u $(UID):$(GID) --network none -e HOME=/tmp -v $(CURDIR):/repo \
-  -w /repo/packs/courses/pcb-v12/kicad/tutorials --entrypoint python3 embedded-ia/kicad-worker:dev
+  -w /repo/packs/courses/pcb-v12/kicad/tutorials --entrypoint python3 firmlab/kicad-worker:dev
 tutorial-videos:
 	@for t in $(or $(TUTORIAL),$(TUTORIAL_VIDEOS)); do \
 	  test -f packs/courses/pcb-v12/kicad/tutorials/$$t/video.json || { echo "no tutorial video $$t"; exit 1; }; \

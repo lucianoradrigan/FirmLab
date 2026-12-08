@@ -1,7 +1,7 @@
 // Boards added through the API (#/boards/new): fetched at start-up and after every change, kept
 // in this browser for offline visits, and turned into the same Board the packs produce. A board
 // whose kit no longer reads, or whose MCU pack is gone, is left out.
-import { kitToBoard, type KitLevel, readKit } from "@embedded-ia/pack-schema/kit";
+import { kitToBoard, type KitLevel, readKit } from "@firmlab/pack-schema/kit";
 import * as z from "zod/mini";
 import { env } from "@/config/env";
 import type { Board } from "@/domain/board";
@@ -33,7 +33,7 @@ export function toBoard(stored: StoredBoard): Board | null {
   return kitToBoard(read.kit, read.pins, mcu, stored.level satisfies KitLevel, (path) => kitFileUrl(stored.id, path));
 }
 
-const cache = createPersistentStore<unknown>("embedded-ia-user-boards", { boards: [], canEdit: false });
+const cache = createPersistentStore<unknown>("firmlab-user-boards", { boards: [], canEdit: false });
 
 interface State {
   readonly boards: ReadonlyMap<string, Board>;

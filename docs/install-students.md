@@ -1,9 +1,9 @@
-# Installing Embedded IA on your computer
+# Installing FirmLab on your computer
 
 *Español: [instalar-alumnos.md](instalar-alumnos.md).*
 
-Embedded IA runs on Windows, macOS and Linux. Pick a profile for what you have and what you
-need. If you are not sure, the installer recommends one (`embedded-ia doctor`).
+FirmLab runs on Windows, macOS and Linux. Pick a profile for what you have and what you
+need. If you are not sure, the installer recommends one (`firmlab doctor`).
 
 | Profile | What it brings | What it needs | Space |
 |---|---|---|---|
@@ -17,12 +17,12 @@ With Lite or Standard you can also use the **course server** for what your compu
 
 ## Install
 
-1. Download the release archive. Your teacher tells you where: `embedded-ia-<version>-lite.tar.gz`
-   for Lite, or `embedded-ia-<version>.tar.gz` for Standard and Full. Unpack it into a folder of
-   your own, for example `Documents/embedded-ia`.
+1. Download the release archive. Your teacher tells you where: `firmlab-<version>-lite.tar.gz`
+   for Lite, or `firmlab-<version>.tar.gz` for Standard and Full. Unpack it into a folder of
+   your own, for example `Documents/firmlab`.
 2. Double-click:
    - **Windows:** `start.bat`.
-   - **macOS:** `Embedded IA.command`. The first time, right-click → Open, because it does not
+   - **macOS:** `FirmLab.command`. The first time, right-click → Open, because it does not
      come from the App Store.
    - **Linux:** `sh install.sh` in a terminal inside the folder.
 3. The first time, it checks your computer, installs the recommended profile and opens the guide
@@ -34,15 +34,15 @@ on Windows and macOS; on Windows with WSL2). The first install downloads several
 while: let it finish with the computer plugged in.
 
 **Without Internet:** your teacher can give you a `bundle` file on a USB stick. Install it with
-`embedded-ia install --from embedded-ia-bundle.tar`.
+`firmlab install --from firmlab-bundle.tar`.
 
 ## Every day
 
 - **Open:** the same double-click. The guide is at `http://127.0.0.1:5180` (or another port if
   that one was taken); it stays the same on your computer.
 - **Close:** close the launcher window or press Ctrl+C. With Standard or Full you can also run
-  `embedded-ia stop`.
-- **What is running?** `embedded-ia status`.
+  `firmlab stop`.
+- **What is running?** `firmlab status`.
 
 ## Your progress
 
@@ -56,12 +56,12 @@ browser**, not in the folder. So:
 
 ## Update
 
-Unpack the new release **over the same folder** and run `embedded-ia update`. Your progress (the
+Unpack the new release **over the same folder** and run `firmlab update`. Your progress (the
 address does not change), the boards you added and PhD Radrigan's models are kept.
 
 ## Uninstall
 
-`embedded-ia uninstall` removes what it installed: containers, images and state. It asks before
+`firmlab uninstall` removes what it installed: containers, images and state. It asks before
 deleting your boards or the downloaded models. Then you can delete the folder.
 
 ## If something fails
@@ -70,4 +70,4 @@ deleting your boards or the downloaded models. Then you can delete the folder.
   it. Install Standard or Full, or enter the course server's address in Settings.
 - **PhD Radrigan is very slow:** without a GPU, a 16 GB computer takes about a minute per answer.
   Use the course server.
-- **`embedded-ia doctor`** tells you what your computer has and what is missing.
+- **`firmlab doctor`** tells you what your computer has and what is missing.

@@ -9,7 +9,7 @@ import { userBoards } from "./user-boards";
 // link opens on the same board. Every screen reads it from here (useActiveBoard), never a pack or an
 // ESP32 constant of its own: the ESLint rule in eslint.config.ts keeps it that way. An unknown or
 // stale id (a pack that was removed) falls back to the default board.
-const raw = createPersistentStore<unknown>("embedded-ia-board", defaultBoard.id);
+const raw = createPersistentStore<unknown>("firmlab-board", defaultBoard.id);
 
 // A link that names a board opens on it, before the first loader runs. A board added through the
 // API is not listed yet: its id is kept and resolves once the list arrives.

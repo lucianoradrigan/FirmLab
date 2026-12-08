@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# make theory-pdf: the handbooks as PDF, compiled with latexmk in the embedded-ia/texlive image
+# make theory-pdf: the handbooks as PDF, compiled with latexmk in the firmlab/texlive image
 # (no network), from a copy of the source (.cache/theory-pdf/build/<variant>/<course>).
 #
 #   VARIANT=public  (default) the PDF the web serves (Book view). Every figure listed in

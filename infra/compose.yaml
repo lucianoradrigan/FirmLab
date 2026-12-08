@@ -1,8 +1,8 @@
-# Embedded IA: un solo compose, servicios por perfil. Uso habitual vía `make` (ver Makefile).
+# FirmLab: un solo compose, servicios por perfil. Uso habitual vía `make` (ver Makefile).
 #   docker compose -f infra/compose.yaml --profile web up          -> http://localhost:5180
 #   docker compose -f infra/compose.yaml run --rm build-worker pio run -d labs/02-led
 # El repo se monta en /repo; todo lo descargado vive en .cache/ (gitignored) para trabajar sin red.
-name: embedded-ia
+name: firmlab
 
 x-user: &user "${UID:-1000}:${GID:-1000}"
 # Registros de Docker con tope (un servidor corre meses): 5 archivos de 10 MB por servicio.
@@ -14,7 +14,7 @@ services:
   web:
     profiles: [web]
     build: { context: docker, dockerfile: web.Dockerfile }
-    image: embedded-ia/web:dev
+    image: firmlab/web:dev
     user: *user
     environment:
       HOME: /tmp
@@ -36,7 +36,7 @@ services:
   build-worker:
     profiles: [build-worker]
     build: { context: docker, dockerfile: build-worker.Dockerfile }
-    image: embedded-ia/build-worker:dev
+    image: firmlab/build-worker:dev
     user: *user
     volumes: ["..:/repo"]
     working_dir: /repo/upstream/esp-labs
@@ -48,11 +48,11 @@ services:
     restart: ${RESTART:-no}
     logging: *logging
     build: { context: ../apps/api, dockerfile: ../../infra/docker/kicad-worker.Dockerfile }
-    image: embedded-ia/kicad-worker:dev
+    image: firmlab/kicad-worker:dev
     user: *user
     environment:
       HOME: /tmp
-      EMBEDDED_IA_REPO: /repo
+      FIRMLAB_REPO: /repo
       OLLAMA_URL: http://ollama:11434
       ASSISTANT_MODEL: ${ASSISTANT_MODEL:-qwen3.5:9b}
       ASSISTANT_EMBED_MODEL: ${ASSISTANT_EMBED_MODEL:-qwen3-embedding:0.6b}
@@ -65,7 +65,7 @@ services:
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     # llm: la red interna donde está Ollama (sin salida a Internet).
     networks: [default, llm]
-    command: ["uvicorn", "embedded_ia_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: ["uvicorn", "firmlab_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
   # Asistente (Etapa 7): Ollama con sus modelos en .cache/ollama. Apagado salvo `make web-ai` o
   # `make assistant`. Vive solo en la red interna `llm`: el modelo no puede salir a Internet.
@@ -103,11 +103,11 @@ services:
   # red interna, así se comprueba que el asistente responde sin Internet.
   assistant-eval:
     profiles: [assistant-eval]
-    image: embedded-ia/kicad-worker:dev
+    image: firmlab/kicad-worker:dev
     user: *user
     environment:
       HOME: /tmp
-      EMBEDDED_IA_REPO: /repo
+      FIRMLAB_REPO: /repo
       PYTHONPATH: /repo/apps/api
       OLLAMA_URL: http://ollama:11434
       ASSISTANT_MODEL: ${ASSISTANT_MODEL:-qwen3.5:9b}
@@ -120,7 +120,7 @@ services:
     volumes: ["..:/repo"]
     networks: [llm]
     depends_on: [ollama]
-    command: ["python3", "-m", "embedded_ia_api.assistant.evaluate"]
+    command: ["python3", "-m", "firmlab_api.assistant.evaluate"]
 
   # Runner: compila el código del alumno y lo emula (QEMU/Renode), cada trabajo en un contenedor
   # hermano desechable, sin red y con cuotas. Es el único servicio con el socket de Docker: por eso
@@ -132,12 +132,12 @@ services:
     restart: ${RESTART:-no}
     logging: *logging
     build: { context: ../apps/runner, dockerfile: ../../infra/docker/runner.Dockerfile }
-    image: embedded-ia/runner:dev
+    image: firmlab/runner:dev
     user: *user
     group_add: ["${DOCKER_GID:-0}"]
     environment:
       HOME: /tmp
-      EMBEDDED_IA_REPO: ${REPO_HOST:-/repo}
+      FIRMLAB_REPO: ${REPO_HOST:-/repo}
       RUNNER_UID: ${UID:-1000}
       RUNNER_GID: ${GID:-1000}
       RUNNER_BUILD_SLOTS: ${RUNNER_BUILD_SLOTS:-2}
@@ -150,7 +150,7 @@ services:
       - ..:${REPO_HOST:-/repo}
       - /var/run/docker.sock:/var/run/docker.sock
     ports: ["127.0.0.1:${RUNNER_PORT:-8001}:8001"]
-    command: ["uvicorn", "embedded_ia_runner.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    command: ["uvicorn", "firmlab_runner.main:app", "--host", "0.0.0.0", "--port", "8001"]
 
   # ---------------------------------------------------------------- despliegue (Etapa 8)
   # make deploy-up: Caddy sirve apps/web/dist y reparte /api entre api y runner, con TLS y, si se
@@ -209,7 +209,7 @@ services:
       OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-}
       OAUTH2_PROXY_COOKIE_SECURE: "true"
       OAUTH2_PROXY_COOKIE_EXPIRE: ${AUTH_SESSION:-168h}
-      OAUTH2_PROXY_COOKIE_NAME: _embedded_ia
+      OAUTH2_PROXY_COOKIE_NAME: _firmlab
       OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
       OAUTH2_PROXY_REVERSE_PROXY: "true"
       OAUTH2_PROXY_UPSTREAMS: static://202
@@ -234,7 +234,7 @@ services:
   emulator-qemu:
     profiles: [emulator]
     build: { context: docker/emulator-qemu }
-    image: embedded-ia/emulator-qemu:dev
+    image: firmlab/emulator-qemu:dev
     user: *user
     network_mode: none
     volumes: ["..:/repo"]
@@ -243,7 +243,7 @@ services:
   emulator-renode:
     profiles: [emulator]
     build: { context: docker/emulator-renode }
-    image: embedded-ia/emulator-renode:dev
+    image: firmlab/emulator-renode:dev
     user: *user
     network_mode: none
     volumes: ["../packs/emulators/renode-stm32g474:/work"]

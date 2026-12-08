@@ -1,23 +1,28 @@
 import * as z from "zod/mini";
+import { renamedKey } from "@/lib/legacy-keys";
 
 // The reader's progress as a file (Etapa 12.5): to move to another laptop, to keep it before
 // clearing the browser, or to hand it in. Everything the guide remembers lives in this browser's
-// localStorage under the "esp-" and "embedded-ia" keys; the file carries those, nothing else.
+// localStorage under the "esp-" and "firmlab" keys; the file carries those, nothing else.
 //
-// Left out on purpose: where the services run ("embedded-ia-server": a file passed around must not
+// Left out on purpose: where the services run ("firmlab-server": a file passed around must not
 // be able to send a student's code to another server) and the boards list the API sent (it is the
 // server's data, fetched again). Importing writes only allowed keys, each a JSON value, and every
 // store already parses what it reads, so a hand-edited file falls back to defaults, never breaks.
+//
+// Files exported before the rename (Etapa 13.1: format "embedded-ia-progress", old key names) load
+// too: their keys are written under the new names.
 
-const FORMAT = "embedded-ia-progress";
+const FORMAT = "firmlab-progress";
+const LEGACY_FORMAT = "embedded-ia-progress";
 const MAX_BYTES = 2 * 1024 * 1024;
-const NOT_PROGRESS = new Set(["embedded-ia-server", "embedded-ia-user-boards"]);
+const NOT_PROGRESS = new Set(["firmlab-server", "firmlab-user-boards"]);
 
 export const isProgressKey = (key: string): boolean =>
-  (key.startsWith("esp-") || key.startsWith("embedded-ia")) && !NOT_PROGRESS.has(key);
+  (key.startsWith("esp-") || key.startsWith("firmlab")) && !NOT_PROGRESS.has(key);
 
 const ProgressFile = z.object({
-  format: z.literal(FORMAT),
+  format: z.union([z.literal(FORMAT), z.literal(LEGACY_FORMAT)]),
   version: z.literal(1),
   exported: z.string(),
   data: z.record(z.string(), z.string()),
@@ -53,7 +58,8 @@ export function importProgress(storage: Storage, text: string): ImportResult {
   const file = ProgressFile.safeParse(raw);
   if (!file.success) return { ok: false, reason: "not-progress" };
   let keys = 0;
-  for (const [key, value] of Object.entries(file.data.data)) {
+  for (const [stored, value] of Object.entries(file.data.data)) {
+    const key = renamedKey(stored) ?? stored;
     if (!isProgressKey(key)) continue;
     try {
       JSON.parse(value);
@@ -66,6 +72,6 @@ export function importProgress(storage: Storage, text: string): ImportResult {
   return { ok: true, keys };
 }
 
-/** The file name for a download: embedded-ia-progress-2026-12-07.json. */
+/** The file name for a download: firmlab-progress-2026-12-07.json. */
 export const progressFileName = (now: Date = new Date()): string =>
-  `embedded-ia-progress-${now.toISOString().slice(0, 10)}.json`;
+  `firmlab-progress-${now.toISOString().slice(0, 10)}.json`;

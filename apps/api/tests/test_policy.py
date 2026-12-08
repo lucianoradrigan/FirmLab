@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from embedded_ia_api.assistant import guard, policy
-from embedded_ia_api.main import app  # noqa: F401 (settings from the environment, as in the app)
+from firmlab_api.assistant import guard, policy
+from firmlab_api.main import app  # noqa: F401 (settings from the environment, as in the app)
 
 from test_dr_siete import ask, chunks, index  # noqa: F401 (pytest fixtures)
 

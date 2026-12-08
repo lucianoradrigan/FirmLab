@@ -3,7 +3,7 @@ import {
   type BehavioralAdapter,
   type BehavioralFirmware,
   createBehavioralAdapter,
-} from "@embedded-ia/sim-core/behavioral";
+} from "@firmlab/sim-core/behavioral";
 import { useFrameLoop } from "@/lib/animation";
 
 /**

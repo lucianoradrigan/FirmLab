@@ -1,4 +1,4 @@
-import type { PinState } from "@embedded-ia/sim-core";
+import type { PinState } from "@firmlab/sim-core";
 
 // How the emulated board looks from outside: the pins its firmware drives and the buttons the
 // student can press. Pin names are the board packs' (packs/boards/<id>/board.json): GPIO numbers

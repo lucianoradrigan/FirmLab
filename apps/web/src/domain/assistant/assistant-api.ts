@@ -5,7 +5,7 @@ import { fetchJson } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
 import { createSseParser } from "./sse";
 
-// PhD Radrigan, the course assistant (apps/api/embedded_ia_api/assistant): a local LLM behind Ollama, started
+// PhD Radrigan, the course assistant (apps/api/firmlab_api/assistant): a local LLM behind Ollama, started
 // by `make web-ai`. Off by default: the guide shows the assistant only when its health says so.
 
 const log = createLogger("assistant");

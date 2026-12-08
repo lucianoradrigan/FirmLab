@@ -1,4 +1,4 @@
-import type { CourseIndex } from "@embedded-ia/pack-schema/theory";
+import type { CourseIndex } from "@firmlab/pack-schema/theory";
 import { TRACKS } from "@/content/tracks";
 import type { Board } from "@/domain/board";
 import type { ActiveLesson, LessonEntry } from "@/domain/lesson";

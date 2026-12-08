@@ -126,7 +126,7 @@
     "error": {
       "too-big": "That file is too big to be a progress file.",
       "not-json": "That file is not a progress file (it is not JSON).",
-      "not-progress": "That file is not an Embedded IA progress file."
+      "not-progress": "That file is not an FirmLab progress file."
     }
   }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compila a SVG los dibujos TikZ que extrae `content-tools prepare` (.cache/theory/<curso>/tikz/*.tex)
 # y los deja en packs/courses/<curso>/theory/figures/. `make theory` lo corre en la imagen
-# embedded-ia/texlive (pdflatex con tikz, tcolorbox y standalone, y pdftocairo): el host no necesita TeX. Solo compila los que faltan: el nombre
+# firmlab/texlive (pdflatex con tikz, tcolorbox y standalone, y pdftocairo): el host no necesita TeX. Solo compila los que faltan: el nombre
 # es el hash del dibujo, así que un SVG existente corresponde exactamente a su fuente.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)

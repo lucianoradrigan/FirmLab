@@ -62,7 +62,8 @@ export function AppLayout() {
             <span>
               <span className={styles.eyebrow}>{t("brand.subtitle")}</span>
               <span className={styles.name}>
-                {BRAND.wordmark[0]} <span className={styles.part}>{BRAND.wordmark[1]}</span>
+                {BRAND.wordmark[0]}
+                <span className={styles.part}>{BRAND.wordmark[1]}</span>
               </span>
             </span>
           </Link>

@@ -1,4 +1,4 @@
-import { validateKit } from "@embedded-ia/pack-schema/kit";
+import { validateKit } from "@firmlab/pack-schema/kit";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from embedded_ia_api import kicad_check, settings
-from embedded_ia_api.main import app
+from firmlab_api import kicad_check, settings
+from firmlab_api.main import app
 
 KICAD = settings.REPO / "packs" / "courses" / "pcb-v12" / "kicad"
 client = TestClient(app)

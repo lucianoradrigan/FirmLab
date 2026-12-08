@@ -19,7 +19,7 @@ export interface CalibratedAnchor {
 }
 
 export interface CalibrationFile {
-  readonly format: "embedded-ia-anchors";
+  readonly format: "firmlab-anchors";
   readonly version: 1;
   readonly boardId: string;
   /** The model the points were picked on: a file URL, or "procedural:<name>" for a drawn one. */
@@ -84,13 +84,14 @@ export function parseCalibration(text: string): CalibrationFile | null {
   }
   if (typeof raw !== "object" || raw === null) return null;
   const f = raw as Record<string, unknown>;
-  if (f["format"] !== "embedded-ia-anchors" || f["version"] !== 1) return null;
+  // "embedded-ia-anchors": files exported before the rename (Etapa 13.1).
+  if ((f["format"] !== "firmlab-anchors" && f["format"] !== "embedded-ia-anchors") || f["version"] !== 1) return null;
   if (typeof f["boardId"] !== "string" || typeof f["model"] !== "string") return null;
   if (!(f["modelSha256"] === null || typeof f["modelSha256"] === "string")) return null;
   const anchors = f["anchors"];
   if (!Array.isArray(anchors) || !anchors.every(isAnchor)) return null;
   return {
-    format: "embedded-ia-anchors",
+    format: "firmlab-anchors",
     version: 1,
     boardId: f["boardId"],
     model: f["model"],

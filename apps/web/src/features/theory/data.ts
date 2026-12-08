@@ -1,4 +1,4 @@
-import type { CourseIndex, Unit, UnitEntry } from "@embedded-ia/pack-schema/theory";
+import type { CourseIndex, Unit, UnitEntry } from "@firmlab/pack-schema/theory";
 import { queryOptions } from "@tanstack/react-query";
 
 // The course handbooks' theory, converted from LaTeX by packages/content-tools and committed in

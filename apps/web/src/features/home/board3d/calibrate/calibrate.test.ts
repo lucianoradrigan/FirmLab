@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type CalibrationFile, checkCalibration, lift, parseCalibration, sha256, toMm, toUnits } from "./calibrate";
 
 const file = (extra: Partial<CalibrationFile> = {}): CalibrationFile => ({
-  format: "embedded-ia-anchors",
+  format: "firmlab-anchors",
   version: 1,
   boardId: "raspberry-pi-5",
   model: "/packs/boards/raspberry-pi-5/models/board.glb",

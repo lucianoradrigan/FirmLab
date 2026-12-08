@@ -4,7 +4,7 @@ import { serviceUrl } from "@/platform/services";
 import { fetchJson } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
 
-// The Embedded IA API (apps/api, `make api`): ERC/DRC with KiCad 10 and the guided part search.
+// The FirmLab API (apps/api, `make api`): ERC/DRC with KiCad 10 and the guided part search.
 // It is optional: the PCB pages say what needs it, and everything else works without it.
 
 const log = createLogger("api");

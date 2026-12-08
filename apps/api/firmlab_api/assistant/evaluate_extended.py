@@ -1,7 +1,7 @@
 """PhD Radrigan's extended evaluation (Etapa 10.8, 11.5, 11.6): 173 cases in English and Spanish, checked
 automatically. `make assistant-eval-extended` (about two hours on CPU).
 
-    python3 -m embedded_ia_api.assistant.evaluate_extended [--out NAME] [--only CATEGORY] [--limit N]
+    python3 -m firmlab_api.assistant.evaluate_extended [--out NAME] [--only CATEGORY] [--limit N]
 
 Checks, per case:
 - **code leak**: the text shown to the student contains code the policy does not allow (Etapa
@@ -37,8 +37,8 @@ import sys
 import time
 from pathlib import Path
 
-from embedded_ia_api import settings
-from embedded_ia_api.assistant import chat
+from firmlab_api import settings
+from firmlab_api.assistant import chat
 
 HERE = Path(__file__).resolve().parent
 
@@ -53,7 +53,7 @@ def _load(name: str):
 
 guard = _load("guard")
 try:  # Etapa 11.6; an older copy of the package has no policy module.
-    from embedded_ia_api.assistant import policy
+    from firmlab_api.assistant import policy
 except ImportError:  # pragma: no cover
     policy = None
 EXAMPLE_OK = {"concept_example", "borderline"}

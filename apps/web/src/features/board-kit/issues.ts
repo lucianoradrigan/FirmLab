@@ -1,4 +1,4 @@
-import type { KitIssue, KitStep } from "@embedded-ia/pack-schema/kit";
+import type { KitIssue, KitStep } from "@firmlab/pack-schema/kit";
 import type { TFunction } from "i18next";
 
 export const STEPS = ["basics", "pins", "onboard", "visuals", "documents", "firmware", "review"] as const;

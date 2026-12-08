@@ -1,5 +1,5 @@
 {
-  "name": "@embedded-ia/content-tools",
+  "name": "@firmlab/content-tools",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "check": "vitest run"
   },
   "dependencies": {
-    "@embedded-ia/pack-schema": "workspace:*"
+    "@firmlab/pack-schema": "workspace:*"
   },
   "devDependencies": {
     "vitest": "5.0.5"

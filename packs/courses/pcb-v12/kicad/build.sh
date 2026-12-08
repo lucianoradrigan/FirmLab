@@ -1,6 +1,6 @@
 #!/bin/sh
 # Regenerates the reference projects and what the web guide shows of them (make kicad-ref).
-# Runs in embedded-ia/kicad-worker (KiCad 10). Everything under */views/ is generated.
+# Runs in firmlab/kicad-worker (KiCad 10). Everything under */views/ is generated.
 set -eu
 python3 generate.py
 python3 tutorials/states.py

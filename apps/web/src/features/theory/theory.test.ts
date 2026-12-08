@@ -1,5 +1,5 @@
-import type { Block, Inline, Unit } from "@embedded-ia/pack-schema/theory";
-import { TheoryMapSchema } from "@embedded-ia/pack-schema/theory";
+import type { Block, Inline, Unit } from "@firmlab/pack-schema/theory";
+import { TheoryMapSchema } from "@firmlab/pack-schema/theory";
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 import { KIT_ITEMS } from "@/content/kit";

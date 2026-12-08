@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // Which handbook units the student has opened (Web view) or scrolled through (Book view), kept in
 // this browser like the lab ticks. Only ids, nothing else.
 
-const KEY = "embedded-ia.theory.read";
+const KEY = "firmlab.theory.read";
 const listeners = new Set<() => void>();
 let cache: ReadonlySet<string> | null = null;
 

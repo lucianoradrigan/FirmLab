@@ -1,4 +1,4 @@
-import type { TheoryMap } from "@embedded-ia/pack-schema/theory";
+import type { TheoryMap } from "@firmlab/pack-schema/theory";
 
 // packs/courses/map.json: which labs, boards and kit parts put each unit of theory into practice.
 // Small and read on lesson and board pages, so it is bundled; theory-map.test.ts checks every id.

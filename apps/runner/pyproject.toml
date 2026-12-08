@@ -1,7 +1,7 @@
 [project]
-name = "embedded-ia-runner"
+name = "firmlab-runner"
 version = "0.1.0"
-description = "Embedded IA runner: builds student firmware and runs it in QEMU/Renode, each job in its own throwaway container"
+description = "FirmLab runner: builds student firmware and runs it in QEMU/Renode, each job in its own throwaway container"
 license = "MIT"
 requires-python = ">=3.13"
 

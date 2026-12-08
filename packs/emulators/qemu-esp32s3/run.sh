@@ -1,6 +1,6 @@
 #!/bin/sh
 # Ejecuta un firmware de PlatformIO (firmware.factory.bin) en QEMU ESP32-S3 (spike Etapa 1).
-# Uso (dentro de embedded-ia/emulator-qemu):  run.sh <dir de build> [segundos] [opciones extra de QEMU]
+# Uso (dentro de firmlab/emulator-qemu):  run.sh <dir de build> [segundos] [opciones extra de QEMU]
 set -eu
 build="$1"; secs="${2:-15}"; shift 2 || shift $#
 out="${TMPDIR:-/tmp}/qemu-flash.bin"

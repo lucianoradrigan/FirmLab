@@ -1,9 +1,9 @@
 {
-  "name": "@embedded-ia/pack-schema",
+  "name": "@firmlab/pack-schema",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Esquemas (zod + JSON Schema) de los packs de Embedded IA: placas, microcontroladores, piezas y teoría de los cursos.",
+  "description": "Esquemas (zod + JSON Schema) de los packs de FirmLab: placas, microcontroladores, piezas y teoría de los cursos.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

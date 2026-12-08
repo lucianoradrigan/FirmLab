@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from embedded_ia_runner import emulate, labs
+from firmlab_runner import emulate, labs
 
 
 def test_engines_come_from_the_board_packs():

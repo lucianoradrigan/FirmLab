@@ -1,5 +1,5 @@
-import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@embedded-ia/sim-core";
-import { workerSocket } from "@embedded-ia/sim-core/avr";
+import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@firmlab/sim-core";
+import { workerSocket } from "@firmlab/sim-core/avr";
 import { useEffect, useRef, useState } from "react";
 import {
   type BuildResult,

@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     // The page's <title>, description and icon come from the brand (src/config/brand.ts).
     {
-      name: "embedded-ia-brand",
+      name: "firmlab-brand",
       transformIndexHtml: (html: string) =>
         html.replaceAll("%BRAND_NAME%", BRAND.name).replaceAll("%BRAND_DESCRIPTION%", BRAND.description),
     },

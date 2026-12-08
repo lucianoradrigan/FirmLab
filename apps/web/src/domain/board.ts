@@ -1,7 +1,7 @@
 // A board, as its pack describes it (packs/boards/<id>/board.json): pure rules over that data,
 // no React. The packs are loaded and validated by src/platform/board-registry.ts.
-import type { BoardPack } from "@embedded-ia/pack-schema/board";
-import type { PROCEDURAL_MODELS } from "@embedded-ia/pack-schema/constants";
+import type { BoardPack } from "@firmlab/pack-schema/board";
+import type { PROCEDURAL_MODELS } from "@firmlab/pack-schema/constants";
 import type { PinSide, PinUse } from "./lesson";
 
 export type Board = BoardPack;

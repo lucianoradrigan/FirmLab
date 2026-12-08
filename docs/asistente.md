@@ -50,11 +50,11 @@ web (AssistantPanel)  ── POST /api/assistant/chat (SSE) ──▶  api (Fast
                                                              └─ ollama.chat   ─────▶  ollama: /api/chat (stream)
 ```
 
-- `apps/api/embedded_ia_api/assistant/`
+- `apps/api/firmlab_api/assistant/`
   - `corpus.py` — trozos de ≤ 2200 caracteres. Teoría: una sección (encabezado de nivel ≤ 2) de cada unidad, con su ruta de migas y su ancla. Labs: README y fuentes de `upstream/esp-labs/labs/*` y de los labs ST‑2x del handbook, enlazados a su lección (el comando `pio run -d labs/<lab>` de cada lección dice cuál).
   - `store.py` — un SQLite: tabla `chunks`, índice FTS5 (`porter unicode61`) y tabla `vec0` de sqlite-vec (coseno). La búsqueda une BM25 (términos exactos: `HAL_UART_Receive_IT`, `clearance`) y vectores (significado y cruce de idiomas: pregunta en español, handbooks en inglés) por *reciprocal rank fusion*.
   - `chat.py` — arma el prompt (fuentes numeradas, bloque SCREEN, reglas: citar cada afirmación, decir cuando las fuentes no alcanzan, responder en el idioma del alumno), transmite la respuesta y verifica las citas. Eventos SSE: `sources`, `token`, `done {cited, uncited}`, `error {reason}`.
-  - `index.py` — `python3 -m embedded_ia_api.assistant.index [--if-stale]`.
+  - `index.py` — `python3 -m firmlab_api.assistant.index [--if-stale]`.
   - `evaluate.py` + `eval_questions.json` — la verificación de la etapa.
 - Rutas: `GET /api/assistant/health` (¿Ollama responde?, ¿están los modelos?, ¿hay índice?) y `POST /api/assistant/chat`. Una respuesta a la vez (semáforo); hasta 4 esperan, el resto recibe 429.
 - Web: `domain/assistant/` (parser SSE, citas, cliente) y `features/assistant/` (botón, panel, contexto de pantalla). Namespace i18n `assistant` (en/es).
@@ -79,7 +79,7 @@ Docker de este equipo todavía no tiene el runtime de NVIDIA, así que Ollama co
       reservations:
         devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
   ```
-- **Problema conocido:** con el driver de cgroups de systemd, un contenedor puede perder el acceso a la GPU después de `systemctl daemon-reload`. Se recupera reiniciando el contenedor (`docker restart embedded-ia-ollama-1`).
+- **Problema conocido:** con el driver de cgroups de systemd, un contenedor puede perder el acceso a la GPU después de `systemctl daemon-reload`. Se recupera reiniciando el contenedor (`docker restart firmlab-ollama-1`).
 
 ### Modos de backend (`LLM_BACKEND`, Etapa 11.10)
 
@@ -109,7 +109,7 @@ sudo systemctl restart docker      # corta los contenedores en marcha: hazlo sin
 nvidia-ctk --version && docker info | grep -i runtimes
 docker run --rm --gpus all ubuntu nvidia-smi
 make web-ai                        # ahora elige LLM_BACKEND=nvidia solo
-docker exec embedded-ia-ollama-1 ollama ps   # debe decir 100% GPU
+docker exec firmlab-ollama-1 ollama ps   # debe decir 100% GPU
 ```
 
 Tras reiniciar Docker vuelven con `make web` (web, api, runner) o `make web-ai` (más ollama).

@@ -13,7 +13,7 @@
             "email": "alumno@universidad.test",
             "email_verified": true,
             "name": "Alumno de prueba",
-            "aud": ["embedded-ia"]
+            "aud": ["firmlab"]
           }
         }
       ]

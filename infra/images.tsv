@@ -1,13 +1,13 @@
 # The project's Docker images (Etapa 12.3): one list for `make images` and for the launcher
-# (`embedded-ia install`). Columns, tab-separated: tag, Dockerfile, build context, profile.
+# (`firmlab install`). Columns, tab-separated: tag, Dockerfile, build context, profile.
 # Profile: standard = needed to compile, emulate and check KiCad on a laptop (Standard and Full);
 # dev = only for developers and the owner (the dev server, the handbook builds).
 # Paths are relative to the repository. The model server (Ollama) is pulled by compose (Full).
-embedded-ia/build-worker:dev	infra/docker/build-worker.Dockerfile	infra/docker	standard
-embedded-ia/emulator-qemu:dev	infra/docker/emulator-qemu/Dockerfile	infra/docker/emulator-qemu	standard
-embedded-ia/emulator-renode:dev	infra/docker/emulator-renode/Dockerfile	infra/docker/emulator-renode	standard
-embedded-ia/emulator-qemu-edu:dev	infra/docker/emulator-qemu-edu/Dockerfile	packs/emulators/qemu-esp32s3/edu	standard
-embedded-ia/runner:dev	infra/docker/runner.Dockerfile	apps/runner	standard
-embedded-ia/kicad-worker:dev	infra/docker/kicad-worker.Dockerfile	apps/api	standard
-embedded-ia/web:dev	infra/docker/web.Dockerfile	infra/docker	dev
-embedded-ia/texlive:dev	infra/docker/texlive.Dockerfile	infra/docker	dev
+firmlab/build-worker:dev	infra/docker/build-worker.Dockerfile	infra/docker	standard
+firmlab/emulator-qemu:dev	infra/docker/emulator-qemu/Dockerfile	infra/docker/emulator-qemu	standard
+firmlab/emulator-renode:dev	infra/docker/emulator-renode/Dockerfile	infra/docker/emulator-renode	standard
+firmlab/emulator-qemu-edu:dev	infra/docker/emulator-qemu-edu/Dockerfile	packs/emulators/qemu-esp32s3/edu	standard
+firmlab/runner:dev	infra/docker/runner.Dockerfile	apps/runner	standard
+firmlab/kicad-worker:dev	infra/docker/kicad-worker.Dockerfile	apps/api	standard
+firmlab/web:dev	infra/docker/web.Dockerfile	infra/docker	dev
+firmlab/texlive:dev	infra/docker/texlive.Dockerfile	infra/docker	dev

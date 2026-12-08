@@ -1,4 +1,4 @@
-import type { KitIssue, KitPin } from "@embedded-ia/pack-schema/kit";
+import type { KitIssue, KitPin } from "@firmlab/pack-schema/kit";
 import type { KitBoard, KitDraft } from "./draft";
 
 /** What every step of the wizard receives. */

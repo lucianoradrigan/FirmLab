@@ -1,4 +1,4 @@
-import type { CourseIndex, Unit } from "@embedded-ia/pack-schema/theory";
+import type { CourseIndex, Unit } from "@firmlab/pack-schema/theory";
 import { describe, expect, it } from "vitest";
 import index from "../../../../../packs/courses/pcb-v12/theory/index.json";
 import { tallyTicks, tutorialKeys, tutorialParts, tutorialsOf } from "./tutorials";

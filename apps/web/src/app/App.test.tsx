@@ -76,7 +76,7 @@ describe("App", () => {
     render(<App />);
     // The gallery: one click puts the NUCLEO on the bench and opens its page, with its labs.
     await userEvent.click(await screen.findByRole("link", { name: "NUCLEO-G474RE" }, LOAD));
-    expect(localStorage.getItem("embedded-ia-board")).toBe('"nucleo-g474re"');
+    expect(localStorage.getItem("firmlab-board")).toBe('"nucleo-g474re"');
     expect(await screen.findByRole("heading", { name: "Labs for this board" }, LOAD)).toBeTruthy();
     expect((await screen.findAllByText("ST-26", undefined, LOAD)).length).toBeGreaterThan(0);
     // The board is picked in the sections that depend on it, not in the top bar.
@@ -107,7 +107,7 @@ describe("App", () => {
 
   it("reads the theory and goes from a section to its lab and back", async () => {
     // The NUCLEO is active: an ESP-IDF lab is not drawn on it, nor silently on another board.
-    localStorage.setItem("embedded-ia-board", '"nucleo-g474re"');
+    localStorage.setItem("firmlab-board", '"nucleo-g474re"');
     window.location.hash = "#/theory";
     const App = await loadApp();
     render(<App />);
@@ -146,7 +146,7 @@ describe("App", () => {
     expect(screen.getByText("ESP32-S3 DevKitC pinout")).toBeTruthy();
     const theory = await screen.findByRole("region", { name: "Theory behind this lab" }, LOAD);
     expect(within(theory).getAllByRole("link").length).toBeGreaterThan(1);
-    expect(localStorage.getItem("embedded-ia-board")).toBe('"esp32-s3-devkitc1"');
+    expect(localStorage.getItem("firmlab-board")).toBe('"esp32-s3-devkitc1"');
   });
 
   it("shows a 404 for an unknown theory section", async () => {
@@ -179,7 +179,7 @@ describe("App", () => {
     const mark = screen.getByRole("button", { name: /Mark done/ });
     await userEvent.click(mark);
     expect(mark.getAttribute("aria-pressed")).toBe("true");
-    expect(localStorage.getItem("embedded-ia-pcb-ticks")).toMatch(/:s0-0":true/);
+    expect(localStorage.getItem("firmlab-pcb-ticks")).toMatch(/:s0-0":true/);
 
     // The calculators: a list, each on its own page with the handbook's worked example by default,
     // its inputs in the URL, and a way back to the list.
@@ -220,7 +220,7 @@ describe("App", () => {
     window.location.hash = "#/";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Embedded IA" }, LOAD)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "FirmLab" }, LOAD)).toBeTruthy();
     expect(screen.getByRole("link", { name: /Go to the labs/ }).getAttribute("href")).toBe("#/lessons");
     // No board picker on the home page: it lives in the labs and the datasheet.
     expect(screen.queryByRole("button", { name: /Change board/ })).toBeNull();

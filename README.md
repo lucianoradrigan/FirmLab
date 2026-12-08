@@ -1,8 +1,12 @@
-# Embedded IA
+# FirmLab
 
-*Embedded systems & PCB design lab* · Laboratorio de sistemas embebidos y diseño de PCB.
+**Learn firmware by doing — from blinking an LED to multi-board systems.**
 
-Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un asistente con LLM local. La interfaz abre en inglés y se usa entera en español (menú de idioma).
+Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32 and Raspberry Pi guides, interactive 3D boards, multi-board integration projects and a local AI tutor that guides without giving away the answer. Self-hosted, offline-first, classroom-ready.
+
+*Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un tutor con LLM local (PhD Radrigan). La interfaz abre en inglés y se usa entera en español (menú de idioma).
+
+> Antes se llamaba **Embedded IA**. Lo guardado con el nombre anterior (el avance en el navegador, los archivos de avance, las instalaciones y las variables `EMBEDDED_IA_*`) sigue funcionando.
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre, el subtítulo y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
@@ -49,7 +53,7 @@ Después de `make bootstrap` todo funciona **sin Internet**.
 | `make assistant-eval` | 30 preguntas del curso respondidas con cita, en un contenedor sin Internet |
 | `make assistant-eval-extended` | la evaluación ampliada de PhD Radrigan (132 casos; con `EVAL_ARGS="--set all"`, 263: curso, pedidos de código y de ejemplos, plataforma, fuera de tema, inyección de prompt, placas y preguntas sintéticas de los handbooks), con fugas de código, soluciones de lab, enlaces, rechazos y fuentes |
 | `make release VERSION=x.y.z` | los archivos de una versión en `dist/release` (Lite y completo, con el lanzador para 6 sistemas); local, no publica nada |
-| `make launcher-test` | tests del lanzador `embedded-ia` (Go) |
+| `make launcher-test` | tests del lanzador `firmlab` (Go) |
 | `make deploy-doctor` | si el servidor alcanza para el preset elegido (`DEPLOY_PRESET`: small, medium, large) |
 | `make deploy-config` / `make deploy-up` / `make deploy-check` | la guía en un servidor: Caddy con TLS, login institucional opcional y el asistente si se quiere ([guía](docs/despliegue.md)) |
 | `make backup` / `make restore FILE=…` | respalda lo que vive solo en el servidor (configuración, certificados, índice del asistente) |
@@ -77,7 +81,7 @@ Después de `make bootstrap` todo funciona **sin Internet**.
 | `packs/emulators/` | Emuladores: el parche `qemu-esp32s3-edu`, la plataforma Renode del STM32G474 y el puente de cada uno hacia la web |
 | `packs/firmware/` | Proyectos de firmware propios: el proyecto tipo CubeMX de la NUCLEO‑G474RE donde entran los labs ST‑2x |
 | `infra/` | `compose.yaml` e imágenes Docker fijadas |
-| `tools/` | El lanzador `embedded-ia` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
+| `tools/` | El lanzador `firmlab` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
 | `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md)) |
 | `source/` | Insumos originales; no se versiona |
 

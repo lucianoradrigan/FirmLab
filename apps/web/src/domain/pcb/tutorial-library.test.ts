@@ -1,4 +1,4 @@
-import type { Block } from "@embedded-ia/pack-schema/theory";
+import type { Block } from "@firmlab/pack-schema/theory";
 import { describe, expect, it } from "vitest";
 import {
   estimateMinutes,

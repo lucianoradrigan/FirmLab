@@ -35,7 +35,7 @@ func bundleDirs(profile string) []string {
 func cmdBundle(in Install, args []string) error {
 	fs := flag.NewFlagSet("bundle", flag.ContinueOnError)
 	profile := fs.String("profile", "standard", "standard or full")
-	out := fs.String("out", "", "the bundle file (default: embedded-ia-<version>-<profile>.tar)")
+	out := fs.String("out", "", "the bundle file (default: firmlab-<version>-<profile>.tar)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -43,7 +43,7 @@ func cmdBundle(in Install, args []string) error {
 		return errors.New("a bundle is for the standard or full profile (Lite is the release archive itself)")
 	}
 	if *out == "" {
-		*out = fmt.Sprintf("embedded-ia-%s-%s.tar", version, *profile)
+		*out = fmt.Sprintf("firmlab-%s-%s.tar", version, *profile)
 	}
 	images, err := readImages(filepath.Join(in.Root, "infra", "images.tsv"))
 	if err != nil {
@@ -56,14 +56,14 @@ func cmdBundle(in Install, args []string) error {
 	if *profile == "full" {
 		tags = append(tags, ollamaImage(in))
 	}
-	tmp, err := os.CreateTemp("", "embedded-ia-images-*.tar")
+	tmp, err := os.CreateTemp("", "firmlab-images-*.tar")
 	if err != nil {
 		return err
 	}
 	tmp.Close()
 	defer os.Remove(tmp.Name())
 	if err := dockerRun(in.Root, append([]string{"save", "-o", tmp.Name()}, tags...)...); err != nil {
-		return fmt.Errorf("docker save: %w (are the images built? embedded-ia install --profile %s)", err, *profile)
+		return fmt.Errorf("docker save: %w (are the images built? firmlab install --profile %s)", err, *profile)
 	}
 	f, err := os.Create(*out)
 	if err != nil {
@@ -93,7 +93,7 @@ func cmdBundle(in Install, args []string) error {
 	if err := tw.Close(); err != nil {
 		return err
 	}
-	fmt.Printf("Bundle: %s\nOn the other computer: unpack the release, then  embedded-ia install --profile %s --from %s\n", *out, *profile, filepath.Base(*out))
+	fmt.Printf("Bundle: %s\nOn the other computer: unpack the release, then  firmlab install --profile %s --from %s\n", *out, *profile, filepath.Base(*out))
 	return nil
 }
 

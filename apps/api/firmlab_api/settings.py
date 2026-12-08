@@ -4,13 +4,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-REPO = Path(os.environ.get("EMBEDDED_IA_REPO", Path(__file__).resolve().parents[3]))
+from .env import setting
+
+REPO = Path(setting("REPO", str(Path(__file__).resolve().parents[3])))
 KICAD_SHARE = Path(os.environ.get("KICAD_SHARE", "/usr/share/kicad"))
 SYMBOLS = KICAD_SHARE / "symbols"
 FOOTPRINTS = KICAD_SHARE / "footprints"
 MODELS = KICAD_SHARE / "3dmodels"
 COMPONENTS = REPO / "packs" / "components"
-CACHE = Path(os.environ.get("EMBEDDED_IA_CACHE", REPO / ".cache" / "api"))
+CACHE = Path(setting("CACHE", str(REPO / ".cache" / "api")))
 
 # Uploaded projects: generous for a student board, small enough to refuse an archive bomb.
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -49,7 +51,7 @@ ASSISTANT_MAX_DISTANCE = float(os.environ.get("ASSISTANT_MAX_DISTANCE", 0.62))
 ASSISTANT_TIMEOUT = float(os.environ.get("ASSISTANT_TIMEOUT", 300))
 
 # Boards added through the API (Etapa 9): outside the git tree, a named volume in deploy.
-BOARDS_DIR = Path(os.environ.get("EMBEDDED_IA_BOARDS", REPO / ".cache" / "boards"))
+BOARDS_DIR = Path(setting("BOARDS", str(REPO / ".cache" / "boards")))
 # Who may add and remove them: "open" (development), "off", or login groups ("teachers,admins")
 # that the proxy passes in X-Auth-Request-Groups (AUTH=oidc).
 BOARDS_EDITORS = os.environ.get("BOARDS_EDITORS", "open")

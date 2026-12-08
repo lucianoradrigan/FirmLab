@@ -2,10 +2,10 @@
 # make release VERSION=x.y.z (Etapa 12.4): the release archives in dist/release/<version>/, built
 # locally. Publishes nothing: no push, no registry, no upload (the owner decides where and when).
 #
-#   embedded-ia-<v>-lite.tar.gz    the built guide (web/), the launcher for every OS (bin/) and the
+#   firmlab-<v>-lite.tar.gz    the built guide (web/), the launcher for every OS (bin/) and the
 #                                  double-click wrappers: no Docker needed
-#   embedded-ia-<v>.tar.gz         the whole repository at this commit + web/ + bin/: Lite, Standard
-#                                  and Full (the images are built by `embedded-ia install`)
+#   firmlab-<v>.tar.gz         the whole repository at this commit + web/ + bin/: Lite, Standard
+#                                  and Full (the images are built by `firmlab install`)
 #   SHA256SUMS                     checksums of both
 #
 # Every archive is checked against the excluded material (THIRD_PARTY_NOTICES.md) and the build
@@ -15,7 +15,7 @@ version=${VERSION:?usage: make release VERSION=x.y.z}
 echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || { echo "VERSION must be semver: $version"; exit 1; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 out="$root/dist/release/$version"
-work=$(mktemp -d "${TMPDIR:-/tmp}/embedded-ia-release.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/firmlab-release.XXXXXX")
 cleanup() { rm -rf -- "${work:?}"; }
 trap cleanup EXIT
 if [ -d "$out" ]; then rm -rf -- "${out:?}"; fi
@@ -33,27 +33,27 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOCACHE=/tmp/gocache -e C
   -v "$root/tools/launcher:/src:ro" -v "$work/bin:/out" -w /src "${GO_IMAGE:-golang:1.27.4-alpine}" sh -c '
   for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
     os=${target%/*}; arch=${target#*/}; ext=; [ "$os" = windows ] && ext=.exe
-    GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version='"$version"'" -o /out/embedded-ia-$os-$arch$ext . || exit 1
+    GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version='"$version"'" -o /out/firmlab-$os-$arch$ext . || exit 1
   done'
 
 # 2. The built guide (make build: the same as the hosted one).
 test -f "$root/apps/web/dist/index.html" || { echo "apps/web/dist is missing: make build first"; exit 1; }
 
 # 3. Lite: guide + launcher + wrappers + licences.
-lite="$work/embedded-ia-$version-lite"
+lite="$work/firmlab-$version-lite"
 mkdir -p "$lite"
 cp -R "$root/apps/web/dist" "$lite/web"
 # Source maps (about 30 MB) help developers, not a student's laptop; the full archive keeps them.
 find "$lite/web" -type f -name '*.map' -delete
 cp -R "$work/bin" "$lite/bin"
-cp "$root/install.sh" "$root/install.ps1" "$root/start.bat" "$root/Embedded IA.command" "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$lite/"
+cp "$root/install.sh" "$root/install.ps1" "$root/start.bat" "$root/FirmLab.command" "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$lite/"
 for doc in instalar-alumnos.md install-students.md; do
   if [ -f "$root/docs/$doc" ]; then cp "$root/docs/$doc" "$lite/"; fi
 done
 printf '%s\n' "$version ($commit)" > "$lite/VERSION"
 
 # 4. Full: the repository at this commit (tracked files only) + web/ + bin/.
-full="$work/embedded-ia-$version"
+full="$work/firmlab-$version"
 mkdir -p "$full"
 git -C "$root" archive --format=tar HEAD | tar -x -C "$full"
 cp -R "$root/apps/web/dist" "$full/web"

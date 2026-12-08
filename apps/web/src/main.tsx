@@ -1,3 +1,5 @@
+// First: keys saved under the platform's old name are copied before any store reads them.
+import "@/lib/migrate-storage";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/app/App";

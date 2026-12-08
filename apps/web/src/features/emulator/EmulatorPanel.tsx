@@ -1,4 +1,4 @@
-import type { EmulatorAdapter, PinState } from "@embedded-ia/sim-core";
+import type { EmulatorAdapter, PinState } from "@firmlab/sim-core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

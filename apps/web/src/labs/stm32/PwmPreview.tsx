@@ -1,7 +1,7 @@
 import { type FormEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LazyEmulatorPanel, type RunMode, RunModeSwitch } from "@/features/emulator/RunMode";
-import type { PinState } from "@embedded-ia/sim-core/types";
+import type { PinState } from "@firmlab/sim-core/types";
 import { useLocaleInfo } from "@/i18n/use-locale";
 import { useBehavioralSim } from "@/platform/use-behavioral-sim";
 import { Button } from "@/ui/Button";

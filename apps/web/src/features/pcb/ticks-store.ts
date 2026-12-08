@@ -1,7 +1,7 @@
 import { createPersistentStore, useStore } from "@/lib/storage";
 
 // The PCB tutorials' ticked steps, per browser, like the labs' (keys from domain/pcb/tutorials).
-export const pcbTicks = createPersistentStore<Record<string, boolean>>("embedded-ia-pcb-ticks", {});
+export const pcbTicks = createPersistentStore<Record<string, boolean>>("firmlab-pcb-ticks", {});
 
 export const usePcbTicks = () => useStore(pcbTicks);
 

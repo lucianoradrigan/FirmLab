@@ -4,7 +4,7 @@ import * as z from "zod/mini";
 // board), the links between them, and the increments the student builds one after another. Each
 // "saved increment" is a snapshot of the whole project, so the student can look back or go back.
 // Pure: no React, no storage. The store (features/integration/project-store.ts) keeps them in this
-// browser under "embedded-ia-projects", so the progress file carries them.
+// browser under "firmlab-projects", so the progress file carries them.
 
 export const BUSES = ["uart", "usb-serial", "i2c", "spi", "can", "wifi-mqtt", "ble", "ethernet"] as const;
 export type Bus = (typeof BUSES)[number];

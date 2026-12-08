@@ -1,4 +1,4 @@
-# qemu-esp32s3-edu: QEMU de Espressif (GPL-2.0) en un tag fijado, con el parche de Embedded IA
+# qemu-esp32s3-edu: QEMU de Espressif (GPL-2.0) en un tag fijado, con el parche de FirmLab
 # (packs/emulators/qemu-esp32s3/edu: GPIO, LEDC y RMT observables por un chardev "edu").
 # La fuente del parche está en el repo; esta imagen la compila. Proceso aparte: nunca se enlaza
 # con el código MIT de la plataforma (THIRD_PARTY_NOTICES.md).

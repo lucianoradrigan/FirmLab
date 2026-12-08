@@ -2,7 +2,7 @@ import * as z from "zod/mini";
 
 // Una pieza curada del curso (packs/components/<id>/component.json): los hechos del datasheet que
 // la búsqueda guiada "de la pieza a KiCad" necesita cuando KiCad no trae su símbolo (o para
-// auditar el que trae). Mismo modelo que lee apps/api (embedded_ia_api/parts).
+// auditar el que trae). Mismo modelo que lee apps/api (firmlab_api/parts).
 
 const Id = z.string().check(z.minLength(1));
 

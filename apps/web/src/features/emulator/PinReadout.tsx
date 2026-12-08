@@ -1,4 +1,4 @@
-import type { PinState } from "@embedded-ia/sim-core";
+import type { PinState } from "@firmlab/sim-core";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { brightness, comparePins } from "@/domain/emulator/pins";

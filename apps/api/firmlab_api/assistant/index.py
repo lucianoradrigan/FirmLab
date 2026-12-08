@@ -1,6 +1,6 @@
 """Builds the retrieval index: `make assistant-index` (needs the ollama profile and its models).
 
-    python3 -m embedded_ia_api.assistant.index [--if-stale]
+    python3 -m firmlab_api.assistant.index [--if-stale]
 """
 from __future__ import annotations
 

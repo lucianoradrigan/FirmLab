@@ -6,15 +6,15 @@
 
 export const BRAND = {
   /** The full name: header, page titles, manifest. */
-  name: "Embedded IA",
+  name: "FirmLab",
   /** Under 12 characters, for a phone's home screen. */
-  shortName: "Embedded IA",
-  /** The name drawn as a word mark: the second word in the accent colour. */
-  wordmark: ["Embedded", "IA"],
+  shortName: "FirmLab",
+  /** The name drawn as a word mark, written together ("FirmLab"): the second part in the accent colour. */
+  wordmark: ["Firm", "Lab"],
   /** English subtitle and description, for the places i18n does not reach (manifest, <meta>). */
-  subtitle: "Embedded systems & PCB design lab",
+  subtitle: "Learn firmware by doing",
   description:
-    "Embedded systems & PCB design lab: microcontroller labs with simulators and emulators, board pinouts, the course theory and KiCad.",
+    "Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32 and Raspberry Pi guides, interactive 3D boards, multi-board integration projects and a local AI tutor that guides without giving away the answer.",
   /** The guide this platform is built on (MIT): its credit stays visible in the footer and About. */
   upstream: {
     name: "ESP32 Labs",

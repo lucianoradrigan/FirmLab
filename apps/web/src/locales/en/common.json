@@ -338,8 +338,8 @@
     "title": "Theory behind this lab"
   },
   "brand": {
-    "subtitle": "Embedded systems & PCB design lab",
-    "description": "Microcontroller labs with simulators and emulators, board pinouts, the course theory and KiCad, in one place."
+    "subtitle": "Learn firmware by doing",
+    "description": "From blinking an LED to multi-board systems: emulated labs in the browser, interactive 3D boards, the course theory, KiCad and a tutor that guides without giving away the answer."
   },
   "gallery": {
     "active": "on your bench",
@@ -402,7 +402,7 @@
   },
   "help": {
     "title": "How to use the platform",
-    "intro": "Short guides to each part of Embedded IA. PhD Radrigan links here too.",
+    "intro": "Short guides to each part of FirmLab. PhD Radrigan links here too.",
     "others": "Help pages",
     "all": "All help pages",
     "ask": "Still stuck?",
@@ -482,7 +482,7 @@
       "standard": "Standard",
       "full": "Full"
     },
-    "install": "This needs the <b>{{profile}}</b> profile on this computer: <code>{{command}}</code>, then <code>embedded-ia start</code>. Or use your course's server in <settings>Settings</settings>. Developers: <code>make web</code>.",
+    "install": "This needs the <b>{{profile}}</b> profile on this computer: <code>{{command}}</code>, then <code>firmlab start</code>. Or use your course's server in <settings>Settings</settings>. Developers: <code>make web</code>.",
     "serverDown": "Your course server <code>{{server}}</code> does not answer. Try again in a moment, or change it in <settings>Settings</settings>.",
     "hostedDown": "This part of the platform is not answering on the course server right now. Try again in a moment; if it lasts, tell your teacher."
   },

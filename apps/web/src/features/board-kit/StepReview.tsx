@@ -1,4 +1,4 @@
-import type { KitIssue, KitLevel, KitStep } from "@embedded-ia/pack-schema/kit";
+import type { KitIssue, KitLevel, KitStep } from "@firmlab/pack-schema/kit";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonRow } from "@/ui/Button";
 import type { ServerIssue } from "./api";

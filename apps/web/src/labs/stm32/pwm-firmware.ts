@@ -2,7 +2,7 @@
 // TIM3 CH1 in PWM mode 1, and pwm_demo() stepping the compare value through 25, 50 and 75 % of the
 // period once per second. The timer settings are what CubeMX generates; changing them means
 // regenerating and flashing again, so the preview builds a new firmware for each setting.
-import type { BehavioralFirmware } from "@embedded-ia/sim-core/behavioral";
+import type { BehavioralFirmware } from "@firmlab/sim-core/behavioral";
 
 /** The timer setup CubeMX generates (TIM3 is a 16-bit timer). */
 export interface PwmConfig {

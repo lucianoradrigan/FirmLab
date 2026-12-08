@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { type Project, parseProjects } from "@/domain/integration";
 import { createPersistentStore, useStore } from "@/lib/storage";
 
-// The integration projects, in this browser. The key starts with "embedded-ia", so the progress
+// The integration projects, in this browser. The key starts with "firmlab", so the progress
 // file (Settings) carries them; what is read back is parsed, so a hand-edited file cannot break it.
-const store = createPersistentStore<unknown>("embedded-ia-projects", []);
+const store = createPersistentStore<unknown>("firmlab-projects", []);
 
 export function useProjects(): Project[] {
   const raw = useStore(store);

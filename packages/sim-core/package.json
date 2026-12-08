@@ -1,9 +1,9 @@
 {
-  "name": "@embedded-ia/sim-core",
+  "name": "@firmlab/sim-core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Contrato SimAdapter (simulación conductual y emulación por WebSocket) de Embedded IA",
+  "description": "Contrato SimAdapter (simulación conductual y emulación por WebSocket) de FirmLab",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",

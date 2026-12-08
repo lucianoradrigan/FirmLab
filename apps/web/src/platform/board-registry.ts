@@ -2,8 +2,8 @@
 // this file finds it by glob, so no code changes (PLAN.md §2.1). A folder holds either a board pack
 // (board.json in the pack format) or a board kit (`"kit": 1`, with pins.csv, its pictures and model,
 // and an optional platform.json with its tracks and callouts: Etapa 11.1, docs/board-kit.md §5.1).
-import { BoardPackSchema } from "@embedded-ia/pack-schema/board";
-import { gitKitBoard } from "@embedded-ia/pack-schema/platform";
+import { BoardPackSchema } from "@firmlab/pack-schema/board";
+import { gitKitBoard } from "@firmlab/pack-schema/platform";
 import * as z from "zod/mini";
 import type { Board } from "@/domain/board";
 import { MCUS } from "./mcu-registry";

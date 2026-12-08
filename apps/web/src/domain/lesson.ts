@@ -1,7 +1,7 @@
 // The lesson model: pure data, no React. Content files in src/content/lessons describe lessons
 // with these types; widgets (simulators, diagrams) are referenced by id and resolved by the
 // widget registry, so content never imports code.
-import type { TRACK_IDS } from "@embedded-ia/pack-schema/constants";
+import type { TRACK_IDS } from "@firmlab/pack-schema/constants";
 import type { WidgetId } from "@/widgets/registry";
 
 /** A theme of lessons; the list lives with the packs, which say which tracks each board shows. */

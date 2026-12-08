@@ -1,4 +1,4 @@
-import { createBehavioralAdapter } from "@embedded-ia/sim-core/behavioral";
+import { createBehavioralAdapter } from "@firmlab/sim-core/behavioral";
 import { describe, expect, it } from "vitest";
 import { compare, configProblem, DUTIES, pwmFirmware, pwmHz } from "./pwm-firmware";
 import { byteMs, RING, uartFirmware, used } from "./uart-firmware";

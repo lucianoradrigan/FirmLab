@@ -1,6 +1,6 @@
 // The Add-a-board wizard's draft: a board kit being written (docs/board-kit.md). Pure logic, so it
 // is tested without a browser: the first draft, file paths, reading and writing a kit ZIP.
-import type { BoardKitSchema, KitFile } from "@embedded-ia/pack-schema/kit";
+import type { BoardKitSchema, KitFile } from "@firmlab/pack-schema/kit";
 import { strFromU8, strToU8, unzipSync, zipSync } from "three/addons/libs/fflate.module.js";
 import type * as z from "zod/mini";
 

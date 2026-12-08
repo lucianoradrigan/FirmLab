@@ -313,8 +313,8 @@
     "title": "La teoría de este lab"
   },
   "brand": {
-    "subtitle": "Laboratorio de sistemas embebidos y diseño de PCB",
-    "description": "Laboratorios de microcontroladores con simuladores y emuladores, el pinout de cada placa, la teoría del curso y KiCad, en un solo lugar."
+    "subtitle": "Aprende firmware haciendo",
+    "description": "Desde encender un LED hasta sistemas de varias placas: laboratorios emulados en el navegador, placas en 3D, la teoría del curso, KiCad y un tutor que guía sin darte la respuesta."
   },
   "gallery": {
     "active": "en tu banco",
@@ -378,7 +378,7 @@
   },
   "help": {
     "title": "Cómo usar la plataforma",
-    "intro": "Guías cortas de cada parte de Embedded IA. PhD Radrigan también enlaza aquí.",
+    "intro": "Guías cortas de cada parte de FirmLab. PhD Radrigan también enlaza aquí.",
     "others": "Páginas de ayuda",
     "all": "Toda la ayuda",
     "ask": "¿Sigues con dudas?",
@@ -458,7 +458,7 @@
       "standard": "Standard",
       "full": "Full"
     },
-    "install": "Esto necesita el perfil <b>{{profile}}</b> en este computador: <code>{{command}}</code> y después <code>embedded-ia start</code>. O usa el servidor de tu curso en <settings>Ajustes</settings>. Para desarrollo: <code>make web</code>.",
+    "install": "Esto necesita el perfil <b>{{profile}}</b> en este computador: <code>{{command}}</code> y después <code>firmlab start</code>. O usa el servidor de tu curso en <settings>Ajustes</settings>. Para desarrollo: <code>make web</code>.",
     "serverDown": "El servidor de tu curso <code>{{server}}</code> no responde. Prueba de nuevo en un momento, o cámbialo en <settings>Ajustes</settings>.",
     "hostedDown": "Esta parte de la plataforma no responde ahora en el servidor del curso. Prueba de nuevo en un momento; si sigue así, avísale a tu profesor."
   },

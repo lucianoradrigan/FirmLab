@@ -89,7 +89,7 @@ func printDoctor(w io.Writer, m Machine) {
 		}
 		fmt.Fprintf(w, "  %s %s\n", mark, text)
 	}
-	fmt.Fprintln(w, "Embedded IA · doctor")
+	fmt.Fprintln(w, "FirmLab · doctor")
 	system := m.OS + "/" + m.Arch
 	if m.WSL {
 		system += " (WSL2)"
@@ -115,5 +115,5 @@ func printDoctor(w io.Writer, m Machine) {
 	fmt.Fprintf(w, "  [info]    LLM_BACKEND: %s\n", m.Backend)
 	r := recommend(m)
 	fmt.Fprintf(w, "\nRecommended profile: %s (%s)\n", r.Profile, r.Why)
-	fmt.Fprintf(w, "  → embedded-ia install --profile %s\n", r.Profile)
+	fmt.Fprintf(w, "  → firmlab install --profile %s\n", r.Profile)
 }

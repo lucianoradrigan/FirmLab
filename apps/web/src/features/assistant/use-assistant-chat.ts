@@ -45,7 +45,7 @@ export function reduceExchange(exchange: Exchange, event: ChatEvent): Exchange {
 
 // The conversation lives for the browser tab's session only: a reload keeps it, closing the tab
 // forgets it. Nothing is sent anywhere but the local model.
-const KEY = "embedded-ia.dr-siete.session";
+const KEY = "firmlab.dr-siete.session";
 const Saved = z.array(
   z.object({
     id: z.number(),

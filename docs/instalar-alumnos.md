@@ -1,9 +1,9 @@
-# Instalar Embedded IA en tu computador
+# Instalar FirmLab en tu computador
 
 *English: [install-students.md](install-students.md).*
 
-Embedded IA funciona en Windows, macOS y Linux. Elige el perfil según lo que tengas y lo que
-necesites. Si no sabes, el instalador lo recomienda (`embedded-ia doctor`).
+FirmLab funciona en Windows, macOS y Linux. Elige el perfil según lo que tengas y lo que
+necesites. Si no sabes, el instalador lo recomienda (`firmlab doctor`).
 
 | Perfil | Qué trae | Qué necesita | Espacio |
 |---|---|---|---|
@@ -17,12 +17,12 @@ escribes en **Ajustes → Servidor del curso**.
 
 ## Instalar
 
-1. Descarga el archivo de la versión. Tu docente te dice dónde: `embedded-ia-<versión>-lite.tar.gz`
-   para Lite, o `embedded-ia-<versión>.tar.gz` para Standard y Full. Descomprímelo en una carpeta
-   tuya, por ejemplo `Documentos/embedded-ia`.
+1. Descarga el archivo de la versión. Tu docente te dice dónde: `firmlab-<versión>-lite.tar.gz`
+   para Lite, o `firmlab-<versión>.tar.gz` para Standard y Full. Descomprímelo en una carpeta
+   tuya, por ejemplo `Documentos/firmlab`.
 2. Ábrelo con doble clic:
    - **Windows:** `start.bat`.
-   - **macOS:** `Embedded IA.command`. La primera vez, clic derecho → Abrir, porque no viene de
+   - **macOS:** `FirmLab.command`. La primera vez, clic derecho → Abrir, porque no viene de
      la App Store.
    - **Linux:** `sh install.sh` en una terminal dentro de la carpeta.
 3. La primera vez revisa tu equipo, instala el perfil recomendado y abre la guía en el
@@ -34,15 +34,15 @@ en Windows y macOS; en Windows con WSL2). La primera instalación descarga vario
 terminar con el computador enchufado.
 
 **Sin Internet:** tu docente puede darte un archivo `bundle` en un pendrive. Se instala con
-`embedded-ia install --from embedded-ia-bundle.tar`.
+`firmlab install --from firmlab-bundle.tar`.
 
 ## Cada día
 
 - **Abrir:** el mismo doble clic. La guía queda en `http://127.0.0.1:5180` (u otro puerto, si
   ese estaba ocupado); siempre es el mismo en tu equipo.
 - **Cerrar:** cierra la ventana del lanzador o presiona Ctrl+C. Con Standard o Full también
-  puedes usar `embedded-ia stop`.
-- **¿Qué está corriendo?** `embedded-ia status`.
+  puedes usar `firmlab stop`.
+- **¿Qué está corriendo?** `firmlab status`.
 
 ## Tu avance
 
@@ -57,13 +57,13 @@ navegador**, no en la carpeta. Por eso:
 
 ## Actualizar
 
-Descomprime la versión nueva **sobre la misma carpeta** y ejecuta `embedded-ia update`. Se
+Descomprime la versión nueva **sobre la misma carpeta** y ejecuta `firmlab update`. Se
 mantienen tu avance (la dirección no cambia), las placas que agregaste y los modelos de Dr.
 Siete.
 
 ## Desinstalar
 
-`embedded-ia uninstall` borra lo que instaló: contenedores, imágenes y estado. Antes de borrar tus
+`firmlab uninstall` borra lo que instaló: contenedores, imágenes y estado. Antes de borrar tus
 placas o los modelos descargados te lo pregunta. Después puedes borrar la carpeta.
 
 ## Si algo falla
@@ -72,4 +72,4 @@ placas o los modelos descargados te lo pregunta. Después puedes borrar la carpe
   Instala Standard o Full, o escribe la dirección del servidor del curso en Ajustes.
 - **PhD Radrigan responde muy lento:** sin GPU, un equipo con 16 GB tarda alrededor de un minuto
   por respuesta. Usa el servidor del curso.
-- **`embedded-ia doctor`** dice qué tiene tu equipo y qué falta.
+- **`firmlab doctor`** dice qué tiene tu equipo y qué falta.

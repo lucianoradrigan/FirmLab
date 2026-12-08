@@ -56,7 +56,7 @@ export function Overview() {
         <div className={styles.lead}>
           <p className={styles.eyebrow}>{t("overview.platform.eyebrow")}</p>
           <h2 id="home-title" className={styles.title}>
-            {BRAND.wordmark[0]} {BRAND.wordmark[1]}
+            {BRAND.wordmark.join("")}
           </h2>
           <p className={styles.context}>{t("overview.platform.context")}</p>
           <div className={styles.actions}>

@@ -21,7 +21,7 @@ HTTP_PORT=8080
 HTTPS_PORT=8443
 BIND_ADDRESS=127.0.0.1
 AUTH=oidc
-OIDC_CLIENT_ID=embedded-ia
+OIDC_CLIENT_ID=firmlab
 OIDC_CLIENT_SECRET=secreto-de-prueba
 OIDC_ISSUER_URL=http://mock-oidc:8080/default
 OIDC_SKIP_DISCOVERY=true
@@ -59,7 +59,7 @@ wait_up() {
   echo "el proxy o el proveedor de prueba no respondieron"; exit 1
 }
 
-deployed=$(docker ps -q --filter label=com.docker.compose.service=proxy --filter label=com.docker.compose.project=embedded-ia)
+deployed=$(docker ps -q --filter label=com.docker.compose.service=proxy --filter label=com.docker.compose.project=firmlab)
 # El API y el runner deben estar arriba (los del despliegue o los de make web).
 docker compose -f infra/compose.yaml --profile deploy up -d --no-recreate api runner >/dev/null 2>&1
 
@@ -79,7 +79,7 @@ ws=$(curl -sS -k -b "$JAR" -o /dev/null -w '%{http_code}' --http1.1 -H 'Connecti
   -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: ZW1iZWRkZWQtaWEtdGVzdA==' --max-time 3 "$URL/api/emulate" 2>/dev/null || true)
 check "con sesión: el WebSocket del emulador" 101 "$ws"
 check "sin sesión, el WebSocket no pasa" 302 "$(curl -sS -k -o /dev/null -w '%{http_code}' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: ZW1iZWRkZWQtaWEtdGVzdA==' --max-time 3 "$URL/api/emulate" 2>/dev/null || true)"
-check "cookie de sesión segura y HttpOnly" yes "$(grep -q '#HttpOnly_localhost.*TRUE.*_embedded_ia' "$JAR" && echo yes || echo no)"
+check "cookie de sesión segura y HttpOnly" yes "$(grep -q '#HttpOnly_localhost.*TRUE.*_firmlab' "$JAR" && echo yes || echo no)"
 check "cerrar sesión" 302 "$(code -b "$JAR" -c "$JAR" "$URL/oauth2/sign_out")"
 check "tras cerrar sesión, vuelve a pedir login" 302 "$(code -b "$JAR" "$URL/")"
 

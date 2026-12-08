@@ -26,12 +26,12 @@ func TestImagesComeFromTheSharedList(t *testing.T) {
 			t.Errorf("%s: %s or %s does not exist", img.Tag, img.Dockerfile, img.Context)
 		}
 	}
-	for _, want := range []string{"embedded-ia/runner:dev", "embedded-ia/kicad-worker:dev", "embedded-ia/build-worker:dev"} {
+	for _, want := range []string{"firmlab/runner:dev", "firmlab/kicad-worker:dev", "firmlab/build-worker:dev"} {
 		if !tags[want] {
 			t.Errorf("standard profile lacks %s", want)
 		}
 	}
-	if tags["embedded-ia/web:dev"] || len(imagesFor(images, "lite")) != 0 {
+	if tags["firmlab/web:dev"] || len(imagesFor(images, "lite")) != 0 {
 		t.Error("a student install must not build the dev server, and Lite builds nothing")
 	}
 }
@@ -167,3 +167,32 @@ func TestStateKeepsThePort(t *testing.T) {
 }
 
 func fmtSscan(s string, p *int) (int, error) { return fmt.Sscan(s, p) }
+
+// Etapa 13.1: an install made before the rename keeps its profile and port, and update moves
+// the state to the new folder.
+func TestUpdateOverAnInstallWithTheOldName(t *testing.T) {
+	root := t.TempDir()
+	in := Install{Root: root}
+	if err := os.MkdirAll(filepath.Join(root, legacyStateDir), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := []byte(`{"profile":"lite","port":5190}`)
+	if err := os.WriteFile(filepath.Join(root, legacyStateDir, "state.json"), old, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !in.IsLegacy() {
+		t.Fatal("an install with only .embedded-ia/state.json is legacy")
+	}
+	if s := in.LoadState(); s.Profile != "lite" || s.Port != 5190 {
+		t.Fatalf("legacy state not read: %+v", s)
+	}
+	if err := cmdUpdate(in); err != nil {
+		t.Fatal(err)
+	}
+	if in.IsLegacy() || !exists(filepath.Join(root, ".firmlab", "state.json")) {
+		t.Fatal("update must write the state under .firmlab")
+	}
+	if s := in.LoadState(); s.Profile != "lite" || s.Port != 5190 {
+		t.Fatalf("state changed by the update: %+v", s)
+	}
+}

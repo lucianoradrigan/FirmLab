@@ -1,4 +1,4 @@
-import { BoardKitSchema, kitToBoard, type KitPin } from "@embedded-ia/pack-schema/kit";
+import { BoardKitSchema, kitToBoard, type KitPin } from "@firmlab/pack-schema/kit";
 import type { Board } from "@/domain/board";
 import { MCUS } from "@/platform/mcu-registry";
 import type { KitDraft } from "./draft";

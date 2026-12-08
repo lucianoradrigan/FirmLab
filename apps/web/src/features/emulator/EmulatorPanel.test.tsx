@@ -8,7 +8,7 @@ import { MemoryRouter } from "react-router";
 
 // The runner is faked at the network: fetch for its HTTP routes, a WebSocket that plays a session.
 
-const healthy = { ok: true, docker: "29.1.3", images: { "embedded-ia/runner:dev": true } };
+const healthy = { ok: true, docker: "29.1.3", images: { "firmlab/runner:dev": true } };
 const source = {
   board: "esp32-s3-devkitc1",
   id: "02-led",
@@ -105,7 +105,7 @@ describe("EmulatorPanel", () => {
     fakeFetch({});
     renderPanel();
     expect(await screen.findByText("The runner that compiles and emulates is not running.")).toBeTruthy();
-    expect(screen.getByText("embedded-ia install --profile standard")).toBeTruthy();
+    expect(screen.getByText("firmlab install --profile standard")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings");
   });
 
