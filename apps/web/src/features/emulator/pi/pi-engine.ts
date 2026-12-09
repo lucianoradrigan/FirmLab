@@ -42,7 +42,7 @@ export interface PiDeps {
   loadRuntime(index: string): Promise<PyodideAPI>;
   fetchBytes(url: string): Promise<ArrayBuffer>;
   fetchText(url: string): Promise<string>;
-  /** The Python files of ./python, by name (firmlab_pi.py, smbus2.py, spidev.py). */
+  /** The Python files of ./python, by path (firmlab_pi.py, smbus2.py, spidev.py, paho/mqtt/client.py). */
   python: Readonly<Record<string, string>>;
   now(): number;
 }
@@ -137,7 +137,11 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
     py.FS.mkdirTree("/firmlab/site");
     for (const wheel of PI_WHEELS)
       py.unpackArchive(await deps.fetchBytes(`${program.index}wheels/${wheel}`), "wheel", { extractDir: "/firmlab/site" });
-    for (const [name, text] of Object.entries(deps.python)) py.FS.writeFile(`/firmlab/${name}`, text);
+    for (const [name, text] of Object.entries(deps.python)) {
+      // paho/mqtt/client.py (Etapa 16.6) is a package: its folders first.
+      if (name.includes("/")) py.FS.mkdirTree(`/firmlab/${name.slice(0, name.lastIndexOf("/"))}`);
+      py.FS.writeFile(`/firmlab/${name}`, text);
+    }
     const home = py.FS.cwd();
     for (const [name, text] of Object.entries(program.files)) {
       const path = `${home}/${name}`;

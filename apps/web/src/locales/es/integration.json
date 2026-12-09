@@ -146,6 +146,27 @@
           "check": "Mantén apretado el botón RESET de la NUCLEO: ALARM a los 3 s y «NUCLEO back» al soltarlo."
         }
       }
+    },
+    "sensor-network": {
+      "title": "Red de sensores",
+      "summary": "Dos nodos ESP32-S3 publican telemetría en protobuf por MQTT; un gateway Raspberry Pi la guarda en SQLite y devuelve configuraciones. Pruébalo primero en el navegador: el proyecto trae su red.",
+      "steps": {
+        "1": {
+          "title": "Simula la red",
+          "text": "Abre la red IoT al final de este proyecto y arráncala. Luego pon 20 % de pérdida en un enlace, corta el otro un rato y envía una configuración nueva a un nodo.",
+          "check": "El registro muestra cada publicación y entrega; el gráfico muestra un hueco donde se cortó el enlace, y el nodo acusa la versión nueva."
+        },
+        "2": {
+          "title": "Broker y gateway en la Pi",
+          "text": "Levanta Mosquitto con el bloque mosquitto-broker y corre el gateway: el bloque suscriptor guarda cada lectura en SQLite y cuenta las pérdidas con los números de secuencia.",
+          "check": "mosquitto_sub imprime los tópicos y el gateway imprime una tabla de pérdidas vacía."
+        },
+        "3": {
+          "title": "Dos nodos reales",
+          "text": "Compila el ejemplo del bloque MQTT para dos placas ESP32-S3, una llamada nodo-1 y la otra nodo-2, ambas apuntando a la Pi.",
+          "check": "La tabla de pérdidas del gateway lista ambos nodos con lost 0 en una red buena."
+        }
+      }
     }
   },
   "multi": {
@@ -327,6 +348,111 @@
     "ssd1306": {
       "name": "Pantalla OLED SSD1306 (I²C)",
       "description": "Controlador de OLED monocromo de 128×64 por I²C; la mayoría de los módulos agregan un regulador para el panel."
+    }
+  },
+  "iot": {
+    "title": "Red IoT",
+    "hint": "Las placas en la red (un nodo por placa física), los enlaces con sus parámetros y una simulación que corre en este navegador.",
+    "none": "Este proyecto aún no tiene red. Agrega una para describir nodos sensores, un gateway y un broker, y para simularlos.",
+    "start": "Agregar una red IoT",
+    "nodes": "Nodos",
+    "name": "Nombre",
+    "role": "Rol",
+    "roles": {
+      "sensor": "nodo sensor",
+      "gateway": "gateway",
+      "broker": "broker"
+    },
+    "virtualBroker": "Broker virtual (en el navegador)",
+    "behaviour": "En la simulación este nodo es un modelo de comportamiento de una ESP32 que corre los ejemplos de los bloques, no firmware emulado.",
+    "addBlock": "Agregar un bloque",
+    "chooseBlock": "Elige un bloque…",
+    "removeBlock": "Quitar el bloque {{block}}",
+    "removeNode": "Quitar el nodo {{name}}",
+    "addNode": "Agregar un nodo",
+    "chooseBoard": "Elige una placa…",
+    "links": "Enlaces",
+    "from": "Desde",
+    "to": "Hacia",
+    "protocol": "Protocolo",
+    "protocols": {
+      "mqtt": "MQTT",
+      "udp": "UDP",
+      "tcp": "TCP",
+      "ble": "BLE"
+    },
+    "format": "Formato",
+    "formats": {
+      "protobuf": "protobuf",
+      "json": "JSON",
+      "csv": "CSV"
+    },
+    "interval": "Intervalo (ms)",
+    "removeLink": "Quitar el enlace {{n}}",
+    "broker": "Broker",
+    "topic": "Tópico",
+    "filter": "Filtro del suscriptor",
+    "qos": "QoS",
+    "retain": "Retener",
+    "service": "Servicio BLE",
+    "characteristic": "Característica",
+    "port": "Puerto",
+    "addLink": "Agregar un enlace",
+    "ok": "La red pasa las comprobaciones.",
+    "warnings": {
+      "unknownNode": "El enlace {{n}} nombra un nodo que no está en el proyecto.",
+      "selfLink": "El enlace {{n}} va de un nodo a sí mismo.",
+      "noBroker": "El enlace {{n}} es MQTT pero no tiene broker.",
+      "brokerEndpoint": "El enlace {{n}} empieza o termina en el broker: MQTT pasa por él, del que publica al suscriptor.",
+      "badTopic": "Enlace {{n}}: el tópico está vacío o tiene + o #, que solo pueden usar los filtros.",
+      "badFilter": "Enlace {{n}}: el filtro no es válido (+ debe ocupar un nivel entero, # debe ir al final).",
+      "filterMismatch": "Enlace {{n}}: el filtro del suscriptor no calza con el tópico, así que no llegaría nada.",
+      "badPort": "Enlace {{n}}: el puerto debe estar entre 1 y 65535.",
+      "badUuid": "Enlace {{n}}: el servicio y la característica BLE deben ser UUID de 128 bits.",
+      "fastInterval": "Enlace {{n}}: envía como mucho cada 100 ms.",
+      "formatSize": "Enlace {{n}}: un CSV por BLE no cabe en una escritura; usa protobuf.",
+      "duplicateName": "Dos nodos se llaman {{name}}: el broker desconectaría a uno.",
+      "silentSensor": "El sensor {{name}} no envía nada: dale un enlace.",
+      "idleGateway": "El gateway {{name}} no recibe nada.",
+      "unusedBroker": "Ningún enlace pasa por el broker {{name}}."
+    },
+    "sim": {
+      "title": "Simulación",
+      "note": "La red corre en este navegador: un broker MQTT con + y #, QoS 0 y 1 y mensajes retenidos, y enlaces UDP, TCP y BLE. Los nodos ESP32 son modelos de comportamiento, no firmware emulado; las cifras enseñan, no son mediciones.",
+      "start": "Arrancar",
+      "pause": "Pausar",
+      "reset": "Reiniciar",
+      "speed": "Velocidad",
+      "clock": "Tiempo simulado: {{s}} s",
+      "link": "Enlace {{n}}: {{from}} → {{to}} ({{protocol}})",
+      "stats": "enviados {{sent}} · entregados {{delivered}} · perdidos {{lost}} · reintentos {{retries}}",
+      "loss": "Pérdida: {{value}} %",
+      "latency": "Latencia: {{value}} ms",
+      "down": "Enlace caído",
+      "version": "Versión de la config",
+      "sendConfig": "Enviar config a {{name}}",
+      "acked": "acuse v{{version}}",
+      "log": "Registro de mensajes",
+      "empty": "Arranca la simulación para ver los mensajes.",
+      "kinds": {
+        "publish": "{{from}} envía #{{seq}} en {{topic}} ({{bytes}} B)",
+        "deliver": "{{to}} recibe #{{seq}} de {{from}}",
+        "lost": "#{{seq}} de {{from}} perdido",
+        "retry": "#{{seq}} de {{from}} sin acuse: se envía otra vez",
+        "queued": "#{{seq}} retenido hasta que vuelva el enlace",
+        "retained": "{{to}} recibe el #{{seq}} retenido de {{from}}",
+        "down": "Enlace {{from}} → {{to}} caído",
+        "up": "Enlace {{from}} → {{to}} arriba",
+        "config": "{{from}} envía la config v{{version}} a {{to}}",
+        "ack": "{{from}} acusa la config v{{version}}",
+        "configLost": "config v{{version}} para {{to}} perdida"
+      },
+      "at": "{{s}} s"
+    },
+    "chart": {
+      "title": "Temperatura que recibe el gateway, último minuto ({{lo}}–{{hi}} °C)",
+      "empty": "El gráfico se llena a medida que el gateway recibe telemetría.",
+      "node": "{{node}}: {{count}} lecturas, última {{last}} °C"
     }
   }
 }

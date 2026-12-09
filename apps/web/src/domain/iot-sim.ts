@@ -1,0 +1,315 @@
+import { type IotLink, type IotNode, type IotState, telemetryTopic, topicMatches } from "./iot";
+import { encode, decode, jsonSize } from "./telemetry-codec";
+
+// The browser's simulated network for an IoT project (Etapa 16.6). Pure and deterministic: a
+// virtual clock that the page advances (`tick`), a seeded random generator, no timers of its own.
+//
+// What it models, and what it does not:
+// - Sensor nodes are BEHAVIOUR MODELS of an ESP32 running the blocks' examples, not emulated
+//   firmware: every `intervalMs` they send a Telemetry message (protobuf, JSON or CSV, the link's
+//   format) with a numbered `seq`, as firmlab-mqtt / firmlab-udp / firmlab-tcp would.
+// - MQTT goes through a broker with subscriptions (`+` and `#`), QoS 0 and 1 and retained
+//   messages: QoS 0 is lost with the link's loss rate or while it is down; QoS 1 is retried until
+//   it arrives, and queued by the broker while the subscriber's link is down.
+// - UDP loses what the link loses; TCP retransmits a lost segment (later, in order) but loses
+//   what is sent while the connection is down; BLE carries configuration writes and their acks.
+// - A link's conditions: loss (0–1), latency (ms) and down. Nothing else (no bandwidth, no
+//   collisions, no Wi-Fi association): the numbers it shows are teaching numbers, not measurements.
+
+export interface LinkCondition {
+  readonly loss: number;
+  readonly latencyMs: number;
+  readonly down: boolean;
+}
+export const GOOD_LINK: LinkCondition = { loss: 0, latencyMs: 20, down: false };
+
+export type LogKind = "publish" | "deliver" | "lost" | "retry" | "queued" | "retained" | "down" | "up" | "config" | "ack";
+export interface LogEntry {
+  readonly t: number;
+  readonly kind: LogKind;
+  readonly link: string;
+  readonly from: string;
+  readonly to: string;
+  readonly protocol: IotLink["protocol"];
+  readonly topic?: string;
+  readonly seq?: number;
+  readonly bytes?: number;
+  readonly version?: number;
+}
+export interface Sample {
+  readonly t: number;
+  readonly seq: number;
+  readonly celsius: number;
+}
+export interface LinkStats {
+  sent: number;
+  delivered: number;
+  lost: number;
+  retries: number;
+}
+
+/** A copy of what the page shows: the network object itself changes in place, a view never does. */
+export interface NetworkView {
+  readonly now: number;
+  readonly log: readonly LogEntry[];
+  readonly stats: ReadonlyMap<string, Readonly<LinkStats>>;
+  readonly series: ReadonlyMap<string, readonly Sample[]>;
+  readonly conditions: ReadonlyMap<string, LinkCondition>;
+  readonly acks: ReadonlyMap<string, number>;
+}
+
+interface Pending {
+  at: number;
+  run: () => void;
+}
+
+/** mulberry32: a small seeded generator, so a run can be repeated exactly in tests. */
+function random(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const LOG_SIZE = 300;
+/** QoS 1 and TCP: how long the sender waits before it sends again (PUBACK / ACK timeout). */
+export const RETRY_MS = 1000;
+
+/** The temperature a behaviour node reports: a slow wave per node, so the chart has something to show. */
+export const modelCelsius = (index: number, t: number): number =>
+  Math.round((22 + index * 1.5 + 2 * Math.sin((t / 60_000) * 2 * Math.PI + index)) * 100) / 100;
+
+export class IotNetwork {
+  now = 0;
+  readonly log: LogEntry[] = [];
+  /** What each gateway received, by the sending node's name. */
+  readonly series = new Map<string, Sample[]>();
+  readonly stats = new Map<string, LinkStats>();
+  /** The configuration version each sensor runs, and the last ack each gateway got. */
+  readonly configVersion = new Map<string, number>();
+  readonly acks = new Map<string, number>();
+  private readonly conditions = new Map<string, LinkCondition>();
+  private readonly nextSend = new Map<string, number>();
+  private readonly seq = new Map<string, number>();
+  private readonly interval = new Map<string, number>();
+  private readonly retained = new Map<string, { link: IotLink; payload: Uint8Array; seq: number }>();
+  /** QoS 1 messages the broker holds for a subscriber whose link is down. */
+  private readonly held = new Map<string, (() => void)[]>();
+  private queue: Pending[] = [];
+  private readonly rand: () => number;
+  private readonly state: IotState;
+
+  constructor(state: IotState, seed = 1) {
+    this.state = state;
+    this.rand = random(seed);
+    for (const l of state.links) {
+      this.stats.set(l.id, { sent: 0, delivered: 0, lost: 0, retries: 0 });
+      this.interval.set(l.id, l.intervalMs);
+      if (l.protocol !== "ble") this.nextSend.set(l.id, l.intervalMs);
+    }
+  }
+
+  private node = (id: string | undefined): IotNode | undefined => this.state.nodes.find((n) => n.id === id);
+  private name = (id: string | undefined) => this.node(id)?.name ?? "?";
+  condition = (link: string): LinkCondition => this.conditions.get(link) ?? GOOD_LINK;
+
+  private push(e: Omit<LogEntry, "t">): void {
+    this.log.push({ t: this.now, ...e });
+    if (this.log.length > LOG_SIZE) this.log.splice(0, this.log.length - LOG_SIZE);
+  }
+  private at(delay: number, run: () => void): void {
+    this.queue.push({ at: this.now + Math.max(0, delay), run });
+  }
+  private stat(link: string): LinkStats {
+    const s = this.stats.get(link) ?? { sent: 0, delivered: 0, lost: 0, retries: 0 };
+    this.stats.set(link, s);
+    return s;
+  }
+  private entry(l: IotLink, kind: LogKind, extra: Partial<LogEntry> = {}): Omit<LogEntry, "t"> {
+    return { kind, link: l.id, from: this.name(l.from), to: this.name(l.to), protocol: l.protocol, ...(l.topic ? { topic: l.topic } : {}), ...extra };
+  }
+
+  /** What the page renders now, copied (a React render must not read state that changes in place). */
+  view(shown = 60): NetworkView {
+    return {
+      now: this.now,
+      log: this.log.slice(-shown),
+      stats: new Map([...this.stats].map(([k, v]) => [k, { ...v }])),
+      series: new Map([...this.series].map(([k, v]) => [k, [...v]])),
+      conditions: new Map(this.state.links.map((l) => [l.id, this.condition(l.id)])),
+      acks: new Map(this.acks),
+    };
+  }
+
+  /** Change a link's loss, latency or state; going down or up is logged, and up releases what was held. */
+  setCondition(link: string, change: Partial<LinkCondition>): void {
+    const before = this.condition(link);
+    const after = { ...before, ...change };
+    this.conditions.set(link, after);
+    const l = this.state.links.find((x) => x.id === link);
+    if (!l || before.down === after.down) return;
+    this.push(this.entry(l, after.down ? "down" : "up"));
+    if (!after.down) {
+      for (const [topic, r] of this.retained)
+        if (l.protocol === "mqtt" && topicMatches(l.filter ?? l.topic ?? "", topic) && r.link.id !== l.id)
+          this.arrive(l, r.payload, r.seq, "retained");
+      const held = this.held.get(link) ?? [];
+      this.held.delete(link);
+      for (const run of held) run();
+    }
+  }
+
+  /** Advance the clock by `ms`: every send that falls due and every arrival on the way. */
+  tick(ms: number): void {
+    const end = this.now + ms;
+    for (;;) {
+      const sendAt = Math.min(...[...this.nextSend.values()], Infinity);
+      this.queue.sort((a, b) => a.at - b.at);
+      const eventAt = this.queue[0]?.at ?? Infinity;
+      const next = Math.min(sendAt, eventAt);
+      if (next > end) break;
+      this.now = next;
+      if (eventAt <= sendAt) this.queue.shift()?.run();
+      else
+        for (const [id, at] of this.nextSend)
+          if (at === next) {
+            const l = this.state.links.find((x) => x.id === id);
+            this.nextSend.set(id, at + (this.interval.get(id) ?? 1000));
+            if (l) this.send(l);
+          }
+    }
+    this.now = end;
+  }
+
+  private payload(l: IotLink, seq: number): Uint8Array {
+    const sender = this.node(l.from);
+    const index = this.state.nodes.filter((n) => n.role === "sensor").findIndex((n) => n.id === l.from);
+    const values = {
+      node: sender?.name ?? "",
+      seq,
+      temperature_c: modelCelsius(Math.max(index, 0), this.now),
+      humidity_pct: 45,
+      pressure_hpa: 1013.25,
+      acc_z_g: 1,
+      config_version: this.configVersion.get(l.from) ?? 0,
+      time_sent_us: BigInt(Math.round(this.now * 1000)),
+    };
+    if (l.format === "protobuf") return encode("telemetry", values);
+    if (l.format === "json") return new Uint8Array(jsonSize(values));
+    return new TextEncoder().encode(`${values.node},${seq},${values.temperature_c}\n`);
+  }
+
+  private send(l: IotLink): void {
+    const seq = this.seq.get(l.id) ?? 0;
+    this.seq.set(l.id, seq + 1);
+    const payload = this.payload(l, seq);
+    this.stat(l.id).sent++;
+    this.push(this.entry(l, "publish", { seq, bytes: payload.length }));
+    this.attempt(l, payload, seq);
+  }
+
+  /** One try over the link: lost, retried (QoS 1, TCP) or on its way. */
+  private attempt(l: IotLink, payload: Uint8Array, seq: number): void {
+    const c = this.condition(l.id);
+    const reliable = (l.protocol === "mqtt" && l.qos === 1) || l.protocol === "tcp";
+    if (c.down) {
+      if (l.protocol === "mqtt" && l.qos === 1) {
+        // The node's MQTT client keeps it in its outbox and sends it again on reconnect.
+        this.push(this.entry(l, "queued", { seq }));
+        this.hold(l.id, () => this.attempt(l, payload, seq));
+      } else this.lose(l, seq);
+      return;
+    }
+    if (this.rand() < c.loss) {
+      if (reliable) {
+        this.stat(l.id).retries++;
+        this.push(this.entry(l, "retry", { seq }));
+        this.at(RETRY_MS + c.latencyMs, () => this.attempt(l, payload, seq));
+      } else this.lose(l, seq);
+      return;
+    }
+    this.at(c.latencyMs, () => (l.protocol === "mqtt" ? this.broker(l, payload, seq) : this.arrive(l, payload, seq, "deliver")));
+  }
+
+  private hold(link: string, run: () => void): void {
+    this.held.set(link, [...(this.held.get(link) ?? []), run]);
+  }
+  private lose(l: IotLink, seq: number): void {
+    this.stat(l.id).lost++;
+    this.push(this.entry(l, "lost", { seq }));
+  }
+
+  /** The broker: keep it if retained, then hand it to every subscription whose filter matches. */
+  private broker(l: IotLink, payload: Uint8Array, seq: number): void {
+    const topic = l.topic ?? telemetryTopic(this.name(l.from));
+    if (l.retain) this.retained.set(topic, { link: l, payload, seq });
+    const subscribers = this.state.links.filter(
+      (s) => s.protocol === "mqtt" && s.broker === l.broker && topicMatches(s.filter ?? s.topic ?? "", topic),
+    );
+    // One copy per subscribing node, however many of its filters match (as Mosquitto does).
+    const seen = new Set<string>();
+    for (const s of subscribers) {
+      if (seen.has(s.to)) continue;
+      seen.add(s.to);
+      const qos = Math.min(l.qos ?? 0, s.qos ?? 0);
+      const deliver = () => this.arrive(s.id === l.id ? l : s, payload, seq, "deliver", l);
+      if (this.condition(s.id).down) {
+        if (qos === 1) {
+          this.push(this.entry(s, "queued", { seq, topic }));
+          this.hold(s.id, deliver);
+        } else this.lose(l, seq);
+      } else this.at(s.id === l.id ? 0 : this.condition(s.id).latencyMs, deliver);
+    }
+  }
+
+  /** It reaches the receiver: counted, logged and, if it is telemetry, stored for the chart. */
+  private arrive(l: IotLink, payload: Uint8Array, seq: number, kind: "deliver" | "retained", origin: IotLink = l): void {
+    this.stat(origin.id).delivered += kind === "deliver" ? 1 : 0;
+    this.push(this.entry(l, kind, { seq, bytes: payload.length, from: this.name(origin.from) }));
+    let celsius: number | undefined;
+    if (origin.format === "protobuf") {
+      const { values } = decode(payload);
+      celsius = Number(values.temperature_c);
+    } else if (origin.format === "csv") celsius = Number(new TextDecoder().decode(payload).split(",")[2]);
+    else celsius = modelCelsius(Math.max(this.state.nodes.filter((n) => n.role === "sensor").findIndex((n) => n.id === origin.from), 0), this.now);
+    const key = this.name(origin.from);
+    const list = this.series.get(key) ?? [];
+    list.push({ t: this.now, seq, celsius: Math.round(celsius * 100) / 100 });
+    if (list.length > 600) list.shift();
+    this.series.set(key, list);
+  }
+
+  /**
+   * A gateway sends a sensor a new configuration (version and interval) over the first link
+   * between them: the sensor applies it, every link it sends on takes the new interval, and an
+   * acknowledgement with the same version comes back. While the link is down it is lost.
+   */
+  sendConfig(sensor: string, version: number, intervalMs: number): boolean {
+    const l = this.state.links.find((x) => x.from === sensor || x.to === sensor);
+    if (!l) return false;
+    const c = this.condition(l.id);
+    this.push(this.entry(l, "config", { version, from: this.name(l.to === sensor ? l.from : l.to), to: this.name(sensor) }));
+    if (c.down) {
+      this.push(this.entry(l, "lost", { version, to: this.name(sensor) }));
+      return true;
+    }
+    this.at(c.latencyMs, () => {
+      this.configVersion.set(sensor, version);
+      for (const x of this.state.links)
+        if (x.from === sensor) {
+          this.interval.set(x.id, intervalMs);
+          if (x.protocol !== "ble") this.nextSend.set(x.id, this.now + intervalMs);
+        }
+      this.at(c.latencyMs, () => {
+        const ack = encode("configAck", { node: this.name(sensor), version, applied: true });
+        this.acks.set(this.name(sensor), version);
+        this.push(this.entry(l, "ack", { version, bytes: ack.length, from: this.name(sensor), to: this.name(l.to === sensor ? l.from : l.to) }));
+      });
+    });
+    return true;
+  }
+}

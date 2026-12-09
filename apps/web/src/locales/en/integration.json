@@ -145,6 +145,27 @@
           "check": "Hold the NUCLEO's RESET button: ALARM after 3 s, “NUCLEO back” when released."
         }
       }
+    },
+    "sensor-network": {
+      "title": "Sensor network",
+      "summary": "Two ESP32-S3 nodes publish protobuf telemetry over MQTT; a Raspberry Pi gateway stores it in SQLite and sends configurations back. Try it in the browser first: the project comes with its network.",
+      "steps": {
+        "1": {
+          "title": "Simulate the network",
+          "text": "Open the IoT network at the bottom of this project and start it. Then set 20 % loss on one link, cut the other for a while and send a new configuration to a node.",
+          "check": "The log shows each publish and delivery; the chart shows a hole where the link was cut, and the node acknowledges the new version."
+        },
+        "2": {
+          "title": "Broker and gateway on the Pi",
+          "text": "Start Mosquitto with the mosquitto-broker block and run the gateway: the subscriber block stores every reading in SQLite and counts losses from the sequence numbers.",
+          "check": "mosquitto_sub prints the topics and the gateway prints an empty loss table."
+        },
+        "3": {
+          "title": "Two real nodes",
+          "text": "Build the MQTT block's example for two ESP32-S3 boards, one named nodo-1 and the other nodo-2, both pointing at the Pi.",
+          "check": "The gateway's loss table lists both nodes with lost 0 on a good network."
+        }
+      }
     }
   },
   "multi": {
@@ -325,6 +346,111 @@
     "ssd1306": {
       "name": "OLED display SSD1306 (I²C)",
       "description": "128×64 monochrome OLED controller on I²C; most modules add a regulator for their panel."
+    }
+  },
+  "iot": {
+    "title": "IoT network",
+    "hint": "The boards on the network (one node per physical board), the links with their parameters, and a simulation that runs in this browser.",
+    "none": "This project has no network yet. Add one to describe sensor nodes, a gateway and a broker, and to simulate them.",
+    "start": "Add an IoT network",
+    "nodes": "Nodes",
+    "name": "Name",
+    "role": "Role",
+    "roles": {
+      "sensor": "sensor node",
+      "gateway": "gateway",
+      "broker": "broker"
+    },
+    "virtualBroker": "Virtual broker (in the browser)",
+    "behaviour": "In the simulation this node is a behaviour model of an ESP32 running the blocks' examples, not emulated firmware.",
+    "addBlock": "Add a block",
+    "chooseBlock": "Choose a block…",
+    "removeBlock": "Remove block {{block}}",
+    "removeNode": "Remove node {{name}}",
+    "addNode": "Add a node",
+    "chooseBoard": "Choose a board…",
+    "links": "Links",
+    "from": "From",
+    "to": "To",
+    "protocol": "Protocol",
+    "protocols": {
+      "mqtt": "MQTT",
+      "udp": "UDP",
+      "tcp": "TCP",
+      "ble": "BLE"
+    },
+    "format": "Format",
+    "formats": {
+      "protobuf": "protobuf",
+      "json": "JSON",
+      "csv": "CSV"
+    },
+    "interval": "Interval (ms)",
+    "removeLink": "Remove link {{n}}",
+    "broker": "Broker",
+    "topic": "Topic",
+    "filter": "Subscriber's filter",
+    "qos": "QoS",
+    "retain": "Retain",
+    "service": "BLE service",
+    "characteristic": "Characteristic",
+    "port": "Port",
+    "addLink": "Add a link",
+    "ok": "The network checks out.",
+    "warnings": {
+      "unknownNode": "Link {{n}} names a node that is not in the project.",
+      "selfLink": "Link {{n}} goes from a node to itself.",
+      "noBroker": "Link {{n}} is MQTT but has no broker.",
+      "brokerEndpoint": "Link {{n}} starts or ends at the broker: MQTT goes through it, from publisher to subscriber.",
+      "badTopic": "Link {{n}}: the topic is empty or has + or #, which only filters may use.",
+      "badFilter": "Link {{n}}: the filter is not valid (+ must fill a level, # must be last).",
+      "filterMismatch": "Link {{n}}: the subscriber's filter does not match the topic, so nothing would arrive.",
+      "badPort": "Link {{n}}: the port must be between 1 and 65535.",
+      "badUuid": "Link {{n}}: the BLE service and characteristic must be 128-bit UUIDs.",
+      "fastInterval": "Link {{n}}: send at most every 100 ms.",
+      "formatSize": "Link {{n}}: CSV over BLE does not fit one write; use protobuf.",
+      "duplicateName": "Two nodes are called {{name}}: the broker would drop one of them.",
+      "silentSensor": "Sensor {{name}} sends nothing: give it a link.",
+      "idleGateway": "Gateway {{name}} receives nothing.",
+      "unusedBroker": "No link goes through broker {{name}}."
+    },
+    "sim": {
+      "title": "Simulation",
+      "note": "The network runs in this browser: an MQTT broker with + and #, QoS 0 and 1 and retained messages, and UDP, TCP and BLE links. The ESP32 nodes are behaviour models, not emulated firmware; the numbers teach, they are not measurements.",
+      "start": "Start",
+      "pause": "Pause",
+      "reset": "Reset",
+      "speed": "Speed",
+      "clock": "Simulated time: {{s}} s",
+      "link": "Link {{n}}: {{from}} → {{to}} ({{protocol}})",
+      "stats": "sent {{sent}} · delivered {{delivered}} · lost {{lost}} · retries {{retries}}",
+      "loss": "Loss: {{value}} %",
+      "latency": "Latency: {{value}} ms",
+      "down": "Link down",
+      "version": "Config version",
+      "sendConfig": "Send config to {{name}}",
+      "acked": "ack v{{version}}",
+      "log": "Message log",
+      "empty": "Start the simulation to see the messages.",
+      "kinds": {
+        "publish": "{{from}} sends #{{seq}} on {{topic}} ({{bytes}} B)",
+        "deliver": "{{to}} receives #{{seq}} from {{from}}",
+        "lost": "#{{seq}} from {{from}} lost",
+        "retry": "#{{seq}} from {{from}} not acknowledged: sent again",
+        "queued": "#{{seq}} held until the link is back",
+        "retained": "{{to}} gets the retained #{{seq}} from {{from}}",
+        "down": "Link {{from}} → {{to}} down",
+        "up": "Link {{from}} → {{to}} up",
+        "config": "{{from}} sends config v{{version}} to {{to}}",
+        "ack": "{{from}} acknowledges config v{{version}}",
+        "configLost": "config v{{version}} for {{to}} lost"
+      },
+      "at": "{{s}} s"
+    },
+    "chart": {
+      "title": "Temperature received by the gateway, last minute ({{lo}}–{{hi}} °C)",
+      "empty": "The chart fills as the gateway receives telemetry.",
+      "node": "{{node}}: {{count}} readings, last {{last}} °C"
     }
   }
 }

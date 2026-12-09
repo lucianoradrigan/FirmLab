@@ -80,3 +80,38 @@ describe("projects saved before parts and code", () => {
     expect(back.parts).toBeUndefined();
   });
 });
+
+describe("schema 1 → 2 (Etapa 16.6)", () => {
+  const v1 = {
+    id: "m",
+    name: "Gateway",
+    created: "t",
+    updated: "t",
+    boards: ["esp32-s3-devkitc1", "raspberry-pi-5"],
+    links: [{ from: "raspberry-pi-5", to: "esp32-s3-devkitc1", bus: "wifi-mqtt" }],
+    increments: [],
+    snapshots: [],
+  };
+
+  it("turns a Wi-Fi/MQTT link into an IoT network and keeps everything else", () => {
+    const [p] = parseProjects([v1]);
+    expect(p?.schema).toBe(2);
+    expect(p?.links).toEqual(v1.links);
+    expect(p?.iot?.nodes.map((n) => [n.board, n.role, n.name])).toEqual([
+      ["raspberry-pi-5", "gateway", "gateway"],
+      ["esp32-s3-devkitc1", "sensor", "nodo-1"],
+      ["virtual-broker", "broker", "broker"],
+    ]);
+    // The sensor publishes, the gateway subscribes, whichever way the old link was drawn.
+    expect(p?.iot?.links).toMatchObject([
+      { from: "n-esp32-s3-devkitc1", to: "n-raspberry-pi-5", protocol: "mqtt", broker: "n-broker", topic: "firmlab/nodo-1/telemetria", qos: 1 },
+    ]);
+    expect(parseProjects([p])).toEqual([p]);
+  });
+
+  it("marks a project without MQTT as schema 2 and adds no network", () => {
+    const [p] = parseProjects([{ ...v1, links: [{ from: "a", to: "b", bus: "uart" }] }]);
+    expect(p?.schema).toBe(2);
+    expect(p?.iot).toBeUndefined();
+  });
+});

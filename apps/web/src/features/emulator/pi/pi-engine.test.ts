@@ -13,7 +13,7 @@ import { GUIDED } from "@/content/guided";
 const web = resolve(__dirname, "../../../..");
 const index = `${resolve(web, "node_modules/pyodide")}/`;
 const python = Object.fromEntries(
-  ["firmlab_pi.py", "smbus2.py", "spidev.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
+  ["firmlab_pi.py", "smbus2.py", "spidev.py", "paho/__init__.py", "paho/mqtt/__init__.py", "paho/mqtt/client.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
 );
 
 function start(code: string, extra: Record<string, string> = {}) {
@@ -133,6 +133,47 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(check?.kind).toBe("serial");
     if (check?.kind === "serial") expect(pi.serial()).toMatch(new RegExp(check.pattern));
     expect(pi.serial()).toContain("22.00 C");
+  }, 30_000);
+
+  // Etapa 16.6: the mqtt-telemetry-sub, telemetry-codec and telemetry-store blocks, unchanged,
+  // on the browser's paho stand-in: a node publishes protobuf telemetry and a retained config.
+  it("runs the MQTT subscriber block on the paho stand-in, with the codec and SQLite", async () => {
+    const blocks = resolve(web, "../../packs/blocks");
+    const read = (f: string) => readFileSync(resolve(blocks, f), "utf8");
+    const pi = start(
+      [
+        "import paho.mqtt.client as mqtt",
+        "import telemetry_codec as codec",
+        "from telemetry_store import TelemetryStore",
+        "from telemetry_subscriber import TelemetrySubscriber",
+        "store = TelemetryStore(':memory:')",
+        "gw = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id='gateway')",
+        "sub = TelemetrySubscriber(gw, store=store)",
+        "gw.connect('localhost', 1883)",
+        "gw.loop_start()",
+        "node = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id='nodo-1')",
+        "node.connect('192.168.1.50')",
+        "for seq in (0, 1, 3):",
+        "    node.publish('firmlab/nodo-1/telemetria', codec.encode(codec.TELEMETRY, {'node': 'nodo-1', 'seq': seq, 'temperature_c': 21.5}), qos=1)",
+        "sub.send_config('nodo-1', {'version': 2, 'send_interval_ms': 500})",
+        "late = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id='nodo-1-late')",
+        "got = []",
+        "late.on_message = lambda c, u, m: got.append((m.topic, m.retain, codec.decode(m.payload)[1]['version']))",
+        "late.connect('localhost'); late.subscribe('firmlab/+/config', qos=1); late.loop_start()",
+        "print('losses', store.losses())",
+        "print('retained', got)",
+        "print('match', mqtt.topic_matches_sub('firmlab/#', 'firmlab/a/b'), mqtt.topic_matches_sub('firmlab/+', 'firmlab/a/b'))",
+      ].join("\n"),
+      {
+        "telemetry_codec.py": read("telemetry-codec/telemetry_codec.py"),
+        "telemetry_store.py": read("telemetry-store/telemetry_store.py"),
+        "telemetry_subscriber.py": read("mqtt-telemetry-sub/telemetry_subscriber.py"),
+      },
+    );
+    await pi.finished;
+    expect(pi.serial()).toContain("retained [('firmlab/nodo-1/config', True, 2)]");
+    expect(pi.serial()).toContain("match True False");
+    expect(pi.serial()).toContain("losses {'nodo-1': {'received': 3, 'expected': 4, 'lost': 1}}");
   }, 30_000);
 
   it("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {

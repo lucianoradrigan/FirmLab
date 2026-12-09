@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { newProject } from "@/domain/integration";
+import { SENSOR_NETWORK_ID, withSensorNetwork } from "@/domain/iot-presets";
 import { useGuideText } from "./guide-text";
 import { GUIDES, guideState } from "./guides";
 import { projectPath } from "./paths";
@@ -21,7 +22,8 @@ export function useStartGuide(): (id: string) => void {
       void navigate(projectPath(existing.id));
       return;
     }
-    const project = newProject(text.title(id), guideState(guide, (s) => text.step(id, s, "title")), new Date(), id);
+    const state = guideState(guide, (s) => text.step(id, s, "title"));
+    const project = newProject(text.title(id), id === SENSOR_NETWORK_ID ? withSensorNetwork(state) : state, new Date(), id);
     projectStore.put(project);
     void navigate(projectPath(project.id));
   };

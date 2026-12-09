@@ -33,6 +33,7 @@ import { ProjectCode } from "./ProjectCode";
 import { ProjectDiagram } from "./ProjectDiagram";
 import { ProjectParts } from "./ProjectParts";
 import { ProjectSimulation } from "./ProjectSimulation";
+import { IotSection } from "./iot/IotSection";
 import { PROJECTS_PATH } from "./paths";
 import { projectStore, useProjects } from "./project-store";
 
@@ -250,6 +251,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
       <ProjectDiagram state={project} boardOf={boardOf} partLabel={(id) => names.get(id) ?? id} />
       <ProjectCode state={project} boards={projectBoards} onCode={(board, code) => update({ code: { ...project.code, [board]: code } })} />
       <ProjectSimulation sim={simulationOf(project, catalog)} boardOf={boardOf} partName={partName} />
+      <IotSection iot={project.iot} boards={projectBoards} onChange={(iot) => update({ iot })} />
 
       <section aria-labelledby="increments-title" className={styles.section}>
         <div className={styles.sectionHead}>

@@ -1,4 +1,5 @@
 import type { McuPack } from "@firmlab/pack-schema/mcu";
+import { checkIot, describeIot } from "./iot";
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import { type Board, classifyPin, runsLinux } from "./board";
 import type { Part, ProjectState } from "./integration";
@@ -340,5 +341,11 @@ export function describeProject(name: string, p: ProjectState, cat: Catalog, war
     lines.push(`Part ${names.get(part.id) ?? part.module} (${module?.name ?? part.module}) on ${boardName(part.board)}: ${pins || "not wired"}${at}.`);
   }
   if (warnings.length) lines.push(`Checks: ${warnings.map((w) => `${w.kind}${"pin" in w ? ` ${w.pin}` : ""}`).join("; ")}.`);
+  // Etapa 16.6: the network, so the tutor knows the nodes, topics, ports and what the checks found.
+  if (p.iot) {
+    lines.push(describeIot(p.iot));
+    const iotWarnings = checkIot(p.iot);
+    if (iotWarnings.length) lines.push(`IoT checks: ${iotWarnings.map((w) => w.kind).join("; ")}.`);
+  }
   return lines.join("\n");
 }

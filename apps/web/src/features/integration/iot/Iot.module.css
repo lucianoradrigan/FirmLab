@@ -1,0 +1,142 @@
+/* The IoT network of a project (Etapa 16.6): nodes, links, simulation, log and chart. */
+.sub {
+  margin: 0;
+  font: 700 13px var(--font-mono);
+  color: var(--muted);
+}
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  min-inline-size: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.row > * {
+  min-inline-size: 0;
+}
+.wide {
+  flex: 1 1 220px;
+}
+.narrow {
+  max-inline-size: 320px;
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  font: 600 13px var(--font-body);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 2px;
+  padding-inline: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.chipX {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sim {
+  display: grid;
+  gap: 12px;
+}
+.linkHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.log {
+  display: grid;
+  gap: 2px;
+  max-block-size: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  list-style: none;
+  font: 400 12.5px var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.log li[data-kind="lost"],
+.log li[data-kind="down"] {
+  color: var(--danger);
+}
+.log li[data-kind="retry"],
+.log li[data-kind="queued"] {
+  color: var(--muted);
+}
+.logT {
+  display: inline-block;
+  min-inline-size: 7ch;
+  margin-inline-end: 8px;
+  color: var(--meta);
+}
+.chart {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.chart svg {
+  inline-size: 100%;
+  block-size: 180px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.axis {
+  stroke: var(--line);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12.5px var(--font-mono);
+}
+.swatch {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  vertical-align: middle;
+}

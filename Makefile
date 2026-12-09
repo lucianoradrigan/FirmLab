@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -186,6 +186,18 @@ blocks-test:
 
 blocks-build:
 	sh tools/blocks/build-esp32.sh $(BLOCKS)
+
+# Mosquitto para las placas reales (Etapa 16.6), del bloque mosquitto-broker: escucha en el 1883
+# de este computador. mqtt-check publica y recibe un mensaje retenido dentro del contenedor.
+MQTT := docker compose -p firmlab-mqtt -f packs/blocks/mosquitto-broker/compose.yaml
+mqtt-up:
+	$(MQTT) up -d
+mqtt-down:
+	$(MQTT) down
+mqtt-check:
+	$(MQTT) exec -T mosquitto mosquitto_pub -t firmlab/prueba -m hola -r -q 1
+	$(MQTT) exec -T mosquitto mosquitto_sub -t 'firmlab/#' -C 1 -W 5 -v
+	$(MQTT) exec -T mosquitto mosquitto_pub -t firmlab/prueba -r -n
 
 # La prueba de oro (16.3): los drivers de los bloques compilados para el Uno; el .hex queda en
 # packages/sim-core/fixtures/uno/GOLD-BLOCKS.hex y lo corre src/avr/gold.test.ts en avr8js.

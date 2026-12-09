@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import { type IotState, IotStateSchema, newLink, telemetryTopic, VIRTUAL_BROKER } from "./iot";
 
 // Integration projects: one or more microcontrollers with one or more microprocessors (a Linux
 // board), the links between them, and the increments the student builds one after another. Each
@@ -43,9 +44,14 @@ const State = z.object({
   increments: z.array(Increment),
   parts: z.optional(z.array(Part)),
   code: z.optional(Code),
+  /** The network (Etapa 16.6): nodes, one per physical board, and links with their parameters. */
+  iot: z.optional(IotStateSchema),
 });
 const Snapshot = z.object({ id: z.string(), at: z.string(), label: z.string(), state: State });
+/** The stored shape's version: 1 (no field) before Etapa 16.6, 2 since. migrateProject moves 1 to 2. */
+export const PROJECT_SCHEMA = 2;
 const Project = z.object({
+  schema: z.optional(z.number()),
   id: z.string(),
   name: z.string(),
   /** The guided lab it was started from (features/integration/guides.ts), if any. */
@@ -64,10 +70,10 @@ export type ProjectState = z.infer<typeof State>;
 export type Snapshot = z.infer<typeof Snapshot>;
 export type Project = z.infer<typeof Project>;
 
-/** One stored project, or null when it is not one. */
+/** One stored project, or null when it is not one. Older shapes are migrated first. */
 export function parseProject(raw: unknown): Project | null {
   const r = Project.safeParse(raw);
-  return r.success ? r.data : null;
+  return r.success ? migrateProject(r.data) : null;
 }
 
 /** What a stored list turns into: the projects that parse; anything else is dropped, never thrown. */
@@ -75,8 +81,40 @@ export function parseProjects(raw: unknown): Project[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((p) => {
     const r = Project.safeParse(p);
-    return r.success ? [r.data] : [];
+    return r.success ? [migrateProject(r.data)] : [];
   });
+}
+
+/** The boards that are gateways when a project is migrated: the Linux boards of the course. */
+const looksLikeGateway = (board: string) => board.startsWith("raspberry-pi");
+
+/**
+ * Schema 1 → 2 (Etapa 16.6). A schema-1 project's Wi-Fi/MQTT links become an IoT network: one node
+ * per board (a Raspberry Pi a gateway, any other a sensor), the browser's virtual broker, and an
+ * MQTT link from each sensor to each gateway it was linked to, on its telemetry topic. Nothing of
+ * the old fields is removed, so the student's wires, parts, code and history stay. Idempotent.
+ */
+export function migrateProject(p: Project): Project {
+  if ((p.schema ?? 1) >= PROJECT_SCHEMA) return p;
+  const mqtt = p.links.filter((l) => l.bus === "wifi-mqtt" && l.from !== l.to);
+  if (p.iot || mqtt.length === 0) return { ...p, schema: PROJECT_SCHEMA };
+  const boards = [...new Set(mqtt.flatMap((l) => [l.from, l.to]))].filter((b) => p.boards.includes(b));
+  let sensors = 0;
+  const nodes = boards.map((board) => {
+    const gateway = looksLikeGateway(board);
+    return { id: `n-${board}`, board, role: gateway ? ("gateway" as const) : ("sensor" as const), name: gateway ? "gateway" : `nodo-${++sensors}`, blocks: [] };
+  });
+  const broker = { id: "n-broker", board: VIRTUAL_BROKER, role: "broker" as const, name: "broker", blocks: [] };
+  const byBoard = new Map(nodes.map((n) => [n.board, n]));
+  const links = mqtt.flatMap((l, i) => {
+    const a = byBoard.get(l.from);
+    const b = byBoard.get(l.to);
+    if (!a || !b) return [];
+    const [from, to] = a.role === "gateway" && b.role === "sensor" ? [b, a] : [a, b];
+    return [{ ...newLink(`l-${i + 1}`, from, to, "mqtt", broker), topic: telemetryTopic(from.name) }];
+  });
+  const iot: IotState = { nodes: [...nodes, broker], links };
+  return { ...p, schema: PROJECT_SCHEMA, iot };
 }
 
 /** A short id that does not repeat in practice (time + randomness), safe in a URL. */
@@ -92,6 +130,7 @@ export function newProject(
 ): Project {
   const at = now.toISOString();
   return {
+    schema: PROJECT_SCHEMA,
     id: newId(now),
     name,
     ...(guide ? { guide } : {}),
@@ -109,6 +148,9 @@ export const stateOf = (p: ProjectState): ProjectState => ({
   increments: p.increments.map((i) => ({ ...i })),
   ...(p.parts ? { parts: p.parts.map((x) => ({ ...x, pins: { ...x.pins } })) } : {}),
   ...(p.code ? { code: { ...p.code } } : {}),
+  ...(p.iot
+    ? { iot: { nodes: p.iot.nodes.map((n) => ({ ...n, blocks: [...n.blocks] })), links: p.iot.links.map((l) => ({ ...l })) } }
+    : {}),
 });
 
 /** Save the current state as a named increment, newest first. */
@@ -122,7 +164,7 @@ export function restoreSnapshot(p: Project, snapshotId: string, now: Date = new 
   const snap = p.snapshots.find((s) => s.id === snapshotId);
   if (!snap) return p;
   // A snapshot from before parts and code existed brings the project back to none of either.
-  return { ...p, parts: undefined, code: undefined, ...stateOf(snap.state), updated: now.toISOString() };
+  return { ...p, parts: undefined, code: undefined, iot: undefined, ...stateOf(snap.state), updated: now.toISOString() };
 }
 
 export function progressOf(p: ProjectState): { done: number; total: number } {

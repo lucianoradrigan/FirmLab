@@ -295,6 +295,52 @@ while True:
   },
 ];
 
+// Etapa 16.5: lab IOT-08, the sensor network. Its project comes with the IoT network
+// (domain/iot-presets.ts); the code is the block library's (packs/blocks), run as it is.
+const SENSOR_NETWORK_STEPS: Guide["steps"] = [
+  { code: [] },
+  {
+    code: [
+      {
+        board: "raspberry-pi-5",
+        lang: "shell",
+        file: "broker.sh",
+        code: `# The mosquitto-broker block: Mosquitto 2.0.20 in Docker, listening on 1883.
+docker compose -f packs/blocks/mosquitto-broker/compose.yaml up -d
+mosquitto_sub -h localhost -t 'firmlab/#' -v`,
+      },
+      {
+        board: "raspberry-pi-5",
+        lang: "Python 3",
+        file: "gateway.py",
+        code: `# Blocks mqtt-telemetry-sub, telemetry-codec and telemetry-store, side by side.
+# pip install paho-mqtt==2.1.0
+import time
+from telemetry_store import TelemetryStore
+from telemetry_subscriber import connect
+
+store = TelemetryStore("telemetria.db")
+sub = connect("localhost", store=store)
+while True:
+    time.sleep(10)
+    print(store.losses())`,
+      },
+    ],
+  },
+  {
+    code: [
+      {
+        board: "esp32-s3-devkitc1",
+        lang: "shell",
+        file: "nodes.sh",
+        code: `# Each node: its own name in example/net_config.h (nodo-1, nodo-2) and the Pi's address.
+make blocks-build BLOCKS=firmlab-mqtt
+pio run -d .cache/blocks-build/firmlab-mqtt -t upload -t monitor`,
+      },
+    ],
+  },
+];
+
 export const GUIDES: readonly Guide[] = [
   {
     id: "mqtt-gateway",
@@ -307,6 +353,12 @@ export const GUIDES: readonly Guide[] = [
     boards: ["nucleo-g474re", "raspberry-pi-5"],
     links: [{ from: "nucleo-g474re", to: "raspberry-pi-5", bus: "usb-serial" }],
     steps: UART_STEPS,
+  },
+  {
+    id: "sensor-network",
+    boards: ["esp32-s3-devkitc1", "raspberry-pi-5"],
+    links: [{ from: "esp32-s3-devkitc1", to: "raspberry-pi-5", bus: "wifi-mqtt" }],
+    steps: SENSOR_NETWORK_STEPS,
   },
 ];
 
