@@ -163,12 +163,14 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
 | BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ❌ sin I²C | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
-| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ❌ sin I²C | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide |
+| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ❌ sin I²C | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
 | BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ❌ sin I²C | ❌ | ✅ por smbus2 (sin lab propio aún) |
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ❌ sin I²C | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ | ❌ (el bloque se comprueba compilando) |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | ❌ sin modelo |
 | HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | ❌ | ❌ |
+
+La red de un proyecto IoT no corre en ningún emulador de placa: es una **simulación propia en la página** (`domain/iot-sim.ts`) con broker MQTT (`+`, `#`, QoS 0/1, retenidos), UDP, TCP y BLE, pérdida, latencia y caída por enlace, y nodos ESP32 que son modelos de comportamiento, no firmware. En la Pi del navegador, un `paho.mqtt.client` falso con el broker dentro del proceso de Python deja correr los bloques suscriptores tal cual. Detalle en [iot.md](iot.md).
 
 ✅ verificado con el programa real · ⚠️ parcial · ❌ no se puede hoy · — no aplica.
 

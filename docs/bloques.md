@@ -62,6 +62,12 @@ make blocks-build BLOCKS="bme688 firmlab-mqtt"
 
 `packages/pack-schema` (en `make check`) valida cada `block.json`: que el id sea la carpeta, que existan los archivos, el ejemplo, la prueba, las placas, los sensores del catálogo y los bloques que nombra; que el `CMakeLists.txt` pida esos bloques; que no haya ciclos; y que ningún nombre visible diga el nombre del proyecto de origen.
 
+## Dónde se usan
+
+- **Labs guiados** (Etapa 16.4–16.5): un lab por bloque en los temas «Sensores» e «IoT», más RPI‑BME en la Pi ([iot.md](iot.md#los-labs)). La pestaña de código muestra el bloque tal cual: `collectBlocks()` (`apps/web/tools/firmware/handbook.ts`) arma un entorno `BLK-<id>` por bloque; el ejemplo de un bloque Python queda como `main.py`, que es lo que la Pi del navegador ejecuta.
+- **Proyectos IoT** (Etapa 16.6): cada nodo de la red de un proyecto lista los bloques que corre; «Agregar un bloque» ofrece los escritos para su placa (`platform/block-registry.ts`).
+- **Mosquitto**: `make mqtt-up`, `make mqtt-check`, `make mqtt-down`.
+
 ## Decisiones de diseño
 
 - **Drivers portables.** Los drivers de sensores (`bme688`, `bmi270`, `bmm350`, `fxl6408`) no llaman a ESP‑IDF: reciben un `sensor_bus_t` (leer, escribir, esperar) y guardan su estado en un struct. Así el mismo `.c` corre en la ESP32‑S3, en el Arduino Uno y en un emulador contra el modelo del sensor, y usan enteros de tamaño explícito para el AVR.

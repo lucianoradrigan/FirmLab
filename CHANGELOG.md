@@ -3,6 +3,25 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.16.0 — unreleased
+
+Sensors and IoT: a library of reusable blocks, two new themes of guided labs, and IoT projects
+whose network runs in your browser.
+
+- **Block library** (`packs/blocks`): small, commented code for sensors (BME688, BMI270, BMM350,
+  FXL6408, microSD) and networking (Wi‑Fi, MQTT, UDP, TCP, BLE configuration, protobuf telemetry,
+  deep sleep), with its Python counterparts for the Raspberry Pi and a Mosquitto setup. Every C
+  block builds for the ESP32‑S3; the drivers are checked against sensor models in the browser.
+- **Sensors** theme: I²C scan, BME688, BMI270, BMM350 compass, an I/O expander chip select and a
+  microSD log. On the Pi, RPI‑BME reads the BME688 in the browser and checks itself.
+- **IoT** theme: Wi‑Fi that reconnects, MQTT, protobuf against JSON, UDP against TCP, BLE
+  configuration, live configuration with version and acknowledgement, deep sleep, and a sensor
+  network.
+- **IoT projects:** nodes (sensor, gateway, broker) and links with their topic, QoS, retain, port
+  or BLE UUIDs, checked before anything runs; a simulated network with loss, latency and dropped
+  links, a message log and a telemetry chart; the "Sensor network" guide builds one for you.
+  Older projects are migrated without losing anything.
+
 ## 0.15.0 — unreleased
 
 The datasheet starts from your board, PCB design has a home page and a colour per topic, and the

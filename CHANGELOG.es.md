@@ -3,6 +3,25 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.16.0 — sin publicar
+
+Sensores e IoT: una biblioteca de bloques reutilizables, dos temas nuevos de labs guiados y
+proyectos IoT cuya red corre en tu navegador.
+
+- **Biblioteca de bloques** (`packs/blocks`): código chico y comentado para sensores (BME688,
+  BMI270, BMM350, FXL6408, microSD) y redes (Wi‑Fi, MQTT, UDP, TCP, configuración por BLE,
+  telemetría en protobuf, deep sleep), con sus contrapartes en Python para la Raspberry Pi y un
+  Mosquitto listo. Todo bloque en C compila para la ESP32‑S3; los drivers se comprueban contra
+  modelos de los sensores en el navegador.
+- Tema **Sensores**: escaneo I²C, BME688, BMI270, brújula BMM350, chip select por un expansor de
+  E/S y registro en microSD. En la Pi, RPI‑BME lee el BME688 en el navegador y se comprueba solo.
+- Tema **IoT**: Wi‑Fi que se reconecta, MQTT, protobuf contra JSON, UDP contra TCP, configuración
+  por BLE, cambios en caliente con versión y acuse, deep sleep y una red de sensores.
+- **Proyectos IoT:** nodos (sensor, gateway, broker) y enlaces con su tópico, QoS, retain, puerto
+  o UUID BLE, comprobados antes de correr; una red simulada con pérdida, latencia y caídas, un
+  registro de mensajes y un gráfico de telemetría; la guía «Red de sensores» te arma una. Los
+  proyectos anteriores se migran sin perder nada.
+
 ## 0.15.0 — sin publicar
 
 La Hoja de datos parte de tu placa, Diseño de PCB tiene portada y colores por tema, y la Pi del

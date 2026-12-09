@@ -1,0 +1,61 @@
+# Proyectos IoT y red simulada (Etapa 16)
+
+Un proyecto de integración (Labs → Proyectos) puede tener una **red IoT**: los nodos que hablan por la red y los enlaces entre ellos, con los parámetros que reciben los bloques de `packs/blocks` ([bloques.md](bloques.md)). La red se comprueba antes de correr nada y se simula en el navegador.
+
+## El modelo (`apps/web/src/domain/iot.ts`)
+
+| Pieza | Qué guarda |
+|---|---|
+| Nodo | `board` (una placa de `packs/boards`, o `virtual-broker`), `role` (`sensor`, `gateway`, `broker`), `name` (el client id MQTT y el `node` de la telemetría) y los `blocks` agregados |
+| Enlace | `from` → `to`, `protocol` (`mqtt`, `udp`, `tcp`, `ble`), `format` (`protobuf`, `json`, `csv`) e `intervalMs`; MQTT: `broker`, `topic`, `filter` del suscriptor, `qos` (0/1), `retain`; UDP/TCP: `port` (5005 y 5006 por defecto, los del bloque `udp-tcp-receiver`); BLE: `service` y `characteristic` (los del bloque `firmlab-ble-config`) |
+
+Hay **un nodo por placa física**: dos ESP32‑S3 son dos nodos del mismo tipo de placa. La lista `boards` del proyecto sigue diciendo qué tipos de placa usa (cableado, piezas, código).
+
+`checkIot()` es puro y avisa de: enlaces a nodos que no existen o de un nodo a sí mismo, MQTT sin broker o con el broker como extremo, tópico con comodines, filtro inválido o que no calza con el tópico (las reglas de MQTT 3.1.1 §4.7, las mismas de `firmlab_mqtt_topic.c`), puerto fuera de 1–65535, UUID BLE que no son de 128 bits, CSV por BLE, intervalos bajo 100 ms, nombres repetidos (el broker desconectaría a uno), sensores que no envían, gateways que no reciben y brokers sin uso.
+
+### Migración del esquema 1 al 2
+
+Los proyectos guardados antes de la Etapa 16 no tienen `schema`. `migrateProject()` los pasa al esquema 2 al leerlos: si tenían un enlace `wifi-mqtt`, crea una red con un nodo por placa (una `raspberry-pi*` es gateway, el resto sensores), el broker virtual y un enlace MQTT del sensor al gateway en `firmlab/<nodo>/telemetria`. No borra nada (cables, piezas, código e historial quedan). Es idempotente y tiene pruebas (`integration.test.ts`).
+
+## La red simulada (`apps/web/src/domain/iot-sim.ts`)
+
+Corre en la página, con un reloj virtual que la página avanza (×1, ×5 o ×20) y una semilla, así una prueba se repite exacta.
+
+| Qué | Cómo se simula |
+|---|---|
+| Nodos sensores ESP32 | **Modelos de comportamiento**, no firmware emulado: cada `intervalMs` envían una `Telemetry` (en protobuf, con el códec TS que da los bytes de oro de los bloques C y Python) con `seq` numerado y una temperatura de onda lenta. La página lo dice junto a cada nodo |
+| Broker MQTT | Suscripciones con `+` y `#`, una copia por suscriptor, QoS efectivo = mín(publicación, suscripción), mensajes retenidos que recibe quien vuelve |
+| QoS 0 | Se pierde con la tasa de pérdida del enlace o si está caído |
+| QoS 1 | Se reenvía tras 1 s sin acuse hasta que llega; con el enlace caído queda retenido y llega en orden al volver |
+| UDP | Pierde lo que pierde el enlace |
+| TCP | Retransmite un segmento perdido (llega después, en orden) pero pierde lo enviado con la conexión caída |
+| Configuración | Gateway → sensor con versión e intervalo: el nodo la aplica, cambia su intervalo y responde un `ConfigAck` con la misma versión |
+| Controles | Por enlace: pérdida (0–50 %), latencia (0–2000 ms) y caído |
+| Salida | Registro de mensajes (enviado, entregado, perdido, reintento, retenido, caída, configuración, acuse), contadores por enlace y el gráfico de temperatura por nodo del último minuto (un hueco = mensajes perdidos) |
+
+No modela ancho de banda, colisiones, asociación Wi‑Fi ni la energía: las cifras enseñan, no son mediciones.
+
+## Python en el navegador: `paho.mqtt.client` falso
+
+La Pi del navegador (Pyodide) trae un sustituto de paho‑mqtt 2.x (`apps/web/src/features/emulator/pi/python/paho/mqtt/client.py`): `Client` con `CallbackAPIVersion.VERSION2`, `connect`, `subscribe` con `+` y `#`, `publish` con QoS 0/1 y retain, última voluntad, `loop_start`/`loop`/`loop_forever`, `topic_matches_sub`. Como el navegador no tiene sockets, el broker vive **dentro del proceso de Python**: todos los clientes del programa lo comparten, nombren el host que nombren. Los bloques `mqtt-telemetry-sub`, `telemetry-codec` y `telemetry-store` corren sin cambios contra él (prueba en `pi-engine.test.ts`). Todavía no está unido a la red simulada de la página.
+
+## Con placas reales: Mosquitto en Docker
+
+```sh
+make mqtt-up      # Mosquitto 2.0.20 del bloque mosquitto-broker, en el 1883 de este computador
+make mqtt-check   # publica y recibe un mensaje retenido dentro del contenedor
+make mqtt-down
+```
+
+Las ESP32 se conectan a `mqtt://<IP de este computador o de la Pi>:1883`. El lab IOT‑08 («Red de sensores») arma la red real paso a paso.
+
+## Los labs
+
+- **Sensores** (ESP32‑S3): SEN‑01 escaneo I²C, SEN‑02 BME688, SEN‑03 BMI270 (relacionado con `05_bmi270_mqtt`), SEN‑04 brújula BMM350, SEN‑05 chip select por FXL6408 y su costo para el SPI, SEN‑06 registro CSV en microSD. En la Pi: **RPI‑BME**, el BME688 desde Python, que corre en el navegador con comprobación automática.
+- **IoT** (ESP32‑S3 + Pi): IOT‑01 Wi‑Fi con reconexión, IOT‑02 MQTT, IOT‑03 protobuf contra JSON, IOT‑04 UDP contra TCP, IOT‑05 configuración por BLE, IOT‑06 cambio en caliente con versión y acuse, IOT‑07 deep sleep y energía, IOT‑08 red de sensores (crea el proyecto listo: 2 ESP32 + Pi + broker virtual).
+
+La pestaña de código de cada lab muestra el bloque mismo (entorno `BLK-<id>`, armado por `apps/web/tools/firmware/handbook.ts` desde `packs/blocks`, sin copiarlo). Las cifras de las notas de IOT‑03, IOT‑04 e IOT‑07 son resúmenes de mediciones piloto de la placa de origen y dicen que aún no hay autorización para publicarlas.
+
+## El tutor
+
+`describeProject()` agrega la red (nodos, roles, bloques, tópicos, filtros, QoS, puertos, UUID, formato e intervalo) y los avisos de `checkIot()` a lo que ve el tutor del proyecto abierto.

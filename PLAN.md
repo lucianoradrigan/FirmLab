@@ -815,3 +815,33 @@ Una tarea, un commit (`15.x: …`) con `Co-Authored-By: Claude Opus 5.5`, cada u
 #### Pendientes del dueño
 
 Correo de autor en los commits (hace falta su dirección noreply de GitHub); licencia del dibujo del avatar y renombrar `DrSiete*`; push de las ramas; nivel 2 de la Pi (QEMU); modelos 3D del Uno, la Zero 2 W y la ESP32; NumPy para RPI‑26.
+
+### Etapa 16 — completada en local (2026-12-09, rama `etapa-16` sobre `etapa-15`, sin push ni merge)
+
+Bloques de sensores e IoT a partir del repositorio Nebula Edge (solo leído), sin el nombre de origen en la interfaz, los bloques ni las rutas. Una tarea, un commit (`16.x: …`) con `Co-Authored-By: Claude Opus 5.5`, cada uno con `make check` verde.
+
+- **16.1** Inventario pieza → destino (no versionado, `docs/claude/`).
+- **16.2** Biblioteca `packs/blocks/` ([docs/bloques.md](docs/bloques.md)): 21 bloques (14 componentes ESP‑IDF en C, 6 módulos Python, 1 configuración de Mosquitto) con `block.json` (`BlockPackSchema`): pines como parámetros, dependencias con versión exacta, procedencia y licencia. `make blocks-build` (los 14 compilan para la ESP32‑S3 con `-Wall -Wextra` sin avisos) y `make blocks-test` (2 pruebas C en el computador + 34 pytest). Códec protobuf escrito a mano, con vectores de oro compartidos por C, Python y TS.
+- **16.3** Catálogo: BME688, BMM350, FXL6408 y microSD (tipo nuevo `peripheral`); modelos en sim-core (BME688 con compensación inversa, BMI270 que exige su archivo de configuración, BMM350, FXL6408). Prueba de oro: los drivers de los bloques compilados para el Uno corren en avr8js contra los modelos (`make uno-gold`), y el bloque Python en Pyodide. Renode y QEMU I²C: solo estimados.
+- **16.4** Tema «Sensores» abierto: SEN‑01…06 con pasos guiados (en/es); RPI‑BME en la Pi, con deslizador del BME688 y comprobación automática. La pestaña de código muestra el bloque (`BLK-<id>`).
+- **16.5** Tema nuevo «IoT»: IOT‑01…08 (Wi‑Fi, MQTT, protobuf, UDP/TCP, BLE, cambio en caliente, deep sleep, red de sensores).
+- **16.6** Proyectos IoT ([docs/iot.md](docs/iot.md)): nodos y enlaces con parámetros, comprobaciones puras, esquema 2 con migración, red simulada en la página (broker MQTT con `+`/`#`, QoS 0/1, retenidos; UDP, TCP, BLE; pérdida, latencia y caída), registro y gráfico, `paho.mqtt.client` falso en Pyodide, guía «Red de sensores», el tutor ve la red, `make mqtt-up/check/down`.
+- **16.7** Documentación y verificación: `make check`, `make api-test` (163), `make build`, `make blocks-build` (14/14), recorrido en Chromium a 1280 y 390 px sin errores de consola ni scroll horizontal. El recorrido encontró que la vista previa de la Pi pedía el código por el id de la lección y no por `code`; corregido con prueba.
+
+#### Decisiones (reversibles)
+
+- Compilar los bloques con la toolchain del runner (pioarduino 55.03.312‑1 = ESP‑IDF 5.5.5); el `CMakeLists.txt` de componente no se probó con `idf.py`.
+- NimBLE en vez de Bluedroid; protobuf a mano (no hay `protoc` en las imágenes).
+- Tema «iot» nuevo en `TRACK_IDS`; RPI‑BME en el tema «rpi» porque la Pi solo muestra ese tema.
+- El broker del paho falso vive dentro de Pyodide, sin unir aún a la red simulada de la página.
+- La migración marca gateway a las placas `raspberry-pi*`.
+- Las cifras de las mediciones piloto aparecen en notas de labs con la advertencia de que su publicación no está autorizada.
+
+#### No verificado
+
+- Ningún bloque corrió en una placa real; `idf.py` con los `CMakeLists.txt`; el cliente BLE con bleak; el suscriptor con paho real contra Mosquitto (solo se probó el broker con `mosquitto_pub/sub`).
+- Números de sección de hojas de datos marcados «to be checked».
+
+#### Pendientes del dueño
+
+Licencia del código de Nebula Edge (aviso «pendiente: confirmar la licencia con el autor antes de publicar»); si la IM‑V2 pasa a ser placa de FirmLab; si las cifras de `mediciones` se pueden citar en público; QEMU I²C como etapa propia; y los de antes: correo de autor, licencia del avatar, push de las ramas, nivel 2 de la Pi.

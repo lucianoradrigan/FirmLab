@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BROWSER_LIMITS } from "@/domain/lesson";
 import { rpiLessons } from "./rpi";
@@ -22,5 +24,19 @@ describe("the Raspberry Pi labs", () => {
     expect(limit("RPI-24")).toMatchObject({ browserLimit: "network" });
     expect(limit("RPI-26")).toMatchObject({ browserLimit: "numpy" });
     expect(limit("RPI-27")).toMatchObject({ browserLimit: "network" });
+  });
+
+  // Etapa 16.4: the preview runs the lesson's `code` environment: a handbook folder or a block.
+  it("each browser lab names code that exists, with a main.py to start", () => {
+    const repo = resolve(process.cwd(), "../..");
+    const handbook = resolve(repo, "packs/courses/firmware-v9/source/lab_projects/09_expanded");
+    for (const lab of rpiLessons) {
+      if (lab.kind !== "lesson" || lab.preview?.widget !== "pi-run") continue;
+      const env = lab.code ?? lab.id;
+      const main = env.startsWith("BLK-")
+        ? resolve(repo, "packs/blocks", env.slice(4), "example/main.py")
+        : resolve(handbook, env, "main.py");
+      expect(existsSync(main), `${lab.id} → ${main}`).toBe(true);
+    }
   });
 });
