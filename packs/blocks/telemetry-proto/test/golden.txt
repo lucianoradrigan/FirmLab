@@ -1,0 +1,7 @@
+# Vectores de oro: los mismos bytes en C (test/test_telemetry_pb.c) y en Python (telemetry-codec).
+# Telemetry: node=nodo-1 seq=300 t=21.5 h=45.25 p=1013.25 ax=0 ay=-0.5 az=1 config_version=7 time_sent_us=1767225600123456
+telemetry 010a066e6f646f2d3110ac021d0000ac4125000035422d00507d443d000000bf450000803f4807794022224648470600
+# ConfigAck: node=nodo-1 version=7 applied=true
+config_ack 030a066e6f646f2d3110071801
+# Config: version=7 protocol=1 send_interval_ms=1000 sleep_s=30 window=10 topic=firmlab/nodo-1/telemetria
+config 080807100118e807201e280a32196669726d6c61622f6e6f646f2d312f74656c656d6574726961

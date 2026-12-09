@@ -48,6 +48,8 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Imágenes de las placas en la portada (`apps/web/src/assets/board-renders/*.webp`) | Capturas de los modelos 3D de la propia guía (`tools/board3d/renders.sh`): las del curso → MIT; la de la Raspberry Pi 5, del modelo CAD de Raspberry Pi Ltd → MIT | ✅ Incluido | Sin fondo, recortadas; se regeneran con el script |
 | Candidatos CAD no publicados (Arduino Uno R3 de terceros, proyecto Altium MB1367 de ST, GOOUUU ESP32‑S3, Pi Zero 2 W 3MF/STL) | Sin licencia verificada, ST OPLA o CC BY‑SA ambigua | ❌ No se redistribuyen | Evaluados en local (docs/3d-board-audit.md); los modelos dibujados por el curso siguen en uso |
 | Plano de la ESP32‑S3‑DevKitC‑1 (Espressif) | © Espressif Systems | 🔗 Solo consultado | Se tomaron medidas (separación de 25,40 mm entre las filas de pines) para el proyecto de referencia |
+| Bloques adaptados de Nebula Edge (`packs/blocks/*` con `provenance.origin: "adapted"`) | Sin licencia publicada en el repositorio de origen; autor: Gabriel Díaz Carrasco | ⏳ Incluido con permiso del dueño del repositorio; **pendiente: confirmar la licencia con el autor antes de publicar** | Etapa 16. Ver §5. No se trajeron MAC, IP, SSID ni claves, ni datos de `mediciones/` ni de `ml/archive/`: solo cifras resumidas y citadas |
+| `bmi270_config_file[]` (`packs/blocks/bmi270/include/bmi270_config_file.h`) | BSD‑3‑Clause, © 2023 Bosch Sensortec GmbH | ✅ Incluido con su aviso | De boschsensortec/BMI270_SensorAPI, etiqueta v2.113.0 (bmi270.c @version v2.86.1, 2023‑05‑03). Igual byte a byte al que usaban Nebula Edge y `05_bmi270_mqtt`. Aviso completo en §5 |
 
 ---
 
@@ -89,6 +91,10 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Ollama 0.40.13 (imagen `ollama/ollama:0.40.13`, incluye llama.cpp) | MIT | Servidor del LLM local (servicio `ollama`, perfil `ollama`, red interna sin Internet). Proceso aparte | 7 ✅ |
 | Qwen3.5‑9B (`qwen3.5:9b`) y Qwen3‑Embedding‑0.6B (`qwen3-embedding:0.6b`) | Apache‑2.0 | Pesos del asistente. Se descargan con `make assistant-models` a `.cache/ollama`; no se versionan ni se distribuyen | 7 ✅ |
 | sqlite-vec 0.1.9, httpx 0.29.0 | MIT o Apache‑2.0 / BSD‑3‑Clause | `apps/api`: índice vectorial del asistente en SQLite y cliente de Ollama | 7 ✅ |
+| paho-mqtt 2.1.0 (opcional, en la Pi) | EPL‑2.0 / EDL‑1.0 | Bloque `mqtt-telemetry-sub`: no se copia; las pruebas y el navegador usan un cliente falso | 16 |
+| bleak 0.22.3 (opcional, en la Pi) | MIT | Bloque `ble-config-client`: no se copia; las pruebas usan un nodo falso | 16 |
+| smbus2 0.5.1 (opcional, en la Pi) | MIT | Bloque `bme688-smbus`: no se copia; las pruebas y Pyodide usan un bus falso | 16 |
+| Imagen `eclipse-mosquitto:2.0.20` | EPL‑2.0 / EDL‑1.0 | Bloque `mosquitto-broker`: proceso aparte para las placas reales; no se copia | 16 |
 
 ---
 
@@ -118,4 +124,53 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+## 5. Bloques de la Etapa 16 (`packs/blocks/`)
+
+### Nebula Edge
+
+Los bloques con `"origin": "adapted"` en su `block.json` se reescribieron a partir del repositorio Nebula Edge (autor: Gabriel Díaz Carrasco), con permiso del dueño del repositorio. Cada archivo fuente lo dice en su cabecera: «Adaptado de Nebula Edge (autor: Gabriel Díaz Carrasco), con permiso del dueño del repositorio».
+
+**Estado: pendiente: confirmar la licencia con el autor antes de publicar.** El repositorio de origen no trae archivo de licencia y la copia recibida no tiene historial de git, así que la autoría no se pudo comprobar más allá de lo que dicen sus propios archivos. Mientras no se confirme, estos bloques no deben publicarse fuera del curso. `packages/pack-schema` exige `"status": "pending"` en todo bloque adaptado.
+
+No se trajo: MAC reales, IP de la red del laboratorio, SSID ni claves (tampoco las de prueba), `.env`, semillas de la base con equipos reales, los datos de `mediciones/` ni de `ml/archive/`, el dataset CWRU ni el pinout de las placas IM‑V1 e IM‑V2. De `mediciones/` solo se citan cifras resumidas (tamaños de mensaje, pérdidas, deriva del reloj), como pruebas piloto.
+
+### Bosch Sensortec: archivo de configuración del BMI270
+
+`packs/blocks/bmi270/include/bmi270_config_file.h` contiene el arreglo `bmi270_config_file[]` de https://github.com/boschsensortec/BMI270_SensorAPI (etiqueta v2.113.0; `bmi270.c` @version v2.86.1, @date 2023‑05‑03), sin cambios. Aviso y licencia, copiados del repositorio oficial:
+
+```
+Copyright (c) 2023 Bosch Sensortec GmbH. All rights reserved.
+
+BSD-3-Clause
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
 ```

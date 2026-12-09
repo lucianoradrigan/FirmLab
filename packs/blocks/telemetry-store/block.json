@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "telemetry-store",
+  "name": {
+    "en": "Telemetry store (SQLite)",
+    "es": "Almacén de telemetría (SQLite)"
+  },
+  "summary": {
+    "en": "Keeps the telemetry and the configuration acknowledgements in a SQLite file in WAL mode, with series for charts and losses per node.",
+    "es": "Guarda la telemetría y los acuses de configuración en un archivo SQLite en modo WAL, con series para graficar y pérdidas por nodo."
+  },
+  "language": "python",
+  "kind": "storage",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "python",
+      "version": "3.13",
+      "source": "stdlib"
+    }
+  ],
+  "blocks": [],
+  "buses": [],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "SQLite: a database in a file",
+      "Parameters, never string concatenation",
+      "Two clocks: sent and received"
+    ],
+    "es": [
+      "SQLite: una base de datos en un archivo",
+      "Parámetros, nunca texto pegado",
+      "Dos relojes: envío y recepción"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/src/.../storage"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "pytest",
+      "browser-network"
+    ],
+    "note": "sqlite3 is part of Pyodide."
+  },
+  "files": [
+    "telemetry_store.py"
+  ],
+  "example": "telemetry_store.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_telemetry_store.py"
+  }
+}

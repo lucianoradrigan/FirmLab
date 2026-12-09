@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "bme688",
+  "name": {
+    "en": "BME688 environmental sensor",
+    "es": "Sensor ambiental BME688"
+  },
+  "summary": {
+    "en": "Temperature, pressure, humidity and gas resistance in forced mode, compensated with the chip's factory calibration.",
+    "es": "Temperatura, presión, humedad y resistencia de gas en modo forzado, compensadas con la calibración de fábrica del chip."
+  },
+  "language": "c-esp-idf",
+  "kind": "sensor",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [],
+  "blocks": [
+    "firmlab-i2c"
+  ],
+  "buses": [
+    "i2c"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Forced mode: one measurement, then sleep",
+      "Waiting for new_data instead of reading blind",
+      "Why a raw ADC value is not a temperature: the calibration coefficients",
+      "Integer maths sized for an 8-bit AVR",
+      "The gas sensor gives a resistance, not a concentration"
+    ],
+    "es": [
+      "Modo forzado: una medición y a dormir",
+      "Esperar new_data en vez de leer a ciegas",
+      "Por qué un ADC crudo no es una temperatura: los coeficientes de calibración",
+      "Cuentas enteras pensadas para un AVR de 8 bits",
+      "El sensor de gas da una resistencia, no una concentración"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/bme688"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "The same bme688.c runs on the Uno (avr8js) against the sim-core model; the Pi uses the Python block bme688-smbus."
+  },
+  "files": [
+    "include/bme688.h",
+    "bme688.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

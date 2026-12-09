@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "mosquitto-broker",
+  "name": {
+    "en": "Mosquitto broker",
+    "es": "Broker Mosquitto"
+  },
+  "summary": {
+    "en": "A commented mosquitto.conf and a compose file to run the MQTT broker for real boards.",
+    "es": "Un mosquitto.conf comentado y un compose para levantar el broker MQTT de las placas reales."
+  },
+  "language": "config",
+  "kind": "broker",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "eclipse-mosquitto",
+      "version": "2.0.20",
+      "source": "image"
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "mqtt"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "What a broker does",
+      "Listeners and anonymous access",
+      "Persistence and queued messages"
+    ],
+    "es": [
+      "Qué hace un broker",
+      "Listeners y acceso anónimo",
+      "Persistencia y mensajes en cola"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/mosquitto/mosquitto.conf, docker-compose.yml"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ],
+    "note": "In the browser the broker is simulated in JavaScript."
+  },
+  "files": [
+    "mosquitto.conf",
+    "compose.yaml"
+  ],
+  "example": "compose.yaml",
+  "test": {
+    "kind": "pytest",
+    "path": "test_mosquitto_conf.py"
+  }
+}

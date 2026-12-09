@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "udp-tcp-receiver",
+  "name": {
+    "en": "UDP and TCP receiver",
+    "es": "Receptor UDP y TCP"
+  },
+  "summary": {
+    "en": "asyncio servers for UDP datagrams and length-framed TCP, with a sans-IO frame decoder that works on any split of the stream.",
+    "es": "Servidores asyncio para datagramas UDP y TCP con marco de largo, con un decodificador sans-IO que funciona con cualquier corte del chorro."
+  },
+  "language": "python",
+  "kind": "network",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "python",
+      "version": "3.13",
+      "source": "stdlib"
+    }
+  ],
+  "blocks": [
+    "telemetry-codec"
+  ],
+  "buses": [
+    "udp",
+    "tcp"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "A TCP stream has no message boundaries",
+      "Sans-IO: protocol logic without sockets",
+      "One asyncio loop for many nodes"
+    ],
+    "es": [
+      "Un chorro TCP no tiene límites de mensaje",
+      "Sans-IO: la lógica del protocolo sin sockets",
+      "Un bucle asyncio para muchos nodos"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/src/.../transport.py"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "pytest",
+      "browser-network"
+    ]
+  },
+  "files": [
+    "telemetry_receiver.py"
+  ],
+  "example": "telemetry_receiver.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_telemetry_receiver.py"
+  }
+}

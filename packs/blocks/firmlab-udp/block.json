@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-udp",
+  "name": {
+    "en": "UDP sender",
+    "es": "Envío por UDP"
+  },
+  "summary": {
+    "en": "Sends datagrams to a server: no connection, no acknowledgement; the sequence number lets the receiver count losses.",
+    "es": "Manda datagramas a un servidor: sin conexión ni acuse; el número de secuencia le permite al receptor contar las pérdidas."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "lwip",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "exampleBlocks": [
+    "firmlab-wifi"
+  ],
+  "buses": [
+    "udp",
+    "wifi"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "A datagram that left is not a datagram that arrived",
+      "Network byte order",
+      "Counting losses with a sequence number"
+    ],
+    "es": [
+      "Un datagrama que salió no es un datagrama que llegó",
+      "El orden de bytes de la red",
+      "Contar pérdidas con un número de secuencia"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_udp"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ]
+  },
+  "files": [
+    "include/firmlab_udp.h",
+    "firmlab_udp.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

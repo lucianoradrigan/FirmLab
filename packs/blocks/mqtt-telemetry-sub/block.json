@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "mqtt-telemetry-sub",
+  "name": {
+    "en": "MQTT telemetry subscriber",
+    "es": "Suscriptor MQTT de telemetría"
+  },
+  "summary": {
+    "en": "Subscribes on every (re)connection, decodes each packet, counts losses, stores it and publishes retained configurations.",
+    "es": "Se suscribe en cada (re)conexión, decodifica cada paquete, cuenta pérdidas, lo guarda y publica configuraciones retenidas."
+  },
+  "language": "python",
+  "kind": "network",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "paho-mqtt",
+      "version": "2.1.0",
+      "source": "pypi",
+      "optional": true
+    }
+  ],
+  "blocks": [
+    "telemetry-codec"
+  ],
+  "buses": [
+    "mqtt"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Subscribing inside on_connect",
+      "Retained messages for configuration",
+      "A broken packet must not stop the subscriber"
+    ],
+    "es": [
+      "Suscribirse dentro de on_connect",
+      "Mensajes retenidos para la configuración",
+      "Un paquete roto no debe detener al suscriptor"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/src/.../mqtt_client.py"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "pytest",
+      "browser-network"
+    ],
+    "note": "In the browser a fake paho client talks to the simulated broker."
+  },
+  "files": [
+    "telemetry_subscriber.py"
+  ],
+  "example": "telemetry_subscriber.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_telemetry_subscriber.py"
+  }
+}

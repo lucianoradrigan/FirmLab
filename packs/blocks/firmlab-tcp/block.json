@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-tcp",
+  "name": {
+    "en": "TCP sender with length framing",
+    "es": "Envío por TCP con marco de largo"
+  },
+  "summary": {
+    "en": "Sends messages over TCP, each preceded by its length in 2 big-endian bytes, with a connect timeout and reconnection.",
+    "es": "Manda mensajes por TCP, cada uno precedido por su largo en 2 bytes big-endian, con tope de conexión y reconexión."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "lwip",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "exampleBlocks": [
+    "firmlab-wifi"
+  ],
+  "buses": [
+    "tcp",
+    "wifi"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "TCP is a byte stream: framing messages",
+      "connect with a timeout",
+      "Nagle and small messages"
+    ],
+    "es": [
+      "TCP es un chorro de bytes: delimitar mensajes",
+      "connect con tope de tiempo",
+      "Nagle y los mensajes chicos"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_tcp"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ]
+  },
+  "files": [
+    "include/firmlab_tcp.h",
+    "firmlab_tcp.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

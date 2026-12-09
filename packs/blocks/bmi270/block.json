@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "bmi270",
+  "name": {
+    "en": "BMI270 accelerometer and gyroscope",
+    "es": "Acelerómetro y giroscopio BMI270"
+  },
+  "summary": {
+    "en": "Uploads the chip's 8 KB configuration file, checks INTERNAL_STATUS, and reads acceleration and rotation at the chosen ODR and range.",
+    "es": "Sube el archivo de configuración de 8 KB del chip, comprueba INTERNAL_STATUS y lee aceleración y giro con la ODR y el rango elegidos."
+  },
+  "language": "c-esp-idf",
+  "kind": "sensor",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [],
+  "blocks": [
+    "firmlab-i2c"
+  ],
+  "buses": [
+    "i2c"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "A sensor with its own processor: the configuration file and INTERNAL_STATUS",
+      "Uploading in chunks with INIT_ADDR",
+      "ODR and range: samples per second against resolution",
+      "Converting an int16 to mg and degrees per second"
+    ],
+    "es": [
+      "Un sensor con procesador propio: el archivo de configuración e INTERNAL_STATUS",
+      "Subir por trozos con INIT_ADDR",
+      "ODR y rango: muestras por segundo contra resolución",
+      "Convertir un int16 a mg y a grados por segundo"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/bmi270",
+    "includes": [
+      {
+        "what": "bmi270_config_file[] (include/bmi270_config_file.h)",
+        "license": "BSD-3-Clause, Copyright (c) 2023 Bosch Sensortec GmbH",
+        "source": "https://github.com/boschsensortec/BMI270_SensorAPI",
+        "version": "v2.113.0 (bmi270.c v2.86.1, 2023-05-03)"
+      }
+    ]
+  },
+  "sensors": [
+    "bmi270"
+  ],
+  "simulation": {
+    "engines": [
+      "avr8js"
+    ],
+    "note": "The sim-core model checks the configuration upload and answers INTERNAL_STATUS; the Uno runs the same driver (the file stays in flash with PROGMEM)."
+  },
+  "files": [
+    "include/bmi270.h",
+    "include/bmi270_config_file.h",
+    "bmi270.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

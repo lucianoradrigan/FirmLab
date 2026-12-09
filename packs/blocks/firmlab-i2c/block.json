@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-i2c",
+  "name": { "en": "I²C bus with scan", "es": "Bus I²C con escaneo" },
+  "summary": {
+    "en": "Creates the I²C master with the pins the application gives, scans the bus and hands it to the sensor drivers as a portable sensor_bus_t.",
+    "es": "Crea el maestro I²C con los pines que entrega la aplicación, escanea el bus y se lo pasa a los drivers de sensores como un sensor_bus_t portable."
+  },
+  "language": "c-esp-idf",
+  "kind": "bus",
+  "boards": ["esp32-s3-devkitc1"],
+  "dependencies": [{ "name": "esp_driver_i2c", "version": "5.5.5", "source": "esp-idf" }],
+  "blocks": [],
+  "buses": ["i2c"],
+  "pins": [
+    { "param": "sda_io", "needs": "i2c-sda" },
+    { "param": "scl_io", "needs": "i2c-scl" }
+  ],
+  "teaches": {
+    "en": [
+      "Why a driver should not know the board: pins come from one board_pins.h",
+      "The register read: write the address, repeated start, read",
+      "Scanning the 112 valid addresses with an ACK probe",
+      "Dependency inversion: one sensor_bus_t for ESP-IDF, Arduino or a test"
+    ],
+    "es": [
+      "Por qué un driver no debe conocer la placa: los pines salen de un solo board_pins.h",
+      "La lectura de un registro: escribir la dirección, START repetido, leer",
+      "Escanear las 112 direcciones válidas preguntando por el ACK",
+      "Inversión de dependencias: un sensor_bus_t para ESP-IDF, Arduino o una prueba"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "from": "Nebula Edge: esp32/components/nebulaedge_i2c, nebulaedge_busscan",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": ["avr8js", "python-mock"],
+    "note": "sensor_bus.h is what the drivers use: the Uno runs them through Wire against the sim-core models; the ESP32-S3 emulator has no I²C."
+  },
+  "files": ["include/sensor_bus.h", "include/firmlab_i2c.h", "firmlab_i2c.c", "CMakeLists.txt"],
+  "example": "example/main.c",
+  "test": { "kind": "build-esp32s3" }
+}

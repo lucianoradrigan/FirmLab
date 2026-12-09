@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-sdcard",
+  "name": {
+    "en": "microSD over SPI with CSV log",
+    "es": "microSD por SPI con registro CSV"
+  },
+  "summary": {
+    "en": "Mounts a microSD card as FAT over SPI (chip select on a GPIO or behind an I/O expander) and appends CSV lines that survive a power cut.",
+    "es": "Monta una microSD como FAT por SPI (chip select en un GPIO o detrás de un expansor) y agrega líneas CSV que sobreviven a un corte de energía."
+  },
+  "language": "c-esp-idf",
+  "kind": "storage",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "esp_driver_sdspi",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    },
+    {
+      "name": "fatfs",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "spi",
+    "sd"
+  ],
+  "pins": [
+    {
+      "param": "mosi_io",
+      "needs": "spi-mosi"
+    },
+    {
+      "param": "miso_io",
+      "needs": "spi-miso"
+    },
+    {
+      "param": "sclk_io",
+      "needs": "spi-sck"
+    },
+    {
+      "param": "cs_io",
+      "needs": "gpio-out",
+      "note": "Or -1 with set_cs(): the chip select behind an expander"
+    }
+  ],
+  "teaches": {
+    "en": [
+      "SPI mode of an SD card and its clock limit",
+      "Mounting a FAT file system with ESP-IDF's VFS",
+      "fflush and fsync: when the data is really on the card",
+      "Never formatting on a failed mount"
+    ],
+    "es": [
+      "El modo SPI de una tarjeta SD y su límite de reloj",
+      "Montar una FAT con el VFS de ESP-IDF",
+      "fflush y fsync: cuándo el dato está de verdad en la tarjeta",
+      "Nunca formatear porque falló el montaje"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_microsd, nebulaedge_sdstorage"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": []
+  },
+  "files": [
+    "include/firmlab_sdcard.h",
+    "firmlab_sdcard.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

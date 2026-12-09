@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-deep-sleep",
+  "name": {
+    "en": "Deep sleep with wake-up info",
+    "es": "Deep sleep con datos del despertar"
+  },
+  "summary": {
+    "en": "Sleeps with timer or pin wake-up and, on waking, tells why, which cycle it is and how long the RTC says it slept.",
+    "es": "Duerme con despertar por tiempo o por pin y, al despertar, dice por qué, qué ciclo es y cuánto durmió según el RTC."
+  },
+  "language": "c-esp-idf",
+  "kind": "power",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "esp_hw_support",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "rtc"
+  ],
+  "pins": [
+    {
+      "param": "wake_gpio",
+      "needs": "gpio-in",
+      "note": "RTC-capable pin (GPIO 0-21 on the S3), or -1"
+    }
+  ],
+  "teaches": {
+    "en": [
+      "What stays on in deep sleep",
+      "RTC_DATA_ATTR: memory that survives sleep",
+      "Waking up is a reset",
+      "The RC oscillator drifts: measuring it"
+    ],
+    "es": [
+      "Qué queda encendido en deep sleep",
+      "RTC_DATA_ATTR: memoria que sobrevive al sueño",
+      "Despertar es un reinicio",
+      "El oscilador RC se desvía: medirlo"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_power, esp32/main/main.c"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": []
+  },
+  "files": [
+    "include/firmlab_deep_sleep.h",
+    "firmlab_deep_sleep.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

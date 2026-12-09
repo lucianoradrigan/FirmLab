@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "bme688-smbus",
+  "name": {
+    "en": "BME688 from the Raspberry Pi",
+    "es": "BME688 desde la Raspberry Pi"
+  },
+  "summary": {
+    "en": "The BME688 driver for the Pi over smbus2, with the same integer maths as the C block so both boards give the same number.",
+    "es": "El driver del BME688 para la Pi con smbus2, con las mismas cuentas enteras que el bloque en C para que las dos placas den el mismo número."
+  },
+  "language": "python",
+  "kind": "sensor",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "smbus2",
+      "version": "0.5.1",
+      "source": "pypi",
+      "optional": true
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "i2c"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Imitating C integer maths in Python",
+      "Checking a driver against the datasheet's float formulas",
+      "The Pi's I²C bus 1"
+    ],
+    "es": [
+      "Imitar las cuentas enteras de C en Python",
+      "Comprobar un driver contra las fórmulas en coma flotante de la hoja de datos",
+      "El bus I²C 1 de la Pi"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/bme688 (ported to Python)"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "python-mock",
+      "pytest"
+    ],
+    "note": "Runs in Pyodide against the sim-core model through the simulated smbus2."
+  },
+  "files": [
+    "bme688_smbus.py"
+  ],
+  "example": "bme688_smbus.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_bme688_smbus.py"
+  }
+}

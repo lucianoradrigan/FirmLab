@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as z from "zod/mini";
+import { BlockPackSchema } from "./block.ts";
 import { BoardPackSchema } from "./board.ts";
 import { ChipContentSchema } from "./chip.ts";
 import { ComponentPackSchema } from "./component.ts";
@@ -178,6 +179,69 @@ describe("the packs in packs/", () => {
   });
 });
 
+// Etapa 16.2: the block library (docs/bloques.md). Each block is self-contained: what it says it
+// ships exists, it only leans on other blocks, and an adapted block carries its pending licence.
+describe("the blocks in packs/blocks/", () => {
+  const blocks = dirs("blocks/");
+  const parse = (id: string) => BlockPackSchema.parse(read(`blocks/${id}/block.json`));
+
+  it("there are blocks for the ESP32, the Pi and the broker", () => {
+    const languages = new Set(blocks.map((id) => parse(id).language));
+    expect([...languages].sort()).toEqual(["c-esp-idf", "config", "python"]);
+  });
+
+  it.each(blocks)("block %s is valid and its files exist", (id) => {
+    const block = parse(id);
+    expect(block.id).toBe(id);
+    for (const f of [...block.files, block.example, ...(block.test.path ? [block.test.path] : [])]) {
+      expect(existsSync(new URL(`blocks/${id}/${f}`, root)), f).toBe(true);
+    }
+    for (const b of block.boards) expect(dirs("boards/"), b).toContain(b);
+    for (const s of block.sensors) expect(dirs("components/"), s).toContain(s);
+    for (const b of [...block.blocks, ...(block.exampleBlocks ?? [])]) {
+      expect(blocks, b).toContain(b);
+      expect(b).not.toBe(id);
+      // Blocks only include blocks of the same language (the C ones through ESP-IDF's REQUIRES).
+      expect(parse(b).language, b).toBe(block.language === "config" ? "config" : block.language);
+    }
+    if (block.language === "c-esp-idf") {
+      const cmake = readFileSync(new URL(`blocks/${id}/CMakeLists.txt`, root), "utf8");
+      expect(cmake).toContain("idf_component_register");
+      for (const b of block.blocks) expect(cmake, `REQUIRES ${b}`).toMatch(new RegExp(`REQUIRES[^)]*\\b${b}\\b`));
+    }
+    // Words like the old project's name stay out of ids, names and summaries (not out of the
+    // provenance, which has to say where the code comes from).
+    const visible = JSON.stringify([block.id, block.name, block.summary, block.teaches, block.files]);
+    expect(visible).not.toMatch(/nebula/i);
+  });
+
+  it.each(blocks)("block %s states its provenance", (id) => {
+    const block = parse(id);
+    if (block.provenance.origin === "adapted") {
+      expect(block.provenance.from).toBeTruthy();
+      expect(block.provenance.author).toBeTruthy();
+      expect(block.provenance.status).toBe("pending");
+      // Every source file of an adapted block says so in its header.
+      const thirdParty = (f: string) => (block.provenance.includes ?? []).some((i) => i.what.includes(f));
+      for (const f of block.files.filter((f) => /\.(c|h|py|proto|conf)$/.test(f) && !thirdParty(f))) {
+        const head = readFileSync(new URL(`blocks/${id}/${f}`, root), "utf8").slice(0, 1200);
+        expect(head, f).toMatch(/Adaptado de Nebula Edge \(autor: Gabriel D[ií]az Carrasco\)/);
+      }
+    }
+  });
+
+  it("the block dependency graph has no cycles", () => {
+    const seen = new Set<string>();
+    const visit = (id: string, path: string[]) => {
+      expect(path, path.join(" → ")).not.toContain(id);
+      if (seen.has(id)) return;
+      for (const b of parse(id).blocks) visit(b, [...path, id]);
+      seen.add(id);
+    };
+    for (const id of blocks) visit(id, []);
+  });
+});
+
 describe("the schemas", () => {
   it("reject a pack with a typo instead of ignoring the field", () => {
     const board = read("boards/esp32-s3-devkitc1/board.json") as Record<string, unknown>;
@@ -187,6 +251,7 @@ describe("the schemas", () => {
 
   it("are published as JSON Schema, up to date (run `pnpm schema` after changing them)", () => {
     for (const [name, schema] of [
+      ["block", BlockPackSchema],
       ["board", BoardPackSchema],
       ["chip", ChipContentSchema],
       ["component", ComponentPackSchema],

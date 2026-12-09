@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "ble-config-client",
+  "name": {
+    "en": "BLE configuration client",
+    "es": "Cliente BLE de configuración"
+  },
+  "summary": {
+    "en": "Sends a configuration to a node over BLE with bleak and waits for the acknowledgement of the same version.",
+    "es": "Manda una configuración a un nodo por BLE con bleak y espera el acuse de la misma versión."
+  },
+  "language": "python",
+  "kind": "network",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "bleak",
+      "version": "0.22.3",
+      "source": "pypi",
+      "optional": true
+    }
+  ],
+  "blocks": [
+    "telemetry-codec"
+  ],
+  "buses": [
+    "ble"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Notify before write",
+      "Write with response",
+      "Matching the acknowledgement by version"
+    ],
+    "es": [
+      "Activar la notificación antes de escribir",
+      "Escribir con respuesta",
+      "Emparejar el acuse por versión"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/src/.../ble"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "pytest",
+      "browser-network"
+    ]
+  },
+  "files": [
+    "ble_config_client.py"
+  ],
+  "example": "ble_config_client.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_ble_config_client.py"
+  }
+}

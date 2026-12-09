@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-nvs-config",
+  "name": {
+    "en": "Node configuration in NVS",
+    "es": "Configuración del nodo en NVS"
+  },
+  "summary": {
+    "en": "Saves and loads the node configuration as a versioned blob in the NVS partition, so it survives resets and deep sleep.",
+    "es": "Guarda y carga la configuración del nodo como un blob con versión en la partición NVS, para que sobreviva a reinicios y al deep sleep."
+  },
+  "language": "c-esp-idf",
+  "kind": "storage",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "nvs_flash",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "nvs"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "What NVS is: key-value pairs in flash",
+      "Why commit matters",
+      "Versioning a stored struct and refusing one of another size"
+    ],
+    "es": [
+      "Qué es la NVS: pares clave-valor en la flash",
+      "Por qué importa el commit",
+      "Versionar un struct guardado y rechazar uno de otro tamaño"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_config_store"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": []
+  },
+  "files": [
+    "include/firmlab_nvs_config.h",
+    "firmlab_nvs_config.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

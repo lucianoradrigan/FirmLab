@@ -1,0 +1,64 @@
+// telemetry.proto: el contrato entre los nodos (ESP32-S3) y la Pi.
+//
+// Bloque telemetry-proto (FirmLab, Etapa 16).
+// Adaptado de Nebula Edge (autor: Gabriel Díaz Carrasco), con permiso del dueño del repositorio: es una versión corta de su schema.proto,
+// con sus tres ideas buenas (un byte de tipo delante, el número de secuencia y la hora de
+// envío como último campo de ancho fijo).
+//
+// EN EL CABLE CADA MENSAJE VA ASÍ:  [tipo (1 byte)][protobuf]
+//     El receptor sabe qué mensaje es por el primer byte, sin depender del canal por el que
+//     llegó (MQTT, UDP, TCP o BLE).
+//
+// GENERAR EL CÓDIGO (en tu computador):
+//     protoc --python_out=. telemetry.proto
+//     protoc --c_out=. telemetry.proto        (protobuf-c; ESP-IDF trae su runtime)
+// FirmLab trae además un códec escrito a mano (telemetry_pb.c y el bloque Python
+// telemetry-codec) para que se vea qué hay dentro de los bytes. Los dos dan los mismos bytes
+// que protoc: lo comprueban test/golden.txt y sus pruebas.
+//
+// proto3 NO MANDA LOS CEROS: un campo en 0, "" o false no ocupa bytes. Por eso el número
+// del campo importa más que su nombre: cambiar un nombre es gratis, reusar un número rompe.
+
+syntax = "proto3";
+
+package firmlab;
+
+enum PacketType {
+  PACKET_TYPE_NONE = 0;          // proto3 exige un 0; ningún paquete lo usa
+  PACKET_TYPE_TELEMETRY = 1;     // nodo -> Pi
+  PACKET_TYPE_CONFIG_ACK = 3;    // nodo -> Pi
+  PACKET_TYPE_CONFIG = 8;        // Pi -> nodo
+}
+
+// Una medición de un nodo.
+message Telemetry {
+  string node = 1;               // "nodo-1"
+  uint32 seq = 2;                // sube en 1 por mensaje: un salto = un mensaje perdido
+  float temperature_c = 3;
+  float humidity_pct = 4;
+  float pressure_hpa = 5;
+  float acc_x_g = 6;
+  float acc_y_g = 7;
+  float acc_z_g = 8;
+  uint32 config_version = 9;     // la configuración con que se midió
+  // Hora de envío en µs desde 1970 (UTC). fixed64 y el número más alto a propósito: así ocupa
+  // siempre los últimos 9 bytes y se puede estampar justo antes de enviar, sin re-codificar.
+  fixed64 time_sent_us = 15;
+}
+
+// La configuración que la Pi le manda a un nodo (por BLE o por MQTT, retenida).
+message Config {
+  uint32 version = 1;            // sube con cada cambio
+  uint32 protocol = 2;           // 0 MQTT, 1 UDP, 2 TCP, 3 BLE
+  uint32 send_interval_ms = 3;
+  uint32 sleep_s = 4;            // 0 = siempre despierto
+  uint32 window = 5;             // mensajes por ventana antes de dormir
+  string topic = 6;
+}
+
+// El nodo confirma qué versión aplicó. Sin este acuse, la Pi no sabe si cambiar de protocolo.
+message ConfigAck {
+  string node = 1;
+  uint32 version = 2;
+  bool applied = 3;
+}

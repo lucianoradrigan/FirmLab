@@ -1,3 +1,4 @@
+export * from "./block.ts";
 export * from "./board.ts";
 export * from "./chip.ts";
 export * from "./component.ts";

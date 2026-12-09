@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "telemetry-proto",
+  "name": {
+    "en": "Telemetry messages (protobuf)",
+    "es": "Mensajes de telemetría (protobuf)"
+  },
+  "summary": {
+    "en": "The telemetry.proto contract and a small hand-written encoder in portable C, byte-for-byte equal to protoc's output.",
+    "es": "El contrato telemetry.proto y un codificador chico escrito a mano en C portable, igual byte a byte a lo que genera protoc."
+  },
+  "language": "c-esp-idf",
+  "kind": "data",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [],
+  "blocks": [],
+  "buses": [],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Protobuf on the wire: keys, varints, fixed fields",
+      "proto3 does not send zeros",
+      "A type byte in front of each packet",
+      "Why protobuf is three times smaller than JSON"
+    ],
+    "es": [
+      "Protobuf en el cable: claves, varints, campos fijos",
+      "proto3 no manda los ceros",
+      "Un byte de tipo delante de cada paquete",
+      "Por qué protobuf es tres veces más chico que JSON"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: proto/schema.proto, esp32/components/nebulaedge_proto"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "host-c",
+      "browser-network"
+    ],
+    "note": "The C codec runs on the host against test/golden.txt, the same vectors as the Python block telemetry-codec."
+  },
+  "files": [
+    "telemetry.proto",
+    "include/telemetry_pb.h",
+    "telemetry_pb.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "host-c",
+    "path": "test/test_telemetry_pb.c"
+  }
+}

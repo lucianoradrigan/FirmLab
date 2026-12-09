@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "es": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "en",
+        "es"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "es": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "en",
+        "es"
+      ],
+      "additionalProperties": false
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "c-esp-idf",
+        "python",
+        "config"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "bus",
+        "sensor",
+        "storage",
+        "network",
+        "data",
+        "power",
+        "broker"
+      ]
+    },
+    "boards": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)*([.-][0-9A-Za-z.-]+)?$"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "esp-idf",
+              "pypi",
+              "stdlib",
+              "image"
+            ]
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "exampleBlocks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "buses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "i2c",
+          "spi",
+          "gpio",
+          "wifi",
+          "mqtt",
+          "udp",
+          "tcp",
+          "ble",
+          "nvs",
+          "sd",
+          "rtc"
+        ]
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "param": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "type": "string",
+            "enum": [
+              "gpio-in",
+              "gpio-out",
+              "adc",
+              "pwm",
+              "i2c-sda",
+              "i2c-scl",
+              "spi-mosi",
+              "spi-miso",
+              "spi-sck",
+              "spi-cs",
+              "uart-tx",
+              "uart-rx"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "param",
+          "needs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "teaches": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "es": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "en",
+        "es"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "enum": [
+            "adapted",
+            "own",
+            "third-party"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "pending"
+          ]
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "what",
+              "license",
+              "source",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "origin",
+        "license",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "properties": {
+        "engines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "avr8js",
+              "qemu-esp32s3",
+              "renode-stm32g474",
+              "python-mock",
+              "browser-network",
+              "pytest",
+              "host-c"
+            ]
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "engines"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+      }
+    },
+    "example": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+    },
+    "test": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "build-esp32s3",
+            "pytest",
+            "host-c",
+            "none"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*$"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "summary",
+    "language",
+    "kind",
+    "boards",
+    "dependencies",
+    "blocks",
+    "buses",
+    "pins",
+    "teaches",
+    "provenance",
+    "sensors",
+    "simulation",
+    "files",
+    "example",
+    "test"
+  ],
+  "additionalProperties": false
+}

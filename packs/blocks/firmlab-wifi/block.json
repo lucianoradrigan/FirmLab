@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-wifi",
+  "name": {
+    "en": "Wi-Fi station with reconnection",
+    "es": "Estación Wi-Fi con reconexión"
+  },
+  "summary": {
+    "en": "Joins a WPA2 network, reports the state in an event group and reconnects with a growing back-off when the link drops.",
+    "es": "Entra a una red WPA2, deja el estado en un event group y se reconecta con una espera creciente cuando se cae el enlace."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "esp_wifi",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    },
+    {
+      "name": "esp_netif",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "buses": [
+    "wifi"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Wi-Fi as events: STA_START, DISCONNECTED, GOT_IP",
+      "Exponential back-off and why it matters with many nodes",
+      "Keeping the password out of the code"
+    ],
+    "es": [
+      "El Wi-Fi como eventos: STA_START, DISCONNECTED, GOT_IP",
+      "Espera exponencial y por qué importa con muchos nodos",
+      "La clave fuera del código"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_wifi"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ],
+    "note": "In the browser the node's Wi-Fi is a simulated link that can be dropped from the controls."
+  },
+  "files": [
+    "include/firmlab_wifi.h",
+    "firmlab_wifi.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

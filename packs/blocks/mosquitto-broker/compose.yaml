@@ -1,0 +1,14 @@
+# Mosquitto en Docker para las placas reales (Etapa 16). Levantar con:
+#     docker compose -f packs/blocks/mosquitto-broker/compose.yaml up -d
+# Las ESP32 se conectan a mqtt://<IP de este computador o de la Pi>:1883.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+volumes:
+  mosquitto-data:

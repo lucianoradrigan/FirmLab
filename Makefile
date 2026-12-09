@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -176,6 +176,16 @@ kicad-ref:
 check:
 	@sh tools/check-brand.sh
 	$(WEB) pnpm -r run check
+
+# Etapa 16.2: la biblioteca de bloques (packs/blocks, docs/bloques.md). blocks-test corre las
+# pruebas en el computador (C portable con gcc y los bloques Python con pytest), sin red;
+# blocks-build compila cada bloque ESP-IDF para la ESP32-S3 (BLOCKS="id …" para algunos). La
+# compilación es pesada: no la corras en paralelo con make check.
+blocks-test:
+	sh tools/blocks/host-tests.sh
+
+blocks-build:
+	sh tools/blocks/build-esp32.sh $(BLOCKS)
 
 build:
 	$(WEB) pnpm --filter web build

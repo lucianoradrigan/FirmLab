@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "fxl6408",
+  "name": {
+    "en": "FXL6408 I/O expander",
+    "es": "Expansor de E/S FXL6408"
+  },
+  "summary": {
+    "en": "Eight extra pins over I²C: direction, level, high impedance and pulls, kept in a shadow copy to avoid read-modify-write on the bus.",
+    "es": "Ocho pines más por I²C: dirección, nivel, alta impedancia y pulls, con una copia local para no leer y reescribir por el bus."
+  },
+  "language": "c-esp-idf",
+  "kind": "bus",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [],
+  "blocks": [
+    "firmlab-i2c"
+  ],
+  "buses": [
+    "i2c",
+    "gpio"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "What an I/O expander is and what each register does",
+      "Why a chip select behind I²C slows SPI down",
+      "Shadow registers: fewer bus transactions"
+    ],
+    "es": [
+      "Qué es un expansor de E/S y qué hace cada registro",
+      "Por qué un chip select detrás de I²C frena el SPI",
+      "Registros espejo: menos transacciones en el bus"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/fxl6408, main/board_pinout.h (the SD chip select on IO0)"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "avr8js"
+    ],
+    "note": "The sim-core model keeps the eight pins; the interface shows the outputs."
+  },
+  "files": [
+    "include/fxl6408.h",
+    "fxl6408.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

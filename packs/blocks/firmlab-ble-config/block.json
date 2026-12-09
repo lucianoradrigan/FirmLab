@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-ble-config",
+  "name": {
+    "en": "BLE configuration service",
+    "es": "Servicio BLE de configuración"
+  },
+  "summary": {
+    "en": "A NimBLE GATT server with a write characteristic that receives the node configuration and a notify characteristic that acknowledges it.",
+    "es": "Un servidor GATT con NimBLE: una característica de escritura recibe la configuración y una de notificación la confirma."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "bt",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "exampleBlocks": [
+    "firmlab-nvs-config",
+    "telemetry-proto"
+  ],
+  "buses": [
+    "ble"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "GATT: services, characteristics, read, write and notify",
+      "Advertising and the scan response",
+      "The 20-byte limit and the MTU",
+      "Doing little in the stack's callback"
+    ],
+    "es": [
+      "GATT: servicios, características, lectura, escritura y notificación",
+      "El anuncio y la respuesta al escaneo",
+      "El límite de 20 bytes y el MTU",
+      "Hacer poco en el callback del stack"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_ble (rewritten for NimBLE)"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ]
+  },
+  "files": [
+    "include/firmlab_ble_config.h",
+    "firmlab_ble_config.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

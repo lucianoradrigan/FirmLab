@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "telemetry-codec",
+  "name": {
+    "en": "Telemetry codec (Python)",
+    "es": "Códec de telemetría (Python)"
+  },
+  "summary": {
+    "en": "Encodes and decodes the telemetry.proto messages in pure Python, byte-for-byte equal to the C codec, and counts losses from sequence numbers.",
+    "es": "Codifica y decodifica los mensajes de telemetry.proto en Python puro, igual byte a byte al códec en C, y cuenta pérdidas con el número de secuencia."
+  },
+  "language": "python",
+  "kind": "data",
+  "boards": [
+    "raspberry-pi-5"
+  ],
+  "dependencies": [
+    {
+      "name": "python",
+      "version": "3.13",
+      "source": "stdlib"
+    }
+  ],
+  "blocks": [],
+  "buses": [],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Reading protobuf bytes by hand",
+      "Skipping unknown fields: compatible versions",
+      "Counting losses from sequence gaps",
+      "Protobuf against JSON, in bytes"
+    ],
+    "es": [
+      "Leer los bytes de protobuf a mano",
+      "Saltar campos desconocidos: versiones compatibles",
+      "Contar pérdidas con los saltos de secuencia",
+      "Protobuf contra JSON, en bytes"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: raspberry/src/.../codec.py"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "pytest",
+      "browser-network"
+    ],
+    "note": "Pure standard library: the same file runs in Pyodide."
+  },
+  "files": [
+    "telemetry_codec.py"
+  ],
+  "example": "telemetry_codec.py",
+  "test": {
+    "kind": "pytest",
+    "path": "test_telemetry_codec.py"
+  }
+}

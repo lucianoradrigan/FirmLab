@@ -1,0 +1,72 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-mqtt",
+  "name": {
+    "en": "MQTT client",
+    "es": "Cliente MQTT"
+  },
+  "summary": {
+    "en": "Publishes and subscribes through a broker with QoS 0/1, retain and a last will, and restores the subscriptions after a reconnection.",
+    "es": "Publica y se suscribe a través de un broker con QoS 0/1, retain y última voluntad, y restaura las suscripciones al reconectarse."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [
+    {
+      "name": "mqtt",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "exampleBlocks": [
+    "firmlab-wifi"
+  ],
+  "buses": [
+    "mqtt",
+    "wifi"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Topics and the + and # wildcards",
+      "QoS 0 and 1, retain and the last will",
+      "Subscriptions that survive a reconnection"
+    ],
+    "es": [
+      "Tópicos y los comodines + y #",
+      "QoS 0 y 1, retain y la última voluntad",
+      "Suscripciones que sobreviven a una reconexión"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
+    "status": "pending",
+    "from": "Nebula Edge: esp32/components/nebulaedge_mqtt"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "host-c"
+    ],
+    "note": "The topic matcher is tested on the host; in the browser the broker is simulated."
+  },
+  "files": [
+    "include/firmlab_mqtt.h",
+    "include/firmlab_mqtt_topic.h",
+    "firmlab_mqtt.c",
+    "firmlab_mqtt_topic.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3",
+    "path": "test/test_topic.c"
+  }
+}
