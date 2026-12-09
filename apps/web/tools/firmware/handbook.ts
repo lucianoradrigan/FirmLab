@@ -41,3 +41,34 @@ export function collectHandbookLabs(root: string, extra: Readonly<Record<string,
       return [{ env, about, files }];
     });
 }
+
+// Etapa 16.4: the block library (packs/blocks/<id>, docs/bloques.md). Each block becomes an
+// environment "BLK-<id>" with the files a project receives and its example; a Python block's
+// example (example/main.py) is flattened to main.py, so the Pi's Pyodide runs it as the entry.
+const BLOCK_SOURCE = /\.(c|h|py|proto|conf|yaml)$/;
+
+/** Every block of the library, as a code-reader environment named "BLK-<id>". */
+export function collectBlocks(root: string): FirmwareEnv[] {
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(root, d.name, "block.json")))
+    .map((d) => d.name)
+    .sort()
+    .flatMap((id) => {
+      const dir = join(root, id);
+      const block = JSON.parse(readFileSync(join(dir, "block.json"), "utf8")) as {
+        name: { en: string };
+        files: string[];
+        example: string;
+        language: string;
+      };
+      const env = `BLK-${id}`;
+      const shown = [block.example, ...block.files.filter((f) => f !== block.example)].filter((f) => BLOCK_SOURCE.test(f));
+      const files = shown.map((f) => {
+        const text = readFileSync(join(dir, f), "utf8");
+        const path = block.language === "python" && f === block.example ? posix.basename(f) : f;
+        return { path: `${env}/${path}`, role: "lab" as const, group: env, lines: countLines(text), text };
+      });
+      return files.length ? [{ env, about: block.name.en, files }] : [];
+    });
+}

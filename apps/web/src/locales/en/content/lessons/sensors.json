@@ -1,0 +1,486 @@
+{
+  "SEN-01": {
+    "title": "I²C bus scan",
+    "heading": "Find every device on the I²C bus",
+    "goal": "Bring up the I²C master with the firmlab-i2c block, scan the 112 valid addresses and explain each one that answers: the first step before any sensor driver.",
+    "learn": [
+      "I²C addressing",
+      "ACK and NACK",
+      "pull-ups",
+      "the sensor_bus_t interface"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "sensor VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "read": {
+        "goal": "Know what a scan sends.",
+        "do": "Open <code>firmlab_i2c.c</code> and find <code>firmlab_i2c_scan()</code>.",
+        "expect": "For each address from 0x08 to 0x77 it asks the bus whether a device acknowledges, without writing any register.",
+        "hints": [
+          "Addresses 0x00–0x07 and 0x78–0x7F are reserved by the I²C specification.",
+          "<code>i2c_master_probe()</code> sends the address and looks at the ninth bit."
+        ],
+        "why": "A device that recognises its address pulls SDA low on the ninth clock: that is the ACK the scan listens for."
+      },
+      "run": {
+        "goal": "See the sensors answer.",
+        "do": "Build and flash the example, then open the monitor.",
+        "expect": "One line per address that answered, for example <code>I2C 0x77</code> for a BME688 and <code>0x68</code> for a BMI270.",
+        "hints": [
+          "Nothing at all? Check the pull-ups and that SDA is on GPIO 8.",
+          "A breakout may change its address with a solder jumper (SDO, ADDR)."
+        ],
+        "why": "The scan only proves the address acknowledges: the chip's ID register is what proves which chip it is."
+      },
+      "unplug": {
+        "goal": "Tell a missing device from a dead bus.",
+        "do": "Unplug one sensor and scan again; then remove the pull-ups and scan once more.",
+        "expect": "Its address disappears; without pull-ups the scan times out or finds nothing.",
+        "hints": [
+          "The ESP32-S3's internal pull-ups (about 45 kΩ) are too weak for 400 kHz."
+        ],
+        "why": "I²C lines are open drain: nobody drives them high, the resistors do."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8",
+          "sensor SDA",
+          "board_pins.h: BOARD_I2C_SDA"
+        ],
+        [
+          "GPIO 9",
+          "sensor SCL",
+          "board_pins.h: BOARD_I2C_SCL"
+        ],
+        [
+          "3V3 and GND",
+          "sensor VCC and GND",
+          "3.3 V parts only; breakouts usually bring their pull-ups"
+        ]
+      ]
+    },
+    "steps": [
+      "Wire one or more I²C breakouts to GPIO 8 and 9 with the board unplugged.",
+      "Build the block's example and open the monitor.",
+      "Unplug one sensor and scan again."
+    ],
+    "note": "A device answers only if SDA and SCL have pull-ups (2.2–10 kΩ to 3.3 V). The same scan runs on the Arduino Uno in the browser against the sensor models: see the gold test in docs/emulacion.md. Related: the handbook's <code>02_i2c_probe</code>."
+  },
+  "SEN-02": {
+    "title": "BME688 environment",
+    "heading": "Temperature, pressure, humidity and gas with the BME688",
+    "goal": "Read the BME688 in forced mode with the bme688 block and understand why a raw ADC value needs the chip's calibration words before it is a temperature.",
+    "learn": [
+      "forced mode",
+      "calibration coefficients",
+      "integer compensation",
+      "gas resistance"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "sensor VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "calibration": {
+        "goal": "Find where the raw value becomes °C.",
+        "do": "In <code>bme688.c</code> read <code>read_calibration()</code> and <code>bme688_compensate_temperature()</code>.",
+        "expect": "The driver reads 40 calibration bytes once, then each 20-bit ADC value goes through integer formulas that use them.",
+        "hints": [
+          "<code>t_fine</code> is computed with the temperature and reused for pressure and humidity."
+        ],
+        "why": "Every chip is trimmed at the factory: the same raw value means a different temperature on two chips, and the coefficients say how."
+      },
+      "run": {
+        "goal": "Read a plausible room.",
+        "do": "Build and flash the example, then open the monitor.",
+        "expect": "About 20–28 °C, 950–1050 hPa depending on your altitude, 30–60 %RH, and a gas resistance in the tens of kΩ.",
+        "hints": [
+          "<code>no encontrado (-2)</code> means the chip ID was not 0x61: is it a BME680 or a BME280?",
+          "The temperature reads a little high: the heater and the board warm the chip."
+        ],
+        "why": "Forced mode measures once and sleeps, which keeps self-heating and current low between readings."
+      },
+      "breathe": {
+        "goal": "See the gas sensor react.",
+        "do": "Breathe on the sensor for two seconds and keep reading.",
+        "expect": "Humidity rises within a reading or two; the gas resistance drops and recovers over tens of seconds.",
+        "hints": [
+          "Volatile compounds lower the resistance of the heated metal oxide."
+        ],
+        "why": "The heater runs at 300 °C for 100 ms each reading: <code>gas_valid</code> says whether it got there."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8",
+          "sensor SDA",
+          "board_pins.h: BOARD_I2C_SDA"
+        ],
+        [
+          "GPIO 9",
+          "sensor SCL",
+          "board_pins.h: BOARD_I2C_SCL"
+        ],
+        [
+          "3V3 and GND",
+          "sensor VCC and GND",
+          "3.3 V parts only; breakouts usually bring their pull-ups"
+        ]
+      ]
+    },
+    "steps": [
+      "Wire the BME688 (address 0x77 with SDO high).",
+      "Build the example and read the four values every second.",
+      "Breathe on the sensor and watch humidity and gas resistance."
+    ],
+    "note": "The gas value is a resistance, not a concentration: turning it into air quality takes Bosch's BSEC library and a calibration period. The driver's maths are checked twice: against the datasheet's float formulas (pytest of bme688-smbus) and against the sim-core model on the Uno (gold test)."
+  },
+  "SEN-03": {
+    "title": "BMI270 motion",
+    "heading": "Load the BMI270's configuration file and read motion",
+    "goal": "Upload the BMI270's 8 KB configuration file, check INTERNAL_STATUS, and read acceleration and rotation at a chosen ODR and range.",
+    "learn": [
+      "sensor firmware upload",
+      "INTERNAL_STATUS",
+      "ODR and range",
+      "LSB to physical units"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "sensor VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "upload": {
+        "goal": "Understand why the chip needs a file.",
+        "do": "In <code>bmi270.c</code> read <code>upload_config()</code>.",
+        "expect": "Power save off, INIT_CTRL = 0, the 8192 bytes in chunks through INIT_DATA with INIT_ADDR in words, INIT_CTRL = 1, then INTERNAL_STATUS must read 1.",
+        "hints": [
+          "The chunk size depends on the bus: Arduino's Wire only takes 31 bytes."
+        ],
+        "why": "The BMI270 has its own processor; the file is its program. Without it the chip answers its ID but never measures."
+      },
+      "status": {
+        "goal": "Confirm the upload worked.",
+        "do": "Build and flash the example and read the first lines of the monitor.",
+        "expect": "<code>BMI270 status 1</code> (init_ok) and then readings; with the board flat, acceleration close to 0, 0, 1000 mg.",
+        "hints": [
+          "<code>status 2</code> is init_err: power save was on, or bytes were lost."
+        ],
+        "why": "In the browser, the sim-core model refuses an incomplete or altered file the same way: see the gold test."
+      },
+      "move": {
+        "goal": "Relate counts to g and °/s.",
+        "do": "Tilt the board 90° and spin it slowly; then change the range to ±8 g in the example.",
+        "expect": "1000 mg moves to another axis; the gyroscope shows the turn rate; at ±8 g the same 1 g is a quarter of the counts.",
+        "hints": [
+          "counts = value × 32768 / range."
+        ],
+        "why": "A wider range never clips a shock but resolves small motions worse: choose it for the signal you expect."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8",
+          "sensor SDA",
+          "board_pins.h: BOARD_I2C_SDA"
+        ],
+        [
+          "GPIO 9",
+          "sensor SCL",
+          "board_pins.h: BOARD_I2C_SCL"
+        ],
+        [
+          "3V3 and GND",
+          "sensor VCC and GND",
+          "3.3 V parts only; breakouts usually bring their pull-ups"
+        ]
+      ]
+    },
+    "steps": [
+      "Wire the BMI270 (0x68 with SDO low).",
+      "Build the example and check the status line.",
+      "Tilt the board and turn it."
+    ],
+    "note": "Related: the handbook's <code>05_bmi270_mqtt</code>, which sends these readings over MQTT (lab IOT-02 does the same with blocks). The configuration file is Bosch's (BSD-3-Clause, v2.113.0) and travels with its notice."
+  },
+  "SEN-04": {
+    "title": "BMM350 compass",
+    "heading": "A compass with the BMM350 magnetometer",
+    "goal": "Read the magnetic field with the bmm350 block, see the two dummy bytes and the OTP calibration, and turn the horizontal field into a heading.",
+    "learn": [
+      "dummy bytes",
+      "OTP calibration",
+      "hard-iron offset",
+      "atan2 heading"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "sensor VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "dummy": {
+        "goal": "See a chip-specific quirk.",
+        "do": "In <code>bmm350.c</code> read <code>read_regs()</code>.",
+        "expect": "Every read asks for two extra bytes and drops them.",
+        "hints": [
+          "Without this the chip ID reads 0x00 instead of 0x33."
+        ],
+        "why": "The BMM350 needs those clocks to fetch the register; the datasheet's I²C read protocol shows them."
+      },
+      "run": {
+        "goal": "Read the field.",
+        "do": "Build and flash the example and keep the board flat and still.",
+        "expect": "X, Y and Z in µT (a total around 25–65 µT) and a heading in degrees.",
+        "hints": [
+          "A total far above 65 µT means something magnetic is close."
+        ],
+        "why": "The OTP holds each chip's offsets, sensitivities and temperature drift, read once at start-up."
+      },
+      "turn": {
+        "goal": "Turn the field into a heading.",
+        "do": "Turn the board slowly through a full circle on the table.",
+        "expect": "The heading goes from 0 to 360°; X and Y trace a circle that may be off-centre.",
+        "hints": [
+          "heading = atan2(Y, X): the sign convention depends on how the chip sits on the board."
+        ],
+        "why": "An off-centre circle is the hard-iron offset of nearby metal: subtract its centre and the heading becomes right."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8",
+          "sensor SDA",
+          "board_pins.h: BOARD_I2C_SDA"
+        ],
+        [
+          "GPIO 9",
+          "sensor SCL",
+          "board_pins.h: BOARD_I2C_SCL"
+        ],
+        [
+          "3V3 and GND",
+          "sensor VCC and GND",
+          "3.3 V parts only; breakouts usually bring their pull-ups"
+        ]
+      ]
+    },
+    "steps": [
+      "Wire the BMM350 (0x14 with ADSEL low).",
+      "Build the compass example.",
+      "Turn the board on the table and compare with a phone compass."
+    ],
+    "note": "The Earth's field is 25–65 µT; a magnet, a screwdriver or the USB cable add more than that. A real compass also needs tilt compensation (with the BMI270) and a hard-iron calibration done by rotating the board."
+  },
+  "SEN-05": {
+    "title": "FXL6408 chip select",
+    "heading": "A chip select behind an I²C expander, and what it costs SPI",
+    "goal": "Drive pins of an FXL6408 over I²C, measure how long one change takes, and explain why a board that puts an SD card's chip select behind it lowers its SPI clock.",
+    "learn": [
+      "I/O expanders",
+      "shadow registers",
+      "transaction cost",
+      "SPI clock limits"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "sensor VCC"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "shadow": {
+        "goal": "See why the driver keeps copies.",
+        "do": "Read <code>fxl6408_set()</code> and the fields of <code>fxl6408_t</code>.",
+        "expect": "The driver keeps the output, direction and high-Z registers in RAM and writes one byte per change, without reading first.",
+        "hints": [
+          "A read-modify-write would be two transactions."
+        ],
+        "why": "Halving the transactions halves the time a pin takes to move."
+      },
+      "blink": {
+        "goal": "Drive a pin through I²C.",
+        "do": "Build and flash the example.",
+        "expect": "The LED on IO0 blinks every 500 ms and the monitor prints IO0 and IO7.",
+        "hints": [
+          "Nothing? The chip resets with every pin as a high-impedance input."
+        ],
+        "why": "Output state, then high-Z off, then direction: the pin never shows a wrong level on the way."
+      },
+      "cost": {
+        "goal": "Measure the cost.",
+        "do": "With a logic analyser on SDA, SCL and IO0, measure from the start of one write to the edge on IO0, at 100 and at 400 kHz.",
+        "expect": "About 300 µs at 100 kHz and about 80 µs at 400 kHz: thousands of SPI clocks at 20 MHz.",
+        "hints": [
+          "Three bytes (address, register, value) of nine clocks each, plus start and stop."
+        ],
+        "why": "That is why the SD driver lowers CS once per session instead of per transfer, and why that board kept SPI slow."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8",
+          "sensor SDA",
+          "board_pins.h: BOARD_I2C_SDA"
+        ],
+        [
+          "GPIO 9",
+          "sensor SCL",
+          "board_pins.h: BOARD_I2C_SCL"
+        ],
+        [
+          "3V3 and GND",
+          "sensor VCC and GND",
+          "3.3 V parts only; breakouts usually bring their pull-ups"
+        ]
+      ]
+    },
+    "steps": [
+      "Wire the FXL6408 (0x44 with ADDR high) and an LED on its IO0.",
+      "Build the example and watch IO0 blink.",
+      "Measure one change with a logic analyser."
+    ],
+    "note": "The board the blocks come from moved the SD card's chip select to IO0 of an FXL6408 and ran SPI at 4 MHz. The firmlab-sdcard block supports it: cs_io = -1 and a set_cs() callback that keeps CS low for the whole mounted session."
+  },
+  "SEN-06": {
+    "title": "microSD log",
+    "heading": "Log readings to a CSV file on a microSD card",
+    "goal": "Mount a microSD card over SPI with the firmlab-sdcard block, append CSV lines that survive a power cut, and unmount it cleanly.",
+    "learn": [
+      "SD in SPI mode",
+      "FAT and the VFS",
+      "fflush and fsync",
+      "clean unmount"
+    ],
+    "pins": {
+      "0": {
+        "role": "MOSI (DI)"
+      },
+      "1": {
+        "role": "MISO (DO)"
+      },
+      "2": {
+        "role": "SCK"
+      },
+      "3": {
+        "role": "CS"
+      },
+      "4": {
+        "role": "card VCC"
+      },
+      "5": {
+        "role": "GND"
+      }
+    },
+    "guided": {
+      "mount": {
+        "goal": "Mount the card.",
+        "do": "Build and flash the example with the card inserted.",
+        "expect": "The monitor prints the card's name, type and size, then the ten lines are written.",
+        "hints": [
+          "<code>ESP_ERR_TIMEOUT</code>: check MISO and that the card is 3.3 V.",
+          "Some cards need SPI below 20 MHz: try 4000 kHz."
+        ],
+        "why": "SD cards start in their own bus mode; CMD0 with CS low switches them to SPI."
+      },
+      "csv": {
+        "goal": "Read the file elsewhere.",
+        "do": "Move the card to a computer and open <code>lecturas.csv</code>.",
+        "expect": "A header line and one line per reading; running the example again appends, without a second header.",
+        "hints": [
+          "The header is written only when the file was empty."
+        ],
+        "why": "CSV opens in any spreadsheet and in Python's csv module: the simplest format that survives tools."
+      },
+      "cut": {
+        "goal": "Survive a power cut.",
+        "do": "Change the example to write one line per second and pull the USB cable after a few seconds.",
+        "expect": "Every line written before the cut is there; at most the line in progress is lost.",
+        "hints": [
+          "Look at <code>firmlab_csv_append()</code>: fflush, then fsync."
+        ],
+        "why": "fflush empties the C library's buffer; fsync makes FAT write it to the card. Without both, data sits in RAM."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 11, 13, 12",
+          "card DI, DO, CLK",
+          "SPI2"
+        ],
+        [
+          "GPIO 10",
+          "card CS",
+          "or an FXL6408 pin (lab SEN-05)"
+        ],
+        [
+          "3V3 and GND",
+          "card VCC and GND",
+          "3.3 V cards only"
+        ]
+      ]
+    },
+    "steps": [
+      "Format a card as FAT32 on a computer and wire its socket.",
+      "Build the example: it writes ten lines.",
+      "Pull the power in the middle of a run and read the file on the computer."
+    ],
+    "note": "The block never formats a card that fails to mount: a loose contact must not erase data. Not simulated: it is checked by building it for the ESP32-S3."
+  }
+}

@@ -63,7 +63,14 @@
       "keyboard": "Teclado o ratón Bluetooth",
       "pot": "Potenciómetro de 10 kΩ",
       "mcp3008": "ADC SPI MCP3008",
-      "uart": "Adaptador USB-UART de 3,3 V"
+      "uart": "Adaptador USB-UART de 3,3 V",
+      "bme688": "Sensor ambiental BME688",
+      "bmi270": "Sensor de movimiento BMI270",
+      "bmm350": "Magnetómetro BMM350",
+      "fxl6408": "Expansor de E/S FXL6408 por I²C",
+      "microsd": "Tarjeta microSD y zócalo SPI",
+      "pi": "Raspberry Pi (gateway y broker MQTT)",
+      "esp32": "Una segunda placa ESP32-S3"
     }
   },
   "board": {

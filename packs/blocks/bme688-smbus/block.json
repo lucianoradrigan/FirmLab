@@ -59,7 +59,7 @@
   "files": [
     "bme688_smbus.py"
   ],
-  "example": "bme688_smbus.py",
+  "example": "example/main.py",
   "test": {
     "kind": "pytest",
     "path": "test_bme688_smbus.py"

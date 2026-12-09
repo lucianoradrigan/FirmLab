@@ -19,6 +19,7 @@
     "wifi",
     "rfid",
     "sensors",
+    "iot",
     "ble",
     "sound",
     "idf"

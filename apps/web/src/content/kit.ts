@@ -21,6 +21,14 @@ export const KIT_ITEMS = [
   { id: "pot", part: "knob" },
   { id: "mcp3008", part: "module" },
   { id: "uart", part: "cable" },
+  // Etapa 16.4–16.5: the block library's parts, and the boards of the sensor network.
+  { id: "bme688", part: "sensor" },
+  { id: "bmi270", part: "sensor" },
+  { id: "bmm350", part: "radar" },
+  { id: "fxl6408", part: "module" },
+  { id: "microsd", part: "memory" },
+  { id: "pi", part: "router" },
+  { id: "esp32", part: "devkit" },
 ] as const satisfies readonly { id: string; part: PartName }[];
 
 export type KitItemId = (typeof KIT_ITEMS)[number]["id"];
@@ -95,6 +103,21 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "UNO-03": { need: [["led"]] },
   "UNO-04": { need: [["button"]] },
   "UNO-05": { need: [["pot"]] },
+  "SEN-01": { need: [] },
+  "SEN-02": { need: [["bme688"]] },
+  "SEN-03": { need: [["bmi270"]] },
+  "SEN-04": { need: [["bmm350"]] },
+  "SEN-05": { need: [["fxl6408"]] },
+  "SEN-06": { need: [["microsd"]] },
+  "IOT-01": { need: [["wifi"]] },
+  "IOT-02": { need: [["wifi"],  ["pi"]] },
+  "IOT-03": { need: [] },
+  "IOT-04": { need: [["wifi"],  ["pi"]] },
+  "IOT-05": { need: [["pi"]] },
+  "IOT-06": { need: [["wifi"],  ["pi"]] },
+  "IOT-07": { need: [["wifi"]] },
+  "IOT-08": { need: [["wifi"],  ["pi"],  ["esp32"]] },
+  "RPI-BME": { need: [["bme688"]] },
 };
 
 const NOTHING: LessonKit<KitItemId> = { need: [] };

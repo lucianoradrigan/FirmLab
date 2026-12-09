@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => ({
         new URL("../../packs/courses/firmware-v9/source/lab_projects/09_expanded", import.meta.url),
       ),
       courseLabs: fileURLToPath(new URL("../../packs/firmware/arduino-uno-r3/labs", import.meta.url)),
+      blocks: fileURLToPath(new URL("../../packs/blocks", import.meta.url)),
     }),
     // REFERENCE_FILE: Espressif's reference for the citation reader. Optional and NOT in this repo
     // (Espressif's copyright, see THIRD_PARTY_NOTICES.md): absent, citations link to Espressif's PDFs.

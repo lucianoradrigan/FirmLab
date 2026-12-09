@@ -674,6 +674,426 @@
    ]
   },
   {
+   "route": "/lessons/SEN-01",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-01 Find every device on the I²C bus",
+    "es": "SEN-01 Encuentra cada dispositivo del bus I²C"
+   },
+   "text": {
+    "en": "Sensors. Bring up the I²C master with the firmlab-i2c block, scan the 112 valid addresses and explain each one that answers: the first step before any sensor driver.",
+    "es": "Sensores. Levanta el maestro I²C con el bloque firmlab-i2c, recorre las 112 direcciones válidas y explica cada una que responde: el primer paso antes de cualquier driver de sensor."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-01/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-01 Find every device on the I²C bus: the code",
+    "es": "SEN-01 Encuentra cada dispositivo del bus I²C: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-02",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-02 Temperature, pressure, humidity and gas with the BME688",
+    "es": "SEN-02 Temperatura, presión, humedad y gas con el BME688"
+   },
+   "text": {
+    "en": "Sensors. Read the BME688 in forced mode with the bme688 block and understand why a raw ADC value needs the chip's calibration words before it is a temperature.",
+    "es": "Sensores. Lee el BME688 en modo forzado con el bloque bme688 y entiende por qué un valor crudo del ADC necesita los coeficientes de calibración del chip antes de ser una temperatura."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-02/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-02 Temperature, pressure, humidity and gas with the BME688: the code",
+    "es": "SEN-02 Temperatura, presión, humedad y gas con el BME688: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-03",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-03 Load the BMI270's configuration file and read motion",
+    "es": "SEN-03 Carga el archivo de configuración del BMI270 y lee el movimiento"
+   },
+   "text": {
+    "en": "Sensors. Upload the BMI270's 8 KB configuration file, check INTERNALSTATUS, and read acceleration and rotation at a chosen ODR and range.",
+    "es": "Sensores. Sube el archivo de configuración de 8 KB del BMI270, comprueba INTERNALSTATUS y lee aceleración y giro con una ODR y un rango elegidos."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-03/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-03 Load the BMI270's configuration file and read motion: the code",
+    "es": "SEN-03 Carga el archivo de configuración del BMI270 y lee el movimiento: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-04",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-04 A compass with the BMM350 magnetometer",
+    "es": "SEN-04 Una brújula con el magnetómetro BMM350"
+   },
+   "text": {
+    "en": "Sensors. Read the magnetic field with the bmm350 block, see the two dummy bytes and the OTP calibration, and turn the horizontal field into a heading.",
+    "es": "Sensores. Lee el campo magnético con el bloque bmm350, observa los dos bytes de relleno y la calibración OTP, y convierte el campo horizontal en un rumbo."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-04/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-04 A compass with the BMM350 magnetometer: the code",
+    "es": "SEN-04 Una brújula con el magnetómetro BMM350: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-05",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-05 A chip select behind an I²C expander, and what it costs SPI",
+    "es": "SEN-05 Un chip select detrás de un expansor I²C, y lo que le cuesta al SPI"
+   },
+   "text": {
+    "en": "Sensors. Drive pins of an FXL6408 over I²C, measure how long one change takes, and explain why a board that puts an SD card's chip select behind it lowers its SPI clock.",
+    "es": "Sensores. Maneja pines de un FXL6408 por I²C, mide cuánto tarda un cambio y explica por qué una placa que pone el chip select de una SD detrás de él baja el reloj de su SPI."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-05/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-05 A chip select behind an I²C expander, and what it costs SPI: the code",
+    "es": "SEN-05 Un chip select detrás de un expansor I²C, y lo que le cuesta al SPI: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-06",
+   "kind": "lesson",
+   "title": {
+    "en": "SEN-06 Log readings to a CSV file on a microSD card",
+    "es": "SEN-06 Registra lecturas en un archivo CSV en una microSD"
+   },
+   "text": {
+    "en": "Sensors. Mount a microSD card over SPI with the firmlab-sdcard block, append CSV lines that survive a power cut, and unmount it cleanly.",
+    "es": "Sensores. Monta una microSD por SPI con el bloque firmlab-sdcard, agrega líneas CSV que sobreviven a un corte de energía y desmóntala limpiamente."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/SEN-06/code",
+   "kind": "code",
+   "title": {
+    "en": "SEN-06 Log readings to a CSV file on a microSD card: the code",
+    "es": "SEN-06 Registra lecturas en un archivo CSV en una microSD: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-01",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-01 A Wi-Fi station that survives a router restart",
+    "es": "IOT-01 Una estación Wi-Fi que sobrevive a un reinicio del router"
+   },
+   "text": {
+    "en": "IoT. Join a WPA2 network with the firmlab-wifi block, wait for the IP event, and watch the back-off reconnect the node when the router goes away.",
+    "es": "IoT. Entra a una red WPA2 con el bloque firmlab-wifi, espera el evento de IP y mira cómo la espera creciente reconecta el nodo cuando el router desaparece."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-01/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-01 A Wi-Fi station that survives a router restart: the code",
+    "es": "IOT-01 Una estación Wi-Fi que sobrevive a un reinicio del router: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-02",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-02 Telemetry over MQTT, with QoS, retain and a last will",
+    "es": "IOT-02 Telemetría por MQTT, con QoS, retain y última voluntad"
+   },
+   "text": {
+    "en": "IoT. Publish telemetry to a Mosquitto broker on the Pi with the firmlab-mqtt block, receive commands, and see what QoS 1, retain and the last will change.",
+    "es": "IoT. Publica telemetría en un broker Mosquitto en la Pi con el bloque firmlab-mqtt, recibe órdenes y mira qué cambian QoS 1, retain y la última voluntad."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-02/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-02 Telemetry over MQTT, with QoS, retain and a last will: the code",
+    "es": "IOT-02 Telemetría por MQTT, con QoS, retain y última voluntad: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-03",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-03 Encode telemetry with protobuf and count the bytes",
+    "es": "IOT-03 Codifica la telemetría con protobuf y cuenta los bytes"
+   },
+   "text": {
+    "en": "IoT. Define the messages in telemetry.proto, encode one with the hand-written codec and compare its size with the same data in JSON, as the pilot measurements did.",
+    "es": "IoT. Define los mensajes en telemetry.proto, codifica uno con el códec escrito a mano y compara su tamaño con los mismos datos en JSON, como hicieron las mediciones piloto."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-03/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-03 Encode telemetry with protobuf and count the bytes: the code",
+    "es": "IOT-03 Codifica la telemetría con protobuf y cuenta los bytes: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-04",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-04 Send the same telemetry over UDP and TCP and count what is lost",
+    "es": "IOT-04 Manda la misma telemetría por UDP y por TCP y cuenta lo que se pierde"
+   },
+   "text": {
+    "en": "IoT. Send numbered telemetry over UDP (firmlab-udp) and length-framed TCP (firmlab-tcp) to the udp-tcp-receiver block, count losses from the sequence numbers and explain the difference.",
+    "es": "IoT. Manda telemetría numerada por UDP (firmlab-udp) y por TCP con marco de largo (firmlab-tcp) al bloque udp-tcp-receiver, cuenta las pérdidas con los números de secuencia y explica la diferencia."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-04/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-04 Send the same telemetry over UDP and TCP and count what is lost: the code",
+    "es": "IOT-04 Manda la misma telemetría por UDP y por TCP y cuenta lo que se pierde: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-05",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-05 Send a node its configuration over Bluetooth LE",
+    "es": "IOT-05 Mándale a un nodo su configuración por Bluetooth LE"
+   },
+   "text": {
+    "en": "IoT. Write a protobuf Config into a GATT characteristic of the node with the ble-config-client block, and wait for the ConfigAck notification with the same version.",
+    "es": "IoT. Escribe una Config en protobuf en una característica GATT del nodo con el bloque ble-config-client y espera la notificación ConfigAck con la misma versión."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-05/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-05 Send a node its configuration over Bluetooth LE: the code",
+    "es": "IOT-05 Mándale a un nodo su configuración por Bluetooth LE: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-06",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-06 Change a running node's configuration and know it took effect",
+    "es": "IOT-06 Cambia la configuración de un nodo en marcha y ten certeza de que se aplicó"
+   },
+   "text": {
+    "en": "IoT. Publish a new versioned configuration as a retained MQTT message, let the node apply and store it, and close the loop with its ConfigAck.",
+    "es": "IoT. Publica una configuración nueva con versión como mensaje MQTT retenido, deja que el nodo la aplique y la guarde, y cierra el ciclo con su ConfigAck."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-06/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-06 Change a running node's configuration and know it took effect: the code",
+    "es": "IOT-06 Cambia la configuración de un nodo en marcha y ten certeza de que se aplicó: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-07",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-07 Sleep between readings and measure what it saves",
+    "es": "IOT-07 Duerme entre lecturas y mide cuánto ahorra"
+   },
+   "text": {
+    "en": "IoT. Put the node in deep sleep between transmission windows with the firmlab-deep-sleep block, keep a counter in RTC memory, and measure both the current and the timer's drift.",
+    "es": "IoT. Pon el nodo en deep sleep entre ventanas de transmisión con el bloque firmlab-deep-sleep, guarda un contador en la memoria RTC y mide la corriente y la deriva del temporizador."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-07/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-07 Sleep between readings and measure what it saves: the code",
+    "es": "IOT-07 Duerme entre lecturas y mide cuánto ahorra: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-08",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-08 Two ESP32 nodes, a Pi gateway, MQTT, protobuf and SQLite",
+    "es": "IOT-08 Dos nodos ESP32, un gateway Pi, MQTT, protobuf y SQLite"
+   },
+   "text": {
+    "en": "IoT. Put the blocks together: two ESP32 nodes publish protobuf telemetry over MQTT, the Pi stores it in SQLite and sends configurations back. Try it first as a simulated IoT project in the browser.",
+    "es": "IoT. Junta los bloques: dos nodos ESP32 publican telemetría en protobuf por MQTT, la Pi la guarda en SQLite y devuelve configuraciones. Pruébalo primero como un proyecto IoT simulado en el navegador."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-08/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-08 Two ESP32 nodes, a Pi gateway, MQTT, protobuf and SQLite: the code",
+    "es": "IOT-08 Dos nodos ESP32, un gateway Pi, MQTT, protobuf y SQLite: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/B1",
    "kind": "lesson",
    "title": {
@@ -1791,6 +2211,38 @@
    "title": {
     "en": "RPI-GW Classical CAN logger on SocketCAN: the code",
     "es": "RPI-GW Registrador de CAN clásico sobre SocketCAN: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "raspberry-pi-5",
+    "raspberry-pi-zero-2w"
+   ]
+  },
+  {
+   "route": "/lessons/RPI-BME",
+   "kind": "lesson",
+   "title": {
+    "en": "RPI-BME The BME688 from Python, with the same maths as the ESP32",
+    "es": "RPI-BME El BME688 desde Python, con las mismas cuentas que la ESP32"
+   },
+   "text": {
+    "en": "Raspberry Pi gateway. Read a BME688 from the Raspberry Pi with the bme688-smbus block and see that it computes exactly what the C driver computes on the ESP32.",
+    "es": "Gateway con Raspberry Pi. Lee un BME688 desde la Raspberry Pi con el bloque bme688-smbus y comprueba que calcula exactamente lo mismo que el driver en C de la ESP32."
+   },
+   "boards": [
+    "raspberry-pi-5",
+    "raspberry-pi-zero-2w"
+   ]
+  },
+  {
+   "route": "/lessons/RPI-BME/code",
+   "kind": "code",
+   "title": {
+    "en": "RPI-BME The BME688 from Python, with the same maths as the ESP32: the code",
+    "es": "RPI-BME El BME688 desde Python, con las mismas cuentas que la ESP32: el código"
    },
    "text": {
     "en": "The lab's source code with a guided reader.",

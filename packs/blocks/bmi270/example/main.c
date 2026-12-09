@@ -18,6 +18,10 @@ void app_main(void) {
     firmlab_i2c_sensor_bus(&i2c, &bus);
     const bmi270_settings_t settings = {.odr_hz = 100, .acc_range_g = 4, .gyr_range_dps = 500};
     int err = bmi270_init(&imu, &bus, BMI270_ADDR_LOW, &settings);
+    /* INTERNAL_STATUS: 1 = init_ok (el archivo de configuración entró), 2 = init_err. */
+    uint8_t status = 0;
+    bmi270_internal_status(&imu, &status);
+    printf("BMI270 status %u\n", status);
     if (err != SENSOR_OK) {
         printf("BMI270: error %d\n", err);
         return;

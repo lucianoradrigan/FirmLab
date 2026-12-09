@@ -10,6 +10,8 @@ import { introLessons } from "./lessons/intro";
 import { rfidLessons } from "./lessons/rfid";
 import { soundLessons } from "./lessons/sound";
 import { idfLessons } from "./lessons/idf";
+import { iotLessons } from "./lessons/iot";
+import { sensorLessons } from "./lessons/sensors";
 import { stm32Lessons } from "./lessons/stm32";
 import { wifiLessons } from "./lessons/wifi";
 import { chipOverlayName } from "./queries";
@@ -29,6 +31,8 @@ const CATALOGUES: readonly { name: string; source: unknown; policy: TextPolicy }
   { name: "lessons/sound", source: soundLessons, policy: LESSON_TEXT },
   { name: "lessons/stm32", source: stm32Lessons, policy: LESSON_TEXT },
   { name: "lessons/idf", source: idfLessons, policy: LESSON_TEXT },
+  { name: "lessons/sensors", source: sensorLessons, policy: LESSON_TEXT },
+  { name: "lessons/iot", source: iotLessons, policy: LESSON_TEXT },
   { name: "glossary", source: { entries: GLOSSARY, topics: TOPIC_LABELS }, policy: GLOSSARY_TEXT },
   { name: "tours", source: TOURS, policy: TOUR_TEXT },
   // Every microcontroller with a chip.json: "chip" (the ESP32-S3) and "chip-<mcu>" (Etapa 13.9).

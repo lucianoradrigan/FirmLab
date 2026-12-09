@@ -59,7 +59,14 @@
       "keyboard": "Bluetooth keyboard or mouse",
       "pot": "10 kΩ potentiometer",
       "mcp3008": "MCP3008 SPI ADC",
-      "uart": "3.3 V USB-UART adapter"
+      "uart": "3.3 V USB-UART adapter",
+      "bme688": "BME688 environmental sensor",
+      "bmi270": "BMI270 motion sensor",
+      "bmm350": "BMM350 magnetometer",
+      "fxl6408": "FXL6408 I²C I/O expander",
+      "microsd": "microSD card and SPI socket",
+      "pi": "Raspberry Pi (gateway and MQTT broker)",
+      "esp32": "A second ESP32-S3 board"
     }
   },
   "board": {

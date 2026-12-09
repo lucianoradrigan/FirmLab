@@ -394,5 +394,84 @@
       "Pasa a un adaptador SocketCAN real solo con la terminación y una referencia común en su lugar."
     ],
     "note": "Es un registrador didáctico: hace commit de cada trama, así que no es un registrador de alto rendimiento sin pérdidas. El conector GPIO no es el bus diferencial: CAN necesita un controlador y un transceptor."
+  },
+  "RPI-BME": {
+    "title": "BME688 en la Pi",
+    "heading": "El BME688 desde Python, con las mismas cuentas que la ESP32",
+    "goal": "Lee un BME688 desde la Raspberry Pi con el bloque bme688-smbus y comprueba que calcula exactamente lo mismo que el driver en C de la ESP32.",
+    "learn": [
+      "smbus2",
+      "el bus I²C 1",
+      "cuentas enteras de C en Python",
+      "el mismo sensor en dos placas"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "VCC del sensor"
+      },
+      "3": {
+        "role": "GND"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO2 SDA (pin 3)",
+          "SDA del BME688",
+          "bus I²C 1, con su propio pull-up de 1,8 kΩ"
+        ],
+        [
+          "GPIO3 SCL (pin 5)",
+          "SCL del BME688",
+          "bus I²C 1"
+        ],
+        [
+          "3V3 y GND",
+          "VCC y GND del BME688",
+          "nunca 5 V en un pin de la Pi"
+        ]
+      ]
+    },
+    "steps": [
+      "Activa I²C en raspi-config y conecta el sensor.",
+      "Ejecuta main.py: cinco lecturas, una por segundo.",
+      "Compara con el lab SEN-02 de la ESP32 usando el mismo sensor."
+    ],
+    "note": "En el navegador el programa corre en Pyodide contra el modelo del BME688 de sim-core: la misma comprobación que hace la prueba de oro. Relacionado: RPI-23 lee un TMP102 de la misma forma.",
+    "guided": {
+      "ints": {
+        "goal": "Ver los enteros de C en Python.",
+        "do": "Abre <code>bme688_smbus.py</code> y busca <code>_div</code>, <code>_i32</code> y <code>pressure_pa()</code>.",
+        "expect": "Las fórmulas son las del driver en C, con ayudas que hacen que Python divida y desborde como un int de 32 bits de C.",
+        "hints": [
+          "En C, -7 / 2 es -3; en Python, -7 // 2 es -4."
+        ],
+        "why": "Cuentas idénticas significan que la Pi y la ESP32 reportan exactamente el mismo número para la misma lectura cruda."
+      },
+      "run": {
+        "goal": "Leer el sensor.",
+        "do": "En <b>Vista previa</b>, ejecuta el programa.",
+        "expect": "Cinco líneas como <code>22.00 C  1013.25 hPa  45.0 %HR  50000 ohm</code>.",
+        "hints": [
+          "<code>OSError 121</code>: nada responde en 0x77; ¿SDO está en alto?"
+        ],
+        "why": "El smbus2 del navegador habla con el modelo del sensor con la misma API de bus que usa el smbus2 real en /dev/i2c-1."
+      },
+      "compare": {
+        "goal": "Comparar dos placas.",
+        "do": "Corre SEN-02 en una ESP32 con el mismo sensor, uno después del otro.",
+        "expect": "La misma temperatura al centésimo cuando los valores crudos coinciden; las diferencias pequeñas vienen del aire, no de las cuentas.",
+        "hints": [
+          "Imprime los valores crudos del ADC en ambas para estar seguro."
+        ],
+        "why": "Un gateway que recalcula datos de un sensor debe coincidir con el nodo: mismas fórmulas, mismo redondeo."
+      }
+    }
   }
 }

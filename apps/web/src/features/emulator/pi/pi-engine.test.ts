@@ -5,6 +5,7 @@ import { PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol
 import { loadPyodide } from "pyodide";
 import { describe, expect, it } from "vitest";
 import { PI_WHEELS, servePi } from "./pi-engine";
+import { GUIDED } from "@/content/guided";
 
 // Etapa 14.3: the Pi engine with the real Pyodide (npm, in Node) and the real gpiozero wheel: the
 // pin bridge, the fake smbus2 and spidev, and the page's inputs reaching Python mid-run.
@@ -119,6 +120,20 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     await pi.finished;
     expect(pi.serial()).toContain("bme688 24.75 987.6 61.5 True");
   });
+
+  // Etapa 16.4, lab RPI-BME: the block's example as the lab runs it, matched by its guided check.
+  it("runs lab RPI-BME's main.py and passes its guided check", async () => {
+    const dir = resolve(web, "../../packs/blocks/bme688-smbus");
+    const pi = start(readFileSync(resolve(dir, "example/main.py"), "utf8"), {
+      "bme688_smbus.py": readFileSync(resolve(dir, "bme688_smbus.py"), "utf8"),
+    });
+    pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 22, hpa: 1013.25, rh: 45 } });
+    await pi.finished;
+    const check = GUIDED["RPI-BME"]?.find((s) => s.id === "run")?.check;
+    expect(check?.kind).toBe("serial");
+    if (check?.kind === "serial") expect(pi.serial()).toMatch(new RegExp(check.pattern));
+    expect(pi.serial()).toContain("22.00 C");
+  }, 30_000);
 
   it("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {
     const lab = resolve(web, "../../packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-25/main.py");

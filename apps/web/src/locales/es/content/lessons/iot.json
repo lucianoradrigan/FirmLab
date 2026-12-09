@@ -1,0 +1,483 @@
+{
+  "IOT-01": {
+    "title": "Wi-Fi que se reconecta",
+    "heading": "Una estación Wi-Fi que sobrevive a un reinicio del router",
+    "goal": "Entra a una red WPA2 con el bloque firmlab-wifi, espera el evento de IP y mira cómo la espera creciente reconecta el nodo cuando el router desaparece.",
+    "learn": [
+      "eventos del Wi-Fi",
+      "GOT_IP",
+      "espera exponencial",
+      "credenciales fuera del código"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Copia net_config.h con tu red.",
+      "Compila el ejemplo y espera la IP.",
+      "Apaga el router un minuto y vuelve a encenderlo."
+    ],
+    "note": "El motivo de la desconexión en el registro distingue una clave equivocada (15) de una red que no se encuentra (201). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "events": {
+        "goal": "Seguir los eventos.",
+        "do": "Lee <code>on_event()</code> en <code>firmlab_wifi.c</code>.",
+        "expect": "STA_START inicia una conexión, DISCONNECTED programa un reintento con un temporizador, GOT_IP pone el bit de conectado y reinicia la espera.",
+        "hints": [
+          "El manejador nunca se bloquea: un esp_timer hace la espera."
+        ],
+        "why": "Estar asociado no basta para abrir un socket: solo una dirección IP basta."
+      },
+      "join": {
+        "goal": "Obtener una dirección.",
+        "do": "Compila, graba y abre el monitor.",
+        "expect": "<code>IP 192.168…</code> en pocos segundos, y luego <code>Wi-Fi conectado, caídas: 0</code> cada 5 s.",
+        "hints": [
+          "La S3 solo tiene Wi-Fi de 2,4 GHz.",
+          "Las redes solo WPA3 necesitan otro umbral."
+        ],
+        "why": "DHCP entrega la dirección; el evento GOT_IP la trae."
+      },
+      "drop": {
+        "goal": "Mirarlo recuperarse.",
+        "do": "Apaga el router un minuto y después enciéndelo.",
+        "expect": "Reintentos a 0,5, 1, 2, 4, 8 s…, luego la IP otra vez y <code>caídas: 1</code>.",
+        "hints": [
+          "La espera máxima es max_backoff_ms (8 s en el ejemplo)."
+        ],
+        "why": "Veinte nodos reintentando cada 100 ms saturarían a un router que recién arranca: las esperas crecientes los reparten."
+      }
+    }
+  },
+  "IOT-02": {
+    "title": "MQTT: publicar y suscribirse",
+    "heading": "Telemetría por MQTT, con QoS, retain y última voluntad",
+    "goal": "Publica telemetría en un broker Mosquitto en la Pi con el bloque firmlab-mqtt, recibe órdenes y mira qué cambian QoS 1, retain y la última voluntad.",
+    "learn": [
+      "tópicos y comodines",
+      "QoS 0 y 1",
+      "mensajes retenidos",
+      "última voluntad"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Levanta Mosquitto con el bloque mosquitto-broker.",
+      "Compila el ejemplo y suscríbete desde la Pi con mosquitto_sub.",
+      "Desconecta el nodo y mira su tópico de estado."
+    ],
+    "note": "Relacionado: <code>05_bmi270_mqtt</code> del handbook publica lecturas del BMI270 de la misma forma; aquí las piezas son bloques separados. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "broker": {
+        "goal": "Tener un broker.",
+        "do": "En la Pi: <code>docker compose -f packs/blocks/mosquitto-broker/compose.yaml up -d</code> y luego <code>mosquitto_sub -v -t 'firmlab/#'</code>.",
+        "expect": "El broker escucha en el 1883 en todas las interfaces.",
+        "hints": [
+          "Desde Mosquitto 2.0, sin una línea listener solo escucha en localhost."
+        ],
+        "why": "Los nodos nunca hablan entre sí: publican al broker, que reenvía a cada suscriptor que calza."
+      },
+      "publish": {
+        "goal": "Ver llegar la telemetría.",
+        "do": "Compila y graba el ejemplo con la IP de la Pi en NET_BROKER_URI.",
+        "expect": "<code>firmlab/nodo-1/estado online</code>, y luego <code>firmlab/nodo-1/telemetria {\"seq\":0}</code> cada 2 s.",
+        "hints": [
+          "<code>mqtt://localhost</code> en la ESP32 apunta a la propia ESP32."
+        ],
+        "why": "El filtro firmlab/# calza con todos los niveles bajo firmlab; firmlab/+/telemetria calza con un nivel de nodo."
+      },
+      "will": {
+        "goal": "Ver la última voluntad.",
+        "do": "Desconecta el USB del nodo y espera 25 s; después de enchufarlo publica <code>mosquitto_pub -t firmlab/nodo-1/orden -m hola -q 1</code>.",
+        "expect": "El broker publica <code>offline</code> por su cuenta; al reconectarse el nodo vuelve a <code>online</code> e imprime la orden.",
+        "hints": [
+          "keepalive de 15 s: el broker se rinde tras 1,5 × 15 s de silencio."
+        ],
+        "why": "La suscripción vuelve porque el bloque la repite en cada evento CONNECTED."
+      }
+    }
+  },
+  "IOT-03": {
+    "title": "Protobuf contra JSON",
+    "heading": "Codifica la telemetría con protobuf y cuenta los bytes",
+    "goal": "Define los mensajes en telemetry.proto, codifica uno con el códec escrito a mano y compara su tamaño con los mismos datos en JSON, como hicieron las mediciones piloto.",
+    "learn": [
+      "varints y tipos de cable",
+      "valores por defecto de proto3",
+      "un byte de tipo",
+      "tamaño de mensaje"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Lee telemetry.proto.",
+      "Compila el ejemplo y lee el volcado hexadecimal.",
+      "Decodifica los mismos bytes con telemetry_codec.py en la Pi."
+    ],
+    "note": "Mediciones piloto de la placa de la que vienen los bloques (aún sin autorización para publicarlas): un mensaje ambiental medía en promedio 51,6 bytes en protobuf contra 168,4 en el JSON más compacto (3,26×) y 181,4 con cJSON; uno de movimiento, 80,6 contra 276,9 (3,44×). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "proto": {
+        "goal": "Leer el contrato.",
+        "do": "Abre <code>telemetry.proto</code>.",
+        "expect": "Tres mensajes con campos numerados; <code>time_sent_us</code> es fixed64 y lleva el número 15 para quedar siempre en los últimos 9 bytes.",
+        "hints": [
+          "Cambiar el nombre de un campo es gratis; reusar un número rompe a los lectores viejos."
+        ],
+        "why": "JSON repite el nombre de cada campo en cada mensaje; protobuf manda solo el número y el tipo."
+      },
+      "bytes": {
+        "goal": "Contar los bytes.",
+        "do": "Compila y graba el ejemplo y lee el monitor.",
+        "expect": "La misma lectura en protobuf (unos 30 bytes, en hexadecimal) y en JSON (unos 100 bytes).",
+        "hints": [
+          "Cada float cuesta 5 bytes en protobuf: un byte de clave y 4 de IEEE 754."
+        ],
+        "why": "Los campos en cero no cuestan nada: proto3 no envía los valores por defecto."
+      },
+      "decode": {
+        "goal": "Leerlo del otro lado.",
+        "do": "En la Pi, decodifica el hexadecimal con <code>telemetry_codec.decode(bytes.fromhex(...))</code>.",
+        "expect": "Los mismos valores de vuelta; los códecs en C y en Python se comprueban contra los mismos bytes de oro.",
+        "hints": [
+          "El primer byte (1) es el tipo de paquete, no protobuf."
+        ],
+        "why": "Con protoc generarías ambos códecs desde el .proto; el escrito a mano muestra qué hay dentro."
+      }
+    }
+  },
+  "IOT-04": {
+    "title": "UDP contra TCP",
+    "heading": "Manda la misma telemetría por UDP y por TCP y cuenta lo que se pierde",
+    "goal": "Manda telemetría numerada por UDP (firmlab-udp) y por TCP con marco de largo (firmlab-tcp) al bloque udp-tcp-receiver, cuenta las pérdidas con los números de secuencia y explica la diferencia.",
+    "learn": [
+      "datagramas",
+      "chorros de bytes y marcos",
+      "números de secuencia",
+      "tasa de pérdida"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Corre telemetry_receiver.py en la Pi.",
+      "Graba el ejemplo UDP y luego el TCP.",
+      "Aléjate del punto de acceso y compara las pérdidas."
+    ],
+    "note": "Mediciones piloto (siete placas, un paquete por segundo, aún sin autorización para publicarlas): UDP perdió 0,25 % con la Pi como punto de acceso y 0,57 % a través de un router; TCP y MQTT perdieron 0 % en el punto de acceso. Tras reiniciar el servidor, TCP tardó unos 21–25 s en recuperarse; MQTT unos 12 s tras reiniciar el broker. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "receiver": {
+        "goal": "Escuchar en ambos.",
+        "do": "En la Pi: <code>python3 telemetry_receiver.py</code> (UDP 5005, TCP 5006).",
+        "expect": "Un proceso atiende a los dos, con un bucle asyncio.",
+        "hints": [
+          "Abre los puertos en el firewall de la Pi si tiene uno."
+        ],
+        "why": "FrameDecoder corta el chorro TCP en mensajes con el prefijo de largo de 2 bytes, donde sea que se hayan partido los bytes."
+      },
+      "udp": {
+        "goal": "Medir UDP.",
+        "do": "Graba el ejemplo UDP y déjalo corriendo diez minutos.",
+        "expect": "Llegan casi todos los segundos; de vez en cuando el receptor informa un hueco.",
+        "hints": [
+          "El receptor cuenta perdidos = saltos en seq."
+        ],
+        "why": "sendto() tiene éxito cuando el datagrama sale; nadie reintenta uno perdido."
+      },
+      "tcp": {
+        "goal": "Medir TCP.",
+        "do": "Graba el ejemplo TCP, córrelo el mismo tiempo y reinicia una vez el receptor.",
+        "expect": "Sin huecos mientras está conectado; el reinicio cuesta algunos segundos hasta que el nodo se reconecta.",
+        "hints": [
+          "Los mensajes enviados con el enlace caído se pierden si el nodo no los encola."
+        ],
+        "why": "TCP retransmite dentro de una conexión; no puede ayudar cuando la conexión misma desapareció."
+      }
+    }
+  },
+  "IOT-05": {
+    "title": "Configuración por BLE",
+    "heading": "Mándale a un nodo su configuración por Bluetooth LE",
+    "goal": "Escribe una Config en protobuf en una característica GATT del nodo con el bloque ble-config-client y espera la notificación ConfigAck con la misma versión.",
+    "learn": [
+      "servicios y características GATT",
+      "notificar antes de escribir",
+      "MTU",
+      "acusar por versión"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Graba el ejemplo: el nodo se anuncia como firmlab-nodo-1.",
+      "En la Pi, corre configure() de ble_config_client.py.",
+      "Reinicia el nodo y comprueba que la configuración sobrevivió."
+    ],
+    "note": "Los UUID del servicio y las características son de 128 bits, al azar y propios de FirmLab; una prueba comprueba que los lados en C y en Python usan los mismos. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "gatt": {
+        "goal": "Mapear el servicio.",
+        "do": "Lee la tabla <code>SERVICES</code> en <code>firmlab_ble_config.c</code>.",
+        "expect": "Un servicio primario con una característica de escritura (CONFIG) y una de lectura/notificación (ACK).",
+        "hints": [
+          "Una app de teléfono como nRF Connect también las lista."
+        ],
+        "why": "El callback solo copia los bytes a una cola: la tarea de NimBLE no debe esperar a la flash."
+      },
+      "send": {
+        "goal": "Configurar el nodo.",
+        "do": "En la Pi: <code>asyncio.run(configure('firmlab-nodo-1', {'version': 1, 'send_interval_ms': 2000}))</code>.",
+        "expect": "Devuelve <code>{'node': 'nodo-1', 'version': 1, 'applied': True}</code>; el nodo imprime <code>config v1: cada 2000 ms</code>.",
+        "hints": [
+          "Las configuraciones largas necesitan un MTU mayor: bleak lo negocia en Linux."
+        ],
+        "why": "Las notificaciones se activan antes de la escritura, así una respuesta rápida nunca se pierde."
+      },
+      "persist": {
+        "goal": "Sobrevivir a un reinicio.",
+        "do": "Presiona RST en el nodo y lee su configuración con el código del bloque NVS.",
+        "expect": "La versión 1 y los 2000 ms siguen ahí.",
+        "hints": [
+          "firmlab_nvs_config_save() hace commit en la flash."
+        ],
+        "why": "El acuse se envía recién después de guardar: applied = true significa que sobrevivirá."
+      }
+    }
+  },
+  "IOT-06": {
+    "title": "Cambio de configuración en caliente",
+    "heading": "Cambia la configuración de un nodo en marcha y ten certeza de que se aplicó",
+    "goal": "Publica una configuración nueva con versión como mensaje MQTT retenido, deja que el nodo la aplique y la guarde, y cierra el ciclo con su ConfigAck.",
+    "learn": [
+      "versiones de configuración",
+      "configuración retenida",
+      "acuse de recibo",
+      "idempotencia"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Suscribe el nodo a firmlab/nodo-1/config.",
+      "Publica la versión 2 desde la Pi con send_config().",
+      "Publica otra vez la versión 2 y comprueba que nada cambia."
+    ],
+    "note": "La telemetría lleva config_version: en la Pi puedes saber con qué configuración se midió cada lectura. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "retain": {
+        "goal": "Por qué retenida.",
+        "do": "Lee <code>send_config()</code> en <code>telemetry_subscriber.py</code>.",
+        "expect": "Publica la Config con QoS 1 y retain en firmlab/&lt;nodo&gt;/config.",
+        "hints": [
+          "Un nodo que despierta del deep sleep recibe la config retenida apenas se suscribe."
+        ],
+        "why": "Retain convierte un mensaje en el estado actual del tópico: los suscriptores tardíos igual lo reciben."
+      },
+      "apply": {
+        "goal": "Aplicar la versión 2.",
+        "do": "Publica <code>{'version': 2, 'send_interval_ms': 500}</code> y mira el nodo.",
+        "expect": "El nodo envía cada 500 ms, su telemetría dice config_version 2 y llega un ConfigAck v2 a firmlab/nodo-1/config_ack.",
+        "hints": [
+          "Primero guardar, después acusar."
+        ],
+        "why": "Solo el acuse le dice a la Pi que el cambio ocurrió; publicarla solo dice que se ofreció."
+      },
+      "again": {
+        "goal": "Ignorar una repetición.",
+        "do": "Publica otra vez la versión 2 y luego la versión 1.",
+        "expect": "La versión 2 otra vez: acusada, sin reescribir nada. La versión 1: rechazada por ser más vieja.",
+        "hints": [
+          "Compara la versión que llega con la guardada."
+        ],
+        "why": "QoS 1 puede entregar dos veces: aplicar la misma versión dos veces debe ser inofensivo."
+      }
+    }
+  },
+  "IOT-07": {
+    "title": "Deep sleep y energía",
+    "heading": "Duerme entre lecturas y mide cuánto ahorra",
+    "goal": "Pon el nodo en deep sleep entre ventanas de transmisión con el bloque firmlab-deep-sleep, guarda un contador en la memoria RTC y mide la corriente y la deriva del temporizador.",
+    "learn": [
+      "deep sleep",
+      "memoria RTC",
+      "ciclo de trabajo",
+      "deriva del oscilador RC"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Graba el ejemplo: despierta, imprime y duerme 10 s.",
+      "Mide la corriente con un medidor USB.",
+      "Compara slept_us con los 10 s pedidos."
+    ],
+    "note": "Mediciones piloto (aún sin autorización para publicarlas): cada ciclo se atrasaba unos 0,2 s por el arranque, y el temporizador del sueño se quedaba unos 5,5 ms corto por cada segundo dormido (cerca de 0,55 %, el oscilador RC). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "rtc": {
+        "goal": "Guardar un contador entre sueños.",
+        "do": "Lee <code>RTC_DATA_ATTR</code> en <code>firmlab_deep_sleep.c</code>.",
+        "expect": "El contador de ciclos y la hora en que empezó el sueño viven en la memoria RTC, que sigue alimentada.",
+        "hints": [
+          "Un reset o un corte de energía la borran: el motivo del despertar dice cuál."
+        ],
+        "why": "Despertar del deep sleep es un reinicio: todo lo demás empieza otra vez desde app_main()."
+      },
+      "current": {
+        "goal": "Ver la energía ahorrada.",
+        "do": "Pon un medidor USB entre el computador y la placa.",
+        "expect": "Decenas de mA despierta (más con Wi-Fi), mucho menos dormida; en una DevKit el regulador y el LED dejan un piso de algunos mA.",
+        "hints": [
+          "El chip solo duerme con unos pocos µA: lo que mides es la placa."
+        ],
+        "why": "Corriente media = fracción despierta × corriente despierta + fracción dormida × corriente dormida: acorta primero la parte despierta."
+      },
+      "drift": {
+        "goal": "Medir la deriva del temporizador.",
+        "do": "Lee slept_us durante diez ciclos.",
+        "expect": "Unas decenas de ms lejos de 10 000 000 µs cada vez, siempre hacia el mismo lado.",
+        "hints": [
+          "El temporizador del sueño corre con el oscilador RC interno (unos 136 kHz)."
+        ],
+        "why": "Los nodos que deben transmitir sincronizados necesitan una referencia de tiempo (SNTP o la hora del gateway en el ACK)."
+      }
+    }
+  },
+  "IOT-08": {
+    "title": "Red de sensores",
+    "heading": "Dos nodos ESP32, un gateway Pi, MQTT, protobuf y SQLite",
+    "goal": "Junta los bloques: dos nodos ESP32 publican telemetría en protobuf por MQTT, la Pi la guarda en SQLite y devuelve configuraciones. Pruébalo primero como un proyecto IoT simulado en el navegador.",
+    "learn": [
+      "arquitectura del sistema",
+      "roles de gateway",
+      "pérdida de extremo a extremo",
+      "guardar telemetría"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor; la radio no necesita cables"
+        ],
+        [
+          "example/net_config.h",
+          "tu red y la IP de la Pi",
+          "nunca lo subas a git"
+        ]
+      ]
+    },
+    "steps": [
+      "Abre el proyecto listo «Red de sensores» en la página Proyectos.",
+      "Corre la simulación, corta un enlace y mira el registro y el gráfico.",
+      "Arma lo mismo con placas reales."
+    ],
+    "note": "Los nodos simulados son modelos de comportamiento de una ESP32 (no firmware emulado): publican lo que publicaría el ejemplo real. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "guided": {
+      "project": {
+        "goal": "Abrir la red.",
+        "do": "En la página Proyectos, crea el proyecto listo «Red de sensores».",
+        "expect": "Tres placas (dos nodos ESP32 sensores y un gateway Pi), un broker virtual y dos enlaces MQTT con tópico, QoS e intervalo.",
+        "hints": [
+          "Cada enlace dice su formato de mensaje: Telemetry en protobuf."
+        ],
+        "why": "Escribir primero los enlaces hace posibles las comprobaciones: un tópico al que nadie se suscribe se marca antes de correr código."
+      },
+      "simulate": {
+        "goal": "Ver fluir los mensajes.",
+        "do": "Arranca la simulación, pon 20 % de pérdida en un enlace y corta el otro un rato.",
+        "expect": "El registro muestra cada publicación y entrega; el gráfico muestra la temperatura por nodo; los huecos aparecen donde se cortó el enlace.",
+        "hints": [
+          "QoS 1 reintenta una entrega perdida; QoS 0 no."
+        ],
+        "why": "Las pérdidas simuladas hacen visible lo que miden los números de secuencia en el hardware real."
+      },
+      "real": {
+        "goal": "Armarlo con placas.",
+        "do": "Levanta Mosquitto, graba IOT-02 en dos ESP32 con nodo-1 y nodo-2, y corre el suscriptor con un TelemetryStore en la Pi.",
+        "expect": "Los dos nodos llenan telemetria.db; <code>store.losses()</code> informa recibidos, esperados y perdidos por nodo.",
+        "hints": [
+          "Dale a cada nodo su propio client id: el broker desconecta a un duplicado."
+        ],
+        "why": "La simulación y la red real comparten el códec y los tópicos, así que lo aprendido se traslada."
+      }
+    }
+  }
+}

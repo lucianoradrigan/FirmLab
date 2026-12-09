@@ -71,7 +71,7 @@ export const BOARD_ANALOG: Readonly<Record<string, readonly BoardAnalogInput[]>>
 
 export interface BoardI2cInput {
   /** i18n key under `i2c` */
-  readonly key: "mpuAx" | "tmp102";
+  readonly key: "mpuAx" | "tmp102" | "bme688";
   readonly model: I2cModelName;
   readonly address: number;
   /** The model's value it sets (sim-core/sensors setI2cValues), in the part's units. */
@@ -85,12 +85,14 @@ export interface BoardI2cInput {
 const MPU_AX: BoardI2cInput = { key: "mpuAx", model: "mpu6050", address: 0x68, value: "ax", min: -2, max: 2, step: 0.05, initial: 0 };
 // RPI-23's TMP102 at 0x48; -40 °C to 125 °C is its specified range (TI SBOS397, front page).
 const TMP102: BoardI2cInput = { key: "tmp102", model: "tmp102", address: 0x48, value: "celsius", min: -40, max: 125, step: 0.5, initial: 25 };
+// RPI-BME (Etapa 16.4): the BME688 at 0x77 (SDO high), -40 °C to 85 °C its operating range.
+const BME688: BoardI2cInput = { key: "bme688", model: "bme688", address: 0x77, value: "celsius", min: -40, max: 85, step: 0.5, initial: 22 };
 
 /** I²C sensors on the board's bus (sim-core's models), with a slider each (Etapa 14.3 / 14.6). */
 export const BOARD_I2C: Readonly<Record<string, readonly BoardI2cInput[]>> = {
   "arduino-uno-r3": [MPU_AX],
-  "raspberry-pi-5": [TMP102, MPU_AX],
-  "raspberry-pi-zero-2w": [TMP102, MPU_AX],
+  "raspberry-pi-5": [TMP102, MPU_AX, BME688],
+  "raspberry-pi-zero-2w": [TMP102, MPU_AX, BME688],
 };
 
 /** Boards that run Python in this browser (Pyodide, Etapa 14.3): no compile step, no runner. */

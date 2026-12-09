@@ -97,7 +97,11 @@
     },
     "sensors": {
       "title": "Sensores",
-      "blurb": "Temperatura, aire, movimiento por I2C"
+      "blurb": "Escaneo I²C, aire, movimiento, brújula, un expansor de E/S y un registro en microSD, con la biblioteca de bloques"
+    },
+    "iot": {
+      "title": "IoT",
+      "blurb": "Wi-Fi, MQTT, protobuf, UDP y TCP, configuración por BLE, cambios en caliente, deep sleep y una red de sensores"
     },
     "ble": {
       "title": "Bluetooth LE",

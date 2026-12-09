@@ -36,10 +36,16 @@ export const TRACKS: readonly Track[] = [
   {
     id: "sensors",
     title: "Sensors",
-    blurb: "Temperature, air, motion over I2C",
+    blurb: "I²C scan, air, motion, compass, an I/O expander and a microSD log, from the block library",
     color: "--w-dc",
-    lessonIds: [],
-    planned: true,
+    lessonIds: ["SEN-01",  "SEN-02",  "SEN-03",  "SEN-04",  "SEN-05",  "SEN-06"],
+  },
+  {
+    id: "iot",
+    title: "IoT",
+    blurb: "Wi-Fi, MQTT, protobuf, UDP and TCP, BLE setup, live config and deep sleep, and a sensor network",
+    color: "--w-sda",
+    lessonIds: ["IOT-01",  "IOT-02",  "IOT-03",  "IOT-04",  "IOT-05",  "IOT-06",  "IOT-07",  "IOT-08"],
   },
   {
     id: "ble",
@@ -74,7 +80,7 @@ export const TRACKS: readonly Track[] = [
     title: "Raspberry Pi gateway",
     blurb: "Linux timing, SPI and I2C sensors, framing, SQLite, spectra and CAN, in Python",
     color: "--w-dc",
-    lessonIds: ["RPI-21", "RPI-22", "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW"],
+    lessonIds: ["RPI-21", "RPI-22", "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW", "RPI-BME"],
   },
   {
     id: "arduino",

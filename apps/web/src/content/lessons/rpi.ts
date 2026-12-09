@@ -13,6 +13,7 @@ import { GUIDED } from "@/content/guided";
 const STATUS = "real hardware · from the handbook, not yet run on a board";
 const SIM_STATUS = "runs in the browser (Pyodide) · from the handbook, not yet run on a board";
 const PREVIEW = { widget: "pi-run" } as const;
+const BLOCK_STATUS = "runs in the browser (Pyodide) · block library, tested with pytest, not yet run on a board";
 const RUN = "python3 main.py";
 const GND_L = { pin: "GND", idx: 4, role: "GND", side: "L", kind: "gnd" } as const; // physical 9
 const GND_R = { pin: "GND", idx: 2, role: "GND", side: "R", kind: "gnd" } as const; // physical 6
@@ -265,5 +266,29 @@ export const rpiLessons: readonly LessonEntry[] = [
       "Move to a real SocketCAN adapter only with termination and a common reference in place.",
     ],
     note: "A teaching logger: it commits every frame, so it is not a lossless high-throughput logger. The GPIO header is not the differential bus: CAN needs a controller and a transceiver.",
+  },
+  {
+    kind: "lesson",
+    id: "RPI-BME",
+    track: "rpi",
+    title: "BME688 on the Pi",
+    status: BLOCK_STATUS,
+    heading: "The BME688 from Python, with the same maths as the ESP32",
+    goal: "Read a BME688 from the Raspberry Pi with the bme688-smbus block and see that it computes exactly what the C driver computes on the ESP32.",
+    learn: ["smbus2", "I²C bus 1", "C integer maths in Python", "same sensor, two boards"],
+    pins: [{ pin: "GPIO2", role: "SDA", side: "L" }, { pin: "GPIO3", role: "SCL", side: "L" }, { pin: "3V3", idx: 0, role: "sensor VCC", side: "L", kind: "power" }, { pin: "GND", idx: 4, role: "GND", side: "L", kind: "gnd" }],
+    cmd: "pip install smbus2==0.5.1 && python3 main.py",
+    code: "BLK-bme688-smbus",
+    guided: GUIDED["RPI-BME"],
+    preview: PREVIEW,
+    wiring: {
+      rows: [
+        ["GPIO2 SDA (pin 3)", "BME688 SDA", "I²C bus 1, with its own 1.8 kΩ pull-up"],
+        ["GPIO3 SCL (pin 5)", "BME688 SCL", "I²C bus 1"],
+        ["3V3 and GND", "BME688 VCC and GND", "never 5 V on a Pi pin"],
+      ],
+    },
+    steps: ["Enable I²C in raspi-config and wire the sensor.", "Run main.py: five readings, one per second.", "Compare with the ESP32 lab SEN-02 using the same sensor."],
+    note: "In the browser the program runs in Pyodide against sim-core's BME688 model: the same check the gold test makes. Related: RPI-23 reads a TMP102 the same way.",
   },
 ];
