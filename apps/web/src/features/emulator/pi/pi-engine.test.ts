@@ -15,7 +15,7 @@ const python = Object.fromEntries(
   ["firmlab_pi.py", "smbus2.py", "spidev.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
 );
 
-function start(code: string) {
+function start(code: string, extra: Record<string, string> = {}) {
   const messages: ServerMessage[] = [];
   const toWorker: ((event: { data: unknown }) => void)[] = [];
   let done: () => void = () => {};
@@ -40,7 +40,7 @@ function start(code: string) {
         return Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
       },
       fetchText: () =>
-        Promise.resolve(JSON.stringify({ files: { "main.py": code }, entry: "main.py", index, revision: "c04170" })),
+        Promise.resolve(JSON.stringify({ files: { ...extra, "main.py": code }, entry: "main.py", index, revision: "c04170" })),
       python,
       now: () => performance.now(),
     },
@@ -99,6 +99,25 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.serial()).toContain("temp 30.5");
     expect(pi.serial()).toContain("nack 121");
     expect(pi.serial()).toContain("code 256");
+  });
+
+  // Etapa 16.3, the gold test on the Pi: the block's driver (packs/blocks/bme688-smbus), as the
+  // student copies it to the Pi, against sim-core's BME688 model through the fake smbus2.
+  it("the bme688-smbus block reads the BME688 model through smbus2", async () => {
+    const block = readFileSync(resolve(web, "../../packs/blocks/bme688-smbus/bme688_smbus.py"), "utf8");
+    const pi = start(
+      [
+        "from smbus2 import SMBus",
+        "from bme688_smbus import BME688",
+        "sensor = BME688(SMBus(1), 0x77)",
+        "r = sensor.read()",
+        "print('bme688', r['temperature_c'], round(r['pressure_hpa'], 1), round(r['humidity_pct'], 1), r['gas_ohm'] is not None)",
+      ].join("\n"),
+      { "bme688_smbus.py": block },
+    );
+    pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75, hpa: 987.6, rh: 61.5 } });
+    await pi.finished;
+    expect(pi.serial()).toContain("bme688 24.75 987.6 61.5 True");
   });
 
   it("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {

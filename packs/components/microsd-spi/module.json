@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "microsd-spi",
+  "name": "microSD card (SPI mode)",
+  "kind": "peripheral",
+  "description": "A microSD card in SPI mode, mounted as FAT. Its chip select can be a GPIO or an expander pin. Library block: firmlab-sdcard.",
+  "bus": "spi",
+  "signals": [
+    {
+      "name": "DI",
+      "needs": "spi-mosi",
+      "note": "card data in (CMD)"
+    },
+    {
+      "name": "DO",
+      "needs": "spi-miso",
+      "note": "card data out (DAT0)"
+    },
+    {
+      "name": "CLK",
+      "needs": "spi-sck"
+    },
+    {
+      "name": "CS",
+      "needs": "spi-cs",
+      "note": "active low; DAT3 of the SD bus"
+    }
+  ],
+  "supply": {
+    "min": 2.7,
+    "max": 3.6,
+    "note": "3.3 V cards only: a 5 V board needs a level-shifting breakout"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "SD Specifications Part 1: Physical Layer Simplified Specification (SD Association)",
+    "url": "https://www.sdcard.org/downloads/pls/",
+    "cite": [
+      {
+        "what": "SPI mode: CS, DI, DO, CLK and the command set the driver uses",
+        "where": "Chapter 7, SPI Mode"
+      },
+      {
+        "what": "supply 2.7–3.6 V",
+        "where": "Physical layer, electrical interface (section number to be checked)"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "not simulated: the block is checked by building it for the ESP32-S3"
+  }
+}

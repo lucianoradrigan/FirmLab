@@ -20,6 +20,13 @@ export class RegisterDevice implements I2cDevice {
   private fresh = false;
   /** Called after a byte is written to a register (a model reacts: a reset, a wake-up). */
   protected onWrite(_reg: number, _value: number): void {}
+  /**
+   * Etapa 16.3: where the pointer goes after a byte. Most chips move on; a few keep a data port
+   * in place (the BMI270's INIT_DATA takes its whole configuration file at one address).
+   */
+  protected nextPointer(reg: number): number {
+    return (reg + 1) & 0xff;
+  }
 
   constructor(address: number, initial: Readonly<Record<number, number>> = {}) {
     this.address = address;
@@ -36,14 +43,15 @@ export class RegisterDevice implements I2cDevice {
       this.fresh = false;
       return;
     }
-    this.regs[this.pointer] = byte & 0xff;
-    this.onWrite(this.pointer, byte & 0xff);
-    this.pointer = (this.pointer + 1) & 0xff;
+    const reg = this.pointer;
+    this.regs[reg] = byte & 0xff;
+    this.onWrite(reg, byte & 0xff);
+    this.pointer = this.nextPointer(reg);
   }
 
   read(): number {
     const value = this.regs[this.pointer] ?? 0;
-    this.pointer = (this.pointer + 1) & 0xff;
+    this.pointer = this.nextPointer(this.pointer);
     return value;
   }
 

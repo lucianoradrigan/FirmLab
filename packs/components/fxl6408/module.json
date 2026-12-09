@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "fxl6408",
+  "name": "FXL6408 8-bit I/O expander",
+  "kind": "peripheral",
+  "description": "Eight extra pins over I²C. Each change is an I²C transaction, so a chip select behind it slows SPI down. Library block: fxl6408.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      67,
+      68
+    ],
+    "default": 68,
+    "select": "ADDR to GND: 0x43; ADDR to VCC: 0x44"
+  },
+  "supply": {
+    "min": 1.65,
+    "max": 3.6
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "FXL6408 datasheet (onsemi, FXL6408/D)",
+    "url": "https://www.onsemi.com/download/data-sheet/pdf/fxl6408-d.pdf",
+    "cite": [
+      {
+        "what": "Device ID & Ctrl 0x01 reads 0xA2 (manufacturer 101); SW_RST bit 0",
+        "where": "Register map, Device ID & Ctrl register"
+      },
+      {
+        "what": "direction 0x03, output 0x05, high-Z 0x07, pull enable 0x0B, pull select 0x0D, input 0x0F",
+        "where": "Register map"
+      },
+      {
+        "what": "address 0x43 / 0x44 by ADDR; supply 1.65–3.6 V; I²C up to 400 kHz",
+        "where": "Pin description and electrical characteristics (to be checked)"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "the model keeps the eight pins and a history of the driven ones (a chip select's timeline); the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
+  }
+}

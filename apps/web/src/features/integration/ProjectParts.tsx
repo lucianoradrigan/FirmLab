@@ -99,7 +99,7 @@ export function ProjectParts(props: {
           <label className={styles.field}>
             <span>{t("parts.part")}</span>
             <select value={pick} onChange={(e) => setPick(e.target.value)}>
-              {(["input", "sensor", "actuator", "display"] as const).map((kind) => (
+              {(["input", "sensor", "actuator", "display", "peripheral"] as const).map((kind) => (
                 <optgroup key={kind} label={t(`kinds.${kind}`)}>
                   {modules
                     .filter((m) => m.kind === kind)

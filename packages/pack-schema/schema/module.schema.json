@@ -19,7 +19,8 @@
         "input",
         "sensor",
         "actuator",
-        "display"
+        "display",
+        "peripheral"
       ]
     },
     "description": {

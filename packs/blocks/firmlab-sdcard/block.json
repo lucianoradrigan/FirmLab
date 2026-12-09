@@ -71,7 +71,9 @@
     "status": "pending",
     "from": "Nebula Edge: esp32/components/nebulaedge_microsd, nebulaedge_sdstorage"
   },
-  "sensors": [],
+  "sensors": [
+    "microsd-spi"
+  ],
   "simulation": {
     "engines": []
   },

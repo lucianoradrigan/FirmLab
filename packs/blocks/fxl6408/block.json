@@ -42,7 +42,9 @@
     "status": "pending",
     "from": "Nebula Edge: esp32/components/fxl6408, main/board_pinout.h (the SD chip select on IO0)"
   },
-  "sensors": [],
+  "sensors": [
+    "fxl6408"
+  ],
   "simulation": {
     "engines": [
       "avr8js"

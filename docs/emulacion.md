@@ -162,7 +162,12 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ✅ modelo propio de Renode (ST‑25, ID 0x60) | ⚠️ solo el ID, por smbus2 |
 | MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
-| BMI270, SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | ❌ sin modelo |
+| BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ❌ sin I²C | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
+| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ❌ sin I²C | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide |
+| BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ❌ sin I²C | ❌ | ✅ por smbus2 (sin lab propio aún) |
+| FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ❌ sin I²C | ❌ | ✅ por smbus2 |
+| microSD por SPI (`none`) | ❌ | ❌ | ❌ | ❌ (el bloque se comprueba compilando) |
+| SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ | ❌ sin modelo |
 | HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | ❌ | ❌ |
 
 ✅ verificado con el programa real · ⚠️ parcial · ❌ no se puede hoy · — no aplica.
@@ -172,7 +177,15 @@ Pruebas por motor:
 - **avr8js:** `packages/sim-core/src/avr/machine.test.ts`. Los labs UNO‑01…05 y
   `TWI-MPU6050`: lee WHO_AM_I, lo despierta y lee la aceleración que fija la prueba. Sin
   dispositivo, el mismo sketch recibe NACK.
-- **Modelos:** `packages/sim-core/src/sensors/sensors.test.ts`.
+- **Modelos:** `packages/sim-core/src/sensors/sensors.test.ts` y, desde la Etapa 16.3,
+  `blocks.test.ts` (BME688, BMI270, BMM350, FXL6408).
+- **Prueba de oro (Etapa 16.3):** `packages/sim-core/src/avr/gold.test.ts`. Los drivers C de
+  `packs/blocks` (bme688, bmi270, bmm350, fxl6408) **sin modificar** se compilan para el
+  ATmega328P con `make uno-gold` (sketch `packs/firmware/arduino-uno-r3/fixtures/GOLD-BLOCKS`,
+  que solo les da un `sensor_bus_t` hecho con Wire) y corren en avr8js contra los modelos. Son
+  dos lecturas independientes de las mismas hojas de datos: si el driver o el modelo se aparta,
+  falla. En la Pi, `apps/web/src/features/emulator/pi/pi-engine.test.ts` corre el bloque
+  `bme688-smbus` en Pyodide contra el mismo modelo.
 - **Renode y QEMU:** `make runner-test RUNNER_DOCKER_TESTS=1` (ST‑21/22/25/26, `02-led`).
 - **Proyectos:** `apps/web/src/domain/project-wiring.test.ts` (qué pieza se simula en qué placa).
 
@@ -277,6 +290,20 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 - **Renode (STM32G474).** I2C1 ya está (modelo del F7) con el BME280 de Renode. Renode trae
   otros sensores I²C de serie, pero **no está verificado** cuáles corren con la HAL del G4 en esta
   plataforma. Cada uno se agrega en el `.repl` y se prueba con un lab, como ST‑25.
+- **Etapa 16.3: los sensores de los bloques en NUCLEO y en el ESP32‑S3 (estimación, no hecho).**
+  - *NUCLEO (Renode).* Renode acepta periféricos en C# que se compilan al cargar el `.repl`
+    (`include @archivo.cs`) con la interfaz `II2CPeripheral` (`Write(byte[])`, `Read(int)`).
+    Portar `RegisterDevice` y los cuatro modelos a C# son unas 4–6 h, más 1–2 h para que el
+    puente lleve el mensaje `i2c` (valores del deslizador) al monitor de Renode y un lab ST que
+    use el driver. Con eso la prueba de oro correría también en el G474. No se hizo en la Etapa
+    16 por tiempo: los modelos quedarían duplicados en dos lenguajes, y conviene decidir antes si
+    se mantienen así o si Renode los pide por socket al runner.
+  - *ESP32‑S3 (QEMU).* Hace falta primero el controlador I²C del S3 en QEMU (registros, la lista
+    de comandos `COMD0..7`, FIFO e interrupciones), que Espressif no modela: un parche en C de
+    2–4 días, más el puente por socket hacia los modelos de sim-core (1 día). Supera con creces
+    la hora que la Etapa 16 permitía: no se implementó. Queda como decisión del dueño (una etapa
+    aparte). Mientras tanto los bloques ESP32 se verifican compilando (`make blocks-build`) y sus
+    drivers de sensores con la prueba de oro en el Uno.
 - **Raspberry Pi: mock de Python.** gpiozero trae `MockFactory`, que se elige con
   `GPIOZERO_PIN_FACTORY=mock` o `Device.pin_factory = MockFactory()`. Tiene estas clases:
   - `MockPin`: entradas con `drive_low()`/`drive_high()` y salidas por `state`;

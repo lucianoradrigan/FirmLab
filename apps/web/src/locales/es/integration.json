@@ -175,7 +175,8 @@
     "input": "Entrada",
     "sensor": "Sensor",
     "actuator": "Actuador",
-    "display": "Pantalla"
+    "display": "Pantalla",
+    "peripheral": "Otro periférico"
   },
   "needs": {
     "gpio-in": "entrada digital",
@@ -263,9 +264,17 @@
       "name": "BME280 presión, temperatura y humedad",
       "description": "Sensor ambiental de Bosch por I²C (o SPI); los módulos suelen agregar regulador y conversores de nivel."
     },
+    "bme688": {
+      "name": "BME688 gas, presión, temperatura y humedad",
+      "description": "Sensor ambiental de Bosch con un sensor de gas calefactado, por I²C. Bloque de la biblioteca: bme688 (ESP32) y bme688-smbus (Pi)."
+    },
     "bmi270": {
       "name": "BMI270 acelerómetro y giroscopio",
       "description": "IMU de 6 ejes de Bosch por I²C o SPI (el nodo sensor del manual de PCB)."
+    },
+    "bmm350": {
+      "name": "BMM350 magnetómetro",
+      "description": "Magnetómetro de 3 ejes de Bosch por I²C, calibrado con su memoria OTP. Bloque de la biblioteca: bmm350."
     },
     "button": {
       "name": "Pulsador",
@@ -274,6 +283,10 @@
     "dht22": {
       "name": "DHT22 (AM2302) temperatura y humedad",
       "description": "Temperatura y humedad por su propio protocolo de un hilo (no es el 1-Wire de Dallas); una lectura cada 2 s como mucho."
+    },
+    "fxl6408": {
+      "name": "FXL6408 expansor de 8 E/S",
+      "description": "Ocho pines más por I²C. Cada cambio es una transacción I²C, por eso un chip select detrás de él frena el SPI. Bloque de la biblioteca: fxl6408."
     },
     "hc-sr04": {
       "name": "HC-SR04 distancia por ultrasonido",
@@ -290,6 +303,10 @@
     "led-rgb": {
       "name": "LED RGB (cátodo común)",
       "description": "Tres LED en un encapsulado, cada uno con su resistencia; el PWM de cada uno fija el color."
+    },
+    "microsd-spi": {
+      "name": "Tarjeta microSD (modo SPI)",
+      "description": "Una microSD en modo SPI, montada como FAT. Su chip select puede ser un GPIO o un pin de un expansor. Bloque de la biblioteca: firmlab-sdcard."
     },
     "mpu6050": {
       "name": "MPU-6050 acelerómetro y giroscopio",

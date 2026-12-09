@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bme688",
+  "name": "BME688 gas, pressure, temperature and humidity",
+  "kind": "sensor",
+  "description": "Bosch environmental sensor with a heated gas sensor, on I²C. Library block: bme688 (ESP32) and bme688-smbus (Pi).",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      118,
+      119
+    ],
+    "default": 119,
+    "select": "SDO to GND: 0x76; SDO to VDDIO: 0x77"
+  },
+  "supply": {
+    "min": 1.71,
+    "max": 3.6,
+    "note": "the chip; most breakouts add a regulator"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BME688 datasheet (Bosch Sensortec, BST-BME688-DS000)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme688-ds000.pdf",
+    "cite": [
+      {
+        "what": "supply VDD 1.71–3.6 V",
+        "where": "Table 'Electrical parameter specification' (section 1; section number to be checked)"
+      },
+      {
+        "what": "I²C address 0x76 / 0x77 by SDO",
+        "where": "I²C interface, slave address (section 6.2; to be checked)"
+      },
+      {
+        "what": "chip_id 0x61 at 0xD0, soft reset 0xB6 at 0xE0, forced mode and field 0 registers",
+        "where": "Memory map and register description (section 5.3)"
+      },
+      {
+        "what": "integer compensation of temperature, pressure, humidity and the BME688 gas formula",
+        "where": "Sections 3.3.1–3.3.3 and 3.4.1"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "sim-core inverts the datasheet's integer compensation, so a driver reads back the °C, hPa, %RH and ohms set; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
+  }
+}

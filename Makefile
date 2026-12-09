@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -186,6 +186,11 @@ blocks-test:
 
 blocks-build:
 	sh tools/blocks/build-esp32.sh $(BLOCKS)
+
+# La prueba de oro (16.3): los drivers de los bloques compilados para el Uno; el .hex queda en
+# packages/sim-core/fixtures/uno/GOLD-BLOCKS.hex y lo corre src/avr/gold.test.ts en avr8js.
+uno-gold:
+	$(COMPOSE) run --rm -T -w /repo build-worker sh tools/blocks/uno-gold.sh
 
 build:
 	$(WEB) pnpm --filter web build

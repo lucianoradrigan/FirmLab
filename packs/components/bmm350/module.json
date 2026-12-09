@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bmm350",
+  "name": "BMM350 magnetometer",
+  "kind": "sensor",
+  "description": "Bosch 3-axis magnetometer on I²C, calibrated from its OTP memory. Library block: bmm350.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      20,
+      21
+    ],
+    "default": 20,
+    "select": "ADSEL to GND: 0x14; ADSEL to VDDIO: 0x15"
+  },
+  "supply": {
+    "min": 1.7,
+    "max": 3.6,
+    "note": "VDD; VDDIO from 1.2 V (to be checked against the datasheet's table)"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BMM350 datasheet (Bosch Sensortec, BST-BMM350-DS001)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmm350-ds001.pdf",
+    "cite": [
+      {
+        "what": "CHIP_ID 0x33 at 0x00; two dummy bytes at the start of every I²C read",
+        "where": "Register map, and the I²C read protocol (digital interface section; number to be checked)"
+      },
+      {
+        "what": "I²C address 0x14 / 0x15 by ADSEL",
+        "where": "I²C interface, device address (to be checked)"
+      },
+      {
+        "what": "OTP read with OTP_CMD 0x50 and data in 0x52/0x53; X, Y, Z, T as 24-bit values from 0x31",
+        "where": "Register descriptions; compensation as in Bosch's BMM350 SensorAPI"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "model with an all-zero OTP and the nominal gains; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
+  }
+}

@@ -35,12 +35,19 @@
       {
         "what": "supply 1.71–3.6 V and I²C address 0x68 / 0x69 by SDO",
         "where": "Pin-out and connection diagram (section 7), as in its component.json"
+      },
+      {
+        "what": "configuration file upload (INIT_CTRL 0x59, INIT_ADDR 0x5B/0x5C, INIT_DATA 0x5E) and INTERNAL_STATUS 0x21",
+        "where": "Quick start / initialization sequence and register map (section number to be checked)"
       }
     ]
   },
   "simulation": {
     "model": "i2c-registers",
-    "engines": [],
-    "note": "no model yet"
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "sim-core's model checks the 8 KB configuration upload (power save off, every byte, Bosch's file by hash) and answers INTERNAL_STATUS init_ok or init_err; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
   }
 }

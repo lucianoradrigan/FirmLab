@@ -8,3 +8,9 @@ vuelve a generarlos. Código propio del curso (MIT).
 Cada `.hex` incluye, además del `main.cpp` del lab, el núcleo Arduino AVR compilado (LGPL‑2.1,
 fuente en github.com/arduino/ArduinoCore-avr, versión 1.8.6 que trae `framework-arduino-avr`
 5.2.0) y avr-libc (BSD). Ver THIRD_PARTY_NOTICES.md.
+
+`GOLD-BLOCKS.hex` (Etapa 16.3) se genera con `make uno-gold`: el sketch
+`packs/firmware/arduino-uno-r3/fixtures/GOLD-BLOCKS` con los drivers de `packs/blocks` (bme688,
+bmi270, bmm350, fxl6408). Además del núcleo Arduino y avr-libc incluye código adaptado de Nebula
+Edge (licencia pendiente de confirmar, THIRD_PARTY_NOTICES.md §5) y el archivo de configuración
+del BMI270 de Bosch Sensortec (BSD‑3‑Clause). Si cambia un driver, vuelve a generarlo.

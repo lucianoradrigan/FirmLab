@@ -174,7 +174,8 @@
     "input": "Input",
     "sensor": "Sensor",
     "actuator": "Actuator",
-    "display": "Display"
+    "display": "Display",
+    "peripheral": "Other peripheral"
   },
   "needs": {
     "gpio-in": "digital input",
@@ -261,9 +262,17 @@
       "name": "BME280 pressure, temperature and humidity",
       "description": "Bosch environmental sensor on I²C (or SPI); breakout boards often add a regulator and level shifters."
     },
+    "bme688": {
+      "name": "BME688 gas, pressure, temperature and humidity",
+      "description": "Bosch environmental sensor with a heated gas sensor, on I²C. Library block: bme688 (ESP32) and bme688-smbus (Pi)."
+    },
     "bmi270": {
       "name": "BMI270 accelerometer and gyroscope",
       "description": "Bosch 6-axis IMU on I²C or SPI (the PCB handbook's sensor node)."
+    },
+    "bmm350": {
+      "name": "BMM350 magnetometer",
+      "description": "Bosch 3-axis magnetometer on I²C, calibrated from its OTP memory. Library block: bmm350."
     },
     "button": {
       "name": "Push button",
@@ -272,6 +281,10 @@
     "dht22": {
       "name": "DHT22 (AM2302) temperature and humidity",
       "description": "Temperature and humidity over its own single-wire protocol (not Dallas 1-Wire); a reading every 2 s at most."
+    },
+    "fxl6408": {
+      "name": "FXL6408 8-bit I/O expander",
+      "description": "Eight extra pins over I²C. Each change is an I²C transaction, so a chip select behind it slows SPI down. Library block: fxl6408."
     },
     "hc-sr04": {
       "name": "HC-SR04 ultrasonic distance",
@@ -288,6 +301,10 @@
     "led-rgb": {
       "name": "RGB LED (common cathode)",
       "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour."
+    },
+    "microsd-spi": {
+      "name": "microSD card (SPI mode)",
+      "description": "A microSD card in SPI mode, mounted as FAT. Its chip select can be a GPIO or an expander pin. Library block: firmlab-sdcard."
     },
     "mpu6050": {
       "name": "MPU-6050 accelerometer and gyroscope",

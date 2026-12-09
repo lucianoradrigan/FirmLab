@@ -45,7 +45,9 @@
     "status": "pending",
     "from": "Nebula Edge: esp32/components/bme688"
   },
-  "sensors": [],
+  "sensors": [
+    "bme688"
+  ],
   "simulation": {
     "engines": [
       "avr8js",

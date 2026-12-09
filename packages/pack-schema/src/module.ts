@@ -38,7 +38,8 @@ export const ModulePackSchema = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
   name: Text,
-  kind: z.enum(["input", "sensor", "actuator", "display"]),
+  /** peripheral (Etapa 16.3): a part that is none of the others, as an I/O expander or a memory card. */
+  kind: z.enum(["input", "sensor", "actuator", "display", "peripheral"]),
   description: Text,
   bus: z.enum(MODULE_BUSES),
   signals: z

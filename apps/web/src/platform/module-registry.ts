@@ -21,7 +21,7 @@ export const MODULES = loadModules(PACKS);
 
 /** The parts in the order the picker lists them: inputs, sensors, actuators, displays; by name inside. */
 export const moduleList = (): readonly ModulePack[] => {
-  const order = ["input", "sensor", "actuator", "display"];
+  const order = ["input", "sensor", "actuator", "display", "peripheral"];
   return [...MODULES.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name));
 };
 
