@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import type { Board } from "@/domain/board";
 import { runsLinux } from "@/domain/board";
 import {
@@ -16,6 +17,7 @@ import {
   VIRTUAL_BROKER,
 } from "@/domain/iot";
 import { newId } from "@/domain/integration";
+import { protocolPath } from "@/features/protocols/paths";
 import { blocksFor } from "@/platform/block-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
@@ -199,6 +201,11 @@ export function IotSection(props: {
                   ))}
                 </select>
               </label>
+              <p className={styles.about}>
+                <Link to={protocolPath(l.protocol)}>{t("iot.about", { name: t(`iot.protocols.${l.protocol}`) })}</Link>
+                {" · "}
+                <Link to={protocolPath(l.format)}>{t("iot.about", { name: t(`iot.formats.${l.format}`) })}</Link>
+              </p>
               <label className={shared.field}>
                 <span>{t("iot.interval")}</span>
                 <input type="number" min={100} step={100} value={l.intervalMs} onChange={(e) => setLink(l.id, { intervalMs: Number(e.target.value) })} />

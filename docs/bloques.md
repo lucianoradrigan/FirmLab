@@ -67,6 +67,7 @@ make blocks-build BLOCKS="bme688 firmlab-mqtt"
 - **Labs guiados** (Etapa 16.4–16.5): un lab por bloque en los temas «Sensores» e «IoT», más RPI‑BME en la Pi ([iot.md](iot.md#los-labs)). La pestaña de código muestra el bloque tal cual: `collectBlocks()` (`apps/web/tools/firmware/handbook.ts`) arma un entorno `BLK-<id>` por bloque; el ejemplo de un bloque Python queda como `main.py`, que es lo que la Pi del navegador ejecuta.
 - **Proyectos IoT** (Etapa 16.6): cada nodo de la red de un proyecto lista los bloques que corre; «Agregar un bloque» ofrece los escritos para su placa (`platform/block-registry.ts`).
 - **Mosquitto**: `make mqtt-up`, `make mqtt-check`, `make mqtt-down`.
+- **Protocolos** ([protocolos.md](protocolos.md)): cada ficha de `packs/protocols` nombra los bloques que hablan ese protocolo; una prueba exige que todo bloque de red o de bus aparezca en alguna.
 
 ## Decisiones de diseño
 

@@ -30,6 +30,16 @@
 .row > * {
   min-inline-size: 0;
 }
+/* "About MQTT · About protobuf": the protocol cards, on their own line at the end of the row. */
+.about {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+.about a {
+  color: var(--accent);
+}
 .wide {
   flex: 1 1 220px;
 }

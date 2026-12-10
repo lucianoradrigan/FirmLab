@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "wifi",
+  "name": {
+    "en": "Wi-Fi (station)",
+    "es": "Wi-Fi (estación)"
+  },
+  "summary": {
+    "en": "The ESP32-S3 joins a 2.4 GHz access point and gets an IP address: the link every network protocol here runs on.",
+    "es": "La ESP32-S3 se une a un punto de acceso de 2,4 GHz y obtiene una dirección IP: el enlace sobre el que corren los protocolos de red del curso."
+  },
+  "layer": "radio",
+  "standard": {
+    "title": "ESP-IDF Programming Guide v5.5.5, Wi-Fi driver (ESP32-S3)",
+    "url": "https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/api-guides/wifi.html",
+    "cite": [
+      {
+        "what": "station start, connect, got-IP and disconnect events",
+        "where": "'ESP32-S3 Wi-Fi Station General Scenario' (section name to be checked)"
+      },
+      {
+        "what": "reconnecting from the disconnect event",
+        "where": "'Wi-Fi Reconnect' (section name to be checked)"
+      },
+      {
+        "what": "the radio standard itself",
+        "where": "IEEE 802.11b/g/n, 2.4 GHz band"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Band",
+        "es": "Banda"
+      },
+      "value": {
+        "en": "2.4 GHz only (802.11 b/g/n)",
+        "es": "Solo 2,4 GHz (802.11 b/g/n)"
+      }
+    },
+    {
+      "label": {
+        "en": "Ready to send",
+        "es": "Lista para enviar"
+      },
+      "value": {
+        "en": "after IP_EVENT_STA_GOT_IP, not after connect",
+        "es": "después de IP_EVENT_STA_GOT_IP, no después de conectar"
+      }
+    },
+    {
+      "label": {
+        "en": "Credentials in the course",
+        "es": "Credenciales del curso"
+      },
+      "value": {
+        "en": "example/net_config.h with sample values: never commit your own",
+        "es": "example/net_config.h con valores de ejemplo: nunca hagas commit de los tuyos"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "Connecting and having an IP are two steps: the code waits for the second.",
+      "A dropped link is normal: the block retries with a growing wait instead of a tight loop.",
+      "The radio is the biggest consumer: sleeping between readings is what saves energy."
+    ],
+    "es": [
+      "Conectarse y tener IP son dos pasos: el código espera el segundo.",
+      "Que el enlace se caiga es normal: el bloque reintenta con una espera creciente, no en un bucle cerrado.",
+      "La radio es lo que más consume: dormir entre lecturas es lo que ahorra energía."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "A 5 GHz-only network: the board never finds it.",
+      "Publishing before the IP event: the first messages are lost.",
+      "Your network's name and key in a commit: keep them out of the repository."
+    ],
+    "es": [
+      "Una red que solo emite en 5 GHz: la placa nunca la encuentra.",
+      "Publicar antes del evento de IP: se pierden los primeros mensajes.",
+      "El nombre y la clave de tu red en un commit: déjalos fuera del repositorio."
+    ]
+  },
+  "blocks": [
+    "firmlab-wifi"
+  ],
+  "labs": [
+    "IOT-01",
+    "IOT-02",
+    "IOT-04",
+    "IOT-08"
+  ],
+  "related": [
+    "udp",
+    "tcp",
+    "mqtt",
+    "ble"
+  ],
+  "chipBlock": "wifi",
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ],
+    "note": {
+      "en": "The browser's network models the link, not the radio: you can drop it and watch the node reconnect and send what it kept.",
+      "es": "La red del navegador modela el enlace, no la radio: puedes cortarlo y ver cómo el nodo se reconecta y envía lo que guardó."
+    }
+  }
+}

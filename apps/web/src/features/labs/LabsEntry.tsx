@@ -9,12 +9,15 @@ import { GUIDES } from "@/features/integration/guides";
 import { useModuleText } from "@/features/integration/module-text";
 import { PROJECTS_PATH } from "@/features/integration/paths";
 import { useProjects } from "@/features/integration/project-store";
+import { PROTOCOLS_PATH, protocolPath } from "@/features/protocols/paths";
+import { pickLang } from "@/features/protocols/pick";
 import { useTracks } from "@/features/navigation/use-tracks";
 import { progress, useTicks } from "@/features/progress/progress-store";
 import { useStore } from "@/lib/storage";
 import { useBoardList } from "@/platform/board-store";
 import { MCUS } from "@/platform/mcu-registry";
 import { MODULES } from "@/platform/module-registry";
+import { protocolList } from "@/platform/protocol-registry";
 import { useBoard } from "@/platform/use-board";
 import { Icon } from "@/ui/Icon";
 import styles from "./LabsEntry.module.css";
@@ -28,11 +31,14 @@ function countLabs(labs: ReturnType<typeof boardLabs>): number {
 
 /**
  * Labs (Etapa 14.2): what Guided and Projects are, what there is (counted from the packs, per
- * board: labs, the ones written step by step, where it simulates; the catalogue's sensors),
+ * board: labs, the ones written step by step, where it simulates; the catalogue's sensors and
+ * the protocols the blocks speak),
  * where the student left off, and the two ways in.
  */
 export function LabsEntry() {
-  const { t } = useTranslation("home");
+  const { t, i18n } = useTranslation("home");
+  const lang = pickLang(i18n.language);
+  const protocols = protocolList();
   const moduleText = useModuleText();
   // Counted from the packs (and any board added through the API), never written by hand.
   const labs = boardLabs(useBoardList(), TRACKS, GUIDED_IDS, MCUS);
@@ -154,6 +160,26 @@ export function LabsEntry() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="protocols-title" className={styles.section}>
+        <h3 id="protocols-title">{t("labsEntry.protocols.title")}</h3>
+        <p className={styles.muted}>{t("labsEntry.protocols.intro", { count: protocols.length })}</p>
+        <ul className={styles.sensors}>
+          {protocols.map((p) => (
+            <li key={p.id}>
+              <Link to={protocolPath(p.id)}>
+                <b>{p.name[lang]}</b>
+              </Link>{" "}
+              <span className={styles.muted}>{t(`protocols.layers.${p.layer}`)}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <Link to={PROTOCOLS_PATH} className={styles.go}>
+            {t("labsEntry.protocols.all")} <Icon name="arrow" size={16} />
+          </Link>
+        </p>
       </section>
     </div>
   );

@@ -453,6 +453,7 @@
       "title": "Temperatura que recibe el gateway, último minuto ({{lo}}–{{hi}} °C)",
       "empty": "El gráfico se llena a medida que el gateway recibe telemetría.",
       "node": "{{node}}: {{count}} lecturas, última {{last}} °C"
-    }
+    },
+    "about": "Sobre {{name}}"
   }
 }

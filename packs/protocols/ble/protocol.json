@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "ble",
+  "name": {
+    "en": "Bluetooth Low Energy (GATT)",
+    "es": "Bluetooth Low Energy (GATT)"
+  },
+  "summary": {
+    "en": "Short-range link from a phone or the Pi to a node: here, to write a node's configuration without Wi-Fi.",
+    "es": "Enlace de corto alcance desde un teléfono o la Pi a un nodo: aquí, para escribir la configuración de un nodo sin Wi-Fi."
+  },
+  "layer": "radio",
+  "standard": {
+    "title": "Bluetooth Core Specification 5.4 (Bluetooth SIG)",
+    "url": "https://www.bluetooth.com/specifications/specs/core-specification-5-4/",
+    "cite": [
+      {
+        "what": "services, characteristics and their properties",
+        "where": "Vol 3, Part G (Generic Attribute Profile)"
+      },
+      {
+        "what": "default ATT_MTU of 23 bytes on LE",
+        "where": "Vol 3, Part F, section 3.2.8 (to be checked)"
+      },
+      {
+        "what": "128-bit UUIDs for services that are not assigned by the SIG",
+        "where": "Vol 3, Part B, section 2.5.1 (to be checked)"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Course service",
+        "es": "Servicio del curso"
+      },
+      "value": {
+        "en": "6f3e0001-8c2b-4b7e-9a51-3d2f6c1b7a90",
+        "es": "6f3e0001-8c2b-4b7e-9a51-3d2f6c1b7a90"
+      }
+    },
+    {
+      "label": {
+        "en": "One write without MTU exchange",
+        "es": "Una escritura sin negociar MTU"
+      },
+      "value": {
+        "en": "20 bytes (ATT_MTU 23 − 3)",
+        "es": "20 bytes (ATT_MTU 23 − 3)"
+      }
+    },
+    {
+      "label": {
+        "en": "Stack in the block",
+        "es": "Stack del bloque"
+      },
+      "value": {
+        "en": "NimBLE (ESP-IDF 5.5.5)",
+        "es": "NimBLE (ESP-IDF 5.5.5)"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "The node is the GATT server: it advertises a service, and the client connects and writes a characteristic.",
+      "A characteristic is a value with properties (read, write, notify), named by a UUID.",
+      "Writes bigger than the MTU allows need the client to ask for a larger MTU first."
+    ],
+    "es": [
+      "El nodo es el servidor GATT: anuncia un servicio y el cliente se conecta y escribe una característica.",
+      "Una característica es un valor con propiedades (leer, escribir, notificar), con un UUID de nombre.",
+      "Una escritura más grande de lo que permite el MTU exige que el cliente pida antes un MTU mayor."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "A config longer than 20 bytes with the default MTU: the write is cut or refused.",
+      "Short 16-bit UUIDs invented by hand: they belong to the SIG; use your own 128-bit ones.",
+      "Wi-Fi and BLE at full rate together: they share the radio, so both slow down."
+    ],
+    "es": [
+      "Una configuración de más de 20 bytes con el MTU por omisión: la escritura se corta o se rechaza.",
+      "UUID cortos de 16 bits inventados a mano: pertenecen al SIG; usa tus propios UUID de 128 bits.",
+      "Wi-Fi y BLE a toda velocidad a la vez: comparten la radio, así que ambos se ponen más lentos."
+    ]
+  },
+  "blocks": [
+    "firmlab-ble-config",
+    "ble-config-client"
+  ],
+  "labs": [
+    "IOT-05"
+  ],
+  "related": [
+    "protobuf",
+    "wifi"
+  ],
+  "chipBlock": "ble",
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "pytest"
+    ],
+    "note": {
+      "en": "In the browser a BLE link writes the configuration and the node answers with its ack; the Pi's client is tested with a fake bleak.",
+      "es": "En el navegador, un enlace BLE escribe la configuración y el nodo responde con su acuse; el cliente de la Pi se prueba con un bleak falso."
+    }
+  }
+}

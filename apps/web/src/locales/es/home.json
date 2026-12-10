@@ -459,16 +459,60 @@
       "intro_other": "{{count}} sensores para tus proyectos, y dónde se puede simular cada uno hoy.",
       "simulatedOn": "se simula en {{boards}}",
       "notSimulated": "todavía no se simula"
+    },
+    "protocols": {
+      "title": "Protocolos de comunicación",
+      "intro_one": "{{count}} protocolo que hablan los bloques, desde el bus del sensor hasta el formato del mensaje.",
+      "intro_many": "{{count}} protocolos que hablan los bloques, desde el bus del sensor hasta el formato del mensaje.",
+      "intro_other": "{{count}} protocolos que hablan los bloques, desde el bus del sensor hasta el formato del mensaje.",
+      "all": "Todos los protocolos"
     }
   },
   "crumbs": {
     "label": "Dónde estás",
     "labs": "Laboratorios",
     "guided": "Guiados",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "protocols": "Protocolos"
   },
   "guidedPage": {
     "title": "Laboratorios guiados",
     "lead": "Todos los laboratorios de la {{board}}, por tema; cambia la placa en la barra de arriba. Después, las guías que usan varias placas."
+  },
+  "protocols": {
+    "title": "Protocolos de comunicación",
+    "lead_one": "El {{count}} protocolo que hablan los bloques del curso: qué es, las ideas que hay que entender, los errores típicos y dónde lo usas.",
+    "lead_many": "Los {{count}} protocolos que hablan los bloques del curso, del cable al mensaje: qué es cada uno, las ideas que hay que entender, los errores típicos y dónde lo usas.",
+    "lead_other": "Los {{count}} protocolos que hablan los bloques del curso, del cable al mensaje: qué es cada uno, las ideas que hay que entender, los errores típicos y dónde lo usas.",
+    "layers": {
+      "bus": "Buses hacia los sensores",
+      "radio": "Enlaces de radio",
+      "transport": "Transportes",
+      "application": "Protocolos de aplicación",
+      "format": "Formatos de mensaje"
+    },
+    "uses": "{{blocks}} bloques · {{labs}} labs",
+    "port": "Puerto ({{over}})",
+    "concepts": "Lo que hay que entender",
+    "pitfalls": "Errores típicos",
+    "inCourse": "En el curso",
+    "labs": "Labs:",
+    "language": {
+      "c-esp-idf": "C para ESP-IDF",
+      "python": "Python",
+      "config": "configuración"
+    },
+    "triedOn": "Se puede probar en: {{list}}.",
+    "notSimulated": "No se simula.",
+    "engines": {
+      "browser-network": "la red simulada del navegador",
+      "pyodide": "la Pi en el navegador",
+      "avr8js": "el emulador del Uno",
+      "host-c": "una prueba en tu computador (C)",
+      "pytest": "pytest"
+    },
+    "chipBlock": "Cómo lo hace el chip de tu placa (hoja de datos)",
+    "related": "Protocolos relacionados",
+    "standard": "De dónde salen los datos"
   }
 }

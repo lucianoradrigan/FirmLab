@@ -1,0 +1,144 @@
+/* Labs › Protocols (the list) and one protocol's card. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-inline-size: 0;
+}
+.head {
+  display: grid;
+  gap: 8px;
+  max-inline-size: 72ch;
+}
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font: 600 13px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.15;
+}
+.lead {
+  margin: 0;
+  color: var(--muted);
+  line-height: var(--leading);
+}
+.section {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  max-inline-size: 80ch;
+}
+.section h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.section p {
+  margin: 0;
+  line-height: var(--leading);
+}
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.card b {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.card:hover {
+  border-color: var(--accent);
+}
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+.meta {
+  color: var(--muted);
+  font: 13px var(--font-mono);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.facts > div {
+  min-inline-size: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.facts dt {
+  color: var(--muted);
+  font: 600 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.facts dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.2em;
+  line-height: var(--leading);
+}
+.list code,
+.facts code {
+  overflow-wrap: anywhere;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips a {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  color: var(--accent);
+  text-decoration: none;
+}
+.chips a:hover {
+  border-color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card,
+  .chips a {
+    transition: border-color 0.2s ease;
+  }
+}

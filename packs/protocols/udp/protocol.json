@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "udp",
+  "name": {
+    "en": "UDP",
+    "es": "UDP"
+  },
+  "summary": {
+    "en": "Datagrams with no connection and no delivery guarantee: the cheapest way to send a reading, if losing some is acceptable.",
+    "es": "Datagramas sin conexión ni garantía de entrega: la forma más barata de enviar una lectura, si se aceptan pérdidas."
+  },
+  "layer": "transport",
+  "standard": {
+    "title": "RFC 768: User Datagram Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc768",
+    "cite": [
+      {
+        "what": "8-byte header: source port, destination port, length, checksum",
+        "where": "'Format' section"
+      },
+      {
+        "what": "no delivery or duplicate protection",
+        "where": "'Introduction'"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "number": 5005,
+      "over": "udp",
+      "note": {
+        "en": "the udp-tcp-receiver block's default",
+        "es": "el puerto por omisión del bloque udp-tcp-receiver"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "label": {
+        "en": "Header",
+        "es": "Cabecera"
+      },
+      "value": {
+        "en": "8 bytes",
+        "es": "8 bytes"
+      }
+    },
+    {
+      "label": {
+        "en": "Connection",
+        "es": "Conexión"
+      },
+      "value": {
+        "en": "none: each datagram stands alone",
+        "es": "ninguna: cada datagrama va solo"
+      }
+    },
+    {
+      "label": {
+        "en": "Losses",
+        "es": "Pérdidas"
+      },
+      "value": {
+        "en": "silent: count them with the message's seq",
+        "es": "silenciosas: cuéntalas con el seq del mensaje"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "No handshake: the first datagram is already data.",
+      "Lost, duplicated or reordered datagrams are the application's problem.",
+      "A sequence number in each message is how the receiver measures losses."
+    ],
+    "es": [
+      "Sin saludo inicial: el primer datagrama ya lleva datos.",
+      "Los datagramas perdidos, duplicados o desordenados son problema de la aplicación.",
+      "Un número de secuencia en cada mensaje es la forma en que el receptor mide las pérdidas."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Expecting every reading to arrive: compare seq on the receiver.",
+      "A firewall on the Pi blocking the port: nothing arrives and nothing fails on the sender.",
+      "Datagrams bigger than the network's MTU: they are fragmented, and one lost fragment loses all."
+    ],
+    "es": [
+      "Esperar que llegue cada lectura: compara el seq en el receptor.",
+      "Un cortafuegos en la Pi bloquea el puerto: no llega nada y el emisor no ve ningún error.",
+      "Datagramas más grandes que el MTU de la red: se fragmentan, y si se pierde un fragmento se pierde todo."
+    ]
+  },
+  "blocks": [
+    "firmlab-udp",
+    "udp-tcp-receiver"
+  ],
+  "labs": [
+    "IOT-04"
+  ],
+  "related": [
+    "tcp",
+    "wifi",
+    "protobuf"
+  ],
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "pytest"
+    ],
+    "note": {
+      "en": "The browser's network drops datagrams at the loss you set and never resends them.",
+      "es": "La red del navegador descarta datagramas con la pérdida que elijas y nunca los reenvía."
+    }
+  }
+}

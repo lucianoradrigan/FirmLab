@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "spi",
+  "name": {
+    "en": "SPI",
+    "es": "SPI"
+  },
+  "summary": {
+    "en": "Four-wire bus with a select line per part: faster than I²C, used here for the microSD card.",
+    "es": "Bus de cuatro hilos con una línea de selección por pieza: más rápido que I²C; aquí lo usa la microSD."
+  },
+  "layer": "bus",
+  "standard": {
+    "title": "SD Specifications Part 1: Physical Layer Simplified Specification (SD Association)",
+    "url": "https://www.sdcard.org/downloads/pls/",
+    "cite": [
+      {
+        "what": "SPI mode of SD cards: CS, CLK, DI, DO, and commands with a CRC",
+        "where": "Chapter 7 'SPI Mode' (to be checked)"
+      },
+      {
+        "what": "card identification at 400 kHz or less before raising the clock",
+        "where": "Section 4.2 / chapter 7 initialisation (to be checked)"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Lines",
+        "es": "Líneas"
+      },
+      "value": {
+        "en": "SCLK, MOSI, MISO and one CS per part",
+        "es": "SCLK, MOSI, MISO y un CS por pieza"
+      }
+    },
+    {
+      "label": {
+        "en": "Modes",
+        "es": "Modos"
+      },
+      "value": {
+        "en": "CPOL and CPHA give four modes; SD cards use mode 0",
+        "es": "CPOL y CPHA dan cuatro modos; las tarjetas SD usan el modo 0"
+      }
+    },
+    {
+      "label": {
+        "en": "Start-up clock",
+        "es": "Reloj de arranque"
+      },
+      "value": {
+        "en": "≤ 400 kHz while the card is identified",
+        "es": "≤ 400 kHz mientras se identifica la tarjeta"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "The controller selects one part by pulling its CS low; every other part must ignore the bus.",
+      "Data goes both ways at once: each clock edge shifts one bit out and one bit in.",
+      "There is no address and no ACK: a wrong CS reads garbage without any error."
+    ],
+    "es": [
+      "El controlador elige una pieza bajando su CS; las demás deben ignorar el bus.",
+      "Los datos van en ambos sentidos a la vez: cada flanco de reloj saca un bit y entra otro.",
+      "No hay dirección ni ACK: con el CS equivocado se leen datos basura sin ningún error."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "A CS left floating: two parts answer at once.",
+      "Long wires at high clock: mount errors that vanish at a lower frequency.",
+      "Writing to the card while power drops: the FAT file is left damaged; close or sync often."
+    ],
+    "es": [
+      "Un CS al aire: dos piezas responden a la vez.",
+      "Cables largos con el reloj alto: errores al montar que desaparecen al bajar la frecuencia.",
+      "Escribir en la tarjeta mientras se corta la energía: el archivo FAT queda dañado; cierra o sincroniza seguido."
+    ]
+  },
+  "blocks": [
+    "firmlab-sdcard",
+    "fxl6408"
+  ],
+  "labs": [
+    "SEN-05",
+    "SEN-06"
+  ],
+  "related": [
+    "i2c",
+    "csv"
+  ],
+  "chipBlock": "spi",
+  "simulation": {
+    "engines": [],
+    "note": {
+      "en": "Not simulated: the microSD block is checked by compiling it for the ESP32-S3.",
+      "es": "No se simula: el bloque de la microSD se comprueba compilándolo para la ESP32-S3."
+    }
+  }
+}

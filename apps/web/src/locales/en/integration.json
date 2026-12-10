@@ -451,6 +451,7 @@
       "title": "Temperature received by the gateway, last minute ({{lo}}–{{hi}} °C)",
       "empty": "The chart fills as the gateway receives telemetry.",
       "node": "{{node}}: {{count}} readings, last {{last}} °C"
-    }
+    },
+    "about": "About {{name}}"
   }
 }

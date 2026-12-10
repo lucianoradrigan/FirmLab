@@ -21,6 +21,11 @@ proyectos IoT cuya red corre en tu navegador.
   o UUID BLE, comprobados antes de correr; una red simulada con pérdida, latencia y caídas, un
   registro de mensajes y un gráfico de telemetría; la guía «Red de sensores» te arma una. Los
   proyectos anteriores se migran sin perder nada.
+- **Protocolos de comunicación** (`packs/protocols`): una ficha por protocolo que hablan los
+  bloques (I²C, SPI, Wi‑Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV), con sus datos y la norma
+  de donde salen, lo que hay que entender, los errores típicos, y los labs y bloques que lo usan.
+  Están en Labs, debajo de los sensores del catálogo, y cada enlace de un proyecto IoT lleva a la
+  suya.
 
 ## 0.15.0 — sin publicar
 

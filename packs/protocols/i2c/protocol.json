@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "i2c",
+  "name": {
+    "en": "I²C",
+    "es": "I²C"
+  },
+  "summary": {
+    "en": "Two-wire bus from the board to its sensors: one clock, one data line, a 7-bit address per part.",
+    "es": "Bus de dos hilos entre la placa y sus sensores: un reloj, una línea de datos y una dirección de 7 bits por pieza."
+  },
+  "layer": "bus",
+  "standard": {
+    "title": "I²C-bus specification and user manual (NXP, UM10204)",
+    "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+    "cite": [
+      {
+        "what": "open-drain SDA and SCL with pull-up resistors",
+        "where": "Section 3.1.1 (SDA and SCL signals)"
+      },
+      {
+        "what": "Standard-mode 100 kbit/s, Fast-mode 400 kbit/s",
+        "where": "Section 3.1 and Table 'Characteristics of the SDA and SCL bus lines' (section number to be checked)"
+      },
+      {
+        "what": "7-bit address and the R/W bit, ACK and NACK",
+        "where": "Sections 3.1.6 (acknowledge) and 3.1.10 (7-bit addressing)"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Lines",
+        "es": "Líneas"
+      },
+      "value": {
+        "en": "SDA (data) and SCL (clock), plus GND",
+        "es": "SDA (datos) y SCL (reloj), más GND"
+      }
+    },
+    {
+      "label": {
+        "en": "Speed in the blocks",
+        "es": "Velocidad en los bloques"
+      },
+      "value": {
+        "en": "100 kHz by default, 400 kHz if every part allows it",
+        "es": "100 kHz por omisión, 400 kHz si todas las piezas lo permiten"
+      }
+    },
+    {
+      "label": {
+        "en": "Addresses in the course",
+        "es": "Direcciones del curso"
+      },
+      "value": {
+        "en": "BME688 0x76/0x77, BMI270 0x68/0x69, BMM350 0x14/0x15, FXL6408 0x43/0x44",
+        "es": "BME688 0x76/0x77, BMI270 0x68/0x69, BMM350 0x14/0x15, FXL6408 0x43/0x44"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "The controller starts every transfer; each part answers only to its own address.",
+      "A register read is a write of the register number, a repeated start, then a read.",
+      "An ACK bit after each byte says someone is listening: no ACK, no part at that address."
+    ],
+    "es": [
+      "El controlador inicia cada transferencia; cada pieza responde solo a su dirección.",
+      "Leer un registro es escribir su número, un inicio repetido y luego leer.",
+      "El bit ACK después de cada byte dice que alguien escucha: sin ACK, no hay pieza en esa dirección."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Missing pull-ups: the scan finds nothing, or only at low speed.",
+      "Two parts with the same address on one bus: change the address pin or use another bus.",
+      "A 5 V module on a 3.3 V board: check the levels before wiring."
+    ],
+    "es": [
+      "Faltan las resistencias de pull-up: el escaneo no encuentra nada, o solo a baja velocidad.",
+      "Dos piezas con la misma dirección en un bus: cambia el pin de dirección o usa otro bus.",
+      "Un módulo de 5 V en una placa de 3,3 V: revisa los niveles antes de cablear."
+    ]
+  },
+  "blocks": [
+    "firmlab-i2c",
+    "bme688",
+    "bmi270",
+    "bmm350",
+    "fxl6408",
+    "bme688-smbus"
+  ],
+  "labs": [
+    "SEN-01",
+    "SEN-02",
+    "SEN-03",
+    "SEN-04",
+    "SEN-05",
+    "RPI-BME"
+  ],
+  "related": [
+    "spi"
+  ],
+  "chipBlock": "i2c",
+  "simulation": {
+    "engines": [
+      "avr8js",
+      "pyodide"
+    ],
+    "note": {
+      "en": "The drivers run unmodified on the Uno emulator against the sensor models; on the Pis, Python reaches them through a fake smbus2. QEMU for the ESP32-S3 has no I²C yet.",
+      "es": "Los drivers corren sin cambios en el emulador del Uno contra los modelos de los sensores; en las Pi, Python llega a ellos con un smbus2 falso. QEMU para la ESP32-S3 aún no tiene I²C."
+    }
+  }
+}

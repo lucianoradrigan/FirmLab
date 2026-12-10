@@ -54,7 +54,9 @@
     "help": "Help · {{brand}}",
     "helpPage": "{{title}} · Help · {{brand}}",
     "integration": "Projects · {{brand}}",
-    "guided": "Guided labs · {{brand}}"
+    "guided": "Guided labs · {{brand}}",
+    "protocols": "Protocols · {{brand}}",
+    "protocol": "{{name}} · Protocols · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -474,6 +476,10 @@
       "guided": {
         "title": "Guided labs",
         "text": "Every lab of the active board, by theme, with your progress, and the multi-board guides."
+      },
+      "protocols": {
+        "title": "Communication protocols",
+        "text": "The protocols the blocks speak (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): what each is, the usual mistakes and where the course uses it."
       }
     },
     "code": "{{lesson}}: the code",

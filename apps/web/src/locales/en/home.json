@@ -444,16 +444,58 @@
       "intro_other": "{{count}} sensors for your projects, and where each one can be simulated today.",
       "simulatedOn": "simulated on {{boards}}",
       "notSimulated": "not simulated yet"
+    },
+    "protocols": {
+      "title": "Communication protocols",
+      "intro_one": "{{count}} protocol the blocks speak, from the sensor bus to the message format.",
+      "intro_other": "{{count}} protocols the blocks speak, from the sensor bus to the message format.",
+      "all": "All the protocols"
     }
   },
   "crumbs": {
     "label": "Where you are",
     "labs": "Labs",
     "guided": "Guided",
-    "projects": "Projects"
+    "projects": "Projects",
+    "protocols": "Protocols"
   },
   "guidedPage": {
     "title": "Guided labs",
     "lead": "Every lab of the {{board}}, by theme; change the board in the bar above. Then the guides that use several boards."
+  },
+  "protocols": {
+    "title": "Communication protocols",
+    "lead_one": "The {{count}} protocol the course's blocks speak: what it is, the ideas to get right, the usual mistakes, and where you use it.",
+    "lead_other": "The {{count}} protocols the course's blocks speak, from the wire to the message: what each one is, the ideas to get right, the usual mistakes, and where you use it.",
+    "layers": {
+      "bus": "Buses to the sensors",
+      "radio": "Radio links",
+      "transport": "Transports",
+      "application": "Application protocols",
+      "format": "Message formats"
+    },
+    "uses": "{{blocks}} blocks · {{labs}} labs",
+    "port": "Port ({{over}})",
+    "concepts": "What to get right",
+    "pitfalls": "Usual mistakes",
+    "inCourse": "In the course",
+    "labs": "Labs:",
+    "language": {
+      "c-esp-idf": "C for ESP-IDF",
+      "python": "Python",
+      "config": "configuration"
+    },
+    "triedOn": "Can be tried on: {{list}}.",
+    "notSimulated": "Not simulated.",
+    "engines": {
+      "browser-network": "the browser's simulated network",
+      "pyodide": "the Pi in the browser",
+      "avr8js": "the Uno emulator",
+      "host-c": "a test on your computer (C)",
+      "pytest": "pytest"
+    },
+    "chipBlock": "How the chip of your board does it (datasheet)",
+    "related": "Related protocols",
+    "standard": "Where the facts come from"
   }
 }

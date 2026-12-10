@@ -54,7 +54,9 @@
     "help": "Ayuda · {{brand}}",
     "helpPage": "{{title}} · Ayuda · {{brand}}",
     "integration": "Proyectos · {{brand}}",
-    "guided": "Laboratorios guiados · {{brand}}"
+    "guided": "Laboratorios guiados · {{brand}}",
+    "protocols": "Protocolos · {{brand}}",
+    "protocol": "{{name}} · Protocolos · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -450,6 +452,10 @@
       "guided": {
         "title": "Laboratorios guiados",
         "text": "Todos los laboratorios de la placa activa, por tema, con tu avance, y las guías de varias placas."
+      },
+      "protocols": {
+        "title": "Protocolos de comunicación",
+        "text": "Los protocolos que hablan los bloques (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): qué es cada uno, los errores típicos y dónde los usa el curso."
       }
     },
     "code": "{{lesson}}: el código",

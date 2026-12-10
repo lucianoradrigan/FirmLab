@@ -50,6 +50,18 @@
    }
   },
   {
+   "route": "/lessons/protocols",
+   "kind": "page",
+   "title": {
+    "en": "Communication protocols",
+    "es": "Protocolos de comunicación"
+   },
+   "text": {
+    "en": "The protocols the blocks speak (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): what each is, the usual mistakes and where the course uses it.",
+    "es": "Los protocolos que hablan los bloques (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): qué es cada uno, los errores típicos y dónde los usa el curso."
+   }
+  },
+  {
    "route": "/boards",
    "kind": "page",
    "title": {
@@ -6977,6 +6989,126 @@
    "boards": [
     "raspberry-pi-zero-2w"
    ]
+  },
+  {
+   "route": "/lessons/protocols/i2c",
+   "kind": "page",
+   "title": {
+    "en": "I²C",
+    "es": "I²C"
+   },
+   "text": {
+    "en": "Two-wire bus from the board to its sensors: one clock, one data line, a 7-bit address per part.",
+    "es": "Bus de dos hilos entre la placa y sus sensores: un reloj, una línea de datos y una dirección de 7 bits por pieza."
+   }
+  },
+  {
+   "route": "/lessons/protocols/spi",
+   "kind": "page",
+   "title": {
+    "en": "SPI",
+    "es": "SPI"
+   },
+   "text": {
+    "en": "Four-wire bus with a select line per part: faster than I²C, used here for the microSD card.",
+    "es": "Bus de cuatro hilos con una línea de selección por pieza: más rápido que I²C; aquí lo usa la microSD."
+   }
+  },
+  {
+   "route": "/lessons/protocols/wifi",
+   "kind": "page",
+   "title": {
+    "en": "Wi-Fi (station)",
+    "es": "Wi-Fi (estación)"
+   },
+   "text": {
+    "en": "The ESP32-S3 joins a 2.4 GHz access point and gets an IP address: the link every network protocol here runs on.",
+    "es": "La ESP32-S3 se une a un punto de acceso de 2,4 GHz y obtiene una dirección IP: el enlace sobre el que corren los protocolos de red del curso."
+   }
+  },
+  {
+   "route": "/lessons/protocols/ble",
+   "kind": "page",
+   "title": {
+    "en": "Bluetooth Low Energy (GATT)",
+    "es": "Bluetooth Low Energy (GATT)"
+   },
+   "text": {
+    "en": "Short-range link from a phone or the Pi to a node: here, to write a node's configuration without Wi-Fi.",
+    "es": "Enlace de corto alcance desde un teléfono o la Pi a un nodo: aquí, para escribir la configuración de un nodo sin Wi-Fi."
+   }
+  },
+  {
+   "route": "/lessons/protocols/udp",
+   "kind": "page",
+   "title": {
+    "en": "UDP",
+    "es": "UDP"
+   },
+   "text": {
+    "en": "Datagrams with no connection and no delivery guarantee: the cheapest way to send a reading, if losing some is acceptable.",
+    "es": "Datagramas sin conexión ni garantía de entrega: la forma más barata de enviar una lectura, si se aceptan pérdidas."
+   }
+  },
+  {
+   "route": "/lessons/protocols/tcp",
+   "kind": "page",
+   "title": {
+    "en": "TCP",
+    "es": "TCP"
+   },
+   "text": {
+    "en": "A connection that delivers a byte stream in order, resending what was lost: reliable, at the cost of latency.",
+    "es": "Una conexión que entrega un flujo de bytes en orden y reenvía lo perdido: confiable, a costa de latencia."
+   }
+  },
+  {
+   "route": "/lessons/protocols/mqtt",
+   "kind": "page",
+   "title": {
+    "en": "MQTT 3.1.1",
+    "es": "MQTT 3.1.1"
+   },
+   "text": {
+    "en": "Publish and subscribe through a broker: nodes send to a topic, and whoever subscribed to it receives the message.",
+    "es": "Publicar y suscribirse a través de un broker: los nodos envían a un tópico y lo recibe quien se haya suscrito a él."
+   }
+  },
+  {
+   "route": "/lessons/protocols/protobuf",
+   "kind": "page",
+   "title": {
+    "en": "Protocol Buffers",
+    "es": "Protocol Buffers"
+   },
+   "text": {
+    "en": "A binary format described by a .proto file: small messages that both ends decode the same way.",
+    "es": "Un formato binario descrito por un archivo .proto: mensajes pequeños que ambos extremos decodifican igual."
+   }
+  },
+  {
+   "route": "/lessons/protocols/json",
+   "kind": "page",
+   "title": {
+    "en": "JSON",
+    "es": "JSON"
+   },
+   "text": {
+    "en": "Text with names and values: easy to read and to debug, several times bigger than protobuf.",
+    "es": "Texto con nombres y valores: fácil de leer y de depurar, varias veces más grande que protobuf."
+   }
+  },
+  {
+   "route": "/lessons/protocols/csv",
+   "kind": "page",
+   "title": {
+    "en": "CSV",
+    "es": "CSV"
+   },
+   "text": {
+    "en": "One line of comma-separated values per reading: what the microSD log writes and a spreadsheet opens.",
+    "es": "Una línea de valores separados por comas por lectura: lo que escribe el registro de la microSD y abre una planilla."
+   }
   },
   {
    "route": "/help/choosing-a-board",

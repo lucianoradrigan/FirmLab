@@ -1,0 +1,104 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "json",
+  "name": {
+    "en": "JSON",
+    "es": "JSON"
+  },
+  "summary": {
+    "en": "Text with names and values: easy to read and to debug, several times bigger than protobuf.",
+    "es": "Texto con nombres y valores: fácil de leer y de depurar, varias veces más grande que protobuf."
+  },
+  "layer": "format",
+  "standard": {
+    "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+    "url": "https://www.rfc-editor.org/rfc/rfc8259",
+    "cite": [
+      {
+        "what": "objects, arrays, strings, numbers, true, false and null",
+        "where": "Sections 2–7"
+      },
+      {
+        "what": "integers beyond ±(2^53 − 1) are not exact in many implementations",
+        "where": "Section 6 (Numbers)"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Course telemetry message",
+        "es": "Mensaje de telemetría del curso"
+      },
+      "value": {
+        "en": "182 bytes, compact (no spaces)",
+        "es": "182 bytes, compacto (sin espacios)"
+      }
+    },
+    {
+      "label": {
+        "en": "Against protobuf",
+        "es": "Contra protobuf"
+      },
+      "value": {
+        "en": "about 3.8 times bigger",
+        "es": "unas 3,8 veces más grande"
+      }
+    },
+    {
+      "label": {
+        "en": "Encoding",
+        "es": "Codificación"
+      },
+      "value": {
+        "en": "UTF-8 text",
+        "es": "texto UTF-8"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "Every message repeats its field names: that is most of its size.",
+      "Numbers are text: the receiver parses them back, with the float rounding of its language.",
+      "Anyone can read it in a log or with mosquitto_sub, with no .proto file."
+    ],
+    "es": [
+      "Cada mensaje repite los nombres de sus campos: eso es la mayor parte de su tamaño.",
+      "Los números son texto: el receptor los vuelve a leer, con el redondeo de float de su lenguaje.",
+      "Cualquiera lo lee en un registro o con mosquitto_sub, sin archivo .proto."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Microsecond timestamps or 64-bit ids: JavaScript loses digits past 2^53.",
+      "Pretty-printed JSON on a radio link: the spaces cost energy too.",
+      "Building it with string concatenation: one quote in a name breaks the message."
+    ],
+    "es": [
+      "Marcas de tiempo en microsegundos o identificadores de 64 bits: JavaScript pierde dígitos pasado 2^53.",
+      "JSON con sangría en un enlace de radio: los espacios también cuestan energía.",
+      "Armarlo concatenando texto: una comilla en un nombre rompe el mensaje."
+    ]
+  },
+  "blocks": [
+    "telemetry-codec"
+  ],
+  "labs": [
+    "IOT-03"
+  ],
+  "related": [
+    "protobuf",
+    "csv",
+    "mqtt"
+  ],
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "pytest"
+    ],
+    "note": {
+      "en": "In the browser a JSON link sends the same reading at its JSON size, so the chart shows the cost against protobuf.",
+      "es": "En el navegador, un enlace JSON envía la misma lectura con su tamaño en JSON, así que el gráfico muestra el costo frente a protobuf."
+    }
+  }
+}

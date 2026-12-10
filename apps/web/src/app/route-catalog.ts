@@ -5,6 +5,8 @@ import type { ActiveLesson, LessonEntry } from "@/domain/lesson";
 import { PCB_COURSE, tutorialsOf } from "@/domain/pcb/tutorials";
 import { HELP_IDS, helpPage } from "@/features/help/help-pages";
 import { CALCULATORS } from "@/features/pcb/calculators";
+import { protocolPath } from "@/features/protocols/paths";
+import { protocolList } from "@/platform/protocol-registry";
 import { texTitle } from "@/features/theory/tex-title";
 
 // The route catalog (packs/routes/catalog.json): every page of the platform that PhD Radrigan may link
@@ -37,6 +39,7 @@ const PAGES = [
   { route: "/lessons", key: "labs" },
   { route: "/lessons/guided", key: "guided" },
   { route: "/lessons/projects", key: "integration" },
+  { route: "/lessons/protocols", key: "protocols" },
   { route: "/boards", key: "boards" },
   { route: "/boards/new", key: "addBoard" },
   { route: "/datasheet", key: "datasheet" },
@@ -129,6 +132,9 @@ export function buildRouteCatalog({ t, lessons, courses, boards }: CatalogInput)
       text: both((l) => t[l]("catalog.board", { vendor: board.vendor, mcu: board.display.variant })),
       boards: [board.id],
     });
+
+  for (const p of protocolList())
+    out.push({ route: protocolPath(p.id), kind: "page", title: p.name, text: p.summary });
 
   for (const id of HELP_IDS) {
     const en = helpPage(id, "en");

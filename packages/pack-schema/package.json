@@ -16,6 +16,7 @@
     "./mcu": "./src/mcu.ts",
     "./module": "./src/module.ts",
     "./platform": "./src/platform.ts",
+    "./protocol": "./src/protocol.ts",
     "./theory": "./src/theory.ts"
   },
   "scripts": {

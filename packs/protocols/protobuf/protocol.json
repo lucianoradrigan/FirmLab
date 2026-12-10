@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "protobuf",
+  "name": {
+    "en": "Protocol Buffers",
+    "es": "Protocol Buffers"
+  },
+  "summary": {
+    "en": "A binary format described by a .proto file: small messages that both ends decode the same way.",
+    "es": "Un formato binario descrito por un archivo .proto: mensajes pequeños que ambos extremos decodifican igual."
+  },
+  "layer": "format",
+  "standard": {
+    "title": "Protocol Buffers documentation: Encoding (protobuf.dev)",
+    "url": "https://protobuf.dev/programming-guides/encoding/",
+    "cite": [
+      {
+        "what": "varints and the wire types 0, 1, 2 and 5",
+        "where": "'Base 128 Varints' and 'Message Structure'"
+      },
+      {
+        "what": "proto3 fields at their default are not written",
+        "where": "Language Guide (proto3), 'Default Field Values'"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Course telemetry message",
+        "es": "Mensaje de telemetría del curso"
+      },
+      "value": {
+        "en": "48 bytes (with the 1-byte packet type)",
+        "es": "48 bytes (con el byte de tipo de paquete)"
+      }
+    },
+    {
+      "label": {
+        "en": "Same message in JSON",
+        "es": "El mismo mensaje en JSON"
+      },
+      "value": {
+        "en": "182 bytes",
+        "es": "182 bytes"
+      }
+    },
+    {
+      "label": {
+        "en": "Codecs",
+        "es": "Códecs"
+      },
+      "value": {
+        "en": "C, Python and TypeScript, checked against the same golden bytes",
+        "es": "C, Python y TypeScript, comprobados contra los mismos bytes de oro"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "Each field is a number and a wire type, not a name: the .proto file gives the names.",
+      "Small integers take one byte (varint); floats always take four.",
+      "Adding a new field number keeps old readers working: they skip what they do not know."
+    ],
+    "es": [
+      "Cada campo es un número y un tipo de cable, no un nombre: el archivo .proto da los nombres.",
+      "Los enteros pequeños ocupan un byte (varint); los float siempre ocupan cuatro.",
+      "Agregar un número de campo nuevo mantiene funcionando a los lectores viejos: saltan lo que no conocen."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Reusing a field number for something else: old readers decode the wrong value without an error.",
+      "Expecting a zero to be sent: proto3 leaves defaults out, so 'absent' and 'zero' look the same.",
+      "Not knowing which message the bytes are: the course adds a packet-type byte in front."
+    ],
+    "es": [
+      "Reutilizar un número de campo para otra cosa: los lectores viejos decodifican un valor equivocado sin error.",
+      "Esperar que se envíe un cero: proto3 omite los valores por omisión, así que «ausente» y «cero» se ven igual.",
+      "No saber qué mensaje son los bytes: el curso antepone un byte con el tipo de paquete."
+    ]
+  },
+  "blocks": [
+    "telemetry-proto",
+    "telemetry-codec"
+  ],
+  "labs": [
+    "IOT-03",
+    "IOT-08"
+  ],
+  "related": [
+    "json",
+    "csv",
+    "mqtt"
+  ],
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "host-c",
+      "pytest"
+    ],
+    "note": {
+      "en": "The browser's network encodes every protobuf message with the TypeScript codec, which gives the same bytes as the C and Python blocks.",
+      "es": "La red del navegador codifica cada mensaje protobuf con el códec en TypeScript, que da los mismos bytes que los bloques en C y Python."
+    }
+  }
+}

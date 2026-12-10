@@ -9,6 +9,7 @@ import { validateKit } from "./kit.ts";
 import { type McuPack, McuPackSchema } from "./mcu.ts";
 import { ModulePackSchema } from "./module.ts";
 import { gitKitBoard } from "./platform.ts";
+import { ProtocolPackSchema } from "./protocol.ts";
 
 const root = new URL("../../../packs/", import.meta.url);
 const read = (rel: string): unknown => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
@@ -242,6 +243,39 @@ describe("the blocks in packs/blocks/", () => {
   });
 });
 
+// The protocols the blocks speak (packs/protocols, docs/protocolos.md): every block, protocol and
+// chip block an entry points at exists, and the IoT link options all have their entry.
+describe("the protocols in packs/protocols/", () => {
+  const protocols = dirs("protocols/");
+  const parse = (id: string) => ProtocolPackSchema.parse(read(`protocols/${id}/protocol.json`));
+
+  it("cover every protocol and format an IoT link can choose", () => {
+    for (const id of ["mqtt", "udp", "tcp", "ble", "protobuf", "json", "csv"]) expect(protocols).toContain(id);
+  });
+
+  it.each(protocols)("protocol %s is valid and points at what exists", (id) => {
+    const p = parse(id);
+    expect(p.id).toBe(id);
+    for (const b of p.blocks) expect(dirs("blocks/"), b).toContain(b);
+    for (const r of p.related) expect(protocols, r).toContain(r);
+    expect(p.related).not.toContain(id);
+    if (p.chipBlock) {
+      const chips = dirs("mcus/").map((m) => JSON.stringify(read(`mcus/${m}/chip.json`)));
+      expect(chips.some((c) => c.includes(`"id":"${p.chipBlock}"`)), p.chipBlock).toBe(true);
+    }
+    expect(JSON.stringify(p)).not.toMatch(/nebula/i);
+  });
+
+  it("every block that names a network bus has a protocol that lists it", () => {
+    const listed = new Set(protocols.flatMap((id) => parse(id).blocks));
+    for (const b of dirs("blocks/")) {
+      const block = BlockPackSchema.parse(read(`blocks/${b}/block.json`));
+      if (block.buses.some((bus) => ["i2c", "spi", "wifi", "mqtt", "udp", "tcp", "ble"].includes(bus)) && block.kind !== "power")
+        expect(listed, b).toContain(b);
+    }
+  });
+});
+
 describe("the schemas", () => {
   it("reject a pack with a typo instead of ignoring the field", () => {
     const board = read("boards/esp32-s3-devkitc1/board.json") as Record<string, unknown>;
@@ -256,6 +290,7 @@ describe("the schemas", () => {
       ["chip", ChipContentSchema],
       ["component", ComponentPackSchema],
       ["module", ModulePackSchema],
+      ["protocol", ProtocolPackSchema],
     ] as const) {
       const committed: unknown = JSON.parse(
         readFileSync(new URL(`../schema/${name}.schema.json`, import.meta.url), "utf8"),

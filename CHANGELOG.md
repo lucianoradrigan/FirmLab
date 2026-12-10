@@ -21,6 +21,10 @@ whose network runs in your browser.
   or BLE UUIDs, checked before anything runs; a simulated network with loss, latency and dropped
   links, a message log and a telemetry chart; the "Sensor network" guide builds one for you.
   Older projects are migrated without losing anything.
+- **Communication protocols** (`packs/protocols`): one card per protocol the blocks speak (I²C,
+  SPI, Wi‑Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV), with its facts and the standard they come
+  from, what to get right, the usual mistakes, and the labs and blocks that use it. They are in
+  Labs, below the catalogue's sensors, and each link of an IoT project leads to its own.
 
 ## 0.15.0 — unreleased
 

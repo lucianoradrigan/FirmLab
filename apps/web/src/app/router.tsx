@@ -35,6 +35,18 @@ export const router = createHashRouter([
           { path: "lessons", loader: homeLoader(queryClient), Component: LabsRoute },
           { path: "lessons/guided", loader: homeLoader(queryClient), Component: GuidedRoute },
           { path: "tracks/:trackId", loader: trackLoader(queryClient) },
+          {
+            // The protocols the blocks speak (packs/protocols): a static path, so it wins over :lessonId.
+            path: "lessons/protocols",
+            lazy: async () => ({ Component: (await import("./routes/protocols-route")).IndexComponent }),
+          },
+          {
+            path: "lessons/protocols/:protocolId",
+            lazy: async () => {
+              const route = await import("./routes/protocols-route");
+              return { loader: route.protocolLoader, Component: route.PageComponent };
+            },
+          },
           { path: "lessons/:lessonId", loader: lessonLoader(queryClient), Component: LessonRoute },
           {
             // Reading a lab's code: same loader, its own lazily loaded screen.

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
+import { MemoryRouter } from "react-router";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { IotState } from "@/domain/iot";
 import { withSensorNetwork } from "@/domain/iot-presets";
@@ -12,7 +13,11 @@ const preset = withSensorNetwork({ boards: [], links: [], increments: [] }).iot;
 
 function Harness({ start }: { readonly start: IotState | undefined }) {
   const [iot, setIot] = useState(start);
-  return <IotSection iot={iot} boards={boards} onChange={setIot} />;
+  return (
+    <MemoryRouter>
+      <IotSection iot={iot} boards={boards} onChange={setIot} />
+    </MemoryRouter>
+  );
 }
 
 describe("the IoT network of a project (Etapa 16.6)", () => {
@@ -25,6 +30,12 @@ describe("the IoT network of a project (Etapa 16.6)", () => {
     render(<Harness start={undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "Add an IoT network" }));
     expect(screen.getByRole("heading", { name: "Nodes" })).toBeTruthy();
+  });
+
+  it("links each link's protocol and format to its card", () => {
+    render(<Harness start={preset} />);
+    expect(screen.getAllByRole("link", { name: "About MQTT" })[0]?.getAttribute("href")).toBe("/lessons/protocols/mqtt");
+    expect(screen.getAllByRole("link", { name: "About protobuf" })[0]?.getAttribute("href")).toBe("/lessons/protocols/protobuf");
   });
 
   it("checks the sensor network, flags a broken filter, and simulates it with losses", async () => {

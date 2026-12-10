@@ -1,0 +1,119 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "tcp",
+  "name": {
+    "en": "TCP",
+    "es": "TCP"
+  },
+  "summary": {
+    "en": "A connection that delivers a byte stream in order, resending what was lost: reliable, at the cost of latency.",
+    "es": "Una conexión que entrega un flujo de bytes en orden y reenvía lo perdido: confiable, a costa de latencia."
+  },
+  "layer": "transport",
+  "standard": {
+    "title": "RFC 9293: Transmission Control Protocol (TCP)",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293",
+    "cite": [
+      {
+        "what": "header of 20 bytes without options",
+        "where": "Section 3.1 (Header Format)"
+      },
+      {
+        "what": "three-way handshake",
+        "where": "Section 3.5 (Establishing a Connection)"
+      },
+      {
+        "what": "retransmission timeout",
+        "where": "Section 3.8.1 (Retransmission Timeout)"
+      }
+    ]
+  },
+  "ports": [
+    {
+      "number": 5006,
+      "over": "tcp",
+      "note": {
+        "en": "the udp-tcp-receiver block's default",
+        "es": "el puerto por omisión del bloque udp-tcp-receiver"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "label": {
+        "en": "Header",
+        "es": "Cabecera"
+      },
+      "value": {
+        "en": "20 bytes minimum",
+        "es": "20 bytes como mínimo"
+      }
+    },
+    {
+      "label": {
+        "en": "Set-up",
+        "es": "Inicio"
+      },
+      "value": {
+        "en": "SYN, SYN-ACK, ACK before any data",
+        "es": "SYN, SYN-ACK y ACK antes de cualquier dato"
+      }
+    },
+    {
+      "label": {
+        "en": "Message boundaries",
+        "es": "Límites de mensaje"
+      },
+      "value": {
+        "en": "none: the stream needs framing (a length prefix)",
+        "es": "ninguno: el flujo necesita delimitar mensajes (un prefijo de largo)"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "TCP is a stream, not messages: the receiver has to know where each message ends.",
+      "A lost segment is resent, so a reading arrives late instead of not at all.",
+      "Keeping the connection open avoids paying the handshake on every reading."
+    ],
+    "es": [
+      "TCP es un flujo, no mensajes: el receptor tiene que saber dónde termina cada mensaje.",
+      "Un segmento perdido se reenvía, así que una lectura llega tarde en vez de no llegar.",
+      "Mantener la conexión abierta evita pagar el saludo inicial en cada lectura."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Reading with recv() as if one call were one message: messages glue together or split.",
+      "Reconnecting for every reading: the handshake costs more than the data.",
+      "A dead peer that never closes: use timeouts or keep-alive."
+    ],
+    "es": [
+      "Leer con recv() como si cada llamada fuera un mensaje: los mensajes se pegan o se parten.",
+      "Reconectar en cada lectura: el saludo inicial cuesta más que los datos.",
+      "Un extremo caído que nunca cierra: usa tiempos límite o keep-alive."
+    ]
+  },
+  "blocks": [
+    "firmlab-tcp",
+    "udp-tcp-receiver"
+  ],
+  "labs": [
+    "IOT-04"
+  ],
+  "related": [
+    "udp",
+    "mqtt",
+    "wifi"
+  ],
+  "simulation": {
+    "engines": [
+      "browser-network",
+      "pytest"
+    ],
+    "note": {
+      "en": "The browser's network resends what the loss drops, so you see deliveries arrive later instead of missing.",
+      "es": "La red del navegador reenvía lo que la pérdida descarta, así que ves entregas que llegan más tarde en vez de faltar."
+    }
+  }
+}
