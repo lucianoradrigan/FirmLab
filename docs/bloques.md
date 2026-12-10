@@ -78,4 +78,4 @@ make blocks-build BLOCKS="bme688 firmlab-mqtt"
 
 ## Procedencia
 
-La mayoría de los bloques se reescribieron a partir de Nebula Edge (autor: Gabriel Díaz Carrasco), con permiso del dueño del repositorio. Cada archivo fuente lo dice en su cabecera y cada `block.json` lo declara con `"status": "pending"`: **pendiente: confirmar la licencia con el autor antes de publicar** (`THIRD_PARTY_NOTICES.md`, §5). El archivo de configuración del BMI270 es de Bosch Sensortec (BSD‑3‑Clause, v2.113.0) y va con su aviso.
+La mayoría de los bloques se reescribieron a partir de Nebula Edge (autor: Gabriel Díaz Carrasco), con permiso del dueño del repositorio. Cada archivo fuente lo dice en su cabecera y cada `block.json` lo declara con su autor y `"status": "ok"`: el autor autorizó publicarlos en FirmLab (`THIRD_PARTY_NOTICES.md`, §5). El archivo de configuración del BMI270 es de Bosch Sensortec (BSD‑3‑Clause, v2.113.0) y va con su aviso.

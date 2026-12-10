@@ -844,4 +844,4 @@ Bloques de sensores e IoT a partir del repositorio Nebula Edge (solo leído), si
 
 #### Pendientes del dueño
 
-Licencia del código de Nebula Edge (aviso «pendiente: confirmar la licencia con el autor antes de publicar»); si la IM‑V2 pasa a ser placa de FirmLab; si las cifras de `mediciones` se pueden citar en público; QEMU I²C como etapa propia; y los de antes: correo de autor, licencia del avatar, push de las ramas, nivel 2 de la Pi.
+Resuelto el 2026-12-09: el autor autorizó publicar el código adaptado de Nebula Edge y las cifras de `mediciones`; correo noreply en los commits; push a `main`. Siguen pendientes: si la IM‑V2 pasa a ser placa de FirmLab; QEMU I²C como etapa propia; licencia del avatar; nivel 2 de la Pi.

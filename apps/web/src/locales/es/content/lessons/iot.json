@@ -149,7 +149,7 @@
       "Compila el ejemplo y lee el volcado hexadecimal.",
       "Decodifica los mismos bytes con telemetry_codec.py en la Pi."
     ],
-    "note": "Mediciones piloto de la placa de la que vienen los bloques (aún sin autorización para publicarlas): un mensaje ambiental medía en promedio 51,6 bytes en protobuf contra 168,4 en el JSON más compacto (3,26×) y 181,4 con cJSON; uno de movimiento, 80,6 contra 276,9 (3,44×). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "note": "Mediciones piloto de la placa de la que vienen los bloques: un mensaje ambiental medía en promedio 51,6 bytes en protobuf contra 168,4 en el JSON más compacto (3,26×) y 181,4 con cJSON; uno de movimiento, 80,6 contra 276,9 (3,44×). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
     "guided": {
       "proto": {
         "goal": "Leer el contrato.",
@@ -209,7 +209,7 @@
       "Graba el ejemplo UDP y luego el TCP.",
       "Aléjate del punto de acceso y compara las pérdidas."
     ],
-    "note": "Mediciones piloto (siete placas, un paquete por segundo, aún sin autorización para publicarlas): UDP perdió 0,25 % con la Pi como punto de acceso y 0,57 % a través de un router; TCP y MQTT perdieron 0 % en el punto de acceso. Tras reiniciar el servidor, TCP tardó unos 21–25 s en recuperarse; MQTT unos 12 s tras reiniciar el broker. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "note": "Mediciones piloto (siete placas, un paquete por segundo): UDP perdió 0,25 % con la Pi como punto de acceso y 0,57 % a través de un router; TCP y MQTT perdieron 0 % en el punto de acceso. Tras reiniciar el servidor, TCP tardó unos 21–25 s en recuperarse; MQTT unos 12 s tras reiniciar el broker. En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
     "guided": {
       "receiver": {
         "goal": "Escuchar en ambos.",
@@ -389,7 +389,7 @@
       "Mide la corriente con un medidor USB.",
       "Compara slept_us con los 10 s pedidos."
     ],
-    "note": "Mediciones piloto (aún sin autorización para publicarlas): cada ciclo se atrasaba unos 0,2 s por el arranque, y el temporizador del sueño se quedaba unos 5,5 ms corto por cada segundo dormido (cerca de 0,55 %, el oscilador RC). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
+    "note": "Mediciones piloto: cada ciclo se atrasaba unos 0,2 s por el arranque, y el temporizador del sueño se quedaba unos 5,5 ms corto por cada segundo dormido (cerca de 0,55 %, el oscilador RC). En el navegador, el proyecto IoT (página Proyectos) simula este enlace con un broker en JavaScript y nodos de comportamiento para las ESP32.",
     "guided": {
       "rtc": {
         "goal": "Guardar un contador entre sueños.",

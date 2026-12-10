@@ -178,7 +178,7 @@
       "Build the example and read the hex dump.",
       "Decode the same bytes with telemetry_codec.py on the Pi."
     ],
-    "note": "Pilot measurements of the board the blocks come from (not yet authorised for publication): an environment message averaged 51.6 bytes in protobuf against 168.4 in the most compact JSON (3.26×) and 181.4 with cJSON; a motion message 80.6 against 276.9 (3.44×). In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
+    "note": "Pilot measurements of the board the blocks come from: an environment message averaged 51.6 bytes in protobuf against 168.4 in the most compact JSON (3.26×) and 181.4 with cJSON; a motion message 80.6 against 276.9 (3.44×). In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
   },
   "IOT-04": {
     "title": "UDP against TCP",
@@ -238,7 +238,7 @@
       "Flash the UDP example, then the TCP example.",
       "Walk away from the access point and compare the losses."
     ],
-    "note": "Pilot measurements (seven boards, one packet per second, not yet authorised for publication): UDP lost 0.25 % with the Pi as access point and 0.57 % through a router; TCP and MQTT lost 0 % on the access point. After a server restart TCP took about 21–25 s to recover; MQTT about 12 s after a broker restart. In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
+    "note": "Pilot measurements (seven boards, one packet per second): UDP lost 0.25 % with the Pi as access point and 0.57 % through a router; TCP and MQTT lost 0 % on the access point. After a server restart TCP took about 21–25 s to recover; MQTT about 12 s after a broker restart. In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
   },
   "IOT-05": {
     "title": "Configuration over BLE",
@@ -418,7 +418,7 @@
       "Measure the current with a USB power meter.",
       "Compare slept_us with the 10 s asked for."
     ],
-    "note": "Pilot measurements (not yet authorised for publication): each cycle ran about 0.2 s late from booting, and the sleep timer about 5.5 ms short per second slept (about 0.55 %, the RC oscillator). In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
+    "note": "Pilot measurements: each cycle ran about 0.2 s late from booting, and the sleep timer about 5.5 ms short per second slept (about 0.55 %, the RC oscillator). In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s."
   },
   "IOT-08": {
     "title": "Sensor network",

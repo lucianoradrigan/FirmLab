@@ -69,18 +69,18 @@ tutor con un LLM local (PhD Radrigan).
 
 ## Decisiones del dueño pendientes
 
-1. **Licencia del código adaptado de Nebula Edge** (bloques de la Etapa 16).
-   `THIRD_PARTY_NOTICES.md` dice «pendiente: confirmar la licencia con el autor antes de publicar».
-2. **Cifras de `mediciones`**: si se pueden citar en público. Hoy aparecen en las notas de
-   IOT‑03, IOT‑04 e IOT‑07 con el aviso de que falta autorización.
-3. Si la placa IM‑V2 pasa a ser una placa de FirmLab.
-4. QEMU con I²C como etapa propia (estimado: 2 a 4 días).
-5. Licencia del dibujo del avatar de PhD Radrigan.
-6. Nivel 2 de la Pi (QEMU raspi3b) y modelos 3D del Uno, la Zero 2 W y la ESP32.
-7. Correo de autor de los commits (hoy, el personal) y la publicación de las ramas.
+Resueltas el 2026-12-09: el autor de Nebula Edge autorizó publicar los bloques adaptados y las
+cifras de `mediciones` que citan IOT‑03, IOT‑04 e IOT‑07; los commits usan el correo noreply de
+GitHub; las etapas 13 a 16 y los protocolos están publicados en `main`.
+
+1. Si la placa IM‑V2 pasa a ser una placa de FirmLab.
+2. QEMU con I²C como etapa propia (estimado: 2 a 4 días).
+3. Licencia del dibujo del avatar de PhD Radrigan.
+4. Nivel 2 de la Pi (QEMU raspi3b) y modelos 3D del Uno, la Zero 2 W y la ESP32.
+5. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
 
 ## Ramas
 
 Cada etapa se hizo en su rama sobre la anterior: `etapa-13-firmlab`, `etapa-14`, `etapa-15`,
 `etapa-16` y `protocolos`. `backup/*` guarda las ramas antes de que se quitara el correo de la
-historia. Hasta este documento, nada de las etapas 13 a 16 está publicado en GitHub.
+historia. `main` en GitHub tiene todo hasta los protocolos.

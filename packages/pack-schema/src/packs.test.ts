@@ -181,7 +181,7 @@ describe("the packs in packs/", () => {
 });
 
 // Etapa 16.2: the block library (docs/bloques.md). Each block is self-contained: what it says it
-// ships exists, it only leans on other blocks, and an adapted block carries its pending licence.
+// ships exists, it only leans on other blocks, and an adapted block says its author and that publishing it was authorised.
 describe("the blocks in packs/blocks/", () => {
   const blocks = dirs("blocks/");
   const parse = (id: string) => BlockPackSchema.parse(read(`blocks/${id}/block.json`));
@@ -221,7 +221,7 @@ describe("the blocks in packs/blocks/", () => {
     if (block.provenance.origin === "adapted") {
       expect(block.provenance.from).toBeTruthy();
       expect(block.provenance.author).toBeTruthy();
-      expect(block.provenance.status).toBe("pending");
+      expect(block.provenance.status).toBe("ok");
       // Every source file of an adapted block says so in its header.
       const thirdParty = (f: string) => (block.provenance.includes ?? []).some((i) => i.what.includes(f));
       for (const f of block.files.filter((f) => /\.(c|h|py|proto|conf)$/.test(f) && !thirdParty(f))) {

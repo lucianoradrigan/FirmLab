@@ -27,8 +27,8 @@ de la entrada de Labs, debajo de los sensores del catálogo, y desde cada enlace
 
 Los tamaños de mensaje salen del códec del curso con el mensaje de oro de
 `packs/blocks/telemetry-proto/test/golden.txt`: 48 bytes en protobuf, 182 en JSON compacto y 58
-en una fila CSV. Las cifras de `mediciones` del repositorio de origen **no** están en las fichas
-(falta la autorización para publicarlas).
+en una fila CSV. Las cifras piloto de `mediciones` del repositorio de origen están en las notas de IOT‑03, IOT‑04
+e IOT‑07, no en las fichas.
 
 ## Agregar un protocolo
 

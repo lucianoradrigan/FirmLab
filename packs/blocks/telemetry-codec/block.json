@@ -41,8 +41,8 @@
   "provenance": {
     "origin": "adapted",
     "author": "Gabriel Díaz Carrasco",
-    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
-    "status": "pending",
+    "license": "Sin licencia publicada; el autor autorizó publicarlo en FirmLab",
+    "status": "ok",
     "from": "Nebula Edge: raspberry/src/.../codec.py"
   },
   "sensors": [],

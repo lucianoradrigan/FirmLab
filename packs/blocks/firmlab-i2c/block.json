@@ -34,8 +34,8 @@
     "origin": "adapted",
     "from": "Nebula Edge: esp32/components/nebulaedge_i2c, nebulaedge_busscan",
     "author": "Gabriel Díaz Carrasco",
-    "license": "Sin licencia publicada; adaptado con permiso del dueño del repositorio",
-    "status": "pending"
+    "license": "Sin licencia publicada; el autor autorizó publicarlo en FirmLab",
+    "status": "ok"
   },
   "sensors": [],
   "simulation": {
