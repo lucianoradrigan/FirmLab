@@ -2,49 +2,102 @@
 
 **Learn firmware by doing — from blinking an LED to multi-board systems.**
 
-Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32 and Raspberry Pi guides, interactive 3D boards, multi-board integration projects and a local AI tutor that guides without giving away the answer. Self-hosted, offline-first, classroom-ready.
+Open-source embedded systems lab: guided labs on five boards with in-browser simulation and real emulation, multi-board and IoT projects, a sensor and IoT code library, interactive datasheets with 3D boards, KiCad tools, the course handbooks and a local AI tutor that guides without giving away the answer. Self-hosted, offline-first, classroom-ready. English and Spanish.
 
-*Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **diseño de PCB** y **programación de microcontroladores**: laboratorios con simulación y emulación multi‑MCU, guías interactivas de KiCad, la teoría de los handbooks del curso y un tutor con LLM local (PhD Radrigan). La interfaz está en inglés y español, los dos únicos idiomas desde la Etapa 14.5 (menú de idioma).
+*Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **programación de microcontroladores** y **diseño de PCB**. Corre en tu computador o en el servidor del curso, funciona sin Internet y está en inglés y español.
 
 > Antes se llamaba **Embedded IA**. Lo guardado con el nombre anterior (el avance en el navegador, los archivos de avance, las instalaciones y las variables `EMBEDDED_IA_*`) sigue funcionando.
 
-Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre, el subtítulo y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
+Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-> Estado: etapas 0–14 completadas en ramas locales (la 14, en `etapa-14`, sin integrar a `main` ni publicar; la GPU del asistente sigue pendiente de instalar en el equipo de referencia). Galería de placas con la ESP32‑S3 DevKitC‑1, la NUCLEO‑G474RE (labs ST‑21, ST‑22, ST‑25 y ST‑26 emulados), el Arduino Uno R3 (cinco labs emulados en el navegador) y las Raspberry Pi 5 y Zero 2 W (RPI‑21, 22, 23, 25 y 28 en Python en el navegador), cada una con su hoja de datos interactiva y su descenso 3D hasta el chip; alta de placas nuevas sin código desde `#/boards/new` ([kit de placa](docs/board-kit.md)), compilación y emulación real (QEMU y Renode), la teoría de los dos handbooks en `#/theory`, KiCad en `#/pcb`, el tutor PhD Radrigan con citas y el despliegue universitario. Ver [`PLAN.md`](PLAN.md).
+**Estado:** etapas 0 a 16 terminadas, más las fichas de protocolos. Resumen de todo lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Detalle por etapa: [`PLAN.md`](PLAN.md).
 
-## Qué hay dentro
+## Funcionalidades
 
-- **Laboratorios:** una entrada que resume qué hay, **Guiados** y **Proyectos**.
-- **Laboratorios → Guiados:** cada lab de la placa activa, paso a paso: qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba (en el Uno, la salida serie del emulador marca el paso solo), pistas de PhD Radrigan una a una y por qué funciona. UNO‑01, el primer lab de la ESP32‑S3, ST‑21, RPI‑21 y RPI‑22 tienen todos los pasos escritos; los demás muestran sus pasos de siempre.
-- **Laboratorios → Proyectos:** sistemas de varias placas. Piezas de un catálogo (`packs/components`: pulsador, LED, potenciómetro, BME280, MPU‑6050, HC‑SR04, servo, SSD1306, relé…), enlaces entre placas con sus cables, comprobaciones de cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V), el código de pines de cada placa, un diagrama SVG, exportar e importar `.firmlab.json` y qué se puede simular. PhD Radrigan ve el proyecto como contexto.
-- **Biblioteca de bloques (Etapa 16):** código chico y comentado de sensores e IoT en `packs/blocks` (drivers BME688, BMI270, BMM350 y FXL6408, microSD, NVS, Wi‑Fi, MQTT, UDP, TCP, BLE, protobuf, deep sleep, y sus contrapartes en Python para la Pi); los temas **Sensores** e **IoT** tienen un lab guiado por bloque ([docs/bloques.md](docs/bloques.md)).
-- **Proyectos IoT:** un proyecto puede tener una red (nodos sensor, gateway y broker; enlaces MQTT, UDP, TCP y BLE con sus parámetros), comprobada antes de correr y simulada en el navegador con pérdida, latencia y caídas, registro y gráfico; Mosquitto en Docker para las placas reales ([docs/iot.md](docs/iot.md)).
-- **Raspberry Pi en el navegador:** Python real (Pyodide) con gpiozero simulado, `smbus2`, `spidev` y `paho.mqtt`; RPI‑21, 22, 23, 25, 28 y RPI‑BME corren sin servidor ni red ([docs/emulacion.md](docs/emulacion.md)).
-- **Hoja de datos:** el chip de la placa activa (ESP32‑S3, ATmega328P, STM32G474, BCM2712 con el RP1, RP3A0), igual de completa en las cinco: descenso 3D hasta el encapsulado y el die, pines, cómo arranca, bloques con su escena de bus, memoria, relojes y energía; cada dato citado de su documento oficial o marcado «sin documentación pública».
-- **Qué se simula:** la matriz por placa y por pieza está en [docs/emulacion.md](docs/emulacion.md#matriz-de-simulación-por-placa-y-sensor-etapa-137), y cada placa dice dónde corre (en el navegador, en el runner o en ninguno) en su página, en el alta de placas y en Proyectos.
+### Placas
 
-## Para alumnos y docentes
+- **Cinco placas:** ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5 y Raspberry Pi Zero 2 W. Una placa activa para toda la app, elegida en la barra superior.
+- **Galería con 3D:** cada placa con su modelo 3D, pines con su función y documentos oficiales.
+- **Alta de placas sin código** desde `#/boards/new` con el [kit de placa](docs/board-kit.md): formato, validación y asistente.
 
-- **Instalarla en tu computador** (Windows, macOS o Linux; Lite sin Docker): [docs/install-students.md](docs/install-students.md) · [en español](docs/instalar-alumnos.md).
-- **Montar el servidor del curso** y dimensionarlo: [docs/despliegue.md](docs/despliegue.md) y [docs/servidor.md](docs/servidor.md).
-- Cambios por versión: [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.es.md](CHANGELOG.es.md).
+### Laboratorios
 
-Lo que sigue es para quien desarrolla la plataforma.
+- **Entrada de Labs:** qué hay por placa (labs, cuántos están escritos paso a paso, dónde se simula), dónde quedaste, los sensores del catálogo y los protocolos de comunicación.
+- **Guiados:** 75 labs; 20 escritos paso a paso, con qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba, pistas una a una de PhD Radrigan y por qué funciona. En el Uno y en la Pi, la salida del emulador marca el paso sola.
+- **Temas:** GPIO, PWM, ADC, UART, timers, FreeRTOS, Wi‑Fi, BLE, pantallas, RFID, sonido, STM32 con HAL, Raspberry Pi, **Sensores** (escaneo I²C, BME688, BMI270, BMM350, chip select por expansor, microSD) e **IoT** (Wi‑Fi que se reconecta, MQTT, protobuf contra JSON, UDP contra TCP, configuración por BLE, cambio en caliente, deep sleep, red de sensores).
+- **Editor de código** con el código de cada lab y el de los bloques.
 
-## Requisitos
-- Linux x86_64 (verificado), o Windows con WSL2, macOS o Linux arm64 (sin verificar: [portabilidad](docs/portabilidad.md)). `make doctor` dice qué tiene el equipo y qué falta.
-- Docker con el plugin `compose` (`docker compose version`).
-- `make`.
-- Unos 7 GB de disco para las dependencias descargadas (`.cache/`), más unos 5 GB de la imagen de KiCad 10 para el API.
+### Simulación y emulación
 
-## Puesta en marcha
+- **En el navegador:** Arduino Uno con avr8js (GPIO, UART, timers y PWM, ADC, I²C); Raspberry Pi con Python real en Pyodide (gpiozero simulado, `smbus2`, `spidev` y `paho.mqtt`); simuladores visuales de los labs de la ESP32.
+- **Emulación real** en el runner: el código del alumno se compila y corre en QEMU (ESP32‑S3, con GPIO, LEDC y RMT) o en Renode (STM32G474), cada trabajo en un contenedor desechable.
+- **Sensores simulados** (BME280, BME688, BMI270, BMM350, MPU‑6050, FXL6408…) con deslizadores para cambiar su valor. La matriz por placa y pieza está en [docs/emulacion.md](docs/emulacion.md).
+
+### Proyectos
+
+- **Varias placas:** piezas de un catálogo de 17 (`packs/components`) con citas de sus hojas de datos, enlaces entre placas, comprobación del cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V), el código de pines de cada placa, un diagrama SVG y exportar o importar `.firmlab.json`.
+- **Red IoT:** nodos (sensor, gateway, broker) y enlaces MQTT, UDP, TCP o BLE con su tópico, QoS, retain, puerto o UUID. La red se comprueba antes de correr y se simula en el navegador con pérdida, latencia y caídas, registro de mensajes y gráfico de telemetría. La guía «Red de sensores» arma una lista. Mosquitto en Docker para las placas reales ([docs/iot.md](docs/iot.md)).
+
+### Bloques y protocolos
+
+- **Biblioteca de bloques** (`packs/blocks`): 21 piezas de código chicas y comentadas. Drivers de BME688, BMI270, BMM350 y FXL6408, microSD, NVS, Wi‑Fi, MQTT, UDP, TCP, BLE, telemetría en protobuf y deep sleep para la ESP32‑S3, y sus contrapartes en Python para la Pi ([docs/bloques.md](docs/bloques.md)).
+- **Protocolos de comunicación:** una ficha por protocolo (I²C, SPI, Wi‑Fi, BLE, UDP, TCP, MQTT, protobuf, JSON y CSV), con sus datos y la norma de donde salen, lo que hay que entender, los errores típicos, y los labs y bloques que lo usan ([docs/protocolos.md](docs/protocolos.md)).
+
+### Hoja de datos
+
+- El chip de la placa activa (ESP32‑S3, ATmega328P, STM32G474, BCM2712 con el RP1, RP3A0), igual de completo en los cinco. Un descenso 3D desde la placa hasta el encapsulado y el die, pines, cómo arranca, bloques con su escena de bus, memoria, relojes y energía. Cada dato va citado de su documento oficial o marcado «sin documentación pública».
+
+### Teoría y diseño de PCB
+
+- **Teoría:** los handbooks de firmware (v9) y de PCB (v12), en la web y como libro PDF, enlazados con los labs.
+- **Diseño de PCB:** ruta de seis estaciones, tutoriales de KiCad con pasos y videos, calculadoras, referencia, revisión ERC/DRC con KiCad 10 real y búsqueda de piezas hasta tenerlas en KiCad.
+
+### PhD Radrigan, el tutor
+
+- LLM local en Ollama, sin Internet. Responde con citas de los handbooks y del código, guía sin dar la solución, y ve la placa, el lab, el paso y el proyecto abiertos. Avatar animado en ocho estados. CPU o GPU (NVIDIA, AMD, Vulkan) ([docs/asistente.md](docs/asistente.md)).
+
+### Para el curso
+
+- **Tu avance** vive en el navegador y se puede descargar y cargar como archivo.
+- **Servidor del curso:** Caddy con TLS, login institucional opcional, presets de capacidad medida, fila del tutor y respaldos ([docs/despliegue.md](docs/despliegue.md), [docs/servidor.md](docs/servidor.md), [guía para docentes](docs/docentes.md)).
+- **Modo claro y oscuro**, accesible, sin scroll horizontal en el teléfono y respeta «reducir movimiento».
+
+## Cómo instalarla
+
+### Para alumnos: el instalador
+
+Tu docente arma la versión con `make release VERSION=x.y.z` y te da el archivo. Lo descomprimes y lo abres con doble clic: `start.bat` en Windows, `FirmLab.command` en macOS o `sh install.sh` en Linux. Revisa tu equipo y te recomienda un perfil:
+
+| Perfil | Qué trae | Qué necesita |
+|---|---|---|
+| **Lite** | Guía, labs, simulaciones en el navegador, teoría y tutoriales de PCB | Solo un navegador; sin Docker (~125 MB) |
+| **Standard** | Lo de Lite, más compilar y emular tu código (ESP32‑S3, STM32) | Docker (~10 GB) |
+| **Full** | Lo de Standard, más PhD Radrigan en tu equipo | Docker y 16 GB de memoria o una GPU (~17 GB) |
+
+Guía completa: [docs/instalar-alumnos.md](docs/instalar-alumnos.md) · [in English](docs/install-students.md).
+
+### Desde el código (desarrollo o servidor)
+
+Requisitos:
+- Linux x86_64 (verificado), o Windows con WSL2, macOS o Linux arm64 (sin verificar: [portabilidad](docs/portabilidad.md)).
+- Docker con el plugin `compose`, `make` y `git`.
+- Unos 7 GB de disco para las dependencias (`.cache/`), más unos 5 GB de la imagen de KiCad 10 para el API.
 
 ```sh
+git clone https://github.com/lucianoradrigan/FirmLab.git
+cd FirmLab
+make doctor           # qué tiene tu equipo y qué falta
 make bootstrap        # una vez, con Internet: imágenes, dependencias y toolchains (~3 min)
-make web              # guía en http://localhost:5180 y API de KiCad en 127.0.0.1:8000
+make web              # la guía en http://localhost:5180, el API de KiCad y el runner
 ```
 
-Después de `make bootstrap` todo funciona **sin Internet**.
+- Si el puerto 5180 está ocupado: `WEB_PORT=5181 make web`.
+- Con el tutor: `make web-ai`. La primera vez baja los modelos y arma el índice.
+- Para detenerla: `docker compose -f infra/compose.yaml --profile web down`.
+
+Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versión: [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.es.md](CHANGELOG.es.md).
+
+## Comandos
 
 | Comando | Qué hace |
 |---|---|
@@ -74,6 +127,9 @@ Después de `make bootstrap` todo funciona **sin Internet**.
 | `make api-test` | tests del API contra KiCad real |
 | `make kicad-ref` | regenera los proyectos KiCad de referencia, sus vistas y los estados de los tutoriales |
 | `make tutorial-videos` | arma los videos de los tutoriales de KiCad desde la salida real de `kicad-cli` (MP4, WebM y subtítulos en/es) ([guía](docs/kicad.md)) |
+| `make blocks-build` / `make blocks-test` | compila los bloques en C para la ESP32‑S3 / corre sus pruebas (C en el computador y pytest) |
+| `make uno-gold` | prueba de oro: los drivers de los bloques en el emulador del Uno contra los modelos de los sensores |
+| `make mqtt-up` / `make mqtt-check` / `make mqtt-down` | un Mosquitto local para las placas reales ([guía](docs/iot.md)) |
 
 ## Estructura
 
@@ -90,11 +146,12 @@ Después de `make bootstrap` todo funciona **sin Internet**.
 | `packs/courses/` | Fuentes LaTeX de los handbooks de firmware (v9) y de PCB (v12), su teoría generada, `map.json` (teoría ↔ práctica) y los proyectos KiCad de referencia |
 | `packs/components/` | Piezas curadas con los datos de su datasheet, para cuando KiCad no las trae (`component.json`) |
 | `packs/blocks/` | La biblioteca de bloques de sensores e IoT: un componente ESP‑IDF o un módulo Python por carpeta, con su `block.json` ([guía](docs/bloques.md)) |
+| `packs/protocols/` | Las fichas de los protocolos de comunicación que hablan los bloques (`protocol.json`, [guía](docs/protocolos.md)) |
 | `packs/emulators/` | Emuladores: el parche `qemu-esp32s3-edu`, la plataforma Renode del STM32G474 y el puente de cada uno hacia la web |
 | `packs/firmware/` | Proyectos de firmware propios: el proyecto tipo CubeMX de la NUCLEO‑G474RE donde entran los labs ST‑2x |
 | `infra/` | `compose.yaml` e imágenes Docker fijadas |
 | `tools/` | El lanzador `firmlab` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
-| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md)) |
+| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md), [protocolos](docs/protocolos.md), [avance del proyecto](docs/avance.md)) |
 | `source/` | Insumos originales; no se versiona |
 
 Más contexto: [`PLAN.md`](PLAN.md) (arquitectura y etapas), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).
