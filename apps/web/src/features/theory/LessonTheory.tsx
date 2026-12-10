@@ -6,7 +6,7 @@ import { courseIndexQuery, unitHref } from "./data";
 import { type TheoryLink, theoryOfLesson } from "./theory-map";
 import styles from "./LessonTheory.module.css";
 
-/** Under a lesson: the handbook sections it puts into practice (packs/courses/map.json). */
+/** Near the start of a lesson: the handbook sections it puts into practice (packs/courses/map.json). */
 export function LessonTheory({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation();
   const links = theoryOfLesson(lessonId);

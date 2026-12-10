@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { DEFAULT_LESSON_ID } from "@/content/tracks";
+import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { continueLesson, lessonState } from "@/domain/progress";
 import { assistantChat } from "@/features/assistant/assistant-open";
 import { MeetRadrigan } from "@/features/assistant/MeetRadrigan";
@@ -40,14 +40,14 @@ const STEPS = ["board", "lab", "run", "learn"] as const;
  * for, how to use it, and where you left off on the active board.
  */
 export function Overview() {
-  const { t } = useTranslation("home");
+  const { t } = useTranslation(["home", "common"]);
   const board = useBoard();
   const boards = useBoardList();
   const tracks = useTracks();
   const ticks = useTicks();
   const lastId = useStore(progress.lastLesson);
   const all = tracks.flatMap((tr) => tr.lessons ?? []);
-  const next = continueLesson(all, lastId ?? DEFAULT_LESSON_ID, ticks);
+  const next = continueLesson(all, lastId, ticks);
   const nextTrack = tracks.find((tr) => tr.track.id === next?.track)?.track;
 
   return (
@@ -62,9 +62,15 @@ export function Overview() {
           </h2>
           <p className={styles.context}>{t("overview.platform.context")}</p>
           <div className={styles.actions}>
-            <Link className={styles.primary} to="/lessons">
-              <Icon name="arrow" size={18} /> {t("overview.platform.start")}
+            <Link className={styles.primary} to={STUDY_PATH}>
+              <Icon name="arrow" size={18} /> {t("common:study.start")}
             </Link>
+            {lastId && next ? (
+              <Link className={styles.secondary} to={`/lessons/${next.id}`}>
+                {t("continue.continue")}
+              </Link>
+            ) : null}
+            <Link className={styles.secondary} to={RESOURCES_PATH}>{t("common:study.resources")}</Link>
             <a
               className={styles.secondary}
               href="#how-title"
@@ -147,8 +153,8 @@ export function Overview() {
         </ol>
       </section>
 
-      <section aria-labelledby="continue-title" className={styles.section}>
-        <h2 id="continue-title" className={styles.head}>
+      <section aria-labelledby="continue-study" className={styles.section}>
+        <h2 id="continue-study" className={styles.head}>
           {t("overview.continue.title")}
         </h2>
         {next && next.kind === "lesson" && nextTrack ? (

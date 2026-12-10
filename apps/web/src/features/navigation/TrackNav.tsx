@@ -12,7 +12,7 @@ import { useTracks } from "./use-tracks";
 
 /**
  * The themes as one slim strip of pills. Each pill's meter has one segment per lesson, filled
- * when it works, so you can compare tracks at a glance without a wall of cards.
+ * when the student completes it, so you can compare tracks at a glance without a wall of cards.
  */
 export function TrackNav({
   activeTrack,
@@ -34,7 +34,7 @@ export function TrackNav({
           const style = { "--track": `var(${track.color})` } as CSSProperties;
           const open = lessons?.filter((l) => l.kind === "lesson") ?? [];
           const tally = tallyStates(open, ticks);
-          const working = tally.done + tally.works;
+          const working = tally.done;
           const { title, blurb } = trackText(track);
           const body = (
             <>
@@ -44,7 +44,7 @@ export function TrackNav({
               <span className={styles.title}>{title}</span>
               <span className={styles.meter} aria-hidden="true">
                 {open.map((l) => (
-                  <i key={l.id} data-state={lessonState(l, ticks)} />
+                  <i key={l.id} data-state={lessonState(l, ticks) === "done" ? "done" : undefined} />
                 ))}
               </span>
               <span className={styles.count}>
@@ -76,7 +76,7 @@ export function TrackNav({
                   title={blurb}
                   aria-label={
                     lessons
-                      ? t("trackNav.working", { title, working, total: open.length })
+                      ? t("study.progressLabel", { title, done: working, total: open.length })
                       : t("trackNav.loading", { title })
                   }
                   aria-current={track.id === activeTrack ? "true" : undefined}

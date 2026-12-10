@@ -38,16 +38,16 @@ describe("progress rules", () => {
     ).toBe(false);
   });
 
-  it("opens a track at its first lesson that isn't working yet", () => {
+  it("opens a track at the first lesson the student has not completed", () => {
     const lessons = [
       lesson("R1", "works on your board"),
       lesson("R2", "built"),
       lesson("R3", "built"),
     ];
-    expect(entryLesson(lessons, {})?.id).toBe("R2");
+    expect(entryLesson(lessons, {})?.id).toBe("R1");
     expect(
-      entryLesson(lessons, { "R2-0": true, "R2-1": true, "R3-0": true, "R3-1": true })?.id,
-    ).toBe("R1");
+      entryLesson(lessons, { "R1-0": true, "R1-1": true, "R2-0": true, "R2-1": true })?.id,
+    ).toBe("R3");
   });
 
   it("names one state per lesson, your ticks first", () => {
@@ -62,7 +62,7 @@ describe("progress rules", () => {
       lesson("R1", "works on your board"),
       lesson("R2", "built, not flashed"),
       lesson("R3", "from the handbook, not yet built"),
-      lesson("R4", "simulated, not yet run on a board"),
+      lesson("R4", "runs in the browser, not yet run on a board"),
       planned,
     ];
     expect(lessons.map((l) => lessonState(l, {}))).toEqual(["works", "built", "untested", "untested", "planned"]);
@@ -92,10 +92,11 @@ describe("progress rules", () => {
     expect(neighbours(lessons, "Z9")).toEqual({});
   });
 
-  it("continues with the last lesson you opened, else the first one not working", () => {
+  it("continues with the last lesson you opened, then moves on after completion", () => {
     const lessons = [lesson("R1", "works on your board"), lesson("R2", "built")];
     expect(continueLesson(lessons, "R1", {})?.id).toBe("R1");
-    expect(continueLesson(lessons, null, {})?.id).toBe("R2");
-    expect(continueLesson(lessons, "gone", {})?.id).toBe("R2");
+    expect(continueLesson(lessons, null, {})?.id).toBe("R1");
+    expect(continueLesson(lessons, "gone", {})?.id).toBe("R1");
+    expect(continueLesson(lessons, "R1", { "R1-0": true, "R1-1": true })?.id).toBe("R2");
   });
 });

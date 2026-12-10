@@ -51,6 +51,32 @@ describe("App", () => {
     expect(localStorage.getItem("esp-lesson")).toBe('"02"');
   });
 
+  it("opens a learning path on another board and returns to its syllabus", async () => {
+    window.location.hash = "#/study?for=arduino-uno-r3";
+    const App = await loadApp();
+    render(<App />);
+    const lesson = await screen.findByRole("link", { name: "Blink the LED L on D13" }, LOAD);
+    expect(screen.queryByRole("heading", { name: "First steps with ESP32-S3" })).toBeNull();
+    await userEvent.click(lesson);
+    expect(await screen.findByRole("heading", { name: "Before you start" }, LOAD)).toBeTruthy();
+    expect(localStorage.getItem("firmlab-board")).toBe('"arduino-uno-r3"');
+    await userEvent.click(screen.getByRole("link", { name: "Back to the syllabus" }));
+    expect(await screen.findByRole("heading", { name: "First circuits with Arduino Uno" }, LOAD)).toBeTruthy();
+    expect(window.location.hash).toContain("module=unoStart");
+  });
+
+  it("finds lessons by a normalized topic and applies a shareable mode filter", async () => {
+    window.location.hash = "#/resources?q=I%C2%B2C&kind=lesson&for=raspberry-pi-5&mode=browserPython";
+    const App = await loadApp();
+    render(<App />);
+    const result = await screen.findByRole("link", { name: /RPI-23/ }, LOAD);
+    expect(result.getAttribute("href")).toContain("board=raspberry-pi-5");
+    expect(screen.queryByRole("link", { name: /SEN-01/ })).toBeNull();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Practice mode" }), "emulation");
+    expect(await screen.findByText("No resources match these filters.", undefined, LOAD)).toBeTruthy();
+    expect(window.location.hash).toContain("mode=emulation");
+  });
+
   it("shows a 404 for an unknown lesson", async () => {
     window.location.hash = "#/lessons/Z9";
     const App = await loadApp();
@@ -245,7 +271,7 @@ describe("App", () => {
     const App = await loadApp();
     render(<App />);
     expect(await screen.findByRole("heading", { name: "FirmLab" }, LOAD)).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Go to the labs/ }).getAttribute("href")).toBe("#/lessons");
+    expect(screen.getByRole("link", { name: "Start learning" }).getAttribute("href")).toBe("#/study");
     // No board picker on the home page: it lives in the labs and the datasheet.
     expect(screen.queryByRole("button", { name: /Change board/ })).toBeNull();
     const features = screen.getByRole("region", { name: "What each section is for" });

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { lineText } from "@/domain/code/tokenize";
 import { settingsStore } from "@/features/settings/settings-store";
 import { useEnvProgress } from "../code-progress";
 import { FilePicker } from "../FilePicker";
@@ -20,7 +22,8 @@ export function Toolbar({
   file: CodeFile;
   onPickFile: (path: string) => void;
 }) {
-  const { t } = useTranslation("code");
+  const { t } = useTranslation(["code", "common"]);
+  const [copied, setCopied] = useState<CodeFile>();
   const { t: ts } = useTranslation("settings");
   const reader = useReader();
   const { lab, settings, simple } = reader;
@@ -63,6 +66,28 @@ export function Toolbar({
         ))}
       </div>
       <div className={styles.tools}>
+        <button
+          type="button"
+          className={styles.icon}
+          onClick={async () => {
+            const source = file.analysis.lines.map(lineText).join("\n");
+            try {
+              await navigator.clipboard.writeText(source);
+              setCopied(file);
+            } catch {
+              const link = document.createElement("a");
+              link.href = `data:text/plain;charset=utf-8,${encodeURIComponent(source)}`;
+              link.download = file.name;
+              link.click();
+              setCopied(undefined);
+            }
+          }}
+        >
+          {t("common:study.copyCode")}
+        </button>
+        <span className="visually-hidden" role="status">
+          {copied === file ? t("common:study.codeCopied") : ""}
+        </span>
         {!simple ? (
           <>
             <UnderstandingRing

@@ -1,4 +1,143 @@
 {
+  "study": {
+    "start": "Empezar a estudiar",
+    "plannedCount_one": "{{count}} planificado",
+    "plannedCount_many": "{{count}} planificados",
+    "plannedCount_other": "{{count}} planificados",
+    "validation": "Validación técnica",
+    "openFigure": "Abrir figura a tamaño completo",
+    "copyCode": "Copiar archivo fuente",
+    "codeCopied": "Código copiado",
+    "title": "Rutas de aprendizaje",
+    "intro": "Elige un punto de partida y recorre los laboratorios para tu placa.",
+    "labMap": "Mapa de laboratorios por placa",
+    "resources": "Buscar recursos",
+    "projects": "Proyectos de integración",
+    "pcbLibrary": "Biblioteca de tutoriales de KiCad",
+    "board": "Placa",
+    "allBoards": "Todas las placas",
+    "allModules": "Todas las rutas",
+    "backToStudy": "Volver al temario",
+    "completed": "{{done}} de {{total}} completados",
+    "progressLabel": "{{title}}, {{done}} de {{total}} completados",
+    "progressOnBoard": "{{done}} de {{total}} laboratorios completados en {{board}}.",
+    "planned": "Planificado",
+    "guided": "Guía paso a paso",
+    "pcb": "Diseño de PCB con KiCad",
+    "pcbBefore": "Instala KiCad 10 y usa los archivos de referencia para seguir el recorrido.",
+    "prepare": "Antes de empezar",
+    "preparationNav": "Preparación",
+    "prerequisites": "Preparación recomendada",
+    "duration": "Tiempo estimado",
+    "durationPending": "Estimación pendiente",
+    "minutes": "{{low}}–{{high}} min",
+    "availableModes": "Modalidad de práctica",
+    "openPreview": "Ir a la vista previa",
+    "materials": "Material para la práctica en placa",
+    "optional": "Opcional: {{parts}}",
+    "openWiring": "Ver el cableado",
+    "searchIntro": "Encuentra laboratorios, código, secciones del handbook, tutoriales de KiCad y herramientas por nombre, ID o tema.",
+    "search": "Buscar por nombre, ID o tema",
+    "resourceType": "Tipo de recurso",
+    "allTypes": "Todos los tipos",
+    "allModes": "Todas las modalidades",
+    "resultCount_one": "{{count}} resultado",
+    "resultCount_many": "{{count}} resultados",
+    "resultCount_other": "{{count}} resultados",
+    "noResults": "No hay recursos que coincidan con estos filtros.",
+    "more": "Mostrar más resultados",
+    "inEnglish": "En inglés",
+    "levels": {
+      "beginner": "Inicial",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
+    "pcbSteps": {
+      "schematic": "Crear el esquemático",
+      "stackup": "Definir el apilado de capas",
+      "drc": "Comprobar las reglas de diseño (DRC)",
+      "gerber": "Verificar y exportar archivos de fabricación"
+    },
+    "modes": {
+      "simulation": "Simulación",
+      "emulation": "Emulación",
+      "browserPython": "Python en el navegador",
+      "physical": "Placa física"
+    },
+    "limits": {
+      "network": "Los servicios de red de esta práctica requieren Linux en la Pi.",
+      "numpy": "Esta práctica requiere NumPy en la Pi.",
+      "socketcan": "Esta práctica requiere SocketCAN en la Pi."
+    },
+    "equipment": {
+      "ledCircuit": "Protoboard, cables y resistencia en serie con el LED",
+      "scope": "Osciloscopio y sonda",
+      "bme688": "Módulo BME688",
+      "tmp102": "Módulo TMP102",
+      "aiHat": "AI HAT o referencia en CPU",
+      "can": "Interfaz SocketCAN"
+    },
+    "kinds": {
+      "lesson": "Laboratorio",
+      "code": "Código fuente",
+      "theory": "Handbook",
+      "tutorial": "Tutorial de KiCad",
+      "calculator": "Calculadora",
+      "board": "Placa",
+      "help": "Ayuda",
+      "page": "Referencia o sección"
+    },
+    "modules": {
+      "espStart": {
+        "title": "Primeros pasos con ESP32-S3",
+        "before": "Empieza aquí si es tu primer laboratorio con ESP32-S3. Para preparar la placa, ten un cable USB de datos y las herramientas del primer laboratorio."
+      },
+      "unoStart": {
+        "title": "Primeros circuitos con Arduino Uno",
+        "before": "Empieza con el LED integrado en el navegador o usa un Uno con un cable USB-B de datos y PlatformIO."
+      },
+      "display": {
+        "title": "Pantalla y entrada",
+        "before": "Primero ejecuta un programa en la ESP32-S3 e identifica alimentación, tierra y GPIO en el pinout."
+      },
+      "stm32": {
+        "title": "Periféricos en STM32",
+        "before": "Repasa C, el pinout de la NUCLEO y la diferencia entre señales digitales y analógicas."
+      },
+      "idf": {
+        "title": "Periféricos con ESP-IDF",
+        "before": "Repasa C y los GPIO de la ESP32-S3. Aprende a compilar un proyecto ESP-IDF y a abrir el monitor."
+      },
+      "sensors": {
+        "title": "Sensores y almacenamiento",
+        "before": "Repasa alimentación, tierra y buses compartidos. Empieza con el escaneo I²C antes de leer sensores individuales."
+      },
+      "sound": {
+        "title": "Sonido y muestreo",
+        "before": "Primero ejecuta un programa en la ESP32-S3. Comprueba la variante de micrófono y su cableado."
+      },
+      "wifi": {
+        "title": "Redes Wi-Fi",
+        "before": "Primero ejecuta un programa y abre el monitor serie de la ESP32-S3."
+      },
+      "ble": {
+        "title": "Bluetooth LE",
+        "before": "Primero ejecuta un programa y abre el monitor serie de la ESP32-S3. Comprueba si la práctica utiliza un teléfono u otro periférico."
+      },
+      "rfid": {
+        "title": "RFID y NFC",
+        "before": "Repasa el pinout de la ESP32-S3 y el cableado SPI antes de conectar el lector."
+      },
+      "iot": {
+        "title": "Sistemas conectados e IoT",
+        "before": "Repasa Wi-Fi, registro por puerto serie y el protocolo indicado en la práctica antes de integrar el sistema."
+      },
+      "gateway": {
+        "title": "Raspberry Pi como gateway",
+        "before": "Repasa Python, GPIO y la línea de comandos de Linux. Comprueba la modalidad antes de preparar la Pi."
+      }
+    }
+  },
   "app": {
     "title": "{{brand}}",
     "loading": "Cargando {{brand}}…",
@@ -389,6 +528,8 @@
   },
   "catalog": {
     "pages": {
+      "study": {"title": "Rutas de aprendizaje", "text": "Elige un punto de partida y recorre los laboratorios para tu placa."},
+      "resources": {"title": "Buscar recursos", "text": "Encuentra laboratorios, código, secciones del handbook, tutoriales de KiCad y herramientas por nombre, ID o tema."},
       "home": {
         "title": "Inicio",
         "text": "Qué hace la plataforma, cómo usarla, la galería de placas y dónde quedaste."

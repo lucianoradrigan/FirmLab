@@ -14,6 +14,30 @@
    }
   },
   {
+   "route": "/study",
+   "kind": "page",
+   "title": {
+    "en": "Learning paths",
+    "es": "Rutas de aprendizaje"
+   },
+   "text": {
+    "en": "Choose a starting point, then work through the labs for your board.",
+    "es": "Elige un punto de partida y recorre los laboratorios para tu placa."
+   }
+  },
+  {
+   "route": "/resources",
+   "kind": "page",
+   "title": {
+    "en": "Search resources",
+    "es": "Buscar recursos"
+   },
+   "text": {
+    "en": "Find labs, source code, handbook sections, KiCad tutorials and reference tools by name, ID or topic.",
+    "es": "Encuentra laboratorios, código, secciones del handbook, tutoriales de KiCad y herramientas por nombre, ID o tema."
+   }
+  },
+  {
    "route": "/lessons",
    "kind": "page",
    "title": {

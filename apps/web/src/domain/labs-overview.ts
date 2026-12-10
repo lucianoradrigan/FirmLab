@@ -14,6 +14,7 @@ export interface BoardLabs {
   readonly ids: ReadonlySet<string>;
   /** Labs of the board's tracks (planned tracks have none yet). */
   readonly labs: number;
+  readonly planned: number;
   /** Of those, the ones written step by step. */
   readonly guided: number;
   readonly sim: SimulationSupport;
@@ -26,13 +27,14 @@ export function boardLabs(
   mcus: ReadonlyMap<string, McuPack>,
 ): readonly BoardLabs[] {
   return boards.map((board) => {
-    const ids = new Set(
-      board.tracks.flatMap((id) => tracks.filter((t) => t.id === id && !t.planned).flatMap((t) => t.lessonIds)),
-    );
+    const offered = tracks.filter((track) => board.tracks.includes(track.id) && !track.planned);
+    const planned = new Set(offered.flatMap((track) => track.plannedLessonIds ?? []));
+    const ids = new Set(offered.flatMap((track) => track.lessonIds).filter((id) => !planned.has(id)));
     return {
       board,
       ids,
       labs: ids.size,
+      planned: planned.size,
       guided: [...ids].filter((id) => guidedIds.has(id)).length,
       sim: simulationSupport({ mcu: board.mcu, emulator: board.simulation.emulator }, mcus),
     };

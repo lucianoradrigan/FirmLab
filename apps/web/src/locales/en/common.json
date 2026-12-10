@@ -1,4 +1,141 @@
 {
+  "study": {
+    "start": "Start learning",
+    "plannedCount_one": "{{count}} planned",
+    "plannedCount_other": "{{count}} planned",
+    "validation": "Technical validation",
+    "openFigure": "Open full-size figure",
+    "copyCode": "Copy source file",
+    "codeCopied": "Source copied",
+    "title": "Learning paths",
+    "intro": "Choose a starting point, then work through the labs for your board.",
+    "labMap": "Lab map by board",
+    "resources": "Search resources",
+    "projects": "Integration projects",
+    "pcbLibrary": "KiCad tutorial library",
+    "board": "Board",
+    "allBoards": "All boards",
+    "allModules": "All learning paths",
+    "backToStudy": "Back to the syllabus",
+    "completed": "{{done}} of {{total}} completed",
+    "progressLabel": "{{title}}, {{done}} of {{total}} completed",
+    "progressOnBoard": "{{done}} of {{total}} labs completed on {{board}}.",
+    "planned": "Planned",
+    "guided": "Step-by-step guide",
+    "pcb": "PCB design with KiCad",
+    "pcbBefore": "Install KiCad 10 and use the shared reference files to follow the sequence.",
+    "prepare": "Before you start",
+    "preparationNav": "Get ready",
+    "prerequisites": "Recommended preparation",
+    "duration": "Estimated time",
+    "durationPending": "Estimate pending",
+    "minutes": "{{low}}–{{high}} min",
+    "availableModes": "Practice mode",
+    "openPreview": "Go to the preview",
+    "materials": "Hardware for the physical lab",
+    "optional": "Optional: {{parts}}",
+    "openWiring": "See the wiring",
+    "searchIntro": "Find labs, source code, handbook sections, KiCad tutorials and reference tools by name, ID or topic.",
+    "search": "Search by name, ID or topic",
+    "resourceType": "Resource type",
+    "allTypes": "All types",
+    "allModes": "All modes",
+    "resultCount_one": "{{count}} result",
+    "resultCount_other": "{{count}} results",
+    "noResults": "No resources match these filters.",
+    "more": "Show more results",
+    "inEnglish": "In English",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "pcbSteps": {
+      "schematic": "Create the schematic",
+      "stackup": "Define the layer stackup",
+      "drc": "Check the design rules (DRC)",
+      "gerber": "Verify and export manufacturing files"
+    },
+    "modes": {
+      "simulation": "Simulation",
+      "emulation": "Emulation",
+      "browserPython": "Python in the browser",
+      "physical": "Physical board"
+    },
+    "limits": {
+      "network": "The network services in this lab require Linux on the Pi.",
+      "numpy": "This lab requires NumPy on the Pi.",
+      "socketcan": "This lab requires SocketCAN on the Pi."
+    },
+    "equipment": {
+      "ledCircuit": "Breadboard, jumpers and LED series resistor",
+      "scope": "Oscilloscope and probe",
+      "bme688": "BME688 breakout",
+      "tmp102": "TMP102 breakout",
+      "aiHat": "AI HAT or CPU baseline",
+      "can": "SocketCAN interface"
+    },
+    "kinds": {
+      "lesson": "Lab",
+      "code": "Source code",
+      "theory": "Handbook",
+      "tutorial": "KiCad tutorial",
+      "calculator": "Calculator",
+      "board": "Board",
+      "help": "Help",
+      "page": "Reference or section"
+    },
+    "modules": {
+      "espStart": {
+        "title": "First steps with ESP32-S3",
+        "before": "Start here if this is your first ESP32-S3 lab. For setup on a physical board, have a USB data cable and the tools listed in the first lab."
+      },
+      "unoStart": {
+        "title": "First circuits with Arduino Uno",
+        "before": "Start with the on-board LED in the browser or use an Uno with a USB-B data cable and PlatformIO."
+      },
+      "display": {
+        "title": "Display and input",
+        "before": "First run an ESP32-S3 program and identify power, ground and GPIO on the pinout."
+      },
+      "stm32": {
+        "title": "Peripherals on STM32",
+        "before": "Review C, the NUCLEO pinout and the difference between digital and analog signals."
+      },
+      "idf": {
+        "title": "Peripherals with ESP-IDF",
+        "before": "Review C and ESP32-S3 GPIO. Know how to build and monitor an ESP-IDF project."
+      },
+      "sensors": {
+        "title": "Sensors and storage",
+        "before": "Review power, ground and shared buses. Start with the I²C scan before reading individual sensors."
+      },
+      "sound": {
+        "title": "Sound and sampling",
+        "before": "First run an ESP32-S3 program and check the selected microphone variant and wiring."
+      },
+      "wifi": {
+        "title": "Wi-Fi networking",
+        "before": "First run a program and open the ESP32-S3 serial monitor."
+      },
+      "ble": {
+        "title": "Bluetooth LE",
+        "before": "First run a program and open the ESP32-S3 serial monitor. Check whether the lab uses a phone or another peripheral."
+      },
+      "rfid": {
+        "title": "RFID and NFC",
+        "before": "Review the ESP32-S3 pinout and SPI wiring before connecting the reader."
+      },
+      "iot": {
+        "title": "Connected systems and IoT",
+        "before": "Review Wi-Fi, serial logging and the protocol named in the lab before building the integration."
+      },
+      "gateway": {
+        "title": "Raspberry Pi as a gateway",
+        "before": "Review Python, GPIO and Linux command-line basics. Check the lab's execution mode before choosing a Pi setup."
+      }
+    }
+  },
   "app": {
     "title": "{{brand}}",
     "loading": "Loading {{brand}}…",
@@ -413,6 +550,8 @@
   },
   "catalog": {
     "pages": {
+      "study": {"title": "Learning paths", "text": "Choose a starting point, then work through the labs for your board."},
+      "resources": {"title": "Search resources", "text": "Find labs, source code, handbook sections, KiCad tutorials and reference tools by name, ID or topic."},
       "home": {
         "title": "Home",
         "text": "What the platform does, how to use it, the board gallery and where you left off."

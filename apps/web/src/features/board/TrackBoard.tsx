@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useQueries } from "@tanstack/react-query";
+import { trackLessonsQuery } from "@/content/queries";
+import { useLocale } from "@/i18n/use-locale";
 import { findTrack, trackOfLesson } from "@/content/tracks";
 import type { TrackId } from "@/domain/lesson";
 import { THEORY_MAP } from "@/features/theory/theory-map";
@@ -19,9 +22,14 @@ export function TrackBoard({ track, lessonId, children }: { track: TrackId; less
   const { t } = useTranslation();
   const board = useBoard();
   const boards = useBoardList();
-  if (board.tracks.includes(track)) return children;
+  const locale = useLocale();
+  const compatible = board.tracks.includes(track);
+  const similar = compatible ? [] : equivalentLessons(lessonId, board, THEORY_MAP, trackOfLesson);
+  const tracks = [...new Set(similar.flatMap((id) => trackOfLesson(id) ?? []))];
+  const results = useQueries({ queries: tracks.map((id) => trackLessonsQuery(id, locale)) });
+  if (compatible) return children;
   const owner = homeBoardOf(track, boards);
-  const similar = equivalentLessons(lessonId, board, THEORY_MAP, trackOfLesson);
+  const alternatives = results.flatMap((result) => result.data ?? []);
   return (
     <OtherBoardNotice
       owner={owner}
@@ -34,7 +42,7 @@ export function TrackBoard({ track, lessonId, children }: { track: TrackId; less
           <ul className={styles.list}>
             {similar.map((id) => (
               <li key={id}>
-                <Link to={`/lessons/${id}`}>{id}</Link>
+                <Link to={`/lessons/${id}`}>{alternatives.find((lesson) => lesson.id === id)?.title ?? id} · {board.display.short}</Link>
               </li>
             ))}
           </ul>

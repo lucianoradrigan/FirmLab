@@ -8,6 +8,7 @@ import {
   useSearchParams,
 } from "react-router";
 import { trackLessonsQuery } from "@/content/queries";
+import { moduleFor } from "@/content/study";
 import { DEFAULT_LESSON_ID, findTrack, trackOfLesson } from "@/content/tracks";
 import { isActive, resolveLesson } from "@/domain/lesson";
 import { lessonSections } from "@/domain/lesson-sections";
@@ -29,7 +30,7 @@ import type { RouteErrorReason } from "../route-errors";
 // Loaders make sure a lesson's content is in the query cache before the page renders (no
 // spinner, no waterfall); components then read it from the cache with useSuspenseQuery.
 
-/** "/tracks/:trackId": the first lesson of that theme that isn't working yet (its code with ?view=code). */
+/** "/tracks/:trackId": the first lesson of that theme that the student has not completed (its code with ?view=code). */
 export const trackLoader =
   (queryClient: QueryClient) =>
   async ({ params, request }: LoaderFunctionArgs) => {
@@ -81,7 +82,11 @@ export function useRouteLesson() {
       { replace: true, preventScrollReset: true },
     );
   }
-  return { lesson, lessons, trackId, chooseVariant };
+  const module = moduleFor(lessonId);
+  const sequence = module && module.id === params.get("study")
+    ? module.lessons.flatMap((id) => lessons.find((entry) => entry.id === id) ?? [])
+    : lessons;
+  return { lesson, lessons: sequence, trackId, chooseVariant };
 }
 
 export function LessonRoute() {
@@ -90,7 +95,7 @@ export function LessonRoute() {
   const track = findTrack(trackId);
   const sections = lessonSections(lesson);
   // The pinout is its own section on phones (it comes after the lesson there).
-  const active = useActiveSection([...sections.map((s) => s.id), "sec-board"]);
+  const active = useActiveSection(["sec-preparation", "sec-goal", ...sections.slice(1).map((s) => s.id), "sec-board"]);
   const { t } = useTranslation();
   return (
     <TrackBoard track={trackId} lessonId={lesson.id}>

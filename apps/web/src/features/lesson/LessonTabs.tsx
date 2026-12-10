@@ -61,8 +61,8 @@ export function LessonTabs({
   const own = files.filter((f) => f.role === "lab");
   const lines = own.reduce((n, f) => n + f.lines, 0);
   const read = progress[env]?.stops.length ?? 0;
-  const variant = params.get("variant");
-  const search = variant ? `?variant=${encodeURIComponent(variant)}` : "";
+  const search = new URLSearchParams(params);
+  const labPath = `/lessons/${lesson.id}`;
   const track = findTrack(lesson.track);
   const style = { "--track": `var(${track?.color ?? "--copper"})` } as CSSProperties;
 
@@ -79,7 +79,7 @@ export function LessonTabs({
     >
       <nav className={styles.tabs} aria-label={t("tabs.label")}>
         <Link
-          to={`/lessons/${lesson.id}${search}`}
+          to={{ pathname: labPath, search: search.toString() }}
           viewTransition
           preventScrollReset
           aria-current={current === "lab" ? "page" : undefined}
@@ -91,7 +91,7 @@ export function LessonTabs({
           <span className={styles.sub}>{t("tabs.labSub")}</span>
         </Link>
         <Link
-          to={`/lessons/${lesson.id}/code${search}`}
+          to={{ pathname: `${labPath}/code`, search: search.toString() }}
           viewTransition
           preventScrollReset
           aria-current={current === "code" ? "page" : undefined}

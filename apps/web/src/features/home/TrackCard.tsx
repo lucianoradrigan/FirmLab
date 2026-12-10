@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { GUIDED_IDS } from "@/content/guided";
+import { moduleFor, STUDY_PATH } from "@/content/study";
 import { lessonPart, TRACK_PART } from "@/content/icons";
 import type { LessonEntry } from "@/domain/lesson";
 import { lessonState, tallyStates, type Ticks } from "@/domain/progress";
@@ -23,9 +25,10 @@ export function TrackCard({
   const style = { "--track": `var(${track.color})` } as CSSProperties;
   const open = lessons?.filter((l) => l.kind === "lesson") ?? [];
   const tally = tallyStates(open, ticks);
-  const working = tally.done + tally.works;
+  const working = tally.done;
   const share = open.length ? working / open.length : 0;
-  const { t } = useTranslation("home");
+  const { t } = useTranslation(["home", "common"]);
+  const module = open[0] ? moduleFor(open[0].id) : undefined;
   const { title, blurb } = useTrackText()(track);
 
   return (
@@ -52,7 +55,7 @@ export function TrackCard({
         </span>
         <div className={styles.titles}>
           <h3 id={`track-${track.id}`}>
-            {track.planned ? title : <Link to={`/tracks/${track.id}`}>{title}</Link>}
+            {track.planned ? title : <Link to={module ? `${STUDY_PATH}?module=${module.id}` : `/tracks/${track.id}`}>{title}</Link>}
           </h3>
           <p>{blurb}</p>
         </div>
@@ -60,12 +63,7 @@ export function TrackCard({
           {track.planned ? (
             t("track.planned")
           ) : (
-            <Trans
-              t={t}
-              i18nKey="track.working"
-              values={{ working, total: open.length }}
-              components={{ b: <b />, span: <span /> }}
-            />
+            t("common:study.completed", { done: working, total: open.length })
           )}
         </p>
       </header>
@@ -83,6 +81,7 @@ export function TrackCard({
                 </span>
                 <span className={styles.id}>{l.id}</span>
                 <span className={styles.name}>{l.title}</span>
+                {GUIDED_IDS.has(l.id) ? <small>{t("common:study.guided")}</small> : null}
                 <span className="visually-hidden">
                   {t("track.state", { state: t(`states.${state}.label`, { ns: "common" }) })}
                 </span>

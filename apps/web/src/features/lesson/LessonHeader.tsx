@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { lessonPart } from "@/content/icons";
 import type { ResolvedLesson } from "@/domain/lesson";
@@ -25,6 +26,7 @@ export function LessonHeader({
   position,
   steps,
   active,
+  preparation,
 }: {
   lesson: ResolvedLesson;
   onVariant: (key: string) => void;
@@ -34,6 +36,7 @@ export function LessonHeader({
   position: { index: number; total: number };
   steps: { ticked: number; total: number };
   active: boolean;
+  preparation: ReactNode;
 }) {
   const { t } = useTranslation("lesson");
   const share = steps.total ? steps.ticked / steps.total : 0;
@@ -96,6 +99,8 @@ export function LessonHeader({
       <p className={styles.goal}>
         <RichText text={lesson.goal} />
       </p>
+
+      {preparation}
 
       <div className={styles.facts}>
         {lesson.goalCheck ? (

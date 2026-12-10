@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { GUIDED_IDS } from "@/content/guided";
-import { DEFAULT_LESSON_ID, TRACKS } from "@/content/tracks";
+import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
+import { TRACKS } from "@/content/tracks";
 import { boardLabs, sensorsIn } from "@/domain/labs-overview";
 import { continueLesson, lessonState, tallyStates } from "@/domain/progress";
 import { ContinueCard } from "@/features/home/ContinueCard";
@@ -36,7 +37,7 @@ function countLabs(labs: ReturnType<typeof boardLabs>): number {
  * where the student left off, and the two ways in.
  */
 export function LabsEntry() {
-  const { t, i18n } = useTranslation("home");
+  const { t, i18n } = useTranslation(["home", "common"]);
   const lang = pickLang(i18n.language);
   const protocols = protocolList();
   const moduleText = useModuleText();
@@ -52,7 +53,7 @@ export function LabsEntry() {
   const all = tracks.flatMap((tr) => tr.lessons ?? []);
   const open = all.filter((l) => l.kind === "lesson");
   const tally = tallyStates(open, ticks);
-  const next = continueLesson(all, lastId ?? DEFAULT_LESSON_ID, ticks);
+  const next = continueLesson(all, lastId, ticks);
   const nextTrack = tracks.find((tr) => tr.track.id === next?.track)?.track;
 
   return (
@@ -61,6 +62,7 @@ export function LabsEntry() {
         <p className={styles.kicker}>{t("labsEntry.kicker")}</p>
         <h2 className={styles.title}>{t("labsEntry.title")}</h2>
         <p className={styles.lead}>{t("labsEntry.lead")}</p>
+        <p><Link to={STUDY_PATH}>{t("common:study.title")}</Link> · <Link to={RESOURCES_PATH}>{t("common:study.resources")}</Link></p>
       </header>
 
       <div className={styles.ways}>
@@ -96,7 +98,7 @@ export function LabsEntry() {
       {next && next.kind === "lesson" && nextTrack ? (
         <section aria-label={t("labsEntry.continue.title")} className={styles.section}>
           <p className={styles.muted}>
-            {t("labsEntry.continue.progress", { works: tally.works + tally.done, total: open.length, board: board.display.short })}
+            {t("common:study.progressOnBoard", { done: tally.done, total: open.length, board: board.display.short })}
           </p>
           <ContinueCard lesson={next} track={nextTrack} state={lessonState(next, ticks)} resumed={next.id === lastId} />
         </section>
@@ -122,6 +124,7 @@ export function LabsEntry() {
                     {t("labsEntry.available.labsCount", { count: l.labs })}
                     <br />
                     <span className={styles.muted}>{t("labsEntry.available.guidedCount", { count: l.guided })}</span>
+                    {l.planned ? <span className={styles.muted}> · {t("common:study.plannedCount", { count: l.planned })}</span> : null}
                   </td>
                   <td>
                     {l.sim.engine && l.sim.runs ? (

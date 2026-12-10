@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { findTrack } from "@/content/tracks";
 import { CodeReader, ReaderSkeleton } from "@/features/code/reader/CodeReader";
@@ -25,7 +26,10 @@ export function Component() {
   const { lesson, lessons, trackId, chooseVariant } = useRouteLesson();
   const env = codeEnvOf(lesson);
   const { t } = useTranslation();
-  const lessonHref = `/lessons/${lesson.id}${lesson.variantKey ? `?variant=${encodeURIComponent(lesson.variantKey)}` : ""}`;
+  const [params] = useSearchParams();
+  const search = new URLSearchParams(params);
+  if (lesson.variantKey) search.set("variant", lesson.variantKey);
+  const lessonHref = `/lessons/${lesson.id}${search.size ? `?${search.toString()}` : ""}`;
   return (
     <TrackBoard track={trackId} lessonId={lesson.id}>
       <title>{t("titles.code", { id: lesson.id, title: lesson.title })}</title>

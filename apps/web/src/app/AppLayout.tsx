@@ -103,7 +103,7 @@ export function AppLayout() {
           {runsEspLabsKit(board)
             ? t("layout.footnote")
             : t("layout.footnoteBoard", { board: board.display.short })}{" "}
-          <Link to="/parts">{t("layout.partsLink")}</Link> · <Link to="/help">{t("layout.helpLink")}</Link>
+          <Link to="/resources">{t("study.resources")}</Link> · <Link to="/parts">{t("layout.partsLink")}</Link> · <Link to="/help">{t("layout.helpLink")}</Link>
         </p>
         <p className={styles.credit}>
           <Trans

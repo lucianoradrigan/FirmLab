@@ -17,20 +17,20 @@ const WORKING_STATUS = /works|runs|on board/;
 /** Written (from the handbook, or simulated) but never built and flashed by the course yet. */
 const UNTESTED_STATUS = /not yet (built|run)/;
 
-/** Working = done by you, or already confirmed on the real board. */
+/** Whether this lesson is complete or documented as working on a board. */
 export function isLessonWorking(lesson: LessonEntry, ticks: Ticks): boolean {
   return (
-    lesson.kind === "lesson" && (isLessonDone(lesson, ticks) || WORKING_STATUS.test(lesson.status))
+    lesson.kind === "lesson" && (isLessonDone(lesson, ticks) || lessonState(lesson, {}) === "works")
   );
 }
 
-/** Where a track button takes you: the first lesson that isn't working yet, else the first. */
+/** Where a track button takes you: the first lesson the student has not completed, else the first. */
 export function entryLesson(
   lessons: readonly LessonEntry[],
   ticks: Ticks,
 ): LessonEntry | undefined {
   const open = lessons.filter((l) => l.kind === "lesson");
-  return open.find((l) => !isLessonWorking(l, ticks)) ?? open[0];
+  return open.find((l) => !isLessonDone(l, ticks)) ?? open[0];
 }
 
 /**
@@ -42,8 +42,8 @@ export type LessonState = "done" | "works" | "built" | "untested" | "planned";
 export function lessonState(lesson: LessonEntry, ticks: Ticks): LessonState {
   if (lesson.kind === "planned") return "planned";
   if (isLessonDone(lesson, ticks)) return "done";
-  if (WORKING_STATUS.test(lesson.status)) return "works";
   if (UNTESTED_STATUS.test(lesson.status)) return "untested";
+  if (WORKING_STATUS.test(lesson.status)) return "works";
   return "built";
 }
 
@@ -73,12 +73,12 @@ export function neighbours(
   return { prev: open[i - 1], next: open[i + 1] };
 }
 
-/** Where "Continue" takes you: the lesson you last opened, else the first one not working yet. */
+/** Where "Continue" takes you: the lesson you last opened, else the first incomplete lesson. */
 export function continueLesson(
   lessons: readonly LessonEntry[],
   lastId: string | null,
   ticks: Ticks,
 ): LessonEntry | undefined {
   const last = lessons.find((l) => l.id === lastId && l.kind === "lesson");
-  return last ?? entryLesson(lessons, ticks);
+  return last && !isLessonDone(last, ticks) ? last : entryLesson(lessons, ticks);
 }

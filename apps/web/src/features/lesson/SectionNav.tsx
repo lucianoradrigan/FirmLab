@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { LessonSection } from "@/domain/lesson-sections";
 import { goToSection } from "@/lib/active-section";
@@ -18,7 +18,7 @@ export function SectionNav({
   /** Ticked and total steps, shown on the Steps chip. */
   steps: { ticked: number; total: number };
 }) {
-  const { t } = useTranslation("lesson");
+  const { t } = useTranslation(["lesson", "common"]);
   const navRef = useRef<HTMLElement>(null);
 
   // On a phone the chips scroll sideways: keep the lit one in view as you read down the page.
@@ -38,26 +38,40 @@ export function SectionNav({
     <nav ref={navRef} className={styles.nav} aria-label={t("nav.label")}>
       <ul>
         {sections.map((s) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              className={styles.chip}
-              aria-current={s.id === active ? "location" : undefined}
-              data-kind={s.kind}
-              onClick={() => goToSection(s.id)}
-            >
-              <Icon name={SECTION_ICON[s.kind]} size={15} />
-              {sectionShort(t, s)}
-              {s.kind === "steps" && steps.total ? (
-                <span
-                  className={styles.count}
-                  data-complete={steps.ticked === steps.total || undefined}
+          <Fragment key={s.id}>
+            <li>
+              <button
+                type="button"
+                className={styles.chip}
+                aria-current={s.id === active ? "location" : undefined}
+                data-kind={s.kind}
+                onClick={() => goToSection(s.id)}
+              >
+                <Icon name={SECTION_ICON[s.kind]} size={15} />
+                {sectionShort(t, s)}
+                {s.kind === "steps" && steps.total ? (
+                  <span
+                    className={styles.count}
+                    data-complete={steps.ticked === steps.total || undefined}
+                  >
+                    {steps.ticked}/{steps.total}
+                  </span>
+                ) : null}
+              </button>
+            </li>
+            {s.kind === "goal" ? (
+              <li>
+                <button
+                  type="button"
+                  className={styles.chip}
+                  aria-current={active === "sec-preparation" ? "location" : undefined}
+                  onClick={() => goToSection("sec-preparation")}
                 >
-                  {steps.ticked}/{steps.total}
-                </span>
-              ) : null}
-            </button>
-          </li>
+                  {t("common:study.preparationNav")}
+                </button>
+              </li>
+            ) : null}
+          </Fragment>
         ))}
         <li className={styles.phoneOnly}>
           <button

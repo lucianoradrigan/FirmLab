@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { lessonPart, TRACK_PART } from "@/content/icons";
+import { STUDY_PATH, moduleFor } from "@/content/study";
 import { tracksFor } from "@/content/tracks";
 import { useBoard } from "@/platform/use-board";
 import type { LessonEntry, TrackId } from "@/domain/lesson";
@@ -21,8 +22,21 @@ export function NextUp({
   currentId: string;
   trackId: TrackId;
 }) {
-  const { t } = useTranslation("lesson");
+  const { t } = useTranslation(["lesson", "common"]);
+  const [params] = useSearchParams();
+  const module = moduleFor(currentId);
+  const routeModule = module?.id === params.get("study") ? module : undefined;
   const { prev, next } = neighbours(lessons, currentId);
+  const context = new URLSearchParams();
+  const filter = params.get("for");
+  if (filter) context.set("for", filter);
+  const temario = new URLSearchParams(context);
+  if (routeModule) {
+    context.set("study", routeModule.id);
+    temario.set("module", routeModule.id);
+  }
+  const lessonLink = (id: string) => ({ pathname: `/lessons/${id}`, search: context.toString() });
+  const studyLink = { pathname: STUDY_PATH, search: temario.toString() };
   const tracks = tracksFor(useBoard());
   const at = tracks.findIndex((t) => t.id === trackId);
   const nextTrack = at < 0 ? undefined : tracks.slice(at + 1).find((t) => !t.planned);
@@ -30,7 +44,7 @@ export function NextUp({
   return (
     <nav className={styles.next} aria-label={t("next.label")}>
       {next ? (
-        <Link to={`/lessons/${next.id}`} className={styles.primary}>
+        <Link to={lessonLink(next.id)} className={styles.primary}>
           <PartIcon name={lessonPart(next.id, next.track)} size={64} className={styles.part} />
           <span className={styles.kicker}>{t("next.lesson")}</span>
           <span className={styles.title}>
@@ -38,7 +52,7 @@ export function NextUp({
           </span>
           <Icon name="arrow" size={22} />
         </Link>
-      ) : nextTrack ? (
+      ) : nextTrack && !routeModule ? (
         <Link
           to={`/tracks/${nextTrack.id}`}
           className={styles.primary}
@@ -50,22 +64,21 @@ export function NextUp({
           <Icon name="arrow" size={22} />
         </Link>
       ) : (
-        <Link to="/" className={styles.primary}>
+        <Link to={studyLink} className={styles.primary}>
           <span className={styles.kicker}>{t("next.last")}</span>
-          <span className={styles.title}>{t("next.map")}</span>
+          <span className={styles.title}>{t("common:study.backToStudy")}</span>
           <Icon name="grid" size={22} />
         </Link>
       )}
       <div className={styles.minor}>
         {prev ? (
-          <Link to={`/lessons/${prev.id}`}>
+          <Link to={lessonLink(prev.id)}>
             <Icon name="back" size={15} /> {prev.id} {prev.title}
           </Link>
-        ) : (
-          <Link to="/">
-            <Icon name="grid" size={15} /> {t("next.allLabs")}
-          </Link>
-        )}
+        ) : null}
+        <Link to={studyLink}>
+          <Icon name="grid" size={15} /> {t("common:study.backToStudy")}
+        </Link>
         <button type="button" onClick={() => goToSection("sec-goal")}>
           <Icon name="up" size={15} /> {t("next.top")}
         </button>

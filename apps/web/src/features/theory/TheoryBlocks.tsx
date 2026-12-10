@@ -149,19 +149,24 @@ function TableCell({ cell, head = false }: { cell: Cell; head?: boolean }) {
 
 function Figure({ block }: { block: Extract<Block, { t: "fig" }> }) {
   const course = useCourse();
-  const { t } = useTranslation("theory");
+  const { t } = useTranslation(["theory", "common"]);
   // Drawings (TikZ) and the handbook's figures were made for a white page: they sit on paper.
   return (
     <figure id={block.id ? placeId(block.id) : undefined} className={styles.figure}>
       {block.src ? (
-        <img
-          src={mediaUrl(course, block.src)}
-          alt={block.alt}
-          loading="lazy"
-          decoding="async"
-          className={styles.paper}
-          data-kind={block.src.startsWith("theory/figures/") ? "drawing" : "image"}
-        />
+        <>
+          <img
+            src={mediaUrl(course, block.src)}
+            alt={block.alt}
+            loading="lazy"
+            decoding="async"
+            className={styles.paper}
+            data-kind={block.src.startsWith("theory/figures/") ? "drawing" : "image"}
+          />
+          <a href={mediaUrl(course, block.src)} target="_blank" rel="noreferrer">
+            {t("common:study.openFigure")}
+          </a>
+        </>
       ) : (
         <div className={styles.missing} role="img" aria-label={block.alt}>
           {t(block.missing === "tikz" ? "figure.tikz" : "figure.excluded")}

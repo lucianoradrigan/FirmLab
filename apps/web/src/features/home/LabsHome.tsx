@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { STUDY_PATH, RESOURCES_PATH } from "@/content/study";
+import { Link } from "react-router";
 import { useTracks } from "@/features/navigation/use-tracks";
 import { BoardBar } from "@/features/board/BoardBar";
 import { MultiBoardGuides } from "@/features/integration/MultiBoardGuides";
@@ -19,7 +21,7 @@ import { TrackCard } from "./TrackCard";
  */
 export function LabsHome() {
   const ticks = useTicks();
-  const { t } = useTranslation("home");
+  const { t } = useTranslation(["home", "common"]);
   const tracks = useTracks();
   const board = useBoard();
   const all = tracks.flatMap((t) => t.lessons ?? []);
@@ -33,6 +35,7 @@ export function LabsHome() {
         <h2 id="home-title" className={styles.title}>
           {t("guidedPage.title")}
         </h2>
+        <p><Link to={STUDY_PATH}>{t("common:study.title")}</Link> · <Link to={RESOURCES_PATH}>{t("common:study.resources")}</Link></p>
         <p className={styles.guidedLead}>{t("guidedPage.lead", { board: board.display.short })}</p>
       </header>
 

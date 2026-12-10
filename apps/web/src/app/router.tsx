@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { createHashRouter, data, redirect } from "react-router";
+import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { PROJECTS_PATH, projectPath } from "@/features/integration/paths";
 import { syncBoardWithUrl } from "./board-url-sync";
 import { syncLocaleWithUrl } from "./locale-url";
@@ -34,6 +35,14 @@ export const router = createHashRouter([
           // over lessons/:lessonId.
           { path: "lessons", loader: homeLoader(queryClient), Component: LabsRoute },
           { path: "lessons/guided", loader: homeLoader(queryClient), Component: GuidedRoute },
+          {
+            path: STUDY_PATH,
+            lazy: async () => ({ Component: (await import("@/features/study/StudyPage")).StudyPage }),
+          },
+          {
+            path: RESOURCES_PATH,
+            lazy: async () => ({ Component: (await import("@/features/study/ResourcesPage")).ResourcesPage }),
+          },
           { path: "tracks/:trackId", loader: trackLoader(queryClient) },
           {
             // The protocols the blocks speak (packs/protocols): a static path, so it wins over :lessonId.

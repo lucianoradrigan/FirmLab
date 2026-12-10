@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { trackLessonsQuery } from "@/content/queries";
+import { DURATIONS, PCB_SEQUENCE, PRIOR_LABS, STUDY_MODULES } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
 import { HELP_IDS, helpPage } from "@/features/help/help-pages";
 import { linksOf } from "@/features/help/markdown";
@@ -49,6 +50,22 @@ describe("the route catalog", () => {
     expect(catalog.some((e) => e.route === "/lessons/ST-26" && e.boards?.includes("nucleo-g474re"))).toBe(true);
     expect(catalog.some((e) => e.kind === "calculator")).toBe(true);
     expect(catalog.some((e) => e.kind === "help")).toBe(true);
+  });
+
+  it("covers all existing labs and keeps curricular references valid", () => {
+    const indexed = STUDY_MODULES.flatMap((module) => module.lessons);
+    const existing = TRACKS.flatMap((track) => track.lessonIds);
+    expect(new Set(indexed).size).toBe(indexed.length);
+    expect([...indexed].sort()).toEqual([...existing].sort());
+    const open = new Set(catalog.filter((entry) => entry.kind === "lesson").map((entry) => entry.route));
+    const planned = existing.filter((id) => !open.has(`/lessons/${id}`));
+    expect(planned.sort()).toEqual(TRACKS.flatMap((track) => track.plannedLessonIds ?? []).sort());
+    for (const id of [...Object.keys(DURATIONS), ...Object.keys(PRIOR_LABS), ...Object.values(PRIOR_LABS).flat()]) {
+      expect(open.has(`/lessons/${id}`), id).toBe(true);
+    }
+    for (const { unit } of PCB_SEQUENCE) {
+      expect(catalog.some((entry) => entry.kind === "tutorial" && entry.route === `/pcb/tutorials/${unit}`), unit).toBe(true);
+    }
   });
 
   it("is what the help pages link to", () => {

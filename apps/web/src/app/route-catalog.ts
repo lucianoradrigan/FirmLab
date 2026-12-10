@@ -1,4 +1,5 @@
 import type { CourseIndex } from "@firmlab/pack-schema/theory";
+import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
 import type { Board } from "@/domain/board";
 import type { ActiveLesson, LessonEntry } from "@/domain/lesson";
@@ -36,6 +37,8 @@ export interface CatalogInput {
 
 const PAGES = [
   { route: "/", key: "home" },
+  { route: STUDY_PATH, key: "study" },
+  { route: RESOURCES_PATH, key: "resources" },
   { route: "/lessons", key: "labs" },
   { route: "/lessons/guided", key: "guided" },
   { route: "/lessons/projects", key: "integration" },

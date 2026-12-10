@@ -25,6 +25,7 @@ export const TRACKS: readonly Track[] = [
     blurb: "Scan, join, serve pages, update over the air",
     color: "--w-sda",
     lessonIds: ["W1", "W2", "W3", "W4", "W5"],
+    plannedLessonIds: ["W4", "W5"],
   },
   {
     id: "rfid",

@@ -12,6 +12,7 @@ import { CommandsPanel } from "./CommandsPanel";
 import { LessonHeader } from "./LessonHeader";
 import styles from "./LessonPage.module.css";
 import { LessonSection } from "./LessonSection";
+import { LessonPreparation } from "@/features/study/LessonPreparation";
 import { LessonTheory } from "@/features/theory/LessonTheory";
 import { NextUp } from "./NextUp";
 import { sectionTitle } from "./section-labels";
@@ -95,6 +96,12 @@ export function LessonPage({
             position={{ index: open.findIndex((l) => l.id === lesson.id) + 1, total: open.length }}
             steps={steps}
             active={active === "sec-goal"}
+            preparation={
+              <>
+                <LessonPreparation lesson={lesson} />
+                <LessonTheory lessonId={lesson.id} />
+              </>
+            }
           />
           {sections
             .filter((s) => s.kind !== "goal")
@@ -118,7 +125,6 @@ export function LessonPage({
               </LessonSection>
             ))}
         </article>
-        <LessonTheory lessonId={lesson.id} />
         <NextUp lessons={lessons} currentId={lesson.id} trackId={lesson.track} />
       </div>
     </div>

@@ -94,7 +94,6 @@ a.track:hover {
   border-radius: 1px;
   background: var(--line);
 }
-.meter i[data-state="works"],
 .meter i[data-state="done"] {
   background: var(--track);
 }

@@ -8,5 +8,6 @@ export interface Track {
   /** CSS custom property holding the track's colour, e.g. "--rfid". */
   readonly color: `--${string}`;
   readonly lessonIds: readonly string[];
+  readonly plannedLessonIds?: readonly string[];
   readonly planned?: boolean;
 }

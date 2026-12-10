@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { lessonPart } from "@/content/icons";
 import type { LessonEntry } from "@/domain/lesson";
 import { lessonState } from "@/domain/progress";
@@ -27,6 +27,12 @@ export function LessonStepper({
   view?: "lab" | "code";
 }) {
   const ticks = useTicks();
+  const [params] = useSearchParams();
+  const context = new URLSearchParams();
+  for (const key of ["study", "for"]) {
+    const value = params.get(key);
+    if (value) context.set(key, value);
+  }
   const { t } = useTranslation();
   const currentRef = useRef<HTMLAnchorElement>(null);
   const at = lessons.findIndex((l) => l.id === currentId);
@@ -66,7 +72,10 @@ export function LessonStepper({
               ) : (
                 <Link
                   ref={l.id === currentId ? currentRef : undefined}
-                  to={`/lessons/${l.id}${view === "code" ? "/code" : ""}`}
+                  to={{
+                    pathname: `/lessons/${l.id}${view === "code" ? "/code" : ""}`,
+                    search: context.toString(),
+                  }}
                   preventScrollReset
                   className={styles.step}
                   aria-current={l.id === currentId ? "page" : undefined}

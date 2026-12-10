@@ -1,0 +1,96 @@
+.page {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+.page header {
+  margin-block-end: 1.5rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+.filters label {
+  display: grid;
+  gap: 0.3rem;
+  max-inline-size: 100%;
+}
+.filters input,
+.filters select {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+}
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.card,
+.prep {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.card h2,
+.prep h3 {
+  margin-block: 0 0.45rem;
+}
+.groups .card h2 {
+  font-size: 1.125rem;
+}
+.card li + li {
+  margin-block-start: 0.6rem;
+}
+.details {
+  display: block;
+  font-size: 0.875rem;
+}
+.results {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.results h2 {
+  font-size: 1.05rem;
+}
+.results p {
+  margin-block: 0.3rem;
+}
+.prep {
+  margin-block: 1rem;
+  scroll-margin-block-start: var(--dock-clearance, 132px);
+}
+.prep dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+.prep dt {
+  font-weight: 700;
+}
+.prep dd {
+  margin-inline-start: 0;
+}
