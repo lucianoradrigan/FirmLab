@@ -10,7 +10,7 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-**Estado:** etapas 0 a 16 terminadas, más las fichas de protocolos. Resumen de todo lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Detalle por etapa: [`PLAN.md`](PLAN.md).
+**Estado:** etapas 0 a 16 terminadas, más las fichas de protocolos; la Etapa 17 (modelos de sensor y drivers de la ESP32 en WebAssembly) está completa en local, en la rama `etapa-17`. Resumen de todo lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Detalle por etapa: [`PLAN.md`](PLAN.md).
 
 ## Funcionalidades
 
@@ -29,9 +29,14 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 
 ### Simulación y emulación
 
-- **En el navegador:** Arduino Uno con avr8js (GPIO, UART, timers y PWM, ADC, I²C); Raspberry Pi con Python real en Pyodide (gpiozero simulado, `smbus2`, `spidev` y `paho.mqtt`); simuladores visuales de los labs de la ESP32.
+- **En el navegador:**
+  - Arduino Uno con avr8js (GPIO, UART, timers y PWM, ADC, I²C).
+  - Raspberry Pi con Python real en Pyodide (gpiozero simulado, `smbus2`, `spidev` y `paho.mqtt`).
+  - Los drivers de sensores de la ESP32‑S3 compilados a **WebAssembly**, contra los modelos de los sensores (labs SEN‑01…05).
+  - Simuladores visuales de los labs de la ESP32.
 - **Emulación real** en el runner: el código del alumno se compila y corre en QEMU (ESP32‑S3, con GPIO, LEDC y RMT) o en Renode (STM32G474), cada trabajo en un contenedor desechable.
 - **Sensores simulados** (BME280, BME688, BMI270, BMM350, MPU‑6050, FXL6408…) con deslizadores para cambiar su valor. La matriz por placa y pieza está en [docs/emulacion.md](docs/emulacion.md).
+- **Modelos de sensor:** en vez del deslizador, los datos pueden salir de un modelo: una captura repetida, ruido y deriva medidos, la respuesta a un evento o una tabla. Cada modelo trae una ficha con su origen y su veredicto. En `#/sensors/<sensor>` hay un asistente que arma un modelo propio desde un CSV, lo valida con una parte de la captura y lo exporta en el formato del banco de pruebas ([docs/modelos-de-sensor.md](docs/modelos-de-sensor.md)).
 
 ### Proyectos
 
@@ -130,6 +135,7 @@ Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versió
 | `make blocks-build` / `make blocks-test` | compila los bloques en C para la ESP32‑S3 / corre sus pruebas (C en el computador y pytest) |
 | `make uno-gold` | prueba de oro: los drivers de los bloques en el emulador del Uno contra los modelos de los sensores |
 | `make mqtt-up` / `make mqtt-check` / `make mqtt-down` | un Mosquitto local para las placas reales ([guía](docs/iot.md)) |
+| `make wasm-drivers` | recompila a WebAssembly los drivers de la ESP32 que corren en el navegador, con su manifiesto ([guía](docs/emulacion.md#los-drivers-de-la-esp32-en-el-navegador-etapa-175)) |
 
 ## Estructura
 
@@ -151,7 +157,7 @@ Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versió
 | `packs/firmware/` | Proyectos de firmware propios: el proyecto tipo CubeMX de la NUCLEO‑G474RE donde entran los labs ST‑2x |
 | `infra/` | `compose.yaml` e imágenes Docker fijadas |
 | `tools/` | El lanzador `firmlab` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
-| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md), [protocolos](docs/protocolos.md), [avance del proyecto](docs/avance.md)) |
+| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md), [protocolos](docs/protocolos.md), [modelos de sensor](docs/modelos-de-sensor.md), [auditoría de los modelos 3D](docs/3d-board-audit.md), [avance del proyecto](docs/avance.md)) |
 | `source/` | Insumos originales; no se versiona |
 
 Más contexto: [`PLAN.md`](PLAN.md) (arquitectura y etapas), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).

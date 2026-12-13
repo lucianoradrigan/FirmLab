@@ -60,11 +60,17 @@ make blocks-build BLOCKS="bme688 firmlab-mqtt"
 
 `make blocks-build` usa la toolchain que ya tiene FirmLab (pioarduino 55.03.312‑1: Arduino‑ESP32 3.3.12 sobre ESP‑IDF 5.5.5, en `.cache/platformio`), sin red, en la imagen `firmlab/build-worker`. `tools/blocks/esp32_project.py` arma en `.cache/blocks-build/<id>/` un proyecto con el bloque, sus dependencias y su ejemplo, y compila con `-Wall -Wextra`. Cada bloque trae además su `CMakeLists.txt` de componente ESP‑IDF para usarlo con `idf.py`; esa vía no se verificó (no hay ESP‑IDF suelto en las imágenes).
 
+Los cuatro drivers de sensores se comprueban además **contra los modelos de sim-core**, sin placa:
+
+- en el Uno, con la prueba de oro (`make uno-gold`);
+- desde la Etapa 17.5, compilados a WebAssembly: `make wasm-drivers` regenera `packages/sim-core/fixtures/wasm/` y su `manifest.json`, y `drivers.test.ts` los corre (ver [emulacion.md](emulacion.md#los-drivers-de-la-esp32-en-el-navegador-etapa-175)). Si cambias un driver, corre `make wasm-drivers`: una prueba compara el SHA‑256 de las fuentes con el del manifiesto.
+
 `packages/pack-schema` (en `make check`) valida cada `block.json`: que el id sea la carpeta, que existan los archivos, el ejemplo, la prueba, las placas, los sensores del catálogo y los bloques que nombra; que el `CMakeLists.txt` pida esos bloques; que no haya ciclos; y que ningún nombre visible diga el nombre del proyecto de origen.
 
 ## Dónde se usan
 
 - **Labs guiados** (Etapa 16.4–16.5): un lab por bloque en los temas «Sensores» e «IoT», más RPI‑BME en la Pi ([iot.md](iot.md#los-labs)). La pestaña de código muestra el bloque tal cual: `collectBlocks()` (`apps/web/tools/firmware/handbook.ts`) arma un entorno `BLK-<id>` por bloque; el ejemplo de un bloque Python queda como `main.py`, que es lo que la Pi del navegador ejecuta.
+- **ESP32 en el navegador** (Etapa 17.5): SEN‑01…05 corren el driver del bloque y el `main.c` del lab en WebAssembly, contra los sensores del bus. El alumno puede editar el `main.c` (lo compila el runner) y comprobarlo con el patrón del lab. Los datos del sensor pueden venir del deslizador o de un modelo de sensor ([modelos-de-sensor.md](modelos-de-sensor.md)).
 - **Proyectos IoT** (Etapa 16.6): cada nodo de la red de un proyecto lista los bloques que corre; «Agregar un bloque» ofrece los escritos para su placa (`platform/block-registry.ts`).
 - **Mosquitto**: `make mqtt-up`, `make mqtt-check`, `make mqtt-down`.
 - **Protocolos** ([protocolos.md](protocolos.md)): cada ficha de `packs/protocols` nombra los bloques que hablan ese protocolo; una prueba exige que todo bloque de red o de bus aparezca en alguna.

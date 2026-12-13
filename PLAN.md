@@ -845,3 +845,19 @@ Bloques de sensores e IoT a partir del repositorio Nebula Edge (solo leído), si
 #### Pendientes del dueño
 
 Resuelto el 2026-12-09: el autor autorizó publicar el código adaptado de Nebula Edge y las cifras de `mediciones`; correo noreply en los commits; push a `main`. Siguen pendientes: si la IM‑V2 pasa a ser placa de FirmLab; QEMU I²C como etapa propia; licencia del avatar; nivel 2 de la Pi.
+
+### Etapa 17 — Parte A completada en local (2026-12-13, rama `etapa-17`, sin push ni merge)
+
+Modelos de sensor con el formato del contrato con el banco de pruebas, y drivers de la ESP32 en WebAssembly. Una tarea, un commit (`17.x: …`), cada uno con `make check` verde.
+
+- **17.1** (`b2b1ee4`) LICENSE de FirmLab, avatar MIT y la causa de las pruebas lentas (el volcado del DOM de testing-library).
+- **17.2** (`4d83486`) Formato de modelo de sensor: esquemas (`model.json`, `meta.json`, `metricas.json`, calibración), validador con códigos en/es y 12 modelos sintéticos ([docs/modelos-de-sensor.md](docs/modelos-de-sensor.md)).
+- **17.3** (`49f0615`) Motor de los cuatro tipos en sim-core, con semilla, conectado a los modelos de registros y a la calibración del chip.
+- **17.4** (`e32de67`) Interfaz: Manual / Modelo, ficha, gráfico en vivo, nodos IoT y pasos guiados con modelo fijo.
+- **17.5** (`bc121e8`) Drivers de la ESP32 en el navegador (wasi-sdk 34.0, JSPI), labs SEN‑01…05, compilación del alumno en el runner ([docs/emulacion.md](docs/emulacion.md)).
+- **17.6** (`377825e`) Asistente para agregar un modelo desde un CSV, con validación sobre una parte separada y exportación en el formato de entrega.
+- **17.7** (`9536920`) Zip v3 de modelos 3D revisado (mismos originales; Innerscene es CC0, no se usa) e imágenes regeneradas.
+- **17.8** Documentación.
+
+Pendientes del dueño: el formato de calibración y el criterio de veredicto (proponerlos en el contrato), el push de `etapa-17`, el nivel 2 de la Pi, el I²C en QEMU, y la carpeta `upstream/esp-labs/.pio/build-cache` creada como root (rompe `test_02_led…`).
+

@@ -3,6 +3,22 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.17.0 — sin publicar
+
+Modelos de sensor y los drivers de la ESP32 en tu navegador.
+
+- **Modelos de sensor:** el sensor de un lab puede alimentarse con un modelo en vez del
+  deslizador: una captura repetida, el ruido y la deriva medidos, la respuesta medida a un evento o
+  una tabla medida. Cada modelo muestra de dónde sale y su veredicto; también los usan los nodos
+  IoT y los pasos guiados.
+- **Tu propio modelo:** `#/sensors/<sensor>` ajusta un modelo desde un CSV en el navegador, lo
+  comprueba con una parte separada de la captura, lo guarda en tu archivo de avance y lo exporta en
+  el formato de entrega del banco. Rechaza lo que parezca una dirección MAC o IP o un correo.
+- **ESP32 en el navegador:** SEN‑01…05 corren los drivers de los bloques y tu `main.c`
+  compilados a WebAssembly contra los modelos de los sensores; el código editado lo compila el
+  runner.
+- **Placas en 3D:** imágenes de la portada regeneradas; la auditoría de modelos está al día.
+
 ## 0.16.0 — sin publicar
 
 Sensores e IoT: una biblioteca de bloques reutilizables, dos temas nuevos de labs guiados y
