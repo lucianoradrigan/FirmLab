@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmi270-ruido-deriva-sintetico",
+  "sensor": "bmi270",
+  "tipo": "ruido-deriva",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMI270 quieto (sintético)",
+    "en": "BMI270 at rest (synthetic)"
+  },
+  "descripcion": {
+    "es": "El valor que fijas, más un ruido y una deriva del orden de los de la hoja de datos. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "The value you set, plus noise and drift of the order of the datasheet's. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "quieto"
+  },
+  "magnitudes": [
+    {
+      "nombre": "acc_x",
+      "unidad": "g",
+      "registro": "acc_x_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_y",
+      "unidad": "g",
+      "registro": "acc_y_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_z",
+      "unidad": "g",
+      "registro": "acc_z_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "gyr_x",
+      "unidad": "dps",
+      "registro": "gyr_x_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_y",
+      "unidad": "dps",
+      "registro": "gyr_y_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_z",
+      "unidad": "dps",
+      "registro": "gyr_z_raw",
+      "escala_lsb_por_unidad": 65.536
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "frecuencia_hz": 100,
+    "magnitudes": {
+      "acc_x": {
+        "sesgo": 0.004,
+        "ruido_blanco_sd": 0.0016,
+        "ar1_phi": 0.1,
+        "paseo_aleatorio_sd": 0.00002
+      },
+      "acc_y": {
+        "sesgo": -0.006,
+        "ruido_blanco_sd": 0.0016,
+        "ar1_phi": 0.1,
+        "paseo_aleatorio_sd": 0.00002
+      },
+      "acc_z": {
+        "sesgo": 0.012,
+        "ruido_blanco_sd": 0.0018,
+        "ar1_phi": 0.1,
+        "paseo_aleatorio_sd": 0.00002,
+        "coef_temperatura": 0.0002,
+        "temp_ref_c": 25
+      },
+      "gyr_x": {
+        "sesgo": 0.3,
+        "ruido_blanco_sd": 0.07,
+        "ar1_phi": 0.2,
+        "paseo_aleatorio_sd": 0.002
+      },
+      "gyr_y": {
+        "sesgo": -0.2,
+        "ruido_blanco_sd": 0.07,
+        "ar1_phi": 0.2,
+        "paseo_aleatorio_sd": 0.002
+      },
+      "gyr_z": {
+        "sesgo": 0.1,
+        "ruido_blanco_sd": 0.07,
+        "ar1_phi": 0.2,
+        "paseo_aleatorio_sd": 0.002,
+        "coef_temperatura": 0.015,
+        "temp_ref_c": 25
+      }
+    }
+  }
+}

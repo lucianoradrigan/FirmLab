@@ -1,0 +1,964 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formato": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "sensor": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "nombre": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "descripcion": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "origen": {
+          "type": "object",
+          "properties": {
+            "placa": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "chip": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "escenario": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "capturas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "autores": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^@]+$"
+              }
+            },
+            "licencia": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "placa",
+            "chip",
+            "capturas",
+            "autores",
+            "licencia"
+          ],
+          "additionalProperties": false
+        },
+        "magnitudes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unidad": {
+                "type": "string",
+                "minLength": 1
+              },
+              "registro": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "escala_lsb_por_unidad": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "columna": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "required": [
+              "nombre",
+              "unidad"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "calibracion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sintetico": {
+          "type": "boolean"
+        },
+        "tipo": {
+          "type": "string",
+          "const": "reproduccion"
+        },
+        "parametros": {
+          "type": "object",
+          "properties": {
+            "archivo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "columnas": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "bucle": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "archivo",
+            "columnas"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "formato",
+        "id",
+        "sensor",
+        "nombre",
+        "descripcion",
+        "origen",
+        "magnitudes",
+        "calibracion",
+        "tipo",
+        "parametros"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formato": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "sensor": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "nombre": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "descripcion": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "origen": {
+          "type": "object",
+          "properties": {
+            "placa": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "chip": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "escenario": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "capturas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "autores": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^@]+$"
+              }
+            },
+            "licencia": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "placa",
+            "chip",
+            "capturas",
+            "autores",
+            "licencia"
+          ],
+          "additionalProperties": false
+        },
+        "magnitudes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unidad": {
+                "type": "string",
+                "minLength": 1
+              },
+              "registro": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "escala_lsb_por_unidad": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "columna": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "required": [
+              "nombre",
+              "unidad"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "calibracion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sintetico": {
+          "type": "boolean"
+        },
+        "tipo": {
+          "type": "string",
+          "const": "ruido-deriva"
+        },
+        "parametros": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "frecuencia_hz": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "magnitudes": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "sesgo": {
+                        "type": "number"
+                      },
+                      "ruido_blanco_sd": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "ar1_phi": {
+                        "type": "number",
+                        "exclusiveMinimum": -1,
+                        "exclusiveMaximum": 1
+                      },
+                      "paseo_aleatorio_sd": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "coef_temperatura": {
+                        "type": "number"
+                      },
+                      "temp_ref_c": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "sesgo",
+                      "ruido_blanco_sd",
+                      "ar1_phi",
+                      "paseo_aleatorio_sd"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "magnitudes"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sesgo": {
+                        "type": "number"
+                      },
+                      "ruido_blanco_sd": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "ar1_phi": {
+                        "type": "number",
+                        "exclusiveMinimum": -1,
+                        "exclusiveMaximum": 1
+                      },
+                      "paseo_aleatorio_sd": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "coef_temperatura": {
+                        "type": "number"
+                      },
+                      "temp_ref_c": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "sesgo",
+                      "ruido_blanco_sd",
+                      "ar1_phi",
+                      "paseo_aleatorio_sd"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "formato",
+        "id",
+        "sensor",
+        "nombre",
+        "descripcion",
+        "origen",
+        "magnitudes",
+        "calibracion",
+        "tipo",
+        "parametros"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formato": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "sensor": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "nombre": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "descripcion": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "origen": {
+          "type": "object",
+          "properties": {
+            "placa": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "chip": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "escenario": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "capturas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "autores": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^@]+$"
+              }
+            },
+            "licencia": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "placa",
+            "chip",
+            "capturas",
+            "autores",
+            "licencia"
+          ],
+          "additionalProperties": false
+        },
+        "magnitudes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unidad": {
+                "type": "string",
+                "minLength": 1
+              },
+              "registro": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "escala_lsb_por_unidad": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "columna": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "required": [
+              "nombre",
+              "unidad"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "calibracion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sintetico": {
+          "type": "boolean"
+        },
+        "tipo": {
+          "type": "string",
+          "const": "respuesta"
+        },
+        "parametros": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "evento": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                },
+                "magnitudes": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "forma": {
+                        "type": "string",
+                        "enum": [
+                          "primer-orden",
+                          "segundo-orden",
+                          "impulso"
+                        ]
+                      },
+                      "ganancia": {
+                        "type": "number"
+                      },
+                      "tau_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "zeta": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "retardo_s": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "duracion_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "forma",
+                      "ganancia",
+                      "tau_s"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "magnitudes"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "forma": {
+                        "type": "string",
+                        "enum": [
+                          "primer-orden",
+                          "segundo-orden",
+                          "impulso"
+                        ]
+                      },
+                      "ganancia": {
+                        "type": "number"
+                      },
+                      "tau_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "zeta": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "retardo_s": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "duracion_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "forma",
+                      "ganancia",
+                      "tau_s"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]*$"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "formato",
+        "id",
+        "sensor",
+        "nombre",
+        "descripcion",
+        "origen",
+        "magnitudes",
+        "calibracion",
+        "tipo",
+        "parametros"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "formato": {
+          "type": "number",
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "sensor": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "nombre": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "descripcion": {
+          "type": "object",
+          "properties": {
+            "es": {
+              "type": "string",
+              "minLength": 1
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "es",
+            "en"
+          ],
+          "additionalProperties": false
+        },
+        "origen": {
+          "type": "object",
+          "properties": {
+            "placa": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "chip": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "escenario": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "capturas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "autores": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[^@]+$"
+              }
+            },
+            "licencia": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "placa",
+            "chip",
+            "capturas",
+            "autores",
+            "licencia"
+          ],
+          "additionalProperties": false
+        },
+        "magnitudes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "unidad": {
+                "type": "string",
+                "minLength": 1
+              },
+              "registro": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "escala_lsb_por_unidad": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "columna": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              }
+            },
+            "required": [
+              "nombre",
+              "unidad"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "calibracion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sintetico": {
+          "type": "boolean"
+        },
+        "tipo": {
+          "type": "string",
+          "const": "tabla"
+        },
+        "parametros": {
+          "type": "object",
+          "properties": {
+            "entrada": {
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "unidad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "ciclica": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "nombre",
+                "unidad"
+              ],
+              "additionalProperties": false
+            },
+            "puntos": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "required": [
+            "entrada",
+            "puntos"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "formato",
+        "id",
+        "sensor",
+        "nombre",
+        "descripcion",
+        "origen",
+        "magnitudes",
+        "calibracion",
+        "tipo",
+        "parametros"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

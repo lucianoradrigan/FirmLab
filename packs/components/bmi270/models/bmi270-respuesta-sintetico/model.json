@@ -1,0 +1,106 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmi270-respuesta-sintetico",
+  "sensor": "bmi270",
+  "tipo": "respuesta",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMI270 con un golpecito (sintético)",
+    "en": "BMI270 tapped (synthetic)"
+  },
+  "descripcion": {
+    "es": "Un golpecito sobre la mesa: una oscilación amortiguada, sobre todo en Z. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "A tap on the table: a damped oscillation, mostly on Z. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "golpecito"
+  },
+  "magnitudes": [
+    {
+      "nombre": "acc_x",
+      "unidad": "g",
+      "registro": "acc_x_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_y",
+      "unidad": "g",
+      "registro": "acc_y_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_z",
+      "unidad": "g",
+      "registro": "acc_z_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "gyr_x",
+      "unidad": "dps",
+      "registro": "gyr_x_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_y",
+      "unidad": "dps",
+      "registro": "gyr_y_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_z",
+      "unidad": "dps",
+      "registro": "gyr_z_raw",
+      "escala_lsb_por_unidad": 65.536
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "evento": "golpe",
+    "magnitudes": {
+      "acc_x": {
+        "forma": "impulso",
+        "ganancia": 0.15,
+        "tau_s": 0.004,
+        "zeta": 0.08
+      },
+      "acc_y": {
+        "forma": "impulso",
+        "ganancia": 0.1,
+        "tau_s": 0.004,
+        "zeta": 0.08
+      },
+      "acc_z": {
+        "forma": "impulso",
+        "ganancia": 0.9,
+        "tau_s": 0.003,
+        "zeta": 0.06
+      },
+      "gyr_x": {
+        "forma": "impulso",
+        "ganancia": 6,
+        "tau_s": 0.005,
+        "zeta": 0.1
+      },
+      "gyr_y": {
+        "forma": "impulso",
+        "ganancia": 4,
+        "tau_s": 0.005,
+        "zeta": 0.1
+      },
+      "gyr_z": {
+        "forma": "impulso",
+        "ganancia": 1,
+        "tau_s": 0.005,
+        "zeta": 0.1
+      }
+    }
+  }
+}

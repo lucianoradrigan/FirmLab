@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-respuesta-sintetico",
+  "sensor": "bme688",
+  "tipo": "respuesta",
+  "sintetico": true,
+  "nombre": {
+    "es": "BME688 con un soplido (sintético)",
+    "en": "BME688 blown on (synthetic)"
+  },
+  "descripcion": {
+    "es": "Un soplido de 2 s: la humedad sube y baja, la temperatura apenas, el gas cae. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "A 2 s blow: humidity rises and falls, temperature barely, gas drops. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "soplido"
+  },
+  "magnitudes": [
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "adc_temp"
+    },
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press"
+    },
+    {
+      "nombre": "hum",
+      "unidad": "%RH",
+      "registro": "adc_hum"
+    },
+    {
+      "nombre": "gas",
+      "unidad": "ohm",
+      "registro": "adc_gas"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "evento": "soplar",
+    "magnitudes": {
+      "temp": {
+        "forma": "primer-orden",
+        "ganancia": 0.8,
+        "tau_s": 6,
+        "duracion_s": 2
+      },
+      "press": {
+        "forma": "primer-orden",
+        "ganancia": 0.05,
+        "tau_s": 0.5,
+        "duracion_s": 2
+      },
+      "hum": {
+        "forma": "primer-orden",
+        "ganancia": 25,
+        "tau_s": 3,
+        "duracion_s": 2,
+        "retardo_s": 0.3
+      },
+      "gas": {
+        "forma": "primer-orden",
+        "ganancia": -15000,
+        "tau_s": 8,
+        "duracion_s": 2,
+        "retardo_s": 0.5
+      }
+    }
+  }
+}

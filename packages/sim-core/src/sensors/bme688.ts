@@ -11,14 +11,75 @@ import { RegisterDevice } from "./i2c.ts";
 // 3.3.3, 3.4.1): the same integer maths the C driver runs, here with JavaScript's int32 ops, so
 // a driver reads back exactly what was set (to the ADC's resolution).
 
+/** The calibration words, named as the driver's bme688_calib_t (par_t1 → t1). */
+export interface Bme688Calibration {
+  readonly t1: number; readonly t2: number; readonly t3: number;
+  readonly p1: number; readonly p2: number; readonly p3: number; readonly p4: number; readonly p5: number;
+  readonly p6: number; readonly p7: number; readonly p8: number; readonly p9: number; readonly p10: number;
+  readonly h1: number; readonly h2: number; readonly h3: number; readonly h4: number; readonly h5: number;
+  readonly h6: number; readonly h7: number;
+  readonly g1: number; readonly g2: number; readonly g3: number;
+  readonly resHeatVal: number; readonly resHeatRange: number;
+}
+
 /** A plausible calibration (the order of a real chip's), shared with the Python block's test. */
-export const BME688_CALIBRATION = {
+export const BME688_CALIBRATION: Bme688Calibration = {
   t1: 26000, t2: 26300, t3: 3,
   p1: 36500, p2: -10400, p3: 88, p4: 7200, p5: -60, p6: 30, p7: 35, p8: -4000, p9: -2900, p10: 30,
   h1: 760, h2: 1020, h3: 0, h4: 45, h5: 20, h6: 120, h7: -100,
   g1: -40, g2: -9000, g3: 18, resHeatVal: 40, resHeatRange: 1,
-} as const;
-type Cal = typeof BME688_CALIBRATION;
+};
+type Cal = Bme688Calibration;
+
+/** The register addresses of the calibration bytes (what a chip's NVM dump holds). */
+export const BME688_CALIBRATION_REGISTERS: readonly number[] = [
+  ...Array.from({ length: 0xa1 - 0x8a }, (_, i) => 0x8a + i),
+  ...Array.from({ length: 0xef - 0xe1 }, (_, i) => 0xe1 + i),
+  0x00, 0x02,
+];
+
+/**
+ * Etapa 17.3: a chip's calibration from its register bytes, decoded as the driver does
+ * (bme688.c read_calibration). Missing bytes read 0. 0x00 is res_heat_val, 0x02 bits 5:4 res_heat_range.
+ */
+export function bme688CalibrationFromRegisters(bytes: Readonly<Record<number, number>>): Bme688Calibration {
+  const b = (r: number) => (bytes[r] ?? 0) & 0xff;
+  const s8 = (r: number) => (b(r) << 24) >> 24;
+  const u16 = (r: number) => b(r) | (b(r + 1) << 8);
+  const s16 = (r: number) => (u16(r) << 16) >> 16;
+  return {
+    t1: u16(0xe9), t2: s16(0x8a), t3: s8(0x8c),
+    p1: u16(0x8e), p2: s16(0x90), p3: s8(0x92), p4: s16(0x94), p5: s16(0x96), p6: s8(0x99), p7: s8(0x98),
+    p8: s16(0x9c), p9: s16(0x9e), p10: b(0xa0),
+    h1: (b(0xe3) << 4) | (b(0xe2) & 0x0f), h2: (b(0xe1) << 4) | (b(0xe2) >> 4),
+    h3: s8(0xe4), h4: s8(0xe5), h5: s8(0xe6), h6: b(0xe7), h7: s8(0xe8),
+    g1: s8(0xed), g2: s16(0xeb), g3: s8(0xee),
+    resHeatVal: s8(0x00), resHeatRange: (b(0x02) >> 4) & 0x03,
+  };
+}
+
+/** The same from coefficients named as Bosch's API (par_t1…, res_heat_val, res_heat_range); missing ones are 0. */
+export function bme688CalibrationFromCoefficients(c: Readonly<Record<string, number>>): Bme688Calibration {
+  const v = (k: string) => c[k] ?? 0;
+  const par = (k: string) => v(`par_${k}`);
+  return {
+    t1: par("t1"), t2: par("t2"), t3: par("t3"),
+    p1: par("p1"), p2: par("p2"), p3: par("p3"), p4: par("p4"), p5: par("p5"), p6: par("p6"), p7: par("p7"),
+    p8: par("p8"), p9: par("p9"), p10: par("p10"),
+    h1: par("h1"), h2: par("h2"), h3: par("h3"), h4: par("h4"), h5: par("h5"), h6: par("h6"), h7: par("h7"),
+    g1: par("gh1") || par("g1"), g2: par("gh2") || par("g2"), g3: par("gh3") || par("g3"),
+    resHeatVal: v("res_heat_val"), resHeatRange: v("res_heat_range"),
+  };
+}
+
+/** The raw codes of one measurement, as a capture keeps them (contract §5: adc_temp…). */
+export interface Bme688Raw {
+  readonly adc_temp?: number;
+  readonly adc_press?: number;
+  readonly adc_hum?: number;
+  readonly adc_gas?: number;
+  readonly gas_range?: number;
+}
 
 const trunc = (a: number, b: number) => Math.trunc(a / b);
 
@@ -94,19 +155,45 @@ export class Bme688 extends RegisterDevice {
   static readonly MEAS_STATUS_0 = 0x1d;
   static readonly RESET = 0xe0;
   private env = { celsius: 22, hpa: 1013.25, rh: 45, gasOhm: 50000 };
+  private cal: Cal;
+  private raw: Bme688Raw | null = null;
   /** How many forced measurements the firmware asked for (a test checks it waited for each). */
   measurements = 0;
 
-  constructor(address: 0x76 | 0x77 = 0x77) {
+  constructor(address: 0x76 | 0x77 = 0x77, calibration: Cal = BME688_CALIBRATION) {
     super(address);
+    this.cal = calibration;
     this.reset();
   }
 
+  /** Etapa 17.3: a real chip's calibration (calibracion/<chip>.json): its NVM is what the driver reads. */
+  setCalibration(calibration: Cal): void {
+    this.cal = calibration;
+    this.writeNvm();
+  }
+
+  calibration(): Cal {
+    return this.cal;
+  }
+
+  /**
+   * Etapa 17.3: the raw codes of a capture, served as they are (the chip's calibration makes them
+   * read back what the chip measured); null goes back to the values set with setEnvironment.
+   */
+  setRaw(raw: Bme688Raw | null): void {
+    this.raw = raw;
+  }
+
   private reset(): void {
-    const k = BME688_CALIBRATION;
     for (let r = 0; r < 256; r++) this.poke(r, 0);
     this.poke(Bme688.CHIP_ID, 0x61);
     this.poke(0xf0, 0x01); // variant_id: BME688 (the BME680 reads 0x00)
+    this.writeNvm();
+  }
+
+  /** The calibration bytes, where the chip keeps them (read-only to the driver). */
+  private writeNvm(): void {
+    const k = this.cal;
     const le16 = (reg: number, v: number) => {
       this.poke(reg, v & 0xff);
       this.poke(reg + 1, (v >> 8) & 0xff);
@@ -141,18 +228,23 @@ export class Bme688 extends RegisterDevice {
 
   /** One forced measurement: the raw codes into field 0, new_data set, back to sleep. */
   private measure(): void {
-    const k = BME688_CALIBRATION;
+    const k = this.cal;
+    const raw = this.raw;
     this.measurements++;
-    const tAdc = invert((a) => bme688Temperature(k, a).centi, Math.round(this.env.celsius * 100), 250000, 800000, true);
+    const tAdc = raw?.adc_temp ?? invert((a) => bme688Temperature(k, a).centi, Math.round(this.env.celsius * 100), 250000, 800000, true);
     const { tFine } = bme688Temperature(k, tAdc);
-    const pAdc = invert((a) => bme688Pressure(k, tFine, a), Math.round(this.env.hpa * 100), 150000, 800000, false);
-    const hAdc = invert((a) => bme688Humidity(k, tFine, a), Math.round(this.env.rh * 1000), 0, 65535, true);
+    const pAdc = raw?.adc_press ?? invert((a) => bme688Pressure(k, tFine, a), Math.round(this.env.hpa * 100), 150000, 800000, false);
+    const hAdc = raw?.adc_hum ?? invert((a) => bme688Humidity(k, tFine, a), Math.round(this.env.rh * 1000), 0, 65535, true);
     this.poke(0x1f, pAdc >> 12); this.poke(0x20, (pAdc >> 4) & 0xff); this.poke(0x21, (pAdc & 0x0f) << 4);
     this.poke(0x22, tAdc >> 12); this.poke(0x23, (tAdc >> 4) & 0xff); this.poke(0x24, (tAdc & 0x0f) << 4);
     this.poke(0x25, hAdc >> 8); this.poke(0x26, hAdc & 0xff);
     const heating = (this.peek(Bme688.CTRL_GAS_1) & 0x20) !== 0;
     let gasLsb = 0;
-    if (heating) {
+    if (heating && raw?.adc_gas !== undefined) {
+      const range = (raw.gas_range ?? 0) & 0x0f;
+      this.poke(0x2c, raw.adc_gas >> 2);
+      gasLsb = ((raw.adc_gas & 0x03) << 6) | 0x30 | range;
+    } else if (heating) {
       // The range whose ADC code lands mid-scale: the most resolution for that resistance.
       let best = { range: 0, adc: 0, err: Infinity };
       for (let range = 0; range < 16; range++) {

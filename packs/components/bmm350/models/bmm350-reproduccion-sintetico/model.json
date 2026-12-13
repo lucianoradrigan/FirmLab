@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmm350-reproduccion-sintetico",
+  "sensor": "bmm350",
+  "tipo": "reproduccion",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMM350 en un giro sobre la mesa (sintético)",
+    "en": "BMM350 turned on the table (synthetic)"
+  },
+  "descripcion": {
+    "es": "Una vuelta lenta en 36 s: el campo horizontal da la vuelta. Trae los registros crudos y la OTP de su chip (sintética). Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "One slow turn in 36 s: the horizontal field goes round. It keeps the raw registers and its chip's (synthetic) OTP. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "giro-horizontal"
+  },
+  "magnitudes": [
+    {
+      "nombre": "mag_x",
+      "unidad": "uT",
+      "registro": "mag_x_raw"
+    },
+    {
+      "nombre": "mag_y",
+      "unidad": "uT",
+      "registro": "mag_y_raw"
+    },
+    {
+      "nombre": "mag_z",
+      "unidad": "uT",
+      "registro": "mag_z_raw"
+    },
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "temp_raw"
+    }
+  ],
+  "calibracion": "calibracion/chip-sintetico.json",
+  "parametros": {
+    "archivo": "data.csv",
+    "columnas": [
+      "t_s",
+      "mag_x_raw",
+      "mag_x_ut",
+      "mag_y_raw",
+      "mag_y_ut",
+      "mag_z_raw",
+      "mag_z_ut",
+      "temp_raw",
+      "temp_c"
+    ],
+    "bucle": true
+  }
+}

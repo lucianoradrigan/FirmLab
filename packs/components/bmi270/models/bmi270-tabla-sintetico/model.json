@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmi270-tabla-sintetico",
+  "sensor": "bmi270",
+  "tipo": "tabla",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMI270 girando en X (sintético)",
+    "en": "BMI270 turning about X (synthetic)"
+  },
+  "descripcion": {
+    "es": "La gravedad en Y y Z según el ángulo de giro en torno a X (cada 30°, interpolado). Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "Gravity on Y and Z by the angle about X (every 30°, interpolated). Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "giro-x"
+  },
+  "magnitudes": [
+    {
+      "nombre": "acc_y",
+      "unidad": "g",
+      "registro": "acc_y_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_z",
+      "unidad": "g",
+      "registro": "acc_z_raw",
+      "escala_lsb_por_unidad": 4096
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "entrada": {
+      "nombre": "angulo",
+      "unidad": "deg",
+      "min": 0,
+      "max": 360,
+      "ciclica": true
+    },
+    "puntos": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        30,
+        0.5,
+        0.866
+      ],
+      [
+        60,
+        0.866,
+        0.5
+      ],
+      [
+        90,
+        1,
+        0
+      ],
+      [
+        120,
+        0.866,
+        -0.5
+      ],
+      [
+        150,
+        0.5,
+        -0.866
+      ],
+      [
+        180,
+        0,
+        -1
+      ],
+      [
+        210,
+        -0.5,
+        -0.866
+      ],
+      [
+        240,
+        -0.866,
+        -0.5
+      ],
+      [
+        270,
+        -1,
+        0
+      ],
+      [
+        300,
+        -0.866,
+        0.5
+      ],
+      [
+        330,
+        -0.5,
+        0.866
+      ],
+      [
+        360,
+        0,
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmm350-respuesta-sintetico",
+  "sensor": "bmm350",
+  "tipo": "respuesta",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMM350 con un imán cerca (sintético)",
+    "en": "BMM350 with a magnet near (synthetic)"
+  },
+  "descripcion": {
+    "es": "Un imán que se acerca 3 s y se aleja: el campo salta, sobre todo en X. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "A magnet brought near for 3 s, then away: the field jumps, mostly on X. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "iman-cerca"
+  },
+  "magnitudes": [
+    {
+      "nombre": "mag_x",
+      "unidad": "uT",
+      "registro": "mag_x_raw"
+    },
+    {
+      "nombre": "mag_y",
+      "unidad": "uT",
+      "registro": "mag_y_raw"
+    },
+    {
+      "nombre": "mag_z",
+      "unidad": "uT",
+      "registro": "mag_z_raw"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "evento": "iman",
+    "magnitudes": {
+      "mag_x": {
+        "forma": "segundo-orden",
+        "ganancia": 180,
+        "tau_s": 0.15,
+        "zeta": 0.9,
+        "duracion_s": 3
+      },
+      "mag_y": {
+        "forma": "segundo-orden",
+        "ganancia": -60,
+        "tau_s": 0.15,
+        "zeta": 0.9,
+        "duracion_s": 3
+      },
+      "mag_z": {
+        "forma": "segundo-orden",
+        "ganancia": 40,
+        "tau_s": 0.15,
+        "zeta": 0.9,
+        "duracion_s": 3
+      }
+    }
+  }
+}

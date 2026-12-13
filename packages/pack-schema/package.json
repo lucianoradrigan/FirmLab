@@ -17,6 +17,7 @@
     "./module": "./src/module.ts",
     "./platform": "./src/platform.ts",
     "./protocol": "./src/protocol.ts",
+    "./sensor-model": "./src/sensor-model.ts",
     "./theory": "./src/theory.ts"
   },
   "scripts": {

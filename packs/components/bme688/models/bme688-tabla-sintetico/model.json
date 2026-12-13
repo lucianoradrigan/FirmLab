@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-tabla-sintetico",
+  "sensor": "bme688",
+  "tipo": "tabla",
+  "sintetico": true,
+  "nombre": {
+    "es": "BME688 a distintas alturas (sintético)",
+    "en": "BME688 at different heights (synthetic)"
+  },
+  "descripcion": {
+    "es": "La presión según la altura sobre el mar (atmósfera estándar, cada 250 m). Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "Pressure by height above sea level (standard atmosphere, every 250 m). Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "altura"
+  },
+  "magnitudes": [
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "entrada": {
+      "nombre": "altura",
+      "unidad": "m",
+      "min": 0,
+      "max": 3000
+    },
+    "puntos": [
+      [
+        0,
+        1013.25
+      ],
+      [
+        250,
+        983.58
+      ],
+      [
+        500,
+        954.61
+      ],
+      [
+        750,
+        926.34
+      ],
+      [
+        1000,
+        898.75
+      ],
+      [
+        1250,
+        871.82
+      ],
+      [
+        1500,
+        845.56
+      ],
+      [
+        1750,
+        819.94
+      ],
+      [
+        2000,
+        794.95
+      ],
+      [
+        2250,
+        770.58
+      ],
+      [
+        2500,
+        746.83
+      ],
+      [
+        2750,
+        723.66
+      ],
+      [
+        3000,
+        701.09
+      ]
+    ]
+  }
+}

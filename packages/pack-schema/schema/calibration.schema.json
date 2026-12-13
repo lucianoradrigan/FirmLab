@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formato": {
+      "type": "number",
+      "const": 1
+    },
+    "sensor": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "chip": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "fuente": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registros": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^0x[0-9a-fA-F]{1,2}$"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      }
+    },
+    "otp": {
+      "minItems": 32,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      }
+    },
+    "coeficientes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "autores": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^@]+$"
+      }
+    },
+    "licencia": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "formato",
+    "sensor",
+    "chip"
+  ],
+  "additionalProperties": false
+}

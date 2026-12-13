@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmi270-reproduccion-sintetico",
+  "sensor": "bmi270",
+  "tipo": "reproduccion",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMI270 agitado (sintético)",
+    "en": "BMI270 shaken (synthetic)"
+  },
+  "descripcion": {
+    "es": "Una placa agitada a unos 3 Hz durante 2 s, quieta 1 s, en bucle (20 s a 50 Hz). Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "A board shaken at about 3 Hz for 2 s, still for 1 s, looped (20 s at 50 Hz). Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "agitar"
+  },
+  "magnitudes": [
+    {
+      "nombre": "acc_x",
+      "unidad": "g",
+      "registro": "acc_x_raw",
+      "escala_lsb_por_unidad": 4096,
+      "columna": "acc_x_g"
+    },
+    {
+      "nombre": "acc_y",
+      "unidad": "g",
+      "registro": "acc_y_raw",
+      "escala_lsb_por_unidad": 4096,
+      "columna": "acc_y_g"
+    },
+    {
+      "nombre": "acc_z",
+      "unidad": "g",
+      "registro": "acc_z_raw",
+      "escala_lsb_por_unidad": 4096,
+      "columna": "acc_z_g"
+    },
+    {
+      "nombre": "gyr_x",
+      "unidad": "dps",
+      "registro": "gyr_x_raw",
+      "escala_lsb_por_unidad": 65.536,
+      "columna": "gyr_x_dps"
+    },
+    {
+      "nombre": "gyr_y",
+      "unidad": "dps",
+      "registro": "gyr_y_raw",
+      "escala_lsb_por_unidad": 65.536,
+      "columna": "gyr_y_dps"
+    },
+    {
+      "nombre": "gyr_z",
+      "unidad": "dps",
+      "registro": "gyr_z_raw",
+      "escala_lsb_por_unidad": 65.536,
+      "columna": "gyr_z_dps"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "archivo": "data.csv",
+    "columnas": [
+      "t_s",
+      "acc_x_raw",
+      "acc_x_g",
+      "acc_y_raw",
+      "acc_y_g",
+      "acc_z_raw",
+      "acc_z_g",
+      "gyr_x_raw",
+      "gyr_x_dps",
+      "gyr_y_raw",
+      "gyr_y_dps",
+      "gyr_z_raw",
+      "gyr_z_dps"
+    ],
+    "bucle": true
+  }
+}

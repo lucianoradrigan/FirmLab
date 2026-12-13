@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmm350-tabla-sintetico",
+  "sensor": "bmm350",
+  "tipo": "tabla",
+  "sintetico": true,
+  "nombre": {
+    "es": "BMM350 como brújula (sintético)",
+    "en": "BMM350 as a compass (synthetic)"
+  },
+  "descripcion": {
+    "es": "El campo horizontal según el rumbo (cada 30°, interpolado): para probar una brújula. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "The horizontal field by heading (every 30°, interpolated): to try a compass. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "giro-horizontal"
+  },
+  "magnitudes": [
+    {
+      "nombre": "mag_x",
+      "unidad": "uT",
+      "registro": "mag_x_raw"
+    },
+    {
+      "nombre": "mag_y",
+      "unidad": "uT",
+      "registro": "mag_y_raw"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "entrada": {
+      "nombre": "rumbo",
+      "unidad": "deg",
+      "min": 0,
+      "max": 360,
+      "ciclica": true
+    },
+    "puntos": [
+      [
+        0,
+        25,
+        0
+      ],
+      [
+        30,
+        21.65,
+        -12.5
+      ],
+      [
+        60,
+        12.5,
+        -21.65
+      ],
+      [
+        90,
+        0,
+        -25
+      ],
+      [
+        120,
+        -12.5,
+        -21.65
+      ],
+      [
+        150,
+        -21.65,
+        -12.5
+      ],
+      [
+        180,
+        -25,
+        0
+      ],
+      [
+        210,
+        -21.65,
+        12.5
+      ],
+      [
+        240,
+        -12.5,
+        21.65
+      ],
+      [
+        270,
+        0,
+        25
+      ],
+      [
+        300,
+        12.5,
+        21.65
+      ],
+      [
+        330,
+        21.65,
+        12.5
+      ],
+      [
+        360,
+        25,
+        0
+      ]
+    ]
+  }
+}

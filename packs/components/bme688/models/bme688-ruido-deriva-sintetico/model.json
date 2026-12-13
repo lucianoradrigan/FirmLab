@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-ruido-deriva-sintetico",
+  "sensor": "bme688",
+  "tipo": "ruido-deriva",
+  "sintetico": true,
+  "nombre": {
+    "es": "BME688 en reposo (sintético)",
+    "en": "BME688 at rest (synthetic)"
+  },
+  "descripcion": {
+    "es": "El valor que fijas, más el ruido de una oficina tranquila. Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "The value you set, plus the noise of a quiet office. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "reposo"
+  },
+  "magnitudes": [
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "adc_temp"
+    },
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press"
+    },
+    {
+      "nombre": "hum",
+      "unidad": "%RH",
+      "registro": "adc_hum"
+    },
+    {
+      "nombre": "gas",
+      "unidad": "ohm",
+      "registro": "adc_gas"
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "frecuencia_hz": 1,
+    "magnitudes": {
+      "temp": {
+        "sesgo": 0.2,
+        "ruido_blanco_sd": 0.01,
+        "ar1_phi": 0.6,
+        "paseo_aleatorio_sd": 0.004
+      },
+      "press": {
+        "sesgo": 0,
+        "ruido_blanco_sd": 0.012,
+        "ar1_phi": 0.3,
+        "paseo_aleatorio_sd": 0.002
+      },
+      "hum": {
+        "sesgo": -0.5,
+        "ruido_blanco_sd": 0.05,
+        "ar1_phi": 0.7,
+        "paseo_aleatorio_sd": 0.01
+      },
+      "gas": {
+        "sesgo": 0,
+        "ruido_blanco_sd": 600,
+        "ar1_phi": 0.8,
+        "paseo_aleatorio_sd": 50
+      }
+    }
+  }
+}

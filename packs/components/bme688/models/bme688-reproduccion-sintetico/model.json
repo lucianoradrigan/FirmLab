@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-reproduccion-sintetico",
+  "sensor": "bme688",
+  "tipo": "reproduccion",
+  "sintetico": true,
+  "nombre": {
+    "es": "BME688 recién encendido (sintético)",
+    "en": "BME688 just powered up (synthetic)"
+  },
+  "descripcion": {
+    "es": "Los primeros 10 minutos: el chip se calienta y el sensor de gas se asienta. Trae los registros crudos y la calibración de su chip (sintética). Modelo sintético: no salió de una medición. Lo reemplazan los modelos reales del banco IM‑V2.",
+    "en": "The first 10 minutes: the chip warms up and the gas sensor settles. It keeps the raw registers and its chip's (synthetic) calibration. Synthetic model: not from a measurement. The IM‑V2 bench's real models replace it."
+  },
+  "origen": {
+    "placa": "sintetico",
+    "chip": "chip-sintetico",
+    "capturas": [],
+    "autores": [
+      "FirmLab"
+    ],
+    "licencia": "CC0-1.0",
+    "escenario": "encendido-frio"
+  },
+  "magnitudes": [
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "adc_temp"
+    },
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press"
+    },
+    {
+      "nombre": "hum",
+      "unidad": "%RH",
+      "registro": "adc_hum"
+    },
+    {
+      "nombre": "gas",
+      "unidad": "ohm",
+      "registro": "adc_gas"
+    }
+  ],
+  "calibracion": "calibracion/chip-sintetico.json",
+  "parametros": {
+    "archivo": "data.csv",
+    "columnas": [
+      "t_s",
+      "adc_temp",
+      "temp_c",
+      "adc_press",
+      "press_hpa",
+      "adc_hum",
+      "hum_rh",
+      "adc_gas",
+      "gas_range",
+      "gas_ohm"
+    ],
+    "bucle": true
+  }
+}
