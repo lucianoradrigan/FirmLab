@@ -1,0 +1,104 @@
+{
+  "source": {
+    "legend": "Datos del {{sensor}}",
+    "mode": "De dónde salen los datos",
+    "manual": "Manual: el deslizador",
+    "model": "Modelo: datos medidos o sintéticos",
+    "pick": "Modelo",
+    "pinned": "Este paso usa {{sensor}} · {{scenario}}, para que su comprobación vea siempre los mismos datos."
+  },
+  "type": {
+    "reproduccion": "una captura repetida",
+    "ruido-deriva": "ruido y deriva sobre tu valor",
+    "respuesta": "la respuesta a un evento",
+    "tabla": "una relación medida"
+  },
+  "card": {
+    "type": "Tipo",
+    "board": "Placa",
+    "chip": "Chip",
+    "scenario": "Escenario",
+    "authors": "Autores",
+    "license": "Licencia",
+    "synthetic": "sintético",
+    "syntheticNote": "No salió de una medición: está en lugar de los modelos reales del banco IM‑V2, que llegan después.",
+    "verdict": "Veredicto: {{verdict}}",
+    "calibrated": "Usa la calibración de {{chip}}: el driver lee los mismos registros que leería de ese chip."
+  },
+  "verdict": {
+    "bueno": "bueno",
+    "aceptable": "aceptable",
+    "pobre": "pobre",
+    "none": "sin validar"
+  },
+  "controls": {
+    "label": "Reproducción del modelo",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "restart": "Volver a empezar",
+    "time": "t = {{s}} s"
+  },
+  "events": {
+    "soplar": "Soplar",
+    "calor": "Mano encima",
+    "aire": "Aire en movimiento",
+    "golpe": "Golpecito",
+    "agitar": "Agitar",
+    "vibrar": "Vibrar",
+    "iman": "Acercar un imán",
+    "notebook": "Cerca de un notebook",
+    "other": "Disparar: {{event}}"
+  },
+  "input": "{{name}}: {{value}} {{unit}}",
+  "inputs": {
+    "angulo": "Ángulo",
+    "rumbo": "Rumbo",
+    "altura": "Altura"
+  },
+  "baseNote": "Se suma a los valores manuales: {{values}}.",
+  "chart": {
+    "title": "En vivo, últimos {{s}} s",
+    "row": "{{name}} {{value}} {{unit}} (rango {{lo}} a {{hi}})",
+    "empty": "Presiona Reproducir para ver los datos."
+  },
+  "magnitudes": {
+    "acc_x": "Acel. X",
+    "acc_y": "Acel. Y",
+    "acc_z": "Acel. Z",
+    "gyr_x": "Giro X",
+    "gyr_y": "Giro Y",
+    "gyr_z": "Giro Z",
+    "temp": "Temperatura",
+    "press": "Presión",
+    "hum": "Humedad",
+    "gas": "Resistencia de gas",
+    "mag_x": "Campo X",
+    "mag_y": "Campo Y",
+    "mag_z": "Campo Z"
+  },
+  "scenarios": {
+    "reposo": "en reposo",
+    "encendido-frio": "encendido en frío",
+    "soplido": "soplido",
+    "mano-encima": "mano encima",
+    "ventilacion": "ventilación",
+    "quieto": "quieto",
+    "seis-caras": "seis caras",
+    "giro-x": "giro en X",
+    "giro-y": "giro en Y",
+    "giro-z": "giro en Z",
+    "agitar": "agitar",
+    "golpecito": "golpecito",
+    "vibracion": "vibración",
+    "giro-horizontal": "giro sobre la mesa",
+    "iman-cerca": "imán cerca",
+    "cerca-notebook": "cerca de un notebook",
+    "altura": "alturas"
+  },
+  "loading": "Cargando el modelo…",
+  "error": "No se pudieron cargar los datos del modelo.",
+  "node": {
+    "label": "Datos de {{name}}",
+    "wave": "Onda inventada (sin modelo)"
+  }
+}

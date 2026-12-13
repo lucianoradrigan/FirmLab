@@ -83,6 +83,9 @@ export const RETRY_MS = 1000;
 export const modelCelsius = (index: number, t: number): number =>
   Math.round((22 + index * 1.5 + 2 * Math.sin((t / 60_000) * 2 * Math.PI + index)) * 100) / 100;
 
+/** Etapa 17.4: what a sensor node publishes when its data come from a sensor model. */
+export type NodeReading = Partial<Record<"temperature_c" | "humidity_pct" | "pressure_hpa" | "acc_z_g", number>>;
+
 export class IotNetwork {
   now = 0;
   readonly log: LogEntry[] = [];
@@ -102,6 +105,8 @@ export class IotNetwork {
   private queue: Pending[] = [];
   private readonly rand: () => number;
   private readonly state: IotState;
+  /** Etapa 17.4: nodes whose data come from a sensor model instead of the made-up wave. */
+  private readonly sources = new Map<string, (tMs: number) => NodeReading>();
 
   constructor(state: IotState, seed = 1) {
     this.state = state;
@@ -185,16 +190,33 @@ export class IotNetwork {
     this.now = end;
   }
 
+  /** Etapa 17.4: a node publishes from a sensor model (null: back to the made-up wave). */
+  setSource(node: string, source: ((tMs: number) => NodeReading) | null): void {
+    if (source) this.sources.set(node, source);
+    else this.sources.delete(node);
+  }
+
+  hasSource = (node: string): boolean => this.sources.has(node);
+
+  /** What a node measures now: its model's values where it gives them, the usual ones elsewhere. */
+  private reading(node: string | undefined): Required<NodeReading> {
+    const index = this.state.nodes.filter((n) => n.role === "sensor").findIndex((n) => n.id === node);
+    const fromModel = node ? this.sources.get(node)?.(this.now) : undefined;
+    const round = (v: number | undefined, d: number) => (v === undefined || !Number.isFinite(v) ? undefined : Math.round(v * 10 ** d) / 10 ** d);
+    return {
+      temperature_c: round(fromModel?.temperature_c, 2) ?? modelCelsius(Math.max(index, 0), this.now),
+      humidity_pct: round(fromModel?.humidity_pct, 1) ?? 45,
+      pressure_hpa: round(fromModel?.pressure_hpa, 2) ?? 1013.25,
+      acc_z_g: round(fromModel?.acc_z_g, 3) ?? 1,
+    };
+  }
+
   private payload(l: IotLink, seq: number): Uint8Array {
     const sender = this.node(l.from);
-    const index = this.state.nodes.filter((n) => n.role === "sensor").findIndex((n) => n.id === l.from);
     const values = {
       node: sender?.name ?? "",
       seq,
-      temperature_c: modelCelsius(Math.max(index, 0), this.now),
-      humidity_pct: 45,
-      pressure_hpa: 1013.25,
-      acc_z_g: 1,
+      ...this.reading(l.from),
       config_version: this.configVersion.get(l.from) ?? 0,
       time_sent_us: BigInt(Math.round(this.now * 1000)),
     };
@@ -275,7 +297,7 @@ export class IotNetwork {
       const { values } = decode(payload);
       celsius = Number(values.temperature_c);
     } else if (origin.format === "csv") celsius = Number(new TextDecoder().decode(payload).split(",")[2]);
-    else celsius = modelCelsius(Math.max(this.state.nodes.filter((n) => n.role === "sensor").findIndex((n) => n.id === origin.from), 0), this.now);
+    else celsius = this.reading(origin.from).temperature_c;
     const key = this.name(origin.from);
     const list = this.series.get(key) ?? [];
     list.push({ t: this.now, seq, celsius: Math.round(celsius * 100) / 100 });

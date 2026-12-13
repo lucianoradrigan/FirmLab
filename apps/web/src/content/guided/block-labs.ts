@@ -431,6 +431,16 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
       why: "The browser's smbus2 talks to the sensor model on the same bus API the real smbus2 uses on /dev/i2c-1.",
     },
     {
+      id: "capture",
+      goal: "Read data a chip measured, not a slider.",
+      do: "Under the code, the BME688's data now come from a model: a capture replayed with its chip's calibration. Run the program again.",
+      expect: "The pressure stays at about <code>1009.4 hPa</code> while the temperature climbs slowly: the chip warming up after power-on.",
+      check: {"kind": "serial", "pattern": "\\d+\\.\\d{2} C\\s+1009\\.[34]\\d hPa"},
+      hints: ["The model card says where the data come from: board, chip, scenario and licence.", "Press <b>Start again</b> to replay from the first sample."],
+      why: "With the chip's own calibration, the raw registers give the driver exactly what that chip gave: the maths you read in the first step decide every digit.",
+      sensorModel: { model: "bme688-reproduccion-sintetico", seed: 1 },
+    },
+    {
       id: "compare",
       goal: "Compare two boards.",
       do: "Run SEN-02 on an ESP32 with the same sensor, one after the other.",

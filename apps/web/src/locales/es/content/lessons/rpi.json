@@ -463,6 +463,16 @@
         ],
         "why": "El smbus2 del navegador habla con el modelo del sensor con la misma API de bus que usa el smbus2 real en /dev/i2c-1."
       },
+      "capture": {
+        "goal": "Leer datos que midió un chip, no un deslizador.",
+        "do": "Bajo el código, los datos del BME688 salen ahora de un modelo: una captura repetida con la calibración de su chip. Ejecuta el programa de nuevo.",
+        "expect": "La presión se queda en unos <code>1009.4 hPa</code> mientras la temperatura sube despacio: el chip se calienta después de encenderse.",
+        "hints": [
+          "La ficha del modelo dice de dónde salen los datos: placa, chip, escenario y licencia.",
+          "Presiona <b>Volver a empezar</b> para repetir desde la primera muestra."
+        ],
+        "why": "Con la calibración de su propio chip, los registros crudos le dan al driver exactamente lo que dio ese chip: las cuentas que leíste en el primer paso deciden cada dígito."
+      },
       "compare": {
         "goal": "Comparar dos placas.",
         "do": "Corre SEN-02 en una ESP32 con el mismo sensor, uno después del otro.",

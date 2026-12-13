@@ -105,6 +105,11 @@
     "tmp102": "Temperatura del TMP102: {{value}} °C",
     "bme688": "Temperatura del BME688: {{value}} °C"
   },
+  "i2cName": {
+    "mpuAx": "MPU-6050 (0x68)",
+    "tmp102": "TMP102 (0x48)",
+    "bme688": "BME688 (0x77)"
+  },
   "pi": {
     "noJspi": "La simulación de Raspberry Pi necesita Chrome, Edge o Firefox; en Safari puedes leer y editar el código."
   }

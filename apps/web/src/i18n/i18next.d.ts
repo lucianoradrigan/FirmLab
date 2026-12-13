@@ -16,6 +16,7 @@ import type labsBle from "@/locales/en/labs-ble.json";
 import type labsSound from "@/locales/en/labs-sound.json";
 import type labsStm32 from "@/locales/en/labs-stm32.json";
 import type emulator from "@/locales/en/emulator.json";
+import type sensors from "@/locales/en/sensors.json";
 import type chip from "@/locales/en/chip.json";
 import type theory from "@/locales/en/theory.json";
 import type pcb from "@/locales/en/pcb.json";
@@ -43,6 +44,7 @@ declare module "i18next" {
       "labs-sound": typeof labsSound;
       "labs-stm32": typeof labsStm32;
       emulator: typeof emulator;
+      sensors: typeof sensors;
       chip: typeof chip;
       theory: typeof theory;
       pcb: typeof pcb;

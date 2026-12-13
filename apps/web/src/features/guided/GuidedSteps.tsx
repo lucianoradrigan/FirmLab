@@ -10,6 +10,7 @@ import { RadriganReaction } from "@/features/assistant/RadriganReaction";
 import { usePublishedScreen, usePublishScreen } from "@/features/assistant/screen-context";
 import { progress, useTicks } from "@/features/progress/progress-store";
 import { useStore } from "@/lib/storage";
+import { usePinModel } from "@/features/sensors/pinned-model";
 import { Icon } from "@/ui/Icon";
 import { RichText } from "@/ui/RichText";
 import { guidedAt, setGuidedAt } from "./guided-store";
@@ -53,6 +54,8 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
   }, [key, doneNow]);
 
   usePublishScreen("step", step ? describeStep(lesson.id, step, index, steps.length, passed || ticked) : "");
+  // Etapa 17.4: a step that runs on a sensor model fixes it in the sensor panels while it is on screen.
+  usePinModel(step?.sensorModel);
 
   if (!step) return null;
   const count = stepsTicked(lesson, ticks);

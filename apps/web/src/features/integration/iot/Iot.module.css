@@ -150,3 +150,11 @@
   border-radius: 2px;
   vertical-align: middle;
 }
+
+/* Etapa 17.4: where a virtual node's data come from, with its event button below. */
+.nodeSource {
+  display: grid;
+  gap: 6px;
+  align-self: start;
+  justify-items: start;
+}

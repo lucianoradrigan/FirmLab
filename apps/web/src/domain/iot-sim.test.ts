@@ -88,4 +88,16 @@ describe("the simulated network", () => {
     };
     expect(run()).toEqual(run());
   });
+
+  // Etapa 17.4: a virtual node can publish from a sensor model instead of the made-up wave.
+  it("a node with a sensor model publishes the model's values, and goes back to the wave without it", () => {
+    const n = new IotNetwork(net([mqtt(1)]));
+    n.setSource("nodo-1", (t) => ({ temperature_c: 30 + t / 1000, humidity_pct: 61.23 }));
+    expect(n.hasSource("nodo-1")).toBe(true);
+    n.tick(2_500);
+    expect(n.series.get("nodo-1")?.map((x) => x.celsius)).toEqual([31, 32]);
+    n.setSource("nodo-1", null);
+    n.tick(1_000);
+    expect(n.series.get("nodo-1")?.at(-1)?.celsius).toBeLessThan(26);
+  });
 });

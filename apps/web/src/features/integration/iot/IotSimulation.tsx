@@ -1,10 +1,13 @@
+import type { SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IotState } from "@/domain/iot";
 import { GOOD_LINK, IotNetwork } from "@/domain/iot-sim";
+import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
 import styles from "./Iot.module.css";
+import { NodeSource, nodeSource } from "./NodeSource";
 import { TelemetryChart } from "./TelemetryChart";
 
 /** How often the page advances the network's clock, and by how much at each speed. */
@@ -25,6 +28,8 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
   const [version, setVersion] = useState(2);
   const [interval, setInterval_] = useState(500);
+  // Etapa 17.4: the nodes that publish from a sensor model, with its running engine.
+  const [sources, setSources] = useState<Readonly<Record<string, { model: LoadedSensorModel; engine: SensorModelEngine }>>>({});
   const redraw = () => setView(net.view());
 
   useEffect(() => {
@@ -54,6 +59,10 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
           onClick={() => {
             setRunning(false);
             const fresh = new IotNetwork(iot);
+            for (const [id, src] of Object.entries(sources)) {
+              src.engine.reset();
+              fresh.setSource(id, nodeSource(src.engine, src.model.model.sensor));
+            }
             setNet(fresh);
             setView(fresh.view());
           }}
@@ -112,6 +121,30 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
           );
         })}
       </ul>
+
+      {sensors.length ? (
+        <div className={styles.row}>
+          {sensors.map((n) => (
+            <NodeSource
+              key={n.id}
+              name={n.name}
+              chosen={sources[n.id]?.model.model.id ?? null}
+              engine={sources[n.id]?.engine ?? null}
+              onChoose={(model, engine) => {
+                const next = { ...sources };
+                if (model && engine) {
+                  next[n.id] = { model, engine };
+                  net.setSource(n.id, nodeSource(engine, model.model.sensor));
+                } else {
+                  delete next[n.id];
+                  net.setSource(n.id, null);
+                }
+                setSources(next);
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {sensors.length ? (
         <div className={styles.row}>

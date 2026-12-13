@@ -23,7 +23,7 @@ function Harness({ start }: { readonly start: IotState | undefined }) {
 describe("the IoT network of a project (Etapa 16.6)", () => {
   beforeAll(async () => {
     await initI18n();
-    await i18n.loadNamespaces("integration");
+    await i18n.loadNamespaces(["integration", "sensors"]);
   });
 
   it("starts a network on a project without one", () => {

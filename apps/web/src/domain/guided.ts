@@ -31,6 +31,11 @@ export interface GuidedStep {
   readonly link?: { readonly to: string; readonly label: Rich };
   /** The code change of this step, as a short diff against the previous step. */
   readonly diff?: string;
+  /**
+   * Etapa 17.4: the sensor model this step runs on (packs/components/<sensor>/models/<id>), and
+   * the seed of its noise, so the automatic check sees the same data every time.
+   */
+  readonly sensorModel?: { readonly model: string; readonly seed?: number };
 }
 
 /** The lesson's steps in the guided model: its own, or its plain steps as manual actions. */

@@ -24,6 +24,8 @@ export const LAB_NAMESPACES = [
   "labs-stm32",
   // The emulated mode of the lab widgets (features/emulator).
   "emulator",
+  // Etapa 17.4: where a sensor's data comes from (features/sensors).
+  "sensors",
 ] as const;
 
 /** Loaded on demand, with the lazily loaded pages that use them. */

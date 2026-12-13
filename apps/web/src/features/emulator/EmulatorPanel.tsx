@@ -1,4 +1,5 @@
 import type { EmulatorAdapter, PinState } from "@firmlab/sim-core";
+import { isModelledSensor, readingValues } from "@firmlab/sim-core/sensors";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,8 @@ import { RunnerGate } from "./RunnerGate";
 import { hasJspi } from "./pi/jspi";
 import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
+import { SensorSource } from "@/features/sensors/SensorSource";
+import { manualBase } from "@/features/sensors/manual-base";
 
 export interface EmulatorPanelProps {
   /** Board pack id (packs/boards/<id>). */
@@ -258,24 +261,46 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
           />
         </label>
       ))}
-      {sensors.map((s) => (
-        <label key={s.key} className={styles.analog}>
-          <span>{t(`i2c.${s.key}`, { value: (sensorValues[s.key] ?? s.initial).toFixed(s.step < 0.1 ? 2 : 1) })}</span>
-          <input
-            type="range"
-            min={s.min}
-            max={s.max}
-            step={s.step}
-            value={sensorValues[s.key] ?? s.initial}
-            disabled={phase.kind !== "running"}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setSensorValues({ ...sensorValues, [s.key]: v });
-              emulator.setI2c(s.model, s.address, { [s.value]: v });
-            }}
+      {sensors.map((s) => {
+        const value = sensorValues[s.key] ?? s.initial;
+        const slider = (
+          <label key={s.key} className={styles.analog}>
+            <span>{t(`i2c.${s.key}`, { value: value.toFixed(s.step < 0.1 ? 2 : 1) })}</span>
+            <input
+              type="range"
+              min={s.min}
+              max={s.max}
+              step={s.step}
+              value={value}
+              disabled={phase.kind !== "running"}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setSensorValues({ ...sensorValues, [s.key]: v });
+                emulator.setI2c(s.model, s.address, { [s.value]: v });
+              }}
+            />
+          </label>
+        );
+        // Etapa 17.4: a sensor with models can take its data from one instead of the slider.
+        if (!isModelledSensor(s.model)) return slider;
+        const sensor = s.model;
+        return (
+          <SensorSource
+            key={s.key}
+            sensor={sensor}
+            label={t(`i2cName.${s.key}`)}
+            manual={slider}
+            base={manualBase(sensor, s.value, value)}
+            onReading={(reading, calibration) =>
+              emulator.setI2c(s.model, s.address, readingValues(sensor, reading), {
+                raw: calibration ? reading.raw : null,
+                ...(calibration ? { calibration } : {}),
+              })
+            }
+            onManual={() => emulator.setI2c(s.model, s.address, { [s.value]: value }, { raw: null })}
           />
-        </label>
-      ))}
+        );
+      })}
       <PinReadout pins={pins} />
       {phase.kind === "running" && (
         <details className={styles.peripherals}>

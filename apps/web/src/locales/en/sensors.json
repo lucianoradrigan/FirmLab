@@ -1,0 +1,104 @@
+{
+  "source": {
+    "legend": "Data of the {{sensor}}",
+    "mode": "Where the data comes from",
+    "manual": "Manual: the slider",
+    "model": "Model: measured or synthetic data",
+    "pick": "Model",
+    "pinned": "This step uses {{sensor}} · {{scenario}}, so its check sees the same data every time."
+  },
+  "type": {
+    "reproduccion": "a capture replayed",
+    "ruido-deriva": "noise and drift on your value",
+    "respuesta": "the response to an event",
+    "tabla": "a measured relation"
+  },
+  "card": {
+    "type": "Type",
+    "board": "Board",
+    "chip": "Chip",
+    "scenario": "Scenario",
+    "authors": "Authors",
+    "license": "Licence",
+    "synthetic": "synthetic",
+    "syntheticNote": "Not from a measurement: it stands in until the IM‑V2 bench's real models arrive.",
+    "verdict": "Verdict: {{verdict}}",
+    "calibrated": "Uses the calibration of {{chip}}: the driver reads the same registers as from that chip."
+  },
+  "verdict": {
+    "bueno": "good",
+    "aceptable": "acceptable",
+    "pobre": "poor",
+    "none": "not validated"
+  },
+  "controls": {
+    "label": "Model playback",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Start again",
+    "time": "t = {{s}} s"
+  },
+  "events": {
+    "soplar": "Blow",
+    "calor": "Hand above",
+    "aire": "Moving air",
+    "golpe": "Tap",
+    "agitar": "Shake",
+    "vibrar": "Vibrate",
+    "iman": "Bring a magnet",
+    "notebook": "Near a laptop",
+    "other": "Trigger: {{event}}"
+  },
+  "input": "{{name}}: {{value}} {{unit}}",
+  "inputs": {
+    "angulo": "Angle",
+    "rumbo": "Heading",
+    "altura": "Height"
+  },
+  "baseNote": "Added to the manual values: {{values}}.",
+  "chart": {
+    "title": "Live, last {{s}} s",
+    "row": "{{name}} {{value}} {{unit}} (range {{lo}} to {{hi}})",
+    "empty": "Press Play to see the data."
+  },
+  "magnitudes": {
+    "acc_x": "Acc. X",
+    "acc_y": "Acc. Y",
+    "acc_z": "Acc. Z",
+    "gyr_x": "Gyro X",
+    "gyr_y": "Gyro Y",
+    "gyr_z": "Gyro Z",
+    "temp": "Temperature",
+    "press": "Pressure",
+    "hum": "Humidity",
+    "gas": "Gas resistance",
+    "mag_x": "Field X",
+    "mag_y": "Field Y",
+    "mag_z": "Field Z"
+  },
+  "scenarios": {
+    "reposo": "at rest",
+    "encendido-frio": "cold start",
+    "soplido": "blown on",
+    "mano-encima": "hand above",
+    "ventilacion": "moving air",
+    "quieto": "still",
+    "seis-caras": "six faces",
+    "giro-x": "turning about X",
+    "giro-y": "turning about Y",
+    "giro-z": "turning about Z",
+    "agitar": "shaken",
+    "golpecito": "tapped",
+    "vibracion": "vibrating",
+    "giro-horizontal": "turned on the table",
+    "iman-cerca": "magnet near",
+    "cerca-notebook": "near a laptop",
+    "altura": "heights"
+  },
+  "loading": "Loading the model…",
+  "error": "The model's data could not be loaded.",
+  "node": {
+    "label": "Data of {{name}}",
+    "wave": "Made-up wave (no model)"
+  }
+}
