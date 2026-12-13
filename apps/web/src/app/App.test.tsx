@@ -132,9 +132,9 @@ describe("App", () => {
     expect(
       await screen.findByRole("link", { name: "UM2505: STM32G4 Nucleo-64 boards (MB1367)" }, LOAD),
     ).toBeTruthy();
-    // Etapa 16: the longest walk of the suite (four pages, two boards); 30 s so a loaded machine
-    // (a model server sharing the CPU) does not fail it on time alone.
-  }, 30_000);
+    // Etapa 17.1: back on the default time limit; its slowness was the DOM dump of each retry
+    // (src/test/setup.ts).
+  });
 
   it("says why a Raspberry Pi lab cannot run in the browser (Etapa 15.3)", async () => {
     localStorage.setItem("firmlab-board", '"raspberry-pi-5"');

@@ -1,4 +1,4 @@
-import { cleanup, configure } from "@testing-library/react";
+import { cleanup, configure, prettyDOM } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { initI18n } from "@/i18n/i18n";
 
@@ -30,7 +30,26 @@ afterEach(() => cleanup());
 
 // Route tests wait for lazily loaded pages; on a cold run (CI, a cleared cache) the first
 // transform of a page and its chunks takes longer than testing-library's 1 s default.
-configure({ asyncUtilTimeout: 5000 });
+//
+// Etapa 17.1: testing-library builds every query error with a dump of the whole DOM, and a
+// findBy*/waitFor builds one on each failed retry (every 50 ms) only to throw it away. On the big
+// route pages that dump was most of a slow test's CPU time, which is why a few tests ran out of
+// time in a full, busy run and passed alone. The dump is now made only when a test reads the
+// message, which happens once, for the error that is reported.
+configure({
+  asyncUtilTimeout: 5000,
+  getElementError(message, container) {
+    const error = new Error();
+    error.name = "TestingLibraryElementError";
+    let full: string | undefined;
+    Object.defineProperty(error, "message", {
+      configurable: true,
+      enumerable: false,
+      get: () => (full ??= [message, prettyDOM(container)].filter(Boolean).join("\n\n")),
+    });
+    return error;
+  },
+});
 
 // Components read their text through i18next; tests see the English source.
 if (typeof window !== "undefined") await initI18n();
