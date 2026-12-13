@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
+import { type ModelSpec, readingValues, SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { loadPyodide } from "pyodide";
 import { describe, expect, it } from "vitest";
 import { PI_WHEELS, servePi } from "./pi-engine";
@@ -119,6 +120,39 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75, hpa: 987.6, rh: 61.5 } });
     await pi.finished;
     expect(pi.serial()).toContain("bme688 24.75 987.6 61.5 True");
+  });
+
+  // Etapa 17.3, end to end: a sensor model (a replay with its chip's calibration) → the BME688
+  // register model → the bme688-smbus block's driver in Python → the value the capture wrote.
+  it("a sensor model reaches the bme688-smbus driver, with its chip's calibration and raw codes", async () => {
+    const packs = resolve(web, "../../packs/components/bme688");
+    const model = JSON.parse(readFileSync(resolve(packs, "models/bme688-reproduccion-sintetico/model.json"), "utf8")) as ModelSpec;
+    const csv = readFileSync(resolve(packs, "models/bme688-reproduccion-sintetico/data.csv"), "utf8");
+    const calibration = JSON.parse(readFileSync(resolve(packs, "calibracion/chip-sintetico.json"), "utf8")) as { registros: Record<string, number> };
+    const reading = new SensorModelEngine(model, { csv }).sample(120);
+    const block = readFileSync(resolve(web, "../../packs/blocks/bme688-smbus/bme688_smbus.py"), "utf8");
+    const pi = start(
+      [
+        "from smbus2 import SMBus",
+        "from bme688_smbus import BME688",
+        "r = BME688(SMBus(1), 0x77).read()",
+        "print('bme688 %.2f %.1f %.1f' % (r['temperature_c'], r['pressure_hpa'], r['humidity_pct']))",
+      ].join("\n"),
+      { "bme688_smbus.py": block },
+    );
+    pi.send({
+      type: "i2c",
+      model: "bme688",
+      address: 0x77,
+      values: readingValues("bme688", reading),
+      raw: reading.raw,
+      calibration: { registros: calibration.registros },
+    });
+    await pi.finished;
+    const [, t = "", p = "", h = ""] = /bme688 (\S+) (\S+) (\S+)/.exec(pi.serial()) ?? [];
+    expect(Number(t)).toBeCloseTo(reading.values["temp"] ?? 0, 1);
+    expect(Number(p)).toBeCloseTo(reading.values["press"] ?? 0, 0);
+    expect(Number(h)).toBeCloseTo(reading.values["hum"] ?? 0, 0);
   });
 
   // Etapa 16.4, lab RPI-BME: the block's example as the lab runs it, matched by its guided check.

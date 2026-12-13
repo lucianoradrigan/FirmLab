@@ -1,5 +1,6 @@
 import { Emitter } from "./emitter.ts";
 import type { I2cModelName } from "./sensors/catalog.ts";
+import type { I2cExtras } from "./sensors/model-binding.ts";
 import {
   type ClientMessage,
   PROTOCOL_VERSION,
@@ -35,7 +36,8 @@ export interface EmulatorAdapter extends SimAdapter {
   speed(): number | null;
   onSpeed(listener: (ratio: number) => void): Unsubscribe;
   /** Puts an I²C sensor model on the bus and sets its values (engines in the browser, Etapa 14.6). */
-  setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>): void;
+  /** Etapa 17.3: `extras`, a sensor model's calibration and raw registers (sensors/model-binding.ts). */
+  setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras?: I2cExtras): void;
 }
 
 /**
@@ -144,8 +146,24 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
     setInput(pin, value) {
       send({ v: PROTOCOL_VERSION, type: "input", pin, value });
     },
-    setI2c(model, address, values) {
-      send({ v: PROTOCOL_VERSION, type: "i2c", model, address, values: { ...values } });
+    setI2c(model, address, values, extras) {
+      send({
+        v: PROTOCOL_VERSION,
+        type: "i2c",
+        model,
+        address,
+        values: { ...values },
+        ...(extras?.raw !== undefined ? { raw: extras.raw && { ...extras.raw } } : {}),
+        ...(extras?.calibration
+          ? {
+              calibration: {
+                ...(extras.calibration.registros ? { registros: { ...extras.calibration.registros } } : {}),
+                ...(extras.calibration.otp ? { otp: [...extras.calibration.otp] } : {}),
+                ...(extras.calibration.coeficientes ? { coeficientes: { ...extras.calibration.coeficientes } } : {}),
+              },
+            }
+          : {}),
+      });
     },
     pins: () => pinMap,
     status: () => status,

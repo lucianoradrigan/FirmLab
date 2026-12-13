@@ -8,6 +8,7 @@ import { PROTOCOL_VERSION, type ServerMessage, ClientMessageSchema } from "../pr
 import { parseIntelHex } from "./hex.ts";
 import type { RegisterDevice } from "../sensors/i2c.ts";
 import { i2cModel, setI2cValues } from "../sensors/catalog.ts";
+import { applyI2cExtras } from "../sensors/model-binding.ts";
 import { AVR8JS_PERIPHERALS, AvrMachine, CLOCK_HZ } from "./machine.ts";
 
 const SLICE_MS = 10;
@@ -131,6 +132,7 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
           machine?.attachI2c(device);
         }
         setI2cValues(device, m.values);
+        applyI2cExtras(device, { raw: m.raw, calibration: m.calibration });
         return;
       }
     }

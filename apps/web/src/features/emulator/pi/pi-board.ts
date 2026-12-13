@@ -1,4 +1,4 @@
-import { I2cBus, i2cModel, type I2cModelName, Mcp3008, type RegisterDevice, setI2cValues } from "@firmlab/sim-core/sensors";
+import { applyI2cExtras, I2cBus, type I2cExtras, i2cModel, type I2cModelName, Mcp3008, type RegisterDevice, setI2cValues } from "@firmlab/sim-core/sensors";
 
 // Etapa 14.3: what the Python program on the Raspberry Pi touches, on the JS side. Pure: the
 // worker (pi-engine.ts) hands it to Pyodide as the `_firmlab` module; the tests call it directly.
@@ -57,8 +57,8 @@ export class PiBoard {
     return out;
   }
 
-  /** From the page: an I²C sensor model on bus 1, created on first use, with its values. */
-  setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>): void {
+  /** From the page: an I²C sensor model on bus 1, created on first use, with its values (and a sensor model's extras, Etapa 17.3). */
+  setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras: I2cExtras = {}): void {
     let device = this.sensors.get(address);
     if (!device) {
       device = i2cModel(model, address) ?? undefined;
@@ -67,6 +67,7 @@ export class PiBoard {
       this.bus.attach(device);
     }
     setI2cValues(device, values);
+    applyI2cExtras(device, extras);
   }
 
   /**

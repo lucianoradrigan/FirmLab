@@ -200,7 +200,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         board.setInput(m.pin, m.value);
         return;
       case "i2c":
-        board.setI2c(m.model, m.address, m.values);
+        board.setI2c(m.model, m.address, m.values, { raw: m.raw, calibration: m.calibration });
         return;
     }
   });

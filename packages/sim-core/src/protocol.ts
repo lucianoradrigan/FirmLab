@@ -51,6 +51,16 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     model: z.enum(I2C_MODELS),
     address: z.int().check(z.gte(0x08), z.lte(0x77)),
     values: z.record(z.string(), z.number()),
+    // Etapa 17.3: a sensor model's extras (sensors/model-binding.ts): the chip's calibration,
+    // applied once, and a capture's raw registers (null: back to the values).
+    raw: z.optional(z.nullable(z.record(z.string(), z.number()))),
+    calibration: z.optional(
+      z.strictObject({
+        registros: z.optional(z.record(z.string(), z.int())),
+        otp: z.optional(z.array(z.int())),
+        coeficientes: z.optional(z.record(z.string(), z.number())),
+      }),
+    ),
   }),
 ]);
 

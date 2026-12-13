@@ -37,4 +37,5 @@ export {
   SCENARIO_EVENTS,
   SensorModelEngine,
 } from "./model-engine.ts";
+export { applyCalibration, applyI2cExtras, applyReading, type CalibrationLike, type I2cExtras, readingValues } from "./model-binding.ts";
 export { allanDeviation, errors, lag1, mean, seededGaussian, seededRandom, standardDeviation } from "./stats.ts";

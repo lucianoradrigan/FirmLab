@@ -1,6 +1,6 @@
 import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@firmlab/sim-core";
 import { PROTOCOL_VERSION } from "@firmlab/sim-core/protocol";
-import type { I2cModelName } from "@firmlab/sim-core/sensors";
+import type { I2cExtras, I2cModelName } from "@firmlab/sim-core/sensors";
 import { workerSocket } from "@firmlab/sim-core/avr";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -175,8 +175,8 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
       if (PYTHON_BOARDS.has(board) && last.current) void run(last.current.lab, last.current.files);
       else adapter.current?.reset();
     },
-    setI2c: (model: I2cModelName, address: number, values: Readonly<Record<string, number>>) =>
-      adapter.current?.setI2c(model, address, values),
+    setI2c: (model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras?: I2cExtras) =>
+      adapter.current?.setI2c(model, address, values, extras),
     writeSerial: (text: string) => adapter.current?.writeSerial(text),
     setInput: (pin: string, value: number) => adapter.current?.setInput(pin, value),
   };
