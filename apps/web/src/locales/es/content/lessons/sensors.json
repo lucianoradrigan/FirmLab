@@ -61,7 +61,7 @@
       },
       "run": {
         "goal": "Ver responder a los sensores.",
-        "do": "Compila y graba el ejemplo, y abre el monitor.",
+        "do": "Corre el ejemplo en la vista previa (el driver en el navegador), o compílalo y grábalo en una placa y abre el monitor.",
         "expect": "Una línea por cada dirección que respondió, por ejemplo <code>I2C 0x77</code> de un BME688 y <code>0x68</code> de un BMI270.",
         "hints": [
           "¿Nada? Revisa los pull-ups y que SDA esté en GPIO 8.",
@@ -141,7 +141,7 @@
       },
       "run": {
         "goal": "Leer una sala plausible.",
-        "do": "Compila y graba el ejemplo, y abre el monitor.",
+        "do": "Corre el ejemplo en la vista previa (el driver en el navegador), o compílalo y grábalo en una placa y abre el monitor.",
         "expect": "Unos 20–28 °C, 950–1050 hPa según la altura, 30–60 %HR y una resistencia de gas de decenas de kΩ.",
         "hints": [
           "<code>no encontrado (-2)</code> significa que el ID no fue 0x61: ¿es un BME680 o un BME280?",
@@ -221,7 +221,7 @@
       },
       "status": {
         "goal": "Confirmar que la subida funcionó.",
-        "do": "Compila y graba el ejemplo y lee las primeras líneas del monitor.",
+        "do": "Corre el ejemplo en la vista previa (el driver en el navegador), o compílalo y grábalo en una placa, y lee las primeras líneas.",
         "expect": "<code>BMI270 status 1</code> (init_ok) y luego lecturas; con la placa plana, aceleración cerca de 0, 0, 1000 mg.",
         "hints": [
           "<code>status 2</code> es init_err: el ahorro de energía estaba activo, o se perdieron bytes."
@@ -300,7 +300,7 @@
       },
       "run": {
         "goal": "Leer el campo.",
-        "do": "Compila y graba el ejemplo y deja la placa plana y quieta.",
+        "do": "Corre el ejemplo en la vista previa (el driver en el navegador) con la placa plana y quieta, o compílalo y grábalo en una placa.",
         "expect": "X, Y y Z en µT (un total de unos 25–65 µT) y un rumbo en grados.",
         "hints": [
           "Un total muy sobre 65 µT significa que hay algo magnético cerca."
@@ -379,7 +379,7 @@
       },
       "blink": {
         "goal": "Manejar un pin por I²C.",
-        "do": "Compila y graba el ejemplo.",
+        "do": "Corre el ejemplo en la vista previa (el driver en el navegador), o compílalo y grábalo en una placa.",
         "expect": "El LED de IO0 parpadea cada 500 ms y el monitor imprime IO0 e IO7.",
         "hints": [
           "¿Nada? El chip arranca con todos los pines como entradas en alta impedancia."

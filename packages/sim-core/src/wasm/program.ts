@@ -1,0 +1,139 @@
+// Etapa 17.5: a sensor lab of the ESP32 compiled to WebAssembly (tools/wasm/compile.sh): the real
+// driver and the student's code, with firmlab-i2c's sensor_bus_t calling the page. The ESP32 is
+// not emulated: vTaskDelay advances a simulated clock, and each I²C transaction goes to sim-core's
+// register models. With JavaScript Promise Integration (Chromium, Firefox, Node 24) a delay
+// suspends the program, so the page keeps running (the sensor data source, Stop); without it the
+// program runs flat out until its simulated time limit.
+
+import { I2cBus } from "../sensors/i2c.ts";
+import { WasiExit, wasiImports } from "./wasi.ts";
+
+/** Why a run ended: the program returned, or Stop, or it used up its simulated time. */
+export type WasmEnd =
+  | { readonly kind: "exit"; readonly code: number }
+  | { readonly kind: "stopped" }
+  | { readonly kind: "time-limit" }
+  | { readonly kind: "trap"; readonly message: string };
+
+export interface WasmHost {
+  /** Text the program printed (stdout and stderr). */
+  output(text: string): void;
+  /**
+   * A delay of `ms` simulated milliseconds: resolve to go on. Called after the clock moved.
+   * With JSPI the program waits for it; without, it is ignored.
+   */
+  wait?(ms: number): Promise<void>;
+  /** Asked at each delay: true ends the run ("stopped"). */
+  stopping?(): boolean;
+}
+
+export interface WasmRunOptions {
+  /** The simulated time after which the run ends ("time-limit"); default 10 minutes. */
+  readonly limitMs?: number;
+  /** Use JSPI when the engine has it (default true); false runs flat out. */
+  readonly suspend?: boolean;
+}
+
+class Stop extends Error {}
+class TimeLimit extends Error {}
+
+interface Jspi {
+  Suspending: new (fn: (...args: number[]) => Promise<void>) => object;
+  promising: (fn: unknown) => () => Promise<unknown>;
+}
+
+function jspi(): Jspi | null {
+  const wasm = WebAssembly as unknown as Partial<Jspi>;
+  return typeof wasm.Suspending === "function" && typeof wasm.promising === "function" ? (wasm as Jspi) : null;
+}
+
+/** Whether this engine can suspend a program at each delay (JSPI). */
+export function canSuspend(): boolean {
+  return jspi() !== null;
+}
+
+/** One combined I²C transaction on the bus: null when no device acknowledges. */
+export function transact(bus: I2cBus, address: number, write: Uint8Array, readLength: number): Uint8Array | null {
+  if (write.length > 0 || readLength === 0) {
+    if (!bus.connect(address, true)) {
+      bus.stop();
+      return null;
+    }
+    for (const byte of write) bus.write(byte);
+  }
+  const reply = new Uint8Array(readLength);
+  if (readLength > 0) {
+    if (!bus.connect(address, false)) {
+      bus.stop();
+      return null;
+    }
+    for (let i = 0; i < readLength; i++) reply[i] = bus.read();
+  }
+  bus.stop();
+  return reply;
+}
+
+/** Runs a compiled lab once against `bus`, from its _start to its end. */
+export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, options: WasmRunOptions = {}): Promise<WasmEnd> {
+  const module = await WebAssembly.compile(bytes);
+  const limit = options.limitMs ?? 600_000;
+  const suspending = options.suspend === false ? null : jspi();
+  let clock = 0;
+  let memory: WebAssembly.Memory | null = null;
+  const decoder = new TextDecoder("utf-8");
+  const mem = () => {
+    if (!memory) throw new Error("no memory yet");
+    return memory;
+  };
+
+  const advance = (ms: number) => {
+    if (host.stopping?.()) throw new Stop();
+    clock += Math.max(0, ms);
+    if (clock > limit) throw new TimeLimit();
+  };
+  const imports = WebAssembly.Module.imports(module);
+  const firmlab: Record<string, unknown> = {
+    i2c(address: number, w: number, wlen: number, r: number, rlen: number): number {
+      const write = new Uint8Array(mem().buffer, w, wlen).slice();
+      const reply = transact(bus, address & 0x7f, write, rlen);
+      if (!reply) return -1;
+      new Uint8Array(mem().buffer, r, rlen).set(reply);
+      return 0;
+    },
+    now_ms: () => clock,
+    delay: suspending
+      ? new suspending.Suspending(async (ms: number) => {
+          advance(ms);
+          await host.wait?.(ms);
+          if (host.stopping?.()) throw new Stop();
+        })
+      : (ms: number) => advance(ms),
+  };
+  const wasi = wasiImports(
+    {
+      memory: mem,
+      write: (_fd, data) => host.output(decoder.decode(data, { stream: true })),
+      nowMs: () => clock,
+    },
+    imports.filter((i) => i.module === "wasi_snapshot_preview1").map((i) => i.name),
+  );
+  const instance = await WebAssembly.instantiate(module, { firmlab, wasi_snapshot_preview1: wasi } as WebAssembly.Imports);
+  const exported = instance.exports["memory"];
+  if (!(exported instanceof WebAssembly.Memory)) throw new Error("the program exports no memory");
+  memory = exported;
+  const start = instance.exports["_start"];
+  if (typeof start !== "function") throw new Error("the program has no _start");
+  try {
+    if (suspending) await suspending.promising(start)();
+    else (start as () => void)();
+    return { kind: "exit", code: 0 };
+  } catch (error) {
+    if (error instanceof WasiExit) return { kind: "exit", code: error.code };
+    if (error instanceof Stop) return { kind: "stopped" };
+    if (error instanceof TimeLimit) return { kind: "time-limit" };
+    return { kind: "trap", message: error instanceof Error ? error.message : String(error) };
+  } finally {
+    const rest = decoder.decode();
+    if (rest) host.output(rest);
+  }
+}

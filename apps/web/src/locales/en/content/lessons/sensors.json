@@ -36,7 +36,7 @@
       },
       "run": {
         "goal": "See the sensors answer.",
-        "do": "Build and flash the example, then open the monitor.",
+        "do": "Run the example in the preview (the driver in the browser), or build and flash it on a board and open the monitor.",
         "expect": "One line per address that answered, for example <code>I2C 0x77</code> for a BME688 and <code>0x68</code> for a BMI270.",
         "hints": [
           "Nothing at all? Check the pull-ups and that SDA is on GPIO 8.",
@@ -116,7 +116,7 @@
       },
       "run": {
         "goal": "Read a plausible room.",
-        "do": "Build and flash the example, then open the monitor.",
+        "do": "Run the example in the preview (the driver in the browser), or build and flash it on a board and open the monitor.",
         "expect": "About 20–28 °C, 950–1050 hPa depending on your altitude, 30–60 %RH, and a gas resistance in the tens of kΩ.",
         "hints": [
           "<code>no encontrado (-2)</code> means the chip ID was not 0x61: is it a BME680 or a BME280?",
@@ -196,7 +196,7 @@
       },
       "status": {
         "goal": "Confirm the upload worked.",
-        "do": "Build and flash the example and read the first lines of the monitor.",
+        "do": "Run the example in the preview (the driver in the browser), or build and flash it on a board, and read the first lines.",
         "expect": "<code>BMI270 status 1</code> (init_ok) and then readings; with the board flat, acceleration close to 0, 0, 1000 mg.",
         "hints": [
           "<code>status 2</code> is init_err: power save was on, or bytes were lost."
@@ -275,7 +275,7 @@
       },
       "run": {
         "goal": "Read the field.",
-        "do": "Build and flash the example and keep the board flat and still.",
+        "do": "Run the example in the preview (the driver in the browser) with the board flat and still, or build and flash it on a board.",
         "expect": "X, Y and Z in µT (a total around 25–65 µT) and a heading in degrees.",
         "hints": [
           "A total far above 65 µT means something magnetic is close."
@@ -354,7 +354,7 @@
       },
       "blink": {
         "goal": "Drive a pin through I²C.",
-        "do": "Build and flash the example.",
+        "do": "Run the example in the preview (the driver in the browser), or build and flash it on a board.",
         "expect": "The LED on IO0 blinks every 500 ms and the monitor prints IO0 and IO7.",
         "hints": [
           "Nothing? The chip resets with every pin as a high-impedance input."

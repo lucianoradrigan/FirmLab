@@ -12,6 +12,10 @@ Tres familias:
 - **uno-labs** (Arduino Uno R3, núcleo Arduino AVR, Etapa 11.1): los labs UNO-0x de
   packs/firmware/arduino-uno-r3/labs/. El main.cpp del lab va en src/; el resultado es un .hex
   que el navegador corre en avr8js (no hay emulación en el servidor).
+- **wasm-labs** (ESP32-S3, Etapa 17.5): los labs de sensores SEN-0x, con el bloque y su ejemplo.
+  wasi-sdk (imagen firmlab/wasm-worker) compila el driver, el código del alumno y la capa de
+  tools/wasm/compat a un .wasm que el navegador corre contra los modelos de sim-core: no se
+  emula la ESP32. El alumno puede cambiar el ejemplo y el driver; el script es el del repo.
 
 El alumno solo manda fuentes: nunca platformio.ini ni scripts, así que compilar no ejecuta nada suyo.
 """
@@ -37,6 +41,16 @@ ST_LABS = {
 }
 
 
+# Etapa 17.5: los labs de sensores de la ESP32 que corren como WebAssembly, con su bloque.
+WASM_LABS = {
+    "SEN-01": "firmlab-i2c",
+    "SEN-02": "bme688",
+    "SEN-03": "bmi270",
+    "SEN-04": "bmm350",
+    "SEN-05": "fxl6408",
+}
+
+
 class LabError(ValueError):
     """Un pedido que no se puede compilar; el texto es el código que ve la web."""
 
@@ -54,7 +68,7 @@ class Lab:
 
     @property
     def format(self) -> str:
-        return {"esp-labs": "bin", "uno-labs": "hex"}.get(self.family, "elf")
+        return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm"}.get(self.family, "elf")
 
 
 def _esp_labs_root() -> Path:
@@ -79,6 +93,24 @@ def _uno_labs() -> list[Lab]:
         readme = lab / "README.md"
         title = readme.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip() if readme.is_file() else lab.name
         out.append(Lab("arduino-uno-r3", lab.name, title, "uno-labs", {"main.cpp": main.read_text(encoding="utf-8")}, "uno"))
+    return out
+
+
+def _wasm_labs() -> list[Lab]:
+    """Los labs SEN-0x: el ejemplo del bloque como main.c, y (salvo firmlab-i2c, cuya capa es
+    tools/wasm/compat) las fuentes y cabeceras del driver."""
+    out = []
+    for lab_id, block in WASM_LABS.items():
+        root = settings.REPO / "packs" / "blocks" / block
+        main = root / "example" / "main.c"
+        if not main.is_file():
+            continue
+        files = {"main.c": main.read_text(encoding="utf-8")}
+        if block != "firmlab-i2c":
+            for p in sorted([*root.glob("*.c"), *(root / "include").glob("*.h")]):
+                files[p.name] = p.read_text(encoding="utf-8")
+        meta = json.loads((root / "block.json").read_text(encoding="utf-8"))
+        out.append(Lab("esp32-s3-devkitc1", lab_id, meta["name"]["en"], "wasm-labs", files, block))
     return out
 
 
@@ -111,6 +143,7 @@ def catalogue() -> list[Lab]:
             files = {"main.c": main.read_text(encoding="utf-8")}
             labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
     labs.extend(_uno_labs())
+    labs.extend(_wasm_labs())
     return labs
 
 
@@ -135,7 +168,7 @@ def check_files(lab: Lab, files: dict[str, str]) -> dict[str, str]:
     for name, text in files.items():
         if not SOURCE_NAME.match(name):
             raise LabError("bad_file_name")
-        if lab.family in ("handbook-fw", "uno-labs") and name not in lab.files:
+        if lab.family in ("handbook-fw", "uno-labs", "wasm-labs") and name not in lab.files:
             raise LabError("bad_file_name")
         size = len(text.encode("utf-8"))
         if size > settings.MAX_FILE_BYTES:
@@ -161,6 +194,12 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         for name, text in files.items():
             (project / "src" / name).write_text(text, encoding="utf-8")
         return project
+    if lab.family == "wasm-labs":
+        # Solo las fuentes del alumno: compile.sh pone el resto desde el repo (en solo lectura).
+        (job / "src").mkdir(parents=True)
+        for name, text in files.items():
+            (job / "src" / name).write_text(text, encoding="utf-8")
+        return job
     if lab.family == "uno-labs":
         project = job / "project"
         project.mkdir()
@@ -202,6 +241,8 @@ def factory_image(build_dir: Path, boot_app0: Path) -> bytes:
 
 
 def artifact(lab: Lab, project: Path) -> Path:
+    if lab.family == "wasm-labs":
+        return project / "firmware.wasm"
     if lab.family == "esp-labs":
         build_dir = project / ".pio" / "build" / lab.target
         factory = build_dir / "firmware.factory.bin"
@@ -214,8 +255,29 @@ def artifact(lab: Lab, project: Path) -> Path:
     return project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"
 
 
+def wasm_command(lab: Lab, job: Path, name: str) -> list[str]:
+    """Etapa 17.5: wasi-sdk compila el lab con tools/wasm/compile.sh, el repo en solo lectura."""
+    return [
+        settings.DOCKER, "run", "--rm", "--name", name,
+        "--network", "none",
+        "--memory", settings.WASM_MEMORY, "--memory-swap", settings.WASM_MEMORY,
+        "--cpus", settings.BUILD_CPUS,
+        "--pids-limit", str(settings.BUILD_PIDS),
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "-u", f"{settings.UID}:{settings.GID}",
+        "-e", "HOME=/tmp",
+        "-v", f"{settings.REPO}:/repo:ro",
+        "-v", f"{job}:/job",
+        "-w", "/job",
+        settings.WASM_IMAGE,
+        "sh", "/repo/tools/wasm/compile.sh", "/repo", "/job/firmware.wasm", lab.target, "/job/src",
+    ]
+
+
 def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
     """`docker run` de un trabajo de compilación: sin red, con cuotas y sin privilegios."""
+    if lab.family == "wasm-labs":
+        return wasm_command(lab, job, name)
     repo = settings.REPO
     pio_core = "/repo/.cache/platformio"  # el entorno de pioarduino guarda esta ruta absoluta
     cmd = [
@@ -269,6 +331,10 @@ def diagnostics(lab: Lab, log: str) -> list[dict]:
             if name != "lab.c":
                 continue
             name = "main.c"
+        elif lab.family == "wasm-labs":
+            # compile.sh compila desde su carpeta de trabajo: "./main.c"; los de la capa, "compat/…".
+            if not path.startswith("./") or name not in lab.files:
+                continue
         elif "/src/" not in f"/{path}" and not path.startswith("src/"):
             continue
         out.append(

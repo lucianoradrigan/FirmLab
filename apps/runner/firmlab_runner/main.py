@@ -55,7 +55,15 @@ async def health() -> dict:
     images = {}
     for image in [settings.BUILD_IMAGE, *(e["image"] for e in settings.ENGINES.values())]:
         images[image] = (await _docker("image", "inspect", "--format", "{{.Id}}", image))[0] == 0
-    return {"ok": code == 0 and all(images.values()), "docker": version if code == 0 else None, "images": images}
+    # Etapa 17.5: la imagen de wasi-sdk se informa aparte y no cuenta para "ok": sin ella solo
+    # los labs SEN-0x editados no compilan (corren sus .wasm de referencia, como en Lite).
+    wasm = code == 0 and (await _docker("image", "inspect", "--format", "{{.Id}}", settings.WASM_IMAGE))[0] == 0
+    return {
+        "ok": code == 0 and all(images.values()),
+        "docker": version if code == 0 else None,
+        "images": images,
+        "wasm": wasm,
+    }
 
 
 @app.get("/api/build/labs")

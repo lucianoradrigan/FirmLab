@@ -7,6 +7,7 @@ firmlab/build-worker:dev	infra/docker/build-worker.Dockerfile	infra/docker	stand
 firmlab/emulator-qemu:dev	infra/docker/emulator-qemu/Dockerfile	infra/docker/emulator-qemu	standard
 firmlab/emulator-renode:dev	infra/docker/emulator-renode/Dockerfile	infra/docker/emulator-renode	standard
 firmlab/emulator-qemu-edu:dev	infra/docker/emulator-qemu-edu/Dockerfile	packs/emulators/qemu-esp32s3/edu	standard
+firmlab/wasm-worker:dev	infra/docker/wasm-worker.Dockerfile	infra/docker	standard
 firmlab/runner:dev	infra/docker/runner.Dockerfile	apps/runner	standard
 firmlab/kicad-worker:dev	infra/docker/kicad-worker.Dockerfile	apps/api	standard
 firmlab/web:dev	infra/docker/web.Dockerfile	infra/docker	dev

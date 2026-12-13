@@ -22,14 +22,23 @@ type KnownReason = (typeof KNOWN_REASONS)[number];
 const isKnown = (reason: string): reason is KnownReason => (KNOWN_REASONS as readonly string[]).includes(reason);
 
 /** One live line that says where the compile-and-run is, and why it stopped. */
-export function PhaseLine({ phase, python = false }: { readonly phase: EmulatorPhase; readonly python?: boolean }) {
+export function PhaseLine({
+  phase,
+  python = false,
+  wasm = false,
+}: {
+  readonly phase: EmulatorPhase;
+  readonly python?: boolean;
+  /** An ESP32 sensor lab run as WebAssembly in this browser (Etapa 17.5). */
+  readonly wasm?: boolean;
+}) {
   const { t } = useTranslation("emulator");
   const reason = (r: string) => (isKnown(r) ? t(`reasons.${r}`) : t("reasons.other", { reason: r }));
 
   let text: string;
   switch (phase.kind) {
     case "idle":
-      text = t(python ? "phase.idlePython" : "phase.idle");
+      text = t(python ? "phase.idlePython" : wasm ? "phase.idleWasm" : "phase.idle");
       break;
     case "building":
       text = t("phase.building");
@@ -44,10 +53,14 @@ export function PhaseLine({ phase, python = false }: { readonly phase: EmulatorP
       break;
     }
     case "starting":
-      text = python ? t("phase.startingPython") : t("phase.starting", { seconds: (phase.build.ms / 1000).toFixed(1) });
+      text = python
+        ? t("phase.startingPython")
+        : wasm && phase.build.id === ""
+          ? t("phase.startingWasm")
+          : t("phase.starting", { seconds: (phase.build.ms / 1000).toFixed(1) });
       break;
     case "running":
-      text = t("phase.running", { engine: BOARD_ENGINE[phase.build.board] ?? phase.build.board });
+      text = t("phase.running", { engine: wasm ? "WebAssembly" : (BOARD_ENGINE[phase.build.board] ?? phase.build.board) });
       break;
     case "stopped":
       text = `${t("phase.stopped")} ${reason(phase.reason)}`;

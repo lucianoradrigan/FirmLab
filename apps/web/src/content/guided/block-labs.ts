@@ -1,6 +1,7 @@
 import type { GuidedStep } from "@/domain/guided";
 
 // The labs of the block library, step by step (Etapa 16.4 and 16.5): SEN-0x, IOT-0x and RPI-BME.
+// Etapa 17.5: the SEN labs' "run" steps check the console of the driver run as WebAssembly.
 // Every fact comes from the block's own code (packs/blocks/<id>) or its README. Spanish:
 // src/locales/es/content/lessons/{sensors,iot,rpi}.json.
 
@@ -18,9 +19,9 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
     {
       id: "run",
       goal: "See the sensors answer.",
-      do: "Build and flash the example, then open the monitor.",
+      do: "Run the example in the preview (the driver in the browser), or build and flash it on a board and open the monitor.",
       expect: "One line per address that answered, for example <code>I2C 0x77</code> for a BME688 and <code>0x68</code> for a BMI270.",
-      check: {"kind": "manual"},
+      check: {"kind": "serial", "pattern": "I2C 0x[0-9A-F]{2}"},
       hints: ["Nothing at all? Check the pull-ups and that SDA is on GPIO 8.", "A breakout may change its address with a solder jumper (SDO, ADDR)."],
       why: "The scan only proves the address acknowledges: the chip's ID register is what proves which chip it is.",
     },
@@ -47,9 +48,9 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
     {
       id: "run",
       goal: "Read a plausible room.",
-      do: "Build and flash the example, then open the monitor.",
+      do: "Run the example in the preview (the driver in the browser), or build and flash it on a board and open the monitor.",
       expect: "About 20–28 °C, 950–1050 hPa depending on your altitude, 30–60 %RH, and a gas resistance in the tens of kΩ.",
-      check: {"kind": "manual"},
+      check: {"kind": "serial", "pattern": "T=(1[5-9]|2\\d|3[0-5])\\.\\d\\d C  P=(9[5-9]\\d{3}|10[0-4]\\d{3}) Pa"},
       hints: ["<code>no encontrado (-2)</code> means the chip ID was not 0x61: is it a BME680 or a BME280?", "The temperature reads a little high: the heater and the board warm the chip."],
       why: "Forced mode measures once and sleeps, which keeps self-heating and current low between readings.",
     },
@@ -76,9 +77,9 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
     {
       id: "status",
       goal: "Confirm the upload worked.",
-      do: "Build and flash the example and read the first lines of the monitor.",
+      do: "Run the example in the preview (the driver in the browser), or build and flash it on a board, and read the first lines.",
       expect: "<code>BMI270 status 1</code> (init_ok) and then readings; with the board flat, acceleration close to 0, 0, 1000 mg.",
-      check: {"kind": "manual"},
+      check: {"kind": "serial", "pattern": "BMI270 status 1(?!\\d)"},
       hints: ["<code>status 2</code> is init_err: power save was on, or bytes were lost."],
       why: "In the browser, the sim-core model refuses an incomplete or altered file the same way: see the gold test.",
     },
@@ -105,9 +106,9 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
     {
       id: "run",
       goal: "Read the field.",
-      do: "Build and flash the example and keep the board flat and still.",
+      do: "Run the example in the preview (the driver in the browser) with the board flat and still, or build and flash it on a board.",
       expect: "X, Y and Z in µT (a total around 25–65 µT) and a heading in degrees.",
-      check: {"kind": "manual"},
+      check: {"kind": "serial", "pattern": "B = -?\\d+\\.\\d -?\\d+\\.\\d -?\\d+\\.\\d uT  rumbo -?\\d+ grados"},
       hints: ["A total far above 65 µT means something magnetic is close."],
       why: "The OTP holds each chip's offsets, sensitivities and temperature drift, read once at start-up.",
     },
@@ -134,9 +135,9 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
     {
       id: "blink",
       goal: "Drive a pin through I²C.",
-      do: "Build and flash the example.",
+      do: "Run the example in the preview (the driver in the browser), or build and flash it on a board.",
       expect: "The LED on IO0 blinks every 500 ms and the monitor prints IO0 and IO7.",
-      check: {"kind": "manual"},
+      check: {"kind": "serial", "pattern": "IO0=0 IO7=\\d[\\s\\S]*IO0=1 IO7=\\d"},
       hints: ["Nothing? The chip resets with every pin as a high-impedance input."],
       why: "Output state, then high-Z off, then direction: the pin never shows a wrong level on the way.",
     },

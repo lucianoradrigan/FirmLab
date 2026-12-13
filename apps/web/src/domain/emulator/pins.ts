@@ -71,11 +71,11 @@ export const BOARD_ANALOG: Readonly<Record<string, readonly BoardAnalogInput[]>>
 
 export interface BoardI2cInput {
   /** i18n key under `i2c` */
-  readonly key: "mpuAx" | "tmp102" | "bme688";
+  readonly key: "mpuAx" | "tmp102" | "bme688" | "bme688Low" | "bmi270" | "bmm350" | "fxl6408";
   readonly model: I2cModelName;
   readonly address: number;
   /** The model's value it sets (sim-core/sensors setI2cValues), in the part's units. */
-  readonly value: "ax" | "celsius";
+  readonly value: "ax" | "celsius" | "mx" | "in7";
   readonly min: number;
   readonly max: number;
   readonly step: number;
@@ -87,6 +87,13 @@ const MPU_AX: BoardI2cInput = { key: "mpuAx", model: "mpu6050", address: 0x68, v
 const TMP102: BoardI2cInput = { key: "tmp102", model: "tmp102", address: 0x48, value: "celsius", min: -40, max: 125, step: 0.5, initial: 25 };
 // RPI-BME (Etapa 16.4): the BME688 at 0x77 (SDO high), -40 °C to 85 °C its operating range.
 const BME688: BoardI2cInput = { key: "bme688", model: "bme688", address: 0x77, value: "celsius", min: -40, max: 85, step: 0.5, initial: 22 };
+
+// Etapa 17.5: the sensor board of the ESP32 SEN labs (sim-core/wasm WASM_SENSOR_BOARD), each chip
+// at its block example's address, with the value its slider sets.
+export const BME688_LOW: BoardI2cInput = { key: "bme688Low", model: "bme688", address: 0x76, value: "celsius", min: -40, max: 85, step: 0.5, initial: 22 };
+export const BMI270_AX: BoardI2cInput = { key: "bmi270", model: "bmi270", address: 0x68, value: "ax", min: -2, max: 2, step: 0.05, initial: 0 };
+export const BMM350_MX: BoardI2cInput = { key: "bmm350", model: "bmm350", address: 0x14, value: "mx", min: -100, max: 100, step: 1, initial: 20 };
+export const FXL6408_IN7: BoardI2cInput = { key: "fxl6408", model: "fxl6408", address: 0x44, value: "in7", min: 0, max: 1, step: 1, initial: 1 };
 
 /** I²C sensors on the board's bus (sim-core's models), with a slider each (Etapa 14.3 / 14.6). */
 export const BOARD_I2C: Readonly<Record<string, readonly BoardI2cInput[]>> = {

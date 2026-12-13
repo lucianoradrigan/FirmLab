@@ -15,7 +15,9 @@ const seg = (s: string) => encodeURIComponent(s);
 
 // "hex": the Arduino Uno's Intel HEX, run in the browser (avr8js) rather than on the server.
 // "py": a Raspberry Pi's Python program (Etapa 14.3): never built by the runner, run as written.
-const Format = z.enum(["bin", "elf", "hex", "py"]);
+// "wasm": an ESP32 sensor lab compiled to WebAssembly (Etapa 17.5), run in the browser against
+// sim-core's register models: the runner compiles it, or the build carries the reference one.
+const Format = z.enum(["bin", "elf", "hex", "py", "wasm"]);
 
 const LabSource = z.object({
   board: z.string(),
@@ -54,6 +56,8 @@ const Health = z.object({
   ok: z.boolean(),
   docker: z.nullable(z.string()),
   images: z.record(z.string(), z.boolean()),
+  /** Etapa 17.5: whether the runner has wasi-sdk to compile an edited ESP32 sensor lab. */
+  wasm: z.optional(z.boolean()),
 });
 
 /** Why the runner refused a request: the codes apps/runner sends (labs.LabError). */
@@ -110,7 +114,7 @@ export async function buildFirmware(
 
 /** Where to download a compiled firmware (to flash a real board with it). */
 export const firmwareDownloadUrl = (build: BuildResult): string | null =>
-  build.firmware === null || build.format === "py" ? null : url(`/build/${seg(build.id)}/firmware`);
+  build.firmware === null || build.format === "py" || (build.format === "wasm" && build.id === "") ? null : url(`/build/${seg(build.id)}/firmware`);
 
 /** The emulator's WebSocket, next to the API: same origin (the dev server proxies it) or the course server. */
 export function emulatorSocketUrl(base: string = window.location.href): string {

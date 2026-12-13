@@ -10,9 +10,11 @@ import {
   RunnerError,
 } from "@/domain/emulator/runner-api";
 import { PYTHON_BOARDS } from "@/domain/emulator/pins";
+import { type WasmLab, wasmLabOf } from "@/domain/emulator/wasm-labs";
 import { PI_REVISION } from "./pi/pi-board";
 import type { PiProgram } from "./pi/pi-engine";
 import { pyodideIndex } from "./pi/pyodide-version";
+import { PREBUILT_WASM } from "./wasm/prebuilt";
 
 /** Where a compile-and-run is: each phase carries what the panel shows for it. */
 export type EmulatorPhase =
@@ -48,7 +50,29 @@ function connectionFor(build: BuildResult): () => SocketLike {
         // Etapa 15.3: Python ends as with Ctrl+C before its worker goes, so Firefox logs nothing.
         stop: { message: JSON.stringify({ v: PROTOCOL_VERSION, type: "stop" }), graceMs: STOP_GRACE_MS },
       });
+  // Etapa 17.5: an ESP32 sensor lab as WebAssembly; Stop ends it at its next delay, or goes.
+  if (build.format === "wasm")
+    return () =>
+      workerSocket(new Worker(new URL("./wasm.worker.ts", import.meta.url), { type: "module" }), {
+        stop: { message: JSON.stringify({ v: PROTOCOL_VERSION, type: "stop" }), graceMs: STOP_GRACE_MS },
+      });
   return () => new WebSocket(emulatorSocketUrl());
+}
+
+/** An unchanged ESP32 sensor lab needs no build: its reference .wasm ships with the guide. */
+function prebuiltWasm(board: string, lab: string, wasm: WasmLab): BuildResult {
+  return {
+    id: "",
+    board,
+    lab,
+    format: "wasm",
+    ok: true,
+    timedOut: false,
+    ms: 0,
+    log: "",
+    diagnostics: [],
+    firmware: new URL(PREBUILT_WASM[wasm.block], document.baseURI).href,
+  };
 }
 
 /**
@@ -91,7 +115,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
   const adapter = useRef<EmulatorAdapter | null>(null);
   const pending = useRef<AbortController | null>(null);
   // The last program run, so a Pi's reset runs it again in a fresh interpreter.
-  const last = useRef<{ lab: string; files: Readonly<Record<string, string>> } | null>(null);
+  const last = useRef<{ lab: string; files: Readonly<Record<string, string>>; edited: boolean } | null>(null);
   const blobUrl = useRef<string | null>(null);
   // `run` is an event handler that awaits: it reads the latest `connect` through a ref.
   const latestConnect = useRef(connect);
@@ -110,17 +134,24 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
 
   useEffect(() => close, []);
 
-  async function run(lab: string, files: Readonly<Record<string, string>>) {
+  /**
+   * `edited`: an ESP32 sensor lab's code differs from the reference (Etapa 17.5): the runner
+   * compiles it; unchanged, the reference .wasm runs.
+   */
+  async function run(lab: string, files: Readonly<Record<string, string>>, edited = true) {
     close();
-    last.current = { lab, files };
+    last.current = { lab, files, edited };
     const controller = new AbortController();
     pending.current = controller;
     setPhase({ kind: "building" });
     let build: BuildResult;
     try {
+      const wasm = wasmLabOf(lab);
       build = PYTHON_BOARDS.has(board)
         ? pythonBuild(board, lab, files)
-        : await buildFirmware({ board, lab, files }, controller.signal);
+        : wasm && !edited
+          ? prebuiltWasm(board, lab, wasm)
+          : await buildFirmware({ board, lab, files }, controller.signal);
     } catch (error) {
       if (!controller.signal.aborted) setPhase({ kind: "failed", reason: reasonOf(error) });
       return;
@@ -149,7 +180,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     setPhase({ kind: "starting", build });
     try {
       // The worker fetches from its own location: give it the firmware's full address.
-      const url = build.format === "hex" ? new URL(build.firmware, document.baseURI).href : build.firmware;
+      const url = build.format === "hex" || build.format === "wasm" ? new URL(build.firmware, document.baseURI).href : build.firmware;
       // (A Pi's blob URL is already absolute.)
       await session.load({ kind: "firmware", board, format: build.format, url });
     } catch {
@@ -172,7 +203,8 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     // A Pi resets by running its program again in a new worker (a busy loop would never read
     // a reset message); the other engines reset their chip.
     reset: () => {
-      if (PYTHON_BOARDS.has(board) && last.current) void run(last.current.lab, last.current.files);
+      if ((PYTHON_BOARDS.has(board) || (last.current && wasmLabOf(last.current.lab))) && last.current)
+        void run(last.current.lab, last.current.files, last.current.edited);
       else adapter.current?.reset();
     },
     setI2c: (model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras?: I2cExtras) =>

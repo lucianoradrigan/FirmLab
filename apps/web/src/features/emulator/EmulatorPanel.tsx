@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { describeBuild, serialTail } from "@/domain/assistant/screen";
 import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SERIAL_EOL } from "@/domain/emulator/pins";
-import { type Diagnostic, firmwareDownloadUrl, labSourceQuery } from "@/domain/emulator/runner-api";
+import { type Diagnostic, firmwareDownloadUrl, labSourceQuery, runnerHealthQuery } from "@/domain/emulator/runner-api";
+import { wasmEnvOf, wasmLabFiles, wasmLabOf } from "@/domain/emulator/wasm-labs";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
 import { firmwareEnvQuery } from "@/features/code/queries";
@@ -38,8 +39,9 @@ export interface EmulatorPanelProps {
  * firmware in the board's emulator and watch its serial output and pins. Needs the runner.
  */
 export function EmulatorPanel(props: EmulatorPanelProps) {
-  // A Raspberry Pi's Python runs in this browser (Etapa 14.3): it needs no runner.
-  if (PYTHON_BOARDS.has(props.board)) return <Session {...props} />;
+  // A Raspberry Pi's Python runs in this browser (Etapa 14.3): it needs no runner; nor an ESP32
+  // sensor lab as WebAssembly (Etapa 17.5), whose reference driver ships with the guide.
+  if (PYTHON_BOARDS.has(props.board) || wasmLabOf(props.lab)) return <Session {...props} />;
   return (
     <RunnerGate>
       <Session {...props} />
@@ -50,10 +52,12 @@ export function EmulatorPanel(props: EmulatorPanelProps) {
 function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const { t } = useTranslation("emulator");
   const python = PYTHON_BOARDS.has(board);
+  const wasm = wasmLabOf(lab);
   // Without JSPI (Safari) Python cannot pause for the page: the code is there to read and edit only.
   const noJspi = python && !hasJspi();
-  // The code to edit: the runner's copy of the lab, or (a Pi) the handbook's, bundled with the guide.
-  const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python });
+  // The code to edit: the runner's copy of the lab, or (a Pi) the handbook's, bundled with the
+  // guide; an ESP32 sensor lab's block, bundled too (BLK-<block>).
+  const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python && !wasm });
   const bundledSource = useQuery({
     ...firmwareEnvQuery(lab),
     enabled: python,
@@ -63,8 +67,18 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
       ),
     }),
   });
-  const source = python ? bundledSource : runnerSource;
-  const sensors = BOARD_I2C[board] ?? [];
+  const blockSource = useQuery({
+    ...firmwareEnvQuery(wasm ? wasmEnvOf(wasm) : ""),
+    enabled: wasm !== undefined,
+    select: (doc) => ({ files: wasm ? wasmLabFiles(wasm, doc.files) : {} }),
+  });
+  // Etapa 17.5: edited code needs the runner's wasi-sdk; without it (Lite) the code is read only.
+  const health = useQuery({ ...runnerHealthQuery, enabled: wasm !== undefined });
+  const canCompile = health.data?.docker != null && health.data.wasm === true;
+  const source = python ? bundledSource : wasm ? blockSource : runnerSource;
+  const sensors = wasm ? wasm.sensors : (BOARD_I2C[board] ?? []);
+  // The WebAssembly run has no GPIO: the board's buttons are not there.
+  const inputs = wasm ? [] : (BOARD_INPUTS[board] ?? []);
   const [sensorValues, setSensorValues] = useState<Readonly<Record<string, number>>>(() =>
     Object.fromEntries(sensors.map((s) => [s.key, s.initial])),
   );
@@ -168,6 +182,16 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
   return (
     <div className={styles.panel}>
+      {wasm ? (
+        <div className={styles.notice} role="note">
+          <p>
+            <strong>{t("wasm.note")}</strong>
+          </p>
+          <p>{t("wasm.explain")}</p>
+          {health.isPending ? null : canCompile ? null : <p>{t("wasm.lite")}</p>}
+          {hasJspi() ? null : <p>{t("wasm.noJspi")}</p>}
+        </div>
+      ) : null}
       {noJspi ? (
         <p className={styles.notice} role="note">
           {t("pi.noJspi")}
@@ -181,17 +205,18 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         onText={(text) => setEdits({ ...edits, [file]: text })}
         edited={edited}
         area={area}
+        readOnly={wasm !== undefined && !canCompile}
       />
       <ButtonRow>
         <Button
           className={styles.primary}
           disabled={busy || noJspi}
-          onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])))}
+          onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])), edited.size > 0)}
         >
-          {python
+          {python || wasm
             ? phase.kind === "idle"
-              ? t("run.startPython")
-              : t("run.againPython")
+              ? t(wasm ? "run.startWasm" : "run.startPython")
+              : t(wasm ? "run.againWasm" : "run.againPython")
             : phase.kind === "idle"
               ? t("run.start")
               : t("run.again")}
@@ -212,7 +237,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         )}
       </ButtonRow>
 
-      {noJspi ? null : <PhaseLine phase={phase} python={python} />}
+      {noJspi ? null : <PhaseLine phase={phase} python={python} wasm={wasm !== undefined} />}
       {phase.kind === "running" && emulator.speed !== null && (
         <p className={styles.speed} data-slow={emulator.speed < 0.9 || undefined}>
           {t("speed", { ratio: emulator.speed.toFixed(1) })}
@@ -222,16 +247,16 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
       <Terminal
         log={term}
-        title={t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
+        title={wasm ? t("terminalWasm") : t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
         onCommand={(line) => {
           term.line(line, "you");
           emulator.writeSerial(`${line}${eol}`);
         }}
       />
 
-      {(BOARD_INPUTS[board] ?? []).length > 0 && (
+      {inputs.length > 0 && (
         <ButtonRow aria-label={t("inputs.title")}>
-          {(BOARD_INPUTS[board] ?? []).map((input) => (
+          {inputs.map((input) => (
             <Button
               key={input.pin}
               pressed={held.has(input.pin)}

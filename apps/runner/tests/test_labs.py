@@ -136,3 +136,43 @@ def test_prepare_uno_lab(tmp_path: Path):
     assert labs.artifact(lab, project) == project / ".pio" / "build" / "uno" / "firmware.hex"
     with pytest.raises(labs.LabError, match="bad_file_name"):
         labs.check_files(lab, {"other.cpp": ""})
+
+
+# Etapa 17.5: los labs de sensores de la ESP32 que corren como WebAssembly.
+def test_wasm_labs_are_in_the_catalogue():
+    found = {lab.id: lab for lab in labs.catalogue() if lab.family == "wasm-labs"}
+    assert sorted(found) == ["SEN-01", "SEN-02", "SEN-03", "SEN-04", "SEN-05"]
+    bme = labs.find("esp32-s3-devkitc1", "SEN-02")
+    assert bme.format == "wasm" and bme.target == "bme688"
+    assert sorted(bme.files) == ["bme688.c", "bme688.h", "main.c"]
+    assert sorted(labs.find("esp32-s3-devkitc1", "SEN-01").files) == ["main.c"]
+    ids = [(lab.board, lab.id) for lab in labs.catalogue()]
+    assert len(ids) == len(set(ids))
+
+
+def test_wasm_lab_takes_only_its_files(tmp_path: Path):
+    lab = labs.find("esp32-s3-devkitc1", "SEN-03")
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.check_files(lab, {"other.c": "int x;"})
+    labs.check_files(lab, {"main.c": "void app_main(void) {}"})
+    work = tmp_path / "work"
+    project = labs.prepare(lab, {"main.c": "void app_main(void) {}"}, work)
+    assert project == work and (work / "src" / "main.c").read_text() == "void app_main(void) {}"
+    assert labs.artifact(lab, project) == work / "firmware.wasm"
+
+
+def test_wasm_build_command_is_isolated(tmp_path: Path):
+    lab = labs.find("esp32-s3-devkitc1", "SEN-04")
+    cmd = labs.build_command(lab, tmp_path, tmp_path, "eia-build-x")
+    joined = " ".join(cmd)
+    assert "--network none" in joined and "--cap-drop ALL" in joined
+    assert f"{labs.settings.REPO}:/repo:ro" in cmd
+    assert cmd[-5:] == ["/repo/tools/wasm/compile.sh", "/repo", "/job/firmware.wasm", "bmm350", "/job/src"]
+
+
+def test_wasm_diagnostics_are_the_students_files():
+    lab = labs.find("esp32-s3-devkitc1", "SEN-02")
+    log = "./bme688.c:12:5: error: use of undeclared identifier 'x'\ncompat/firmlab_wasm.c:3:1: warning: nope\n"
+    assert labs.diagnostics(lab, log) == [
+        {"file": "bme688.c", "line": 12, "column": 5, "severity": "error", "message": "use of undeclared identifier 'x'"}
+    ]

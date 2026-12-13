@@ -9,6 +9,9 @@ import { GUIDED } from "@/content/guided";
 // Pins are the examples' (example/board_pins.h).
 
 const STATUS = "block library · builds for the ESP32-S3, not yet run on a board";
+// Etapa 17.5: the driver and its example run in the browser as WebAssembly (not an ESP32 emulator).
+const WASM_STATUS = "block library · builds for the ESP32-S3; the driver runs in the browser (WebAssembly), not yet run on a board";
+const PREVIEW = { widget: "driver-wasm" } as const;
 
 export const sensorLessons: readonly LessonEntry[] = [
   {
@@ -16,7 +19,8 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-01",
     track: "sensors",
     title: "I²C bus scan",
-    status: STATUS,
+    status: WASM_STATUS,
+    preview: PREVIEW,
     heading: "Find every device on the I²C bus",
     goal: "Bring up the I²C master with the firmlab-i2c block, scan the 112 valid addresses and explain each one that answers: the first step before any sensor driver.",
     learn: ["I²C addressing", "ACK and NACK", "pull-ups", "the sensor_bus_t interface"],
@@ -40,7 +44,8 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-02",
     track: "sensors",
     title: "BME688 environment",
-    status: STATUS,
+    status: WASM_STATUS,
+    preview: PREVIEW,
     heading: "Temperature, pressure, humidity and gas with the BME688",
     goal: "Read the BME688 in forced mode with the bme688 block and understand why a raw ADC value needs the chip's calibration words before it is a temperature.",
     learn: ["forced mode", "calibration coefficients", "integer compensation", "gas resistance"],
@@ -64,7 +69,8 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-03",
     track: "sensors",
     title: "BMI270 motion",
-    status: STATUS,
+    status: WASM_STATUS,
+    preview: PREVIEW,
     heading: "Load the BMI270's configuration file and read motion",
     goal: "Upload the BMI270's 8 KB configuration file, check INTERNAL_STATUS, and read acceleration and rotation at a chosen ODR and range.",
     learn: ["sensor firmware upload", "INTERNAL_STATUS", "ODR and range", "LSB to physical units"],
@@ -88,7 +94,8 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-04",
     track: "sensors",
     title: "BMM350 compass",
-    status: STATUS,
+    status: WASM_STATUS,
+    preview: PREVIEW,
     heading: "A compass with the BMM350 magnetometer",
     goal: "Read the magnetic field with the bmm350 block, see the two dummy bytes and the OTP calibration, and turn the horizontal field into a heading.",
     learn: ["dummy bytes", "OTP calibration", "hard-iron offset", "atan2 heading"],
@@ -112,7 +119,8 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-05",
     track: "sensors",
     title: "FXL6408 chip select",
-    status: STATUS,
+    status: WASM_STATUS,
+    preview: PREVIEW,
     heading: "A chip select behind an I²C expander, and what it costs SPI",
     goal: "Drive pins of an FXL6408 over I²C, measure how long one change takes, and explain why a board that puts an SD card's chip select behind it lowers its SPI clock.",
     learn: ["I/O expanders", "shadow registers", "transaction cost", "SPI clock limits"],

@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -37,6 +37,7 @@ help:
 	@echo "make api         API en http://localhost:8000/api (ERC/DRC y componentes; también lo levanta make web)"
 	@echo "make api-test    tests del API con KiCad 10 real"
 	@echo "make runner      runner en http://localhost:8001/api (compila y emula; también lo levanta make web)"
+	@echo "make wasm-drivers los .wasm de referencia de los labs de sensores de la ESP32 (wasi-sdk)"
 	@echo "make runner-test tests del runner; RUNNER_DOCKER_TESTS=1 compila y emula de verdad"
 	@echo "make stm32 LAB=ST-26   compila un lab ST-2x del handbook para la NUCLEO-G474RE"
 	@echo "make uno LAB=UNO-01    compila un lab UNO-0x para el Arduino Uno R3 (.hex para avr8js)"
@@ -161,6 +162,11 @@ uno:
 
 # The five labs' .hex for the avr8js tests (packages/sim-core/fixtures/uno). Offline: the
 # platform comes from `make bootstrap`.
+# Etapa 17.5: los .wasm de referencia de los labs SEN-0x (perfil Lite), con wasi-sdk.
+wasm-drivers:
+	docker image inspect firmlab/wasm-worker:dev >/dev/null 2>&1 || docker build -t firmlab/wasm-worker:dev -f infra/docker/wasm-worker.Dockerfile infra/docker
+	tools/wasm/build-drivers.sh
+
 uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\
 	  set -e; mkdir -p src; for lab in labs/UNO-*; do id=$$(basename $$lab); \

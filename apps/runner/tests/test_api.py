@@ -197,3 +197,18 @@ def test_emulator_refuses_a_foreign_origin():
         with client.websocket_connect("/api/emulate", headers={"origin": "https://evil.example.com"}) as ws:
             ws.receive_json()
     assert closed.value.code == 1008
+
+
+@docker
+def test_sen02_compiles_to_webassembly_and_reports_the_students_errors():
+    """Etapa 17.5: wasi-sdk compila el driver del BME688 con el ejemplo cambiado por el alumno."""
+    source = client.get("/api/build/labs/esp32-s3-devkitc1/SEN-02").json()["files"]
+    files = {**source, "main.c": source["main.c"].replace("vTaskDelay(pdMS_TO_TICKS(1000));", "vTaskDelay(pdMS_TO_TICKS(500));")}
+    build = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "SEN-02", "files": files}).json()
+    assert build["ok"] and build["format"] == "wasm", build["log"]
+    wasm = client.get(f"/{build['firmware']}").content
+    assert wasm[:4] == b"\0asm"
+    broken = {**source, "bme688.c": source["bme688.c"] + "\nint broken = ;\n"}
+    failed = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "SEN-02", "files": broken}).json()
+    assert not failed["ok"]
+    assert [d["file"] for d in failed["diagnostics"] if d["severity"] == "error"] == ["bme688.c"]

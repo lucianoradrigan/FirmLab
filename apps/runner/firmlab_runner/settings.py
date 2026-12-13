@@ -19,6 +19,9 @@ UID = int(os.environ.get("RUNNER_UID", os.getuid()))
 GID = int(os.environ.get("RUNNER_GID", os.getgid()))
 
 BUILD_IMAGE = os.environ.get("RUNNER_BUILD_IMAGE", "firmlab/build-worker:dev")
+# Etapa 17.5: wasi-sdk, para los labs de sensores de la ESP32 que corren como WebAssembly.
+WASM_IMAGE = os.environ.get("RUNNER_WASM_IMAGE", "firmlab/wasm-worker:dev")
+WASM_MEMORY = "1g"
 # Motor del pack de la placa (simulation.emulator.engine) -> imagen y memoria del contenedor.
 ENGINES = {
     "qemu-esp32s3": {"image": "firmlab/emulator-qemu-edu:dev", "memory": "768m", "format": "bin"},

@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./avr": "./src/avr/index.ts",
+    "./wasm": "./src/wasm/index.ts",
+    "./wasm-drivers/*": "./fixtures/wasm/*",
     "./behavioral": "./src/behavioral.ts",
     "./sensors": "./src/sensors/index.ts",
     "./protocol": "./src/protocol.ts",

@@ -29,7 +29,9 @@
     "reset": "Reset the board",
     "download": "Download firmware (.{{format}})",
     "startPython": "Run",
-    "againPython": "Run again"
+    "againPython": "Run again",
+    "startWasm": "Run",
+    "againWasm": "Run again"
   },
   "phase": {
     "idle": "Edit the code if you like, then compile it and run it in the emulator.",
@@ -43,7 +45,9 @@
     "stopped": "The emulator stopped.",
     "failed": "The runner refused the request.",
     "idlePython": "Edit the code if you like, then run it: Python runs right here in your browser.",
-    "startingPython": "Loading Python in this browser… The first time it downloads about 14 MB, then it is cached."
+    "startingPython": "Loading Python in this browser… The first time it downloads about 14 MB, then it is cached.",
+    "idleWasm": "Run the driver here in your browser. Unchanged code runs the reference build; edited code is compiled by the runner first.",
+    "startingWasm": "Loading the driver in this browser…"
   },
   "reasons": {
     "stopped": "You stopped it.",
@@ -102,14 +106,29 @@
   "i2c": {
     "mpuAx": "MPU-6050 acceleration, X axis: {{value}} g",
     "tmp102": "TMP102 temperature: {{value}} °C",
-    "bme688": "BME688 temperature: {{value}} °C"
+    "bme688": "BME688 temperature: {{value}} °C",
+    "bme688Low": "BME688 temperature: {{value}} °C",
+    "bmi270": "BMI270 acceleration, X axis: {{value}} g",
+    "bmm350": "BMM350 field, X axis: {{value}} µT",
+    "fxl6408": "FXL6408 input IO7: {{value}}"
   },
   "i2cName": {
     "mpuAx": "MPU-6050 (0x68)",
     "tmp102": "TMP102 (0x48)",
-    "bme688": "BME688 (0x77)"
+    "bme688": "BME688 (0x77)",
+    "bme688Low": "BME688 (0x76)",
+    "bmi270": "BMI270 (0x68)",
+    "bmm350": "BMM350 (0x14)",
+    "fxl6408": "FXL6408 (0x44)"
   },
   "pi": {
     "noJspi": "The Raspberry Pi simulation needs Chrome, Edge or Firefox; in Safari you can read and edit the code."
+  },
+  "terminalWasm": "Console · WebAssembly (the driver in the browser)",
+  "wasm": {
+    "note": "Runs the driver in the browser (without emulating the ESP32)",
+    "explain": "The block's real C driver and this example, compiled to WebAssembly, talk to sim-core's register models through the same sensor_bus_t. vTaskDelay advances a simulated clock; GPIO, Wi-Fi and the rest of the ESP32 are not there.",
+    "lite": "This guide has no compiler (the Lite profile): read the code here; the run uses the reference driver. To compile your changes, start the runner (make web, or the Standard profile).",
+    "noJspi": "This browser cannot pause the program (no JSPI, as in Safari): the driver runs its first 30 simulated seconds at once, and the sensor values cannot change mid-run."
   }
 }

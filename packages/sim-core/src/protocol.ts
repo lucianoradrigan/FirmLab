@@ -28,7 +28,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     board: z.string(),
     // "hex": an Intel HEX for an emulator in the browser (avr8js, Etapa 11.2). "py": a Python
     // program for the Raspberry Pi in the browser (Pyodide, Etapa 14.3).
-    format: z.enum(["elf", "bin", "hex", "py"]),
+    format: z.enum(["elf", "bin", "hex", "py", "wasm"]),
     url: z.string(),
   }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("reset") }),

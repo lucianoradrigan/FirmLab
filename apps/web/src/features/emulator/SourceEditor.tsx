@@ -11,13 +11,15 @@ interface SourceEditorProps {
   readonly onText: (text: string) => void;
   readonly edited: ReadonlySet<string>;
   readonly area: RefObject<HTMLTextAreaElement | null>;
+  /** Read only (Etapa 17.5: an ESP32 sensor lab with no compiler, the Lite profile). */
+  readonly readOnly?: boolean;
 }
 
 /**
  * The lab's source, editable. A plain textarea on purpose: it is accessible, works on a phone, and
  * the code reader (#/code) is where the guide explains the code; here the student changes it.
  */
-export function SourceEditor({ files, file, onFile, text, onText, edited, area }: SourceEditorProps) {
+export function SourceEditor({ files, file, onFile, text, onText, edited, area, readOnly = false }: SourceEditorProps) {
   const { t } = useTranslation("emulator");
   const id = useId();
   return (
@@ -47,6 +49,7 @@ export function SourceEditor({ files, file, onFile, text, onText, edited, area }
         autoCorrect="off"
         rows={14}
         value={text}
+        readOnly={readOnly}
         onChange={(e) => onText(e.target.value)}
       />
     </div>
