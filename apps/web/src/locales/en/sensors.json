@@ -100,5 +100,102 @@
   "node": {
     "label": "Data of {{name}}",
     "wave": "Made-up wave (no model)"
-  }
+  },
+  "page": {
+    "indexTitle": "Sensor models",
+    "indexIntro": "The sensors whose data can come from a model in the labs. Each page lists the models in the guide and lets you add one of your own from a capture.",
+    "title": "{{sensor}} models",
+    "count_one": "{{count}} model",
+    "count_other": "{{count}} models",
+    "back": "All sensors with models",
+    "intro": "A model is what feeds a lab's sensor when you choose «Model» instead of the slider: a capture replayed, measured noise and drift, a measured response to an event, or a measured table.",
+    "repo": "In the guide",
+    "mine": "Yours, kept in this browser",
+    "mineNone": "None yet. Make one with the wizard below; it also travels in your progress file.",
+    "csvLeftOut": "(the capture was too big to keep: export it again from the wizard)",
+    "exportAgain": "Export (.zip)",
+    "delete": "Delete"
+  },
+  "wizard": {
+    "title": "Add a model of your own",
+    "intro": "Upload a capture, describe it, choose a kind of model: the browser fits it, checks it on a part of the capture it did not use, and gives you the files in the format the guide's models use, ready to add to the repository (docs/modelos-de-sensor.md).",
+    "capture": {
+      "legend": "1. The capture (data.csv)",
+      "file": "data.csv file",
+      "format": "UTF-8, comma separated, with a header; the first column is t_s (seconds since the start). Up to 2 MB.",
+      "loaded": "{{name}}: {{columns}} columns, {{rows}} rows."
+    },
+    "meta": {
+      "legend": "2. What it is (meta.json)",
+      "scenario": "Scenario (id)",
+      "scenarioText": "What this new scenario is",
+      "board": "Board (id)",
+      "boardExample": "im-v2",
+      "chip": "Chip (a neutral name)",
+      "date": "Date and time (ISO 8601 with offset)",
+      "authors": "Authors (names only, separated by commas)",
+      "license": "Licence (SPDX)",
+      "conditions": "Conditions (where, how, temperature…)",
+      "privacy": "No e-mail addresses, MAC or IP addresses, serial numbers or anything that identifies a device or a person: the wizard refuses them."
+    },
+    "kind": {
+      "legend": "3. The kind of model",
+      "ruido-deriva": "a still capture: mean, noise SD, AR(1) and random walk",
+      "respuesta": "one event (a blow, a hand, a tap): gain and time constant by least squares",
+      "tabla": "a quantity against what you moved (an angle): averaged points",
+      "reproduccion": "the capture itself, replayed in a loop",
+      "column": "Column of {{name}} ({{unit}})",
+      "none": "— not in this model —",
+      "input": "Column of what you moved",
+      "inputUnit": "Its unit",
+      "cyclic": "It wraps around (an angle from 0 to 360)"
+    },
+    "fit": "Fit and validate",
+    "problems": "It cannot become a model yet:",
+    "problem": {
+      "private": "{{where}} looks like {{what}}: remove it.",
+      "csv": "data.csv has a cell that is not a number ({{detail}}).",
+      "tooBig": "data.csv is over 2 MB.",
+      "noTime": "The first column of data.csv must be t_s.",
+      "tooShort": "data.csv needs at least 20 rows.",
+      "noMagnitude": "Choose the column of at least one magnitude.",
+      "noInput": "Choose the column of what you moved.",
+      "field": {
+        "scenario": "The scenario is an id: lower case letters, digits and hyphens.",
+        "scenarioText": "Say what the new scenario is.",
+        "board": "The board is an id: lower case letters, digits and hyphens.",
+        "chip": "The chip is an id: lower case letters, digits and hyphens (chip-a).",
+        "date": "The date must be ISO 8601 with its offset, like 2026-12-14T10:30:00-03:00.",
+        "conditions": "Describe the conditions of the capture.",
+        "authors": "Name at least one author."
+      }
+    },
+    "private": {
+      "mac": "a MAC address",
+      "ip": "an IP address",
+      "email": "an e-mail address"
+    },
+    "verdict": "Verdict: {{verdict}} (provisional criterion)",
+    "split": "Fitted on {{fit}} samples, checked on {{check}} it did not use.",
+    "metrics": {
+      "caption": "The model against the held-out samples (contract §5.5)",
+      "magnitude": "Magnitude",
+      "meanError": "Mean error",
+      "rmse": "RMSE",
+      "sdRatio": "SD ratio",
+      "allanRatio": "Allan ratio at 1 s"
+    },
+    "chart": {
+      "label": "Measured against model",
+      "measured": "Measured",
+      "model": "Model",
+      "panel": "{{name}}: measured and model"
+    },
+    "save": "Keep in this browser",
+    "saved": "Kept. It is listed above and travels in your progress file.",
+    "savedNoCsv": "Kept, without the capture (over 512 KB): export the .zip now to keep it.",
+    "export": "Export (.zip)",
+    "exported": "Exported: unzip it into the bench's delivery (entregas/sensores/) or send it to the guide's owner."
+  },
+  "link": "Make a model from your own capture"
 }

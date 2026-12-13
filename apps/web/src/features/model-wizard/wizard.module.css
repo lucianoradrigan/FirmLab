@@ -1,0 +1,214 @@
+/* Etapa 17.6: the sensor's page and its model wizard. Tokens only, logical properties. */
+.page {
+  display: grid;
+  gap: 24px;
+  max-inline-size: 960px;
+  margin-inline: auto;
+  padding-block: 16px;
+  padding-inline: 12px;
+}
+
+.models {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wizard {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  min-inline-size: 0;
+}
+
+.section > legend {
+  font-weight: 600;
+  padding-inline: 4px;
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.field input,
+.field select,
+.field textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  padding: 4px 8px;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.kinds {
+  display: grid;
+  gap: 8px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+.problems {
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--danger);
+}
+
+.result {
+  display: grid;
+  gap: 12px;
+}
+
+.verdict {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.verdict[data-verdict="bueno"] {
+  background: var(--topic-signal-soft);
+  color: var(--topic-signal-ink);
+}
+
+.verdict[data-verdict="aceptable"] {
+  background: var(--topic-power-soft);
+  color: var(--topic-power-ink);
+}
+
+.verdict[data-verdict="pobre"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 4px 8px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+
+.chart {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  inline-size: 1.4em;
+  block-size: 3px;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+  background: currentColor;
+}
+
+.legend [data-series="measured"],
+.panel path[data-series="measured"] {
+  color: var(--topic-signal);
+  stroke: var(--topic-signal);
+}
+
+.legend [data-series="model"],
+.panel path[data-series="model"] {
+  color: var(--topic-projects);
+  stroke: var(--topic-projects);
+}
+
+.panel {
+  min-inline-size: 0;
+}
+
+.panel svg {
+  inline-size: 100%;
+  block-size: 120px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+
+.panel path {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.saved {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.saved li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

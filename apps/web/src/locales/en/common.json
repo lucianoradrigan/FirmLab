@@ -193,7 +193,8 @@
     "integration": "Projects · {{brand}}",
     "guided": "Guided labs · {{brand}}",
     "protocols": "Protocols · {{brand}}",
-    "protocol": "{{name}} · Protocols · {{brand}}"
+    "protocol": "{{name}} · Protocols · {{brand}}",
+    "sensors": "Sensor models · {{brand}}"
   },
   "routeError": {
     "code": "Error",

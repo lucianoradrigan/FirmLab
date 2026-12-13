@@ -195,7 +195,8 @@
     "integration": "Proyectos · {{brand}}",
     "guided": "Laboratorios guiados · {{brand}}",
     "protocols": "Protocolos · {{brand}}",
-    "protocol": "{{name}} · Protocolos · {{brand}}"
+    "protocol": "{{name}} · Protocolos · {{brand}}",
+    "sensors": "Modelos de sensor · {{brand}}"
   },
   "routeError": {
     "code": "Error",

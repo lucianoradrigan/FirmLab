@@ -1,3 +1,4 @@
+import { isModelledSensor } from "@firmlab/sim-core/sensors";
 import { useTranslation } from "react-i18next";
 import { createHashRouter, data, redirect } from "react-router";
 import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
@@ -207,6 +208,19 @@ export const router = createHashRouter([
           {
             path: "settings",
             lazy: async () => ({ Component: (await import("./routes/settings-route")).Component }),
+          },
+          {
+            // Etapa 17.6: the sensors with models, and the wizard to add one from a capture.
+            path: "sensors",
+            lazy: async () => ({ Component: (await import("./routes/sensors-route")).IndexComponent }),
+          },
+          {
+            path: "sensors/:sensorId",
+            loader: ({ params }) => {
+              if (!isModelledSensor(params.sensorId ?? "")) throw data({ reason: "noPage" } satisfies RouteErrorReason, { status: 404 });
+              return null;
+            },
+            lazy: async () => ({ Component: (await import("./routes/sensors-route")).SensorComponent }),
           },
           {
             path: "parts",

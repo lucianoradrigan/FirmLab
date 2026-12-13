@@ -39,3 +39,4 @@ export {
 } from "./model-engine.ts";
 export { applyCalibration, applyI2cExtras, applyReading, type CalibrationLike, type I2cExtras, readingValues } from "./model-binding.ts";
 export { allanDeviation, errors, lag1, mean, seededGaussian, seededRandom, standardDeviation } from "./stats.ts";
+export { ALLAN_MIN_S, fitNoise, fitResponse, fitTable, holdout, type Holdout, type MagnitudeMetrics, metricsOf, pick, predict, rateOf, responseStart, type Verdict, verdictOf, worstVerdict } from "./fit.ts";

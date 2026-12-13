@@ -139,6 +139,8 @@ function ModelSource({
     <div className={styles.model}>
       {picker}
       <ModelCard loaded={loaded} />
+      {/* Etapa 17.6: the sensor's page, with the wizard for a model of one's own. */}
+      <a href={`#/sensors/${model.sensor}`}>{t("link")}</a>
       {player.status === "loading" ? <p role="status">{t("loading")}</p> : null}
       {player.status === "error" ? <p role="alert">{t("error")}</p> : null}
       <ButtonRow aria-label={t("controls.label")}>

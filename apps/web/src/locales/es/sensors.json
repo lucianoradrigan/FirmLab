@@ -100,5 +100,103 @@
   "node": {
     "label": "Datos de {{name}}",
     "wave": "Onda inventada (sin modelo)"
-  }
+  },
+  "page": {
+    "indexTitle": "Modelos de sensor",
+    "indexIntro": "Los sensores cuyos datos pueden salir de un modelo en los labs. Cada página lista los modelos de la guía y te deja agregar uno propio desde una captura.",
+    "title": "Modelos del {{sensor}}",
+    "count_one": "{{count}} modelo",
+    "count_many": "{{count}} modelos",
+    "count_other": "{{count}} modelos",
+    "back": "Todos los sensores con modelos",
+    "intro": "Un modelo es lo que alimenta el sensor de un lab cuando eliges «Modelo» en vez del deslizador: una captura reproducida, el ruido y la deriva medidos, la respuesta medida a un evento o una tabla medida.",
+    "repo": "En la guía",
+    "mine": "Los tuyos, guardados en este navegador",
+    "mineNone": "Todavía ninguno. Haz uno con el asistente de abajo; también viaja en tu archivo de avance.",
+    "csvLeftOut": "(la captura era demasiado grande para guardarla: expórtala de nuevo desde el asistente)",
+    "exportAgain": "Exportar (.zip)",
+    "delete": "Borrar"
+  },
+  "wizard": {
+    "title": "Agrega un modelo propio",
+    "intro": "Sube una captura, descríbela y elige un tipo de modelo: el navegador lo ajusta, lo comprueba con una parte de la captura que no usó y te entrega los archivos en el formato de los modelos de la guía, listos para agregarlos al repositorio (docs/modelos-de-sensor.md).",
+    "capture": {
+      "legend": "1. La captura (data.csv)",
+      "file": "Archivo data.csv",
+      "format": "UTF-8, separado por comas, con encabezado; la primera columna es t_s (segundos desde el inicio). Hasta 2 MB.",
+      "loaded": "{{name}}: {{columns}} columnas, {{rows}} filas."
+    },
+    "meta": {
+      "legend": "2. Qué es (meta.json)",
+      "scenario": "Escenario (id)",
+      "scenarioText": "Qué es este escenario nuevo",
+      "board": "Placa (id)",
+      "boardExample": "im-v2",
+      "chip": "Chip (un nombre neutro)",
+      "date": "Fecha y hora (ISO 8601 con desfase)",
+      "authors": "Autores (solo nombres, separados por comas)",
+      "license": "Licencia (SPDX)",
+      "conditions": "Condiciones (dónde, cómo, temperatura…)",
+      "privacy": "Sin correos, direcciones MAC o IP, números de serie ni nada que identifique un equipo o una persona: el asistente los rechaza."
+    },
+    "kind": {
+      "legend": "3. El tipo de modelo",
+      "ruido-deriva": "una captura quieta: media, desviación estándar del ruido, AR(1) y paseo aleatorio",
+      "respuesta": "un evento (un soplido, una mano, un golpecito): ganancia y constante de tiempo por mínimos cuadrados",
+      "tabla": "una magnitud frente a lo que moviste (un ángulo): puntos promediados",
+      "reproduccion": "la captura misma, repetida en bucle",
+      "column": "Columna de {{name}} ({{unit}})",
+      "none": "— no entra en este modelo —",
+      "input": "Columna de lo que moviste",
+      "inputUnit": "Su unidad",
+      "cyclic": "Da la vuelta (un ángulo de 0 a 360)"
+    },
+    "fit": "Ajustar y validar",
+    "problems": "Todavía no puede ser un modelo:",
+    "problem": {
+      "private": "{{where}} parece {{what}}: quítalo.",
+      "csv": "data.csv tiene una celda que no es un número ({{detail}}).",
+      "tooBig": "data.csv pasa de 2 MB.",
+      "noTime": "La primera columna de data.csv debe ser t_s.",
+      "tooShort": "data.csv necesita al menos 20 filas.",
+      "noMagnitude": "Elige la columna de al menos una magnitud.",
+      "noInput": "Elige la columna de lo que moviste.",
+      "field": {
+        "scenario": "El escenario es un id: minúsculas, dígitos y guiones.",
+        "scenarioText": "Di qué es el escenario nuevo.",
+        "board": "La placa es un id: minúsculas, dígitos y guiones.",
+        "chip": "El chip es un id: minúsculas, dígitos y guiones (chip-a).",
+        "date": "La fecha debe ser ISO 8601 con su desfase, como 2026-12-14T10:30:00-03:00.",
+        "conditions": "Describe las condiciones de la captura.",
+        "authors": "Nombra al menos un autor."
+      }
+    },
+    "private": {
+      "mac": "una dirección MAC",
+      "ip": "una dirección IP",
+      "email": "un correo"
+    },
+    "verdict": "Veredicto: {{verdict}} (criterio provisional)",
+    "split": "Ajustado con {{fit}} muestras y comprobado con {{check}} que no usó.",
+    "metrics": {
+      "caption": "El modelo frente a las muestras separadas (contrato §5.5)",
+      "magnitude": "Magnitud",
+      "meanError": "Error medio",
+      "rmse": "RMSE",
+      "sdRatio": "Razón de desviaciones",
+      "allanRatio": "Razón de Allan a 1 s"
+    },
+    "chart": {
+      "label": "Medido frente a modelo",
+      "measured": "Medido",
+      "model": "Modelo",
+      "panel": "{{name}}: medido y modelo"
+    },
+    "save": "Guardar en este navegador",
+    "saved": "Guardado. Aparece arriba y viaja en tu archivo de avance.",
+    "savedNoCsv": "Guardado, sin la captura (pasa de 512 KB): exporta el .zip ahora para conservarla.",
+    "export": "Exportar (.zip)",
+    "exported": "Exportado: descomprímelo en la entrega del banco (entregas/sensores/) o mándalo al dueño de la guía."
+  },
+  "link": "Haz un modelo con tu propia captura"
 }
