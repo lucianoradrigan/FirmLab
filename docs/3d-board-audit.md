@@ -39,7 +39,7 @@ Ninguno de estos archivos se versiona. Los hashes de los 9 coinciden con `manife
 | Placa | Original | SHA‑256 | Licencia | Decisión |
 |---|---|---|---|---|
 | Raspberry Pi 5 | `rpi-5b_with_graphics.step` (dentro de «RP‑010082‑CA‑1 … With Graphics») | `625683b4…478b3e0` (contenedor `1b38b554…`) | MIT, © 2026 Raspberry Pi Ltd | ✅ **Usado**: `board-cad.glb` |
-| Raspberry Pi 5 | `raspberry-pi-5.step` | `2919d49b…` | Sin licencia | ❌ |
+| Raspberry Pi 5 | `raspberry-pi-5.step` (Innerscene) | `2919d49b…` | CC0 1.0 (declarada en el encabezado `FILE_DESCRIPTION` del STEP; corregido en la Etapa 17.7) | ❌ No se usa: el CAD oficial tiene gráficos, serigrafía y un componente por nodo; queda como respaldo libre |
 | Pi Zero 2 W | `.3mf` / `.stl` | `b3a1e48e…` / `43d8368c…` | Sin licencia; malla sin componentes | ❌ Se mantiene el modelo del curso |
 | Arduino Uno R3 | `ARDUINO_PCB 3v3.step`, `ARDUINO_PCB_3D.step`, `arduino-model-main.zip` | `fbac6e4f…`, `f2a11a92…`, `d7728e50…` | Terceros, sin licencia | ❌ Se mantiene el modelo del curso |
 | NUCLEO‑G474RE | `mb1367_bdp.zip` (Altium MB1367 C y D) | `ca308314…` | ST OPLA (uso con productos ST; no es una licencia libre de redistribución) | 🔗 Solo se consultó: se importó a KiCad 10 (190 huellas) para medir posiciones; no se publica nada derivado |
@@ -92,7 +92,7 @@ El informe completo está en `packs/boards/raspberry-pi-5/models/board-cad.repor
 | pi5-pcie | part:pcie | 1,94 | | pi5-wireless | part:wireless | 0,43 |
 | pi5-microsd | part:microsd (cara inferior) | 1,86 | | pi5-power | part:usb-c | 0,25 |
 
-Pruebas automáticas (`packages/pack-schema/src/models.test.ts`, 95 pruebas):
+Pruebas automáticas (`packages/pack-schema/src/models.test.ts`, 47 pruebas en la Etapa 17.7):
 
 - cada parte de `board.json` coincide con el nodo `anchor:` del modelo que se muestra (Pi 5, Zero 2 W y el kit del Uno);
 - ese nodo enciende componentes que existen;
@@ -136,16 +136,31 @@ ese dibujo, pero no tienen un GLB validado.
 
 ## 8. Pendientes
 
-- **NUCLEO.**
-  - El dibujo no sigue la disposición real. Según el layout de ST (MB1367 D):
-    - B1/B2 a −12 mm del centro, hacia el USB;
-    - LD2 a −11 mm;
-    - el MCU a +17 mm.
-  - En el dibujo los botones están a −20 mm y el MCU a +9 mm.
-  - Hay que mover el dibujo a esas medidas, que son datos y no material redistribuido, o pedir a ST
-    permiso para publicar el modelo.
+- ~~**NUCLEO.** Mover el dibujo a la disposición del MB1367 D.~~ Hecho en la Etapa 14.7
+  (`BUTTONS_X = −1.2`, `LD2_X = −1.1`, `MCU_X = 1.7` en `nucleo-scene.ts`, con las anclas de
+  `board.json`). El modelo de ST sigue sin publicarse (OPLA).
 - **ESP32‑S3.** Buscar un modelo de la DevKitC‑1 v1.0 con licencia clara, o redibujar con el plano de Espressif.
 - **Arduino Uno y Zero 2 W.** Solo los STEP/3MF de terceros son mejores, y no tienen licencia. Hace
   falta un modelo con licencia, o el permiso del autor.
 - **Rendimiento.** Medir con GPU y en un móvil. Si hace falta, bajar más la simplificación del CAD:
   `-si` en `pi5.sh`.
+
+## 9. Revisión de la Etapa 17.7 (zip v3)
+
+`modelos_3d_5_placas_claude_v3.zip` (SHA‑256 `6fc5c7a4…3894742cb`, 77 MB) se descomprimió en una
+carpeta aparte y se leyó con `python3 -I`, sin ejecutar nada de su interior.
+
+- **Originales.** Son los mismos nueve: los SHA‑256 coinciden con `manifest.json` y con la tabla de §3. La v3 agrega solo:
+  - una captura del selector (`08-selector-placas-contexto.webp`);
+  - la sección 0 del prompt (limitar los cambios al selector y a «Conoce la placa», y probar los cambios rápidos de placa).
+
+  Esa sección ya la cumple el trabajo de §2 y §5.
+- **Licencias.** Se revisaron de nuevo:
+  - El STEP de Innerscene es **CC0** (antes figuraba «sin licencia»; corregido en §3).
+  - El resto sigue igual: el CAD de la Pi 5 es MIT (usado); MB1367 está bajo OPLA (no se publica); los Arduino no tienen licencia; la Pi Zero tampoco (STL/3MF); el ESP32 GOOUUU es de otra revisión.
+- **Ningún modelo nuevo entra al repo.** El único candidato nuevo con licencia libre (Innerscene) es inferior al CAD oficial que ya se muestra.
+- **Pruebas.** `models.test.ts`: 47 de 47 pasan.
+- **Imágenes.** `tools/board3d/renders.sh` regeneró las cinco de la portada.
+  - La de la NUCLEO salió idéntica byte a byte a la de la 14.7: el render es determinista.
+  - Las otras cuatro venían del commit inicial y ahora reflejan la iluminación actual del escenario.
+- **Resumen.** Siguen siendo **3 de 5** placas completas. Los pendientes de §8 (ESP32, Uno y Zero con licencia; rendimiento con GPU) no cambian.
