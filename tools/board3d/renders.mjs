@@ -8,8 +8,10 @@ import { createRequire } from "node:module";
 /** @type {typeof import("playwright")} */
 const { chromium } = createRequire(`${process.cwd()}/`)("playwright");
 
-const [base = "http://localhost:5180", out = ".cache/renders"] = process.argv.slice(2);
-const BOARDS = ["arduino-uno-r3", "esp32-s3-devkitc1", "nucleo-g474re", "raspberry-pi-5", "raspberry-pi-zero-2w"];
+// Board ids after the folder render only those (a board just added); without them, every course board.
+const [base = "http://localhost:5180", out = ".cache/renders", ...only] = process.argv.slice(2);
+const ALL = ["arduino-uno-r3", "esp32-s3-devkitc1", "im-v2", "nucleo-g474re", "raspberry-pi-5", "raspberry-pi-zero-2w"];
+const BOARDS = only.length ? only : ALL;
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });

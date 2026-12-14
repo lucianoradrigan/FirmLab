@@ -1,0 +1,445 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board-kit.schema.json",
+  "kit": 1,
+  "id": "im-v2",
+  "name": "IM-V2",
+  "vendor": "InertialMetrics",
+  "revision": "V2",
+  "type": "custom",
+  "mcu": "esp32s3",
+  "description": "An industrial sensor node around an ESP32-S3-WROOM-2: IMUs (BMI270, BMA530), a magnetometer (BMM350), an environmental sensor (BME688), a microphone, a vibration accelerometer, thermocouple and load-cell inputs, LoRa, Ethernet, RS-485, a relay and a microSD slot.",
+  "dimensions": {
+    "width": 90.17,
+    "height": 84.96
+  },
+  "license": "© InertialMetrics. Published with its authorization; all rights reserved",
+  "authors": [
+    "InertialMetrics"
+  ],
+  "headers": [
+    {
+      "id": "J9",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "left",
+      "position": {
+        "x": 19.05,
+        "y": 36.76
+      }
+    },
+    {
+      "id": "J15",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "bottom",
+      "position": {
+        "x": 55.82,
+        "y": 81.15
+      }
+    },
+    {
+      "id": "J16",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "top",
+      "position": {
+        "x": 39.37,
+        "y": 36.76
+      }
+    },
+    {
+      "id": "J8",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "left",
+      "position": {
+        "x": 32.51,
+        "y": 36.76
+      }
+    },
+    {
+      "id": "J19",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "bottom",
+      "position": {
+        "x": 32.96,
+        "y": 81.15
+      }
+    },
+    {
+      "id": "J17",
+      "rows": 1,
+      "pitch_mm": 2.5,
+      "side": "left",
+      "position": {
+        "x": 11.37,
+        "y": 51.94
+      }
+    },
+    {
+      "id": "J13",
+      "rows": 2,
+      "pitch_mm": 0.5,
+      "side": "left",
+      "position": {
+        "x": 28.47,
+        "y": 45.32
+      }
+    },
+    {
+      "id": "J14",
+      "rows": 2,
+      "pitch_mm": 0.5,
+      "side": "right",
+      "position": {
+        "x": 57.42,
+        "y": 46.12
+      }
+    },
+    {
+      "id": "J5",
+      "rows": 1,
+      "pitch_mm": 5.0,
+      "side": "left",
+      "position": {
+        "x": 8.0,
+        "y": 59.78
+      }
+    }
+  ],
+  "onboard": [
+    {
+      "kind": "led",
+      "label": "LED1 R",
+      "pin": "GPIO4",
+      "active": "low",
+      "color": "red"
+    },
+    {
+      "kind": "led",
+      "label": "LED1 G",
+      "pin": "GPIO5",
+      "active": "low",
+      "color": "green"
+    },
+    {
+      "kind": "led",
+      "label": "LED1 B",
+      "pin": "GPIO6",
+      "active": "low",
+      "color": "blue"
+    },
+    {
+      "kind": "button",
+      "label": "BOOT (SW3)",
+      "pin": "GPIO0",
+      "pull": "up",
+      "active": "low"
+    },
+    {
+      "kind": "console",
+      "peripheral": "USB_SERIAL_JTAG",
+      "tx": "GPIO19",
+      "rx": "GPIO20",
+      "via": "native-usb"
+    },
+    {
+      "kind": "console",
+      "peripheral": "UART0",
+      "tx": "GPIO43",
+      "rx": "GPIO44",
+      "via": "header"
+    },
+    {
+      "kind": "sensor",
+      "name": "BMI270",
+      "bus": "i2c",
+      "pins": [
+        "GPIO42",
+        "GPIO2"
+      ],
+      "address": "0x68"
+    },
+    {
+      "kind": "sensor",
+      "name": "BMA530",
+      "bus": "i2c",
+      "pins": [
+        "GPIO42",
+        "GPIO2"
+      ],
+      "address": "0x18"
+    },
+    {
+      "kind": "sensor",
+      "name": "BMM350",
+      "bus": "i2c",
+      "pins": [
+        "GPIO42",
+        "GPIO2"
+      ],
+      "address": "0x14"
+    },
+    {
+      "kind": "sensor",
+      "name": "BME688",
+      "bus": "i2c",
+      "pins": [
+        "GPIO42",
+        "GPIO2"
+      ],
+      "address": "0x76"
+    },
+    {
+      "kind": "sensor",
+      "name": "ICS-40618",
+      "bus": "analog",
+      "pins": [
+        "GPIO8"
+      ]
+    },
+    {
+      "kind": "sensor",
+      "name": "ADXL1005",
+      "bus": "analog",
+      "pins": [
+        "GPIO9"
+      ]
+    },
+    {
+      "kind": "sensor",
+      "name": "MAX6675",
+      "bus": "spi",
+      "pins": [
+        "GPIO38",
+        "GPIO47"
+      ]
+    },
+    {
+      "kind": "sensor",
+      "name": "AD7794",
+      "bus": "spi",
+      "pins": [
+        "GPIO38",
+        "GPIO21",
+        "GPIO47"
+      ]
+    }
+  ],
+  "images": {
+    "top": {
+      "file": "images/top.svg",
+      "license": "© InertialMetrics. Published with its authorization; all rights reserved"
+    }
+  },
+  "model": {
+    "file": "models/board.glb",
+    "license": "© InertialMetrics. Published with its authorization; all rights reserved",
+    "frame": "board"
+  },
+  "anchors": [
+    {
+      "part": "imv2-esp32",
+      "label": "ESP32-S3-WROOM-2",
+      "at": [
+        37.5,
+        3.4,
+        0.5
+      ]
+    },
+    {
+      "part": "imv2-usbc",
+      "label": "USB-C",
+      "at": [
+        29.5,
+        3.3,
+        -39.7
+      ]
+    },
+    {
+      "part": "imv2-botones",
+      "label": "EN / BOOT",
+      "at": [
+        43.9,
+        1.4,
+        13.7
+      ]
+    },
+    {
+      "part": "imv2-rgb",
+      "label": "LED RGB",
+      "at": [
+        42.2,
+        2.7,
+        -17.2
+      ]
+    },
+    {
+      "part": "imv2-imu",
+      "label": "BMI270 + BMA530",
+      "at": [
+        30.6,
+        1.0,
+        15.8
+      ]
+    },
+    {
+      "part": "imv2-bmm350",
+      "label": "BMM350",
+      "at": [
+        32.4,
+        0.6,
+        29.8
+      ]
+    },
+    {
+      "part": "imv2-bme688",
+      "label": "BME688",
+      "at": [
+        42.5,
+        1.1,
+        29.4
+      ]
+    },
+    {
+      "part": "imv2-mic",
+      "label": "ICS-40618",
+      "at": [
+        32.4,
+        1.1,
+        -14.7
+      ]
+    },
+    {
+      "part": "imv2-lora",
+      "label": "RFM95W",
+      "at": [
+        4.5,
+        1.9,
+        28.0
+      ]
+    },
+    {
+      "part": "imv2-microsd",
+      "label": "microSD",
+      "at": [
+        27.3,
+        -3.2,
+        34.9
+      ]
+    },
+    {
+      "part": "imv2-ethernet",
+      "label": "Ethernet",
+      "at": [
+        1.5,
+        15.5,
+        -31.4
+      ]
+    },
+    {
+      "part": "imv2-rs485",
+      "label": "RS-485",
+      "at": [
+        -40.2,
+        14.4,
+        -11.0
+      ]
+    },
+    {
+      "part": "imv2-rele",
+      "label": "Relay",
+      "at": [
+        -25.1,
+        15.8,
+        24.9
+      ]
+    },
+    {
+      "part": "imv2-termocupla",
+      "label": "MAX6675",
+      "at": [
+        39.5,
+        13.2,
+        21.6
+      ]
+    },
+    {
+      "part": "imv2-celda",
+      "label": "AD7794",
+      "at": [
+        -32.6,
+        7.1,
+        11.5
+      ]
+    },
+    {
+      "part": "imv2-expansor",
+      "label": "FXL6408",
+      "at": [
+        28.6,
+        0.7,
+        24.7
+      ]
+    },
+    {
+      "part": "imv2-conectores",
+      "label": "J8 J9 J16",
+      "at": [
+        -15.3,
+        7.1,
+        -2.0
+      ]
+    },
+    {
+      "part": "imv2-bateria",
+      "label": "LiPo",
+      "at": [
+        17.4,
+        5.3,
+        -36.1
+      ]
+    },
+    {
+      "part": "imv2-alimentacion",
+      "label": "12 V",
+      "at": [
+        -19.1,
+        13.2,
+        -34.2
+      ]
+    },
+    {
+      "part": "imv2-vibracion",
+      "label": "ADXL1005",
+      "at": [
+        1.9,
+        1.0,
+        -0.7
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title": "ESP32-S3-WROOM-2 Datasheet",
+      "kind": "datasheet",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-2_datasheet_en.pdf",
+      "license": "© Espressif Systems. Link only.",
+      "redistributable": false
+    },
+    {
+      "title": "FXL6408 Datasheet",
+      "kind": "datasheet",
+      "url": "https://www.onsemi.com/pdf/datasheet/fxl6408-d.pdf",
+      "license": "© onsemi. Link only.",
+      "redistributable": false
+    }
+  ],
+  "toolchains": [
+    {
+      "kind": "esp-idf",
+      "target": "esp32s3"
+    }
+  ]
+}
