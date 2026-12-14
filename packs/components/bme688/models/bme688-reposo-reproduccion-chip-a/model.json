@@ -9,8 +9,8 @@
     "en": "BME688 at rest, real capture (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "20 minutos de un BME688 real en una pieza tranquila, una medición por segundo, en bucle. Trae los registros crudos y la calibración del chip: tu driver lee exactamente lo que leyó la placa.",
-    "en": "20 minutes of a real BME688 in a quiet room, one measurement per second, looped. It brings the raw registers and the chip's calibration: your driver reads exactly what the board read."
+    "es": "20 minutos de un BME688 real en reposo (una medición forzada cada 1 s, calefactor a 300 °C por 100 ms), en bucle, con los registros crudos de cada muestra y la calibración del chip: tu driver lee lo que leyó la placa.",
+    "en": "20 minutes of a real BME688 at rest (one forced measurement every 1 s, heater at 300 °C for 100 ms), looped, with each sample's raw registers and the chip's calibration: your driver reads what the board read."
   },
   "origen": {
     "placa": "im-v2",

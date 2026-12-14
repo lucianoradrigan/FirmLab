@@ -9,8 +9,8 @@
     "en": "BMI270 at rest (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "El valor que fijas, más el sesgo del giro, el ruido y la deriva que midió un BMI270 real quieto sobre la mesa durante 20 minutos (100 Hz, ±8 g, ±500 dps). El sesgo del acelerómetro queda en 0: sin una referencia no se separa de la inclinación de la mesa.",
-    "en": "The value you set, plus the gyro bias, noise and drift a real BMI270 showed lying still on a table for 20 minutes (100 Hz, ±8 g, ±500 dps). The accelerometer bias is left at 0: without a reference it cannot be told apart from the table's tilt."
+    "es": "El valor que fijas, más el ruido y la deriva que midió un BMI270 real quieto durante 20 minutos (100 Hz, ±8 g, ±500 dps). Trae el sesgo del giro; el del acelerómetro queda en 0: sin una referencia no se separa de la inclinación de la mesa.",
+    "en": "The value you set, plus the noise and drift a real BMI270 showed at rest for 20 minutes (100 Hz, ±8 g, ±500 dps). It brings the gyro bias; the accelerometer bias is left at 0: without a reference it cannot be told apart from the table's tilt."
   },
   "origen": {
     "placa": "im-v2",
@@ -29,19 +29,19 @@
       "nombre": "acc_x",
       "unidad": "g",
       "registro": "acc_x_raw",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "acc_y",
       "unidad": "g",
       "registro": "acc_y_raw",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "acc_z",
       "unidad": "g",
       "registro": "acc_z_raw",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "gyr_x",

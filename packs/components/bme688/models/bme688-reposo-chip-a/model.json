@@ -9,8 +9,8 @@
     "en": "BME688 at rest (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "La temperatura, la presión y la humedad que fijas, más el ruido y la deriva que midió un BME688 real en una pieza tranquila durante 20 minutos (una medición forzada por segundo, calefactor a 300 °C por 100 ms). La deriva incluye los cambios lentos de la pieza.",
-    "en": "The temperature, pressure and humidity you set, plus the noise and drift a real BME688 showed in a quiet room for 20 minutes (one forced measurement per second, heater at 300 °C for 100 ms). The drift includes the room's slow changes."
+    "es": "El valor que fijas, más el ruido y la deriva que midió un BME688 real en reposo durante 20 minutos (una medición forzada cada 1 s, calefactor a 300 °C por 100 ms). El sesgo queda en 0: una captura sola no sabe el valor verdadero. La deriva incluye los cambios lentos del ambiente.",
+    "en": "The value you set, plus the noise and drift a real BME688 showed at rest for 20 minutes (one forced measurement every 1 s, heater at 300 °C for 100 ms). The bias is left at 0: a capture alone does not know the true value. The drift includes the room's slow changes."
   },
   "origen": {
     "placa": "im-v2",

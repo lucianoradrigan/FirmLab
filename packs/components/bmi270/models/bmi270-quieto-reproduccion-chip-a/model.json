@@ -9,8 +9,8 @@
     "en": "BMI270 at rest, real capture (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "2 minutos de un BMI270 real quieto sobre la mesa (100 Hz, ±8 g, ±500 dps), en bucle, con los registros crudos de cada muestra.",
-    "en": "2 minutes of a real BMI270 lying still on a table (100 Hz, ±8 g, ±500 dps), looped, with each sample's raw registers."
+    "es": "4 minutos de un BMI270 real quieto (100 Hz, ±8 g, ±500 dps), en bucle, con los registros crudos de cada muestra: tu driver lee lo que leyó la placa.",
+    "en": "4 minutes of a real BMI270 at rest (100 Hz, ±8 g, ±500 dps), looped, with each sample's raw registers: your driver reads what the board read."
   },
   "origen": {
     "placa": "im-v2",
@@ -30,21 +30,21 @@
       "unidad": "g",
       "registro": "acc_x_raw",
       "columna": "acc_x_g",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "acc_y",
       "unidad": "g",
       "registro": "acc_y_raw",
       "columna": "acc_y_g",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "acc_z",
       "unidad": "g",
       "registro": "acc_z_raw",
       "columna": "acc_z_g",
-      "escala_lsb_por_unidad": 4096
+      "escala_lsb_por_unidad": 4096.0
     },
     {
       "nombre": "gyr_x",

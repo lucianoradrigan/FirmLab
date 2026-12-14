@@ -9,8 +9,8 @@
     "en": "BMM350 at rest (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "El campo que fijas, más el ruido y la deriva que midió un BMM350 real quieto durante 20 minutos (25 Hz, promedio de 2). Solo el ruido y la deriva: el sesgo queda en 0, porque en esta placa el eje X marca un desvío grande que todavía no se explica.",
-    "en": "The field you set, plus the noise and drift a real BMM350 showed lying still for 20 minutes (25 Hz, average of 2). Only noise and drift: the bias is left at 0, because on this board the X axis shows a large offset not yet explained."
+    "es": "El valor que fijas, más el ruido y la deriva que midió un BMM350 real quieto durante 20 minutos (25 Hz, promedio de 2). El sesgo queda en 0: una captura sola no sabe el valor verdadero. Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
+    "en": "The value you set, plus the noise and drift a real BMM350 showed at rest for 20 minutes (25 Hz, average of 2). The bias is left at 0: a capture alone does not know the true value. Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
   },
   "origen": {
     "placa": "im-v2",

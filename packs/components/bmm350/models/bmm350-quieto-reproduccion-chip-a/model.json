@@ -9,8 +9,8 @@
     "en": "BMM350 at rest, real capture (IM-V2, chip A)"
   },
   "descripcion": {
-    "es": "5 minutos de un BMM350 real quieto (25 Hz), en bucle, con los registros crudos y la calibración del chip. Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
-    "en": "5 minutes of a real BMM350 lying still (25 Hz), looped, with the raw registers and the chip's calibration. Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
+    "es": "19 minutos de un BMM350 real quieto (25 Hz, promedio de 2), en bucle, con los registros crudos de cada muestra y la calibración del chip: tu driver lee lo que leyó la placa. Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
+    "en": "19 minutes of a real BMM350 at rest (25 Hz, average of 2), looped, with each sample's raw registers and the chip's calibration: your driver reads what the board read. Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
   },
   "origen": {
     "placa": "im-v2",
