@@ -18,7 +18,7 @@
   ],
   "headers": [
     {
-      "id": "J9",
+      "id": "J9_UART",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "left",
@@ -28,7 +28,7 @@
       }
     },
     {
-      "id": "J15",
+      "id": "J15_I2C",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "bottom",
@@ -38,7 +38,7 @@
       }
     },
     {
-      "id": "J16",
+      "id": "J16_GPIO",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "top",
@@ -48,7 +48,7 @@
       }
     },
     {
-      "id": "J8",
+      "id": "J8_FLOW",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "left",
@@ -58,7 +58,7 @@
       }
     },
     {
-      "id": "J19",
+      "id": "J19_LEVEL",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "bottom",
@@ -68,7 +68,7 @@
       }
     },
     {
-      "id": "J17",
+      "id": "J17_CELL",
       "rows": 1,
       "pitch_mm": 2.5,
       "side": "left",
@@ -78,27 +78,7 @@
       }
     },
     {
-      "id": "J13",
-      "rows": 2,
-      "pitch_mm": 0.5,
-      "side": "left",
-      "position": {
-        "x": 28.47,
-        "y": 45.32
-      }
-    },
-    {
-      "id": "J14",
-      "rows": 2,
-      "pitch_mm": 0.5,
-      "side": "right",
-      "position": {
-        "x": 57.42,
-        "y": 46.12
-      }
-    },
-    {
-      "id": "J5",
+      "id": "J5_RELAY",
       "rows": 1,
       "pitch_mm": 5.0,
       "side": "left",
