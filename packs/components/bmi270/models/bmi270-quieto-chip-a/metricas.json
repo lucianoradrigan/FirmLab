@@ -1,0 +1,45 @@
+{
+  "validado_con": [
+    "capturas/quieto/s02"
+  ],
+  "por_magnitud": {
+    "acc_x": {
+      "error_medio": -0.000898819,
+      "rmse": 0.0011893,
+      "razon_sd": 1.0609,
+      "razon_allan_1s": 0.9288
+    },
+    "acc_y": {
+      "error_medio": 8.42481e-05,
+      "rmse": 0.00106598,
+      "razon_sd": 1.0141,
+      "razon_allan_1s": 1.2032
+    },
+    "acc_z": {
+      "error_medio": -4.80343e-05,
+      "rmse": 0.00115855,
+      "razon_sd": 1.0239,
+      "razon_allan_1s": 1.0818
+    },
+    "gyr_x": {
+      "error_medio": -0.00080844,
+      "rmse": 0.0519629,
+      "razon_sd": 1.0238,
+      "razon_allan_1s": 1.0578
+    },
+    "gyr_y": {
+      "error_medio": -0.00219684,
+      "rmse": 0.0515666,
+      "razon_sd": 1.0135,
+      "razon_allan_1s": 1.0404
+    },
+    "gyr_z": {
+      "error_medio": -0.00174263,
+      "rmse": 0.0501597,
+      "razon_sd": 0.9971,
+      "razon_allan_1s": 1.0852
+    }
+  },
+  "veredicto": "bueno",
+  "notas": "Modelo ajustado con la sesión s01 y validado con la sesión s02, que no se usó para ajustar. El modelo corre con semilla 1 a los mismos instantes, con la media de la sesión de ajuste como valor. rmse = error de usar ese valor sin ruido. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno."
+}

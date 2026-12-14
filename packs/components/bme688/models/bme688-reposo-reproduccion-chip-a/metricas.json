@@ -1,0 +1,27 @@
+{
+  "validado_con": [
+    "capturas/reposo/s02"
+  ],
+  "por_magnitud": {
+    "temp": {
+      "error_medio": 0.0333917,
+      "rmse": 0.0951976,
+      "razon_sd": 3.173,
+      "razon_allan_1s": 1.0334
+    },
+    "press": {
+      "error_medio": 0.311042,
+      "rmse": 0.315736,
+      "razon_sd": 0.7738,
+      "razon_allan_1s": 0.9454
+    },
+    "hum": {
+      "error_medio": -0.054395,
+      "rmse": 0.358112,
+      "razon_sd": 3.6408,
+      "razon_allan_1s": 1.1368
+    }
+  },
+  "veredicto": "pobre",
+  "notas": "Reproducción de los primeros 1199 s de la sesión s01, comparada con el mismo tramo de la sesión s02 (otra medición en las mismas condiciones). rmse = muestra a muestra en el tiempo: mide cuánto cambia el ambiente o el ruido de una sesión a otra, no un error de la reproducción. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: temp=pobre, press=aceptable, hum=pobre."
+}

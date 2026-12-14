@@ -41,12 +41,15 @@ describe("SensorSource (Etapa 17.4)", () => {
     await userEvent.click(screen.getByRole("radio", { name: /Model/ }));
     const picker = screen.getByRole("combobox", { name: "Model" });
     expect(within(picker).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "BME688 at rest, real capture (IM-V2, chip A)",
+      "BME688 at rest (IM-V2, chip A)",
       "BME688 just powered up (synthetic)",
       "BME688 at rest (synthetic)",
       "BME688 blown on (synthetic)",
       "BME688 at different heights (synthetic)",
     ]);
-    // Its card: provenance, the verdict, the synthetic tag and the chip's calibration.
+    // Measured models come first; a synthetic one's card: provenance, verdict, tag and calibration.
+    await userEvent.selectOptions(picker, "bme688-reproduccion-sintetico");
     expect(screen.getByText("synthetic")).toBeTruthy();
     expect(screen.getByText("Verdict: not validated")).toBeTruthy();
     expect(screen.getByText("cold start")).toBeTruthy();
