@@ -1,0 +1,171 @@
+{
+  "$comment": "What the platform adds to the IM-V2's kit: display names and the callouts on its 3D model (anchors from board.json). No lessons yet. See docs/board-kit.md §5.1.",
+  "display": {
+    "short": "IM-V2",
+    "variant": "ESP32-S3-WROOM-2 · I²C · SPI · LoRa · RS-485",
+    "family": "ESP32"
+  },
+  "tracks": [],
+  "parts": [
+    {
+      "id": "imv2-esp32",
+      "icon": "module",
+      "side": "right",
+      "uses": {
+        "firmware": true
+      }
+    },
+    {
+      "id": "imv2-usbc",
+      "icon": "usbc",
+      "side": "right",
+      "uses": {
+        "usb": true
+      }
+    },
+    {
+      "id": "imv2-botones",
+      "icon": "button",
+      "side": "right",
+      "uses": {
+        "boot": true
+      }
+    },
+    {
+      "id": "imv2-rgb",
+      "icon": "led",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-imu",
+      "icon": "sensor",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-bmm350",
+      "icon": "sensor",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-bme688",
+      "icon": "sensor",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-termocupla",
+      "icon": "meter",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-expansor",
+      "icon": "module",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-microsd",
+      "icon": "memory",
+      "side": "right",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-mic",
+      "icon": "mic",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-lora",
+      "icon": "antenna",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-ethernet",
+      "icon": "router",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-rs485",
+      "icon": "cable",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-rele",
+      "icon": "module",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-celda",
+      "icon": "meter",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-vibracion",
+      "icon": "sensor",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-conectores",
+      "icon": "header",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-bateria",
+      "icon": "cable",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    },
+    {
+      "id": "imv2-alimentacion",
+      "icon": "cable",
+      "side": "left",
+      "uses": {
+        "lessons": []
+      }
+    }
+  ]
+}

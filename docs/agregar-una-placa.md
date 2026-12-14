@@ -8,6 +8,8 @@
 > Esta guía es para lo que el kit no cubre: una placa **en git** con labs propios, modelo 3D
 > procedural, piezas señaladas en el explorador 3D o simuladores. Un kit sirve de punto de partida:
 > descomprímelo en `packs/boards/<id>/` y complétalo con los campos de abajo.
+>
+> Qué archivos reunir antes (diseño, STEP, imagen, licencias) y cómo convertirlos: [`archivos-de-una-placa.md`](archivos-de-una-placa.md).
 
 Una placa es un **pack de datos**: una carpeta en `packs/boards/<id>/` con un `board.json`. La web encuentra los packs sola (`apps/web/src/platform/board-registry.ts`), los valida contra el esquema al arrancar y los muestra en `#/boards`. Agregar una placa no exige tocar rutas ni componentes, salvo en los tres puntos que se indican abajo.
 

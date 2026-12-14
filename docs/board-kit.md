@@ -10,6 +10,10 @@
 > menos un periférico probado). El ejemplo completo está en `packs/boards/_template/`. En un
 > despliegue, quién puede agregar o quitar placas lo decide `BOARDS_EDITORS` (§8). Agregar una
 > **familia de MCU** nueva sigue siendo tarea de desarrollo (§9).
+>
+> **¿Qué archivos necesitas antes de empezar?** [`archivos-de-una-placa.md`](archivos-de-una-placa.md):
+> diseño, STEP, imagen y licencias, y cómo sacar de un diseño de Eagle o Fusion el borrador del kit
+> (`tools/kit/eagle_kit.py`) y el modelo 3D con sus etiquetas (`tools/board3d/step_board.py`). Ejemplo: la IM-V2.
 
 This is the reference for the kit format, the checks it goes through and how the platform uses
 it. The format is defined once, in `packages/pack-schema/src/kit.ts` (JSON Schema:

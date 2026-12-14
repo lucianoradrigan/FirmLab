@@ -255,6 +255,86 @@
       "zero-led": {
         "title": "Activity LED",
         "text": "Green: activity."
+      },
+      "imv2-esp32": {
+        "title": "ESP32-S3-WROOM-2",
+        "text": "The microcontroller: a dual-core ESP32-S3 with Wi-Fi and Bluetooth LE. The design uses the N32R8V (32 MB of octal flash, 8 MB of PSRAM)."
+      },
+      "imv2-usbc": {
+        "title": "USB-C",
+        "text": "The ESP32-S3's own USB (GPIO19 and GPIO20): it flashes the board and carries the serial monitor. It also powers the board and charges the battery."
+      },
+      "imv2-botones": {
+        "title": "EN and BOOT buttons",
+        "text": "EN (SW2) resets the ESP32-S3. BOOT (SW3, under the board) pulls GPIO0 to ground: held through a reset, it enters download mode."
+      },
+      "imv2-rgb": {
+        "title": "RGB LED",
+        "text": "A common-anode RGB LED: its cathodes go, through 1 kΩ, to GPIO4 (red), GPIO5 (green) and GPIO6 (blue). A colour lights with its pin low."
+      },
+      "imv2-imu": {
+        "title": "BMI270 and BMA530",
+        "text": "Two motion sensors on the I²C bus (GPIO42 SDA, GPIO2 SCL): the BMI270 (accelerometer and gyroscope, 0x68) and the BMA530 (accelerometer, 0x18)."
+      },
+      "imv2-bmm350": {
+        "title": "BMM350",
+        "text": "A three-axis magnetometer on the I²C bus, address 0x14."
+      },
+      "imv2-bme688": {
+        "title": "BME688",
+        "text": "Temperature, humidity, pressure and gas sensor on the I²C bus, address 0x76."
+      },
+      "imv2-mic": {
+        "title": "ICS-40618 microphone",
+        "text": "An analog MEMS microphone: its output goes to the ADC on GPIO8."
+      },
+      "imv2-lora": {
+        "title": "RFM95W LoRa",
+        "text": "An 868 MHz LoRa radio on the SPI bus, with its antenna connector. Never transmit without the antenna connected."
+      },
+      "imv2-microsd": {
+        "title": "microSD",
+        "text": "A microSD slot under the board, on the SPI bus (GPIO21 MOSI, GPIO38 SCK, GPIO47 MISO). Its CS comes from the FXL6408 expander."
+      },
+      "imv2-ethernet": {
+        "title": "Ethernet",
+        "text": "An RJ45 jack and a KSZ8851SNL controller on its own SPI (GPIO7, 15, 16, 17; interrupt on GPIO18, reset on GPIO46)."
+      },
+      "imv2-rs485": {
+        "title": "RS-485",
+        "text": "A THVD1420 transceiver and a DB9 connector: data on GPIO39 (send) and GPIO41 (receive); pin 5 of the expander chooses the direction."
+      },
+      "imv2-rele": {
+        "title": "Relay",
+        "text": "A 3 V relay with its terminal block (NO, COM, NC). Its coil is driven by pin 1 of the FXL6408 expander, not a GPIO. Test it with no load."
+      },
+      "imv2-termocupla": {
+        "title": "MAX6675 thermocouple",
+        "text": "A type-K thermocouple input: the MAX6675 (under the board) reads it and returns the temperature over SPI."
+      },
+      "imv2-celda": {
+        "title": "AD7794 load cell",
+        "text": "A load-cell input (J17): the AD7794, a 24-bit ADC, reads it over SPI."
+      },
+      "imv2-vibracion": {
+        "title": "ADXL1005 accelerometer",
+        "text": "A wide-band analog accelerometer for vibration: its output goes to the ADC on GPIO9. It has no 3D model in the STEP: the callout marks its place."
+      },
+      "imv2-expansor": {
+        "title": "FXL6408 expander",
+        "text": "Eight more outputs over I²C (0x44): the chip selects of the microSD, LoRa, thermocouple and load cell, the relay and the RS-485 direction."
+      },
+      "imv2-conectores": {
+        "title": "Sensor connectors",
+        "text": "4-pin JST XH connectors: J9 (UART0 to a Raspberry Pi), J8 (flow sensor, GPIO48), J16 (GPIO13 and GPIO14) and, on the edge, J15 (I²C) and J19 (liquid level, GPIO45)."
+      },
+      "imv2-bateria": {
+        "title": "LiPo battery",
+        "text": "A JST PH connector for a LiPo cell; the MCP73831 charges it from USB. Its voltage is measured on GPIO3."
+      },
+      "imv2-alimentacion": {
+        "title": "12 V input",
+        "text": "An external supply input (the design's 12V net) with an LD1117 5 V regulator. Use it only with a suitable supply and with the board owner's permission."
       }
     },
     "goInside": "Go inside the chip",

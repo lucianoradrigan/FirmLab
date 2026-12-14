@@ -261,6 +261,86 @@
       "zero-led": {
         "title": "LED de actividad",
         "text": "Verde: actividad."
+      },
+      "imv2-esp32": {
+        "title": "ESP32-S3-WROOM-2",
+        "text": "El microcontrolador: un ESP32-S3 de doble núcleo con Wi-Fi y Bluetooth LE. El diseño lleva la versión N32R8V (32 MB de flash octal y 8 MB de PSRAM)."
+      },
+      "imv2-usbc": {
+        "title": "USB-C",
+        "text": "El USB propio del ESP32-S3 (GPIO19 y GPIO20): flashea la placa y lleva el monitor serie. También la alimenta y carga la batería."
+      },
+      "imv2-botones": {
+        "title": "Botones EN y BOOT",
+        "text": "EN (SW2) reinicia el ESP32-S3. BOOT (SW3, por debajo de la placa) lleva GPIO0 a tierra: mantenido al reiniciar, entra al modo de descarga."
+      },
+      "imv2-rgb": {
+        "title": "LED RGB",
+        "text": "Un LED RGB de ánodo común: sus cátodos van, por 1 kΩ, a GPIO4 (rojo), GPIO5 (verde) y GPIO6 (azul). Se enciende con el pin en bajo."
+      },
+      "imv2-imu": {
+        "title": "BMI270 y BMA530",
+        "text": "Dos sensores de movimiento en el bus I²C (GPIO42 SDA, GPIO2 SCL): el BMI270 (acelerómetro y giroscopio, 0x68) y el BMA530 (acelerómetro, 0x18)."
+      },
+      "imv2-bmm350": {
+        "title": "BMM350",
+        "text": "Magnetómetro de tres ejes en el bus I²C, dirección 0x14."
+      },
+      "imv2-bme688": {
+        "title": "BME688",
+        "text": "Sensor de temperatura, humedad, presión y gases en el bus I²C, dirección 0x76."
+      },
+      "imv2-mic": {
+        "title": "Micrófono ICS-40618",
+        "text": "Micrófono MEMS analógico: su salida va al ADC en GPIO8."
+      },
+      "imv2-lora": {
+        "title": "LoRa RFM95W",
+        "text": "Radio LoRa de 868 MHz en el bus SPI, con su conector de antena. Nunca transmitas sin la antena conectada."
+      },
+      "imv2-microsd": {
+        "title": "microSD",
+        "text": "Ranura microSD por debajo de la placa, en el bus SPI (GPIO21 MOSI, GPIO38 SCK, GPIO47 MISO). Su CS sale del expansor FXL6408."
+      },
+      "imv2-ethernet": {
+        "title": "Ethernet",
+        "text": "Conector RJ45 y controlador KSZ8851SNL en un SPI propio (GPIO7, 15, 16, 17; interrupción en GPIO18, reset en GPIO46)."
+      },
+      "imv2-rs485": {
+        "title": "RS-485",
+        "text": "Transceptor THVD1420 y conector DB9: datos en GPIO39 (envío) y GPIO41 (recepción); la dirección la elige el pin 5 del expansor."
+      },
+      "imv2-rele": {
+        "title": "Relé",
+        "text": "Un relé de 3 V con su bornera (NO, COM, NC). Su bobina la maneja el pin 1 del expansor FXL6408, no un GPIO. Pruébalo sin carga."
+      },
+      "imv2-termocupla": {
+        "title": "Termocupla MAX6675",
+        "text": "Entrada de termocupla tipo K: el MAX6675 (por debajo de la placa) la lee y entrega la temperatura por SPI."
+      },
+      "imv2-celda": {
+        "title": "Celda de carga AD7794",
+        "text": "Entrada para una celda de carga (J17): el AD7794, un ADC de 24 bits, la lee por SPI."
+      },
+      "imv2-vibracion": {
+        "title": "Acelerómetro ADXL1005",
+        "text": "Acelerómetro analógico de banda ancha para vibraciones: su salida va al ADC en GPIO9. No tiene modelo 3D en el STEP: la etiqueta marca su lugar."
+      },
+      "imv2-expansor": {
+        "title": "Expansor FXL6408",
+        "text": "Ocho salidas más por I²C (0x44): los CS de la microSD, la LoRa, la termocupla y la celda, el relé y la dirección del RS-485."
+      },
+      "imv2-conectores": {
+        "title": "Conectores de sensores",
+        "text": "Conectores JST XH de 4 pines: J9 (UART0 hacia una Raspberry Pi), J8 (sensor de flujo, GPIO48), J16 (GPIO13 y GPIO14) y, en el borde, J15 (I²C) y J19 (nivel de líquido, GPIO45)."
+      },
+      "imv2-bateria": {
+        "title": "Batería LiPo",
+        "text": "Conector JST PH para una celda LiPo; el MCP73831 la carga desde el USB. Su tensión se mide en GPIO3."
+      },
+      "imv2-alimentacion": {
+        "title": "Entrada de 12 V",
+        "text": "Entrada de alimentación externa (la red 12V del diseño) con un regulador LD1117 de 5 V. Úsala solo con la fuente adecuada y con permiso del dueño de la placa."
       }
     },
     "goInside": "Entra en el chip",
