@@ -42,9 +42,9 @@ describe("the sensor models (Etapa 17.2)", () => {
     expect(issues).toEqual([]);
   });
 
-  it("has, until the bench's arrive, one synthetic model of each type for the BMI270, BME688 and BMM350", () => {
+  it("keeps one synthetic model of each type for the BMI270, BME688 and BMM350", () => {
     for (const sensor of ["bmi270", "bme688", "bmm350"]) {
-      const models = modelsFor(sensor);
+      const models = modelsFor(sensor).filter((m) => m.synthetic);
       expect(models.map((m) => m.model.tipo).sort()).toEqual(["reproduccion", "respuesta", "ruido-deriva", "tabla"]);
       for (const m of models) {
         expect(m.synthetic).toBe(true);
@@ -52,7 +52,20 @@ describe("the sensor models (Etapa 17.2)", () => {
         expect(m.model.nombre.en).toMatch(/\(synthetic\)$/);
       }
     }
-    expect(modelsFor("bme688").find((m) => m.model.tipo === "reproduccion")?.calibration?.chip).toBe("chip-sintetico");
+    expect(modelsFor("bme688").find((m) => m.synthetic && m.model.tipo === "reproduccion")?.calibration?.chip).toBe("chip-sintetico");
+  });
+
+  it("has the IM-V2 bench's measured models, each with its metrics and a verdict, from chip-a", () => {
+    for (const sensor of ["bmi270", "bme688", "bmm350"]) {
+      const measured = modelsFor(sensor).filter((m) => !m.synthetic);
+      expect(measured.map((m) => m.model.tipo).sort()).toEqual(["reproduccion", "ruido-deriva"]);
+      for (const m of measured) {
+        expect(m.model.origen.placa).toBe("im-v2");
+        expect(m.model.origen.chip).toBe("chip-a");
+        expect(m.verdict).not.toBeNull();
+        if (m.model.calibracion !== null) expect(m.calibration?.chip).toBe("chip-a");
+      }
+    }
   });
 
   it("lists measured models before synthetic ones, the best verdict first", () => {

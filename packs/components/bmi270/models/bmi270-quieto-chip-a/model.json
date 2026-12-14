@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmi270-quieto-chip-a",
+  "sensor": "bmi270",
+  "tipo": "ruido-deriva",
+  "nombre": {
+    "es": "BMI270 quieto (IM-V2, chip A)",
+    "en": "BMI270 at rest (IM-V2, chip A)"
+  },
+  "descripcion": {
+    "es": "El valor que fijas, más el sesgo del giro, el ruido y la deriva que midió un BMI270 real quieto sobre la mesa durante 20 minutos (100 Hz, ±8 g, ±500 dps). El sesgo del acelerómetro queda en 0: sin una referencia no se separa de la inclinación de la mesa.",
+    "en": "The value you set, plus the gyro bias, noise and drift a real BMI270 showed lying still on a table for 20 minutes (100 Hz, ±8 g, ±500 dps). The accelerometer bias is left at 0: without a reference it cannot be told apart from the table's tilt."
+  },
+  "origen": {
+    "placa": "im-v2",
+    "chip": "chip-a",
+    "escenario": "quieto",
+    "capturas": [
+      "capturas/quieto/s01"
+    ],
+    "autores": [
+      "Luciano Radrigan"
+    ],
+    "licencia": "CC-BY-4.0"
+  },
+  "magnitudes": [
+    {
+      "nombre": "acc_x",
+      "unidad": "g",
+      "registro": "acc_x_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_y",
+      "unidad": "g",
+      "registro": "acc_y_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "acc_z",
+      "unidad": "g",
+      "registro": "acc_z_raw",
+      "escala_lsb_por_unidad": 4096
+    },
+    {
+      "nombre": "gyr_x",
+      "unidad": "dps",
+      "registro": "gyr_x_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_y",
+      "unidad": "dps",
+      "registro": "gyr_y_raw",
+      "escala_lsb_por_unidad": 65.536
+    },
+    {
+      "nombre": "gyr_z",
+      "unidad": "dps",
+      "registro": "gyr_z_raw",
+      "escala_lsb_por_unidad": 65.536
+    }
+  ],
+  "calibracion": null,
+  "parametros": {
+    "frecuencia_hz": 99.1667,
+    "magnitudes": {
+      "acc_x": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.00111071,
+        "ar1_phi": 0.0601406,
+        "paseo_aleatorio_sd": 3.02795e-05
+      },
+      "acc_y": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.00107232,
+        "ar1_phi": 0.070853,
+        "paseo_aleatorio_sd": 5.55036e-06
+      },
+      "acc_z": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.00118092,
+        "ar1_phi": 0.0,
+        "paseo_aleatorio_sd": 5.99702e-06
+      },
+      "gyr_x": {
+        "sesgo": -0.0262559,
+        "ruido_blanco_sd": 0.0531101,
+        "ar1_phi": 0.0940089,
+        "paseo_aleatorio_sd": 0.000195839
+      },
+      "gyr_y": {
+        "sesgo": -0.213344,
+        "ruido_blanco_sd": 0.0520088,
+        "ar1_phi": 0.175239,
+        "paseo_aleatorio_sd": 0.000354128
+      },
+      "gyr_z": {
+        "sesgo": 0.0171301,
+        "ruido_blanco_sd": 0.0500853,
+        "ar1_phi": 0.219509,
+        "paseo_aleatorio_sd": 0.000172869
+      }
+    }
+  }
+}

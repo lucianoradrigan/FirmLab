@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-reposo-chip-a",
+  "sensor": "bme688",
+  "tipo": "ruido-deriva",
+  "nombre": {
+    "es": "BME688 en reposo (IM-V2, chip A)",
+    "en": "BME688 at rest (IM-V2, chip A)"
+  },
+  "descripcion": {
+    "es": "La temperatura, la presión y la humedad que fijas, más el ruido y la deriva que midió un BME688 real en una pieza tranquila durante 20 minutos (una medición forzada por segundo, calefactor a 300 °C por 100 ms). La deriva incluye los cambios lentos de la pieza.",
+    "en": "The temperature, pressure and humidity you set, plus the noise and drift a real BME688 showed in a quiet room for 20 minutes (one forced measurement per second, heater at 300 °C for 100 ms). The drift includes the room's slow changes."
+  },
+  "origen": {
+    "placa": "im-v2",
+    "chip": "chip-a",
+    "escenario": "reposo",
+    "capturas": [
+      "capturas/reposo/s01"
+    ],
+    "autores": [
+      "Luciano Radrigan"
+    ],
+    "licencia": "CC-BY-4.0"
+  },
+  "magnitudes": [
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "adc_temp"
+    },
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press"
+    },
+    {
+      "nombre": "hum",
+      "unidad": "%RH",
+      "registro": "adc_hum"
+    }
+  ],
+  "calibracion": "calibracion/chip-a.json",
+  "parametros": {
+    "frecuencia_hz": 0.9997,
+    "magnitudes": {
+      "temp": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.00530786,
+        "ar1_phi": 0.145246,
+        "paseo_aleatorio_sd": 0.00408832
+      },
+      "press": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.020292,
+        "ar1_phi": 0.0,
+        "paseo_aleatorio_sd": 0.00273057
+      },
+      "hum": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.0118943,
+        "ar1_phi": 0.23719,
+        "paseo_aleatorio_sd": 0.0187344
+      }
+    }
+  }
+}

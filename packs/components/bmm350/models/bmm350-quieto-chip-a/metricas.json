@@ -1,0 +1,33 @@
+{
+  "validado_con": [
+    "capturas/quieto/s02"
+  ],
+  "por_magnitud": {
+    "mag_x": {
+      "error_medio": -1.0517,
+      "rmse": 1.13593,
+      "razon_sd": 1.0861,
+      "razon_allan_1s": 1.0631
+    },
+    "mag_y": {
+      "error_medio": -0.117467,
+      "rmse": 0.208782,
+      "razon_sd": 0.8956,
+      "razon_allan_1s": 0.7639
+    },
+    "mag_z": {
+      "error_medio": 2.84235,
+      "rmse": 2.95131,
+      "razon_sd": 1.0201,
+      "razon_allan_1s": 0.726
+    },
+    "temp": {
+      "error_medio": 0.058982,
+      "rmse": 0.0494607,
+      "razon_sd": 1.2254,
+      "razon_allan_1s": 0.9253
+    }
+  },
+  "veredicto": "aceptable",
+  "notas": "Modelo ajustado con la sesión s01 y validado con la sesión s02, que no se usó para ajustar. El modelo corre con semilla 1 a los mismos instantes, con la media de la sesión de ajuste como valor. rmse = error de usar ese valor sin ruido. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: mag_x=bueno, mag_y=aceptable, mag_z=aceptable, temp=bueno."
+}

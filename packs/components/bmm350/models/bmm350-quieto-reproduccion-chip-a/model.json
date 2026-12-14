@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmm350-quieto-reproduccion-chip-a",
+  "sensor": "bmm350",
+  "tipo": "reproduccion",
+  "nombre": {
+    "es": "BMM350 quieto, captura real (IM-V2, chip A)",
+    "en": "BMM350 at rest, real capture (IM-V2, chip A)"
+  },
+  "descripcion": {
+    "es": "5 minutos de un BMM350 real quieto (25 Hz), en bucle, con los registros crudos y la calibración del chip. Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
+    "en": "5 minutes of a real BMM350 lying still (25 Hz), looped, with the raw registers and the chip's calibration. Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
+  },
+  "origen": {
+    "placa": "im-v2",
+    "chip": "chip-a",
+    "escenario": "quieto",
+    "capturas": [
+      "capturas/quieto/s01"
+    ],
+    "autores": [
+      "Luciano Radrigan"
+    ],
+    "licencia": "CC-BY-4.0"
+  },
+  "magnitudes": [
+    {
+      "nombre": "mag_x",
+      "unidad": "µT",
+      "registro": "mag_x_raw",
+      "columna": "mag_x_ut"
+    },
+    {
+      "nombre": "mag_y",
+      "unidad": "µT",
+      "registro": "mag_y_raw",
+      "columna": "mag_y_ut"
+    },
+    {
+      "nombre": "mag_z",
+      "unidad": "µT",
+      "registro": "mag_z_raw",
+      "columna": "mag_z_ut"
+    },
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "temp_raw",
+      "columna": "temp_c"
+    }
+  ],
+  "calibracion": "calibracion/chip-a.json",
+  "parametros": {
+    "archivo": "data.csv",
+    "columnas": [
+      "mag_x_raw",
+      "mag_y_raw",
+      "mag_z_raw",
+      "temp_raw",
+      "mag_x_ut",
+      "mag_y_ut",
+      "mag_z_ut",
+      "temp_c"
+    ],
+    "bucle": true
+  }
+}

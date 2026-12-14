@@ -1,0 +1,45 @@
+{
+  "validado_con": [
+    "capturas/quieto/s02"
+  ],
+  "por_magnitud": {
+    "acc_x": {
+      "error_medio": -0.000555655,
+      "rmse": 0.00179779,
+      "razon_sd": 1.2476,
+      "razon_allan_1s": 1.2227
+    },
+    "acc_y": {
+      "error_medio": 3.7668e-05,
+      "rmse": 0.00156648,
+      "razon_sd": 1.0626,
+      "razon_allan_1s": 1.0187
+    },
+    "acc_z": {
+      "error_medio": 3.60029e-05,
+      "rmse": 0.00174932,
+      "razon_sd": 1.1119,
+      "razon_allan_1s": 1.0998
+    },
+    "gyr_x": {
+      "error_medio": 0.00410685,
+      "rmse": 0.0794065,
+      "razon_sd": 1.1216,
+      "razon_allan_1s": 1.0032
+    },
+    "gyr_y": {
+      "error_medio": -0.00312329,
+      "rmse": 0.0772306,
+      "razon_sd": 1.1313,
+      "razon_allan_1s": 0.9453
+    },
+    "gyr_z": {
+      "error_medio": -0.00271565,
+      "rmse": 0.0703845,
+      "razon_sd": 0.9937,
+      "razon_allan_1s": 1.0334
+    }
+  },
+  "veredicto": "bueno",
+  "notas": "Reproducción de los primeros 120 s de la sesión s01, comparada con el mismo tramo de la sesión s02 (otra medición en las mismas condiciones). rmse = muestra a muestra en el tiempo: mide cuánto cambia el ambiente o el ruido de una sesión a otra, no un error de la reproducción. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno."
+}
