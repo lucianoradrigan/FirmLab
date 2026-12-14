@@ -12,7 +12,7 @@
     "width": 90.17,
     "height": 84.96
   },
-  "license": "Pending: InertialMetrics design, not to be redistributed until its owner authorises it",
+  "license": "© InertialMetrics. Published with its authorization; all rights reserved",
   "authors": [
     "InertialMetrics"
   ],
@@ -230,12 +230,12 @@
   "images": {
     "top": {
       "file": "images/top.svg",
-      "license": "Pending: InertialMetrics design, not to be redistributed until its owner authorises it"
+      "license": "© InertialMetrics. Published with its authorization; all rights reserved"
     }
   },
   "model": {
     "file": "models/board.glb",
-    "license": "Pending: InertialMetrics design, not to be redistributed until its owner authorises it",
+    "license": "© InertialMetrics. Published with its authorization; all rights reserved",
     "frame": "board"
   },
   "anchors": [

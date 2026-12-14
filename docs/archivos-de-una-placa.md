@@ -15,7 +15,7 @@ diseñador.
 | **Foto o imagen de la cara superior** (PNG o JPEG ≥ 1200 px, o SVG) | Sí, si no hay diseño | `images.top`. Con el diseño, se genera un SVG | Se generó `images/top.svg` desde el `.brd`. El `imv2.png` del paquete es el **esquemático** como imagen, no una foto |
 | **Lista de pines de los conectores** | Sí, si no hay diseño | `pins.csv` | Se generó desde el `.brd` y se corrigió a mano (§3) |
 | **Hojas de datos** (MCU, módulo, sensores) | No | `documents[]`, solo como enlaces si su licencia no permite copiarlas | Enlaces a Espressif y onsemi |
-| **Licencia y autores** de cada archivo | **Sí** | `license` y `authors` del kit, de la imagen y del modelo. Sin ella el kit no se publica | **Pendiente** de InertialMetrics |
+| **Licencia y autores** de cada archivo | **Sí** | `license` y `authors` del kit, de la imagen y del modelo. Sin ella el kit no se publica | © InertialMetrics, publicado con su autorización (2026-12-14) |
 | **Qué se probó en la placa real** | No, pero vale mucho | Que la simulación se parezca al hardware: direcciones I²C, LEDs, tiempos (ver `firmlab-banco`) | El banco confirmó I²C (GPIO42/2), SPI (21/38/47) y las direcciones 0x14, 0x18, 0x44, 0x68 y 0x76 |
 
 Los originales (STEP, `.f3z`, `.brd`) **no entran al repositorio**: el kit lleva solo lo que se
