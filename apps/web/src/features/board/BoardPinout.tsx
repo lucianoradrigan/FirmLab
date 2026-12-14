@@ -123,6 +123,7 @@ export function BoardPinout({ pins, usb, boot }: BoardPinoutProps) {
       />
       {decorOf(board) === "nucleo-64" ? <NucleoDecor usb={usb} height={geo.height} /> : null}
       {decorOf(board) === "esp32-devkitc" ? <DevKitDecor usb={usb} boot={boot} /> : null}
+      {decorOf(board) === null ? <HeaderNames board={board} geo={geo} /> : null}
 
       {(["L", "R"] as const).map((side) =>
         boardHeader(board, side).map((pin, i) => {
@@ -155,6 +156,33 @@ export function BoardPinout({ pins, usb, boot }: BoardPinoutProps) {
       )}
     </svg>
   );
+}
+
+/**
+ * A drawing fitted to the pins (a board with its own model file, or a kit) has no silkscreen of its
+ * own: each header's name goes above its first pin, so its rows read as connectors.
+ */
+function HeaderNames({ board, geo }: { board: Board; geo: Geometry }) {
+  return (["L", "R"] as const).flatMap((side) => {
+    let first = 0;
+    return board.headers
+      .filter((h) => h.side === side)
+      .map((header) => {
+        const { y } = pinPos(board, geo, side, first);
+        first += header.pins.length;
+        return (
+          <text
+            key={`${side}-${header.id}`}
+            x={side === "L" ? BX + 22 : BX + BW - 22}
+            y={y - 12}
+            textAnchor={side === "L" ? "start" : "end"}
+            className={styles.silk}
+          >
+            {header.id}
+          </text>
+        );
+      });
+  });
 }
 
 function RoleTag({
