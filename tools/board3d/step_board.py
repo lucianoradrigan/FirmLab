@@ -18,6 +18,11 @@ the leaf named by --board (its outline and its top face).
 `anchors` reads callouts.json, `{ "<part id>": ["U11", …], … }`: each part's anchor is the top
 centre of its components' boxes (bottom centre for components under the PCB), in the board frame,
 in mm. Parts whose references are missing from the model are listed and left out.
+
+`place … --callouts callouts.json --anchors anchors.json` also writes, for each callout, an empty
+node `anchor:<part>` at its anchor whose extras list the component nodes it lights
+(`lights: ["XDCR_BMI270:U11"]`): the explorer colours those components when the callout is
+picked (glb-scene.ts, anchorLights), and its point follows the node.
 """
 from __future__ import annotations
 
@@ -55,7 +60,7 @@ def frame(box: list[float]) -> tuple[float, float, float, float, float]:
     return x0, y0, x1 - x0, y1 - y0, top
 
 
-def place(raw: str, inspect: str, out: str, board: str = "Board") -> None:
+def place(raw: str, inspect: str, out: str, board: str = "Board", callouts: str = "", anchors: str = "") -> None:
     leaves = json.loads(Path(inspect).read_text(encoding="utf-8"))["leaves"]
     x0, y0, w, h, top = frame(board_box(leaves, board))
     xc, yc = x0 + w / 2, y0 + h / 2
@@ -65,6 +70,20 @@ def place(raw: str, inspect: str, out: str, board: str = "Board") -> None:
     matrix = [1000, 0, 0, 0, 0, 0, -1000, 0, 0, 1000, 0, 0, -xc, -top, yc, 1]
     gltf["nodes"].append({"name": "board-frame", "matrix": matrix, "children": scene["nodes"]})
     scene["nodes"] = [len(gltf["nodes"]) - 1]
+    if callouts:
+        if not anchors:
+            raise SystemExit("--callouts needs --anchors (the anchors.json the anchors command wrote)")
+        wanted = json.loads(Path(callouts).read_text(encoding="utf-8"))
+        at = json.loads(Path(anchors).read_text(encoding="utf-8"))
+        names = [n.get("name", "") for n in gltf["nodes"]]
+        for part, refs in wanted.items():
+            if part.startswith("$") or part not in at:
+                continue
+            lights = [n for n in names if any(re.search(rf":{re.escape(r)}$", n) for r in refs)]
+            gltf["nodes"].append({"name": f"anchor:{part}", "translation": at[part], "extras": {"lights": lights}})
+            scene["nodes"].append(len(gltf["nodes"]) - 1)
+            if not lights:
+                print(f"anchor:{part}: no component node for {', '.join(refs)} (the point only)", file=sys.stderr)
     gltf["extras"] = {"units": "mm", "frame": "board", "width": round(w, 3), "height": round(h, 3)}
     write_glb(out, gltf, rest)
     print(f"{out}: board {w:.2f} × {h:.2f} mm, top face at {top:.3f} mm in the CAD")

@@ -41,6 +41,17 @@
   }
 }
 
+/* A crowded board (many callouts): the model stays in view while the callouts scroll past it. */
+@media (min-width: 1000px) {
+  .crowded .view {
+    grid-row: 1 / span 20;
+    align-self: start;
+    position: sticky;
+    top: 16px;
+    height: min(80vh, 720px);
+  }
+}
+
 .cards {
   grid-row: 2;
   display: flex;
@@ -211,5 +222,13 @@
   .inside {
     grid-column: 2;
     grid-row: 4;
+  }
+}
+@media (min-width: 1000px) {
+  /* Under the left callouts: the model, kept in view, can slide down over the middle column. */
+  .crowded .inside {
+    grid-column: 1;
+    grid-row: 21;
+    justify-self: start;
   }
 }

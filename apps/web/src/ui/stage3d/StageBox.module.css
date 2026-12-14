@@ -141,6 +141,10 @@
   fill: var(--hotspot);
   r: 7;
 }
+/* Quiet leaders (a crowded board): only the focused callout's line and dot are drawn. */
+.labels :global(.stage-leaders[data-quiet="true"]) :is(path, circle):not([data-on="true"]) {
+  visibility: hidden;
+}
 /* A point off screen, behind the board or on a model still loading: its line and dot step aside. */
 .labels :global(.stage-leaders) [data-visible="false"] {
   visibility: hidden;

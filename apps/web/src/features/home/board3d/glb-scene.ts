@@ -11,7 +11,9 @@ import { genericSize } from "./generic-scene";
 import type { BoardScene } from "./scene";
 
 const log = createLogger("board-glb");
-const colours = definePalette({ glow: "--hotspot" });
+const colours = definePalette({ glow: "--hotspot", fade: "--surface" });
+/** How far the parts that are not lit fade towards the page's surface colour (0–1). */
+const FADE = 0.7;
 
 /** Scene units per millimetre: 1 unit = 10 mm, as in the drawn models and the anchors. */
 export const UNITS_PER_MM = 0.1;
@@ -123,29 +125,45 @@ export function buildGlbScene(
   S.scene.add(holder);
   let loaded = false;
   let lights = new Map<string, Three.Mesh[]>();
-  // Lit meshes wear a glowing copy of their material; the original comes back when they go dark.
+  // A lit part wears its callout's colour and the rest of the board fades, so a small chip stands
+  // out on a crowded PCB. Each changed mesh wears a copy; the original comes back when it goes dark.
   const worn = new Map<Three.Mesh, Three.Material | Three.Material[]>();
   let want: string | null = null;
+  const wear = (mesh: Three.Mesh, change: (m: Three.Material) => void) => {
+    worn.set(mesh, mesh.material);
+    const copy = (m: Three.Material) => {
+      const c = m.clone();
+      change(c);
+      return c;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material);
+  };
   const light = (part: string | null) => {
     want = part;
     for (const [mesh, material] of worn) {
-      const glow = mesh.material;
-      (Array.isArray(glow) ? glow : [glow]).forEach((m) => m.dispose());
+      const changed = mesh.material;
+      (Array.isArray(changed) ? changed : [changed]).forEach((m) => m.dispose());
       mesh.material = material;
     }
     worn.clear();
-    for (const mesh of (part && lights.get(part)) || []) {
-      worn.set(mesh, mesh.material);
-      const glow = (m: Three.Material) => {
-        const c = m.clone();
-        if ("emissive" in c && c.emissive instanceof T.Color) {
-          c.emissive.set(colours().glow);
-          if ("emissiveIntensity" in c) c.emissiveIntensity = 0.55;
-        }
-        return c;
-      };
-      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(glow) : glow(mesh.material);
-    }
+    const lit = new Set((part && lights.get(part)) || []);
+    if (!lit.size) return;
+    const glow = new T.Color(colours().glow);
+    const faded = new T.Color(colours().fade);
+    holder.traverse((o) => {
+      const mesh = o as Partial<Three.Mesh>;
+      if (!mesh.isMesh) return;
+      if (lit.has(o as Three.Mesh))
+        wear(o as Three.Mesh, (c) => {
+          if ("color" in c && c.color instanceof T.Color) c.color.copy(glow);
+          if ("emissive" in c && c.emissive instanceof T.Color) c.emissive.copy(glow);
+          if ("emissiveIntensity" in c) c.emissiveIntensity = 0.6;
+        });
+      else
+        wear(o as Three.Mesh, (c) => {
+          if ("color" in c && c.color instanceof T.Color) c.color.lerp(faded, FADE);
+        });
+    });
   };
   if (src)
     loadGlb(src)

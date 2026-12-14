@@ -408,6 +408,14 @@ export class Stage3d {
     for (const l of this.#leaders.values()) l.hidden = this.#behind(l.at);
   }
 
+  /**
+   * Quiet leaders: only the focused one is drawn. On a crowded board, a line to every part crosses
+   * the model; the lit part and its numbered point say where it is instead.
+   */
+  quietLeaders(quiet: boolean) {
+    this.#svg.setAttribute("data-quiet", quiet ? "true" : "false");
+  }
+
   /** Lights one leader (or none): the callout you hover or focus. */
   focus(key: string | null) {
     for (const [k, l] of this.#leaders) {

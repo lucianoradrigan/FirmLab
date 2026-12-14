@@ -37,16 +37,21 @@ python3 -I tools/kit/eagle_kit.py <placa.brd> --sch <placa.sch> --mcu esp32s3 --
 # 3. El modelo 3D, en el marco de la placa, y los puntos de cada componente
 tools/board3d/cad.sh inspect placa.step inspect.json
 tools/board3d/cad.sh convert placa.step raw.glb 0.2 0.5
-python3 -I tools/board3d/step_board.py place raw.glb inspect.json placed.glb --board Board
+python3 -I tools/board3d/step_board.py anchors inspect.json callouts.json anchors.json --board Board
+python3 -I tools/board3d/step_board.py place raw.glb inspect.json placed.glb --board Board \
+    --callouts callouts.json --anchors anchors.json
 npx gltfpack@1.1.0 -i placed.glb -o board.glb -cc -kn -ke -km -si 0.35 -se 0.0005
 python3 -I tools/board3d/step_board.py stamp board.glb inspect.json --board Board
-python3 -I tools/board3d/step_board.py anchors inspect.json callouts.json anchors.json --board Board
 
 # 4. La imagen de la portada, desde el propio explorador 3D (con la web corriendo)
 tools/board3d/renders.sh http://localhost:<puerto> <id>
 ```
 
 `callouts.json` dice qué componentes señala cada etiqueta: `{ "imv2-imu": ["U11", "A1"], … }`.
+Con `--callouts`, el GLB lleva para cada etiqueta un nodo `anchor:<id>` con la lista de sus
+componentes. Al elegir la etiqueta, esos componentes se pintan del color de las etiquetas y el resto
+de la placa se atenúa. En una placa con más de 8 etiquetas solo se dibuja la línea de la elegida, y
+el modelo queda a la vista mientras bajan las tarjetas.
 Un componente sin modelo en el STEP (en la IM-V2, el ADXL1005) toma su lugar de `parts.json`.
 
 ## 3. Lo que hay que revisar a mano

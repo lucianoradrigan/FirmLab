@@ -16,6 +16,8 @@ import { boardParts, type PartId, type PartTextId, partLessons } from "./parts";
 import type { BoardScene } from "./scene";
 
 const SHOWN = 4;
+/** More callouts than this and their lines tangle: only the lit part's line is drawn. */
+export const CROWDED = 8;
 
 // The calibration mode: development builds only (the import is dropped from production bundles),
 // opened with ?calibrate in the page's address.
@@ -31,7 +33,8 @@ interface Built {
 
 /**
  * Meet the board: the board on the bench in 3D (remounted per board: see LabsHome) with a callout per part, each tied to the model by a leader
- * line and listing the labs that use that part. Hover or pick a callout to light its part.
+ * line and listing the labs that use that part. Hover or pick a callout to light its part. On a
+ * crowded board (more than CROWDED callouts) only the lit callout's line is drawn.
  */
 export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) {
   const board = useBoard();
@@ -39,6 +42,7 @@ export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) 
   // Only the parts the pack anchors on the model get a callout: a board without anchors shows
   // its 3D model alone.
   const parts = boardParts(board).filter((p) => p.anchor);
+  const crowded = parts.length > CROWDED;
   const [failed, setFailed] = useState(false);
   const cards = useRef(new Map<PartId, HTMLElement>());
   const scene = useRef<BoardScene | null>(null);
@@ -72,6 +76,7 @@ export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) 
         if (card) stage.leader(part.id, at, card, ready);
         stage.label(String(i + 1), at, ready, "stage-hotspot");
       });
+      stage.quietLeaders(crowded);
       setBuilt({ stage, scene: drawn, points });
     },
   );
@@ -92,7 +97,7 @@ export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) 
       labelsRef={labelsRef}
       stageRef={stageRef}
       status={failed ? "failed" : status}
-      className={styles.explorer}
+      className={`${styles.explorer} ${crowded ? styles.crowded : ""}`}
       viewClassName={styles.view}
       label={t(model.label, { board: board.display.short })}
       fallback={t("board.fallback")}
