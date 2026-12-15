@@ -546,7 +546,8 @@
       "intro_many": "{{count}} protocolos que hablan los bloques, desde el bus del sensor hasta el formato del mensaje.",
       "intro_other": "{{count}} protocolos que hablan los bloques, desde el bus del sensor hasta el formato del mensaje.",
       "all": "Todos los protocolos"
-    }
+    },
+    "board": "Tu placa: {{board}}"
   },
   "crumbs": {
     "label": "Dónde estás",

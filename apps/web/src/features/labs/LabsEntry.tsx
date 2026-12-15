@@ -5,6 +5,8 @@ import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
 import { boardLabs, sensorsIn } from "@/domain/labs-overview";
 import { continueLesson, lessonState, tallyStates } from "@/domain/progress";
+import { boardRender } from "@/features/board/board-render";
+import { BoardThumb } from "@/features/board/BoardThumb";
 import { ContinueCard } from "@/features/home/ContinueCard";
 import { GUIDES } from "@/features/integration/guides";
 import { useModuleText } from "@/features/integration/module-text";
@@ -58,11 +60,24 @@ export function LabsEntry() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.head}>
-        <p className={styles.kicker}>{t("labsEntry.kicker")}</p>
-        <h2 className={styles.title}>{t("labsEntry.title")}</h2>
-        <p className={styles.lead}>{t("labsEntry.lead")}</p>
-        <p><Link to={STUDY_PATH}>{t("common:study.title")}</Link> · <Link to={RESOURCES_PATH}>{t("common:study.resources")}</Link></p>
+      <header className={styles.hero}>
+        <div className={styles.head}>
+          <p className={styles.kicker}>{t("labsEntry.kicker")}</p>
+          <h2 className={styles.title}>{t("labsEntry.title")}</h2>
+          <p className={styles.lead}>{t("labsEntry.lead")}</p>
+          <p><Link to={STUDY_PATH}>{t("common:study.title")}</Link> · <Link to={RESOURCES_PATH}>{t("common:study.resources")}</Link></p>
+        </div>
+        {/* The board the labs run on, in 3D (its render), beside the text. */}
+        <figure className={styles.heroBoard}>
+          <Link to={`/boards/${board.id}`} className={styles.heroBoardLink}>
+            {boardRender(board) ? (
+              <img src={boardRender(board) ?? ""} alt="" width={720} height={480} decoding="async" />
+            ) : (
+              <BoardThumb board={board} />
+            )}
+          </Link>
+          <figcaption className={styles.heroCaption}>{t("labsEntry.board", { board: board.display.short })}</figcaption>
+        </figure>
       </header>
 
       <div className={styles.ways}>

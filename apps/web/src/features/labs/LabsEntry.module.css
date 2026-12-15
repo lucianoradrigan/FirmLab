@@ -4,10 +4,48 @@
   flex-direction: column;
   gap: 28px;
 }
+/* The text and, beside it on a wide screen, the active board's render. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 72ch) minmax(0, 1fr);
+  }
+}
 .head {
   display: grid;
   gap: 8px;
   max-inline-size: 72ch;
+}
+.heroBoard {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin: 0;
+}
+.heroBoardLink {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 460px;
+  border-radius: var(--radius-l);
+}
+@media (max-width: 899px) {
+  .heroBoardLink {
+    max-inline-size: 300px;
+  }
+}
+.heroBoardLink img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.heroCaption {
+  color: var(--muted);
+  font: 500 13px var(--font-mono);
 }
 .kicker {
   margin: 0;

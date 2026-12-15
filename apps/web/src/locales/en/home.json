@@ -530,7 +530,8 @@
       "intro_one": "{{count}} protocol the blocks speak, from the sensor bus to the message format.",
       "intro_other": "{{count}} protocols the blocks speak, from the sensor bus to the message format.",
       "all": "All the protocols"
-    }
+    },
+    "board": "Your board: {{board}}"
   },
   "crumbs": {
     "label": "Where you are",
