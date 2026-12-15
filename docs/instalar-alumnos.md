@@ -2,14 +2,15 @@
 
 *English: [install-students.md](install-students.md).*
 
-FirmLab funciona en Windows, macOS y Linux. Elige el perfil según lo que tengas y lo que
-necesites. Si no sabes, el instalador lo recomienda (`firmlab doctor`).
+FirmLab funciona en Windows, macOS y Linux. Si tienes Docker, el instalador instala **todo, con
+PhD Radrigan incluido** (Full), aunque tu equipo no tenga GPU: ahí el tutor responde más lento.
+Sin Docker instala Lite. Para ver qué recomienda en tu equipo: `firmlab doctor`.
 
 | Perfil | Qué trae | Qué necesita | Espacio |
 |---|---|---|---|
 | **Lite** | La guía, las lecciones, las simulaciones, el emulador de Arduino, la teoría y los tutoriales de PCB | Un navegador. Sin Docker, funciona sin Internet | unos 125 MB |
 | **Standard** | Lo de Lite, más compilar tu código y emularlo (ESP32-S3, STM32) | Docker | unos 10 GB |
-| **Full** | Lo de Standard, más PhD Radrigan, el tutor, en tu equipo | Docker, y 16 GB de memoria o una GPU | unos 17 GB |
+| **Full** | Lo de Standard, más PhD Radrigan, el tutor, en tu equipo | Docker. Con 16 GB de memoria o una GPU responde rápido; con menos, lento | unos 17 GB |
 
 Con Lite o Standard también puedes usar el **servidor del curso** para lo que tu equipo no
 alcance a hacer (compilar, emular o preguntarle a PhD Radrigan). Tu docente te da la dirección; la

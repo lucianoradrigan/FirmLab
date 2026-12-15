@@ -77,7 +77,7 @@ Tu docente arma la versión con `make release VERSION=x.y.z` y te da el archivo.
 |---|---|---|
 | **Lite** | Guía, labs, simulaciones en el navegador, teoría y tutoriales de PCB | Solo un navegador; sin Docker (~125 MB) |
 | **Standard** | Lo de Lite, más compilar y emular tu código (ESP32‑S3, STM32) | Docker (~10 GB) |
-| **Full** | Lo de Standard, más PhD Radrigan en tu equipo | Docker y 16 GB de memoria o una GPU (~17 GB) |
+| **Full** | Lo de Standard, más PhD Radrigan en tu equipo. Es lo que se instala si hay Docker | Docker (~17 GB). Con 16 GB de memoria o una GPU responde rápido; con menos, lento |
 
 Guía completa: [docs/instalar-alumnos.md](docs/instalar-alumnos.md) · [in English](docs/install-students.md).
 

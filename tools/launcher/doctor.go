@@ -64,22 +64,31 @@ type Recommendation struct {
 	Why     string
 }
 
-// recommend: Lite without Docker; Full only with room for the tutor's model (16 GB of memory, or
-// a GPU path); Standard otherwise, with Dr. Siete from the course server. The tutor's model is
-// chosen by the evaluation, not by size: no small model passed it (docs/asistente.md, Etapa 11),
-// so a laptop with less memory uses the course server for the tutor instead of a worse tutor.
+// recommend: with Docker, Full, so the tutor (PhD Radrigan) is always installed with the rest; Lite
+// only without Docker or without room for Standard. Standard stays an explicit choice
+// (--profile standard), and is recommended only when there is room for it but not for the tutor's
+// models. A computer without a GPU or 16 GB of memory still gets the tutor (the owner's decision of
+// 2026-12-15): it answers slowly there, and the reason says so. No smaller model passed the
+// tutor's evaluation (docs/asistente.md, Etapa 11), so the model is the same everywhere.
 func recommend(m Machine) Recommendation {
 	switch {
 	case !m.Docker:
 		return Recommendation{"lite", "Docker is not installed: the guide, lessons, simulations, the Arduino emulator, theory and PCB tutorials work without it"}
 	case m.FreeDiskGB >= 0 && m.FreeDiskGB < 15:
 		return Recommendation{"lite", fmt.Sprintf("only %d GB free: Standard needs about 15 GB", m.FreeDiskGB)}
+	case m.FreeDiskGB >= 0 && m.FreeDiskGB < fullDiskGB:
+		return Recommendation{"standard", fmt.Sprintf("only %d GB free: PhD Radrigan's models need about %d GB in all; use it from the course server (Settings)", m.FreeDiskGB, fullDiskGB)}
 	case m.Backend != "cpu" || m.MemoryMB >= 16000:
-		return Recommendation{"full", "enough memory (or a GPU) for Dr. Siete's local model"}
+		return Recommendation{"full", "everything, with PhD Radrigan, the tutor, running fast on this computer"}
+	case m.MemoryMB > 0 && m.MemoryMB < 10000:
+		return Recommendation{"full", "everything, with PhD Radrigan, the tutor; with less than 10 GB of memory its model may not load, and then the course server (Settings) answers instead"}
 	default:
-		return Recommendation{"standard", "Dr. Siete's model needs 16 GB of memory or a GPU: use it from the course server (Settings)"}
+		return Recommendation{"full", "everything, with PhD Radrigan, the tutor; without a GPU or 16 GB of memory it answers slowly"}
 	}
 }
+
+// fullDiskGB: free disk Full needs (about 17 GB installed) with some room left.
+const fullDiskGB = 22
 
 func printDoctor(w io.Writer, m Machine) {
 	line := func(ok bool, text string) {

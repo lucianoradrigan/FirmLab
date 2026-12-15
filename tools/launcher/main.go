@@ -82,6 +82,16 @@ const usage = `FirmLab · launcher
   firmlab bundle [--profile P]   (teachers) one file with everything, for computers without Internet
 `
 
+// chooseProfile: what doctor recommends, or Lite when this download is the Lite archive (it has
+// no services to install), instead of failing on a profile the student did not ask for.
+func chooseProfile(m Machine, hasServices bool) Recommendation {
+	r := recommend(m)
+	if r.Profile != "lite" && !hasServices {
+		return Recommendation{"lite", "this download is the Lite archive; for " + r.Profile + " (" + r.Why + "), download the full archive"}
+	}
+	return r
+}
+
 func validProfile(p string) bool { return p == "lite" || p == "standard" || p == "full" }
 
 func cmdInstall(in Install, args []string) error {
@@ -93,8 +103,9 @@ func cmdInstall(in Install, args []string) error {
 	}
 	m := detect(in.Root)
 	if *profile == "" {
-		*profile = recommend(m).Profile
-		fmt.Printf("Profile: %s (%s)\n", *profile, recommend(m).Why)
+		r := chooseProfile(m, in.HasServices() || *from != "")
+		*profile = r.Profile
+		fmt.Printf("Profile: %s (%s)\n", r.Profile, r.Why)
 	}
 	if !validProfile(*profile) {
 		return fmt.Errorf("unknown profile %q: lite, standard or full", *profile)
@@ -167,7 +178,7 @@ func installServices(in Install, state State, fromBundle bool) error {
 
 func cmdStart(in Install, args []string) error {
 	fs := flag.NewFlagSet("start", flag.ContinueOnError)
-	server := fs.String("server", "", "your course server, for compiling, emulation and Dr. Siete")
+	server := fs.String("server", "", "your course server, for compiling, emulation and PhD Radrigan")
 	noBrowser := fs.Bool("no-browser", false, "do not open the browser")
 	if err := fs.Parse(args); err != nil {
 		return err

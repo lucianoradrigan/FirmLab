@@ -59,7 +59,7 @@ func guideHandler(webDir, server string, apiPort, runnerPort int) http.Handler {
 func proxyTo(port int) *httputil.ReverseProxy {
 	target := &url.URL{Scheme: "http", Host: fmt.Sprintf("127.0.0.1:%d", port)}
 	proxy := httputil.NewSingleHostReverseProxy(target)
-	proxy.FlushInterval = -1 // Dr. Siete answers as a stream (SSE)
+	proxy.FlushInterval = -1 // PhD Radrigan answers as a stream (SSE)
 	return proxy
 }
 

@@ -117,7 +117,11 @@ func TestRecommendsByWhatTheComputerHas(t *testing.T) {
 	}{
 		{Machine{Docker: false, MemoryMB: 32000, FreeDiskGB: 100, Backend: "cpu"}, "lite"},
 		{Machine{Docker: true, MemoryMB: 32000, FreeDiskGB: 5, Backend: "cpu"}, "lite"},
-		{Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "cpu"}, "standard"},
+		// With Docker the tutor is always installed, slow or not (2026-12-15).
+		{Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "cpu"}, "full"},
+		{Machine{Docker: true, MemoryMB: 12000, FreeDiskGB: 100, Backend: "cpu"}, "full"},
+		{Machine{Docker: true, MemoryMB: 0, FreeDiskGB: -1, Backend: "cpu"}, "full"},
+		{Machine{Docker: true, MemoryMB: 32000, FreeDiskGB: 18, Backend: "cpu"}, "standard"},
 		{Machine{Docker: true, MemoryMB: 16384, FreeDiskGB: 100, Backend: "cpu"}, "full"},
 		{Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "nvidia"}, "full"},
 	}
@@ -125,6 +129,10 @@ func TestRecommendsByWhatTheComputerHas(t *testing.T) {
 		if got := recommend(c.m).Profile; got != c.want {
 			t.Errorf("recommend(%+v) = %s, want %s", c.m, got, c.want)
 		}
+	}
+	docker := Machine{Docker: true, MemoryMB: 8000, FreeDiskGB: 100, Backend: "cpu"}
+	if chooseProfile(docker, true).Profile != "full" || chooseProfile(docker, false).Profile != "lite" {
+		t.Error("with Docker the full archive installs Full; the Lite archive installs Lite instead of failing")
 	}
 	if backendFor(Machine{Docker: true, NvidiaRuntime: true}) != "nvidia" || backendFor(Machine{Docker: true, NvidiaGPU: "RTX"}) != "cpu" {
 		t.Error("a GPU counts only when Docker reaches it (tools/doctor.sh's rule)")
