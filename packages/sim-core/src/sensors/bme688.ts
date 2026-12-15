@@ -172,6 +172,9 @@ export class Bme688 extends RegisterDevice {
   private raw: Bme688Raw | null = null;
   /** How many forced measurements the firmware asked for (a test checks it waited for each). */
   measurements = 0;
+  protected override readonly timingName = "bme688";
+  /** Etapa 18.4: the first heated measurement after a reset reads heat_stab_r = 0 on the real chip. */
+  private heaterSettled = false;
 
   constructor(address: 0x76 | 0x77 = 0x77, calibration: Cal = BME688_CALIBRATION) {
     super(address);
@@ -197,11 +200,20 @@ export class Bme688 extends RegisterDevice {
     this.raw = raw;
   }
 
+  /**
+   * Etapa 18.4: in real mode the chip answers its address during the reset (the bench saw no NACK)
+   * but reads 0 until it is back, 0.22 ms later on the IM-V2.
+   */
   private reset(): void {
     for (let r = 0; r < 256; r++) this.poke(r, 0);
-    this.poke(Bme688.CHIP_ID, 0x61);
-    this.poke(0xf0, 0x01); // variant_id: BME688 (the BME680 reads 0x00)
-    this.writeNvm();
+    this.heaterSettled = false;
+    this.cancel("medicion");
+    const back = this.stepUs("reset_a_respuesta");
+    this.scheduleAt("reset", back === undefined ? undefined : this.now() + back, () => {
+      this.poke(Bme688.CHIP_ID, 0x61);
+      this.poke(0xf0, 0x01); // variant_id: BME688 (the BME680 reads 0x00)
+      this.writeNvm();
+    });
   }
 
   /** The calibration bytes, where the chip keeps them (read-only to the driver). */
@@ -236,22 +248,59 @@ export class Bme688 extends RegisterDevice {
 
   protected override onWrite(reg: number, value: number): void {
     if (reg === Bme688.RESET && value === 0xb6) this.reset();
-    if (reg === Bme688.CTRL_MEAS && (value & 0x03) === 0x01) this.measure();
+    if (reg === Bme688.CTRL_MEAS && (value & 0x03) === 0x01) this.startMeasurement();
+  }
+
+  /** gas_wait_0 (0x64) in ms: bits 5:0 times 1, 4, 16 or 64 (bits 7:6). */
+  private gasWaitMs(): number {
+    const v = this.stored(0x64);
+    return (v & 0x3f) * ([1, 4, 16, 64][v >> 6] ?? 1);
+  }
+
+  /**
+   * Etapa 18.4: how long a forced measurement takes in real mode. Without the heater, what the
+   * bench measured (16.1 ms at os_t ×2, os_p ×4, os_h ×1); with it, that plus the heater's
+   * gas_wait plus the extra time measured with 300 °C for 100 ms (118.9 − 16.1 − 100 ms).
+   */
+  measurementUs(): number | undefined {
+    const bare = this.stepUs("medicion_forzada_sin_calentador");
+    if (bare === undefined) return undefined;
+    if ((this.stored(Bme688.CTRL_GAS_1) & 0x20) === 0) return bare;
+    const heated = this.stepUs("medicion_forzada_con_calentador") ?? bare;
+    const extra = Math.max(0, heated - bare - 100_000);
+    return bare + this.gasWaitMs() * 1000 + extra;
+  }
+
+  /**
+   * A forced measurement starts: meas_status_0 says measuring (bit 5, and gas_measuring, bit 6,
+   * with the heater) and new_data goes to 0; field 0 keeps the previous measurement until this one
+   * lands. In ideal mode it lands at once, as before Etapa 18.
+   */
+  private startMeasurement(): void {
+    const duration = this.measurementUs();
+    if (duration !== undefined) {
+      const heating = (this.stored(Bme688.CTRL_GAS_1) & 0x20) !== 0;
+      this.poke(Bme688.MEAS_STATUS_0, 0x20 | (heating ? 0x40 : 0));
+    }
+    // The chip samples the air when the measurement starts (temperature first): the values of that
+    // moment, even if the page changes them before the result lands.
+    const env = { ...this.env };
+    const raw = this.raw;
+    this.scheduleAt("medicion", duration === undefined ? undefined : this.now() + duration, () => this.measure(env, raw));
   }
 
   /** One forced measurement: the raw codes into field 0, new_data set, back to sleep. */
-  private measure(): void {
+  private measure(env = this.env, raw = this.raw): void {
     const k = this.cal;
-    const raw = this.raw;
     this.measurements++;
-    const tAdc = raw?.adc_temp ?? invert((a) => bme688Temperature(k, a).centi, Math.round(this.env.celsius * 100), 250000, 800000, true);
+    const tAdc = raw?.adc_temp ?? invert((a) => bme688Temperature(k, a).centi, Math.round(env.celsius * 100), 250000, 800000, true);
     const { tFine } = bme688Temperature(k, tAdc);
-    const pAdc = raw?.adc_press ?? invert((a) => bme688Pressure(k, tFine, a), Math.round(this.env.hpa * 100), 150000, 800000, false);
-    const hAdc = raw?.adc_hum ?? invert((a) => bme688Humidity(k, tFine, a), Math.round(this.env.rh * 1000), 0, 65535, true);
+    const pAdc = raw?.adc_press ?? invert((a) => bme688Pressure(k, tFine, a), Math.round(env.hpa * 100), 150000, 800000, false);
+    const hAdc = raw?.adc_hum ?? invert((a) => bme688Humidity(k, tFine, a), Math.round(env.rh * 1000), 0, 65535, true);
     this.poke(0x1f, pAdc >> 12); this.poke(0x20, (pAdc >> 4) & 0xff); this.poke(0x21, (pAdc & 0x0f) << 4);
     this.poke(0x22, tAdc >> 12); this.poke(0x23, (tAdc >> 4) & 0xff); this.poke(0x24, (tAdc & 0x0f) << 4);
     this.poke(0x25, hAdc >> 8); this.poke(0x26, hAdc & 0xff);
-    const heating = (this.peek(Bme688.CTRL_GAS_1) & 0x20) !== 0;
+    const heating = (this.stored(Bme688.CTRL_GAS_1) & 0x20) !== 0;
     let gasLsb = 0;
     if (heating && raw?.adc_gas !== undefined) {
       const range = (raw.gas_range ?? 0) & 0x0f;
@@ -261,15 +310,19 @@ export class Bme688 extends RegisterDevice {
       // The range whose ADC code lands mid-scale: the most resolution for that resistance.
       let best = { range: 0, adc: 0, err: Infinity };
       for (let range = 0; range < 16; range++) {
-        const adc = invert((a) => bme688Gas(a, range), this.env.gasOhm, 0, 1023, false);
-        const err = Math.abs(bme688Gas(adc, range) - this.env.gasOhm) + (adc < 64 || adc > 960 ? 1e9 : 0);
+        const adc = invert((a) => bme688Gas(a, range), env.gasOhm, 0, 1023, false);
+        const err = Math.abs(bme688Gas(adc, range) - env.gasOhm) + (adc < 64 || adc > 960 ? 1e9 : 0);
         if (err < best.err) best = { range, adc, err };
       }
       this.poke(0x2c, best.adc >> 2);
       gasLsb = ((best.adc & 0x03) << 6) | 0x30 | best.range; // gas_valid_r and heat_stab_r
     }
+    // Etapa 18.4: the first heated measurement after a reset is not stable yet (heat_stab_r = 0), as
+    // the bench saw on the IM-V2: the heater had not reached its temperature.
+    if (heating && this.real && !this.heaterSettled) gasLsb &= ~0x10;
+    if (heating) this.heaterSettled = true;
     this.poke(0x2d, gasLsb);
     this.poke(Bme688.MEAS_STATUS_0, 0x80);
-    this.poke(Bme688.CTRL_MEAS, this.peek(Bme688.CTRL_MEAS) & 0xfc); // back to sleep mode
+    this.poke(Bme688.CTRL_MEAS, this.stored(Bme688.CTRL_MEAS) & 0xfc); // back to sleep mode
   }
 }

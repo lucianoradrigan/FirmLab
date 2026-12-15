@@ -99,40 +99,52 @@ export class Bmm350 extends RegisterDevice {
   private otp: readonly number[] = ZERO_OTP;
   private coefficients = bmm350Coefficients(ZERO_OTP);
   private raw: readonly number[] | null = null;
+  protected override readonly timingName = "bmm350";
+  /** Etapa 18.4: normal mode as the chip took it (a command sent while the PMU is busy is lost). */
+  private normal = false;
+  /** Commands the chip ignored because its PMU was busy (a test and the interface read it). */
+  ignoredCommands = 0;
 
   constructor(address: 0x14 | 0x15 = 0x14) {
     super(address);
     this.reset();
   }
 
+  static readonly PMU_CMD_STATUS_0 = 0x07;
+  static readonly PMU_CMD_AGGR_SET = 0x04;
+
   private reset(): void {
     for (let r = 0; r < 256; r++) this.poke(r, 0);
     this.poke(Bmm350.CHIP_ID, 0x33);
+    this.normal = false;
+    for (const key of ["otp", "pmu", "drdy"]) this.cancel(key);
   }
 
   /** Etapa 17.3: a real chip's 32 OTP words (calibracion/<chip>.json); the driver reads them at init. */
   setOtp(words: readonly number[]): void {
     this.otp = Array.from({ length: 32 }, (_, i) => (words[i] ?? 0) & 0xffff);
     this.coefficients = bmm350Coefficients(this.otp);
-    this.refresh();
+    if (!this.real) this.refresh();
   }
 
   /** Etapa 17.3: raw counts of a capture (X, Y, Z, T), served as they are; null goes back to setField. */
   setRaw(raw: { mag_x_raw?: number; mag_y_raw?: number; mag_z_raw?: number; temp_raw?: number } | null): void {
     this.raw = raw ? [raw.mag_x_raw ?? 0, raw.mag_y_raw ?? 0, raw.mag_z_raw ?? 0, raw.temp_raw ?? 0] : null;
-    this.refresh();
+    if (!this.real) this.refresh();
   }
 
   /** The magnetic field in µT on each axis (the Earth's: 25–65 µT) and the chip's temperature. */
   setField(values: Partial<Record<"mx" | "my" | "mz" | "celsius", number>>): void {
     this.field = [values.mx ?? this.field[0], values.my ?? this.field[1], values.mz ?? this.field[2]];
     this.celsius = values.celsius ?? this.celsius;
-    this.refresh();
+    // Etapa 18.4: in real mode the data registers change at the next sample.
+    if (!this.real) this.refresh();
   }
 
-  override begin(write: boolean): void {
-    super.begin(write);
+  override begin(write: boolean): boolean {
+    if (!super.begin(write)) return false;
     this.dummies = write ? 0 : 2;
+    return true;
   }
 
   override read(): number {
@@ -144,18 +156,77 @@ export class Bmm350 extends RegisterDevice {
   }
 
   protected override onWrite(reg: number, value: number): void {
-    if (reg === Bmm350.CMD && value === 0xb6) this.reset();
+    if (reg === Bmm350.CMD && value === 0xb6) {
+      this.reset();
+      // Etapa 18.4: the real chip does not acknowledge its address for ~2 ms after a reset.
+      this.nackFor(this.stepUs("reset_a_respuesta"));
+    }
     if (reg === Bmm350.OTP_CMD && (value & 0xe0) === 0x20) {
       const word = this.otp[value & 0x1f] ?? 0;
-      this.poke(0x52, word >> 8); // OTP_DATA_MSB, LSB
-      this.poke(0x53, word & 0xff);
-      this.poke(Bmm350.OTP_STATUS, 0x01);
+      // Real mode: cmd_done (OTP_STATUS bit 0) comes 0.27 ms later; the driver polls it.
+      const done = this.stepUs("otp_palabra");
+      if (done !== undefined) this.poke(Bmm350.OTP_STATUS, 0x00);
+      this.scheduleAt("otp", done === undefined ? undefined : this.now() + done, () => {
+        this.poke(0x52, word >> 8); // OTP_DATA_MSB, LSB
+        this.poke(0x53, word & 0xff);
+        this.poke(Bmm350.OTP_STATUS, 0x01);
+      });
     }
-    if (reg === Bmm350.PMU_CMD) this.refresh();
+    if (reg === Bmm350.PMU_CMD) this.command(value);
   }
 
-  private refresh(): void {
-    const normal = this.peek(Bmm350.PMU_CMD) === 0x01;
+  /** Real mode: reading the data (0x31–0x3C) clears drdy, as the bench saw. */
+  protected override onRead(reg: number): void {
+    if (this.real && reg >= 0x31 && reg <= 0x3c) this.poke(Bmm350.INT_STATUS, this.stored(Bmm350.INT_STATUS) & ~0x04);
+  }
+
+  /** The output data rate of PMU_CMD_AGGR_SET bits 3:0 (the driver's table: code 2 = 400 Hz, halving per code). */
+  private odrHz(): number {
+    const code = this.stored(Bmm350.PMU_CMD_AGGR_SET) & 0x0f;
+    return code >= 2 ? 400 / 2 ** (code - 2) : 100;
+  }
+
+  /**
+   * A PMU command. Real mode: a bit reset (0x07) keeps the PMU busy 12.5 ms and a flux guide
+   * reset (0x05) 16.7 ms (PMU_CMD_STATUS_0 bit 0); a command written meanwhile is lost (the model's
+   * assumption: the bench measured the busy time, not what the chip does with a command then).
+   * Normal mode (0x01) gives its first data 18.1 ms later, then one sample per period (9.96 ms at
+   * 100 Hz, scaled to the configured rate). Ideal mode: everything at once, as before Etapa 18.
+   */
+  private command(value: number): void {
+    if (this.real && this.isPending("pmu")) {
+      this.ignoredCommands++;
+      return;
+    }
+    const busy = value === 0x07 ? this.stepUs("bit_reset") : value === 0x05 ? this.stepUs("flux_guide_reset") : undefined;
+    if (busy !== undefined) {
+      this.poke(Bmm350.PMU_CMD_STATUS_0, this.stored(Bmm350.PMU_CMD_STATUS_0) | 0x01);
+      this.scheduleAt("pmu", this.now() + busy, () => this.poke(Bmm350.PMU_CMD_STATUS_0, this.stored(Bmm350.PMU_CMD_STATUS_0) & ~0x01));
+    }
+    if (value === 0x01 || value === 0x00) {
+      this.normal = value === 0x01;
+      if (!this.real) {
+        this.refresh();
+        return;
+      }
+      this.cancel("drdy");
+      this.refresh(false);
+      if (this.normal) {
+        const first = this.stepUs("normal_a_drdy") ?? 0;
+        this.scheduleAt("drdy", this.now() + first, (at) => this.sample(at));
+      }
+    }
+  }
+
+  private sample(at: number): void {
+    this.refresh(true);
+    const period = ((this.stepUs("periodo_drdy") ?? 10_000) * 100) / this.odrHz();
+    this.scheduleAt("drdy", this.nextPeriod(at, period), (t) => this.sample(t));
+  }
+
+  /** The field into the data registers and drdy into INT_STATUS; `live` false empties them. */
+  private refresh(live = this.normal): void {
+    const normal = live;
     const le24 = (reg: number, v: number) => {
       const w = Math.max(-(1 << 23), Math.min((1 << 23) - 1, Math.round(v))) & 0xffffff;
       this.poke(reg, w & 0xff);
@@ -165,6 +236,11 @@ export class Bmm350 extends RegisterDevice {
     const counts = this.raw ?? bmm350Raw(this.coefficients, this.field, this.celsius);
     counts.forEach((c, i) => le24(0x31 + 3 * i, normal ? c : 0));
     this.poke(Bmm350.INT_STATUS, normal ? 0x04 : 0);
+  }
+
+  /** Whether the chip is in normal mode (it took the command). */
+  get measuring(): boolean {
+    return this.normal;
   }
 }
 
