@@ -6,7 +6,7 @@ import { PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol
 import { type ModelSpec, readingValues, SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { loadPyodide } from "pyodide";
 import { describe, expect, it } from "vitest";
-import { PI_WHEELS, servePi } from "./pi-engine";
+import { PI_WHEELS, servePi, usesNumpy } from "./pi-engine";
 import { GUIDED } from "@/content/guided";
 
 // Etapa 14.3: the Pi engine with the real Pyodide (npm, in Node) and the real gpiozero wheel: the
@@ -35,7 +35,8 @@ function start(code: string, extra: Record<string, string> = {}) {
       addEventListener: (_t, l) => toWorker.push(l),
     },
     {
-      loadRuntime: (i) => loadPyodide({ indexURL: i }),
+      // NumPy (Etapa 18.7) comes from vendor/pi, as the site serves it: never from a CDN.
+      loadRuntime: (i) => loadPyodide({ indexURL: i, packageCacheDir: resolve(web, "vendor/pi") }),
       fetchBytes: (url) => {
         const name = url.split("/").pop() ?? "";
         expect(PI_WHEELS).toContain(name);
@@ -250,6 +251,25 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75 } });
     await pi.finished;
     expect(pi.serial()).toContain("t 24.75");
+  });
+
+  // Etapa 18.7 (D4): RPI-26 as the handbook wrote it, with NumPy loaded because it imports it.
+  it("runs RPI-26 with NumPy: the 125 Hz peak and an RMS of √2", async () => {
+    const code = readFileSync(resolve(web, "../../packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-26/main.py"), "utf8");
+    const pi = start(code);
+    await pi.finished;
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
+    const [dc, rms, peak, amp] = pi.serial().trim().split(/\s+/).map(Number);
+    expect(dc).toBeCloseTo(0.3, 6);
+    expect(rms).toBeCloseTo(Math.SQRT2, 9);
+    expect(Math.abs((peak ?? 0) - 125)).toBeLessThan(1000 / 1024);
+    expect(amp).toBeGreaterThan(1.8);
+  });
+
+  it("loads NumPy only for a program that imports it", () => {
+    expect(usesNumpy({ "main.py": "import numpy as np\n" })).toBe(true);
+    expect(usesNumpy({ "main.py": "x = 1\n", "dsp.py": "  from numpy.fft import rfft\n" })).toBe(true);
+    expect(usesNumpy({ "main.py": "# numpy is not used\nimport math\n" })).toBe(false);
   });
 
   it("runs the MQTT subscriber block on the paho stand-in, with the codec and SQLite", async () => {

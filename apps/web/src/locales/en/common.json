@@ -64,7 +64,6 @@
     },
     "limits": {
       "network": "The network services in this lab require Linux on the Pi.",
-      "numpy": "This lab requires NumPy on the Pi.",
       "socketcan": "This lab requires SocketCAN on the Pi."
     },
     "equipment": {
@@ -551,8 +550,14 @@
   },
   "catalog": {
     "pages": {
-      "study": {"title": "Learning paths", "text": "Choose a starting point, then work through the labs for your board."},
-      "resources": {"title": "Search resources", "text": "Find labs, source code, handbook sections, KiCad tutorials and reference tools by name, ID or topic."},
+      "study": {
+        "title": "Learning paths",
+        "text": "Choose a starting point, then work through the labs for your board."
+      },
+      "resources": {
+        "title": "Search resources",
+        "text": "Find labs, source code, handbook sections, KiCad tutorials and reference tools by name, ID or topic."
+      },
       "home": {
         "title": "Home",
         "text": "What the platform does, how to use it, the board gallery and where you left off."

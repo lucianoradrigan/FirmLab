@@ -46,7 +46,6 @@
     "realHardwareNote": "· Python en Linux, se ejecuta en la propia placa: aquí no se simula nada.",
     "browserLimit": {
       "network": "Por qué no en el navegador: abre sockets de red (un servidor TCP, un servidor HTTP) y una página web no puede escuchar en un puerto. La Pi del navegador (Pyodide) no tiene red; ejecútalo en la propia Pi.",
-      "numpy": "Por qué no en el navegador: necesita NumPy, que el sitio todavía no incluye (la Pi del navegador trae solo gpiozero). Ejecútalo en la propia Pi, con python3-numpy.",
       "socketcan": "Por qué no en el navegador: usa SocketCAN, una interfaz del núcleo de Linux a la que una página web no llega. Ejecútalo en la Pi, primero sobre vcan0."
     }
   },

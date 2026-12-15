@@ -113,12 +113,12 @@ interface LessonHead {
   readonly hardware?: "real";
   /**
    * Why a "real" lab cannot run in the browser's Pi (Pyodide, Etapa 15.3): it needs the network
-   * (sockets, an HTTP server), NumPy (not shipped with the site), or SocketCAN.
+   * (sockets, an HTTP server) or SocketCAN. (NumPy runs since Etapa 18.7.)
    */
   readonly browserLimit?: BrowserLimit;
 }
 
-export const BROWSER_LIMITS = ["network", "numpy", "socketcan"] as const;
+export const BROWSER_LIMITS = ["network", "socketcan"] as const;
 export type BrowserLimit = (typeof BROWSER_LIMITS)[number];
 
 export interface ActiveLesson extends LessonHead, Partial<LessonBody> {

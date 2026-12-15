@@ -43,6 +43,11 @@ export function pyodidePlugin(options: { pyodide: string; wheels: string; versio
     throw new Error(`pyodide: node_modules has ${installed ?? "nothing"}, the site expects ${options.version}`);
 
   const hashes = wheelHashes(readFileSync(join(wheelsDir, "README.md"), "utf8"));
+  // Etapa 18.7: a wheel that is one of Pyodide's own packages (NumPy) goes beside the lock file,
+  // where loadPackage looks for it; the pure wheels (gpiozero…) go to wheels/.
+  const lock = JSON.parse(readFileSync(join(pyodide, "pyodide-lock.json"), "utf8")) as { packages: Record<string, { file_name: string }> };
+  const pyodidePackages = new Set(Object.values(lock.packages).map((p) => p.file_name));
+  const servedAs = (w: string) => (pyodidePackages.has(w) ? w : `wheels/${w}`);
   const wheel = (name: string): Buffer => {
     const bytes = readFileSync(join(wheelsDir, name));
     const sha = createHash("sha256").update(bytes).digest("hex");
@@ -51,7 +56,7 @@ export function pyodidePlugin(options: { pyodide: string; wheels: string; versio
   };
   const files = (): [string, () => Buffer][] => [
     ...PYODIDE_FILES.map((f): [string, () => Buffer] => [f, () => readFileSync(join(pyodide, f))]),
-    ...[...hashes.keys()].map((w): [string, () => Buffer] => [`wheels/${w}`, () => wheel(w)]),
+    ...[...hashes.keys()].map((w): [string, () => Buffer] => [servedAs(w), () => wheel(w)]),
   ];
 
   return {

@@ -96,6 +96,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | sqlite-vec 0.1.9, httpx 0.29.0 | MIT o Apache‑2.0 / BSD‑3‑Clause | `apps/api`: índice vectorial del asistente en SQLite y cliente de Ollama | 7 ✅ |
 | paho-mqtt 2.1.0 (opcional, en la Pi) | EPL‑2.0 / EDL‑1.0 | Bloque `mqtt-telemetry-sub`: no se copia; las pruebas y el navegador usan un cliente falso | 16 |
 | bleak 0.22.3 (opcional, en la Pi) | MIT | Bloque `ble-config-client`: no se copia; las pruebas usan un nodo falso | 16 |
+| NumPy 2.4.6, el paquete compilado por Pyodide 314.0.8 (`numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl`, © NumPy Developers) | BSD‑3‑Clause (NumPy); la rueda incluye además componentes bajo 0BSD, MIT, Zlib y CC0‑1.0 (`License-Expression` de su METADATA: pocketfft, lapack_lite, libdivide, highway, generadores de `numpy.random`…) | Etapa 18.7 (decisión D4): rueda sin modificar en `apps/web/vendor/pi/`, sha256 `a292c1f5…7fabdf` igual al de `pyodide-lock.json`; el sitio la sirve junto al lock y el Worker la carga solo si el programa importa numpy (RPI‑26). Los textos completos de todas esas licencias viajan dentro de la rueda (`numpy-2.4.6.dist-info/licenses/`) | 18 ✅ |
 | smbus2 0.5.1 (opcional, en la Pi) | MIT | Bloque `bme688-smbus`: no se copia; las pruebas y Pyodide usan un bus falso | 16 |
 | Imagen `eclipse-mosquitto:2.0.20` | EPL‑2.0 / EDL‑1.0 | Bloque `mosquitto-broker`: proceso aparte para las placas reales; no se copia | 16 |
 

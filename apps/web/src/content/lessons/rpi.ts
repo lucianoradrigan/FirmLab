@@ -5,8 +5,8 @@ import { GUIDED } from "@/content/guided";
 // firmware handbook, Part III (expanded/03.tex, 03b.tex; code in lab_projects/09_expanded/RPI-2x)
 // and the CAN gateway (lab_projects/06_rpi_gateway). Python on Linux. Etapa 14.3: the labs whose
 // libraries run in Pyodide (gpiozero on mock pins, spidev and smbus2 stand-ins, sqlite3, stdin)
-// run in the browser (`pi-run`); the others (sockets, SocketCAN, numpy, http.server) say "real
-// hardware". The handbook states these examples have not been validated on hardware: so does
+// run in the browser (`pi-run`); the others (sockets, SocketCAN, http.server) say "real
+// hardware". Etapa 18.7: numpy runs (RPI-26), loaded only when imported. The handbook states these examples have not been validated on hardware: so does
 // `status`. Pins are the handbook's
 // (hardware/03_rpi_hardware.tex, BCM numbering; physical pin in brackets).
 
@@ -170,19 +170,19 @@ export const rpiLessons: readonly LessonEntry[] = [
     id: "RPI-26",
     track: "rpi",
     title: "Spectrum features",
-    status: STATUS,
-    hardware: "real",
-    browserLimit: "numpy",
+    // Etapa 18.7 (D4): runs in the browser, NumPy loaded only for it.
+    status: SIM_STATUS,
     heading: "Signal spectrum and gateway feature extraction",
     goal: "Compute a one-sided FFT frequency estimate and the RMS of a deterministic test signal before trusting measured vibration data.",
     goalLine: "Δf = fs / N = 1000 / 1024 ≈ 0.977 Hz",
     learn: ["one-sided FFT", "RMS", "bin spacing", "window integrity"],
     pins: [],
     cmd: "sudo apt install python3-numpy && python3 main.py",
+    preview: PREVIEW,
     code: "RPI-26",
     wiring: { rows: [["synthetic 125 Hz sine at 1 kHz", "main.py", "no hardware for the reference run"]] },
     steps: [
-      "Install NumPy in a virtual environment, or use the system <code>python3-numpy</code>.",
+      "In the browser, run it in <b>Preview</b> (NumPy loads the first time, about 3 MB); on the Pi, install the system <code>python3-numpy</code> or NumPy in a virtual environment.",
       "Run the deterministic reference: a 125 Hz sinusoid sampled at 1 kHz.",
       "Replace the reference with a measured, contiguous window only after checking its sample rate and gaps.",
       "Compare the peak frequency and the RMS with a calibrated reference.",

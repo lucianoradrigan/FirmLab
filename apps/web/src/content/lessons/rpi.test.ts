@@ -19,10 +19,11 @@ describe("the Raspberry Pi labs", () => {
     }
   });
 
-  it("RPI-24 and RPI-27 need the network, RPI-26 NumPy", () => {
+  it("RPI-24 and RPI-27 need the network; RPI-26 runs with NumPy (Etapa 18.7)", () => {
     const limit = (id: string) => rpiLessons.find((l) => l.id === id && l.kind === "lesson");
     expect(limit("RPI-24")).toMatchObject({ browserLimit: "network" });
-    expect(limit("RPI-26")).toMatchObject({ browserLimit: "numpy" });
+    expect(limit("RPI-26")).toMatchObject({ preview: { widget: "pi-run" } });
+    expect(limit("RPI-26")).not.toHaveProperty("browserLimit");
     expect(limit("RPI-27")).toMatchObject({ browserLimit: "network" });
   });
 

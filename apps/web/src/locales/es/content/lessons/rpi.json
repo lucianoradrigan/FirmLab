@@ -297,7 +297,7 @@
       ]
     },
     "steps": [
-      "Instala NumPy en un entorno virtual o usa el paquete del sistema <code>python3-numpy</code>.",
+      "En el navegador, córrelo en <b>Vista previa</b> (NumPy se carga la primera vez, unos 3 MB); en la Pi, instala el paquete del sistema <code>python3-numpy</code> o NumPy en un entorno virtual.",
       "Ejecuta la referencia determinista: una sinusoide de 125 Hz muestreada a 1 kHz.",
       "Reemplaza la referencia por una ventana medida y contigua solo después de revisar su frecuencia de muestreo y sus huecos.",
       "Compara la frecuencia del pico y el RMS con una referencia calibrada."

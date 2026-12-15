@@ -85,6 +85,10 @@ finally:
 _status
 `;
 
+/** Whether a program imports NumPy (then the worker loads Pyodide's numpy package first). */
+export const usesNumpy = (files: Readonly<Record<string, string>>): boolean =>
+  Object.entries(files).some(([name, text]) => name.endsWith(".py") && /^\s*(?:import|from)\s+numpy\b/m.test(text));
+
 export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   const post = (message: ServerMessage) => scope.postMessage(JSON.stringify(message));
   const t0 = deps.now();
@@ -170,6 +174,8 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
       py.FS.writeFile(path, text);
     }
     py.registerJsModule("_firmlab", bridge);
+    // Etapa 18.7 (D4): NumPy only for a program that imports it (RPI-26), from this site.
+    if (usesNumpy(program.files)) await py.loadPackage("numpy", { messageCallback: () => {}, errorCallback: write, checkIntegrity: true });
     py.runPython(
       `import sys\nsys.path[:0] = ["/firmlab", "/firmlab/site"]\nimport firmlab_pi\nfirmlab_pi.setup(${JSON.stringify(program.revision)})`,
     );
