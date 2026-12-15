@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { CalibrationSchema, calibrationRegisters } from "@firmlab/pack-schema/sensor-model";
 import { PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
 import { type ModelSpec, readingValues, SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { loadPyodide } from "pyodide";
@@ -139,7 +140,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     const packs = resolve(web, "../../packs/components/bme688");
     const model = JSON.parse(readFileSync(resolve(packs, "models/bme688-reproduccion-sintetico/model.json"), "utf8")) as ModelSpec;
     const csv = readFileSync(resolve(packs, "models/bme688-reproduccion-sintetico/data.csv"), "utf8");
-    const calibration = JSON.parse(readFileSync(resolve(packs, "calibracion/chip-sintetico.json"), "utf8")) as { registros: Record<string, number> };
+    const calibration = calibrationRegisters(CalibrationSchema.parse(JSON.parse(readFileSync(resolve(packs, "calibracion/chip-sintetico.json"), "utf8"))));
     const reading = new SensorModelEngine(model, { csv }).sample(120);
     const block = readFileSync(resolve(web, "../../packs/blocks/bme688-smbus/bme688_smbus.py"), "utf8");
     const pi = start(
@@ -157,7 +158,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
       address: 0x77,
       values: readingValues("bme688", reading),
       raw: reading.raw,
-      calibration: { registros: calibration.registros },
+      calibration: { registros: calibration.registros ?? {} },
     });
     await pi.finished;
     const [, t = "", p = "", h = ""] = /bme688 (\S+) (\S+) (\S+)/.exec(pi.serial()) ?? [];

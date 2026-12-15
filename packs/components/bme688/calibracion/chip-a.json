@@ -1,51 +1,62 @@
 {
+  "$schema": "../../../../packages/pack-schema/schema/calibration.schema.json",
   "formato": 1,
   "sensor": "bme688",
   "chip": "chip-a",
-  "fuente": "NVM del chip real (IM-V2, dirección I2C 0x76), leída con firmware/captura del banco el 2026-12-14: bytes de 0x8A-0xA0, 0xE1-0xEE, 0x00 y 0x02.",
-  "registros": {
-    "0x8a": 119,
-    "0x8b": 100,
-    "0x8c": 3,
-    "0x8d": 32,
-    "0x8e": 115,
-    "0x8f": 138,
-    "0x90": 74,
-    "0x91": 215,
-    "0x92": 88,
-    "0x93": 0,
-    "0x94": 189,
-    "0x95": 31,
-    "0x96": 62,
-    "0x97": 255,
-    "0x98": 30,
-    "0x99": 30,
-    "0x9a": 0,
-    "0x9b": 0,
-    "0x9c": 127,
-    "0x9d": 251,
-    "0x9e": 120,
-    "0x9f": 243,
-    "0xa0": 30,
-    "0xe1": 63,
-    "0xe2": 137,
-    "0xe3": 46,
-    "0xe4": 0,
-    "0xe5": 45,
-    "0xe6": 20,
-    "0xe7": 120,
-    "0xe8": 156,
-    "0xe9": 186,
-    "0xea": 101,
-    "0xeb": 148,
-    "0xec": 221,
-    "0xed": 201,
-    "0xee": 18,
-    "0x00": 26,
-    "0x02": 22
+  "fuente": "nvm",
+  "metodo": "NVM del chip real (IM-V2, dirección I2C 0x76), leída con firmware/captura del banco el 2026-12-14: bytes de 0x8A-0xA0, 0xE1-0xEE, 0x00 y 0x02.",
+  "crudo": [
+    {
+      "inicio": "0x00",
+      "ancho_bits": 8,
+      "hex": "1a"
+    },
+    {
+      "inicio": "0x02",
+      "ancho_bits": 8,
+      "hex": "16"
+    },
+    {
+      "inicio": "0x8a",
+      "ancho_bits": 8,
+      "hex": "77 64 03 20 73 8a 4a d7 58 00 bd 1f 3e ff 1e 1e 00 00 7f fb 78 f3 1e"
+    },
+    {
+      "inicio": "0xe1",
+      "ancho_bits": 8,
+      "hex": "3f 89 2e 00 2d 14 78 9c ba 65 94 dd c9 12"
+    }
+  ],
+  "coeficientes": {
+    "t1": 26042,
+    "t2": 25719,
+    "t3": 3,
+    "p1": 35443,
+    "p2": -10422,
+    "p3": 88,
+    "p4": 8125,
+    "p5": -194,
+    "p6": 30,
+    "p7": 30,
+    "p8": -1153,
+    "p9": -3208,
+    "p10": 30,
+    "h1": 745,
+    "h2": 1016,
+    "h3": 0,
+    "h4": 45,
+    "h5": 20,
+    "h6": 120,
+    "h7": -100,
+    "g1": -55,
+    "g2": -8812,
+    "g3": 18,
+    "resHeatVal": 26,
+    "resHeatRange": 1
   },
   "autores": [
     "Luciano Radrigan"
   ],
-  "licencia": "CC-BY-4.0"
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
 }

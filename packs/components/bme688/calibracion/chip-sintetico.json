@@ -3,43 +3,71 @@
   "formato": 1,
   "sensor": "bme688",
   "chip": "chip-sintetico",
-  "fuente": "Sintética (tools/sensor-models/synthetic.ts): bytes de NVM plausibles, no leídos de un chip.",
-  "registros": {
-    "0x00": 33,
-    "0x02": 16,
-    "0x8a": 76,
-    "0x8b": 104,
-    "0x8c": 3,
-    "0x8e": 192,
-    "0x8f": 143,
-    "0x90": 202,
-    "0x91": 214,
-    "0x92": 88,
-    "0x94": 244,
-    "0x95": 26,
-    "0x96": 146,
-    "0x97": 255,
-    "0x98": 38,
-    "0x99": 30,
-    "0x9c": 240,
-    "0x9d": 241,
-    "0x9e": 72,
-    "0x9f": 244,
-    "0xa0": 30,
-    "0xe1": 62,
-    "0xe2": 134,
-    "0xe3": 49,
-    "0xe4": 0,
-    "0xe5": 45,
-    "0xe6": 20,
-    "0xe7": 120,
-    "0xe8": 156,
-    "0xe9": 100,
-    "0xea": 100,
-    "0xeb": 8,
-    "0xec": 213,
-    "0xed": 226,
-    "0xee": 18
+  "fuente": "nvm",
+  "metodo": "Sintética (tools/sensor-models/synthetic.ts): bytes de NVM plausibles, no leídos de un chip.",
+  "crudo": [
+    {
+      "inicio": "0x00",
+      "ancho_bits": 8,
+      "hex": "21"
+    },
+    {
+      "inicio": "0x02",
+      "ancho_bits": 8,
+      "hex": "10"
+    },
+    {
+      "inicio": "0x8a",
+      "ancho_bits": 8,
+      "hex": "4c 68 03"
+    },
+    {
+      "inicio": "0x8e",
+      "ancho_bits": 8,
+      "hex": "c0 8f ca d6 58"
+    },
+    {
+      "inicio": "0x94",
+      "ancho_bits": 8,
+      "hex": "f4 1a 92 ff 26 1e"
+    },
+    {
+      "inicio": "0x9c",
+      "ancho_bits": 8,
+      "hex": "f0 f1 48 f4 1e"
+    },
+    {
+      "inicio": "0xe1",
+      "ancho_bits": 8,
+      "hex": "3e 86 31 00 2d 14 78 9c 64 64 08 d5 e2 12"
+    }
+  ],
+  "coeficientes": {
+    "t1": 25700,
+    "t2": 26700,
+    "t3": 3,
+    "p1": 36800,
+    "p2": -10550,
+    "p3": 88,
+    "p4": 6900,
+    "p5": -110,
+    "p6": 30,
+    "p7": 38,
+    "p8": -3600,
+    "p9": -3000,
+    "p10": 30,
+    "h1": 790,
+    "h2": 1000,
+    "h3": 0,
+    "h4": 45,
+    "h5": 20,
+    "h6": 120,
+    "h7": -100,
+    "g1": -30,
+    "g2": -11000,
+    "g3": 18,
+    "resHeatVal": 33,
+    "resHeatRange": 1
   },
   "autores": [
     "FirmLab"

@@ -6,9 +6,11 @@
 //   node tools/sensor-models/synthetic.ts        (Node ≥ 24, from the repo's root)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { calibrationBlocks } from "../../packages/pack-schema/src/sensor-model.ts";
 import {
   Bme688,
   type Bme688Calibration,
+  bmm350CoefficientRecord,
   bmm350Coefficients,
   bmm350Raw,
   seededGaussian,
@@ -94,8 +96,10 @@ write("packs/components/bme688/calibracion/chip-sintetico.json", json({
   formato: 1,
   sensor: "bme688",
   chip: "chip-sintetico",
-  fuente: "Sintética (tools/sensor-models/synthetic.ts): bytes de NVM plausibles, no leídos de un chip.",
-  registros: bmeRegisters(BME_CAL),
+  fuente: "nvm",
+  metodo: "Sintética (tools/sensor-models/synthetic.ts): bytes de NVM plausibles, no leídos de un chip.",
+  crudo: calibrationBlocks(Object.fromEntries(Object.entries(bmeRegisters(BME_CAL)).map(([r, v]) => [Number.parseInt(r, 16), v])), 8),
+  coeficientes: { ...BME_CAL },
   autores: ["FirmLab"],
   licencia: "CC0-1.0",
 }));
@@ -119,8 +123,10 @@ write("packs/components/bmm350/calibracion/chip-sintetico.json", json({
   formato: 1,
   sensor: "bmm350",
   chip: "chip-sintetico",
-  fuente: "Sintética (tools/sensor-models/synthetic.ts): 32 palabras de OTP plausibles, no leídas de un chip.",
-  otp: OTP,
+  fuente: "otp",
+  metodo: "Sintética (tools/sensor-models/synthetic.ts): palabras de OTP plausibles (0x0D–0x18), no leídas de un chip.",
+  crudo: calibrationBlocks(Object.fromEntries(OTP.map((w, i) => [i, w]).filter(([i]) => (i ?? 0) >= 0x0d && (i ?? 0) <= 0x18)), 16),
+  coeficientes: bmm350CoefficientRecord(bmm350Coefficients(OTP)),
   autores: ["FirmLab"],
   licencia: "CC0-1.0",
 }));

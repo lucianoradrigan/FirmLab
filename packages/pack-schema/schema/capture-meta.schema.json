@@ -72,6 +72,10 @@
       "type": "string",
       "minLength": 1
     },
+    "atribucion": {
+      "type": "string",
+      "minLength": 1
+    },
     "columnas": {
       "type": "object",
       "propertyNames": {

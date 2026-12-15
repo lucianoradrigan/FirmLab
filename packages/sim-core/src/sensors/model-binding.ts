@@ -10,15 +10,36 @@ import type { ModelReading } from "./model-engine.ts";
 // calibration, the register model takes it (the driver then reads the chip's NVM or OTP), and a
 // replay that kept the raw registers serves them unchanged: the driver reads what the chip gave.
 
-/** A chip's calibration file (pack-schema CalibrationSchema), structurally. */
+/**
+ * A chip's calibration, structurally: a calibration file v1 (pack-schema CalibrationSchema, D1:
+ * `fuente` and `crudo`), or what the emulator protocol's i2c message carries (`registros`, the NVM
+ * bytes by address; `otp`, the 32 words), and in both the decoded `coeficientes`.
+ */
 export interface CalibrationLike {
+  readonly fuente?: "nvm" | "otp" | undefined;
+  readonly crudo?: readonly { readonly inicio: string; readonly ancho_bits: 8 | 16; readonly hex: string }[] | undefined;
   readonly registros?: Readonly<Record<string, number>> | undefined;
   readonly otp?: readonly number[] | undefined;
   readonly coeficientes?: Readonly<Record<string, number>> | undefined;
 }
 
+/** Etapa 18.2: a v1 file's `crudo` as NVM bytes by address or as the 32 OTP words (missing ones 0). */
+export function decodeCrudo(calibration: CalibrationLike): { registros?: Record<string, number>; otp?: number[] } {
+  if (!calibration.crudo) return {};
+  const values = new Map<number, number>();
+  for (const b of calibration.crudo) {
+    const first = Number.parseInt(b.inicio, 16);
+    b.hex.split(" ").forEach((h, i) => values.set(first + i, Number.parseInt(h, 16)));
+  }
+  if (calibration.fuente === "otp") return { otp: Array.from({ length: 32 }, (_, i) => (values.get(i) ?? 0) & 0xffff) };
+  const registros: Record<string, number> = {};
+  for (const [a, v] of values) registros[`0x${(a & 0xff).toString(16).padStart(2, "0")}`] = v & 0xff;
+  return { registros };
+}
+
 /** Puts a chip's calibration into its register model; false when this model takes none. */
-export function applyCalibration(device: RegisterDevice, calibration: CalibrationLike): boolean {
+export function applyCalibration(device: RegisterDevice, given: CalibrationLike): boolean {
+  const calibration: CalibrationLike = given.crudo ? { ...given, ...decodeCrudo(given) } : given;
   if (device instanceof Bme688) {
     if (calibration.registros) {
       const bytes: Record<number, number> = {};

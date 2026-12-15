@@ -58,8 +58,21 @@ export function bme688CalibrationFromRegisters(bytes: Readonly<Record<number, nu
   };
 }
 
-/** The same from coefficients named as Bosch's API (par_t1…, res_heat_val, res_heat_range); missing ones are 0. */
+/**
+ * The same from coefficients: named as sim-core and calibration files v1 do (t1…, resHeatVal,
+ * resHeatRange: D1, Etapa 18.2), or as Bosch's API (par_t1…, res_heat_val, res_heat_range).
+ * Missing ones are 0.
+ */
 export function bme688CalibrationFromCoefficients(c: Readonly<Record<string, number>>): Bme688Calibration {
+  if ("t1" in c) {
+    const k = (name: keyof Bme688Calibration) => c[name] ?? 0;
+    return {
+      t1: k("t1"), t2: k("t2"), t3: k("t3"),
+      p1: k("p1"), p2: k("p2"), p3: k("p3"), p4: k("p4"), p5: k("p5"), p6: k("p6"), p7: k("p7"), p8: k("p8"), p9: k("p9"), p10: k("p10"),
+      h1: k("h1"), h2: k("h2"), h3: k("h3"), h4: k("h4"), h5: k("h5"), h6: k("h6"), h7: k("h7"),
+      g1: k("g1"), g2: k("g2"), g3: k("g3"), resHeatVal: k("resHeatVal"), resHeatRange: k("resHeatRange"),
+    };
+  }
   const v = (k: string) => c[k] ?? 0;
   const par = (k: string) => v(`par_${k}`);
   return {

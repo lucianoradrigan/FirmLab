@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Bme688, bme688CalibrationFromRegisters, bme688Humidity, bme688Pressure, bme688Temperature } from "./bme688.ts";
-import { Bmm350, bmm350Coefficients, bmm350Compensate, bmm350Raw } from "./bmm350.ts";
+import { Bmm350, bmm350CoefficientRecord, bmm350Coefficients, bmm350Compensate, bmm350Raw } from "./bmm350.ts";
 import { I2cBus } from "./i2c.ts";
-import { applyCalibration, applyReading } from "./model-binding.ts";
+import { applyCalibration, applyReading, type CalibrationLike, decodeCrudo } from "./model-binding.ts";
 import { interpolate, type ModelSpec, readCsvColumns, responseAt, SensorModelEngine } from "./model-engine.ts";
 import { allanDeviation, lag1, standardDeviation } from "./stats.ts";
 
@@ -185,7 +185,7 @@ describe("a model into the register models (Etapa 17.3)", () => {
 
   it("the BME688 takes the chip's calibration, and its raw codes then read back the capture", () => {
     const m = pack("bme688/models/bme688-reproduccion-sintetico/model.json");
-    const cal = pack<{ registros: Record<string, number> }>("bme688/calibracion/chip-sintetico.json");
+    const cal = pack<CalibrationLike>("bme688/calibracion/chip-sintetico.json");
     const csv = text("bme688/models/bme688-reproduccion-sintetico/data.csv");
     const chip = new Bme688(0x77);
     expect(applyCalibration(chip, cal)).toBe(true);
@@ -205,7 +205,7 @@ describe("a model into the register models (Etapa 17.3)", () => {
   });
 
   it("the BMM350's compensation, inverted exactly for any OTP", () => {
-    const { otp } = pack<{ otp: number[] }>("bmm350/calibracion/chip-sintetico.json");
+    const otp = decodeCrudo(pack<CalibrationLike>("bmm350/calibracion/chip-sintetico.json")).otp ?? [];
     const k = bmm350Coefficients(otp);
     expect(k.offset.slice(0, 3)).toEqual([3, -2, 5]);
     for (const [field, celsius] of [[[25, -10, -40], 23], [[-60, 33, 12], 41]] as const) {
@@ -216,7 +216,7 @@ describe("a model into the register models (Etapa 17.3)", () => {
   });
 
   it("the BMM350 serves its OTP to the driver, and the field set reads back through it", () => {
-    const { otp } = pack<{ otp: number[] }>("bmm350/calibracion/chip-sintetico.json");
+    const otp = decodeCrudo(pack<CalibrationLike>("bmm350/calibracion/chip-sintetico.json")).otp ?? [];
     const chip = new Bmm350(0x14);
     applyCalibration(chip, { otp });
     const bus = new I2cBus();
@@ -254,4 +254,21 @@ describe("a model into the register models (Etapa 17.3)", () => {
     expect(back.field[2]).toBeCloseTo(-35, 1);
     expect(back.celsius).toBeCloseTo(30, 1);
   });
+});
+
+// Etapa 18.2 (D1): a calibration file keeps what was read (`crudo`) and the coefficients decoded
+// from it, under sim-core's names. Both must agree, decoded as the driver and sim-core do.
+describe("calibration files v1 (D1)", () => {
+  for (const [sensor, chip] of [["bme688", "chip-a"], ["bme688", "chip-sintetico"], ["bmm350", "chip-a"], ["bmm350", "chip-sintetico"]] as const) {
+    it(`${sensor}/${chip}: the coefficients are what its crudo decodes to`, () => {
+      const cal = pack<CalibrationLike & { coeficientes: Record<string, number> }>(`${sensor}/calibracion/${chip}.json`);
+      const raw = decodeCrudo(cal);
+      const expected: Record<string, number> =
+        sensor === "bme688"
+          ? { ...bme688CalibrationFromRegisters(Object.fromEntries(Object.entries(raw.registros ?? {}).map(([r, v]) => [Number.parseInt(r, 16), v]))) }
+          : bmm350CoefficientRecord(bmm350Coefficients(raw.otp ?? []));
+      expect(Object.keys(cal.coeficientes).sort()).toEqual(Object.keys(expected).sort());
+      for (const [k, v] of Object.entries(expected)) expect(cal.coeficientes[k], k).toBeCloseTo(v, 9);
+    });
+  }
 });

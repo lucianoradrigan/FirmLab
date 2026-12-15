@@ -9,3 +9,4 @@ export * from "./mcu.ts";
 export * from "./kit.ts";
 export * from "./protocol.ts";
 export * from "./sensor-model.ts";
+export * from "./sensor-fidelity.ts";

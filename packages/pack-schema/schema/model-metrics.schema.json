@@ -36,6 +36,10 @@
           "razon_allan_1s": {
             "type": "number",
             "minimum": 0
+          },
+          "sd_real": {
+            "type": "number",
+            "minimum": 0
           }
         },
         "required": [

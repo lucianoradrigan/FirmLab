@@ -18,7 +18,7 @@ export {
   bme688Temperature,
 } from "./bme688.ts";
 export { BMI270_CONFIG_FNV1A, Bmi270, type Bmi270InitProblem } from "./bmi270.ts";
-export { Bmm350, type Bmm350Coefficients, bmm350Coefficients, bmm350Compensate, bmm350Raw } from "./bmm350.ts";
+export { Bmm350, type Bmm350Coefficients, bmm350CoefficientRecord, bmm350Coefficients, bmm350Compensate, bmm350Raw } from "./bmm350.ts";
 export { Fxl6408 } from "./fxl6408.ts";
 // Etapa 17.2–17.3: the sensor models (packs/components/<sensor>/models), their engine and statistics.
 export { channelMap, isModelledSensor, MODELLED_SENSORS, type ModelledSensor, SENSOR_CHANNELS, type SensorChannelSet, type SensorMagnitude } from "./channels.ts";
@@ -37,6 +37,6 @@ export {
   SCENARIO_EVENTS,
   SensorModelEngine,
 } from "./model-engine.ts";
-export { applyCalibration, applyI2cExtras, applyReading, type CalibrationLike, type I2cExtras, readingValues } from "./model-binding.ts";
+export { applyCalibration, applyI2cExtras, decodeCrudo, applyReading, type CalibrationLike, type I2cExtras, readingValues } from "./model-binding.ts";
 export { allanDeviation, errors, lag1, mean, seededGaussian, seededRandom, standardDeviation } from "./stats.ts";
 export { ALLAN_MIN_S, fitNoise, fitResponse, fitTable, holdout, type Holdout, type MagnitudeMetrics, metricsOf, pick, predict, rateOf, responseStart, type Verdict, verdictOf, worstVerdict } from "./fit.ts";

@@ -1,44 +1,41 @@
 {
+  "$schema": "../../../../packages/pack-schema/schema/calibration.schema.json",
   "formato": 1,
   "sensor": "bmm350",
   "chip": "chip-a",
-  "fuente": "OTP del chip real (IM-V2, dirección I2C 0x14), leída con firmware/captura del banco el 2026-12-14. Solo las palabras 0x0D-0x18, las que usa la compensación de Bosch; las demás van en 0 a propósito.",
-  "otp": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    4862,
-    65343,
-    4,
-    64070,
-    64762,
-    60684,
-    60685,
-    60161,
-    63226,
-    61437,
-    0,
-    3587,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
+  "fuente": "otp",
+  "metodo": "OTP del chip real (IM-V2, dirección I2C 0x14), leída con firmware/captura del banco el 2026-12-14. Solo las palabras 0x0D-0x18, las que usa la compensación de Bosch; las demás van en 0 a propósito.",
+  "crudo": [
+    {
+      "inicio": "0x0d",
+      "ancho_bits": 16,
+      "hex": "12fe ff3f 0004 fa46 fcfa ed0c ed0d eb01 f6fa effd 0000 0e03"
+    }
   ],
+  "coeficientes": {
+    "offset_x": -193.0,
+    "offset_y": -252.0,
+    "offset_z": 70.0,
+    "offset_t": -0.4000000059604645,
+    "sens_x": -0.0234375,
+    "sens_y": -0.013437500223517418,
+    "sens_z": -0.015625,
+    "sens_t": 0.03515625,
+    "tco_x": 0.375,
+    "tco_y": 0.40625,
+    "tco_z": 0.03125,
+    "tcs_x": -0.00115966796875,
+    "tcs_y": -0.00115966796875,
+    "tcs_z": -0.0013817382277920842,
+    "dut_t0": 30.005859375,
+    "cross_xy": -0.007499999832361937,
+    "cross_yx": -0.012500000186264515,
+    "cross_zx": -0.0037499999161809683,
+    "cross_zy": -0.021250000223517418
+  },
   "autores": [
     "Luciano Radrigan"
   ],
-  "licencia": "CC-BY-4.0"
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
 }

@@ -64,6 +64,8 @@ export const ModelOriginSchema = z.strictObject({
   capturas: z.array(Text),
   autores: Authors,
   licencia: Text,
+  /** D3: the credit CC-BY asks for ("Medido por … en una IM-V2 de InertialMetrics"). */
+  atribucion: z.optional(Text),
 });
 
 // ---- parameters, one shape per type (contract §5.4)
@@ -160,6 +162,7 @@ export const CaptureMetaSchema = z.strictObject({
   condiciones: Text,
   autores: Authors,
   licencia: Text,
+  atribucion: z.optional(Text),
   columnas: z.record(Name, z.string()),
   /** Gaps in the data, never filled: [from, to] in t_s. */
   huecos: z.optional(z.array(z.tuple([Finite, Finite]))),
@@ -178,6 +181,8 @@ export const ModelMetricsSchema = z.strictObject({
       rmse: z.number().check(z.gte(0)),
       razon_sd: z.optional(z.number().check(z.gte(0))),
       razon_allan_1s: z.optional(z.number().check(z.gte(0))),
+      /** Etapa 18.2: the SD of the held-out real data, which the verdict (D2) measures the mean error against. */
+      sd_real: z.optional(z.number().check(z.gte(0))),
     }),
   ),
   veredicto: z.enum(MODEL_VERDICTS),
@@ -185,15 +190,29 @@ export const ModelMetricsSchema = z.strictObject({
 });
 export type ModelMetrics = z.infer<typeof ModelMetricsSchema>;
 
-// ---- the chip's calibration (contract §5: calibracion/chip-a.json)
+// ---- the chip's calibration (contract v2, decision D1: calibracion/<chip>.json, format 1)
 
-const Byte = z.int().check(z.minimum(0), z.maximum(255));
 const RegisterAddress = z.string().check(z.regex(/^0x[0-9a-fA-F]{1,2}$/));
+/** Hex values separated by spaces: bytes ("77 64 03") or 16-bit words ("0a1f 3c00"). */
+const HexValues = z.string().check(z.regex(/^[0-9a-fA-F]{2}(?:[0-9a-fA-F]{2})?(?: [0-9a-fA-F]{2}(?:[0-9a-fA-F]{2})?)*$/));
+
+/** One run of values read in a row from the chip, from its first address (a register or an OTP word). */
+export const CalibrationBlockSchema = z.strictObject({
+  inicio: RegisterAddress,
+  /** 8: register bytes (the BME688's NVM); 16: OTP words, high byte first (the BMM350). */
+  ancho_bits: z.union([z.literal(8), z.literal(16)]),
+  hex: HexValues,
+});
+export type CalibrationBlock = z.infer<typeof CalibrationBlockSchema>;
+
+/** Where a chip keeps its factory calibration. */
+export const CALIBRATION_SOURCES = ["nvm", "otp"] as const;
 
 /**
- * What was read from one chip: the register bytes as the chip gave them (the BME688's NVM, by
- * address), its 32 OTP words (the BMM350), or the coefficients already decoded with the names of
- * Bosch's API (par_t1…). The platform needs one of the first two, or the coefficients.
+ * D1, what was read from one chip: `crudo`, the values exactly as read (hex, with their first
+ * address), so they can be decoded again; and `coeficientes`, decoded with the names the driver
+ * and sim-core's register model use (t1, t2… on the BME688; offset_x, sens_x… on the BMM350).
+ * The platform serves `crudo` to the driver; a test checks that both agree.
  */
 export const CalibrationSchema = z
   .strictObject({
@@ -201,16 +220,68 @@ export const CalibrationSchema = z
     formato: z.literal(1),
     sensor: Id,
     chip: Id,
-    /** How it was read: the firmware, the date. */
-    fuente: z.optional(Text),
-    registros: z.optional(z.record(RegisterAddress, Byte)),
-    otp: z.optional(z.array(z.int().check(z.minimum(0), z.maximum(0xffff))).check(z.length(32))),
-    coeficientes: z.optional(z.record(z.string(), Finite)),
+    fuente: z.enum(CALIBRATION_SOURCES),
+    /** How and when it was read (free text). */
+    metodo: z.optional(Text),
+    crudo: z.array(CalibrationBlockSchema).check(z.minLength(1)),
+    coeficientes: z.record(z.string(), Finite),
     autores: z.optional(Authors),
     licencia: z.optional(Text),
+    /** D3: the credit CC-BY asks for. */
+    atribucion: z.optional(Text),
   })
-  .check(z.refine((c) => c.registros !== undefined || c.otp !== undefined || c.coeficientes !== undefined, "registros, otp or coeficientes"));
+  .check(
+    z.refine((c) => c.crudo.every((b) => (c.fuente === "otp") === (b.ancho_bits === 16)), "crudo: 8-bit blocks for nvm, 16-bit for otp"),
+  );
 export type Calibration = z.infer<typeof CalibrationSchema>;
+
+/** The values of one block, as numbers. */
+export function blockValues(block: CalibrationBlock): number[] {
+  return block.hex.split(" ").map((h) => Number.parseInt(h, 16));
+}
+
+/**
+ * What a register model takes from a calibration file: the NVM bytes by address ("0x8a": 119…)
+ * or the 32 OTP words (missing words are 0), as the "i2c" message of the emulator protocol carries them.
+ */
+export function calibrationRegisters(c: Pick<Calibration, "fuente" | "crudo">): { registros?: Record<string, number>; otp?: number[] } {
+  if (c.fuente === "otp") {
+    const otp = Array.from({ length: 32 }, () => 0);
+    for (const b of c.crudo) blockValues(b).forEach((v, i) => {
+      const word = Number.parseInt(b.inicio, 16) + i;
+      if (word < 32) otp[word] = v & 0xffff;
+    });
+    return { otp };
+  }
+  const registros: Record<string, number> = {};
+  for (const b of c.crudo) blockValues(b).forEach((v, i) => {
+    registros[`0x${((Number.parseInt(b.inicio, 16) + i) & 0xff).toString(16).padStart(2, "0")}`] = v & 0xff;
+  });
+  return { registros };
+}
+
+/** The opposite: register bytes or OTP words into `crudo` blocks, one per run of consecutive addresses. */
+export function calibrationBlocks(values: Readonly<Record<number, number>>, bits: 8 | 16): CalibrationBlock[] {
+  const addresses = Object.keys(values).map(Number).sort((a, b) => a - b);
+  const blocks: CalibrationBlock[] = [];
+  let run: number[] = [];
+  const flush = () => {
+    const first = run[0];
+    if (first === undefined) return;
+    blocks.push({
+      inicio: `0x${first.toString(16).padStart(2, "0")}`,
+      ancho_bits: bits,
+      hex: run.map((a) => (values[a] ?? 0).toString(16).padStart(bits / 4, "0")).join(" "),
+    });
+    run = [];
+  };
+  for (const a of addresses) {
+    if (run.length > 0 && a !== (run[run.length - 1] ?? 0) + 1) flush();
+    run.push(a);
+  }
+  flush();
+  return blocks;
+}
 
 // ---- validation, with codes and messages in both languages
 

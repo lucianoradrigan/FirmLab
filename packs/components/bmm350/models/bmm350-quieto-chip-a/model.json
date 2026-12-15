@@ -22,7 +22,8 @@
     "autores": [
       "Luciano Radrigan"
     ],
-    "licencia": "CC-BY-4.0"
+    "licencia": "CC-BY-4.0",
+    "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
   },
   "magnitudes": [
     {

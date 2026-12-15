@@ -106,7 +106,7 @@ describe("sensor models (Etapa 17.2)", () => {
       parametros: { temp: { sesgo: 0, ruido_blanco_sd: 0.01, ar1_phi: 0.5, paseo_aleatorio_sd: 0.001 } },
     };
     it("points at a valid file of the same chip", () => {
-      const cal = { formato: 1, sensor: "bme688", chip: "chip-a", registros: { "0x8a": 12 } };
+      const cal = { formato: 1, sensor: "bme688", chip: "chip-a", fuente: "nvm", crudo: [{ inicio: "0x8a", ancho_bits: 8, hex: "0c 00" }], coeficientes: { t2: 12 } };
       expect(codes(input(withCal, { calibrations: { "calibracion/chip-a.json": cal } }))).toEqual([]);
       expect(codes(input(withCal))).toEqual(["calibration-missing"]);
       expect(codes(input(withCal, { calibrations: { "calibracion/chip-a.json": { formato: 1, sensor: "bme688", chip: "chip-a" } } }))).toEqual([
@@ -116,7 +116,7 @@ describe("sensor models (Etapa 17.2)", () => {
     });
     it("is refused by a sensor whose register model takes none", () => {
       const m = { ...noise, calibracion: "calibracion/chip-a.json" };
-      const cal = { formato: 1, sensor: "bmi270", chip: "chip-a", coeficientes: { x: 1 } };
+      const cal = { formato: 1, sensor: "bmi270", chip: "chip-a", fuente: "nvm", crudo: [{ inicio: "0x00", ancho_bits: 8, hex: "01" }], coeficientes: { x: 1 } };
       expect(codes(input(m, { calibrations: { "calibracion/chip-a.json": cal } }))).toEqual(["calibration-unused"]);
     });
   });

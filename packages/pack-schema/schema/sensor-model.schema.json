@@ -89,6 +89,10 @@
             "licencia": {
               "type": "string",
               "minLength": 1
+            },
+            "atribucion": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
@@ -278,6 +282,10 @@
               }
             },
             "licencia": {
+              "type": "string",
+              "minLength": 1
+            },
+            "atribucion": {
               "type": "string",
               "minLength": 1
             }
@@ -551,6 +559,10 @@
               }
             },
             "licencia": {
+              "type": "string",
+              "minLength": 1
+            },
+            "atribucion": {
               "type": "string",
               "minLength": 1
             }
@@ -832,6 +844,10 @@
               }
             },
             "licencia": {
+              "type": "string",
+              "minLength": 1
+            },
+            "atribucion": {
               "type": "string",
               "minLength": 1
             }

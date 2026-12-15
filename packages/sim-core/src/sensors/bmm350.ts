@@ -167,3 +167,19 @@ export class Bmm350 extends RegisterDevice {
     this.poke(Bmm350.INT_STATUS, normal ? 0x04 : 0);
   }
 }
+
+/**
+ * Etapa 18.2 (D1): the coefficients under the names of a calibration file, the driver's fields
+ * with their axis (offset_x… offset_t, sens_*, tco_*, tcs_*, dut_t0, cross_xy, cross_yx, cross_zx, cross_zy).
+ */
+export function bmm350CoefficientRecord(k: Bmm350Coefficients): Record<string, number> {
+  const axes = ["x", "y", "z", "t"] as const;
+  const out: Record<string, number> = {};
+  k.offset.forEach((v, i) => (out[`offset_${axes[i]}`] = v));
+  k.sens.forEach((v, i) => (out[`sens_${axes[i]}`] = v));
+  k.tco.forEach((v, i) => (out[`tco_${axes[i]}`] = v));
+  k.tcs.forEach((v, i) => (out[`tcs_${axes[i]}`] = v));
+  out["dut_t0"] = k.dutT0;
+  (["xy", "yx", "zx", "zy"] as const).forEach((a, i) => (out[`cross_${a}`] = k.cross[i] ?? 0));
+  return out;
+}
