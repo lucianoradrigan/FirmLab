@@ -102,7 +102,7 @@ describe("markOccluders", () => {
     expect(markOccluders(T, new T.Group())).toBe(false);
   });
 
-  it("without named components, marks the parts and stands a plain box in for the board's flat layers", () => {
+  it("without named components, plain boxes stand in for the board's flat layers and for each part", () => {
     const root = new T.Group();
     const copper = new T.Mesh(new T.BoxGeometry(60, 0.035, 40));
     copper.position.y = -0.02;
@@ -114,8 +114,12 @@ describe("markOccluders", () => {
     const probe = new T.Layers();
     probe.set(OCCLUDER_LAYER);
     expect(markOccluders(T, root)).toBe(true);
-    expect(chip.layers.test(probe)).toBe(true);
+    // The real meshes stay off the occluder layer: boxes stand in for them.
+    expect(chip.layers.test(probe)).toBe(false);
     expect(copper.layers.test(probe)).toBe(false);
+    const part = root.getObjectByName("occluder:part") as InstanceType<typeof T.Mesh>;
+    expect(part.layers.mask).toBe(1 << OCCLUDER_LAYER);
+    expect(new T.Box3().setFromObject(part).getCenter(new T.Vector3()).x).toBeCloseTo(10, 5);
     expect(pcb.layers.test(probe)).toBe(false);
     const slab = root.getObjectByName("occluder:board") as InstanceType<typeof T.Mesh>;
     // Only on the occluder layer: the camera never draws it.

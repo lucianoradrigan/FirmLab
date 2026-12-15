@@ -91,8 +91,8 @@ const LAYER_SPAN = 0.25;
  * - with named components (`part:<id>`), the PCB and those components; not the loose rest
  *   (`part:board`);
  * - without them (a KiCad export: copper, mask and silkscreen as board-wide meshes of tens of
- *   thousands of triangles each), every component, and one plain box in place of the board's flat
- *   layers. Testing every ray against those layers took ~110 ms on the IM-V2, every 150 ms of a drag.
+ *   thousands of triangles each), plain boxes: one for the board's flat layers and one per part.
+ *   Testing every ray against the real triangles took ~118 ms on the IM-V2, every 150 ms of a drag.
  * True when it marked any.
  */
 export function markOccluders(T: ThreeModule, root: Three.Object3D): boolean {
@@ -113,28 +113,36 @@ export function markOccluders(T: ThreeModule, root: Three.Object3D): boolean {
   const span = all.getSize(new T.Vector3());
   const plan = span.x * span.z;
   if (!(plan > 0)) return false;
-  const board = new T.Box3();
   const meshes: Three.Mesh[] = [];
   root.traverse((o) => {
     if ((o as Partial<Three.Mesh>).isMesh) meshes.push(o as Three.Mesh);
   });
+  // Stand-ins on the occluder layer only, so the camera (layer 0) never draws them: one box for the
+  // board's flat layers and one per part. A part's box hides a point as well as its thousands of
+  // triangles would (a connector's or a module's), and a ray tests 12 triangles instead.
+  const toLocal = root.matrixWorld.clone().invert();
+  const board = new T.Box3();
+  const ghost = new T.MeshBasicMaterial();
+  const stand = (box: Three.Box3, name: string) => {
+    const local = box.clone().applyMatrix4(toLocal);
+    const size = local.getSize(new T.Vector3());
+    const m = new T.Mesh(new T.BoxGeometry(size.x, size.y, size.z), ghost);
+    local.getCenter(m.position);
+    m.layers.set(OCCLUDER_LAYER);
+    m.name = name;
+    root.add(m);
+  };
   for (const mesh of meshes) {
     const box = new T.Box3().setFromObject(mesh);
     const s = box.getSize(new T.Vector3());
-    const layer = s.y <= LAYER_FLATNESS * Math.max(s.x, s.z) && s.x * s.z >= LAYER_SPAN * plan;
-    if (layer) board.union(box);
-    else mesh.layers.enable(OCCLUDER_LAYER);
+    if (s.y <= LAYER_FLATNESS * Math.max(s.x, s.z) && s.x * s.z >= LAYER_SPAN * plan) board.union(box);
+    else if (!box.isEmpty()) {
+      // See-through parts (glass, lenses) do not hide what is behind them.
+      const m = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if (!(m?.transparent && m.opacity < 0.5)) stand(box, "occluder:part");
+    }
   }
-  if (!board.isEmpty()) {
-    // The stand-in board: on the occluder layer only, so the camera (layer 0) never draws it.
-    const local = board.clone().applyMatrix4(root.matrixWorld.clone().invert());
-    const size = local.getSize(new T.Vector3());
-    const slab = new T.Mesh(new T.BoxGeometry(size.x, size.y, size.z), new T.MeshBasicMaterial());
-    local.getCenter(slab.position);
-    slab.layers.set(OCCLUDER_LAYER);
-    slab.name = "occluder:board";
-    root.add(slab);
-  }
+  if (!board.isEmpty()) stand(board, "occluder:board");
   return true;
 }
 
@@ -189,7 +197,8 @@ export function buildGlbScene(
     const faded = new T.Color(colours().fade);
     holder.traverse((o) => {
       const mesh = o as Partial<Three.Mesh>;
-      if (!mesh.isMesh) return;
+      // The occlusion stand-ins are never drawn: nothing to light or fade.
+      if (!mesh.isMesh || o.name.startsWith("occluder:")) return;
       if (lit.has(o as Three.Mesh))
         wear(o as Three.Mesh, (c) => {
           if ("color" in c && c.color instanceof T.Color) c.color.copy(glow);
