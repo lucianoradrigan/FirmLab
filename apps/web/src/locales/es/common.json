@@ -195,7 +195,8 @@
     "guided": "Laboratorios guiados · {{brand}}",
     "protocols": "Protocolos · {{brand}}",
     "protocol": "{{name}} · Protocolos · {{brand}}",
-    "sensors": "Modelos de sensor · {{brand}}"
+    "sensors": "Modelos de sensor · {{brand}}",
+    "sensorSheets": "Sensores · Placas · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -449,7 +450,10 @@
     "title": "Placas",
     "intro": "Cada placa es un pack de datos: su pinout, su modelo 3D, sus documentos y los laboratorios escritos para ella. Elige la que tienes en tu banco; los laboratorios, el pinout y el modelo la siguen.",
     "use": "Usar la {{board}}",
-    "current": "En tu banco"
+    "current": "En tu banco",
+    "sensors_one": "{{count}} sensor en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos.",
+    "sensors_many": "{{count}} sensores en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos.",
+    "sensors_other": "{{count}} sensores en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos."
   },
   "lessonTheory": {
     "title": "La teoría de este lab"
@@ -488,10 +492,12 @@
     "all": "Todas las placas y agregar una",
     "groups": {
       "mcu": "Microcontroladores",
-      "mpu": "Microprocesadores (Linux)"
+      "mpu": "Microprocesadores (Linux)",
+      "sensors": "Sensores"
     },
     "integration": "Proyectos: varias placas",
-    "integrationMeta": "Microcontroladores con uno o más microprocesadores"
+    "integrationMeta": "Microcontroladores con uno o más microprocesadores",
+    "sensorsAll": "Todos los sensores, con su consumo"
   },
   "mcuSheet": {
     "kicker": "Hoja de datos · {{board}}",

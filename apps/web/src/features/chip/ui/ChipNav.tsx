@@ -23,7 +23,6 @@ export function ChipNav({
           const { used, total } = pageCoverage(blocks, coverage, page.families);
           const share = total ? used / total : 0;
           const title = t(`pages.${page.id}`, { chip });
-          const metered = !("meter" in page);
           return (
             <li key={page.id}>
               <NavLink
@@ -31,19 +30,15 @@ export function ChipNav({
                 end={page.id === "home" || page.id === "blocks"}
                 viewTransition
                 className={styles.pill}
-                aria-label={metered ? t("nav.pill", { title, used, total }) : title}
+                aria-label={t("nav.pill", { title, used, total })}
               >
                 <span className={styles.title}>{title}</span>
-                {metered ? (
-                  <>
-                    <span className={styles.meter} aria-hidden="true">
-                      <i style={{ "--share": share } as CSSProperties} />
-                    </span>
-                    <span className={styles.count} aria-hidden="true">
-                      {used}/{total}
-                    </span>
-                  </>
-                ) : null}
+                <span className={styles.meter} aria-hidden="true">
+                  <i style={{ "--share": share } as CSSProperties} />
+                </span>
+                <span className={styles.count} aria-hidden="true">
+                  {used}/{total}
+                </span>
               </NavLink>
             </li>
           );

@@ -193,7 +193,8 @@
     "guided": "Guided labs · {{brand}}",
     "protocols": "Protocols · {{brand}}",
     "protocol": "{{name}} · Protocols · {{brand}}",
-    "sensors": "Sensor models · {{brand}}"
+    "sensors": "Sensor models · {{brand}}",
+    "sensorSheets": "Sensors · Boards · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -472,7 +473,9 @@
     "title": "Boards",
     "intro": "Each board is a data pack: its pinout, 3D model, documents and the labs written for it. Pick the one on your bench; the labs, the pinout and the model follow it.",
     "use": "Use the {{board}}",
-    "current": "On your bench"
+    "current": "On your bench",
+    "sensors_one": "{{count}} sensor in the catalogue and the ones on your board: bus, address, supply and the current in each mode, cited from each datasheet.",
+    "sensors_other": "{{count}} sensors in the catalogue and the ones on your board: bus, address, supply and the current in each mode, cited from each datasheet."
   },
   "lessonTheory": {
     "title": "Theory behind this lab"
@@ -511,10 +514,12 @@
     "all": "All boards and adding one",
     "groups": {
       "mcu": "Microcontrollers",
-      "mpu": "Microprocessors (Linux)"
+      "mpu": "Microprocessors (Linux)",
+      "sensors": "Sensors"
     },
     "integration": "Projects: several boards",
-    "integrationMeta": "Microcontrollers with one or more microprocessors"
+    "integrationMeta": "Microcontrollers with one or more microprocessors",
+    "sensorsAll": "All the sensors, with their power use"
   },
   "mcuSheet": {
     "kicker": "Datasheet · {{board}}",

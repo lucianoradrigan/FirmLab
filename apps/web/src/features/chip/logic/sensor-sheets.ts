@@ -1,6 +1,6 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
 
-// The datasheet's Sensors page: which sensors sit on the active board and which are in the
+// The Sensors page (#/boards/sensors, and the chip home's power list): which sensors sit on the active board and which are in the
 // catalogue, and supply currents written in the unit that reads best (mA, µA or nA).
 
 /** A sensor soldered on a board, as its kit lists it (board.json `onboard`, kind "sensor"). */
@@ -20,7 +20,8 @@ export interface SensorSheet {
   readonly module?: ModulePack;
 }
 
-const hex = (n: number) => `0x${n.toString(16).toUpperCase().padStart(2, "0")}`;
+/** An I²C address as datasheets write it: 0x76. */
+export const hex = (n: number) => `0x${n.toString(16).toUpperCase().padStart(2, "0")}`;
 
 /** The catalogue part an onboard sensor is: same id, or a name that starts with its name. */
 export function moduleFor(name: string, modules: readonly ModulePack[]): ModulePack | undefined {

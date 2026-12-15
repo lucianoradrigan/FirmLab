@@ -81,7 +81,7 @@ describe("chip pages", () => {
   });
 
   it("sensors: each one's supply current per mode, from its datasheet", async () => {
-    await openApp("#/datasheet/sensors");
+    await openApp("#/boards/sensors");
     expect(await screen.findByRole("heading", { level: 1, name: "Sensors" }, LOAD)).toBeTruthy();
     const bme280 = screen.getByRole("table", { name: /BME280/ });
     expect(within(bme280).getByRole("row", { name: /sleep 0\.1 µA/ })).toBeTruthy();

@@ -114,6 +114,12 @@ describe("App", () => {
     await userEvent.click(within(nav).getByRole("link", { name: /datasheet/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Inside the STM32G474RE" }, LOAD)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeTruthy();
+    // The board menu lists the sensors after the microprocessors, each a link to its card.
+    await userEvent.click(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" }));
+    const groups = screen.getAllByRole("group").map((g) => g.getAttribute("aria-labelledby") ?? "");
+    expect(groups.map((g) => document.getElementById(g)?.textContent)).toEqual(["Microcontrollers", "Microprocessors (Linux)", "Sensors"]);
+    expect(screen.getByRole("menuitem", { name: /BME688/ }).getAttribute("href")).toContain("/boards/sensors?sensor=bme688");
+    await userEvent.keyboard("{Escape}");
     expect(screen.getAllByRole("link", { name: /STM32G474xB\/xC\/xE datasheet \(DS12288 Rev 6\) on its maker's site/ }).length).toBeGreaterThan(0);
     expect(screen.queryByText(/ESP32-S3/)).toBeNull();
 

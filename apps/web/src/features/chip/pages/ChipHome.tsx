@@ -55,7 +55,7 @@ export function ChipHome() {
           </ul>
           <p className={styles.note}>
             <Link to="/datasheet/inside?at=power">{t("homePower.more")}</Link> ·{" "}
-            <Link to="/datasheet/sensors">{t("homePower.sensors")}</Link>
+            <Link to="/boards/sensors">{t("homePower.sensors")}</Link>
           </p>
         </section>
       ) : null}

@@ -12,3 +12,17 @@
   max-inline-size: 70ch;
   color: var(--muted);
 }
+.sensors {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 16px;
+}
+.sensors h3 {
+  margin: 0;
+  font: 800 22px var(--font-display);
+}
+.sensors p {
+  margin: 0;
+  max-inline-size: 70ch;
+  color: var(--muted);
+}

@@ -5,24 +5,29 @@ import { useModuleText } from "@/features/integration/module-text";
 import { useActiveBoard } from "@/platform/board-store";
 import { moduleList } from "@/platform/module-registry";
 import { onboardSensors } from "@/platform/onboard-sensors";
-import { useNumber } from "../hooks/use-format";
-import { currentText, type SensorSheet, sensorSheets } from "../logic/sensor-sheets";
-import { PageTitle } from "../ui/PageTitle";
-import styles from "./page.module.css";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router";
+import { useNumber } from "@/features/chip/hooks/use-format";
+import { currentText, type SensorSheet, sensorSheets } from "@/features/chip/logic/sensor-sheets";
+import styles from "@/features/chip/pages/page.module.css";
 import sheet from "./SensorsPage.module.css";
 
 /**
- * #/datasheet/sensors: the sensors on the active board, then the rest of the catalogue. Each card
+ * #/boards/sensors (the Sensors group of the board menu): the sensors on the active board, then the rest of the catalogue. Each card
  * gives the bus and address, the supply range and the supply current per mode, each figure cited
  * to its table in the part's datasheet (a figure the document does not give is not shown).
+ * ?sensor=<id> opens on that card (the hash router owns location.hash).
  */
 export function SensorsPage() {
   const { t } = useTranslation("chip");
   const board = useActiveBoard();
   const { onBoard, catalogue } = sensorSheets(onboardSensors(board.id), moduleList());
+  const at = useSearchParams()[0].get("sensor");
+  useEffect(() => {
+    if (at) document.getElementById(`sensor-${at}`)?.scrollIntoView({ block: "start" });
+  }, [at]);
   return (
     <div className={styles.page}>
-      <PageTitle page={t("pages.sensors")} />
       <header className={styles.hero}>
         <p className={styles.kicker}>{t("sensors.kicker")}</p>
         <h1 className={styles.title}>{t("pages.sensors")}</h1>
@@ -61,7 +66,7 @@ function SensorCard({ sensor }: { sensor: SensorSheet }) {
   const m = sensor.module;
   const plain = t as unknown as (key: string, options?: Readonly<Record<string, unknown>>) => string;
   return (
-    <li className={sheet.card}>
+    <li className={sheet.card} id={m ? `sensor-${m.id}` : undefined}>
       <h3 className={styles.h3}>{m ? text.name(m.id) : sensor.name}</h3>
       <p className={sheet.meta}>
         {t(`sensors.bus.${sensor.bus}`, { defaultValue: sensor.bus })}
