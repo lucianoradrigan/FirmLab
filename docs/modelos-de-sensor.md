@@ -13,6 +13,7 @@ los campos están en castellano: las entregas del banco se copian sin cambios.
 |---|---|
 | Modelos de la guía | `packs/components/<sensor>/models/<id>/` |
 | Calibraciones de cada chip | `packs/components/<sensor>/calibracion/<chip>.json` |
+| Tiempos medidos de cada chip (Etapa 18) | `packs/components/<sensor>/timing/<chip>.json`; esquema y veredicto D2 en `packages/pack-schema/src/sensor-fidelity.ts`; tiempos en sim-core en `packages/sim-core/src/sensors/timing.ts` |
 | Esquemas (zod y JSON Schema) | `packages/pack-schema/src/sensor-model.ts`, `packages/pack-schema/schema/{sensor-model,capture-meta,model-metrics,calibration}.schema.json` |
 | Carga y validación en la web | `apps/web/src/platform/sensor-model-registry.ts` |
 | Motor (los cuatro tipos, con semilla) | `packages/sim-core/src/sensors/model-engine.ts` |
@@ -89,22 +90,67 @@ Detalles que no están en el contrato (los agrega la plataforma; todos son opcio
 El veredicto (`bueno`, `aceptable`, `pobre`) aparece en la ficha del modelo. Sin `metricas.json`,
 la ficha dice «sin validar».
 
-### `calibracion/<chip>.json`
+### `calibracion/<chip>.json` (formato 1, decisión D1, Etapa 18)
 
-Los coeficientes del chip real: lo que el driver lee al arrancar.
+Los coeficientes del chip real: los bytes que el driver lee al arrancar, y lo que significan.
 
 ```json
-{ "formato": 1, "sensor": "bme688", "chip": "chip-a", "fuente": "leída con …", "registros": { "0x8a": 76, "0x8b": 104 } }
+{
+  "formato": 1, "sensor": "bme688", "chip": "chip-a", "fuente": "nvm",
+  "crudo": [{ "inicio": "0x8A", "ancho_bits": 8, "hex": "77 64 03 …" }, { "inicio": "0xE1", "ancho_bits": 8, "hex": "…" }],
+  "coeficientes": { "t1": 26213, "t2": 26468, "t3": 3, "…": 0 },
+  "licencia": "CC-BY-4.0", "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+}
 ```
 
-- **BME688:** `registros`, con los bytes de la NVM de 0x8A a 0xA0 y de 0xE1 a 0xEE, más 0x00 y 0x02 (el calefactor), por dirección.
-- **BMM350:** `otp`, las 32 palabras de la OTP.
-- Otra opción para cualquiera de los dos: `coeficientes`, ya decodificados (`par_t1`…).
+- `fuente`: `nvm` (BME688, bloques de 8 bits) u `otp` (BMM350, palabras de 16 bits). Lo exige el
+  esquema.
+- `crudo`: los bloques leídos, en hexadecimal, con su dirección inicial. Es lo que la plataforma
+  escribe en el modelo de registros.
+- `coeficientes`: con los nombres de sim-core (`t1`…, `resHeatVal`; en el BMM350 `offset_x`,
+  `sens_x`, `tco_x`…). Una prueba comprueba que salgan de decodificar `crudo`.
 
-Hay que dar al menos uno de los tres. Un modelo con registros crudos (`registro` en sus magnitudes)
-de un sensor calibrado necesita su calibración: con ella, la plataforma escribe esos coeficientes
-en el modelo de registros (`setCalibration`/`setOtp`). Así, el driver del alumno lee exactamente
-lo que leería de ese chip.
+Un modelo con registros crudos (`registro` en sus magnitudes) de un sensor calibrado necesita su
+calibración. Con ella, la plataforma escribe esos bytes en el modelo de registros
+(`setCalibration`/`setOtp`), y el driver del alumno lee exactamente lo que leería de ese chip.
+
+### `timing/<chip>.json` (formato 2, Etapa 18)
+
+Los tiempos que el banco midió en el chip. Cada paso lleva:
+
+- `id`: por ejemplo `reset_a_respuesta` o `medicion_forzada_con_calentador`;
+- `mediana_ms`, `p10_ms` y `p90_ms`;
+- `nack`: si el chip no responde durante el paso;
+- `borra_al_leer`: si el dato listo se borra al leer;
+- las condiciones de la medición: `bus_hz`, ODR y calefactor.
+
+Se valida con `SensorTimingSchema` (pack-schema). sim-core trae esos valores como predeterminados
+(`MEASURED_TIMING`), y una prueba comprueba que sean iguales a los archivos. Qué hace cada paso en la
+simulación: [fidelidad.md](fidelidad.md).
+
+### Veredicto (decisión D2, Etapa 18)
+
+`sensor-fidelity.ts` (pack-schema) lo calcula; el banco usa las mismas reglas (`contrato_v2.py`):
+
+- **Conversión con calibración:** bueno si es exacta o difiere en 1 LSB como máximo.
+- **Modelos estadísticos:** bueno si se cumplen las tres condiciones:
+  - |error_medio| ≤ 0,1 · sd_real;
+  - razon_sd entre 0,8 y 1,25;
+  - en la IMU, razon_allan_1s entre 0,7 y 1,4.
+
+  Aceptable con el doble de margen (0,2 · sd_real; 0,6–1,5; 0,4–1,8). Si no, pobre. Por eso
+  `metricas.json` guarda ahora `sd_real` por magnitud.
+- **Tiempos:** bueno dentro de ±10 % de la mediana medida; aceptable dentro de ±25 %.
+
+Con D2, `bmi270-quieto-chip-a` y su reproducción bajaron de bueno a pobre (en acc_x el error medio
+supera 0,2 · sd_real), y `bmm350-quieto-chip-a` de aceptable a pobre. El asistente de modelos
+(`fit.ts`) sigue con su criterio provisional (abajo).
+
+### Licencia (decisión D3)
+
+Los datos medidos en la IM-V2 van con CC-BY-4.0 y la atribución «Medido por Luciano Radrigan en una
+IM-V2 de InertialMetrics». La llevan `meta.json` (capturas), `model.json` (`origen.atribucion`), las
+calibraciones y los tiempos. No se copia texto de hojas de datos.
 
 ## 2. Cómo se comprueban
 

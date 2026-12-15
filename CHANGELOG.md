@@ -3,6 +3,34 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.18.0 — unreleased
+
+Real timing: the sensors take the time measured on a real board.
+
+- **Real timing:** the BME688, BMI270 and BMM350 take the times measured on an InertialMetrics
+  IM-V2:
+  - a chip just reset does not answer (NACK);
+  - a measurement is ready only after its duration;
+  - the data-ready flag clears when the data is read;
+  - each I²C transaction costs its bus time.
+
+  A driver that does not wait fails as it does on the board. Ideal mode (everything at once) stays
+  available for comparison.
+- **The three browser engines:**
+  - in WebAssembly, `vTaskDelay`, `esp_rom_delay_us` and `esp_timer_get_time` use the simulated
+    clock;
+  - on the Uno, the clock is the CPU's cycles;
+  - on the Pi, `time.monotonic()` is simulated and a NACK raises `OSError 121`.
+- **I²C transaction log** in the sensor labs: simulated time, address, read or write, register,
+  ACK/NACK and bytes, with a device filter. PhD Radrigan sees the latest transactions.
+- **Labs SEN‑01…05 and RPI‑BME:** a new step teaches waiting for data-ready. Its automatic check
+  requires real timing.
+- **NumPy on the browser's Pi:** RPI‑26 runs. NumPy (about 3 MB) downloads only when a program
+  imports it, from the guide itself, with no internet.
+- **Bench contract v2:** calibration format, verdict criterion, measured timings and a CC‑BY‑4.0
+  licence for the measured data ([docs/fidelidad.md](docs/fidelidad.md), in Spanish).
+- **Tests:** the web suite no longer hangs without JSPI, and says which file hung.
+
 ## 0.17.0 — unreleased
 
 Sensor models and the ESP32's drivers in your browser.

@@ -220,6 +220,27 @@ Pruebas por motor:
   con Docker, `test_sen02_compiles_to_webassembly_and_reports_the_students_errors` del runner.
 - **Proyectos:** `apps/web/src/domain/project-wiring.test.ts` (qué pieza se simula en qué placa).
 
+### Tiempos reales por motor y sensor (Etapa 18)
+
+Desde la Etapa 18 los modelos I²C tienen **tiempos reales**, medidos en una IM-V2 de
+InertialMetrics: reinicio con NACK, duración de la medición, dato listo que se borra al leer y costo de
+cada transacción en el bus. El interruptor **Tiempos: reales / ideales** de los labs elige el modo. El
+modo «real» es el predeterminado en los labs guiados y en Proyectos (decisión D6). Detalle, tabla de
+fidelidad y límites en [fidelidad.md](fidelidad.md).
+
+| Sensor | Uno · avr8js | ESP32‑S3 · WebAssembly | ESP32‑S3 · QEMU | NUCLEO · Renode | Pi · Pyodide |
+|---|---|---|---|---|---|
+| BME688 | ✅ reloj de los ciclos de la CPU; el bus no cobra ciclos | ✅ el reloj del bus en µs (`vTaskDelay`, `esp_rom_delay_us`, `esp_timer_get_time`); prueba dorada con y sin espera | ❌ sin I²C | ❌ (BME280 de Renode) | ✅ `time.monotonic()` simulado; prueba dorada |
+| BMI270 | ✅ igual que el BME688 | ✅ prueba dorada: sin esperas da NACK y el arranque falla | ❌ | ❌ | ✅ NACK durante el reinicio = `OSError 121` |
+| BMM350 | ✅ | ✅ con esperas (sin copia sin espera) | ❌ | ❌ | ✅ |
+| FXL6408 | ⚠️ solo el bus (no tiene esperas propias) | ⚠️ solo el bus | ❌ | ❌ | ⚠️ solo el bus |
+| MPU‑6050, TMP102, MCP3008, BME280 (ID) | — sin medir: al instante | — | — | — | — |
+
+Mensajes nuevos del protocolo: `timing` (página → motor, `real` o `ideal`; se manda antes de
+`load` y cada vez que se cambia) e `i2c-log` (motor → página: lotes de hasta 200 transacciones con
+los ms simulados, la dirección, L/E, el registro, ACK o NACK y los bytes). Un emulador del servidor
+ignora `timing` y no manda `i2c-log`.
+
 El protocolo del emulador (`protocol.ts`) tiene desde la Etapa 14.6 el mensaje `i2c`
 (`model`, `address`, `values`). La página pone el sensor en el bus antes de arrancar y le manda
 cada valor del deslizador. Lo aceptan los dos motores del navegador (avr8js y la Pi); un emulador

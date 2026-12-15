@@ -279,6 +279,12 @@ La plataforma pasa a llamarse FirmLab. Ajustes como engranaje; imágenes 3D en P
 | 20 | Servidor del curso desde los notebooks (Etapa 12) | Se configura solo en Ajustes o con `embedded-ia start --server` (nunca por un parámetro de URL), solo `https` (o localhost). Sin cookies: los notebooks usan un servidor sin login (`LAPTOP_CLIENTS=on` exige `AUTH=none`), porque Safari y Firefox bloquean la cookie de sesión de terceros |
 | 21 | Lanzador (Etapa 12) | Go con solo la biblioteca estándar; un binario por sistema; la guía siempre en el mismo puerto local (el avance del navegador es por origen); el perfil Lite no necesita Docker |
 | 22 | Pendientes del dueño (Etapa 12) | Implementadas con valores neutros y configurables, **pendientes de su decisión**: (1) canal de descarga (hoy: archivos locales en `dist/release`, nada publicado); (2) notebook mínimo (hoy: Lite en cualquiera con navegador; Standard con Docker y ~10 GB; Full con 16 GB o GPU); (3) servidor del curso por defecto (hoy: primero lo local, el servidor solo si se escribe); (4) cadencia de versiones (hoy: 0.12.0, semver) |
+| 23 | Calibración, formato 1 (Etapa 18, D1) | Un JSON por chip: `formato: 1`, sensor, chip, `fuente` (`nvm` u `otp`), `crudo` (los bytes leídos en hex con su dirección inicial) y `coeficientes` con los nombres de sim-core; validado con zod. Las entregas anteriores se convirtieron sin perder datos |
+| 24 | Veredicto (Etapa 18, D2) | Conversión con calibración: bueno si es exacta o difiere en 1 LSB como máximo. Estadísticos: bueno con \|error_medio\| ≤ 0,1·sd_real, razon_sd 0,8–1,25 y, en la IMU, razon_allan_1s 0,7–1,4; aceptable con el doble de margen; si no, pobre. Tiempos: bueno ±10 %, aceptable ±25 % |
+| 25 | Licencia de los datos medidos (Etapa 18, D3) | CC-BY-4.0 con la atribución «Medido por Luciano Radrigan en una IM-V2 de InertialMetrics». Sin texto de hojas de datos |
+| 26 | NumPy (Etapa 18, D4) | Para RPI-26, con carga diferida: la rueda de Pyodide va en el build y el Worker la carga solo si el programa importa numpy. Funciona sin internet |
+| 27 | Ramas viejas (Etapa 18, D5) | Se borran en local `explorador-resaltar` y `pinout-conectores` (y sus worktrees); las remotas no |
+| 28 | Tiempos (Etapa 18, D6) | Modo «real» por defecto en los labs guiados y en Proyectos; «ideal» (sin tiempos) visible como opción |
 
 ### Riesgos vigentes
 - Huecos de periféricos en QEMU ESP32‑S3 (GPIO, LEDC, SPI, I²C, Wi‑Fi, BLE) → modelos propios y respaldo conductual.
@@ -861,3 +867,41 @@ Modelos de sensor con el formato del contrato con el banco de pruebas, y drivers
 
 Pendientes del dueño: el formato de calibración y el criterio de veredicto (proponerlos en el contrato), el push de `etapa-17`, el nivel 2 de la Pi, el I²C en QEMU, y la carpeta `upstream/esp-labs/.pio/build-cache` creada como root (rompe `test_02_led…`).
 
+
+### Etapa 18 — Parte C completada en local (2026-12-15, rama `etapa-18` desde `main` `ee8521f`, sin push ni merge)
+
+Tiempos reales: un driver que no espera falla en FirmLab como en la placa, con los tiempos medidos
+en la IM-V2, y la interfaz muestra por qué. Una tarea, un commit (`18.x: …`). Decisiones D1 a D6 en §4
+(filas 23 a 28).
+
+- **18.0** Rama y worktree `../firmlab-etapa-18`; borradas en local `explorador-resaltar` y
+  `pinout-conectores` con sus worktrees (D5).
+- **18.1** (`f2bee6f`) La suite web se colgaba en Node sin JSPI: 5 pruebas de Pyodide se saltan sin
+  JSPI y `pnpm test` corre con un vigilante (`tools/test/watchdog.mjs`) que nombra los archivos
+  colgados. Antes: más de 2 h sin terminar; después: 32 s.
+- **18.2** (`9562d7d`) Contrato v2: calibración D1, veredicto D2 (`sensor-fidelity.ts`), tiempos en
+  formato 2 y licencia D3; entregas convertidas; veredictos recalculados.
+- **18.3** (`cd1db1d`) Núcleo de tiempos en sim-core (`sensors/timing.ts`): reloj en µs, costo del
+  bus, NACK, acciones programadas, `drdy` que se borra al leer, semilla p10–p90 y modo ideal.
+- **18.4** (`c84a709`) Pruebas doradas con drivers sin esperas (`bme688-no-wait`, `bmi270-no-wait`) y
+  prueba de fidelidad de tiempos: 15 de 16 pasos bueno, la subida del BMI270 aceptable
+  ([docs/fidelidad.md](docs/fidelidad.md)).
+- **18.5** (`411574e`) Tiempos en WebAssembly (reloj del bus, `esp_rom_delay_us`), avr8js (ciclos) y
+  Pyodide (`time.monotonic` simulado, `OSError 121`).
+- **18.6** (`2fa03f7`) Registro de transacciones I²C, interruptor real/ideal, pasos sobre esperar el
+  dato en SEN-01…05 y RPI-BME, y el contexto `i2c` para PhD Radrigan.
+- **18.7** (`6a28690`) NumPy 2.4.6 con carga diferida; RPI-26 corre en el navegador.
+- **18.8** (`d7bc558`) El runner crea sus carpetas montadas (el daemon las creaba como root); catálogo
+  de rutas con la IM-V2. En el banco: `probar_simcore_bme688.mjs` con la API nueva.
+- **18.9** Documentación: [fidelidad.md](docs/fidelidad.md), [modelos-de-sensor.md](docs/modelos-de-sensor.md),
+  [emulacion.md](docs/emulacion.md), CHANGELOG 0.18.0.
+
+Pendientes del dueño:
+- borrar `upstream/esp-labs/.pio/` (de root);
+- borrar las ramas remotas viejas;
+- la foto `top.png` de la IM-V2;
+- el push de `etapa-18`;
+- la placa: si un comando al BMM350 con la PMU ocupada se pierde, y los huecos del controlador en la
+  subida del BMI270;
+- el nivel 2 de la Pi;
+- el I²C en QEMU.

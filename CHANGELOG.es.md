@@ -3,6 +3,34 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.18.0 — sin publicar
+
+Tiempos reales: los sensores tardan lo que se midió en una placa real.
+
+- **Tiempos reales:** BME688, BMI270 y BMM350 tardan lo que se midió en una IM-V2 de
+  InertialMetrics:
+  - un chip recién reiniciado no responde (NACK);
+  - una medición está lista solo después de su duración;
+  - el dato listo se borra al leerlo;
+  - cada transacción I²C cuesta su tiempo en el bus.
+
+  Un driver que no espera falla como en la placa. El modo ideal (todo al instante) sigue disponible
+  para comparar.
+- **Los tres motores del navegador:**
+  - en WebAssembly, `vTaskDelay`, `esp_rom_delay_us` y `esp_timer_get_time` usan el reloj simulado;
+  - en el Uno, el reloj son los ciclos de la CPU;
+  - en la Pi, `time.monotonic()` es simulado y un NACK da `OSError 121`.
+- **Registro de transacciones I²C** en los labs con sensores: tiempo simulado, dirección,
+  lectura o escritura, registro, ACK/NACK y bytes, con filtro por dispositivo. PhD Radrigan ve las
+  últimas transacciones.
+- **Labs SEN‑01…05 y RPI‑BME:** un paso nuevo enseña a esperar el dato listo. Su comprobación
+  automática pide los tiempos reales.
+- **NumPy en la Pi del navegador:** RPI‑26 corre. NumPy (unos 3 MB) se descarga solo cuando un
+  programa lo importa, desde la misma guía, sin internet.
+- **Contrato con el banco v2:** formato de calibración, criterio de veredicto, tiempos medidos y
+  licencia CC‑BY‑4.0 de los datos medidos ([docs/fidelidad.md](docs/fidelidad.md)).
+- **Pruebas:** la suite web ya no se cuelga sin JSPI y avisa qué archivo se colgó.
+
 ## 0.17.0 — sin publicar
 
 Modelos de sensor y los drivers de la ESP32 en tu navegador.
