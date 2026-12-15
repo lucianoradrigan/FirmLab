@@ -4,7 +4,8 @@
 // many cycles as wall-clock time went by (16 000 per ms), at most MAX_SLICE_MS at once, so a slow
 // or busy device falls behind instead of freezing; the measured ratio is sent once a second
 // (`speed`, the "×1.0" indicator).
-import { PROTOCOL_VERSION, type ServerMessage, ClientMessageSchema } from "../protocol.ts";
+import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "../protocol.ts";
+import type { TimingMode } from "../sensors/timing.ts";
 import { parseIntelHex } from "./hex.ts";
 import type { RegisterDevice } from "../sensors/i2c.ts";
 import { i2cModel, setI2cValues } from "../sensors/catalog.ts";
@@ -44,6 +45,16 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
   let out: number[] = [];
   // I²C sensors the page put on the bus (Etapa 14.6): they outlive a reset or a new firmware.
   const sensors = new Map<number, RegisterDevice>();
+  // Etapa 18.5: the sensors' times ("real" by default, decision D6) and the I²C log (18.6).
+  let timingMode: TimingMode = "real";
+  let log: I2cLogEntry[] = [];
+  let dropped = 0;
+  const flushLog = () => {
+    if (log.length === 0 && dropped === 0) return;
+    post({ v: PROTOCOL_VERSION, type: "i2c-log", entries: log, ...(dropped ? { dropped } : {}) });
+    log = [];
+    dropped = 0;
+  };
 
   const start = () => {
     stop?.();
@@ -52,6 +63,11 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
     machine = new AvrMachine(program, {
       serial: (byte) => out.push(byte),
       pin: (pin, state, at) => post({ v: PROTOCOL_VERSION, type: "pin", pin, state, at }),
+    });
+    machine.setTimingMode(timingMode);
+    machine.onI2c((t) => {
+      if (log.length >= I2C_LOG_BATCH) dropped++;
+      else log.push({ at: t.atUs / 1000, address: t.address, op: t.op, reg: t.reg, ack: t.ack, bytes: [...t.bytes] });
     });
     for (const device of sensors.values()) machine.attachI2c(device);
     let last = clock.now();
@@ -70,6 +86,7 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: String(error) });
         return;
       }
+      flushLog();
       if (out.length > 0) {
         post({ v: PROTOCOL_VERSION, type: "serial", data: decoder.decode(Uint8Array.from(out), { stream: true }), at: m.ms });
         out = [];
@@ -122,6 +139,10 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         } catch {
           // A pin the ATmega328P does not have: ignored, like a wire to nowhere.
         }
+        return;
+      case "timing":
+        timingMode = m.mode;
+        machine?.setTimingMode(m.mode);
         return;
       case "i2c": {
         let device = sensors.get(m.address);

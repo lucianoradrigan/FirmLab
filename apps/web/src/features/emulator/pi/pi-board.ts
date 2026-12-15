@@ -1,4 +1,17 @@
-import { applyI2cExtras, I2cBus, type I2cExtras, i2cModel, type I2cModelName, Mcp3008, type RegisterDevice, setI2cValues } from "@firmlab/sim-core/sensors";
+import {
+  applyI2cExtras,
+  I2cBus,
+  type I2cExtras,
+  i2cModel,
+  type I2cModelName,
+  type I2cTransaction,
+  Mcp3008,
+  type RegisterDevice,
+  setI2cValues,
+  SimClock,
+  timingContext,
+  type TimingMode,
+} from "@firmlab/sim-core/sensors";
 
 // Etapa 14.3: what the Python program on the Raspberry Pi touches, on the JS side. Pure: the
 // worker (pi-engine.ts) hands it to Pyodide as the `_firmlab` module; the tests call it directly.
@@ -18,10 +31,48 @@ export type PiPinReport =
 
 export interface PiBoardEvents {
   pin(name: string, state: PiPinReport): void;
+  /** Etapa 18.6: each I²C message on bus 1. */
+  i2c?(transaction: I2cTransaction): void;
+}
+
+/**
+ * Etapa 18.5: the Pi's simulated clock. Python's time.monotonic() reads it; it moves with the
+ * program's sleeps (exactly what was asked), with each I²C transaction's bus time ("real" mode),
+ * and with the wall-clock time Python spends computing between them, as a CPU would. So a loop
+ * that polls a sensor until it is ready, or until a deadline, sees the chip's measured times.
+ */
+export class PiClock extends SimClock {
+  private lastWall: number;
+  private readonly wallMs: () => number;
+
+  constructor(wallMs: () => number) {
+    super();
+    this.wallMs = wallMs;
+    this.lastWall = wallMs();
+  }
+
+  /** The computing time since the last look counts as simulated time. */
+  catchUp(): void {
+    const wall = this.wallMs();
+    this.advance((wall - this.lastWall) * 1000);
+    this.lastWall = wall;
+  }
+
+  /** A sleep of `seconds` ended: exactly that much simulated time, whatever the wall clock did. */
+  slept(seconds: number): void {
+    this.lastWall = this.wallMs();
+    this.advance(Math.max(0, seconds) * 1_000_000);
+  }
+
+  seconds(): number {
+    this.catchUp();
+    return this.now() / 1_000_000;
+  }
 }
 
 export class PiBoard {
-  private readonly bus = new I2cBus();
+  readonly clock: PiClock;
+  private readonly bus: I2cBus;
   private readonly sensors = new Map<number, RegisterDevice>();
   /** SPI0 CE0 (the RPI-22 lab's MCP3008); CE1 has nothing wired. */
   readonly adc = new Mcp3008(3.3);
@@ -30,8 +81,21 @@ export class PiBoard {
 
   private readonly events: PiBoardEvents;
 
-  constructor(events: PiBoardEvents) {
+  constructor(events: PiBoardEvents, wallMs: () => number = () => performance.now()) {
     this.events = events;
+    this.clock = new PiClock(wallMs);
+    // "Real" timing by default (decision D6); the page says which before loading.
+    this.bus = new I2cBus({ timing: timingContext({ mode: "real", clock: this.clock }) });
+    this.bus.onTransaction((t) => this.events.i2c?.(t));
+  }
+
+  /** Etapa 18.5: the sensors' times, "real" (measured on the IM-V2) or "ideal" (at once). */
+  setTimingMode(mode: TimingMode): void {
+    this.bus.setMode(mode);
+  }
+
+  get timingMode(): TimingMode {
+    return this.bus.mode;
   }
 
   /** From Python: an output pin changed. `value`: the level, or the PWM duty 0..1. */
@@ -72,9 +136,11 @@ export class PiBoard {
 
   /**
    * From Python: one combined transaction (write, then a repeated start and a read). Null when
-   * no device acknowledges the address (smbus2 raises OSError, as on the Pi).
+   * no device acknowledges the address (smbus2 raises OSError 121, as on the Pi): in "real"
+   * mode, a chip still resetting (Etapa 18.5).
    */
   i2c(address: number, write: readonly number[], readLength: number): number[] | null {
+    this.clock.catchUp();
     if (write.length > 0 || readLength === 0) {
       if (!this.bus.connect(address, true)) {
         this.bus.stop();

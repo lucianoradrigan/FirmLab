@@ -124,14 +124,19 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
         "from smbus2 import SMBus",
         "from bme688_smbus import BME688",
         "sensor = BME688(SMBus(1), 0x77)",
+        "first = sensor.read()",
         "r = sensor.read()",
         "print('bme688', r['temperature_c'], round(r['pressure_hpa'], 1), round(r['humidity_pct'], 1), r['gas_ohm'] is not None)",
+        "print('first gas', first['gas_ohm'] is not None)",
       ].join("\n"),
       { "bme688_smbus.py": block },
     );
     pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75, hpa: 987.6, rh: 61.5 } });
     await pi.finished;
     expect(pi.serial()).toContain("bme688 24.75 987.6 61.5 True");
+    // Etapa 18.4, real timing (the default): the first heated measurement after the reset is not
+    // stable (heat_stab_r = 0), as on the IM-V2, and the block reports no gas.
+    expect(pi.serial()).toContain("first gas False");
   });
 
   // Etapa 17.3, end to end: a sensor model (a replay with its chip's calibration) → the BME688
@@ -183,6 +188,70 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
 
   // Etapa 16.6: the mqtt-telemetry-sub, telemetry-codec and telemetry-store blocks, unchanged,
   // on the browser's paho stand-in: a node publishes protobuf telemetry and a retained config.
+  // Etapa 18.5, the golden tests of time on the Pi: time.monotonic() is the simulated clock, the
+  // BME688's forced measurement takes the 118.9 ms the bench measured (heater 300 °C, 100 ms), a
+  // read without waiting gets the empty registers, and the BMI270 NACKs during its reset (OSError
+  // 121, errno EREMOTEIO, as smbus2 raises on the Pi).
+  const TIMED = [
+    "from smbus2 import SMBus",
+    "import time",
+    "bus = SMBus(1)",
+    "bus.write_byte_data(0x77, 0x64, 0x59)  # gas_wait_0: 25 x 4 = 100 ms",
+    "bus.write_byte_data(0x77, 0x5A, 0x80)  # res_heat_0",
+    "bus.write_byte_data(0x77, 0x71, 0x20)  # run_gas",
+    "bus.write_byte_data(0x77, 0x74, 0x25)  # forced",
+    "early = bus.read_i2c_block_data(0x77, 0x22, 3)",
+    "t0 = time.monotonic()",
+    "while not bus.read_byte_data(0x77, 0x1D) & 0x80:",
+    "    time.sleep(0.001)",
+    "print('waited %.0f ms' % ((time.monotonic() - t0) * 1000))",
+    "print('early', early, 'late', bus.read_i2c_block_data(0x77, 0x22, 3))",
+    "bus.write_byte_data(0x68, 0x7E, 0xB6)",
+    "try:",
+    "    bus.read_byte_data(0x68, 0x00)",
+    "    print('ack')",
+    "except OSError as e:",
+    "    print('nack', e.errno)",
+    "time.sleep(0.002)",
+    "print('id', hex(bus.read_byte_data(0x68, 0x00)))",
+  ].join("\n");
+
+  for (const mode of ["real", "ideal"] as const) {
+    it(`timing ${mode}: ${mode === "real" ? "the measurement takes 119 ms, an early read is empty, the reset NACKs" : "all at once"}`, async () => {
+      const pi = start(TIMED);
+      pi.send({ type: "timing", mode });
+      pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 22 } });
+      pi.send({ type: "i2c", model: "bmi270", address: 0x68, values: {} });
+      await pi.finished;
+      const out = pi.serial();
+      expect(out, out).toContain("id 0x24");
+      const waited = Number(/waited (\d+) ms/.exec(out)?.[1]);
+      if (mode === "real") {
+        expect(waited).toBeGreaterThanOrEqual(118);
+        expect(waited).toBeLessThanOrEqual(121);
+        expect(out).toContain("early [0, 0, 0]");
+        expect(out).not.toMatch(/late \[0, 0, 0\]/);
+        expect(out).toContain("nack 121");
+      } else {
+        expect(waited).toBeLessThan(5);
+        expect(out).not.toContain("early [0, 0, 0]");
+        expect(out).toContain("ack\n");
+      }
+    });
+  }
+
+  it("timing real: the bme688-smbus block (it waits for new_data) still reads right", async () => {
+    const block = readFileSync(resolve(web, "../../packs/blocks/bme688-smbus/bme688_smbus.py"), "utf8");
+    const pi = start(
+      ["from smbus2 import SMBus", "from bme688_smbus import BME688", "r = BME688(SMBus(1), 0x77).read()", "print('t %.2f' % r['temperature_c'])"].join("\n"),
+      { "bme688_smbus.py": block },
+    );
+    pi.send({ type: "timing", mode: "real" });
+    pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75 } });
+    await pi.finished;
+    expect(pi.serial()).toContain("t 24.75");
+  });
+
   it("runs the MQTT subscriber block on the paho stand-in, with the codec and SQLite", async () => {
     const blocks = resolve(web, "../../packs/blocks");
     const read = (f: string) => readFileSync(resolve(blocks, f), "utf8");

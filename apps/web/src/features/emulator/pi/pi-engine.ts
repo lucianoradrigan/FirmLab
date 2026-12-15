@@ -1,4 +1,4 @@
-import { ClientMessageSchema, PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
+import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
 import type { PyodideAPI } from "pyodide";
 import * as z from "zod/mini";
 import { PiBoard } from "./pi-board";
@@ -89,7 +89,24 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   const post = (message: ServerMessage) => scope.postMessage(JSON.stringify(message));
   const t0 = deps.now();
   const at = () => Math.round((deps.now() - t0) * 1000) / 1000;
-  const board = new PiBoard({ pin: (pin, state) => post({ v: PROTOCOL_VERSION, type: "pin", pin, state, at: at() }) });
+  let log: I2cLogEntry[] = [];
+  let dropped = 0;
+  const board = new PiBoard(
+    {
+      pin: (pin, state) => post({ v: PROTOCOL_VERSION, type: "pin", pin, state, at: at() }),
+      i2c: (t) => {
+        if (log.length >= I2C_LOG_BATCH) dropped++;
+        else log.push({ at: t.atUs / 1000, address: t.address, op: t.op, reg: t.reg, ack: t.ack, bytes: [...t.bytes] });
+      },
+    },
+    deps.now,
+  );
+  const flushLog = () => {
+    if (log.length === 0 && dropped === 0) return;
+    post({ v: PROTOCOL_VERSION, type: "i2c-log", entries: log, ...(dropped ? { dropped } : {}) });
+    log = [];
+    dropped = 0;
+  };
   let out = "";
   let flushedAt = deps.now();
   let started = false;
@@ -100,6 +117,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
 
   const flush = () => {
     flushedAt = deps.now();
+    flushLog();
     if (!out) return;
     post({ v: PROTOCOL_VERSION, type: "serial", data: out, at: at() });
     out = "";
@@ -121,6 +139,9 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         flush();
         setTimeout(resolve, Math.max(0, ms));
       }),
+    // Etapa 18.5: the simulated clock (seconds) for time.monotonic(), and the end of a sleep.
+    now: () => board.clock.seconds(),
+    slept: (seconds: number) => board.clock.slept(seconds),
     // undefined, not null: Pyodide turns undefined into None (null would be a JsNull).
     i2c: (address: number, write: unknown, readLength: number) =>
       board.i2c(address, numbers(write), readLength) ?? undefined,
@@ -201,6 +222,9 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         return;
       case "i2c":
         board.setI2c(m.model, m.address, m.values, { raw: m.raw, calibration: m.calibration });
+        return;
+      case "timing":
+        board.setTimingMode(m.mode);
         return;
     }
   });

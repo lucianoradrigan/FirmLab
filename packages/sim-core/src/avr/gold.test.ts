@@ -67,3 +67,25 @@ describe("Etapa 16.3: the blocks' drivers against the sensor models (gold test, 
     expect(io.history.slice(1, 3)).toEqual([[1, 0], [1, 1]]);
   });
 });
+
+// Etapa 18.5: the same drivers in avr8js with the sensors' times measured on the IM-V2. The clock
+// is the CPU's (cycles at 16 MHz): the BME688 measurement of the gold sketch takes its time, which
+// the driver spends polling new_data, and nothing NACKs because the driver waits after each reset.
+describe("Etapa 18.5: the gold drivers in real and ideal timing (avr8js)", () => {
+  for (const mode of ["real", "ideal"] as const) {
+    it(`${mode} mode: every driver works${mode === "real" ? ", polling new_data while the BME688 measures" : ", with the data there at once"}`, { timeout: 120_000 }, () => {
+      const { machine, env, lines, last, run } = boot();
+      machine.setTimingMode(mode);
+      const log: { reg: number | null; ack: boolean; op: string; address: number; byte: number }[] = [];
+      machine.onI2c((t) => log.push({ reg: t.reg, ack: t.ack, op: t.op, address: t.address, byte: t.bytes[0] ?? 0 }));
+      env.setEnvironment({ celsius: 21.5 });
+      run(2200);
+      expect(lines()).toEqual(expect.arrayContaining(["bme688 init 0", "bmi270 init 0", "bmi270 status 1", "bmm350 init 0"]));
+      expect((last("bme688") ?? "").split(" ")[1]).toBe("2150");
+      const notReady = log.filter((t) => t.address === 0x77 && t.op === "read" && t.reg === 0x1d && (t.byte & 0x80) === 0).length;
+      if (mode === "real") expect(notReady).toBeGreaterThan(0);
+      else expect(notReady).toBe(0);
+      expect(log.filter((t) => !t.ack && t.address !== 0x76 && t.address !== 0x15)).toEqual([]);
+    });
+  }
+});

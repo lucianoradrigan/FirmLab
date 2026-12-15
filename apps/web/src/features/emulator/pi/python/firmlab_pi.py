@@ -1,8 +1,11 @@
 # Etapa 14.3: the Raspberry Pi in the browser, level 1. Runs in Pyodide before the student's
 # program: gpiozero gets a mock pin factory (gpiozero.pins.mock, "Mock pins" in its API docs)
 # whose pins report to the page, time.sleep lets the page's messages in, and sys.stdin reads
-# what the student types in the console. Nothing here imitates hardware timing: a sleep lasts
-# as long on the wall clock, and the pins change when the program says so.
+# what the student types in the console. A sleep lasts as long on the wall clock, and the pins
+# change when the program says so. Etapa 18.5: time.monotonic() (and perf_counter) read the
+# simulated clock (pi-board.ts PiClock), which moves with sleeps, with each I²C transaction's bus
+# time and with the computing time between them, so the sensors' measured times show; the waits
+# of this file keep the wall clock (_wall).
 import sys
 import time
 import threading
@@ -15,9 +18,11 @@ from gpiozero import threads as _threads
 from gpiozero.mixins import HoldThread
 from gpiozero.pins.mock import MockFactory, MockPWMPin
 
+# The wall clock, for this file's own waits; the program's time.monotonic is the simulated one.
+_wall = time.monotonic
 # How often a loop that only reads inputs lets the page's messages in, in seconds.
 _YIELD_EVERY = 0.02
-_last_yield = time.monotonic()
+_last_yield = _wall()
 _levels = {}
 _interrupted = False
 # sys.monitoring tool for the loops (below); 4 is unassigned.
@@ -41,10 +46,10 @@ def _pause(seconds):
         run_sync(_firmlab.sleep(max(0.0, seconds) * 1000))
     else:
         # Without JSPI the browser cannot pause Python: wait here; inputs wait for the next pause.
-        end = time.monotonic() + seconds
-        while time.monotonic() < end:
+        end = _wall() + seconds
+        while _wall() < end:
             pass
-    _last_yield = time.monotonic()
+    _last_yield = _wall()
     if _firmlab.stopping() and not _interrupted:
         # Stop on the page: end the program as Ctrl+C does on the Pi, once, so a `finally` or an
         # `except KeyboardInterrupt` runs to the end (if it loops on, the page cuts the worker).
@@ -57,22 +62,37 @@ def _pause(seconds):
 def _sleep(seconds):
     if seconds < 0:
         raise ValueError("sleep length must be non-negative")
-    _pause(seconds)
+    try:
+        _pause(seconds)
+    finally:
+        _firmlab.slept(seconds)
+
+
+def _monotonic():
+    return _firmlab.now()
+
+
+def _monotonic_ns():
+    return int(_firmlab.now() * 1_000_000_000)
 
 
 time.sleep = _sleep
+time.monotonic = _monotonic
+time.perf_counter = _monotonic
+time.monotonic_ns = _monotonic_ns
+time.perf_counter_ns = _monotonic_ns
 
 
 def _maybe_yield():
-    if time.monotonic() - _last_yield >= _YIELD_EVERY:
+    if _wall() - _last_yield >= _YIELD_EVERY:
         _pause(0)
 
 
 def _wait(self, timeout=None):
     """threading.Event.wait without threads: pauses until the event is set or the time is up."""
-    end = None if timeout is None else time.monotonic() + timeout
+    end = None if timeout is None else _wall() + timeout
     while not self.is_set():
-        left = None if end is None else end - time.monotonic()
+        left = None if end is None else end - _wall()
         if left is not None and left <= 0:
             break
         _pause(0.01 if left is None else min(0.01, left))

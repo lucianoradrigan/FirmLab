@@ -30,7 +30,8 @@ import {
   twiConfig,
   usart0Config,
 } from "avr8js";
-import { type I2cDevice, I2cBus } from "../sensors/i2c.ts";
+import { type I2cDevice, I2cBus, type I2cTransaction } from "../sensors/i2c.ts";
+import { ExternalClock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import type { PinState } from "../types.ts";
 
 export const CLOCK_HZ = 16_000_000;
@@ -78,7 +79,10 @@ export class AvrMachine {
   private readonly usart: AVRUSART;
   private readonly adc: AVRADC;
   private readonly rx: number[] = [];
-  private readonly i2c = new I2cBus();
+  // Etapa 18.5: the sensors' clock is the CPU's (cycles at 16 MHz); "real" timing by default (D6).
+  private readonly i2c = new I2cBus({
+    timing: timingContext({ mode: "real", clock: new ExternalClock(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ) }),
+  });
   private readonly events: MachineEvents;
   private windowStart = 0;
 
@@ -143,6 +147,20 @@ export class AvrMachine {
   /** A device on the TWI bus (SDA PC4, SCL PC5): a sensor model from ../sensors. */
   attachI2c(device: I2cDevice): void {
     this.i2c.attach(device);
+  }
+
+  /** Etapa 18.5: the sensors' times, "real" (measured) or "ideal" (at once). */
+  setTimingMode(mode: TimingMode): void {
+    this.i2c.setMode(mode);
+  }
+
+  get timingMode(): TimingMode {
+    return this.i2c.mode;
+  }
+
+  /** Etapa 18.6: each I²C message on the TWI bus. */
+  onI2c(listener: ((t: I2cTransaction) => void) | null): void {
+    this.i2c.onTransaction(listener);
   }
 
   /** The last state reported for each pin the program drives. */
