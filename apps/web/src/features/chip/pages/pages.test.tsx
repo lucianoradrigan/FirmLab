@@ -76,7 +76,23 @@ describe("chip pages", () => {
 
   it("inside: memory, clocks and power", async () => {
     await openApp("#/datasheet/inside");
-    expect(await screen.findByRole("heading", { level: 1, name: "Memory, clocks and power modes" }, LOAD)).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Memory, clocks and power use" }, LOAD)).toBeTruthy();
     expect(screen.getByRole("heading", { name: /Where your sketch lives/ })).toBeTruthy();
+  });
+
+  it("sensors: each one's supply current per mode, from its datasheet", async () => {
+    await openApp("#/datasheet/sensors");
+    expect(await screen.findByRole("heading", { level: 1, name: "Sensors" }, LOAD)).toBeTruthy();
+    const bme280 = screen.getByRole("table", { name: /BME280/ });
+    expect(within(bme280).getByRole("row", { name: /sleep 0\.1 µA/ })).toBeTruthy();
+    // Every sensor with a datasheet links to it.
+    const pdfs = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("http"));
+    expect(pdfs.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("home: the chip's power modes near the top, with a way to the full ladder", async () => {
+    await openApp("#/datasheet");
+    expect(await screen.findByRole("heading", { name: "Power" }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /All the power modes/ }).getAttribute("href")).toContain("/datasheet/inside?at=power");
   });
 });

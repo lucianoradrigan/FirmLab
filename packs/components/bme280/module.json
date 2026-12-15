@@ -28,6 +28,30 @@
     "max": 3.6,
     "note": "the chip; a breakout with a regulator may take 5 V"
   },
+  "power": [
+    {
+      "mode": "sleep",
+      "currentMa": {
+        "typ": 0.0001,
+        "max": 0.0003
+      },
+      "where": "Table 1: Electrical parameter specification"
+    },
+    {
+      "mode": "humidity, pressure and temperature once a second (forced mode)",
+      "currentMa": {
+        "typ": 0.0036
+      },
+      "where": "Key parameters, page 2"
+    },
+    {
+      "mode": "measuring pressure",
+      "currentMa": {
+        "typ": 0.714
+      },
+      "where": "Table 1: Electrical parameter specification"
+    }
+  ],
   "generic": false,
   "datasheet": {
     "title": "BME280 datasheet (Bosch Sensortec, BST-BME280-DS002)",

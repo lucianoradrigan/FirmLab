@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { useActiveBoard } from "@/platform/board-store";
 import { Descent } from "../home/Descent";
 import { FamilyChips } from "../home/FamilyChips";
@@ -6,6 +7,8 @@ import { Headline } from "../home/Headline";
 import { ProgressPanel } from "../home/ProgressPanel";
 import { useChipContent } from "../hooks/use-chip-content";
 import { useChipCoverage } from "../hooks/use-chip-coverage";
+import { useNumber } from "../hooks/use-format";
+import { currentText } from "../logic/sensor-sheets";
 import { descentKey, descentSource } from "../scenes/descent-source";
 import { FactCard } from "../ui/FactCard";
 import { GotchaCard } from "../ui/GotchaCard";
@@ -23,6 +26,10 @@ export function ChipHome() {
   const { lessons, coverage, tally, ticks } = useChipCoverage(chip.blocks);
   const board = useActiveBoard();
   const source = descentSource(board, chip.about);
+  const num = useNumber();
+  // The power modes with a published figure, as a short list near the top: the full ladder lives on
+  // the inside page, and the sensors' currents on their own page.
+  const power = chip.power.filter((m) => m.currentMa !== undefined);
   return (
     <div className={styles.page}>
       <PageTitle page={t("pages.home", { chip: chip.about.name })} />
@@ -32,6 +39,26 @@ export function ChipHome() {
           <FactCard key={f.id} fact={f} />
         ))}
       </ul>
+      {power.length ? (
+        <section className={styles.tight} aria-labelledby="chip-power">
+          <h2 id="chip-power" className={styles.h2}>
+            {t("homePower.title")}
+          </h2>
+          <p className={styles.lead}>{t("homePower.lead", { chip: chip.about.name })}</p>
+          <ul className={cards.power}>
+            {power.map((m) => (
+              <li key={m.id}>
+                <span>{m.name}</span>
+                <b>{m.currentMa ? currentText(m.currentMa, (v) => num(v)) : ""}</b>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.note}>
+            <Link to="/datasheet/inside?at=power">{t("homePower.more")}</Link> ·{" "}
+            <Link to="/datasheet/sensors">{t("homePower.sensors")}</Link>
+          </p>
+        </section>
+      ) : null}
       {source ? (
         <Descent
           // A new board (or chip) builds a new scene: one canvas, the old one disposed (Etapa 15.1).

@@ -104,6 +104,7 @@ export const router = createHashRouter([
               },
               { path: "read", lazy: async () => ({ Component: (await import("./routes/chip/chip-read-route")).Component }) },
               { path: "inside", lazy: async () => ({ Component: (await import("./routes/chip/chip-inside-route")).Component }) },
+              { path: "sensors", lazy: async () => ({ Component: (await import("./routes/chip/chip-sensors-route")).Component }) },
             ],
           },
           {

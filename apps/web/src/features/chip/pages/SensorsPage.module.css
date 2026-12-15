@@ -1,0 +1,55 @@
+/* The datasheet's Sensors page: one card per sensor, with its currents as a small table. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.meta {
+  margin: 0;
+  font: 500 13px var(--font-mono);
+  color: var(--muted);
+}
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  padding: 6px 0;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.table thead th {
+  font: 600 11px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.table tbody th {
+  font-weight: 500;
+  padding-inline-end: 12px;
+}
+.table td {
+  font-family: var(--font-mono);
+  text-align: end;
+  white-space: nowrap;
+}
+.links {
+  margin: 0;
+  font-size: 14px;
+}

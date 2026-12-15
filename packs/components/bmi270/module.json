@@ -27,6 +27,43 @@
     "min": 1.71,
     "max": 3.6
   },
+  "power": [
+    {
+      "mode": "suspend",
+      "currentMa": {
+        "typ": 0.0035
+      },
+      "where": "Table 6: Power Modes"
+    },
+    {
+      "mode": "accelerometer only, low power",
+      "currentMa": {
+        "typ": 0.01
+      },
+      "where": "Table 1: Basic electrical parameter specification"
+    },
+    {
+      "mode": "accelerometer only, normal",
+      "currentMa": {
+        "typ": 0.21
+      },
+      "where": "Table 1: Basic electrical parameter specification"
+    },
+    {
+      "mode": "accelerometer and gyroscope, normal",
+      "currentMa": {
+        "typ": 0.685
+      },
+      "where": "Table 1: Basic electrical parameter specification"
+    },
+    {
+      "mode": "accelerometer and gyroscope, performance",
+      "currentMa": {
+        "typ": 0.97
+      },
+      "where": "Table 1: Basic electrical parameter specification"
+    }
+  ],
   "generic": false,
   "datasheet": {
     "title": "BMI270 datasheet (Bosch Sensortec, BST-BMI270-DS000)",

@@ -425,7 +425,7 @@
       },
       "chip": {
         "title": "Hoja de datos",
-        "text": "El microcontrolador de tu placa explicado por dentro: pines y alimentación, periféricos, memoria y modos de energía. Cada dato cita la página del PDF del fabricante."
+        "text": "El microcontrolador de tu placa explicado por dentro: pines y alimentación, periféricos, memoria, consumo y los sensores de la placa. Cada dato cita la página del PDF del fabricante."
       },
       "settings": {
         "title": "Ajustes",

@@ -28,6 +28,36 @@
     "max": 3.46,
     "note": "the chip; GY-521 breakouts add a 3.3 V regulator"
   },
+  "power": [
+    {
+      "mode": "idle",
+      "currentMa": {
+        "typ": 0.005
+      },
+      "where": "Section 6.3 Electrical and Other Common Specifications"
+    },
+    {
+      "mode": "accelerometer only, low power at 1.25 Hz",
+      "currentMa": {
+        "typ": 0.01
+      },
+      "where": "Section 6.3 Electrical and Other Common Specifications"
+    },
+    {
+      "mode": "accelerometer only",
+      "currentMa": {
+        "typ": 0.5
+      },
+      "where": "Section 6.3 Electrical and Other Common Specifications"
+    },
+    {
+      "mode": "gyroscope, accelerometer and DMP",
+      "currentMa": {
+        "typ": 3.9
+      },
+      "where": "Section 6.3 Electrical and Other Common Specifications"
+    }
+  ],
   "generic": false,
   "datasheet": {
     "title": "MPU-6000/MPU-6050 product specification (InvenSense PS-MPU-6000A-00) and register map (RM-MPU-6000A-00)",

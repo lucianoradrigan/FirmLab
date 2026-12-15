@@ -654,7 +654,7 @@
     },
     "chip": {
       "name": "Datasheet:",
-      "text": "your board's microcontroller explained from the inside: its pins, peripherals, memory and power modes, each fact cited from the manufacturer's PDF."
+      "text": "your board's microcontroller explained from the inside: its pins, peripherals, memory, power use and the board's sensors, each fact cited from the manufacturer's PDF."
     }
   },
   "simSupport": {

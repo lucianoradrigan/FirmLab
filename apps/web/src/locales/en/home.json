@@ -418,7 +418,7 @@
       },
       "chip": {
         "title": "Datasheet",
-        "text": "Your board's microcontroller explained from the inside: pins and power, peripherals, memory and power modes. Every fact cites its page of the manufacturer's PDF."
+        "text": "Your board's microcontroller explained from the inside: pins and power, peripherals, memory, power use and the board's sensors. Every fact cites its page of the manufacturer's PDF."
       },
       "settings": {
         "title": "Settings",

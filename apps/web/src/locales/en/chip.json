@@ -3,8 +3,9 @@
     "home": "Inside the {{chip}}",
     "pins": "Pins and power",
     "blocks": "Peripheral atlas",
-    "inside": "Memory, clocks and power modes",
-    "read": "Read the datasheet"
+    "inside": "Memory, clocks and power use",
+    "read": "Read the datasheet",
+    "sensors": "Sensors"
   },
   "scenes": {
     "descent": {
@@ -438,5 +439,74 @@
     "prev": "Previous chapter",
     "next": "Next chapter",
     "end": "That's the whole datasheet. Well read!"
+  },
+  "sensors": {
+    "kicker": "Around the chip",
+    "lead": "The sensors on your board and in the catalogue: their bus and address, their supply and what each one draws in each mode, from its datasheet.",
+    "onBoard": "On your {{board}}",
+    "catalogue": "In the catalogue",
+    "catalogueMore": "More in the catalogue",
+    "mode": "Mode",
+    "current": "Current",
+    "powerCaption": "Supply current of the {{name}} in each mode",
+    "noPower": "Its datasheet gives no supply current.",
+    "noSheet": "No sheet in the catalogue yet: its datasheet is in the board's documents.",
+    "source": "Source: {{where}} in",
+    "model": "Its model and measured timing →",
+    "bus": {
+      "i2c": "I²C",
+      "spi": "SPI",
+      "uart": "UART",
+      "analog": "Analog",
+      "gpio": "GPIO",
+      "adc": "Analog"
+    },
+    "modes": {
+      "bme280": [
+        "sleep",
+        "humidity, pressure and temperature once a second (forced mode)",
+        "measuring pressure"
+      ],
+      "bme688": [
+        "sleep",
+        "humidity, pressure and temperature once a second (forced mode)",
+        "gas, ultra-low power mode (average)",
+        "gas, low power mode (average)",
+        "heater at 320 °C, constant",
+        "peak, switching the hotplate on"
+      ],
+      "bmi270": [
+        "suspend",
+        "accelerometer only, low power",
+        "accelerometer only, normal",
+        "accelerometer and gyroscope, normal",
+        "accelerometer and gyroscope, performance"
+      ],
+      "bmm350": [
+        "suspend (settings kept)",
+        "normal, 100 Hz, regular power",
+        "normal, 100 Hz, low noise",
+        "peak, during a measurement"
+      ],
+      "mpu6050": [
+        "idle",
+        "accelerometer only, low power at 1.25 Hz",
+        "accelerometer only",
+        "gyroscope, accelerometer and DMP"
+      ],
+      "dht22": [
+        "stand-by",
+        "measuring"
+      ],
+      "hc-sr04": [
+        "working"
+      ]
+    }
+  },
+  "homePower": {
+    "title": "Power",
+    "lead": "What the {{chip}} draws, from its busiest mode to its deepest sleep.",
+    "more": "All the power modes →",
+    "sensors": "And the sensors →"
   }
 }

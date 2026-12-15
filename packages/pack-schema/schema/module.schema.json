@@ -128,6 +128,44 @@
       ],
       "additionalProperties": false
     },
+    "power": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currentMa": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "typ": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "mode",
+          "currentMa",
+          "where"
+        ],
+        "additionalProperties": false
+      }
+    },
     "drives": {
       "type": "number",
       "exclusiveMinimum": 0

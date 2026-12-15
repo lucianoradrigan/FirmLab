@@ -7,10 +7,13 @@ export const CHIP_PAGES = [
   { id: "pins", to: "/datasheet/pins", families: ["connectivity", "analog", "timing"] },
   { id: "blocks", to: "/datasheet/blocks", families: null },
   { id: "inside", to: "/datasheet/inside", families: ["system", "memory", "security"] },
+  // The sensors are not blocks of the chip: their pill has no meter.
+  { id: "sensors", to: "/datasheet/sensors", families: null, meter: false },
 ] as const satisfies readonly {
   id: string;
   to: string;
   families: readonly BlockFamily[] | null;
+  meter?: false;
 }[];
 export type ChipPageId = (typeof CHIP_PAGES)[number]["id"];
 

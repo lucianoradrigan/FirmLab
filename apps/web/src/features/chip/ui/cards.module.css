@@ -73,3 +73,24 @@
   border: 1.5px dotted var(--muted);
   box-sizing: border-box;
 }
+
+/* The chip home's power list: each mode and its typical current, aligned. */
+.power {
+  display: grid;
+  gap: 0;
+  max-inline-size: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.power li {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-block-end: 1px solid var(--line);
+}
+.power b {
+  font: 600 14px var(--font-mono);
+  white-space: nowrap;
+}

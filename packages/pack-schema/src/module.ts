@@ -55,6 +55,23 @@ export const ModulePackSchema = z.strictObject({
   ),
   /** Supply range of the part itself (a breakout board may add a regulator: say so in `note`). */
   supply: z.optional(z.strictObject({ min: Volts, max: Volts, note: z.optional(Text) })),
+  /**
+   * Supply current in its modes, as the datasheet gives it (mA; a figure the document does not give
+   * is left out, never estimated). `where` is the table or section of `datasheet` it comes from.
+   */
+  power: z.optional(
+    z
+      .array(
+        z.strictObject({
+          mode: Text,
+          currentMa: z
+            .strictObject({ min: z.optional(z.number()), typ: z.optional(z.number()), max: z.optional(z.number()) })
+            .check(z.refine((c) => c.typ !== undefined || c.max !== undefined, "give typ or max")),
+          where: Text,
+        }),
+      )
+      .check(z.minLength(1)),
+  ),
   /** The highest voltage its outputs drive into the board (an HC-SR04's echo is 5 V). */
   drives: z.optional(Volts),
   /** A generic part (a button, an LED) has no single datasheet: facts are the usual ones. */

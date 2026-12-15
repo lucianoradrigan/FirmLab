@@ -3,8 +3,9 @@
     "home": "Dentro del {{chip}}",
     "pins": "Pines y alimentación",
     "blocks": "Atlas de periféricos",
-    "inside": "Memoria, relojes y modos de energía",
-    "read": "Leer la hoja de datos"
+    "inside": "Memoria, relojes y consumo",
+    "read": "Leer la hoja de datos",
+    "sensors": "Sensores"
   },
   "scenes": {
     "descent": {
@@ -448,5 +449,74 @@
     "prev": "Capítulo anterior",
     "next": "Capítulo siguiente",
     "end": "Has leído toda la hoja de datos. ¡Bien hecho!"
+  },
+  "sensors": {
+    "kicker": "Alrededor del chip",
+    "lead": "Los sensores de tu placa y del catálogo: su bus y dirección, su alimentación y cuánto consume cada uno en cada modo, según su hoja de datos.",
+    "onBoard": "En tu {{board}}",
+    "catalogue": "En el catálogo",
+    "catalogueMore": "Más en el catálogo",
+    "mode": "Modo",
+    "current": "Corriente",
+    "powerCaption": "Corriente de alimentación del {{name}} en cada modo",
+    "noPower": "Su hoja de datos no da la corriente de alimentación.",
+    "noSheet": "Todavía sin ficha en el catálogo: su hoja de datos está en los documentos de la placa.",
+    "source": "Fuente: {{where}} en",
+    "model": "Su modelo y los tiempos medidos →",
+    "bus": {
+      "i2c": "I²C",
+      "spi": "SPI",
+      "uart": "UART",
+      "analog": "Analógico",
+      "gpio": "GPIO",
+      "adc": "Analógico"
+    },
+    "modes": {
+      "bme280": [
+        "reposo (sleep)",
+        "humedad, presión y temperatura una vez por segundo (modo forzado)",
+        "midiendo presión"
+      ],
+      "bme688": [
+        "reposo (sleep)",
+        "humedad, presión y temperatura una vez por segundo (modo forzado)",
+        "gas, modo de ultra bajo consumo (promedio)",
+        "gas, modo de bajo consumo (promedio)",
+        "calefactor a 320 °C, constante",
+        "pico, al encender el calefactor"
+      ],
+      "bmi270": [
+        "suspendido",
+        "solo acelerómetro, bajo consumo",
+        "solo acelerómetro, normal",
+        "acelerómetro y giroscopio, normal",
+        "acelerómetro y giroscopio, alto rendimiento"
+      ],
+      "bmm350": [
+        "suspendido (conserva la configuración)",
+        "normal, 100 Hz, consumo regular",
+        "normal, 100 Hz, bajo ruido",
+        "pico, durante una medición"
+      ],
+      "mpu6050": [
+        "en reposo (idle)",
+        "solo acelerómetro, bajo consumo a 1,25 Hz",
+        "solo acelerómetro",
+        "giroscopio, acelerómetro y DMP"
+      ],
+      "dht22": [
+        "en espera",
+        "midiendo"
+      ],
+      "hc-sr04": [
+        "funcionando"
+      ]
+    }
+  },
+  "homePower": {
+    "title": "Consumo",
+    "lead": "Cuánto consume el {{chip}}, desde su modo más exigente hasta su sueño más profundo.",
+    "more": "Todos los modos de energía →",
+    "sensors": "Y los sensores →"
   }
 }

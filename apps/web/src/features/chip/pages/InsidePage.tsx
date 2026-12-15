@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { useChipContent } from "../hooks/use-chip-content";
 import { ClockSection } from "../inside/ClockSection";
 import { MemorySection } from "../inside/MemorySection";
@@ -13,6 +15,11 @@ const SECTIONS = ["memory", "clocks", "power"] as const;
 export function InsidePage() {
   const { t } = useTranslation("chip");
   const chip = useChipContent();
+  // ?at=power (the chip home's link): open on that section. The hash router owns location.hash.
+  const at = useSearchParams()[0].get("at");
+  useEffect(() => {
+    if (at) document.getElementById(`inside-${at}`)?.scrollIntoView();
+  }, [at]);
   const body = {
     memory: <MemorySection chip={chip.about.name} regions={chip.memory} />,
     clocks: <ClockSection nodes={chip.clocks.nodes} edges={chip.clocks.edges} />,

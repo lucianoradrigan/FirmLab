@@ -28,6 +28,36 @@
     "max": 3.6,
     "note": "VDD; VDDIO from 1.2 V (to be checked against the datasheet's table)"
   },
+  "power": [
+    {
+      "mode": "suspend (settings kept)",
+      "currentMa": {
+        "typ": 0.0018
+      },
+      "where": "Table 1: Electrical operation conditions"
+    },
+    {
+      "mode": "normal, 100 Hz, regular power",
+      "currentMa": {
+        "typ": 0.2
+      },
+      "where": "Table 1: Electrical operation conditions"
+    },
+    {
+      "mode": "normal, 100 Hz, low noise",
+      "currentMa": {
+        "typ": 0.35
+      },
+      "where": "Table 1: Electrical operation conditions"
+    },
+    {
+      "mode": "peak, during a measurement",
+      "currentMa": {
+        "typ": 3.5
+      },
+      "where": "Table 1: Electrical operation conditions"
+    }
+  ],
   "generic": false,
   "datasheet": {
     "title": "BMM350 datasheet (Bosch Sensortec, BST-BMM350-DS001)",

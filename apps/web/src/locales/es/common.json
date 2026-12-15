@@ -632,7 +632,7 @@
     },
     "chip": {
       "name": "Hoja de datos:",
-      "text": "el microcontrolador de tu placa explicado por dentro: sus pines, sus periféricos, la memoria y los modos de energía, con cada dato citado del PDF del fabricante."
+      "text": "el microcontrolador de tu placa explicado por dentro: sus pines, sus periféricos, la memoria, el consumo y los sensores de la placa, con cada dato citado del PDF del fabricante."
     }
   },
   "simSupport": {

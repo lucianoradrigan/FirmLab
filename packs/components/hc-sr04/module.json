@@ -20,6 +20,15 @@
     "min": 5,
     "max": 5
   },
+  "power": [
+    {
+      "mode": "working",
+      "currentMa": {
+        "typ": 15
+      },
+      "where": "Electric Parameter"
+    }
+  ],
   "drives": 5,
   "generic": false,
   "datasheet": {

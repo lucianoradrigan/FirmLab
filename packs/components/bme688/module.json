@@ -28,6 +28,55 @@
     "max": 3.6,
     "note": "the chip; most breakouts add a regulator"
   },
+  "power": [
+    {
+      "mode": "sleep",
+      "currentMa": {
+        "typ": 0.00015,
+        "max": 0.001
+      },
+      "where": "Table 1: Electrical parameter specification"
+    },
+    {
+      "mode": "humidity, pressure and temperature once a second (forced mode)",
+      "currentMa": {
+        "typ": 0.0037
+      },
+      "where": "Key parameters, page 2"
+    },
+    {
+      "mode": "gas, ultra-low power mode (average)",
+      "currentMa": {
+        "typ": 0.09
+      },
+      "where": "Table 2: Gas sensor parameter specification"
+    },
+    {
+      "mode": "gas, low power mode (average)",
+      "currentMa": {
+        "typ": 0.9
+      },
+      "where": "Table 2: Gas sensor parameter specification"
+    },
+    {
+      "mode": "heater at 320 °C, constant",
+      "currentMa": {
+        "min": 9,
+        "typ": 12,
+        "max": 13
+      },
+      "where": "Table 2: Gas sensor parameter specification"
+    },
+    {
+      "mode": "peak, switching the hotplate on",
+      "currentMa": {
+        "min": 15,
+        "typ": 17,
+        "max": 18
+      },
+      "where": "Table 2: Gas sensor parameter specification"
+    }
+  ],
   "generic": false,
   "datasheet": {
     "title": "BME688 datasheet (Bosch Sensortec, BST-BME688-DS000)",
