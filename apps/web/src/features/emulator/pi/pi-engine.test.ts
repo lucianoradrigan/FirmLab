@@ -56,7 +56,18 @@ function start(code: string, extra: Record<string, string> = {}) {
   return { send, finished, serial, pins, status, ready };
 }
 
+// Etapa 18.1: these tests send the program a message while it runs (a button, a console line,
+// Stop). Without JSPI (Node before 24.23, Safari) time.sleep waits busy in the same thread, so the
+// message never arrives and the test would block the event loop for good: vitest's own timeout
+// cannot fire. The page does not let a program run without JSPI (Etapa 15.3), so here they are
+// skipped, and say so, instead of hanging. `make check` runs in firmlab/web (Node 24.23, with JSPI).
+const JSPI = typeof (WebAssembly as unknown as { Suspending?: unknown }).Suspending === "function";
+const itWithJspi = it.runIf(JSPI);
+
 describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => {
+  it.runIf(!JSPI)("this Node has no JSPI: the 5 tests that message a running program are skipped (Etapa 18.1)", () => {
+    expect(JSPI).toBe(false);
+  });
   it("drives the LED pin through gpiozero's mock pins, prints, and ends", async () => {
     const pi = start(
       "from gpiozero import LED, PWMLED\nimport time\nled = LED(17)\nfor _ in range(3):\n    led.toggle()\n    time.sleep(0.01)\npwm = PWMLED(18)\npwm.value = 0.25\nprint('done')\n",
@@ -69,7 +80,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
   });
 
-  it("a button pressed on the page reaches Python while it sleeps", async () => {
+  itWithJspi("a button pressed on the page reaches Python while it sleeps", async () => {
     const pi = start(
       "from gpiozero import Button, LED\nimport time\nb = Button(2)\nled = LED(17)\nb.when_pressed = led.on\nprint('waiting')\nwhile not led.is_lit:\n    time.sleep(0.01)\nprint('lit')\n",
     );
@@ -210,7 +221,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.serial()).toContain("losses {'nodo-1': {'received': 3, 'expected': 4, 'lost': 1}}");
   }, 30_000);
 
-  it("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {
+  itWithJspi("runs the handbook's RPI-25 as written: console lines reach sys.stdin, SQLite stores them", async () => {
     const lab = resolve(web, "../../packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-25/main.py");
     const pi = start(readFileSync(lab, "utf8"));
     await expect.poll(pi.ready, { timeout: 30_000 }).toBe(true);
@@ -229,7 +240,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
 
   // Etapa 15.3: Stop asks first; the program ends as with Ctrl+C and the worker answers, so the
   // page can terminate it while it waits (Firefox logs an error if it is cut mid-WebAssembly).
-  it("Stop ends a while True that never sleeps, as Ctrl+C does, and says so", async () => {
+  itWithJspi("Stop ends a while True that never sleeps, as Ctrl+C does, and says so", async () => {
     const pi = start("print('spin')\nx = 0\ntry:\n    while True:\n        x += 1\nfinally:\n    print('cleaned', x > 0)\n");
     await expect.poll(pi.serial, { timeout: 30_000 }).toContain("spin");
     pi.send({ type: "stop" });
@@ -238,7 +249,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.status()).toMatchObject({ state: "halted", reason: "stopped" });
   });
 
-  it("Stop ends a loop that sleeps", async () => {
+  itWithJspi("Stop ends a loop that sleeps", async () => {
     const pi = start("import time\nprint('on')\nwhile True:\n    time.sleep(0.05)\n");
     await expect.poll(pi.serial, { timeout: 30_000 }).toContain("on");
     pi.send({ type: "stop" });
@@ -246,7 +257,7 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.status()).toMatchObject({ state: "halted", reason: "stopped" });
   });
 
-  it("a button reaches a loop that never sleeps", async () => {
+  itWithJspi("a button reaches a loop that never sleeps", async () => {
     const pi = start(
       "from gpiozero import Button\nb = Button(2)\nprint('waiting')\nwhile not b.is_pressed:\n    pass\nprint('pressed')\n",
     );

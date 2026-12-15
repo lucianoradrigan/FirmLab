@@ -15,7 +15,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "test": "vitest run",
+    "test": "node tools/test/watchdog.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "i18n:extract": "vitest run src/content/catalogues.test.ts --update",
     "chip:refs": "node tools/chip/check-refs.ts"
