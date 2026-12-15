@@ -96,10 +96,38 @@ describe("markOccluders", () => {
     root.add(usb.g, rest.g);
     const probe = new T.Layers();
     probe.set(OCCLUDER_LAYER);
-    expect(markOccluders(root)).toBe(true);
+    expect(markOccluders(T, root)).toBe(true);
     expect(usb.m.layers.test(probe)).toBe(true);
     expect(rest.m.layers.test(probe)).toBe(false);
-    expect(markOccluders(new T.Group())).toBe(false);
+    expect(markOccluders(T, new T.Group())).toBe(false);
+  });
+
+  it("without named components, marks the parts and stands a plain box in for the board's flat layers", () => {
+    const root = new T.Group();
+    const copper = new T.Mesh(new T.BoxGeometry(60, 0.035, 40));
+    copper.position.y = -0.02;
+    const pcb = new T.Mesh(new T.BoxGeometry(60, 1.6, 40));
+    pcb.position.y = -0.8;
+    const chip = new T.Mesh(new T.BoxGeometry(5, 1, 5));
+    chip.position.set(10, 0.5, 0);
+    root.add(copper, pcb, chip);
+    const probe = new T.Layers();
+    probe.set(OCCLUDER_LAYER);
+    expect(markOccluders(T, root)).toBe(true);
+    expect(chip.layers.test(probe)).toBe(true);
+    expect(copper.layers.test(probe)).toBe(false);
+    expect(pcb.layers.test(probe)).toBe(false);
+    const slab = root.getObjectByName("occluder:board") as InstanceType<typeof T.Mesh>;
+    // Only on the occluder layer: the camera never draws it.
+    expect(slab.layers.mask).toBe(1 << OCCLUDER_LAYER);
+    const box = new T.Box3().setFromObject(slab);
+    expect(box.max.y).toBeCloseTo(0, 2);
+    expect(box.min.y).toBeCloseTo(-1.6, 2);
+    expect(box.getSize(new T.Vector3()).x).toBeCloseTo(60, 5);
+    // A ray from above to a point under the board meets the box.
+    const ray = new T.Raycaster(new T.Vector3(0, 10, 0), new T.Vector3(0, -1, 0));
+    ray.layers.set(OCCLUDER_LAYER);
+    expect(ray.intersectObject(root, true)[0]?.object).toBe(slab);
   });
 });
 

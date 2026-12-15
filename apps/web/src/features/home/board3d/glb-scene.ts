@@ -82,11 +82,20 @@ export function modelAnchors(T: ThreeModule, root: Three.Object3D): Map<string, 
   return out;
 }
 
+/** A mesh this flat (height / its longest side) and this wide (share of the model's plan) is a board layer. */
+const LAYER_FLATNESS = 0.05;
+const LAYER_SPAN = 0.25;
+
 /**
- * On a model with named components (`part:<id>`), only the PCB and those components hide a point:
- * they join the occluder layer; the loose rest (`part:board`) does not. True when it marked any.
+ * What hides a point, on the occluder layer, so that a few rays stay cheap on a big CAD model:
+ * - with named components (`part:<id>`), the PCB and those components; not the loose rest
+ *   (`part:board`);
+ * - without them (a KiCad export: copper, mask and silkscreen as board-wide meshes of tens of
+ *   thousands of triangles each), every component, and one plain box in place of the board's flat
+ *   layers. Testing every ray against those layers took ~110 ms on the IM-V2, every 150 ms of a drag.
+ * True when it marked any.
  */
-export function markOccluders(root: Three.Object3D): boolean {
+export function markOccluders(T: ThreeModule, root: Three.Object3D): boolean {
   let marked = false;
   root.traverse((o) => {
     const name = fileName(o);
@@ -98,7 +107,35 @@ export function markOccluders(root: Three.Object3D): boolean {
       }
     });
   });
-  return marked;
+  if (marked) return true;
+  root.updateWorldMatrix(true, true);
+  const all = new T.Box3().setFromObject(root);
+  const span = all.getSize(new T.Vector3());
+  const plan = span.x * span.z;
+  if (!(plan > 0)) return false;
+  const board = new T.Box3();
+  const meshes: Three.Mesh[] = [];
+  root.traverse((o) => {
+    if ((o as Partial<Three.Mesh>).isMesh) meshes.push(o as Three.Mesh);
+  });
+  for (const mesh of meshes) {
+    const box = new T.Box3().setFromObject(mesh);
+    const s = box.getSize(new T.Vector3());
+    const layer = s.y <= LAYER_FLATNESS * Math.max(s.x, s.z) && s.x * s.z >= LAYER_SPAN * plan;
+    if (layer) board.union(box);
+    else mesh.layers.enable(OCCLUDER_LAYER);
+  }
+  if (!board.isEmpty()) {
+    // The stand-in board: on the occluder layer only, so the camera (layer 0) never draws it.
+    const local = board.clone().applyMatrix4(root.matrixWorld.clone().invert());
+    const size = local.getSize(new T.Vector3());
+    const slab = new T.Mesh(new T.BoxGeometry(size.x, size.y, size.z), new T.MeshBasicMaterial());
+    local.getCenter(slab.position);
+    slab.layers.set(OCCLUDER_LAYER);
+    slab.name = "occluder:board";
+    root.add(slab);
+  }
+  return true;
 }
 
 /** Load a GLB, decoding meshopt compression (the CAD models are packed with gltfpack). */
@@ -178,7 +215,7 @@ export function buildGlbScene(
         // late model never lands on the next board's stage.
         if (S.disposed) return;
         placeModel(T, holder, model, pack);
-        S.occludeWith(holder, markOccluders(model));
+        S.occludeWith(holder, markOccluders(T, model));
         lights = anchorLights(model);
         const anchors = modelAnchors(T, holder);
         if (anchors.size) onAnchors(anchors);
