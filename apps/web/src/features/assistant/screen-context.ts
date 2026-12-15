@@ -11,9 +11,13 @@ export interface PublishedScreen {
   readonly step: string;
   /** The multi-board project being edited (Etapa 13.6): boards, parts, links and warnings. */
   readonly project: string;
+  /** Etapa 18.6: the last I²C transactions of an emulated sensor lab. */
+  readonly i2c: string;
+  /** Etapa 18.6: the sensor times of the run ("real" or "ideal"), for the guided checks. */
+  readonly timing: string;
 }
 
-const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "" };
+const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "", i2c: "", timing: "" };
 let state: PublishedScreen = EMPTY;
 const listeners = new Set<() => void>();
 

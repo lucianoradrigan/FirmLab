@@ -127,8 +127,32 @@
   "terminalWasm": "Console · WebAssembly (the driver in the browser)",
   "wasm": {
     "note": "Runs the driver in the browser (without emulating the ESP32)",
-    "explain": "The block's real C driver and this example, compiled to WebAssembly, talk to sim-core's register models through the same sensor_bus_t. vTaskDelay advances a simulated clock; GPIO, Wi-Fi and the rest of the ESP32 are not there.",
+    "explain": "The block's real C driver and this example, compiled to WebAssembly, talk to sim-core's register models through the same sensor_bus_t. vTaskDelay advances a simulated clock, and so does each I²C transaction with real timing; GPIO, Wi-Fi and the rest of the ESP32 are not there.",
     "lite": "This guide has no compiler (the Lite profile): read the code here; the run uses the reference driver. To compile your changes, start the runner (make web, or the Standard profile).",
     "noJspi": "This browser cannot pause the program (no JSPI, as in Safari): the driver runs its first 30 simulated seconds at once, and the sensor values cannot change mid-run."
+  },
+  "timing": {
+    "title": "Sensor timing",
+    "real": "Real times",
+    "ideal": "Ideal times (no waiting)",
+    "explainReal": "The sensors take the times measured on a real board (InertialMetrics IM-V2): a chip does not answer while it resets (NACK), and a measurement is ready only after its duration. A driver that does not wait fails here as it does on the board.",
+    "explainIdeal": "Everything happens at once: data is always ready and no chip refuses its address. Useful to compare, but a driver that works only like this will fail on the board."
+  },
+  "i2cLog": {
+    "title": "I²C transactions",
+    "count_one": "{{count}} transaction, {{nacks}} NACK",
+    "count_other": "{{count}} transactions, {{nacks}} NACK",
+    "device": "Device",
+    "all": "All",
+    "limit": "Rows",
+    "empty": "No transactions yet.",
+    "dropped_one": "{{count}} older transaction not shown.",
+    "dropped_other": "{{count}} older transactions not shown.",
+    "ms": "{{ms}} ms",
+    "write": "W",
+    "read": "R",
+    "reg": "reg {{reg}}",
+    "ack": "ACK",
+    "nack": "NACK (no answer)"
   }
 }

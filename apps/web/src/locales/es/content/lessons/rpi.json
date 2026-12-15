@@ -463,6 +463,15 @@
         ],
         "why": "El smbus2 del navegador habla con el modelo del sensor con la misma API de bus que usa el smbus2 real en /dev/i2c-1."
       },
+      "wait": {
+        "goal": "Esperar el dato nuevo en Python.",
+        "do": "Con <b>Tiempos reales</b>, corre de nuevo el programa y busca en <code>read()</code> el bucle que sondea el registro 0x1D con <code>time.sleep(0.01)</code>.",
+        "expect": "Las mismas cinco líneas; en <b>Transacciones I²C</b>, unas once lecturas de 0x1D antes de que cada medición esté lista (118,9 ms con el calefactor). En el navegador <code>time.monotonic()</code> cuenta tiempo simulado, así que un bucle con plazo ve la duración real del chip.",
+        "hints": [
+          "La primera medición tras un reinicio no trae gas: el calefactor aún no estaba estable, como en el chip real."
+        ],
+        "why": "smbus2 en la Pi te da el registro en cuanto lo pides: solo el programa sabe si el chip había terminado."
+      },
       "capture": {
         "goal": "Leer datos que midió un chip, no un deslizador.",
         "do": "Bajo el código, los datos del BME688 salen ahora de un modelo: una captura repetida con la calibración de su chip. Ejecuta el programa de nuevo.",

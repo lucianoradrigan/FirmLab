@@ -125,6 +125,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
     screen.drc ? t("context.drc") : null,
     screen.step ? t("context.step") : null,
     screen.project ? t("context.project") : null,
+    screen.i2c ? t("context.i2c") : null,
   ].filter((s): s is string => s !== null);
 
   const ask = (q: string) => {
@@ -145,6 +146,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
         drc: screen.drc,
         step: screen.step,
         project: screen.project,
+        i2c: screen.i2c,
       },
     });
   };

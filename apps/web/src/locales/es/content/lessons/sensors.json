@@ -69,6 +69,16 @@
         ],
         "why": "El escaneo solo prueba que la dirección acusa recibo: el registro de ID del chip es lo que prueba qué chip es."
       },
+      "reset": {
+        "goal": "Ver a un chip rechazar su dirección mientras se reinicia.",
+        "do": "Deja <b>Tiempos reales</b>, corre de nuevo el escaneo y abre <b>Transacciones I²C</b>. Luego lee <code>bmi270_init()</code> en el bloque del BMI270: tras su reinicio por software espera 2 ms antes de volver a escribir.",
+        "expect": "Una escritura por dirección: ACK para los cuatro sensores, NACK para el resto. Un BMI270 recién reiniciado da NACK durante unos 1,8 ms (medido en una IM-V2), así que un driver que escribe enseguida es rechazado.",
+        "hints": [
+          "Cambia a <b>Tiempos ideales</b>: ahí ningún chip rechaza nunca, por eso un driver puede funcionar en un simulador y fallar en la placa.",
+          "<code>OSError 121</code> en una Pi y <code>ESP_ERR_TIMEOUT</code> o un NACK en una ESP32 son lo mismo visto desde dos drivers."
+        ],
+        "why": "Mientras un chip recarga sus registros tras un reinicio, su interfaz I²C no escucha: el noveno bit queda en alto."
+      },
       "unplug": {
         "goal": "Distinguir un dispositivo ausente de un bus muerto.",
         "do": "Desconecta un sensor y escanea de nuevo; después quita los pull-ups y escanea otra vez.",
@@ -149,6 +159,16 @@
         ],
         "why": "El modo forzado mide una vez y duerme, lo que mantiene bajos el autocalentamiento y la corriente entre lecturas."
       },
+      "wait": {
+        "goal": "Esperar el dato en vez de adivinar.",
+        "do": "Con <b>Tiempos reales</b>, corre el ejemplo y abre <b>Transacciones I²C</b>: tras cada medición forzada <code>bme688_read()</code> lee el registro 0x1D cada 10 ms hasta que el bit 7 (<code>new_data_0</code>) se enciende.",
+        "expect": "Unas once lecturas de 0x1D sin el bit 7 y luego una con él: la medición con el calefactor a 300 °C durante 100 ms tarda 118,9 ms. Borra el bucle de espera y corre de nuevo: la primera lectura sale de registros vacíos y cada una de las siguientes llega con una medición de atraso.",
+        "hints": [
+          "Con <b>Tiempos ideales</b> el dato está listo al instante, así que el error se esconde.",
+          "Leer antes de tiempo no da error, solo un número viejo: por eso el driver mira <code>new_data_0</code>."
+        ],
+        "why": "El chip mide lo que piden su sobremuestreo y su calefactor; en la IM-V2 fueron 16,1 ms sin calefactor y 118,9 ms con él."
+      },
       "breathe": {
         "goal": "Ver reaccionar al sensor de gas.",
         "do": "Respira sobre el sensor durante dos segundos y sigue leyendo.",
@@ -227,6 +247,16 @@
           "<code>status 2</code> es init_err: el ahorro de energía estaba activo, o se perdieron bytes."
         ],
         "why": "En el navegador, el modelo de sim-core rechaza igual un archivo incompleto o alterado: ver la prueba de oro."
+      },
+      "ready": {
+        "goal": "Leer solo cuando hay una muestra.",
+        "do": "Con <b>Tiempos reales</b>, corre el ejemplo y busca en <b>Transacciones I²C</b> INTERNAL_STATUS (0x21) y STATUS (0x03). Luego lee <code>bmi270_read()</code>.",
+        "expect": "<code>BMI270 status 1</code> y luego líneas de movimiento. El chip tardó 9,8 ms en aceptar su archivo (el driver espera 20 ms); la primera aceleración llegó 44 ms tras encenderlo y después una cada 10 ms a 100 Hz. Mientras tanto <code>drdy_acc</code> está en 0 y el driver devuelve <code>SENSOR_ERR_NOT_READY</code>.",
+        "hints": [
+          "Leer los registros de datos borra el bit de dato listo: primero STATUS, después los datos.",
+          "Sin los 2 ms tras el reinicio, la escritura siguiente recibe NACK y el arranque falla."
+        ],
+        "why": "Una IMU muestrea a su propio ritmo: preguntar más rápido da dos veces la misma muestra, o ceros antes de la primera."
       },
       "move": {
         "goal": "Relacionar cuentas con g y °/s.",
@@ -307,6 +337,16 @@
         ],
         "why": "La OTP guarda los offsets, sensibilidades y deriva térmica de cada chip, leídos una vez al arrancar."
       },
+      "drdy": {
+        "goal": "Seguir el dato listo del magnetómetro.",
+        "do": "Con <b>Tiempos reales</b>, corre el ejemplo y busca en <b>Transacciones I²C</b> INT_STATUS (0x30) y el estado del OTP (0x55).",
+        "expect": "Cada palabra del OTP está lista 0,27 ms después de su comando; tras el modo normal el primer dato listo llega 18,1 ms después y luego uno cada unos 10 ms a 100 Hz, que se borra al leer los datos.",
+        "hints": [
+          "Un comando enviado mientras el chip sigue ocupado con un reinicio se pierde: el driver espera después de cada uno.",
+          "El NACK justo después del reinicio por software dura unos 2 ms en la IM-V2."
+        ],
+        "why": "El BMM350 mide en segundo plano; INT_STATUS dice cuándo hay una muestra nueva en los registros de datos."
+      },
       "turn": {
         "goal": "Convertir el campo en un rumbo.",
         "do": "Gira la placa lentamente una vuelta completa sobre la mesa.",
@@ -385,6 +425,15 @@
           "¿Nada? El chip arranca con todos los pines como entradas en alta impedancia."
         ],
         "why": "Estado de salida, luego alta impedancia apagada, luego dirección: el pin nunca muestra un nivel equivocado en el camino."
+      },
+      "time": {
+        "goal": "Ver lo que cuesta cada escritura en el bus.",
+        "do": "Con <b>Tiempos reales</b>, corre el ejemplo y compara los ms simulados de escrituras seguidas en <b>Transacciones I²C</b>.",
+        "expect": "Cada escritura de un registro y un valor tarda unos 0,07 ms a 400 kHz y cuatro veces eso a 100 kHz. El expansor no tiene dato listo: sus pines cambian apenas termina la escritura.",
+        "hints": [
+          "Dirección, registro y valor: tres bytes de nueve pulsos cada uno, más el inicio y la parada."
+        ],
+        "why": "Un sensor te hace esperar su medición; un expansor solo el bus."
       },
       "cost": {
         "goal": "Medir el costo.",

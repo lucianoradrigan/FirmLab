@@ -128,8 +128,34 @@
   "terminalWasm": "Consola · WebAssembly (el driver en el navegador)",
   "wasm": {
     "note": "Corre el driver en el navegador (sin emular la ESP32)",
-    "explain": "El driver en C del bloque y este ejemplo, compilados a WebAssembly, hablan con los modelos de registros de sim-core a través del mismo sensor_bus_t. vTaskDelay avanza un reloj simulado; los GPIO, el Wi-Fi y el resto de la ESP32 no están.",
+    "explain": "El driver en C del bloque y este ejemplo, compilados a WebAssembly, hablan con los modelos de registros de sim-core a través del mismo sensor_bus_t. vTaskDelay avanza un reloj simulado, y con tiempos reales también cada transacción I²C; los GPIO, el Wi-Fi y el resto de la ESP32 no están.",
     "lite": "Esta guía no tiene compilador (perfil Lite): aquí puedes leer el código; al correrlo se usa el driver de referencia. Para compilar tus cambios, levanta el runner (make web, o el perfil Standard).",
     "noJspi": "Este navegador no puede pausar el programa (sin JSPI, como Safari): el driver corre de una vez sus primeros 30 segundos simulados, y los valores del sensor no pueden cambiar a mitad de camino."
+  },
+  "timing": {
+    "title": "Tiempos de los sensores",
+    "real": "Tiempos reales",
+    "ideal": "Tiempos ideales (sin esperas)",
+    "explainReal": "Los sensores tardan lo que se midió en una placa real (IM-V2 de InertialMetrics): un chip no responde mientras se reinicia (NACK) y una medición está lista solo después de su duración. Un driver que no espera falla aquí como en la placa.",
+    "explainIdeal": "Todo ocurre al instante: el dato siempre está listo y ningún chip rechaza su dirección. Sirve para comparar, pero un driver que solo funciona así fallará en la placa."
+  },
+  "i2cLog": {
+    "title": "Transacciones I²C",
+    "count_one": "{{count}} transacción, {{nacks}} NACK",
+    "count_other": "{{count}} transacciones, {{nacks}} NACK",
+    "count_many": "{{count}} transacciones, {{nacks}} NACK",
+    "device": "Dispositivo",
+    "all": "Todos",
+    "limit": "Filas",
+    "empty": "Todavía no hay transacciones.",
+    "dropped_one": "{{count}} transacción anterior no se muestra.",
+    "dropped_other": "{{count}} transacciones anteriores no se muestran.",
+    "dropped_many": "{{count}} transacciones anteriores no se muestran.",
+    "ms": "{{ms}} ms",
+    "write": "E",
+    "read": "L",
+    "reg": "reg {{reg}}",
+    "ack": "ACK",
+    "nack": "NACK (sin respuesta)"
   }
 }

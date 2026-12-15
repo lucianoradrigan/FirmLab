@@ -27,6 +27,11 @@ describe("guided steps", () => {
     expect(checkPasses(step.check, { serial: "boot\nLED on\n" })).toBe(true);
     expect(checkPasses(step.check, { serial: "boot\n" })).toBe(false);
     expect(checkPasses({ kind: "serial", pattern: "(" }, { serial: "(" })).toBe(false);
+    // Etapa 18.6: a step about waiting passes only with the real sensor times.
+    const wait = { kind: "serial", pattern: "T=2\\d", timing: "real" } as const;
+    expect(checkPasses(wait, { serial: "T=22", timing: "real" })).toBe(true);
+    expect(checkPasses(wait, { serial: "T=22", timing: "ideal" })).toBe(false);
+    expect(checkPasses(wait, { serial: "T=22" })).toBe(false);
     expect(checkPasses({ kind: "manual" }, { serial: "anything" })).toBe(false);
   });
 

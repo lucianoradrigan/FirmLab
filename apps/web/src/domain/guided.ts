@@ -10,6 +10,11 @@ export type StepCheck =
       readonly kind: "serial";
       /** A regular expression the serial monitor must match (searched, case-sensitive). */
       readonly pattern: string;
+      /**
+       * Etapa 18.6: the run must have used these sensor times (the lab's switch), so a driver
+       * that only works without waits does not pass a step about waiting.
+       */
+      readonly timing?: "real";
     }
   | { readonly kind: "manual" };
 
@@ -60,14 +65,17 @@ export function guidedSteps(lesson: {
 export const isFullyGuided = (lesson: { readonly guided?: readonly GuidedStep[] }): boolean =>
   Boolean(lesson.guided?.length);
 
-/** What the checks can see: the last lines of the emulator's serial monitor. */
+/** What the checks can see: the last lines of the emulator's serial monitor, and its sensor times. */
 export interface Observed {
   readonly serial: string;
+  /** Etapa 18.6: "real" or "ideal" while a sensor lab is on screen; "" otherwise. */
+  readonly timing?: string;
 }
 
 /** Whether an automatic check passes on what is on screen now. Manual checks never pass alone. */
 export function checkPasses(check: StepCheck, seen: Observed): boolean {
   if (check.kind !== "serial") return false;
+  if (check.timing && seen.timing !== check.timing) return false;
   try {
     return new RegExp(check.pattern).test(seen.serial);
   } catch {

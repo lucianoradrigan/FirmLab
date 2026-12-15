@@ -1,8 +1,10 @@
 import { Emitter } from "./emitter.ts";
 import type { I2cModelName } from "./sensors/catalog.ts";
 import type { I2cExtras } from "./sensors/model-binding.ts";
+import type { TimingMode } from "./sensors/timing.ts";
 import {
   type ClientMessage,
+  type I2cLogEntry,
   PROTOCOL_VERSION,
   type ServerMessage,
   ServerMessageSchema,
@@ -38,6 +40,15 @@ export interface EmulatorAdapter extends SimAdapter {
   /** Puts an I²C sensor model on the bus and sets its values (engines in the browser, Etapa 14.6). */
   /** Etapa 17.3: `extras`, a sensor model's calibration and raw registers (sensors/model-binding.ts). */
   setI2c(model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras?: I2cExtras): void;
+  /** Etapa 18.5: the sensors' times, kept and sent again before each load. */
+  setTiming(mode: TimingMode): void;
+  /** Etapa 18.6: each batch of I²C transactions the engine reports (`dropped`: left out of it). */
+  onI2cLog(listener: (batch: I2cLogBatch) => void): Unsubscribe;
+}
+
+export interface I2cLogBatch {
+  readonly entries: readonly I2cLogEntry[];
+  readonly dropped: number;
 }
 
 /**
@@ -51,6 +62,8 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
   const pinMap = new Map<string, PinState>();
   let peripherals: Record<string, "ok" | "partial" | "blocks" | "missing"> = {};
   const speedEvents = new Emitter<number>();
+  const i2cEvents = new Emitter<I2cLogBatch>();
+  let timing: TimingMode | null = null;
   let speed: number | null = null;
   let status: SimStatus = { state: "idle" };
   let socket: SocketLike | null = null;
@@ -88,6 +101,9 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       case "speed":
         speed = message.ratio;
         speedEvents.emit(message.ratio);
+        return;
+      case "i2c-log":
+        i2cEvents.emit({ entries: message.entries, dropped: message.dropped ?? 0 });
         return;
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
@@ -132,6 +148,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
         ready = resolve;
         failed = reject;
       });
+      if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
       send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
       return done;
     },
@@ -165,6 +182,11 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
           : {}),
       });
     },
+    setTiming(mode) {
+      timing = mode;
+      if (socket) send({ v: PROTOCOL_VERSION, type: "timing", mode });
+    },
+    onI2cLog: (listener) => i2cEvents.on(listener),
     pins: () => pinMap,
     status: () => status,
     peripherals: () => peripherals,
@@ -180,6 +202,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       serial.clear();
       pinEvents.clear();
       statusEvents.clear();
+      i2cEvents.clear();
       status = { state: "idle" };
     },
   };

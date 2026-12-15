@@ -151,6 +151,7 @@
     "previous": "Anterior",
     "next": "Siguiente paso",
     "gate": "«Siguiente» se habilita cuando el paso pasa su comprobación o lo marcas como hecho.",
-    "adapted": "Los pasos de este laboratorio son su lista, de a uno: todavía no tiene objetivo, pistas ni explicación para cada paso."
+    "adapted": "Los pasos de este laboratorio son su lista, de a uno: todavía no tiene objetivo, pistas ni explicación para cada paso.",
+    "autoWaitingReal": "Se comprueba solo cuando el emulador imprime la salida esperada con «Tiempos reales» activado (el selector bajo el código)."
   }
 }

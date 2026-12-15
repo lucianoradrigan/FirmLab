@@ -137,7 +137,9 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
                 <Icon name="check" size={16} /> {t("guided.autoPassed")}
               </p>
             ) : (
-              <p data-state="wait">{t("guided.autoWaiting")}</p>
+              <p data-state="wait">
+                {step.check.timing && screen.timing !== step.check.timing ? t("guided.autoWaitingReal") : t("guided.autoWaiting")}
+              </p>
             )
           ) : null}
           <label className={styles.tick}>

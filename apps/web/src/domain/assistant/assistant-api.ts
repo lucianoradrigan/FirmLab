@@ -75,6 +75,8 @@ export interface ScreenContext {
   readonly drc: string;
   readonly step: string;
   readonly project: string;
+  /** Etapa 18.6: the last I²C transactions (simulated ms, ACK/NACK). */
+  readonly i2c: string;
 }
 
 export interface ChatRequest {

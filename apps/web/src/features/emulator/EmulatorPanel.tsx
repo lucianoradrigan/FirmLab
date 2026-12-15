@@ -1,5 +1,5 @@
 import type { EmulatorAdapter, PinState } from "@firmlab/sim-core";
-import { isModelledSensor, readingValues } from "@firmlab/sim-core/sensors";
+import { isModelledSensor, readingValues, type TimingMode } from "@firmlab/sim-core/sensors";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SER
 import { type Diagnostic, firmwareDownloadUrl, labSourceQuery, runnerHealthQuery } from "@/domain/emulator/runner-api";
 import { wasmEnvOf, wasmLabFiles, wasmLabOf } from "@/domain/emulator/wasm-labs";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { appendI2cLog, describeI2cLog, EMPTY_I2C_LOG, type I2cLogState } from "@/domain/emulator/i2c-log";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
 import { firmwareEnvQuery } from "@/features/code/queries";
 import { momentOfBuild } from "@/features/assistant/avatar-state";
@@ -19,7 +20,9 @@ import styles from "./emulator.module.css";
 import { PinReadout } from "./PinReadout";
 import { PhaseLine } from "./PhaseLine";
 import { RunnerGate } from "./RunnerGate";
+import { I2cLog } from "./I2cLog";
 import { hasJspi } from "./pi/jspi";
+import { TimingToggle } from "./TimingToggle";
 import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
 import { SensorSource } from "@/features/sensors/SensorSource";
@@ -90,6 +93,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const [volts, setVolts] = useState<Readonly<Record<string, number>>>(() =>
     Object.fromEntries(analog.map((a) => [a.pin, a.initial])),
   );
+  // Etapa 18.6 (D6): the sensors' times, real by default; and the run's I²C log.
+  const [timing, setTiming] = useState<TimingMode>("real");
+  const timingRef = useRef(timing);
+  const [i2cLog, setI2cLog] = useState<I2cLogState>(EMPTY_I2C_LOG);
+  const logFrame = useRef(0);
   const term = useTerminalLog();
   const area = useRef<HTMLTextAreaElement>(null);
   const frame = useRef(0);
@@ -99,6 +107,20 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     term.clear();
     setPins(new Map());
     setHeld(new Set());
+    if (sensors.length > 0) adapter.setTiming(timingRef.current);
+    // The log fills as fast as the bus runs: batches pile up and the list redraws once per frame.
+    let log = EMPTY_I2C_LOG;
+    setI2cLog(log);
+    screenContext.publish("i2c", "");
+    adapter.onI2cLog(({ entries, dropped }) => {
+      log = appendI2cLog(log, entries, dropped);
+      if (logFrame.current) return;
+      logFrame.current = requestAnimationFrame(() => {
+        logFrame.current = 0;
+        setI2cLog(log);
+        screenContext.publish("i2c", describeI2cLog(log));
+      });
+    });
     // The I²C sensors go on the bus before the program starts, at the sliders' values.
     for (const s of sensors) adapter.setI2c(s.model, s.address, { [s.value]: sensorValues[s.key] ?? s.initial });
     // A Pi's program reads the ADC from its first line: its voltages go in before it starts too.
@@ -143,7 +165,17 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
   const failed = emulator.phase.kind === "build-failed" ? emulator.phase.build : null;
   usePublishScreen("build", failed ? describeBuild(failed.diagnostics, failed.log) : "");
-  useEffect(() => () => screenContext.publish("serial", ""), []);
+  // The guided checks of the sensor labs see which times the run uses (a step about waiting
+  // passes only with the real ones).
+  usePublishScreen("timing", sensors.length > 0 ? timing : "");
+  useEffect(
+    () => () => {
+      screenContext.publish("serial", "");
+      screenContext.publish("i2c", "");
+      cancelAnimationFrame(logFrame.current);
+    },
+    [],
+  );
 
   if (source.isPending) return <p role="status">{t("editor.loading")}</p>;
   if (source.isError) return <p role="alert">{t("editor.loadFailed")}</p>;
@@ -326,6 +358,21 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
           />
         );
       })}
+      {sensors.length > 0 ? (
+        <>
+          <TimingToggle
+            mode={timing}
+            onMode={(mode) => {
+              setTiming(mode);
+              timingRef.current = mode;
+              emulator.setTiming(mode);
+            }}
+          />
+          {phase.kind === "idle" ? null : (
+            <I2cLog log={i2cLog} names={Object.fromEntries(sensors.map((s) => [s.address, s.model.toUpperCase()]))} />
+          )}
+        </>
+      ) : null}
       <PinReadout pins={pins} />
       {phase.kind === "running" && (
         <details className={styles.peripherals}>

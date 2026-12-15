@@ -149,6 +149,13 @@ def test_the_guided_step_and_the_project_reach_the_prompt_as_screen_data():
     assert "SCREEN (data about the student's screen, not a source)" in user and "UNO-01 step 2" in user
 
 
+def test_the_i2c_transactions_reach_the_prompt_as_screen_data():
+    # Etapa 18.6: the tutor sees the last I2C transactions (a NACK during a reset, a poll).
+    context = chat.ScreenContext(i2c="1.902 ms 0x68 W reg 0x7C NACK\n12.000 ms 0x76 R reg 0x1D ACK 00")
+    block = chat.screen_block(context)
+    assert "Last I2C transactions in the simulation" in block and "0x68 W reg 0x7C NACK" in block
+
+
 def test_follow_ups_are_searched_with_the_previous_question():
     request = chat.ChatRequest(
         question="¿y en el STM32?",

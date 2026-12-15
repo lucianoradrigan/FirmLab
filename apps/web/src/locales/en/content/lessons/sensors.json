@@ -44,6 +44,16 @@
         ],
         "why": "The scan only proves the address acknowledges: the chip's ID register is what proves which chip it is."
       },
+      "reset": {
+        "goal": "See a chip refuse its address while it resets.",
+        "do": "Keep <b>Real times</b> on, run the scan again and open <b>I²C transactions</b>. Then read <code>bmi270_init()</code> in the BMI270 block: after its soft reset it waits 2 ms before writing again.",
+        "expect": "One write per address: ACK for the four sensors, NACK for the rest. A BMI270 just reset gives NACK for about 1.8 ms (measured on an IM-V2), so a driver that writes at once is refused.",
+        "hints": [
+          "Switch to <b>Ideal times</b>: no chip ever refuses there, which is why a driver can work in a simulator and fail on the board.",
+          "<code>OSError 121</code> on a Pi and <code>ESP_ERR_TIMEOUT</code> or a NACK on an ESP32 are the same thing seen from two drivers."
+        ],
+        "why": "While a chip reloads its registers after a reset, its I²C interface is not listening: the ninth bit stays high."
+      },
       "unplug": {
         "goal": "Tell a missing device from a dead bus.",
         "do": "Unplug one sensor and scan again; then remove the pull-ups and scan once more.",
@@ -124,6 +134,16 @@
         ],
         "why": "Forced mode measures once and sleeps, which keeps self-heating and current low between readings."
       },
+      "wait": {
+        "goal": "Wait for the data instead of guessing.",
+        "do": "With <b>Real times</b> on, run the example and open <b>I²C transactions</b>: after each forced measurement <code>bme688_read()</code> reads register 0x1D every 10 ms until bit 7 (<code>new_data_0</code>) is set.",
+        "expect": "About eleven reads of 0x1D without bit 7, then one with it: the measurement with the heater at 300 °C for 100 ms takes 118.9 ms. Delete the wait loop and run again: the first reading comes from empty registers, and every one after it is one measurement late.",
+        "hints": [
+          "In <b>Ideal times</b> the data are ready at once, so the bug hides.",
+          "Reading early gives no error, just an old number: that is why the driver checks <code>new_data_0</code>."
+        ],
+        "why": "The chip measures for as long as its oversampling and heater ask; on the IM-V2 that was 16.1 ms without the heater and 118.9 ms with it."
+      },
       "breathe": {
         "goal": "See the gas sensor react.",
         "do": "Breathe on the sensor for two seconds and keep reading.",
@@ -202,6 +222,16 @@
           "<code>status 2</code> is init_err: power save was on, or bytes were lost."
         ],
         "why": "In the browser, the sim-core model refuses an incomplete or altered file the same way: see the gold test."
+      },
+      "ready": {
+        "goal": "Read only when there is a sample.",
+        "do": "With <b>Real times</b> on, run the example and look in <b>I²C transactions</b> for INTERNAL_STATUS (0x21) and STATUS (0x03). Then read <code>bmi270_read()</code>.",
+        "expect": "<code>BMI270 status 1</code>, then motion lines. The chip took 9.8 ms to accept its file (the driver waits 20 ms); the first acceleration came 44 ms after power-on and one every 10 ms at 100 Hz. Until then <code>drdy_acc</code> is clear and the driver returns <code>SENSOR_ERR_NOT_READY</code>.",
+        "hints": [
+          "Reading the data registers clears the data-ready bit: read STATUS first, then the data.",
+          "Without the 2 ms after the reset the next write gets NACK and the start-up fails."
+        ],
+        "why": "An IMU samples at its own rate: asking faster than that gives the same sample twice, or zeros before the first one."
       },
       "move": {
         "goal": "Relate counts to g and °/s.",
@@ -282,6 +312,16 @@
         ],
         "why": "The OTP holds each chip's offsets, sensitivities and temperature drift, read once at start-up."
       },
+      "drdy": {
+        "goal": "Follow the magnetometer's data-ready.",
+        "do": "With <b>Real times</b> on, run the example and look in <b>I²C transactions</b> for INT_STATUS (0x30) and the OTP status (0x55).",
+        "expect": "Each OTP word is ready 0.27 ms after its command; after normal mode the first data-ready comes 18.1 ms later, then one about every 10 ms at 100 Hz, cleared when the data are read.",
+        "hints": [
+          "A command sent while the chip is still busy with a reset is lost: the driver waits after each one.",
+          "The NACK right after the soft reset lasts about 2 ms on the IM-V2."
+        ],
+        "why": "The BMM350 measures in the background; INT_STATUS says when a new sample is in the data registers."
+      },
       "turn": {
         "goal": "Turn the field into a heading.",
         "do": "Turn the board slowly through a full circle on the table.",
@@ -360,6 +400,15 @@
           "Nothing? The chip resets with every pin as a high-impedance input."
         ],
         "why": "Output state, then high-Z off, then direction: the pin never shows a wrong level on the way."
+      },
+      "time": {
+        "goal": "See what each write costs on the bus.",
+        "do": "With <b>Real times</b> on, run the example and compare the simulated ms of consecutive writes in <b>I²C transactions</b>.",
+        "expect": "Each write of a register and a value takes about 0.07 ms at 400 kHz and four times that at 100 kHz. The expander has no data-ready: its pins change as soon as the write ends.",
+        "hints": [
+          "Address, register and value: three bytes of nine clocks each, plus start and stop."
+        ],
+        "why": "A sensor makes you wait for its measurement; an expander only for the bus."
       },
       "cost": {
         "goal": "Measure the cost.",
