@@ -79,6 +79,17 @@ def test_build_command_is_isolated(tmp_path: Path):
     assert "/var/run/docker.sock" not in joined
 
 
+def test_build_command_creates_its_mounted_folders_as_the_runner_user(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # Etapa 18.8: Docker would create a missing bind-mount folder as root.
+    lab = labs.find("esp32-s3-devkitc1", "02-led")
+    monkeypatch.setattr(settings, "REPO", tmp_path)
+    cmd = labs.build_command(lab, tmp_path / "job", tmp_path / "job" / "labs" / "02-led", "eia-build-x")
+    shared = tmp_path / "upstream" / "esp-labs" / ".pio"
+    for folder in (shared / "libdeps", shared / "build-cache", tmp_path / ".cache" / "platformio"):
+        assert folder.is_dir() and folder.stat().st_uid == settings.UID
+    assert cmd[cmd.index("-u") + 1] == f"{settings.UID}:{settings.GID}"
+
+
 def test_diagnostics_map_to_student_files():
     st26 = labs.find("nucleo-g474re", "ST-26")
     log = (

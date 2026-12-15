@@ -293,8 +293,14 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
         "-e", "PLATFORMIO_SETTING_ENABLE_TELEMETRY=no",
         "-v", f"{repo / '.cache' / 'platformio'}:{pio_core}",
     ]
+    # Etapa 18.8: the build runs as the host's user (-u), but a bind mount whose host folder does
+    # not exist is created by the Docker daemon, as root: that is how upstream/esp-labs/.pio/ ended
+    # up root's. Every mounted folder is created here first, by the runner's user.
+    (repo / ".cache" / "platformio").mkdir(parents=True, exist_ok=True)
     if lab.family == "esp-labs":
         shared = settings.REPO / "upstream" / "esp-labs" / ".pio"
+        for sub in ("libdeps", "build-cache"):
+            (shared / sub).mkdir(parents=True, exist_ok=True)
         cmd += [
             "-v", f"{job}:/job",
             "-v", f"{shared / 'libdeps'}:/job/.pio/libdeps:ro",

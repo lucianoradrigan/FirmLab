@@ -6970,6 +6970,21 @@
    ]
   },
   {
+   "route": "/boards/im-v2",
+   "kind": "board",
+   "title": {
+    "en": "IM-V2",
+    "es": "IM-V2"
+   },
+   "text": {
+    "en": "Board page: pinout, 3D model, documents and labs (InertialMetrics, ESP32-S3-WROOM-2 · I²C · SPI · LoRa · RS-485).",
+    "es": "Página de la placa: pinout, modelo 3D, documentos y labs (InertialMetrics, ESP32-S3-WROOM-2 · I²C · SPI · LoRa · RS-485)."
+   },
+   "boards": [
+    "im-v2"
+   ]
+  },
+  {
    "route": "/boards/nucleo-g474re",
    "kind": "board",
    "title": {
