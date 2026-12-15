@@ -9,6 +9,7 @@
 #include <string.h>
 #include "esp_err.h"
 #include "esp_log.h"
+#include "esp_rom_sys.h"
 #include "esp_timer.h"
 #include "firmlab_i2c.h"
 #include "freertos/FreeRTOS.h"
@@ -21,8 +22,12 @@
 FIRMLAB_IMPORT("i2c") int32_t firmlab_host_i2c(uint32_t addr, const uint8_t *w, uint32_t wlen, uint8_t *r, uint32_t rlen);
 /* Espera `ms` del reloj simulado (la página suspende el programa y atiende sus mensajes). */
 FIRMLAB_IMPORT("delay") void firmlab_host_delay(uint32_t ms);
-/* Milisegundos del reloj simulado desde el arranque. */
+/* Milisegundos del reloj simulado desde el arranque (con fracción: el reloj cuenta µs). */
 FIRMLAB_IMPORT("now_ms") double firmlab_host_now_ms(void);
+/* Etapa 18.5: una espera activa de `us` µs del reloj simulado, sin suspender el programa. */
+FIRMLAB_IMPORT("delay_us") void firmlab_host_delay_us(uint32_t us);
+/* Etapa 18.5: la velocidad del bus I²C que configuró el programa (cada transacción cuesta su tiempo). */
+FIRMLAB_IMPORT("i2c_speed") void firmlab_host_i2c_speed(uint32_t hz);
 
 void app_main(void);
 
@@ -45,6 +50,10 @@ uint32_t esp_log_timestamp(void) {
 
 int64_t esp_timer_get_time(void) {
     return (int64_t)(firmlab_host_now_ms() * 1000.0);
+}
+
+void esp_rom_delay_us(uint32_t us) {
+    firmlab_host_delay_us(us);
 }
 
 const char *esp_err_to_name(esp_err_t code) {
@@ -77,6 +86,7 @@ esp_err_t firmlab_i2c_init(firmlab_i2c_t *i2c, const firmlab_i2c_config_t *confi
     }
     memset(i2c, 0, sizeof(*i2c));
     i2c->freq_hz = config->freq_hz ? config->freq_hz : 100000;
+    firmlab_host_i2c_speed(i2c->freq_hz);
     return ESP_OK;
 }
 

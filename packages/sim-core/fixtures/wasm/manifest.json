@@ -2,16 +2,17 @@
   "wasiSdk": "34.0",
   "drivers": {
     "firmlab-i2c": {
-      "wasm": "8740926579c9137a03c9caa246968fe1f1ad2f7a7040ec8a2af059ffd07eb863",
+      "wasm": "9a47b94fb130c4f3efeb37b037707b74bd4f10fa634419dd44ab36a1717cf332",
       "sources": {
         "packs/blocks/firmlab-i2c/example/board_pins.h": "2175ec46dddce3ca30d42e6fc61623bbd16bfdca5566ea6890ea2cdffa4b2f9a",
         "packs/blocks/firmlab-i2c/example/main.c": "8f2c3c560b534132d9178961e3526477ae1a5b465125cf45387b187c6955dd59",
         "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "390e126e12c52c68fc6c94f64fa35f1e5a7648b61b09f783b548d40b6fbdab2e",
         "packs/blocks/firmlab-i2c/include/sensor_bus.h": "444a7a18d26abd6efe9a1ab2ea0674ee4d43bb9de0cc5962e40b20ef6cf1ae36",
-        "tools/wasm/compat/firmlab_wasm.c": "13f4e700918010a692764055bb5b16f380eaa505f03dba5f71daf019d68fc760",
+        "tools/wasm/compat/firmlab_wasm.c": "fa01a1729fa655a8217a3626d1e66ad9b5a188ff8edd01a4584eb50557819228",
         "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
         "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
@@ -19,7 +20,7 @@
       }
     },
     "bme688": {
-      "wasm": "bf4e1d0bf73065b9c02f195156296a665695b43e8606d71f27bee6bfb441cb2c",
+      "wasm": "d5653b721fca3638d72451a20953384db07ed8b68adcc9b64457e578b2c06df3",
       "sources": {
         "packs/blocks/bme688/bme688.c": "95fc3ac9e0d2e70b002ada180742c6085ee83916714bb981056985feea8dc881",
         "packs/blocks/bme688/example/board_pins.h": "2175ec46dddce3ca30d42e6fc61623bbd16bfdca5566ea6890ea2cdffa4b2f9a",
@@ -27,10 +28,11 @@
         "packs/blocks/bme688/include/bme688.h": "b139d127a6aeb5cf5c5cf228821d7f97b94f01c2891e2dafb4b1006072a4b1b0",
         "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "390e126e12c52c68fc6c94f64fa35f1e5a7648b61b09f783b548d40b6fbdab2e",
         "packs/blocks/firmlab-i2c/include/sensor_bus.h": "444a7a18d26abd6efe9a1ab2ea0674ee4d43bb9de0cc5962e40b20ef6cf1ae36",
-        "tools/wasm/compat/firmlab_wasm.c": "13f4e700918010a692764055bb5b16f380eaa505f03dba5f71daf019d68fc760",
+        "tools/wasm/compat/firmlab_wasm.c": "fa01a1729fa655a8217a3626d1e66ad9b5a188ff8edd01a4584eb50557819228",
         "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
         "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
@@ -38,7 +40,7 @@
       }
     },
     "bmi270": {
-      "wasm": "c388bd39dc6414668477067494ba06cf4eaa16af11e8085a493ff79e08d659c4",
+      "wasm": "5fba8086a1a46d1bdf88654947d74d0a34dc78be55cee52a3bebe7f00c59b169",
       "sources": {
         "packs/blocks/bmi270/bmi270.c": "3dbf13cba52d661678291eebdee6bc5509a3ba6e87d36e98f406039110325896",
         "packs/blocks/bmi270/example/board_pins.h": "2175ec46dddce3ca30d42e6fc61623bbd16bfdca5566ea6890ea2cdffa4b2f9a",
@@ -47,10 +49,11 @@
         "packs/blocks/bmi270/include/bmi270_config_file.h": "40cc07fd259beba36ee24b078094bc3b6bb76a2865327a53eed6c070acfa6d8a",
         "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "390e126e12c52c68fc6c94f64fa35f1e5a7648b61b09f783b548d40b6fbdab2e",
         "packs/blocks/firmlab-i2c/include/sensor_bus.h": "444a7a18d26abd6efe9a1ab2ea0674ee4d43bb9de0cc5962e40b20ef6cf1ae36",
-        "tools/wasm/compat/firmlab_wasm.c": "13f4e700918010a692764055bb5b16f380eaa505f03dba5f71daf019d68fc760",
+        "tools/wasm/compat/firmlab_wasm.c": "fa01a1729fa655a8217a3626d1e66ad9b5a188ff8edd01a4584eb50557819228",
         "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
         "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
@@ -58,7 +61,7 @@
       }
     },
     "bmm350": {
-      "wasm": "781c57f9e2c205f93f4641a2b79ca26312457a2fd87817eb0ce12ccbff67c928",
+      "wasm": "8f46935f0efe93adeda8d7da747ebff8806a492eb8cb563cd8fd45d5b840dd9e",
       "sources": {
         "packs/blocks/bmm350/bmm350.c": "d942046cb8c70d9e04e48325cfd842aabfd3ac0f33fc90d8fbd25366204b5638",
         "packs/blocks/bmm350/example/board_pins.h": "2175ec46dddce3ca30d42e6fc61623bbd16bfdca5566ea6890ea2cdffa4b2f9a",
@@ -66,10 +69,11 @@
         "packs/blocks/bmm350/include/bmm350.h": "be1c58479c49ea2df621ca7b32d8fff5a9ee4b2fe416639ae6ecc9c06512f44f",
         "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "390e126e12c52c68fc6c94f64fa35f1e5a7648b61b09f783b548d40b6fbdab2e",
         "packs/blocks/firmlab-i2c/include/sensor_bus.h": "444a7a18d26abd6efe9a1ab2ea0674ee4d43bb9de0cc5962e40b20ef6cf1ae36",
-        "tools/wasm/compat/firmlab_wasm.c": "13f4e700918010a692764055bb5b16f380eaa505f03dba5f71daf019d68fc760",
+        "tools/wasm/compat/firmlab_wasm.c": "fa01a1729fa655a8217a3626d1e66ad9b5a188ff8edd01a4584eb50557819228",
         "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
         "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
@@ -77,7 +81,7 @@
       }
     },
     "fxl6408": {
-      "wasm": "e080fef1bf5e8cae57369c5934cd77b384f0e47279db6cf6be422a01e609d921",
+      "wasm": "9e3cff8b72a4939e28a4810c1b77269bd4f6c7d2bbe16017d7e5a336707b9c95",
       "sources": {
         "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "390e126e12c52c68fc6c94f64fa35f1e5a7648b61b09f783b548d40b6fbdab2e",
         "packs/blocks/firmlab-i2c/include/sensor_bus.h": "444a7a18d26abd6efe9a1ab2ea0674ee4d43bb9de0cc5962e40b20ef6cf1ae36",
@@ -85,10 +89,11 @@
         "packs/blocks/fxl6408/example/main.c": "f2a6af89069a28901fafb9a65679009bbf1efbc501f191f797e09cf8b74ed5c7",
         "packs/blocks/fxl6408/fxl6408.c": "8f71ee0db9309327d5e3ff64c183218b53cea42b4b6d30a348fe04df797464ed",
         "packs/blocks/fxl6408/include/fxl6408.h": "06b30fce476a87e6ea73d98060fec2beba371fd6968357c68870d825c418e53f",
-        "tools/wasm/compat/firmlab_wasm.c": "13f4e700918010a692764055bb5b16f380eaa505f03dba5f71daf019d68fc760",
+        "tools/wasm/compat/firmlab_wasm.c": "fa01a1729fa655a8217a3626d1e66ad9b5a188ff8edd01a4584eb50557819228",
         "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
         "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
@@ -96,5 +101,9 @@
       }
     }
   },
-  "wrongRegister": "73992dfa67e4161999ddc3304f5ef34ce761fc41c1889809618a2a1b0cfe9e95"
+  "wrongRegister": "18bc8c5a068ca0f8f1c2f5851f91d3ffcd64d7f920a045ebed5a04c7e31f9343",
+  "noWait": {
+    "bme688": "cd0f9ed2a90583a53ee522aed507319da3bd2a2b3c27d423248321dd373e641c",
+    "bmi270": "2c8680366d2c7d5922b84168b910bb2cc6ec24d22809184eb18adaf07da57210"
+  }
 }

@@ -2,10 +2,11 @@
 // Web Worker (apps/web: wasm.worker.ts). The page talks to it as to avr8js or Pyodide: `load`
 // with the .wasm's URL, `i2c` with the sensor values (the data source of Etapa 17.4), `stop`.
 
-import { ClientMessageSchema, PROTOCOL_VERSION, type ServerMessage } from "../protocol.ts";
+import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "../protocol.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type RegisterDevice } from "../sensors/i2c.ts";
 import { applyI2cExtras } from "../sensors/model-binding.ts";
+import { SimClock, timingContext } from "../sensors/timing.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
 
 /**
@@ -70,7 +71,25 @@ function endStatus(end: WasmEnd): { state: "halted" | "error"; reason: string } 
 
 export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void {
   const post = (message: ServerMessage) => scope.postMessage(JSON.stringify(message));
-  const bus = new I2cBus();
+  // Etapa 18.5: the bus owns the simulated clock (µs); "real" timing by default (decision D6), the
+  // page says which before loading.
+  const clock = new SimClock();
+  const bus = new I2cBus({ timing: timingContext({ mode: "real", clock }) });
+  let log: I2cLogEntry[] = [];
+  let dropped = 0;
+  bus.onTransaction((t) => {
+    if (log.length >= I2C_LOG_BATCH) {
+      dropped++;
+      return;
+    }
+    log.push({ at: t.atUs / 1000, address: t.address, op: t.op, reg: t.reg, ack: t.ack, bytes: [...t.bytes] });
+  });
+  const flushLog = () => {
+    if (log.length === 0 && dropped === 0) return;
+    post({ v: PROTOCOL_VERSION, type: "i2c-log", entries: log, ...(dropped ? { dropped } : {}) });
+    log = [];
+    dropped = 0;
+  };
   const sensors = new Map<number, RegisterDevice>();
   const attach = (model: I2cModelName, address: number): RegisterDevice | null => {
     const known = sensors.get(address);
@@ -85,7 +104,7 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
 
   let started = false;
   let stopping = false;
-  let simulated = 0;
+  const simulatedMs = () => clock.now() / 1000;
   const t0 = deps.now();
   let measuredFrom = t0;
   let simulatedFrom = 0;
@@ -94,9 +113,13 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
     const bytes = await deps.fetchBytes(url);
     post({ v: PROTOCOL_VERSION, type: "ready", engine: "WebAssembly", peripherals: { ...WASM_PERIPHERALS } });
     const end = await runWasm(bytes, bus, {
-      output: (data) => post({ v: PROTOCOL_VERSION, type: "serial", data, at: simulated }),
+      output: (data) => {
+        flushLog();
+        post({ v: PROTOCOL_VERSION, type: "serial", data, at: simulatedMs() });
+      },
       wait: async (ms) => {
-        simulated += ms;
+        flushLog();
+        const simulated = simulatedMs();
         await deps.sleep(ms);
         const now = deps.now();
         if (now - measuredFrom >= 1000) {
@@ -108,6 +131,7 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
       },
       stopping: () => stopping,
     }, { limitMs: canSuspend() ? WASM_LIMIT_MS.paced : WASM_LIMIT_MS.flat });
+    flushLog();
     post({ v: PROTOCOL_VERSION, type: "status", ...endStatus(end) });
   }
 
@@ -140,6 +164,9 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
       case "reset":
       case "serial":
       case "input":
+        return;
+      case "timing":
+        bus.setMode(m.mode);
         return;
       case "i2c": {
         const device = attach(m.model, m.address);

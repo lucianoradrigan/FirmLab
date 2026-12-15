@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { Bmi270 } from "../sensors/bmi270.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
-import { I2cBus, type RegisterDevice } from "../sensors/i2c.ts";
+import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
+import { SimClock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
 import { WASM_SENSOR_BOARD } from "./worker.ts";
 
@@ -22,11 +23,12 @@ interface Manifest {
   wasiSdk: string;
   drivers: Record<string, { wasm: string; sources: Record<string, string> }>;
   wrongRegister: string;
+  noWait: Record<"bme688" | "bmi270", string>;
 }
 const manifest = JSON.parse(readFileSync(join(fixtures, "manifest.json"), "utf8")) as Manifest;
 
-function board(values: Partial<Record<I2cModelName, Record<string, number>>> = {}) {
-  const bus = new I2cBus();
+function board(values: Partial<Record<I2cModelName, Record<string, number>>> = {}, mode: TimingMode = "ideal") {
+  const bus = new I2cBus({ timing: timingContext({ mode, clock: new SimClock() }) });
   const devices = new Map<I2cModelName, RegisterDevice>();
   for (const s of WASM_SENSOR_BOARD) {
     const device = i2cModel(s.model, s.address);
@@ -54,6 +56,8 @@ describe("the prebuilt drivers (tools/wasm/build-drivers.sh)", () => {
       for (const [file, sum] of Object.entries(entry.sources)) expect(sha(readFileSync(join(root, file))), file).toBe(sum);
     }
     expect(sha(wasm("bme688-wrong-register"))).toBe(manifest.wrongRegister);
+    expect(sha(wasm("bme688-no-wait"))).toBe(manifest.noWait.bme688);
+    expect(sha(wasm("bmi270-no-wait"))).toBe(manifest.noWait.bmi270);
   });
 });
 
@@ -136,5 +140,111 @@ describe("ESP32 drivers in WebAssembly against the register models (Etapa 17.5)"
     expect(end).toEqual({ kind: "stopped" });
     expect(delays).toBeGreaterThan(1);
     expect(out).toMatch(/T=20\.\d\d C[\s\S]*T=30\.\d\d C/);
+  });
+});
+
+// Etapa 18.4–18.5: the golden tests of time. The drivers as they are wait (for new_data, for the
+// reset, for init_ok) and work in "real" mode, with the times measured on the IM-V2; the same
+// drivers without their waits (build-drivers.sh) fail as they did on the board; in "ideal" mode,
+// where everything happens at once, both work: the difference the timing switch shows a student.
+const T_LINE = /^T=(-?\d+)\.(\d\d) C {2}P=(\d+) Pa {2}H=(\d+)\.(\d{3}) % {2}gas=(\d+) ohm$/;
+const temps = (out: string) =>
+  out
+    .split("\n")
+    .map((l) => T_LINE.exec(l))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => Number(`${m[1]}.${m[2]}`));
+
+describe("the golden tests of time (Etapa 18.4, WebAssembly engine)", () => {
+  const air = { celsius: 31.5, hpa: 987.6, rh: 62, gas_ohm: 80000 };
+
+  it("BME688 with its wait, real mode: each reading right, the polls of new_data in the log", async () => {
+    const { bus } = board({ bme688: air }, "real");
+    const log: I2cTransaction[] = [];
+    bus.onTransaction((t) => log.push(t));
+    const { out } = await run("bme688", bus, 3500);
+    const t = temps(out);
+    expect(t.length, out).toBeGreaterThanOrEqual(3);
+    for (const c of t) expect(c).toBeCloseTo(31.5, 1);
+    // Polled every 10 ms, the 118.9 ms measurement shows 0x1D read as not ready (bit 7 clear)
+    // eleven times, then ready.
+    const status = log.filter((x) => x.op === "read" && x.reg === 0x1d).map((x) => x.bytes[0] ?? 0);
+    const firstReady = status.findIndex((b) => (b & 0x80) !== 0);
+    expect(firstReady).toBeGreaterThanOrEqual(11);
+    expect(firstReady).toBeLessThanOrEqual(12);
+  });
+
+  it("BME688 without its wait, real mode: the first reading comes from empty registers, as on the board", async () => {
+    const { out } = await run("bme688-no-wait", board({ bme688: air }, "real").bus, 3500);
+    const t = temps(out);
+    expect(t.length, out).toBeGreaterThanOrEqual(2);
+    expect(Math.abs((t[0] ?? 31.5) - 31.5)).toBeGreaterThan(5);
+  });
+
+  it("BME688 without its wait reads the previous measurement: a change shows one reading late", async () => {
+    const { bus, devices } = board({ bme688: { celsius: 20 } }, "real");
+    const bme = devices.get("bme688");
+    let out = "";
+    let lines = 0;
+    await runWasm(wasm("bme688-no-wait"), bus, {
+      output: (text) => {
+        out += text;
+        const n = temps(out).length;
+        if (n !== lines && n === 2 && bme) setI2cValues(bme, { celsius: 30 });
+        lines = n;
+      },
+    }, { limitMs: 5500, suspend: false });
+    const t = temps(out);
+    // Reading 3 was measured before the change took (it was asked for after reading 2, but the
+    // values the driver gets are those of the measurement started one second earlier).
+    expect(t[1]).toBeCloseTo(20, 0);
+    expect(t[2]).toBeCloseTo(20, 0);
+    expect(t[3]).toBeCloseTo(30, 0);
+  });
+
+  it("BMI270 with its waits, real mode: init_ok and the motion", async () => {
+    const { bus } = board({ bmi270: { ax: 0, ay: 0.5, az: -1, gx: 0, gy: 0, gz: 90 } }, "real");
+    const { out } = await run("bmi270", bus, 1000);
+    expect(out.split("\n")[0]).toBe("BMI270 status 1");
+    const m = /^acc (-?\d+) (-?\d+) (-?\d+) mg {2}gyr (-?\d+) (-?\d+) (-?\d+) mdps$/m.exec(out);
+    expect(m, out).not.toBeNull();
+    expect(Math.abs(Number(m?.[2] ?? 0) - 500)).toBeLessThanOrEqual(2);
+  });
+
+  it("BMI270 without its waits, real mode: the write during the reset gets no ACK and init fails, as on the board", async () => {
+    const { bus } = board({ bmi270: { az: -1 } }, "real");
+    const log: I2cTransaction[] = [];
+    bus.onTransaction((t) => log.push(t));
+    const { out } = await run("bmi270-no-wait", bus, 1000);
+    expect(out).toMatch(/^BMI270: error -?\d+$/m);
+    expect(out).not.toMatch(/^acc /m);
+    expect(log.some((t) => t.address === 0x68 && !t.ack)).toBe(true);
+  });
+
+  it("in ideal mode both versions of both drivers work", async () => {
+    for (const name of ["bme688", "bme688-no-wait"]) {
+      const t = temps((await run(name, board({ bme688: air }).bus, 2500)).out);
+      expect(t[0], name).toBeCloseTo(31.5, 1);
+    }
+    for (const name of ["bmi270", "bmi270-no-wait"]) {
+      const { out } = await run(name, board({ bmi270: { az: -1 } }).bus, 500);
+      expect(out.split("\n")[0], name).toBe("BMI270 status 1");
+    }
+  });
+
+  it("BMM350 with its waits, real mode: OTP, field and heading as in ideal mode", async () => {
+    const { out } = await run("bmm350", board({ bmm350: { mx: 20, my: 20, mz: -40 } }, "real").bus, 1500);
+    const m = /^B = (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) uT {2}rumbo (-?\d+) grados$/m.exec(out);
+    expect(m, out).not.toBeNull();
+    expect(Number(m?.[4])).toBe(45);
+  });
+
+  it("the simulated clock moves with each transaction in real mode: esp_timer_get_time sees it", async () => {
+    const real = board({}, "real").bus;
+    const ideal = board({}).bus;
+    await run("firmlab-i2c", real, 1000);
+    await run("firmlab-i2c", ideal, 1000);
+    // The scan addresses 112 devices: in real mode each costs bus time.
+    expect(real.timing.clock.now()).toBeGreaterThan(ideal.timing.clock.now());
   });
 });

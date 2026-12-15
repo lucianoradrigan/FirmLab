@@ -26,6 +26,28 @@ chmod 755 "$bug"; chmod 644 "$bug/bme688.c"
 docker run --rm --network none -u "$(id -u):$(id -g)" -v "$root:/repo:ro" -v "$out:/out" -v "$bug:/student:ro" "$image" \
   sh /repo/tools/wasm/compile.sh /repo /out/bme688-wrong-register.wasm bme688 /student
 chmod 644 "$out/bme688-wrong-register.wasm"
+# Etapa 18.4: los mismos drivers sin sus esperas, para las pruebas doradas de tiempos. En modo real
+# fallan como en la placa (IM-V2): el BME688 lee antes de new_data (la primera lectura sale de los
+# registros vacíos, después cada una es la medición anterior) y el BMI270 escribe durante su
+# reinicio y no recibe ACK. En modo ideal los dos funcionan.
+nowait=$(mktemp -d)
+trap 'rm -rf "$bug" "$nowait"' EXIT
+mkdir "$nowait/bme688" "$nowait/bmi270"
+sed -e '/^        bus->delay_ms(bus->ctx, 10);$/d' \
+    -e 's/^    } while (!(status \& NEW_DATA) \&\& waited < 500);$/    } while (0);/' \
+    -e '/^    if (!(status \& NEW_DATA)) return SENSOR_ERR_TIMEOUT;$/d' \
+    "$root/packs/blocks/bme688/bme688.c" > "$nowait/bme688/bme688.c"
+grep -q '    } while (0);' "$nowait/bme688/bme688.c"
+! grep -q 'SENSOR_ERR_TIMEOUT;' "$nowait/bme688/bme688.c"
+sed -e '/^    bus->delay_ms(bus->ctx, 2);$/d' -e '/^    bus->delay_ms(bus->ctx, 1);/d' -e '/^    bus->delay_ms(bus->ctx, 20);$/d' \
+    "$root/packs/blocks/bmi270/bmi270.c" > "$nowait/bmi270/bmi270.c"
+! grep -q 'delay_ms' "$nowait/bmi270/bmi270.c"
+chmod -R a+rX "$nowait"
+for b in bme688 bmi270; do
+  docker run --rm --network none -u "$(id -u):$(id -g)" -v "$root:/repo:ro" -v "$out:/out" -v "$nowait/$b:/student:ro" "$image" \
+    sh /repo/tools/wasm/compile.sh /repo "/out/$b-no-wait.wasm" "$b" /student
+  chmod 644 "$out/$b-no-wait.wasm"
+done
 version=$(docker run --rm "$image" sh -c 'cat /opt/wasi-sdk/VERSION 2>/dev/null | head -1 || true')
 python3 -I - "$root" "$out" "$version" $blocks <<'PY'
 import hashlib, json, pathlib, sys
@@ -44,6 +66,7 @@ for b in blocks:
         "sources": {str(f.relative_to(root)): sha(f) for f in files},
     }
 manifest["wrongRegister"] = sha(pathlib.Path(out) / "bme688-wrong-register.wasm")
+manifest["noWait"] = {b: sha(pathlib.Path(out) / f"{b}-no-wait.wasm") for b in ("bme688", "bmi270")}
 (pathlib.Path(out) / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 PY
 echo "wasm drivers: $out"

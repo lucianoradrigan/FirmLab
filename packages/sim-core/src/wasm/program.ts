@@ -1,7 +1,10 @@
 // Etapa 17.5: a sensor lab of the ESP32 compiled to WebAssembly (tools/wasm/compile.sh): the real
 // driver and the student's code, with firmlab-i2c's sensor_bus_t calling the page. The ESP32 is
 // not emulated: vTaskDelay advances a simulated clock, and each I²C transaction goes to sim-core's
-// register models. With JavaScript Promise Integration (Chromium, Firefox, Node 24) a delay
+// register models. Etapa 18.5: the clock is the bus's (µs, sensors/timing.ts): vTaskDelay,
+// esp_rom_delay_us and esp_timer_get_time use it, and in "real" mode each transaction moves it on
+// by its bus time, so a loop that polls a data-ready flag ends when the simulated time reaches the
+// chip's step, without waiting that long in real time. With JavaScript Promise Integration (Chromium, Firefox, Node 24) a delay
 // suspends the program, so the page keeps running (the sensor data source, Stop); without it the
 // program runs flat out until its simulated time limit.
 
@@ -78,7 +81,9 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
   const module = await WebAssembly.compile(bytes);
   const limit = options.limitMs ?? 600_000;
   const suspending = options.suspend === false ? null : jspi();
-  let clock = 0;
+  const clock = bus.timing.clock;
+  const start0 = clock.now();
+  const elapsedMs = () => (clock.now() - start0) / 1000;
   let memory: WebAssembly.Memory | null = null;
   const decoder = new TextDecoder("utf-8");
   const mem = () => {
@@ -88,8 +93,8 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
 
   const advance = (ms: number) => {
     if (host.stopping?.()) throw new Stop();
-    clock += Math.max(0, ms);
-    if (clock > limit) throw new TimeLimit();
+    clock.advance(Math.max(0, ms) * 1000);
+    if (elapsedMs() > limit) throw new TimeLimit();
   };
   const imports = WebAssembly.Module.imports(module);
   const firmlab: Record<string, unknown> = {
@@ -100,7 +105,10 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
       new Uint8Array(mem().buffer, r, rlen).set(reply);
       return 0;
     },
-    now_ms: () => clock,
+    now_ms: () => elapsedMs(),
+    // Etapa 18.5: a busy wait in µs (esp_rom_delay_us): the clock moves, the program is not suspended.
+    delay_us: (us: number) => advance(us / 1000),
+    i2c_speed: (hz: number) => bus.setSpeed(hz),
     delay: suspending
       ? new suspending.Suspending(async (ms: number) => {
           advance(ms);
@@ -113,7 +121,7 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
     {
       memory: mem,
       write: (_fd, data) => host.output(decoder.decode(data, { stream: true })),
-      nowMs: () => clock,
+      nowMs: () => elapsedMs(),
     },
     imports.filter((i) => i.module === "wasi_snapshot_preview1").map((i) => i.name),
   );

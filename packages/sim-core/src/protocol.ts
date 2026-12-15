@@ -3,6 +3,7 @@
 // Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa.
 import * as z from "zod/mini";
 import { I2C_MODELS } from "./sensors/catalog.ts";
+import { TIMING_MODES } from "./sensors/timing.ts";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -62,7 +63,21 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
       }),
     ),
   }),
+  // Etapa 18.5: the sensors' times, "real" (the bench's measurements, the default in the labs) or
+  // "ideal" (everything at once). Sent before "load" and whenever the student switches; the
+  // engines in the browser take it, a server emulator ignores it.
+  z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("timing"), mode: z.enum(TIMING_MODES) }),
 ]);
+
+/** Etapa 18.6: one I²C message as the engine's bus saw it. `at` in simulated ms. */
+export const I2cLogEntrySchema = z.strictObject({
+  at: z.number(),
+  address: z.int().check(z.gte(0), z.lte(0x7f)),
+  op: z.enum(["write", "read"]),
+  reg: z.nullable(Byte),
+  ack: z.boolean(),
+  bytes: z.array(Byte),
+});
 
 /** Servidor → web. `at`: ms de simulación desde el reset. */
 export const ServerMessageSchema = z.discriminatedUnion("type", [
@@ -98,7 +113,18 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     state: z.enum(["running", "halted", "error"]),
     reason: z.optional(z.string()),
   }),
+  // Etapa 18.6: the I²C transactions since the last batch (at most I2C_LOG_BATCH; `dropped` counts
+  // the ones left out), for the interface's log.
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("i2c-log"),
+    entries: z.array(I2cLogEntrySchema),
+    dropped: z.optional(z.int().check(z.nonnegative())),
+  }),
 ]);
+
+export const I2C_LOG_BATCH = 200;
+export type I2cLogEntry = z.infer<typeof I2cLogEntrySchema>;
 
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 export type ServerMessage = z.infer<typeof ServerMessageSchema>;
