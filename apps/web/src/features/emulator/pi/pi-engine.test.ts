@@ -228,8 +228,10 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
       expect(out, out).toContain("id 0x24");
       const waited = Number(/waited (\d+) ms/.exec(out)?.[1]);
       if (mode === "real") {
+        // 118.9 ms of measurement, plus the loop's own computing time on the wall clock (PiClock
+        // counts it, as a CPU would): a few ms alone, more on a loaded machine.
         expect(waited).toBeGreaterThanOrEqual(118);
-        expect(waited).toBeLessThanOrEqual(121);
+        expect(waited).toBeLessThanOrEqual(250);
         expect(out).toContain("early [0, 0, 0]");
         expect(out).not.toMatch(/late \[0, 0, 0\]/);
         expect(out).toContain("nack 121");

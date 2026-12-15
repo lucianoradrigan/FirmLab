@@ -138,10 +138,11 @@ describe("App", () => {
 
   it("says why a Raspberry Pi lab cannot run in the browser (Etapa 15.3)", async () => {
     localStorage.setItem("firmlab-board", '"raspberry-pi-5"');
-    window.location.hash = "#/lessons/RPI-26";
+    // RPI-26 runs since Etapa 18.7 (NumPy loaded on demand): RPI-27 and RPI-24 still cannot.
+    window.location.hash = "#/lessons/RPI-27";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByText(/it needs NumPy/, undefined, LOAD)).toBeTruthy();
+    expect(await screen.findByText(/cannot listen on a port/, undefined, LOAD)).toBeTruthy();
     window.location.hash = "#/lessons/RPI-24";
     expect(await screen.findByText(/cannot listen on a port/, undefined, LOAD)).toBeTruthy();
   });
