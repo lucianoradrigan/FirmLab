@@ -2,6 +2,7 @@
 // dead), labels and leader lines that follow 3D points, and an illustrated finish (ink outlines
 // and a soft contact shadow). No React: a component creates it once three.js has loaded and
 // calls tick() per frame. Every DOM node it writes per frame is one it created itself.
+import type { FpsWatch } from "./fps-watch";
 import type * as Three from "three";
 import { definePalette } from "@/lib/palette";
 
@@ -101,6 +102,9 @@ export class Stage3d {
   #retest = true;
   #layered = false;
   #testedAt = 0;
+  #hemi: Three.HemisphereLight;
+  #studio = false;
+  #watch: { fps: FpsWatch; onLow: () => void } | null = null;
 
   constructor(
     T: ThreeModule,
@@ -126,7 +130,8 @@ export class Stage3d {
     this.scene = new T.Scene();
     this.camera = new T.PerspectiveCamera(o.fov ?? 36, 1.6, 0.1, 200);
     // A flat, bright key from the top front and a cool fill: shapes read, nothing goes black.
-    this.scene.add(new T.HemisphereLight(0xffffff, 0x445566, 1.7));
+    this.#hemi = new T.HemisphereLight(0xffffff, 0x445566, 1.7);
+    this.scene.add(this.#hemi);
     const sun = new T.DirectionalLight(0xffffff, 1.7);
     sun.position.set(4, 9, 6);
     this.scene.add(sun);
@@ -330,6 +335,58 @@ export class Stage3d {
     }
   }
 
+  /**
+   * Studio light for a model file with real materials (a board's GLB): a room environment built in
+   * code (three.js RoomEnvironment through PMREM, no image file), so metals have something to
+   * reflect; neutral tone mapping (Khronos PBR Neutral: colours stay true); a weaker hemisphere,
+   * since the environment now lights the shadows. Drawn scenes never call it. Whether to call it is
+   * the 3D quality setting's (lib/quality3d.ts).
+   * Built once per stage, after the model; nothing moves, so reduced motion is unaffected.
+   */
+  async studioLight(): Promise<void> {
+    if (this.#studio) return;
+    this.#studio = true;
+    const T = this.#T;
+    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+    if (this.#disposed) return;
+    const pmrem = new T.PMREMGenerator(this.renderer);
+    const room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    this.scene.environmentIntensity = 0.5;
+    room.dispose();
+    pmrem.dispose();
+    this.renderer.toneMapping = T.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 0.9;
+    this.#hemi.intensity = 1.0;
+  }
+
+  /** Back to the flat light every stage starts with (the 3D quality dropped to basic). */
+  basicLight(): void {
+    this.#studio = true; // a late studioLight() must not come back
+    this.scene.environment?.dispose();
+    this.scene.environment = null;
+    this.renderer.toneMapping = this.#T.NoToneMapping;
+    this.renderer.toneMappingExposure = 1;
+    this.#hemi.intensity = 1.7;
+  }
+
+  /** WebGL's unmasked renderer name (null when the browser hides it), to spot software drawing. */
+  rendererName(): string | null {
+    try {
+      const gl = this.renderer.getContext();
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const name: unknown = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+      return typeof name === "string" ? name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Calls `onLow` once if the stage keeps drawing slowly (see FpsWatch). */
+  watchFps(fps: FpsWatch, onLow: () => void): void {
+    this.#watch = { fps, onLow };
+  }
+
   /** A label pinned to a 3D point (or a moving one). */
   label(text: string, at: Label["at"], show: () => boolean = () => true, className?: string) {
     const node = document.createElement("span");
@@ -450,6 +507,11 @@ export class Stage3d {
     this.camera.lookAt(t);
     this.#frame(nowMs / 1000, step);
     this.renderer.render(this.scene, this.camera);
+    if (this.#watch?.fps.frame(nowMs)) {
+      const { onLow } = this.#watch;
+      this.#watch = null;
+      onLow();
+    }
     this.#drawLabels();
     this.#drawLeaders();
   }
@@ -519,6 +581,7 @@ export class Stage3d {
   dispose() {
     this.#disposed = true;
     this.#occluder = null;
+    this.scene.environment?.dispose();
     this.#ro.disconnect();
     cancelAnimationFrame(this.#resizing);
     const d = this.#drag;

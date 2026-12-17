@@ -1,0 +1,29 @@
+// Etapa 19.5: the light for a board's model file, by the 3D quality setting (lib/quality3d.ts).
+// Automatic: the studio light on a GPU; the basic one in software or on a weak device; and if
+// the viewer keeps drawing under 24 frames a second for 3 s, basic for the rest of the session.
+import { createLogger } from "@/lib/logger";
+import { chooseLight, type DeviceInfo, qualityChoice, sessionLight } from "@/lib/quality3d";
+import { FpsWatch } from "@/ui/stage3d/fps-watch";
+import type { Stage3d } from "@/ui/stage3d/stage3d";
+
+const log = createLogger("model-light");
+
+function device(S: Stage3d): DeviceInfo {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  return { renderer: S.rendererName(), memoryGb: nav.deviceMemory, cores: nav.hardwareConcurrency };
+}
+
+export function applyModelLight(S: Stage3d): void {
+  const choice = qualityChoice();
+  const info = device(S);
+  const light = chooseLight(choice, info, sessionLight.downgraded());
+  log.debug("model light", { choice, light, renderer: info.renderer });
+  if (light === "basic") return;
+  void S.studioLight();
+  if (choice !== "auto") return;
+  S.watchFps(new FpsWatch(24, 3000), () => {
+    sessionLight.downgrade();
+    S.basicLight();
+    log.info("3D quality: slow drawing, basic light for this session");
+  });
+}

@@ -11,6 +11,7 @@ import { LanguageChoices } from "@/features/language/LanguageChoices";
 import { ThemeSwitch } from "@/features/theme/ThemeSwitch";
 import { createLogger } from "@/lib/logger";
 import { MOTION_CHOICES, motionStore, useMotionChoice } from "@/lib/motion";
+import { QUALITY_CHOICES, qualityStore, useQualityChoice } from "@/lib/quality3d";
 import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { Switch } from "@/ui/Switch";
 import { LEVELS, type Settings, VIEWS } from "./settings";
@@ -59,6 +60,7 @@ export function SettingsPage() {
   const { t } = useTranslation("settings");
   const settings = useSettings();
   const motion = useMotionChoice();
+  const quality = useQualityChoice();
   const { data: content } = useSuspenseQuery(codeContentQuery(useLocale()));
   const met = useMetWords();
   const progress = useAllProgress();
@@ -233,6 +235,16 @@ export function SettingsPage() {
                 choices={MOTION_CHOICES.map((m) => ({ key: m, label: t(`look.motions.${m}`) }))}
               />
             </div>
+            <div className={styles.field}>
+              <span className={styles.fieldLabel}>{t("look.quality3d")}</span>
+              <span className={styles.fieldHint}>{t("look.quality3dHint")}</span>
+              <ChoiceGroup
+                label={t("look.quality3d")}
+                value={quality}
+                onChange={(q) => qualityStore.set(q)}
+                choices={QUALITY_CHOICES.map((q) => ({ key: q, label: t(`look.quality3ds.${q}`) }))}
+              />
+            </div>
           </section>
         </div>
 
@@ -288,6 +300,7 @@ export function SettingsPage() {
             onConfirm={() => {
               settingsStore.reset();
               motionStore.set("system");
+              qualityStore.set("auto");
               log.info("all settings reset");
             }}
           />

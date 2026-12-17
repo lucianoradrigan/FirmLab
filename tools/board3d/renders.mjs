@@ -16,6 +16,8 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const context = await browser.newContext({ viewport: { width: 1600, height: 1100 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+// Etapa 19.5: the studio light, whatever renders it (in software, "auto" would pick the basic one).
+await context.addInitScript(() => localStorage.setItem("firmlab-quality-3d", '"high"'));
 for (const id of BOARDS) {
   // A page each: the style added below must not carry over (a new hash keeps the same document).
   const page = await context.newPage();
@@ -33,7 +35,11 @@ for (const id of BOARDS) {
       *, *::before, *::after { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }`,
   });
   await page.waitForTimeout(1500);
-  await stage.screenshot({ path: `${out}/${id}.png`, omitBackground: true });
+  // The canvas's box, clipped from the page: an element screenshot waits for a "stable" box, which
+  // a slow stage (a large model in software with the studio light) may never give.
+  const box = await stage.boundingBox();
+  if (!box) throw new Error(`${id}: no stage on screen`);
+  await page.screenshot({ path: `${out}/${id}.png`, omitBackground: true, clip: box, timeout: 240000 });
   console.log(id);
   await page.close();
 }

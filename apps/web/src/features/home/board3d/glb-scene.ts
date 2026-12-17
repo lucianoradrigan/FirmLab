@@ -8,6 +8,7 @@ import { createLogger, errorData } from "@/lib/logger";
 import { definePalette } from "@/lib/palette";
 import { OCCLUDER_LAYER, type Stage3d, type ThreeModule } from "@/ui/stage3d/stage3d";
 import { genericSize } from "./generic-scene";
+import { applyModelLight } from "./model-light";
 import type { BoardScene } from "./scene";
 
 const log = createLogger("board-glb");
@@ -224,6 +225,7 @@ export function buildGlbScene(
         // late model never lands on the next board's stage.
         if (S.disposed) return;
         placeModel(T, holder, model, pack);
+        applyModelLight(S);
         S.occludeWith(holder, markOccluders(T, model));
         lights = anchorLights(model);
         const anchors = modelAnchors(T, holder);
