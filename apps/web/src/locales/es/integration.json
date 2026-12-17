@@ -534,5 +534,27 @@
       "stopped": "Detenida",
       "failed": "Sin servidor de compilación"
     }
+  },
+  "assembly": {
+    "label": "Montaje en 3D: {{parts}} piezas y {{wires}} cables",
+    "fallback": "Este navegador no dibuja 3D: abajo, el diagrama.",
+    "fps": "{{fps}} cuadros por segundo",
+    "basic": "Calidad básica en un equipo que dibuja 3D por software: se muestra el diagrama en su lugar.",
+    "noWebgl": "Este navegador no dibuja 3D (sin WebGL): se muestra el diagrama.",
+    "force": "Ver el montaje en 3D igual",
+    "states": "Estado de las piezas en la simulación",
+    "noState": "Sin simulación: simula una placa o la red y las piezas muestran su estado aquí y en 3D.",
+    "state": {
+      "on": "encendido",
+      "off": "apagado",
+      "busy": "con tráfico en el bus ({{detail}})"
+    },
+    "approxTitle_one": "{{count}} pin con posición aproximada",
+    "approxTitle_many": "{{count}} pines con posición aproximada",
+    "approxTitle_other": "{{count}} pines con posición aproximada",
+    "approx": {
+      "estimated": "{{board}} {{pin}}: la placa no trae la posición de sus pines; el cable sale de una posición estimada en su conector.",
+      "nearest": "{{board}} {{pin}}: el pin no está en un conector con posición; el cable sale del conector más cercano."
+    }
   }
 }

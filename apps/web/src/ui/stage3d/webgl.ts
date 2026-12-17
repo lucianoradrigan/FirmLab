@@ -14,3 +14,25 @@ export function webglAvailable(): boolean {
   }
   return known;
 }
+
+let renderer: string | null | undefined;
+
+/**
+ * Etapa 20.6: the GPU's name as WebGL reports it (null when the browser hides it or there is no
+ * WebGL), asked once on a throwaway canvas, to choose the quality before building a stage.
+ */
+export function webglRenderer(): string | null {
+  if (renderer !== undefined) return renderer;
+  renderer = null;
+  if (!webglAvailable()) return renderer;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name: unknown = gl ? gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) : null;
+    renderer = typeof name === "string" ? name : null;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {
+    renderer = null;
+  }
+  return renderer;
+}

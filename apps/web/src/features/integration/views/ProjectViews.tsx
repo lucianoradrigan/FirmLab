@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
 import { ProjectDiagram } from "../ProjectDiagram";
+import { AssemblyView } from "./AssemblyView";
 import { ProjectRun } from "./ProjectRun";
 import { SchematicView } from "./SchematicView";
 import styles from "./Views.module.css";
@@ -21,15 +22,13 @@ export function ProjectViews(props: {
   readonly partLabel: (id: string) => string;
   /** The code tab: it needs the board of the selection. */
   readonly code: (focusBoard: string | undefined) => ReactNode;
-  /** The 3D tab (Etapa 20.6), when there is one. */
-  readonly assembly?: (selected: string | null, onSelect: (part: string | null) => void) => ReactNode;
 }) {
   const { t } = useTranslation("integration");
   const id = useId();
   const [tab, setTab] = useState<ViewTab>("schematic");
   const [selected, setSelected] = useState<string | null>(null);
   const parts = props.state.parts ?? [];
-  const tabs: ViewTab[] = props.assembly ? ["diagram", "schematic", "assembly", "code"] : ["diagram", "schematic", "code"];
+  const tabs: ViewTab[] = ["diagram", "schematic", "assembly", "code"];
   const focusBoard = parts.find((p) => p.id === selected)?.board;
   const panel = (which: ViewTab) => {
     switch (which) {
@@ -38,7 +37,7 @@ export function ProjectViews(props: {
       case "schematic":
         return <SchematicView name={props.name} state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} />;
       case "assembly":
-        return props.assembly?.(selected, setSelected) ?? null;
+        return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "code":
         return props.code(focusBoard);
     }

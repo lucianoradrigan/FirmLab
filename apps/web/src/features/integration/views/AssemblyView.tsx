@@ -1,0 +1,289 @@
+import type * as Three from "three";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { type Assembly, type AssemblyLive, assemblyLive, type BoardFacts, layoutAssembly, MODULE } from "@/domain/assembly/assembly";
+import type { Board } from "@/domain/board";
+import type { ProjectState } from "@/domain/integration";
+import { BUS_COLOR } from "@/domain/schematic/colors";
+import { liveNets } from "@/domain/schematic/live";
+import { buildNetlist } from "@/domain/schematic/netlist";
+import { chooseLight, isLowEnd, sessionLight, useQualityChoice } from "@/lib/quality3d";
+import { loadGlb, UNITS_PER_MM } from "@/features/home/board3d/glb-scene";
+import { kitOf } from "@/platform/board-registry";
+import { PI_HEADERS } from "@/platform/board-mechanics";
+import { catalog } from "@/platform/module-registry";
+import type { Stage3d, ThreeModule } from "@/ui/stage3d/stage3d";
+import { StageBox } from "@/ui/stage3d/StageBox";
+import { useStage3d } from "@/ui/stage3d/use-stage";
+import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
+import { ProjectDiagram } from "../ProjectDiagram";
+import { useModuleText } from "../module-text";
+import { useProjectLive } from "./project-live";
+import styles from "./Views.module.css";
+
+// Etapa 20.6: the project assembled in 3D. The boards with their models (the light version in
+// basic quality, Etapa 20.7), each part as a generic breakout module made here, and a curved wire
+// in its bus's colour from the board's pin to the module's. Joined to the simulation: an LED at 1
+// lights, a relay switches, a pulse runs along a wire while its bus is busy (not with reduced
+// motion), and the same states are listed in text under the view. Without WebGL, or in basic
+// quality on a machine that draws in software, the 2D diagram stands in (and 3D is one click away).
+
+const MM = UNITS_PER_MM;
+const v3 = (T: ThreeModule, p: readonly [number, number, number]) => new T.Vector3(p[0] * MM, p[1] * MM, p[2] * MM);
+
+const MODULE_COLOR: Readonly<Record<string, number>> = { sensor: 0x6a1b9a, actuator: 0x0d47a1, input: 0x1b5e20, display: 0x263238, peripheral: 0x37474f };
+
+interface Built {
+  leds: Map<string, Three.MeshStandardMaterial>;
+  relays: Map<string, Three.Object3D>;
+  pulses: Map<string, { curve: Three.CatmullRomCurve3; dot: Three.Mesh }>;
+  pcbs: Map<string, Three.MeshStandardMaterial>;
+}
+
+function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: ReadonlyMap<string, Board>, lite: boolean, partName: (id: string) => string): Built {
+  const root = new T.Group();
+  S.scene.add(root);
+  const built: Built = { leds: new Map(), relays: new Map(), pulses: new Map(), pcbs: new Map() };
+  for (const b of a.boards) {
+    const board = boards.get(b.id);
+    const holder = new T.Group();
+    holder.position.copy(v3(T, b.at));
+    root.add(holder);
+    const model = board?.model3d;
+    const src = model && "src" in model ? ((lite && "lite" in model && typeof model.lite === "string" ? model.lite : undefined) ?? model.src) : null;
+    const slab = () => {
+      // A drawn board (or a model that does not load): its PCB and its two pin headers.
+      const pcb = new T.Mesh(new T.BoxGeometry(b.w * MM, 0.16, b.h * MM), new T.MeshStandardMaterial({ color: 0x1d5f3a, roughness: 0.8 }));
+      pcb.position.y = -0.08;
+      holder.add(pcb);
+      for (const side of [-1, 1]) {
+        const strip = new T.Mesh(new T.BoxGeometry((b.w - 8) * MM, 0.85, 0.25), new T.MeshStandardMaterial({ color: 0x111111 }));
+        strip.position.set(0, 0.42, side * (b.h / 2 - 2.54) * MM);
+        holder.add(strip);
+      }
+    };
+    if (src && model && "frame" in model && model.frame === "board") {
+      loadGlb(src)
+        .then((scene) => {
+          if (S.disposed) return;
+          const inner = new T.Group();
+          inner.scale.setScalar(MM);
+          inner.add(scene);
+          holder.add(inner);
+          S.outline();
+        })
+        .catch(() => {
+          if (!S.disposed) slab();
+        });
+    } else slab();
+    S.label(board?.display.short ?? b.id, v3(T, [b.at[0], 14, b.at[2] - b.h / 2 - 4]), () => true, styles.stageLabel);
+  }
+  for (const p of a.parts) {
+    const mod = catalog.module(p.module);
+    const g = new T.Group();
+    g.position.copy(v3(T, p.at));
+    g.userData["part"] = p.id;
+    root.add(g);
+    const pcbMat = new T.MeshStandardMaterial({ color: MODULE_COLOR[mod?.kind ?? ""] ?? 0x37474f, roughness: 0.7 });
+    built.pcbs.set(p.id, pcbMat);
+    const pcb = new T.Mesh(new T.BoxGeometry(MODULE.w * MM, 0.16, MODULE.d * MM), pcbMat);
+    pcb.position.y = 0.08;
+    pcb.userData["part"] = p.id;
+    g.add(pcb);
+    const gold = new T.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.3 });
+    for (const pin of Object.values(p.pins)) {
+      const post = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, MODULE.pinTop * MM, 6), gold);
+      post.position.set((pin[0] - p.at[0]) * MM, (MODULE.pinTop / 2) * MM, (pin[2] - p.at[2]) * MM);
+      g.add(post);
+    }
+    if (p.module === "led" || p.module === "led-rgb") {
+      const mat = new T.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x000000, transparent: true, opacity: 0.9 });
+      const dome = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.5, 20), mat);
+      dome.position.set(0, 0.42, 0.2);
+      const cap = new T.Mesh(new T.SphereGeometry(0.25, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+      cap.position.set(0, 0.67, 0.2);
+      g.add(dome, cap);
+      built.leds.set(p.id, mat);
+    } else if (p.module === "relay") {
+      const box = new T.Mesh(new T.BoxGeometry(1.5, 1.2, 1.0), new T.MeshStandardMaterial({ color: 0x1565c0 }));
+      box.position.set(0, 0.76, 0.2);
+      const lever = new T.Mesh(new T.BoxGeometry(0.08, 0.5, 0.08), new T.MeshStandardMaterial({ color: 0xeeeeee }));
+      lever.position.set(0.55, 1.5, 0.2);
+      g.add(box, lever);
+      built.relays.set(p.id, lever);
+      const mat = new T.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x000000 });
+      const led = new T.Mesh(new T.BoxGeometry(0.12, 0.08, 0.12), mat);
+      led.position.set(-0.7, 0.2, 0.6);
+      g.add(led);
+      built.leds.set(p.id, mat);
+    } else if (p.module === "button") {
+      const body = new T.Mesh(new T.BoxGeometry(0.6, 0.35, 0.6), new T.MeshStandardMaterial({ color: 0x222222 }));
+      body.position.set(0, 0.33, 0.2);
+      const cap = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.15, 16), new T.MeshStandardMaterial({ color: 0xd32f2f }));
+      cap.position.set(0, 0.58, 0.2);
+      g.add(body, cap);
+    } else if (p.module === "potentiometer") {
+      const knob = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 0.6, 24), new T.MeshStandardMaterial({ color: 0x455a64 }));
+      knob.position.set(0, 0.46, 0.2);
+      g.add(knob);
+    } else {
+      const chip = new T.Mesh(new T.BoxGeometry(0.6, 0.12, 0.6), new T.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
+      chip.position.set(0, 0.22, 0.25);
+      g.add(chip);
+    }
+    S.label(partName(p.id), v3(T, [p.at[0], 14, p.at[2] + MODULE.d / 2]), () => true, styles.stageLabel);
+  }
+  for (const w of a.wires) {
+    const curve = new T.CatmullRomCurve3(w.points.map((pt) => v3(T, pt)));
+    const tube = new T.Mesh(new T.TubeGeometry(curve, 48, 0.055, 6, false), new T.MeshStandardMaterial({ color: BUS_COLOR[w.bus], roughness: 0.5 }));
+    tube.userData["part"] = w.part || undefined;
+    root.add(tube);
+    const dot = new T.Mesh(new T.SphereGeometry(0.13, 12, 8), new T.MeshBasicMaterial({ color: 0xffffff }));
+    dot.visible = false;
+    root.add(dot);
+    built.pulses.set(w.key, { curve, dot });
+  }
+  S.occludeWith(root);
+  return built;
+}
+
+function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: string | null, t: number, reduce: boolean) {
+  for (const [part, mat] of built.leds) mat.emissive.setHex(live.on.has(part) ? 0xff2a1a : 0x000000);
+  for (const [part, lever] of built.relays) lever.rotation.z = live.on.has(part) ? -0.5 : 0.3;
+  for (const [part, mat] of built.pcbs) mat.emissive = new T.Color(part === selected ? 0x1f6feb : 0x000000);
+  for (const [key, { curve, dot }] of built.pulses) {
+    const busy = live.busy.has(key) && !reduce;
+    dot.visible = busy;
+    if (busy) dot.position.copy(curve.getPointAt((t / 900) % 1));
+  }
+}
+
+function Scene(props: { readonly a: Assembly; readonly boards: ReadonlyMap<string, Board>; readonly lite: boolean; readonly partName: (id: string) => string; readonly live: AssemblyLive; readonly selected: string | null; readonly onSelect: (part: string | null) => void }) {
+  const { t } = useTranslation("integration");
+  const { a } = props;
+  const latest = useRef({ live: props.live, selected: props.selected });
+  // The frame loop reads the newest state through a ref, written after each render.
+  useEffect(() => {
+    latest.current = { live: props.live, selected: props.selected };
+  });
+  const [fps, setFps] = useState<number | null>(null);
+  const cx = ((a.extent.min[0] + a.extent.max[0]) / 2) * MM;
+  const cz = ((a.extent.min[2] + a.extent.max[2]) / 2) * MM;
+  const span = Math.max(a.extent.max[0] - a.extent.min[0], a.extent.max[2] - a.extent.min[2]) * MM;
+  const stage = useStage3d(
+    { target: { x: cx, y: 0.5, z: cz }, radius: span * 1.3 + 4, az: 0.35, el: 0.85, fov: 32, fitWidth: span * 1.7 + 4, zoom: [0.3, 2.2], dragOn: "canvas" },
+    (T, S) => {
+      const built = buildAssembly(T, S, a, props.boards, props.lite, props.partName);
+      // FPS, counted by the stage's own frames: shown under the view and read by the checks.
+      let frames = 0;
+      let since = performance.now();
+      // The stage's frame hook gets seconds.
+      S.onFrame((seconds) => {
+        const now = seconds * 1000;
+        applyLive(T, built, latest.current.live, latest.current.selected, now, S.reduce);
+        frames++;
+        if (now - since >= 1000) {
+          setFps(Math.round((frames * 1000) / (now - since)));
+          frames = 0;
+          since = now;
+        }
+      });
+    },
+  );
+  return (
+    <div className={styles.assembly} data-fps={fps ?? undefined}>
+      <StageBox
+        {...stage}
+        label={t("assembly.label", { parts: a.parts.length, wires: a.wires.length })}
+        fallback={t("assembly.fallback")}
+        onClick={(e) => {
+          const hit = stage.stageRef.current?.pick(e.clientX, e.clientY);
+          let o: Three.Object3D | null = hit?.object ?? null;
+          while (o && o.userData["part"] === undefined) o = o.parent;
+          props.onSelect((o?.userData["part"] as string | undefined) ?? null);
+        }}
+      />
+      {fps !== null ? <p className={styles.muted}>{t("assembly.fps", { fps })}</p> : null}
+    </div>
+  );
+}
+
+export function AssemblyView(props: {
+  readonly state: ProjectState;
+  readonly boardOf: (id: string) => Board | undefined;
+  readonly partLabel: (id: string) => string;
+  readonly selected: string | null;
+  readonly onSelect: (part: string | null) => void;
+}) {
+  const { t } = useTranslation("integration");
+  const moduleText = useModuleText();
+  const choice = useQualityChoice();
+  const { state, boardOf } = props;
+  const [force, setForce] = useState(false);
+  const netlist = useMemo(() => buildNetlist(state, catalog, { boardName: (id) => boardOf(id)?.display.short ?? id, partName: (m) => moduleText.name(m) }), [state, boardOf, moduleText]);
+  const a = useMemo(() => {
+    const facts = (id: string): BoardFacts | undefined => {
+      const board = boardOf(id);
+      if (!board) return undefined;
+      const kit = kitOf(id);
+      const pi = PI_HEADERS.get(id);
+      return { board, ...(kit ? { kit } : {}), ...(pi ? { piHeader: pi } : {}) };
+    };
+    return layoutAssembly(
+      state,
+      facts,
+      (b, pin) => {
+        const net = netlist.pinNets.get(`${b}|${pin}`);
+        const bus = netlist.nets.find((x) => x.name === net)?.bus;
+        return net && bus ? { net, bus } : undefined;
+      },
+      (m) => catalog.module(m)?.signals.map((s) => s.name) ?? [],
+    );
+  }, [state, boardOf, netlist]);
+  const boards = useMemo(() => new Map(state.boards.flatMap((id) => (boardOf(id) ? [[id, boardOf(id) as Board] as const] : []))), [state.boards, boardOf]);
+  const live = assemblyLive(a, liveNets(netlist, useProjectLive()));
+  // The scene is built once: a change in the project builds it again.
+  const sceneKey = JSON.stringify([a.boards, a.wires.map((w) => [w.key, w.bus, w.points])]);
+  const light = chooseLight(choice, { renderer: webglRenderer(), cores: navigator.hardwareConcurrency }, sessionLight.downgraded());
+  const lowEnd = isLowEnd({ renderer: null, cores: navigator.hardwareConcurrency });
+  const show3d = webglAvailable() && (force || light === "high");
+  const approx = a.approximate.map((k) => k.split("|")).map(([b = "", pin = "", src = ""]) => t(src === "nearest" ? "assembly.approx.nearest" : "assembly.approx.estimated", { board: boardOf(b)?.display.short ?? b, pin }));
+
+  return (
+    <div className={styles.view}>
+      {show3d ? (
+        <Scene key={sceneKey} a={a} boards={boards} lite={light === "basic" || lowEnd} partName={props.partLabel} live={live} selected={props.selected} onSelect={props.onSelect} />
+      ) : (
+        <>
+          <p className={styles.muted}>{webglAvailable() ? t("assembly.basic") : t("assembly.noWebgl")}</p>
+          {webglAvailable() ? (
+            <p>
+              <button type="button" className={styles.plain} onClick={() => setForce(true)}>
+                {t("assembly.force")}
+              </button>
+            </p>
+          ) : null}
+          <ProjectDiagram bare state={state} boardOf={boardOf} partLabel={props.partLabel} selected={props.selected} />
+        </>
+      )}
+      <ul className={styles.states} aria-label={t("assembly.states")} aria-live="polite">
+        {live.lines.length === 0 ? <li className={styles.muted}>{t("assembly.noState")}</li> : null}
+        {live.lines.map((l) => (
+          <li key={l.part}>
+            <strong>{props.partLabel(l.part)}</strong> {t(`assembly.state.${l.state}`, { detail: l.detail })}
+          </li>
+        ))}
+      </ul>
+      {approx.length ? (
+        <details>
+          <summary>{t("assembly.approxTitle", { count: approx.length })}</summary>
+          <ul className={styles.notes}>
+            {approx.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+}

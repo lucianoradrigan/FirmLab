@@ -148,7 +148,7 @@ export function markOccluders(T: ThreeModule, root: Three.Object3D): boolean {
 }
 
 /** Load a GLB, decoding meshopt compression (the CAD models are packed with gltfpack). */
-async function loadGlb(url: string): Promise<Three.Group> {
+export async function loadGlb(url: string): Promise<Three.Group> {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
     import("three/addons/loaders/GLTFLoader.js"),
     import("three/addons/libs/meshopt_decoder.module.js"),

@@ -530,5 +530,26 @@
       "stopped": "Stopped",
       "failed": "No build server"
     }
+  },
+  "assembly": {
+    "label": "3D assembly: {{parts}} parts and {{wires}} wires",
+    "fallback": "This browser does not draw 3D: the diagram is below.",
+    "fps": "{{fps}} frames per second",
+    "basic": "Basic quality on a machine that draws 3D in software: the diagram is shown instead.",
+    "noWebgl": "This browser does not draw 3D (no WebGL): the diagram is shown.",
+    "force": "Show the 3D assembly anyway",
+    "states": "The parts' state in the simulation",
+    "noState": "No simulation: simulate a board or the network and the parts show their state here and in 3D.",
+    "state": {
+      "on": "on",
+      "off": "off",
+      "busy": "with bus traffic ({{detail}})"
+    },
+    "approxTitle_one": "{{count}} pin placed approximately",
+    "approxTitle_other": "{{count}} pins placed approximately",
+    "approx": {
+      "estimated": "{{board}} {{pin}}: the board does not give its pins' positions; the wire leaves from an estimated place on its connector.",
+      "nearest": "{{board}} {{pin}}: the pin is on no connector with a position; the wire leaves from the nearest connector."
+    }
   }
 }
