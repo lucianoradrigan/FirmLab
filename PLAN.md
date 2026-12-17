@@ -868,7 +868,7 @@ Modelos de sensor con el formato del contrato con el banco de pruebas, y drivers
 Pendientes del dueño: el formato de calibración y el criterio de veredicto (proponerlos en el contrato), el push de `etapa-17`, el nivel 2 de la Pi, el I²C en QEMU, y la carpeta `upstream/esp-labs/.pio/build-cache` creada como root (rompe `test_02_led…`).
 
 
-### Etapa 18 — Parte C completada en local (2026-12-15, rama `etapa-18` desde `main` `ee8521f`, sin push ni merge)
+### Etapa 18 — Parte C (2026-12-15, rama `etapa-18` desde `main` `ee8521f`; publicada en `main` el 2026-12-17)
 
 Tiempos reales: un driver que no espera falla en FirmLab como en la placa, con los tiempos medidos
 en la IM-V2, y la interfaz muestra por qué. Una tarea, un commit (`18.x: …`). Decisiones D1 a D6 en §4
@@ -905,3 +905,24 @@ Pendientes del dueño:
   subida del BMI270;
 - el nivel 2 de la Pi;
 - el I²C en QEMU.
+
+### Etapa 19 — Consolidación (2026-12-17, rama `consolidacion` desde `main` `f302e05`)
+
+Una sola versión, 0.19.0, con todo lo hecho: `main` ya tenía la Etapa 18 y los cambios posteriores
+(calculadora y comparador, medidor de consumo); lo único de la rama `etapa-17` eran seis copias
+idénticas de commits de la 18 (`git range-diff`), así que no hubo conflictos. Una tarea, un commit.
+
+- **19.0–19.2** Inventario de ramas y respaldos locales; las dos pruebas que fallaban en
+  `etapa-17` (catálogo de rutas sin la IM‑V2 y una caché de Vitest vieja) pasan en `consolidacion`;
+  el vigilante de la suite web sigue funcionando.
+- **19.3** Modelos 3D, Fase 2: IM‑V2, Uno, Zero 2 W y Pi 5 con materiales nuevos (sin mover piezas;
+  validados contra los originales: anclas, nombres, caja, marco y presupuestos). La Pi 5 anota la
+  modificación junto a su licencia MIT.
+- **19.4** ESP32‑S3 y NUCLEO siguen dibujadas en código, con el mismo acabado físico
+  (`ui/stage3d/finish.ts`, tokens `--finish-*`).
+- **19.5** Ajustes → «Calidad 3D» (automática, alta, básica): la luz de estudio solo donde el equipo
+  la soporta; automática baja a básica en render por software, en equipos de pocos recursos o si el
+  visor dibuja bajo 24 FPS durante 3 s.
+- **19.6–19.7** Verificación completa (`make check`, `api-test`, runner con Docker, bloques, `build`,
+  validadores y recorrido en el navegador a 1280 y 390 px, claro y oscuro); versión 0.19.0 visible en
+  «Acerca de»; [avance](docs/avance.md), CHANGELOG 0.19.0.

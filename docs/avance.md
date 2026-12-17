@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-09: qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-17 (versión 0.19.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. El detalle de cada etapa está en
 [`PLAN.md`](../PLAN.md) (§5, registro de etapas); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -9,7 +9,7 @@ se pudo comprobar y qué decisiones quedan pendientes. El detalle de cada etapa 
 
 FirmLab es una plataforma web, autoalojada y que funciona sin Internet, para aprender
 programación de microcontroladores y diseño de PCB. Trae labs guiados en cinco placas con
-simulación y emulación, proyectos de varias placas y de IoT, la teoría de los dos handbooks, las
+simulación y emulación (y una sexta, la IM‑V2, con su kit de placa), proyectos de varias placas y de IoT, la teoría de los dos handbooks, las
 herramientas de KiCad, una biblioteca de bloques de sensores e IoT, fichas de protocolos y un
 tutor con un LLM local (PhD Radrigan).
 
@@ -35,17 +35,24 @@ tutor con un LLM local (PhD Radrigan).
 | 15 | La hoja de datos parte de la placa activa; Diseño de PCB rediseñado; la Pi explica lo que no puede correr; `make web-ai` en un comando; reproductor del descenso 3D | ✅ |
 | 16 | Sensores e IoT: 21 bloques, temas Sensores (SEN‑01…06) e IoT (IOT‑01…08), RPI‑BME, proyectos IoT con red simulada, Mosquitto | ✅ |
 | Después de 16 | Fichas de protocolos de comunicación (I²C, SPI, Wi‑Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV) | ✅ |
+| PR #2–#4 | Placa IM‑V2 de InertialMetrics como kit (pines, modelo 3D, documentos; con autorización), explorador 3D que pinta la pieza elegida, pinout por conector | ✅ |
+| 17 | Modelos de sensor (formato común con el banco de pruebas, cuatro tipos, ficha y gráfico en vivo), drivers de la ESP32 en WebAssembly (labs SEN‑01…05 en el navegador), asistente para crear un modelo desde un CSV | ✅ |
+| 18 | Tiempos reales: los sensores tardan lo medido en una placa real (NACK al reiniciar, duración de la medición, dato listo que se borra al leer, costo del bus), en WebAssembly, avr8js y Pyodide; registro I²C; NumPy en la Pi del navegador | ✅ |
+| Después de 18 | Calculadora de consumo y comparador de placas; medidor de consumo en el emulador del Uno y de los labs SEN; hoja de datos con consumo y página de sensores; la placa en 3D en los labs | ✅ |
+| 19 | Consolidación en una versión (0.19.0): modelos 3D nuevos de IM‑V2, Uno, Zero 2 W y Pi 5; ESP32 y NUCLEO con los mismos materiales; ajuste «Calidad 3D» automático; la versión en «Acerca de» | ✅ |
 
 ## Cifras al cierre
 
 | Qué | Cuánto |
 |---|---|
-| Placas | 5: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5 y Zero 2 W |
-| Labs | 75 en total; 54 en la ESP32‑S3, 10 en las Pi, 6 en la NUCLEO, 5 en el Uno; 20 escritos paso a paso |
+| Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit, sin labs propios) |
+| Labs | 73 distintos: 52 en la ESP32‑S3, 10 en las Pi (los mismos en las dos), 6 en la NUCLEO y 5 en el Uno; 20 escritos paso a paso |
 | Bloques | 21 (14 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
 | Piezas del catálogo | 17, con citas de sus hojas de datos |
 | Protocolos | 10 fichas |
-| Pruebas | `make check`: pack-schema 195, sim-core 41, content-tools 11, web 787 (+1 omitida); API 163; bloques 2 en C + 34 pytest |
+| Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
+| Pruebas | `make check`: pack-schema 221, sim-core 104, content-tools 11, web 156 archivos (895 pasan, 2 omitidas sin JSPI); API 164; runner 60 (1 omitida); bloques 2 en C + 34 pytest |
+| Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 
 ## Cómo se comprueba cada cambio
@@ -62,25 +69,29 @@ tutor con un LLM local (PhD Radrigan).
   bloques Python pasan pytest con paho y bleak falsos.
 - Los `CMakeLists.txt` de los bloques con `idf.py` (se compilaron con la toolchain de PlatformIO).
 - El suscriptor con paho real contra Mosquitto (el broker sí se probó con `mosquitto_pub`/`sub`).
-- QEMU de la ESP32‑S3 no tiene I²C: los labs de sensores de la ESP32 no se emulan.
-- Pyodide sin JSPI (Safari) solo se probó con el aviso.
+- QEMU de la ESP32‑S3 no tiene I²C: los labs de sensores de la ESP32 corren en el navegador
+  (WebAssembly), no en QEMU.
+- Los labs SEN‑01…05 no se compararon todavía con la placa real con los tiempos medidos.
+- El medidor de consumo solo cubre el Uno y los labs SEN en el navegador; QEMU, Renode y las Pi no
+  le mandan datos.
+- La «Calidad 3D» se midió solo con render por software; en una GPU real no se midió el FPS.
+- Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor no se corrieron en esta máquina (no hay modelos en `.cache/ollama`).
 - Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».
 
 ## Decisiones del dueño pendientes
 
-Resueltas el 2026-12-09: el autor de Nebula Edge autorizó publicar los bloques adaptados y las
-cifras de `mediciones` que citan IOT‑03, IOT‑04 e IOT‑07; los commits usan el correo noreply de
-GitHub; las etapas 13 a 16 y los protocolos están publicados en `main`.
+Resueltas: la IM‑V2 entró como placa de FirmLab (PR #2); los modelos 3D de las seis placas se
+renovaron (Etapa 19); la ESP32 y la NUCLEO siguen dibujadas en código; la luz nueva del visor se usa
+solo donde el equipo la soporta.
 
-1. Si la placa IM‑V2 pasa a ser una placa de FirmLab.
-2. QEMU con I²C como etapa propia (estimado: 2 a 4 días).
+1. QEMU con I²C como etapa propia (estimado: 2 a 4 días).
+2. Nivel 2 de la Pi (QEMU raspi3b).
 3. Licencia del dibujo del avatar de PhD Radrigan.
-4. Nivel 2 de la Pi (QEMU raspi3b) y modelos 3D del Uno, la Zero 2 W y la ESP32.
+4. Canal, numeración y notas para publicar una versión.
 5. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
 
 ## Ramas
 
-Cada etapa se hizo en su rama sobre la anterior: `etapa-13-firmlab`, `etapa-14`, `etapa-15`,
-`etapa-16` y `protocolos`. `backup/*` guarda las ramas antes de que se quitara el correo de la
-historia. `main` en GitHub tiene todo hasta los protocolos.
+Cada etapa se hizo en su rama sobre la anterior. Desde la Etapa 19, `main` en GitHub tiene todo en
+una sola versión (0.19.0); la rama `consolidacion` queda como referencia de esa etapa.

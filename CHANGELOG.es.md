@@ -3,6 +3,36 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.19.0 — sin publicar
+
+Una sola versión consolidada: todo lo hecho desde la 0.18.0, los modelos 3D nuevos y un ajuste de
+calidad 3D.
+
+- **Modelos 3D nuevos** de la IM-V2, el Arduino Uno R3, la Raspberry Pi Zero 2 W y la Raspberry
+  Pi 5: máscara del color de cada placa con un barniz suave, pads de oro o estaño, blindajes y
+  conectores metálicos, plásticos mate y sombras de contacto horneadas. Ninguna pieza se movió:
+  los puntos del explorador, el resaltado de piezas y las etiquetas funcionan como antes. La Pi 5
+  conserva su licencia MIT, con una nota de lo que se cambió.
+- **ESP32-S3 DevKitC-1 y NUCLEO-G474RE** siguen dibujadas en código (contornos de tinta, las ondas
+  de la antena, el color de la placa según el tema), ahora con los mismos materiales que las otras
+  cuatro.
+- **Ajustes → Calidad 3D: automática / alta / básica.** Alta ilumina los modelos de archivo con una
+  luz de estudio (un ambiente de habitación y tone mapping neutro); básica es la luz de siempre.
+  Automática elige básica si el computador dibuja el 3D por software o tiene pocos recursos, y baja
+  a básica por el resto de la sesión si un modelo gira bajo 24 cuadros por segundo. Se guarda con
+  las demás preferencias, así que viaja en el archivo de avance.
+- **Consumo:** calculadora de consumo y comparador de placas en Placas (abre un resumen de las
+  diferencias en otra ventana), y un medidor de consumo estimado en el emulador del Uno (el chip
+  ahora duerme de verdad con `SLEEP` y el watchdog lo despierta) y de los labs de sensores de la
+  ESP32-S3 (light-sleep o despierto durante `vTaskDelay`, y los modos de los sensores según los
+  configura el firmware).
+- **Hoja de datos:** el consumo a la vista y una página de sensores (BMI270, BME688, BMM350,
+  MPU-6050), también en el menú de Placas después de los microcontroladores.
+- **Labs:** la placa en 3D junto a la cabecera del lab.
+- **Visor 3D:** la IM-V2 ya no se traba al girarla.
+- **Instalador:** con Docker se instala todo, el tutor incluido.
+- **Acerca de** muestra la versión.
+
 ## 0.18.0 — sin publicar
 
 Tiempos reales: los sensores tardan lo que se midió en una placa real.

@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { VERSION } from "@/config/version";
 import { GithubMark } from "@/ui/GithubMark";
 import { Icon } from "@/ui/Icon";
 import { RichText } from "@/ui/RichText";
@@ -90,6 +91,7 @@ export function AboutDialog() {
           <RichText text={t("about.madeBy")} />
         </p>
         <Contributors />
+        <p className={styles.made}>{t("about.version", { version: VERSION })}</p>
         <p className={styles.made}>{t("about.connect")}</p>
         <div className={styles.links}>
           {AUTHOR_LINKS.map((l) => (

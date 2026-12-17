@@ -418,6 +418,7 @@
     "feedback": "¿Has visto un error o quieres un laboratorio nuevo? <issues>Una incidencia en GitHub</issues> es la forma más rápida de arreglarlo.",
     "basedOn": "<b>{{brand}}</b> está construida sobre ESP32 Labs, una guía libre y abierta (MIT):",
     "madeBy": "Hecho por <b>Abderrahmen Gharsallah (Abdu)</b>.",
+    "version": "Versión {{version}}",
     "thanks": "Con la ayuda de estas personas en GitHub:",
     "allContributors": "Todas las contribuciones",
     "connect": "Saluda y conectemos:",

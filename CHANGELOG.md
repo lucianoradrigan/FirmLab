@@ -3,6 +3,33 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.19.0 — unreleased
+
+One consolidated version: everything since 0.18.0, the new 3D board models and a 3D quality setting.
+
+- **New 3D models** for the IM-V2, the Arduino Uno R3, the Raspberry Pi Zero 2 W and the Raspberry
+  Pi 5: solder mask in each board's colour with a light clear coat, gold or tin pads, metal
+  shields and connectors, matte plastics and baked contact shadows. No part moved: the explorer's
+  points, the part highlight and the callouts work as before. The Pi 5 keeps its MIT licence, with
+  a note on what was changed.
+- **ESP32-S3 DevKitC-1 and NUCLEO-G474RE** stay drawn in code (ink outlines, the antenna's waves,
+  the board colour following the theme), now with the same materials as the other four.
+- **Settings → 3D quality: automatic / high / basic.** High lights the model files with a studio
+  light (a room environment and neutral tone mapping); basic is the light every stage had.
+  Automatic picks basic when the computer draws 3D in software or has few resources, and drops to
+  basic for the session if a model keeps turning under 24 frames a second. Saved with the other
+  preferences, so the progress file carries it.
+- **Power:** a power calculator and a board comparator in Boards (it opens a summary of the
+  differences in a new window), and an estimated power meter in the emulator for the Uno (the
+  chip now really sleeps with `SLEEP`; the watchdog wakes it) and the ESP32-S3 sensor labs
+  (light-sleep or awake during `vTaskDelay`, and the sensors' modes as the firmware sets them).
+- **Datasheet:** power at a glance and a sensors page (BMI270, BME688, BMM350, MPU-6050), also in
+  the Boards menu after the microcontrollers.
+- **Labs:** the board in 3D beside the lab's header.
+- **3D viewer:** the IM-V2 no longer stutters when turned.
+- **Installer:** with Docker, everything is installed, the tutor included.
+- **About** shows the version.
+
 ## 0.18.0 — unreleased
 
 Real timing: the sensors take the time measured on a real board.
