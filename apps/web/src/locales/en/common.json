@@ -194,7 +194,9 @@
     "protocols": "Protocols · {{brand}}",
     "protocol": "{{name}} · Protocols · {{brand}}",
     "sensors": "Sensor models · {{brand}}",
-    "sensorSheets": "Sensors · Boards · {{brand}}"
+    "sensorSheets": "Sensors · Boards · {{brand}}",
+    "power": "Power · Boards · {{brand}}",
+    "compare": "Compare boards · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -475,7 +477,15 @@
     "use": "Use the {{board}}",
     "current": "On your bench",
     "sensors_one": "{{count}} sensor in the catalogue and the ones on your board: bus, address, supply and the current in each mode, cited from each datasheet.",
-    "sensors_other": "{{count}} sensors in the catalogue and the ones on your board: bus, address, supply and the current in each mode, cited from each datasheet."
+    "sensors_other": "{{count}} sensors in the catalogue and the ones on your board: bus, address, supply and the current in each mode, cited from each datasheet.",
+    "compareLabel": "Compare boards",
+    "compareHint_one": "Tick “Compare” on the boards you want side by side (up to {{max}}). {{count}} ticked.",
+    "compareHint_other": "Tick “Compare” on the boards you want side by side (up to {{max}}). {{count}} ticked.",
+    "compareGo_one": "Compare {{count}} board",
+    "compareGo_other": "Compare {{count}} boards",
+    "compareClear": "Clear the selection",
+    "power": "How much a cycle of your program draws on average (active, asleep, sensors measuring) and how long a battery lasts, with the currents cited from each datasheet.",
+    "powerGo": "Work out the power"
   },
   "lessonTheory": {
     "title": "Theory behind this lab"
@@ -499,7 +509,8 @@
       "simulated": "The labs run in the browser's simulators",
       "emulated": "Compile and run the real firmware in an emulator"
     },
-    "custom": "Custom"
+    "custom": "Custom",
+    "compare": "Compare"
   },
   "otherBoard": {
     "switch": "Switch to the {{board}}",
@@ -630,6 +641,10 @@
       "protocols": {
         "title": "Communication protocols",
         "text": "The protocols the blocks speak (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): what each is, the usual mistakes and where the course uses it."
+      },
+      "power": {
+        "title": "Power calculator",
+        "text": "A cycle's average current (the chip's modes, sensors active and resting, other loads) and the estimated life of a battery, with the datasheets' figures."
       }
     },
     "code": "{{lesson}}: the code",
@@ -674,5 +689,117 @@
     "ok": "Works:",
     "partial": "Partly:",
     "missing": "Not yet:"
+  },
+  "power": {
+    "kicker": "Boards · Power",
+    "title": "Power calculator",
+    "lead": "Build the cycle your program repeats: how long the chip spends in each mode and how long the sensors measure. The currents are the ones each datasheet publishes; you give the times.",
+    "board": "Board",
+    "loading": "Loading the chip's modes…",
+    "noChip": "This board has no chip datasheet yet: there are no currents to use.",
+    "noModes": "No public document gives the current of a mode of the {{chip}}: there are no figures to work with.",
+    "chipTitle": "The {{chip}} in each phase of the cycle",
+    "chipHint": "Each phase is a power mode for some seconds; the cycle is their sum and repeats. To start, an example: one second in the busiest mode and the rest of the minute in the lowest.",
+    "phase": "Phase {{n}}",
+    "seconds": "Seconds",
+    "removePhase": "Remove phase {{n}}",
+    "addPhase": "Add a phase",
+    "unpublished": "Not offered, no published figure: {{modes}}.",
+    "sensorsTitle": "Sensors",
+    "sensorsHint": "Each sensor measures for some seconds per cycle and rests the rest. The board's sensors with published currents are here; you can add others from the catalogue.",
+    "sensorActive": "Measuring",
+    "sensorSeconds": "Seconds measuring per cycle",
+    "sensorRest": "Resting",
+    "noSensors": "The {{board}} has no sensors with published currents. Add the ones you connect.",
+    "addSensor": "Add a sensor from the catalogue",
+    "pickSensor": "Pick a sensor…",
+    "sensorSheets": "The sensors' sheets, with every current cited",
+    "restTitle": "Other loads and the battery",
+    "extra": "Extra constant draw (mA): LED, regulator, module",
+    "extraShort": "Extra draw",
+    "capacity": "Battery (mAh)",
+    "resultTitle": "Result",
+    "average": "Average current",
+    "cycle": "Cycle length",
+    "life": "Life on {{capacity}} mAh (ideal)",
+    "span": {
+      "h": "{{value}} h",
+      "d": "{{value}} days",
+      "y": "{{value}} years"
+    },
+    "shareLabel": "What each part adds to the average current",
+    "invalid": "A valid time is missing: the cycle needs at least one phase with more than zero seconds.",
+    "usesMax": "A sensor publishes only a maximum for the mode picked: the estimate leans high.",
+    "caveatTitle": "This is an ideal division, not a guarantee.",
+    "caveat": "It leaves out the regulator's efficiency, self-discharge, the cut-off voltage, temperature and current peaks (a Wi-Fi burst can pull the supply down even when the average is low). The figures are typical at 25 °C; measure your board with a current meter before promising a battery life.",
+    "theory": "How this estimate is worked by hand (firmware theory, 54.2)",
+    "secondsValue": "{{value}} s"
+  },
+  "compare": {
+    "kicker": "Boards · Compare",
+    "title": "Compare boards",
+    "lead": "The boards you picked, side by side. At the top, what changes between them; below, every fact, with the rows that differ marked.",
+    "needTwo": "Pick at least two boards to compare.",
+    "pick": "Go to Boards",
+    "loading": "Loading the chips' datasheets…",
+    "summaryTitle": "What changes",
+    "allSame": "They are the same in everything compared here.",
+    "shared_one": "They share {{count}} more fact (in the table).",
+    "shared_other": "They share {{count}} more facts (in the table).",
+    "tableTitle": "Every fact",
+    "onlyDiff": "Show only what changes",
+    "differs": "differs",
+    "remove": "Take the {{board}} out of the comparison",
+    "sources": "Facts from each board's pack and its chip's datasheet; currents are the published typical ones (modes without a figure do not count).",
+    "groups": {
+      "general": "The board",
+      "io": "Pins",
+      "chip": "The chip",
+      "power": "The chip's power",
+      "onboard": "On the board",
+      "software": "Software and platform"
+    },
+    "rows": {
+      "vendor": "Maker",
+      "variant": "Chip and variant",
+      "runs": "What it runs",
+      "type": "Type",
+      "size": "PCB size",
+      "logic": "Pin logic voltage",
+      "headerPins": "Pins on the headers",
+      "freePins": "Pins free to use",
+      "chip": "Chip",
+      "headline": "The chip's key figures",
+      "powerHigh": "Highest-current mode",
+      "powerLow": "Lowest-current mode",
+      "powerModes": "Modes with a published current",
+      "sensors": "Sensors soldered on",
+      "toolchains": "Toolchains",
+      "support": "Support level in FirmLab",
+      "emulator": "Emulator",
+      "tracks": "Course tracks",
+      "datasheets": "Linked documents"
+    },
+    "values": {
+      "firmware": "Bare-metal firmware",
+      "linux": "Linux (programs on the system)",
+      "devboard": "Development board",
+      "custom": "Own PCB",
+      "noSensors": "None",
+      "noEmulator": "None",
+      "level": {
+        "catalog": "Catalogue",
+        "simulated": "Simulated",
+        "emulated": "Emulated"
+      }
+    },
+    "toolchains": {
+      "pio-arduino": "PlatformIO · Arduino",
+      "esp-idf": "ESP-IDF",
+      "stm32cube-hal": "STM32Cube HAL",
+      "arm-none-eabi-gcc": "GCC for ARM",
+      "python3": "Python 3",
+      "raspberry-pi-os": "Raspberry Pi OS"
+    }
   }
 }

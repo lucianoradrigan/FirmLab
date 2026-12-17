@@ -187,6 +187,16 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/sensors-sheet-route")).Component }),
           },
           {
+            // Before boards/:boardId: the power calculator (a cycle's average current and battery life).
+            path: "boards/power",
+            lazy: async () => ({ Component: (await import("./routes/power-route")).Component }),
+          },
+          {
+            // Before boards/:boardId: the boards picked in the gallery, side by side (opened in a new window).
+            path: "boards/compare",
+            lazy: async () => ({ Component: (await import("./routes/compare-route")).Component }),
+          },
+          {
             // Before boards/:boardId: "new" is the Add-a-board wizard, not a board's id.
             path: "boards/new",
             lazy: async () => ({ Component: (await import("./routes/board-new-route")).Component }),

@@ -26,3 +26,44 @@
   max-inline-size: 70ch;
   color: var(--muted);
 }
+/* Pick boards with the tick on each card, then open them side by side in a new window. */
+.compareBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.compareBar p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.compareGo,
+.compareClear {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding: 6px 14px;
+  border-radius: var(--radius-s);
+  font: 600 14px var(--font-body);
+  text-decoration: none;
+}
+.compareGo {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.compareGo[aria-disabled="true"] {
+  background: var(--line);
+  color: var(--muted);
+}
+.compareClear {
+  border: 1px solid var(--control-edge);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}

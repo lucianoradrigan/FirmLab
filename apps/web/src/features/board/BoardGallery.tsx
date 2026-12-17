@@ -13,7 +13,14 @@ import styles from "./BoardGallery.module.css";
  * the API. Picking one puts it on the reader's bench (the labs, pinout and 3D model follow it) and
  * opens its page. The last card adds a board.
  */
-export function BoardGallery({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
+/** The Placas page's comparison picks: which boards are ticked, and whether more may be. */
+export interface ComparePicks {
+  readonly selected: readonly string[];
+  readonly full: boolean;
+  readonly toggle: (id: string) => void;
+}
+
+export function BoardGallery({ headingLevel = 3, compare }: { headingLevel?: 2 | 3; compare?: ComparePicks }) {
   const { t } = useTranslation();
   const boards = useBoardList();
   const chosen = useActiveBoard();
@@ -42,6 +49,17 @@ export function BoardGallery({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
             ) : null}
           </p>
           <Badges board={board} />
+          {compare ? (
+            <label className={styles.compare}>
+              <input
+                type="checkbox"
+                checked={compare.selected.includes(board.id)}
+                disabled={compare.full && !compare.selected.includes(board.id)}
+                onChange={() => compare.toggle(board.id)}
+              />
+              {t("gallery.compare")}
+            </label>
+          ) : null}
         </li>
       ))}
       <li className={styles.card} data-add>

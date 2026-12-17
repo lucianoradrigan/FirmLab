@@ -111,3 +111,20 @@
     transition: none;
   }
 }
+/* The Placas page's "Compare" tick: above the card's link, which covers the rest of the card. */
+.compare {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.compare input {
+  inline-size: 16px;
+  block-size: 16px;
+  accent-color: var(--accent);
+}

@@ -45,6 +45,7 @@ const PAGES = [
   { route: "/lessons/protocols", key: "protocols" },
   { route: "/boards", key: "boards" },
   { route: "/boards/new", key: "addBoard" },
+  { route: "/boards/power", key: "power" },
   { route: "/datasheet", key: "datasheet" },
   { route: "/theory", key: "theory" },
   { route: "/pcb", key: "pcb" },

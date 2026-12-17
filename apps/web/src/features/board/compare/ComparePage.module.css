@@ -1,0 +1,132 @@
+/* The board comparison: the summary of what changes, then the full table (scrolls on its own on a phone). */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summary > li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.summary ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.value {
+  font-weight: 700;
+}
+.who {
+  color: var(--muted);
+}
+.tableHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+.toggle {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.table {
+  inline-size: 100%;
+  min-inline-size: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.table thead th {
+  min-inline-size: 150px;
+  background: var(--surface);
+}
+.table tbody th[scope="row"] {
+  min-inline-size: 160px;
+  font-weight: 600;
+  color: var(--muted);
+}
+/* A row that differs: marked in the accent and with a word, never by colour alone. */
+.table tr[data-differs] th[scope="row"] {
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+.table tr[data-differs] td {
+  background: color-mix(in oklab, var(--accent) 6%, transparent);
+}
+.mark {
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.group th {
+  padding-block-start: 16px;
+  font: 700 12px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  background: var(--bg);
+}
+.board {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font: 800 15px var(--font-display);
+}
+.board img,
+.board svg {
+  inline-size: 120px;
+  max-block-size: 80px;
+  object-fit: contain;
+}
+.remove {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border: 1px solid var(--control-edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

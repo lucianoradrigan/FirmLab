@@ -110,6 +110,18 @@
    }
   },
   {
+   "route": "/boards/power",
+   "kind": "page",
+   "title": {
+    "en": "Power calculator",
+    "es": "Calculadora de consumo"
+   },
+   "text": {
+    "en": "A cycle's average current (the chip's modes, sensors active and resting, other loads) and the estimated life of a battery, with the datasheets' figures.",
+    "es": "La corriente media de un ciclo (modos del chip, sensores activos y en reposo, otras cargas) y la duración estimada de una batería, con las cifras de las hojas de datos."
+   }
+  },
+  {
    "route": "/datasheet",
    "kind": "page",
    "title": {

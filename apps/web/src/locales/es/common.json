@@ -196,7 +196,9 @@
     "protocols": "Protocolos · {{brand}}",
     "protocol": "{{name}} · Protocolos · {{brand}}",
     "sensors": "Modelos de sensor · {{brand}}",
-    "sensorSheets": "Sensores · Placas · {{brand}}"
+    "sensorSheets": "Sensores · Placas · {{brand}}",
+    "power": "Consumo · Placas · {{brand}}",
+    "compare": "Comparar placas · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -453,7 +455,17 @@
     "current": "En tu banco",
     "sensors_one": "{{count}} sensor en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos.",
     "sensors_many": "{{count}} sensores en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos.",
-    "sensors_other": "{{count}} sensores en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos."
+    "sensors_other": "{{count}} sensores en el catálogo y los de tu placa: bus, dirección, alimentación y la corriente en cada modo, citada de cada hoja de datos.",
+    "compareLabel": "Comparar placas",
+    "compareHint_one": "Marca «Comparar» en las placas que quieras ver lado a lado (hasta {{max}}). Llevas {{count}}.",
+    "compareHint_many": "Marca «Comparar» en las placas que quieras ver lado a lado (hasta {{max}}). Llevas {{count}}.",
+    "compareHint_other": "Marca «Comparar» en las placas que quieras ver lado a lado (hasta {{max}}). Llevas {{count}}.",
+    "compareGo_one": "Comparar {{count}} placa",
+    "compareGo_many": "Comparar {{count}} placas",
+    "compareGo_other": "Comparar {{count}} placas",
+    "compareClear": "Quitar la selección",
+    "power": "Cuánto consume en promedio un ciclo de tu programa (activo, dormido, sensores midiendo) y cuánto dura una batería, con las corrientes citadas de cada hoja de datos.",
+    "powerGo": "Calcular el consumo"
   },
   "lessonTheory": {
     "title": "La teoría de este lab"
@@ -477,7 +489,8 @@
       "simulated": "Los laboratorios corren en los simuladores del navegador",
       "emulated": "Compila y ejecuta el firmware real en un emulador"
     },
-    "custom": "Propia"
+    "custom": "Propia",
+    "compare": "Comparar"
   },
   "otherBoard": {
     "switch": "Cambiar a la {{board}}",
@@ -609,6 +622,10 @@
       "protocols": {
         "title": "Protocolos de comunicación",
         "text": "Los protocolos que hablan los bloques (I²C, SPI, Wi-Fi, BLE, UDP, TCP, MQTT, protobuf, JSON, CSV): qué es cada uno, los errores típicos y dónde los usa el curso."
+      },
+      "power": {
+        "title": "Calculadora de consumo",
+        "text": "La corriente media de un ciclo (modos del chip, sensores activos y en reposo, otras cargas) y la duración estimada de una batería, con las cifras de las hojas de datos."
       }
     },
     "code": "{{lesson}}: el código",
@@ -679,5 +696,118 @@
     "warn": "Cuidado",
     "yes": "Sí",
     "outOf": "{{value}} de {{max}}"
+  },
+  "power": {
+    "kicker": "Placas · Consumo",
+    "title": "Calculadora de consumo",
+    "lead": "Arma el ciclo que repite tu programa: cuánto tiempo pasa el chip en cada modo y cuánto miden los sensores. Las corrientes son las publicadas en cada hoja de datos; tú pones los tiempos.",
+    "board": "Placa",
+    "loading": "Cargando los modos del chip…",
+    "noChip": "Esta placa no tiene aún la hoja de datos de su chip: no hay corrientes que usar.",
+    "noModes": "Ningún documento público da la corriente de un modo del {{chip}}: no hay cifras para calcular.",
+    "chipTitle": "El {{chip}} en cada fase del ciclo",
+    "chipHint": "Cada fase es un modo de energía durante unos segundos; el ciclo es la suma y se repite. Para empezar, un ejemplo: un segundo en el modo más activo y el resto del minuto en el más bajo.",
+    "phase": "Fase {{n}}",
+    "seconds": "Segundos",
+    "removePhase": "Quitar la fase {{n}}",
+    "addPhase": "Agregar una fase",
+    "unpublished": "Sin cifra publicada, no se ofrecen: {{modes}}.",
+    "sensorsTitle": "Sensores",
+    "sensorsHint": "Cada sensor mide unos segundos por ciclo y el resto queda en reposo. Están los de la placa que tienen corrientes publicadas; puedes agregar otros del catálogo.",
+    "sensorActive": "Midiendo",
+    "sensorSeconds": "Segundos midiendo por ciclo",
+    "sensorRest": "En reposo",
+    "noSensors": "La {{board}} no trae sensores con corrientes publicadas. Agrega los que conectes.",
+    "addSensor": "Agregar un sensor del catálogo",
+    "pickSensor": "Elige un sensor…",
+    "sensorSheets": "Las hojas de los sensores, con cada corriente citada",
+    "restTitle": "Otras cargas y la batería",
+    "extra": "Carga constante extra (mA): LED, regulador, módulo",
+    "extraShort": "Carga extra",
+    "capacity": "Batería (mAh)",
+    "resultTitle": "Resultado",
+    "average": "Corriente media",
+    "cycle": "Duración del ciclo",
+    "life": "Duración con {{capacity}} mAh (ideal)",
+    "span": {
+      "h": "{{value}} h",
+      "d": "{{value}} días",
+      "y": "{{value}} años"
+    },
+    "shareLabel": "Cuánto aporta cada parte a la corriente media",
+    "invalid": "Falta un tiempo válido: el ciclo necesita al menos una fase con segundos mayores que cero.",
+    "usesMax": "Algún sensor solo publica un máximo para el modo elegido: la estimación queda por el lado alto.",
+    "caveatTitle": "Es una división ideal, no una garantía.",
+    "caveat": "No cuenta la eficiencia del regulador, la autodescarga, el voltaje de corte, la temperatura ni los picos de corriente (un envío Wi-Fi puede hacer caer la tensión aunque la media sea baja). Las cifras son típicas a 25 °C; mide tu placa con un medidor de corriente antes de prometer una autonomía.",
+    "theory": "Cómo se hace este cálculo a mano (teoría de firmware, 54.2)",
+    "secondsValue": "{{value}} s"
+  },
+  "compare": {
+    "kicker": "Placas · Comparar",
+    "title": "Comparar placas",
+    "lead": "Las placas que elegiste, lado a lado. Arriba, lo que cambia entre ellas; abajo, todos los datos, con las filas distintas marcadas.",
+    "needTwo": "Elige al menos dos placas para compararlas.",
+    "pick": "Ir a Placas",
+    "loading": "Cargando las hojas de datos de los chips…",
+    "summaryTitle": "Qué cambia",
+    "allSame": "Son iguales en todo lo que se compara aquí.",
+    "shared_one": "Comparten {{count}} dato más (en la tabla).",
+    "shared_many": "Comparten {{count}} datos más (en la tabla).",
+    "shared_other": "Comparten {{count}} datos más (en la tabla).",
+    "tableTitle": "Todos los datos",
+    "onlyDiff": "Mostrar solo lo que cambia",
+    "differs": "distinto",
+    "remove": "Quitar la {{board}} de la comparación",
+    "sources": "Datos de los packs de cada placa y de la hoja de datos de su chip; las corrientes son las típicas publicadas (los modos sin cifra no cuentan).",
+    "groups": {
+      "general": "La placa",
+      "io": "Pines",
+      "chip": "El chip",
+      "power": "Consumo del chip",
+      "onboard": "En la placa",
+      "software": "Software y plataforma"
+    },
+    "rows": {
+      "vendor": "Fabricante",
+      "variant": "Chip y variante",
+      "runs": "Qué corre",
+      "type": "Tipo",
+      "size": "Tamaño de la PCB",
+      "logic": "Tensión lógica de los pines",
+      "headerPins": "Pines en los conectores",
+      "freePins": "Pines libres para usar",
+      "chip": "Chip",
+      "headline": "Cifras clave del chip",
+      "powerHigh": "Modo de mayor consumo",
+      "powerLow": "Modo de menor consumo",
+      "powerModes": "Modos con corriente publicada",
+      "sensors": "Sensores soldados",
+      "toolchains": "Herramientas",
+      "support": "Nivel de soporte en FirmLab",
+      "emulator": "Emulador",
+      "tracks": "Pistas del curso",
+      "datasheets": "Documentos enlazados"
+    },
+    "values": {
+      "firmware": "Firmware sin sistema operativo",
+      "linux": "Linux (programas en el sistema)",
+      "devboard": "Placa de desarrollo",
+      "custom": "PCB propia",
+      "noSensors": "Ninguno",
+      "noEmulator": "Ninguno",
+      "level": {
+        "catalog": "Catálogo",
+        "simulated": "Simulada",
+        "emulated": "Emulada"
+      }
+    },
+    "toolchains": {
+      "pio-arduino": "PlatformIO · Arduino",
+      "esp-idf": "ESP-IDF",
+      "stm32cube-hal": "STM32Cube HAL",
+      "arm-none-eabi-gcc": "GCC para ARM",
+      "python3": "Python 3",
+      "raspberry-pi-os": "Raspberry Pi OS"
+    }
   }
 }
