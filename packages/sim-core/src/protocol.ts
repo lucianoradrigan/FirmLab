@@ -2,6 +2,7 @@
 // JSON, un mensaje por frame, con versión: el servidor rechaza una versión que no conoce.
 // Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa.
 import * as z from "zod/mini";
+import type { PowerSnapshot } from "./power.ts";
 import { I2C_MODELS } from "./sensors/catalog.ts";
 import { TIMING_MODES } from "./sensors/timing.ts";
 
@@ -79,6 +80,15 @@ export const I2cLogEntrySchema = z.strictObject({
   bytes: z.array(Byte),
 });
 
+/** Etapa 18.9: what one part spent in one state (power.ts). */
+const PowerStateTotalSchema = z.strictObject({ ms: z.number().check(z.nonnegative()), entries: z.int().check(z.nonnegative()) });
+
+/** Etapa 18.9: the power meter's totals so far, in simulated time (power.ts PowerSnapshot). */
+export const PowerSnapshotSchema = z.strictObject({
+  at: z.number().check(z.nonnegative()),
+  parts: z.array(z.strictObject({ key: z.string(), model: z.string(), states: z.record(z.string(), PowerStateTotalSchema) })),
+});
+
 /** Servidor → web. `at`: ms de simulación desde el reset. */
 export const ServerMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({
@@ -121,9 +131,14 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     entries: z.array(I2cLogEntrySchema),
     dropped: z.optional(z.int().check(z.nonnegative())),
   }),
+  // Etapa 18.9: the power meter, about once a second and when the run ends (engines in the browser).
+  z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("power"), ...PowerSnapshotSchema.shape }),
 ]);
 
 export const I2C_LOG_BATCH = 200;
+
+/** Etapa 18.9: the `power` message for a snapshot of the meter. */
+export const powerMessage = (s: PowerSnapshot): ServerMessage => ({ v: PROTOCOL_VERSION, type: "power", at: s.at, parts: [...s.parts] });
 export type I2cLogEntry = z.infer<typeof I2cLogEntrySchema>;
 
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;

@@ -1,3 +1,4 @@
+import { i2cPowerKey, type PowerLedger, type PowerSpan } from "../power.ts";
 import { I2C_BYTE_BITS, I2C_START_ADDRESS_BITS, I2C_STOP_BITS, i2cBitsUs, type TimingContext, timingContext, type TimingMode } from "./timing.ts";
 
 // Etapa 13.7: an I²C device as most sensors are: a bank of 8-bit registers behind a pointer.
@@ -21,6 +22,10 @@ export interface I2cDevice {
   end(): void;
   /** Etapa 18.3: the bus hands its timing context to each device it attaches. */
   useTiming?(timing: TimingContext): void;
+  /** Etapa 18.9: the model's name for the power meter, when it has a power model. */
+  readonly powerModel?: string;
+  /** Etapa 18.9: its power states from now on (power.ts); not called when there is no powerModel. */
+  powerSpans?(): readonly PowerSpan[] | null;
 }
 
 interface Scheduled {
@@ -224,6 +229,7 @@ export class I2cBus {
   private message: { atUs: number; address: number; op: "write" | "read"; reg: number | null; ack: boolean; bytes: number[] } | null = null;
   private readonly lastReg = new Map<number, number>();
   private listener: ((t: I2cTransaction) => void) | null = null;
+  private power: PowerLedger | null = null;
 
   constructor(options: I2cBusOptions = {}) {
     this.timing = options.timing ?? timingContext();
@@ -255,6 +261,22 @@ export class I2cBus {
   attach(device: I2cDevice): void {
     this.devices.set(device.address, device);
     device.useTiming?.(this.timing);
+    this.track(device);
+  }
+
+  /**
+   * Etapa 18.9: the run's power meter. Each device with a power model is counted in it, and it is
+   * brought up to date before a device sees a byte (a write may change the device's state).
+   */
+  meter(ledger: PowerLedger | null): void {
+    this.power = ledger;
+    for (const device of this.devices.values()) this.track(device);
+  }
+
+  private track(device: I2cDevice): void {
+    const model = device.powerModel;
+    if (!this.power || !model || !device.powerSpans) return;
+    this.power.track(i2cPowerKey(device.address), model, () => device.powerSpans?.() ?? null);
   }
 
   private cost(bits: number): void {
@@ -275,6 +297,7 @@ export class I2cBus {
     this.close();
     const atUs = this.timing.clock.now();
     this.cost(I2C_START_ADDRESS_BITS);
+    this.power?.advance();
     const device = this.devices.get(address) ?? null;
     const ack = device !== null && device.begin(write) !== false;
     this.current = ack ? device : null;
@@ -285,6 +308,7 @@ export class I2cBus {
   write(byte: number): boolean {
     if (!this.current) return false;
     this.cost(I2C_BYTE_BITS);
+    this.power?.advance();
     this.current.write(byte);
     this.message?.bytes.push(byte & 0xff);
     return true;

@@ -157,5 +157,55 @@
     "reg": "reg {{reg}}",
     "ack": "ACK",
     "nack": "NACK (sin respuesta)"
+  },
+  "power": {
+    "title": "Consumo estimado",
+    "intro": "Cuánto tiempo simulado pasó el chip en cada modo y cada sensor en cada estado, por la corriente que publica su hoja de datos. Es el mismo cálculo del capítulo 54.2, hecho con lo que hizo tu programa.",
+    "delay": {
+      "title": "Durante vTaskDelay la ESP32-S3…",
+      "modem-sleep": "sigue despierta (como viene ESP-IDF)",
+      "light-sleep": "duerme en light-sleep (sueño ligero automático)",
+      "explain": {
+        "modem-sleep": "Sin gestión de energía el CPU espera con su reloj en marcha: la tabla de Espressif lo llama modem-sleep (radio apagada).",
+        "light-sleep": "Con CONFIG_PM_ENABLE y el tickless idle de FreeRTOS, cada espera duerme en light-sleep. Compara cuánto cambia la batería."
+      }
+    },
+    "average": "Corriente media",
+    "atLeast": "al menos {{value}}",
+    "simulated": "Tiempo simulado",
+    "seconds": "{{value}} s",
+    "battery": "Batería",
+    "mah": "mAh",
+    "timeShare": "{{time}} ({{share}} %)",
+    "perEntry_one": "{{count}} medición × {{value}}·s",
+    "perEntry_many": "{{count}} mediciones × {{value}}·s",
+    "perEntry_other": "{{count}} mediciones × {{value}}·s",
+    "max": "(máx.)",
+    "upper": "(cota alta)",
+    "noFigure": "sin cifra publicada",
+    "states": {
+      "adc-noise": "Reducción de ruido del ADC",
+      "standby": "Standby",
+      "ext-standby": "Standby extendido",
+      "reserved": "Modo reservado de SMCR",
+      "gyr": "Solo el giroscopio"
+    },
+    "span": {
+      "h": "{{value}} h",
+      "d": "{{value}} días",
+      "y": "{{value}} años"
+    },
+    "notes": {
+      "partial": "Algún estado no tiene corriente publicada: cuenta su tiempo pero no su consumo, así que la media es un mínimo.",
+      "leansHigh": "Alguna cifra es un máximo, o la de un modo que gasta más (el MPU-6050 despierto incluye su DMP): ahí la media queda por arriba.",
+      "ideal": "Con tiempos ideales los sensores miden al instante y su medición no cuesta nada. Pasa a tiempos reales para contarla.",
+      "leftOutAvr": "Solo cuentan el ATmega328P y los sensores. No cuentan el resto de la placa (el LED de encendido, el regulador, el puente USB) ni las cifras a 16 MHz: la hoja publica el modo activo a 8 MHz.",
+      "leftOutWasm": "Solo cuentan la ESP32-S3 y los sensores. No cuentan la radio (estos labs no la usan), el resto de la placa ni el tiempo de las instrucciones del programa, que aquí no se emula."
+    },
+    "calculator": "Probar otros ciclos en la calculadora de consumo",
+    "wasmStates": {
+      "busy": "Corriendo",
+      "delay": "En vTaskDelay"
+    }
   }
 }

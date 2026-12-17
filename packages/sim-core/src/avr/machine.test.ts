@@ -116,4 +116,30 @@ describe("the ATmega328P on avr8js", () => {
     // 2: address sent, NACK received (Wire's endTransmission).
     expect(text()).toContain("wake 2");
   });
+
+  // Etapa 18.9: fixtures SLEEP-WDT.
+  it("sleep: idle wakes on Timer0, power-down stops it and the watchdog wakes the CPU", () => {
+    const { machine, text, run } = boot("SLEEP-WDT");
+    machine.attachI2c(new Mpu6050());
+    run(3600);
+    // 100 ms of idle measured by millis(); three ~1.024 s power-downs, during which millis() stands still.
+    expect(text()).toMatch(/idle 10[0-2]\r\n/);
+    const m = /wakes 3 millis (\d+)/.exec(text());
+    expect(Number(m?.[1])).toBeLessThan(20);
+    const power = machine.power.snapshot();
+    const cpu = power.parts.find((p) => p.key === "cpu")?.states ?? {};
+    expect(cpu["idle"]?.ms).toBeGreaterThan(95);
+    expect(cpu["power-down"]?.ms).toBeGreaterThan(3000);
+    expect(cpu["power-down"]?.ms).toBeLessThan(3150);
+    expect(cpu["power-down"]?.entries).toBe(3);
+    expect(cpu["active"]?.ms).toBeGreaterThan(100);
+    const total = Object.values(cpu).reduce((sum, s) => sum + s.ms, 0);
+    expect(Math.abs(total - power.at)).toBeLessThan(0.01);
+    // The MPU-6050: asleep at power-up, awake for the first 100 ms, asleep again.
+    const mpu = power.parts.find((p) => p.key === "i2c:0x68");
+    expect(mpu?.model).toBe("mpu6050");
+    expect(mpu?.states["acc-gyr"]?.ms).toBeGreaterThan(99);
+    expect(mpu?.states["acc-gyr"]?.ms).toBeLessThan(110);
+    expect(mpu?.states["sleep"]?.entries).toBe(2);
+  });
 });

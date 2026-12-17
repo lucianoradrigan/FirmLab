@@ -14,3 +14,8 @@ fuente en github.com/arduino/ArduinoCore-avr, versión 1.8.6 que trae `framework
 bmi270, bmm350, fxl6408). Además del núcleo Arduino y avr-libc incluye código adaptado de Nebula
 Edge (licencia pendiente de confirmar, THIRD_PARTY_NOTICES.md §5) y el archivo de configuración
 del BMI270 de Bosch Sensortec (BSD‑3‑Clause). Si cambia un driver, vuelve a generarlo.
+
+`SLEEP-WDT.hex` (Etapa 18.9) es el sketch `packs/firmware/arduino-uno-r3/fixtures/SLEEP-WDT`: 100 ms
+despierto con el MPU‑6050 midiendo, 100 ms en idle y tres power-down despertados por el watchdog.
+Es la prueba del sueño de avr8js y del medidor de consumo. Lo genera `make uno-fixtures`, como
+`TWI-MPU6050`.

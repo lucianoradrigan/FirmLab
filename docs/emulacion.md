@@ -241,6 +241,18 @@ Mensajes nuevos del protocolo: `timing` (página → motor, `real` o `ideal`; se
 los ms simulados, la dirección, L/E, el registro, ACK o NACK y los bytes). Un emulador del servidor
 ignora `timing` y no manda `i2c-log`.
 
+**Medidor de consumo (Etapa 18.9).** Los motores del navegador mandan `power` cerca de una vez
+por segundo (y wasm también al terminar): cuánto tiempo simulado pasó cada parte en cada estado
+(`packages/sim-core/src/power.ts`). El CPU de avr8js está `active` o en el modo de sueño que
+eligió SMCR. `SLEEP` ahora duerme: en idle los timers siguen; en power-down, power-save y standby
+se detienen y solo despiertan el watchdog (cableado desde esta etapa) o una interrupción externa.
+El CPU de wasm está `delay` dentro de `vTaskDelay` y `busy` el resto. Cada sensor con modelo de
+consumo (BME688, BMI270, BMM350, MPU‑6050) dice su estado según sus registros: el BME688 mide T, P
+y H y después calienta durante su medición forzada. La página convierte los estados en corriente
+con las cifras de las hojas de datos (`apps/web/src/features/emulator/power/power-meter.ts`); un
+estado sin cifra cuenta tiempo pero no consumo. Un emulador del servidor (QEMU, Renode) todavía no
+manda `power`. Pruebas: `avr/machine.test.ts` (fixture `SLEEP-WDT`) y `wasm/drivers.test.ts`.
+
 El protocolo del emulador (`protocol.ts`) tiene desde la Etapa 14.6 el mensaje `i2c`
 (`model`, `address`, `values`). La página pone el sensor en el bus antes de arrancar y le manda
 cada valor del deslizador. Lo aceptan los dos motores del navegador (avr8js y la Pi); un emulador

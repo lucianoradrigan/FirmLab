@@ -1,3 +1,4 @@
+import type { PowerSpan } from "../power.ts";
 import { RegisterDevice } from "./i2c.ts";
 
 // Etapa 16.3: the BMI270 as its datasheet describes it (Bosch BST-BMI270-DS000): CHIP_ID 0x00
@@ -42,6 +43,7 @@ export class Bmi270 extends RegisterDevice {
   protected override readonly timingName = "bmi270";
   /** Etapa 18.4, real mode: which sensors are running, since their enable. */
   private running = { acc: false, gyr: false };
+  readonly powerModel = "bmi270";
 
   constructor(address: 0x68 | 0x69 = 0x68) {
     super(address);
@@ -65,6 +67,23 @@ export class Bmi270 extends RegisterDevice {
     this.cancel("init");
     this.cancel("acc");
     this.cancel("gyr");
+  }
+
+  /**
+   * Etapa 18.9: suspend until the firmware switches a sensor on (PWR_CTRL, after the config upload);
+   * the accelerometer alone in low power with adv_power_save on and acc_filter_perf off (ACC_CONF
+   * bit 7); both in performance mode with both filter_perf bits set, as after reset.
+   */
+  powerSpans(): readonly PowerSpan[] {
+    const on = this.initialised ? this.stored(Bmi270.PWR_CTRL) : 0;
+    const acc = (on & 0x04) !== 0;
+    const gyr = (on & 0x02) !== 0;
+    const perf = (reg: number) => (this.stored(reg) & 0x80) !== 0;
+    let state = "suspend";
+    if (acc && gyr) state = perf(0x40) && perf(0x42) ? "acc-gyr-performance" : "acc-gyr";
+    else if (acc) state = (this.stored(Bmi270.PWR_CONF) & 0x01) !== 0 && !perf(0x40) ? "acc-low-power" : "acc";
+    else if (gyr) state = "gyr";
+    return [{ state, until: Infinity }];
   }
 
   get initialised(): boolean {

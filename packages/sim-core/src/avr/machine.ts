@@ -3,6 +3,13 @@
 // ../sensors on its bus) and the clock prescaler. Pure: no timers, no
 // workers, so the tests run the real firmware in Node. worker.ts paces it in real time.
 //
+// Etapa 18.9: SLEEP sleeps (avr8js runs it as a NOP). With SMCR's SE bit set the CPU stops until
+// an interrupt: in idle (and ADC noise reduction) the timers go on, so millis() wakes it each
+// 1.024 ms; in power-down, power-save and the standby modes the synchronous clocks stop too, so
+// only the watchdog (avr8js's, now wired) or an external or pin-change interrupt wake it, and
+// millis() does not count the time asleep, as on the chip. The power meter (../power.ts) counts
+// the CPU's time in each mode and the sensors' on the TWI bus.
+//
 // Pins are named as the MCU pack names them (PB5, PD2, PC0). What the outside sees of a pin is
 // measured from its edges, the way a logic analyser would: over each window of WINDOW_MS, a pin
 // that rose at least twice is PWM (duty from its time high, frequency from the median period
@@ -15,6 +22,7 @@ import {
   AVRTimer,
   AVRTWI,
   AVRUSART,
+  AVRWatchdog,
   adcConfig,
   avrInstruction,
   CPU,
@@ -29,7 +37,9 @@ import {
   type TWIEventHandler,
   twiConfig,
   usart0Config,
+  watchdogConfig,
 } from "avr8js";
+import { PowerLedger } from "../power.ts";
 import { type I2cDevice, I2cBus, type I2cTransaction } from "../sensors/i2c.ts";
 import { ExternalClock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import type { PinState } from "../types.ts";
@@ -48,8 +58,28 @@ export const AVR8JS_PERIPHERALS = {
   twi: "ok",
   spi: "missing",
   eeprom: "missing",
-  watchdog: "missing",
+  watchdog: "ok",
 } as const;
+
+/** SMCR (0x53): SE is bit 0, SM2:0 bits 3:1 (datasheet 10.11.1). */
+const SMCR = 0x53;
+const SLEEP_OPCODE = 0x9588;
+const SLEEP_MODES: Readonly<Record<number, string>> = { 0: "idle", 1: "adc-noise", 2: "power-down", 3: "power-save", 6: "standby", 7: "ext-standby" };
+const sleepModeOf = (smcr: number): string => SLEEP_MODES[(smcr >> 1) & 0x07] ?? "reserved";
+
+// avr8js keeps these private in its types; the machine reaches them to stop the clocks in a deep
+// sleep (machine.test.ts checks it against the real firmware).
+interface ClockEntry {
+  cycles: number;
+  callback: () => void;
+  next: ClockEntry | null;
+}
+interface CpuClockQueue {
+  nextClockEvent: ClockEntry | null;
+}
+interface TimerCycles {
+  lastCycle: number;
+}
 const WINDOW_MS = 50;
 const WINDOW_CYCLES = (CLOCK_HZ / 1000) * WINDOW_MS;
 // The crystal (PB6, PB7) and the reset pin (PC6) never carry the program's signals.
@@ -85,12 +115,20 @@ export class AvrMachine {
   });
   private readonly events: MachineEvents;
   private windowStart = 0;
+  private readonly timers: AVRTimer[] = [];
+  private readonly watchdog: AVRWatchdog;
+  /** Etapa 18.9: asleep, the address the CPU stopped at (it wakes when an interrupt moves it). */
+  private sleepingAt: number | null = null;
+  private sleepDeep = false;
+  /** Etapa 18.9: simulated time per CPU mode and per sensor state. */
+  readonly power: PowerLedger;
 
   constructor(program: Uint16Array, events: MachineEvents) {
     this.events = events;
     this.cpu = new CPU(program);
-    new AVRClock(this.cpu, CLOCK_HZ, clockConfig);
-    for (const config of [timer0Config, timer1Config, timer2Config]) new AVRTimer(this.cpu, config);
+    const clock = new AVRClock(this.cpu, CLOCK_HZ, clockConfig);
+    for (const config of [timer0Config, timer1Config, timer2Config]) this.timers.push(new AVRTimer(this.cpu, config));
+    this.watchdog = new AVRWatchdog(this.cpu, watchdogConfig, clock);
     this.usart = new AVRUSART(this.cpu, usart0Config, CLOCK_HZ);
     this.usart.onByteTransmit = (byte) => this.events.serial(byte);
     this.adc = new AVRADC(this.cpu, adcConfig);
@@ -102,6 +140,14 @@ export class AvrMachine {
       port.addListener(() => this.sample(letter));
     }
     for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [] });
+    this.power = new PowerLedger(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ);
+    this.power.setState("cpu", "avr8js", "active");
+    this.i2c.meter(this.power);
+  }
+
+  /** Etapa 18.9: the CPU's mode: "active", or the sleep mode it is in. */
+  get cpuMode(): string {
+    return this.power.state("cpu") ?? "active";
   }
 
   /** Simulated milliseconds since reset. */
@@ -116,12 +162,62 @@ export class AvrMachine {
       if (this.rx.length > 0 && !this.usart.rxBusy) this.usart.writeByte(this.rx.shift() ?? 0);
       const next = Math.min(end, this.windowStart + WINDOW_CYCLES);
       while (this.cpu.cycles < next) {
+        if (this.sleepingAt !== null) {
+          this.sleep(next);
+          continue;
+        }
+        const sleeps = this.cpu.progMem[this.cpu.pc] === SLEEP_OPCODE && (this.cpu.data[SMCR] ?? 0) & 0x01;
         avrInstruction(this.cpu);
         this.cpu.tick();
+        if (sleeps) this.fallAsleep();
         if (this.rx.length > 0 && !this.usart.rxBusy) this.usart.writeByte(this.rx.shift() ?? 0);
       }
       if (this.cpu.cycles >= this.windowStart + WINDOW_CYCLES) this.closeWindow();
     }
+  }
+
+  /** After a SLEEP with SE set: the CPU stops where it is, in the mode SMCR says. */
+  private fallAsleep(): void {
+    const mode = sleepModeOf(this.cpu.data[SMCR] ?? 0);
+    this.sleepingAt = this.cpu.pc;
+    this.sleepDeep = mode !== "idle" && mode !== "adc-noise";
+    this.power.setState("cpu", "avr8js", mode);
+  }
+
+  /**
+   * Asleep: time moves on to the next thing that can wake the CPU (or to `limit`, the end of this
+   * slice): in idle the next clock event; in a deep sleep the watchdog's, the other clocks stopped.
+   */
+  private sleep(limit: number): void {
+    const cpu = this.cpu;
+    const queue = cpu as unknown as CpuClockQueue;
+    if (this.sleepDeep) {
+      let wake = limit;
+      for (let e = queue.nextClockEvent; e; e = e.next) if (e.callback === this.watchdog.checkWatchdog) wake = Math.min(wake, e.cycles);
+      const target = Math.max(cpu.cycles + 1, wake);
+      this.freeze(target - cpu.cycles);
+      cpu.cycles = target;
+    } else {
+      const event = queue.nextClockEvent?.cycles ?? limit;
+      cpu.cycles = Math.max(cpu.cycles + 1, Math.min(limit, event));
+    }
+    cpu.tick();
+    if (cpu.pc !== this.sleepingAt) {
+      this.sleepingAt = null;
+      this.power.setState("cpu", "avr8js", "active");
+    }
+  }
+
+  /** A deep sleep of `cycles`: every clock but the watchdog's stands still meanwhile. */
+  private freeze(cycles: number): void {
+    const queue = this.cpu as unknown as CpuClockQueue;
+    const entries: ClockEntry[] = [];
+    for (let e = queue.nextClockEvent; e; e = e.next) entries.push(e);
+    for (const e of entries) if (e.callback !== this.watchdog.checkWatchdog) e.cycles += cycles;
+    entries.sort((a, b) => a.cycles - b.cycles);
+    entries.forEach((e, i) => (e.next = entries[i + 1] ?? null));
+    queue.nextClockEvent = entries[0] ?? null;
+    for (const timer of this.timers) (timer as unknown as TimerCycles).lastCycle += cycles;
   }
 
   /** Bytes for USART0's receiver, as typed in the serial monitor. */

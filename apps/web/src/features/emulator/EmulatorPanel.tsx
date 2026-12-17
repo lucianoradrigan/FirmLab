@@ -1,7 +1,7 @@
-import type { EmulatorAdapter, PinState } from "@firmlab/sim-core";
+import type { EmulatorAdapter, PinState, PowerSnapshot } from "@firmlab/sim-core";
 import { isModelledSensor, readingValues, type TimingMode } from "@firmlab/sim-core/sensors";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { describeBuild, serialTail } from "@/domain/assistant/screen";
 import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SERIAL_EOL } from "@/domain/emulator/pins";
@@ -27,6 +27,8 @@ import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
 import { SensorSource } from "@/features/sensors/SensorSource";
 import { manualBase } from "@/features/sensors/manual-base";
+import { getBoard } from "@/platform/board-registry";
+import { PowerMeter } from "./power/PowerMeter";
 
 export interface EmulatorPanelProps {
   /** Board pack id (packs/boards/<id>). */
@@ -97,6 +99,9 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const [timing, setTiming] = useState<TimingMode>("real");
   const timingRef = useRef(timing);
   const [i2cLog, setI2cLog] = useState<I2cLogState>(EMPTY_I2C_LOG);
+  // Etapa 18.9: the power meter's totals, from the engines in this browser (avr8js, wasm).
+  const [power, setPower] = useState<PowerSnapshot | null>(null);
+  const mcu = getBoard(board)?.mcu;
   const logFrame = useRef(0);
   const term = useTerminalLog();
   const area = useRef<HTMLTextAreaElement>(null);
@@ -111,6 +116,8 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     // The log fills as fast as the bus runs: batches pile up and the list redraws once per frame.
     let log = EMPTY_I2C_LOG;
     setI2cLog(log);
+    setPower(null);
+    adapter.onPower(setPower);
     screenContext.publish("i2c", "");
     adapter.onI2cLog(({ entries, dropped }) => {
       log = appendI2cLog(log, entries, dropped);
@@ -372,6 +379,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
             <I2cLog log={i2cLog} names={Object.fromEntries(sensors.map((s) => [s.address, s.model.toUpperCase()]))} />
           )}
         </>
+      ) : null}
+      {power && mcu ? (
+        <Suspense fallback={null}>
+          <PowerMeter mcu={mcu} snapshot={power} timing={sensors.length > 0 ? timing : null} />
+        </Suspense>
       ) : null}
       <PinReadout pins={pins} />
       {phase.kind === "running" && (

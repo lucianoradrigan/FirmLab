@@ -4,7 +4,7 @@
 // many cycles as wall-clock time went by (16 000 per ms), at most MAX_SLICE_MS at once, so a slow
 // or busy device falls behind instead of freezing; the measured ratio is sent once a second
 // (`speed`, the "×1.0" indicator).
-import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "../protocol.ts";
+import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
 import type { TimingMode } from "../sensors/timing.ts";
 import { parseIntelHex } from "./hex.ts";
 import type { RegisterDevice } from "../sensors/i2c.ts";
@@ -94,6 +94,8 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       const done = clock.now();
       if (done - measuredFrom >= 1000) {
         post({ v: PROTOCOL_VERSION, type: "speed", ratio: Math.round(((m.ms - simulatedFrom) / (done - measuredFrom)) * 100) / 100 });
+        // Etapa 18.9: the power meter, with the speed.
+        post(powerMessage(m.power.snapshot()));
         measuredFrom = done;
         simulatedFrom = m.ms;
       }

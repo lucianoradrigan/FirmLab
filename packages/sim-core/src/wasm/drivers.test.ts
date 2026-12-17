@@ -7,6 +7,7 @@ import { Bmi270 } from "../sensors/bmi270.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
 import { SimClock, timingContext, type TimingMode } from "../sensors/timing.ts";
+import { PowerLedger } from "../power.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
 import { WASM_SENSOR_BOARD } from "./worker.ts";
 
@@ -246,5 +247,42 @@ describe("the golden tests of time (Etapa 18.4, WebAssembly engine)", () => {
     await run("firmlab-i2c", ideal, 1000);
     // The scan addresses 112 devices: in real mode each costs bus time.
     expect(real.timing.clock.now()).toBeGreaterThan(ideal.timing.clock.now());
+  });
+});
+
+describe("the power meter on the ESP32 labs (Etapa 18.9)", () => {
+  it("bme688: the CPU waits in vTaskDelay, the chip measures then heats once a second", async () => {
+    const { bus } = board({}, "real");
+    const power = new PowerLedger(() => bus.timing.clock.now());
+    bus.meter(power);
+    const end = await runWasm(wasm("bme688"), bus, { output: () => {} }, { limitMs: 10_500, suspend: false, power });
+    expect(end).toEqual({ kind: "time-limit" });
+    const snap = power.snapshot();
+    const part = (key: string) => snap.parts.find((p) => p.key === key)?.states ?? {};
+    const cpu = part("cpu");
+    // Ten one-second delays; the rest is the driver polling and the bus.
+    expect(cpu["delay"]?.ms).toBeGreaterThanOrEqual(10_000);
+    expect(cpu["busy"]?.ms).toBeGreaterThan(0);
+    expect((cpu["delay"]?.ms ?? 0) + (cpu["busy"]?.ms ?? 0)).toBeCloseTo(snap.at, 1);
+    // One forced measurement per reading: T, P and H (16.1 ms on the bench), then the heater's 100 ms.
+    const bme = part("i2c:0x76");
+    expect(bme["measuring"]?.entries).toBeGreaterThanOrEqual(10);
+    expect((bme["measuring"]?.ms ?? 0) / (bme["measuring"]?.entries ?? 1)).toBeCloseTo(16.1, 0);
+    expect((bme["heating"]?.ms ?? 0) / (bme["heating"]?.entries ?? 1)).toBeGreaterThan(100);
+    // The other chips on the board: never switched on by this lab.
+    expect(Object.keys(part("i2c:0x68"))).toEqual(["suspend"]);
+    expect(Object.keys(part("i2c:0x14"))).toEqual(["suspend"]);
+  });
+
+  it("bmi270: both sensors on after the configuration upload", async () => {
+    const { bus } = board({}, "real");
+    const power = new PowerLedger(() => bus.timing.clock.now());
+    bus.meter(power);
+    await runWasm(wasm("bmi270"), bus, { output: () => {} }, { limitMs: 3000, suspend: false, power });
+    const imu = power.snapshot().parts.find((p) => p.key === "i2c:0x68")?.states ?? {};
+    expect(imu["suspend"]?.ms).toBeGreaterThan(0);
+    const on = Object.keys(imu).filter((s) => s !== "suspend");
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.reduce((sum, s) => sum + (imu[s]?.ms ?? 0), 0)).toBeGreaterThan(2000);
   });
 });

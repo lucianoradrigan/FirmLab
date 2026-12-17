@@ -1,4 +1,5 @@
 import { Emitter } from "./emitter.ts";
+import type { PowerSnapshot } from "./power.ts";
 import type { I2cModelName } from "./sensors/catalog.ts";
 import type { I2cExtras } from "./sensors/model-binding.ts";
 import type { TimingMode } from "./sensors/timing.ts";
@@ -44,6 +45,9 @@ export interface EmulatorAdapter extends SimAdapter {
   setTiming(mode: TimingMode): void;
   /** Etapa 18.6: each batch of I²C transactions the engine reports (`dropped`: left out of it). */
   onI2cLog(listener: (batch: I2cLogBatch) => void): Unsubscribe;
+  /** Etapa 18.9: the power meter's totals, as the engine last sent them (null: it sends none). */
+  power(): PowerSnapshot | null;
+  onPower(listener: (snapshot: PowerSnapshot) => void): Unsubscribe;
 }
 
 export interface I2cLogBatch {
@@ -63,6 +67,8 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
   let peripherals: Record<string, "ok" | "partial" | "blocks" | "missing"> = {};
   const speedEvents = new Emitter<number>();
   const i2cEvents = new Emitter<I2cLogBatch>();
+  const powerEvents = new Emitter<PowerSnapshot>();
+  let power: PowerSnapshot | null = null;
   let timing: TimingMode | null = null;
   let speed: number | null = null;
   let status: SimStatus = { state: "idle" };
@@ -105,6 +111,10 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       case "i2c-log":
         i2cEvents.emit({ entries: message.entries, dropped: message.dropped ?? 0 });
         return;
+      case "power":
+        power = { at: message.at, parts: message.parts };
+        powerEvents.emit(power);
+        return;
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -143,6 +153,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       if (program.kind !== "firmware")
         return Promise.reject(new Error("An emulator runs a compiled firmware image"));
       pinMap.clear();
+      power = null;
       open();
       const done = new Promise<void>((resolve, reject) => {
         ready = resolve;
@@ -187,6 +198,8 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       if (socket) send({ v: PROTOCOL_VERSION, type: "timing", mode });
     },
     onI2cLog: (listener) => i2cEvents.on(listener),
+    power: () => power,
+    onPower: (listener) => powerEvents.on(listener),
     pins: () => pinMap,
     status: () => status,
     peripherals: () => peripherals,

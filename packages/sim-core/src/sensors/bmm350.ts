@@ -1,3 +1,4 @@
+import type { PowerSpan } from "../power.ts";
 import { RegisterDevice } from "./i2c.ts";
 
 // Etapa 16.3: the BMM350 magnetometer (Bosch BST-BMM350-DS001): CHIP_ID 0x00 reads 0x33; on
@@ -102,6 +103,7 @@ export class Bmm350 extends RegisterDevice {
   protected override readonly timingName = "bmm350";
   /** Etapa 18.4: normal mode as the chip took it (a command sent while the PMU is busy is lost). */
   private normal = false;
+  readonly powerModel = "bmm350";
   /** Commands the chip ignored because its PMU was busy (a test and the interface read it). */
   ignoredCommands = 0;
 
@@ -236,6 +238,11 @@ export class Bmm350 extends RegisterDevice {
     const counts = this.raw ?? bmm350Raw(this.coefficients, this.field, this.celsius);
     counts.forEach((c, i) => le24(0x31 + 3 * i, normal ? c : 0));
     this.poke(Bmm350.INT_STATUS, normal ? 0x04 : 0);
+  }
+
+  /** Etapa 18.9: suspended until it takes the normal-mode command. */
+  powerSpans(): readonly PowerSpan[] {
+    return [{ state: this.normal ? "normal" : "suspend", until: Infinity }];
   }
 
   /** Whether the chip is in normal mode (it took the command). */

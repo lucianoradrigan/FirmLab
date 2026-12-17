@@ -1,3 +1,4 @@
+import type { PowerSpan } from "../power.ts";
 import { RegisterDevice } from "./i2c.ts";
 
 // Etapa 13.7: the sensor models, written once for every engine. A model is described by what
@@ -46,6 +47,7 @@ export class Mpu6050 extends RegisterDevice {
   static readonly ACCEL_XOUT_H = 0x3b;
   static readonly LSB_PER_G = 16384;
   private accel: readonly [number, number, number] = [0, 0, 1];
+  readonly powerModel = "mpu6050";
 
   constructor(address: 0x68 | 0x69 = 0x68) {
     super(address, { [Mpu6050.WHO_AM_I]: 0x68, [Mpu6050.PWR_MGMT_1]: 0x40 });
@@ -60,6 +62,19 @@ export class Mpu6050 extends RegisterDevice {
   /** The acceleration last set, in g. */
   accelG(): readonly [number, number, number] {
     return this.accel;
+  }
+
+  /**
+   * Etapa 18.9: asleep (PWR_MGMT_1 bit 6, as at power-up); awake, the gyroscope off when its three
+   * axes are in standby (PWR_MGMT_2 bits 2:0), and the accelerometer alone cycling (bit 5).
+   */
+  powerSpans(): readonly PowerSpan[] {
+    const pm1 = this.stored(Mpu6050.PWR_MGMT_1);
+    const gyroOff = (this.stored(0x6c) & 0x07) === 0x07;
+    let state = "acc-gyr";
+    if (pm1 & 0x40) state = "sleep";
+    else if (gyroOff) state = pm1 & 0x20 ? "acc-cycle" : "acc";
+    return [{ state, until: Infinity }];
   }
 
   get asleep(): boolean {

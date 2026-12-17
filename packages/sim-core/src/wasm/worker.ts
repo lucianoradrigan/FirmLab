@@ -2,11 +2,12 @@
 // Web Worker (apps/web: wasm.worker.ts). The page talks to it as to avr8js or Pyodide: `load`
 // with the .wasm's URL, `i2c` with the sensor values (the data source of Etapa 17.4), `stop`.
 
-import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "../protocol.ts";
+import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type RegisterDevice } from "../sensors/i2c.ts";
 import { applyI2cExtras } from "../sensors/model-binding.ts";
 import { SimClock, timingContext } from "../sensors/timing.ts";
+import { PowerLedger } from "../power.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
 
 /**
@@ -75,6 +76,10 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
   // page says which before loading.
   const clock = new SimClock();
   const bus = new I2cBus({ timing: timingContext({ mode: "real", clock }) });
+  // Etapa 18.9: the power meter, on the bus's clock: the CPU (program.ts) and the sensor board.
+  const power = new PowerLedger(() => clock.now());
+  bus.meter(power);
+  const postPower = () => post(powerMessage(power.snapshot()));
   let log: I2cLogEntry[] = [];
   let dropped = 0;
   bus.onTransaction((t) => {
@@ -125,13 +130,15 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
         if (now - measuredFrom >= 1000) {
           const ratio = Math.round(((simulated - simulatedFrom) / (now - measuredFrom)) * 100) / 100;
           post({ v: PROTOCOL_VERSION, type: "speed", ratio });
+          postPower();
           measuredFrom = now;
           simulatedFrom = simulated;
         }
       },
       stopping: () => stopping,
-    }, { limitMs: canSuspend() ? WASM_LIMIT_MS.paced : WASM_LIMIT_MS.flat });
+    }, { limitMs: canSuspend() ? WASM_LIMIT_MS.paced : WASM_LIMIT_MS.flat, power });
     flushLog();
+    postPower();
     post({ v: PROTOCOL_VERSION, type: "status", ...endStatus(end) });
   }
 

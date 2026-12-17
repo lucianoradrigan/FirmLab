@@ -154,5 +154,54 @@
     "reg": "reg {{reg}}",
     "ack": "ACK",
     "nack": "NACK (no answer)"
+  },
+  "power": {
+    "title": "Estimated power",
+    "intro": "How much simulated time the chip spent in each mode and each sensor in each state, times the current its datasheet publishes. The same sum as chapter 54.2, done with what your program did.",
+    "delay": {
+      "title": "During vTaskDelay the ESP32-S3…",
+      "modem-sleep": "stays awake (as ESP-IDF ships)",
+      "light-sleep": "light-sleeps (automatic light sleep)",
+      "explain": {
+        "modem-sleep": "Without power management the CPU waits with its clock running: Espressif's table calls it modem-sleep (radio off).",
+        "light-sleep": "With CONFIG_PM_ENABLE and FreeRTOS tickless idle, each wait sleeps in light-sleep. See how much the battery changes."
+      }
+    },
+    "average": "Average current",
+    "atLeast": "at least {{value}}",
+    "simulated": "Simulated time",
+    "seconds": "{{value}} s",
+    "battery": "Battery",
+    "mah": "mAh",
+    "timeShare": "{{time}} ({{share}} %)",
+    "perEntry_one": "{{count}} measurement × {{value}}·s",
+    "perEntry_other": "{{count}} measurements × {{value}}·s",
+    "max": "(max.)",
+    "upper": "(upper bound)",
+    "noFigure": "no published figure",
+    "states": {
+      "adc-noise": "ADC noise reduction",
+      "standby": "Standby",
+      "ext-standby": "Extended standby",
+      "reserved": "Reserved SMCR mode",
+      "gyr": "Gyroscope only"
+    },
+    "span": {
+      "h": "{{value}} h",
+      "d": "{{value}} days",
+      "y": "{{value}} years"
+    },
+    "notes": {
+      "partial": "Some state has no published current: its time counts but not its draw, so the average is a floor.",
+      "leansHigh": "Some figure is a maximum, or that of a mode that draws more (the MPU-6050 awake includes its DMP): the average leans high there.",
+      "ideal": "In ideal timing the sensors measure at once and a measurement costs nothing. Switch to real timing to count it.",
+      "leftOutAvr": "Only the ATmega328P and the sensors count. The rest of the board does not (the power LED, the regulator, the USB bridge), nor figures at 16 MHz: the datasheet gives the active mode at 8 MHz.",
+      "leftOutWasm": "Only the ESP32-S3 and the sensors count. Not the radio (these labs do not use it), the rest of the board, or the time of the program's own instructions, which are not emulated here."
+    },
+    "calculator": "Try other cycles in the power calculator",
+    "wasmStates": {
+      "busy": "Running",
+      "delay": "In vTaskDelay"
+    }
   }
 }

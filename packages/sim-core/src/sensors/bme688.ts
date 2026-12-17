@@ -1,3 +1,4 @@
+import type { PowerSpan } from "../power.ts";
 import { RegisterDevice } from "./i2c.ts";
 
 // Etapa 16.3: the BME688 as its datasheet describes it (Bosch BST-BME688-DS000): chip_id 0xD0
@@ -175,6 +176,9 @@ export class Bme688 extends RegisterDevice {
   protected override readonly timingName = "bme688";
   /** Etapa 18.4: the first heated measurement after a reset reads heat_stab_r = 0 on the real chip. */
   private heaterSettled = false;
+  readonly powerModel = "bme688";
+  /** Etapa 18.9: the last forced measurement, in µs: measuring T, P and H until `tph`, heating until `end`. */
+  private window: { readonly tph: number; readonly end: number } | null = null;
 
   constructor(address: 0x76 | 0x77 = 0x77, calibration: Cal = BME688_CALIBRATION) {
     super(address);
@@ -207,6 +211,7 @@ export class Bme688 extends RegisterDevice {
   private reset(): void {
     for (let r = 0; r < 256; r++) this.poke(r, 0);
     this.heaterSettled = false;
+    this.window = null;
     this.cancel("medicion");
     const back = this.stepUs("reset_a_respuesta");
     this.scheduleAt("reset", back === undefined ? undefined : this.now() + back, () => {
@@ -281,12 +286,27 @@ export class Bme688 extends RegisterDevice {
     if (duration !== undefined) {
       const heating = (this.stored(Bme688.CTRL_GAS_1) & 0x20) !== 0;
       this.poke(Bme688.MEAS_STATUS_0, 0x20 | (heating ? 0x40 : 0));
+      const now = this.now();
+      const bare = this.stepUs("medicion_forzada_sin_calentador") ?? duration;
+      this.window = { tph: now + Math.min(bare, duration), end: now + duration };
     }
     // The chip samples the air when the measurement starts (temperature first): the values of that
     // moment, even if the page changes them before the result lands.
     const env = { ...this.env };
     const raw = this.raw;
     this.scheduleAt("medicion", duration === undefined ? undefined : this.now() + duration, () => this.measure(env, raw));
+  }
+
+  /**
+   * Etapa 18.9: asleep between measurements; during a forced one, measuring T, P and H (the bench's
+   * time without the heater) and then, with the heater on, heating for the rest. In ideal timing a
+   * measurement takes no time, so it costs nothing here.
+   */
+  powerSpans(): readonly PowerSpan[] {
+    const w = this.window;
+    const sleep = { state: "sleep", until: Infinity };
+    if (!w) return [sleep];
+    return w.end > w.tph ? [{ state: "measuring", until: w.tph }, { state: "heating", until: w.end }, sleep] : [{ state: "measuring", until: w.tph }, sleep];
   }
 
   /** One forced measurement: the raw codes into field 0, new_data set, back to sleep. */

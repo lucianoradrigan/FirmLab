@@ -8,6 +8,7 @@
 // suspends the program, so the page keeps running (the sensor data source, Stop); without it the
 // program runs flat out until its simulated time limit.
 
+import type { PowerLedger } from "../power.ts";
 import { I2cBus } from "../sensors/i2c.ts";
 import { WasiExit, wasiImports } from "./wasi.ts";
 
@@ -35,6 +36,11 @@ export interface WasmRunOptions {
   readonly limitMs?: number;
   /** Use JSPI when the engine has it (default true); false runs flat out. */
   readonly suspend?: boolean;
+  /**
+   * Etapa 18.9: the power meter. The CPU is "delay" inside vTaskDelay and "busy" otherwise (in a
+   * busy wait or on the bus: the code's own instructions take no simulated time here).
+   */
+  readonly power?: PowerLedger;
 }
 
 class Stop extends Error {}
@@ -96,6 +102,17 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
     clock.advance(Math.max(0, ms) * 1000);
     if (elapsedMs() > limit) throw new TimeLimit();
   };
+  const power = options.power;
+  power?.setState("cpu", "wasm", "busy");
+  // A vTaskDelay: the time it moves the clock is the CPU's waiting time.
+  const delayFor = (ms: number) => {
+    power?.setState("cpu", "wasm", "delay");
+    try {
+      advance(ms);
+    } finally {
+      power?.setState("cpu", "wasm", "busy");
+    }
+  };
   const imports = WebAssembly.Module.imports(module);
   const firmlab: Record<string, unknown> = {
     i2c(address: number, w: number, wlen: number, r: number, rlen: number): number {
@@ -111,11 +128,11 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
     i2c_speed: (hz: number) => bus.setSpeed(hz),
     delay: suspending
       ? new suspending.Suspending(async (ms: number) => {
-          advance(ms);
+          delayFor(ms);
           await host.wait?.(ms);
           if (host.stopping?.()) throw new Stop();
         })
-      : (ms: number) => advance(ms),
+      : (ms: number) => delayFor(ms),
   };
   const wasi = wasiImports(
     {
