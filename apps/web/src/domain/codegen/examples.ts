@@ -22,7 +22,7 @@ export const EXAMPLES: Readonly<Record<string, { readonly name: string; readonly
       part("p2", "button", "esp32-s3-devkitc1", { OUT: "5" }),
       part("p3", "potentiometer", "esp32-s3-devkitc1", { WIPER: "6" }),
       part("p4", "bme688", "esp32-s3-devkitc1", { SDA: "8", SCL: "9" }, 0x77),
-      part("p5", "bmi270", "esp32-s3-devkitc1", { SDA: "8", SCL: "9" }, 0x68),
+      part("p5", "bmi270", "esp32-s3-devkitc1", { SDx: "8", SCx: "9" }, 0x68),
     ]),
   },
   imv2: {

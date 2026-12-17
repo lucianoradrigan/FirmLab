@@ -9,6 +9,10 @@ export function ProjectDiagram(props: {
   readonly state: ProjectState;
   readonly boardOf: (id: string) => Board | undefined;
   readonly partLabel: (id: string) => string;
+  /** Etapa 20.6: the part chosen in any view, marked here too. */
+  readonly selected?: string | null;
+  /** Inside the views' tabs, without its own heading. */
+  readonly bare?: boolean;
 }) {
   const { t, i18n } = useTranslation("integration");
   const { state, boardOf, partLabel } = props;
@@ -25,11 +29,13 @@ export function ProjectDiagram(props: {
       .join(" · ");
   };
   return (
-    <section aria-labelledby="diagram-title" className={styles.section}>
-      <div className={styles.head}>
-        <h3 id="diagram-title">{t("diagram.title")}</h3>
-        <p>{t("diagram.hint")}</p>
-      </div>
+    <section aria-labelledby={props.bare ? undefined : "diagram-title"} aria-label={props.bare ? t("diagram.title") : undefined} className={styles.section}>
+      {props.bare ? null : (
+        <div className={styles.head}>
+          <h3 id="diagram-title">{t("diagram.title")}</h3>
+          <p>{t("diagram.hint")}</p>
+        </div>
+      )}
       <div className={styles.scroll}>
         <svg
           className={styles.svg}
@@ -75,7 +81,7 @@ export function ProjectDiagram(props: {
           })}
           {d.parts.map((p) => (
             <g key={p.id}>
-              <rect className={styles.part} x={p.x} y={p.y} width={p.w} height={p.h} rx={6} />
+              <rect className={styles.part} data-selected={p.id === props.selected || undefined} x={p.x} y={p.y} width={p.w} height={p.h} rx={6} />
               <text className={styles.partName} x={p.x + p.w / 2} y={p.y + p.h / 2 + 5} textAnchor="middle">
                 {partLabel(p.id)}
               </text>

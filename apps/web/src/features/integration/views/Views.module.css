@@ -1,0 +1,251 @@
+/* Etapa 20.5/20.6: the project's views (diagram, schematic, 3D, code) and the schematic itself. */
+.section {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.head {
+  display: grid;
+  gap: 4px;
+}
+.head h3 {
+  margin: 0;
+  font: 700 15px var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.head p,
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  justify-content: space-between;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-block-end: 1px solid var(--line);
+}
+.tabs button {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: 600 14px var(--font-body, inherit);
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-block-end-color: var(--accent);
+}
+.tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pick {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.panel {
+  min-inline-size: 0;
+}
+.view {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.toolbar button,
+.runs button {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 13px var(--font-body, inherit);
+  cursor: pointer;
+}
+.spacer {
+  flex: 1;
+}
+.frame {
+  position: relative;
+  block-size: clamp(320px, 62vh, 620px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--schematic-paper, #fffdf8);
+  touch-action: none;
+  cursor: grab;
+}
+.frame:active {
+  cursor: grabbing;
+}
+.schematic {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  font-family: var(--font-mono);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  user-select: none;
+}
+.schematic line,
+.schematic rect,
+.schematic polygon,
+.schematic circle {
+  fill: none;
+  stroke: var(--sch-ink);
+}
+.schematic text {
+  fill: var(--sch-ink);
+  stroke: none;
+}
+.r_body:is(rect) {
+  fill: var(--sch-body);
+}
+.r_title {
+  font-weight: 700;
+}
+.r_value {
+  fill: var(--sch-muted) !important;
+}
+.schematic polygon[data-fill] {
+  fill: currentcolor;
+}
+.r_label:is(polygon) {
+  stroke-width: 1;
+}
+.schematic [data-part] {
+  cursor: pointer;
+}
+.sel:is(line, rect, polygon, circle) {
+  stroke-width: 2.4;
+}
+.selBox {
+  fill: var(--accent-soft) !important;
+  stroke: var(--accent) !important;
+  stroke-dasharray: 5 4;
+}
+.live {
+  font: 600 10px var(--font-mono);
+  fill: var(--sch-ink) !important;
+}
+.high {
+  fill: var(--ok) !important;
+}
+.busy {
+  fill: var(--sch-i2c) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .busy {
+    animation: blink 0.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+/* A colour per bus, in light and dark (the theme sets color-scheme). */
+.frame,
+.legend {
+  --schematic-paper: light-dark(#fffdf8, #11161d);
+  --sch-ink: var(--ink);
+  --sch-muted: var(--muted);
+  --sch-body: light-dark(#fffdf5, #18202a);
+  --sch-i2c: light-dark(#0b6bcb, #6cb6ff);
+  --sch-spi: light-dark(#8e24aa, #d58cf0);
+  --sch-uart: light-dark(#00897b, #4dd0c1);
+  --sch-gpio: light-dark(#546e7a, #a9bcc6);
+  --sch-adc: light-dark(#e65100, #ffab5c);
+  --sch-pwm: light-dark(#c2185b, #ff7fb0);
+  --sch-power: light-dark(#c62828, #ff8a80);
+  --sch-gnd: light-dark(#37474f, #b0bec5);
+}
+.b_i2c { stroke: var(--sch-i2c) !important; color: var(--sch-i2c); }
+.b_spi { stroke: var(--sch-spi) !important; color: var(--sch-spi); }
+.b_uart { stroke: var(--sch-uart) !important; color: var(--sch-uart); }
+.b_gpio { stroke: var(--sch-gpio) !important; color: var(--sch-gpio); }
+.b_adc { stroke: var(--sch-adc) !important; color: var(--sch-adc); }
+.b_pwm { stroke: var(--sch-pwm) !important; color: var(--sch-pwm); }
+.b_power { stroke: var(--sch-power) !important; color: var(--sch-power); }
+.b_gnd { stroke: var(--sch-gnd) !important; color: var(--sch-gnd); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  inline-size: 18px;
+  block-size: 4px;
+  border-radius: 2px;
+}
+.s_i2c { background: var(--sch-i2c); }
+.s_spi { background: var(--sch-spi); }
+.s_uart { background: var(--sch-uart); }
+.s_gpio { background: var(--sch-gpio); }
+.s_adc { background: var(--sch-adc); }
+.s_pwm { background: var(--sch-pwm); }
+.s_power { background: var(--sch-power); }
+.s_gnd { background: var(--sch-gnd); }
+.status {
+  margin: 0;
+  font-size: 13px;
+}
+.notes {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.runPanel {
+  display: grid;
+  gap: 6px;
+}
+.runs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.run > span:first-child {
+  font-weight: 600;
+  min-inline-size: 9em;
+}

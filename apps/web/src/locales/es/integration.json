@@ -475,5 +475,64 @@
       "node": "{{node}}: {{count}} lecturas, última {{last}} °C"
     },
     "about": "Sobre {{name}}"
+  },
+  "views": {
+    "title": "Vistas del proyecto",
+    "hint": "El mismo proyecto como diagrama, esquemático eléctrico y código. Elige una pieza y queda marcada en todas.",
+    "selected": "Pieza elegida",
+    "none": "Ninguna",
+    "tab": {
+      "diagram": "Diagrama",
+      "schematic": "Esquemático",
+      "assembly": "3D",
+      "code": "Código"
+    }
+  },
+  "schematic": {
+    "empty": "Agrega una placa para ver su esquemático.",
+    "tools": "Herramientas del esquemático",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ver todo",
+    "toSelected": "Ir a la pieza",
+    "net": "Netlist KiCad",
+    "netHint": "La netlist en formato de KiCad (.net), para seguir con el PCB",
+    "label": "Esquemático: {{parts}} componentes y {{nets}} redes",
+    "legend": "Colores de las redes",
+    "idle": "Sin simulación en curso: simula una placa arriba o la red en la sección IoT y las redes muestran su estado.",
+    "live_one": "Simulando: {{count}} red con estado.",
+    "live_other": "Simulando: {{count}} redes con estado.",
+    "live_many": "Simulando: {{count}} redes con estado.",
+    "busy_one": "Simulando: {{count}} red con tráfico en el bus.",
+    "busy_other": "Simulando: {{count}} redes con tráfico en el bus.",
+    "busy_many": "Simulando: {{count}} redes con tráfico en el bus.",
+    "boardPullups": "{{board}} ya trae pull-ups de {{ohms}} kΩ en el I²C: el esquemático las muestra como parte de la placa.",
+    "bus": {
+      "i2c": "I²C",
+      "spi": "SPI",
+      "uart": "UART",
+      "gpio": "GPIO",
+      "adc": "Analógica",
+      "pwm": "PWM",
+      "power": "3,3 V",
+      "gnd": "GND"
+    },
+    "sch": ".kicad_sch"
+  },
+  "run": {
+    "start": "Simular",
+    "stop": "Detener",
+    "blocked": "Corrige los errores del proyecto para simular.",
+    "buildFailed": "mira el código generado",
+    "elsewhere": "{{boards}}: su programa necesita ESP-IDF, que el servidor todavía no compila; su actividad en el esquemático viene de la simulación de la red (sección IoT).",
+    "phase": {
+      "idle": "Detenida",
+      "building": "Compilando…",
+      "build-failed": "No compiló",
+      "starting": "Arrancando…",
+      "running": "Corriendo",
+      "stopped": "Detenida",
+      "failed": "Sin servidor de compilación"
+    }
   }
 }

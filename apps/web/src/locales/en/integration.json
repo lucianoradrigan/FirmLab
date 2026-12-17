@@ -473,5 +473,62 @@
       "node": "{{node}}: {{count}} readings, last {{last}} °C"
     },
     "about": "About {{name}}"
+  },
+  "views": {
+    "title": "Project views",
+    "hint": "The same project as a diagram, an electrical schematic and code. Choose a part and it is marked in all of them.",
+    "selected": "Chosen part",
+    "none": "None",
+    "tab": {
+      "diagram": "Diagram",
+      "schematic": "Schematic",
+      "assembly": "3D",
+      "code": "Code"
+    }
+  },
+  "schematic": {
+    "empty": "Add a board to see its schematic.",
+    "tools": "Schematic tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show all",
+    "toSelected": "Go to the part",
+    "net": "KiCad netlist",
+    "netHint": "The netlist in KiCad's format (.net), to go on with the PCB",
+    "label": "Schematic: {{parts}} components and {{nets}} nets",
+    "legend": "Net colours",
+    "idle": "No simulation running: simulate a board above or the network in the IoT section and the nets show their state.",
+    "live_one": "Simulating: {{count}} net with a state.",
+    "live_other": "Simulating: {{count}} nets with a state.",
+    "busy_one": "Simulating: {{count}} net with bus traffic.",
+    "busy_other": "Simulating: {{count}} nets with bus traffic.",
+    "boardPullups": "{{board}} already has {{ohms}} kΩ pull-ups on I²C: the schematic shows them as part of the board.",
+    "bus": {
+      "i2c": "I²C",
+      "spi": "SPI",
+      "uart": "UART",
+      "gpio": "GPIO",
+      "adc": "Analog",
+      "pwm": "PWM",
+      "power": "3.3 V",
+      "gnd": "GND"
+    },
+    "sch": ".kicad_sch"
+  },
+  "run": {
+    "start": "Simulate",
+    "stop": "Stop",
+    "blocked": "Fix the project's errors to simulate.",
+    "buildFailed": "see the generated code",
+    "elsewhere": "{{boards}}: its program needs ESP-IDF, which the server does not build yet; its activity on the schematic comes from the network simulation (IoT section).",
+    "phase": {
+      "idle": "Stopped",
+      "building": "Building…",
+      "build-failed": "Did not build",
+      "starting": "Starting…",
+      "running": "Running",
+      "stopped": "Stopped",
+      "failed": "No build server"
+    }
   }
 }

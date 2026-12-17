@@ -3,6 +3,7 @@
 // (board.json in the pack format) or a board kit (`"kit": 1`, with pins.csv, its pictures and model,
 // and an optional platform.json with its tracks and callouts: Etapa 11.1, docs/board-kit.md §5.1).
 import { BoardPackSchema } from "@firmlab/pack-schema/board";
+import { type BoardKit, type KitPin, readKit } from "@firmlab/pack-schema/kit";
 import { gitKitBoard } from "@firmlab/pack-schema/platform";
 import * as z from "zod/mini";
 import type { Board } from "@/domain/board";
@@ -115,3 +116,19 @@ export function packForMcu(mcu: string): Board {
 const fallback = BOARDS.get(DEFAULT_BOARD_ID);
 if (!fallback) throw new Error(`Missing default board pack packs/boards/${DEFAULT_BOARD_ID}`);
 export const defaultBoard: Board = fallback;
+
+/**
+ * Etapa 20.5/20.6: a kit board's own facts that the board pack leaves out: each pin's header,
+ * place and note (pins.csv), and each header's position in mm. Undefined for a pack board.
+ */
+export function kitOf(id: string): { readonly kit: BoardKit; readonly pins: readonly KitPin[] } | undefined {
+  const base = `../../../../packs/boards/${id}/`;
+  const json = PACKS[`${base}board.json`];
+  const csv = KIT_PINS[`${base}pins.csv`];
+  if (!isKit(json) || csv === undefined) return undefined;
+  return readKit(json, csv) ?? undefined;
+}
+
+/** A pin's note in its kit (pins.csv), by MCU pin or label. */
+export const kitPinNote = (board: string, pin: string): string | undefined =>
+  kitOf(board)?.pins.find((p) => p.mcuPin === pin || p.label === pin || p.mcuPin === `GPIO${pin}`)?.notes;

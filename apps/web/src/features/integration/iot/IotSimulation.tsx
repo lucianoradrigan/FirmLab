@@ -9,6 +9,8 @@ import shared from "../Integration.module.css";
 import styles from "./Iot.module.css";
 import { NodeSource, nodeSource } from "./NodeSource";
 import { TelemetryChart } from "./TelemetryChart";
+import { trafficOf } from "@/domain/schematic/live";
+import { projectLive } from "../views/project-live";
 
 /** How often the page advances the network's clock, and by how much at each speed. */
 const STEP_MS = 250;
@@ -36,10 +38,14 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
     if (!running) return;
     const timer = window.setInterval(() => {
       net.tick(STEP_MS * speed);
-      setView(net.view());
+      const v = net.view();
+      setView(v);
+      // Etapa 20.5/20.6: each node's message is a reading of its sensor, for the schematic and 3D.
+      const wall = performance.now();
+      projectLive.setTraffic(trafficOf(iot, v.log, (t) => wall - (v.now - t) / speed));
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [running, speed, net]);
+  }, [running, speed, net, iot]);
 
   const name = (id: string) => iot.nodes.find((n) => n.id === id)?.name ?? id;
   const sensors = iot.nodes.filter((n) => n.role === "sensor");

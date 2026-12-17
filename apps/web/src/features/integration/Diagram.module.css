@@ -70,3 +70,9 @@
   font: 500 11px var(--font-mono);
   fill: var(--muted);
 }
+
+/* Etapa 20.6: the part chosen in any of the views. */
+.part[data-selected] {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

@@ -13,10 +13,18 @@ export function ProjectCode(props: {
   readonly state: ProjectState;
   readonly boards: readonly Board[];
   readonly onCode: (board: string, code: string) => void;
+  /** Etapa 20.6: the board of the part chosen in another view. */
+  readonly focusBoard?: string;
 }) {
   const { t } = useTranslation("integration");
   const { state, boards } = props;
-  const [chosen, setChosen] = useState("");
+  const [chosen, setChosen] = useState(props.focusBoard ?? "");
+  // A part chosen in another view brings its board here (React's "adjust state on a prop change").
+  const [seenFocus, setSeenFocus] = useState(props.focusBoard);
+  if (props.focusBoard !== seenFocus) {
+    setSeenFocus(props.focusBoard);
+    if (props.focusBoard) setChosen(props.focusBoard);
+  }
   const board = boards.find((b) => b.id === chosen) ?? boards[0];
   if (!board) return null;
   const map = pinMapCode(state, board.id, catalog);

@@ -30,7 +30,7 @@ import { LinkWires } from "./LinkWires";
 import { useModuleText } from "./module-text";
 import { ProjectChecks } from "./ProjectChecks";
 import { ProjectCode } from "./ProjectCode";
-import { ProjectDiagram } from "./ProjectDiagram";
+import { ProjectViews } from "./views/ProjectViews";
 import { ProjectParts } from "./ProjectParts";
 import { ProjectSimulation } from "./ProjectSimulation";
 import { IotSection } from "./iot/IotSection";
@@ -248,8 +248,22 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         partBoard={(id) => parts.find((x) => x.id === id)?.board ?? ""}
         boardOf={boardOf}
       />
-      <ProjectDiagram state={project} boardOf={boardOf} partLabel={(id) => names.get(id) ?? id} />
-      <ProjectCode name={project.name} state={project} boards={projectBoards} onCode={(board, code) => update({ code: { ...project.code, [board]: code } })} />
+      <ProjectViews
+        name={project.name}
+        state={project}
+        boards={projectBoards}
+        boardOf={boardOf}
+        partLabel={(id) => names.get(id) ?? id}
+        code={(focusBoard) => (
+          <ProjectCode
+            name={project.name}
+            state={project}
+            boards={projectBoards}
+            focusBoard={focusBoard}
+            onCode={(board, code) => update({ code: { ...project.code, [board]: code } })}
+          />
+        )}
+      />
       <ProjectSimulation sim={simulationOf(project, catalog)} boardOf={boardOf} partName={partName} />
       <IotSection iot={project.iot} boards={projectBoards} onChange={(iot) => update({ iot })} />
 
