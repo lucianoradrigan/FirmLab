@@ -43,6 +43,9 @@ python3 -I tools/board3d/step_board.py place raw.glb inspect.json placed.glb --b
 npx gltfpack@1.1.0 -i placed.glb -o board.glb -cc -kn -ke -km -si 0.35 -se 0.0005
 python3 -I tools/board3d/step_board.py stamp board.glb inspect.json --board Board
 
+# (Etapa 19) El board.glb de la IM-V2 publicado lleva además materiales rediseñados (misma geometría):
+# rehacerlo con estos pasos devuelve los materiales del CAD.
+
 # 4. La imagen de la portada, desde el propio explorador 3D (con la web corriendo)
 tools/board3d/renders.sh http://localhost:<puerto> <id>
 ```

@@ -1,6 +1,9 @@
 board-cad.glb: converted by Embedded IA (tools/board3d/pi5.sh) from Raspberry Pi Ltd's
 "RP-010082-CA-1 rpi-5 3D STEP - With Graphics" (rpi-5b_with_graphics.step, SHA-256
 625683b44669593fbeba2fecb9b3555b7e5a16c846c7fde0eab505c66478b3e0). Its licence follows, unchanged.
+Modified (FirmLab, Etapa 19, 2026-12): materials and finish only (PBR materials, a clear coat on
+the solder mask and baked contact shadows); geometry and parts unchanged. The GLB's root extras
+"redesign" says the same.
 
 = Disclaimer =
 This 3D model is provided under the MIT license included at the end of this file. The 3D model may incorporate individual 3D models that have been provided by third parties with permission to redistribute. No additional license terms are imposed by this use of third party provided 3D models, where applicable.

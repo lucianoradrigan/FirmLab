@@ -3,6 +3,8 @@
 #   tools/board3d/pi5.sh /path/to/folder-with/rpi-5b_with_graphics.step
 # Works in that folder (outside the repository); writes packs/boards/raspberry-pi-5/models/board-cad.glb
 # and the anchors in its board.json.
+# Since Etapa 19 the installed model also has redesigned materials (made outside this repository,
+# geometry unchanged): running this again brings back the plain converted materials.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)

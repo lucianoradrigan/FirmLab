@@ -150,9 +150,12 @@ describe("the Raspberry Pi 5's CAD model", () => {
     expect(gltf.asset.copyright).toMatch(/Raspberry Pi Ltd, MIT/);
     expect(readFileSync(new URL("models/LICENSE-board-cad.txt", folder), "utf8")).toMatch(/MIT License/);
     const raw = JSON.parse(readFileSync(file).subarray(20, 20 + readFileSync(file).readUInt32LE(12)).toString("utf8")) as {
-      extras: { sourceSha256: string };
+      extras: { sourceSha256: string; redesign?: string };
     };
     expect(raw.extras.sourceSha256).toMatch(/^[0-9a-f]{64}$/);
+    // Etapa 19: the materials were redone (MIT allows it); the model and its licence file say so.
+    expect(raw.extras.redesign).toMatch(/geometry and parts unchanged/);
+    expect(readFileSync(new URL("models/LICENSE-board-cad.txt", folder), "utf8")).toMatch(/Modified \(FirmLab, Etapa 19/);
   });
 
   it("is the model shown, with the drawn one as fallback, and stays under 8 MB", () => {
