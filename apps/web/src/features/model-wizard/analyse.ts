@@ -6,6 +6,7 @@ import {
   type SPDX_LICENSES,
   validateSensorModel,
 } from "@firmlab/pack-schema/sensor-model";
+import { statisticalVerdict } from "@firmlab/pack-schema/sensor-fidelity";
 import {
   channelMap,
   fitNoise,
@@ -21,6 +22,7 @@ import {
   rateOf,
   SCENARIO_EVENTS,
   SENSOR_CHANNELS,
+  standardDeviation,
   type Verdict,
   verdictOf,
   worstVerdict,
@@ -82,6 +84,8 @@ export interface Analysis {
   readonly files: Readonly<Record<string, string>>;
   readonly metrics: Readonly<Record<string, MagnitudeMetrics>>;
   readonly verdict: Verdict;
+  /** Etapa 20.8: the rule behind the verdict: D2 for noise and replays, provisional (RMSE) otherwise. */
+  readonly rule: "d2" | "provisional";
   readonly chart: readonly ChartSeries[];
   /** How many samples fitted the model and how many checked it. */
   readonly split: { readonly fit: number; readonly check: number };
@@ -251,9 +255,14 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
   for (const m of chosen) {
     const measured = pick(series[m.name] ?? [], split.check);
     const modelled = predicted[m.name] ?? [];
-    const mm = metricsOf(measured, modelled, checkRate);
+    const fitted = metricsOf(measured, modelled, checkRate);
+    // Etapa 20.8: a noise model or a replay is judged by D2, the rule the repository's models pass
+    // (sensor-fidelity.ts), which needs the held-out data's SD; a response or a table, which D2 does
+    // not cover, keeps its RMSE rule (verdictOf).
+    const statistical = form.kind === "ruido-deriva" || form.kind === "reproduccion";
+    const mm: MagnitudeMetrics = statistical ? { ...fitted, sd_real: Number(standardDeviation(measured).toPrecision(4)) } : fitted;
     metrics[m.name] = mm;
-    verdicts.push(verdictOf(form.kind, mm, measured));
+    verdicts.push(statistical ? statisticalVerdict({ ...fitted, sd_real: standardDeviation(measured) }, { imu: form.sensor === "bmi270" }) : verdictOf(form.kind, mm, measured));
     chart.push({ name: m.name, unit: m.unit, t: tCheck, measured, model: modelled });
   }
   const verdict = worstVerdict(verdicts);
@@ -261,7 +270,10 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
     validado_con: [form.kind === "ruido-deriva" || form.kind === "reproduccion" ? `capturas/${form.scenario}/s01 (last 30 %)` : `capturas/${form.scenario}/s01 (every 3rd sample)`],
     por_magnitud: metrics,
     veredicto: verdict,
-    notas: "Validated in the browser on a held-out part of the same capture (Etapa 17.6). Provisional verdict: the bench's report fixes the criterion (contract §5.5).",
+    notas:
+      form.kind === "ruido-deriva" || form.kind === "reproduccion"
+        ? "Validated in the browser on a held-out part of the same capture (Etapa 17.6). Verdict v2 (D2): |error_medio| ≤ 0.1·sd_real, razon_sd 0.8–1.25 and, on an IMU, razon_allan_1s 0.7–1.4 = good; twice each margin = acceptable."
+        : "Validated in the browser on a held-out part of the same capture (Etapa 17.6). D2 does not cover this kind of model: RMSE against the data's spread (≤ 0.3 good, ≤ 0.6 acceptable).",
   };
   const meta = {
     formato: 1,
@@ -301,5 +313,5 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
     [`${root}modelos/${id}/metricas.json`]: json(metricas),
   };
   if (form.kind === "reproduccion") files[`${root}modelos/${id}/data.csv`] = csv;
-  return { problems: [], analysis: { id, files, metrics, verdict, chart, split: { fit: split.fit.length, check: split.check.length } } };
+  return { problems: [], analysis: { id, files, metrics, verdict, rule: form.kind === "ruido-deriva" || form.kind === "reproduccion" ? "d2" : "provisional", chart, split: { fit: split.fit.length, check: split.check.length } } };
 }

@@ -1,4 +1,4 @@
-board-cad.glb: converted by Embedded IA (tools/board3d/pi5.sh) from Raspberry Pi Ltd's
+board-cad.glb: converted by FirmLab contributors (tools/board3d/pi5.sh) from Raspberry Pi Ltd's
 "RP-010082-CA-1 rpi-5 3D STEP - With Graphics" (rpi-5b_with_graphics.step, SHA-256
 625683b44669593fbeba2fecb9b3555b7e5a16c846c7fde0eab505c66478b3e0). Its licence follows, unchanged.
 Modified (FirmLab, Etapa 19, 2026-12): materials and finish only (PBR materials, a clear coat on

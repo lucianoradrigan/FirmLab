@@ -53,6 +53,21 @@ describe("the model wizard (Etapa 17.6)", () => {
     expect(analysis.chart[0]?.measured).toHaveLength(1800);
   });
 
+  it("judges a noise model by D2: a held-out part that moved away from the fitted mean is poor", () => {
+    // Etapa 20.8. The same white noise, but the last 30 % sits 0.05 °C higher (half a noise SD):
+    // the SD and Allan ratios are still right, and D2's mean error (≤ 0.1·sd_real) says poor.
+    const shifted = csvOf(["t_s", "adc_temp", "temp_c", "hum_pct"], 6000, (i) => [i / 10, 500000 + i, 22 + (i >= 4200 ? 0.05 : 0) + 0.1 * g(), 45 + 0.1 * g()]);
+    const { analysis } = analyse(shifted, base);
+    if (!analysis) throw new Error("no analysis");
+    const temp = analysis.metrics.temp;
+    expect(temp?.sd_real).toBeGreaterThan(0.09);
+    expect(temp?.razon_sd).toBeGreaterThan(0.8);
+    expect(temp?.razon_sd).toBeLessThan(1.25);
+    expect(analysis.verdict).toBe("pobre");
+    const metrics = ModelMetricsSchema.parse(JSON.parse(analysis.files["bme688/modelos/bme688-reposo-chip-a/metricas.json"] ?? "null"));
+    expect(metrics.notas).toContain("D2");
+  });
+
   it("refuses MAC and IP addresses and e-mails, in the CSV and in the form", () => {
     expect(privateText("aa:bb:cc:dd:ee:ff")).toBe("mac");
     expect(privateText("10.0.0.12")).toBe("ip");

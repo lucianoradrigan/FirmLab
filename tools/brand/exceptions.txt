@@ -9,8 +9,6 @@ CHANGELOG.es.md                               # past releases
 # Third-party code and generated binaries
 upstream/*                                    # ESP32 Labs, third party
 *.glb                                         # glTF "generator" written when the model was made
-packs/emulators/qemu-esp32s3/edu/0001-edu-gpio-ledc-rmt.patch   # QEMU patch, untouched on purpose
-packs/boards/raspberry-pi-5/models/LICENSE-board-cad.txt        # provenance of board-cad.glb as built
 
 # KiCad reference projects: regenerated together by make kicad-ref (pending, see docs)
 packs/courses/pcb-v12/kicad/generate.py

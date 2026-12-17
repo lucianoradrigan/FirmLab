@@ -149,6 +149,8 @@ export interface MagnitudeMetrics {
   readonly rmse: number;
   readonly razon_sd?: number;
   readonly razon_allan_1s?: number;
+  /** The held-out data's SD, which D2 measures error_medio against (Etapa 20.8). */
+  readonly sd_real?: number;
 }
 
 /** The contract's metrics of one magnitude (§5.5): the model against the held-out samples. */

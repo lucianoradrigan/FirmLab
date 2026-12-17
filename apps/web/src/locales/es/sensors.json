@@ -177,6 +177,7 @@
       "email": "un correo"
     },
     "verdict": "Veredicto: {{verdict}} (criterio provisional)",
+    "verdictD2": "Veredicto: {{verdict}} (criterio D2, el mismo de los modelos del repositorio)",
     "split": "Ajustado con {{fit}} muestras y comprobado con {{check}} que no usó.",
     "metrics": {
       "caption": "El modelo frente a las muestras separadas (contrato §5.5)",

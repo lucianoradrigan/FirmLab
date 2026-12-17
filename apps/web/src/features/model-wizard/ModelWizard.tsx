@@ -256,7 +256,7 @@ export function ModelWizard({ sensor }: { readonly sensor: ModelledSensor }) {
       {analysis ? (
         <div className={styles.result}>
           <p className={styles.verdict} data-verdict={analysis.verdict}>
-            {t("wizard.verdict", { verdict: t(`verdict.${analysis.verdict}`) })}
+            {t(analysis.rule === "d2" ? "wizard.verdictD2" : "wizard.verdict", { verdict: t(`verdict.${analysis.verdict}`) })}
           </p>
           <p className={styles.hint}>{t("wizard.split", { fit: analysis.split.fit, check: analysis.split.check })}</p>
           <div className={styles.tableWrap}>

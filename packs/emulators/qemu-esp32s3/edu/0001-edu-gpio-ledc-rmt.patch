@@ -5,14 +5,14 @@ index 0000000..03ed20b
 +++ b/hw/gpio/esp32s3_edu_gpio.c
 @@ -0,0 +1,268 @@
 +/*
-+ * ESP32-S3 GPIO matrix, observable (Embedded IA "edu" models).
++ * ESP32-S3 GPIO matrix, observable (FirmLab "edu" models).
 + *
 + * The upstream model only answers the strapping register. This one keeps the output, enable,
 + * matrix and interrupt registers, reports output and routing changes on the edu channel and
 + * takes input levels from it (a button press), raising the GPIO interrupt on the edges the
 + * guest asked for.
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -290,13 +290,13 @@ index 0000000..72543a0
 +++ b/hw/misc/esp32s3_edu_ledc.c
 @@ -0,0 +1,162 @@
 +/*
-+ * ESP32-S3 LED PWM controller, observable (Embedded IA "edu" models).
++ * ESP32-S3 LED PWM controller, observable (FirmLab "edu" models).
 + *
 + * Keeps the registers (so the IDF driver reads back what it wrote) and reports each channel's
 + * duty, resolution and output enable on the edu channel when the guest latches an update
 + * (PARA_UP / DUTY_START). Fading is not modelled: a fade reports its target duty.
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -458,7 +458,7 @@ index 0000000..5c0b714
 +++ b/hw/misc/esp32s3_edu_rmt.c
 @@ -0,0 +1,275 @@
 +/*
-+ * ESP32-S3 RMT transmitter, observable (Embedded IA "edu" models).
++ * ESP32-S3 RMT transmitter, observable (FirmLab "edu" models).
 + *
 + * Enough of the TX side for the IDF 5 driver to finish its transactions (so rgbLedWrite and
 + * other RMT writers stop blocking): the symbol RAM, the ping-pong threshold events, the
@@ -468,7 +468,7 @@ index 0000000..5c0b714
 + * Symbols are consumed in batches separated by a short virtual delay; their real durations
 + * are not waited for. RX, carrier, loop mode and DMA are not modelled.
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -739,9 +739,9 @@ index 0000000..33bef7e
 +++ b/hw/misc/esp_edu.c
 @@ -0,0 +1,96 @@
 +/*
-+ * Embedded IA "edu" event channel (see include/hw/misc/esp_edu.h).
++ * FirmLab "edu" event channel (see include/hw/misc/esp_edu.h).
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -869,7 +869,7 @@ index 5a60acf..526631d 100644
          memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
      }
  
-+    /* Embedded IA edu models: observable GPIO matrix, LEDC and RMT (see hw/misc/esp_edu.c).
++    /* FirmLab edu models: observable GPIO matrix, LEDC and RMT (see hw/misc/esp_edu.c).
 +     * They sit above the upstream regions (priority 1) and report on the "edu" chardev. */
 +    {
 +        DeviceState *gpio = qdev_new(TYPE_ESP32S3_EDU_GPIO);
@@ -904,9 +904,9 @@ index 0000000..0e8828b
 +++ b/include/hw/gpio/esp32s3_edu_gpio.h
 @@ -0,0 +1,37 @@
 +/*
-+ * ESP32-S3 GPIO matrix, observable (Embedded IA "edu" models).
++ * ESP32-S3 GPIO matrix, observable (FirmLab "edu" models).
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -947,9 +947,9 @@ index 0000000..a79af98
 +++ b/include/hw/misc/esp32s3_edu_ledc.h
 @@ -0,0 +1,25 @@
 +/*
-+ * ESP32-S3 LED PWM controller, observable (Embedded IA "edu" models).
++ * ESP32-S3 LED PWM controller, observable (FirmLab "edu" models).
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -978,9 +978,9 @@ index 0000000..6d16521
 +++ b/include/hw/misc/esp32s3_edu_rmt.h
 @@ -0,0 +1,43 @@
 +/*
-+ * ESP32-S3 RMT transmitter, observable (Embedded IA "edu" models).
++ * ESP32-S3 RMT transmitter, observable (FirmLab "edu" models).
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
@@ -1027,9 +1027,9 @@ index 0000000..b180f31
 +++ b/include/hw/misc/esp_edu.h
 @@ -0,0 +1,26 @@
 +/*
-+ * Embedded IA "edu" event channel: what the guest does to its pins, as JSON lines.
++ * FirmLab "edu" event channel: what the guest does to its pins, as JSON lines.
 + *
-+ * Copyright (c) 2026 Embedded IA contributors
++ * Copyright (c) 2026 FirmLab contributors
 + *
 + * This program is free software; you can redistribute it and/or modify
 + * it under the terms of the GNU General Public License version 2 or
