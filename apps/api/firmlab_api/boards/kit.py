@@ -221,9 +221,12 @@ def _check_shape(b) -> list[tuple[str, str]]:
         if images.get("bottom") is not None:
             s.file_ref(images["bottom"], "images.bottom.")
     if b.get("model") is not None:
-        s.file_ref(b["model"], "model.", extra={"frame"})
+        s.file_ref(b["model"], "model.", extra={"frame", "lite"})
         if isinstance(b["model"], dict) and "frame" in b["model"]:
             s.enum(b["model"], "frame", "model.", ("board", "fit"), required=False)
+        # Etapa 20.7: a light version of the model, for the basic 3D quality (the web's kit.ts).
+        if isinstance(b["model"], dict) and "lite" in b["model"]:
+            s.text(b["model"], "lite", "model.", pattern=PATH)
     for i, d in enumerate(b.get("documents") or []):
         at = f"documents.{i}."
         if s.obj(d, at) is None:
@@ -416,6 +419,8 @@ def _check_files(kit: dict, files: dict[str, dict], add) -> None:
                     file=ref["file"], px=long_side, min=MIN_IMAGE_PX)
     if kit.get("model"):
         need(kit["model"]["file"], "model", MODEL_EXT, MODEL_BYTES)
+        if kit["model"].get("lite"):
+            need(kit["model"]["lite"], "model", ("glb",), MODEL_BYTES)
     for i, doc in enumerate(kit["documents"]):
         at = f"documents.{i}"
         if not doc.get("url") and not doc.get("file"):
@@ -425,7 +430,7 @@ def _check_files(kit: dict, files: dict[str, dict], add) -> None:
         if doc.get("file"):
             need(doc["file"], at, DOCUMENT_EXT, DOCUMENT_BYTES)
     named = {kit["images"]["top"]["file"], (kit["images"].get("bottom") or {}).get("file"), (kit.get("model") or {}).get("file"),
-             *(d.get("file") for d in kit["documents"])}
+             (kit.get("model") or {}).get("lite"), *(d.get("file") for d in kit["documents"])}
     for path in files:
         if path not in named:
             add("file-unused", "files", f"{path} is in the kit but board.json does not name it", step="visuals", file=path)
