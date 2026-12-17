@@ -3,6 +3,30 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.20.0 — sin publicar
+
+Los proyectos quedan completos: el código de cada placa, un esquemático y el montaje en 3D.
+
+- **Proyectos → Código:** el programa completo de cada placa del proyecto, listo para compilar:
+  ESP-IDF para la ESP32-S3 y la IM-V2, Arduino para el Uno, STM32 HAL para la NUCLEO y Python
+  (gpiozero, smbus2) para las Raspberry Pi, con los drivers de los sensores, los pines y los
+  enlaces IoT que declara el proyecto. Un zip por placa o del proyecto entero, un LEEME por placa,
+  las diferencias con lo que tenías y la compilación en el servidor donde se puede.
+- **Proyectos → Esquemático:** el esquemático eléctrico sale del cableado (resistencias en serie,
+  pull-ups del I²C, redes de alimentación) y se exporta en SVG, PDF y KiCad (`.kicad_sch` y `.net`,
+  comprobado con el ERC de KiCad 10). Durante la simulación cada red muestra su nivel, su PWM o el
+  tráfico del bus.
+- **Proyectos → 3D:** el montaje en 3D: los modelos de las placas, cada pieza como un módulo y un
+  cable por señal del color de su bus. En la simulación el LED se enciende, el relé cambia y un
+  pulso recorre el cable con tráfico (sin pulsos con movimiento reducido). Diagrama, esquemático,
+  3D y código comparten la pieza elegida. Un equipo que dibuja 3D por software ve el diagrama, con
+  un botón para la 3D.
+- **Modelos 3D livianos** de la IM-V2 y la Raspberry Pi 5 para la calidad 3D básica: las mismas
+  piezas en los mismos lugares, varias veces más rápidos al dibujar por software.
+- **Asistente de modelos de sensor:** los modelos de ruido y las reproducciones se juzgan con la
+  misma regla que los modelos del repositorio (D2).
+- La nota de licencia del modelo de la Pi 5 y el parche de QEMU dicen ahora «FirmLab contributors».
+
 ## 0.19.0 — sin publicar
 
 Una sola versión consolidada: todo lo hecho desde la 0.18.0, los modelos 3D nuevos y un ajuste de

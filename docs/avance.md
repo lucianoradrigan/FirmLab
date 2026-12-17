@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-17 (versión 0.19.0): qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-17 (versión 0.20.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
 [`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -40,6 +40,7 @@ tutor con un LLM local (PhD Radrigan).
 | 18 | Tiempos reales: los sensores tardan lo medido en una placa real (NACK al reiniciar, duración de la medición, dato listo que se borra al leer, costo del bus), en WebAssembly, avr8js y Pyodide; registro I²C; NumPy en la Pi del navegador | ✅ |
 | Después de 18 | Calculadora de consumo y comparador de placas; medidor de consumo en el emulador del Uno y de los labs SEN; hoja de datos con consumo y página de sensores; la placa en 3D en los labs | ✅ |
 | 19 | Consolidación en una versión (0.19.0): modelos 3D nuevos de IM‑V2, Uno, Zero 2 W y Pi 5; ESP32 y NUCLEO con los mismos materiales; ajuste «Calidad 3D» automático; la versión en «Acerca de» | ✅ |
+| 20 | Proyectos completos (0.20.0): el código de cada placa listo para compilar (ESP-IDF, Arduino, STM32 HAL, Python), el esquemático eléctrico exportable a KiCad y el montaje en 3D, los tres unidos a la simulación; modelos 3D livianos de la IM‑V2 y la Pi 5; el asistente de modelos usa D2 | ✅ |
 
 ## Cifras al cierre
 
@@ -75,6 +76,12 @@ tutor con un LLM local (PhD Radrigan).
 - El medidor de consumo solo cubre el Uno y los labs SEN en el navegador; QEMU, Renode y las Pi no
   le mandan datos.
 - La «Calidad 3D» se midió solo con render por software; en una GPU real no se midió el FPS.
+- El código generado de los proyectos compila (ESP-IDF 5.5.5, PlatformIO, `py_compile`) y el de la
+  Pi corre en la Pi del navegador, pero no se probó en placas reales. El código ESP-IDF no se
+  compila desde la web: el servidor no trae ESP-IDF.
+- El montaje en 3D con el modelo liviano de la IM‑V2 dibuja a 5–8 cuadros por segundo por software
+  (la meta era 10; la Pi 5 llega a 13–15). Las placas dibujadas en código (ESP32‑S3, NUCLEO)
+  aparecen en el montaje como una placa simple con sus conectores.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor no se corrieron en esta máquina (no hay modelos en `.cache/ollama`).
 - Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».
@@ -89,9 +96,13 @@ solo donde el equipo la soporta.
 2. Nivel 2 de la Pi (QEMU raspi3b).
 3. Licencia del dibujo del avatar de PhD Radrigan.
 4. Canal, numeración y notas para publicar una versión.
-5. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
+5. Los 6 modelos de sensor medidos tienen veredicto «pobre» con D2. En reposo, el error medio
+   compara el cambio del ambiente entre dos sesiones con el ruido de corto plazo; el ruido del
+   BMI270 y del BMM350 coincide con el real. Hay una propuesta para decidir cómo validar el error
+   medio en capturas en reposo, sin cambiar D2 por ahora.
+6. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
 
 ## Ramas
 
 Cada etapa se hizo en su rama sobre la anterior. Desde la Etapa 19, `main` en GitHub tiene todo en
-una sola versión (0.19.0); la rama `consolidacion` queda como referencia de esa etapa.
+una sola versión (0.19.0, y desde la Etapa 20 la 0.20.0); la rama `consolidacion` queda como referencia de esa etapa.

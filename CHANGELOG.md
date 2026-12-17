@@ -3,6 +3,29 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.20.0 — unreleased
+
+Projects become complete: code for every board, a schematic and the assembly in 3D.
+
+- **Projects → Code:** the complete program of every board in a project, ready to build: ESP-IDF
+  for the ESP32-S3 and the IM-V2, Arduino for the Uno, STM32 HAL for the NUCLEO and Python
+  (gpiozero, smbus2) for the Raspberry Pis, with the sensor drivers, the pins and the IoT links
+  the project declares. A zip per board or for the whole project, a README per board, the
+  differences against what you had, and building through the server where it can.
+- **Projects → Schematic:** the electrical schematic drawn from the wiring (series resistors,
+  I²C pull-ups, power nets), exported as SVG, PDF and KiCad (`.kicad_sch` and `.net`, checked
+  with KiCad 10's ERC). During a simulation each net shows its level, PWM or bus traffic.
+- **Projects → 3D:** the assembly in 3D: the boards' models, each part as a breakout module and a
+  wire per signal in its bus colour. The LED lights, the relay switches and a pulse runs along a
+  wire with traffic during the simulation (without pulses when reduced motion is on). Diagram,
+  schematic, 3D and code share the selected part. A computer that draws 3D in software sees the
+  diagram, with a button for the 3D.
+- **Light 3D models** of the IM-V2 and the Raspberry Pi 5 for the basic 3D quality: the same
+  parts in the same places, several times faster when drawn in software.
+- **Sensor model wizard:** noise models and replays are judged by the same rule as the
+  repository's models (D2).
+- The Pi 5 model's licence note and the QEMU patch now name «FirmLab contributors».
+
 ## 0.19.0 — unreleased
 
 One consolidated version: everything since 0.18.0, the new 3D board models and a 3D quality setting.
