@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore
+.PHONY: help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -39,6 +39,7 @@ help:
 	@echo "make runner      runner en http://localhost:8001/api (compila y emula; también lo levanta make web)"
 	@echo "make wasm-drivers los .wasm de referencia de los labs de sensores de la ESP32 (wasi-sdk)"
 	@echo "make runner-test tests del runner; RUNNER_DOCKER_TESTS=1 compila y emula de verdad"
+	@echo "make codegen-examples  genera los proyectos de ejemplo del generador de código y los compila"
 	@echo "make stm32 LAB=ST-26   compila un lab ST-2x del handbook para la NUCLEO-G474RE"
 	@echo "make uno LAB=UNO-01    compila un lab UNO-0x para el Arduino Uno R3 (.hex para avr8js)"
 	@echo "make uno-fixtures      los .hex de UNO-01…05 y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
@@ -178,6 +179,10 @@ uno-fixtures:
 
 kicad-ref:
 	$(COMPOSE) run --rm --no-deps -T -w /repo/packs/courses/pcb-v12/kicad api sh build.sh
+
+# Etapa 20.4: los proyectos que escribe el generador de código, compilados con su toolchain.
+codegen-examples:
+	nice sh tools/codegen/build-examples.sh
 
 check:
 	@sh tools/check-brand.sh

@@ -91,7 +91,7 @@ Name = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 class BuildRequest(BaseModel):
     board: Name
     lab: Name
-    files: dict[str, str] = Field(max_length=settings.MAX_FILES)
+    files: dict[str, str] = Field(max_length=settings.MAX_PROJECT_FILES)
 
 
 @app.post("/api/build")

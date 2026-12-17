@@ -8,6 +8,10 @@ import { loadPyodide } from "pyodide";
 import { describe, expect, it } from "vitest";
 import { PI_WHEELS, servePi, usesNumpy } from "./pi-engine";
 import { GUIDED } from "@/content/guided";
+import { EXAMPLES } from "@/domain/codegen/examples";
+import { generateProject } from "@/domain/codegen/generate";
+import { sourcesFrom } from "@/platform/codegen-sources";
+import { catalog } from "@/platform/module-registry";
 
 // Etapa 14.3: the Pi engine with the real Pyodide (npm, in Node) and the real gpiozero wheel: the
 // pin bridge, the fake smbus2 and spidev, and the page's inputs reaching Python mid-run.
@@ -322,6 +326,39 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     await expect.poll(pi.serial, { timeout: 10_000 }).toContain("reject: invalid counter");
     expect(pi.status()).toBeUndefined();
   });
+
+  // Etapa 20.4: the program the generator writes for the Pi runs as written in this engine; only
+  // the number of turns is cut down, so that it ends.
+  it("runs the generated Pi programs: the pins, the BME688 and the sensor network's gateway", async () => {
+    const packs = resolve(web, "../../packs");
+    const read = (f: string) => readFileSync(resolve(packs, f), "utf8");
+    const blockFiles = Object.fromEntries(
+      ["bme688-smbus/bme688_smbus.py", "telemetry-codec/telemetry_codec.py", "telemetry-store/telemetry_store.py", "mqtt-telemetry-sub/telemetry_subscriber.py"].map((f) => [`packs/blocks/${f}`, read(`blocks/${f}`)]),
+    );
+    const src = sourcesFrom(blockFiles, {});
+    const program = (id: string) => {
+      const ex = EXAMPLES[id];
+      if (!ex) throw new Error(id);
+      const r = generateProject(ex.state, catalog, src, { name: ex.name, moduleText: (m) => m.name });
+      const pi = r.ok ? r.boards.find((b) => b.family === "python") : undefined;
+      if (!pi) throw new Error("no Pi program");
+      const { "main.py": main = "", ...rest } = pi.files;
+      return { main: main.replace("VUELTAS = None", "VUELTAS = 2").replace(/PERIOD_S = .*/, "PERIOD_S = 0.01").replace('"telemetria.db"', '":memory:"'), rest };
+    };
+    const solo = program("pi");
+    const pi = start(solo.main, Object.fromEntries(Object.entries(solo.rest).filter(([f]) => f.endsWith(".py"))));
+    pi.send({ type: "i2c", model: "bme688", address: 0x77, values: { celsius: 24.75, hpa: 987.6, rh: 61.5 } });
+    await pi.finished;
+    expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
+    expect(pi.serial()).toContain("bme688: 24.75 C  987.60 hPa  61.5 %HR");
+    expect(pi.pins("GPIO17")).toContainEqual({ kind: "digital", level: 1 });
+
+    const net = program("sensor-network");
+    const gw = start(net.main, Object.fromEntries(Object.entries(net.rest).filter(([f]) => f.endsWith(".py"))));
+    await gw.finished;
+    expect(gw.status()).toMatchObject({ state: "halted", reason: "program_ended" });
+    expect(gw.serial()).toContain("proyecto «Red de sensores»");
+  }, 60_000);
 
   it("reports the student's error with the line in their file", async () => {
     const pi = start("x = 1\nprint(y)\n");

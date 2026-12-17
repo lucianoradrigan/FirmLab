@@ -261,6 +261,26 @@
     "placeholder": "Escribe aquí el programa de esta placa, o empieza por el mapa de pines.",
     "preview": "Mapa de pines según el cableado"
   },
+  "gen": {
+    "title": "Código generado del proyecto",
+    "hint": "FirmLab escribe un proyecto completo por placa a partir de las piezas, el cableado y la red. Tu código no cambia: compara y decide qué tomar.",
+    "loading": "Generando…",
+    "blocked": "El proyecto tiene errores en las comprobaciones; corrígelos y se genera el código.",
+    "unsupported": "Esta placa todavía no tiene generador.",
+    "file": "Archivo",
+    "zipBoard": "Descargar esta placa (.zip)",
+    "zipProject": "Descargar todo el proyecto (.zip)",
+    "build": "Compilar en el servidor",
+    "building": "Compilando…",
+    "built": "Compiló en {{ms}} ms.",
+    "buildFailed": "No compiló: {{n}} mensajes del compilador.",
+    "buildError": "El servidor no compiló ({{reason}}).",
+    "diffTitle": "Tu código y {{file}}",
+    "same": "Tu código ya es el generado.",
+    "diffSize": "El generado agrega {{add}} líneas y quita {{del}} de las tuyas.",
+    "diffLabel": "Diferencias: + líneas del generado, - líneas tuyas",
+    "use": "Usar el generado como mi código"
+  },
   "sim": {
     "title": "Simulación",
     "hint": "Lo que corre hoy en este navegador. Cada placa corre sola: todavía ningún emulador conecta dos placas.",

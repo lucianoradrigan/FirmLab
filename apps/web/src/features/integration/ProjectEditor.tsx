@@ -249,7 +249,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         boardOf={boardOf}
       />
       <ProjectDiagram state={project} boardOf={boardOf} partLabel={(id) => names.get(id) ?? id} />
-      <ProjectCode state={project} boards={projectBoards} onCode={(board, code) => update({ code: { ...project.code, [board]: code } })} />
+      <ProjectCode name={project.name} state={project} boards={projectBoards} onCode={(board, code) => update({ code: { ...project.code, [board]: code } })} />
       <ProjectSimulation sim={simulationOf(project, catalog)} boardOf={boardOf} partName={partName} />
       <IotSection iot={project.iot} boards={projectBoards} onChange={(iot) => update({ iot })} />
 

@@ -30,6 +30,8 @@ ENGINES = {
 
 # Lo que manda el alumno: pocos archivos de texto, chicos.
 MAX_FILES = 8
+#: Etapa 20.4: un proyecto generado trae su programa, sus pines y los drivers de sus sensores.
+MAX_PROJECT_FILES = 16
 MAX_FILE_BYTES = 128 * 1024
 MAX_TOTAL_BYTES = 256 * 1024
 # Compilación: tiempo, memoria, CPU y procesos por trabajo; cuántas a la vez.

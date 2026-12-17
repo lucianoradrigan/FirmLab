@@ -6,7 +6,8 @@
  *   - B1 (PC13) por EXTI13: cada pulsación entra a la ISR, cambia LD2 y cuenta en lab_b1_presses.
  *   - Según el lab (LAB_ENTRY_<función>, Etapa 11.3): ADC1 IN1 en PA0/A0 por software (adc_demo)
  *     o disparado por TIM2 TRGO a 1 kHz con DMA circular (dma_demo); I2C1 en PB8/PB9 a 100 kHz
- *     (bme_id_demo). Cada lab inicializa solo lo que usa, como su proyecto CubeMX.
+ *     (bme_id_demo). Cada lab inicializa solo lo que usa, como su proyecto CubeMX. Los proyectos
+ *     que genera FirmLab (project_main, Etapa 20.4) inicializan el ADC1 y el I2C1.
  * Después de inicializar llama a LAB_ENTRY(), la función del lab (uart_demo, pwm_demo...).
  */
 #include "main.h"
@@ -24,7 +25,7 @@ DMA_HandleTypeDef hdma_adc1;
 I2C_HandleTypeDef hi2c1;
 volatile uint32_t lab_b1_presses;
 
-#if defined(LAB_ENTRY_adc_demo) || defined(LAB_ENTRY_dma_demo)
+#if defined(LAB_ENTRY_adc_demo) || defined(LAB_ENTRY_dma_demo) || defined(LAB_ENTRY_project_main)
 #define WITH_ADC 1
 #endif
 
@@ -53,7 +54,7 @@ int main(void)
 #ifdef WITH_ADC
     MX_ADC1_Init();
 #endif
-#ifdef LAB_ENTRY_bme_id_demo
+#if defined(LAB_ENTRY_bme_id_demo) || defined(LAB_ENTRY_project_main)
     MX_I2C1_Init();
 #endif
 

@@ -1,0 +1,120 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { sourcesFrom } from "@/platform/codegen-sources";
+import { catalog } from "@/platform/module-registry";
+import type { ProjectState } from "../integration";
+import { diffLines, diffSize } from "./diff";
+import { EXAMPLES } from "./examples";
+import { generateProject, projectFiles } from "./generate";
+import { pinRef } from "./plan";
+import { runnerFiles } from "./runner";
+
+const BLOCKS = import.meta.glob<string>(
+  ["../../../../../packs/blocks/*/*.{c,h,py,proto,conf,yaml}", "../../../../../packs/blocks/*/CMakeLists.txt", "../../../../../packs/blocks/*/include/*.h"],
+  { query: "?raw", import: "default", eager: true },
+);
+const TEMPLATES = import.meta.glob<string>(
+  ["../../../../../packs/firmware/nucleo-g474re/platformio.ini", "../../../../../packs/firmware/nucleo-g474re/src/main.c", "../../../../../packs/firmware/nucleo-g474re/include/main.h"],
+  { query: "?raw", import: "default", eager: true },
+);
+const src = sourcesFrom(BLOCKS, TEMPLATES);
+const gen = (name: string, state: ProjectState) => generateProject(state, catalog, src, { name, moduleText: (m) => m.name });
+
+describe("the code generator (Etapa 20.4)", () => {
+  it("names each board's pins as its toolchain does", () => {
+    const esp = catalog.board("esp32-s3-devkitc1");
+    const uno = catalog.board("arduino-uno-r3");
+    const nucleo = catalog.board("nucleo-g474re");
+    const pi = catalog.board("raspberry-pi-5");
+    if (!esp || !uno || !nucleo || !pi) throw new Error("boards");
+    expect(pinRef(esp, "8").gpio).toBe(8);
+    expect(pinRef(uno, "PB5").arduino).toBe("13");
+    expect(pinRef(uno, "PC0").arduino).toBe("A0");
+    expect(pinRef(nucleo, "PA5")).toMatchObject({ port: "A", bit: 5 });
+    expect(pinRef(pi, "GPIO17").gpio).toBe(17);
+  });
+
+  for (const [id, ex] of Object.entries(EXAMPLES)) {
+    it(`generates «${ex.name}» with no wiring error`, () => {
+      const r = gen(ex.name, ex.state);
+      if (!r.ok) throw new Error(r.errors.join(", "));
+      expect(r.boards.length).toBe(ex.state.boards.length);
+      for (const b of r.boards) {
+        expect(b.files[b.main], `${id}/${b.board}`).toBeTruthy();
+        expect(b.files["LEEME.md"]).toContain("## Compilar y cargar");
+        expect(b.notes.filter((n) => n.startsWith("Falta")), `${id}/${b.board}`).toEqual([]);
+      }
+      // CODEGEN_OUT: tools/codegen/build-examples.sh builds each one in Docker.
+      const out = process.env["CODEGEN_OUT"];
+      if (out) {
+        for (const [path, text] of Object.entries(projectFiles(ex.name, r.boards))) {
+          const file = join(out, id, path);
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, text);
+        }
+      }
+    });
+  }
+
+  it("takes the pins from the wiring: change a wire and the code changes", () => {
+    const ex = EXAMPLES["esp32"];
+    if (!ex) throw new Error("example");
+    const a = gen(ex.name, ex.state);
+    const moved: ProjectState = { ...ex.state, parts: (ex.state.parts ?? []).map((p) => (p.module === "led" ? { ...p, pins: { ANODE: "7" } } : p)) };
+    const b = gen(ex.name, moved);
+    if (!a.ok || !b.ok) throw new Error("generate");
+    const before = a.boards[0]?.files["main/board_pins.h"] ?? "";
+    const after = b.boards[0]?.files["main/board_pins.h"] ?? "";
+    expect(before).toContain("#define LED_ANODE  4");
+    expect(after).toContain("#define LED_ANODE  7");
+    expect(diffSize(diffLines(before, after))).toEqual({ add: 1, del: 1 });
+  });
+
+  it("generates nothing while the checks find an error", () => {
+    const ex = EXAMPLES["esp32"];
+    if (!ex) throw new Error("example");
+    const broken: ProjectState = { ...ex.state, parts: [...(ex.state.parts ?? []), { id: "x", module: "led", board: "esp32-s3-devkitc1", pins: { ANODE: "4" } }] };
+    const r = gen(ex.name, broken);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toContain("wiring:pinTaken");
+  });
+
+  it("writes the sensor network: two nodes publish protobuf over MQTT, the Pi subscribes and stores", () => {
+    const ex = EXAMPLES["sensor-network"];
+    if (!ex) throw new Error("example");
+    const r = gen(ex.name, ex.state);
+    if (!r.ok) throw new Error(r.errors.join(", "));
+    const esp = r.boards.find((b) => b.family === "esp-idf");
+    const pi = r.boards.find((b) => b.family === "python");
+    expect(esp?.blocks).toEqual(expect.arrayContaining(["firmlab-wifi", "firmlab-mqtt", "telemetry-proto", "bme688", "firmlab-i2c"]));
+    expect(esp?.files["main/app_main.c"]).toContain("telemetry_encode");
+    expect(esp?.files["main/app_main.c"]).toContain(`firmlab_mqtt_publish("firmlab/" NODE_NAME "/telemetria"`);
+    expect(esp?.files["main/net_config.h"]).toContain(`#define NODE_NAME          "nodo-1"`);
+    expect(esp?.notes.join(" ")).toContain("nodo-1, nodo-2");
+    expect(esp?.files["components/telemetry-proto/telemetry_pb.c"]).toBeTruthy();
+    expect(pi?.files["main.py"]).toContain("connect(BROKER, on_telemetry=show, store=store)");
+    expect(pi?.files["requirements.txt"]).toContain("paho-mqtt==2.1.0");
+    expect(pi?.files["telemetry_subscriber.py"]).toBeTruthy();
+  });
+
+  it("sends the Uno and the NUCLEO to the runner with flat source names", () => {
+    const uno = gen("u", EXAMPLES["uno"]?.state ?? { boards: [], links: [], increments: [] });
+    const nucleo = gen("n", EXAMPLES["nucleo"]?.state ?? { boards: [], links: [], increments: [] });
+    const pi = gen("p", EXAMPLES["pi"]?.state ?? { boards: [], links: [], increments: [] });
+    if (!uno.ok || !nucleo.ok || !pi.ok) throw new Error("generate");
+    expect(Object.keys(runnerFiles(uno.boards[0] as never) ?? {}).sort()).toEqual(["bme688.c", "bme688.h", "main.cpp", "sensor_bus.h"]);
+    expect(Object.keys(runnerFiles(nucleo.boards[0] as never) ?? {})).toEqual(expect.arrayContaining(["project.c", "project_pins.h", "sensor_bus.h"]));
+    expect(runnerFiles(nucleo.boards[0] as never)).not.toHaveProperty("main.c");
+    expect(runnerFiles(pi.boards[0] as never)).toBeNull();
+  });
+
+  it("diffs by lines", () => {
+    expect(diffLines("a\nb\nc", "a\nx\nc")).toEqual([
+      { op: "same", text: "a" },
+      { op: "del", text: "b" },
+      { op: "add", text: "x" },
+      { op: "same", text: "c" },
+    ]);
+  });
+});

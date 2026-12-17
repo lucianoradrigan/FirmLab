@@ -29,6 +29,8 @@ from pathlib import Path
 
 from . import settings
 
+#: Etapa 20.4: el id con que se compila un proyecto generado, en cada placa que lo admite.
+PROJECT_LAB = "PROYECTO"
 SOURCE_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\.(?:c|cpp|h|hpp)$")
 # Los labs ST-2x que corren en Renode (Etapa 6: ST-21, ST-26; Etapa 11.3: ST-22 con el ADC,
 # ST-25 con I2C1 y un BME280 virtual). ST-23 (ADC + DMA) y ST-24 (DAC + DMA) no: ver
@@ -68,6 +70,8 @@ class Lab:
 
     @property
     def format(self) -> str:
+        if self.family == "projects":
+            return "hex" if self.board == "arduino-uno-r3" else "elf"
         return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm"}.get(self.family, "elf")
 
 
@@ -144,6 +148,10 @@ def catalogue() -> list[Lab]:
             labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
     labs.extend(_uno_labs())
     labs.extend(_wasm_labs())
+    # Etapa 20.4: los proyectos que genera FirmLab (domain/codegen), con la misma plantilla que
+    # los labs de cada placa. No traen archivos: el alumno manda los suyos (los generados).
+    labs.append(Lab("arduino-uno-r3", PROJECT_LAB, "Proyecto generado", "projects", {}, "uno"))
+    labs.append(Lab("nucleo-g474re", PROJECT_LAB, "Proyecto generado", "projects", {}, "project_main"))
     return labs
 
 
@@ -162,7 +170,7 @@ def check_files(lab: Lab, files: dict[str, str]) -> dict[str, str]:
     """
     if not files:
         raise LabError("no_files")
-    if len(files) > settings.MAX_FILES:
+    if len(files) > (settings.MAX_PROJECT_FILES if lab.family == "projects" else settings.MAX_FILES):
         raise LabError("too_many_files")
     total = 0
     for name, text in files.items():
@@ -200,6 +208,8 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         for name, text in files.items():
             (job / "src" / name).write_text(text, encoding="utf-8")
         return job
+    if lab.family == "projects":
+        return _prepare_project(lab, files, job)
     if lab.family == "uno-labs":
         project = job / "project"
         project.mkdir()
@@ -215,6 +225,33 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
     (project / "src" / "lab").mkdir(parents=True)
     shutil.copy2(template / "src" / "main.c", project / "src" / "main.c")
     (project / "src" / "lab" / "lab.c").write_text(files.get("main.c", lab.files["main.c"]), encoding="utf-8")
+    return project
+
+
+def _prepare_project(lab: Lab, files: dict[str, str], job: Path) -> Path:
+    """Un proyecto generado: la plantilla de la placa y los archivos del alumno en src/ (Uno, el
+    sketch como main.cpp) o en src/lab/ (NUCLEO, junto a project.c). Uno sin main.cpp, o NUCLEO
+    sin project.c, no compila: se rechaza antes."""
+    project = job / "project"
+    if lab.board == "arduino-uno-r3":
+        if "main.cpp" not in files:
+            raise LabError("bad_file_name")
+        project.mkdir()
+        shutil.copy2(_uno_project() / "platformio.ini", project / "platformio.ini")
+        dest = project / "src"
+    else:
+        if "project.c" not in files:
+            raise LabError("bad_file_name")
+        template = settings.REPO / "packs" / "firmware" / "nucleo-g474re"
+        project.mkdir()
+        shutil.copy2(template / "platformio.ini", project / "platformio.ini")
+        shutil.copytree(template / "include", project / "include")
+        (project / "src").mkdir()
+        shutil.copy2(template / "src" / "main.c", project / "src" / "main.c")
+        dest = project / "src" / "lab"
+    dest.mkdir(parents=True)
+    for name, text in files.items():
+        (dest / name).write_text(text, encoding="utf-8")
     return project
 
 
@@ -250,7 +287,7 @@ def artifact(lab: Lab, project: Path) -> Path:
             boot_app0 = settings.REPO / ".cache" / "platformio" / BOOT_APP0
             factory.write_bytes(factory_image(build_dir, boot_app0))
         return factory
-    if lab.family == "uno-labs":
+    if lab.family == "uno-labs" or (lab.family == "projects" and lab.board == "arduino-uno-r3"):
         return project / ".pio" / "build" / lab.target / "firmware.hex"
     return project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"
 

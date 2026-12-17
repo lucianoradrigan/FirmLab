@@ -544,3 +544,33 @@ progress {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* Etapa 20.4: the generated code and its diff against the student's. */
+.generated {
+  display: grid;
+  gap: 10px;
+}
+.generated > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.generated pre {
+  max-block-size: 28em;
+  overflow: auto;
+}
+.diffAdd {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.diffDel {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+.notes {
+  margin: 0;
+  padding-inline-start: 18px;
+  color: var(--muted);
+}

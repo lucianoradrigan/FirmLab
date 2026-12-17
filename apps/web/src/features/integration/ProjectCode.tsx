@@ -4,10 +4,12 @@ import type { Board } from "@/domain/board";
 import { type ProjectState } from "@/domain/integration";
 import { pinMapCode } from "@/domain/project-wiring";
 import { catalog } from "@/platform/module-registry";
+import { GeneratedCode } from "./GeneratedCode";
 import styles from "./Integration.module.css";
 
 /** One program per board, saved in the project; the pin map from the wiring is one click away. */
 export function ProjectCode(props: {
+  readonly name: string;
   readonly state: ProjectState;
   readonly boards: readonly Board[];
   readonly onCode: (board: string, code: string) => void;
@@ -60,6 +62,7 @@ export function ProjectCode(props: {
           onChange={(e) => props.onCode(board.id, e.target.value)}
         />
       </label>
+      <GeneratedCode name={props.name} state={state} board={board.id} code={code} onUse={(text) => props.onCode(board.id, text)} />
     </section>
   );
 }

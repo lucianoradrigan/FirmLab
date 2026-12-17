@@ -259,6 +259,26 @@
     "placeholder": "Write this board's program here, or start from the pin map.",
     "preview": "Pin map from the wiring"
   },
+  "gen": {
+    "title": "Generated project code",
+    "hint": "FirmLab writes a complete project per board from the parts, the wiring and the network. Your code does not change: compare and decide what to take.",
+    "loading": "Generating…",
+    "blocked": "The project has errors in its checks; fix them and the code is generated.",
+    "unsupported": "This board has no generator yet.",
+    "file": "File",
+    "zipBoard": "Download this board (.zip)",
+    "zipProject": "Download the whole project (.zip)",
+    "build": "Build on the server",
+    "building": "Building…",
+    "built": "Built in {{ms}} ms.",
+    "buildFailed": "It did not build: {{n}} compiler messages.",
+    "buildError": "The server did not build it ({{reason}}).",
+    "diffTitle": "Your code and {{file}}",
+    "same": "Your code already is the generated one.",
+    "diffSize": "The generated code adds {{add}} lines and removes {{del}} of yours.",
+    "diffLabel": "Differences: + generated lines, - your lines",
+    "use": "Use the generated code as mine"
+  },
   "sim": {
     "title": "Simulation",
     "hint": "What runs in this browser today. Each board runs on its own: no emulator connects two boards yet.",

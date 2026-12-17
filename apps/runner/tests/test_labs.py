@@ -132,7 +132,7 @@ def test_factory_image_matches_pioarduino():
 
 def test_uno_labs_are_in_the_catalogue():
     """Etapa 11.1: the Arduino track's labs build to a .hex for avr8js."""
-    found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3"}
+    found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
     assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"}
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
@@ -187,3 +187,29 @@ def test_wasm_diagnostics_are_the_students_files():
     assert labs.diagnostics(lab, log) == [
         {"file": "bme688.c", "line": 12, "column": 5, "severity": "error", "message": "use of undeclared identifier 'x'"}
     ]
+
+
+# Etapa 20.4: los proyectos que genera FirmLab compilan con la plantilla de su placa.
+def test_generated_projects_use_the_board_templates(tmp_path: Path):
+    uno = labs.find("arduino-uno-r3", labs.PROJECT_LAB)
+    assert uno.family == "projects" and uno.format == "hex" and uno.files == {}
+    project = labs.prepare(uno, labs.check_files(uno, {"main.cpp": "// sketch", "bme688.c": "", "bme688.h": ""}), tmp_path / "uno")
+    assert (project / "src" / "bme688.c").is_file() and "atmelavr@" in (project / "platformio.ini").read_text()
+    assert labs.artifact(uno, project) == project / ".pio" / "build" / "uno" / "firmware.hex"
+
+    nucleo = labs.find("nucleo-g474re", labs.PROJECT_LAB)
+    assert nucleo.format == "elf" and nucleo.target == "project_main"
+    project = labs.prepare(nucleo, {"project.c": "void project_main(void) {}", "project_pins.h": ""}, tmp_path / "nucleo")
+    assert (project / "src" / "lab" / "project.c").is_file() and (project / "src" / "main.c").is_file()
+    assert "LAB_ENTRY_project_main" in (project / "src" / "main.c").read_text()
+    cmd = labs.build_command(nucleo, tmp_path / "nucleo", project, "eia-build-x")
+    assert "LAB_ENTRY=project_main" in cmd and "--network" in cmd
+
+
+def test_generated_projects_need_their_main_file(tmp_path: Path):
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.prepare(labs.find("arduino-uno-r3", labs.PROJECT_LAB), {"other.cpp": ""}, tmp_path / "a")
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.prepare(labs.find("nucleo-g474re", labs.PROJECT_LAB), {"main.c": ""}, tmp_path / "b")
+    with pytest.raises(labs.LabError, match="too_many_files"):
+        labs.check_files(labs.find("nucleo-g474re", labs.PROJECT_LAB), {f"f{i}.c": "" for i in range(17)})
