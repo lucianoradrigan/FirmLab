@@ -96,6 +96,11 @@ export const BoardPackSchema = z.strictObject({
       frame: z.optional(z.enum(MODEL_FRAMES)),
       /** A lighter model in the same frame, shown when `src` does not load. */
       fallback: z.optional(z.string()),
+      /**
+       * Etapa 20.7: a light version of `src` (fewer triangles, the same frame, anchors and named
+       * parts), drawn in the basic 3D quality: a machine that draws in software.
+       */
+      lite: z.optional(z.string()),
     }),
     z.strictObject({ procedural: z.enum(PROCEDURAL_MODELS) }),
   ]),

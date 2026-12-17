@@ -2,13 +2,13 @@
 // Automatic: the studio light on a GPU; the basic one in software or on a weak device; and if
 // the viewer keeps drawing under 24 frames a second for 3 s, basic for the rest of the session.
 import { createLogger } from "@/lib/logger";
-import { chooseLight, type DeviceInfo, qualityChoice, sessionLight } from "@/lib/quality3d";
+import { chooseLight, type DeviceInfo, type ModelLight, qualityChoice, sessionLight } from "@/lib/quality3d";
 import { FpsWatch } from "@/ui/stage3d/fps-watch";
 import type { Stage3d } from "@/ui/stage3d/stage3d";
 
 const log = createLogger("model-light");
 
-function device(S: Stage3d): DeviceInfo {
+export function device(S: Stage3d): DeviceInfo {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return { renderer: S.rendererName(), memoryGb: nav.deviceMemory, cores: nav.hardwareConcurrency };
 }
@@ -26,4 +26,12 @@ export function applyModelLight(S: Stage3d): void {
     S.basicLight();
     log.info("3D quality: slow drawing, basic light for this session");
   });
+}
+
+/** Etapa 20.7: the light this stage will use, before a model is chosen (basic → the light model). */
+export const lightFor = (S: Stage3d): ModelLight => chooseLight(qualityChoice(), device(S), sessionLight.downgraded());
+
+/** The model file to load: the light one in basic quality when the board has it, else the full one. */
+export function modelFile(model: { readonly src: string; readonly lite?: string }, light: ModelLight): string {
+  return light === "basic" && model.lite ? model.lite : model.src;
 }

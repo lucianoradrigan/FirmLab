@@ -9,6 +9,7 @@ import { liveNets } from "@/domain/schematic/live";
 import { buildNetlist } from "@/domain/schematic/netlist";
 import { chooseLight, isLowEnd, sessionLight, useQualityChoice } from "@/lib/quality3d";
 import { loadGlb, UNITS_PER_MM } from "@/features/home/board3d/glb-scene";
+import { modelFile } from "@/features/home/board3d/model-light";
 import { kitOf } from "@/platform/board-registry";
 import { PI_HEADERS } from "@/platform/board-mechanics";
 import { catalog } from "@/platform/module-registry";
@@ -50,7 +51,7 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
     holder.position.copy(v3(T, b.at));
     root.add(holder);
     const model = board?.model3d;
-    const src = model && "src" in model ? ((lite && "lite" in model && typeof model.lite === "string" ? model.lite : undefined) ?? model.src) : null;
+    const src = model && "src" in model ? modelFile(model, lite ? "basic" : "high") : null;
     const slab = () => {
       // A drawn board (or a model that does not load): its PCB and its two pin headers.
       const pcb = new T.Mesh(new T.BoxGeometry(b.w * MM, 0.16, b.h * MM), new T.MeshStandardMaterial({ color: 0x1d5f3a, roughness: 0.8 }));

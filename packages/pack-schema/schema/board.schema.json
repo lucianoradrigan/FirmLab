@@ -310,6 +310,9 @@
             },
             "fallback": {
               "type": "string"
+            },
+            "lite": {
+              "type": "string"
             }
           },
           "required": [

@@ -135,6 +135,8 @@ export const BoardKitSchema = z.strictObject({
        * default) when it is not, and the viewer centres it and scales it to `dimensions`.
        */
       frame: z.optional(z.enum(MODEL_FRAMES)),
+      /** Etapa 20.7: a light version of the model (a GLB in the kit), for the basic 3D quality. */
+      lite: z.optional(FileRef.shape.file),
     }),
   ),
   /** Where callouts point on the 3D model, in mm (x along the board from its centre, y up, z across). */
@@ -500,6 +502,7 @@ function checkFiles(kit: BoardKit, files: Readonly<Record<string, KitFile>>, add
     }
   }
   if (kit.model) need(kit.model.file, "model", MODEL_EXTENSIONS, KIT_LIMITS.modelBytes);
+  if (kit.model?.lite) need(kit.model.lite, "model", ["glb"], KIT_LIMITS.modelBytes);
   for (const [i, doc] of kit.documents.entries()) {
     const field = `documents.${i}`;
     if (!doc.url && !doc.file)
@@ -518,6 +521,7 @@ function checkFiles(kit: BoardKit, files: Readonly<Record<string, KitFile>>, add
       kit.images.top.file,
       kit.images.bottom?.file,
       kit.model?.file,
+      kit.model?.lite,
       ...kit.documents.map((d) => d.file),
     ].filter((f): f is string => Boolean(f)),
   );
@@ -635,6 +639,7 @@ export function kitToBoard(
       ? {
           src: url(kit.model.file.replace(/\.(step|stp|wrl)$/i, ".glb")),
           ...(kit.model.frame ? { frame: kit.model.frame } : {}),
+          ...(kit.model.lite ? { lite: url(kit.model.lite) } : {}),
         }
       : { procedural: "generic-board" },
     datasheets: kit.documents.flatMap((d) => {

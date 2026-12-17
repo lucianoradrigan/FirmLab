@@ -8,7 +8,7 @@ import { createLogger, errorData } from "@/lib/logger";
 import { definePalette } from "@/lib/palette";
 import { OCCLUDER_LAYER, type Stage3d, type ThreeModule } from "@/ui/stage3d/stage3d";
 import { genericSize } from "./generic-scene";
-import { applyModelLight } from "./model-light";
+import { applyModelLight, lightFor, modelFile } from "./model-light";
 import type { BoardScene } from "./scene";
 
 const log = createLogger("board-glb");
@@ -165,7 +165,8 @@ export function buildGlbScene(
   onFail: () => void,
   onAnchors: (anchors: ReadonlyMap<string, Three.Vector3>) => void = () => {},
 ): BoardScene {
-  const src = "src" in pack.model3d ? pack.model3d.src : null;
+  // Etapa 20.7: in basic quality, the board's light model when it has one.
+  const src = "src" in pack.model3d ? modelFile(pack.model3d, lightFor(S)) : null;
   const fallback = "fallback" in pack.model3d ? pack.model3d.fallback : undefined;
   const holder = new T.Group();
   S.scene.add(holder);

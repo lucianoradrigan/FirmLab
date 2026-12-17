@@ -88,3 +88,15 @@ describe("board kits", () => {
     expect(board.simulation.emulator?.engine).toBe("qemu-esp32s3");
   });
 });
+
+describe("a kit's light model (Etapa 20.7)", () => {
+  it("becomes model3d.lite, a URL like the model's", () => {
+    const board = { ...baseBoard, model: { file: "model.glb", license: "CC-BY-4.0", frame: "board", lite: "model-lite.glb" } };
+    const files = { ...baseFiles, "model.glb": { size: 25000 }, "model-lite.glb": { size: 9000 } };
+    const report = validateKit({ board, pinsCsv: basePins, files, mcus });
+    const mcu = mcus.get("esp32s3");
+    if (!report.kit || !report.level || !mcu) throw new Error(JSON.stringify(report.issues));
+    const pack = kitToBoard(report.kit, report.pins, mcu, report.level, (p) => `/api/boards/x/files/${p}`);
+    expect(pack.model3d).toEqual({ src: "/api/boards/x/files/model.glb", frame: "board", lite: "/api/boards/x/files/model-lite.glb" });
+  });
+});

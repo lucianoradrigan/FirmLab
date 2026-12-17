@@ -274,6 +274,27 @@
       "expect": [
         "file-unused"
       ]
+    },
+    {
+      "name": "a light 3D model the kit does not hold",
+      "board": {
+        "model": {
+          "file": "model.glb",
+          "license": "CC-BY-4.0",
+          "lite": "model-lite.glb"
+        }
+      },
+      "files": {
+        "images/top.svg": {
+          "size": 4000
+        },
+        "model.glb": {
+          "size": 25000
+        }
+      },
+      "expect": [
+        "file-missing"
+      ]
     }
   ]
 }

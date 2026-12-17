@@ -216,7 +216,8 @@
   "model": {
     "file": "models/board.glb",
     "license": "© InertialMetrics. Published with its authorization; all rights reserved",
-    "frame": "board"
+    "frame": "board",
+    "lite": "models/board-lite.glb"
   },
   "anchors": [
     {

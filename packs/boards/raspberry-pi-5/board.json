@@ -306,7 +306,8 @@
   "model3d": {
     "src": "models/board-cad.glb",
     "frame": "board",
-    "fallback": "models/board.glb"
+    "fallback": "models/board.glb",
+    "lite": "models/board-cad-lite.glb"
   },
   "datasheets": [
     {

@@ -4,6 +4,9 @@ board-cad.glb: converted by Embedded IA (tools/board3d/pi5.sh) from Raspberry Pi
 Modified (FirmLab, Etapa 19, 2026-12): materials and finish only (PBR materials, a clear coat on
 the solder mask and baked contact shadows); geometry and parts unchanged. The GLB's root extras
 "redesign" says the same.
+board-cad-lite.glb (FirmLab, Etapa 20, 2026-12): the same model with fewer triangles, for the basic
+3D quality (simplified with gltfpack, without the clear coat, textures at 1024 px); the same parts,
+in the same places. This licence covers it too.
 
 = Disclaimer =
 This 3D model is provided under the MIT license included at the end of this file. The 3D model may incorporate individual 3D models that have been provided by third parties with permission to redistribute. No additional license terms are imposed by this use of third party provided 3D models, where applicable.

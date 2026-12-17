@@ -61,10 +61,10 @@ function withFiles(board: Board, folder: string, files: Readonly<Record<string, 
     if (!url) throw new Error(`Board pack packs/boards/${folder}: no file ${path}`);
     return url;
   };
-  const { src, fallback } = board.model3d;
+  const { src, fallback, lite } = board.model3d;
   return {
     ...board,
-    model3d: { ...board.model3d, src: resolve(src), ...(fallback ? { fallback: resolve(fallback) } : {}) },
+    model3d: { ...board.model3d, src: resolve(src), ...(fallback ? { fallback: resolve(fallback) } : {}), ...(lite ? { lite: resolve(lite) } : {}) },
   };
 }
 
