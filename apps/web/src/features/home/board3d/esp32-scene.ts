@@ -5,7 +5,8 @@ import type * as Three from "three";
 import { type Board, boardHeader, pinLabel } from "@/domain/board";
 import { definePalette } from "@/lib/palette";
 import type { Stage3d, ThreeModule } from "@/ui/stage3d/stage3d";
-import { glowTexture, toon } from "@/ui/stage3d/toon";
+import { finish, type FinishKind } from "@/ui/stage3d/finish";
+import { glowTexture } from "@/ui/stage3d/toon";
 import type { BoardScene } from "./scene";
 
 const colours = definePalette({
@@ -20,6 +21,14 @@ const colours = definePalette({
   metalDark: "--metal-dark",
   plastic: "--plastic",
   hotspot: "--hotspot",
+  fPad: "--finish-pad",
+  fGold: "--finish-gold",
+  fEpoxy: "--finish-epoxy",
+  fMetal: "--finish-metal",
+  fMetalLight: "--finish-metal-light",
+  fPlastic: "--finish-plastic",
+  fHole: "--finish-hole",
+  fCeramic: "--finish-ceramic",
   power: "--danger",
   white: "--card-white",
   mono: "--font-mono",
@@ -44,7 +53,7 @@ export interface EspBoardScene extends BoardScene {
   readonly can: Three.Mesh;
 }
 
-type Toon = Three.MeshToonMaterial;
+type Toon = Three.MeshPhysicalMaterial;
 
 /** `pack`: the board pack whose header pins and labels are drawn on the model. */
 export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoardScene {
@@ -62,10 +71,11 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
   /** A material that belongs to a part (so the part can glow on its own). */
   const mat = (
     part: PartId | null,
+    kind: FinishKind,
     color: string,
-    extra: Three.MeshToonMaterialParameters = {},
+    extra: Three.MeshPhysicalMaterialParameters = {},
   ) => {
-    const m = toon(T, color, extra);
+    const m = finish(T, kind, color, extra);
     if (part) parts[part].push(m);
     return m;
   };
@@ -85,15 +95,15 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
   };
 
   // The board: silkscreen on top, a lighter edge like the fibreglass core.
-  const top = toon(T, C.white, { map: silkscreen(T, C, pack) });
-  const side = toon(T, C.edge);
-  mesh(new T.BoxGeometry(L, H, W), [side, side, top, toon(T, C.pcb), side, side], 0, -H / 2, 0);
+  const top = finish(T, "mask", C.white, { map: silkscreen(T, C, pack) });
+  const side = finish(T, "edge", C.edge);
+  mesh(new T.BoxGeometry(L, H, W), [side, side, top, finish(T, "mask", C.pcb), side, side], 0, -H / 2, 0);
 
   // The WROOM-1 module: its own small board, the metal can, the antenna end.
   const modX0 = L / 2 - 2.55;
-  mesh(new T.BoxGeometry(2.55, 0.08, 1.8), mat("antenna", C.pcb), modX0 + 1.275, 0.04, 0);
-  const can = mat("module", C.metal);
-  const canTop = mat("module", C.metal, { map: canLabel(T, C) });
+  mesh(new T.BoxGeometry(2.55, 0.08, 1.8), mat("antenna", "module", C.pcb), modX0 + 1.275, 0.04, 0);
+  const can = mat("module", "metal", C.fMetal);
+  const canTop = mat("module", "metalPrinted", C.fMetal, { map: canLabel(T, C) });
   const canMesh = mesh(
     new T.BoxGeometry(1.9, 0.32, 1.66),
     [can, can, canTop, can, can, can],
@@ -102,7 +112,7 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
     0,
   );
   // The meander antenna: copper runs across, joined at alternate ends.
-  const trace = mat("antenna", C.gold);
+  const trace = mat("antenna", "gold", C.fGold);
   const runs = 8;
   for (let i = 0; i < runs; i++) {
     const z = -0.7 + (i * 1.4) / (runs - 1);
@@ -122,8 +132,8 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
   const usbShape = roundedShape(T, 0.89, 0.32, 0.15);
   const usbGeo = new T.ExtrudeGeometry(usbShape, { depth: 0.73, bevelEnabled: false });
   usbGeo.rotateY(-Math.PI / 2);
-  const shell = mat("usb", C.metal);
-  const mouth = mat("usb", C.plastic);
+  const shell = mat("usb", "metal", C.fMetal);
+  const mouth = mat("usb", "hole", C.fHole);
   for (const z of [-0.6, 0.6]) {
     mesh(usbGeo, shell, -L / 2 + 0.65, 0.16, z);
     mesh(new T.BoxGeometry(0.02, 0.2, 0.7), mouth, -L / 2 - 0.085, 0.16, z, false);
@@ -131,12 +141,12 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
 
   // BOOT (back) and RST (front): tactile switches.
   for (const z of [-0.86, 0.86]) {
-    mesh(new T.BoxGeometry(0.36, 0.12, 0.36), mat("buttons", C.metal), -2.78, 0.06, z);
-    mesh(new T.CylinderGeometry(0.1, 0.1, 0.1, 20), mat("buttons", C.plastic), -2.78, 0.17, z);
+    mesh(new T.BoxGeometry(0.36, 0.12, 0.36), mat("buttons", "metal", C.fMetal), -2.78, 0.06, z);
+    mesh(new T.CylinderGeometry(0.1, 0.1, 0.1, 20), mat("buttons", "plastic", C.fPlastic), -2.78, 0.17, z);
   }
 
   // The RGB LED: a white 5050 package; its colour and glow are set every frame.
-  const ledMat = mat("rgb", C.white, { emissive: new T.Color(C.hotspot), emissiveIntensity: 0.6 });
+  const ledMat = mat("rgb", "led", C.white, { emissive: new T.Color(C.hotspot), emissiveIntensity: 0.6 });
   mesh(new T.BoxGeometry(0.5, 0.1, 0.5), ledMat, 0.3, 0.05, 0.62);
   const glowMat = new T.SpriteMaterial({
     map: glowTexture(T),
@@ -151,21 +161,21 @@ export function buildBoardScene(T: ThreeModule, S: Stage3d, pack: Board): EspBoa
   board.add(glow);
 
   // Support parts: the USB-UART bridge, the 3.3 V regulator, the power LED, a few passives.
-  mesh(new T.BoxGeometry(0.42, 0.08, 0.42), toon(T, C.plastic), -2.0, 0.04, 0.25);
-  mesh(new T.BoxGeometry(0.66, 0.16, 0.36), toon(T, C.plastic), -1.45, 0.08, -0.5);
-  mesh(new T.BoxGeometry(0.32, 0.03, 0.18), toon(T, C.metal), -1.45, 0.015, -0.8, false);
-  const powerLed = toon(T, C.power, { emissive: new T.Color(C.power), emissiveIntensity: 0.8 });
+  mesh(new T.BoxGeometry(0.42, 0.08, 0.42), finish(T, "epoxy", C.fEpoxy), -2.0, 0.04, 0.25);
+  mesh(new T.BoxGeometry(0.66, 0.16, 0.36), finish(T, "epoxy", C.fEpoxy), -1.45, 0.08, -0.5);
+  mesh(new T.BoxGeometry(0.32, 0.03, 0.18), finish(T, "metalLight", C.fMetalLight), -1.45, 0.015, -0.8, false);
+  const powerLed = finish(T, "led", C.power, { emissive: new T.Color(C.power), emissiveIntensity: 0.8 });
   mesh(new T.BoxGeometry(0.16, 0.06, 0.09), powerLed, -2.35, 0.03, -0.2, false);
-  const passive = toon(T, C.metalDark);
+  const passive = finish(T, "ceramic", C.fCeramic);
   for (const [x, z, turn] of PASSIVES) {
     const m = mesh(new T.BoxGeometry(0.16, 0.06, 0.08), passive, x, 0.03, z, false);
     m.rotation.y = turn;
   }
 
   // The header pins point down into a breadboard; black spacers under the board hold them.
-  const spacer = mat("headers", C.plastic);
-  const pin = mat("headers", C.gold);
-  const solder = mat("headers", C.metal);
+  const spacer = mat("headers", "plastic", C.fPlastic);
+  const pin = mat("headers", "gold", C.fGold);
+  const solder = mat("headers", "metalLight", C.fMetalLight);
   const pinGeo = new T.BoxGeometry(0.064, 0.86, 0.064);
   const jointGeo = new T.CylinderGeometry(0.03, 0.065, 0.06, 10);
   for (const z of [-ROW_Z, ROW_Z]) {
@@ -308,7 +318,7 @@ function silkscreen(T: ThreeModule, C: Colours, pack: Board): Three.CanvasTextur
     ["R", ROW_Z, ROW_Z - 0.2],
   ] as const) {
     boardHeader(pack, side).forEach((name, i) => {
-      g.fillStyle = C.pad;
+      g.fillStyle = C.fPad;
       g.beginPath();
       g.arc(px(pinX(i)), pz(z), 0.085 * k, 0, Math.PI * 2);
       g.fill();

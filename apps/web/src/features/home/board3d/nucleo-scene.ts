@@ -6,7 +6,8 @@ import type * as Three from "three";
 import { type Board, boardHeader, pinLabel } from "@/domain/board";
 import { definePalette } from "@/lib/palette";
 import type { Stage3d, ThreeModule } from "@/ui/stage3d/stage3d";
-import { glowTexture, toon } from "@/ui/stage3d/toon";
+import { finish, type FinishKind } from "@/ui/stage3d/finish";
+import { glowTexture } from "@/ui/stage3d/toon";
 import type { BoardScene } from "./scene";
 
 const colours = definePalette({
@@ -20,6 +21,12 @@ const colours = definePalette({
   metalDark: "--metal-dark",
   plastic: "--plastic",
   hotspot: "--hotspot",
+  fGold: "--finish-gold",
+  fEpoxy: "--finish-epoxy",
+  fMetal: "--finish-metal",
+  fMetalLight: "--finish-metal-light",
+  fPlastic: "--finish-plastic",
+  fHole: "--finish-hole",
   blue: "--part-blue",
   green: "--part-green",
   power: "--danger",
@@ -47,7 +54,7 @@ export const MCU_X = 1.7;
 export const NUCLEO_PARTS = ["stlink", "user-button", "user-led", "mcu", "arduino"] as const;
 
 type Part = (typeof NUCLEO_PARTS)[number];
-type Toon = Three.MeshToonMaterial;
+type Toon = Three.MeshPhysicalMaterial;
 
 /** Where each pin of one side sits along x: a gap between the two sockets of a side. */
 function sidePins(pack: Board, side: "L" | "R"): { name: string; x: number }[] {
@@ -72,8 +79,8 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
     mcu: [],
     arduino: [],
   };
-  const mat = (part: Part | null, color: string, extra: Three.MeshToonMaterialParameters = {}) => {
-    const m = toon(T, color, extra);
+  const mat = (part: Part | null, kind: FinishKind, color: string, extra: Three.MeshPhysicalMaterialParameters = {}) => {
+    const m = finish(T, kind, color, extra);
     if (part) parts[part].push(m);
     return m;
   };
@@ -96,31 +103,31 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
   const right = sidePins(pack, "R");
 
   // The board, with the pack's pin labels printed beside the sockets.
-  const top = toon(T, C.white, { map: silkscreen(T, C, pack, left, right) });
-  const side = toon(T, C.edge);
-  mesh(new T.BoxGeometry(L, H, W), [side, side, top, toon(T, C.pcb), side, side], 0, -H / 2, 0);
+  const top = finish(T, "mask", C.white, { map: silkscreen(T, C, pack, left, right) });
+  const side = finish(T, "edge", C.edge);
+  mesh(new T.BoxGeometry(L, H, W), [side, side, top, finish(T, "mask", C.pcb), side, side], 0, -H / 2, 0);
 
   // ST-LINK/V3E: its USB receptacle at the board's end and its own MCU.
-  const shell = mat("stlink", C.metal);
+  const shell = mat("stlink", "metal", C.fMetal);
   mesh(new T.BoxGeometry(0.75, 0.32, 0.9), shell, -L / 2 + 0.3, 0.16, 0);
-  mesh(new T.BoxGeometry(0.02, 0.18, 0.7), mat("stlink", C.plastic), -L / 2 - 0.08, 0.16, 0, false);
-  mesh(new T.BoxGeometry(0.7, 0.1, 0.7), mat("stlink", C.plastic), -3.0, 0.05, 1.3);
+  mesh(new T.BoxGeometry(0.02, 0.18, 0.7), mat("stlink", "hole", C.fHole), -L / 2 - 0.08, 0.16, 0, false);
+  mesh(new T.BoxGeometry(0.7, 0.1, 0.7), mat("stlink", "epoxy", C.fEpoxy), -3.0, 0.05, 1.3);
   // COM LED (LD1, red-green) and the 5V power LED (LD3).
-  const powerLed = toon(T, C.power, { emissive: new T.Color(C.power), emissiveIntensity: 0.8 });
+  const powerLed = finish(T, "led", C.power, { emissive: new T.Color(C.power), emissiveIntensity: 0.8 });
   mesh(new T.BoxGeometry(0.16, 0.06, 0.09), powerLed, -3.0, 0.03, -1.4, false);
 
   // B1 USER (blue cap) and B2 RESET (black cap), 12 mm towards the ST-LINK from the board's centre
   // (UM2505, figures 4 and 6, MB1367 rev. D layout: 29.2 mm from the ST-LINK edge of 82.5 mm).
   for (const [z, cap] of [
     [-1.0, C.blue],
-    [-2.0, C.plastic],
+    [-2.0, C.fPlastic],
   ] as const) {
-    mesh(new T.BoxGeometry(0.6, 0.18, 0.6), mat("user-button", C.metal), BUTTONS_X, 0.09, z);
-    mesh(new T.CylinderGeometry(0.18, 0.18, 0.14, 24), mat("user-button", cap), BUTTONS_X, 0.25, z);
+    mesh(new T.BoxGeometry(0.6, 0.18, 0.6), mat("user-button", "metal", C.fMetal), BUTTONS_X, 0.09, z);
+    mesh(new T.CylinderGeometry(0.18, 0.18, 0.14, 24), mat("user-button", "plastic", cap), BUTTONS_X, 0.25, z);
   }
 
   // LD2, the green user LED on PA5; it blinks like the Nucleo's demo firmware.
-  const ledMat = mat("user-led", C.green, { emissive: new T.Color(C.green), emissiveIntensity: 0.9 });
+  const ledMat = mat("user-led", "led", C.green, { emissive: new T.Color(C.green), emissiveIntensity: 0.9 });
   mesh(new T.BoxGeometry(0.16, 0.07, 0.09), ledMat, LD2_X, 0.035, 1.6, false);
   const glowMat = new T.SpriteMaterial({
     map: glowTexture(T),
@@ -135,9 +142,9 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
   board.add(glow);
 
   // The STM32G474RE: a 10 × 10 mm LQFP64 with gull-wing leads on four sides.
-  const chip = mat("mcu", C.plastic, { map: chipLabel(T, C) });
+  const chip = mat("mcu", "epoxyPrinted", C.fEpoxy, { map: chipLabel(T, C) });
   mesh(new T.BoxGeometry(1.0, 0.14, 1.0), [chip, chip, chip, chip, chip, chip], MCU_X, 0.07, 0);
-  const lead = mat("mcu", C.metal);
+  const lead = mat("mcu", "metalLight", C.fMetalLight);
   for (let i = 0; i < 16; i++) {
     const o = -0.375 + i * 0.05;
     mesh(new T.BoxGeometry(0.1, 0.02, 0.025), lead, MCU_X - 0.55, 0.01, o, false);
@@ -146,11 +153,11 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
     mesh(new T.BoxGeometry(0.025, 0.02, 0.1), lead, MCU_X + o, 0.01, 0.55, false);
   }
   // The 24 MHz crystal (X3), about 10 mm past the MCU towards the Arduino end (UM2505, figure 4).
-  mesh(new T.BoxGeometry(0.32, 0.08, 0.2), toon(T, C.metal), MCU_X + 1.0, 0.04, 0.6);
+  mesh(new T.BoxGeometry(0.32, 0.08, 0.2), finish(T, "metalLight", C.fMetalLight), MCU_X + 1.0, 0.04, 0.6);
 
   // Arduino Uno V3 sockets: black female headers, one per pack header.
-  const socket = mat("arduino", C.plastic);
-  const hole = toon(T, C.metalDark);
+  const socket = mat("arduino", "plastic", C.fPlastic);
+  const hole = finish(T, "hole", C.fHole);
   for (const [pins, z, sideId] of [
     [left, SOCKET_Z, "L"],
     [right, -SOCKET_Z, "R"],
@@ -167,10 +174,10 @@ export function buildNucleoScene(T: ThreeModule, S: Stage3d, pack: Board): Board
   }
 
   // ST morpho: two male rows (19 × 2) along each long edge, pins up.
-  const morphoPin = mat(null, C.gold);
+  const morphoPin = mat(null, "gold", C.fGold);
   const pinGeo = new T.BoxGeometry(0.064, 0.6, 0.064);
   for (const z of [W / 2 - 0.2, W / 2 - 0.2 - PITCH, -(W / 2 - 0.2), -(W / 2 - 0.2 - PITCH)]) {
-    mesh(new T.BoxGeometry(19 * PITCH, 0.25, PITCH), toon(T, C.plastic), -0.5 + 9 * PITCH, 0.125, z);
+    mesh(new T.BoxGeometry(19 * PITCH, 0.25, PITCH), finish(T, "plastic", C.fPlastic), -0.5 + 9 * PITCH, 0.125, z);
     for (let i = 0; i < 19; i++) mesh(pinGeo, morphoPin, -0.5 + i * PITCH, 0.3, z, false);
   }
 

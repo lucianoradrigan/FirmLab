@@ -48,6 +48,17 @@
   --plastic: #2b3331;
   --hotspot: #0d8a86;
 
+  /* Etapa 19.4: the finish of the six 3D boards, from the 3D models' material library (the drawn
+     ESP32-S3 and NUCLEO use it in code); physical colours, the same in both themes */
+  --finish-pad: #e9c46a;
+  --finish-gold: #e9c46a;
+  --finish-epoxy: #1b1c1f;
+  --finish-metal: #d4d8dc;
+  --finish-metal-light: #e4e6e8;
+  --finish-plastic: #202124;
+  --finish-hole: #0b0b0c;
+  --finish-ceramic: #b48a62;
+
   /* The parts library (src/ui/parts): physical colours, the same in both themes */
   --part-light: #ffffff;
   --part-red: #e5484d;
