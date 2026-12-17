@@ -275,7 +275,7 @@ export const s1 = {
       card: "sany",
       does: "The sampler, the ADC and the level in numbers.",
       see: "<code>sampler: 16000 Hz asked, 16000 Hz measured · frames dropped 0 · DMA overruns 0</code>, then <code>ADC: attenuation 12 dB (0-3.1 V) · bias … mV</code>.",
-      fix: "Overruns climbing: something blocks core 0 for long; tell Claude what else runs.",
+      fix: "Overruns climbing: something blocks core 0 for long; check what else runs there.",
     },
     {
       command: "(click to the bias view)",

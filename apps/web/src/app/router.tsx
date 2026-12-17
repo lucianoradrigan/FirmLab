@@ -12,8 +12,8 @@ import type { RouteErrorReason } from "./route-errors";
 import { GuidedRoute, HomeRoute, homeLoader, LabsRoute } from "./routes/home-route";
 import { LessonRoute, lessonLoader, trackLoader } from "./routes/lesson-route";
 
-// A hash router: the guide is a static bundle that must work on any static host (any subfolder) and a
-// claude.ai artifact, none of which can rewrite deep paths to index.html. URLs look like
+// A hash router: the guide is a static bundle that must work on any static host and in any
+// subfolder, where nothing can rewrite deep paths to index.html. URLs look like
 // #/lessons/R3?variant=v2 and are shareable.
 function LoadingGuide() {
   const { t } = useTranslation();

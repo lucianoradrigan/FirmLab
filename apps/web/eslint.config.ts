@@ -73,7 +73,7 @@ export default tseslint.config(
       ],
     },
   },
-  // One active board everywhere (PLAN.md Etapa 10.1): screens read the board from
+  // One active board everywhere (docs/arquitectura.md, decision 9): screens read the board from
   // platform/board-store (useActiveBoard / useBoard), never a pack, the default board or the
   // ESP32 chip content of their own. Only the registries in src/platform glob the packs.
   {

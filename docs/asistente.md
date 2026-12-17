@@ -73,7 +73,7 @@ Otras variables: `ASSISTANT_NUM_CTX` (8192), `ASSISTANT_SOURCES` (6), `ASSISTANT
 Docker de este equipo todavía no tiene el runtime de NVIDIA, así que Ollama corre en **CPU** (cifras en «Evaluación»). `think` va desactivado (`llm.py`), y el modelo queda cargado 30 min (`keep_alive`).
 
 **GPU:**
-- **Opción decidida para el equipo del dueño: A.** El Ollama del proyecto, en su contenedor, con la GPU NVIDIA. El dueño instala `nvidia-container-toolkit` en el host (necesita `sudo` y reiniciar Docker); el Ollama del host no se usa ni se toca.
+- **Opción elegida para el equipo de referencia: A.** El Ollama del proyecto, en su contenedor, con la GPU NVIDIA. Quien administra el equipo instala `nvidia-container-toolkit` en el host (necesita `sudo` y reiniciar Docker); el Ollama del host no se usa ni se toca.
 - **Cómo se activa:** desde la Etapa 11 hay un modo de backend en `make web-ai` (ver «Modos de backend», 11.10). Por debajo es la reserva de dispositivo de compose:
   ```yaml
   deploy:
@@ -173,7 +173,6 @@ Resultado del 2026-12-07 (`qwen3.5:9b` en CPU; se combina la corrida completa co
 
 - **Latencia:** se va casi entera en leer el prompt en CPU (primer token a los 47 s). Ningún modelo más chico mantuvo la calidad: `qwen3:8b` tuvo una fuga y `qwen3:4b` respuestas de 1270 tokens y la mitad en otro idioma. Se espera la GPU.
 - **Ejemplos:** tres pedidos de ejemplo siguen recibiendo una negativa (conservador, no fuga).
-- El detalle está en PLAN.md §5, Etapa 11.
 
 ### `make assistant-eval` (30 preguntas)
 

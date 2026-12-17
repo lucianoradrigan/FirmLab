@@ -1,4 +1,4 @@
-// The chart kit: small SVG charts from typed data, each with a table fallback (docs/CHIP_PAGES_PLAN.md §6).
+// The chart kit: small SVG charts from typed data, each with a table fallback.
 export { AddressMap, type AddressMapProps, type AddressRegion } from "./AddressMap";
 export { ChartFrame, type ChartTableData } from "./ChartFrame";
 export { ChartTable, type ChartTableRow } from "./ChartTable";

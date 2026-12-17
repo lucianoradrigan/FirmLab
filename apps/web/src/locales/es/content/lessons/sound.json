@@ -204,7 +204,7 @@
       "5": {
         "does": "El muestreador, el ADC y el nivel en números.",
         "see": "<code>sampler: 16000 Hz asked, 16000 Hz measured · frames dropped 0 · DMA overruns 0</code>, y luego <code>ADC: attenuation 12 dB (0-3.1 V) · bias … mV</code>.",
-        "fix": "¿Los overruns suben? Algo bloquea el núcleo 0 durante mucho tiempo; dile a Claude qué más se ejecuta."
+        "fix": "¿Los overruns suben? Algo bloquea el núcleo 0 durante mucho tiempo; revisa qué más se ejecuta ahí."
       },
       "6": {
         "does": "La regla de 0-3,3 V, tu bias y la oscilación de los últimos 0,1 s.",

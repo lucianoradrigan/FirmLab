@@ -1,4 +1,4 @@
-// Etapa 2 (PLAN.md): los datos de la placa y del chip pasan de TypeScript a packs JSON
+// Los datos de la placa y del chip pasan de TypeScript a packs JSON
 // (packs/boards, packs/mcus) sin cambio visible. Estos snapshots se generaron con el código
 // ANTERIOR a la extracción (commit 2937da7) y no se regeneran: cualquier diferencia de datos o de
 // reglas falla aquí. El test se adaptó a la API nueva; la forma de su salida es la misma.

@@ -187,4 +187,4 @@ The platform installs on a student's laptop, and a course server is sized and me
 ## Earlier
 
 Stages 0–11 (board packs, theory, KiCad, compiling and emulation, Dr. Siete, deployment, Arduino
-Uno, Raspberry Pi): see [PLAN.md](PLAN.md) §3 and §5.
+Uno, Raspberry Pi): see [docs/arquitectura.md](docs/arquitectura.md) and [docs/avance.md](docs/avance.md).

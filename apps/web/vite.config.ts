@@ -15,7 +15,7 @@ import { tutorialVideosPlugin } from "./tools/tutorials/vite-plugin.ts";
 
 // React Compiler memoizes components and hooks at build time, so the code stays free of
 // hand-written useMemo/useCallback. `base: "./"` keeps every asset URL relative: the build
-// works from any static host, in any subfolder, or a claude.ai artifact, with no rewrite rules.
+// works from any static host and in any subfolder, with no rewrite rules.
 // FIRMWARE_DIR: the firmware checkout whose sources the code reader shows (build-time only).
 export default defineConfig(({ mode }) => ({
   base: "./",
@@ -64,7 +64,7 @@ export default defineConfig(({ mode }) => ({
     }),
     tutorialVideosPlugin({ dir: fileURLToPath(new URL("../../.cache/tutorial-videos/public", import.meta.url)) }),
     // The about dialog thanks upstream's contributors. Fetching them calls the GitHub API, so it is
-    // off unless CONTRIBUTORS_FETCH=1: builds must work without Internet (PLAN.md §2.1).
+    // off unless CONTRIBUTORS_FETCH=1: builds must work without Internet (docs/arquitectura.md §2).
     contributorsPlugin({ repo: "agharsallah/esp-labs-web", enabled: process.env.CONTRIBUTORS_FETCH === "1" }),
     // Offline: a service worker precaches the app (every route, lesson, widget and language), the
     // lab code, the bench data and the reference text (~0.9 MB gzipped). The reference figures

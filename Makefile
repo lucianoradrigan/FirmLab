@@ -181,6 +181,7 @@ kicad-ref:
 
 check:
 	@sh tools/check-brand.sh
+	@sh tools/check-public.sh
 	$(WEB) pnpm -r run check
 
 # Etapa 16.2: la biblioteca de bloques (packs/blocks, docs/bloques.md). blocks-test corre las

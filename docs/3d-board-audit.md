@@ -145,14 +145,14 @@ ese dibujo, pero no tienen un GLB validado.
 - **Rendimiento.** Medir con GPU y en un móvil. Si hace falta, bajar más la simplificación del CAD:
   `-si` en `pi5.sh`.
 
-## 9. Revisión de la Etapa 17.7 (zip v3)
+## 9. Segunda revisión del paquete de modelos (v3)
 
-`modelos_3d_5_placas_claude_v3.zip` (SHA‑256 `6fc5c7a4…3894742cb`, 77 MB) se descomprimió en una
+La versión 3 del paquete de modelos (SHA‑256 `6fc5c7a4…3894742cb`, 77 MB) se descomprimió en una
 carpeta aparte y se leyó con `python3 -I`, sin ejecutar nada de su interior.
 
 - **Originales.** Son los mismos nueve: los SHA‑256 coinciden con `manifest.json` y con la tabla de §3. La v3 agrega solo:
   - una captura del selector (`08-selector-placas-contexto.webp`);
-  - la sección 0 del prompt (limitar los cambios al selector y a «Conoce la placa», y probar los cambios rápidos de placa).
+  - una nota de alcance (limitar los cambios al selector y a «Conoce la placa», y probar los cambios rápidos de placa).
 
   Esa sección ya la cumple el trabajo de §2 y §5.
 - **Licencias.** Se revisaron de nuevo:

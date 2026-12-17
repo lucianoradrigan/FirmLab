@@ -10,7 +10,7 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-**Estado:** etapas 0 a 16 terminadas, más las fichas de protocolos; la Etapa 17 (modelos de sensor y drivers de la ESP32 en WebAssembly) está completa en local, en la rama `etapa-17`. Resumen de todo lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Detalle por etapa: [`PLAN.md`](PLAN.md).
+**Estado:** versión 0.19.0. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Funcionalidades
 
@@ -157,10 +157,10 @@ Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versió
 | `packs/firmware/` | Proyectos de firmware propios: el proyecto tipo CubeMX de la NUCLEO‑G474RE donde entran los labs ST‑2x |
 | `infra/` | `compose.yaml` e imágenes Docker fijadas |
 | `tools/` | El lanzador `firmlab` (`tools/launcher`, Go), el release (`release.sh`), la prueba de carga (`loadtest`), el despliegue (`deploy`) y utilidades de verificación |
-| `docs/` | Informes técnicos y guías ([spike de emulación](docs/spikes/etapa-1-emulacion.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md), [protocolos](docs/protocolos.md), [modelos de sensor](docs/modelos-de-sensor.md), [auditoría de los modelos 3D](docs/3d-board-audit.md), [avance del proyecto](docs/avance.md)) |
+| `docs/` | Informes técnicos y guías ([arquitectura](docs/arquitectura.md), [kit de placa](docs/board-kit.md), [cómo agregar una placa](docs/agregar-una-placa.md), [la teoría](docs/teoria.md), [KiCad](docs/kicad.md), [emulación](docs/emulacion.md), [asistente](docs/asistente.md), [despliegue](docs/despliegue.md), [servidor del curso](docs/servidor.md), [instalar para alumnos](docs/instalar-alumnos.md), [guía para docentes](docs/docentes.md), [bloques](docs/bloques.md), [proyectos IoT](docs/iot.md), [protocolos](docs/protocolos.md), [modelos de sensor](docs/modelos-de-sensor.md), [auditoría de los modelos 3D](docs/3d-board-audit.md), [avance del proyecto](docs/avance.md)) |
 | `source/` | Insumos originales; no se versiona |
 
-Más contexto: [`PLAN.md`](PLAN.md) (arquitectura y etapas), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).
+Más contexto: [`docs/arquitectura.md`](docs/arquitectura.md) (arquitectura y decisiones), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).
 
 ## Licencia
 

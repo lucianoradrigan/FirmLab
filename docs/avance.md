@@ -1,8 +1,8 @@
 # Avance de FirmLab
 
 Resumen de todo lo hecho hasta el 2026-12-17 (versión 0.19.0): qué trae cada etapa, cómo se comprobó, qué no
-se pudo comprobar y qué decisiones quedan pendientes. El detalle de cada etapa está en
-[`PLAN.md`](../PLAN.md) (§5, registro de etapas); los cambios visibles, en
+se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
+[`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
 
 ## En una frase

@@ -5,7 +5,6 @@
 README.md                                     # one line: "formerly Embedded IA"
 CHANGELOG.md                                  # past releases
 CHANGELOG.es.md                               # past releases
-PLAN.md                                       # stage entries before 13
 
 # Third-party code and generated binaries
 upstream/*                                    # ESP32 Labs, third party

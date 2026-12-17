@@ -13,7 +13,7 @@
       "Conecta un cable USB-C de <b>datos</b> al puerto marcado <code>COM</code> (o <code>UART</code>).",
       "Comprueba que se enciende un LED rojo de alimentación.",
       "Ejecuta el comando de arriba. Debería aparecer un nuevo <code>/dev/cu.usbmodem…</code> o <code>/dev/cu.wchusbserial…</code>.",
-      "Dile a Claude el nombre del puerto y si tu placa tiene uno o dos puertos USB."
+      "Anota el nombre del puerto y si tu placa tiene uno o dos puertos USB: los pasos siguientes los usan."
     ],
     "note": "¿Al flashear sale “Failed to connect”? Mantén BOOT, toca RST, suelta BOOT y flashea de nuevo."
   },

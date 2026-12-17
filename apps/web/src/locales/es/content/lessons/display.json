@@ -94,7 +94,7 @@
       "Comprueba dos veces que VCC va a <b>3V3</b>, no a 5V.",
       "Ejecuta el comando. Deberías ver barras roja, verde y azul durante 2,5 s.",
       "Después, el osciloscopio de banco: una onda senoidal en movimiento, el tiempo encendida y los fotogramas por segundo.",
-      "Dile a Claude los fps del monitor y cualquier cosa rara."
+      "Anota los fps del monitor y cualquier cosa rara."
     ],
     "note": "¿Todo blanco o negro? Revisa BLK y RES. ¿Colores invertidos? Cambiamos invertDisplay. ¿Basura en pantalla? Baja el SPI a 20 MHz."
   },
@@ -144,11 +144,11 @@
         },
         "steps": [
           "Deja la pantalla cableada exactamente como en la lección 03. No hay nada nuevo que conectar.",
-          "Flashea con el comando de arriba (o dile a Claude “go” y lo ejecuta por ti).",
+          "Flashea con el comando de arriba.",
           "Mira el toro 3D y luego pulsa <b>BOOT</b> para pasar por Plasma, Fireworks y Dashboard.",
           "Pulsación larga de BOOT (0,6 s) para parar o reiniciar el ciclo automático de 12 segundos.",
           "Abre <code>uv run pio device monitor</code> y escribe <code>scene 2</code>, <code>hud</code>, <code>auto off</code>.",
-          "Anota los fps, los ms de dibujo y los ms de envío de cada escena y díselos a Claude. Alimentan la lección de velocidad."
+          "Anota los fps, los ms de dibujo y los ms de envío de cada escena. Alimentan la lección de velocidad."
         ],
         "note": "BOOT solo importa al encender. No lo mantengas pulsado mientras pulsas RST o conectas el USB, o el chip se queda esperando en modo flash. Si pasa, pulsa RST."
       },
@@ -230,7 +230,7 @@
           "Desconecta el USB. Deja la pantalla cableada exactamente como en la lección 03.",
           "Mete el pulsador en la protoboard a caballo sobre el canal central, lejos de la placa.",
           "Cable de la pata A al <b>pin 5</b> del ESP32. En una placa de expansión es el conector marcado 5, dos después del cable BLK de la pantalla en el 7. Cable de la pata <b>diagonal</b> D a cualquier <b>GND</b>. Los agujeros de la protoboard no están conectados al ESP32, así que ambos cables deben terminar en los conectores del propio ESP32.",
-          "Conecta y flashea con el comando de arriba (o dile a Claude “go”).",
+          "Conecta y flashea con el comando de arriba.",
           "Pulsa el botón: <b>clic</b> = escena siguiente, <b>doble clic</b> = anterior, <b>pulsación larga</b> = ciclo automático sí/no. BOOT hace lo mismo.",
           "Abre <code>uv run pio device monitor</code>: cada clic registra cuántos rebotes de contacto filtró."
         ],

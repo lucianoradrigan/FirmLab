@@ -199,4 +199,4 @@ medidos.
 ## Antes
 
 Etapas 0 a 11 (packs de placas, teoría, KiCad, compilación y emulación, Dr. Siete, despliegue,
-Arduino Uno, Raspberry Pi): ver [PLAN.md](PLAN.md) §3 y §5.
+Arduino Uno, Raspberry Pi): ver [docs/arquitectura.md](docs/arquitectura.md) y [docs/avance.md](docs/avance.md).

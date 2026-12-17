@@ -54,7 +54,7 @@
     },
     "steps": [
       "Deja la pantalla cableada como en la lección 03. El pulsador (pin 5 + GND) es opcional: hace justo lo mismo que BOOT.",
-      "Flashea con el comando de arriba (o dile a Claude “go”).",
+      "Flashea con el comando de arriba.",
       "Mira el primer escaneo. Con <b>clic</b> pasas por las vistas: redes, canales, radar, estado.",
       "Abre <code>uv run pio device monitor</code>. Busca el número de tu red en la tabla del escaneo.",
       "Escribe <code>join 3</code> (tu número) y, en la línea siguiente, tu contraseña. Se guarda en el chip; el registro solo muestra su longitud.",
@@ -118,7 +118,7 @@
           }
         },
         "steps": [
-          "El mismo cableado que W1 (pulsador opcional). Flashea con el comando de arriba (o dile a Claude “go”).",
+          "El mismo cableado que W1 (pulsador opcional). Flashea con el comando de arriba.",
           "¿Aún no te has conectado? La vista de estado muestra la red de configuración <code>bench-setup</code> y su contraseña. Únete desde el móvil, elige tu Wi-Fi en la página que se abre y escribe la contraseña.",
           "Ya conectado: abre <code>http://bench.local</code> en el móvil. Cambia la vista, envía un mensaje, elige un color de LED, baja el brillo de la pantalla.",
           "En el monitor serie escribe <code>token</code> y copia el valor.",
@@ -146,7 +146,7 @@
           }
         },
         "steps": [
-          "El mismo cableado (pulsador opcional). Flashea con el comando de arriba (o dile a Claude “go”). La primera vez descarga una librería: links2004/WebSockets 2.7.3.",
+          "El mismo cableado (pulsador opcional). Flashea con el comando de arriba. La primera vez descarga una librería: links2004/WebSockets 2.7.3.",
           "En el Mac, en <code>esp-labs/apps/dashboard/.env</code>: <code>ESP_MODE=relay</code>, <code>ESP_TOKEN=</code> el <code>token</code> del monitor serie y <code>DASHBOARD_KEY=</code> la salida de <code>openssl rand -hex 16</code>.",
           "Arranca el servidor: <code>cd esp-labs/apps/dashboard && pnpm remote</code> (compila la app y la sirve en el puerto 8787).",
           "En una segunda terminal, abre un túnel: <code>pnpm tunnel:cloudflare</code> (sin cuenta; imprime <code>https://…trycloudflare.com</code>, distinta cada vez) o <code>pnpm tunnel:ngrok</code> (con tu cuenta de ngrok; añade <code>--url=&lt;your free static domain&gt;</code> y la dirección no cambia nunca).",
@@ -209,7 +209,7 @@
       }
     },
     "steps": [
-      "El mismo cableado (pulsador opcional). Flashea con el comando de arriba (o dile a Claude “go”). Usa la red Wi-Fi que guardaron W1/W2.",
+      "El mismo cableado (pulsador opcional). Flashea con el comando de arriba. Usa la red Wi-Fi que guardaron W1/W2.",
       "Abre <code>uv run pio device monitor</code> y escribe <code>city Hamburg</code> (tu ciudad). La placa la busca, la guarda y pide el tiempo.",
       "Con <b>clic</b> pasas por las vistas: ahora (cielo animado), previsión (próximas 24 h), semana. El pie muestra cada petición: cuánto tardó y qué tamaño tuvo la respuesta.",
       "Arranca la pasarela de IA en el Mac: <code>cd esp-labs/apps/ai-gateway</code>, <code>cp .env.example .env</code> (una <code>LITELLM_MASTER_KEY</code> más la clave de tu proveedor, p. ej. <code>ANTHROPIC_API_KEY</code>), <code>uv sync</code> y luego <code>uv run --env-file .env litellm --config config.yaml --port 4000</code>.",

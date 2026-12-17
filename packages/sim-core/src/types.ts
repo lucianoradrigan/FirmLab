@@ -1,4 +1,4 @@
-// El contrato que comparten todas las formas de ejecutar un lab (PLAN.md §2.3): el simulador
+// El contrato que comparten todas las formas de ejecutar un lab (docs/arquitectura.md §4): el simulador
 // conductual en el navegador y los emuladores del servidor (QEMU, Renode) detrás de un WebSocket.
 // La interfaz no sabe qué hay detrás: la UI de un lab habla siempre con un SimAdapter.
 

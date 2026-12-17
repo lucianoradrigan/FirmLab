@@ -3,7 +3,7 @@ import * as z from "zod/mini";
 // Etapa 18.2 (contract v2): how a sensor model is judged against the real chip. Two files and one
 // rule, the same for every model:
 // - timing/<chip>.json: the times a real chip takes for each step (a reset, a measurement, the
-//   data-ready period), measured by the bench (firmlab-banco, herramientas/resumir_tiempos.py);
+//   data-ready period), measured by the project's (private) test bench;
 // - the verdict (decision D2): conversion with the chip's calibration, statistical models and timing.
 
 const Text = z.string().check(z.minLength(1));

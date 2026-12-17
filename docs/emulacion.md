@@ -320,11 +320,10 @@ comprobaciones automáticas de los labs guiados funcionan igual.
   gateway CAN** siguen marcados «hardware real», y desde la Etapa 15.3 cada uno dice en su
   cabecera por qué (`browserLimit` en `content/lessons/rpi.ts`): RPI‑24 y RPI‑27 abren sockets
   (un servidor TCP, un `http.server`) y una página no puede escuchar en un puerto; RPI‑26 necesita
-  NumPy; el gateway usa SocketCAN. RPI‑26 sería barato de simular: Pyodide 314.0.8 publica
+  NumPy; el gateway usa SocketCAN. RPI‑26 ya corre: Pyodide 314.0.8 publica
   `numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl` (2 960 568 bytes, BSD‑3‑Clause y
-  otras permisivas, sha256 `a292c1f5…7fabdf` en su `pyodide-lock.json`) y bastaría servirla junto
-  a las otras ruedas. No se incluyó en la Etapa 15 porque ejecutar esa rueda descargada no quedó
-  autorizado en la sesión; queda como decisión del dueño.
+  otras permisivas, sha256 `a292c1f5…7fabdf` en su `pyodide-lock.json`), que se sirve junto
+  a las otras ruedas con carga diferida (solo si el programa importa numpy).
 - **Pruebas:**
   - `apps/web/src/features/emulator/pi/pi-board.test.ts` (el puente de pines, el I²C del
     TMP102 y el SPI del MCP3008);
@@ -348,8 +347,8 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   IOMUX, LEDC, RMT, I2S, Wi‑Fi, Bluetooth y USB. Marca ✅ para UART, Timer Groups, SysTimer, eFuse,
   NOR flash, PSRAM QPI/OPI, GDMA, TWAI/CAN y las de cifrado. No tiene fila para el ADC. Nuestro
   parche `edu` agrega GPIO, LEDC y RMT. Un sensor I²C en el S3 exige modelar el controlador
-  I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. El dueño
-  decide si vale la pena antes de empezarlo. La página aclara que Espressif no da soporte para
+  I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. Está
+  pendiente. La página aclara que Espressif no da soporte para
   QEMU.
 - **Renode (STM32G474).** I2C1 ya está (modelo del F7) con el BME280 de Renode. Renode trae
   otros sensores I²C de serie, pero **no está verificado** cuáles corren con la HAL del G4 en esta
@@ -365,7 +364,7 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   - *ESP32‑S3 (QEMU).* Hace falta primero el controlador I²C del S3 en QEMU (registros, la lista
     de comandos `COMD0..7`, FIFO e interrupciones), que Espressif no modela: un parche en C de
     2–4 días, más el puente por socket hacia los modelos de sim-core (1 día). Supera con creces
-    la hora que la Etapa 16 permitía: no se implementó. Queda como decisión del dueño (una etapa
+    la hora que la Etapa 16 permitía: no se implementó. Queda pendiente (una etapa
     aparte). Mientras tanto los bloques ESP32 se verifican compilando (`make blocks-build`) y sus
     drivers de sensores con la prueba de oro en el Uno.
 - **Raspberry Pi: mock de Python.** gpiozero trae `MockFactory`, que se elige con
@@ -385,8 +384,8 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   - es otra placa;
   - arranca un Linux completo, con su imagen y minutos de arranque;
   - no tiene ningún modelo de sensor conectado a sus pines.
-- **Recomendación (decisión del dueño, §4):** empezar por el mock de gpiozero para las dos Pi.
-  QEMU `raspi3b` queda para cuando haga falta el Linux entero (nivel 2, decisión del dueño).
+- **Recomendación:** empezar por el mock de gpiozero para las dos Pi.
+  QEMU `raspi3b` queda para cuando haga falta el Linux entero (nivel 2, pendiente).
   **Hecho en la Etapa 14.3** como nivel 1: el mock corre en el navegador con Pyodide, no en el
   runner. Ver «La Raspberry Pi en el navegador».
 
@@ -406,3 +405,50 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 
 - **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
 - **6c.** Los dispositivos SPI/I²C virtuales (ST7789, RC522, BMI270) no están hechos. Los labs que los usan compilan y arrancan, pero sin el dispositivo.
+
+## Anexo: por qué QEMU, Renode y avr8js
+
+Dos pruebas con firmware real decidieron los motores antes de construir el runner.
+
+### ESP32‑S3 en QEMU y STM32G474 en Renode (2026‑12‑03)
+
+Para repetirlas: `make bootstrap` una vez y luego `make spike-qemu LAB=01-hello`,
+`make spike-qemu LAB=02-led` y `make spike-renode`. Todo corre sin red.
+
+**QEMU de Espressif** (`esp-develop-9.2.2-20261109`, `-machine esp32s3`), con el mismo
+`firmware.factory.bin` que se flashea en la placa, rellenado a 16 MB:
+
+| Prueba | Resultado |
+|---|---|
+| Arranque (ROM → bootloader → app, Arduino‑ESP32 3.x / IDF 5.5.5) | ✅ ~1,7 s de tiempo emulado |
+| UART0 y entrada serie | ✅ salida completa; los comandos responden igual que en la placa |
+| `01-hello` | ✅ chip, núcleos, flash, heap y SDK; ⚠️ MAC en ceros (eFuse vacío) |
+| PSRAM octal (módulo N16R8) | ❌ QEMU solo emula PSRAM quad; el firmware sigue sin ella |
+| LEDC | ⚠️ no falla, pero el PWM no se puede observar |
+| RMT (LED WS2812) | ❌ se bloquea para siempre |
+
+De ahí salió el parche `edu`: RMT que completa la transmisión, y LEDC y GPIO observables por un socket.
+
+**Renode 1.17.1**, que no trae el G474: una plataforma compuesta con modelos existentes (Cortex‑M4F,
+NVIC, flash, SRAM, USART del F7, GPIO y el LED de PA5) y un blinky en C con acceso a registros. Cargó
+el ELF, imprimió por USART2 y registró cada cambio del LED a la primera. El tiempo es virtual, no
+exacto al ciclo: los labs de temporización usan timers, no bucles. Por eso se siguió con la
+NUCLEO‑G474RE y la plataforma crece por periférico (RCC con banderas de «ready», EXTI, SysTick, TIM,
+ADC, I²C; FDCAN no tiene modelo en Renode).
+
+### Arduino Uno: QEMU `arduino-uno` frente a avr8js (2026‑12‑06)
+
+QEMU 10.0.13 (`qemu-system-avr -machine arduino-uno`) y avr8js 0.21.1, con los cinco `.hex` de
+UNO‑01…05 (`packages/sim-core/fixtures/uno`):
+
+| Lab | QEMU `arduino-uno` | avr8js |
+|---|---|---|
+| UNO‑01 parpadeo | se queda en «LED on»: `delay()` nunca termina | parpadea a 1 Hz |
+| UNO‑02 comandos | responde, pero «uptime 0 s» | responde y cuenta el tiempo |
+| UNO‑03 PWM en D9 | «pwm modes are unsupported» | 490 Hz con el duty del fade |
+| UNO‑04 botón en D2 | no lee el puerto D | lee el botón |
+| UNO‑05 ADC en A0 | siempre 0 | lee el deslizador |
+
+La causa común: QEMU no implementa el Timer0, con el que Arduino mide `millis()` y `delay()`, ni el
+ADC, ni la lectura de los puertos, ni el PWM. Por eso el Uno corre en avr8js, en el navegador, y el
+servidor solo compila. avr8js también corre en Node, si algún día hiciera falta en el servidor.

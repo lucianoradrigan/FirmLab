@@ -7,7 +7,7 @@ The ESP32-S3 bench guide, rebuilt from the single 11k-line `hardware-diary/test-
 | Concern      | Choice                                                                                  | Why                                                                                          |
 | ------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | UI           | React 19.3 + React Compiler 1.0                                                         | Automatic memoization; no hand-written `useMemo`/`useCallback`                               |
-| Build        | Vite 8 (Rolldown), `base: "./"`                                                         | One static bundle that runs on any static host, in any subfolder, or as a claude.ai artifact |
+| Build        | Vite 8 (Rolldown), `base: "./"`                                                         | One static bundle that runs on any static host and in any subfolder                  |
 | Routing      | React Router 8, data mode, `createHashRouter`                                           | Loaders prefetch content before render; hash URLs need no server rewrites                    |
 | Server state | TanStack Query 5                                                                        | Lesson content chunks, lab code and reference text: cache, dedupe, retries                    |
 | Languages    | i18next 26 + react-i18next 17; content as JSON overlays                                 | Typed keys, lazy catalogues per language and namespace, CLDR plurals, RTL ([I18N.md](I18N.md)) |
@@ -186,7 +186,7 @@ flowchart TB
 
 ## Chip pages
 
-`#/datasheet` is a section of five lazily loaded pages about the ESP32-S3 itself (plan: [CHIP_PAGES_PLAN.md](CHIP_PAGES_PLAN.md)): the chip at a glance, pins, the peripheral atlas, one page per block, and memory, clocks and power modes. They show the curated 10% of the reference a maker needs, most important first (a headline sentence or number, three to five facts, then the chart or table, then a citation of the reference section), and they light up what the labs have used.
+`#/datasheet` is a section of five lazily loaded pages about the ESP32-S3 itself: the chip at a glance, pins, the peripheral atlas, one page per block, and memory, clocks and power modes. They show the curated 10% of the reference a maker needs, most important first (a headline sentence or number, three to five facts, then the chart or table, then a citation of the reference section), and they light up what the labs have used.
 
 ```mermaid
 flowchart LR

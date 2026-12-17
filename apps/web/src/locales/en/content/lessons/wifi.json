@@ -54,7 +54,7 @@
     },
     "steps": [
       "Keep the screen wired as in lesson 03. The push button (pin 5 + GND) is optional: it does exactly what BOOT does.",
-      "Flash with the command above (or tell Claude “go”).",
+      "Flash with the command above.",
       "Watch the first scan. <b>Click</b> through the views: networks, channels, radar, status.",
       "Open <code>uv run pio device monitor</code>. Find your network's number in the scan table.",
       "Type <code>join 3</code> (your number), then your password on the next line. It is saved on the chip; the log only shows its length.",
@@ -118,7 +118,7 @@
           }
         },
         "steps": [
-          "Same wiring as W1 (push button optional). Flash with the command above (or tell Claude “go”).",
+          "Same wiring as W1 (push button optional). Flash with the command above.",
           "Not joined yet? The status view shows the set-up network <code>bench-setup</code> and its password. Join it from your phone, pick your Wi-Fi on the page that opens, type the password.",
           "Joined: open <code>http://bench.local</code> on your phone. Change the view, send a message, pick an LED colour, dim the screen.",
           "In the serial monitor type <code>token</code> and copy the value.",
@@ -146,7 +146,7 @@
           }
         },
         "steps": [
-          "Same wiring (push button optional). Flash with the command above (or tell Claude “go”). It downloads one library the first time: links2004/WebSockets 2.7.3.",
+          "Same wiring (push button optional). Flash with the command above. It downloads one library the first time: links2004/WebSockets 2.7.3.",
           "On the Mac, in <code>esp-labs/apps/dashboard/.env</code>: <code>ESP_MODE=relay</code>, <code>ESP_TOKEN=</code> the serial <code>token</code>, and <code>DASHBOARD_KEY=</code> the output of <code>openssl rand -hex 16</code>.",
           "Start the server: <code>cd esp-labs/apps/dashboard && pnpm remote</code> (builds the app and serves it on port 8787).",
           "In a second terminal, open a tunnel: <code>pnpm tunnel:cloudflare</code> (no account; prints <code>https://…trycloudflare.com</code>, new each time) or <code>pnpm tunnel:ngrok</code> (your ngrok account; add <code>--url=&lt;your free static domain&gt;</code> and the address never changes).",
@@ -209,7 +209,7 @@
       }
     },
     "steps": [
-      "Same wiring (push button optional). Flash with the command above (or tell Claude “go”). It uses the Wi-Fi network W1/W2 saved.",
+      "Same wiring (push button optional). Flash with the command above. It uses the Wi-Fi network W1/W2 saved.",
       "Open <code>uv run pio device monitor</code> and type <code>city Hamburg</code> (your city). The board looks it up, saves it and fetches the weather.",
       "<b>Click</b> through the views: now (animated sky), forecast (next 24 h), week. The footer shows each request: how long it took and how big the answer was.",
       "Start the AI gateway on the Mac: <code>cd esp-labs/apps/ai-gateway</code>, <code>cp .env.example .env</code> (a <code>LITELLM_MASTER_KEY</code> plus your provider key, e.g. <code>ANTHROPIC_API_KEY</code>), <code>uv sync</code>, then <code>uv run --env-file .env litellm --config config.yaml --port 4000</code>.",

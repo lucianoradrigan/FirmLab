@@ -44,7 +44,7 @@ Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirv
 
 ## Cómo se midió
 
-El banco de pruebas (`firmlab-banco`, herramienta `resumir_tiempos.py`) repitió cada paso 10 veces en
+El banco de pruebas del proyecto (privado) repitió cada paso 10 veces en
 la IM-V2, con I²C a 400 kHz. Para cada paso guardó:
 
 - la mediana;

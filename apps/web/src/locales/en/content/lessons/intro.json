@@ -13,7 +13,7 @@
       "Plug a <b>data</b> USB-C cable into the port labelled <code>COM</code> (or <code>UART</code>).",
       "Check that a red power LED comes on.",
       "Run the command above. A new <code>/dev/cu.usbmodem…</code> or <code>/dev/cu.wchusbserial…</code> should appear.",
-      "Tell Claude the port name and whether your board has one or two USB ports."
+      "Write down the port name and whether your board has one or two USB ports: the next steps use them."
     ],
     "note": "Flashing says “Failed to connect”? Hold BOOT, tap RST, release BOOT, then flash again."
   },
