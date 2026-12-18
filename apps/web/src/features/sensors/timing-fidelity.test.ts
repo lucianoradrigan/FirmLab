@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type SensorTiming, SensorTimingSchema, timingVerdict } from "@firmlab/pack-schema/sensor-fidelity";
 import { Bme688, Bmi270, Bmm350, I2cBus, type RegisterDevice, SimClock, timingContext } from "@firmlab/sim-core/sensors";
+import { ESP_IDF_I2C_DRIVER_US } from "@firmlab/sim-core/wasm";
 import { describe, expect, it } from "vitest";
 
 // Etapa 18.4: how close the simulated times are to the ones measured on the IM-V2 (decision D2: a
@@ -54,7 +55,9 @@ function rig(device: RegisterDevice) {
       clock.advance(5);
     }
   };
-  return { write, read, peek, acks, ms, until };
+  /** Etapa 21.5: the ESP-IDF driver's own time for one transaction, as the WebAssembly engine charges it. */
+  const driver = () => clock.advance(ESP_IDF_I2C_DRIVER_US);
+  return { write, read, peek, acks, ms, until, driver };
 }
 
 const bmi270File = (): number[] => {
@@ -94,7 +97,9 @@ function simulate(): Record<"bme688" | "bmi270" | "bmm350", Record<string, numbe
     const file = bmi270File();
     const t0 = r.ms();
     for (let i = 0; i < file.length; i += 64) {
+      r.driver();
       r.write(0x5b, (i / 2) & 0x0f, (i / 2) >> 4);
+      r.driver();
       r.write(0x5e, ...file.slice(i, i + 64));
     }
     out.bmi270.subida_config = r.ms() - t0;
@@ -152,11 +157,12 @@ function simulate(): Record<"bme688" | "bmi270" | "bmm350", Record<string, numbe
 }
 
 /**
- * Steps where the model knowingly falls short of "bueno", with the reason. The BMI270's upload:
- * the simulation charges the bits on the wire (203 ms at 400 kHz) but not the ESP32 driver's time
- * between transactions, which the bench's 228.8 ms includes.
+ * Steps where the model knowingly falls short of "bueno", with the reason. None since Etapa 21.5:
+ * the BMI270's upload, 256 back-to-back transactions, charges the ESP32 driver's time between them
+ * (ESP_IDF_I2C_DRIVER_US); with the wire alone it was 203 ms against the bench's 228.8 ms. The
+ * other steps poll the model, not the bus, so the driver's time does not enter them.
  */
-const KNOWN: Readonly<Record<string, "aceptable">> = { "bmi270.subida_config": "aceptable" };
+const KNOWN: Readonly<Record<string, "aceptable">> = {};
 
 describe("timing fidelity against the IM-V2 (Etapa 18.4, decision D2)", () => {
   const simulated = simulate();

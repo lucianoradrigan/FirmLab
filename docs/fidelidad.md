@@ -24,15 +24,19 @@ Con **Tiempos reales** (el modo por defecto en los labs guiados y en Proyectos, 
 | BMM350 | La PMU queda ocupada después de un *bit reset* o de un *flux guide reset*: un comando enviado mientras tanto se pierde | 12,5 ms y 16,7 ms |
 | BMM350 | El primer `drdy` en modo normal; luego, uno por período, que se borra al leer | 18,1 ms y 10,0 ms a 100 Hz |
 | Todos | Cada transacción I²C cuesta su tiempo en el bus: 10 bits (inicio y dirección), 9 por byte y 1 de parada, a la velocidad que configuró el programa | 100 o 400 kHz |
+| Todos (ESP32, WebAssembly) | Cada transacción cuesta además el software del driver de ESP-IDF (Etapa 21.5) | 108 µs |
+| ESP32 (WebAssembly) | `vTaskDelay(n)` termina en el n-ésimo cambio de tick: dura entre n−1 y n ticks según cuándo se llame, como en FreeRTOS (Etapa 21.5) | tick de 10 ms |
+| BMA530 (IM-V2) | Solo su identidad: responde en 0x18 y su ID (registro 0x00) es 0xC2 (Etapa 21.5) | — |
 
 Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirve para comparar.
 
 ## Qué no se simula
 
 - **Clock stretching, arbitraje ni ruido eléctrico.** El bus es ideal: solo cuenta los bits.
-- **Los huecos del controlador entre transacciones.** En la placa, la ESP32 tarda un poco entre una
-  transacción y la siguiente. Por eso la subida del archivo del BMI270 dura 203 ms en FirmLab y 229 ms
-  en la placa: es el único paso con veredicto «aceptable».
+- **Los huecos del controlador entre transacciones, fuera de la ESP32.** En la ESP32 (motor
+  WebAssembly) cada transacción cuesta 108 µs de driver desde la Etapa 21.5, sacados de la subida del
+  archivo del BMI270: 256 transacciones, 228,9 ms en la placa y 201,3 ms con solo el cable. avr8js,
+  Pyodide y los Pi no lo cobran.
 - **La variación entre chips y entre temperaturas.** Por defecto se usa la mediana. Con una semilla,
   cada paso dura un valor entre p10 y p90 (`timingContext({ seed })` en sim-core), pero la interfaz no
   la usa todavía.
@@ -69,7 +73,7 @@ Criterio D2 para tiempos: **bueno** si queda dentro de ±10 %; **aceptable** den
 | bme688 | medicion_forzada_sin_calentador | 16,068 | 16,070 | 0,0 % | bueno |
 | bme688 | medicion_forzada_con_calentador | 118,86 | 118,860 | 0,0 % | bueno |
 | bmi270 | reset_a_respuesta | 1,816 | 1,820 | +0,2 % | bueno |
-| bmi270 | subida_config | 228,845 | 202,880 | −11,3 % | aceptable |
+| bmi270 | subida_config | 228,845 | 230,528 | +0,7 % | bueno |
 | bmi270 | init_ok | 9,779 | 9,780 | 0,0 % | bueno |
 | bmi270 | primer_dato_acc | 44,113 | 44,188 | +0,2 % | bueno |
 | bmi270 | primer_dato_gyr | 54,258 | 54,332 | +0,1 % | bueno |
@@ -86,7 +90,8 @@ Casi todos coinciden porque el modelo usa la mediana medida. La prueba asegura q
 cuando se cambie el modelo. Los pasos que salen de una cuenta son:
 
 - con calefactor: la medición sin calefactor, más `gas_wait` y el resto medido;
-- la subida del archivo: el tiempo de los bits;
+- la subida del archivo: el tiempo de los bits más el del driver por transacción (Etapa 21.5; antes
+  era «aceptable», −11,3 %);
 - los períodos: escalados por el ODR.
 
 Esos pasos son los que realmente ponen a prueba el modelo.
@@ -103,3 +108,46 @@ El mismo driver se prueba con sus esperas y sin ellas:
 
 Los labs SEN-01…05 y RPI-BME tienen un paso sobre esperar el dato. Su comprobación automática
 exige **Tiempos reales**.
+
+## Validación en la placa (Etapa 21)
+
+El 2026-12-17 los labs SEN-01…05 corrieron en una IM-V2 y en FirmLab (`main` en `6f143a1`, modo
+real), con el mismo `example/main.c` de cada bloque y un registro de cada transacción I²C en los dos
+lados. Tick de FreeRTOS: 100 Hz en los dos.
+
+| Lab | Secuencia I²C igual | Esperas (bueno / aceptable / pobre) | Valores |
+|---|---|---|---|
+| SEN-01 escaneo | 111 de 112 | — | la placa tiene además el BMA530 en 0x18 |
+| SEN-02 BME688 | 117 de 118 | 100 / 0 / 2 | 18 de 18 dentro del rango del modelo medido |
+| SEN-03 BMI270 | 424 de 424 | 206 / 1 / 1 | no concluyente: la placa se movió durante la prueba |
+| SEN-04 BMM350 | 144 de 144 | 40 / 32 / 2 | medias a 1–4 µT del modelo |
+| SEN-05 FXL6408 | 42 de 42 | 15 / 0 / 0 | igual que FirmLab |
+| SEN-02 sin esperas | 34 de 34 | 9 / 0 / 2 | la primera lectura sale mal en los dos lados |
+| SEN-03 sin esperas | 4 de 4 | — | falla igual en los dos lados: NACK tras el reinicio |
+
+Lo que la validación encontró y la Etapa 21.5 corrigió:
+
+- Las esperas «pobres» eran todas de un tick: en la placa `vTaskDelay(1)` duró de 1,9 a 8,1 ms, y
+  FirmLab siempre esperaba el tick entero. Ahora el motor WebAssembly respeta la fase del tick, y
+  `delay_ms(ms)` de `firmlab-i2c` pide los ticks de `ms` hacia arriba más uno, para esperar **al
+  menos** `ms` en la placa y en FirmLab. Con el tick de 1 kHz del proyecto generado, la espera de
+  2 ms tras el reinicio del BMI270 podía durar menos que sus 1,8 ms de NACK.
+- El BMA530 de 0x18 ya está en el bus simulado de la IM-V2.
+- La subida del archivo del BMI270 cobra el tiempo del driver (arriba).
+- `firmlab-i2c` ya no guarda el lugar de una dirección que no responde (la tabla es de 8
+  dispositivos), y con la tabla llena devuelve `SENSOR_ERR_FULL`.
+- El BMM350 sondea su PMU tras cada comando en vez de esperas fijas: un comando enviado con el PMU
+  ocupado se pierde.
+
+Esas correcciones todavía no se validaron en la placa: la tabla es la de `6f143a1`.
+
+### Límites conocidos
+
+- **FIFO del BMI270.** No se simula. En la misma placa y sesión, la FIFO entrega a 99,17 Hz y el dato
+  listo a 100,14 Hz: si un día se modela, cada uno lleva su tasa. Ningún bloque ni lab la usa.
+- **BMA530.** Solo responde su identidad; no mide.
+- **El PMU del BMM350 en modo normal.** En la placa queda ocupado ≈ 14,5 ms tras el comando; el
+  modelo no lo marca ocupado (el driver no envía otro comando del PMU después).
+- **La tabla de 8 dispositivos de `firmlab-i2c`.** Solo existe en la placa: el motor WebAssembly no
+  tiene límite.
+- **Tiempos del driver fuera de la ESP32.** Ver «Qué no se simula».
