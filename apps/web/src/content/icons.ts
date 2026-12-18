@@ -95,6 +95,7 @@ export const LESSON_PART: Readonly<Record<string, PartName>> = {
   "IOT-06": "notebook",
   "IOT-07": "meter",
   "IOT-08": "tower",
+  "IOT-09": "range",
   "RPI-BME": "sensor",
 };
 

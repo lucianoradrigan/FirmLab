@@ -4,7 +4,11 @@ import type { Board } from "@/domain/board";
 import { runsLinux } from "@/domain/board";
 import {
   addBlock,
+  channelOf,
   checkIot,
+  ESPNOW_BOARDS,
+  ESPNOW_BROADCAST,
+  fakeMac,
   FORMATS,
   type IotLink,
   type IotNode,
@@ -74,7 +78,7 @@ export function IotSection(props: {
     const from = iot.nodes.find((n) => n.id === l.from);
     const to = iot.nodes.find((n) => n.id === l.to);
     if (!from || !to) return;
-    const fresh = newLink(l.id, from, to, protocol, iot.nodes.find((n) => n.role === "broker"));
+    const fresh = newLink(l.id, from, to, protocol, iot.nodes.find((n) => n.role === "broker"), fakeMac(iot, to.id));
     onChange({ ...iot, links: iot.links.map((x) => (x.id === l.id ? { ...fresh, format: l.format } : x)) });
   };
   const warnings = checkIot(iot);
@@ -112,6 +116,23 @@ export function IotSection(props: {
                   </select>
                 </label>
                 <span className={shared.meta}>{boardName(n.board)}</span>
+                {ESPNOW_BOARDS.has(n.board) ? (
+                  <>
+                    <label className={shared.field}>
+                      <span>{t("iot.channel")}</span>
+                      <select value={channelOf(n)} onChange={(e) => setNode(n.id, { channel: Number(e.target.value) })}>
+                        {Array.from({ length: 13 }, (_, i) => i + 1).map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <span className={shared.meta} title={t("iot.macNote")}>
+                      {t("iot.mac", { mac: fakeMac(iot, n.id) })}
+                    </span>
+                  </>
+                ) : null}
                 <button type="button" className={shared.quiet} onClick={() => onChange(removeNode(iot, n.id))} aria-label={t("iot.removeNode", { name: n.name })}>
                   <Icon name="close" size={16} />
                 </button>
@@ -250,6 +271,17 @@ export function IotSection(props: {
                     {t("iot.retain")}
                   </label>
                 </>
+              ) : l.protocol === "espnow" ? (
+                <>
+                  <label className={`${shared.field} ${styles.wide}`}>
+                    <span>{t("iot.peer")}</span>
+                    <select value={l.peer === ESPNOW_BROADCAST ? "broadcast" : "unicast"} onChange={(e) => setLink(l.id, { peer: e.target.value === "broadcast" ? ESPNOW_BROADCAST : fakeMac(iot, l.to) })}>
+                      <option value="unicast">{t("iot.peerUnicast", { mac: fakeMac(iot, l.to) })}</option>
+                      <option value="broadcast">{t("iot.peerBroadcast")}</option>
+                    </select>
+                  </label>
+                  <p className={styles.note}>{t("iot.espnowNote")}</p>
+                </>
               ) : l.protocol === "ble" ? (
                 <>
                   <label className={`${shared.field} ${styles.wide}`}>
@@ -282,7 +314,9 @@ export function IotSection(props: {
           {warnings.map((w) => (
             <li key={`${w.kind}-${"link" in w ? w.link : w.node}`}>
               <Icon name="warning" size={16} />
-              {"link" in w ? t(`iot.warnings.${w.kind}`, { n: linkN(w.link) }) : t(`iot.warnings.${w.kind}`, { name: nodeName(w.node) })}
+              {"link" in w
+                ? t(`iot.warnings.${w.kind}`, { n: linkN(w.link), ...(w.kind === "channelMismatch" ? { a: w.from, b: w.to } : {}) })
+                : t(`iot.warnings.${w.kind}`, { name: nodeName(w.node) })}
             </li>
           ))}
         </ul>

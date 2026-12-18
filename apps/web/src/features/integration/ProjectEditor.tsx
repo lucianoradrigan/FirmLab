@@ -219,7 +219,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
                 <button type="button" className={styles.quiet} onClick={() => update({ links: project.links.filter((_, k) => k !== i) })}>
                   {t("editor.remove")}
                 </button>
-                {["wifi-mqtt", "ble", "ethernet", "usb-serial"].includes(l.bus) ? null : (
+                {["wifi-mqtt", "ble", "espnow", "ethernet", "usb-serial"].includes(l.bus) ? null : (
                   <LinkWires from={boardOf(l.from)} to={boardOf(l.to)} wires={l.wires ?? []} onChange={(wires) => set({ wires })} />
                 )}
               </li>

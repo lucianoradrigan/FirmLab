@@ -479,5 +479,102 @@
         "why": "La simulación y la red real comparten el códec y los tópicos, así que lo aprendido se traslada."
       }
     }
+  },
+  "IOT-09": {
+    "title": "Dos placas sin router",
+    "heading": "ESP‑NOW: una ESP32 lee y la otra lo muestra, sin router de por medio",
+    "goal": "Manda una lectura de una ESP32 a otra por ESP‑NOW: empareja por MAC, deja las dos radios en el mismo canal, no pases de 250 bytes por trama y lee qué promete de verdad el callback de envío.",
+    "learn": [
+      "pares de ESP‑NOW y direcciones MAC",
+      "el canal de Wi‑Fi",
+      "250 bytes por trama",
+      "acuse de la capa MAC",
+      "difusión"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "computador",
+          "energía y monitor, en cada placa; la radio no necesita cables"
+        ],
+        [
+          "NODE_ID",
+          "1 en una placa, 2 en la otra",
+          "cada una toma la MAC inventada 02:00:00:00:00:0N"
+        ]
+      ]
+    },
+    "steps": [
+      "Abre el proyecto listo «Dos placas sin router» en la página Proyectos y corre su red.",
+      "Pasa la pantalla a otro canal, luego cambia a difusión con pérdidas, y lee cada vez el callback de envío.",
+      "Compila el ejemplo del bloque (o ESPA‑06) con NODE_ID 1 y 2 en dos placas."
+    ],
+    "note": "De la guía de ESP‑NOW de Espressif (ESP‑IDF v5.5.5, API Reference ▸ Networking ▸ ESP‑NOW): hasta 250 bytes de datos por trama en la versión 1.0 (1470 en la 2.0, que una placa con la 1.0 descarta); el canal de un par debe ser el de la placa; el par de difusión se agrega antes de enviar; el callback de envío informa la recepción en la capa MAC, no en la aplicación. Las MAC son inventadas y administradas localmente, nunca las de una placa.",
+    "guided": {
+      "project": {
+        "goal": "Abrir la red de dos placas.",
+        "do": "En la página Proyectos, crea el proyecto listo «Dos placas sin router» y abre su red IoT.",
+        "expect": "Dos nodos, el «sensor» en la IM‑V2 y la «pantalla» en la DevKitC‑1, los dos en el canal 1 con MAC inventadas (02:00:00:00:00:01 y :02), y un enlace ESP‑NOW sin broker.",
+        "hints": [
+          "La MAC junto a cada nodo es la que el ejemplo del bloque pone en la placa: nunca la de fábrica.",
+          "Busca el broker: no hay, y no hace falta."
+        ],
+        "why": "Las tramas de ESP‑NOW van de radio a radio como tramas de acción de Wi‑Fi: sin punto de acceso, sin dirección IP, sin TCP.",
+        "link": {
+          "label": "ESP‑NOW"
+        }
+      },
+      "ack": {
+        "goal": "Leer qué promete el callback de envío.",
+        "do": "Arranca la simulación y lee tres líneas del registro: el envío, la llegada y el callback de envío.",
+        "expect": "Cada trama llega y su callback dice ESP_NOW_SEND_SUCCESS, unos ms después del envío.",
+        "hints": [
+          "El callback corre en la tarea del Wi‑Fi: el bloque solo copia el estado a una cola.",
+          "Éxito quiere decir que la otra radio acusó la trama. ¿Quiere decir que su programa la leyó?"
+        ],
+        "why": "La guía de Espressif: el éxito se informa cuando la capa MAC recibe los datos; la aplicación puede no recibirlos, así que una aplicación que necesita saberlo manda su propia respuesta."
+      },
+      "channel": {
+        "goal": "Ver por qué las dos radios comparten canal.",
+        "do": "Cambia el canal Wi‑Fi de la pantalla a 6, vuelve a correr y después regrésalo al 1.",
+        "expect": "Un aviso nombra los dos canales; cada trama queda como «no llega» a la pantalla y el callback dice ESP_NOW_SEND_FAIL.",
+        "hints": [
+          "Una radio escucha un canal a la vez.",
+          "Con router, el canal es el del router: las dos placas tendrían que seguirlo."
+        ],
+        "why": "El canal de un par debe ser el de la placa (si no, ESP‑IDF da ESP_ERR_ESPNOW_CHAN): una trama enviada en el canal 1 nunca se oye en el 6."
+      },
+      "broadcast": {
+        "goal": "Comparar unidifusión y difusión con pérdidas.",
+        "do": "Pon 30 % de pérdida en el enlace, córrelo un minuto en unidifusión y después cambia el destino a difusión.",
+        "expect": "En unidifusión el callback informa cada trama perdida como FAIL; en difusión dice siempre SUCCESS mientras el gráfico muestra huecos.",
+        "hints": [
+          "¿Quién acusaría una trama enviada a todos?"
+        ],
+        "why": "Nadie acusa una difusión, así que su callback solo dice que la trama salió; las pérdidas se cuentan en el receptor, con un número de secuencia."
+      },
+      "size": {
+        "goal": "Que la lectura quepa en una trama.",
+        "do": "Cambia el formato del enlace a JSON y lee el aviso; después vuelve a protobuf.",
+        "expect": "JSON cabe (unos 170 de 250 bytes) pero con poco margen; protobuf ocupa unos 30.",
+        "hints": [
+          "<code>firmlab_espnow_send()</code> rechaza lo que pase de <code>FIRMLAB_ESPNOW_MAX_DATA</code> antes de que llegue a la radio."
+        ],
+        "why": "250 bytes es ESP_NOW_MAX_DATA_LEN en la versión 1.0; la 2.0 permite 1470, pero una placa con la 1.0 descarta las tramas más largas, por eso el bloque se queda en 250.",
+        "link": {
+          "label": "protobuf"
+        }
+      },
+      "real": {
+        "goal": "Hacerlo con dos placas.",
+        "do": "Compila el ejemplo de firmlab-espnow (o ESPA‑06) con NODE_ID 1 en una placa y 2 en la otra; abre los dos monitores y desconecta una.",
+        "expect": "Cada una imprime lo que manda la otra, desde 02:00:00:00:00:0N; con una desconectada, la otra imprime «sin acuse» en cada trama de unidifusión.",
+        "hints": [
+          "Las dos en el canal 1: los ejemplos lo fijan con esp_wifi_set_channel()."
+        ],
+        "why": "El bloque pone la MAC inventada antes de arrancar la radio (esp_wifi_set_mac con la interfaz apagada), así el programa nunca necesita la dirección real de una placa."
+      }
+    }
   }
 }

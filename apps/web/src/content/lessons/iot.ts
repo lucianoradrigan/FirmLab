@@ -194,4 +194,32 @@ export const iotLessons: readonly LessonEntry[] = [
     steps: ["Open the ready-made project «Sensor network» on the Projects page.", "Run the simulation, drop a link and watch the log and the chart.", "Build the same thing with real boards."],
     note: "The simulated nodes are behaviour models of an ESP32 (not emulated firmware): they publish what the real example would. In the browser, the IoT project (Projects page) simulates this link with a broker in JavaScript and behaviour nodes for the ESP32s.",
   },
+  {
+    // Etapa 23.5: ESP-NOW, from the firmlab-espnow block (ESP-IDF) and ESPA-06 (Arduino-ESP32).
+    kind: "lesson",
+    id: "IOT-09",
+    track: "iot",
+    title: "Two boards without a router",
+    status: "firmlab-espnow block and ESPA-06 · build for the ESP32-S3 (no course emulator has its radio) · simulated in the IoT network · not yet run on a board",
+    heading: "ESP-NOW: one ESP32 reads, the other shows it, with no router in between",
+    goal: "Send a sensor reading from one ESP32 to another over ESP-NOW: pair by MAC, keep both radios on the same channel, stay under 250 bytes per frame, and read what the send callback really promises.",
+    learn: ["ESP-NOW peers and MAC addresses", "the Wi-Fi channel", "250 bytes per frame", "MAC-layer acknowledgement", "broadcast"],
+    usb: true,
+    pins: [],
+    cmd: "make blocks-build BLOCKS=firmlab-espnow && pio run -d .cache/blocks-build/firmlab-espnow -t upload -t monitor",
+    code: "BLK-firmlab-espnow",
+    guided: GUIDED["IOT-09"],
+    wiring: {
+      rows: [
+        ["USB-C", "computer", "power and monitor, on each board; the radio needs no wiring"],
+        ["NODE_ID", "1 on one board, 2 on the other", "each takes the made-up MAC 02:00:00:00:00:0N"],
+      ],
+    },
+    steps: [
+      "Open the ready-made project «Two boards without a router» on the Projects page and run its network.",
+      "Move the display to another channel, then switch to broadcast with losses, and read the send callback each time.",
+      "Build the block's example (or ESPA-06) with NODE_ID 1 and 2 on two boards.",
+    ],
+    note: "From Espressif's ESP-NOW guide (ESP-IDF v5.5.5, API Reference ▸ Networking ▸ ESP-NOW): up to 250 bytes of data per frame in v1.0 (1470 in v2.0, which a v1.0 receiver drops); a peer's channel must be the board's own; a broadcast peer must be added before sending; the send callback reports reception on the MAC layer, not by the application. The MACs are made up and locally administered, never a board's own.",
+  },
 ];

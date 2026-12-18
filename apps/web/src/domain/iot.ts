@@ -10,7 +10,7 @@ import * as z from "zod/mini";
 export const NODE_ROLES = ["sensor", "gateway", "broker"] as const;
 export type NodeRole = (typeof NODE_ROLES)[number];
 
-export const PROTOCOLS = ["mqtt", "udp", "tcp", "ble"] as const;
+export const PROTOCOLS = ["mqtt", "udp", "tcp", "ble", "espnow"] as const;
 export type Protocol = (typeof PROTOCOLS)[number];
 
 export const FORMATS = ["protobuf", "json", "csv"] as const;
@@ -28,6 +28,8 @@ const Node = z.object({
   name: z.string(),
   /** Blocks of the library (packs/blocks/<id>) added to this node. */
   blocks: z.array(z.string()),
+  /** Etapa 23.5: the Wi-Fi channel its radio is on (ESP-NOW only reaches a peer on the same one). */
+  channel: z.optional(z.number()),
 });
 
 const Link = z.object({
@@ -48,6 +50,8 @@ const Link = z.object({
   /** BLE: the GATT service and the characteristic written. */
   service: z.optional(z.string()),
   characteristic: z.optional(z.string()),
+  /** ESP-NOW: the receiver's MAC (a made-up, locally administered one) or the broadcast address. */
+  peer: z.optional(z.string()),
   format: z.enum(FORMATS),
   /** How often the sender sends, in ms. */
   intervalMs: z.number(),
@@ -64,7 +68,31 @@ export const BLE_CONFIG_SERVICE = "6f3e0001-8c2b-4b7e-9a51-3d2f6c1b7a90";
 export const BLE_CONFIG_CHAR = "6f3e0002-8c2b-4b7e-9a51-3d2f6c1b7a90";
 
 /** The port each protocol uses by default (the udp-tcp-receiver block's, and MQTT's own). */
-export const DEFAULT_PORT: Readonly<Record<Protocol, number | undefined>> = { mqtt: 1883, udp: 5005, tcp: 5006, ble: undefined };
+export const DEFAULT_PORT: Readonly<Record<Protocol, number | undefined>> = { mqtt: 1883, udp: 5005, tcp: 5006, ble: undefined, espnow: undefined };
+
+// ESP-NOW (Etapa 23.5), as Espressif's ESP-IDF guide (api-reference/network/esp_now) describes it:
+// frames between ESP32s without an access point, to a paired MAC or to the broadcast address (which
+// must be added as a peer too), up to 250 bytes of data per frame in v1.0 (1470 in v2.0, which a
+// v1.0 receiver drops), and only between radios on the same Wi-Fi channel. The send callback says
+// whether the frame was received on the MAC layer, not whether the application got it.
+
+/** The boards with an ESP32 radio: the only ones that speak ESP-NOW. */
+export const ESPNOW_BOARDS: ReadonlySet<string> = new Set(["esp32-s3-devkitc1", "im-v2"]);
+/** Data per frame that every ESP-NOW version accepts (ESP_NOW_MAX_DATA_LEN, v1.0). */
+export const ESPNOW_MAX_BYTES = 250;
+export const ESPNOW_BROADCAST = "ff:ff:ff:ff:ff:ff";
+/** The channel a node is on when the project does not say (the examples' ESPNOW_CHANNEL). */
+export const DEFAULT_CHANNEL = 1;
+export const channelOf = (n: IotNode | undefined): number => n?.channel ?? DEFAULT_CHANNEL;
+/**
+ * A node's MAC in the simulation: made up and locally administered (02:…), by its place in the
+ * project. A real board's MAC is never written in a project or a lab.
+ */
+export function fakeMac(s: IotState, node: string): string {
+  const i = Math.max(0, s.nodes.findIndex((n) => n.id === node)) + 1;
+  return `02:00:00:00:00:${i.toString(16).padStart(2, "0")}`;
+}
+const MAC = /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i;
 
 export const telemetryTopic = (node: string) => `firmlab/${node}/telemetria`;
 
@@ -114,6 +142,10 @@ export type IotWarning =
   | { readonly kind: "badUuid"; readonly link: string }
   | { readonly kind: "fastInterval"; readonly link: string }
   | { readonly kind: "formatSize"; readonly link: string }
+  | { readonly kind: "notEsp32"; readonly link: string }
+  | { readonly kind: "badMac"; readonly link: string }
+  | { readonly kind: "channelMismatch"; readonly link: string; readonly from: number; readonly to: number }
+  | { readonly kind: "espnowSize"; readonly link: string }
   | { readonly kind: "duplicateName"; readonly node: string }
   | { readonly kind: "silentSensor"; readonly node: string }
   | { readonly kind: "idleGateway"; readonly node: string }
@@ -155,6 +187,13 @@ export function checkIot(s: IotState): IotWarning[] {
       if (!UUID128.test(l.service ?? "") || !UUID128.test(l.characteristic ?? "")) out.push({ kind: "badUuid", link });
       if (l.format === "csv") out.push({ kind: "formatSize", link });
     }
+    if (l.protocol === "espnow") {
+      if (!ESPNOW_BOARDS.has(from.board) || !ESPNOW_BOARDS.has(to.board)) out.push({ kind: "notEsp32", link });
+      if (!MAC.test(l.peer ?? "")) out.push({ kind: "badMac", link });
+      if (channelOf(from) !== channelOf(to)) out.push({ kind: "channelMismatch", link, from: channelOf(from), to: channelOf(to) });
+      // A JSON telemetry message is about 170 bytes: under the limit, but not by much.
+      if (l.format === "json") out.push({ kind: "espnowSize", link });
+    }
     if (!(l.intervalMs >= MIN_INTERVAL_MS)) out.push({ kind: "fastInterval", link });
   }
   const seen = new Set<string>();
@@ -169,7 +208,7 @@ export function checkIot(s: IotState): IotWarning[] {
 }
 
 /** A link with the defaults of its protocol: what "add a link" makes. */
-export function newLink(id: string, from: IotNode, to: IotNode, protocol: Protocol, broker?: IotNode): IotLink {
+export function newLink(id: string, from: IotNode, to: IotNode, protocol: Protocol, broker?: IotNode, peer?: string): IotLink {
   const base = { id, from: from.id, to: to.id, protocol, format: "protobuf" as const, intervalMs: 1000 };
   switch (protocol) {
     case "mqtt":
@@ -179,6 +218,8 @@ export function newLink(id: string, from: IotNode, to: IotNode, protocol: Protoc
       return { ...base, port: DEFAULT_PORT[protocol] };
     case "ble":
       return { ...base, service: BLE_CONFIG_SERVICE, characteristic: BLE_CONFIG_CHAR, intervalMs: 5000 };
+    case "espnow":
+      return { ...base, peer: peer ?? ESPNOW_BROADCAST };
   }
 }
 
@@ -214,7 +255,9 @@ export function describeIot(s: IotState): string {
         ? `MQTT via ${name(l.broker)}, topic ${l.topic ?? ""}${l.filter && l.filter !== l.topic ? ` (filter ${l.filter})` : ""}, QoS ${l.qos ?? 0}${l.retain ? ", retained" : ""}`
         : l.protocol === "ble"
           ? `BLE service ${l.service ?? ""}, characteristic ${l.characteristic ?? ""}`
-          : `${l.protocol.toUpperCase()} port ${l.port ?? ""}`;
+          : l.protocol === "espnow"
+            ? `ESP-NOW to ${l.peer === ESPNOW_BROADCAST ? "broadcast" : (l.peer ?? "")}, channel ${channelOf(s.nodes.find((n) => n.id === l.from))}`
+            : `${l.protocol.toUpperCase()} port ${l.port ?? ""}`;
     return `- ${name(l.from)} → ${name(l.to)}: ${how}, ${l.format}, every ${l.intervalMs} ms`;
   });
   return ["IoT nodes:", ...nodes, "IoT links:", ...links].join("\n");

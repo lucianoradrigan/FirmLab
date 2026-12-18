@@ -341,6 +341,28 @@ pio run -d .cache/blocks-build/firmlab-mqtt -t upload -t monitor`,
   },
 ];
 
+// Etapa 23.5: lab IOT-09, two boards without a router. Its project comes with the ESP-NOW link
+// (domain/iot-presets.ts); the code is the firmlab-espnow block's example and ESPA-06.
+const ESPNOW_STEPS: Guide["steps"] = [
+  { code: [] },
+  { code: [] },
+  { code: [] },
+  {
+    code: [
+      {
+        board: "esp32-s3-devkitc1",
+        lang: "shell",
+        file: "espnow.sh",
+        code: `# ESP-IDF: the firmlab-espnow block's example, once per board (NODE_ID 1 and 2).
+make blocks-build BLOCKS=firmlab-espnow
+pio run -d .cache/blocks-build/firmlab-espnow -t upload -t monitor
+# Arduino-ESP32: lab ESPA-06, the same frames with WiFi.h and esp_now.h.
+make variants   # or: tools/variants/build.sh esp32-arduino ESPA-06`,
+      },
+    ],
+  },
+];
+
 export const GUIDES: readonly Guide[] = [
   {
     id: "mqtt-gateway",
@@ -359,6 +381,12 @@ export const GUIDES: readonly Guide[] = [
     boards: ["esp32-s3-devkitc1", "raspberry-pi-5"],
     links: [{ from: "esp32-s3-devkitc1", to: "raspberry-pi-5", bus: "wifi-mqtt" }],
     steps: SENSOR_NETWORK_STEPS,
+  },
+  {
+    id: "espnow-pair",
+    boards: ["im-v2", "esp32-s3-devkitc1"],
+    links: [{ from: "im-v2", to: "esp32-s3-devkitc1", bus: "espnow" }],
+    steps: ESPNOW_STEPS,
   },
 ];
 

@@ -134,6 +134,7 @@
           "udp",
           "tcp",
           "ble",
+          "espnow",
           "nvs",
           "sd",
           "rtc"

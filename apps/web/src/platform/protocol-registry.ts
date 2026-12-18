@@ -18,7 +18,7 @@ export function loadProtocols(packs: Readonly<Record<string, unknown>>): Readonl
 export const PROTOCOLS = loadProtocols(PACKS);
 
 /** The protocols in reading order: from the wire to the message (bus, radio, transport, application, format). */
-const ORDER = ["i2c", "spi", "wifi", "ble", "udp", "tcp", "mqtt", "protobuf", "json", "csv"];
+const ORDER = ["i2c", "spi", "wifi", "ble", "espnow", "udp", "tcp", "mqtt", "protobuf", "json", "csv"];
 const rank = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 
 export const protocolList = (): readonly ProtocolPack[] =>

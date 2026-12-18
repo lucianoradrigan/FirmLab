@@ -82,7 +82,8 @@
     "can": "CAN",
     "wifi-mqtt": "Wi‑Fi · MQTT",
     "ble": "Bluetooth LE",
-    "ethernet": "Ethernet"
+    "ethernet": "Ethernet",
+    "espnow": "ESP‑NOW (sin router)"
   },
   "guides": {
     "mqtt-gateway": {
@@ -165,6 +166,32 @@
           "title": "Dos nodos reales",
           "text": "Compila el ejemplo del bloque MQTT para dos placas ESP32-S3, una llamada nodo-1 y la otra nodo-2, ambas apuntando a la Pi.",
           "check": "La tabla de pérdidas del gateway lista ambos nodos con lost 0 en una red buena."
+        }
+      }
+    },
+    "espnow-pair": {
+      "title": "Dos placas sin router",
+      "summary": "La IM‑V2 lee su BME688 y le manda la lectura por ESP‑NOW a una DevKitC‑1 que la muestra: sin broker, sin router, de radio a radio. Pruébalo primero en el navegador: el proyecto trae su red.",
+      "steps": {
+        "1": {
+          "title": "Simula el enlace",
+          "text": "Abre la red IoT al final de este proyecto y arráncala. Mira el registro: cada envío del sensor, su llegada a la pantalla y el callback de envío con ESP_NOW_SEND_SUCCESS.",
+          "check": "El gráfico muestra la temperatura que recibe la pantalla y el registro alterna envío, llegada y callback."
+        },
+        "2": {
+          "title": "Otro canal",
+          "text": "Cambia el canal Wi‑Fi de la pantalla a 6 y vuelve a arrancar la simulación.",
+          "check": "Aparece el aviso de canales distintos; en el registro, cada trama «no llega» y el callback dice ESP_NOW_SEND_FAIL. Vuelve a ponerla en el canal 1."
+        },
+        "3": {
+          "title": "Difusión y pérdidas",
+          "text": "Pon el destino del enlace en difusión y un 30 % de pérdida. Compara el callback con lo que llega.",
+          "check": "Con difusión el callback dice siempre SUCCESS, aunque falten tramas en el gráfico: nadie acusa una difusión. En unidifusión, el callback avisa cada pérdida."
+        },
+        "4": {
+          "title": "Dos placas reales",
+          "text": "Compila el ejemplo del bloque firmlab-espnow (o ESPA‑06 en Arduino) dos veces, con NODE_ID 1 y 2, y abre los dos monitores.",
+          "check": "Cada placa imprime lo que recibe de la otra (de 02:00:00:00:00:0N) y el acuse de cada envío; apaga una y la otra imprime «sin acuse»."
         }
       }
     }
@@ -445,7 +472,8 @@
       "mqtt": "MQTT",
       "udp": "UDP",
       "tcp": "TCP",
-      "ble": "BLE"
+      "ble": "BLE",
+      "espnow": "ESP‑NOW"
     },
     "format": "Formato",
     "formats": {
@@ -480,7 +508,11 @@
       "duplicateName": "Dos nodos se llaman {{name}}: el broker desconectaría a uno.",
       "silentSensor": "El sensor {{name}} no envía nada: dale un enlace.",
       "idleGateway": "El gateway {{name}} no recibe nada.",
-      "unusedBroker": "Ningún enlace pasa por el broker {{name}}."
+      "unusedBroker": "Ningún enlace pasa por el broker {{name}}.",
+      "notEsp32": "El enlace {{n}} es ESP‑NOW, pero una de sus placas no es una ESP32: solo la radio de una ESP32 habla ESP‑NOW.",
+      "badMac": "El enlace {{n}} necesita la MAC de su par (seis bytes, aa:bb:cc:dd:ee:ff) o la de difusión.",
+      "channelMismatch": "El enlace {{n}} une un nodo en el canal {{a}} con otro en el canal {{b}}: ESP‑NOW solo llega a un par en el mismo canal, y esp_now_send() fallará con ESP_ERR_ESPNOW_CHAN.",
+      "espnowSize": "El enlace {{n}} manda JSON por ESP‑NOW: un mensaje de telemetría ocupa unos 170 de los 250 bytes de una trama. Con un campo más ya no cabe; protobuf ocupa unos 30."
     },
     "sim": {
       "title": "Simulación",
@@ -511,7 +543,11 @@
         "up": "Enlace {{from}} → {{to}} arriba",
         "config": "{{from}} envía la config v{{version}} a {{to}}",
         "ack": "{{from}} acusa la config v{{version}}",
-        "configLost": "config v{{version}} para {{to}} perdida"
+        "configLost": "config v{{version}} para {{to}} perdida",
+        "sendCbOk": "Callback de envío de {{from}} #{{seq}}: ESP_NOW_SEND_SUCCESS",
+        "sendCbFail": "Callback de envío de {{from}} #{{seq}}: ESP_NOW_SEND_FAIL (nadie acusó la trama)",
+        "lostChannel": "#{{seq}} de {{from}} no llega a {{to}}: están en canales distintos",
+        "lostSize": "#{{seq}} de {{from}} no sale: {{bytes}} B no caben en una trama (máximo 250)"
       },
       "at": "{{s}} s"
     },
@@ -520,7 +556,14 @@
       "empty": "El gráfico se llena a medida que el gateway recibe telemetría.",
       "node": "{{node}}: {{count}} lecturas, última {{last}} °C"
     },
-    "about": "Sobre {{name}}"
+    "about": "Sobre {{name}}",
+    "channel": "Canal Wi‑Fi",
+    "mac": "MAC {{mac}} (inventada)",
+    "macNote": "Una MAC administrada localmente que la simulación le da al nodo según su lugar en el proyecto. Los ejemplos de firmlab-espnow ponen la misma en la placa; nunca se escribe la MAC de fábrica.",
+    "peer": "Destino",
+    "peerUnicast": "El receptor ({{mac}})",
+    "peerBroadcast": "Difusión (FF:FF:FF:FF:FF:FF)",
+    "espnowNote": "De radio a radio, sin broker ni router: hasta 250 bytes por trama, las dos placas en el mismo canal. El callback de envío informa el acuse de la otra radio; una difusión nadie la acusa."
   },
   "views": {
     "title": "Vistas del proyecto",

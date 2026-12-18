@@ -1142,6 +1142,36 @@
    ]
   },
   {
+   "route": "/lessons/IOT-09",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-09 ESP-NOW: one ESP32 reads, the other shows it, with no router in between",
+    "es": "IOT-09 ESP‑NOW: una ESP32 lee y la otra lo muestra, sin router de por medio"
+   },
+   "text": {
+    "en": "IoT. Send a sensor reading from one ESP32 to another over ESP-NOW: pair by MAC, keep both radios on the same channel, stay under 250 bytes per frame, and read what the send callback really promises.",
+    "es": "IoT. Manda una lectura de una ESP32 a otra por ESP‑NOW: empareja por MAC, deja las dos radios en el mismo canal, no pases de 250 bytes por trama y lee qué promete de verdad el callback de envío."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-09/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-09 ESP-NOW: one ESP32 reads, the other shows it, with no router in between: the code",
+    "es": "IOT-09 ESP‑NOW: una ESP32 lee y la otra lo muestra, sin router de por medio: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/B1",
    "kind": "lesson",
    "title": {
@@ -7087,6 +7117,18 @@
    "text": {
     "en": "Short-range link from a phone or the Pi to a node: here, to write a node's configuration without Wi-Fi.",
     "es": "Enlace de corto alcance desde un teléfono o la Pi a un nodo: aquí, para escribir la configuración de un nodo sin Wi-Fi."
+   }
+  },
+  {
+   "route": "/lessons/protocols/espnow",
+   "kind": "page",
+   "title": {
+    "en": "ESP-NOW",
+    "es": "ESP-NOW"
+   },
+   "text": {
+    "en": "Short frames from one ESP32 to another with no access point and no IP: paired by MAC, on the same Wi-Fi channel, up to 250 bytes each.",
+    "es": "Tramas cortas de una ESP32 a otra sin punto de acceso ni IP: emparejadas por MAC, en el mismo canal de Wi-Fi, de hasta 250 bytes cada una."
    }
   },
   {

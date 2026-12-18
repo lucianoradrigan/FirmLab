@@ -81,7 +81,8 @@
     "can": "CAN",
     "wifi-mqtt": "Wi‑Fi · MQTT",
     "ble": "Bluetooth LE",
-    "ethernet": "Ethernet"
+    "ethernet": "Ethernet",
+    "espnow": "ESP‑NOW (no router)"
   },
   "guides": {
     "mqtt-gateway": {
@@ -164,6 +165,32 @@
           "title": "Two real nodes",
           "text": "Build the MQTT block's example for two ESP32-S3 boards, one named nodo-1 and the other nodo-2, both pointing at the Pi.",
           "check": "The gateway's loss table lists both nodes with lost 0 on a good network."
+        }
+      }
+    },
+    "espnow-pair": {
+      "title": "Two boards without a router",
+      "summary": "The IM‑V2 reads its BME688 and sends the reading over ESP‑NOW to a DevKitC‑1 that shows it: no broker, no router, radio to radio. Try it in the browser first: the project comes with its network.",
+      "steps": {
+        "1": {
+          "title": "Simulate the link",
+          "text": "Open the IoT network at the bottom of this project and start it. Read the log: each send from the sensor, its arrival at the display and the send callback with ESP_NOW_SEND_SUCCESS.",
+          "check": "The chart shows the temperature the display receives and the log alternates send, arrival and callback."
+        },
+        "2": {
+          "title": "Another channel",
+          "text": "Set the display's Wi‑Fi channel to 6 and start the simulation again.",
+          "check": "The different-channels warning appears; in the log every frame «does not reach» and the callback says ESP_NOW_SEND_FAIL. Put it back on channel 1."
+        },
+        "3": {
+          "title": "Broadcast and losses",
+          "text": "Set the link's destination to broadcast and 30 % loss. Compare the callback with what arrives.",
+          "check": "With broadcast the callback always says SUCCESS, even when frames are missing from the chart: nobody acknowledges a broadcast. With unicast, the callback reports every loss."
+        },
+        "4": {
+          "title": "Two real boards",
+          "text": "Build the firmlab-espnow block's example (or ESPA‑06 in Arduino) twice, with NODE_ID 1 and 2, and open both monitors.",
+          "check": "Each board prints what it receives from the other (from 02:00:00:00:00:0N) and the acknowledgement of each send; turn one off and the other prints «no acknowledgement»."
         }
       }
     }
@@ -443,7 +470,8 @@
       "mqtt": "MQTT",
       "udp": "UDP",
       "tcp": "TCP",
-      "ble": "BLE"
+      "ble": "BLE",
+      "espnow": "ESP‑NOW"
     },
     "format": "Format",
     "formats": {
@@ -478,7 +506,11 @@
       "duplicateName": "Two nodes are called {{name}}: the broker would drop one of them.",
       "silentSensor": "Sensor {{name}} sends nothing: give it a link.",
       "idleGateway": "Gateway {{name}} receives nothing.",
-      "unusedBroker": "No link goes through broker {{name}}."
+      "unusedBroker": "No link goes through broker {{name}}.",
+      "notEsp32": "Link {{n}} is ESP‑NOW, but one of its boards is not an ESP32: only an ESP32's radio speaks ESP‑NOW.",
+      "badMac": "Link {{n}} needs its peer's MAC (six bytes, aa:bb:cc:dd:ee:ff) or the broadcast one.",
+      "channelMismatch": "Link {{n}} joins a node on channel {{a}} with one on channel {{b}}: ESP‑NOW only reaches a peer on the same channel, and esp_now_send() will fail with ESP_ERR_ESPNOW_CHAN.",
+      "espnowSize": "Link {{n}} sends JSON over ESP‑NOW: a telemetry message takes about 170 of a frame's 250 bytes. One more field and it no longer fits; protobuf takes about 30."
     },
     "sim": {
       "title": "Simulation",
@@ -509,7 +541,11 @@
         "up": "Link {{from}} → {{to}} up",
         "config": "{{from}} sends config v{{version}} to {{to}}",
         "ack": "{{from}} acknowledges config v{{version}}",
-        "configLost": "config v{{version}} for {{to}} lost"
+        "configLost": "config v{{version}} for {{to}} lost",
+        "sendCbOk": "{{from}}'s send callback #{{seq}}: ESP_NOW_SEND_SUCCESS",
+        "sendCbFail": "{{from}}'s send callback #{{seq}}: ESP_NOW_SEND_FAIL (nobody acknowledged the frame)",
+        "lostChannel": "#{{seq}} from {{from}} does not reach {{to}}: they are on different channels",
+        "lostSize": "#{{seq}} from {{from}} is not sent: {{bytes}} B do not fit in a frame (250 at most)"
       },
       "at": "{{s}} s"
     },
@@ -518,7 +554,14 @@
       "empty": "The chart fills as the gateway receives telemetry.",
       "node": "{{node}}: {{count}} readings, last {{last}} °C"
     },
-    "about": "About {{name}}"
+    "about": "About {{name}}",
+    "channel": "Wi‑Fi channel",
+    "mac": "MAC {{mac}} (made up)",
+    "macNote": "A locally administered MAC the simulation gives the node from its place in the project. The firmlab-espnow examples set the same one on the board; a factory MAC is never written down.",
+    "peer": "Destination",
+    "peerUnicast": "The receiver ({{mac}})",
+    "peerBroadcast": "Broadcast (FF:FF:FF:FF:FF:FF)",
+    "espnowNote": "Radio to radio, with no broker or router: up to 250 bytes per frame, both boards on the same channel. The send callback reports the other radio's acknowledgement; nobody acknowledges a broadcast."
   },
   "views": {
     "title": "Project views",

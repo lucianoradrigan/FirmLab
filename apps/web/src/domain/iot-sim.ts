@@ -1,4 +1,4 @@
-import { type IotLink, type IotNode, type IotState, telemetryTopic, topicMatches } from "./iot";
+import { channelOf, ESPNOW_BOARDS, ESPNOW_BROADCAST, ESPNOW_MAX_BYTES, type IotLink, type IotNode, type IotState, telemetryTopic, topicMatches } from "./iot";
 import { encode, decode, jsonSize } from "./telemetry-codec";
 
 // The browser's simulated network for an IoT project (Etapa 16.6). Pure and deterministic: a
@@ -13,6 +13,10 @@ import { encode, decode, jsonSize } from "./telemetry-codec";
 //   it arrives, and queued by the broker while the subscriber's link is down.
 // - UDP loses what the link loses; TCP retransmits a lost segment (later, in order) but loses
 //   what is sent while the connection is down; BLE carries configuration writes and their acks.
+// - ESP-NOW (Etapa 23.5) goes from radio to radio with no router: lost if the two are on different
+//   Wi-Fi channels or the frame carries more than 250 bytes; a broadcast reaches every ESP32 on the
+//   channel. The sender's send callback ("sendCb") reports the MAC-layer acknowledgement of a
+//   unicast frame; a broadcast is never acknowledged, so its callback says nothing about arrival.
 // - A link's conditions: loss (0–1), latency (ms) and down. Nothing else (no bandwidth, no
 //   collisions, no Wi-Fi association): the numbers it shows are teaching numbers, not measurements.
 
@@ -23,7 +27,7 @@ export interface LinkCondition {
 }
 export const GOOD_LINK: LinkCondition = { loss: 0, latencyMs: 20, down: false };
 
-export type LogKind = "publish" | "deliver" | "lost" | "retry" | "queued" | "retained" | "down" | "up" | "config" | "ack";
+export type LogKind = "publish" | "deliver" | "lost" | "retry" | "queued" | "retained" | "down" | "up" | "config" | "ack" | "sendCb";
 export interface LogEntry {
   readonly t: number;
   readonly kind: LogKind;
@@ -35,6 +39,9 @@ export interface LogEntry {
   readonly seq?: number;
   readonly bytes?: number;
   readonly version?: number;
+  /** ESP-NOW: what the send callback reports (true: ESP_NOW_SEND_SUCCESS); why a frame was dropped. */
+  readonly ok?: boolean;
+  readonly reason?: "channel" | "size";
 }
 export interface Sample {
   readonly t: number;
@@ -236,6 +243,7 @@ export class IotNetwork {
 
   /** One try over the link: lost, retried (QoS 1, TCP) or on its way. */
   private attempt(l: IotLink, payload: Uint8Array, seq: number): void {
+    if (l.protocol === "espnow") return this.espnow(l, payload, seq);
     const c = this.condition(l.id);
     const reliable = (l.protocol === "mqtt" && l.qos === 1) || l.protocol === "tcp";
     if (c.down) {
@@ -255,6 +263,41 @@ export class IotNetwork {
       return;
     }
     this.at(c.latencyMs, () => (l.protocol === "mqtt" ? this.broker(l, payload, seq) : this.arrive(l, payload, seq, "deliver")));
+  }
+
+  /**
+   * ESP-NOW: one frame, no retries of ours. Unicast: to the peer, acknowledged on the MAC layer, so
+   * the send callback reports success only if it arrived. Broadcast: to every ESP32 on the sender's
+   * channel; the callback reports success as soon as it is on the air.
+   */
+  private espnow(l: IotLink, payload: Uint8Array, seq: number): void {
+    const c = this.condition(l.id);
+    const channel = channelOf(this.node(l.from));
+    if (payload.length > ESPNOW_MAX_BYTES) {
+      // esp_now_send() refuses it before anything goes on the air.
+      this.stat(l.id).lost++;
+      this.push(this.entry(l, "lost", { seq, bytes: payload.length, reason: "size" }));
+      return;
+    }
+    const broadcast = l.peer === ESPNOW_BROADCAST;
+    // The link's own receiver: the one its numbers count.
+    let arrived = false;
+    if (channelOf(this.node(l.to)) !== channel) this.push(this.entry(l, "lost", { seq, reason: "channel" }));
+    else if (c.down || this.rand() < c.loss) this.push(this.entry(l, "lost", { seq }));
+    else {
+      arrived = true;
+      this.at(c.latencyMs, () => this.arrive(l, payload, seq, "deliver"));
+    }
+    if (!arrived) this.stat(l.id).lost++;
+    // A broadcast is heard by every other ESP32 on the channel as well.
+    if (broadcast)
+      for (const n of this.state.nodes) {
+        if (n.id === l.from || n.id === l.to || !ESPNOW_BOARDS.has(n.board) || channelOf(n) !== channel) continue;
+        if (c.down || this.rand() < c.loss) continue;
+        this.at(c.latencyMs, () => this.arrive({ ...l, to: n.id }, payload, seq, "deliver", l, false));
+      }
+    // The callback runs when the radio is done, a few ms after esp_now_send().
+    this.at(Math.min(5, c.latencyMs), () => this.push(this.entry(l, "sendCb", { seq, ok: broadcast || arrived })));
   }
 
   private hold(link: string, run: () => void): void {
@@ -289,9 +332,11 @@ export class IotNetwork {
   }
 
   /** It reaches the receiver: counted, logged and, if it is telemetry, stored for the chart. */
-  private arrive(l: IotLink, payload: Uint8Array, seq: number, kind: "deliver" | "retained", origin: IotLink = l): void {
-    this.stat(origin.id).delivered += kind === "deliver" ? 1 : 0;
+  private arrive(l: IotLink, payload: Uint8Array, seq: number, kind: "deliver" | "retained", origin: IotLink = l, count = true): void {
+    if (count) this.stat(origin.id).delivered += kind === "deliver" ? 1 : 0;
     this.push(this.entry(l, kind, { seq, bytes: payload.length, from: this.name(origin.from) }));
+    // Another node that heard a broadcast: logged, but the chart follows the link's own receiver.
+    if (!count) return;
     let celsius: number | undefined;
     if (origin.format === "protobuf") {
       const { values } = decode(payload);

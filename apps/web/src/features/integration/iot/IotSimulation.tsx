@@ -2,7 +2,7 @@ import type { SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IotState } from "@/domain/iot";
-import { GOOD_LINK, IotNetwork } from "@/domain/iot-sim";
+import { GOOD_LINK, IotNetwork, type LogEntry } from "@/domain/iot-sim";
 import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
@@ -22,6 +22,14 @@ const SHOWN = 40;
  * state, a configuration change for each sensor, the message log and the telemetry chart. The
  * ESP32s are behaviour models (iot-sim.ts), as the note says.
  */
+/** The log line's text key: a lost configuration, an ESP-NOW frame lost for a reason, a send callback. */
+function logKey(e: LogEntry): Exclude<LogEntry["kind"], "sendCb"> | "configLost" | "lostChannel" | "lostSize" | "sendCbOk" | "sendCbFail" {
+  if (e.kind === "lost" && e.version !== undefined) return "configLost";
+  if (e.kind === "lost" && e.reason) return e.reason === "channel" ? "lostChannel" : "lostSize";
+  if (e.kind === "sendCb") return e.ok ? "sendCbOk" : "sendCbFail";
+  return e.kind;
+}
+
 export function IotSimulation({ iot }: { readonly iot: IotState }) {
   const { t } = useTranslation("integration");
   const [net, setNet] = useState(() => new IotNetwork(iot));
@@ -188,7 +196,7 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
           {log.map((e, i) => (
             <li key={`${e.t}-${i}`} data-kind={e.kind}>
               <span className={styles.logT}>{t("iot.sim.at", { s: (e.t / 1000).toFixed(2) })}</span>
-              {t(`iot.sim.kinds.${e.kind === "lost" && e.version !== undefined ? "configLost" : e.kind}`, {
+              {t(`iot.sim.kinds.${logKey(e)}`, {
                 from: e.from,
                 to: e.to,
                 topic: e.topic ?? t(`iot.protocols.${e.protocol}`),

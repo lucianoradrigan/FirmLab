@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "espnow",
+  "name": {
+    "en": "ESP-NOW",
+    "es": "ESP-NOW"
+  },
+  "summary": {
+    "en": "Short frames from one ESP32 to another with no access point and no IP: paired by MAC, on the same Wi-Fi channel, up to 250 bytes each.",
+    "es": "Tramas cortas de una ESP32 a otra sin punto de acceso ni IP: emparejadas por MAC, en el mismo canal de Wi-Fi, de hasta 250 bytes cada una."
+  },
+  "layer": "radio",
+  "standard": {
+    "title": "Espressif, ESP-IDF Programming Guide v5.5.5 (ESP32-S3): API Reference ▸ Networking ▸ ESP-NOW",
+    "url": "https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/api-reference/network/esp_now.html",
+    "cite": [
+      {
+        "what": "250 bytes of data per frame in v1.0 (ESP_NOW_MAX_DATA_LEN), 1470 in v2.0; a v1.0 device drops longer ones",
+        "where": "'Frame Format' section"
+      },
+      {
+        "what": "a peer's channel is 0 (the current one) or the channel the device is on; different channels make sending fail",
+        "where": "'Add Paired Device' and 'Send ESP-NOW Data' sections"
+      },
+      {
+        "what": "a broadcast peer (FF:FF:FF:FF:FF:FF) must be added before sending broadcast data",
+        "where": "'Add Paired Device' section"
+      },
+      {
+        "what": "success in the send callback means received on the MAC layer, not by the application",
+        "where": "'Send ESP-NOW Data' section"
+      },
+      {
+        "what": "at most 20 paired devices, of which a few encrypted (CONFIG_ESP_WIFI_ESPNOW_MAX_ENCRYPT_NUM)",
+        "where": "'Add Paired Device' section"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Data per frame",
+        "es": "Datos por trama"
+      },
+      "value": {
+        "en": "250 bytes (v1.0); 1470 in v2.0",
+        "es": "250 bytes (v1.0); 1470 en la v2.0"
+      }
+    },
+    {
+      "label": {
+        "en": "Infrastructure",
+        "es": "Infraestructura"
+      },
+      "value": {
+        "en": "none: no router, no broker, no IP",
+        "es": "ninguna: sin router, sin broker, sin IP"
+      }
+    },
+    {
+      "label": {
+        "en": "Channel",
+        "es": "Canal"
+      },
+      "value": {
+        "en": "the same Wi-Fi channel on both radios",
+        "es": "el mismo canal de Wi-Fi en las dos radios"
+      }
+    },
+    {
+      "label": {
+        "en": "Peers",
+        "es": "Pares"
+      },
+      "value": {
+        "en": "up to 20, by MAC; broadcast is a peer too",
+        "es": "hasta 20, por MAC; la difusión también es un par"
+      }
+    },
+    {
+      "label": {
+        "en": "Acknowledgement",
+        "es": "Acuse"
+      },
+      "value": {
+        "en": "by the other radio (MAC layer), unicast only",
+        "es": "de la otra radio (capa MAC), solo en unidifusión"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "A frame goes from radio to radio: nothing to join, nothing to connect.",
+      "Each peer is a MAC address added to a list; the broadcast address is added the same way.",
+      "The send callback reports the MAC-layer acknowledgement of a unicast frame: an application that must know its data was used sends a reply.",
+      "Callbacks run in the Wi-Fi task: copy the data to a queue and return."
+    ],
+    "es": [
+      "Una trama va de radio a radio: no hay red a la que entrar ni conexión que abrir.",
+      "Cada par es una dirección MAC agregada a una lista; la de difusión se agrega igual.",
+      "El callback de envío informa el acuse de la capa MAC de una trama de unidifusión: una aplicación que necesita saber que sus datos se usaron manda una respuesta.",
+      "Los callbacks corren en la tarea del Wi-Fi: copia los datos a una cola y vuelve."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "One board joined to a router follows the router's channel; the other, fixed on channel 1, never hears it.",
+      "Reading a broadcast's SUCCESS as 'it arrived': nobody acknowledges a broadcast.",
+      "Sending more than 250 bytes: esp_now_send() refuses it.",
+      "Writing a board's factory MAC into the code or a lab: use made-up, locally administered ones (02:…)."
+    ],
+    "es": [
+      "Una placa conectada a un router sigue el canal del router; la otra, fija en el canal 1, nunca la oye.",
+      "Leer el SUCCESS de una difusión como «llegó»: nadie acusa una difusión.",
+      "Mandar más de 250 bytes: esp_now_send() lo rechaza.",
+      "Escribir la MAC de fábrica de una placa en el código o en un lab: usa MAC inventadas y administradas localmente (02:…)."
+    ]
+  },
+  "blocks": [
+    "firmlab-espnow"
+  ],
+  "labs": [
+    "IOT-09"
+  ],
+  "related": [
+    "wifi",
+    "protobuf"
+  ],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ],
+    "note": {
+      "en": "The browser's network drops a frame on a different channel or over 250 bytes, delivers a broadcast to every ESP32 on the channel and logs the send callback; loss and latency are the link's controls.",
+      "es": "La red del navegador descarta una trama en otro canal o de más de 250 bytes, entrega una difusión a cada ESP32 del canal y registra el callback de envío; la pérdida y la latencia son los controles del enlace."
+    }
+  }
+}

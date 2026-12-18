@@ -14,7 +14,7 @@ export const BLOCK_LANGUAGES = ["c-esp-idf", "python", "config"] as const;
 export const BLOCK_KINDS = ["bus", "sensor", "storage", "network", "data", "power", "broker"] as const;
 
 /** How it talks to the outside: the board buses of a part, plus the network ones. */
-export const BLOCK_BUSES = ["i2c", "spi", "gpio", "wifi", "mqtt", "udp", "tcp", "ble", "nvs", "sd", "rtc"] as const;
+export const BLOCK_BUSES = ["i2c", "spi", "gpio", "wifi", "mqtt", "udp", "tcp", "ble", "espnow", "nvs", "sd", "rtc"] as const;
 
 /**
  * Engines where the block can be tried: the part engines (a driver against the sensor models),

@@ -7,7 +7,7 @@ import { type IotState, IotStateSchema, newLink, telemetryTopic, VIRTUAL_BROKER 
 // Pure: no React, no storage. The store (features/integration/project-store.ts) keeps them in this
 // browser under "firmlab-projects", so the progress file carries them.
 
-export const BUSES = ["uart", "usb-serial", "i2c", "spi", "can", "wifi-mqtt", "ble", "ethernet"] as const;
+export const BUSES = ["uart", "usb-serial", "i2c", "spi", "can", "wifi-mqtt", "ble", "espnow", "ethernet"] as const;
 export type Bus = (typeof BUSES)[number];
 
 export const STATUSES = ["todo", "doing", "done"] as const;

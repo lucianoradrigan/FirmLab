@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "firmlab-espnow",
+  "name": {
+    "en": "ESP-NOW without a router",
+    "es": "ESP-NOW sin router"
+  },
+  "summary": {
+    "en": "Frames from one ESP32 to another with no access point: pair by MAC, send up to 250 bytes, wait for the radio's acknowledgement, receive in a queue.",
+    "es": "Tramas de una ESP32 a otra sin punto de acceso: emparejar por MAC, mandar hasta 250 bytes, esperar el acuse de la radio y recibir en una cola."
+  },
+  "language": "c-esp-idf",
+  "kind": "network",
+  "boards": [
+    "esp32-s3-devkitc1",
+    "im-v2"
+  ],
+  "dependencies": [
+    {
+      "name": "esp_wifi",
+      "version": "5.5.5",
+      "source": "esp-idf"
+    }
+  ],
+  "blocks": [],
+  "exampleBlocks": [],
+  "buses": [
+    "espnow"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "Both radios on the same Wi-Fi channel",
+      "250 bytes per frame",
+      "A MAC-layer acknowledgement is not an application one",
+      "A broadcast is never acknowledged",
+      "Callbacks that only copy to a queue"
+    ],
+    "es": [
+      "Las dos radios en el mismo canal de Wi-Fi",
+      "250 bytes por trama",
+      "Un acuse de la capa MAC no es un acuse de la aplicación",
+      "Una difusión nunca se acusa",
+      "Callbacks que solo copian a una cola"
+    ]
+  },
+  "provenance": {
+    "origin": "own",
+    "author": "FirmLab",
+    "license": "MIT",
+    "status": "ok"
+  },
+  "sensors": [],
+  "simulation": {
+    "engines": [
+      "browser-network"
+    ],
+    "note": "La red del navegador modela el canal, el límite de 250 bytes, la difusión y el acuse del callback de envío; el firmware solo se compila (ningún emulador del curso tiene la radio de la ESP32)."
+  },
+  "files": [
+    "include/firmlab_espnow.h",
+    "firmlab_espnow.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  },
+  "variants": [
+    {
+      "framework": "esp32-idf",
+      "toolchain": "espressif/idf:v5.5.5",
+      "status": "added",
+      "lab": "IOT-09"
+    },
+    {
+      "framework": "esp32-arduino",
+      "toolchain": "firmlab/build-worker:dev",
+      "status": "added",
+      "lab": "ESPA-06",
+      "note": "Con WiFi.h y esp_now.h de Arduino-ESP32: el mismo canal, la misma MAC inventada y los mismos callbacks."
+    }
+  ]
+}
