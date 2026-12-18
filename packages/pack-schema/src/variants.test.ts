@@ -73,3 +73,23 @@ describe("lessons and topics", () => {
     expect(all.length).toBe(new Set(all).size);
   });
 });
+
+describe("docs/paridad-frameworks.md", () => {
+  const EMOJI = { ok: "✅", added: "➕", unverified: "🟡", adapt: "⚠️", none: "❌" } as const;
+  const RANK = ["ok", "added", "unverified", "adapt", "none"] as const;
+  const doc = readFileSync(new URL("docs/paridad-frameworks.md", repo), "utf8");
+
+  it.each(pack.topics.map((t) => [t.title.es, t] as const))("row «%s» says what variants.json says", (title, topic) => {
+    const row = doc.split("\n").find((l) => l.startsWith(`| ${title} |`));
+    expect(row, title).toBeTruthy();
+    const cells = (row ?? "").split("|").slice(2, -1).map((c) => c.trim());
+    FRAMEWORKS.forEach((fw, i) => {
+      const states = [...new Set(topic.variants.filter((v) => v.framework === fw).map((v) => v.status))].sort(
+        (a, b) => RANK.indexOf(a) - RANK.indexOf(b),
+      );
+      const shown = states.filter((s) => s === "ok" || s === "added" || s === "unverified");
+      const expected = (shown.length ? shown : states.slice(0, 1)).map((s) => EMOJI[s]).join(" ");
+      expect(cells[i]?.startsWith(expected), `${title} ${fw}: «${cells[i]}» vs ${expected}`).toBe(true);
+    });
+  });
+});
