@@ -24,6 +24,10 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 | Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
 | Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
+Desde la Etapa 22 el runner también compila las variantes por framework (familia `framework-labs`):
+ESPA‑0x en Arduino‑ESP32 para la DevKitC y la IM‑V2 (QEMU) y STA‑0x en STM32duino para la NUCLEO
+(Renode; ver más abajo).
+
 Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, SPI, I²C, ADC e I²S no están modelados en QEMU.
 
 ### El Uno en el navegador (Etapa 11.2)
@@ -133,6 +137,31 @@ Etapa 11.3, con modelos de otras familias del mismo IP:
 El proyecto «tipo CubeMX» (`packs/firmware/nucleo-g474re`) hace lo que generaría CubeMX: PLL a 170 MHz, GPIO, USART2 a 115200 8N1 con su IRQ y TIM3 en PWM a 1 kHz. Después llama a la función del lab, por ejemplo `uart_demo()`. El lab es el `main.c` del handbook sin cambios.
 
 Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
+
+### STM32duino en el mismo Renode (Etapa 22)
+
+Las variantes STA‑0x (`packs/firmware/nucleo-g474re-arduino`) corren en la plataforma de la HAL sin
+otro modelo, con dos ajustes:
+
+- **Consola en USART2.** El variant de STM32duino pone `Serial` en LPUART1 (PA2/PA3, AF12), que
+  Renode no modela. El `platformio.ini` lo pasa a USART2 en los mismos pines
+  (`-DSERIAL_UART_INSTANCE=2 -DPIN_SERIAL_TX=PA_2_ALT1 -DPIN_SERIAL_RX=PA_3_ALT1`), el puerto del
+  ST‑LINK, igual que la HAL. En la placa real funciona igual.
+- **HSI48RDY.** El `SystemClock_Config` del variant enciende el HSI48 (el reloj del USB) y espera
+  su bandera. El RCC de Python ahora responde CRRCR (0x98): HSI48RDY sigue a HSI48ON. Sin eso, el
+  firmware se quedaba antes del `setup()`, sin escribir nada.
+
+| Lab | En Renode |
+|---|---|
+| STA‑01 | LD2 (PA5) parpadea y el monitor serie lo dice |
+| STA‑02 | 1,65 V en A0 → `adc=2048`, 1650 mV; PWM de TIM3 en PA6 a 1 kHz con el duty del potenciómetro |
+| STA‑03 | Eco y órdenes `on`/`off`/`status` sobre LD2 |
+| STA‑04 | Compila; **sin emulación**: la Wire de STM32duino se queda esperando en el I²C del F7 que usa Renode. No se forzó |
+
+Las variantes Arduino‑ESP32 ESPA‑0x (`packs/firmware/esp32-arduino`) corren en `qemu-esp32s3-edu`
+como los labs de esp-labs: ESPA‑01 (el WS2812 de GPIO48 cambia de color) y ESPA‑03 (eco) se
+verificaron. ESPA‑04 (BME688) y ESPA‑05 (Wi‑Fi y MQTT) compilan, pero QEMU no modela ni el I²C ni
+la radio. La matriz completa está en [`paridad-frameworks.md`](paridad-frameworks.md).
 
 Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores.
 

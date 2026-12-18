@@ -75,6 +75,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Ghostscript (dentro de la imagen de KiCad) | AGPL‑3.0 | Rasteriza los PDF de `kicad-cli` para los videos. Proceso aparte, no se distribuye | 10 ✅ |
 | GNU Arm Embedded (`gcc-arm-none-eabi` 12.2, Debian) + newlib | GPL‑3.0 con excepción de runtime / BSD | Compilación de firmware STM32 en el build worker | 1, 6 ✅ |
 | PlatformIO `ststm32@19.6.0` con `framework-stm32cubeg4` (STM32Cube HAL, CMSIS) | BSD‑3‑Clause / Apache‑2.0 | HAL de ST para los labs ST‑2x (`packs/firmware/nucleo-g474re`). Se descarga a `.cache/platformio`; no se copia al repo | 6 ✅ |
+| STM32duino (`framework-arduinoststm32` 4.21200.0, Arduino_Core_STM32 2.12.0) por PlatformIO `ststm32@19.6.0` | BSD‑3‑Clause / LGPL‑2.1 (según cada archivo) | Núcleo Arduino de los labs STA‑0x (`packs/firmware/nucleo-g474re-arduino`). Se descarga a `.cache/platformio`; no se copia al repo | 22 ✅ |
 | CLI de Docker 29.1.3 (binario estático) | Apache‑2.0 | Imagen `firmlab/runner`: lanza los contenedores de compilación y emulación | 6 ✅ |
 | FastAPI 0.165.1, uvicorn 0.55.0, websockets 17.4, opentelemetry-api 1.45.3 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/runner` (y `opentelemetry-api` también en `apps/api`) | 6 ✅ |
 | Caddy 2.11.9 (imagen `caddy:2.11.9`) | Apache‑2.0 | Proxy del despliegue: TLS, cabeceras y archivos estáticos (`infra/deploy/Caddyfile`). Proceso aparte | 8 ✅ |

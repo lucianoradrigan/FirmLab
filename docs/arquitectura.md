@@ -59,7 +59,7 @@ FirmLab/
 │   ├── mcus/         # datos del chip (bloques, memoria, relojes, energía)
 │   ├── components/   # piezas: sensores, actuadores; modelos de sensor, tiempos y calibraciones
 │   ├── blocks/       # bloques de código insertables (C para ESP‑IDF, Python)
-│   ├── firmware/     # labs por placa (Arduino, ESP‑IDF, HAL de ST, Python)
+│   ├── firmware/     # labs por placa (Arduino, ESP‑IDF, HAL de ST, Python) y variants.json
 │   ├── emulators/    # QEMU y Renode: plataforma, scripts y modelos de periféricos
 │   ├── protocols/    # fichas de protocolos
 │   ├── courses/      # los handbooks y el mapa teoría ↔ práctica
@@ -91,6 +91,30 @@ El servidor expone cada emulación por **WebSocket** (UART, eventos de pines y e
 contrato que los motores del navegador. El detalle de cada motor, sus límites y la matriz por placa
 y sensor está en [`emulacion.md`](emulacion.md); los tiempos reales de los sensores, en
 [`fidelidad.md`](fidelidad.md); los modelos de sensor, en [`modelos-de-sensor.md`](modelos-de-sensor.md).
+
+### Un tema, varios frameworks (Etapa 22)
+
+Una lección se escribe en el framework propio de su placa: ESP‑IDF o Arduino‑ESP32 en la ESP32‑S3,
+la HAL o STM32duino en la NUCLEO, Arduino en el Uno y Python en la Pi. El framework es un dato:
+
+- **`packs/firmware/variants.json`**: ocho temas (GPIO, ADC y PWM, UART, sensor I²C, SPI, Wi‑Fi y
+  MQTT, BLE, sueño profundo) y, en cada uno, la versión del tema en cada framework, con su toolchain,
+  placa, archivos, estado (`ok`, `unverified`, `added`, `adapt`, `none`) y emulador. El esquema
+  está en `packages/pack-schema/src/variants.ts`. Un bloque puede declarar las suyas (`variants`
+  en `block.json`; hoy, el BME688).
+- **Labs nuevos:** `packs/firmware/esp32-arduino` (ESPA‑01…05, DevKitC e IM‑V2) y
+  `packs/firmware/nucleo-g474re-arduino` (STA‑01…04). El runner los compila como familia
+  `framework-labs` (`apps/runner/firmlab_runner/labs.py`, `FRAMEWORK_PACKS`); `make variants` los
+  compila todos.
+- **Selector** en el encabezado de la lección (`FrameworkSwitch`): aparece solo si el tema existe en
+  otro framework de la placa activa. Muestra el estado, el voltaje lógico y el toolchain, y abre la
+  variante en el emulador o enlaza a su lección. La elección se recuerda por tema.
+- **Proyectos → Código** también elige el framework de cada ESP32‑S3 y de la NUCLEO: el escritor de
+  Arduino sirve para el Uno, Arduino‑ESP32 y STM32duino.
+
+La matriz pública, con los riesgos de pines y de voltaje, está en
+[`paridad-frameworks.md`](paridad-frameworks.md). Un test comprueba que la tabla coincide con
+`variants.json`.
 
 ## 5. Diseño de PCB y piezas
 
@@ -147,6 +171,7 @@ solo en las instrucciones al modelo. Detalle en [`asistente.md`](asistente.md).
 | 24 | NumPy | Para RPI‑26, con carga diferida: la rueda de Pyodide va en el build y el Worker la carga solo si el programa importa numpy |
 | 25 | Tiempos | Modo «real» por defecto en los labs guiados y en Proyectos; «ideal» (sin tiempos) como opción |
 | 26 | Calidad 3D | Automática por defecto: luz básica si el navegador dibuja por software o el equipo es modesto, y baja a básica si el visor cae de 24 FPS por 3 s. Etapa 21.6: si la básica sigue bajo 5 FPS por 5 s, «mínima»: la imagen de la galería con los puntos en 2D (`tools/board3d/still-points.ts`) y un botón para volver al 3D. Alta y básica se pueden fijar en Ajustes |
+| 27 | Frameworks | El framework de una lección es un dato (`variants.json`), no una copia de la lección. Solo es ✅ lo que un control compila; lo que se agrega en la Etapa 22 queda ➕ hasta probarse en hardware. STM32duino usa USART2 como consola, como la HAL, para correr en el mismo Renode |
 
 ## 9. Riesgos
 

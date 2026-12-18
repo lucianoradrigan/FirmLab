@@ -3,6 +3,30 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.22.0 — sin publicar
+
+Un tema, varios frameworks: cada lección dice en qué framework está escrita y muestra el mismo tema
+en el otro framework de la placa, cuando lo hay.
+
+- **Matriz de paridad de frameworks** (`docs/paridad-frameworks.md`, `packs/firmware/variants.json`):
+  ocho temas × seis frameworks (Arduino AVR, Arduino‑ESP32, ESP‑IDF, STM32duino, HAL de STM32 y
+  Python en la Pi). Cada celda lleva su lab, toolchain, estado y emulador, y el documento suma los
+  riesgos de 3,3 V / 5 V, ADC, timers y pines. Un test mantiene la tabla igual a los datos.
+- **Labs nuevos:** ESPA‑01…05 en Arduino‑ESP32 3.3.12 para la DevKitC y la IM‑V2 (parpadeo, ADC y
+  PWM, serie, BME688 con el driver de la biblioteca de bloques, Wi‑Fi y MQTT) y STA‑01…04 en
+  STM32duino para la NUCLEO‑G474RE (parpadeo, ADC y PWM, serie, BME688). `make variants` los compila
+  todos; el runner los compila y los corre (QEMU, Renode).
+- **Selector de framework** en el encabezado de la lección: primero el framework propio; otro
+  muestra su estado, voltaje lógico y toolchain, y se abre en el emulador o enlaza a su lección. La
+  elección se recuerda por tema.
+- **Proyectos → Código** puede escribir Arduino‑ESP32 para una placa ESP32‑S3 y STM32duino para la
+  NUCLEO, con un `platformio.ini` fijado a los mismos toolchains.
+- **Renode** responde la bandera de listo del HSI48, así que el reloj de STM32duino arranca; la
+  consola de STM32duino va en USART2 (PA2/PA3), como con la HAL.
+- `make handbook-idf` compila los labs ESP‑IDF del handbook ESP‑21…26 con ESP‑IDF 5.5.5. ESP‑25 no
+  compila (llama a `uart_set_pin` con 7 argumentos; recibe 5) y queda marcado.
+- El proyecto de ejemplo de la IM‑V2 pone su BME688 en 0x76, la dirección de la placa.
+
 ## 0.21.0 — sin publicar
 
 La simulación se contrasta con la IM-V2 en el banco, y los sensores en reposo se juzgan con su hoja de datos.

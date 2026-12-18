@@ -3,6 +3,30 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.22.0 — unreleased
+
+One topic, several frameworks: a lesson says which framework it is written in, and shows the same
+topic in the board's other framework when there is one.
+
+- **Framework parity matrix** (`docs/paridad-frameworks.md`, `packs/firmware/variants.json`): eight
+  topics × six frameworks (Arduino AVR, Arduino-ESP32, ESP-IDF, STM32duino, STM32 HAL, Python on
+  the Pi), each cell with its lab, toolchain, status and emulator, plus the 3.3 V / 5 V, ADC, timer
+  and pin risks. A test keeps the table and the data in step.
+- **New labs:** ESPA-01…05 in Arduino-ESP32 3.3.12 for the DevKitC and the IM-V2 (blink, ADC and
+  PWM, serial, BME688 with the block library's driver, Wi-Fi and MQTT), and STA-01…04 in
+  STM32duino for the NUCLEO-G474RE (blink, ADC and PWM, serial, BME688). `make variants` builds
+  them all; the runner builds and runs them (QEMU, Renode).
+- **Framework selector** in the lesson header: the lesson's own framework first; another one shows
+  its status, logic voltage and toolchain, and opens in the emulator or links to its lesson. The
+  choice is remembered per topic.
+- **Projects → Code** can write Arduino-ESP32 for an ESP32-S3 board and STM32duino for the NUCLEO,
+  with a `platformio.ini` pinned to the same toolchains.
+- **Renode** answers the HSI48 ready flag, so STM32duino's clock setup runs; STM32duino's console
+  is on USART2 (PA2/PA3), as with the HAL.
+- `make handbook-idf` builds the handbook's ESP-IDF labs ESP-21…26 with ESP-IDF 5.5.5. ESP-25 does
+  not build (`uart_set_pin` is called with 7 arguments; it takes 5) and is marked so.
+- The IM-V2 example project puts its BME688 at 0x76, the board's address.
+
 ## 0.21.0 — unreleased
 
 The simulation is checked against the IM-V2 on the bench, and the sensors at rest are judged by their datasheets.
