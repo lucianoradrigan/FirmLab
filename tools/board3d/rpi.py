@@ -1,6 +1,11 @@
-"""The Raspberry Pi 5 and Zero 2 W 3D models (GLB), built from their official mechanical drawings.
+"""The Raspberry Pi 5 3D model (GLB), built from its official mechanical drawing.
 
-    python3 tools/board3d/rpi.py      # writes packs/boards/<id>/models/board.glb and the anchors
+    python3 tools/board3d/rpi.py      # writes packs/boards/raspberry-pi-5/models/board.glb and the anchors
+
+Etapa 25: the Zero 2 W's model is no longer built here. Its own, fuller model is made in the 3D
+workshop (firmlab-modelos, scripts/zero2w.py, MIT) and its anchors are read from that model
+(anchors_from_glb.py). ZERO and its callouts stay below as the record of the first model; the
+main block skips the Zero so it cannot overwrite the new one.
 
 Raspberry Pi publishes no redistributable 3D model of either board, so these are our own (MIT, like
 the rest of the course), built from the facts in packs/boards/<id>/mechanical.json (read from the
@@ -154,8 +159,11 @@ def build(board_id: str) -> tuple[bytes, list[dict]]:
     return b.glb(), anchors
 
 
+# Boards whose model this script writes (Etapa 25: not the Zero 2 W, made in the 3D workshop).
+WRITES = ("raspberry-pi-5",)
+
 if __name__ == "__main__":
-    for board_id in CALLOUTS:
+    for board_id in WRITES:
         glb, parts = build(board_id)
         folder = BOARDS / board_id
         (folder / "models" / "board.glb").write_bytes(glb)
