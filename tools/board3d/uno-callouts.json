@@ -1,0 +1,12 @@
+{
+  "$comment": "Etapa 25.2: the UNO R3 explorer's callouts → reference designators of Arduino's design (UNO-TH_Rev3e.brd). step_board.py anchors and place read it (tools/board3d/uno-oficial.sh).",
+  "usb-b": ["X2"],
+  "dc-jack": ["X1"],
+  "atmega328p": ["ZU4"],
+  "atmega16u2": ["U3"],
+  "led-l": ["L0"],
+  "reset-button": ["RESET0"],
+  "shield-headers": ["IOH0", "IOL0"],
+  "power-header": ["POWER0"],
+  "icsp": ["ICSP0"]
+}

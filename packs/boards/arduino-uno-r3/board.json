@@ -100,89 +100,91 @@
   },
   "model": {
     "file": "models/board.glb",
-    "license": "CC-BY-4.0",
-    "frame": "board"
+    "lite": "models/board-lite.glb",
+    "license": "CC-BY-SA-4.0",
+    "frame": "board",
+    "notice": "models/LICENSE-board-model.txt"
   },
   "anchors": [
     {
       "part": "usb-b",
       "label": "usb-b",
       "at": [
-        -32.515,
-        10.9,
-        -11.27
+        -32.8,
+        11.0,
+        -11.4
       ]
     },
     {
       "part": "dc-jack",
       "label": "dc-jack",
       "at": [
-        -29.09,
-        10.9,
-        18.23
+        -29.3,
+        10.8,
+        18.5
       ]
     },
     {
       "part": "atmega328p",
       "label": "atmega328p",
       "at": [
-        13.11,
-        6.4,
-        11.03
+        12.1,
+        7.8,
+        10.3
       ]
     },
     {
       "part": "atmega16u2",
       "label": "atmega16u2",
       "at": [
-        -12.59,
+        -14.4,
         0.9,
-        -13.37
+        -8.0
       ]
     },
     {
       "part": "led-l",
       "label": "led-l",
       "at": [
-        -7.29,
-        0.6,
-        -18.67
+        -6.5,
+        1.2,
+        -15.5
       ]
     },
     {
       "part": "reset-button",
       "label": "reset-button",
       "at": [
-        -28.09,
-        3.2,
-        -21.67
+        -28.2,
+        4.4,
+        -22.7
       ]
     },
     {
       "part": "shield-headers",
       "label": "shield-headers",
       "at": [
-        22.86,
-        8.5,
-        -24.13
+        6.9,
+        8.6,
+        -24.1
       ]
     },
     {
       "part": "power-header",
       "label": "power-header",
       "at": [
-        2.54,
-        8.5,
-        24.13
+        2.5,
+        8.6,
+        24.1
       ]
     },
     {
       "part": "icsp",
       "label": "icsp",
       "at": [
-        30.48,
-        8.5,
-        1.27
+        30.6,
+        8.6,
+        -1.3
       ]
     }
   ],

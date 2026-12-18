@@ -1,6 +1,9 @@
 """The Arduino Uno R3's own top view (SVG) and 3D model (GLB), drawn from its mechanical data.
 
-    python3 tools/board3d/uno.py          # writes images/top.svg, models/board.glb and the anchors
+    python3 tools/board3d/uno.py          # writes images/top.svg
+
+Etapa 25: the 3D model now comes from Arduino's own design files (uno-oficial.sh, CC BY-SA 4.0),
+so this script writes only the top view. build() still makes the first, drawn GLB for reference.
 
 Sources: the board's outline (2.700 × 2.100 in = 68.58 × 53.34 mm), mounting holes and the shield
 header grid are the published Arduino Uno Rev3 drawing (docs.arduino.cc/hardware/uno-rev3); the
@@ -129,13 +132,6 @@ def svg(grid: dict[str, list[tuple[float, float]]]) -> str:
 
 
 if __name__ == "__main__":
-    glb, picture, anchors = build()
-    (KIT / "models" / "board.glb").write_bytes(glb)
+    _, picture, _ = build()
     (KIT / "images" / "top.svg").write_text(picture, encoding="utf-8")
-    kit_path = KIT / "board.json"
-    kit = json.loads(kit_path.read_text(encoding="utf-8"))
-    kit["anchors"] = anchors
-    # Drawn in the anchors' frame: the viewer only scales it (glb-scene.ts).
-    kit["model"] = {**kit["model"], "frame": "board"}
-    kit_path.write_text(json.dumps(kit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"board.glb {len(glb) // 1024} KB, top.svg, {len(anchors)} anchors")
+    print("top.svg")

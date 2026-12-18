@@ -137,6 +137,11 @@ export const BoardKitSchema = z.strictObject({
       frame: z.optional(z.enum(MODEL_FRAMES)),
       /** Etapa 20.7: a light version of the model (a GLB in the kit), for the basic 3D quality. */
       lite: z.optional(FileRef.shape.file),
+      /**
+       * Etapa 25: the model's licence notice (a text file in the kit), when the model carries a
+       * licence of its own: the Uno's, derived from Arduino's CC BY-SA design files.
+       */
+      notice: z.optional(FileRef.shape.file),
     }),
   ),
   /** Where callouts point on the 3D model, in mm (x along the board from its centre, y up, z across). */
@@ -522,6 +527,7 @@ function checkFiles(kit: BoardKit, files: Readonly<Record<string, KitFile>>, add
       kit.images.bottom?.file,
       kit.model?.file,
       kit.model?.lite,
+      kit.model?.notice,
       ...kit.documents.map((d) => d.file),
     ].filter((f): f is string => Boolean(f)),
   );

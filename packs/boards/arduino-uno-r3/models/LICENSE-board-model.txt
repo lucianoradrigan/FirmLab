@@ -1,0 +1,32 @@
+board.glb and board-lite.glb: the 3D model of the Arduino UNO R3, built by FirmLab contributors
+(Etapa 25, 2026-12) from Arduino's official design files. This file covers both models.
+
+= Source =
+Arduino UNO R3 (SKU A000066), "CAD files" download of https://docs.arduino.cc/hardware/uno-rev3/
+(A000066-cad-files.zip, SHA-256 532b306cb153846eafc0ca9fe991d7a4dfa0c52dcefafa2efeaebf4b845ec820,
+downloaded 2026-12-18): the Eagle board UNO-TH_Rev3e.brd
+(SHA-256 599de43d9f8a0e1474564f75c732b474fee696529cf7f0cb38ab2511b51261f3). Its License.txt says:
+  "This project's hardware is licensed under the Creative Commons Attribution-ShareAlike 4.0
+   International License."
+Design: © Arduino. "Arduino" and "UNO" are trademarks of Arduino; the silkscreen of the design is
+reproduced as it is, to show the board. FirmLab is not affiliated with or endorsed by Arduino.
+
+= How it was made (tools/board3d/uno-oficial.sh) =
+1. KiCad 10 imported the Eagle board. Every footprint was given a 3D model of KiCad's official
+   library (https://www.kicad.org/libraries/license/: CC BY-SA 4.0, with an exception that waives
+   article 3 for designs and files generated from them), matched to the design's own pads. The
+   USB-B receptacle has no model in that library: FirmLab drew a generic one (tools/board3d/usb_b.py).
+2. KiCad exported a STEP (board, pads, solder mask, silkscreen, components); OpenCascade turned
+   it into a GLB in the board frame, with an anchor node per callout.
+3. Changes: materials and finish redone in Blender 4.5 (FirmLab's 3D workshop: PBR materials, the
+   mask in Arduino's teal #00878F, baked contact shadows); simplified with gltfpack (-si 0.5).
+   board-lite.glb: the same model without the copper pads, simplified further (-si 0.15), without
+   the clear coat, textures at 512 px.
+
+= Licence =
+Both GLBs are adapted material of the design above and are shared under the same licence:
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Attribution: Arduino (design), KiCad library contributors (component models), FirmLab
+contributors (conversion and materials). The rest of FirmLab stays under the MIT licence; this
+licence covers only these two model files.
