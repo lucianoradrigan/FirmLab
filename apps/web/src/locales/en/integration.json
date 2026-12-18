@@ -632,7 +632,7 @@
     "tools": "Schematic tools",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "fit": "Show all",
+    "fit": "Whole sheet",
     "toSelected": "Go to the part",
     "net": "KiCad netlist",
     "netHint": "The netlist in KiCad's format (.net), to go on with the PCB",
@@ -651,11 +651,13 @@
       "gpio": "GPIO",
       "adc": "Analog",
       "pwm": "PWM",
-      "power": "3.3 V",
+      "power": "Supply",
       "gnd": "GND"
     },
     "sch": ".kicad_sch",
-    "dividerSuggested": "{{part}}: its output is above the board's logic; FirmLab draws the missing divider (1 kΩ and 2 kΩ). Tick it on the part once it is there."
+    "dividerSuggested": "{{part}}: its output is above the board's logic; FirmLab draws the missing divider (1 kΩ and 2 kΩ). Tick it on the part once it is there.",
+    "fitDrawing": "Fit drawing",
+    "pullupsNone": "{{board}}: no pull-up resistors on I²C, as you chose; the parts' modules must bring them."
   },
   "run": {
     "start": "Simulate",

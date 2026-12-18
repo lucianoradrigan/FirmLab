@@ -26,14 +26,26 @@ export function zoomView(v: View, factor: number, fx = 0.5, fy = 0.5, min = 60, 
   return { x: v.x + (v.w - w) * fx, y: v.y + (v.h - h) * fy, w, h };
 }
 
-export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, height: number) {
+/** Etapa 26.3: the view that shows one box of the drawing (the drawing on its sheet). */
+export function fitBox(box: View, aspect: number): View {
+  const v = fitView(box.w, box.h, aspect);
+  return { ...v, x: v.x + box.x, y: v.y + box.y };
+}
+
+/**
+ * `start`: what to show first (and with fitStart), when not the whole drawing: a schematic's
+ * drawing without the empty paper around it.
+ */
+export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, height: number, start?: View) {
   const [aspect, setAspect] = useState(1.6);
-  const [view, setView] = useState<View>(() => fitView(width, height, aspect));
-  // A new drawing (another size) or a new frame shape: show it whole again.
-  const [seen, setSeen] = useState({ width, height, aspect });
-  if (seen.width !== width || seen.height !== height || seen.aspect !== aspect) {
-    setSeen({ width, height, aspect });
-    setView(fitView(width, height, aspect));
+  const first = (a: number) => (start ? fitBox(start, a) : fitView(width, height, a));
+  const [view, setView] = useState<View>(() => first(aspect));
+  // A new drawing (another size) or a new frame shape: show it again from the start.
+  const key = start ? `${start.x},${start.y},${start.w},${start.h}` : "";
+  const [seen, setSeen] = useState({ width, height, aspect, key });
+  if (seen.width !== width || seen.height !== height || seen.aspect !== aspect || seen.key !== key) {
+    setSeen({ width, height, aspect, key });
+    setView(first(aspect));
   }
   useEffect(() => {
     const el = frame.current;
@@ -93,6 +105,7 @@ export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, 
   return {
     view,
     fit: () => setView(fitView(width, height, aspect)),
+    fitStart: () => setView(first(aspect)),
     zoom: (factor: number) => setView((v) => zoomView(v, factor)),
     pan: (dx: number, dy: number) => setView((v) => ({ ...v, x: v.x + dx * v.w, y: v.y + dy * v.h })),
     focus: (box: { x: number; y: number; w: number; h: number }) =>

@@ -9,6 +9,9 @@ import { i2cText, liveNets, liveText, trafficOf } from "./live";
 import { layoutSchematic } from "./layout";
 import { bomOf, buildNetlist, kicadNetlist, ledResistor, type Netlist, pullupFromNote } from "./netlist";
 import { pdfText, schematicPdf } from "./pdf";
+import { drawingNets, sheetQuality } from "./quality";
+import { referenceProjects } from "./reference";
+import { schematicSvg } from "./svg";
 
 const input = { boardName: (id: string) => catalog.board(id)?.display.short ?? id, partName: (m: string) => catalog.module(m)?.name ?? m };
 const net = (state: ProjectState) => buildNetlist(state, catalog, input);
@@ -20,7 +23,8 @@ describe("the schematic (Etapa 20.5)", () => {
       const a = kicadNetlist(net(ex.state), ex.name);
       const b = kicadNetlist(net(structuredClone(ex.state)), ex.name);
       expect(a).toBe(b);
-      expect(kicadSchematic(net(ex.state), ex.name)).toBe(kicadSchematic(net(ex.state), ex.name));
+      const sch = () => kicadSchematic(layoutSchematic(net(ex.state), { title: { title: ex.name, date: "d", rev: "1" } }).drawing, ex.name);
+      expect(sch()).toBe(sch());
     }
   });
 
@@ -54,35 +58,18 @@ describe("the schematic (Etapa 20.5)", () => {
     expect(pi.components.filter((c) => c.note === "pullup-board").map((c) => c.value)).toEqual(["1,8k", "1,8k"]);
   });
 
-  it("lays it out with every pin on a label and nothing outside the sheet", () => {
-    for (const ex of Object.values(EXAMPLES)) {
-      const n = net(ex.state);
-      const bus = new Map(n.nets.map((x) => [x.name, x.bus]));
-      const sheet = layoutSchematic(n, (name) => bus.get(name) ?? "gpio");
-      const pins = n.components.reduce((s, c) => s + c.pins.length, 0);
-      // An LED and its resistor are wired together: their shared net needs no label.
-      const wired = n.components.filter((c) => c.symbol === "led").length * 2;
-      expect(sheet.labels.length).toBe(pins - wired);
-      for (const it of sheet.items) {
-        const xs = it.n.filter((_, i) => i % 2 === 0);
-        expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
-        expect(Math.max(...xs)).toBeLessThanOrEqual(sheet.width);
-      }
-      for (const c of n.components) expect(sheet.boxes.has(c.ref), `${ex.name} ${c.ref}`).toBe(true);
-    }
-  });
-
-  it("writes a PDF a reader can parse: its xref points at its objects", () => {
+  it("writes a PDF a reader can parse: its xref points at its objects, on A4 landscape", () => {
     const ex = EXAMPLES["sensor-network"];
     if (!ex) throw new Error("example");
-    const n = net(ex.state);
-    const bus = new Map(n.nets.map((x) => [x.name, x.bus]));
-    const pdf = new TextDecoder("latin1").decode(schematicPdf(layoutSchematic(n, (name) => bus.get(name) ?? "gpio"), ex.name));
+    const sheet = layoutSchematic(net(ex.state), { title: { title: ex.name, date: "2026-12-18", rev: "1" }, boardOf: (id) => catalog.board(id) });
+    const pdf = new TextDecoder("latin1").decode(schematicPdf(sheet, ex.name));
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
     const xref = Number(/startxref\n(\d+)/.exec(pdf)?.[1]);
     expect(pdf.slice(xref, xref + 4)).toBe("xref");
     const offsets = [...pdf.slice(xref).matchAll(/(\d{10}) 00000 n/g)].map((m) => Number(m[1]));
     offsets.forEach((o, i) => expect(pdf.slice(o).startsWith(`${i + 1} 0 obj\n`)).toBe(true));
+    // A4 landscape: 297 × 210 mm = 841.89 × 595.28 pt.
+    expect(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf)?.slice(1).map(Number)).toEqual([841.89, 595.28]);
     expect(pdfText("Red «sensores» (4,7 kΩ)")).toBe('Red "sensores" \\(4,7 kOhm\\)');
   });
 
@@ -122,21 +109,88 @@ describe("the schematic (Etapa 20.5)", () => {
 
   it("writes the KiCad files for the check in KiCad (SCHEMATIC_OUT)", () => {
     const out = process.env["SCHEMATIC_OUT"];
-    for (const [id, ex] of Object.entries(EXAMPLES)) {
-      const n = net(ex.state);
-      const sch = kicadSchematic(n, id);
+    const all = [...Object.entries(EXAMPLES).map(([id, ex]) => ({ id, name: ex.name, state: ex.state })), ...referenceProjects(catalog).map((r) => ({ ...r, id: `ref-${r.id}` }))];
+    for (const { id, name, state } of all) {
+      const n = net(state);
+      const sheet = layoutSchematic(n, { title: { title: name, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
+      const sch = kicadSchematic(sheet.drawing, id);
       expect(sch.split("(").length).toBe(sch.split(")").length);
       if (!out) continue;
       mkdirSync(join(out, id), { recursive: true });
       writeFileSync(join(out, id, `${id}.net`), kicadNetlist(n, id));
       writeFileSync(join(out, id, `${id}.kicad_sch`), sch);
+      writeFileSync(join(out, id, `${id}.svg`), schematicSvg(sheet, name));
+      writeFileSync(join(out, id, `${id}.pdf`), schematicPdf(sheet, name));
     }
-    // The same examples as saved projects, for the browser checks (tools/schematic/README).
+    // The same projects as saved projects, for the browser checks and the captures.
     if (out) {
-      const at = "2026-12-17T12:00:00.000Z";
-      const projects = Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `ejemplo-${id}`, name: ex.name, created: at, updated: at, ...ex.state, snapshots: [] }));
+      const at = "2026-12-18T12:00:00.000Z";
+      const projects = all.map(({ id, name, state }) => ({ schema: 3, id: `ejemplo-${id}`, name, created: at, updated: at, ...state, increments: [], snapshots: [] }));
       writeFileSync(join(out, "projects.json"), JSON.stringify(projects));
     }
+  });
+});
+
+describe("the schematic's quality (Etapa 26.3)", () => {
+  const refs = referenceProjects(catalog);
+  it("has the six reference projects, wired with no error left", () => {
+    expect(refs.map((r) => r.id)).toEqual(["esp32-3", "nucleo-i2c-uart", "pi5-i2c-spi", "uno-colegio", "imv2", "two-boards"]);
+  });
+  for (const stack of ["row", "column"] as const) {
+    for (const r of [...referenceProjects(catalog), ...Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `example ${id}`, state: ex.state }))]) {
+      it(`draws ${r.id} (${stack}) with no overlap, no covered text, no crossing, all on the grid and inside the sheet`, () => {
+        const sheet = layoutSchematic(net(r.state), { stack, title: { title: r.id, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
+        const q = sheetQuality(sheet);
+        expect(q.overlaps).toEqual([]);
+        expect(q.coveredTexts).toEqual([]);
+        expect(q.crossings).toBe(0);
+        expect(q.offGrid).toEqual([]);
+        expect(q.outside).toEqual([]);
+        // And it connects what the netlist says: the same nets, pin for pin.
+        const n = net(r.state);
+        const want = n.nets
+          .map((x) => x.nodes.map((nd) => `${nd.ref}.${nd.pin}`).sort())
+          .filter((x) => x.length > 1)
+          .sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
+        expect(drawingNets(sheet)).toEqual(want);
+      });
+    }
+  }
+
+  it("fits a one-board project on A4 landscape, and every component of the netlist is on it", () => {
+    for (const r of refs) {
+      const n = net(r.state);
+      const sheet = layoutSchematic(n, { title: { title: r.id, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
+      if (r.state.boards.length === 1) expect(sheet.drawing.paper.name, r.id).toBe("A4");
+      for (const c of n.components) expect(sheet.boxes.has(c.ref), `${r.id} ${c.ref}`).toBe(true);
+    }
+  });
+
+  it("puts the supply on top and the ground below each device, and labels its bus lines by name", () => {
+    const r = refs.find((x) => x.id === "esp32-3");
+    if (!r) throw new Error("ref");
+    const sheet = layoutSchematic(net(r.state), { title: { title: "x", date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
+    const d = sheet.drawing;
+    const bme = d.symbols.find((s) => s.value.startsWith("BME688"));
+    const vcc = d.symbols.find((s) => s.def.power && s.value === "+3V3" && s.block === bme?.block);
+    const gnd = d.symbols.find((s) => s.def.power && s.value === "GND" && s.block === bme?.block);
+    expect(vcc && bme && vcc.y < bme.y).toBe(true);
+    expect(gnd && bme && gnd.y > bme.y).toBe(true);
+    expect(d.labels.map((l) => l.net)).toEqual(expect.arrayContaining(["SDA", "SCL", "MOSI", "SCK", "CS_ST7789", "TRIG", "ECHO"]));
+    expect(d.notes.map((x) => x.text)).toEqual(expect.arrayContaining(["I²C 0x77", "SPI · CS_ST7789"]));
+  });
+
+  it("draws the same sheet from the same project, and moves a block where the student put it", () => {
+    const r = refs[0];
+    if (!r) throw new Error("ref");
+    const a = layoutSchematic(net(r.state), { title: { title: "x", date: "d", rev: "1" } });
+    const b = layoutSchematic(net(structuredClone(r.state)), { title: { title: "x", date: "d", rev: "1" } });
+    expect(kicadSchematic(a.drawing, "x")).toBe(kicadSchematic(b.drawing, "x"));
+    const moved = layoutSchematic(net(r.state), { title: { title: "x", date: "d", rev: "1" }, offsets: { p1: [40, 20] } });
+    const before = a.drawing.blocks.find((x) => x.id === "p1");
+    const after = moved.drawing.blocks.find((x) => x.id === "p1");
+    const other = (s: typeof a) => s.drawing.blocks.find((x) => x.id === "p2");
+    expect(after && before && Math.round(after.x - before.x - (other(moved)?.x ?? 0) + (other(a)?.x ?? 0))).toBe(40);
   });
 });
 

@@ -1,10 +1,91 @@
-import type { Component, Netlist, NetBus } from "./netlist";
+import type { Board } from "../board";
+import type { Component, Netlist, NetBus, NetPin } from "./netlist";
+import { type BoxPin, box, button, DIR, type Gfx, header, led, PITCH, PIN_LEN, pot, powerFlag, powerSymbol, resistor, type SymbolDef, snap, TEXT, textWidth } from "./symbols";
 
-// Etapa 20.5: where everything of the schematic goes, as a display list of plain shapes (lines,
-// boxes, polygons, circles and text) in schematic units: the SVG component and the PDF writer
-// draw the same list, so both look the same. Boards in a row; each board's parts in a column to
-// its right, one per row; every pin ends in a net label with the net's name (no crossings, as
-// KiCad's labels), and an LED's resistor sits wired beside its LED.
+// Etapa 20.5, rehecho en la Etapa 26.3: the schematic as an engineer draws it in KiCad. One block
+// per device with its title (reference, value, I²C address or chip select), its supply and ground
+// as power symbols (no long wires), short orthogonal wires on the 1.27 mm grid, and net labels
+// (SDA, SCL, MOSI, CS_ST7789…) where a block meets the rest. The board in the middle, its pins
+// grouped: supply on top, ground at the bottom, buses on the right, plain GPIO on the left; the
+// bus devices in a column to its right, the rest to its left; a sheet (A4 landscape, or the next
+// size up) with a title block. Our own algorithm, deterministic: the same netlist gives the same
+// drawing. The page (SVG, PDF) and the KiCad file are drawn from the same Drawing.
+
+// ── The drawing ──────────────────────────────────────────────────────────────────────────────
+
+export interface Placed {
+  readonly def: SymbolDef;
+  readonly x: number;
+  readonly y: number;
+  readonly ref: string;
+  readonly value: string;
+  readonly block: string;
+  readonly part?: string;
+  readonly board?: string;
+  /** Pins the board has but the project does not use: no-connect in KiCad. */
+  readonly refText?: { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end" };
+  readonly valueText?: { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end" };
+}
+export interface Wire {
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+  readonly net: string;
+  readonly block: string;
+}
+export interface NetLabelAt {
+  readonly net: string;
+  readonly x: number;
+  readonly y: number;
+  readonly side: "left" | "right";
+  readonly block: string;
+}
+export interface Note {
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  readonly size: number;
+  readonly anchor: "start" | "middle" | "end";
+  readonly bold?: boolean;
+  readonly block: string;
+}
+export interface Paper {
+  readonly name: "A4" | "A3" | "A2" | "A1" | "fit";
+  readonly portrait: boolean;
+  readonly w: number;
+  readonly h: number;
+}
+export interface TitleInfo {
+  readonly title: string;
+  readonly date: string;
+  readonly rev: string;
+  readonly company?: string;
+}
+export interface Drawing {
+  readonly paper: Paper;
+  readonly title?: TitleInfo;
+  readonly symbols: readonly Placed[];
+  readonly wires: readonly Wire[];
+  readonly junctions: readonly { readonly x: number; readonly y: number; readonly net: string; readonly block: string }[];
+  readonly labels: readonly NetLabelAt[];
+  readonly noConnects: readonly { readonly x: number; readonly y: number; readonly block: string }[];
+  readonly notes: readonly Note[];
+  readonly blocks: readonly BlockBox[];
+  /** KiCad only: a power flag on each supply, so its checks know the nets are fed. */
+  readonly flags: readonly Placed[];
+}
+export interface BlockBox {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly part?: string;
+  readonly board?: string;
+}
+
+// ── What the page draws (SVG, PDF): plain shapes ─────────────────────────────────────────────
 
 export type ItemKind = "line" | "rect" | "poly" | "circle" | "text";
 export interface Item {
@@ -14,21 +95,23 @@ export interface Item {
   readonly text?: string;
   readonly anchor?: "start" | "middle" | "end";
   readonly size?: number;
-  /** body (strokes of a symbol), pin, wire, label, title, value, note. */
-  readonly role: "body" | "pin" | "wire" | "label" | "title" | "value" | "glyph";
+  /** frame (sheet border, title block), body (a symbol), pin, wire, label, title, value, glyph. */
+  readonly role: "frame" | "body" | "pin" | "wire" | "label" | "title" | "value" | "glyph";
   readonly fill?: boolean;
+  readonly bold?: boolean;
   readonly net?: string;
   readonly bus?: NetBus;
-  /** The component (ref) and project part it belongs to, for the selection. */
+  /** The component (ref), project part and block it belongs to, for the selection and the moves. */
   readonly ref?: string;
   readonly part?: string;
+  readonly block?: string;
 }
 export interface LabelSpot {
   readonly net: string;
   readonly bus: NetBus;
   readonly x: number;
   readonly y: number;
-  readonly side: "left" | "right" | "down";
+  readonly side: "left" | "right";
 }
 export interface Sheet {
   readonly width: number;
@@ -38,196 +121,821 @@ export interface Sheet {
   readonly labels: readonly LabelSpot[];
   /** Each component's box, for the selection and the zoom-to. */
   readonly boxes: ReadonlyMap<string, { x: number; y: number; w: number; h: number; part?: string; board?: string }>;
+  readonly drawing: Drawing;
 }
 
-const P = 20; // pin pitch
-const STUB = 20;
-const LABEL = 110; // room for a label beside a pin end
-const CHAR = 6.4; // average width of a 10-unit character
-const BOARD_W = 150;
-const IC_W = 120;
-const GAP = 22;
+/** A net label's width: its text and the arrow. */
+export const labelWidth = (text: string): number => Math.round(textWidth(text) + 14);
 
-export const labelWidth = (text: string): number => Math.round(text.length * CHAR + 14);
+// ── Units: 1 u = 0.127 mm ────────────────────────────────────────────────────────────────────
 
-/** The ordered parts of each board: each one's own row; an LED's resistor goes with its LED. */
-function rowsOf(n: Netlist, board: string): Component[][] {
-  const mine = n.components.filter((c) => c.board === board && c.symbol !== "board");
-  const rows: Component[][] = [];
-  const done = new Set<string>();
-  for (const c of mine.filter((x) => x.part !== undefined)) {
-    const series = mine.filter((r) => [`led:`, `divider:`, `divider-out:`, `divider-suggested:`].some((k) => r.note === `${k}${c.part ?? ""}`));
-    const [first, ...rest] = series;
-    if (c.symbol === "led" && first) rows.push([first, c], ...rest.map((r) => [r]));
-    else rows.push([c], ...series.map((r) => [r]));
-    for (const x of [c, ...series]) done.add(x.ref);
+export const U_MM = 0.127;
+const MARGIN = 80; // the frame, about 10 mm in
+const ORIGIN = 120; // where the drawing starts inside the frame
+export const TITLE_W = 1100;
+export const TITLE_H = 260;
+const PAPERS: readonly { name: Paper["name"]; w: number; h: number }[] = [
+  { name: "A4", w: 297, h: 210 },
+  { name: "A3", w: 420, h: 297 },
+  { name: "A2", w: 594, h: 420 },
+  { name: "A1", w: 841, h: 594 },
+].map((p) => ({ name: p.name as Paper["name"], w: p.w / U_MM, h: p.h / U_MM }));
+
+// ── A block, built in its own coordinates ────────────────────────────────────────────────────
+
+interface Ctx {
+  readonly bus: (net: string) => NetBus;
+  readonly nodes: (net: string) => number;
+  readonly power: (net: string) => boolean;
+  readonly ground: (net: string) => boolean;
+}
+
+class Block {
+  symbols: Placed[] = [];
+  wires: Wire[] = [];
+  junctions: { x: number; y: number; net: string; block: string }[] = [];
+  labels: NetLabelAt[] = [];
+  ncs: { x: number; y: number; block: string }[] = [];
+  notes: Note[] = [];
+  /** Labels waiting to be lined up: from a point, along +x, at least `s` out. */
+  pending: { x: number; y: number; s: number; net: string }[] = [];
+  readonly id: string;
+  readonly ctx: Ctx;
+  readonly meta: { part?: string; board?: string };
+  constructor(id: string, ctx: Ctx, meta: { part?: string; board?: string }) {
+    this.id = id;
+    this.ctx = ctx;
+    this.meta = meta;
   }
-  // The pull-ups, last.
-  for (const c of mine) if (!done.has(c.ref)) rows.push([c]);
-  return rows;
+
+  sym(def: SymbolDef, x: number, y: number, ref: string, value: string, texts: { ref?: Placed["refText"]; value?: Placed["valueText"] } = {}) {
+    this.symbols.push({ def, x, y, ref, value, block: this.id, ...this.meta, ...(texts.ref ? { refText: texts.ref } : {}), ...(texts.value ? { valueText: texts.value } : {}) });
+  }
+  wire(x1: number, y1: number, x2: number, y2: number, net: string) {
+    if (x1 !== x2 || y1 !== y2) this.wires.push({ x1, y1, x2, y2, net, block: this.id });
+  }
+  /** A supply or ground symbol on a point: its own symbol, named by its net. */
+  power(net: string, x: number, y: number) {
+    const ground = this.ctx.ground(net);
+    this.symbols.push({ def: powerSymbol(net, ground), x, y, ref: "#PWR", value: net, block: this.id, ...this.meta, ...(ground ? {} : { valueText: { x, y: y - 14, anchor: "middle" as const } }) });
+  }
+  /** A pin's end: a supply or ground symbol, a no-connect, or a label to line up later. */
+  end(net: string, x: number, y: number, s = 0) {
+    if (this.ctx.power(net) || this.ctx.ground(net)) this.power(net, x, y);
+    else if (this.ctx.nodes(net) < 2) this.ncs.push({ x, y, block: this.id });
+    else this.pending.push({ x, y, s, net });
+  }
+  /** Line up the pending labels at the same x (the farthest one's), wires out to it. */
+  align() {
+    if (!this.pending.length) return;
+    const x = Math.max(...this.pending.map((p) => p.x + p.s));
+    for (const p of this.pending) {
+      this.wire(p.x + p.s, p.y, x, p.y, p.net);
+      this.labels.push({ net: p.net, x, y: p.y, side: "right", block: this.id });
+    }
+    this.pending = [];
+  }
+  note(x: number, y: number, text: string, size: number, anchor: Note["anchor"], bold = false) {
+    this.notes.push({ x, y, text, size, anchor, bold, block: this.id });
+  }
+
+  /** Everything's extent, texts and labels included. */
+  bbox(): { x: number; y: number; w: number; h: number } {
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const add = (x: number, y: number) => {
+      xs.push(x);
+      ys.push(y);
+    };
+    for (const s of this.symbols) {
+      for (const [x, y] of symbolExtent(s)) add(x, y);
+    }
+    for (const w of this.wires) {
+      add(w.x1, w.y1);
+      add(w.x2, w.y2);
+    }
+    for (const l of this.labels) {
+      const w = labelWidth(l.net) + 8;
+      add(l.side === "right" ? l.x + w : l.x - w, l.y - 9);
+      add(l.x, l.y + 9);
+    }
+    for (const n of this.ncs) {
+      add(n.x - 6, n.y - 6);
+      add(n.x + 6, n.y + 6);
+    }
+    for (const n of this.notes) {
+      const w = textWidth(n.text, n.size) * (n.bold ? 1.08 : 1);
+      const x0 = n.anchor === "start" ? n.x : n.anchor === "end" ? n.x - w : n.x - w / 2;
+      add(x0, n.y - n.size * 0.8);
+      add(x0 + w, n.y + n.size * 0.25);
+    }
+    if (!xs.length) return { x: 0, y: 0, w: 0, h: 0 };
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  }
+
+  /** The block seen in a mirror: built facing right, it faces left. */
+  mirror() {
+    const mx = (x: number) => -x;
+    const flip = (a: "start" | "middle" | "end") => (a === "start" ? "end" : a === "end" ? "start" : "middle");
+    this.symbols = this.symbols.map((s) => ({
+      ...s,
+      def: s.def.power ? s.def : mirrorDef(s.def),
+      x: mx(s.x),
+      ...(s.refText ? { refText: { x: mx(s.refText.x), y: s.refText.y, anchor: flip(s.refText.anchor) } } : {}),
+      ...(s.valueText ? { valueText: { x: mx(s.valueText.x), y: s.valueText.y, anchor: flip(s.valueText.anchor) } } : {}),
+    }));
+    this.wires = this.wires.map((w) => ({ ...w, x1: mx(w.x1), x2: mx(w.x2) }));
+    this.junctions = this.junctions.map((j) => ({ ...j, x: mx(j.x) }));
+    this.labels = this.labels.map((l) => ({ ...l, x: mx(l.x), side: l.side === "right" ? "left" : "right" }));
+    this.ncs = this.ncs.map((n) => ({ ...n, x: mx(n.x) }));
+    this.notes = this.notes.map((n) => ({ ...n, x: mx(n.x), anchor: flip(n.anchor) }));
+  }
+
+  /** A title over the block: reference and value, then the bus (address, chip select). */
+  title(line1: string, line2?: string) {
+    const b = this.bbox();
+    const y = b.y - 10 - (line2 ? 14 : 0);
+    this.note(b.x, y, line1, 11, "start", true);
+    if (line2) this.note(b.x, y + 14, line2, 9, "start");
+  }
+
+  move(dx: number, dy: number) {
+    this.symbols = this.symbols.map((s) => ({
+      ...s,
+      x: s.x + dx,
+      y: s.y + dy,
+      ...(s.refText ? { refText: { ...s.refText, x: s.refText.x + dx, y: s.refText.y + dy } } : {}),
+      ...(s.valueText ? { valueText: { ...s.valueText, x: s.valueText.x + dx, y: s.valueText.y + dy } } : {}),
+    }));
+    this.wires = this.wires.map((w) => ({ ...w, x1: w.x1 + dx, y1: w.y1 + dy, x2: w.x2 + dx, y2: w.y2 + dy }));
+    this.junctions = this.junctions.map((j) => ({ ...j, x: j.x + dx, y: j.y + dy }));
+    this.labels = this.labels.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy }));
+    this.ncs = this.ncs.map((n) => ({ ...n, x: n.x + dx, y: n.y + dy }));
+    this.notes = this.notes.map((n) => ({ ...n, x: n.x + dx, y: n.y + dy }));
+  }
+  /** Put its top-left corner at (x, y), on the grid. */
+  place(x: number, y: number) {
+    const b = this.bbox();
+    this.move(snap(x - b.x), snap(y - b.y));
+  }
 }
 
-const TWO: ReadonlySet<string> = new Set(["resistor", "led", "button", "ldr"]);
-
-export function layoutSchematic(n: Netlist, busOf: (net: string) => NetBus, stack: "row" | "column" = "row"): Sheet {
-  const items: Item[] = [];
-  const labels: LabelSpot[] = [];
-  const boxes = new Map<string, { x: number; y: number; w: number; h: number; part?: string; board?: string }>();
-  const label = (net: string, x: number, y: number, side: LabelSpot["side"], ref?: string, part?: string) => {
-    const bus = busOf(net);
-    labels.push({ net, bus, x, y, side });
-    const w = labelWidth(net);
-    if (side === "down") {
-      items.push({ kind: "poly", n: [x, y, x + 6, y + 6, x + w / 2, y + 6, x + w / 2, y + 22, x - w / 2, y + 22, x - w / 2, y + 6, x - 6, y + 6], role: "label", net, bus, ref, part });
-      items.push({ kind: "text", n: [x, y + 18], text: net, anchor: "middle", size: 10, role: "label", net, bus, ref, part });
-      return;
+/** A symbol's drawing, mirrored left to right. */
+export function mirrorDef(def: SymbolDef): SymbolDef {
+  const flipDir = { L: "R", R: "L", U: "U", D: "D" } as const;
+  const gfx = def.gfx.map((g): Gfx => {
+    switch (g.t) {
+      case "rect":
+        return { ...g, x: -g.x - g.w };
+      case "line":
+      case "poly":
+        return { ...g, pts: g.pts.map((v, i) => (i % 2 === 0 ? -v : v)) };
+      case "circle":
+        return { ...g, cx: -g.cx };
+      case "text":
+        return { ...g, x: -g.x, anchor: g.anchor === "start" ? "end" : g.anchor === "end" ? "start" : "middle" };
     }
-    const d = side === "right" ? 1 : -1;
-    const x2 = x + d * 8;
-    const x3 = x + d * (8 + w);
-    items.push({ kind: "poly", n: [x, y, x2, y - 8, x3, y - 8, x3, y + 8, x2, y + 8], role: "label", net, bus, ref, part });
-    items.push({ kind: "text", n: [x2 + d * 5, y + 3.5], text: net, anchor: side === "right" ? "start" : "end", size: 10, role: "label", net, bus, ref, part });
-  };
-  const pinLine = (x1: number, y1: number, x2: number, y2: number, net: string, ref: string, part?: string) =>
-    items.push({ kind: "line", n: [x1, y1, x2, y2], role: "pin", net, bus: busOf(net), ref, part });
+  });
+  return { ...def, gfx, pins: def.pins.map((p) => ({ ...p, x: -p.x, dir: flipDir[p.dir] })), refAt: [-def.refAt[0], def.refAt[1]], valueAt: [-def.valueAt[0], def.valueAt[1]] };
+}
 
-  // Boards side by side (a wide screen) or one under the other (a phone).
-  let x0 = 20;
-  let y0 = 40;
-  let width = 0;
-  let height = 0;
-  for (const board of n.components.filter((c) => c.symbol === "board")) {
-    const top = y0;
-    const bh = 44 + board.pins.length * P;
-    boxes.set(board.ref, { x: x0, y: top, w: BOARD_W, h: bh, board: board.board });
-    items.push({ kind: "rect", n: [x0, top, BOARD_W, bh], role: "body", ref: board.ref });
-    items.push({ kind: "text", n: [x0 + BOARD_W / 2, top - 8], text: board.ref, anchor: "middle", size: 10, role: "value", ref: board.ref });
-    items.push({ kind: "text", n: [x0 + 10, top + 20], text: board.value, anchor: "start", size: 12, role: "title", ref: board.ref });
-    board.pins.forEach((pin, i) => {
-      const y = top + 44 + i * P;
-      items.push({ kind: "text", n: [x0 + BOARD_W - 6, y + 3.5], text: pin.name, anchor: "end", size: 10, role: "body", ref: board.ref });
-      pinLine(x0 + BOARD_W, y, x0 + BOARD_W + STUB, y, pin.net, board.ref);
-      label(pin.net, x0 + BOARD_W + STUB, y, "right", board.ref);
+/** The points a placed symbol covers: its drawing, its pins, its texts. */
+export function symbolExtent(s: Placed): [number, number][] {
+  const out: [number, number][] = [];
+  for (const g of s.def.gfx) {
+    if (g.t === "rect") out.push([s.x + g.x, s.y + g.y], [s.x + g.x + g.w, s.y + g.y + g.h]);
+    else if (g.t === "circle") out.push([s.x + g.cx - g.r, s.y + g.cy - g.r], [s.x + g.cx + g.r, s.y + g.cy + g.r]);
+    else if (g.t === "text") {
+      const w = textWidth(g.text, g.size);
+      const x0 = g.anchor === "start" ? g.x : g.anchor === "end" ? g.x - w : g.x - w / 2;
+      out.push([s.x + x0, s.y + g.y - g.size * 0.8], [s.x + x0 + w, s.y + g.y + g.size * 0.25]);
+    } else for (let i = 0; i + 1 < g.pts.length; i += 2) out.push([s.x + (g.pts[i] ?? 0), s.y + (g.pts[i + 1] ?? 0)]);
+  }
+  for (const p of s.def.pins) {
+    const [dx, dy] = DIR[p.dir];
+    out.push([s.x + p.x, s.y + p.y], [s.x + p.x + dx * p.len, s.y + p.y + dy * p.len]);
+  }
+  for (const [t, text] of [
+    [s.refText, s.ref],
+    [s.valueText, s.value],
+  ] as const) {
+    if (!t) continue;
+    const w = textWidth(text, 9);
+    const x0 = t.anchor === "start" ? t.x : t.anchor === "end" ? t.x - w : t.x - w / 2;
+    out.push([x0, t.y - 8], [x0 + w, t.y + 2]);
+  }
+  return out;
+}
+
+// ── The devices' blocks ──────────────────────────────────────────────────────────────────────
+
+const isTwo = (c: Component) => c.pins.length === 2 && (c.symbol === "resistor" || c.symbol === "ldr");
+
+/** A passive that goes from a net to a supply or ground (a pull-up, a divider's lower half). */
+interface Shunt {
+  readonly c: Component;
+  readonly net: string;
+  readonly rail: string;
+  readonly up: boolean;
+}
+
+function classify(part: Component, extras: readonly Component[], ctx: Ctx) {
+  const own = new Set(part.pins.map((p) => p.net));
+  const shunts: Shunt[] = [];
+  const series: { c: Component; inner: string; outer: string }[] = [];
+  const others: Component[] = [];
+  for (const c of extras) {
+    const [a, b] = c.pins;
+    if (!isTwo(c) || !a || !b) {
+      others.push(c);
+      continue;
+    }
+    const railA = ctx.power(a.net) || ctx.ground(a.net);
+    const railB = ctx.power(b.net) || ctx.ground(b.net);
+    if (railA !== railB) {
+      const [rail, net] = railA ? [a.net, b.net] : [b.net, a.net];
+      shunts.push({ c, net, rail, up: ctx.power(rail) });
+    } else if (own.has(a.net) || own.has(b.net)) {
+      const [inner, outer] = own.has(a.net) ? [a.net, b.net] : [b.net, a.net];
+      series.push({ c, inner, outer });
+    } else others.push(c);
+  }
+  return { shunts, series, others };
+}
+
+/** A vertical resistor's texts beside it, reference over value, on the side away from the part. */
+function sideTexts(x: number, y: number) {
+  return { ref: { x: x + 14, y: y + 36, anchor: "start" as const }, value: { x: x + 14, y: y + 50, anchor: "start" as const } };
+}
+
+/**
+ * From a pin's end at (x, y), going right: a series resistor, then a node with the shunts hanging
+ * from it, then the label (lined up later). `node0` puts the node on the pin's end itself (the
+ * bottom of an LDR).
+ */
+function chain(b: Block, x: number, y: number, net: string, series: { c: Component; inner: string; outer: string } | undefined, shunts: readonly Shunt[], node0 = false) {
+  let s = 0;
+  let cur = net;
+  if (series) {
+    b.wire(x, y, x + 20, y, net);
+    const [p1, p2] = series.c.pins;
+    const innerFirst = p1?.net === series.inner;
+    const a = innerFirst ? p1 : p2;
+    const z = innerFirst ? p2 : p1;
+    b.sym(resistor(series.c.ref, false, a?.num ?? "1", z?.num ?? "2"), x + 20, y, series.c.ref, series.c.value, {
+      ref: { x: x + 58, y: y - 12, anchor: "end" },
+      value: { x: x + 62, y: y - 12, anchor: "start" },
     });
-    height = Math.max(height, top + bh + 40);
-
-    // The parts, to the right, a row each.
-    const px = x0 + BOARD_W + STUB + LABEL + 40 + LABEL + STUB;
-    let y = top;
-    let right = px;
-    for (const row of rowsOf(n, board.board ?? "")) {
-      let x = px;
-      let rowH = 0;
-      row.forEach((c, k) => {
-        const linked = k > 0; // wired to the one before it, no label between them
-        if (TWO.has(c.symbol)) {
-          const [a, b] = c.pins;
-          if (!a || !b) return;
-          const bodyW = 44;
-          const cy = y + 24;
-          const xa = linked ? x - 4 : x;
-          if (!linked) {
-            pinLine(xa - STUB, cy, xa, cy, a.net, c.ref, c.part);
-            label(a.net, xa - STUB, cy, "left", c.ref, c.part);
-          } else {
-            items.push({ kind: "line", n: [x - 44, cy, xa, cy], role: "wire", net: a.net, bus: busOf(a.net), ref: c.ref, part: c.part });
-          }
-          drawGlyph(items, c, xa, cy, bodyW);
-          pinLine(xa + bodyW, cy, xa + bodyW + STUB, cy, b.net, c.ref, c.part);
-          const nextLinked = row[k + 1] !== undefined;
-          if (!nextLinked) label(b.net, xa + bodyW + STUB, cy, "right", c.ref, c.part);
-          items.push({ kind: "text", n: [xa + bodyW / 2, cy - 24], text: `${c.ref} ${c.value}`, anchor: "middle", size: 9, role: "value", ref: c.ref, part: c.part });
-          boxes.set(c.ref, { x: xa - 4, y: cy - 28, w: bodyW + 8, h: 44, part: c.part, board: c.board });
-          x = xa + bodyW + STUB + (nextLinked ? 44 : 0);
-          rowH = Math.max(rowH, 56);
-          right = Math.max(right, x + LABEL);
-          return;
-        }
-        // A box with its pins on the left (an I²C sensor, a relay module, a servo, a potentiometer).
-        const h = 30 + c.pins.length * P;
-        items.push({ kind: "rect", n: [x, y, IC_W, h], role: "body", ref: c.ref, part: c.part });
-        items.push({ kind: "text", n: [x + IC_W / 2, y - 6], text: c.ref, anchor: "middle", size: 10, role: "value", ref: c.ref, part: c.part });
-        wrap(c.value, 18).forEach((line, li) => items.push({ kind: "text", n: [x + IC_W - 8, y + 16 + li * 12], text: line, anchor: "end", size: 9, role: "title", ref: c.ref, part: c.part }));
-        drawBoxGlyph(items, c, x + IC_W - 30, y + h - 26);
-        c.pins.forEach((pin, i) => {
-          const py = y + 30 + i * P;
-          items.push({ kind: "text", n: [x + 6, py + 3.5], text: pin.name, anchor: "start", size: 10, role: "body", ref: c.ref, part: c.part });
-          pinLine(x - STUB, py, x, py, pin.net, c.ref, c.part);
-          label(pin.net, x - STUB, py, "left", c.ref, c.part);
-        });
-        boxes.set(c.ref, { x, y, w: IC_W, h, part: c.part, board: c.board });
-        rowH = Math.max(rowH, h + 14);
-        right = Math.max(right, x + IC_W + 20);
-        x += IC_W + 40;
-      });
-      y += rowH + GAP;
-    }
-    height = Math.max(height, y + 20);
-    width = Math.max(width, right + 20);
-    if (stack === "row") x0 = right + 80;
-    else y0 = Math.max(y, top + bh + 40) + 40;
+    s = 100;
+    cur = series.outer;
   }
-  return { width: Math.max(width, 400), height: Math.max(height, 200), items, labels, boxes };
-}
-
-function wrap(text: string, max: number): string[] {
-  const out: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    if (line && (line + " " + word).length > max) {
-      out.push(line);
-      line = word;
-    } else line = line ? `${line} ${word}` : word;
-  }
-  if (line) out.push(line);
-  return out.slice(0, 3);
-}
-
-/** A two-terminal symbol between (x, cy) and (x + w, cy). */
-function drawGlyph(items: Item[], c: Component, x: number, cy: number, w: number) {
-  const base = { role: "glyph" as const, ref: c.ref, part: c.part };
-  const m = x + w / 2;
-  switch (c.symbol) {
-    case "resistor":
-    case "ldr":
-      // IEC: a rectangle.
-      items.push({ ...base, kind: "line", n: [x, cy, x + 8, cy] }, { ...base, kind: "rect", n: [x + 8, cy - 6, w - 16, 12] }, { ...base, kind: "line", n: [x + w - 8, cy, x + w, cy] });
-      if (c.symbol === "ldr") {
-        for (const dx of [-6, 4]) items.push({ ...base, kind: "line", n: [m + dx - 8, cy - 20, m + dx, cy - 9] }, { ...base, kind: "poly", n: [m + dx, cy - 9, m + dx - 5, cy - 11, m + dx - 2, cy - 14], fill: true });
+  const mine = shunts.filter((h) => h.net === cur);
+  if (mine.length) {
+    const nx = node0 && !series ? x : x + s + 20;
+    if (nx !== x + s) b.wire(x + s, y, nx, y, cur);
+    mine.forEach((h, i) => {
+      // More than one on a node: side by side, 40 u apart.
+      const hx = nx + i * 40;
+      if (i > 0) b.wire(nx + (i - 1) * 40, y, hx, y, cur);
+      const [p1, p2] = h.c.pins;
+      const railPin = p1?.net === h.rail ? p1 : p2;
+      const netPin = railPin === p1 ? p2 : p1;
+      if (h.up) {
+        b.sym(resistor(h.c.ref, true, railPin?.num ?? "1", netPin?.num ?? "2"), hx, y - 80, h.c.ref, h.c.value, sideTexts(hx, y - 80));
+        b.power(h.rail, hx, y - 80);
+      } else {
+        b.sym(resistor(h.c.ref, true, netPin?.num ?? "1", railPin?.num ?? "2"), hx, y, h.c.ref, h.c.value, sideTexts(hx, y));
+        b.power(h.rail, hx, y + 80);
       }
-      return;
-    case "led":
-      items.push(
-        { ...base, kind: "line", n: [x, cy, m - 8, cy] },
-        { ...base, kind: "poly", n: [m - 8, cy - 8, m - 8, cy + 8, m + 6, cy] },
-        { ...base, kind: "line", n: [m + 6, cy - 8, m + 6, cy + 8] },
-        { ...base, kind: "line", n: [m + 6, cy, x + w, cy] },
-      );
-      for (const dx of [0, 7]) items.push({ ...base, kind: "line", n: [m + dx - 2, cy - 10, m + dx + 6, cy - 18] }, { ...base, kind: "poly", n: [m + dx + 6, cy - 18, m + dx + 1, cy - 17, m + dx + 4, cy - 13], fill: true });
-      return;
-    case "button":
-      items.push(
-        { ...base, kind: "line", n: [x, cy, m - 10, cy] },
-        { ...base, kind: "circle", n: [m - 10, cy, 2.5] },
-        { ...base, kind: "circle", n: [m + 10, cy, 2.5] },
-        { ...base, kind: "line", n: [m - 12, cy - 9, m + 12, cy - 9] },
-        { ...base, kind: "line", n: [m, cy - 9, m, cy - 15] },
-        { ...base, kind: "line", n: [m + 10, cy, x + w, cy] },
-      );
-      return;
-    default:
-      items.push({ ...base, kind: "rect", n: [x, cy - 8, w, 16] });
+    });
+    const last = nx + (mine.length - 1) * 40;
+    b.junctions.push({ x: node0 && !series && mine.length === 1 ? x : last, y, net: cur, block: b.id });
+    s = last - x + 20;
+    b.wire(last, y, x + s, y, cur);
   }
+  b.end(cur, x, y, s);
 }
 
-/** The small picture inside a box symbol: a coil for a relay, M for a servo, an arrow for a pot. */
-function drawBoxGlyph(items: Item[], c: Component, x: number, y: number) {
-  const base = { role: "glyph" as const, ref: c.ref, part: c.part };
-  if (c.symbol === "relay") {
-    items.push({ ...base, kind: "rect", n: [x, y, 20, 12] }, { ...base, kind: "line", n: [x + 4, y + 12, x + 16, y] });
-  } else if (c.symbol === "servo") {
-    items.push({ ...base, kind: "circle", n: [x + 10, y + 6, 9] }, { ...base, kind: "text", n: [x + 10, y + 10], text: "M", anchor: "middle", size: 10 });
-  } else if (c.symbol === "pot") {
-    items.push({ ...base, kind: "rect", n: [x - 2, y + 2, 24, 8] }, { ...base, kind: "line", n: [x + 2, y + 16, x + 20, y - 4] }, { ...base, kind: "poly", n: [x + 20, y - 4, x + 14, y - 3, x + 18, y + 1], fill: true });
-  }
+function bus(c: Component, n: Netlist): "i2c" | "spi" | "uart" | "gpio" {
+  const buses = c.pins.map((p) => n.nets.find((x) => x.name === p.net)?.bus);
+  if (buses.includes("i2c")) return "i2c";
+  if (buses.includes("spi")) return "spi";
+  if (buses.includes("uart")) return "uart";
+  return "gpio";
 }
+
+/** A chip, a module or a load: a box with its signals on the right, supply on top, ground below. */
+function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block, at = 0) {
+  const { shunts, series, others } = classify(c, extras, ctx);
+  const sig = c.pins.filter((p) => p.fn !== "VCC" && p.fn !== "GND");
+  const right: (BoxPin | null)[] = [];
+  const rows: { pin: NetPin; row: number }[] = [];
+  let prevDown = false;
+  for (const pin of sig) {
+    const ser = series.find((x) => x.inner === pin.net);
+    const out = ser ? ser.outer : pin.net;
+    const mine = shunts.filter((h) => h.net === out || h.net === pin.net);
+    const up = mine.some((h) => h.up);
+    const down = mine.some((h) => !h.up);
+    if (right.length) {
+      const gap = Math.max(prevDown ? 6 : 1, up ? 6 : 1, ser ? 2 : 1);
+      for (let i = 1; i < gap; i++) right.push(null);
+    }
+    rows.push({ pin, row: right.length });
+    right.push({ num: pin.num, name: pin.name, type: pin.type });
+    prevDown = down;
+  }
+  const top = c.pins.filter((p) => p.fn === "VCC").map((p) => ({ num: p.num, name: p.name, type: p.type }));
+  const bottom = c.pins.filter((p) => p.fn === "GND").map((p) => ({ num: p.num, name: p.name, type: p.type }));
+  const { def, w, h } = box(c.ref, { left: [], right, top, bottom });
+  b.sym(def, 0, at, c.ref, c.value);
+  for (const p of def.pins) {
+    const pin = c.pins.find((x) => x.num === p.num);
+    if (!pin) continue;
+    if (pin.fn === "VCC" || pin.fn === "GND") b.end(pin.net, p.x, at + p.y);
+  }
+  for (const { pin } of rows) {
+    const p = def.pins.find((x) => x.num === pin.num);
+    if (!p) continue;
+    const ser = series.find((x) => x.inner === pin.net);
+    const out = ser ? ser.outer : pin.net;
+    chain(
+      b,
+      p.x,
+      at + p.y,
+      pin.net,
+      ser,
+      shunts.filter((x) => x.net === out),
+    );
+  }
+  b.align();
+  // A level shifter or another chip of the part: its own box under it.
+  let y = at + h + PIN_LEN + 60;
+  for (const o of others) {
+    const sub = new Block(b.id, b.ctx, b.meta);
+    icBlock(o, [], ctx, sub, 0);
+    sub.title(`${o.ref}  ${o.value}`);
+    const bb = sub.bbox();
+    sub.move(snap(-bb.x), snap(y - bb.y));
+    b.symbols.push(...sub.symbols);
+    b.wires.push(...sub.wires);
+    b.junctions.push(...sub.junctions);
+    b.labels.push(...sub.labels);
+    b.ncs.push(...sub.ncs);
+    b.notes.push(...sub.notes);
+    y += bb.h + 40;
+  }
+  return w;
+}
+
+/** An LED: ground, the LED, its resistor, the label; all on one line. */
+function ledBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block) {
+  const { series, shunts } = classify(c, extras, ctx);
+  const anode = c.pins.find((p) => p.fn !== "GND") ?? c.pins[0];
+  const cathode = c.pins.find((p) => p.fn === "GND") ?? c.pins[1];
+  if (!anode || !cathode) return;
+  b.sym(led(c.ref, anode.num, cathode.num, false), 0, 0, c.ref, c.value);
+  b.end(cathode.net, 0, 0);
+  const ser = series.find((x) => x.inner === anode.net);
+  chain(
+    b,
+    80,
+    0,
+    anode.net,
+    ser,
+    shunts.filter((x) => x.net === (ser ? ser.outer : anode.net)),
+  );
+  b.align();
+}
+
+/** A button: ground, the switch, then its pull-up (if any) and the label. */
+function buttonBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block) {
+  const { shunts } = classify(c, extras, ctx);
+  const sig = c.pins.find((p) => p.fn !== "GND") ?? c.pins[0];
+  const gnd = c.pins.find((p) => p.fn === "GND") ?? c.pins[1];
+  if (!sig || !gnd) return;
+  b.sym(button(c.ref, gnd.num, sig.num), 0, 0, c.ref, c.value);
+  b.end(gnd.net, 0, 0);
+  chain(
+    b,
+    80,
+    0,
+    sig.net,
+    undefined,
+    shunts.filter((x) => x.net === sig.net),
+  );
+  b.align();
+}
+
+/** A potentiometer: supply on top, ground below, the wiper to its label. */
+function potBlock(c: Component, ctx: Ctx, b: Block) {
+  const top = c.pins.find((p) => p.fn === "VCC");
+  const bottom = c.pins.find((p) => p.fn === "GND");
+  const wiper = c.pins.find((p) => p.fn !== "VCC" && p.fn !== "GND");
+  if (!top || !bottom || !wiper) return;
+  b.sym(pot(c.ref, top.num, bottom.num, wiper.num, "R"), 0, 0, c.ref, c.value);
+  b.end(top.net, 0, 0);
+  b.end(bottom.net, 0, 80);
+  chain(b, 40, 40, wiper.net, undefined, []);
+  b.align();
+  void ctx;
+}
+
+/** A light divider: supply, the LDR, the node to its label with the fixed resistor to ground. */
+function ldrBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block) {
+  const { shunts } = classify(c, extras, ctx);
+  const vcc = c.pins.find((p) => p.fn === "VCC");
+  const sig = c.pins.find((p) => p.fn !== "VCC");
+  if (!vcc || !sig) return;
+  b.sym(resistor(c.ref, true, vcc.num, sig.num, true), 0, 0, c.ref, c.value);
+  b.end(vcc.net, 0, 0);
+  chain(
+    b,
+    0,
+    80,
+    sig.net,
+    undefined,
+    shunts.filter((x) => x.net === sig.net),
+    true,
+  );
+  b.align();
+}
+
+/** The I²C pull-ups: supply on top of each, its line out to the label, the lines stepping down. */
+function pullupBlock(rs: readonly Component[], b: Block) {
+  rs.forEach((c, i) => {
+    const [p1, p2] = c.pins;
+    if (!p1 || !p2) return;
+    const rail = b.ctx.power(p1.net) ? p1 : p2;
+    const line = rail === p1 ? p2 : p1;
+    const x = -i * 100;
+    const y = i * 20;
+    b.sym(resistor(c.ref, true, rail.num, line.num), x, y, c.ref, c.value, { ref: { x: x - 14, y: y + 36, anchor: "end" }, value: { x: x - 14, y: y + 50, anchor: "end" } });
+    b.power(rail.net, x, y);
+    // Its line out to the right, under the ones before it, to the labels lined up at x = 40.
+    b.wire(x, y + 80, 40, y + 80, line.net);
+    b.pending.push({ x: 40, y: y + 80, s: 0, net: line.net });
+  });
+  b.align();
+}
+
+// ── The board ────────────────────────────────────────────────────────────────────────────────
+
+const FN_ORDER = ["SDA", "SCL", "MOSI", "MISO", "SCK", "CS", "TX", "RX", "PWM", "ADC", "GPIO"];
+const BUS_ORDER: readonly NetBus[] = ["i2c", "spi", "uart"];
+
+/** Where a header pin is: its number on a 2×N header (the Pi's 1–40), or connector and position. */
+export function headerPosition(board: Board | undefined, pin: string): string | undefined {
+  if (!board) return undefined;
+  for (const h of board.headers) {
+    const i = h.pins.indexOf(pin);
+    if (i < 0) continue;
+    if (/ odd$/.test(h.id)) return String(2 * i + 1);
+    if (/ even$/.test(h.id)) return String(2 * i + 2);
+    return `${h.id}-${i + 1}`;
+  }
+  return undefined;
+}
+
+function boardBlock(c: Component, n: Netlist, ctx: Ctx, b: Block, board: Board | undefined) {
+  const odd = board?.headers.find((h) => / odd$/.test(h.id));
+  const even = board?.headers.find((h) => / even$/.test(h.id));
+  if (board && odd && even) {
+    // A 2×N header (the Pi): every pin with its name; the unused ones not connected.
+    const used = new Map(c.pins.filter((p) => p.board).map((p) => [p.board ?? "", p]));
+    const power = (name: string) => c.pins.find((p) => p.name === name || (name === "3V3" && p.name === "3V3"));
+    const firstOf = (name: string) => {
+      const i = odd.pins.indexOf(name);
+      const j = even.pins.indexOf(name);
+      const a = i < 0 ? Infinity : 2 * i + 1;
+      const z = j < 0 ? Infinity : 2 * j + 2;
+      return Math.min(a, z);
+    };
+    const lastGnd = Math.max(...odd.pins.map((p, i) => (p === "GND" ? 2 * i + 1 : 0)), ...even.pins.map((p, i) => (p === "GND" ? 2 * i + 2 : 0)));
+    const rails = new Map<number, NetPin | undefined>([
+      [firstOf("3V3"), power("3V3")],
+      [firstOf("5V"), power("5V")],
+      [lastGnd, power("GND")],
+    ]);
+    // A used pin keeps the netlist's number (GPIO2); the supply and ground pins too (3V3, GND);
+    // the rest go by their position. The position is drawn next to each.
+    const pinOf = (name: string, num: number): BoxPin => {
+      const u = used.get(name);
+      const rail = rails.get(num);
+      return { num: u ? u.num : rail ? rail.num : String(num), name: u ? u.name : name, type: u ? u.type : "passive", label: String(num) };
+    };
+    const { def } = header(
+      c.ref,
+      odd.pins.map((p, i) => pinOf(p, 2 * i + 1)),
+      even.pins.map((p, i) => pinOf(p, 2 * i + 2)),
+    );
+    b.sym(def, 0, 0, c.ref, c.value);
+    for (const p of def.pins) {
+      const pos = Math.round(p.y / PITCH);
+      const num = p.dir === "R" ? 2 * pos - 1 : 2 * pos;
+      const name = (num % 2 ? odd.pins[(num - 1) / 2] : even.pins[num / 2 - 1]) ?? "";
+      const u = used.get(name);
+      const rail = rails.get(num);
+      const out = p.dir === "R" ? -1 : 1; // the pin's end, away from the body
+      if (u) b.end(u.net, p.x, p.y);
+      else if (rail) {
+        // The supply and ground pins: one of each, out a little, to their symbol.
+        b.wire(p.x, p.y, p.x + out * 20, p.y, rail.net);
+        b.power(rail.net, p.x + out * 20, p.y);
+      } else b.ncs.push({ x: p.x, y: p.y, block: b.id });
+    }
+    // Labels on the left side point left: line them up on each side apart.
+    const left = b.pending.filter((p) => p.x < 0);
+    const right = b.pending.filter((p) => p.x >= 0);
+    b.pending = right;
+    b.align();
+    for (const p of left) b.labels.push({ net: p.net, x: p.x, y: p.y, side: "left", block: b.id });
+    return;
+  }
+  // Any other board: a box, its pins grouped by what they do.
+  const signals = c.pins.filter((p) => p.fn !== "VCC" && p.fn !== "GND");
+  const busOf = (p: NetPin) => ctx.bus(p.net);
+  const onRight = (p: NetPin) => BUS_ORDER.includes(busOf(p));
+  const byFn = (a: NetPin, z: NetPin) => ((FN_ORDER.indexOf(a.fn ?? "GPIO") + 99) % 99) - ((FN_ORDER.indexOf(z.fn ?? "GPIO") + 99) % 99) || a.name.localeCompare(z.name, "en", { numeric: true });
+  const right: (BoxPin | null)[] = [];
+  for (const g of BUS_ORDER) {
+    const group = signals.filter((p) => busOf(p) === g).sort(byFn);
+    if (!group.length) continue;
+    if (right.length) right.push(null);
+    right.push(...group.map((p) => ({ num: p.num, name: p.name, type: p.type, label: headerPosition(board, p.board ?? "") })));
+  }
+  const left = signals
+    .filter((p) => !onRight(p))
+    .sort(byFn)
+    .map((p) => ({ num: p.num, name: p.name, type: p.type, label: headerPosition(board, p.board ?? "") }));
+  const top = c.pins.filter((p) => p.fn === "VCC").map((p) => ({ num: p.num, name: p.name, type: "passive" as const }));
+  const bottom = c.pins.filter((p) => p.fn === "GND").map((p) => ({ num: p.num, name: p.name, type: "passive" as const }));
+  const { def } = box(c.ref, { left, right, top, bottom }, 140);
+  b.sym(def, 0, 0, c.ref, c.value);
+  for (const p of def.pins) {
+    const pin = c.pins.find((x) => x.num === p.num);
+    if (!pin) continue;
+    if (p.dir === "R") {
+      // A left-side pin: its label points left.
+      if (ctx.power(pin.net) || ctx.ground(pin.net) || ctx.nodes(pin.net) < 2) b.end(pin.net, p.x, p.y);
+      else b.labels.push({ net: pin.net, x: p.x, y: p.y, side: "left", block: b.id });
+    } else b.end(pin.net, p.x, p.y);
+  }
+  b.align();
+  void n;
+}
+
+// ── The sheet ────────────────────────────────────────────────────────────────────────────────
+
+export interface LayoutOptions {
+  /** Boards one beside the other (a wide screen) or one under the other (a phone, portrait paper). */
+  readonly stack?: "row" | "column";
+  readonly boardOf?: (id: string) => Board | undefined;
+  /** The sheet with its frame and title block; without it, just the drawing (a part's page). */
+  readonly title?: TitleInfo;
+  /** Etapa 26.4: where the student moved each block: an offset from where FirmLab puts it. */
+  readonly offsets?: Readonly<Record<string, readonly [number, number]>>;
+}
+
+export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
+  const nets = new Map(n.nets.map((x) => [x.name, x]));
+  const ctx: Ctx = {
+    bus: (net) => nets.get(net)?.bus ?? "gpio",
+    nodes: (net) => nets.get(net)?.nodes.length ?? 0,
+    power: (net) => nets.get(net)?.bus === "power",
+    ground: (net) => nets.get(net)?.bus === "gnd",
+  };
+  const blocks: Block[] = [];
+  const panels: Block[][] = [];
+  const boards = n.components.filter((c) => c.symbol === "board");
+  for (const bc of boards) {
+    const board = bc.board ?? "";
+    const panel: Block[] = [];
+    const center = new Block(board, ctx, { board });
+    boardBlock(bc, n, ctx, center, opts.boardOf?.(board));
+    center.title(`${bc.ref}  ${bc.value}`);
+    const parts = n.components.filter((c) => c.board === board && c.part !== undefined && c.symbol !== "board");
+    const extrasOf = (id: string) => n.components.filter((c) => c.block === id && c.part === undefined && c.symbol !== "board");
+    const left: Block[] = [];
+    const right: Block[] = [];
+    // The I²C pull-ups first, at the top of the right column.
+    const pullups = n.components.filter((c) => c.block === `i2c:${board}`);
+    if (pullups.length) {
+      const b = new Block(`i2c:${board}`, ctx, { board });
+      pullupBlock(pullups, b);
+      const onBoard = pullups.every((c) => c.note === "pullup-board");
+      b.title(onBoard ? "I²C pull-ups (on the board)" : "I²C pull-ups");
+      right.push(b);
+    }
+    const ORDER = ["i2c", "spi", "uart", "gpio"];
+    const sorted = [...parts].sort((a, z) => ORDER.indexOf(bus(a, n)) - ORDER.indexOf(bus(z, n)));
+    for (const c of sorted) {
+      const b = new Block(c.part ?? c.ref, ctx, { part: c.part, board });
+      const extras = extrasOf(c.part ?? "");
+      if (c.symbol === "led") ledBlock(c, extras, ctx, b);
+      else if (c.symbol === "button") buttonBlock(c, extras, ctx, b);
+      else if (c.symbol === "pot") potBlock(c, ctx, b);
+      else if (c.symbol === "ldr") ldrBlock(c, extras, ctx, b);
+      else icBlock(c, extras, ctx, b);
+      const kind = bus(c, n);
+      const cs = c.pins.find((p) => p.fn === "CS")?.net;
+      const addr = /@(0x[0-9A-F]+)/.exec(c.value)?.[1];
+      const value = c.value.replace(/\s*@0x[0-9A-F]+$/, "");
+      const line2 = kind === "i2c" ? `I²C ${addr ?? ""}`.trim() : kind === "spi" ? `SPI · ${cs ?? ""}` : kind === "uart" ? "UART" : undefined;
+      b.title(`${c.ref}  ${value}`, line2);
+      if (kind === "gpio") left.push(b);
+      else {
+        // Built facing right; in the right column it faces the board on its left.
+        b.mirror();
+        right.push(b);
+      }
+    }
+    // Columns: the board in the middle, each column 60 u away from its labels.
+    const cb = center.bbox();
+    center.move(snap(-cb.x), 0);
+    const cbb = center.bbox();
+    const stack = (list: Block[], x: (bb: { x: number; w: number }) => number) => {
+      let y = 0;
+      for (const b of list) {
+        const bb = b.bbox();
+        b.place(x(bb), y);
+        y += snap(bb.h) + 50;
+      }
+      return Math.max(0, y - 50);
+    };
+    const hl = stack(left, (bb) => cbb.x - 80 - bb.w);
+    const hr = stack(right, () => cbb.x + cbb.w + 80);
+    const boardTop = snap(Math.max(0, (Math.max(hl, hr) - cbb.h) / 2));
+    center.place(cbb.x, boardTop);
+    panel.push(center, ...left, ...right);
+    panels.push(panel);
+    blocks.push(...panel);
+  }
+  // Panels in a row or a column, 160 u apart.
+  let at = 0;
+  for (const panel of panels) {
+    const bb = unionBox(panel.map((b) => b.bbox()));
+    for (const b of panel) b.move(snap(opts.stack === "column" ? -bb.x : at - bb.x), snap(opts.stack === "column" ? at - bb.y : -bb.y));
+    at += snap(opts.stack === "column" ? bb.h : bb.w) + 160;
+  }
+  // The student's moves (Etapa 26.4).
+  for (const b of blocks) {
+    const o = opts.offsets?.[b.id];
+    if (o) b.move(snap(o[0]), snap(o[1]));
+  }
+  const content = unionBox(blocks.map((b) => b.bbox()));
+  // The paper: the smallest that holds the drawing above the title block.
+  let paper: Paper;
+  if (opts.title) {
+    const portrait = opts.stack === "column";
+    const fits = PAPERS.map((p) => (portrait ? { ...p, w: p.h, h: p.w } : p)).find((p) => content.w + 2 * ORIGIN <= p.w && content.h + 2 * ORIGIN + TITLE_H <= p.h);
+    const big = PAPERS[PAPERS.length - 1] ?? { name: "A1" as const, w: 6622, h: 4677 };
+    const p = fits ?? (portrait ? { ...big, w: big.h, h: big.w } : big);
+    paper = { name: fits ? p.name : "fit", portrait, w: Math.max(p.w, content.w + 2 * ORIGIN), h: Math.max(p.h, content.h + 2 * ORIGIN + TITLE_H) };
+  } else paper = { name: "fit", portrait: false, w: snap(content.w + 40), h: snap(content.h + 40) };
+  // On a sheet, the drawing in the middle of the room above the title block.
+  const ox = opts.title ? Math.max(ORIGIN, (paper.w - content.w) / 2) : 20;
+  const oy = opts.title ? Math.max(ORIGIN, (paper.h - TITLE_H - content.h) / 2) : 20;
+  for (const b of blocks) b.move(snap(ox - content.x), snap(oy - content.y));
+
+  const symbols = blocks.flatMap((b) => b.symbols);
+  // A power flag on each supply and ground, under the drawing, for KiCad's checks.
+  const rails = [...new Set(symbols.filter((s) => s.def.power).map((s) => s.value))].sort();
+  const flagY = snap(paper.h - MARGIN - 60);
+  const flags: Placed[] = rails.map((_, i) => ({ def: powerFlag(), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: `#FLG0${i + 1}`, value: "PWR_FLAG", block: "flags" }));
+  const flagRails: Placed[] = rails.map((net, i) => ({ def: powerSymbol(net, nets.get(net)?.bus === "gnd"), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: "#PWR", value: net, block: "flags" }));
+  const blockBoxes = blocks.map((b) => {
+    const bb = b.bbox();
+    return { id: b.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, ...(b.meta.part ? { part: b.meta.part } : {}), ...(b.meta.board ? { board: b.meta.board } : {}) };
+  });
+  const drawing: Drawing = {
+    paper,
+    ...(opts.title ? { title: opts.title } : {}),
+    symbols,
+    wires: blocks.flatMap((b) => b.wires),
+    junctions: blocks.flatMap((b) => b.junctions),
+    labels: blocks.flatMap((b) => b.labels),
+    noConnects: blocks.flatMap((b) => b.ncs),
+    notes: blocks.flatMap((b) => b.notes),
+    blocks: blockBoxes,
+    flags: [...flagRails, ...flags],
+  };
+  return toSheet(drawing, ctx);
+}
+
+function unionBox(list: readonly { x: number; y: number; w: number; h: number }[]) {
+  if (!list.length) return { x: 0, y: 0, w: 0, h: 0 };
+  const x = Math.min(...list.map((b) => b.x));
+  const y = Math.min(...list.map((b) => b.y));
+  return { x, y, w: Math.max(...list.map((b) => b.x + b.w)) - x, h: Math.max(...list.map((b) => b.y + b.h)) - y };
+}
+
+/** The drawing as plain shapes for the page. */
+function toSheet(d: Drawing, ctx: Ctx): Sheet {
+  const items: Item[] = [];
+  const boxes = new Map<string, { x: number; y: number; w: number; h: number; part?: string; board?: string }>();
+  const { w: W, h: H } = d.paper;
+  if (d.title) {
+    // The frame and the title block, as on a KiCad sheet.
+    items.push({ kind: "rect", n: [MARGIN / 2, MARGIN / 2, W - MARGIN, H - MARGIN], role: "frame" });
+    const tx = W - MARGIN / 2 - TITLE_W;
+    const ty = H - MARGIN / 2 - TITLE_H;
+    items.push(
+      { kind: "rect", n: [tx, ty, TITLE_W, TITLE_H], role: "frame" },
+      { kind: "line", n: [tx, ty + 110, tx + TITLE_W, ty + 110], role: "frame" },
+      { kind: "line", n: [tx, ty + 180, tx + TITLE_W, ty + 180], role: "frame" },
+      { kind: "line", n: [tx + 420, ty + 110, tx + 420, ty + TITLE_H], role: "frame" },
+      { kind: "line", n: [tx + 760, ty + 110, tx + 760, ty + TITLE_H], role: "frame" },
+      { kind: "text", n: [tx + 14, ty + 30], text: "Title", size: 9, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 14, ty + 80], text: d.title.title, size: 24, anchor: "start", role: "frame", bold: true },
+      { kind: "text", n: [tx + 14, ty + 132], text: "Date", size: 9, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 14, ty + 162], text: d.title.date, size: 14, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 434, ty + 132], text: "Rev", size: 9, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 434, ty + 162], text: d.title.rev, size: 14, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 774, ty + 132], text: "Size · Sheet", size: 9, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 774, ty + 162], text: `${d.paper.name === "fit" ? "—" : d.paper.name} · 1/1`, size: 14, anchor: "start", role: "frame" },
+      { kind: "text", n: [tx + 14, ty + 226], text: d.title.company ?? "FirmLab", size: 14, anchor: "start", role: "frame" },
+    );
+  }
+  for (const s of d.symbols) {
+    const base = { ref: s.ref, ...(s.part ? { part: s.part } : {}), block: s.block };
+    const powerBus: NetBus | undefined = s.def.power ? (ctx.ground(s.value) ? "gnd" : "power") : undefined;
+    for (const g of s.def.gfx) {
+      const glyph = { ...base, role: (g.t === "rect" && !s.def.power ? "body" : "glyph") as Item["role"], ...(powerBus ? { bus: powerBus } : {}) };
+      if (g.t === "rect") items.push({ ...glyph, kind: "rect", n: [s.x + g.x, s.y + g.y, g.w, g.h], ...(g.fill ? { fill: true } : {}) });
+      else if (g.t === "line")
+        for (let i = 0; i + 3 < g.pts.length; i += 2)
+          items.push({ ...glyph, kind: "line", n: [s.x + (g.pts[i] ?? 0), s.y + (g.pts[i + 1] ?? 0), s.x + (g.pts[i + 2] ?? 0), s.y + (g.pts[i + 3] ?? 0)] });
+      else if (g.t === "poly") items.push({ ...glyph, kind: "poly", n: g.pts.map((v, i) => v + (i % 2 ? s.y : s.x)), ...(g.fill ? { fill: true } : {}) });
+      else if (g.t === "circle") items.push({ ...glyph, kind: "circle", n: [s.x + g.cx, s.y + g.cy, g.r], ...(g.fill ? { fill: true } : {}) });
+      else items.push({ ...base, role: "body", kind: "text", n: [s.x + g.x, s.y + g.y], text: g.text, size: g.size, anchor: g.anchor });
+    }
+    for (const p of s.def.pins) {
+      if (!p.len) continue;
+      const [dx, dy] = DIR[p.dir];
+      items.push({ ...base, kind: "line", n: [s.x + p.x, s.y + p.y, s.x + p.x + dx * p.len, s.y + p.y + dy * p.len], role: "pin" });
+    }
+    if (s.refText) items.push({ ...base, kind: "text", n: [s.refText.x, s.refText.y], text: s.ref, size: 9, anchor: s.refText.anchor, role: "value" });
+    if (s.valueText)
+      items.push({ ...base, kind: "text", n: [s.valueText.x, s.valueText.y], text: s.value, size: 9, anchor: s.valueText.anchor, role: "value", ...(powerBus ? { bus: powerBus } : {}) });
+    if (!s.def.power) {
+      const pts = symbolExtent({ ...s, refText: undefined, valueText: undefined });
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      boxes.set(s.ref, { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, ...(s.part ? { part: s.part } : {}), ...(s.board ? { board: s.board } : {}) });
+    }
+  }
+  // Pins take their net's colour: the wire or label at their end says which.
+  const netAt = new Map<string, string>();
+  for (const w of d.wires) {
+    netAt.set(`${w.x1},${w.y1}`, w.net);
+    netAt.set(`${w.x2},${w.y2}`, w.net);
+  }
+  for (const l of d.labels) netAt.set(`${l.x},${l.y}`, l.net);
+  for (const s of d.symbols) if (s.def.power) netAt.set(`${s.x},${s.y}`, s.value);
+  for (const it of items) {
+    if (it.role !== "pin") continue;
+    const net = netAt.get(`${it.n[0]},${it.n[1]}`);
+    if (net) Object.assign(it, { net, bus: ctx.bus(net) });
+  }
+  for (const w of d.wires) items.push({ kind: "line", n: [w.x1, w.y1, w.x2, w.y2], role: "wire", net: w.net, bus: ctx.bus(w.net), block: w.block });
+  for (const j of d.junctions) items.push({ kind: "circle", n: [j.x, j.y, 3], role: "wire", fill: true, net: j.net, bus: ctx.bus(j.net), block: j.block });
+  for (const nc of d.noConnects)
+    items.push(
+      { kind: "line", n: [nc.x - 5, nc.y - 5, nc.x + 5, nc.y + 5], role: "glyph", block: nc.block },
+      { kind: "line", n: [nc.x - 5, nc.y + 5, nc.x + 5, nc.y - 5], role: "glyph", block: nc.block },
+    );
+  const labels: LabelSpot[] = [];
+  for (const l of d.labels) {
+    const bus = ctx.bus(l.net);
+    labels.push({ net: l.net, bus, x: l.x, y: l.y, side: l.side });
+    const w = labelWidth(l.net);
+    const dd = l.side === "right" ? 1 : -1;
+    const x2 = l.x + dd * 8;
+    const x3 = l.x + dd * (8 + w);
+    items.push({ kind: "poly", n: [l.x, l.y, x2, l.y - 8, x3, l.y - 8, x3, l.y + 8, x2, l.y + 8], role: "label", net: l.net, bus, block: l.block });
+    items.push({ kind: "text", n: [x2 + dd * 5, l.y + 3.5], text: l.net, anchor: l.side === "right" ? "start" : "end", size: TEXT, role: "label", net: l.net, bus, block: l.block });
+  }
+  for (const nt of d.notes) {
+    const block = d.blocks.find((b) => b.id === nt.block);
+    items.push({
+      kind: "text",
+      n: [nt.x, nt.y],
+      text: nt.text,
+      size: nt.size,
+      anchor: nt.anchor,
+      role: nt.bold ? "title" : "value",
+      ...(nt.bold ? { bold: true } : {}),
+      block: nt.block,
+      ...(block?.part ? { part: block.part } : {}),
+    });
+  }
+  return { width: d.paper.w, height: d.paper.h, items, labels, boxes, drawing: d };
+}
+
+/** For a two-row symbol's title (a resistor's "R3 4,7k"): the pitch the pins keep. */
+export const PIN_PITCH = PITCH;

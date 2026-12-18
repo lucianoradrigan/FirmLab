@@ -634,7 +634,7 @@
     "tools": "Herramientas del esquemático",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
-    "fit": "Ver todo",
+    "fit": "Hoja completa",
     "toSelected": "Ir a la pieza",
     "net": "Netlist KiCad",
     "netHint": "La netlist en formato de KiCad (.net), para seguir con el PCB",
@@ -655,11 +655,13 @@
       "gpio": "GPIO",
       "adc": "Analógica",
       "pwm": "PWM",
-      "power": "3,3 V",
+      "power": "Alimentación",
       "gnd": "GND"
     },
     "sch": ".kicad_sch",
-    "dividerSuggested": "{{part}}: su salida pasa de la lógica de la placa; FirmLab dibuja el divisor que falta (1 kΩ y 2 kΩ). Márcalo en la pieza cuando lo pongas."
+    "dividerSuggested": "{{part}}: su salida pasa de la lógica de la placa; FirmLab dibuja el divisor que falta (1 kΩ y 2 kΩ). Márcalo en la pieza cuando lo pongas.",
+    "fitDrawing": "Ajustar al dibujo",
+    "pullupsNone": "{{board}}: sin resistencias de pull-up en I²C, como elegiste; deben venir en los módulos de las piezas."
   },
   "run": {
     "start": "Simular",

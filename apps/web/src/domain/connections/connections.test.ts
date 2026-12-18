@@ -135,3 +135,28 @@ describe("the STM32's pin functions (Etapa 26.2)", () => {
     expect(all(p).filter((w) => w.kind === "unsure")).toEqual([]);
   });
 });
+
+describe("pins that are never an I/O (Etapa 26.3)", () => {
+  it("puts a sensor on the IM-V2's own I²C (GPIO42/GPIO2), not on a free GPIO", () => {
+    const p = add(one("im-v2"), "bme", "bme688");
+    expect(p.parts?.[0]?.pins).toEqual({ SDA: "GPIO42", SCL: "GPIO2" });
+  });
+  it("never connects a part to the Uno's NC, IOREF, AREF or VIN", () => {
+    const p = add(add(one("arduino-uno-r3"), "led", "led"), "btn", "button");
+    for (const part of p.parts ?? []) for (const pin of Object.values(part.pins)) expect(["NC", "IOREF", "AREF", "VIN"]).not.toContain(pin);
+  });
+});
+
+describe("a part on the bus of a link (Etapa 26.3)", () => {
+  it("puts a sensor on the Pi's I²C that already goes to an ESP32, sharing SDA and SCL, with no error", () => {
+    const base: ProjectState = {
+      boards: ["raspberry-pi-5", "esp32-s3-devkitc1"],
+      increments: [],
+      links: [{ from: "raspberry-pi-5", to: "esp32-s3-devkitc1", bus: "i2c", wires: linkWires(catalog, "raspberry-pi-5", "esp32-s3-devkitc1", "i2c") }],
+      parts: [],
+    };
+    const p = add(base, "bme", "bme688", "raspberry-pi-5");
+    expect(p.parts?.[0]?.pins).toEqual({ SDA: "GPIO2", SCL: "GPIO3" });
+    expect(errors(p)).toEqual([]);
+  });
+});

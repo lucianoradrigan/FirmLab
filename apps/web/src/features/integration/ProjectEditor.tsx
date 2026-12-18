@@ -275,6 +275,8 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
       <ProjectViews
         name={project.name}
         state={project}
+        updated={project.updated}
+        revision={project.snapshots.length + 1}
         boards={projectBoards}
         boardOf={boardOf}
         partLabel={(id) => names.get(id) ?? id}

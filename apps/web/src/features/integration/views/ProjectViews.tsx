@@ -23,6 +23,9 @@ export function ProjectViews(props: {
   readonly partLabel: (id: string) => string;
   /** The code tab: it needs the board of the selection. */
   readonly code: (focusBoard: string | undefined) => ReactNode;
+  /** Etapa 26.3: the schematic's title block: when it last changed, and its revision. */
+  readonly updated?: string;
+  readonly revision?: number;
 }) {
   const { t } = useTranslation("integration");
   const id = useId();
@@ -36,7 +39,18 @@ export function ProjectViews(props: {
       case "diagram":
         return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "schematic":
-        return <SchematicView name={props.name} state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} partLabel={props.partLabel} />;
+        return (
+          <SchematicView
+            name={props.name}
+            state={props.state}
+            boardOf={props.boardOf}
+            selected={selected}
+            onSelect={setSelected}
+            partLabel={props.partLabel}
+            {...(props.updated ? { updated: props.updated } : {})}
+            {...(props.revision ? { revision: props.revision } : {})}
+          />
+        );
       case "assembly":
         return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "code":

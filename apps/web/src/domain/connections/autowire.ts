@@ -1,7 +1,7 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import { classifyPin } from "../board";
 import type { Part, ProjectState } from "../integration";
-import { addressOf, type Catalog, pinFits, type SignalNeed, usablePins } from "../project-wiring";
+import { addressOf, type Catalog, linkNeed, pinFits, type SignalNeed, usablePins } from "../project-wiring";
 import { busPinSet, busPins } from "./buses";
 
 // Etapa 26.2: connecting a part in one step. A part on I²C joins the board's bus (the same SDA and
@@ -51,10 +51,15 @@ function usersOf(p: ProjectState, board: string, cat: Catalog, skip?: string): M
     }
   }
   p.links.forEach((l, i) => {
-    for (const w of l.wires ?? []) {
-      if (l.from === board && w.from) out.set(w.from, [...(out.get(w.from) ?? []), { who: `link:${i}` }]);
-      if (l.to === board && w.to) out.set(w.to, [...(out.get(w.to) ?? []), { who: `link:${i}` }]);
-    }
+    (l.wires ?? []).forEach((w, k) => {
+      // Etapa 26.3: a link's I²C or SPI line is the bus's line: a part can share it.
+      const at = (end: "from" | "to") => {
+        const need = linkNeed(l.bus, k, end);
+        return { who: `link:${i}`, ...(need ? { need } : {}) };
+      };
+      if (l.from === board && w.from) out.set(w.from, [...(out.get(w.from) ?? []), at("from")]);
+      if (l.to === board && w.to) out.set(w.to, [...(out.get(w.to) ?? []), at("to")]);
+    });
   });
   return out;
 }
@@ -88,8 +93,10 @@ export function pinChoices(p: ProjectState, cat: Catalog, boardId: string, partI
     }
     const fit = pinFits(board, mcu, pin, need);
     if (fit === "no") return { pin, order, level: "no", reason: { kind: "cannot" } };
-    if (classifyPin(board, pin) === "avoid") return { pin, order, level: "avoid", reason: { kind: "avoid", ...(pinNote?.(boardId, pin) ? { note: pinNote(boardId, pin) } : {}) } };
+    // The kit's own bus pin first, even on a pin the chip asks to avoid (IM-V2: GPIO42, a JTAG pin,
+    // is the sensors' SDA by the board's design).
     if (isDefault) return { pin, order, level: "best", reason: { kind: "busDefault" } };
+    if (classifyPin(board, pin) === "avoid") return { pin, order, level: "avoid", reason: { kind: "avoid", ...(pinNote?.(boardId, pin) ? { note: pinNote(boardId, pin) } : {}) } };
     if (fit === "unknown") return { pin, order, level: "avoid", reason: { kind: "unsure" } };
     // A plain signal on a bus pin works, but takes that bus away.
     if (reserved.has(pin)) return { pin, order, level: "ok", reason: { kind: "busPin" } };

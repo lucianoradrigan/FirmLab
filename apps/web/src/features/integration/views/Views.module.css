@@ -102,7 +102,8 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  font-family: var(--font-mono);
+  /* Etapa 26.3: the text the layout measures (and the SVG, PDF and KiCad files use). */
+  font-family: Helvetica, Arial, sans-serif;
   stroke-width: 1.2;
   stroke-linecap: round;
   user-select: none;
@@ -116,7 +117,10 @@
 }
 .schematic text {
   fill: var(--sch-ink);
-  stroke: none;
+  stroke: none !important;
+}
+.schematic text:is(.b_power) {
+  fill: var(--sch-power);
 }
 .r_body:is(rect) {
   fill: var(--sch-body);
@@ -132,6 +136,18 @@
 }
 .r_label:is(polygon) {
   stroke-width: 1;
+  fill: color-mix(in srgb, currentcolor 14%, transparent);
+}
+/* Etapa 26.3: the sheet's frame and title block, a junction's dot. */
+.r_frame:is(line, rect) {
+  stroke: var(--sch-muted);
+  stroke-width: 0.8;
+}
+.r_frame:is(text) {
+  fill: var(--sch-muted);
+}
+.schematic circle[data-fill] {
+  fill: currentcolor;
 }
 .schematic [data-part] {
   cursor: pointer;

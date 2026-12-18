@@ -48,11 +48,14 @@ def main():
     problems = []
     if ours[0] != theirs[0]:
         problems.append(f"componentes: {sorted(set(ours[0].items()) ^ set(theirs[0].items()))}")
-    mine = {tuple(v) for v in ours[1].values()}
-    kicad = {tuple(v) for v in theirs[1].values()}
+    # Etapa 26.3: a pin left free is a net of one pin (KiCad calls it unconnected-…): not a net.
+    mine = {tuple(v) for v in ours[1].values() if len(v) > 1}
+    kicad = {tuple(v) for k, v in theirs[1].items() if len(v) > 1 and not k.startswith("unconnected-")}
     if mine != kicad:
         problems.append(f"redes distintas: solo FirmLab {sorted(mine - kicad)[:3]}, solo KiCad {sorted(kicad - mine)[:3]}")
-    names = {k for k, v in ours[1].items()} - {k for k in theirs[1]}
+    # A net drawn with no label (the middle of a divider) gets KiCad's own name: Net-(R1-Pad2).
+    auto = {tuple(v) for k, v in theirs[1].items() if k.startswith("Net-(")}
+    names = {k for k, v in ours[1].items() if len(v) > 1 and tuple(v) not in auto} - {k for k in theirs[1]}
     if names:
         problems.append(f"nombres que KiCad no tiene: {sorted(names)[:5]}")
     print(f"{len(ours[0])} componentes, {len(ours[1])} redes: " + ("iguales" if not problems else "; ".join(problems)))

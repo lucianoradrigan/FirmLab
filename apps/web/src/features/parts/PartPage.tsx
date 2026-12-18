@@ -8,7 +8,7 @@ import { OBJECT_LABS } from "@/content/object-labs";
 import type { Board } from "@/domain/board";
 import { connectionOf, PAGE_BOARDS } from "@/domain/parts/pins";
 import { layoutSchematic } from "@/domain/schematic/layout";
-import { buildNetlist, type NetBus } from "@/domain/schematic/netlist";
+import { buildNetlist } from "@/domain/schematic/netlist";
 import { schematicSvg } from "@/domain/schematic/svg";
 import { useModuleText } from "@/features/integration/module-text";
 import { getBoard } from "@/platform/board-registry";
@@ -224,8 +224,7 @@ function MiniSchematic({ module, board, pins, name }: { readonly module: ModuleP
   const src = useMemo(() => {
     const state = { boards: [board.id], links: [], increments: [], parts: [{ id: "p1", module: module.id, board: board.id, pins: { ...pins } }] };
     const netlist = buildNetlist(state, catalog, { boardName: () => board.display.short, partName: (m) => text.name(m) });
-    const bus = new Map(netlist.nets.map((n) => [n.name, n.bus]));
-    const sheet = layoutSchematic(netlist, (net): NetBus => bus.get(net) ?? "gpio", "column");
+    const sheet = layoutSchematic(netlist, { stack: "column", boardOf: () => board });
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(schematicSvg(sheet, `${name} · ${board.display.short}`))}`;
   }, [module, board, pins, name, text]);
   return (

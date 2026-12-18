@@ -3,9 +3,10 @@ import type { Sheet } from "./layout";
 
 // Etapa 20.5: the schematic as a one-page vector PDF, written by hand from the same display list
 // as the SVG (no library): lines, boxes, polygons, circles (four Béziers) and Helvetica text in
-// WinAnsi. A page the size of the drawing; printers fit it to the paper.
+// WinAnsi. Etapa 26.3: the page is the sheet's paper (A4 landscape, or the next size up), at its
+// real size, with its frame and title block.
 
-const S = 0.75; // schematic unit → PDF point
+const S = (0.127 * 72) / 25.4; // schematic unit (0.127 mm) → PDF point
 const f = (n: number) => (Math.round(n * 100) / 100).toString();
 const rgb = (hex: string) => {
   const v = Number.parseInt(hex.slice(1), 16);
@@ -29,7 +30,7 @@ export function schematicPdf(sheet: Sheet, title: string): Uint8Array {
   const H = sheet.height;
   const X = (x: number) => f(x * S);
   const Y = (y: number) => f((H - y) * S);
-  const ops: string[] = ["1 J 1 j 0.9 w"];
+  const ops: string[] = ["1 J 1 j 0.5 w"];
   for (const it of sheet.items) {
     const color = it.bus ? rgb(BUS_COLOR[it.bus]) : "0.13 0.16 0.2";
     ops.push(`${color} RG ${color} rg`);
@@ -49,12 +50,13 @@ export function schematicPdf(sheet: Sheet, title: string): Uint8Array {
       }
       case "circle": {
         const [cx = 0, cy = 0, r = 0] = n;
+        const paint = it.fill ? "B" : "S";
         const k = 0.5523 * r;
         ops.push(
           `${X(cx + r)} ${Y(cy)} m ${X(cx + r)} ${Y(cy - k)} ${X(cx + k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c`,
           `${X(cx - k)} ${Y(cy - r)} ${X(cx - r)} ${Y(cy - k)} ${X(cx - r)} ${Y(cy)} c`,
           `${X(cx - r)} ${Y(cy + k)} ${X(cx - k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c`,
-          `${X(cx + k)} ${Y(cy + r)} ${X(cx + r)} ${Y(cy + k)} ${X(cx + r)} ${Y(cy)} c S`,
+          `${X(cx + k)} ${Y(cy + r)} ${X(cx + r)} ${Y(cy + k)} ${X(cx + r)} ${Y(cy)} c ${paint}`,
         );
         break;
       }
@@ -65,12 +67,11 @@ export function schematicPdf(sheet: Sheet, title: string): Uint8Array {
         const w = text.length * size * 0.5;
         const dx = it.anchor === "middle" ? -w / 2 : it.anchor === "end" ? -w : 0;
         if (it.role === "label") ops.push("0 0 0 rg");
-        ops.push(`BT /${it.role === "title" ? "F2" : "F1"} ${f(size)} Tf ${f((n[0] ?? 0) * S + dx)} ${Y(n[1] ?? 0)} Td (${pdfText(text)}) Tj ET`);
+        ops.push(`BT /${it.role === "title" || it.bold ? "F2" : "F1"} ${f(size)} Tf ${f((n[0] ?? 0) * S + dx)} ${Y(n[1] ?? 0)} Td (${pdfText(text)}) Tj ET`);
         break;
       }
     }
   }
-  ops.push(`0 0 0 rg BT /F2 ${f(12 * S)} Tf ${f(20 * S)} ${Y(20)} Td (${pdfText(title)}) Tj ET`);
   const content = ops.join("\n");
   const W = f(sheet.width * S);
   const Hp = f(sheet.height * S);

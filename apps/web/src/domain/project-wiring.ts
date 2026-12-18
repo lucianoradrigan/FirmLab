@@ -60,10 +60,17 @@ const FUNCTION: Readonly<Record<Exclude<SignalNeed, "gpio-in" | "gpio-out">, Reg
 /** The MCU pin behind a header pin: the ESP32-S3 DevKitC names its pins by GPIO number. */
 export const mcuPinOf = (pin: string): string => (/^\d+$/.test(pin) ? `GPIO${pin}` : pin);
 
+/**
+ * Header pins that are never an I/O, whatever a kit's classes say (Etapa 26.3): the Uno's NC,
+ * IOREF and AREF; a relay's contacts and a cell's terminals (IM-V2).
+ */
+const NOT_IO = /^(NC|N\/C|IOREF|AREF|VIN|PWR_IN|NO|COM|PSW|CELL_[NP])$/i;
+
 /** The header pins a part can use: every pin but power and ground, each once, in header order. */
 export function usablePins(board: Board): string[] {
   const pins = board.headers.flatMap((h) => h.pins);
   return [...new Set(pins)].filter((p) => {
+    if (NOT_IO.test(p)) return false;
     const c = classifyPin(board, p);
     return c === "safe" || c === "avoid";
   });
@@ -169,6 +176,18 @@ const WIRED = new Set(["uart", "i2c", "spi", "can"]);
 /** Lines parts share on a bus: SDA and SCL, and SPI's MOSI, MISO and SCK (Etapa 26.2). */
 const SHARED_LINES: ReadonlySet<SignalNeed> = new Set(["i2c-sda", "i2c-scl", "spi-mosi", "spi-miso", "spi-sck"]);
 
+/**
+ * Etapa 26.3: what a link's wire is on each board, by its place in the link (as linkWires writes
+ * them): I²C SDA then SCL, SPI MOSI, MISO, SCK, CS; a UART's first wire is the TX of `from` and the
+ * RX of `to`. A part on the same line of the same bus shares it, as on any bus.
+ */
+export function linkNeed(bus: string, wire: number, end: "from" | "to"): SignalNeed | undefined {
+  if (bus === "i2c") return (["i2c-sda", "i2c-scl"] as const)[wire];
+  if (bus === "spi") return (["spi-mosi", "spi-miso", "spi-sck", "spi-cs"] as const)[wire];
+  if (bus === "uart") return wire === 0 ? (end === "from" ? "uart-tx" : "uart-rx") : wire === 1 ? (end === "from" ? "uart-rx" : "uart-tx") : undefined;
+  return undefined;
+}
+
 /** Whether a pin is a TX or an RX of its board (Etapa 26.2), for the crossed-UART check. */
 export type UartRole = (board: string, pin: string) => "tx" | "rx" | null;
 
@@ -249,15 +268,15 @@ export function checkWiring(p: ProjectState, cat: Catalog, extra?: { readonly ua
 
   p.links.forEach((link, index) => {
     (link.wires ?? []).forEach((wire, w) => {
-      for (const [boardId, pin] of [
-        [link.from, wire.from],
-        [link.to, wire.to],
+      for (const [boardId, pin, end] of [
+        [link.from, wire.from, "from"],
+        [link.to, wire.to, "to"],
       ] as const) {
         const board = cat.board(boardId);
         if (!board || !pin) continue;
         if (!board.headers.some((h) => h.pins.includes(pin))) {
           out.push({ kind: "wireNotAPin", link: index, wire: w, board: boardId, pin });
-        } else if (usablePins(board).includes(pin)) claim(boardId, pin, `link:${index}`);
+        } else if (usablePins(board).includes(pin)) claim(boardId, pin, `link:${index}`, linkNeed(link.bus, w, end));
       }
     });
     if (link.bus === "uart" && extra?.uartRole) {
