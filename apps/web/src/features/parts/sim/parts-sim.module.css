@@ -1,0 +1,184 @@
+.live {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.name {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 14px;
+}
+.drawing {
+  width: 140px;
+  max-width: 100%;
+  height: auto;
+}
+.body {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.scale {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+}
+.arm {
+  fill: var(--accent);
+  transition: transform 0.25s ease-out;
+}
+.wheel {
+  transform-origin: 40px 40px;
+  animation: spin 1s linear infinite;
+}
+.tyre {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+}
+.spoke {
+  fill: var(--accent);
+}
+.contact {
+  fill: var(--ink);
+}
+.open,
+.closed {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.open {
+  stroke: var(--muted);
+}
+.closed {
+  stroke: var(--ok);
+}
+.wave {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.reading {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: center;
+}
+.reading[data-on] {
+  color: var(--ok);
+  font-weight: 650;
+}
+.meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.warn {
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+}
+.sound {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sound[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: var(--radius-s);
+  background: #15171c;
+}
+.strip li {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #2c3038;
+}
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  width: 100%;
+  max-width: 320px;
+  font-size: 13px;
+}
+.slider label {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.slider input {
+  min-height: 44px;
+  width: 100%;
+}
+.slider output {
+  align-self: center;
+  font-family: var(--font-mono);
+}
+.curve {
+  width: 100%;
+  max-width: 220px;
+}
+.curveLine {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.curveDot {
+  fill: var(--ink);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 6px;
+}
+.keypad button {
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--ink);
+  font: 650 16px var(--font-mono);
+  cursor: pointer;
+  touch-action: none;
+}
+.keypad button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel {
+    animation: none;
+  }
+  .arm {
+    transition: none;
+  }
+}

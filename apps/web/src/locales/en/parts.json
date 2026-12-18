@@ -1,7 +1,8 @@
 {
   "page": {
     "title": "Parts library",
-    "intro": "Every part the labs use, drawn once and reused everywhere: <code>{{example}}</code>."
+    "intro": "Every part the labs use, drawn once and reused everywhere: <code>{{example}}</code>.",
+    "tabs": "Sections of {{name}}"
   },
   "names": {
     "devkit": "ESP32-S3 DevKitC board",
@@ -78,5 +79,247 @@
     "blk-temp-sensor": "temperature sensor",
     "blk-wifi": "Wi-Fi",
     "blk-ble": "Bluetooth LE"
+  },
+  "catalog": {
+    "title": "Parts",
+    "intro": "Every part of the catalogue has its page: what it is, how it connects on each board, its code in each framework, its facts with their source and, for the parts with a model, a «Try it» that runs in the browser.",
+    "tryable": "runs in the browser"
+  },
+  "kind": {
+    "actuator": "Actuators",
+    "sensor": "Sensors",
+    "input": "Inputs",
+    "display": "Displays and lights",
+    "peripheral": "Peripherals"
+  },
+  "bus": {
+    "gpio": "GPIO",
+    "adc": "Analog (ADC)",
+    "pwm": "PWM",
+    "i2c": "I²C",
+    "spi": "SPI",
+    "onewire": "One wire",
+    "uart": "UART"
+  },
+  "needs": {
+    "gpio-in": "digital input",
+    "gpio-out": "digital output",
+    "adc": "analog input",
+    "pwm": "PWM",
+    "i2c-sda": "I²C SDA",
+    "i2c-scl": "I²C SCL",
+    "spi-mosi": "SPI MOSI",
+    "spi-miso": "SPI MISO",
+    "spi-sck": "SPI SCK",
+    "spi-cs": "SPI CS",
+    "uart-tx": "UART TX",
+    "uart-rx": "UART RX"
+  },
+  "engine": {
+    "avr8js": "Uno (avr8js)",
+    "qemu-esp32s3": "ESP32-S3 (QEMU)",
+    "renode-stm32g474": "NUCLEO (Renode)",
+    "python-mock": "Pi (Python)"
+  },
+  "tab": {
+    "about": "What it is",
+    "connect": "Wiring",
+    "code": "Code",
+    "specs": "Specifications",
+    "try": "Try it"
+  },
+  "safety": {
+    "title": "Safety"
+  },
+  "about": {
+    "onboardLink": "See it on the {{board}}",
+    "generic": {
+      "what": "{{name}}: {{description}}",
+      "bus": {
+        "gpio": "It talks to the board in levels: a pin high or low. The program reads or writes that level, and nothing else is needed.",
+        "adc": "It gives a voltage the board measures with its analog-to-digital converter (ADC): the number the program reads is proportional to it.",
+        "pwm": "It is driven with PWM: a pin switched on and off very fast, where what matters is the fraction of time it is on (or how long each pulse lasts).",
+        "i2c": "It talks over I²C: two wires (SDA and SCL) shared with other parts, each with its address. The program reads and writes its registers.",
+        "spi": "It talks over SPI: a clock, two data lines and a select line of its own. It is faster than I²C, and each part needs its CS.",
+        "onewire": "It talks over a single data wire with precise timing: the program (or a library) builds each bit by measuring microseconds.",
+        "uart": "It talks over a UART: one line to send and one to receive, at a speed both sides agree on."
+      },
+      "sim": "It works in {{n}} of the browser's engines: the «Specifications» tab says which.",
+      "noSim": "It has no model in the browser's engines yet: its examples are compiled and tried on the board."
+    },
+    "servo": [
+      "A hobby servo is a small geared motor with a potentiometer on its shaft and a circuit that compares: the board asks for an angle and the servo moves until it gets there, and holds it.",
+      "The angle is asked for with a pulse repeated every 20 ms (50 Hz): a 1 ms pulse is one end, 2 ms the other and 1.5 ms the centre. The pulse width is what counts; the frequency only has to be near 50 Hz.",
+      "What fails most in practice is the supply: the motor draws peaks of hundreds of milliamps when it starts or stalls. So it gets its own 5 V supply, with its GND joined to the board's so the pulse has a reference."
+    ],
+    "dc-motor": [
+      "A DC motor turns when current flows through it, and turns the other way when the current is reversed. A board pin cannot give it that current: a driver goes between them, here a TB6612FNG.",
+      "The driver has an H-bridge: two pins choose the direction (AIN1 and AIN2), a PWM pin chooses the speed (PWMA) and STBY wakes it up. With both direction pins equal the motor brakes or coasts, as the datasheet's table says.",
+      "The TB6612FNG accepts 3.3 V and 5 V logic, so it works with every board of the course. The L298N, common in kits, loses several volts in its transistors and wants 5 V logic: we do not recommend it as the first choice."
+    ],
+    "relay": [
+      "A relay is a switch moved by an electromagnet: a small current in its coil closes a contact that can carry another load, separate from the board.",
+      "Relay modules carry a transistor, a diode for the coil's spike when it releases and, sometimes, an optocoupler. The board drives one pin; the module supplies the coil's current.",
+      "In the labs the relay switches low-voltage loads: a 12 V lamp, a small motor. Never mains: a mistake at 230 V is not fixed with the debugger."
+    ],
+    "buzzer-active": [
+      "An active buzzer has its own oscillator: a high level is enough to make it sound, always at the same pitch.",
+      "That makes it the simplest way to give a warning: a digital output and a delay. The note cannot change; that is what the passive buzzer is for.",
+      "They look alike: the active one usually has a «+» mark and a sealed bottom. If it stays silent with a steady level, it is passive."
+    ],
+    "buzzer-passive": [
+      "A passive buzzer is just the membrane and its coil: it sounds at the frequency of the wave the board gives it.",
+      "The board makes that wave with PWM or tone(): a square wave at 440 Hz is an A. Changing the frequency plays a tune; changing the duty cycle only changes the volume a little.",
+      "With a steady level it does not sound (it only clicks): the quick test to tell it from an active one."
+    ],
+    "ws2812b-strip": [
+      "A WS2812B strip is a row of RGB LEDs, each with its own controller. A single data wire goes from LED to LED: each keeps its 24 bits (green, red and blue) and passes the rest on.",
+      "Each bit is a pulse: a short high (0.4 µs) for a 0, a long high (0.8 µs) for a 1, and a bit lasts 1.25 µs. A low pause longer than 50 µs says «end of frame». Those times are so short they are made with a peripheral (RMT, SPI) or with code that counts cycles.",
+      "Each LED at full white draws about 60 mA: eight LEDs are already almost half an amp. The strip gets its own 5 V supply, a large capacitor at its input and a series resistor on the data line. At 5 V the data high must reach 3.5 V: a 3.3 V board is at the limit, and a level shifter is advisable."
+    ],
+    "hc-sr04": [
+      "The HC-SR04 measures distance with ultrasound: a 10 µs pulse on TRIG fires a 40 kHz burst, and ECHO stays high for as long as the echo takes to come back.",
+      "Sound travels about 343 m/s: there and back, each centimetre is about 58 µs of ECHO. The program measures the pulse's width and divides it by 58.",
+      "The classic module runs on 5 V, and so does its ECHO: on a 3.3 V board (ESP32, STM32, Pi) ECHO goes through a voltage divider. 3.3 V versions exist; check which one you have before wiring it."
+    ],
+    "ldr": [
+      "An LDR is a resistor that drops when light reaches it: from a megohm in the dark to a few kilohms in full sun.",
+      "The board does not measure resistance, it measures voltage: the LDR goes in a divider with a fixed resistor, and the ADC reads the voltage at the middle point.",
+      "Its response is slow, changes from one part to the next and depends on temperature: it tells more light from less, it does not measure lux precisely."
+    ],
+    "keypad-4x4": [
+      "A 4×4 matrix keypad has 16 keys and only 8 wires: each key joins a row with a column.",
+      "The program scans it: it pulls one row low, reads the four columns (with pull-ups), and the one that reads low says which key is pressed. Row by row, many times a second.",
+      "Keys bounce when they close: for a few milliseconds the contact opens and closes. Wait about 20 ms and read again before taking the key."
+    ]
+  },
+  "connect": {
+    "board": "Board",
+    "logic": "On the {{board}} the logic is {{volts}} V.",
+    "divider": "This part's output is {{drives}} V and the board tolerates {{volts}} V: put a voltage divider (for example 1 kΩ on top and 2 kΩ below) between the part and the pin.",
+    "inputHigh": "The part's input needs at least {{need}} V for a high, and the board gives {{volts}} V: at the limit; use a level shifter.",
+    "caption": "{{name}} on the {{board}}",
+    "signal": "Signal",
+    "pin": "Pin",
+    "needs": "Needs",
+    "schematic": "Schematic made by the same engine as the projects'.",
+    "schematicAlt": "Schematic of {{name}} wired to the {{board}}",
+    "toProject": "Use it in a project",
+    "no": {
+      "onboard": "The {{board}} already carries this part: see the «What it is» tab.",
+      "pins": "The {{board}} has too few free pins on its headers for this part.",
+      "none": "This part is not driven from the {{board}} in the course."
+    }
+  },
+  "code": {
+    "framework": "Framework",
+    "none": "This part has no example of its own yet: the projects' code generator makes one with its pins.",
+    "where": "For the {{board}}; it is in {{path}}.",
+    "label": "Example in {{framework}}"
+  },
+  "specs": {
+    "caption": "The part's facts",
+    "bus": "How it connects",
+    "signals": "Signals",
+    "supply": "Supply",
+    "supplyShort": "{{min}}–{{max}} V",
+    "drives": "Voltage of its outputs",
+    "inputHigh": "Minimum high of its input",
+    "inputHighValue": "{{ratio}}·VDD at {{supply}} V ({{where}})",
+    "current": "Current ({{mode}})",
+    "typ": "typ.",
+    "max": "max.",
+    "loadTitle": "Load",
+    "load": {
+      "separate": "its own supply, common GND",
+      "board": "from the board"
+    },
+    "peak": "peak {{ma}} mA",
+    "perUnit": "{{ma}} mA per LED at full white",
+    "i2c": "I²C addresses",
+    "engines": "Simulated in",
+    "noEngine": "no engine yet",
+    "sources": "Source",
+    "generic": "A generic part: no single datasheet; the facts are the usual ones.",
+    "verify": "To verify:"
+  },
+  "try": {
+    "none": "This part does not run in the browser yet: its code is compiled and tried on the board.",
+    "other": "The {{board}} does not run this part in the browser: the example runs on the {{run}}.",
+    "board": "Board of the example",
+    "controls": "Simulation controls",
+    "run": "Run",
+    "stop": "Stop",
+    "reset": "Reset",
+    "terminal": "Serial monitor (Uno, avr8js)",
+    "terminalPython": "Console (Python in the browser)",
+    "phase": {
+      "idle": "Ready to run.",
+      "building": "Preparing…",
+      "starting": "Starting…",
+      "running": "Running.",
+      "stopped": "Stopped.",
+      "buildFailed": "It did not compile.",
+      "error": "Error: {{reason}}"
+    }
+  },
+  "sim": {
+    "label": "{{name}} in the simulation",
+    "none": "No behaviour model.",
+    "servo": {
+      "waiting": "Waiting for the pulse…",
+      "angle": "{{angle}}° ({{us}} µs pulse)",
+      "beyond-range": "The pulse is beyond the servo's range: the arm stays at its stop.",
+      "frame": "The signal is not 50 Hz: a servo does not follow it.",
+      "not-pwm": "The pin is steady: the servo needs a pulse every 20 ms.",
+      "ignored": "A pulse beyond what it accepts: ignored."
+    },
+    "motor": {
+      "cw": "Turning at {{rpm}} rpm",
+      "ccw": "Turning backwards at {{rpm}} rpm",
+      "brake": "Braked",
+      "stop": "Coasting (no direction)",
+      "standby": "Driver in standby (STBY low)",
+      "unknown": "No signal on the pins",
+      "current": "≈ {{ma}} mA (example motor)"
+    },
+    "relay": {
+      "closed": "Closed (click)",
+      "open": "Open",
+      "unknown": "No signal"
+    },
+    "buzzer": {
+      "on": "Sounding at {{hz}} Hz",
+      "off": "Silent",
+      "unmute": "Turn the sound on",
+      "mute": "Mute",
+      "bursts": "An active buzzer on PWM sounds choppy: it needs a steady level.",
+      "inaudible": "That frequency cannot be heard (or the buzzer does not play it)."
+    },
+    "strip": {
+      "label": "Strip of {{n}} LEDs",
+      "waiting": "Waiting for the first frame…",
+      "frames": "{{n}} frames · ≈ {{ma}} mA",
+      "high": "A {{ns}} ns high is neither a 0 nor a 1: the strip loses sync.",
+      "bit": "A {{ns}} ns bit is out of tolerance (1.25 µs ± 600 ns).",
+      "gap": "A pause mid-frame: the strip takes it as the end.",
+      "partial": "The frame ended in the middle of an LED ({{bits}} loose bits)."
+    },
+    "distance": {
+      "label": "Distance to the object",
+      "waiting": "Waiting for the trigger on TRIG…",
+      "echo": "{{us}} µs echo ({{cm}} cm)",
+      "range": "Out of the sensor's range (2 cm to 4 m): no echo comes back.",
+      "short": "{{n}} triggers shorter than 10 µs: the sensor ignores them."
+    },
+    "light": {
+      "label": "Light",
+      "volts": "{{v}} V at the pin (≈ {{lux}} lux)"
+    },
+    "keypad": {
+      "label": "4×4 keypad",
+      "scanning": "The program is scanning the rows.",
+      "idle": "Nothing is scanning the rows yet."
+    }
   }
 }

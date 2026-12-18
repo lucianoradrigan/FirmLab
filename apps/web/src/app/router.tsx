@@ -9,6 +9,7 @@ import { AppLayout } from "./AppLayout";
 import { queryClient } from "./query-client";
 import { RouteError } from "./RouteError";
 import type { RouteErrorReason } from "./route-errors";
+import { MODULES } from "@/platform/module-registry";
 import { GuidedRoute, HomeRoute, homeLoader, LabsRoute } from "./routes/home-route";
 import { LessonRoute, lessonLoader, trackLoader } from "./routes/lesson-route";
 
@@ -240,6 +241,14 @@ export const router = createHashRouter([
           {
             path: "parts",
             lazy: async () => ({ Component: (await import("./routes/parts-route")).Component }),
+          },
+          {
+            path: "parts/:partId",
+            loader: ({ params }) => {
+              if (!MODULES.has(params.partId ?? "")) throw data({ reason: "noPage" } satisfies RouteErrorReason, { status: 404 });
+              return null;
+            },
+            lazy: async () => ({ Component: (await import("./routes/part-route")).Component }),
           },
           {
             path: "*",

@@ -390,7 +390,7 @@
     },
     "ws2812b-strip": {
       "name": "Addressable LED strip (WS2812B)",
-      "description": "A chain of WS2812B LEDs on one data wire: 24 bits per LED (green, red, blue); each LED keeps the first 24 and passes the rest on."
+      "description": "A chain of WS2812B LEDs on one data wire: 24 bits per LED (green, red, blue), each LED keeps the first 24 and passes the rest on."
     },
     "keypad-4x4": {
       "name": "4×4 matrix keypad",

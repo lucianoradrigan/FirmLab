@@ -1,6 +1,7 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import type { Board } from "@/domain/board";
 import { newId, type Part } from "@/domain/integration";
 import { addressOf, pinFits, usablePins } from "@/domain/project-wiring";
@@ -39,7 +40,10 @@ export function ProjectParts(props: {
           return (
             <li key={part.id} className={styles.part}>
               <div className={styles.partHead}>
-                <span className={styles.partName}>{text.name(part.module)}</span>
+                <span className={styles.partName}>
+                  {/* Etapa 23.3: the part's page, with its wiring, code and safety notes. */}
+                  {module ? <Link to={`/parts/${part.module}`}>{text.name(part.module)}</Link> : text.name(part.module)}
+                </span>
                 <span className={styles.meta}>{props.names.get(part.id)}</span>
                 <label className={styles.field}>
                   <span>{t("parts.board")}</span>

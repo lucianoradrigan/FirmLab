@@ -1,7 +1,8 @@
 {
   "page": {
     "title": "Biblioteca de piezas",
-    "intro": "Todas las piezas que usan los laboratorios, dibujadas una vez y reutilizadas en todas partes: <code>{{example}}</code>."
+    "intro": "Todas las piezas que usan los laboratorios, dibujadas una vez y reutilizadas en todas partes: <code>{{example}}</code>.",
+    "tabs": "Secciones de {{name}}"
   },
   "names": {
     "devkit": "placa ESP32-S3 DevKitC",
@@ -46,5 +47,247 @@
     "equalizer": "barras de espectro",
     "gamepad": "mando de juego",
     "speaker": "altavoz"
+  },
+  "catalog": {
+    "title": "Piezas",
+    "intro": "Cada pieza del catálogo tiene su ficha: qué es, cómo se conecta en cada placa, su código en cada framework, sus datos con la fuente y, en las que tienen modelo, un «Pruébalo» que corre en el navegador.",
+    "tryable": "se prueba en el navegador"
+  },
+  "kind": {
+    "actuator": "Actuadores",
+    "sensor": "Sensores",
+    "input": "Entradas",
+    "display": "Pantallas y luces",
+    "peripheral": "Periféricos"
+  },
+  "bus": {
+    "gpio": "GPIO",
+    "adc": "Analógica (ADC)",
+    "pwm": "PWM",
+    "i2c": "I²C",
+    "spi": "SPI",
+    "onewire": "Un hilo",
+    "uart": "UART"
+  },
+  "needs": {
+    "gpio-in": "entrada digital",
+    "gpio-out": "salida digital",
+    "adc": "entrada analógica",
+    "pwm": "PWM",
+    "i2c-sda": "I²C SDA",
+    "i2c-scl": "I²C SCL",
+    "spi-mosi": "SPI MOSI",
+    "spi-miso": "SPI MISO",
+    "spi-sck": "SPI SCK",
+    "spi-cs": "SPI CS",
+    "uart-tx": "UART TX",
+    "uart-rx": "UART RX"
+  },
+  "engine": {
+    "avr8js": "Uno (avr8js)",
+    "qemu-esp32s3": "ESP32-S3 (QEMU)",
+    "renode-stm32g474": "NUCLEO (Renode)",
+    "python-mock": "Pi (Python)"
+  },
+  "tab": {
+    "about": "Qué es",
+    "connect": "Conexión",
+    "code": "Código",
+    "specs": "Especificaciones",
+    "try": "Pruébalo"
+  },
+  "safety": {
+    "title": "Seguridad"
+  },
+  "about": {
+    "onboardLink": "Verlo en la {{board}}",
+    "generic": {
+      "what": "{{name}}: {{description}}",
+      "bus": {
+        "gpio": "Habla con la placa por niveles: un pin en alto o en bajo. El programa lee o escribe ese nivel, y nada más hace falta para entenderse.",
+        "adc": "Entrega una tensión que la placa mide con su conversor analógico-digital (ADC): el número que lee el programa es proporcional a esa tensión.",
+        "pwm": "Se maneja con PWM: un pin que se prende y se apaga muy rápido, donde importa qué fracción del tiempo está prendido (o cuánto dura cada pulso).",
+        "i2c": "Habla por I²C: dos hilos (SDA y SCL) compartidos con otras piezas, cada una con su dirección. El programa lee y escribe sus registros.",
+        "spi": "Habla por SPI: reloj, dos líneas de datos y una línea de selección propia. Es más rápido que I²C y cada pieza necesita su CS.",
+        "onewire": "Habla por un solo hilo de datos, con tiempos precisos: el programa (o una biblioteca) arma cada bit midiendo microsegundos.",
+        "uart": "Habla por UART: una línea para enviar y otra para recibir, a una velocidad acordada por los dos lados."
+      },
+      "sim": "Funciona en {{n}} de los motores del navegador: revisa la pestaña «Especificaciones» para ver cuáles.",
+      "noSim": "Todavía no tiene modelo en los motores del navegador: sus ejemplos se compilan y se prueban en la placa."
+    },
+    "servo": [
+      "Un servo de modelismo es un motor pequeño con engranajes, un potenciómetro en el eje y un circuito que compara: la placa le pide un ángulo y el servo se mueve hasta llegar y lo sostiene.",
+      "El ángulo se pide con un pulso que se repite cada 20 ms (50 Hz): un pulso de 1 ms es un extremo, uno de 2 ms el otro y 1,5 ms el centro. El ancho del pulso es lo que manda; la frecuencia solo tiene que estar cerca de 50 Hz.",
+      "Lo que más falla en la práctica es la alimentación: el motor pide picos de cientos de miliamperios al arrancar o al trabarse. Por eso va con su propia fuente de 5 V, y su GND unido al de la placa para que el pulso tenga referencia."
+    ],
+    "dc-motor": [
+      "Un motor DC gira cuando le llega corriente, y cambia de sentido cuando la corriente se invierte. Un pin de la placa no le puede dar esa corriente: entre los dos va un driver, aquí un TB6612FNG.",
+      "El driver tiene un puente H: dos pines eligen el sentido (AIN1 y AIN2), uno de PWM elige la velocidad (PWMA) y STBY lo despierta. Con los dos pines de sentido iguales el motor frena o queda libre, según la tabla de la hoja.",
+      "El TB6612FNG acepta la lógica de 3,3 V y de 5 V, por eso sirve para todas las placas del curso. El L298N, muy común en kits, pierde varios voltios en sus transistores y pide 5 V en la lógica: no lo recomendamos como primera opción."
+    ],
+    "relay": [
+      "Un relé es un interruptor que se mueve con un electroimán: una corriente pequeña en la bobina cierra un contacto que puede llevar otra carga, separada de la placa.",
+      "Los módulos de relé traen un transistor, un diodo para el pico de la bobina al soltarse y, a veces, un optoacoplador. La placa solo maneja un pin; el módulo pone la corriente de la bobina.",
+      "En los labs el relé conmuta cargas de baja tensión: una lámpara de 12 V, un motor pequeño. Nunca la red eléctrica: un error con 230 V no se corrige con el depurador."
+    ],
+    "buzzer-active": [
+      "Un zumbador activo trae su propio oscilador: basta con un nivel alto para que suene, siempre con el mismo tono.",
+      "Por eso es la forma más simple de hacer un aviso: una salida digital y un retardo. No se puede cambiar la nota; para eso está el zumbador pasivo.",
+      "Por fuera se parecen: el activo suele tener una marca «+» y el fondo sellado. Si al darle un nivel fijo no suena, es pasivo."
+    ],
+    "buzzer-passive": [
+      "Un zumbador pasivo es solo la membrana y su bobina: suena con la frecuencia de la onda que la placa le dé.",
+      "La placa genera esa onda con PWM o con tone(): un cuadrado a 440 Hz es un la. Cambiando la frecuencia se arma una melodía; cambiando el ciclo útil, solo un poco el volumen.",
+      "Con un nivel fijo no suena (solo hace clic): es la prueba rápida para distinguirlo del activo."
+    ],
+    "ws2812b-strip": [
+      "Una tira WS2812B es una fila de LEDs RGB, cada uno con su propio controlador. Un solo hilo de datos pasa de LED en LED: cada uno se queda con sus 24 bits (verde, rojo y azul) y reenvía el resto.",
+      "Cada bit es un pulso: alto corto (0,4 µs) para un 0, alto largo (0,8 µs) para un 1, y un bit dura 1,25 µs. Una pausa de más de 50 µs en bajo dice «se acabó la trama». Esos tiempos son tan cortos que se generan con un periférico (RMT, SPI) o con código que cuenta ciclos.",
+      "Cada LED a todo blanco pide unos 60 mA: ocho LEDs ya son casi medio amperio. La tira va con su propia fuente de 5 V, un condensador grande en la entrada y una resistencia en serie en el dato. A 5 V el alto del dato tiene que llegar a 3,5 V: con una placa de 3,3 V queda justo, y conviene un conversor de nivel."
+    ],
+    "hc-sr04": [
+      "El HC-SR04 mide distancia con ultrasonido: un pulso de 10 µs en TRIG dispara una ráfaga de 40 kHz, y ECHO queda en alto el tiempo que tarda el eco en volver.",
+      "El sonido recorre unos 343 m/s: ida y vuelta, cada centímetro son unos 58 µs de ECHO. El programa mide el ancho del pulso y lo divide por 58.",
+      "El módulo clásico es de 5 V, y su ECHO también: en una placa de 3,3 V (ESP32, STM32, Pi) el ECHO va por un divisor de tensión. Existen versiones de 3,3 V; revisa cuál tienes antes de conectar."
+    ],
+    "ldr": [
+      "Una LDR es una resistencia que baja cuando le llega luz: de un megaohmio a oscuras a pocos kiloohmios a pleno sol.",
+      "La placa no mide resistencias, mide tensiones: la LDR va en un divisor con una resistencia fija, y el ADC lee la tensión del punto medio.",
+      "Su respuesta es lenta, cambia de una pieza a otra y depende de la temperatura: sirve para saber si hay más o menos luz, no para medir lux con precisión."
+    ],
+    "keypad-4x4": [
+      "Un teclado matricial 4×4 tiene 16 teclas y solo 8 cables: cada tecla une una fila con una columna.",
+      "El programa lo barre: pone una fila en bajo, lee las cuatro columnas (con pull-up) y la que lea bajo dice qué tecla está apretada. Fila por fila, muchas veces por segundo.",
+      "Las teclas rebotan al cerrarse: durante unos milisegundos el contacto se abre y se cierra. Hay que esperar unos 20 ms y volver a leer antes de aceptar la tecla."
+    ]
+  },
+  "connect": {
+    "board": "Placa",
+    "logic": "En la {{board}} la lógica es de {{volts}} V.",
+    "divider": "Esta pieza entrega {{drives}} V en su salida y la placa tolera {{volts}} V: pon un divisor de tensión (por ejemplo 1 kΩ arriba y 2 kΩ abajo) entre la pieza y el pin.",
+    "inputHigh": "La entrada de la pieza pide al menos {{need}} V para un alto, y la placa da {{volts}} V: queda en el límite; usa un conversor de nivel.",
+    "caption": "{{name}} en la {{board}}",
+    "signal": "Señal",
+    "pin": "Pin",
+    "needs": "Necesita",
+    "schematic": "Esquema generado por el mismo motor de los proyectos.",
+    "schematicAlt": "Esquema de {{name}} conectado a la {{board}}",
+    "toProject": "Úsala en un proyecto",
+    "no": {
+      "onboard": "La {{board}} ya trae esta pieza en la placa: mira la pestaña «Qué es».",
+      "pins": "La {{board}} no tiene pines libres suficientes para esta pieza en sus conectores.",
+      "none": "Esta pieza no se maneja desde la {{board}} en el curso."
+    }
+  },
+  "code": {
+    "framework": "Framework",
+    "none": "Esta pieza todavía no tiene un ejemplo propio: el generador de código de los proyectos arma uno con sus pines.",
+    "where": "Para la {{board}}; está en {{path}}.",
+    "label": "Ejemplo en {{framework}}"
+  },
+  "specs": {
+    "caption": "Datos de la pieza",
+    "bus": "Cómo se conecta",
+    "signals": "Señales",
+    "supply": "Alimentación",
+    "supplyShort": "{{min}}–{{max}} V",
+    "drives": "Tensión de sus salidas",
+    "inputHigh": "Alto mínimo de su entrada",
+    "inputHighValue": "{{ratio}}·VDD a {{supply}} V ({{where}})",
+    "current": "Consumo ({{mode}})",
+    "typ": "típ.",
+    "max": "máx.",
+    "loadTitle": "Carga",
+    "load": {
+      "separate": "fuente propia, GND común",
+      "board": "desde la placa"
+    },
+    "peak": "pico {{ma}} mA",
+    "perUnit": "{{ma}} mA por LED a todo blanco",
+    "i2c": "Direcciones I²C",
+    "engines": "Se simula en",
+    "noEngine": "ningún motor todavía",
+    "sources": "Fuente",
+    "generic": "Pieza genérica: sin una hoja de datos única; los datos son los habituales.",
+    "verify": "Por verificar:"
+  },
+  "try": {
+    "none": "Esta pieza no corre todavía en el navegador: su código se compila y se prueba en la placa.",
+    "other": "La {{board}} no corre esta pieza en el navegador: el ejemplo corre en la {{run}}.",
+    "board": "Placa del ejemplo",
+    "controls": "Controles de la simulación",
+    "run": "Ejecutar",
+    "stop": "Detener",
+    "reset": "Reiniciar",
+    "terminal": "Monitor serie (Uno, avr8js)",
+    "terminalPython": "Consola (Python en el navegador)",
+    "phase": {
+      "idle": "Listo para ejecutar.",
+      "building": "Preparando…",
+      "starting": "Arrancando…",
+      "running": "Corriendo.",
+      "stopped": "Detenido.",
+      "error": "Error: {{reason}}",
+      "buildFailed": "No compiló."
+    }
+  },
+  "sim": {
+    "label": "{{name}} en la simulación",
+    "none": "Sin modelo de comportamiento.",
+    "servo": {
+      "waiting": "Esperando el pulso…",
+      "angle": "{{angle}}° (pulso de {{us}} µs)",
+      "beyond-range": "El pulso sale del rango del servo: el brazo queda en su tope.",
+      "frame": "La señal no es de 50 Hz: un servo no la sigue.",
+      "not-pwm": "El pin está fijo: el servo necesita un pulso cada 20 ms.",
+      "ignored": "Pulso fuera de lo que acepta: lo ignora."
+    },
+    "motor": {
+      "cw": "Gira a {{rpm}} rpm",
+      "ccw": "Gira al revés a {{rpm}} rpm",
+      "brake": "Frenado",
+      "standby": "Driver en espera (STBY bajo)",
+      "current": "≈ {{ma}} mA (motor de ejemplo)",
+      "stop": "Libre (sin sentido)",
+      "unknown": "Sin señal en los pines"
+    },
+    "relay": {
+      "closed": "Cerrado (clic)",
+      "open": "Abierto",
+      "unknown": "Sin señal"
+    },
+    "buzzer": {
+      "on": "Suena a {{hz}} Hz",
+      "off": "En silencio",
+      "unmute": "Activar el sonido",
+      "mute": "Silenciar",
+      "bursts": "Un zumbador activo con PWM suena entrecortado: necesita un nivel fijo.",
+      "inaudible": "Esa frecuencia no se oye (o el zumbador no la reproduce)."
+    },
+    "strip": {
+      "label": "Tira de {{n}} LEDs",
+      "waiting": "Esperando la primera trama…",
+      "frames": "{{n}} tramas · ≈ {{ma}} mA",
+      "high": "Un alto de {{ns}} ns no es ni un 0 ni un 1: la tira se desincroniza.",
+      "bit": "Un bit de {{ns}} ns sale de la tolerancia (1,25 µs ± 600 ns).",
+      "gap": "Una pausa a mitad de trama: la tira la toma como fin.",
+      "partial": "La trama terminó a mitad de un LED ({{bits}} bits sueltos)."
+    },
+    "distance": {
+      "label": "Distancia al objeto",
+      "waiting": "Esperando el disparo en TRIG…",
+      "echo": "Eco de {{us}} µs ({{cm}} cm)",
+      "range": "Fuera del rango del sensor (2 cm a 4 m): no vuelve eco.",
+      "short": "{{n}} disparos de menos de 10 µs: el sensor no los toma."
+    },
+    "light": {
+      "label": "Luz",
+      "volts": "{{v}} V en el pin (≈ {{lux}} lux)"
+    },
+    "keypad": {
+      "label": "Teclado 4×4",
+      "scanning": "El programa está barriendo las filas.",
+      "idle": "Nadie barre las filas todavía."
+    }
   }
 }

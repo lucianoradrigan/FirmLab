@@ -1,0 +1,104 @@
+// Etapa 23.2–23.4: a part wired to a running board, as the page shows it. The same binding serves
+// a part's «Pruébalo» and a project's simulation: which device goes next to the CPU (HC-SR04,
+// keypad, WS2812 strip, only in the Uno's engine), which input the page drives (the LDR's
+// voltage), and what the part does with the pins the engine reports.
+import type { ModulePack } from "@firmlab/pack-schema/module";
+import type { PinState } from "@firmlab/sim-core";
+import {
+  activeBuzzerFromPin,
+  type BuzzerState,
+  type DeviceModel,
+  type DeviceState,
+  ldrVolts,
+  type MotorState,
+  motorFromPins,
+  passiveBuzzerFromPin,
+  relayFromPin,
+  type Rgb,
+  type ServoState,
+  servoFromPin,
+} from "@firmlab/sim-core/parts";
+
+/** A part on a board: its module and, for each of its signals, the engine's pin name. */
+export interface WiredPart {
+  readonly id: string;
+  readonly module: ModulePack;
+  readonly pins: Readonly<Record<string, string>>;
+}
+
+export type PartLive =
+  | { readonly kind: "servo"; readonly state: ServoState }
+  | { readonly kind: "motor"; readonly state: MotorState }
+  | { readonly kind: "relay"; readonly closed: boolean | null }
+  | { readonly kind: "buzzer"; readonly active: boolean; readonly state: BuzzerState }
+  | { readonly kind: "strip"; readonly leds: readonly Rgb[]; readonly frames: number; readonly problem: string; readonly problemNs: number }
+  | { readonly kind: "distance"; readonly echoUs: number | null; readonly cm: number | null; readonly outOfRange: boolean; readonly shortTriggers: number }
+  | { readonly kind: "light"; readonly pin: string }
+  | { readonly kind: "keypad"; readonly pressed: string; readonly scanning: boolean }
+  | { readonly kind: "none" };
+
+/** The device the engine must run next to the CPU for this part, if any. */
+export function deviceOf(part: WiredPart, leds = 8): { model: DeviceModel; pins: Record<string, string>; options: Record<string, number> } | null {
+  const model = part.module.simulation.part;
+  const device: DeviceModel | null = model === "hc-sr04" ? "hc-sr04" : model === "keypad" ? "keypad" : model === "ws2812" ? "ws2812" : null;
+  if (!device) return null;
+  return { model: device, pins: { ...part.pins }, options: device === "ws2812" ? { leds } : {} };
+}
+
+/** Whether the part needs a device next to the CPU (only the Uno's engine has them). */
+export const needsDevice = (part: WiredPart): boolean => deviceOf(part) !== null;
+
+/**
+ * What the part shows now: from the pins the engine reported, its device's last state, and the
+ * servo's last angle (a servo holds it without a signal).
+ */
+export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, device: DeviceState | null, lastAngle: number | null): PartLive {
+  const pin = (signal: string) => {
+    const name = part.pins[signal];
+    return name ? pins.get(name) : undefined;
+  };
+  switch (part.module.simulation.part) {
+    case "servo":
+      return { kind: "servo", state: servoFromPin(pin("SIGNAL"), lastAngle) };
+    case "dc-motor":
+      return { kind: "motor", state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") } : {}) }) };
+    case "relay":
+      return { kind: "relay", closed: relayFromPin(pin("IN")).closed };
+    case "buzzer-active":
+      return { kind: "buzzer", active: true, state: activeBuzzerFromPin(pin("IN")) };
+    case "buzzer-passive":
+      return { kind: "buzzer", active: false, state: passiveBuzzerFromPin(pin("IN")) };
+    case "ws2812": {
+      const colors = (device?.["colors"] as readonly number[] | undefined) ?? [];
+      const leds: Rgb[] = [];
+      for (let i = 0; i + 2 < colors.length; i += 3) leds.push({ r: colors[i] ?? 0, g: colors[i + 1] ?? 0, b: colors[i + 2] ?? 0 });
+      return {
+        kind: "strip",
+        leds,
+        frames: Number(device?.["frames"] ?? 0),
+        problem: String(device?.["problem"] ?? ""),
+        problemNs: Number(device?.["problemNs"] ?? 0),
+      };
+    }
+    case "hc-sr04":
+      return {
+        kind: "distance",
+        echoUs: typeof device?.["echoUs"] === "number" ? device["echoUs"] : null,
+        cm: typeof device?.["cm"] === "number" ? device["cm"] : null,
+        outOfRange: device?.["outOfRange"] === true,
+        shortTriggers: Number(device?.["shortTriggers"] ?? 0),
+      };
+    case "ldr":
+      return { kind: "light", pin: part.pins["DIVIDER"] ?? "" };
+    case "keypad":
+      return { kind: "keypad", pressed: String(device?.["pressed"] ?? ""), scanning: device?.["scanning"] === true };
+    default:
+      return { kind: "none" };
+  }
+}
+
+/** The LDR divider's voltage for a light, on a board of `vcc` volts. */
+export const lightVolts = (lux: number, vcc: number): number => ldrVolts(lux, vcc);
+
+/** The pins of each part's example on the boards that run it in the browser (the Uno, the Pi). */
+export { PART_PINS as EXAMPLE_PINS } from "./pins";

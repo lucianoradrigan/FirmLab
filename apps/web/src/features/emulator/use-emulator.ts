@@ -75,6 +75,11 @@ function prebuiltWasm(board: string, lab: string, wasm: WasmLab): BuildResult {
   };
 }
 
+/** Etapa 23.3: a part's example on the Uno, already compiled (its .hex ships with the guide). */
+function prebuiltHex(board: string, lab: string, url: string): BuildResult {
+  return { id: "", board, lab, format: "hex", ok: true, timedOut: false, ms: 0, log: "", diagnostics: [], firmware: url };
+}
+
 /**
  * A Pi's program needs no build: the "build" is the files themselves, handed to the worker as a
  * blob (with where Pyodide is served and the board's revision for gpiozero).
@@ -138,7 +143,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
    * `edited`: an ESP32 sensor lab's code differs from the reference (Etapa 17.5): the runner
    * compiles it; unchanged, the reference .wasm runs.
    */
-  async function run(lab: string, files: Readonly<Record<string, string>>, edited = true) {
+  async function run(lab: string, files: Readonly<Record<string, string>>, edited = true, prebuilt?: string) {
     close();
     last.current = { lab, files, edited };
     const controller = new AbortController();
@@ -147,7 +152,9 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     let build: BuildResult;
     try {
       const wasm = wasmLabOf(lab);
-      build = PYTHON_BOARDS.has(board)
+      build = prebuilt
+        ? prebuiltHex(board, lab, prebuilt)
+        : PYTHON_BOARDS.has(board)
         ? pythonBuild(board, lab, files)
         : wasm && !edited
           ? prebuiltWasm(board, lab, wasm)
@@ -213,5 +220,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     /** Etapa 18.6: the sensors' times on the running program (the next run takes them from `connect`). */
     setTiming: (mode: TimingMode) => adapter.current?.setTiming(mode),
     setInput: (pin: string, value: number) => adapter.current?.setInput(pin, value),
+    /** Etapa 23.2: the control of a part next to the CPU (a distance, a key). */
+    deviceInput: (id: string, values: Readonly<Record<string, number>>) => adapter.current?.deviceInput(id, values),
   };
 }

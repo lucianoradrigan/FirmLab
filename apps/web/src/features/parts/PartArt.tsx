@@ -1,0 +1,104 @@
+import type { ModulePack } from "@firmlab/pack-schema/module";
+import { PartIcon } from "@/ui/parts/PartIcon";
+import type { PartName } from "@/ui/parts/registry";
+import styles from "./PartPage.module.css";
+
+// Etapa 23.3: a part's own drawing for its page and its card: FirmLab's drawings of the parts of
+// Etapa 23 (simple outlines, drawn here), or the parts library's icon for the older ones.
+
+const ICON: Readonly<Record<string, PartName>> = {
+  led: "led",
+  "led-rgb": "rgb-led",
+  button: "button",
+  potentiometer: "knob",
+  ssd1306: "tft",
+  "microsd-spi": "card",
+};
+
+export function PartArt({ module, size = 120 }: { readonly module: ModulePack; readonly size?: number }) {
+  const art = DRAWINGS[module.id];
+  if (art)
+    return (
+      <svg viewBox="0 0 120 90" width={size} height={(size * 3) / 4} className={styles.art} aria-hidden="true">
+        {art}
+      </svg>
+    );
+  return <PartIcon name={ICON[module.id] ?? "sensor"} size={size} />;
+}
+
+const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
+  servo: (
+    <>
+      <rect x="22" y="34" width="76" height="40" rx="5" className={styles.fill} />
+      <rect x="14" y="44" width="92" height="8" rx="3" className={styles.fill} />
+      <circle cx="40" cy="34" r="12" className={styles.soft} />
+      <rect x="34" y="8" width="12" height="40" rx="6" className={styles.accent} />
+      <circle cx="40" cy="34" r="4" className={styles.ink} />
+    </>
+  ),
+  "dc-motor": (
+    <>
+      <rect x="10" y="30" width="54" height="34" rx="6" className={styles.fill} />
+      <rect x="64" y="38" width="18" height="18" className={styles.soft} />
+      <circle cx="94" cy="47" r="20" className={styles.tyre} />
+      <circle cx="94" cy="47" r="5" className={styles.accent} />
+    </>
+  ),
+  relay: (
+    <>
+      <rect x="14" y="14" width="92" height="62" rx="4" className={styles.fill} />
+      <rect x="24" y="24" width="44" height="40" rx="3" className={styles.accent} />
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x="80" y={26 + i * 14} width="16" height="10" className={styles.soft} />
+      ))}
+    </>
+  ),
+  "buzzer-active": (
+    <>
+      <circle cx="60" cy="45" r="32" className={styles.fill} />
+      <circle cx="60" cy="45" r="6" className={styles.ink} />
+      <text x="60" y="86" className={styles.label}>
+        +
+      </text>
+    </>
+  ),
+  "buzzer-passive": (
+    <>
+      <circle cx="60" cy="45" r="32" className={styles.fill} />
+      <circle cx="60" cy="45" r="6" className={styles.ink} />
+      <circle cx="60" cy="45" r="20" className={styles.ring} />
+    </>
+  ),
+  "ws2812b-strip": (
+    <>
+      <rect x="4" y="32" width="112" height="26" rx="3" className={styles.fill} />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={12 + i * 27} y="37" width="16" height="16" rx="2" className={styles.accent} />
+      ))}
+    </>
+  ),
+  "hc-sr04": (
+    <>
+      <rect x="6" y="18" width="108" height="50" rx="4" className={styles.fill} />
+      <circle cx="34" cy="43" r="18" className={styles.soft} />
+      <circle cx="86" cy="43" r="18" className={styles.soft} />
+      <circle cx="34" cy="43" r="9" className={styles.ink} />
+      <circle cx="86" cy="43" r="9" className={styles.ink} />
+    </>
+  ),
+  ldr: (
+    <>
+      <circle cx="60" cy="36" r="24" className={styles.fill} />
+      <path d="M44 28 h32 M44 36 h32 M44 44 h32" className={styles.zig} />
+      <path d="M52 60 v26 M68 60 v26" className={styles.zig} />
+    </>
+  ),
+  "keypad-4x4": (
+    <>
+      <rect x="22" y="4" width="76" height="82" rx="4" className={styles.fill} />
+      {Array.from({ length: 16 }, (_, i) => (
+        <rect key={i} x={28 + (i % 4) * 17} y={10 + Math.floor(i / 4) * 19} width="13" height="15" rx="2" className={i % 4 === 3 ? styles.accent : styles.soft} />
+      ))}
+    </>
+  ),
+};
