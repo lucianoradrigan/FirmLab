@@ -1,5 +1,6 @@
 #!/bin/sh
 # Compila las variantes de framework (Etapa 22) en el contenedor build-worker, sin red.
+# Etapa 23: también el pack del Uno, con los labs-proyecto OBJ-0x (el mismo main.cpp en los tres).
 #
 #   tools/variants/build.sh                      # todas: cada lab de cada pack, en cada entorno
 #   tools/variants/build.sh esp32-arduino ESPA-04 im_v2

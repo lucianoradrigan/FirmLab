@@ -21,7 +21,7 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 | ESP32‑S3 DevKitC‑1 | Los de `upstream/esp-labs/labs.json` marcados `buildable` (Arduino sobre PlatformIO). **Verificado de punta a punta: `02-led`** | pioarduino (Arduino‑ESP32 3.x) | `qemu-esp32s3-edu` | UART0, GPIO, PWM de LEDC (frecuencia y duty), color del WS2812 por RMT y botón BOOT (GPIO0) |
 | NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 en PA2/PA3 (los pines del VCP del ST‑LINK; UM2505 tabla 11 los nombra LPUART1), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
 | ESP32‑S3 DevKitC‑1 (drivers de sensores, Etapa 17.5) | **SEN‑01…05**: escaneo I²C, BME688, BMI270, brújula BMM350 y CS por el FXL6408 | wasi‑sdk 34.0 (clang 23.1, `wasm32-wasip1`) con una capa de compatibilidad de ESP‑IDF (`tools/wasm/compat`) | **WebAssembly en el navegador** (Web Worker), contra los modelos de registros de sim-core | El monitor serie (`printf`/`ESP_LOGI`), el bus I²C con sus cuatro sensores y sus deslizadores, o un modelo de sensor (Etapa 17.3) |
-| Arduino Uno R3 | **UNO‑01…05** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
+| Arduino Uno R3 | **UNO‑01…05** y los labs‑proyecto **OBJ‑01…06** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
 | Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
 Desde la Etapa 22 el runner también compila las variantes por framework (familia `framework-labs`):
@@ -259,6 +259,28 @@ Pruebas por motor:
   equivocado), `apps/web/src/content/guided/sensor-checks.test.ts` (los patrones de SEN‑01…05) y,
   con Docker, `test_sen02_compiles_to_webassembly_and_reports_the_students_errors` del runner.
 - **Proyectos:** `apps/web/src/domain/project-wiring.test.ts` (qué pieza se simula en qué placa).
+- **Labs‑proyecto (Etapa 23.6):** `packages/sim-core/src/parts/object-labs.test.ts` corre los seis
+  `.hex` OBJ‑01…06 (`make uno-fixtures`) contra los modelos y dispositivos de sus piezas: la barrera
+  abre y cierra con su histéresis, el radar entrega 19 puntos y encuentra la caja, la lámpara se
+  enciende de a poco en la oscuridad, la cerradura abre con la clave y se bloquea tras tres malas, el
+  seguidor se centra en la lámpara y la alarma suena, cierra el relé y avisa.
+
+### Un PWM lento se informa por su pulso (Etapa 23.6)
+
+`AvrMachine` informaba un cambio de PWM solo si el ciclo útil cambiaba más de 0,004. A 50 Hz eso son
+80 µs de pulso, unos 14° de un servo: el radar, que avanza de a 10°, no movía el brazo en la vista.
+Ahora también cuenta un cambio de pulso mayor que 20 µs (≈ 3,6° de servo). Para un LED a 490 Hz el
+criterio de ciclo útil sigue siendo el que manda.
+
+### Lo que el emulador no muestra de las piezas
+
+- La caída de tensión de un servo o un motor al arrancar, el ruido que meten en la línea de 5 V y
+  el reinicio de una placa por eso: el modelo da la corriente, no la fuente.
+- El rebote de un contacto (teclado, puerta): el modelo cambia limpio; el antirrebote de los labs se
+  explica, pero en el emulador no se ve.
+- El ancho del haz del HC‑SR04 (≈ 15°) y los ecos en ángulo: el radar ve la caja exactamente entre
+  40° y 60°.
+- Que la tira WS2812 de 5 V acepte o no 3,3 V en DIN: en el emulador siempre decodifica.
 
 ### Tiempos reales por motor y sensor (Etapa 18)
 

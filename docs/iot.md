@@ -35,6 +35,24 @@ Corre en la página, con un reloj virtual que la página avanza (×1, ×5 o ×20
 
 No modela ancho de banda, colisiones, asociación Wi‑Fi ni la energía: las cifras enseñan, no son mediciones.
 
+### ESP‑NOW (Etapa 23.5)
+
+Un enlace `espnow` va de una ESP32 a otra sin router ni broker. Cada nodo tiene un **canal** (1 por
+defecto) y una **MAC ficticia** que FirmLab inventa (`02:00:00:00:00:0N`, localmente administrada:
+nunca la de una placa real); el enlace nombra su **par** o la difusión `FF:FF:FF:FF:FF:FF`.
+
+| Qué | Cómo se simula |
+|---|---|
+| Tamaño | Más de 250 bytes (ESP‑NOW v1.0) se pierde, con el motivo «tamaño» |
+| Canal | Si los dos nodos no están en el mismo canal, se pierde con el motivo «canal»; la red avisa antes de correr |
+| Envío | Cada envío produce el *send callback*: éxito si el par lo recibió (en difusión, siempre éxito, como en la placa) |
+| Difusión | Le llega a toda otra ESP32 del mismo canal; se registra, pero no se grafica dos veces |
+| Placas | Solo ESP32‑S3 DevKitC‑1 e IM‑V2; otra placa en un enlace ESP‑NOW es un error de la red |
+
+La guía «Par ESP‑NOW» arma un proyecto con la IM‑V2 como sensor y la DevKitC‑1 como pantalla. En
+firmware: el bloque `firmlab-espnow` (ESP‑IDF 5.5.5, `packs/blocks/firmlab-espnow`) y el lab
+ESPA‑06 (Arduino‑ESP32). Los dos ponen la MAC ficticia con `esp_wifi_set_mac` antes de arrancar.
+
 ## Python en el navegador: `paho.mqtt.client` falso
 
 La Pi del navegador (Pyodide) trae un sustituto de paho‑mqtt 2.x (`apps/web/src/features/emulator/pi/python/paho/mqtt/client.py`): `Client` con `CallbackAPIVersion.VERSION2`, `connect`, `subscribe` con `+` y `#`, `publish` con QoS 0/1 y retain, última voluntad, `loop_start`/`loop`/`loop_forever`, `topic_matches_sub`. Como el navegador no tiene sockets, el broker vive **dentro del proceso de Python**: todos los clientes del programa lo comparten, nombren el host que nombren. Los bloques `mqtt-telemetry-sub`, `telemetry-codec` y `telemetry-store` corren sin cambios contra él (prueba en `pi-engine.test.ts`). Todavía no está unido a la red simulada de la página.
@@ -52,7 +70,7 @@ Las ESP32 se conectan a `mqtt://<IP de este computador o de la Pi>:1883`. El lab
 ## Los labs
 
 - **Sensores** (ESP32‑S3): SEN‑01 escaneo I²C, SEN‑02 BME688, SEN‑03 BMI270 (relacionado con `05_bmi270_mqtt`), SEN‑04 brújula BMM350, SEN‑05 chip select por FXL6408 y su costo para el SPI, SEN‑06 registro CSV en microSD. En la Pi: **RPI‑BME**, el BME688 desde Python, que corre en el navegador con comprobación automática.
-- **IoT** (ESP32‑S3 + Pi): IOT‑01 Wi‑Fi con reconexión, IOT‑02 MQTT, IOT‑03 protobuf contra JSON, IOT‑04 UDP contra TCP, IOT‑05 configuración por BLE, IOT‑06 cambio en caliente con versión y acuse, IOT‑07 deep sleep y energía, IOT‑08 red de sensores (crea el proyecto listo: 2 ESP32 + Pi + broker virtual).
+- **IoT** (ESP32‑S3 + Pi): IOT‑01 Wi‑Fi con reconexión, IOT‑02 MQTT, IOT‑03 protobuf contra JSON, IOT‑04 UDP contra TCP, IOT‑05 configuración por BLE, IOT‑06 cambio en caliente con versión y acuse, IOT‑07 deep sleep y energía, IOT‑08 red de sensores (crea el proyecto listo: 2 ESP32 + Pi + broker virtual), IOT‑09 ESP‑NOW sin router (dos ESP32, acuse, canal, difusión y el límite de 250 bytes).
 
 La pestaña de código de cada lab muestra el bloque mismo (entorno `BLK-<id>`, armado por `apps/web/tools/firmware/handbook.ts` desde `packs/blocks`, sin copiarlo). Las cifras de las notas de IOT‑03, IOT‑04 e IOT‑07 son resúmenes de mediciones piloto de la placa de origen y dicen que aún no hay autorización para publicarlas.
 

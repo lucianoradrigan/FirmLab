@@ -23,8 +23,10 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 ### Laboratorios
 
 - **Entrada de Labs:** qué hay por placa (labs, cuántos están escritos paso a paso, dónde se simula), dónde quedaste, los sensores del catálogo y los protocolos de comunicación.
-- **Guiados:** 75 labs; 20 escritos paso a paso, con qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba, pistas una a una de PhD Radrigan y por qué funciona. En el Uno y en la Pi, la salida del emulador marca el paso sola.
+- **Guiados:** 83 labs; 27 escritos paso a paso, con qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba, pistas una a una de PhD Radrigan y por qué funciona. En el Uno y en la Pi, la salida del emulador marca el paso sola.
 - **Temas:** GPIO, PWM, ADC, UART, timers, FreeRTOS, Wi‑Fi, BLE, pantallas, RFID, sonido, STM32 con HAL, Raspberry Pi, **Sensores** (escaneo I²C, BME688, BMI270, BMM350, chip select por expansor, microSD) e **IoT** (Wi‑Fi que se reconecta, MQTT, protobuf contra JSON, UDP contra TCP, configuración por BLE, cambio en caliente, deep sleep, red de sensores).
+- **Labs‑proyecto (Etapa 23):** seis objetos reconocibles en el Uno, con sus piezas vivas en el emulador: barrera de estacionamiento, radar de barrido (con vista de radar), lámpara de ambiente, cerradura con clave, seguidor de luz y alarma de puerta (con aviso por la red). El mismo `main.cpp` compila para Arduino‑ESP32 (DevKitC‑1 e IM‑V2) y STM32duino.
+- **Piezas:** ficha por pieza (`#/parts/<id>`) con qué es, cómo conectarla a cada placa (con el divisor cuando hace falta), código en cada framework, datos con citas y «Pruébalo» en el emulador del Uno. Servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC con su driver, LDR, zumbadores activo y pasivo, y relé.
 - **Editor de código** con el código de cada lab y el de los bloques.
 
 ### Simulación y emulación
@@ -40,8 +42,8 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 
 ### Proyectos
 
-- **Varias placas:** piezas de un catálogo de 17 (`packs/components`) con citas de sus hojas de datos, enlaces entre placas, comprobación del cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V), el código de pines de cada placa, un diagrama SVG y exportar o importar `.firmlab.json`.
-- **Red IoT:** nodos (sensor, gateway, broker) y enlaces MQTT, UDP, TCP o BLE con su tópico, QoS, retain, puerto o UUID. La red se comprueba antes de correr y se simula en el navegador con pérdida, latencia y caídas, registro de mensajes y gráfico de telemetría. La guía «Red de sensores» arma una lista. Mosquitto en Docker para las placas reales ([docs/iot.md](docs/iot.md)).
+- **Varias placas:** piezas de un catálogo de 22 (`packs/components`) con citas de sus hojas de datos, enlaces entre placas, comprobación del cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V con el divisor que falta, servo o motor alimentado desde un pin, corriente de una tira), el código de pines de cada placa, un diagrama SVG y exportar o importar `.firmlab.json`.
+- **Red IoT:** nodos (sensor, gateway, broker) y enlaces MQTT, UDP, TCP, BLE o ESP‑NOW (canal, MAC ficticia, 250 bytes, difusión) con su tópico, QoS, retain, puerto o UUID. La red se comprueba antes de correr y se simula en el navegador con pérdida, latencia y caídas, registro de mensajes y gráfico de telemetría. La guía «Red de sensores» arma una lista. Mosquitto en Docker para las placas reales ([docs/iot.md](docs/iot.md)).
 
 ### Bloques y protocolos
 

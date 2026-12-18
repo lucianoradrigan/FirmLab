@@ -3,6 +3,33 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.23.0 — unreleased
+
+Parts you can hold: nine of them with their own page and model, in Projects with their electrical
+checks, and six labs built around an object you would recognise.
+
+- **Parts:** servo, HC-SR04, 4×4 keypad, WS2812B strip, DC motor with its driver, LDR, active and
+  passive buzzers, and relay, each with what it is, how to wire it to each board (the divider when
+  a 5 V output meets 3.3 V logic), code in each framework, data with citations and safety notes,
+  and «Try it» on the Uno emulator. The pages list the labs that use the part.
+- **Part models** in `sim-core`: servo angle, motor speed and current, relay click, buzzer tone, LDR
+  curve; the HC-SR04 echo, the keypad matrix and the strip decoder answer the CPU inside avr8js.
+- **Projects** check the new parts: the divider that is missing (and draw it in the schematic), a
+  servo or motor fed from a pin, a strip's current, an active-low input; the generated code drives
+  them in every framework.
+- **ESP-NOW:** a link between two ESP32 boards without a router, with channel, fictitious MAC
+  (`02:00:00:00:00:0N`), peer or broadcast, the 250-byte limit and the send callback; the
+  `firmlab-espnow` block (ESP-IDF 5.5.5), ESPA-06 in Arduino-ESP32, the IOT-09 lab and an
+  «ESP-NOW pair» guide in Projects.
+- **Project labs OBJ-01…06:** parking barrier, sweeping radar (with a radar view), ambient lamp,
+  keypad lock, light follower and door alarm (with a network notice). Guided on the Uno with checks
+  from the console; one `main.cpp` per lab that also builds for Arduino-ESP32 (DevKitC-1, IM-V2)
+  and STM32duino. The door alarm on the IM-V2 uses BOOT, the board's relay and its active-low LED.
+- The parity matrix has seven new topics (ESP-NOW and the six labs); `make variants` builds the
+  Uno pack too.
+- **Simulation:** a slow PWM is also reported when its pulse changes by more than 20 µs, so a servo
+  moving 10° is seen (before, only a duty change over 0.004 was, ≈ 14° at 50 Hz).
+
 ## 0.22.0 — unreleased
 
 One topic, several frameworks: a lesson says which framework it is written in, and shows the same

@@ -3,6 +3,34 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.23.0 — sin publicar
+
+Piezas que se pueden tomar con la mano: nueve con ficha y modelo propios, en Proyectos con sus
+comprobaciones eléctricas, y seis labs armados alrededor de un objeto reconocible.
+
+- **Piezas:** servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC con su driver, LDR, zumbadores
+  activo y pasivo, y relé, cada una con qué es, cómo conectarla a cada placa (el divisor cuando una
+  salida de 5 V llega a lógica de 3,3 V), código en cada framework, datos con citas y notas de
+  seguridad, y «Pruébalo» en el emulador del Uno. La ficha lista los labs que usan la pieza.
+- **Modelos de pieza** en `sim-core`: ángulo del servo, velocidad y corriente del motor, clic del
+  relé, tono del zumbador, curva de la LDR; el eco del HC‑SR04, la matriz del teclado y el
+  decodificador de la tira le responden a la CPU dentro de avr8js.
+- **Proyectos** comprueban las piezas nuevas: el divisor que falta (y lo dibujan en el
+  esquemático), un servo o un motor alimentado desde un pin, la corriente de una tira, una entrada
+  activa en bajo; el código generado las maneja en cada framework.
+- **ESP‑NOW:** un enlace entre dos ESP32 sin router, con canal, MAC ficticia (`02:00:00:00:00:0N`),
+  par o difusión, el límite de 250 bytes y el *send callback*; el bloque `firmlab-espnow`
+  (ESP‑IDF 5.5.5), ESPA‑06 en Arduino‑ESP32, el lab IOT‑09 y una guía «Par ESP‑NOW» en Proyectos.
+- **Labs‑proyecto OBJ‑01…06:** barrera de estacionamiento, radar de barrido (con vista de radar),
+  lámpara de ambiente, cerradura con clave, seguidor de luz y alarma de puerta (con aviso por la
+  red). Guiados en el Uno con comprobación por la consola; un `main.cpp` por lab que también compila
+  para Arduino‑ESP32 (DevKitC‑1, IM‑V2) y STM32duino. La alarma en la IM‑V2 usa BOOT, el relé de la
+  placa y su LED activo en bajo.
+- La matriz de paridad suma siete temas (ESP‑NOW y los seis labs); `make variants` compila también
+  el pack del Uno.
+- **Simulación:** un PWM lento también se informa cuando su pulso cambia más de 20 µs, así se ve un
+  servo que avanza 10° (antes solo contaba un cambio de ciclo útil mayor que 0,004, ≈ 14° a 50 Hz).
+
 ## 0.22.0 — sin publicar
 
 Un tema, varios frameworks: cada lección dice en qué framework está escrita y muestra el mismo tema

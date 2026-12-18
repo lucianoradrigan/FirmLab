@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.22.0): qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.23.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
 [`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -43,18 +43,19 @@ tutor con un LLM local (PhD Radrigan).
 | 20 | Proyectos completos (0.20.0): el código de cada placa listo para compilar (ESP-IDF, Arduino, STM32 HAL, Python), el esquemático eléctrico exportable a KiCad y el montaje en 3D, los tres unidos a la simulación; modelos 3D livianos de la IM‑V2 y la Pi 5; el asistente de modelos usa D2 | ✅ |
 | 21 | La simulación contrastada con la IM‑V2 en el banco (0.21.0): sensores en reposo juzgados con su hoja de datos, esperas del I²C y del motor WebAssembly como en la placa, el BMA530 en el bus, los LED propios de cada placa en Proyectos → Código, calidad 3D «mínima» | ✅ |
 | 22 | Un tema, varios frameworks (0.22.0): matriz de paridad (`variants.json`, `paridad-frameworks.md`), labs ESPA‑01…05 en Arduino‑ESP32 (DevKitC e IM‑V2) y STA‑01…04 en STM32duino, selector de framework en la lección y en Proyectos → Código, STM32duino en Renode | ✅ |
+| 23 | Piezas y labs‑proyecto (0.23.0): servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC, LDR, zumbadores y relé con ficha, modelo en sim‑core y «Pruébalo»; las piezas en Proyectos (divisor, corriente, alimentación); ESP‑NOW en la red IoT, el bloque `firmlab-espnow` e IOT‑09; seis labs‑proyecto OBJ‑01…06 | ✅ |
 
 ## Cifras al cierre
 
 | Qué | Cuánto |
 |---|---|
 | Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit; corre las variantes ESPA en Arduino‑ESP32) |
-| Labs | 82 distintos: 57 en la ESP32‑S3 (5 de ellos, ESPA, también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 5 en el Uno; 20 escritos paso a paso |
-| Bloques | 21 (14 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
-| Piezas del catálogo | 17, con citas de sus hojas de datos |
-| Protocolos | 10 fichas |
+| Labs | 90 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 11 en el Uno; los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
+| Bloques | 22 (15 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
+| Piezas del catálogo | 22, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo» |
+| Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 245, sim-core 107, content-tools 11, web 163 archivos (946 pasan, 2 omitidas sin JSPI); API 165; runner 68 (1 omitida); bloques 2 en C + 34 pytest |
+| Pruebas | `make check`: pack-schema 267, sim-core 132, content-tools 11, web 168 archivos (979 pasan, 2 omitidas sin JSPI); API 165; runner 68 (1 omitida); bloques 2 en C + 34 pytest |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 
@@ -87,6 +88,10 @@ tutor con un LLM local (PhD Radrigan).
 - **Variantes de la Etapa 22 (➕):** ESPA‑01…05 y STA‑01…04 compilan y, salvo STA‑04, ESPA‑04 y
   ESPA‑05, corren en el emulador; ninguna se probó en una placa real. STA‑04 (BME688 por Wire) no
   escribe nada en Renode. ESP‑25 (handbook) no compila con ESP‑IDF 5.5.5.
+- **Piezas y labs‑proyecto (Etapa 23):** las nueve piezas y OBJ‑01…06 corren en el emulador del Uno;
+  en la ESP32, la IM‑V2 y la NUCLEO solo se compilaron. Nada se probó con piezas reales. ESP‑NOW se
+  simula en la red de la página y compila (pioarduino e `idf.py`), pero ningún emulador del curso
+  tiene la radio. La dirección 0x44 del FXL6408 de la IM‑V2 en OBJ‑06 está por confirmar.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor no se corrieron en esta máquina (no hay modelos en `.cache/ollama`).
 - Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».

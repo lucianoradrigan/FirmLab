@@ -176,9 +176,9 @@ wasm-drivers:
 variants:
 	tools/variants/build.sh
 
-# Etapa 23: los ejemplos por pieza (packs/firmware/parts) y los labs-proyecto
-# (packs/firmware/projects) en cada framework; parts-fixtures copia además los .hex del Uno que
-# corren la ficha de cada pieza y las pruebas de sim-core (packages/sim-core/fixtures/parts).
+# Etapa 23: los ejemplos por pieza (packs/firmware/parts) en cada framework; parts-fixtures copia
+# además los .hex del Uno que corren la ficha de cada pieza y las pruebas de sim-core
+# (packages/sim-core/fixtures/parts). Los labs-proyecto OBJ-0x los compila make variants.
 parts:
 	tools/parts/build.sh
 
