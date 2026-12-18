@@ -12,6 +12,9 @@ export function ProjectChecks(props: {
   /** The board a part is on, for its pin's label. */
   readonly partBoard: (id: string) => string;
   readonly boardOf: (id: string) => Board | undefined;
+  /** Etapa 26.2: the one-click fix of a warning, when FirmLab has one. */
+  readonly canFix?: (w: WiringWarning) => boolean;
+  readonly onFix?: (w: WiringWarning) => void;
 }) {
   const { t, i18n } = useTranslation("integration");
   const num = new Intl.NumberFormat(i18n.language);
@@ -65,6 +68,12 @@ export function ProjectChecks(props: {
         return t("checks.logicUnknown", { board: board(w.board) });
       case "wireNotAPin":
         return t("checks.wireNotAPin", { n: w.link + 1, pin: w.pin, board: board(w.board) });
+      case "csShared":
+        return t("checks.csShared", { parts: w.parts.map(partName).join(", "), pin: pin(w.board, w.pin), board: board(w.board) });
+      case "uartSame":
+        return t("checks.uartSame", { n: w.link + 1, role: w.role.toUpperCase() });
+      case "i2cNoPullups":
+        return t("checks.i2cNoPullups", { board: board(w.board) });
     }
   };
   return (
@@ -88,6 +97,11 @@ export function ProjectChecks(props: {
                   <Icon name={level === "check" ? "info" : "warning"} size={16} /> {t(`checks.severity.${level}`)}
                 </span>
                 <span>{say(w)}</span>
+                {props.onFix && props.canFix?.(w) ? (
+                  <button type="button" className={`${styles.secondary} ${styles.fixBtn}`} onClick={() => props.onFix?.(w)}>
+                    {t("checks.fix")}
+                  </button>
+                ) : null}
               </li>
             );
           })}

@@ -46,12 +46,13 @@ const KIND: Readonly<Record<SignalNeed, Kind>> = {
 const FUNCTION: Readonly<Record<Exclude<SignalNeed, "gpio-in" | "gpio-out">, RegExp>> = {
   adc: /\bADC/i,
   pwm: /PWM|\bOC\d[AB]?\b|\bTIM\d+_CH\d/i,
-  "i2c-sda": /\bSDA\b/i,
-  "i2c-scl": /\bSCL\b/i,
-  "spi-mosi": /\bMOSI\b|\bSDI\b/i,
-  "spi-miso": /\bMISO\b/i,
-  "spi-sck": /\bSCK\b|\bSCLK\b/i,
-  "spi-cs": /\bSS\b|\bNSS\b|\bCE\d\b|\bCS\b/i,
+  // Etapa 26.2: also after an underscore, as ST names them (I2C1_SDA, SPI1_MOSI, SPI1_NSS).
+  "i2c-sda": /(?:\b|_)SDA\b/i,
+  "i2c-scl": /(?:\b|_)SCL\b/i,
+  "spi-mosi": /(?:\b|_)(?:MOSI|SDI)\b/i,
+  "spi-miso": /(?:\b|_)MISO\b/i,
+  "spi-sck": /(?:\b|_)(?:SCK|SCLK)\b/i,
+  "spi-cs": /(?:\b|_)(?:SS|NSS|CE\d|CS)\b/i,
   "uart-tx": /\bTXD?\b|_TX\b/i,
   "uart-rx": /\bRXD?\b|_RX\b/i,
 };
@@ -77,7 +78,8 @@ export type Fit = "yes" | "no" | "unknown";
  */
 export function pinFits(board: Board, mcu: McuPack | undefined, pin: string, need: SignalNeed): Fit {
   if (!usablePins(board).includes(pin)) return "no";
-  if (need === "gpio-in" || need === "gpio-out") return "yes";
+  // Etapa 26.2: a chip select is driven by software like any output: every I/O pin can be one.
+  if (need === "gpio-in" || need === "gpio-out" || need === "spi-cs") return "yes";
   if (!mcu) return "unknown";
   const kind = KIND[need];
   if (kind !== "adc" && kind !== "gpio" && mcu.gpioMatrix?.kinds.includes(kind)) return "yes";
@@ -114,7 +116,13 @@ export type WiringWarning =
   | { readonly kind: "logicLow"; readonly part: string; readonly need: number; readonly logic: number }
   | { readonly kind: "levelShift"; readonly link: number; readonly from: number; readonly to: number }
   | { readonly kind: "logicUnknown"; readonly board: string }
-  | { readonly kind: "wireNotAPin"; readonly link: number; readonly wire: number; readonly board: string; readonly pin: string };
+  | { readonly kind: "wireNotAPin"; readonly link: number; readonly wire: number; readonly board: string; readonly pin: string }
+  /** Etapa 26.2: two SPI parts on one chip select: both answer at once. */
+  | { readonly kind: "csShared"; readonly board: string; readonly pin: string; readonly parts: readonly string[] }
+  /** A UART wire from a TX to a TX (or RX to RX): nothing gets through. */
+  | { readonly kind: "uartSame"; readonly link: number; readonly wire: number; readonly role: "tx" | "rx" }
+  /** I²C parts on a board without pull-ups, after the student took FirmLab's out. */
+  | { readonly kind: "i2cNoPullups"; readonly board: string };
 
 /** How much a warning matters: a mistake, a risk to look at, or something the data cannot settle. */
 export type Severity = "error" | "warn" | "check";
@@ -131,6 +139,8 @@ export function severityOf(w: WiringWarning): Severity {
     case "overVoltage":
     case "wireNotAPin":
     case "pinPower":
+    case "csShared":
+    case "uartSame":
       return "error";
     case "stripCurrent":
       return w.fromBoard ? "error" : "check";
@@ -142,6 +152,7 @@ export function severityOf(w: WiringWarning): Severity {
     case "supplyLow":
     case "supplyHigh":
     case "levelShift":
+    case "i2cNoPullups":
       return "warn";
     case "unsure":
     case "logicUnknown":
@@ -155,8 +166,18 @@ export const DEFAULT_LEDS = 8;
 /** Buses that are wires between the boards (a level matters); radio and USB links are not. */
 const WIRED = new Set(["uart", "i2c", "spi", "can"]);
 
-/** Everything wrong or doubtful in the parts and the wires, errors first. */
-export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
+/** Lines parts share on a bus: SDA and SCL, and SPI's MOSI, MISO and SCK (Etapa 26.2). */
+const SHARED_LINES: ReadonlySet<SignalNeed> = new Set(["i2c-sda", "i2c-scl", "spi-mosi", "spi-miso", "spi-sck"]);
+
+/** Whether a pin is a TX or an RX of its board (Etapa 26.2), for the crossed-UART check. */
+export type UartRole = (board: string, pin: string) => "tx" | "rx" | null;
+
+/**
+ * Everything wrong or doubtful in the parts and the wires, errors first. Etapa 26.2: with
+ * `uartRole`, a UART wire from TX to TX is an error; with `hasPullups`, an I²C bus without them a
+ * warning.
+ */
+export function checkWiring(p: ProjectState, cat: Catalog, extra?: { readonly uartRole?: UartRole; readonly hasPullups?: (board: string) => boolean }): WiringWarning[] {
   const out: WiringWarning[] = [];
   const parts = p.parts ?? [];
   // board → pin → who uses it (a part's signal, or a link's wire), and its need when a part's.
@@ -239,6 +260,13 @@ export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
         } else if (usablePins(board).includes(pin)) claim(boardId, pin, `link:${index}`);
       }
     });
+    if (link.bus === "uart" && extra?.uartRole) {
+      (link.wires ?? []).forEach((wire, w) => {
+        const a = wire.from ? extra.uartRole?.(link.from, wire.from) : null;
+        const b = wire.to ? extra.uartRole?.(link.to, wire.to) : null;
+        if (a && a === b) out.push({ kind: "uartSame", link: index, wire: w, role: a });
+      });
+    }
     if (!WIRED.has(link.bus) || link.from === link.to) return;
     const a = cat.board(link.from)?.logicVolts;
     const b = cat.board(link.to)?.logicVolts;
@@ -255,10 +283,13 @@ export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
     for (const [pin, users] of pins) {
       const who = [...new Set(users.map((u) => u.who))];
       if (who.length < 2) continue;
-      // Parts on one I²C bus share SDA and SCL: that is the point of the bus.
+      // Parts on one bus share its lines (SDA, SCL; MOSI, MISO, SCK): that is the point of the bus.
       const needs = new Set(users.map((u) => u.need));
-      const sharedBus = needs.size === 1 && (needs.has("i2c-sda") || needs.has("i2c-scl"));
-      if (!sharedBus) out.push({ kind: "pinTaken", board, pin, users: who });
+      const [only] = needs;
+      const sharedBus = needs.size === 1 && only !== undefined && SHARED_LINES.has(only);
+      // Two chip selects on one pin: said as such, for it has its own fix (another free pin).
+      if (needs.size === 1 && only === "spi-cs") out.push({ kind: "csShared", board, pin, parts: who });
+      else if (!sharedBus) out.push({ kind: "pinTaken", board, pin, users: who });
     }
   }
 
@@ -275,6 +306,11 @@ export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
     if (ids.length > 1) out.push({ kind: "addressClash", board, address: Number(address), parts: ids });
   }
 
+  if (extra?.hasPullups)
+    for (const board of p.boards) {
+      const i2c = parts.some((x) => x.board === board && cat.module(x.module)?.signals.some((sg) => sg.needs === "i2c-sda" && x.pins[sg.name]));
+      if (i2c && !extra.hasPullups(board)) out.push({ kind: "i2cNoPullups", board });
+    }
   for (const board of needsLogic) out.push({ kind: "logicUnknown", board });
   const rank: Record<Severity, number> = { error: 0, warn: 1, check: 2 };
   return out.map((w, i) => ({ w, i })).sort((x, y) => rank[severityOf(x.w)] - rank[severityOf(y.w)] || x.i - y.i).map((x) => x.w);

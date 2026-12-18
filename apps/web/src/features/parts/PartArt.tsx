@@ -13,6 +13,7 @@ const ICON: Readonly<Record<string, PartName>> = {
   potentiometer: "knob",
   ssd1306: "tft",
   "microsd-spi": "card",
+  st7789: "tft",
 };
 
 export function PartArt({ module, size = 120 }: { readonly module: ModulePack; readonly size?: number }) {

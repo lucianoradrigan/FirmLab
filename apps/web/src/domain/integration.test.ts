@@ -31,10 +31,12 @@ describe("integration projects", () => {
     expect(currentIncrement(state({ increments: [] }))).toBeNull();
   });
 
-  it("asks for a microcontroller, a microprocessor and links between its own boards", () => {
+  it("asks a project of several boards for a microcontroller, a microprocessor and links between them", () => {
     expect(checkProject(state(), isMpu)).toEqual([]);
-    expect(checkProject(state({ boards: ["esp32"], links: [] }), isMpu)).toEqual([{ kind: "noMpu" }]);
-    expect(checkProject(state({ boards: ["pi5"], links: [] }), isMpu)).toEqual([{ kind: "noMcu" }]);
+    // Etapa 26.2: one board is a project on its own, with nothing to ask.
+    expect(checkProject(state({ boards: ["esp32"], links: [] }), isMpu)).toEqual([]);
+    expect(checkProject(state({ boards: ["pi5"], links: [] }), isMpu)).toEqual([]);
+    expect(checkProject(state({ boards: ["esp32", "nucleo"], links: [{ from: "esp32", to: "nucleo", bus: "uart" }] }), isMpu)).toEqual([{ kind: "noMpu" }]);
     expect(checkProject(state({ boards: ["esp32", "nucleo", "pi5"] }), isMpu)).toEqual([{ kind: "unlinked", board: "nucleo" }]);
     expect(checkProject(state({ links: [{ from: "pi5", to: "pi5", bus: "uart" }] }), isMpu)).toEqual([
       { kind: "selfLink", index: 0 },

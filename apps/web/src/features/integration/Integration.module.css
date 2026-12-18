@@ -614,3 +614,46 @@ progress {
   inline-size: 20px;
   block-size: 20px;
 }
+
+/* Etapa 26.2: adding a part already connected, and where each one went. */
+.addPart {
+  display: grid;
+  gap: 10px;
+}
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.partLine {
+  margin: 0;
+  font: 500 13px var(--font-mono);
+  overflow-wrap: anywhere;
+  border-inline-start: 4px solid var(--sch-gpio);
+  padding-inline-start: 8px;
+}
+.partLine[data-bus="i2c"] { border-color: var(--sch-i2c); }
+.partLine[data-bus="spi"] { border-color: var(--sch-spi); }
+.partLine[data-bus="uart"] { border-color: var(--sch-uart); }
+.partLine b {
+  font-family: var(--font-body, inherit);
+}
+.pinEdit > summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+  font-weight: 600;
+  min-block-size: 32px;
+  display: flex;
+  align-items: center;
+}
+.pinEdit[open] {
+  display: grid;
+  gap: 10px;
+}
+.fitNote[data-level="best"],
+.fitNote[data-level="ok"] {
+  color: var(--muted);
+}
+.fixBtn {
+  margin-inline-start: auto;
+}

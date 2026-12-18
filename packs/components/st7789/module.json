@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "st7789",
+  "name": "TFT display ST7789 (SPI)",
+  "kind": "display",
+  "description": "Colour TFT display, 240×240 or 240×320, with the ST7789 controller on a write-only SPI bus plus a data/command pin and a reset. Modules label MOSI as SDA and SCK as SCL.",
+  "bus": "spi",
+  "signals": [
+    { "name": "SDA", "needs": "spi-mosi", "note": "SPI data in (MOSI), labelled SDA on most modules" },
+    { "name": "SCL", "needs": "spi-sck", "note": "SPI clock, labelled SCL on most modules" },
+    { "name": "CS", "needs": "spi-cs", "note": "active low; some 240×240 modules tie it low and have no pin" },
+    { "name": "DC", "needs": "gpio-out", "note": "data (high) or command (low)" },
+    { "name": "RES", "needs": "gpio-out", "note": "reset, active low" }
+  ],
+  "supply": {
+    "min": 2.4,
+    "max": 3.3,
+    "note": "the controller's logic; most modules add a regulator and also take 5 V on VCC, but their inputs stay 3.3 V"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "ST7789VW datasheet (Sitronix)",
+    "url": "https://www.newhavendisplay.com/appnotes/datasheets/LCDs/ST7789V.pdf",
+    "cite": [
+      { "what": "4-line serial interface: CSX, D/CX, SCL, SDA", "where": "Serial interface section (section number to be checked)" },
+      { "what": "logic supply VDDI", "where": "DC characteristics (section number to be checked)" }
+    ]
+  },
+  "verify": {
+    "en": "The supply range and the interface sections are to be checked against the datasheet; the pin names are the usual ones of 240×240 and 240×320 modules.",
+    "es": "El rango de alimentación y las secciones de la interfaz están por verificar en la hoja de datos; los nombres de los pines son los habituales de los módulos de 240×240 y 240×320."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "not simulated: drawn in the project's views and checked for its wiring"
+  }
+}

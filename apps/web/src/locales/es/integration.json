@@ -202,7 +202,7 @@
   },
   "parts": {
     "title": "Piezas",
-    "hint": "Sensores, entradas y actuadores, cada uno en una de las placas del proyecto.",
+    "hint": "Agrega una pieza y FirmLab la conecta: al bus I²C o SPI de la placa, o a un pin libre que pueda. Después cambia el pin que quieras; cada opción dice por qué.",
     "add": "Agregar una pieza",
     "part": "Pieza",
     "board": "En la placa",
@@ -229,7 +229,49 @@
     },
     "leds": "LED de la tira",
     "safety": "Seguridad",
-    "page": "Ficha de la pieza"
+    "page": "Ficha de la pieza",
+    "templates": "Para empezar rápido",
+    "template": {
+      "i2c-sensor": "Sensor I²C",
+      "spi-display": "Pantalla SPI",
+      "button-pullup": "Botón con pull-up",
+      "led-resistor": "LED con resistencia",
+      "uart-boards": "UART entre dos placas"
+    },
+    "addConnect": "Agregar y conectar",
+    "added": "{{part}} agregada y conectada en {{board}}.",
+    "changePins": "Cambiar pines",
+    "reconnect": "Volver a conectar automáticamente",
+    "resistor": "Resistencia en serie (Ω)",
+    "resistorHint": "FirmLab sugiere {{ohms}} Ω: unos 5 mA desde {{volts}} V para un LED rojo.",
+    "pullup": "Pull-up",
+    "pullupInternal": "La interna del pin (en el código)",
+    "pullupExternal": "Externa de 10 kΩ a 3,3 V",
+    "pullups": "Pull-ups de {{ohms}} kΩ en el I²C de {{board}} (recomendadas: el bus no funciona sin ellas)",
+    "pullupsOnBoard": "{{board}} ya trae pull-ups de {{ohms}} kΩ en su I²C: no hay que agregar nada.",
+    "on": {
+      "i2c": "Bus I²C de {{board}}:",
+      "spi": "Bus SPI de {{board}}:",
+      "uart": "UART de {{board}}:",
+      "gpio": "Pines de {{board}}:"
+    },
+    "level": {
+      "best": "Recomendados",
+      "ok": "También sirven",
+      "avoid": "Mejor no",
+      "no": "No sirven"
+    },
+    "why": {
+      "busDefault": "el pin de la placa para este bus",
+      "shared": "compartido con {{parts}} (mismo bus)",
+      "free": "libre",
+      "busPin": "libre, pero es de un bus de la placa",
+      "avoid": "pin de arranque, consola o reset",
+      "avoidNote": "evitar: {{note}}",
+      "unsure": "el pack no dice que pueda",
+      "taken": "lo usa {{parts}}",
+      "cannot": "no puede"
+    }
   },
   "kinds": {
     "input": "Entrada",
@@ -290,7 +332,12 @@
     "boardPower": "{{part}} toma corriente del 5 V de la placa: sus picos al arrancar pueden reiniciarla. Mejor una fuente propia con GND común.",
     "stripCurrent": "{{part}}: {{leds}} LED a todo blanco son unos {{ma}} mA; su fuente tiene que darlos (el ejemplo limita el brillo).",
     "stripCurrentBoard": "{{part}}: {{leds}} LED a todo blanco son unos {{ma}} mA y salen de la placa: el USB y el regulador no los dan. Fuente propia de 5 V, condensador y GND común.",
-    "logicLow": "{{part}} pide al menos {{need}} V para un alto en su entrada y la placa da {{logic}} V: queda al límite. Agrega un conversor de nivel."
+    "logicLow": "{{part}} pide al menos {{need}} V para un alto en su entrada y la placa da {{logic}} V: queda al límite. Agrega un conversor de nivel.",
+    "fix": "Arreglar",
+    "fixed": "Arreglado: {{what}}",
+    "csShared": "{{parts}} comparten el chip select {{pin}} de {{board}}: responderían a la vez. Cada pieza SPI necesita el suyo.",
+    "uartSame": "Conexión {{n}}: un cable del UART va de {{role}} a {{role}}. El UART se cruza: TX al RX de la otra.",
+    "i2cNoPullups": "El I²C de {{board}} no tiene pull-ups: SDA y SCL nunca suben. Vuelve a ponerlas (4,7 kΩ)."
   },
   "diagram": {
     "title": "Diagrama",
@@ -441,6 +488,10 @@
     "keypad-4x4": {
       "name": "Teclado matricial 4×4",
       "description": "Dieciséis teclas en cuatro filas y cuatro columnas: lleva una fila a bajo cada vez y lee qué columna baja."
+    },
+    "st7789": {
+      "name": "Pantalla TFT ST7789 (SPI)",
+      "description": "TFT a color de 240×240 o 240×320, por SPI, con un pin de datos/comando y un reset. Los módulos rotulan MOSI como SDA y SCK como SCL."
     }
   },
   "iot": {
@@ -666,5 +717,8 @@
       "divider-suggested": "Divisor que falta en una salida de 5 V",
       "shifter": "Conversor de nivel, de 3,3 V a 5 V"
     }
+  },
+  "links": {
+    "auto": "FirmLab pone los cables del bus: el UART cruzado, el I²C y el SPI derechos, y un GND común."
   }
 }

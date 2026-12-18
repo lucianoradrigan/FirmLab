@@ -227,8 +227,10 @@ export type ProjectWarning =
  */
 export function checkProject(p: ProjectState, isMpu: (boardId: string) => boolean): ProjectWarning[] {
   const out: ProjectWarning[] = [];
-  if (!p.boards.some((b) => !isMpu(b))) out.push({ kind: "noMcu" });
-  if (!p.boards.some((b) => isMpu(b))) out.push({ kind: "noMpu" });
+  // Etapa 26.2: a project of one board is a project too: the MCU + MPU pair is only asked of
+  // projects that already join boards.
+  if (p.boards.length > 1 && !p.boards.some((b) => !isMpu(b))) out.push({ kind: "noMcu" });
+  if (p.boards.length > 1 && !p.boards.some((b) => isMpu(b))) out.push({ kind: "noMpu" });
   p.links.forEach((l, index) => {
     if (l.from === l.to) out.push({ kind: "selfLink", index });
     else if (!p.boards.includes(l.from) || !p.boards.includes(l.to)) out.push({ kind: "strayLink", index });

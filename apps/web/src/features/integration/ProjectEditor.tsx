@@ -17,7 +17,12 @@ import {
   saveSnapshot,
 } from "@/domain/integration";
 import { projectFile, projectFileName } from "@/domain/project-file";
+import { linkWires } from "@/domain/connections/buses";
+import { uartRole } from "@/domain/connections/autowire";
+import { fixOf } from "@/domain/connections/fixes";
 import { checkWiring, describeProject, partNames, simulationOf } from "@/domain/project-wiring";
+import { boardPullup } from "@/domain/schematic/netlist";
+import { kitPinNote } from "@/platform/board-registry";
 import { usePublishScreen } from "@/features/assistant/screen-context";
 import { BoardThumb } from "@/features/board/BoardThumb";
 import { useBoardList } from "@/platform/board-store";
@@ -52,7 +57,17 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
   const [label, setLabel] = useState("");
   const [saved, setSaved] = useState(false);
   const moduleText = useModuleText();
-  const wiring = project ? checkWiring(project, catalog) : [];
+  // Etapa 26.2: a straight UART and an I²C without pull-ups are checked too.
+  const wiring = project
+    ? checkWiring(project, catalog, {
+        uartRole: (b, pin) => uartRole(catalog, b, pin),
+        hasPullups: (b) => {
+          const pinOf = (need: string) =>
+            (project.parts ?? []).flatMap((x) => (x.board === b ? (catalog.module(x.module)?.signals ?? []).filter((s) => s.needs === need).map((s) => x.pins[s.name]) : [])).find(Boolean);
+          return boardPullup(b, pinOf("i2c-sda"), pinOf("i2c-scl"), kitPinNote) !== null || project.pullups?.[b] !== false;
+        },
+      })
+    : [];
   // PhD Radrigan sees the project the student has open (boards, wires, parts, what the checks found).
   usePublishScreen("project", project ? describeProject(project.name, project, catalog, wiring) : "");
 
@@ -176,12 +191,16 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
       <section aria-labelledby="links-title" className={styles.section}>
         <div className={styles.sectionHead}>
           <h3 id="links-title">{t("editor.links")}</h3>
-          <p>{t("editor.linksHint")}</p>
+          <p>{t("editor.linksHint")} {t("links.auto")}</p>
         </div>
         <ol className={styles.links}>
           {project.links.map((l, i) => {
-            const set = (change: Partial<typeof l>) =>
-              update({ links: project.links.map((x, k) => (k === i ? { ...x, ...change } : x)) });
+            // Etapa 26.2: changing a board or the bus puts the bus's wires again (UART crossed).
+            const set = (change: Partial<typeof l>) => {
+              const next = { ...l, ...change };
+              const auto = change.bus !== undefined || change.from !== undefined || change.to !== undefined ? { wires: linkWires(catalog, next.from, next.to, next.bus) } : {};
+              update({ links: project.links.map((x, k) => (k === i ? { ...next, ...auto } : x)) });
+            };
             const options = project.boards.includes(l.from) && project.boards.includes(l.to) ? project.boards : [...new Set([...project.boards, l.from, l.to])];
             return (
               <li key={i} className={styles.link}>
@@ -233,7 +252,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
             disabled={project.boards.length < 2}
             onClick={() => {
               const [from = "", to = ""] = project.boards;
-              update({ links: [...project.links, { from, to, bus: "uart" }] });
+              update({ links: [...project.links, { from, to, bus: "uart", wires: linkWires(catalog, from, to, "uart") }] });
             }}
           >
             {t("editor.addLink")}
@@ -241,9 +260,14 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         </p>
       </section>
 
-      <ProjectParts boards={projectBoards} parts={parts} names={names} onChange={(next) => update({ parts: next })} />
+      <ProjectParts boards={projectBoards} state={project} names={names} onChange={(next) => update({ parts: next })} onPullups={(pullups) => update({ pullups })} />
       <ProjectChecks
         warnings={wiring}
+        canFix={(w) => fixOf(project, catalog, w) !== null}
+        onFix={(w) => {
+          const fixed = fixOf(project, catalog, w);
+          if (fixed) update(fixed);
+        }}
         partName={partName}
         partBoard={(id) => parts.find((x) => x.id === id)?.board ?? ""}
         boardOf={boardOf}
