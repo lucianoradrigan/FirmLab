@@ -3,6 +3,30 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.25.0 — sin publicar
+
+Modelos 3D mejores del Arduino Uno y de la Raspberry Pi Zero 2 W, y un camino de vuelta en cada
+página de detalle.
+
+- **«← Todas las placas»** arriba de cada placa, con la miga «Placas › Arduino Uno R3». La misma
+  barra está en las páginas de una pieza, de los modelos de un sensor y de los proyectos, piezas y
+  planes de Colegio. Es un enlace: funciona igual si la página se abrió desde un enlace compartido;
+  el botón Atrás del navegador sigue volviendo a la galería.
+- **El Arduino Uno R3 desde el diseño de Arduino.** Arduino no publica un STEP del Uno, pero sí la
+  placa (Eagle, CC BY‑SA 4.0). KiCad 10 la importa y pone a cada huella el modelo de la librería 3D
+  oficial de KiCad que calza con sus pads; el USB‑B, que la librería no tiene, lo dibuja el curso.
+  El modelo muestra la placa real: cada pieza, la serigrafía y el turquesa de la marca. Es
+  **CC BY‑SA 4.0**, con su aviso al lado (`LICENSE-board-model.txt`); FirmLab sigue siendo MIT.
+  `tools/board3d/uno-oficial.sh` lo rehace.
+- **La Raspberry Pi Zero 2 W con modelo propio (MIT)**, hecho en Blender con el plano mecánico y la
+  hoja de test pads oficiales: el RP3A0, el blindaje inalámbrico, mini‑HDMI, los dos micro‑USB,
+  microSD, el conector de cámara, el header de 40 pines sin soldar, el LED, los pasivos y los test
+  pads.
+- Los dos tienen versión liviana para la calidad 3D básica, y las imágenes de la página de placas
+  salen de los modelos nuevos. La bajada al ATmega328P y al RP3A0 en la hoja de datos, la vista 3D
+  de Proyectos, Colegio y el comparador funcionan sobre ellos sin cambios.
+- Un kit de placa puede nombrar el archivo de licencia de su modelo (`model.notice`).
+
 ## 0.24.0 — sin publicar
 
 Dos secciones: Universidad, el curso como estaba, y Colegio, para estudiantes de 14 a 18 años, solo

@@ -3,6 +3,29 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.25.0 — unreleased
+
+Better 3D models for the Arduino Uno and the Raspberry Pi Zero 2 W, and a way back from every
+detail page.
+
+- **«← All boards»** above each board, with the breadcrumb «Boards › Arduino Uno R3». The same
+  bar is on the pages of a part, a sensor's models and School's projects, parts and plans. It is a
+  link, so it works the same when the page was opened from a shared link; the browser's Back
+  button still returns to the gallery.
+- **Arduino Uno R3 from Arduino's own design.** Arduino publishes no STEP of the Uno, but it does
+  publish the board (Eagle, CC BY-SA 4.0). KiCad 10 imports it and gives each footprint the
+  model of KiCad's official 3D library that fits its pads; the USB-B, which the library lacks, is
+  drawn by the course. The model shows the real board: every part, the silkscreen and the brand's
+  teal. It is **CC BY-SA 4.0**, with its notice next to it (`LICENSE-board-model.txt`); FirmLab
+  stays MIT. `tools/board3d/uno-oficial.sh` remakes it.
+- **Raspberry Pi Zero 2 W, our own model (MIT)**, made in Blender from the official mechanical
+  drawing and test pad sheet: the RP3A0, the wireless shield, mini-HDMI, both micro-USB, microSD,
+  the camera connector, the unsoldered 40-pin header, the LED, the passives and the test pads.
+- Both have a light version for the basic 3D quality, and the pictures on the boards page are
+  made from the new models. The datasheet's descent to the ATmega328P and the RP3A0, the 3D view
+  of Projects, School and the comparison work on them unchanged.
+- A board kit can name its model's licence file (`model.notice`).
+
 ## 0.24.0 — unreleased
 
 Two sections: University, the course as it was, and School, for students aged 14 to 18 with the

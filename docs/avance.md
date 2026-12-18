@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.24.0): qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.25.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
 [`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -45,6 +45,7 @@ tutor con un LLM local (PhD Radrigan).
 | 22 | Un tema, varios frameworks (0.22.0): matriz de paridad (`variants.json`, `paridad-frameworks.md`), labs ESPA‑01…05 en Arduino‑ESP32 (DevKitC e IM‑V2) y STA‑01…04 en STM32duino, selector de framework en la lección y en Proyectos → Código, STM32duino en Renode | ✅ |
 | 23 | Piezas y labs‑proyecto (0.23.0): servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC, LDR, zumbadores y relé con ficha, modelo en sim‑core y «Pruébalo»; las piezas en Proyectos (divisor, corriente, alimentación); ESP‑NOW en la red IoT, el bloque `firmlab-espnow` e IOT‑09; seis labs‑proyecto OBJ‑01…06 | ✅ |
 | 24 | Universidad y Colegio (0.24.0): dos pestañas y la sección fija por curso; Colegio con diez proyectos en el Uno (avr8js, sin red), «Crea el tuyo», piezas, glosario, «Para docentes» con planificación, rúbricas y modo docente; PhD Radrigan con reglas de Colegio en código y su propio corpus | ✅ |
+| 25 | Modelos 3D del Uno y la Zero 2 W (0.25.0): el Uno desde el diseño oficial de Arduino (CC BY‑SA 4.0) con KiCad 10 y su librería 3D, la Zero 2 W con modelo propio (MIT) del plano oficial, ambos con versión liviana; «← Todas las placas» y miga de pan en las páginas de detalle | ✅ |
 
 ## Cifras al cierre
 
@@ -93,6 +94,11 @@ tutor con un LLM local (PhD Radrigan).
   en la ESP32, la IM‑V2 y la NUCLEO solo se compilaron. Nada se probó con piezas reales. ESP‑NOW se
   simula en la red de la página y compila (pioarduino e `idf.py`), pero ningún emulador del curso
   tiene la radio. La dirección 0x44 del FXL6408 de la IM‑V2 en OBJ‑06 está por confirmar.
+- **Modelos 3D de la Etapa 25:** el Uno y la Zero 2 W nuevos, en calidad alta y con render por
+  software, dibujan a 0,6 y 1,1 cuadros por segundo (la Pi 5 y la IM‑V2 están igual); en calidad
+  básica, la que se elige sin GPU, a 4,9 y 8,5. Con GPU no se midió. En la Zero, la posición del
+  LED, de los pasivos y de los chips chicos es aproximada (el plano oficial solo acota la placa, los
+  agujeros y los conectores); el header soldado no se modeló.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor de Universidad (30 y 173 casos) no se volvieron a correr en la Etapa 24.
   La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU y sin Internet:
