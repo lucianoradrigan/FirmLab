@@ -31,6 +31,8 @@ build_one() {  # build_one <root> <id> <framework>
   root=$1 id=$2 fw=$3
   src=packs/firmware/$root/$id/$fw
   job=.cache/parts/$root/$id-$fw
+  # Sin carpeta, nada que compilar (y docker -v crearía una vacía, de root).
+  [ -d "$src" ] || { echo "--    $root $id $fw (sin ejemplo)"; return; }
   if [ "$fw" = rpi-python ]; then
     if docker run --rm --name "banco-parts-py-$$" --network none -u "$(id -u):$(id -g)" -v "$REPO/$src:/p:ro" \
         python:3.13.18-slim-bookworm python3 -I -X pycache_prefix=/tmp/pyc -m py_compile /p/main.py; then
