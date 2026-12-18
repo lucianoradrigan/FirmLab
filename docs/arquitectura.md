@@ -15,8 +15,10 @@ un mismo curso:
 - **`esp-labs-web`:** la guía web (React 19, Vite 8 y three.js) con **simuladores conductuales**: la
   lógica de cada firmware está reescrita en TypeScript. No ejecuta binarios.
 
-Los dos están copiados, fijados a un commit, en `upstream/` (`upstream/UPSTREAM.md` dice cuál). La
-web de FirmLab (`apps/web`) parte de `esp-labs-web`. A eso se suman:
+`esp-labs` está copiado, fijado a un commit, en `upstream/esp-labs/` (`upstream/UPSTREAM.md` dice cuál): el
+runner lo compila y la web lo lee. La web de FirmLab (`apps/web`) parte de `esp-labs-web` en el commit
+[`8661f1b`](https://github.com/agharsallah/esp-labs-web/tree/8661f1b2d493423913e2571a4cc76fa282cf8c65); su copia fijada se quitó en la 0.21.0 porque
+nada la usaba (para comparar con upstream, se descarga ese commit). A eso se suman:
 
 - los dos handbooks del curso: **firmware**, para Raspberry Pi 5 (Linux), ESP32‑S3 (ESP‑IDF) y
   STM32G474RE (HAL de ST), y **diseño de PCB** con KiCad 10;
@@ -64,7 +66,7 @@ FirmLab/
 │   └── routes/       # el catálogo de rutas que puede enlazar el asistente
 ├── infra/            # compose, imágenes, perfiles de instalación, despliegue
 ├── tools/            # scripts de mantenimiento (modelos 3D, marca, kit, lanzador, wasm…)
-└── upstream/         # copias fijadas de esp-labs y esp-labs-web (MIT)
+└── upstream/         # copia fijada de esp-labs (MIT), que compila el runner
 ```
 
 ## 4. Simulación y emulación

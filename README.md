@@ -8,7 +8,7 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 > Antes se llamaba **Embedded IA**. Lo guardado con el nombre anterior (el avance en el navegador, los archivos de avance, las instalaciones y las variables `EMBEDDED_IA_*`) sigue funcionando.
 
-Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT). El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
+Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT): la web parte de [esp-labs-web @ `8661f1b`](https://github.com/agharsallah/esp-labs-web/tree/8661f1b2d493423913e2571a4cc76fa282cf8c65) y el firmware de [esp-labs](https://github.com/agharsallah/esp-labs) (copia en `upstream/esp-labs/`); la licencia completa está en `THIRD_PARTY_NOTICES.md`. El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
 **Estado:** versión 0.19.0. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
 

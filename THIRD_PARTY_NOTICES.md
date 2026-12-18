@@ -24,7 +24,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | Material | Licencia | Decisión | Notas |
 |---|---|---|---|
 | `esp-labs` (firmware, kit, apps) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs/` | Las librerías que descarga PlatformIO tienen sus propias licencias (ver §3) |
-| `esp-labs-web` (código, ilustraciones SVG, traducciones) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido en `upstream/esp-labs-web/` y `apps/web/` | Crédito visible en el diálogo "Acerca de" ("Hecho por…" original + "FirmLab está construida sobre ESP32 Labs…") |
+| `esp-labs-web` (código, ilustraciones SVG, traducciones) | MIT © 2026 Abderrehmen Gharsallah | ✅ Incluido como código derivado en `apps/web/`. La copia fijada (`upstream/esp-labs-web/`, sin uso desde la Etapa 2) se quitó en la 0.21.0; el origen es [github.com/agharsallah/esp-labs-web @ `8661f1b`](https://github.com/agharsallah/esp-labs-web/tree/8661f1b2d493423913e2571a4cc76fa282cf8c65) | Crédito visible en el diálogo "Acerca de" ("Hecho por…" original + "FirmLab está construida sobre ESP32 Labs…") |
 | `esp-labs-web/docs/media/*.gif` | MIT (parte del repo) | ❌ No se copian | Capturas del sitio original (23 MB); no aportan a la plataforma |
 | `esp-labs-web/docs-llm/esp32-s3/` (Technical Reference fusionado + `images/`) | © Espressif Systems | ❌ Excluido de la distribución | Hasta confirmar licencia. La web ya funciona sin él: las citas enlazan a los PDF oficiales de Espressif |
 | Fuentes Archivo e IBM Plex Mono (Google Fonts) | SIL Open Font License 1.1 | ✅ Autoalojadas vía `@fontsource-variable/archivo` 5.3.0 y `@fontsource/ibm-plex-mono` 5.3.0 | Ya no hay peticiones a `fonts.googleapis.com` |

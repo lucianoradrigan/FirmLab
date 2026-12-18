@@ -5,9 +5,11 @@ Copias fijadas (no submódulos) de los repositorios base, según PLAN.md §2.1. 
 | Carpeta | Origen | Commit | Licencia |
 |---|---|---|---|
 | `esp-labs/` | https://github.com/agharsallah/esp-labs | `72f1fc1f5cb81a5fadb4ccc97b29bf5fc68fa30b` | MIT © 2026 Abderrehmen Gharsallah |
-| `esp-labs-web/` | https://github.com/agharsallah/esp-labs-web | `8661f1b2d493423913e2571a4cc76fa282cf8c65` | MIT © 2026 Abderrehmen Gharsallah |
+| ~~`esp-labs-web/`~~ (quitada en la 0.21.0: sin uso) | https://github.com/agharsallah/esp-labs-web | `8661f1b2d493423913e2571a4cc76fa282cf8c65` | MIT © 2026 Abderrehmen Gharsallah |
 
 Los commits se leyeron del comentario de los ZIP de GitHub (`unzip -z`); las huellas de los ZIP están en `THIRD_PARTY_NOTICES.md`.
+
+La copia de `esp-labs-web/` se quitó en la versión 0.21.0: desde la Etapa 2 nada la leía (ni el build, ni las pruebas, ni la imagen), y `apps/web/` es su copia de trabajo. Para comparar con upstream: `git clone https://github.com/agharsallah/esp-labs-web && git -C esp-labs-web checkout 8661f1b2d493423913e2571a4cc76fa282cf8c65`. La licencia MIT completa está en `THIRD_PARTY_NOTICES.md` §4.
 
 ## Qué se dejó fuera de la copia
 - `esp-labs-web/docs-llm/` — referencia de Espressif (copyright de Espressif) y documentación de terceros.
