@@ -283,7 +283,9 @@
       "esp32-idf": "ESP-IDF (C)",
       "esp32-arduino": "Arduino-ESP32",
       "stm32-hal": "STM32 HAL (C)",
-      "stm32-arduino": "STM32duino"
+      "stm32-arduino": "STM32duino",
+      "arduino-avr": "Arduino (AVR)",
+      "rpi-python": "Python"
     }
   },
   "sim": {
