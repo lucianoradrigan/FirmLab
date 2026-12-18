@@ -82,7 +82,7 @@
       "calm": "Reducido"
     },
     "quality3d": "Calidad 3D",
-    "quality3dHint": "Cómo se iluminan los modelos de las placas. Automática usa la luz más rica cuando este computador dibuja el 3D con tarjeta gráfica, y la básica si lo dibuja por software, si el equipo tiene pocos recursos o si el modelo gira lento. Se aplica la próxima vez que se abre un modelo.",
+    "quality3dHint": "Cómo se iluminan los modelos de las placas. Automática usa la luz más rica cuando este computador dibuja el 3D con tarjeta gráfica, y la básica si lo dibuja por software, si el equipo tiene pocos recursos o si el modelo gira lento. Si aun así va a menos de 5 cuadros por segundo, muestra una imagen fija de la placa con los mismos puntos, y un botón para volver al 3D. Se aplica la próxima vez que se abre un modelo.",
     "quality3ds": {
       "auto": "Automática",
       "high": "Alta",

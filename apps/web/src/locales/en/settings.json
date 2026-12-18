@@ -82,7 +82,7 @@
       "calm": "Calm"
     },
     "quality3d": "3D quality",
-    "quality3dHint": "How the board models are lit. Automatic uses the richer light when this computer draws 3D with a graphics card, and the basic one in software, on a low-resource device or if the model turns slowly. Applies the next time a model opens.",
+    "quality3dHint": "How the board models are lit. Automatic uses the richer light when this computer draws 3D with a graphics card, and the basic one in software, on a low-resource device or if the model turns slowly. If even then it draws under 5 frames a second, it shows a still picture of the board with the same points, and a button back to 3D. Applies the next time a model opens.",
     "quality3ds": {
       "auto": "Automatic",
       "high": "High",

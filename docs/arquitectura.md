@@ -146,7 +146,7 @@ solo en las instrucciones al modelo. Detalle en [`asistente.md`](asistente.md).
 | 23 | Datos medidos | CC‑BY‑4.0 con la atribución «Medido por Luciano Radrigan en una IM‑V2 de InertialMetrics». Sin texto de hojas de datos |
 | 24 | NumPy | Para RPI‑26, con carga diferida: la rueda de Pyodide va en el build y el Worker la carga solo si el programa importa numpy |
 | 25 | Tiempos | Modo «real» por defecto en los labs guiados y en Proyectos; «ideal» (sin tiempos) como opción |
-| 26 | Calidad 3D | Automática por defecto: luz básica si el navegador dibuja por software o el equipo es modesto, y baja a básica si el visor cae de 24 FPS por 3 s. Alta y básica se pueden fijar en Ajustes |
+| 26 | Calidad 3D | Automática por defecto: luz básica si el navegador dibuja por software o el equipo es modesto, y baja a básica si el visor cae de 24 FPS por 3 s. Etapa 21.6: si la básica sigue bajo 5 FPS por 5 s, «mínima»: la imagen de la galería con los puntos en 2D (`tools/board3d/still-points.ts`) y un botón para volver al 3D. Alta y básica se pueden fijar en Ajustes |
 
 ## 9. Riesgos
 
