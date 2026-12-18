@@ -1,0 +1,200 @@
+// Etapa 24.3: the ten Colegio projects, with the Arduino Uno only. This file holds what is not
+// text: the parts and their pins (the same as each sketch's header, packs/firmware/arduino-uno-r3/
+// labs/COL-xx), the materials, and what each guided step checks. The texts are in
+// locales/<l>/colegio.json (projects.<id>); the teachers' material in docentes.json.
+import type { BenchPart, StepCheck } from "@/features/colegio/bench/bench-logic";
+
+export const COLEGIO_PROJECT_IDS = ["COL-01", "COL-02", "COL-03", "COL-04", "COL-05", "COL-06", "COL-07", "COL-08", "COL-09", "COL-10"] as const;
+export type ColegioProjectId = (typeof COLEGIO_PROJECT_IDS)[number];
+
+/** Things on the materials list that are not parts of the catalogue. */
+export const EXTRAS = ["uno", "breadboard", "jumpers", "r220", "r10k", "cardboard"] as const;
+export type Extra = (typeof EXTRAS)[number];
+
+export interface Material {
+  /** A part of the catalogue (packs/components) or one of EXTRAS. */
+  readonly item: string;
+  readonly qty: number;
+}
+
+export interface ColegioProject {
+  readonly id: ColegioProjectId;
+  readonly parts: readonly BenchPart[];
+  readonly materials: readonly Material[];
+  /** One per guided step (its text is projects.<id>.guided[i]); null: the student ticks it. */
+  readonly checks: readonly (StepCheck | null)[];
+  /** Earlier projects whose ideas this one uses. */
+  readonly builds: readonly ColegioProjectId[];
+}
+
+const BASE: readonly Material[] = [
+  { item: "uno", qty: 1 },
+  { item: "breadboard", qty: 1 },
+];
+
+const SONAR: BenchPart = { id: "sonar", module: "hc-sr04", pins: { TRIG: "PB4", ECHO: "PB3" } };
+const SERVO: BenchPart = { id: "servo", module: "servo", pins: { SIGNAL: "PB1" } };
+const BUZZER: BenchPart = { id: "buzzer", module: "buzzer-passive", pins: { IN: "PB0" } };
+const KEYPAD: BenchPart = {
+  id: "keypad",
+  module: "keypad-4x4",
+  pins: { R1: "PD2", R2: "PD3", R3: "PD4", R4: "PD5", C1: "PC0", C2: "PC1", C3: "PC2", C4: "PC3" },
+};
+
+export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
+  {
+    id: "COL-01",
+    parts: [{ id: "led", module: "led", pins: { ANODE: "PB5" }, color: "red" }],
+    materials: [...BASE, { item: "led", qty: 1 }, { item: "r220", qty: 1 }, { item: "jumpers", qty: 2 }],
+    checks: [
+      { kind: "serial", text: "Hola! Soy tu Arduino." },
+      { kind: "pin", pin: "PB5", level: 1 },
+      { kind: "serial", text: "LED apagado" },
+      null,
+    ],
+    builds: [],
+  },
+  {
+    id: "COL-02",
+    parts: [
+      { id: "red", module: "led", pins: { ANODE: "PB4" }, color: "red" },
+      { id: "yellow", module: "led", pins: { ANODE: "PB3" }, color: "yellow" },
+      { id: "green", module: "led", pins: { ANODE: "PB2" }, color: "green" },
+    ],
+    materials: [...BASE, { item: "led", qty: 3 }, { item: "r220", qty: 3 }, { item: "jumpers", qty: 4 }],
+    checks: [
+      { kind: "serial", text: "semaforo: ROJO" },
+      { kind: "pin", pin: "PB2", level: 1 },
+      { kind: "serial", text: "semaforo: AMARILLO" },
+      null,
+    ],
+    builds: ["COL-01"],
+  },
+  {
+    id: "COL-03",
+    parts: [
+      { id: "button", module: "button", pins: { OUT: "PD2" } },
+      { id: "led", module: "led", pins: { ANODE: "PB5" }, color: "green" },
+    ],
+    materials: [...BASE, { item: "button", qty: 1 }, { item: "led", qty: 1 }, { item: "r220", qty: 1 }, { item: "jumpers", qty: 4 }],
+    checks: [
+      { kind: "serial", text: "Aprieta el boton" },
+      { kind: "serial", text: "boton apretado 1 veces - LED encendido" },
+      { kind: "serial", text: "boton apretado 2 veces - LED apagado" },
+      null,
+    ],
+    builds: ["COL-01"],
+  },
+  {
+    id: "COL-04",
+    parts: [
+      { id: "knob", module: "potentiometer", pins: { WIPER: "PC0" } },
+      { id: "led", module: "led", pins: { ANODE: "PB1" }, color: "yellow" },
+    ],
+    materials: [...BASE, { item: "potentiometer", qty: 1 }, { item: "led", qty: 1 }, { item: "r220", qty: 1 }, { item: "jumpers", qty: 5 }],
+    checks: [
+      { kind: "serial", text: "perilla:" },
+      { kind: "brightness", pin: "PB1", min: 0.9, max: 1 },
+      { kind: "brightness", pin: "PB1", min: 0.01, max: 0.15 },
+      null,
+    ],
+    builds: ["COL-01"],
+  },
+  {
+    id: "COL-05",
+    parts: [
+      { id: "ldr", module: "ldr", pins: { DIVIDER: "PC0" } },
+      { id: "led", module: "led", pins: { ANODE: "PB5" }, color: "yellow" },
+    ],
+    materials: [...BASE, { item: "ldr", qty: 1 }, { item: "r10k", qty: 1 }, { item: "led", qty: 1 }, { item: "r220", qty: 1 }, { item: "jumpers", qty: 4 }],
+    checks: [
+      { kind: "serial", text: "hay luz: LED apagado" },
+      { kind: "serial", text: "oscuro: LED encendido" },
+      null,
+    ],
+    builds: ["COL-04"],
+  },
+  {
+    id: "COL-06",
+    parts: [BUZZER],
+    materials: [...BASE, { item: "buzzer-passive", qty: 1 }, { item: "jumpers", qty: 2 }],
+    checks: [
+      { kind: "serial", text: "nota: 262 Hz" },
+      { kind: "tone", pin: "PB0", min: 380, max: 405 },
+      { kind: "serial", text: "silencio" },
+      null,
+    ],
+    builds: ["COL-02"],
+  },
+  {
+    id: "COL-07",
+    parts: [SERVO],
+    materials: [...BASE, { item: "servo", qty: 1 }, { item: "jumpers", qty: 3 }],
+    checks: [
+      { kind: "serial", text: "brazo: 0 grados" },
+      { kind: "servo", pin: "PB1", min: 170, max: 180 },
+      { kind: "serial", text: "brazo: 90 grados" },
+      null,
+    ],
+    builds: ["COL-02"],
+  },
+  {
+    id: "COL-08",
+    parts: [SONAR],
+    materials: [...BASE, { item: "hc-sr04", qty: 1 }, { item: "jumpers", qty: 4 }],
+    checks: [
+      { kind: "serial", text: "distancia:" },
+      { kind: "serial", text: "MUY CERCA!" },
+      null,
+    ],
+    builds: ["COL-04"],
+  },
+  {
+    id: "COL-09",
+    parts: [KEYPAD, BUZZER],
+    materials: [...BASE, { item: "keypad-4x4", qty: 1 }, { item: "buzzer-passive", qty: 1 }, { item: "jumpers", qty: 10 }],
+    checks: [
+      { kind: "serial", text: "alarma: ACTIVADA" },
+      { kind: "serial", text: "clave incorrecta" },
+      { kind: "serial", text: "clave correcta" },
+      null,
+    ],
+    builds: ["COL-03", "COL-06"],
+  },
+  {
+    id: "COL-10",
+    parts: [SONAR, SERVO],
+    materials: [...BASE, { item: "hc-sr04", qty: 1 }, { item: "servo", qty: 1 }, { item: "jumpers", qty: 7 }, { item: "cardboard", qty: 1 }],
+    checks: [
+      { kind: "serial", text: "barrera lista: cerrada" },
+      { kind: "serial", text: "barrera: ABIERTA" },
+      { kind: "serial", text: "barrera: CERRADA" },
+      null,
+    ],
+    builds: ["COL-07", "COL-08"],
+  },
+];
+
+export const colegioProject = (id: string | undefined): ColegioProject | undefined => COLEGIO_PROJECTS.find((p) => p.id === id);
+
+// The code of each project and of its challenge's solution (the teachers' pages), as text, and the
+// compiled .hex that runs it without a compiler (Lite).
+const CODE = import.meta.glob<string>("../../../../../packs/firmware/arduino-uno-r3/labs/COL-*/src/main.cpp", { query: "?raw", import: "default" });
+const SOLUTION = import.meta.glob<string>("../../../../../packs/firmware/arduino-uno-r3/labs/COL-*/solucion/main.cpp", { query: "?raw", import: "default" });
+const HEX = import.meta.glob<string>("../../../../../packages/sim-core/fixtures/uno/COL-*.hex", { query: "?url", import: "default", eager: true });
+
+const byId = <T,>(files: Readonly<Record<string, T>>, id: string): T | undefined => {
+  const key = Object.keys(files).find((k) => k.includes(`/${id}/`) || k.endsWith(`/${id}.hex`));
+  return key ? files[key] : undefined;
+};
+
+export const loadProjectCode = (id: string): Promise<string> | null => byId(CODE, id)?.() ?? null;
+export const loadSolutionCode = (id: string): Promise<string> | null => byId(SOLUTION, id)?.() ?? null;
+export const projectHex = (id: string): string | undefined => byId(HEX, id);
+
+/** The Colegio part pages: the parts the projects use, and the project that shows each one first. */
+export const COLEGIO_PARTS = ["led", "button", "potentiometer", "ldr", "buzzer-passive", "buzzer-active", "servo", "hc-sr04", "keypad-4x4"] as const;
+
+export function projectsUsing(module: string): ColegioProjectId[] {
+  return COLEGIO_PROJECTS.filter((p) => p.parts.some((part) => part.module === module) || p.materials.some((m) => m.item === module)).map((p) => p.id);
+}

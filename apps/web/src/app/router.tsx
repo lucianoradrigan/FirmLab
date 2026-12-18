@@ -56,6 +56,13 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("@/features/colegio/ColegioLayout")).ColegioLayout }),
             children: [
               { index: true, lazy: async () => ({ Component: (await import("@/features/colegio/ColegioHome")).ColegioHome }) },
+              { path: "proyectos", lazy: async () => ({ Component: (await import("@/features/colegio/ProjectsPage")).ProjectsPage }) },
+              { path: "proyectos/:projectId", lazy: async () => ({ Component: (await import("@/features/colegio/ProjectPage")).ProjectPage }) },
+              { path: "crea", lazy: async () => ({ Component: (await import("@/features/colegio/CreatePage")).CreatePage }) },
+              { path: "crea/:projectId", lazy: async () => ({ Component: (await import("@/features/colegio/CreatePage")).CreateEditor }) },
+              { path: "piezas", lazy: async () => ({ Component: (await import("@/features/colegio/PartsPage")).PartsPage }) },
+              { path: "piezas/:partId", lazy: async () => ({ Component: (await import("@/features/colegio/PartsPage")).ColegioPartPage }) },
+              { path: "glosario", lazy: async () => ({ Component: (await import("@/features/colegio/GlossaryPage")).GlossaryPage }) },
             ],
           },
           { path: "lessons/guided", loader: homeLoader(queryClient), Component: GuidedRoute },

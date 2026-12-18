@@ -14,6 +14,615 @@
   },
   "home": {
     "title": "Colegio",
-    "lead": "Arma proyectos con el Arduino Uno, paso a paso. Todo funciona en el navegador, sin placa y sin Internet."
+    "lead": "Arma proyectos con el Arduino Uno, paso a paso. Todo funciona en el navegador, sin placa y sin Internet.",
+    "cardsLabel": "Secciones de Colegio",
+    "cards": {
+      "projects": {
+        "title": "Proyectos",
+        "text": "Diez proyectos en orden, del primer LED a una barrera de estacionamiento.",
+        "progress": "{{done}} de {{total}} terminados"
+      },
+      "create": {
+        "title": "Crea el tuyo",
+        "text": "Elige piezas, conéctalas al Uno y escribe tu propio programa."
+      },
+      "parts": {
+        "title": "Piezas",
+        "text": "Qué es cada pieza, cómo se conecta y cómo probarla."
+      },
+      "teachers": {
+        "title": "Para docentes",
+        "text": "Cómo usar FirmLab en clase: planificación, rúbricas y soluciones."
+      }
+    }
+  },
+  "list": {
+    "title": "Proyectos",
+    "lead": "Hazlos en orden: cada uno usa algo que aprendiste en el anterior. Puedes volver a cualquiera cuando quieras.",
+    "finished": "Terminado"
+  },
+  "project": {
+    "notFound": "No encontramos ese proyecto",
+    "back": "Todos los proyectos",
+    "number": "Proyecto {{n}} de {{total}}",
+    "progress": "{{done}} de {{total}} pasos hechos",
+    "goal": "Qué vas a construir",
+    "views": "Cómo ver el montaje",
+    "diagram": "Dibujo",
+    "assembly": "En 3D",
+    "materials": "Materiales",
+    "build": "Ármalo paso a paso",
+    "safety": "Con cuidado",
+    "usbOnly": "Conecta el Arduino solo con el cable USB al computador. No uses baterías, fuentes externas ni enchufes.",
+    "try": "Pruébalo en el simulador",
+    "tryHint": "Aprieta «Probar». El Arduino del simulador ejecuta el programa del proyecto y las piezas reaccionan como las de verdad.",
+    "guided": "Pasos guiados",
+    "stepDone": "hecho",
+    "didIt": "Lo hice",
+    "auto": "(se marca solo cuando pasa)",
+    "finished": "¡Terminaste el proyecto! Prueba el desafío extra.",
+    "learned": "¿Qué aprendiste?",
+    "challenge": "Desafío extra",
+    "challengeNote": "Este desafío no tiene una sola respuesta. Pruébalo, equivócate y vuelve a intentarlo: así se aprende.",
+    "more": "Seguir",
+    "next": "Siguiente: {{title}}",
+    "toCreate": "Ahora, crea el tuyo",
+    "glossary": "Glosario de palabras"
+  },
+  "materials": {
+    "uno": "Arduino Uno con su cable USB",
+    "breadboard": "Protoboard (placa de pruebas)",
+    "jumpers": "Cables de conexión (macho-macho)",
+    "r220": "Resistencia de 220 Ω (rojo, rojo, café)",
+    "r10k": "Resistencia de 10 kΩ (café, negro, naranjo)",
+    "cardboard": "Cartón y cinta para la barrera"
+  },
+  "bench": {
+    "controls": "Controles del simulador",
+    "run": "Probar",
+    "stop": "Detener",
+    "reset": "Reiniciar",
+    "phase": {
+      "idle": "Listo para probar.",
+      "building": "Preparando el programa…",
+      "starting": "Encendiendo el Arduino…",
+      "running": "El Arduino está funcionando.",
+      "stopped": "Detenido.",
+      "buildFailed": "Tu código tiene un error y no se pudo probar.",
+      "failed": "No se pudo probar. Vuelve a intentarlo."
+    },
+    "originalRunning": "(Corre el código del proyecto: tus cambios necesitan un compilador.)",
+    "fix": "Revisa estas líneas (el error suele estar en la línea o justo antes):",
+    "line": "Línea {{line}}: {{message}}",
+    "monitor": "Monitor serie",
+    "needsCompiler": "Para probar tu propio código hace falta un compilador: el servidor del curso o FirmLab instalado con Docker. Sin él, puedes descargar tu código y usarlo en el IDE de Arduino.",
+    "color": {
+      "red": "rojo",
+      "yellow": "amarillo",
+      "green": "verde"
+    },
+    "led": {
+      "off": "Apagado",
+      "on": "Encendido",
+      "dim": "Encendido al {{pct}} %"
+    },
+    "button": {
+      "press": "Mantén apretado",
+      "down": "Apretado",
+      "up": "Suelto"
+    },
+    "knob": {
+      "turn": "Gira la perilla",
+      "reading": "{{volts}} V en la pata del medio"
+    },
+    "code": {
+      "title": "El código",
+      "canCompile": "Puedes cambiar el código y probar tu versión: el servidor del curso la compila.",
+      "lite": "En este equipo no hay compilador: puedes leer y copiar el código, y el simulador corre el del proyecto. Para cambiarlo y probarlo hace falta el servidor del curso.",
+      "example": "Es el ejemplo de la pieza: puedes leerlo y copiarlo.",
+      "label": "Código Arduino (main.cpp)",
+      "restore": "Volver al original",
+      "copy": "Copiar"
+    }
+  },
+  "partsPage": {
+    "title": "Piezas",
+    "lead": "Las piezas de los proyectos. Cada una con lo que hace, cómo se conecta al Arduino Uno y una prueba en el simulador.",
+    "notFound": "No encontramos esa pieza",
+    "back": "Todas las piezas",
+    "how": "Cómo funciona",
+    "connect": "Cómo se conecta al Uno",
+    "connectCaption": "Las conexiones de {{name}} en los proyectos",
+    "leg": "Pata o cable",
+    "pin": "Pin del Arduino",
+    "pinName": "pin {{pin}}",
+    "signals": {
+      "ANODE": "Pata larga del LED (+), con su resistencia",
+      "OUT": "Una pata del botón (la otra a GND)",
+      "WIPER": "Pata del medio",
+      "DIVIDER": "Unión de la LDR con la resistencia",
+      "IN": "Pata + (la otra a GND)",
+      "SIGNAL": "Cable de señal (naranja o amarillo)",
+      "TRIG": "TRIG (disparo)",
+      "ECHO": "ECHO (eco)",
+      "R1": "Fila 1",
+      "R2": "Fila 2",
+      "R3": "Fila 3",
+      "R4": "Fila 4",
+      "C1": "Columna 1",
+      "C2": "Columna 2",
+      "C3": "Columna 3",
+      "C4": "Columna 4"
+    },
+    "try": "Pruébala",
+    "tryProject": "Aquí corre el proyecto «{{title}}», que usa esta pieza.",
+    "tryExample": "Aquí corre un ejemplo corto de esta pieza, conectada al pin 8.",
+    "used": "Proyectos que la usan"
+  },
+  "parts": {
+    "led": {
+      "what": "Una luz pequeña que se enciende cuando pasa corriente por ella.",
+      "how": "LED significa «diodo emisor de luz». La corriente solo pasa en un sentido: de la pata larga (+) a la corta (−). Siempre lleva una resistencia en serie para que no pase demasiada corriente y se queme.",
+      "care": [
+        "Pon siempre la resistencia de 220 Ω. Sin ella, el LED o el pin del Arduino se pueden dañar.",
+        "Si no enciende, dalo vuelta: puede estar al revés."
+      ]
+    },
+    "button": {
+      "what": "Un interruptor que se cierra solo mientras lo aprietas.",
+      "how": "Al apretarlo, une sus dos patas. El Arduino lo lee como una entrada: con el pull-up interno, suelto se lee HIGH y apretado LOW. Al apretarlo el contacto «rebota» unos milisegundos: por eso esperamos un poco antes de creerle.",
+      "care": [
+        "Los botones de 4 patas tienen dos pares unidos por dentro: usa patas de lados opuestos."
+      ]
+    },
+    "potentiometer": {
+      "what": "Una perilla que entrega una tensión entre 0 y 5 voltios según cuánto la gires.",
+      "how": "Por dentro hay una resistencia larga y un contacto que se mueve sobre ella. Las puntas van a 5V y GND; la pata del medio entrega una tensión que el Arduino mide con analogRead (de 0 a 1023).",
+      "care": [
+        "Las puntas van a 5V y a GND, nunca las dos al mismo lado."
+      ]
+    },
+    "ldr": {
+      "what": "Una fotorresistencia: su resistencia baja cuando le llega más luz.",
+      "how": "Con una resistencia de 10 kΩ forma un «divisor de tensión». Con mucha luz, la tensión en A0 sube; a oscuras, baja. El Arduino la mide con analogRead.",
+      "care": [
+        "No olvides la resistencia de 10 kΩ a GND: sin ella la lectura no cambia con la luz."
+      ]
+    },
+    "buzzer-passive": {
+      "what": "Un zumbador que suena a la frecuencia que le mandes: puede tocar notas.",
+      "how": "No trae su propio tono. Con tone(pin, frecuencia) el Arduino lo hace vibrar muchas veces por segundo; más vibraciones, sonido más agudo.",
+      "care": [
+        "Cuida el volumen en la sala: prueba una nota corta antes de una melodía larga."
+      ]
+    },
+    "buzzer-active": {
+      "what": "Un zumbador que suena con un solo tono cuando le das 5 voltios.",
+      "how": "Trae su propio circuito que lo hace vibrar: basta digitalWrite(pin, HIGH) para que suene y LOW para que calle. No puede tocar notas distintas.",
+      "care": [
+        "La pata larga o la marca + va al pin del Arduino."
+      ]
+    },
+    "servo": {
+      "what": "Un motor pequeño que va al ángulo que le pidas, de 0 a 180 grados.",
+      "how": "Recibe pulsos cortos cada 20 milisegundos: el largo del pulso dice el ángulo. La librería Servo hace los pulsos por ti: solo escribes write(90).",
+      "care": [
+        "Con el cable USB alcanza para un servo pequeño (tipo SG90) sin carga: que mueva solo su brazo de plástico.",
+        "No lo frenes con la mano ni le cuelgues peso: pediría más corriente de la que da el USB."
+      ]
+    },
+    "hc-sr04": {
+      "what": "Un sensor que mide distancias con ultrasonido, como un murciélago.",
+      "how": "Dispara un sonido muy agudo que no oímos y mide cuánto tarda el eco en volver. El sonido recorre 1 cm en unos 29 microsegundos; como va y vuelve, cada centímetro son 58 microsegundos.",
+      "care": [
+        "Mide bien entre 2 cm y unos 4 m, sobre superficies planas. Las cosas blandas o en ángulo devuelven poco eco."
+      ]
+    },
+    "keypad-4x4": {
+      "what": "Un teclado de 16 teclas, ordenadas en 4 filas y 4 columnas.",
+      "how": "Cada tecla une una fila con una columna. El Arduino activa una fila a la vez y mira qué columna responde: así sabe qué tecla apretaste. La librería Keypad lo hace por ti.",
+      "care": [
+        "Son 8 cables: conéctalos en orden, filas primero y columnas después."
+      ]
+    }
+  },
+  "create": {
+    "title": "Crea el tuyo",
+    "lead": "Inventa tu propio proyecto con el Arduino Uno: elige las piezas, conéctalas, escribe el programa y pruébalo.",
+    "name": "Nombre del proyecto",
+    "placeholder": "Por ejemplo: Alarma para mi pieza",
+    "new": "Crear proyecto",
+    "untitled": "Mi proyecto",
+    "partsCount_one": "{{count}} pieza",
+    "partsCount_other": "{{count}} piezas",
+    "none": "Todavía no tienes proyectos propios.",
+    "notFound": "No encontramos ese proyecto",
+    "back": "Mis proyectos",
+    "parts": "Piezas y conexiones",
+    "partsHint": "Agrega una pieza y elige a qué pin del Uno va cada pata.",
+    "choosePin": "Elige un pin",
+    "remove": "Quitar",
+    "clash": "Dos piezas usan el mismo pin ({{pins}}). Cambia uno.",
+    "part": "Pieza",
+    "add": "Agregar",
+    "views": "Cómo se ve",
+    "code": "Tu programa",
+    "codeHint": "Puedes partir del código que FirmLab escribe para tus piezas y cambiarlo. Se guarda solo en este navegador.",
+    "useStarter": "Usar el código de partida",
+    "download": "Descargar para el IDE de Arduino",
+    "confirmDelete": "¿Borrar «{{name}}»? No se puede deshacer.",
+    "delete": "Borrar este proyecto",
+    "partsCount_many": "{{count}} piezas"
+  },
+  "glossary": {
+    "title": "Glosario",
+    "lead": "Las palabras de los proyectos, explicadas en pocas líneas.",
+    "terms": [
+      {
+        "term": "Arduino Uno",
+        "text": "Una placa con un pequeño computador (el microcontrolador ATmega328P) que ejecuta un programa y maneja luces, motores y sensores."
+      },
+      {
+        "term": "Pin",
+        "text": "Cada uno de los agujeritos numerados del Arduino donde conectas una pieza. Puede ser una salida o una entrada."
+      },
+      {
+        "term": "GND",
+        "text": "La tierra: el «menos» del circuito, 0 voltios. Todas las piezas comparten el mismo GND."
+      },
+      {
+        "term": "5V",
+        "text": "El pin que entrega 5 voltios para alimentar las piezas. Viene del cable USB."
+      },
+      {
+        "term": "Voltio (V)",
+        "text": "La unidad de la tensión: cuánto «empuja» la electricidad."
+      },
+      {
+        "term": "Resistencia",
+        "text": "Una pieza que limita cuánta corriente pasa. Sus franjas de colores dicen su valor en ohmios (Ω)."
+      },
+      {
+        "term": "LED",
+        "text": "Diodo emisor de luz: una luz que deja pasar la corriente en un solo sentido."
+      },
+      {
+        "term": "Protoboard",
+        "text": "Una placa con agujeros conectados por dentro para armar circuitos sin soldar."
+      },
+      {
+        "term": "setup()",
+        "text": "La parte del programa que se ejecuta una sola vez, al encender el Arduino."
+      },
+      {
+        "term": "loop()",
+        "text": "La parte del programa que se repite una y otra vez, sin parar."
+      },
+      {
+        "term": "Variable",
+        "text": "Un nombre que guarda un valor que puede cambiar, como un contador."
+      },
+      {
+        "term": "Constante",
+        "text": "Un nombre para un valor que no cambia, como el número de un pin. Se escribe con const."
+      },
+      {
+        "term": "Función",
+        "text": "Un grupo de instrucciones con nombre que puedes usar muchas veces, como moverA(90)."
+      },
+      {
+        "term": "if / else",
+        "text": "Una decisión: si se cumple algo, hace una cosa; si no, hace otra."
+      },
+      {
+        "term": "for",
+        "text": "Un ciclo que repite instrucciones un número de veces."
+      },
+      {
+        "term": "digitalWrite",
+        "text": "Pone un pin en HIGH (5 V) o en LOW (0 V)."
+      },
+      {
+        "term": "digitalRead",
+        "text": "Lee si un pin está en HIGH o en LOW."
+      },
+      {
+        "term": "analogRead",
+        "text": "Mide la tensión de un pin A0…A5 y da un número de 0 a 1023."
+      },
+      {
+        "term": "analogWrite (PWM)",
+        "text": "Prende y apaga un pin muy rápido para simular un valor intermedio, de 0 a 255. Solo en los pines con ~."
+      },
+      {
+        "term": "Monitor serie",
+        "text": "La ventana donde el Arduino escribe mensajes con Serial.println. Sirve para ver qué está pasando."
+      },
+      {
+        "term": "Antirrebote",
+        "text": "Esperar unos milisegundos al leer un botón, porque el contacto «rebota» al apretarlo."
+      },
+      {
+        "term": "Pull-up",
+        "text": "Una resistencia que deja una entrada en HIGH cuando nada la conecta. El Arduino trae una por dentro: INPUT_PULLUP."
+      },
+      {
+        "term": "Umbral",
+        "text": "El valor límite que separa dos casos, como «de día» y «de noche»."
+      },
+      {
+        "term": "Frecuencia (Hz)",
+        "text": "Cuántas veces por segundo se repite algo. En sonido: más hercios, sonido más agudo."
+      },
+      {
+        "term": "Librería",
+        "text": "Código ya escrito que agregas con #include para usar una pieza fácilmente, como Servo o Keypad."
+      },
+      {
+        "term": "Simulador",
+        "text": "Un programa que imita al Arduino y a las piezas en el computador, para probar sin armar nada."
+      },
+      {
+        "term": "Compilar",
+        "text": "Traducir tu código al idioma del microcontrolador para que lo pueda ejecutar."
+      }
+    ]
+  },
+  "projects": {
+    "COL-01": {
+      "title": "Mi primer LED",
+      "goal": "Vas a hacer que un LED se encienda y se apague solo, una y otra vez. Es el «hola mundo» de la electrónica: tu primer programa que controla algo del mundo real.",
+      "build": [
+        "Pon el LED en la protoboard. Fíjate cuál pata es la larga (+).",
+        "Conecta la resistencia de 220 Ω entre el pin 13 del Arduino y la pata larga del LED.",
+        "Conecta la pata corta del LED a GND con un cable.",
+        "Conecta el Arduino al computador con el cable USB."
+      ],
+      "safety": [
+        "La resistencia no es opcional: sin ella pasa demasiada corriente y el LED se puede quemar."
+      ],
+      "guided": [
+        "Aprieta «Probar» y mira el monitor serie: el Arduino te saluda.",
+        "Espera a que el LED se encienda.",
+        "Mira cómo se apaga un segundo después: en el monitor aparece «LED apagado».",
+        "Lee el código y busca ESPERA. ¿Qué crees que pasa si la cambias a 200? Coméntalo con tu compañero o compañera."
+      ],
+      "learned": [
+        "Un programa de Arduino tiene dos partes: setup() se ejecuta una vez y loop() se repite siempre.",
+        "pinMode dice si un pin es salida o entrada.",
+        "digitalWrite enciende (HIGH) o apaga (LOW) un pin.",
+        "delay hace esperar al programa unos milisegundos.",
+        "Serial.println escribe mensajes en el monitor serie."
+      ],
+      "challenge": "Haz que el LED mande «SOS» en código Morse: tres destellos cortos, tres largos y tres cortos."
+    },
+    "COL-02": {
+      "title": "Semáforo",
+      "goal": "Vas a armar un semáforo con tres LED: rojo, amarillo y verde. Las luces cambian solas, en orden y con sus tiempos, como en la calle.",
+      "build": [
+        "Pon los tres LED en la protoboard: rojo, amarillo y verde, en fila.",
+        "Conecta cada pata larga a su pin con una resistencia de 220 Ω: rojo al 12, amarillo al 11 y verde al 10.",
+        "Une todas las patas cortas a la línea de GND de la protoboard.",
+        "Conecta esa línea a un GND del Arduino."
+      ],
+      "safety": [
+        "Cada LED lleva su propia resistencia."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el semáforo empieza en rojo.",
+        "Espera la luz verde.",
+        "Espera la amarilla: en el monitor aparece «semaforo: AMARILLO».",
+        "Cronometra cuánto dura cada luz y compáralo con los números del código."
+      ],
+      "learned": [
+        "Puedes controlar varias salidas a la vez, cada una en su pin.",
+        "Una función propia (soloEncender) evita repetir las mismas líneas.",
+        "Las constantes con nombre (TIEMPO_ROJO) hacen el código más fácil de leer y de cambiar.",
+        "Un programa es una secuencia: el orden de las instrucciones importa."
+      ],
+      "challenge": "Agrega un semáforo para peatones con un LED verde más: que se encienda solo cuando los autos tienen rojo y que parpadee antes de apagarse."
+    },
+    "COL-03": {
+      "title": "Botón que manda",
+      "goal": "Vas a usar un botón para encender y apagar un LED. Cada vez que lo aprietas, el LED cambia. Además vas a aprender por qué los botones «rebotan».",
+      "build": [
+        "Pon el botón cruzando el canal del medio de la protoboard.",
+        "Conecta una pata del botón al pin 2 y la pata del lado opuesto a GND.",
+        "Conecta el LED con su resistencia de 220 Ω al pin 13, y su pata corta a GND."
+      ],
+      "safety": [
+        "El botón no necesita resistencia: usamos la que el Arduino trae por dentro (INPUT_PULLUP)."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el monitor dice «Aprieta el boton».",
+        "Aprieta el botón del simulador una vez: el LED se enciende.",
+        "Apriétalo otra vez: el LED se apaga.",
+        "Busca ANTIRREBOTE en el código. ¿Qué crees que pasaría con un botón real si lo quitas?"
+      ],
+      "learned": [
+        "Un pin puede ser una entrada: digitalRead te dice si está en HIGH o en LOW.",
+        "Con INPUT_PULLUP, el botón suelto se lee HIGH y apretado LOW.",
+        "Para detectar un apretón comparamos la lectura de ahora con la anterior.",
+        "Los contactos rebotan: esperar unos milisegundos evita contar de más.",
+        "Una variable (ledEncendido) recuerda el estado entre una vuelta de loop() y la siguiente."
+      ],
+      "challenge": "Haz que el LED tenga tres modos: apagado, encendido y parpadeando. Cada apretón pasa al modo siguiente."
+    },
+    "COL-04": {
+      "title": "Perilla de brillo",
+      "goal": "Vas a girar una perilla (un potenciómetro) para que un LED brille más o menos. Vas a conocer las entradas analógicas y cómo «simular» un valor intermedio.",
+      "build": [
+        "Pon el potenciómetro en la protoboard.",
+        "Conecta una punta a 5V y la otra a GND.",
+        "Conecta la pata del medio al pin A0.",
+        "Conecta el LED con su resistencia de 220 Ω al pin 9 (tiene el símbolo ~), y su pata corta a GND."
+      ],
+      "safety": [
+        "Revisa que las puntas del potenciómetro no estén las dos en 5V o las dos en GND."
+      ],
+      "guided": [
+        "Aprieta «Probar» y mira los números de la perilla en el monitor.",
+        "Gira la perilla al máximo: el LED brilla con toda su fuerza.",
+        "Gírala casi al mínimo, sin llegar a cero: el LED queda tenue.",
+        "Mira la línea con map(). ¿Por qué hace falta pasar de 0–1023 a 0–255?"
+      ],
+      "learned": [
+        "analogRead mide una tensión y da un número de 0 a 1023.",
+        "analogWrite enciende y apaga el pin muy rápido (PWM) para dar un brillo de 0 a 255.",
+        "Solo los pines con ~ sirven para analogWrite.",
+        "map() pasa un número de una escala a otra."
+      ],
+      "challenge": "Usa la perilla para cambiar la velocidad de parpadeo del LED en vez de su brillo."
+    },
+    "COL-05": {
+      "title": "Luz que se enciende sola",
+      "goal": "Vas a hacer una luz que se enciende sola cuando oscurece, como las luces de la calle. Una fotorresistencia mide la luz y el Arduino decide.",
+      "build": [
+        "Pon la LDR en la protoboard. Conecta una pata a 5V y la otra al pin A0.",
+        "Conecta la resistencia de 10 kΩ entre A0 y GND.",
+        "Conecta el LED con su resistencia de 220 Ω al pin 13, y su pata corta a GND."
+      ],
+      "safety": [
+        "No confundas las resistencias: la de 10 kΩ (café, negro, naranjo) va con la LDR; la de 220 Ω, con el LED."
+      ],
+      "guided": [
+        "Aprieta «Probar» con bastante luz: el LED está apagado.",
+        "Baja la luz del simulador hasta que el LED se encienda.",
+        "En tu sala real, mira qué número da la luz de día y cuál a oscuras, y elige tu UMBRAL."
+      ],
+      "learned": [
+        "Un sensor convierte algo del mundo (la luz) en una tensión que el Arduino mide.",
+        "Un divisor de tensión (LDR más resistencia) transforma la resistencia en tensión.",
+        "if / else toma una decisión comparando con un umbral.",
+        "Los números del monitor serie ayudan a ajustar un programa al lugar real."
+      ],
+      "challenge": "Cuando la luz está justo en el límite, el LED puede titilar. Arréglalo con dos umbrales distintos, uno para encender y otro para apagar."
+    },
+    "COL-06": {
+      "title": "Melodía",
+      "goal": "Vas a hacer que un zumbador toque una melodía. Cada nota es una frecuencia: vas a ver cómo los números se transforman en música.",
+      "build": [
+        "Pon el zumbador pasivo en la protoboard.",
+        "Conecta su pata + al pin 8.",
+        "Conecta la otra pata a GND."
+      ],
+      "safety": [
+        "Usa un zumbador pasivo. El activo suena con su propio tono y no puede tocar notas."
+      ],
+      "guided": [
+        "Aprieta «Probar»: suena la primera nota, DO (262 Hz).",
+        "Espera la nota SOL, de 392 Hz.",
+        "Espera el silencio al final de la melodía.",
+        "Cambia las notas o los tiempos para tocar otra melodía (si no puedes compilar, escríbela en papel con sus notas y duraciones)."
+      ],
+      "learned": [
+        "tone(pin, frecuencia) hace sonar una nota; noTone la apaga.",
+        "Una lista (un arreglo) guarda muchos valores con un solo nombre.",
+        "for recorre la lista nota por nota.",
+        "Más hercios significa un sonido más agudo."
+      ],
+      "challenge": "Compón tu propia melodía de al menos 8 notas, o haz que suene solo cuando aprietas un botón."
+    },
+    "COL-07": {
+      "title": "Brazo que gira",
+      "goal": "Vas a mover un servomotor: un motor que va exactamente al ángulo que le pidas. Tu brazo robot va a saludar girando a 0, 90 y 180 grados.",
+      "build": [
+        "Identifica los tres cables del servo: marrón (o negro), rojo y naranjo (o amarillo).",
+        "Conecta el marrón a GND y el rojo a 5V.",
+        "Conecta el naranjo, la señal, al pin 9.",
+        "Pon un brazo de plástico liviano en el eje, sin nada más."
+      ],
+      "safety": [
+        "Con el cable USB alcanza para un servo pequeño SIN CARGA. No lo frenes con la mano ni le cuelgues peso."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el brazo va a 0 grados.",
+        "Espera a que llegue a 180 grados.",
+        "Mira cómo vuelve a 90 grados.",
+        "Cambia los ángulos de loop() para inventar otro movimiento."
+      ],
+      "learned": [
+        "Un servo va al ángulo que le pides, de 0 a 180 grados.",
+        "Una librería (#include <Servo.h>) trae código listo para usar una pieza.",
+        "attach conecta el servo a un pin y write le dice el ángulo.",
+        "Un motor necesita tiempo para llegar: por eso esperamos con delay."
+      ],
+      "challenge": "Controla el brazo con la perilla del proyecto 4: que el ángulo siga a la perilla."
+    },
+    "COL-08": {
+      "title": "Medidor de distancia",
+      "goal": "Vas a medir distancias con un sensor de ultrasonido, como hacen los murciélagos. El Arduino calcula los centímetros y avisa cuando algo está muy cerca.",
+      "build": [
+        "Pon el HC-SR04 en la protoboard con los «ojos» hacia afuera.",
+        "Conecta VCC a 5V y GND a GND.",
+        "Conecta TRIG al pin 12 y ECHO al pin 11."
+      ],
+      "safety": [
+        "Revisa VCC y GND antes de conectar el USB: al revés, el sensor se calienta y se daña."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el monitor muestra la distancia en centímetros.",
+        "Acerca el objeto del simulador a menos de 10 cm: aparece «MUY CERCA!».",
+        "Con el sensor real, mide algo con una regla y compáralo con lo que dice el Arduino."
+      ],
+      "learned": [
+        "Un pulso en TRIG hace que el sensor dispare el ultrasonido.",
+        "pulseIn mide cuánto tiempo dura un pulso, en microsegundos.",
+        "Con la velocidad del sonido pasamos de tiempo a distancia: 58 µs por centímetro.",
+        "Una función que devuelve un valor (medirCm) ordena el programa."
+      ],
+      "challenge": "Agrega el zumbador: que pite más seguido cuanto más cerca esté algo, como el sensor de retroceso de un auto."
+    },
+    "COL-09": {
+      "title": "Alarma con clave",
+      "goal": "Vas a hacer una alarma que se desactiva con una clave secreta escrita en un teclado. Si te equivocas, suena un tono de error.",
+      "build": [
+        "Conecta los 8 cables del teclado en orden: las filas a los pines 2, 3, 4 y 5.",
+        "Las columnas van a A0, A1, A2 y A3.",
+        "Conecta el zumbador pasivo: la pata + al pin 8 y la otra a GND."
+      ],
+      "safety": [
+        "Antes de conectar el USB, revisa que ningún cable quedó suelto tocando otro."
+      ],
+      "guided": [
+        "Aprieta «Probar»: la alarma empieza activada.",
+        "Escribe una clave equivocada y aprieta #: suena el tono de error.",
+        "Escribe 1234 y aprieta #: la alarma se desactiva.",
+        "Cambia la CLAVE por una tuya y pruébala (o explica qué línea cambiarías)."
+      ],
+      "learned": [
+        "Un teclado matricial se lee fila por fila: la librería Keypad lo hace por ti.",
+        "Un String guarda texto y puedes ir agregándole letras.",
+        "Comparar textos (escrito == CLAVE) permite tomar decisiones.",
+        "Mostrar * en vez de la clave es una idea de seguridad."
+      ],
+      "challenge": "Después de tres claves incorrectas, bloquea el teclado 10 segundos y haz sonar una sirena."
+    },
+    "COL-10": {
+      "title": "Proyecto final: barrera",
+      "goal": "Vas a juntar todo lo que aprendiste en una barrera de estacionamiento: el sensor de distancia ve llegar un auto y el servo levanta la barrera. Cuando el auto se va, la baja.",
+      "build": [
+        "Conecta el HC-SR04 como en el proyecto 8: VCC a 5V, GND a GND, TRIG al 12 y ECHO al 11.",
+        "Conecta el servo como en el proyecto 7: marrón a GND, rojo a 5V y naranjo al pin 9.",
+        "Pega una barrera de cartón liviana al brazo del servo.",
+        "Pon el sensor mirando hacia donde llegan los autos."
+      ],
+      "safety": [
+        "La barrera debe ser de cartón liviano: el servo funciona con el USB solo si casi no tiene carga."
+      ],
+      "guided": [
+        "Aprieta «Probar»: la barrera empieza cerrada.",
+        "Acerca un «auto» a menos de 20 cm: la barrera se abre.",
+        "Aléjalo a más de 30 cm y espera dos segundos: la barrera se cierra.",
+        "Explica por qué la barrera espera dos segundos antes de cerrarse."
+      ],
+      "learned": [
+        "Un proyecto grande se arma con partes pequeñas que ya conoces.",
+        "Dos límites distintos (20 y 30 cm) evitan que la barrera tiemble.",
+        "millis() mide el tiempo sin detener el programa.",
+        "Pensar en la seguridad de las personas es parte del diseño."
+      ],
+      "challenge": "Cuenta cuántos autos pasaron y muéstralo en el monitor serie. Agrega luces: verde con la barrera abierta y roja con la barrera cerrada."
+    }
   }
 }

@@ -1,0 +1,214 @@
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams } from "react-router";
+import { generateProject } from "@/domain/codegen/generate";
+import { PROJECT_LAB } from "@/domain/codegen/runner";
+import { newId, newProject, type Part, type Project } from "@/domain/integration";
+import { pinFits, usablePins } from "@/domain/project-wiring";
+import { COLEGIO_PARTS } from "@/content/colegio/projects";
+import { useModuleText } from "@/features/integration/module-text";
+import { getBoard } from "@/platform/board-registry";
+import { catalog } from "@/platform/module-registry";
+import { Button, ButtonRow } from "@/ui/Button";
+import { Icon } from "@/ui/Icon";
+import { arduinoPin } from "./arduino-pins";
+import { type BenchPart, UNO } from "./bench/bench-logic";
+import { ColegioBench } from "./bench/ColegioBench";
+import { BuildViews } from "./BuildViews";
+import styles from "./Colegio.module.css";
+import { ownProjects, useOwnProjects } from "./create-store";
+import { COLEGIO_PATHS } from "./nav";
+import { useCodegenSources } from "./use-code";
+
+// Etapa 24.2: «Crea el tuyo». The Projects editor cut down for Colegio: one board (the Uno), the
+// Colegio parts, Arduino only. The engine draws it and writes the starting code; the student's
+// code runs on the bench when there is a compiler (course server or Standard), and can always be
+// downloaded for the Arduino IDE.
+
+export function CreatePage() {
+  const { t } = useTranslation("colegio");
+  const projects = useOwnProjects();
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  return (
+    <section className={styles.page} aria-labelledby="create-title">
+      <h1 id="create-title">{t("create.title")}</h1>
+      <p className={styles.lead}>{t("create.lead")}</p>
+      <form
+        className={styles.newForm}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const p = newProject(name.trim() || t("create.untitled"), { boards: [UNO], links: [], increments: [], parts: [] });
+          ownProjects.put(p);
+          void navigate(`${COLEGIO_PATHS.create}/${p.id}`);
+        }}
+      >
+        <label className={styles.field}>
+          <span>{t("create.name")}</span>
+          <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={t("create.placeholder")} />
+        </label>
+        <Button type="submit">{t("create.new")}</Button>
+      </form>
+      {projects.length ? (
+        <ul className={styles.list}>
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link to={`${COLEGIO_PATHS.create}/${p.id}`} className={styles.item}>
+                <span className={styles.itemTitle}>{p.name}</span>
+                <span className={styles.meta}>{t("create.partsCount", { count: p.parts?.length ?? 0 })}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.meta}>{t("create.none")}</p>
+      )}
+    </section>
+  );
+}
+
+export function CreateEditor() {
+  const { projectId } = useParams();
+  const { t } = useTranslation("colegio");
+  const moduleText = useModuleText();
+  const project = useOwnProjects().find((p) => p.id === projectId);
+  const navigate = useNavigate();
+  const [pick, setPick] = useState<string>(COLEGIO_PARTS[0]);
+  const sources = useCodegenSources();
+  const uno = getBoard(UNO);
+  const mcu = uno ? catalog.mcu(uno.mcu) : undefined;
+  const parts = useMemo(() => project?.parts ?? [], [project]);
+  const generated = useMemo(() => {
+    if (!sources || !project) return null;
+    const result = generateProject(project, catalog, sources, { name: project.name, moduleText: (m) => moduleText.name(m.id), frameworks: { [UNO]: "arduino-avr" } });
+    const board = result.ok ? result.boards.find((x) => x.board === UNO) : undefined;
+    return board ? (board.files[board.main] ?? null) : null;
+  }, [sources, project, moduleText]);
+
+  if (!project || !uno) {
+    return (
+      <section className={styles.page}>
+        <h1>{t("create.notFound")}</h1>
+        <Link to={COLEGIO_PATHS.create}>{t("create.back")}</Link>
+      </section>
+    );
+  }
+  const update = (change: Partial<Project>) => ownProjects.put({ ...project, ...change, updated: new Date().toISOString() });
+  const setParts = (next: Part[]) => update({ parts: next });
+  const pinsFor = (need: Parameters<typeof pinFits>[3]) => usablePins(uno).filter((p) => /^P[BCD][0-7]$/.test(p) && !["PD0", "PD1"].includes(p) && pinFits(uno, mcu, p, need) === "yes");
+  const used = new Map<string, number>();
+  for (const part of parts) for (const pin of Object.values(part.pins)) used.set(pin, (used.get(pin) ?? 0) + 1);
+  const clash = [...used].filter(([, n]) => n > 1).map(([pin]) => arduinoPin(pin));
+  const code = project.code?.["main.cpp"] ?? "";
+  const bench: BenchPart[] = parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins }));
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${project.name.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "_") || "proyecto"}.ino`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <article className={styles.page} aria-labelledby="own-title">
+      <p>
+        <Link to={COLEGIO_PATHS.create} className={styles.back}>
+          <Icon name="back" size={16} /> {t("create.back")}
+        </Link>
+      </p>
+      <label className={styles.field}>
+        <span id="own-title">{t("create.name")}</span>
+        <input className={styles.nameInput} value={project.name} maxLength={60} onChange={(e) => update({ name: e.target.value })} />
+      </label>
+
+      <section className={styles.block} aria-labelledby="own-parts">
+        <h2 id="own-parts">{t("create.parts")}</h2>
+        <p>{t("create.partsHint")}</p>
+        <ol className={styles.ownParts}>
+          {parts.map((part) => {
+            const module = catalog.module(part.module);
+            if (!module) return null;
+            return (
+              <li key={part.id} className={styles.ownPart}>
+                <strong>{moduleText.name(part.module)}</strong>
+                {module.signals.map((s) => (
+                  <label key={s.name} className={styles.field}>
+                    <span>{t(`partsPage.signals.${s.name}` as "partsPage.signals.ANODE", { defaultValue: s.name })}</span>
+                    <select value={part.pins[s.name] ?? ""} onChange={(e) => setParts(parts.map((p) => (p.id === part.id ? { ...p, pins: { ...p.pins, [s.name]: e.target.value } } : p)))}>
+                      <option value="">{t("create.choosePin")}</option>
+                      {pinsFor(s.needs).map((pin) => (
+                        <option key={pin} value={pin}>
+                          {t("partsPage.pinName", { pin: arduinoPin(pin) })}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+                <button type="button" className={styles.tick} onClick={() => setParts(parts.filter((p) => p.id !== part.id))}>
+                  {t("create.remove")}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        {clash.length ? <p role="alert" className={styles.safety}>{t("create.clash", { pins: clash.join(", ") })}</p> : null}
+        <form
+          className={styles.newForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            setParts([...parts, { id: newId(), module: pick, board: UNO, pins: {} }]);
+          }}
+        >
+          <label className={styles.field}>
+            <span>{t("create.part")}</span>
+            <select value={pick} onChange={(e) => setPick(e.target.value)}>
+              {COLEGIO_PARTS.map((id) => (
+                <option key={id} value={id}>
+                  {moduleText.name(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit">{t("create.add")}</Button>
+        </form>
+      </section>
+
+      {parts.length ? (
+        <section className={styles.block} aria-labelledby="own-views">
+          <h2 id="own-views">{t("create.views")}</h2>
+          <BuildViews state={project} />
+        </section>
+      ) : null}
+
+      <section className={styles.block} aria-labelledby="own-code">
+        <h2 id="own-code">{t("create.code")}</h2>
+        <p>{t("create.codeHint")}</p>
+        <ButtonRow>
+          <Button disabled={!generated} onClick={() => generated && update({ code: { ...project.code, "main.cpp": generated } })}>
+            {t("create.useStarter")}
+          </Button>
+          <Button disabled={!code} onClick={download}>
+            {t("create.download")}
+          </Button>
+        </ButtonRow>
+        <ColegioBench lab={PROJECT_LAB} parts={bench} code={code} hex={undefined} onCodeChange={(c) => update({ code: { ...project.code, "main.cpp": c } })} />
+      </section>
+
+      <p>
+        <button
+          type="button"
+          className={styles.tick}
+          onClick={() => {
+            if (window.confirm(t("create.confirmDelete", { name: project.name }))) {
+              ownProjects.remove(project.id);
+              void navigate(COLEGIO_PATHS.create);
+            }
+          }}
+        >
+          {t("create.delete")}
+        </button>
+      </p>
+    </article>
+  );
+}

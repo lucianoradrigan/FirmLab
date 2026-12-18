@@ -830,6 +830,22 @@
       "panel": {
         "label": "Inicio",
         "hint": "El panel de Colegio"
+      },
+      "projects": {
+        "label": "Proyectos",
+        "hint": "Los diez proyectos, en orden"
+      },
+      "create": {
+        "label": "Crea el tuyo",
+        "hint": "Tu propio proyecto con el Uno"
+      },
+      "parts": {
+        "label": "Piezas",
+        "hint": "Qué es cada pieza y cómo se conecta"
+      },
+      "teachers": {
+        "label": "Docentes",
+        "hint": "Para usar FirmLab en clase"
       }
     },
     "footnote": "Colegio funciona sin cuenta y sin Internet. Tu avance se guarda solo en este navegador."

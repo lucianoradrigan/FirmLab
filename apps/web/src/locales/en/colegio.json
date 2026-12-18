@@ -14,6 +14,614 @@
   },
   "home": {
     "title": "School",
-    "lead": "Build projects with the Arduino Uno, step by step. Everything works in the browser, without a board and without the Internet."
+    "lead": "Build projects with the Arduino Uno, step by step. Everything works in the browser, without a board and without the Internet.",
+    "cardsLabel": "School sections",
+    "cards": {
+      "projects": {
+        "title": "Projects",
+        "text": "Ten projects in order, from the first LED to a parking barrier.",
+        "progress": "{{done}} of {{total}} finished"
+      },
+      "create": {
+        "title": "Make your own",
+        "text": "Choose parts, wire them to the Uno and write your own program."
+      },
+      "parts": {
+        "title": "Parts",
+        "text": "What each part is, how it connects and how to try it."
+      },
+      "teachers": {
+        "title": "For teachers",
+        "text": "How to use FirmLab in class: lesson plans, rubrics and solutions."
+      }
+    }
+  },
+  "list": {
+    "title": "Projects",
+    "lead": "Do them in order: each one uses something you learned in the one before. You can go back to any of them whenever you like.",
+    "finished": "Finished"
+  },
+  "project": {
+    "notFound": "We could not find that project",
+    "back": "All projects",
+    "number": "Project {{n}} of {{total}}",
+    "progress": "{{done}} of {{total}} steps done",
+    "goal": "What you will build",
+    "views": "How to see the build",
+    "diagram": "Drawing",
+    "assembly": "In 3D",
+    "materials": "Materials",
+    "build": "Build it step by step",
+    "safety": "Take care",
+    "usbOnly": "Power the Arduino only with the USB cable to the computer. Do not use batteries, external supplies or wall sockets.",
+    "try": "Try it in the simulator",
+    "tryHint": "Press «Run». The simulator's Arduino runs the project's program and the parts react like real ones.",
+    "guided": "Guided steps",
+    "stepDone": "done",
+    "didIt": "I did it",
+    "auto": "(ticks itself when it happens)",
+    "finished": "You finished the project! Try the extra challenge.",
+    "learned": "What did you learn?",
+    "challenge": "Extra challenge",
+    "challengeNote": "This challenge has more than one answer. Try it, make mistakes and try again: that is how you learn.",
+    "more": "Keep going",
+    "next": "Next: {{title}}",
+    "toCreate": "Now, make your own",
+    "glossary": "Glossary of words"
+  },
+  "materials": {
+    "uno": "Arduino Uno with its USB cable",
+    "breadboard": "Breadboard",
+    "jumpers": "Jumper wires (male-male)",
+    "r220": "220 Ω resistor (red, red, brown)",
+    "r10k": "10 kΩ resistor (brown, black, orange)",
+    "cardboard": "Cardboard and tape for the barrier"
+  },
+  "bench": {
+    "controls": "Simulator controls",
+    "run": "Run",
+    "stop": "Stop",
+    "reset": "Reset",
+    "phase": {
+      "idle": "Ready to run.",
+      "building": "Getting the program ready…",
+      "starting": "Switching the Arduino on…",
+      "running": "The Arduino is running.",
+      "stopped": "Stopped.",
+      "buildFailed": "Your code has an error and could not run.",
+      "failed": "It could not run. Try again."
+    },
+    "originalRunning": "(The project's code is running: your changes need a compiler.)",
+    "fix": "Check these lines (the error is usually on the line or just before it):",
+    "line": "Line {{line}}: {{message}}",
+    "monitor": "Serial monitor",
+    "needsCompiler": "Running your own code needs a compiler: the course server or FirmLab installed with Docker. Without one, you can download your code and use it in the Arduino IDE.",
+    "color": {
+      "red": "red",
+      "yellow": "yellow",
+      "green": "green"
+    },
+    "led": {
+      "off": "Off",
+      "on": "On",
+      "dim": "On at {{pct}} %"
+    },
+    "button": {
+      "press": "Hold down",
+      "down": "Pressed",
+      "up": "Released"
+    },
+    "knob": {
+      "turn": "Turn the knob",
+      "reading": "{{volts}} V on the middle leg"
+    },
+    "code": {
+      "title": "The code",
+      "canCompile": "You can change the code and run your version: the course server compiles it.",
+      "lite": "This computer has no compiler: you can read and copy the code, and the simulator runs the project's own. Changing and running it needs the course server.",
+      "example": "This is the part's example: you can read it and copy it.",
+      "label": "Arduino code (main.cpp)",
+      "restore": "Back to the original",
+      "copy": "Copy"
+    }
+  },
+  "partsPage": {
+    "title": "Parts",
+    "lead": "The parts of the projects. Each one with what it does, how it connects to the Arduino Uno and a test in the simulator.",
+    "notFound": "We could not find that part",
+    "back": "All parts",
+    "how": "How it works",
+    "connect": "How it connects to the Uno",
+    "connectCaption": "The connections of {{name}} in the projects",
+    "leg": "Leg or wire",
+    "pin": "Arduino pin",
+    "pinName": "pin {{pin}}",
+    "signals": {
+      "ANODE": "The LED's long leg (+), with its resistor",
+      "OUT": "One leg of the button (the other to GND)",
+      "WIPER": "Middle leg",
+      "DIVIDER": "Where the LDR meets the resistor",
+      "IN": "+ leg (the other to GND)",
+      "SIGNAL": "Signal wire (orange or yellow)",
+      "TRIG": "TRIG (trigger)",
+      "ECHO": "ECHO",
+      "R1": "Row 1",
+      "R2": "Row 2",
+      "R3": "Row 3",
+      "R4": "Row 4",
+      "C1": "Column 1",
+      "C2": "Column 2",
+      "C3": "Column 3",
+      "C4": "Column 4"
+    },
+    "try": "Try it",
+    "tryProject": "This runs the project «{{title}}», which uses this part.",
+    "tryExample": "This runs a short example of this part, on pin 8.",
+    "used": "Projects that use it"
+  },
+  "parts": {
+    "led": {
+      "what": "A small light that turns on when current flows through it.",
+      "how": "LED means «light-emitting diode». Current flows only one way: from the long leg (+) to the short one (−). It always has a resistor in series so that not too much current flows and burns it.",
+      "care": [
+        "Always use the 220 Ω resistor. Without it, the LED or the Arduino's pin can be damaged.",
+        "If it does not light, turn it round: it may be the wrong way."
+      ]
+    },
+    "button": {
+      "what": "A switch that is closed only while you press it.",
+      "how": "Pressing it joins its two legs. The Arduino reads it as an input: with the internal pull-up, released reads HIGH and pressed reads LOW. When pressed, the contact «bounces» for a few milliseconds: that is why we wait a little before believing it.",
+      "care": [
+        "Four-leg buttons have two pairs joined inside: use legs on opposite sides."
+      ]
+    },
+    "potentiometer": {
+      "what": "A knob that gives a voltage between 0 and 5 volts depending on how far you turn it.",
+      "how": "Inside there is a long resistor and a contact that slides along it. The ends go to 5V and GND; the middle leg gives a voltage the Arduino measures with analogRead (from 0 to 1023).",
+      "care": [
+        "The ends go to 5V and to GND, never both to the same one."
+      ]
+    },
+    "ldr": {
+      "what": "A light-dependent resistor: its resistance drops when more light reaches it.",
+      "how": "With a 10 kΩ resistor it makes a «voltage divider». With a lot of light the voltage on A0 rises; in the dark it falls. The Arduino measures it with analogRead.",
+      "care": [
+        "Do not forget the 10 kΩ resistor to GND: without it the reading does not change with the light."
+      ]
+    },
+    "buzzer-passive": {
+      "what": "A buzzer that sounds at the frequency you send it: it can play notes.",
+      "how": "It has no tone of its own. With tone(pin, frequency) the Arduino makes it vibrate many times a second; more vibrations, a higher sound.",
+      "care": [
+        "Mind the volume in the room: try a short note before a long tune."
+      ]
+    },
+    "buzzer-active": {
+      "what": "A buzzer that sounds with a single tone when you give it 5 volts.",
+      "how": "It has its own circuit that makes it vibrate: digitalWrite(pin, HIGH) is enough to make it sound and LOW to silence it. It cannot play different notes.",
+      "care": [
+        "The long leg or the + mark goes to the Arduino's pin."
+      ]
+    },
+    "servo": {
+      "what": "A small motor that goes to the angle you ask for, from 0 to 180 degrees.",
+      "how": "It receives short pulses every 20 milliseconds: the pulse's length sets the angle. The Servo library makes the pulses for you: you only write write(90).",
+      "care": [
+        "The USB cable is enough for one small servo (SG90 type) with no load: let it move only its plastic arm.",
+        "Do not stop it with your hand or hang weight on it: it would need more current than USB gives."
+      ]
+    },
+    "hc-sr04": {
+      "what": "A sensor that measures distances with ultrasound, like a bat.",
+      "how": "It fires a very high sound we cannot hear and measures how long the echo takes to come back. Sound travels 1 cm in about 29 microseconds; as it goes there and back, each centimetre is 58 microseconds.",
+      "care": [
+        "It measures well between 2 cm and about 4 m, on flat surfaces. Soft or slanted things return little echo."
+      ]
+    },
+    "keypad-4x4": {
+      "what": "A keypad with 16 keys, in 4 rows and 4 columns.",
+      "how": "Each key joins a row with a column. The Arduino drives one row at a time and looks at which column answers: that is how it knows which key you pressed. The Keypad library does it for you.",
+      "care": [
+        "There are 8 wires: connect them in order, rows first and then columns."
+      ]
+    }
+  },
+  "create": {
+    "title": "Make your own",
+    "lead": "Invent your own project with the Arduino Uno: choose the parts, wire them, write the program and try it.",
+    "name": "Project name",
+    "placeholder": "For example: An alarm for my room",
+    "new": "Create project",
+    "untitled": "My project",
+    "partsCount_one": "{{count}} part",
+    "partsCount_other": "{{count}} parts",
+    "none": "You have no projects of your own yet.",
+    "notFound": "We could not find that project",
+    "back": "My projects",
+    "parts": "Parts and connections",
+    "partsHint": "Add a part and choose which Uno pin each leg goes to.",
+    "choosePin": "Choose a pin",
+    "remove": "Remove",
+    "clash": "Two parts use the same pin ({{pins}}). Change one.",
+    "part": "Part",
+    "add": "Add",
+    "views": "What it looks like",
+    "code": "Your program",
+    "codeHint": "You can start from the code FirmLab writes for your parts and change it. It is kept only in this browser.",
+    "useStarter": "Use the starting code",
+    "download": "Download for the Arduino IDE",
+    "confirmDelete": "Delete «{{name}}»? This cannot be undone.",
+    "delete": "Delete this project"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "lead": "The words of the projects, explained in a few lines.",
+    "terms": [
+      {
+        "term": "Arduino Uno",
+        "text": "A board with a small computer (the ATmega328P microcontroller) that runs a program and drives lights, motors and sensors."
+      },
+      {
+        "term": "Pin",
+        "text": "Each of the Arduino's numbered holes where you connect a part. It can be an output or an input."
+      },
+      {
+        "term": "GND",
+        "text": "Ground: the circuit's «minus», 0 volts. All the parts share the same GND."
+      },
+      {
+        "term": "5V",
+        "text": "The pin that gives 5 volts to power the parts. It comes from the USB cable."
+      },
+      {
+        "term": "Volt (V)",
+        "text": "The unit of voltage: how hard the electricity «pushes»."
+      },
+      {
+        "term": "Resistor",
+        "text": "A part that limits how much current flows. Its coloured bands give its value in ohms (Ω)."
+      },
+      {
+        "term": "LED",
+        "text": "Light-emitting diode: a light that lets current flow one way only."
+      },
+      {
+        "term": "Breadboard",
+        "text": "A board with holes joined inside, to build circuits without soldering."
+      },
+      {
+        "term": "setup()",
+        "text": "The part of the program that runs only once, when the Arduino switches on."
+      },
+      {
+        "term": "loop()",
+        "text": "The part of the program that repeats over and over, without stopping."
+      },
+      {
+        "term": "Variable",
+        "text": "A name that keeps a value that can change, like a counter."
+      },
+      {
+        "term": "Constant",
+        "text": "A name for a value that does not change, like a pin's number. It is written with const."
+      },
+      {
+        "term": "Function",
+        "text": "A named group of instructions you can use many times, like moverA(90)."
+      },
+      {
+        "term": "if / else",
+        "text": "A decision: if something is true it does one thing; if not, another."
+      },
+      {
+        "term": "for",
+        "text": "A loop that repeats instructions a number of times."
+      },
+      {
+        "term": "digitalWrite",
+        "text": "Sets a pin HIGH (5 V) or LOW (0 V)."
+      },
+      {
+        "term": "digitalRead",
+        "text": "Reads whether a pin is HIGH or LOW."
+      },
+      {
+        "term": "analogRead",
+        "text": "Measures the voltage of a pin A0…A5 and gives a number from 0 to 1023."
+      },
+      {
+        "term": "analogWrite (PWM)",
+        "text": "Switches a pin on and off very fast to fake an in-between value, from 0 to 255. Only on the pins marked ~."
+      },
+      {
+        "term": "Serial monitor",
+        "text": "The window where the Arduino writes messages with Serial.println. It shows what is going on."
+      },
+      {
+        "term": "Debounce",
+        "text": "Waiting a few milliseconds when reading a button, because the contact «bounces» when pressed."
+      },
+      {
+        "term": "Pull-up",
+        "text": "A resistor that keeps an input HIGH when nothing connects it. The Arduino has one inside: INPUT_PULLUP."
+      },
+      {
+        "term": "Threshold",
+        "text": "The limit value that separates two cases, like «day» and «night»."
+      },
+      {
+        "term": "Frequency (Hz)",
+        "text": "How many times per second something repeats. In sound: more hertz, a higher sound."
+      },
+      {
+        "term": "Library",
+        "text": "Ready-made code you add with #include to use a part easily, like Servo or Keypad."
+      },
+      {
+        "term": "Simulator",
+        "text": "A program that imitates the Arduino and the parts on the computer, to try things without building anything."
+      },
+      {
+        "term": "Compile",
+        "text": "To translate your code into the microcontroller's language so that it can run it."
+      }
+    ]
+  },
+  "projects": {
+    "COL-01": {
+      "title": "My first LED",
+      "goal": "You will make an LED switch on and off by itself, again and again. It is the «hello world» of electronics: your first program that controls something in the real world.",
+      "build": [
+        "Put the LED on the breadboard. Find the long leg (+).",
+        "Connect the 220 Ω resistor between the Arduino's pin 13 and the LED's long leg.",
+        "Connect the LED's short leg to GND with a wire.",
+        "Connect the Arduino to the computer with the USB cable."
+      ],
+      "safety": [
+        "The resistor is not optional: without it too much current flows and the LED can burn out."
+      ],
+      "guided": [
+        "Press «Run» and look at the serial monitor: the Arduino says hello.",
+        "Wait for the LED to switch on.",
+        "Watch it switch off a second later: «LED apagado» appears in the monitor.",
+        "Read the code and find ESPERA. What do you think happens if you change it to 200? Talk about it with your partner."
+      ],
+      "learned": [
+        "An Arduino program has two parts: setup() runs once and loop() repeats for ever.",
+        "pinMode says whether a pin is an output or an input.",
+        "digitalWrite switches a pin on (HIGH) or off (LOW).",
+        "delay makes the program wait some milliseconds.",
+        "Serial.println writes messages in the serial monitor."
+      ],
+      "challenge": "Make the LED send «SOS» in Morse code: three short flashes, three long ones and three short ones."
+    },
+    "COL-02": {
+      "title": "Traffic light",
+      "goal": "You will build a traffic light with three LEDs: red, yellow and green. The lights change by themselves, in order and with their times, like in the street.",
+      "build": [
+        "Put the three LEDs on the breadboard: red, yellow and green, in a row.",
+        "Connect each long leg to its pin with a 220 Ω resistor: red to 12, yellow to 11 and green to 10.",
+        "Join all the short legs to the breadboard's GND line.",
+        "Connect that line to one of the Arduino's GND pins."
+      ],
+      "safety": [
+        "Each LED has its own resistor."
+      ],
+      "guided": [
+        "Press «Run»: the light starts on red.",
+        "Wait for the green light.",
+        "Wait for the yellow one: «semaforo: AMARILLO» appears in the monitor.",
+        "Time how long each light lasts and compare it with the numbers in the code."
+      ],
+      "learned": [
+        "You can control several outputs at once, each on its own pin.",
+        "A function of your own (soloEncender) saves repeating the same lines.",
+        "Named constants (TIEMPO_ROJO) make the code easier to read and change.",
+        "A program is a sequence: the order of the instructions matters."
+      ],
+      "challenge": "Add a pedestrian light with one more green LED: it switches on only when the cars have red, and blinks before it goes off."
+    },
+    "COL-03": {
+      "title": "The button rules",
+      "goal": "You will use a button to switch an LED on and off. Each time you press it, the LED changes. You will also learn why buttons «bounce».",
+      "build": [
+        "Put the button across the breadboard's middle channel.",
+        "Connect one leg of the button to pin 2 and the leg on the opposite side to GND.",
+        "Connect the LED with its 220 Ω resistor to pin 13, and its short leg to GND."
+      ],
+      "safety": [
+        "The button needs no resistor: we use the one inside the Arduino (INPUT_PULLUP)."
+      ],
+      "guided": [
+        "Press «Run»: the monitor says «Aprieta el boton».",
+        "Press the simulator's button once: the LED switches on.",
+        "Press it again: the LED switches off.",
+        "Find ANTIRREBOTE in the code. What do you think would happen with a real button if you took it out?"
+      ],
+      "learned": [
+        "A pin can be an input: digitalRead tells you whether it is HIGH or LOW.",
+        "With INPUT_PULLUP, a released button reads HIGH and a pressed one LOW.",
+        "To notice a press we compare the reading now with the one before.",
+        "Contacts bounce: waiting a few milliseconds avoids counting too many presses.",
+        "A variable (ledEncendido) remembers the state from one turn of loop() to the next."
+      ],
+      "challenge": "Give the LED three modes: off, on and blinking. Each press moves to the next mode."
+    },
+    "COL-04": {
+      "title": "Brightness knob",
+      "goal": "You will turn a knob (a potentiometer) to make an LED brighter or dimmer. You will meet analog inputs and how to «fake» an in-between value.",
+      "build": [
+        "Put the potentiometer on the breadboard.",
+        "Connect one end to 5V and the other to GND.",
+        "Connect the middle leg to pin A0.",
+        "Connect the LED with its 220 Ω resistor to pin 9 (it has the ~ mark), and its short leg to GND."
+      ],
+      "safety": [
+        "Check that the potentiometer's ends are not both on 5V or both on GND."
+      ],
+      "guided": [
+        "Press «Run» and look at the knob's numbers in the monitor.",
+        "Turn the knob all the way: the LED shines at full strength.",
+        "Turn it almost to the minimum, without reaching zero: the LED is dim.",
+        "Look at the line with map(). Why do we need to go from 0–1023 to 0–255?"
+      ],
+      "learned": [
+        "analogRead measures a voltage and gives a number from 0 to 1023.",
+        "analogWrite switches the pin on and off very fast (PWM) to give a brightness from 0 to 255.",
+        "Only the pins with ~ work with analogWrite.",
+        "map() moves a number from one scale to another."
+      ],
+      "challenge": "Use the knob to change how fast the LED blinks instead of its brightness."
+    },
+    "COL-05": {
+      "title": "A light that turns itself on",
+      "goal": "You will make a light that switches on by itself when it gets dark, like street lights. A light sensor measures the light and the Arduino decides.",
+      "build": [
+        "Put the LDR on the breadboard. Connect one leg to 5V and the other to pin A0.",
+        "Connect the 10 kΩ resistor between A0 and GND.",
+        "Connect the LED with its 220 Ω resistor to pin 13, and its short leg to GND."
+      ],
+      "safety": [
+        "Do not mix up the resistors: the 10 kΩ one (brown, black, orange) goes with the LDR; the 220 Ω one, with the LED."
+      ],
+      "guided": [
+        "Press «Run» with plenty of light: the LED is off.",
+        "Lower the simulator's light until the LED switches on.",
+        "In your real room, see which number daylight gives and which the dark gives, and choose your UMBRAL."
+      ],
+      "learned": [
+        "A sensor turns something in the world (light) into a voltage the Arduino measures.",
+        "A voltage divider (LDR plus resistor) turns resistance into voltage.",
+        "if / else makes a decision by comparing with a threshold.",
+        "The numbers in the serial monitor help fit a program to the real place."
+      ],
+      "challenge": "When the light is right at the limit, the LED may flicker. Fix it with two different thresholds, one to switch on and another to switch off."
+    },
+    "COL-06": {
+      "title": "Melody",
+      "goal": "You will make a buzzer play a tune. Each note is a frequency: you will see how numbers turn into music.",
+      "build": [
+        "Put the passive buzzer on the breadboard.",
+        "Connect its + leg to pin 8.",
+        "Connect the other leg to GND."
+      ],
+      "safety": [
+        "Use a passive buzzer. An active one sounds with its own tone and cannot play notes."
+      ],
+      "guided": [
+        "Press «Run»: the first note plays, C (262 Hz).",
+        "Wait for the note G, 392 Hz.",
+        "Wait for the silence at the end of the tune.",
+        "Change the notes or the times to play another tune (if you cannot compile, write it on paper with its notes and lengths)."
+      ],
+      "learned": [
+        "tone(pin, frequency) plays a note; noTone stops it.",
+        "A list (an array) keeps many values under one name.",
+        "for goes through the list note by note.",
+        "More hertz means a higher sound."
+      ],
+      "challenge": "Write your own tune of at least 8 notes, or make it play only when you press a button."
+    },
+    "COL-07": {
+      "title": "A turning arm",
+      "goal": "You will move a servo motor: a motor that goes exactly to the angle you ask for. Your robot arm will wave, turning to 0, 90 and 180 degrees.",
+      "build": [
+        "Find the servo's three wires: brown (or black), red and orange (or yellow).",
+        "Connect the brown one to GND and the red one to 5V.",
+        "Connect the orange one, the signal, to pin 9.",
+        "Put a light plastic arm on the shaft, and nothing else."
+      ],
+      "safety": [
+        "The USB cable is enough for one small servo WITH NO LOAD. Do not stop it with your hand or hang weight on it."
+      ],
+      "guided": [
+        "Press «Run»: the arm goes to 0 degrees.",
+        "Wait for it to reach 180 degrees.",
+        "Watch it come back to 90 degrees.",
+        "Change the angles in loop() to invent another movement."
+      ],
+      "learned": [
+        "A servo goes to the angle you ask for, from 0 to 180 degrees.",
+        "A library (#include <Servo.h>) brings ready-made code to use a part.",
+        "attach connects the servo to a pin and write gives it the angle.",
+        "A motor needs time to get there: that is why we wait with delay."
+      ],
+      "challenge": "Control the arm with the knob from project 4: make the angle follow the knob."
+    },
+    "COL-08": {
+      "title": "Distance meter",
+      "goal": "You will measure distances with an ultrasonic sensor, like bats do. The Arduino works out the centimetres and warns you when something is very close.",
+      "build": [
+        "Put the HC-SR04 on the breadboard with its «eyes» facing out.",
+        "Connect VCC to 5V and GND to GND.",
+        "Connect TRIG to pin 12 and ECHO to pin 11."
+      ],
+      "safety": [
+        "Check VCC and GND before plugging in the USB: the wrong way round, the sensor heats up and breaks."
+      ],
+      "guided": [
+        "Press «Run»: the monitor shows the distance in centimetres.",
+        "Bring the simulator's object closer than 10 cm: «MUY CERCA!» appears.",
+        "With the real sensor, measure something with a ruler and compare it with what the Arduino says."
+      ],
+      "learned": [
+        "A pulse on TRIG makes the sensor fire the ultrasound.",
+        "pulseIn measures how long a pulse lasts, in microseconds.",
+        "With the speed of sound we go from time to distance: 58 µs per centimetre.",
+        "A function that returns a value (medirCm) keeps the program tidy."
+      ],
+      "challenge": "Add the buzzer: make it beep more often the closer something is, like a car's parking sensor."
+    },
+    "COL-09": {
+      "title": "Alarm with a code",
+      "goal": "You will make an alarm that is switched off with a secret code typed on a keypad. If you get it wrong, an error tone sounds.",
+      "build": [
+        "Connect the keypad's 8 wires in order: the rows to pins 2, 3, 4 and 5.",
+        "The columns go to A0, A1, A2 and A3.",
+        "Connect the passive buzzer: the + leg to pin 8 and the other to GND."
+      ],
+      "safety": [
+        "Before plugging in the USB, check that no loose wire is touching another."
+      ],
+      "guided": [
+        "Press «Run»: the alarm starts armed.",
+        "Type a wrong code and press #: the error tone sounds.",
+        "Type 1234 and press #: the alarm switches off.",
+        "Change CLAVE to a code of your own and try it (or explain which line you would change)."
+      ],
+      "learned": [
+        "A matrix keypad is read row by row: the Keypad library does it for you.",
+        "A String keeps text and you can keep adding letters to it.",
+        "Comparing texts (escrito == CLAVE) lets the program decide.",
+        "Showing * instead of the code is a security idea."
+      ],
+      "challenge": "After three wrong codes, lock the keypad for 10 seconds and sound a siren."
+    },
+    "COL-10": {
+      "title": "Final project: barrier",
+      "goal": "You will put together everything you learned in a parking barrier: the distance sensor sees a car arrive and the servo lifts the barrier. When the car leaves, it lowers it.",
+      "build": [
+        "Connect the HC-SR04 as in project 8: VCC to 5V, GND to GND, TRIG to 12 and ECHO to 11.",
+        "Connect the servo as in project 7: brown to GND, red to 5V and orange to pin 9.",
+        "Stick a light cardboard barrier to the servo's arm.",
+        "Point the sensor to where the cars arrive."
+      ],
+      "safety": [
+        "The barrier must be light cardboard: the servo works on USB only if it has almost no load."
+      ],
+      "guided": [
+        "Press «Run»: the barrier starts closed.",
+        "Bring a «car» closer than 20 cm: the barrier opens.",
+        "Move it further than 30 cm and wait two seconds: the barrier closes.",
+        "Explain why the barrier waits two seconds before closing."
+      ],
+      "learned": [
+        "A big project is built from small parts you already know.",
+        "Two different limits (20 and 30 cm) stop the barrier from shaking.",
+        "millis() measures time without stopping the program.",
+        "Thinking about people's safety is part of the design."
+      ],
+      "challenge": "Count how many cars went through and show it in the serial monitor. Add lights: green with the barrier open and red with it closed."
+    }
   }
 }

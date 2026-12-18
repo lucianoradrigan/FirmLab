@@ -822,6 +822,22 @@
       "panel": {
         "label": "Home",
         "hint": "The School panel"
+      },
+      "projects": {
+        "label": "Projects",
+        "hint": "The ten projects, in order"
+      },
+      "create": {
+        "label": "Make your own",
+        "hint": "Your own project with the Uno"
+      },
+      "parts": {
+        "label": "Parts",
+        "hint": "What each part is and how it connects"
+      },
+      "teachers": {
+        "label": "Teachers",
+        "hint": "Using FirmLab in class"
       }
     },
     "footnote": "School works without an account and without the Internet. Your progress is kept only in this browser."
