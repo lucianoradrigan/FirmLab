@@ -105,6 +105,13 @@ export type WiringWarning =
   | { readonly kind: "overVoltage"; readonly part: string; readonly volts: number; readonly logic: number }
   | { readonly kind: "supplyLow"; readonly part: string; readonly min: number; readonly logic: number }
   | { readonly kind: "supplyHigh"; readonly part: string; readonly max: number; readonly logic: number }
+  /** Etapa 23.4: a motor, a servo or a strip fed from a pin (error), or from the board's 5 V (warn). */
+  | { readonly kind: "pinPower"; readonly part: string }
+  | { readonly kind: "boardPower"; readonly part: string }
+  /** A strip's current at full white (LEDs × mA per LED): an error off the board, a figure to size the supply otherwise. */
+  | { readonly kind: "stripCurrent"; readonly part: string; readonly ma: number; readonly leds: number; readonly fromBoard: boolean }
+  /** An input whose high is a fraction of the part's own supply, above the board's logic (WS2812B data at 5 V). */
+  | { readonly kind: "logicLow"; readonly part: string; readonly need: number; readonly logic: number }
   | { readonly kind: "levelShift"; readonly link: number; readonly from: number; readonly to: number }
   | { readonly kind: "logicUnknown"; readonly board: string }
   | { readonly kind: "wireNotAPin"; readonly link: number; readonly wire: number; readonly board: string; readonly pin: string };
@@ -123,7 +130,13 @@ export function severityOf(w: WiringWarning): Severity {
     case "addressClash":
     case "overVoltage":
     case "wireNotAPin":
+    case "pinPower":
       return "error";
+    case "stripCurrent":
+      return w.fromBoard ? "error" : "check";
+    case "boardPower":
+    case "logicLow":
+      return "warn";
     case "unwired":
     case "avoidPin":
     case "supplyLow":
@@ -135,6 +148,9 @@ export function severityOf(w: WiringWarning): Severity {
       return "check";
   }
 }
+
+/** A strip's LEDs when the project does not say (the examples' strip of 8). */
+export const DEFAULT_LEDS = 8;
 
 /** Buses that are wires between the boards (a level matters); radio and USB links are not. */
 const WIRED = new Set(["uart", "i2c", "spi", "can"]);
@@ -182,14 +198,30 @@ export function checkWiring(p: ProjectState, cat: Catalog): WiringWarning[] {
       out.push({ kind: "badAddress", part: part.id, address });
     }
     const logic = board.logicVolts;
-    if (module.drives !== undefined || module.supply) {
+    const opts = part.options ?? {};
+    // Etapa 23.4: a load with its own supply is not fed from the board's logic rail: its supply range
+    // says nothing about the board (the check is where its current comes from).
+    const ownSupply = module.load?.supply === "separate";
+    if (module.drives !== undefined || module.supply || module.inputHigh) {
       if (logic === undefined) needsLogic.add(board.id);
       else {
-        if (module.drives !== undefined && module.drives > logic) {
+        // A divider (or a level shifter) between the part and the pin brings its output down.
+        if (module.drives !== undefined && module.drives > logic && !opts.divider) {
           out.push({ kind: "overVoltage", part: part.id, volts: module.drives, logic });
         }
-        if (module.supply && module.supply.min > logic) out.push({ kind: "supplyLow", part: part.id, min: module.supply.min, logic });
-        if (module.supply && module.supply.max < logic) out.push({ kind: "supplyHigh", part: part.id, max: module.supply.max, logic });
+        if (!ownSupply && module.supply && module.supply.min > logic) out.push({ kind: "supplyLow", part: part.id, min: module.supply.min, logic });
+        if (!ownSupply && module.supply && module.supply.max < logic) out.push({ kind: "supplyHigh", part: part.id, max: module.supply.max, logic });
+        const need = module.inputHigh ? Math.round(module.inputHigh.ratio * module.inputHigh.supply * 100) / 100 : 0;
+        if (module.inputHigh && need > logic && !opts.levelShifter) out.push({ kind: "logicLow", part: part.id, need, logic });
+      }
+    }
+    if (module.load?.supply === "separate") {
+      const power = opts.power ?? "separate";
+      if (power === "pin") out.push({ kind: "pinPower", part: part.id });
+      else if (power === "board" && !module.load.perUnitMa) out.push({ kind: "boardPower", part: part.id });
+      if (module.load.perUnitMa) {
+        const leds = opts.leds ?? DEFAULT_LEDS;
+        out.push({ kind: "stripCurrent", part: part.id, ma: leds * module.load.perUnitMa, leds, fromBoard: power !== "separate" });
       }
     }
   }

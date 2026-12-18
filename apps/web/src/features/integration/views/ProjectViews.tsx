@@ -35,7 +35,7 @@ export function ProjectViews(props: {
       case "diagram":
         return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} />;
       case "schematic":
-        return <SchematicView name={props.name} state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} />;
+        return <SchematicView name={props.name} state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} partLabel={props.partLabel} />;
       case "assembly":
         return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "code":

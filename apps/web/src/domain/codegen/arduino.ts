@@ -1,4 +1,5 @@
 import { cSensors } from "./c-sensors";
+import { arduinoParts } from "./part-code";
 import { type BoardPlan, hex, type PinRef, upper } from "./plan";
 import type { GeneratedBoard, Sources } from "./types";
 
@@ -76,6 +77,9 @@ export function arduino(plan: BoardPlan, project: string, src: Sources): Generat
   const ins = plan.parts.filter((p) => p.role === "in");
   const adcs = plan.parts.filter((p) => p.role === "adc");
   const pwms = plan.parts.filter((p) => p.role === "pwm").flatMap((p) => Object.entries(p.pins).map(([s, ref]) => ({ p, s, ref })));
+  // Etapa 23.4: the parts with code of their own (servo, motor, strip, HC-SR04, keypad…).
+  const own = arduinoParts(plan.parts.filter((p) => p.role === "part"), core);
+  notes.push(...own.notes);
   if (plan.publish.length || plan.subscribe.length || plan.otherLinks.length)
     notes.push(
       core === "esp32"
@@ -170,6 +174,8 @@ export function arduino(plan: BoardPlan, project: string, src: Sources): Generat
       "",
     );
   } else c.push("static uint32_t seq;", "");
+  if (own.globals.length) c.push(...own.globals, "");
+  for (const lines of own.helpers.values()) c.push(...lines);
   c.push("void setup() {", "  Serial.begin(115200);", `  say("\\r\\n${plan.board.display.short}: proyecto %s (FirmLab)\\r\\n", "${sketch}");`);
   for (const p of outs) c.push(`  pinMode(${upper(p.name)}_${upper(Object.keys(p.pins)[0] ?? "")}, OUTPUT);   // ${p.title}`);
   for (const p of ins) c.push(`  pinMode(${upper(p.name)}_${upper(Object.keys(p.pins)[0] ?? "")}, INPUT_PULLUP);   // ${p.title}: a GND, apretado lee LOW`);
@@ -180,12 +186,14 @@ export function arduino(plan: BoardPlan, project: string, src: Sources): Generat
       : core === "stm32" && sda && scl
         ? ["  Wire.setSDA(I2C_SDA);", "  Wire.setSCL(I2C_SCL);", "  Wire.begin();"]
         : ["  Wire.begin();"];
+  c.push(...own.setup);
   if (plan.i2c) c.push(...wireBegin, "  const sensor_bus_t *bus = &i2c_bus;", "  (void)bus;", ...sensors.init.map((l) => l.replace(/^ {4}/, "  ")));
   c.push("}", "", "void loop() {");
   for (const p of outs) c.push(`  digitalWrite(${upper(p.name)}_${upper(Object.keys(p.pins)[0] ?? "")}, (seq & 1) ? HIGH : LOW);   // cambia en cada vuelta`);
   for (const p of ins) c.push(`  say("${p.name}: %s\\r\\n", digitalRead(${upper(p.name)}_${upper(Object.keys(p.pins)[0] ?? "")}) == LOW ? "apretado" : "suelto");`);
   for (const p of adcs) c.push(`  say("${p.name}: %d de ${core === "esp32" ? 4095 : 1023}\\r\\n", analogRead(${upper(p.name)}_${upper(Object.keys(p.pins)[0] ?? "")}));`);
   pwms.forEach(({ p, s }, i) => c.push(`  analogWrite(${upper(p.name)}_${upper(s)}, (int)((seq * ${16 + i * 8}u) % 256u));`));
+  c.push(...own.loop);
   if (plan.i2c) c.push(...sensors.read.map((l) => l.replace(/^ {4}/, "  ").replace(/\\n"/g, '\\r\\n"')));
   c.push("  seq++;", "  delay(PERIOD_MS);", "}", "");
 

@@ -161,6 +161,10 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
       if (!mod) continue;
       const r = ref(PREFIX[part.module] ?? "U");
       const pins: NetPin[] = [];
+      const logic = cat.board(board)?.logicVolts;
+      // Etapa 23.4: an output above the board's logic (an HC-SR04's 5 V echo) reaches the pin through
+      // a divider, drawn always: chosen in the project, or suggested by FirmLab when it is not.
+      const highOut = mod.drives !== undefined && logic !== undefined && mod.drives > logic;
       for (const s of mod.signals) {
         const pin = part.pins[s.name];
         const bus = BUS_OF_NEED[s.needs] ?? "gpio";
@@ -191,6 +195,17 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
             ],
           });
           pins.push({ num: s.name, name: s.name, net: mid, type: "passive" });
+        } else if (highOut && s.needs === "gpio-in") {
+          // 1 kΩ from the part, 2 kΩ to ground: 5 V × 2/3 ≈ 3.3 V at the pin.
+          const mid = `${r}_${clean(s.name)}`;
+          busOf.set(mid, "gpio");
+          const why = part.options?.divider ? "divider-out" : "divider-suggested";
+          extra.push(
+            { ref: ref("R"), value: "1k", symbol: "resistor", board, note: `${why}:${part.id}`, pins: [{ num: "1", name: "1", net: mid, type: "passive" }, { num: "2", name: "2", net, type: "passive" }] },
+            { ref: ref("R"), value: "2k", symbol: "resistor", board, note: `${why}:${part.id}`, pins: [{ num: "1", name: "1", net, type: "passive" }, { num: "2", name: "2", net: gnd(board), type: "passive" }] },
+          );
+          pins.push({ num: s.name, name: s.name, net: mid, type: "output" });
+          if (!part.options?.divider) notes.push(`divider-suggested:${part.id}`);
         } else {
           pins.push({ num: s.name, name: s.name, net, type: s.needs.startsWith("i2c") ? "bidirectional" : out ? "input" : "output" });
         }
@@ -215,7 +230,15 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
       else if (part.module === "potentiometer") {
         pins.push({ num: "1", name: "1", net: vcc(board), type: "passive" }, { num: "3", name: "3", net: gnd(board), type: "passive" });
       } else if (part.module === "ldr") pins.push({ num: "1", name: "1", net: vcc(board), type: "passive" });
-      else pins.push({ num: "VCC", name: "VCC", net: vcc(board), type: "passive" }, { num: "GND", name: "GND", net: gnd(board), type: "passive" });
+      else {
+        // Etapa 23.4: a load with its own supply (servo, motor, strip) draws from an external 5 V that
+        // shares the ground; a 5 V part (HC-SR04, relay module) from the board's 5 V pin.
+        const own = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
+        const five = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
+        const supply = own ? `${r}_EXT_5V` : five ? `${boardRef.get(board) ?? board}_+5V` : vcc(board);
+        if (supply !== vcc(board)) busOf.set(supply, "power");
+        pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive" }, { num: "GND", name: "GND", net: gnd(board), type: "passive" });
+      }
       const addr = part.address !== undefined ? ` @0x${part.address.toString(16).toUpperCase()}` : "";
       // A chip goes by its name (BME688), the rest by what it is in the reader's language (LED).
       const label = /\d/.test(part.module) ? part.module.toUpperCase() : input.partName(part.module);

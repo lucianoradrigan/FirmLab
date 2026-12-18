@@ -258,7 +258,7 @@ export interface AssemblyLive {
   readonly lines: readonly { readonly part: string; readonly state: "on" | "off" | "busy"; readonly detail: string }[];
 }
 
-const SWITCHED: ReadonlySet<string> = new Set(["led", "led-rgb", "relay", "servo"]);
+const SWITCHED: ReadonlySet<string> = new Set(["led", "led-rgb", "relay", "servo", "buzzer-active", "dc-motor"]);
 
 export function assemblyLive(a: Assembly, live: ReadonlyMap<string, { level?: 0 | 1; duty?: number; activity?: { text: string } }>): AssemblyLive {
   const on = new Set<string>();

@@ -32,6 +32,44 @@ import styles from "./Views.module.css";
 const MM = UNITS_PER_MM;
 const v3 = (T: ThreeModule, p: readonly [number, number, number]) => new T.Vector3(p[0] * MM, p[1] * MM, p[2] * MM);
 
+/** Etapa 23.4: boxes and cylinders (radius, height) for the parts of Etapa 23, in scene units. */
+interface Shape {
+  readonly kind: "box" | "cyl";
+  readonly size: readonly number[];
+  readonly at: readonly [number, number, number];
+  readonly color: number;
+  /** A cylinder on its side (a wheel). */
+  readonly turn?: boolean;
+}
+const PART_SHAPES: Readonly<Record<string, readonly Shape[]>> = {
+  servo: [
+    { kind: "box", size: [1.6, 1.0, 0.8], at: [0, 0.66, 0.2], color: 0x1e3a8a },
+    { kind: "cyl", size: [0.16, 0.2], at: [-0.4, 1.26, 0.2], color: 0xf5f5f5 },
+    { kind: "box", size: [0.2, 0.06, 1.0], at: [-0.4, 1.38, 0.5], color: 0xf5f5f5 },
+  ],
+  "dc-motor": [
+    { kind: "box", size: [1.2, 0.7, 0.7], at: [-0.2, 0.51, 0.2], color: 0xf2c94c },
+    { kind: "cyl", size: [0.55, 0.25], at: [0.6, 0.6, 0.2], color: 0x222222, turn: true },
+  ],
+  "buzzer-active": [{ kind: "cyl", size: [0.45, 0.5], at: [0, 0.41, 0.2], color: 0x111111 }],
+  "buzzer-passive": [{ kind: "cyl", size: [0.45, 0.45], at: [0, 0.39, 0.2], color: 0x2e7d32 }],
+  "ws2812b-strip": [
+    { kind: "box", size: [2.2, 0.06, 0.5], at: [0, 0.2, 0.2], color: 0xeeeeee },
+    { kind: "box", size: [0.25, 0.08, 0.25], at: [-0.7, 0.27, 0.2], color: 0xfff3c4 },
+    { kind: "box", size: [0.25, 0.08, 0.25], at: [0, 0.27, 0.2], color: 0xfff3c4 },
+    { kind: "box", size: [0.25, 0.08, 0.25], at: [0.7, 0.27, 0.2], color: 0xfff3c4 },
+  ],
+  "hc-sr04": [
+    { kind: "cyl", size: [0.4, 0.5], at: [-0.5, 0.41, 0.2], color: 0xc0c0c0 },
+    { kind: "cyl", size: [0.4, 0.5], at: [0.5, 0.41, 0.2], color: 0xc0c0c0 },
+  ],
+  ldr: [{ kind: "cyl", size: [0.22, 0.12], at: [0, 0.22, 0.2], color: 0xd84315 }],
+  "keypad-4x4": [
+    { kind: "box", size: [1.6, 0.05, 1.4], at: [0, 0.19, 0.1], color: 0x111111 },
+    { kind: "box", size: [1.3, 0.08, 1.1], at: [0, 0.24, 0.1], color: 0xe0e0e0 },
+  ],
+};
+
 const MODULE_COLOR: Readonly<Record<string, number>> = { sensor: 0x6a1b9a, actuator: 0x0d47a1, input: 0x1b5e20, display: 0x263238, peripheral: 0x37474f };
 
 interface Built {
@@ -127,6 +165,15 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
       const knob = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 0.6, 24), new T.MeshStandardMaterial({ color: 0x455a64 }));
       knob.position.set(0, 0.46, 0.2);
       g.add(knob);
+    } else if (PART_SHAPES[p.module]) {
+      // Etapa 23.4: FirmLab's simple shapes of the parts of Etapa 23 (not a maker's model).
+      for (const m of PART_SHAPES[p.module] ?? []) {
+        const geo = m.kind === "box" ? new T.BoxGeometry(m.size[0], m.size[1], m.size[2]) : new T.CylinderGeometry(m.size[0], m.size[0], m.size[1], 24);
+        const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: m.color, roughness: 0.6 }));
+        mesh.position.set(m.at[0], m.at[1], m.at[2]);
+        if (m.turn) mesh.rotation.z = Math.PI / 2;
+        g.add(mesh);
+      }
     } else {
       const chip = new T.Mesh(new T.BoxGeometry(0.6, 0.12, 0.6), new T.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
       chip.position.set(0, 0.22, 0.25);

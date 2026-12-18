@@ -1,4 +1,5 @@
 import { cSensors } from "./c-sensors";
+import { stm32Parts } from "./part-code";
 import { type BoardPlan, hex, type PinRef, upper } from "./plan";
 import type { GeneratedBoard, Sources } from "./types";
 
@@ -110,8 +111,6 @@ export function stm32(plan: BoardPlan, project: string, src: Sources): Generated
       "",
     );
   }
-  c.push("void project_main(void) {", `    say("\\r\\nNUCLEO-G474RE: proyecto «${project}» (FirmLab)\\r\\n");`);
-  for (const port of ports) c.push(`    __HAL_RCC_GPIO${port}_CLK_ENABLE();`);
   const gpioInit = (r: PinRef, mode: string, pull: string, comment: string) => [
     `    {   /* ${comment} */`,
     "        GPIO_InitTypeDef g = {0};",
@@ -122,11 +121,19 @@ export function stm32(plan: BoardPlan, project: string, src: Sources): Generated
     `        HAL_GPIO_Init(${portOf(r)}, &g);`,
     "    }",
   ];
+  // Etapa 23.4: the parts with code of their own (servo, motor, strip, HC-SR04, keypad…).
+  const own = stm32Parts(plan.parts.filter((p) => p.role === "part"), gpioInit);
+  notes.push(...own.notes);
+  if (own.globals.length) c.push(...own.globals, "");
+  for (const lines of own.helpers.values()) c.push(...lines);
+  c.push("void project_main(void) {", `    say("\\r\\nNUCLEO-G474RE: proyecto «${project}» (FirmLab)\\r\\n");`);
+  for (const port of ports) c.push(`    __HAL_RCC_GPIO${port}_CLK_ENABLE();`);
   for (const p of outs) for (const [, r] of Object.entries(p.pins)) c.push(...gpioInit(r, "GPIO_MODE_OUTPUT_PP", "GPIO_NOPULL", `${p.title}: salida`));
   for (const p of ins) for (const [, r] of Object.entries(p.pins)) c.push(...gpioInit(r, "GPIO_MODE_INPUT", "GPIO_PULLUP", `${p.title}: entrada con pull-up, a GND`));
   for (const p of adcs) for (const [, r] of Object.entries(p.pins)) c.push(...gpioInit(r, "GPIO_MODE_ANALOG", "GPIO_NOPULL", `${p.title}: entrada analógica`));
   for (const { p, ref } of pwms) if (ref.id !== "PA6") c.push(...gpioInit(ref, "GPIO_MODE_OUTPUT_PP", "GPIO_NOPULL", `${p.title}: sin timer en este pin, salida digital`));
   if (pwms.some((x) => x.ref.id === "PA6")) c.push("    HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);   /* PA6: TIM3 CH1 a 1 kHz, periodo 999 */");
+  c.push(...own.setup);
   if (plan.i2c) c.push("    const sensor_bus_t *bus = &i2c_bus;", "    (void)bus;", ...sensors.init);
   c.push("", "    for (uint32_t seq = 0;; seq++) {");
   for (const p of outs) for (const [s] of Object.entries(p.pins)) c.push(`        HAL_GPIO_WritePin(${upper(p.name)}_${upper(s)}_PORT, ${upper(p.name)}_${upper(s)}_PIN, (seq & 1) ? GPIO_PIN_SET : GPIO_PIN_RESET);`);
@@ -136,6 +143,7 @@ export function stm32(plan: BoardPlan, project: string, src: Sources): Generated
     if (ref.id === "PA6") c.push("        __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, (seq * 50u) % 1000u);");
     else c.push(`        HAL_GPIO_TogglePin(${upper(p.name)}_${upper(s)}_PORT, ${upper(p.name)}_${upper(s)}_PIN);`);
   }
+  c.push(...own.loop);
   if (plan.i2c) c.push(...sensors.read.map((l) => `    ${l}`.replace(/\\n"/g, '\\r\\n"')));
   c.push("        HAL_Delay(PERIOD_MS);", "    }", "}", "");
 

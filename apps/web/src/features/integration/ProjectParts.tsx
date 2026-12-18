@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import type { Board } from "@/domain/board";
-import { newId, type Part } from "@/domain/integration";
-import { addressOf, pinFits, usablePins } from "@/domain/project-wiring";
+import { newId, type Part, POWER_SOURCES, type PowerSource } from "@/domain/integration";
+import { addressOf, DEFAULT_LEDS, pinFits, usablePins } from "@/domain/project-wiring";
 import { catalog, moduleList } from "@/platform/module-registry";
 import styles from "./Integration.module.css";
 import { useModuleText } from "./module-text";
@@ -60,6 +60,7 @@ export function ProjectParts(props: {
                 </button>
               </div>
               {module ? <ModuleFacts module={module} /> : null}
+              {module && board ? <PartSetup module={module} board={board} part={part} onChange={(options) => set(part.id, { options })} /> : null}
               {module && board ? (
                 <div className={styles.pins}>
                   {module.signals.map((s) => (
@@ -153,6 +154,76 @@ function ModuleFacts({ module }: { readonly module: ModulePack }) {
         t("parts.generic")
       )}
     </p>
+  );
+}
+
+/**
+ * Etapa 23.4: the part's safety notes, and how it is fed and adapted, for the parts where the
+ * wiring checks depend on it (a divider on an HC-SR04's echo, a servo's or a strip's supply…).
+ */
+function PartSetup({ module, board, part, onChange }: { readonly module: ModulePack; readonly board: Board; readonly part: Part; readonly onChange: (options: NonNullable<Part["options"]>) => void }) {
+  const { t, i18n } = useTranslation("integration");
+  const lang = i18n.language.startsWith("es") ? "es" : "en";
+  const opts = part.options ?? {};
+  const logic = board.logicVolts;
+  const divider = module.drives !== undefined && logic !== undefined && module.drives > logic;
+  const shifter = module.inputHigh !== undefined && logic !== undefined && module.inputHigh.ratio * module.inputHigh.supply > logic;
+  const load = module.load?.supply === "separate";
+  if (!divider && !shifter && !load && !module.safety) return null;
+  return (
+    <div className={styles.partSetup}>
+      {module.safety ? (
+        <ul className={styles.safety} aria-label={t("parts.safety")}>
+          {module.safety.map((s) => (
+            <li key={s.en}>{s[lang]}</li>
+          ))}
+        </ul>
+      ) : null}
+      {divider || shifter || load ? (
+        <fieldset className={styles.options}>
+          <legend>{t("parts.options")}</legend>
+          {divider ? (
+            <label className={styles.check}>
+              <input type="checkbox" checked={opts.divider ?? false} onChange={(e) => onChange({ ...opts, divider: e.target.checked })} />
+              {t("parts.divider")}
+            </label>
+          ) : null}
+          {shifter ? (
+            <label className={styles.check}>
+              <input type="checkbox" checked={opts.levelShifter ?? false} onChange={(e) => onChange({ ...opts, levelShifter: e.target.checked })} />
+              {t("parts.levelShifter")}
+            </label>
+          ) : null}
+          {load ? (
+            <label className={styles.field}>
+              <span>{t("parts.power")}</span>
+              <select value={opts.power ?? "separate"} onChange={(e) => onChange({ ...opts, power: e.target.value as PowerSource })}>
+                {POWER_SOURCES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`parts.powerSource.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {module.load?.perUnitMa ? (
+            <label className={styles.field}>
+              <span>{t("parts.leds")}</span>
+              <input
+                type="number"
+                min={1}
+                max={300}
+                value={opts.leds ?? DEFAULT_LEDS}
+                onChange={(e) => {
+                  const n = Math.round(Number(e.target.value));
+                  if (n >= 1 && n <= 300) onChange({ ...opts, leds: n });
+                }}
+              />
+            </label>
+          ) : null}
+        </fieldset>
+      ) : null}
+    </div>
   );
 }
 

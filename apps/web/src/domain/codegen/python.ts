@@ -1,3 +1,4 @@
+import { pythonParts } from "./part-code";
 import { type BoardPlan, hex, ID_REGISTER, PY_DRIVERS, upper } from "./plan";
 import type { GeneratedBoard, Sources } from "./types";
 
@@ -16,6 +17,9 @@ export function python(plan: BoardPlan, project: string, src: Sources): Generate
   const ins = plan.parts.filter((p) => p.role === "in");
   const pwms = plan.parts.filter((p) => p.role === "pwm");
   const i2c = plan.parts.filter((p) => p.role === "i2c");
+  // Etapa 23.4: the parts with code of their own (servo, motor, HC-SR04, keypad…).
+  const own = pythonParts(plan.parts.filter((p) => p.role === "part"));
+  notes.push(...own.notes);
   for (const p of plan.parts.filter((x) => x.role === "adc")) notes.push(`${p.title} (${p.name}): la Pi no tiene ADC; conéctalo por un MCP3008 en SPI0 (gpiozero.MCP3008), como en RPI-22.`);
   for (const p of plan.parts.filter((x) => x.role === "other")) notes.push(`${p.title} (${p.name}): el generador todavía no escribe su código; sus pines están al principio de main.py.`);
   for (const l of plan.otherLinks) notes.push(`El enlace ${l.protocol.toUpperCase()} ${l.id}: el generador escribe MQTT; para ${l.protocol.toUpperCase()} usa el bloque de la biblioteca a mano.`);
@@ -35,8 +39,9 @@ export function python(plan: BoardPlan, project: string, src: Sources): Generate
     "import time",
     "",
   ];
-  const gz = [...new Set([...(outs.length ? ["LED", "OutputDevice"] : []), ...(ins.length ? ["Button"] : []), ...(pwms.length ? ["PWMOutputDevice"] : [])])];
+  const gz = [...new Set([...(outs.length ? ["LED", "OutputDevice"] : []), ...(ins.length ? ["Button"] : []), ...(pwms.length ? ["PWMOutputDevice"] : []), ...own.imports])];
   if (gz.length) py.push(`from gpiozero import ${gz.join(", ")}`);
+  if (own.imports.includes("TonalBuzzer")) py.push("from gpiozero.tones import Tone");
   if (i2c.length) py.push("from smbus2 import SMBus");
   if (drivers.includes("bme688-smbus")) py.push("from bme688_smbus import BME688");
   if (gateway) py.push("from telemetry_subscriber import connect", ...(store ? ["from telemetry_store import TelemetryStore"] : []));
@@ -51,7 +56,10 @@ export function python(plan: BoardPlan, project: string, src: Sources): Generate
   }
   if (plan.i2c) py.push("# I2C: bus 1, en los pines 3 (SDA, GPIO2) y 5 (SCL, GPIO3). La Pi ya trae pull-ups de 1,8 kΩ.");
   if (gateway) py.push(`BROKER = "localhost"  # el broker Mosquitto (bloque mosquitto-broker) corre en esta misma Pi`);
-  py.push("", "", "def main():", `    print("${plan.board.display.short}: proyecto «${project}» (FirmLab)")`);
+  py.push("", "");
+  for (const lines of own.helpers.values()) py.push(...lines);
+  py.push("def main():", `    print("${plan.board.display.short}: proyecto «${project}» (FirmLab)")`);
+  py.push(...own.setup);
   for (const p of outs) {
     const s = Object.keys(p.pins)[0] ?? "";
     py.push(`    ${p.name} = ${p.module === "led" ? "LED" : "OutputDevice"}(${upper(p.name)}_${upper(s)})  # ${p.title}`);
@@ -97,6 +105,7 @@ export function python(plan: BoardPlan, project: string, src: Sources): Generate
   for (const p of outs) py.push(`        ${p.name}.value = seq % 2  # cambia en cada vuelta`);
   for (const p of ins) py.push(`        print("${p.name}:", "apretado" if ${p.name}.is_pressed else "suelto")`);
   for (const p of pwms) for (const s of Object.keys(p.pins)) py.push(`        ${p.name}_${s.toLowerCase()}.value = (seq * 0.1) % 1.0`);
+  py.push(...own.loop);
   for (const p of i2c.filter((x) => x.module === "bme688")) {
     py.push(`        r = ${p.name}.read()`, `        print("${p.name}: %.2f C  %.2f hPa  %.1f %%HR" % (r["temperature_c"], r["pressure_hpa"], r["humidity_pct"]))`);
   }

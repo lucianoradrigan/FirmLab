@@ -49,6 +49,8 @@ export function SchematicView(props: {
   readonly boardOf: (id: string) => Board | undefined;
   readonly selected: string | null;
   readonly onSelect: (part: string | null) => void;
+  /** A part's name for the notes (Etapa 23.4). */
+  readonly partLabel?: (id: string) => string;
 }) {
   const { t } = useTranslation("integration");
   const moduleText = useModuleText();
@@ -173,6 +175,8 @@ export function SchematicView(props: {
       {netlist.notes.length ? (
         <ul className={styles.notes}>
           {netlist.notes.map((note) => {
+            // Etapa 23.4: a divider FirmLab drew because the part's output is above the board's logic.
+            if (note.startsWith("divider-suggested:")) return <li key={note}>{t("schematic.dividerSuggested", { part: props.partLabel?.(note.split(":")[1] ?? "") ?? note.split(":")[1] })}</li>;
             const [, board = "", ohms = ""] = note.split(":");
             return <li key={note}>{t("schematic.boardPullups", { board: boardOf(board)?.display.short ?? board, ohms: (Number(ohms) / 1000).toLocaleString() })}</li>;
           })}

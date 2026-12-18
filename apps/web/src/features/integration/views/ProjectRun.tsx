@@ -1,3 +1,5 @@
+import type { PinState } from "@firmlab/sim-core";
+import { type DeviceState, servoFromPin } from "@firmlab/sim-core/parts";
 import { I2C_MODELS, type I2cModelName } from "@firmlab/sim-core/sensors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +10,9 @@ import type { ProjectState } from "@/domain/integration";
 import { loadSources } from "@/platform/codegen-sources";
 import { catalog } from "@/platform/module-registry";
 import { useEmulator } from "@/features/emulator/use-emulator";
+import { DEFAULT_LEDS } from "@/domain/project-wiring";
+import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
+import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "../module-text";
 import { projectLive } from "./project-live";
 import styles from "./Views.module.css";
@@ -34,13 +39,58 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const { board, state } = props;
   const python = board.toolchains.includes("raspberry-pi-os");
   const [error, setError] = useState<string | null>(null);
+  // Etapa 23.4: the parts with a behaviour model, drawn live under the board while it runs; on the
+  // Uno the HC-SR04, the keypad and the strip run next to the CPU (avr8js), with their controls.
+  const wired: WiredPart[] = (state.parts ?? [])
+    .filter((p) => p.board === board.id)
+    .flatMap((p) => {
+      const module = catalog.module(p.module);
+      return module?.simulation.part ? [{ id: p.id, module, pins: p.pins }] : [];
+    });
+  const devices = board.id === "arduino-uno-r3";
+  const [pins, setPins] = useState<ReadonlyMap<string, PinState>>(new Map());
+  const [deviceStates, setDeviceStates] = useState<ReadonlyMap<string, DeviceState>>(new Map());
+  const [angles, setAngles] = useState<ReadonlyMap<string, number>>(new Map());
+  const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
+  const [lux, setLux] = useState<Readonly<Record<string, number>>>({});
+  const vcc = board.logicVolts ?? 5;
   const emulator = useEmulator(board.id, (adapter) => {
     projectLive.clear(board.id);
+    setPins(new Map());
+    setDeviceStates(new Map());
+    setAngles(new Map());
+    for (const w of wired) {
+      const part = state.parts?.find((p) => p.id === w.id);
+      const dev = devices ? deviceOf(w, part?.options?.leds ?? DEFAULT_LEDS) : null;
+      if (dev) {
+        adapter.addDevice(w.id, dev.model, dev.pins, dev.options);
+        if (dev.model === "hc-sr04") adapter.deviceInput(w.id, { cm: cm[w.id] ?? 100 });
+      }
+    }
+    adapter.onDevice((e) => setDeviceStates((m) => new Map(m).set(e.id, e.state)));
+    adapter.onStatus((st) => {
+      if (st.state !== "running") return;
+      for (const w of wired) if (w.module.simulation.part === "ldr" && w.pins["DIVIDER"]) adapter.setInput(w.pins["DIVIDER"], lightVolts(lux[w.id] ?? 100, vcc));
+    });
     for (const part of (state.parts ?? []).filter((p) => p.board === board.id && p.address !== undefined)) {
       const model = (I2C_MODELS as readonly string[]).includes(part.module) ? (part.module as I2cModelName) : null;
       if (model && part.address !== undefined) adapter.setI2c(model, part.address, STARTING[model] ?? {});
     }
-    adapter.onPin(() => projectLive.setPins(board.id, new Map(adapter.pins())));
+    adapter.onPin(() => {
+      const next = new Map(adapter.pins());
+      projectLive.setPins(board.id, next);
+      if (!wired.length) return;
+      setPins(next);
+      setAngles((prev) => {
+        const out = new Map(prev);
+        for (const w of wired) {
+          const pin = w.module.simulation.part === "servo" ? w.pins["SIGNAL"] : undefined;
+          const angle = pin ? servoFromPin(next.get(pin), prev.get(w.id) ?? null).angle : null;
+          if (angle !== null) out.set(w.id, angle);
+        }
+        return out;
+      });
+    });
     adapter.onI2cLog(({ entries }) => {
       const last = entries[entries.length - 1];
       if (last) projectLive.i2cEntry(board.id, last);
@@ -82,6 +132,31 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
         {error ?? t(`run.phase.${phase}`, { defaultValue: phase })}
         {phase === "build-failed" ? ` · ${t("run.buildFailed")}` : ""}
       </span>
+      {running && wired.length ? (
+        <div className={styles.runParts}>
+          {wired.map((w) => (
+            <PartLiveView
+              key={w.id}
+              live={liveOf(w, pins, deviceStates.get(w.id) ?? null, angles.get(w.id) ?? null)}
+              name={moduleText.name(w.module.id)}
+              controls={{
+                cm: cm[w.id] ?? 100,
+                onCm: (v) => {
+                  setCm((c) => ({ ...c, [w.id]: v }));
+                  emulator.deviceInput(w.id, { cm: v });
+                },
+                lux: lux[w.id] ?? 100,
+                vcc,
+                onLux: (v) => {
+                  setLux((l) => ({ ...l, [w.id]: v }));
+                  if (w.pins["DIVIDER"]) emulator.setInput(w.pins["DIVIDER"], lightVolts(v, vcc));
+                },
+                onKey: (i) => emulator.deviceInput(w.id, { key: i }),
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
     </li>
   );
 }

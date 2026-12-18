@@ -1,4 +1,5 @@
 import { cSensors } from "./c-sensors";
+import { espIdfParts } from "./part-code";
 import { type BoardPlan, hex, quote, upper } from "./plan";
 import type { GeneratedBoard, Sources } from "./types";
 
@@ -34,6 +35,9 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   const ins = plan.parts.filter((p) => p.role === "in");
   const adcs = plan.parts.filter((p) => p.role === "adc");
   const pwms = plan.parts.filter((p) => p.role === "pwm");
+  // Etapa 23.4: the parts with code of their own (servo, motor, HC-SR04, keypad…).
+  const own = espIdfParts(plan.parts.filter((p) => p.role === "part"));
+  notes.push(...own.notes);
   const net = plan.publish.length > 0;
   const proto = plan.publish.some((m) => m.format === "protobuf");
   const first = plan.publish[0];
@@ -96,7 +100,9 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
     `#include "freertos/task.h"`,
     `#include "driver/gpio.h"`,
     ...(adcs.length ? [`#include "esp_adc/adc_oneshot.h"`] : []),
-    ...(pwms.length || leds.length ? [`#include "driver/ledc.h"`] : []),
+    ...(pwms.length || leds.length || own.imports.includes("driver/ledc.h") ? [`#include "driver/ledc.h"`] : []),
+    ...(own.imports.includes("esp_rom_sys.h") ? [`#include "esp_rom_sys.h"`] : []),
+    ...(own.imports.includes("esp_timer.h") && !net ? [`#include "esp_timer.h"`] : []),
     ...(plan.i2c ? [`#include "firmlab_i2c.h"`] : []),
     ...sensors.includes,
     ...(net ? [`#include "nvs_flash.h"`, `#include "esp_timer.h"`, `#include "firmlab_wifi.h"`, `#include "firmlab_mqtt.h"`, `#include "net_config.h"`] : []),
@@ -106,6 +112,8 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   const c: string[] = [header(plan, project), "", ...inc, ""];
   c.push(`/* Cada vuelta del lazo: ${plan.periodMs} ms${net ? " (el intervalo del enlace más rápido de la red)" : ""}. */`, `#define PERIOD_MS ${plan.periodMs}`, "");
   c.push("/* Todo lo que el programa imprime pasa por aquí: la consola serie (UART0 o el USB). */", "static void say(const char *fmt, ...) {", "    va_list ap;", "    va_start(ap, fmt);", "    vprintf(fmt, ap);", "    va_end(ap);", "}", "");
+  if (own.globals.length) c.push(...own.globals, "");
+  for (const lines of own.helpers.values()) c.push(...lines);
   if (plan.i2c) c.push("static firmlab_i2c_t i2c;", "static sensor_bus_t i2c_bus;");
   c.push(...sensors.globals);
   if (plan.i2c || sensors.globals.length) c.push("");
@@ -286,6 +294,7 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
     c.push("    board_leds_init();");
     c.push(rgb ? "    board_rgb(0, 0, 255);   /* azul: arrancando */" : "    board_led(0, 255);   /* encendido: arrancando */");
   }
+  c.push(...own.setup);
   if (plan.i2c) c.push("    sensors_init();");
   if (net) c.push("    const bool online = net_init();");
   c.push("", "    for (uint32_t seq = 0;; seq++) {");
@@ -311,6 +320,7 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   pwmSignals.slice(0, 8).forEach((_, i) => {
     c.push(`        ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_${i}, (seq * ${64 + i * 32}u) % 1024u);`, `        ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_${i});`);
   });
+  c.push(...own.loop);
   if (plan.i2c) c.push(...sensors.read.map((l) => `    ${l}`));
   if (net) c.push("        if (online) publish(seq);");
   c.push("        vTaskDelay(pdMS_TO_TICKS(PERIOD_MS));", "    }", "}", "");
@@ -318,8 +328,8 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   const requires = [
     "esp_driver_gpio",
     ...(adcs.length ? ["esp_adc"] : []),
-    ...(pwmSignals.length || leds.length ? ["esp_driver_ledc"] : []),
-    ...(net ? ["nvs_flash", "esp_timer"] : []),
+    ...(pwmSignals.length || leds.length || own.imports.includes("driver/ledc.h") ? ["esp_driver_ledc"] : []),
+    ...(net || own.imports.includes("esp_timer.h") ? ["nvs_flash", "esp_timer"].filter((x) => net || x === "esp_timer") : []),
     ...blocks,
   ];
   const files: Record<string, string> = {

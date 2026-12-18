@@ -4,6 +4,7 @@ import { type Board, runsLinux } from "../board";
 import type { Part, ProjectState } from "../integration";
 import type { IotLink, IotNode } from "../iot";
 import { addressOf, type Catalog, partNames } from "../project-wiring";
+import { CODE_MODELS, type CodeModel } from "./part-code";
 
 // Etapa 20.4: what the code generator needs to know about one board of a project, read once from
 // the project (boards, parts, pins, links, IoT) and the packs. The wiring is the only source of
@@ -60,7 +61,8 @@ export function pinRef(board: Board, pin: string): PinRef {
 }
 
 /** How the generated code drives a part. */
-export type PartRole = "out" | "in" | "adc" | "pwm" | "i2c" | "other";
+/** "part" (Etapa 23.4): a part with code of its own (part-code.ts): a servo, a motor, a strip… */
+export type PartRole = "out" | "in" | "adc" | "pwm" | "i2c" | "part" | "other";
 
 /** Sensors with a driver in the block library: C for ESP-IDF and the Uno, Python for the Pi. */
 export const C_DRIVERS: Readonly<Record<string, string>> = { bme688: "bme688", bmi270: "bmi270", bmm350: "bmm350", fxl6408: "fxl6408" };
@@ -83,6 +85,8 @@ export interface PartPlan {
   readonly title: string;
   readonly module: string;
   readonly role: PartRole;
+  /** With role "part": which code it gets. */
+  readonly model?: CodeModel;
   /** Signal name → its pin. */
   readonly pins: Readonly<Record<string, PinRef>>;
   readonly address?: number;
@@ -132,7 +136,11 @@ export interface BoardPlan {
 
 const ident = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "part";
 
+const codeModel = (module: ModulePack): CodeModel | undefined =>
+  CODE_MODELS.find((m) => m === module.simulation.part);
+
 function roleOf(module: ModulePack): PartRole {
+  if (codeModel(module)) return "part";
   const needs = new Set(module.signals.map((s) => s.needs));
   if (needs.has("i2c-sda") || needs.has("i2c-scl")) return "i2c";
   if (needs.has("adc")) return "adc";
@@ -174,6 +182,7 @@ export function planBoard(
       title: text(module),
       module: part.module,
       role: roleOf(module),
+      ...(codeModel(module) ? { model: codeModel(module) } : {}),
       pins,
       ...(module.i2c && address !== undefined ? { address } : {}),
     });

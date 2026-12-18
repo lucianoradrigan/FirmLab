@@ -20,12 +20,26 @@ const Link = z.object({ from: z.string(), to: z.string(), bus: z.enum(BUSES), wi
  * A part of the catalogue (packs/components/<module>/module.json) on one of the project's boards:
  * which board pin each of its signals goes to, and the I²C address it answers on.
  */
+/**
+ * Etapa 23.4: how a part is fed and adapted, which the wiring checks need: a divider on an output
+ * above the board's logic (an HC-SR04's 5 V echo), where a load takes its current from (its own
+ * supply, the board's 5 V, or, wrongly, a pin), a strip's LED count and a level shifter on its data.
+ */
+export const POWER_SOURCES = ["separate", "board", "pin"] as const;
+export type PowerSource = (typeof POWER_SOURCES)[number];
+const PartOptions = z.object({
+  divider: z.optional(z.boolean()),
+  power: z.optional(z.enum(POWER_SOURCES)),
+  leds: z.optional(z.number().check(z.int(), z.minimum(1), z.maximum(300))),
+  levelShifter: z.optional(z.boolean()),
+});
 const Part = z.object({
   id: z.string(),
   module: z.string(),
   board: z.string(),
   pins: z.record(z.string(), z.string()),
   address: z.optional(z.number()),
+  options: z.optional(PartOptions),
 });
 /** The program of one board, as the student writes it in the project. */
 const Code = z.record(z.string(), z.string());
@@ -65,6 +79,7 @@ const Project = z.object({
 export type Link = z.infer<typeof Link>;
 export type Wire = z.infer<typeof Wire>;
 export type Part = z.infer<typeof Part>;
+export type PartOptions = z.infer<typeof PartOptions>;
 export type Increment = z.infer<typeof Increment>;
 export type ProjectState = z.infer<typeof State>;
 export type Snapshot = z.infer<typeof Snapshot>;

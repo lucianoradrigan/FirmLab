@@ -54,6 +54,13 @@ export function ProjectChecks(props: {
         return t("checks.supplyHigh", { part: partName(w.part), max: v(w.max), logic: v(w.logic) });
       case "levelShift":
         return t("checks.levelShift", { n: w.link + 1, from: v(w.from), to: v(w.to) });
+      case "pinPower":
+      case "boardPower":
+        return t(`checks.${w.kind}`, { part: partName(w.part) });
+      case "stripCurrent":
+        return t(w.fromBoard ? "checks.stripCurrentBoard" : "checks.stripCurrent", { part: partName(w.part), ma: w.ma, leds: w.leds });
+      case "logicLow":
+        return t("checks.logicLow", { part: partName(w.part), need: v(w.need), logic: v(w.logic) });
       case "logicUnknown":
         return t("checks.logicUnknown", { board: board(w.board) });
       case "wireNotAPin":

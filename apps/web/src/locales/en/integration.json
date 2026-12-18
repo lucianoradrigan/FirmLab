@@ -189,7 +189,19 @@
       "yes": "can do it",
       "no": "cannot do it",
       "unknown": "not in the pack's list: check the datasheet"
-    }
+    },
+    "options": "How it connects",
+    "divider": "With a voltage divider on its output",
+    "levelShifter": "With a level shifter on the data",
+    "power": "Supply",
+    "powerSource": {
+      "separate": "Its own supply, common GND",
+      "board": "The board's 5 V",
+      "pin": "A board pin"
+    },
+    "leds": "LEDs of the strip",
+    "safety": "Safety",
+    "page": "The part's page"
   },
   "kinds": {
     "input": "Input",
@@ -244,7 +256,12 @@
     "logicUnknown": "The logic level of {{board}} is not in its pack: check it before wiring.",
     "wireNotAPin": "Connection {{n}}: {{pin}} is not a pin of {{board}}.",
     "fromRadrigan_one": "I looked at your wiring: there is one thing to look at. Nothing that can't be fixed.",
-    "fromRadrigan_other": "I looked at your wiring: there are {{count}} things to look at, the ones to fix first. Nothing that can't be fixed."
+    "fromRadrigan_other": "I looked at your wiring: there are {{count}} things to look at, the ones to fix first. Nothing that can't be fixed.",
+    "pinPower": "{{part}} is fed from a pin: a pin gives a few milliamps and the part draws hundreds. Give it its own supply and join the GNDs.",
+    "boardPower": "{{part}} takes its current from the board's 5 V: its peaks at start-up can reset the board. Better its own supply with a common GND.",
+    "stripCurrent": "{{part}}: {{leds}} LEDs at full white are about {{ma}} mA; its supply must give them (the example keeps the brightness low).",
+    "stripCurrentBoard": "{{part}}: {{leds}} LEDs at full white are about {{ma}} mA, taken from the board: USB and the regulator cannot give them. Its own 5 V supply, a capacitor and a common GND.",
+    "logicLow": "{{part}} needs at least {{need}} V for a high on its input and the board gives {{logic}} V: at the limit. Add a level shifter."
   },
   "diagram": {
     "title": "Diagram",
@@ -542,7 +559,8 @@
       "power": "3.3 V",
       "gnd": "GND"
     },
-    "sch": ".kicad_sch"
+    "sch": ".kicad_sch",
+    "dividerSuggested": "{{part}}: its output is above the board's logic; FirmLab draws the missing divider (1 kΩ and 2 kΩ). Tick it on the part once it is there."
   },
   "run": {
     "start": "Simulate",

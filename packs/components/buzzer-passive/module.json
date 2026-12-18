@@ -8,8 +8,8 @@
   "signals": [
     {
       "name": "IN",
-      "needs": "pwm",
-      "note": "a square wave; a steady level is silent"
+      "needs": "gpio-out",
+      "note": "a square wave at the note's frequency: tone() drives any pin (a timer's interrupt on the Uno, the LEDC on the ESP32)"
     }
   ],
   "generic": true,

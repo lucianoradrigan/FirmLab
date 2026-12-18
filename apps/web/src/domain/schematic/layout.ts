@@ -56,7 +56,7 @@ function rowsOf(n: Netlist, board: string): Component[][] {
   const rows: Component[][] = [];
   const done = new Set<string>();
   for (const c of mine.filter((x) => x.part !== undefined)) {
-    const series = mine.filter((r) => r.note === `led:${c.part ?? ""}` || r.note === `divider:${c.part ?? ""}`);
+    const series = mine.filter((r) => [`led:`, `divider:`, `divider-out:`, `divider-suggested:`].some((k) => r.note === `${k}${c.part ?? ""}`));
     const [first, ...rest] = series;
     if (c.symbol === "led" && first) rows.push([first, c], ...rest.map((r) => [r]));
     else rows.push([c], ...series.map((r) => [r]));

@@ -190,7 +190,19 @@
       "yes": "puede",
       "no": "no puede",
       "unknown": "no está en la lista del pack: revisa la hoja de datos"
-    }
+    },
+    "options": "Cómo se conecta",
+    "divider": "Con divisor de tensión en su salida",
+    "levelShifter": "Con conversor de nivel en el dato",
+    "power": "Alimentación",
+    "powerSource": {
+      "separate": "Fuente propia, GND común",
+      "board": "El 5 V de la placa",
+      "pin": "Un pin de la placa"
+    },
+    "leds": "LED de la tira",
+    "safety": "Seguridad",
+    "page": "Ficha de la pieza"
   },
   "kinds": {
     "input": "Entrada",
@@ -246,7 +258,12 @@
     "wireNotAPin": "Conexión {{n}}: {{pin}} no es un pin de {{board}}.",
     "fromRadrigan_one": "Revisé tu cableado: hay una cosa que mirar. Nada que no tenga arreglo.",
     "fromRadrigan_many": "Revisé tu cableado: hay {{count}} cosas que mirar, primero las que hay que arreglar. Nada que no tenga arreglo.",
-    "fromRadrigan_other": "Revisé tu cableado: hay {{count}} cosas que mirar, primero las que hay que arreglar. Nada que no tenga arreglo."
+    "fromRadrigan_other": "Revisé tu cableado: hay {{count}} cosas que mirar, primero las que hay que arreglar. Nada que no tenga arreglo.",
+    "pinPower": "{{part}} se alimenta desde un pin: un pin da unos pocos miliamperios y la pieza pide cientos. Dale su propia fuente y une los GND.",
+    "boardPower": "{{part}} toma corriente del 5 V de la placa: sus picos al arrancar pueden reiniciarla. Mejor una fuente propia con GND común.",
+    "stripCurrent": "{{part}}: {{leds}} LED a todo blanco son unos {{ma}} mA; su fuente tiene que darlos (el ejemplo limita el brillo).",
+    "stripCurrentBoard": "{{part}}: {{leds}} LED a todo blanco son unos {{ma}} mA y salen de la placa: el USB y el regulador no los dan. Fuente propia de 5 V, condensador y GND común.",
+    "logicLow": "{{part}} pide al menos {{need}} V para un alto en su entrada y la placa da {{logic}} V: queda al límite. Agrega un conversor de nivel."
   },
   "diagram": {
     "title": "Diagrama",
@@ -546,7 +563,8 @@
       "power": "3,3 V",
       "gnd": "GND"
     },
-    "sch": ".kicad_sch"
+    "sch": ".kicad_sch",
+    "dividerSuggested": "{{part}}: su salida pasa de la lógica de la placa; FirmLab dibuja el divisor que falta (1 kΩ y 2 kΩ). Márcalo en la pieza cuando lo pongas."
   },
   "run": {
     "start": "Simular",
