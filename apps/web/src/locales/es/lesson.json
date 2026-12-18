@@ -152,5 +152,30 @@
     "gate": "«Siguiente» se habilita cuando el paso pasa su comprobación o lo marcas como hecho.",
     "adapted": "Los pasos de este laboratorio son su lista, de a uno: todavía no tiene objetivo, pistas ni explicación para cada paso.",
     "autoWaitingReal": "Se comprueba solo cuando el emulador imprime la salida esperada con «Tiempos reales» activado (el selector bajo el código)."
+  },
+  "framework": {
+    "label": "Framework",
+    "this": "esta lección",
+    "title": "La versión en {{framework}} para esta placa",
+    "names": {
+      "arduino-avr": "Arduino AVR",
+      "esp32-arduino": "Arduino-ESP32",
+      "esp32-idf": "ESP-IDF",
+      "stm32-arduino": "STM32duino",
+      "stm32-hal": "STM32 HAL",
+      "rpi-python": "Python"
+    },
+    "status": {
+      "ok": "existe y compila",
+      "added": "nueva: compila",
+      "unverified": "existe, sin compilar en un control",
+      "adapt": "requiere adaptación",
+      "none": "no aplica"
+    },
+    "logic": "lógica de {{volts}} V",
+    "run": "Compílala y córrela aquí: el mismo panel de las lecciones.",
+    "buildOnly": "Compila aquí; esta placa no tiene emulador: descarga el firmware y graba la placa.",
+    "open": "Abrir la lección {{id}}",
+    "remembered": "FirmLab recuerda tu elección para esta placa."
   }
 }

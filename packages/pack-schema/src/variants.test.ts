@@ -66,3 +66,10 @@ describe("nativeFramework (a lab without variants keeps its framework)", () => {
     expect(nativeFramework("rp2040", false)).toBeNull();
   });
 });
+
+describe("lessons and topics", () => {
+  it("puts each lesson in one topic only, so a lesson page has one set of variants", () => {
+    const all = pack.topics.flatMap((t) => t.lessons);
+    expect(all.length).toBe(new Set(all).size);
+  });
+});

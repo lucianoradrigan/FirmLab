@@ -1,3 +1,4 @@
+import { FRAMEWORKS } from "@firmlab/pack-schema/variants";
 import * as z from "zod/mini";
 
 // What the reader can tune about reading code. Stored per browser; parsed on every read so an
@@ -27,6 +28,8 @@ export const SettingsSchema = z.object({
   fold: z.boolean(),
   /** Pace of "Play line by line", in milliseconds per line. */
   pace: z.enum(["slow", "normal", "fast"]),
+  /** Etapa 22: el framework elegido en el selector de las lecciones, por placa (id del pack). */
+  frameworks: z.record(z.string(), z.enum(FRAMEWORKS)),
 });
 
 export type Settings = z.infer<typeof SettingsSchema>;
@@ -42,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   comments: "show",
   fold: true,
   pace: "normal",
+  frameworks: {},
 };
 
 export const PACE_MS: Readonly<Record<Settings["pace"], number>> = {

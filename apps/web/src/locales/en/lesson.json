@@ -147,5 +147,30 @@
     "gate": "Next opens when the step's check passes or you mark it done.",
     "adapted": "This lab's steps are its checklist, one at a time: it does not have goals, hints and explanations for each step yet.",
     "autoWaitingReal": "Checked automatically when the emulator prints the expected output with “Real times” on (the switch under the code)."
+  },
+  "framework": {
+    "label": "Framework",
+    "this": "this lesson",
+    "title": "The {{framework}} version on this board",
+    "names": {
+      "arduino-avr": "Arduino AVR",
+      "esp32-arduino": "Arduino-ESP32",
+      "esp32-idf": "ESP-IDF",
+      "stm32-arduino": "STM32duino",
+      "stm32-hal": "STM32 HAL",
+      "rpi-python": "Python"
+    },
+    "status": {
+      "ok": "exists and builds",
+      "added": "new: builds",
+      "unverified": "exists, not yet built by a check",
+      "adapt": "needs adapting",
+      "none": "does not apply"
+    },
+    "logic": "{{volts}} V logic",
+    "run": "Build it and run it here: same panel as the lessons.",
+    "buildOnly": "Builds here; this board has no emulator: download the firmware and flash the board.",
+    "open": "Open lesson {{id}}",
+    "remembered": "FirmLab remembers your choice for this board."
   }
 }

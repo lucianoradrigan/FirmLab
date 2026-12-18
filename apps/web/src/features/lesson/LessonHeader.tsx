@@ -12,6 +12,7 @@ import { RichText } from "@/ui/RichText";
 import { LabSourceLink } from "./LabSourceLink";
 import styles from "./LessonHeader.module.css";
 import { PinsUsed } from "./PinsUsed";
+import { FrameworkSwitch } from "./FrameworkSwitch";
 import { VariantSwitch } from "./VariantSwitch";
 
 /**
@@ -87,6 +88,8 @@ export function LessonHeader({
         </div>
         <StateBadge state={state} />
       </div>
+
+      <FrameworkSwitch lesson={lesson} />
 
       {lesson.variants ? (
         <VariantSwitch
