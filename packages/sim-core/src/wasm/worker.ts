@@ -24,10 +24,12 @@ export const WASM_PERIPHERALS = { i2c: "partial", gpio: "missing", uart: "missin
 
 /**
  * The sensor board on GPIO 8 and 9 that the SEN labs wire (the blocks' examples, board_pins.h):
- * each chip at its example's address, so a scan finds the four and each driver finds its own.
+ * each chip at its example's address, so a scan finds them and each driver finds its own. Etapa
+ * 21.5: the IM-V2's BMA530 at 0x18 too (its ID only), since a scan on the board finds it.
  */
 export const WASM_SENSOR_BOARD: readonly { readonly model: I2cModelName; readonly address: number }[] = [
   { model: "bmm350", address: 0x14 },
+  { model: "bma530", address: 0x18 },
   { model: "fxl6408", address: 0x44 },
   { model: "bmi270", address: 0x68 },
   { model: "bme688", address: 0x76 },

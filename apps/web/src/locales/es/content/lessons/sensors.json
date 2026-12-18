@@ -72,7 +72,7 @@
       "reset": {
         "goal": "Ver a un chip rechazar su dirección mientras se reinicia.",
         "do": "Deja <b>Tiempos reales</b>, corre de nuevo el escaneo y abre <b>Transacciones I²C</b>. Luego lee <code>bmi270_init()</code> en el bloque del BMI270: tras su reinicio por software espera 2 ms antes de volver a escribir.",
-        "expect": "Una escritura por dirección: ACK para los cuatro sensores, NACK para el resto. Un BMI270 recién reiniciado da NACK durante unos 1,8 ms (medido en una IM-V2), así que un driver que escribe enseguida es rechazado.",
+        "expect": "Una escritura por dirección: ACK para los cuatro sensores y el acelerómetro BMA530 de la IM-V2 (0x18), NACK para el resto. Un BMI270 recién reiniciado da NACK durante unos 1,8 ms (medido en una IM-V2), así que un driver que escribe enseguida es rechazado.",
         "hints": [
           "Cambia a <b>Tiempos ideales</b>: ahí ningún chip rechaza nunca, por eso un driver puede funcionar en un simulador y fallar en la placa.",
           "<code>OSError 121</code> en una Pi y <code>ESP_ERR_TIMEOUT</code> o un NACK en una ESP32 son lo mismo visto desde dos drivers."

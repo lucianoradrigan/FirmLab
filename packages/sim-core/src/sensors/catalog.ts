@@ -3,12 +3,12 @@ import { Bme688 } from "./bme688.ts";
 import { Bmi270 } from "./bmi270.ts";
 import { Bmm350 } from "./bmm350.ts";
 import { Fxl6408 } from "./fxl6408.ts";
-import { Bme280Id, Mpu6050, Tmp102 } from "./models.ts";
+import { Bma530Id, Bme280Id, Mpu6050, Tmp102 } from "./models.ts";
 
 // Etapa 14.3 / 14.6: the I²C models an engine can be asked for by name (the protocol's "i2c"
 // message), and the values the interface may set on each, in the part's own units.
 
-export const I2C_MODELS = ["mpu6050", "bme280", "tmp102", "bme688", "bmi270", "bmm350", "fxl6408"] as const;
+export const I2C_MODELS = ["mpu6050", "bme280", "tmp102", "bme688", "bmi270", "bmm350", "fxl6408", "bma530"] as const;
 export type I2cModelName = (typeof I2C_MODELS)[number];
 
 /** A new model at an address, or null when the address is not one the part can take. */
@@ -29,6 +29,9 @@ export function i2cModel(name: I2cModelName, address: number): RegisterDevice | 
       return address === 0x14 || address === 0x15 ? new Bmm350(address) : null;
     case "fxl6408":
       return address === 0x43 || address === 0x44 ? new Fxl6408(address) : null;
+    // Etapa 21.5: identity only.
+    case "bma530":
+      return address === 0x18 || address === 0x19 ? new Bma530Id(address) : null;
   }
 }
 

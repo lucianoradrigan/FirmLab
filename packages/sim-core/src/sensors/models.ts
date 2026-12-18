@@ -103,6 +103,18 @@ export class Bme280Id extends RegisterDevice {
 }
 
 /**
+ * Etapa 21.5: the BMA530 accelerometer of the IM-V2 (Bosch), identity only. On the board it answers
+ * at 0x18 (0x19 with its address pin high) and a plain read of register 0x00 gives 0xC2 (the bench,
+ * 2026-12-17). It is there so a scan finds what the board has; it measures nothing yet.
+ */
+export class Bma530Id extends RegisterDevice {
+  static readonly CHIP_ID = 0x00;
+  constructor(address: 0x18 | 0x19 = 0x18) {
+    super(address, { [Bma530Id.CHIP_ID]: 0xc2 });
+  }
+}
+
+/**
  * The TMP102 temperature sensor (Texas Instruments SBOS397, "Temperature Register"; section
  * number por verificar): the pointer starts at 0x00, the temperature register, which reads as
  * two bytes, high first: a 12-bit two's-complement value in D15…D4, 0.0625 °C per LSB, in the

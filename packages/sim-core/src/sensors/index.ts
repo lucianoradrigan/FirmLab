@@ -20,7 +20,7 @@ export {
   type TimingOptions,
   type TimingStepSpec,
 } from "./timing.ts";
-export { applySensor, Bme280Id, Mpu6050, type SensorModel, type SensorSink, Tmp102 } from "./models.ts";
+export { applySensor, Bma530Id, Bme280Id, Mpu6050, type SensorModel, type SensorSink, Tmp102 } from "./models.ts";
 export { Mcp3008, type SpiDevice } from "./spi.ts";
 export { I2C_MODELS, type I2cModelName, i2cModel, setI2cValues } from "./catalog.ts";
 // Etapa 16.3: the sensors of the block library (packs/blocks).

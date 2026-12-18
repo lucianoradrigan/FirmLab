@@ -29,7 +29,7 @@ export const BLOCK_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
       id: "reset",
       goal: "See a chip refuse its address while it resets.",
       do: "Keep <b>Real times</b> on, run the scan again and open <b>I²C transactions</b>. Then read <code>bmi270_init()</code> in the BMI270 block: after its soft reset it waits 2 ms before writing again.",
-      expect: "One write per address: ACK for the four sensors, NACK for the rest. A BMI270 just reset gives NACK for about 1.8 ms (measured on an IM-V2), so a driver that writes at once is refused.",
+      expect: "One write per address: ACK for the four sensors and the IM-V2's BMA530 accelerometer (0x18), NACK for the rest. A BMI270 just reset gives NACK for about 1.8 ms (measured on an IM-V2), so a driver that writes at once is refused.",
       check: {"kind": "serial", "pattern": "I2C 0x[0-9A-F]{2}", "timing": "real"},
       hints: ["Switch to <b>Ideal times</b>: no chip ever refuses there, which is why a driver can work in a simulator and fail on the board.", "<code>OSError 121</code> on a Pi and <code>ESP_ERR_TIMEOUT</code> or a NACK on an ESP32 are the same thing seen from two drivers."],
       why: "While a chip reloads its registers after a reset, its I²C interface is not listening: the ninth bit stays high.",

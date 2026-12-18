@@ -8,7 +8,7 @@ import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
 import { SimClock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import { PowerLedger } from "../power.ts";
-import { canSuspend, ESP_IDF_I2C_DRIVER_US, runWasm, type WasmEnd } from "./program.ts";
+import { canSuspend, ESP_IDF_I2C_DRIVER_US, runWasm, transact, type WasmEnd } from "./program.ts";
 import { WASM_SENSOR_BOARD } from "./worker.ts";
 
 // Etapa 17.5: the ESP32 sensor blocks, compiled to WebAssembly with wasi-sdk (tools/wasm), run
@@ -63,11 +63,17 @@ describe("the prebuilt drivers (tools/wasm/build-drivers.sh)", () => {
 });
 
 describe("ESP32 drivers in WebAssembly against the register models (Etapa 17.5)", () => {
-  it("firmlab-i2c's scan finds the four chips of the sensor board", async () => {
+  it("firmlab-i2c's scan finds the five chips of the sensor board, as on the IM-V2", async () => {
     const { out, end } = await run("firmlab-i2c", board().bus, 1000);
     expect(end).toEqual({ kind: "exit", code: 0 });
-    expect(out.match(/^I2C 0x[0-9A-F]{2}$/gm)).toEqual(["I2C 0x14", "I2C 0x44", "I2C 0x68", "I2C 0x76"]);
-    expect(out).toMatch(/^I \(0\) firmlab_i2c: 4 dispositivo\(s\) en el bus$/m);
+    expect(out.match(/^I2C 0x[0-9A-F]{2}$/gm)).toEqual(["I2C 0x14", "I2C 0x18", "I2C 0x44", "I2C 0x68", "I2C 0x76"]);
+    expect(out).toMatch(/^I \(0\) firmlab_i2c: 5 dispositivo\(s\) en el bus$/m);
+  });
+
+  it("the BMA530 answers its ID, 0xC2 (Etapa 21.5)", () => {
+    const { bus } = board();
+    expect(transact(bus, 0x18, new Uint8Array([0x00]), 1)).toEqual(new Uint8Array([0xc2]));
+    expect(transact(bus, 0x19, new Uint8Array([0x00]), 1)).toBeNull();
   });
 
   it("the BME688 driver reads the values set from the page", async () => {
