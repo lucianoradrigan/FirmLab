@@ -19,7 +19,8 @@
     "part": "ldr",
     "engines": [
       "avr8js",
-      "renode-stm32g474"
+      "renode-stm32g474",
+      "python-mock"
     ],
     "note": "a light slider (lux) gives the divider's voltage"
   },

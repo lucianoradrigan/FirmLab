@@ -41,7 +41,7 @@ export function PartTryIt({ module, name }: { readonly module: ModulePack; reado
       {boards.length > 1 && (
         <ButtonRow aria-label={t("try.board")}>
           {boards.map((b) => (
-            <Button key={b} aria-pressed={b === board} onClick={() => setBoard(b)}>
+            <Button key={b} pressed={b === board} onClick={() => setBoard(b)}>
               {getBoard(b)?.display.short ?? b}
             </Button>
           ))}

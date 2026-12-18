@@ -223,11 +223,22 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ❌ sin I²C | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ sin modelo en el bus de WebAssembly | ❌ | ❌ sin modelo |
-| HC‑SR04 (`pulse`), DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
+| DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
+| Servo SG90 (`servo`, Etapa 23) | ✅ Timer1 a 50 Hz: el ejemplo pide 60° y el modelo lee 60° (`parts/firmware.test.ts`) | ⚠️ LEDC llega con frecuencia y duty (como el LED RGB); el ejemplo con `ledcAttach` solo se compiló | — | ⚠️ PC7 es TIM3_CH2, que Renode informa; el ejemplo de STM32duino solo se compiló | ✅ `AngularServo(18)` en Pyodide: el brazo sigue los ángulos del programa |
+| Motor DC + TB6612FNG (`dc-motor`) | ✅ sentido y velocidad con AIN1/AIN2/PWMA/STBY | ⚠️ GPIO y LEDC informados; ejemplo solo compilado | — | ⚠️ PWMA en PB4 (TIM3_CH1); ejemplo solo compilado | ✅ `PWMOutputDevice` y `DigitalOutputDevice` |
+| Relé (`relay`) | ✅ | ⚠️ GPIO como el LED; ejemplo solo compilado | — | ⚠️ GPIO; ejemplo solo compilado | ✅ `OutputDevice(27)` |
+| Zumbador activo (`buzzer-active`) | ✅ | ⚠️ GPIO; ejemplo solo compilado | — | ⚠️ GPIO; ejemplo solo compilado | ✅ `Buzzer(17)` |
+| Zumbador pasivo (`buzzer-passive`) | ✅ `tone()` en Timer2: frecuencia medida | ⚠️ `tone()` usa LEDC; ejemplo solo compilado | — | ❌ `tone()` de STM32duino conmuta el pin desde la interrupción de un timer que Renode no modela | ✅ `TonalBuzzer(17)`: la nota que fija gpiozero |
+| Tira WS2812B (`ws2812`) | ✅ dispositivo junto a la CPU: decodifica los flancos ciclo a ciclo y avisa si un tiempo sale de la hoja | ❌ el RMT del parche `edu` decodifica una trama de un solo LED (el LED de la placa); la tira de N LEDs no está | — | ❌ el bit‑bang con DWT necesita flancos con tiempo de ciclo; Renode informa niveles sin ese tiempo | ❌ la Pi 5 no maneja WS2812 desde Python sin un driver del kernel |
+| HC‑SR04 (`hc-sr04`) | ✅ dispositivo junto a la CPU: mide el TRIG y responde el ECHO con el ancho de la distancia (37 cm exactos) | ❌ el eco necesita responder en microsegundos dentro del tiempo virtual; el canal `edu` lleva eventos, no respuestas a tiempo | — | ❌ igual: sin un periférico de Renode que responda | ❌ `DistanceSensor` de gpiozero espera un ECHO que nadie produce en `MockFactory` |
+| LDR GL5528 (`ldr`) | ✅ A0 con el deslizador de luz (curva del modelo) | ❌ ADC sin modelo | — | ✅ A0/A1 como el potenciómetro | ✅ por el MCP3008 en SPI0 (`spidev`), con el deslizador |
+| Teclado 4×4 (`keypad`) | ✅ dispositivo junto a la CPU: la columna sigue a la fila barrida en el mismo ciclo | ❌ el barrido necesita que la columna responda al instante | — | ❌ igual | ❌ las columnas de `MockFactory` no siguen a las filas |
 
 La red de un proyecto IoT no corre en ningún emulador de placa: es una **simulación propia en la página** (`domain/iot-sim.ts`) con broker MQTT (`+`, `#`, QoS 0/1, retenidos), UDP, TCP y BLE, pérdida, latencia y caída por enlace, y nodos ESP32 que son modelos de comportamiento, no firmware. En la Pi del navegador, un `paho.mqtt.client` falso con el broker dentro del proceso de Python deja correr los bloques suscriptores tal cual. Detalle en [iot.md](iot.md).
 
 ✅ verificado con el programa real · ⚠️ parcial · ❌ no se puede hoy · — no aplica.
+
+Las piezas de la Etapa 23 tienen un **modelo de comportamiento** en `packages/sim-core/src/parts` (ángulo del servo, giro y corriente del motor, clic del relé, tono del zumbador, curva de la LDR) que lee el estado de pin que cada motor ya informa, así que sirve en todos. Tres piezas necesitan responderle a la CPU dentro del mismo ciclo (el eco del HC‑SR04, la columna del teclado, la decodificación de la tira): son **dispositivos** (`parts/devices.ts`) que solo corren junto a avr8js, donde la página y la CPU comparten el reloj. En «Pruébalo» (#/parts/:id) corre el `.hex` precompilado del ejemplo del Uno (`make parts-fixtures`) sin el runner, o el Python de la Pi.
 
 Pruebas por motor:
 
