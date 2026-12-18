@@ -3,6 +3,25 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.21.0 — unreleased
+
+The simulation is checked against the IM-V2 on the bench, and the sensors at rest are judged by their datasheets.
+
+- **Sensors at rest (D2.1):** a noise model of a still sensor is judged against the larger of 10 % of
+  the measured spread and the datasheet's own resolution, cited in each module. The BMI270 models
+  move from «poor» to «good»; the BMM350 and BME688 stay «poor».
+- **Validated on the IM-V2:** the I²C waits last at least what they ask for (one more tick, as
+  FreeRTOS needs), a device whose first transfer fails leaves the bus table, the WebAssembly engine
+  waits on the real tick boundary and counts the ESP-IDF driver's cost, and the BMM350 waits for its
+  power unit. The BMI270 configuration upload now takes what the board takes (within 1 %).
+- **The IM-V2's BMA530** answers on the simulated bus with its identity.
+- **Projects → Code** uses the board's own LEDs: on the IM-V2 the RGB LED (active low) shows blue at
+  start-up and blinks green while running.
+- **Minimal 3D quality:** when even the basic light draws under 5 frames a second, the board explorer
+  shows the board's picture with the same points, cards and highlight, and a button back to 3D.
+- The unused copy of the original ESP32 Labs web app is gone (the credit and licence stay); the
+  repository is smaller.
+
 ## 0.20.0 — unreleased
 
 Projects become complete: code for every board, a schematic and the assembly in 3D.

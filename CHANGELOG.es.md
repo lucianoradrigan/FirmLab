@@ -3,6 +3,25 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.21.0 — sin publicar
+
+La simulación se contrasta con la IM-V2 en el banco, y los sensores en reposo se juzgan con su hoja de datos.
+
+- **Sensores en reposo (D2.1):** el modelo de ruido de un sensor quieto se juzga con el mayor entre el
+  10 % de la dispersión medida y la resolución de la hoja de datos, citada en cada módulo. Los modelos
+  del BMI270 pasan de «pobre» a «bueno»; los del BMM350 y el BME688 siguen «pobre».
+- **Validado en la IM-V2:** las esperas de I²C duran al menos lo pedido (un tick más, como exige
+  FreeRTOS), un dispositivo cuya primera transferencia falla sale de la tabla del bus, el motor
+  WebAssembly espera al borde real del tick y cuenta el costo del driver de ESP-IDF, y el BMM350 espera
+  a su unidad de energía. La carga de configuración del BMI270 dura lo mismo que en la placa (dentro del 1 %).
+- **El BMA530 de la IM-V2** responde en el bus simulado con su identidad.
+- **Proyectos → Código** usa los LED de la placa: en la IM-V2 el LED RGB (activo en bajo) se enciende
+  azul al partir y parpadea verde mientras corre.
+- **Calidad 3D mínima:** si aun la luz básica dibuja a menos de 5 cuadros por segundo, el explorador
+  muestra la imagen de la placa con los mismos puntos, tarjetas y resaltado, y un botón para volver al 3D.
+- Se quitó la copia sin uso de la web original de ESP32 Labs (el crédito y la licencia se quedan); el
+  repositorio pesa menos.
+
 ## 0.20.0 — sin publicar
 
 Los proyectos quedan completos: el código de cada placa, un esquemático y el montaje en 3D.
