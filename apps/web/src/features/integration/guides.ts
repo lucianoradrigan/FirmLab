@@ -1,5 +1,5 @@
 import type { Nivel } from "@firmlab/pack-schema/nivel";
-import type { Increment, Link, ProjectState } from "@/domain/integration";
+import type { Increment, Link, Part, ProjectState } from "@/domain/integration";
 
 // The guided integration labs: each step is one increment of the project it starts, with its
 // text in the "integration" catalogue (guides.<id>.steps.<n>) and, here, the code for each board
@@ -20,6 +20,8 @@ export interface Guide {
   readonly nivel?: Nivel;
   readonly boards: readonly string[];
   readonly links: readonly Link[];
+  /** Etapa 26.5: the parts its assembly wires (the schematic and parts list show them). */
+  readonly parts?: readonly Part[];
   readonly steps: readonly { readonly code: readonly GuideCode[] }[];
 }
 
@@ -383,6 +385,7 @@ export const GUIDES: readonly Guide[] = [
     id: "sensor-network",
     boards: ["esp32-s3-devkitc1", "raspberry-pi-5"],
     links: [{ from: "esp32-s3-devkitc1", to: "raspberry-pi-5", bus: "wifi-mqtt" }],
+    parts: [{ id: "p1", module: "bme688", board: "esp32-s3-devkitc1", pins: { SDA: "8", SCL: "9" }, address: 0x77 }],
     steps: SENSOR_NETWORK_STEPS,
   },
   {
@@ -404,5 +407,10 @@ export function guideState(guide: Guide, title: (step: number) => string): Proje
     status: "todo",
     step,
   }));
-  return { boards: [...guide.boards], links: guide.links.map((l) => ({ ...l })), increments };
+  return {
+    boards: [...guide.boards],
+    links: guide.links.map((l) => ({ ...l })),
+    increments,
+    ...(guide.parts ? { parts: guide.parts.map((p) => ({ ...p, pins: { ...p.pins } })) } : {}),
+  };
 }

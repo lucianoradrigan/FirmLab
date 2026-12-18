@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useTrackText } from "@/features/navigation/use-track-text";
 import { findTrack } from "@/content/tracks";
@@ -18,6 +18,10 @@ import { NextUp } from "./NextUp";
 import { sectionTitle } from "./section-labels";
 import { WidgetSlot } from "./WidgetSlot";
 import { WiringTable } from "./WiringTable";
+import { labAssembly } from "@/content/lab-assemblies";
+
+// Etapa 26.5: the projects' views load only when a lab has an assembly to show.
+const LabConnection = lazy(() => import("@/features/integration/LabConnection").then((m) => ({ default: m.LabConnection })));
 
 /**
  * One lesson as one sheet, top to bottom: what and why, the explainers, the wiring, the
@@ -64,8 +68,20 @@ export function LessonPage({
           </div>
         ) : null;
       }
-      case "wiring":
-        return lesson.wiring ? <WiringTable wiring={lesson.wiring} /> : null;
+      case "wiring": {
+        // Etapa 26.5: a lab with an assembly shows its diagram, schematic and parts list too.
+        const assembly = labAssembly(lesson.id);
+        return (
+          <>
+            {lesson.wiring ? <WiringTable wiring={lesson.wiring} /> : null}
+            {assembly ? (
+              <Suspense fallback={null}>
+                <LabConnection name={`${lesson.id} · ${lesson.title}`} state={assembly} />
+              </Suspense>
+            ) : null}
+          </>
+        );
+      }
       case "commands":
         return lesson.commands ? <CommandsPanel commands={lesson.commands} /> : null;
       case "steps":

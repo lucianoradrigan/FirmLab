@@ -685,3 +685,16 @@ progress {
   text-decoration: underline;
   cursor: pointer;
 }
+/* Etapa 26.5: a lab's «Connection». */
+.labConnection {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.guideConnection {
+  grid-column: 1 / -1;
+}
+/* An open «Connection» takes the whole row: the schematic needs the width. */
+.guide:has(> .guideConnection[open]) {
+  grid-column: 1 / -1;
+}

@@ -732,5 +732,11 @@
   },
   "links": {
     "auto": "FirmLab puts the wires of the bus: UART crossed, I²C and SPI straight, and a common GND."
+  },
+  "lab": {
+    "views": "The lab's assembly",
+    "open": "Open as a project",
+    "readOnly": "Read-only: open it as a project to change the parts, the pins or the layout.",
+    "connection": "Connection: diagram, schematic and parts"
   }
 }

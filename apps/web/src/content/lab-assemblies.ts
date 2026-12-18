@@ -1,0 +1,83 @@
+import type { Part, ProjectState } from "@/domain/integration";
+import { COLEGIO_PROJECTS } from "./colegio/projects";
+import { OBJECT_LABS } from "./object-labs";
+
+// Etapa 26.5: the labs use the projects' engine. Each lab with an assembly declares it here as a
+// project (boards, parts with their pins, links); the netlist, the diagram, the schematic and the
+// parts list come from it as they do in Projects, and «Open as a project» copies it there.
+// Sources: the object labs' parts (object-labs.ts), the Colegio projects' (colegio/projects.ts),
+// the sensor labs' pins (lessons/sensors.ts, the blocks' board_pins.h: I²C on GPIO 8/9, SPI on
+// 11/13/12 with CS 10). The multi-board guides carry theirs in features/integration/guides.ts.
+
+const UNO = "arduino-uno-r3";
+const ESP32 = "esp32-s3-devkitc1";
+
+const single = (board: string, parts: readonly Omit<Part, "board">[]): ProjectState => ({
+  boards: [board],
+  links: [],
+  increments: [],
+  parts: parts.map((p) => ({ ...p, board, pins: { ...p.pins } })),
+});
+
+const i2c = (id: string, module: string, sda: string, scl: string, address?: number): Omit<Part, "board"> => ({
+  id,
+  module,
+  pins: module === "bmi270" ? { SDx: sda, SCx: scl } : { SDA: sda, SCL: scl },
+  ...(address !== undefined ? { address } : {}),
+});
+
+const SENSOR_LABS: Readonly<Record<string, ProjectState>> = {
+  // A scan finds every device on the bus: two of the track's sensors, to see it shared.
+  "SEN-01": single(ESP32, [i2c("bme688", "bme688", "8", "9", 0x77), i2c("bmi270", "bmi270", "8", "9", 0x68)]),
+  "SEN-02": single(ESP32, [i2c("bme688", "bme688", "8", "9", 0x77)]),
+  "SEN-03": single(ESP32, [i2c("bmi270", "bmi270", "8", "9", 0x68)]),
+  "SEN-04": single(ESP32, [i2c("bmm350", "bmm350", "8", "9", 0x14)]),
+  "SEN-05": single(ESP32, [i2c("fxl6408", "fxl6408", "8", "9", 0x44)]),
+  "SEN-06": single(ESP32, [{ id: "microsd", module: "microsd-spi", pins: { DI: "11", DO: "13", CLK: "12", CS: "10" } }]),
+};
+
+const RPI = "raspberry-pi-5";
+
+// Etapa 26.5: the first labs of other tracks, with the pins of their lessons.
+const OTHER_LABS: Readonly<Record<string, ProjectState>> = {
+  "02": single(ESP32, [{ id: "led", module: "led", pins: { ANODE: "4" }, options: { resistor: 330 } }]),
+  "03": single(ESP32, [{ id: "tft", module: "st7789", pins: { SDA: "11", SCL: "12", CS: "10", DC: "9", RES: "8" } }]),
+  "UNO-03": single(UNO, [{ id: "led", module: "led", pins: { ANODE: "PB1" }, options: { resistor: 220 } }]),
+  "UNO-04": single(UNO, [{ id: "button", module: "button", pins: { OUT: "PD2" }, options: { pullup: "internal" } }]),
+  "UNO-05": single(UNO, [{ id: "pot", module: "potentiometer", pins: { WIPER: "PC0" } }]),
+  "RPI-21": single(RPI, [{ id: "led", module: "led", pins: { ANODE: "GPIO17" }, options: { resistor: 330 } }]),
+  "RPI-BME": single(RPI, [i2c("bme688", "bme688", "GPIO2", "GPIO3", 0x77)]),
+};
+
+const objectLab = (id: string): ProjectState | undefined => {
+  const lab = OBJECT_LABS[id];
+  return lab ? single(UNO, lab.parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins }))) : undefined;
+};
+
+const colegioLab = (id: string): ProjectState | undefined => {
+  const lab = COLEGIO_PROJECTS.find((p) => p.id === id);
+  return lab ? single(UNO, lab.parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins }))) : undefined;
+};
+
+/** The assembly of a lab, as a project's state; undefined: the lab has none declared yet. */
+export function labAssembly(id: string): ProjectState | undefined {
+  return SENSOR_LABS[id] ?? OTHER_LABS[id] ?? objectLab(id) ?? colegioLab(id);
+}
+
+/** Every lab with an assembly (for the tests and the docs). */
+export const LAB_ASSEMBLY_IDS: readonly string[] = [...Object.keys(SENSOR_LABS), ...Object.keys(OTHER_LABS), ...Object.keys(OBJECT_LABS), ...COLEGIO_PROJECTS.map((p) => p.id)];
+
+/**
+ * The labs with a wiring table and no assembly yet (Etapa 26.5), checked by the tests so the list in
+ * docs/proyectos.md stays true: Wi-Fi and IoT (the network is the connection), RFID, sound (I²S),
+ * STM32, ESP-IDF and most of the Pi's (parts the catalogue does not have yet: the MCP3008, the
+ * RC522, the INMP441, the MAX98357A), and the Uno's first two (only the board).
+ */
+export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
+  "R1", "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09",
+  "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8",
+  "ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26",
+  "ESP-21", "ESP-22", "ESP-23", "ESP-24", "ESP-25",
+  "RPI-22", "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW",
+  "UNO-01", "UNO-02",
+];

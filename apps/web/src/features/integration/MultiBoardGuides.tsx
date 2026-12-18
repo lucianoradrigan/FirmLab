@@ -3,7 +3,8 @@ import { BoardThumb } from "@/features/board/BoardThumb";
 import { useBoardList } from "@/platform/board-store";
 import { Icon } from "@/ui/Icon";
 import { useGuideText } from "./guide-text";
-import { GUIDES } from "./guides";
+import { GUIDES, guideState } from "./guides";
+import { LabConnection } from "./LabConnection";
 import styles from "./Integration.module.css";
 import { useProjects } from "./project-store";
 import { useStartGuide } from "./use-start-guide";
@@ -46,6 +47,11 @@ export function MultiBoardGuides() {
               <button type="button" className={styles.primary} onClick={() => start(g.id)}>
                 <Icon name="arrow" size={16} /> {started ? t("guided.open") : t("guided.start")}
               </button>
+              {/* Etapa 26.5: its assembly, in the projects' views. */}
+              <details className={styles.guideConnection}>
+                <summary>{t("lab.connection")}</summary>
+                <LabConnection name={text.title(g.id)} state={guideState(g, () => "")} onOpen={() => start(g.id)} openLabel={started ? t("guided.open") : t("guided.start")} />
+              </details>
             </li>
           );
         })}

@@ -739,5 +739,11 @@
   },
   "links": {
     "auto": "FirmLab pone los cables del bus: el UART cruzado, el I²C y el SPI derechos, y un GND común."
+  },
+  "lab": {
+    "views": "El montaje del lab",
+    "open": "Abrir como proyecto",
+    "readOnly": "Solo lectura: ábrelo como proyecto para cambiar las piezas, los pines o la disposición.",
+    "connection": "Conexión: diagrama, esquemático y piezas"
   }
 }
