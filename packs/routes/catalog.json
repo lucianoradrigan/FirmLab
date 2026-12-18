@@ -7478,6 +7478,348 @@
     "en": "What the local AI tutor does and does not do, and how to ask good questions.",
     "es": "Qué hace y qué no hace el tutor de IA local, y cómo hacerle buenas preguntas."
    }
+  },
+  {
+   "route": "/colegio",
+   "kind": "page",
+   "title": {
+    "en": "Home",
+    "es": "Inicio"
+   },
+   "text": {
+    "en": "The School panel",
+    "es": "El panel de Colegio"
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos",
+   "kind": "page",
+   "title": {
+    "en": "Projects",
+    "es": "Proyectos"
+   },
+   "text": {
+    "en": "The ten projects, in order",
+    "es": "Los diez proyectos, en orden"
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/crea",
+   "kind": "page",
+   "title": {
+    "en": "Make your own",
+    "es": "Crea el tuyo"
+   },
+   "text": {
+    "en": "Your own project with the Uno",
+    "es": "Tu propio proyecto con el Uno"
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas",
+   "kind": "page",
+   "title": {
+    "en": "Parts",
+    "es": "Piezas"
+   },
+   "text": {
+    "en": "What each part is and how it connects",
+    "es": "Qué es cada pieza y cómo se conecta"
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/glosario",
+   "kind": "page",
+   "title": {
+    "en": "Glossary",
+    "es": "Glosario"
+   },
+   "text": {
+    "en": "The words of the projects, explained in a few lines.",
+    "es": "Las palabras de los proyectos, explicadas en pocas líneas."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-01",
+   "kind": "lesson",
+   "title": {
+    "en": "1. My first LED",
+    "es": "1. Mi primer LED"
+   },
+   "text": {
+    "en": "You will make an LED switch on and off by itself, again and again. It is the «hello world» of electronics: your first program that controls something in the real world.",
+    "es": "Vas a hacer que un LED se encienda y se apague solo, una y otra vez. Es el «hola mundo» de la electrónica: tu primer programa que controla algo del mundo real."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-02",
+   "kind": "lesson",
+   "title": {
+    "en": "2. Traffic light",
+    "es": "2. Semáforo"
+   },
+   "text": {
+    "en": "You will build a traffic light with three LEDs: red, yellow and green. The lights change by themselves, in order and with their times, like in the street.",
+    "es": "Vas a armar un semáforo con tres LED: rojo, amarillo y verde. Las luces cambian solas, en orden y con sus tiempos, como en la calle."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-03",
+   "kind": "lesson",
+   "title": {
+    "en": "3. The button rules",
+    "es": "3. Botón que manda"
+   },
+   "text": {
+    "en": "You will use a button to switch an LED on and off. Each time you press it, the LED changes. You will also learn why buttons «bounce».",
+    "es": "Vas a usar un botón para encender y apagar un LED. Cada vez que lo aprietas, el LED cambia. Además vas a aprender por qué los botones «rebotan»."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-04",
+   "kind": "lesson",
+   "title": {
+    "en": "4. Brightness knob",
+    "es": "4. Perilla de brillo"
+   },
+   "text": {
+    "en": "You will turn a knob (a potentiometer) to make an LED brighter or dimmer. You will meet analog inputs and how to «fake» an in-between value.",
+    "es": "Vas a girar una perilla (un potenciómetro) para que un LED brille más o menos. Vas a conocer las entradas analógicas y cómo «simular» un valor intermedio."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-05",
+   "kind": "lesson",
+   "title": {
+    "en": "5. A light that turns itself on",
+    "es": "5. Luz que se enciende sola"
+   },
+   "text": {
+    "en": "You will make a light that switches on by itself when it gets dark, like street lights. A light sensor measures the light and the Arduino decides.",
+    "es": "Vas a hacer una luz que se enciende sola cuando oscurece, como las luces de la calle. Una fotorresistencia mide la luz y el Arduino decide."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-06",
+   "kind": "lesson",
+   "title": {
+    "en": "6. Melody",
+    "es": "6. Melodía"
+   },
+   "text": {
+    "en": "You will make a buzzer play a tune. Each note is a frequency: you will see how numbers turn into music.",
+    "es": "Vas a hacer que un zumbador toque una melodía. Cada nota es una frecuencia: vas a ver cómo los números se transforman en música."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-07",
+   "kind": "lesson",
+   "title": {
+    "en": "7. A turning arm",
+    "es": "7. Brazo que gira"
+   },
+   "text": {
+    "en": "You will move a servo motor: a motor that goes exactly to the angle you ask for. Your robot arm will wave, turning to 0, 90 and 180 degrees.",
+    "es": "Vas a mover un servomotor: un motor que va exactamente al ángulo que le pidas. Tu brazo robot va a saludar girando a 0, 90 y 180 grados."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-08",
+   "kind": "lesson",
+   "title": {
+    "en": "8. Distance meter",
+    "es": "8. Medidor de distancia"
+   },
+   "text": {
+    "en": "You will measure distances with an ultrasonic sensor, like bats do. The Arduino works out the centimetres and warns you when something is very close.",
+    "es": "Vas a medir distancias con un sensor de ultrasonido, como hacen los murciélagos. El Arduino calcula los centímetros y avisa cuando algo está muy cerca."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-09",
+   "kind": "lesson",
+   "title": {
+    "en": "9. Alarm with a code",
+    "es": "9. Alarma con clave"
+   },
+   "text": {
+    "en": "You will make an alarm that is switched off with a secret code typed on a keypad. If you get it wrong, an error tone sounds.",
+    "es": "Vas a hacer una alarma que se desactiva con una clave secreta escrita en un teclado. Si te equivocas, suena un tono de error."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-10",
+   "kind": "lesson",
+   "title": {
+    "en": "10. Final project: barrier",
+    "es": "10. Proyecto final: barrera"
+   },
+   "text": {
+    "en": "You will put together everything you learned in a parking barrier: the distance sensor sees a car arrive and the servo lifts the barrier. When the car leaves, it lowers it.",
+    "es": "Vas a juntar todo lo que aprendiste en una barrera de estacionamiento: el sensor de distancia ve llegar un auto y el servo levanta la barrera. Cuando el auto se va, la baja."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/led",
+   "kind": "page",
+   "title": {
+    "en": "LED",
+    "es": "LED"
+   },
+   "text": {
+    "en": "A small light that turns on when current flows through it.",
+    "es": "Una luz pequeña que se enciende cuando pasa corriente por ella."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/button",
+   "kind": "page",
+   "title": {
+    "en": "Push button",
+    "es": "Pulsador"
+   },
+   "text": {
+    "en": "A switch that is closed only while you press it.",
+    "es": "Un interruptor que se cierra solo mientras lo aprietas."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/potentiometer",
+   "kind": "page",
+   "title": {
+    "en": "Potentiometer",
+    "es": "Potenciómetro"
+   },
+   "text": {
+    "en": "A knob that gives a voltage between 0 and 5 volts depending on how far you turn it.",
+    "es": "Una perilla que entrega una tensión entre 0 y 5 voltios según cuánto la gires."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/ldr",
+   "kind": "page",
+   "title": {
+    "en": "Light-dependent resistor (GL5528 class)",
+    "es": "Fotorresistencia LDR (tipo GL5528)"
+   },
+   "text": {
+    "en": "A light-dependent resistor: its resistance drops when more light reaches it.",
+    "es": "Una fotorresistencia: su resistencia baja cuando le llega más luz."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/buzzer-passive",
+   "kind": "page",
+   "title": {
+    "en": "Passive buzzer",
+    "es": "Zumbador pasivo"
+   },
+   "text": {
+    "en": "A buzzer that sounds at the frequency you send it: it can play notes.",
+    "es": "Un zumbador que suena a la frecuencia que le mandes: puede tocar notas."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/buzzer-active",
+   "kind": "page",
+   "title": {
+    "en": "Active buzzer",
+    "es": "Zumbador activo"
+   },
+   "text": {
+    "en": "A buzzer that sounds with a single tone when you give it 5 volts.",
+    "es": "Un zumbador que suena con un solo tono cuando le das 5 voltios."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/servo",
+   "kind": "page",
+   "title": {
+    "en": "Hobby servo (SG90 class)",
+    "es": "Servo de modelismo (tipo SG90)"
+   },
+   "text": {
+    "en": "A small motor that goes to the angle you ask for, from 0 to 180 degrees.",
+    "es": "Un motor pequeño que va al ángulo que le pidas, de 0 a 180 grados."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/hc-sr04",
+   "kind": "page",
+   "title": {
+    "en": "HC-SR04 ultrasonic distance",
+    "es": "HC-SR04 distancia por ultrasonido"
+   },
+   "text": {
+    "en": "A sensor that measures distances with ultrasound, like a bat.",
+    "es": "Un sensor que mide distancias con ultrasonido, como un murciélago."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/keypad-4x4",
+   "kind": "page",
+   "title": {
+    "en": "4×4 matrix keypad",
+    "es": "Teclado matricial 4×4"
+   },
+   "text": {
+    "en": "A keypad with 16 keys, in 4 rows and 4 columns.",
+    "es": "Un teclado de 16 teclas, ordenadas en 4 filas y 4 columnas."
+   },
+   "nivel": "colegio"
   }
  ]
 }

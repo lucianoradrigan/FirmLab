@@ -4,8 +4,9 @@
 // locales/<l>/colegio.json (projects.<id>); the teachers' material in docentes.json.
 import type { BenchPart, StepCheck } from "@/features/colegio/bench/bench-logic";
 
-export const COLEGIO_PROJECT_IDS = ["COL-01", "COL-02", "COL-03", "COL-04", "COL-05", "COL-06", "COL-07", "COL-08", "COL-09", "COL-10"] as const;
-export type ColegioProjectId = (typeof COLEGIO_PROJECT_IDS)[number];
+import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId } from "./ids";
+
+export { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId };
 
 /** Things on the materials list that are not parts of the catalogue. */
 export const EXTRAS = ["uno", "breadboard", "jumpers", "r220", "r10k", "cardboard"] as const;
@@ -193,7 +194,6 @@ export const loadSolutionCode = (id: string): Promise<string> | null => byId(SOL
 export const projectHex = (id: string): string | undefined => byId(HEX, id);
 
 /** The Colegio part pages: the parts the projects use, and the project that shows each one first. */
-export const COLEGIO_PARTS = ["led", "button", "potentiometer", "ldr", "buzzer-passive", "buzzer-active", "servo", "hc-sr04", "keypad-4x4"] as const;
 
 export function projectsUsing(module: string): ColegioProjectId[] {
   return COLEGIO_PROJECTS.filter((p) => p.parts.some((part) => part.module === module) || p.materials.some((m) => m.item === module)).map((p) => p.id);

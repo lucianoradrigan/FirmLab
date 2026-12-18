@@ -1,4 +1,7 @@
-"""What the assistant may cite: the two handbooks (their theory JSON) and the labs' code.
+"""What the assistant may cite: the two handbooks (their theory JSON) and the labs' code, and for
+Colegio (Etapa 24.5) only Colegio's own content: its projects, glossary and parts in both languages
+and each project's starting code (never a challenge's solution). Colegio chunks have ids that start
+with "colegio/": the search keeps the two apart.
 
 Each chunk is a piece of one section with a breadcrumb ("Firmware handbook › 14 ADC… › 14.1 …")
 and the guide route that opens it, so an answer's [n] always leads the student to the place.
@@ -208,7 +211,50 @@ def page_chunks(routes: dict[str, catalog.Route]) -> Iterator[Chunk]:
         if r.kind not in PAGE_KINDS:
             continue
         text = f"{r.title['en']}: {r.text['en']}\n{r.title['es']}: {r.text['es']}"
-        yield Chunk(f"page{r.route}", "page", f"Platform page › {r.title['en']}", r.route, text, r.boards)
+        prefix = "colegio/page" if r.nivel == "colegio" else "page"
+        yield Chunk(f"{prefix}{r.route}", "page", f"Platform page › {r.title['en']}", r.route, text, r.boards)
+
+
+# ------------------------------------------------------------------ Colegio (Etapa 24.5)
+
+COLEGIO = "colegio/"
+COLEGIO_LABEL = {"es": "Colegio", "en": "School"}
+
+
+def is_colegio(chunk: Chunk) -> bool:
+    return chunk.id.startswith(COLEGIO)
+
+
+def colegio_chunks(repo: Path) -> Iterator[Chunk]:
+    """Colegio's projects, glossary and parts (apps/web/src/locales/<lang>/colegio.json) and each
+    project's starting sketch. The solutions (labs/COL-xx/solucion) are never read."""
+    uno = ("arduino-uno-r3",)
+    for lang in ("es", "en"):
+        path = repo / "apps" / "web" / "src" / "locales" / lang / "colegio.json"
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        label = COLEGIO_LABEL[lang]
+        for pid, p in data.get("projects", {}).items():
+            parts = [p.get("goal", "")]
+            for key in ("build", "safety", "guided", "learned"):
+                parts.append("\n".join(f"- {x}" for x in p.get(key, [])))
+            parts.append(p.get("challenge", ""))
+            text = "\n\n".join(x for x in parts if x)
+            for i, piece in enumerate(split(text)):
+                yield Chunk(f"{COLEGIO}project/{lang}/{pid}/{i}", "colegio", f"{label} › {p.get('title', pid)}", f"/colegio/proyectos/{pid}", piece, uno)
+        terms = data.get("glossary", {}).get("terms", [])
+        glossary = "\n".join(f"{t['term']}: {t['text']}" for t in terms)
+        for i, piece in enumerate(split(glossary)):
+            yield Chunk(f"{COLEGIO}glossary/{lang}/{i}", "colegio", f"{label} › {data['glossary'].get('title', 'Glossary')}", "/colegio/glosario", piece)
+        for part, info in data.get("parts", {}).items():
+            text = "\n".join([info.get("what", ""), info.get("how", ""), *[f"- {c}" for c in info.get("care", [])]])
+            yield Chunk(f"{COLEGIO}part/{lang}/{part}", "colegio", f"{label} › {part}", f"/colegio/piezas/{part}", text.strip()[:MAX_CHARS])
+    labs = repo / "packs" / "firmware" / "arduino-uno-r3" / "labs"
+    for lab in sorted(labs.glob("COL-*")) if labs.is_dir() else []:
+        for f in source_files(lab / "src"):
+            for c in file_chunks(f, f"{COLEGIO}code/{lab.name}", f"{lab.name}", f"/colegio/proyectos/{lab.name}"):
+                yield replace(c, boards=uno)
 
 
 def with_boards(chunk: Chunk, routes: dict[str, catalog.Route]) -> Chunk:
@@ -228,4 +274,5 @@ def chunks(repo: Path | None = None) -> list[Chunk]:
     out.extend(with_boards(c, routes) for c in lab_chunks(repo))
     out.extend(help_chunks(repo / "docs" / "help"))
     out.extend(page_chunks(routes))
+    out.extend(colegio_chunks(repo))
     return out

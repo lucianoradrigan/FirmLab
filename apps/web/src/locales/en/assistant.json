@@ -8,7 +8,8 @@
     "tutor": "Tutor",
     "direct": "Direct",
     "tutorHint": "Tutor: explains with hints and a question, without handing over the solution.",
-    "directHint": "Direct: answers the question straight away."
+    "directHint": "Direct: answers the question straight away.",
+    "colegioHint": "I give you hints and questions so you reach the answer yourself. Don't share personal details."
   },
   "question": "Your question",
   "placeholder": "Why does my UART lose bytes?",
@@ -93,7 +94,11 @@
     "pcbStackup": "How do I choose a four-layer PCB stackup?",
     "rpiGpio": "How do I pick GPIO pins on a Raspberry Pi under Linux?",
     "stm32Pwm": "How do I compute the PWM frequency of an STM32 timer?",
-    "canBus": "Why is the CAN bus differential?"
+    "canBus": "Why is the CAN bus differential?",
+    "colStuck": "My project doesn't do what I expected. What should I check first?",
+    "colResistor": "Why does the LED need a resistor?",
+    "colMap": "What is map() for in the knob project?",
+    "colSonar": "How does the ultrasonic sensor measure distance?"
   },
   "unavailable": {
     "text": "PhD Radrigan runs on a language model on the computer that serves this guide, and this copy of the guide runs without it.",

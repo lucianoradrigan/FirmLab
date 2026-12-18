@@ -170,30 +170,47 @@ def search(
     weights: tuple[float, float] = (1.0, 1.0),
     *,
     board_specific: bool = False,
+    section: str = "universidad",
 ) -> list[Hit]:
     """Hybrid search over everything (both handbooks, every board's labs and pages, the help).
 
     `board`: the board the question is about (the active one, or the one it names). Chunks written
     for it rank higher. `board_specific`: the question is about that board itself (its pins, its
     LED, "my board"): chunks written only for other boards then rank lower, but are never left out.
-    `weights` scale the BM25 and vector votes in the fusion."""
+    `weights` scale the BM25 and vector votes in the fusion.
+
+    `section` (Etapa 24.5): "colegio" searches only Colegio's chunks (ids "colegio/…"); any other
+    value leaves them out, so Universidad finds exactly what it found before Colegio existed."""
     rankings: list[list[int]] = []
     distances: dict[int, float] = {}
+    colegio = {r for (r,) in db.execute("SELECT rowid FROM chunks WHERE id LIKE 'colegio/%'")}
+    want_colegio = section == "colegio"
+
+    def keep(rowid: int) -> bool:
+        return (rowid in colegio) == want_colegio
+
     query = fts_query(question)
     if query:
+        side = "IN" if want_colegio else "NOT IN"
         rankings.append(
             [r for (r,) in db.execute(
-                "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts, 2.0, 1.0) LIMIT ?",
+                "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? "
+                f"AND rowid {side} (SELECT rowid FROM chunks WHERE id LIKE 'colegio/%') "
+                "ORDER BY bm25(chunks_fts, 2.0, 1.0) LIMIT ?",
                 (query, CANDIDATES),
             )]
         )
     else:
         rankings.append([])
     if vector is not None:
-        found = db.execute(
+        # The vector index has no filter: ask for enough neighbours that CANDIDATES of the
+        # section's own remain (all of them for Colegio's small corpus).
+        total = db.execute("SELECT count(*) FROM chunks").fetchone()[0]
+        k = min(total, 4096) if want_colegio else min(total, CANDIDATES + len(colegio))
+        found = [(r, d) for r, d in db.execute(
             "SELECT rowid, distance FROM chunks_vec WHERE embedding MATCH ? AND k = ? ORDER BY distance",
-            (_blob(vector), CANDIDATES),
-        ).fetchall()
+            (_blob(vector), max(k, 1)),
+        ).fetchall() if keep(r)][:CANDIDATES]
         distances = dict(found)
         rankings.append([r for (r, _) in found])
     fused = fuse_weighted(rankings, weights)

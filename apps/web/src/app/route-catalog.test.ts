@@ -21,7 +21,7 @@ let catalog: CatalogEntry[] = [];
 beforeAll(async () => {
   await initI18n();
   await i18n.loadLanguages(["en", "es"]);
-  await i18n.loadNamespaces(["common", "pcb"]);
+  await i18n.loadNamespaces(["common", "pcb", "colegio", "integration"]);
   const lessons = async (locale: "en" | "es") =>
     (await Promise.all(TRACKS.filter((tr) => !tr.planned).map((tr) => trackLessonsQuery(tr.id, locale).queryFn?.({} as never)))).flat().filter((l) => l !== undefined);
   const courses = await Promise.all(COURSE_IDS.map((id) => courseIndexQuery(id).queryFn?.({} as never)));
@@ -50,6 +50,15 @@ describe("the route catalog", () => {
     expect(catalog.some((e) => e.route === "/lessons/ST-26" && e.boards?.includes("nucleo-g474re"))).toBe(true);
     expect(catalog.some((e) => e.kind === "calculator")).toBe(true);
     expect(catalog.some((e) => e.kind === "help")).toBe(true);
+  });
+
+  it("marks Colegio's pages, and leaves «Para docentes» out of the students' tutor", () => {
+    const colegio = catalog.filter((e) => e.route.startsWith("/colegio"));
+    expect(colegio.length).toBe(5 + 10 + 9);
+    expect(colegio.every((e) => e.nivel === "colegio")).toBe(true);
+    expect(catalog.filter((e) => e.nivel === "colegio")).toHaveLength(colegio.length);
+    expect(colegio.some((e) => e.route.startsWith("/colegio/docentes"))).toBe(false);
+    expect(colegio.find((e) => e.route === "/colegio/proyectos/COL-07")?.title.es).toBe("7. Brazo que gira");
   });
 
   it("covers all existing labs and keeps curricular references valid", () => {

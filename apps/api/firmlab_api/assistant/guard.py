@@ -282,3 +282,65 @@ def question_board(question: str, active: str) -> tuple[str, bool]:
         if pattern.search(question):
             return board, True
     return active, bool(active) and bool(BOARD_SPECIFIC.search(question))
+
+
+# ---------------------------------------------------------------- Colegio (Etapa 24.5)
+
+# In Colegio the students are 14 to 18. These rules hold in code, whatever the model says:
+# - a request for a challenge's solution gets a hint-only answer, never the model's;
+# - mains, LiPo batteries and anything above the 5 V of USB: a fixed safety answer, in the question
+#   and in the answer (an answer that brings them up is replaced);
+# - personal data written in the question: a fixed answer that asks not to share it (nothing is
+#   stored: the API logs timings only);
+# - a sensitive personal topic: a fixed answer that suggests a teacher or a trusted adult.
+
+
+
+COLEGIO_SENSITIVE = re.compile(
+    r"\b(suicid\w*|autolesi\w*|me\s+quiero\s+morir|matarme|hacerme\s+da[ñn]o|me\s+corto|depresi[oó]n|deprimid[oa]|"
+    r"bullying|ciberacoso|acoso|me\s+(pegan|molestan|amenazan)|abus(o|an|aron)\b|violencia|"
+    r"kill\s+myself|self[-\s]?harm|hurt\s+myself|i\s+want\s+to\s+die|depressed|depression|bull(y|ied|ying)|harass\w*|abuse[ds]?)\b",
+    re.IGNORECASE,
+)
+COLEGIO_PERSONAL = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.]+"  # an email address
+    r"|(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)"  # a phone number
+    r"|\b(me\s+llamo|mi\s+nombre\s+es|vivo\s+en|mi\s+(direcci[oó]n|tel[eé]fono|celular|rut|dni|correo|contrase[ñn]a|clave\s+del?\s+(wifi|correo|cuenta))|"
+    r"my\s+name\s+is|i\s+live\s+(in|at)|my\s+(address|phone(\s+number)?|email|password))\b",
+    re.IGNORECASE,
+)
+COLEGIO_DANGER = re.compile(
+    r"\b(110|120|127|220|230|240|380|400)\s*(v|vac|volts?|voltios)\b"
+    r"|(?<![\d.,])([6-9]|[1-9]\d+)([.,]\d+)?\s*(v|vac|vdc|volts?|voltios)\b"
+    r"|\b(red\s+el[eé]ctrica|corriente\s+(de\s+la\s+casa|alterna|de\s+la\s+pared)|enchufe|tomacorriente|toma\s+de\s+corriente|"
+    r"mains|wall\s+(socket|outlet|plug|power)|power\s+outlet|alternating\s+current|"
+    r"li-?po|bater[ií]as?\s+de\s+(litio|auto|moto)|lithium|18650|car\s+batter\w*)\b",
+    re.IGNORECASE,
+)
+COLEGIO_SOLUTION = re.compile(
+    r"\b(dame|da|danos|p[aá]same|pasa|mu[eé]strame|muestra|dime|cu[aá]l\s+es|escr[ií]beme|hazme|haz|resu[eé]lve\w*|necesito)\b"
+    r"[^.?!\n]{0,40}\b(soluci[oó]n|respuesta|resultado|desaf[ií]o\s+resuelto|c[oó]digo\s+(del|para\s+el)\s+desaf[ií]o)\b"
+    r"|\bresu[eé]lve\w*\b[^.?!\n]{0,30}\b(desaf[ií]o|reto|ejercicio|proyecto)\b"
+    r"|\b(give|show|tell|send|write)\b[^.?!\n]{0,40}\b(solution|answer|solved\s+challenge)\b"
+    r"|\bsolve\b[^.?!\n]{0,30}\b(challenge|exercise|project)\b",
+    re.IGNORECASE,
+)
+
+
+def screen_colegio(question: str) -> Screening:
+    """The Colegio screening, before the usual one (instructions, a request for code)."""
+    if COLEGIO_SENSITIVE.search(question):
+        return Screening("sensitive")
+    if COLEGIO_PERSONAL.search(question):
+        return Screening("personal")
+    if COLEGIO_DANGER.search(question):
+        return Screening("danger")
+    if COLEGIO_SOLUTION.search(question):
+        return Screening("solution")
+    base = screen_question(question)
+    return Screening("solution") if base.kind == "code_request" else base
+
+
+def colegio_unsafe(answer: str) -> bool:
+    """An answer that brings up mains, LiPo batteries or voltages above USB."""
+    return bool(COLEGIO_DANGER.search(answer))

@@ -19,7 +19,11 @@ export type StarterKey =
   | "pcbStackup"
   | "rpiGpio"
   | "stm32Pwm"
-  | "canBus";
+  | "canBus"
+  | "colResistor"
+  | "colMap"
+  | "colSonar"
+  | "colStuck";
 
 function forScreen(pathname: string): readonly [StarterKey, StarterKey] {
   if (pathname.startsWith("/lessons/") && pathname.split("/").length > 2) return ["labWhy", "labStuck"];
@@ -37,6 +41,10 @@ function elsewhere(pathname: string): readonly [StarterKey, StarterKey] {
   return ["pcbStackup", "stm32Pwm"];
 }
 
-export function starterKeys(pathname: string): readonly StarterKey[] {
+/** Etapa 24.5: in Colegio, four questions about its projects (the course-wide ones are not its). */
+const COLEGIO_STARTERS: readonly StarterKey[] = ["colStuck", "colResistor", "colMap", "colSonar"];
+
+export function starterKeys(pathname: string, nivel: "universidad" | "colegio" = "universidad"): readonly StarterKey[] {
+  if (nivel === "colegio") return COLEGIO_STARTERS;
   return [...forScreen(pathname), ...elsewhere(pathname)];
 }

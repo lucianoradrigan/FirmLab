@@ -85,6 +85,8 @@ export interface ChatRequest {
   readonly mode: "tutor" | "direct";
   readonly context: ScreenContext;
   readonly history: readonly { readonly role: "user" | "assistant"; readonly text: string }[];
+  /** Etapa 24.5: Colegio's rules (FIRMLAB_SECCION on the server overrides it). */
+  readonly nivel?: "universidad" | "colegio";
 }
 
 const QueuedEvent = z.object({ position: z.number().check(z.int(), z.positive()) });

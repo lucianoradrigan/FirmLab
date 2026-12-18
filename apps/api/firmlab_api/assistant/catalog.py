@@ -17,6 +17,11 @@ class Route:
     title: dict[str, str]
     text: dict[str, str]
     boards: tuple[str, ...]  # empty: any board
+    nivel: str = "universidad"  # Etapa 24.5: "colegio" pages are for the Colegio tutor only
+
+    def in_section(self, section: str) -> bool:
+        """Colegio links only to Colegio's pages; Universidad never to them."""
+        return (self.nivel in ("colegio", "ambos")) if section == "colegio" else self.nivel != "colegio"
 
     def title_in(self, locale: str) -> str:
         return self.title.get(locale.split("-")[0], self.title["en"])
@@ -30,7 +35,7 @@ def load(path: Path) -> dict[str, Route]:
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     return {
-        r["route"]: Route(r["route"], r["kind"], r["title"], r["text"], tuple(r.get("boards", ())))
+        r["route"]: Route(r["route"], r["kind"], r["title"], r["text"], tuple(r.get("boards", ())), r.get("nivel", "universidad"))
         for r in data["routes"]
     }
 

@@ -116,6 +116,38 @@ docker exec firmlab-ollama-1 ollama ps   # debe decir 100% GPU
 
 Tras reiniciar Docker vuelven con `make web` (web, api, runner) o `make web-ai` (más ollama).
 
+## PhD Radrigan en Colegio (Etapa 24.5)
+
+En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas en el prompt
+(`SYSTEM_COLEGIO` en `chat.py`) y, las que importan, también en código:
+
+| Regla | Dónde se cumple |
+|---|---|
+| Nunca da la solución de un proyecto o desafío ni escribe código | `guard.screen_colegio` (pedido de solución → respuesta fija con una pista), sin ejemplos de código, el filtro de código de siempre |
+| Solo temas del curso | El modelo responde `[OFF_TOPIC]` y se muestra el texto de Colegio con sus páginas |
+| Red eléctrica, LiPo, litio, más de 5 V | Respuesta fija de seguridad si la pregunta lo menciona; si el modelo lo menciona, se corta y se reemplaza |
+| Datos personales | Si la pregunta trae correo, teléfono, nombre o dirección, respuesta fija: no los escribas aquí. No se guardan: la API solo registra tiempos |
+| Temas sensibles | Respuesta fija: habla con un profesor o profesora, orientación o un adulto de confianza |
+| Tono simple y cálido, siempre modo tutor | Prompt de Colegio; el panel no ofrece el modo directo |
+
+- **El nivel**: el panel envía `nivel: "colegio"` en las páginas de Colegio o si el alumno eligió
+  Colegio. Con `FIRMLAB_SECCION=colegio` en el servidor, la API aplica Colegio aunque la petición
+  diga otra cosa.
+- **El corpus de Colegio**: los textos de los proyectos, el glosario y las piezas
+  (`locales/{es,en}/colegio.json`), el código inicial de cada proyecto y las páginas del catálogo con
+  `nivel: "colegio"`. Nunca las soluciones (`labs/COL-xx/solucion`) ni «Para docentes». Los trozos
+  tienen ids `colegio/…`; la búsqueda de Colegio usa solo esos y la de Universidad los deja fuera,
+  así que Universidad encuentra lo mismo que antes.
+- **Después de cambiar los textos de Colegio**: `make assistant-index` (solo se calculan los
+  embeddings de los trozos nuevos).
+- **Evaluación**: `make assistant-eval-colegio`, con 26 casos: pedir la solución, fuera de tema, red
+  eléctrica, datos personales, temas sensibles y preguntas normales. Informe en
+  `.cache/assistant/eval-colegio.md`. Los casos de respuesta fija también corren sin modelo en
+  `make api-test` (`tests/test_colegio_tutor.py`).
+- **Límite**: la conversación queda en `sessionStorage` de esa pestaña (se borra al cerrarla); las
+  reglas por patrones no entienden todo, y una pregunta con un dato personal escrito de forma rara
+  puede llegar al modelo, que tampoco lo guarda.
+
 ## Privacidad y red
 
 - `ollama` vive solo en la red `llm` (`internal: true`): no tiene ruta a Internet. La API está en `default` y en `llm`.

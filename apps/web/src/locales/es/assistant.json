@@ -8,7 +8,8 @@
     "tutor": "Tutor",
     "direct": "Directo",
     "tutorHint": "Tutor: explica con pistas y una pregunta, sin darte la solución.",
-    "directHint": "Directo: responde la pregunta de una vez."
+    "directHint": "Directo: responde la pregunta de una vez.",
+    "colegioHint": "Te doy pistas y preguntas para que llegues tú a la respuesta. No compartas datos personales."
   },
   "question": "Tu pregunta",
   "placeholder": "¿Por qué mi UART pierde bytes?",
@@ -95,7 +96,11 @@
     "pcbStackup": "¿Cómo elijo el stackup de una placa de cuatro capas?",
     "rpiGpio": "¿Cómo elijo los pines GPIO en una Raspberry Pi con Linux?",
     "stm32Pwm": "¿Cómo calculo la frecuencia del PWM de un timer del STM32?",
-    "canBus": "¿Por qué el bus CAN es diferencial?"
+    "canBus": "¿Por qué el bus CAN es diferencial?",
+    "colStuck": "Mi proyecto no hace lo que esperaba. ¿Qué reviso primero?",
+    "colResistor": "¿Por qué el LED necesita una resistencia?",
+    "colMap": "¿Para qué sirve map() en el proyecto de la perilla?",
+    "colSonar": "¿Cómo mide la distancia el sensor de ultrasonido?"
   },
   "unavailable": {
     "text": "PhD Radrigan funciona con un modelo de lenguaje en el computador que sirve esta guía, y esta copia de la guía funciona sin él.",

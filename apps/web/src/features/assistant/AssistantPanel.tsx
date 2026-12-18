@@ -9,6 +9,7 @@ import { lessonOfRoute } from "@/domain/assistant/screen";
 import { starterKeys } from "@/domain/assistant/starters";
 import { useLocale } from "@/i18n/use-locale";
 import { useActiveBoard } from "@/platform/board-store";
+import { fixedSection, useChosenSection } from "@/platform/section";
 import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { CopyCommand } from "@/ui/CopyCommand";
 import { Icon } from "@/ui/Icon";
@@ -72,7 +73,13 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<"tutor" | "direct">("tutor");
+  const [chosenMode, setMode] = useState<"tutor" | "direct">("tutor");
+  // Etapa 24.5: in Colegio (its pages, or a Colegio reader anywhere) the tutor follows Colegio's
+  // rules and is always in tutor mode.
+  const { pathname } = useLocation();
+  const section = useChosenSection();
+  const nivel = pathname.startsWith("/colegio") || (fixedSection() ?? section) === "colegio" ? "colegio" : "universidad";
+  const mode = nivel === "colegio" ? "tutor" : chosenMode;
   const [question, setQuestion] = useState("");
   // Etapa 11.5: the board is context that ranks its material first, never a filter; the student
   // can drop it for a question about something else.
@@ -82,7 +89,6 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
   const moment = usePlayingMoment();
   const chat = useAssistantChat();
   const locale = useLocale();
-  const { pathname } = useLocation();
   const screen = usePublishedScreen();
   const board = useActiveBoard();
 
@@ -135,6 +141,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
       question: q,
       locale,
       mode,
+      nivel,
       context: {
         route: pathname,
         title: document.querySelector("main h1")?.textContent?.trim().slice(0, 200) ?? "",
@@ -187,29 +194,31 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
       {health?.enabled ? (
         <>
           <div className={styles.controls}>
-            <ChoiceGroup
-              label={t("mode.label")}
-              choices={[
-                { key: "tutor", label: t("mode.tutor") },
-                { key: "direct", label: t("mode.direct") },
-              ]}
-              value={mode}
-              onChange={setMode}
-            />
+            {nivel === "colegio" ? null : (
+              <ChoiceGroup
+                label={t("mode.label")}
+                choices={[
+                  { key: "tutor", label: t("mode.tutor") },
+                  { key: "direct", label: t("mode.direct") },
+                ]}
+                value={mode}
+                onChange={setMode}
+              />
+            )}
             {chat.exchanges.length > 0 ? (
               <button type="button" className={styles.textButton} onClick={chat.clear}>
                 {t("clear")}
               </button>
             ) : null}
           </div>
-          <p className={styles.hint}>{mode === "tutor" ? t("mode.tutorHint") : t("mode.directHint")}</p>
+          <p className={styles.hint}>{nivel === "colegio" ? t("mode.colegioHint") : mode === "tutor" ? t("mode.tutorHint") : t("mode.directHint")}</p>
           <div ref={log} className={styles.log} aria-live="polite" aria-busy={chat.busy}>
             {chat.exchanges.length === 0 ? (
               <div className={styles.welcome}>
                 <p>{t("welcome", { board: board.name })}</p>
                 <p className={styles.startersLabel}>{t("startersLabel")}</p>
                 <ul className={styles.starters}>
-                  {starterKeys(pathname).map((key) => (
+                  {starterKeys(pathname, nivel).map((key) => (
                     <li key={key}>
                       <button type="button" className={styles.starter} onClick={() => ask(t(`starters.${key}`, { board: board.name }))}>
                         {t(`starters.${key}`, { board: board.name })}

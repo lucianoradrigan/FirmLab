@@ -185,6 +185,19 @@ describe("AssistantPanel", () => {
     expect(await screen.findByText("I stop here: the next part would be code.")).toBeTruthy();
   });
 
+  it("follows Colegio's rules in Colegio: always tutor mode, its own starters, nivel sent (Etapa 24.5)", async () => {
+    const fetch = vi.fn((_url: string, _init?: RequestInit) =>
+      Promise.resolve(sse([["sources", { sources: [] }], ["token", { t: "Una pista" }], ["done", { cited: [], uncited: true, model: "m", refused: null }]])),
+    );
+    vi.stubGlobal("fetch", fetch);
+    show(ready, true, "/colegio/proyectos/COL-01");
+    expect(screen.queryByRole("radio", { name: /direct/i })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Why does the LED need a resistor?" }));
+    expect(await screen.findByText("Una pista")).toBeTruthy();
+    const body = JSON.parse(String(fetch.mock.calls.at(-1)?.[1]?.body)) as { nivel: string; mode: string };
+    expect(body).toMatchObject({ nivel: "colegio", mode: "tutor" });
+  });
+
   it("explains, without commands, a guide that runs without its API", () => {
     show(null, false);
     expect(screen.getByText(/this copy of the guide runs without it/)).toBeTruthy();

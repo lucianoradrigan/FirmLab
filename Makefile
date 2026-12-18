@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -51,6 +51,7 @@ help:
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
 	@echo "make assistant-index    arma el índice del asistente (handbooks y código de los labs)"
 	@echo "make assistant-eval     30 preguntas del curso, sin Internet; informe en .cache/assistant/"
+	@echo "make assistant-eval-colegio  PhD Radrigan en Colegio: 26 casos (solución, red eléctrica, datos personales…)"
 	@echo "make assistant-eval-extended  173 casos de Dr. Siete (ejemplos, tareas, alcance, enlaces, placa; ~3 h en CPU)"
 	@echo "                    EVAL_ARGS='--sample 24 --out NOMBRE' compara rápido; '--set all' suma las preguntas sintéticas"
 	@echo "make assistant-synth  genera preguntas sintéticas desde los handbooks (eval_synthetic.json; revísalas)"
@@ -141,6 +142,11 @@ assistant-eval:
 assistant-eval-extended:
 	$(AI) --profile ollama up -d ollama
 	$(AI) --profile ollama --profile assistant-eval run --rm -T $(EVAL_ENV) assistant-eval python3 /repo/apps/api/firmlab_api/assistant/evaluate_extended.py $(EVAL_ARGS)
+
+# Etapa 24.5: PhD Radrigan in Colegio (solution, off-topic, mains, personal data…).
+assistant-eval-colegio:
+	$(AI) --profile ollama up -d ollama
+	$(AI) --profile ollama --profile assistant-eval run --rm -T assistant-eval python3 -m firmlab_api.assistant.evaluate_colegio
 
 assistant-synth:
 	$(AI) --profile ollama up -d ollama

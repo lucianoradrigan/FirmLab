@@ -1,4 +1,5 @@
 import type { Nivel } from "@firmlab/pack-schema/nivel";
+import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS } from "@/content/colegio/ids";
 import type { CourseIndex } from "@firmlab/pack-schema/theory";
 import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
@@ -60,6 +61,16 @@ const PAGES = [
   { route: "/help", key: "help" },
   { route: "/settings", key: "settings" },
 ] as const;
+
+// Etapa 24.5: Colegio's pages, for its own tutor (nivel "colegio"). «Para docentes» is left out:
+// the students' tutor does not send them to the plans and the solutions.
+const COLEGIO_PAGES = [
+  { route: "/colegio", key: "panel" },
+  { route: "/colegio/proyectos", key: "projects" },
+  { route: "/colegio/crea", key: "create" },
+  { route: "/colegio/piezas", key: "parts" },
+] as const;
+const UNO = "arduino-uno-r3";
 
 const both = (f: (lang: "en" | "es") => string) => ({ en: f("en"), es: f("es") });
 const plain = (s: string) => s.replace(/<[^>]+>/g, "").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
@@ -149,6 +160,40 @@ export function buildRouteCatalog({ t, lessons, courses, boards }: CatalogInput)
     if (en && esPage)
       out.push({ route: `/help/${id}`, kind: "help", title: { en: en.title, es: esPage.title }, text: { en: en.summary, es: esPage.summary } });
   }
+
+  for (const { route, key } of COLEGIO_PAGES)
+    out.push({
+      route,
+      kind: "page",
+      title: both((l) => t[l](`section.nav.${key}.label`)),
+      text: both((l) => t[l](`section.nav.${key}.hint`)),
+      nivel: "colegio",
+    });
+  out.push({
+    route: "/colegio/glosario",
+    kind: "page",
+    title: both((l) => t[l]("glossary.title", { ns: "colegio" })),
+    text: both((l) => t[l]("glossary.lead", { ns: "colegio" })),
+    nivel: "colegio",
+  });
+  COLEGIO_PROJECT_IDS.forEach((id, i) =>
+    out.push({
+      route: `/colegio/proyectos/${id}`,
+      kind: "lesson",
+      title: both((l) => `${i + 1}. ${t[l](`projects.${id}.title`, { ns: "colegio" })}`),
+      text: both((l) => plain(t[l](`projects.${id}.goal`, { ns: "colegio" }))),
+      boards: [UNO],
+      nivel: "colegio",
+    }),
+  );
+  for (const id of COLEGIO_PARTS)
+    out.push({
+      route: `/colegio/piezas/${id}`,
+      kind: "page",
+      title: both((l) => t[l](`catalog.${id}.name`, { ns: "integration" })),
+      text: both((l) => t[l](`parts.${id}.what`, { ns: "colegio" })),
+      nivel: "colegio",
+    });
   return out;
 }
 

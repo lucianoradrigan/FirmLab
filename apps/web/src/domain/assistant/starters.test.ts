@@ -21,3 +21,11 @@ describe("starterKeys", () => {
     expect(starterKeys("/lessons/ESP-21")).toContain("pcbStackup");
   });
 });
+
+describe("Colegio's starters (Etapa 24.5)", () => {
+  it("are about its projects, wherever the student is", () => {
+    expect(starterKeys("/colegio/proyectos/COL-01", "colegio")).toEqual(["colStuck", "colResistor", "colMap", "colSonar"]);
+    expect(starterKeys("/settings", "colegio")).toEqual(starterKeys("/colegio", "colegio"));
+    expect(starterKeys("/lessons/02")).not.toContain("colStuck");
+  });
+});
