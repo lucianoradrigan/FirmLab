@@ -11,6 +11,7 @@ import type { RegisterDevice } from "../sensors/i2c.ts";
 import { i2cModel, setI2cValues } from "../sensors/catalog.ts";
 import { applyI2cExtras } from "../sensors/model-binding.ts";
 import { AVR8JS_PERIPHERALS, AvrMachine, CLOCK_HZ } from "./machine.ts";
+import { createDevice, type DeviceModel, type PinDevice } from "../parts/devices.ts";
 
 const SLICE_MS = 10;
 const MAX_SLICE_MS = 50;
@@ -47,6 +48,23 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
   const sensors = new Map<number, RegisterDevice>();
   // Etapa 18.5: the sensors' times ("real" by default, decision D6) and the I²C log (18.6).
   let timingMode: TimingMode = "real";
+  // Etapa 23.2: parts next to the CPU (HC-SR04, keypad, WS2812): made again on each start, with the
+  // page's last input, like the sensors on the bus.
+  const deviceSpecs = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
+  let devices = new Map<string, PinDevice>();
+  const makeDevice = (id: string) => {
+    const spec = deviceSpecs.get(id);
+    // A device already on this machine keeps its pins until the next start (its watchers stay).
+    if (!spec || !machine || devices.has(id)) return;
+    try {
+      const device = createDevice(spec.model, spec.pins, machine.pinIo(), spec.options);
+      if (!device) return;
+      device.input(spec.input);
+      devices.set(id, device);
+    } catch {
+      // A pin the ATmega328P does not have: the part is left off, like a wire to nowhere.
+    }
+  };
   let log: I2cLogEntry[] = [];
   let dropped = 0;
   const flushLog = () => {
@@ -70,6 +88,8 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       else log.push({ at: t.atUs / 1000, address: t.address, op: t.op, reg: t.reg, ack: t.ack, bytes: [...t.bytes] });
     });
     for (const device of sensors.values()) machine.attachI2c(device);
+    devices = new Map();
+    for (const id of deviceSpecs.keys()) makeDevice(id);
     let last = clock.now();
     let measuredFrom = last;
     let simulatedFrom = 0;
@@ -87,6 +107,10 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         return;
       }
       flushLog();
+      for (const [id, device] of devices) {
+        const state = device.poll();
+        if (state) post({ v: PROTOCOL_VERSION, type: "device", id, state: { ...state } as Record<string, number | string | boolean | number[]> });
+      }
       if (out.length > 0) {
         post({ v: PROTOCOL_VERSION, type: "serial", data: decoder.decode(Uint8Array.from(out), { stream: true }), at: m.ms });
         out = [];
@@ -142,6 +166,16 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
           // A pin the ATmega328P does not have: ignored, like a wire to nowhere.
         }
         return;
+      case "device":
+        deviceSpecs.set(m.id, { model: m.model, pins: { ...m.pins }, options: { ...(m.options ?? {}) }, input: deviceSpecs.get(m.id)?.input ?? {} });
+        makeDevice(m.id);
+        return;
+      case "device-input": {
+        const spec = deviceSpecs.get(m.id);
+        if (spec) spec.input = { ...spec.input, ...m.values };
+        devices.get(m.id)?.input(m.values);
+        return;
+      }
       case "timing":
         timingMode = m.mode;
         machine?.setTimingMode(m.mode);

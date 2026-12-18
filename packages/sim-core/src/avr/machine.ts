@@ -15,6 +15,11 @@
 // that rose at least twice is PWM (duty from its time high, frequency from the median period
 // between rising edges); otherwise it is its digital level. So PWM is reported the same whether
 // a timer or the code toggles the pin.
+//
+// Etapa 23.2: the duty is measured over whole periods (from the first rise of the window to the
+// last), so a 50 Hz servo pulse reads the same in every 50 ms window. And the parts that must
+// answer inside a few cycles (an HC-SR04, a keypad, a WS2812 strip: ../parts/devices.ts) see the
+// pins through pinIo(): every change with its cycle, inputs, and events at a given cycle.
 import {
   AVRADC,
   AVRClock,
@@ -42,6 +47,7 @@ import {
 import { PowerLedger } from "../power.ts";
 import { type I2cDevice, I2cBus, type I2cTransaction } from "../sensors/i2c.ts";
 import { ExternalClock, timingContext, type TimingMode } from "../sensors/timing.ts";
+import type { PinIo } from "../parts/devices.ts";
 import type { PinState } from "../types.ts";
 
 export const CLOCK_HZ = 16_000_000;
@@ -94,6 +100,8 @@ interface Trace {
   since: number;
   high: number;
   rises: number[];
+  /** `high` at each rise: the time high between two rises is the difference. */
+  riseHigh: number[];
 }
 
 export interface MachineEvents {
@@ -105,6 +113,8 @@ export class AvrMachine {
   readonly cpu: CPU;
   private readonly ports = new Map<string, { port: AVRIOPort; bit: number }>();
   private readonly traces = new Map<string, Trace>();
+  /** Etapa 23.2: who watches each pin (../parts/devices.ts), and the level they last saw. */
+  private readonly watchers = new Map<string, { fns: ((level: 0 | 1 | null, cycle: number) => void)[]; last: 0 | 1 | null }>();
   private readonly reported = new Map<string, PinState>();
   private readonly usart: AVRUSART;
   private readonly adc: AVRADC;
@@ -139,7 +149,7 @@ export class AvrMachine {
       for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
       port.addListener(() => this.sample(letter));
     }
-    for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [] });
+    for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [], riseHigh: [] });
     this.power = new PowerLedger(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ);
     this.power.setState("cpu", "avr8js", "active");
     this.i2c.meter(this.power);
@@ -259,6 +269,23 @@ export class AvrMachine {
     this.i2c.onTransaction(listener);
   }
 
+  /** Etapa 23.2: the pins as the parts that live next to the CPU see them. */
+  pinIo(): PinIo {
+    return {
+      hz: CLOCK_HZ,
+      now: () => this.cpu.cycles,
+      level: (pin) => this.level(pin),
+      watch: (pin, fn) => {
+        if (!this.ports.has(pin)) throw new Error(`no pin ${pin} on the ATmega328P`);
+        const w = this.watchers.get(pin) ?? { fns: [], last: this.level(pin) };
+        w.fns.push(fn);
+        this.watchers.set(pin, w);
+      },
+      drive: (pin, level) => this.setInput(pin, level),
+      at: (cycle, fn) => this.cpu.addClockEvent(fn, Math.max(1, cycle - this.cpu.cycles)),
+    };
+  }
+
   /** The last state reported for each pin the program drives. */
   pins(): ReadonlyMap<string, PinState> {
     return this.reported;
@@ -278,9 +305,17 @@ export class AvrMachine {
     for (const [name, trace] of this.traces) {
       if (name[1] !== letter) continue;
       const level = this.level(name);
+      const w = this.watchers.get(name);
+      if (w && w.last !== level) {
+        w.last = level;
+        for (const fn of w.fns) fn(level, now);
+      }
       if (level === null || level === trace.level) continue;
       if (trace.level === 1) trace.high += now - Math.max(trace.since, this.windowStart);
-      if (level === 1) trace.rises.push(now);
+      if (level === 1) {
+        trace.rises.push(now);
+        trace.riseHigh.push(trace.high);
+      }
       trace.level = level;
       trace.since = now;
     }
@@ -297,12 +332,18 @@ export class AvrMachine {
         // switches the timer off) does not drag the frequency down.
         const periods = trace.rises.slice(1).map((r, i) => r - (trace.rises[i] ?? r)).sort((x, y) => x - y);
         const hz = CLOCK_HZ / Math.max(1, periods[Math.floor(periods.length / 2)] ?? 1);
-        state = { kind: "pwm", hz: Math.round(hz * 10) / 10, duty: Math.round((trace.high / WINDOW_CYCLES) * 1000) / 1000 };
+        // The duty over whole periods, first rise to last: a window cuts no pulse in half.
+        const first = trace.rises[0] ?? 0;
+        const last = trace.rises[trace.rises.length - 1] ?? first;
+        const highBetween = (trace.riseHigh[trace.riseHigh.length - 1] ?? 0) - (trace.riseHigh[0] ?? 0);
+        const duty = last > first ? highBetween / (last - first) : trace.high / WINDOW_CYCLES;
+        state = { kind: "pwm", hz: Math.round(hz * 10) / 10, duty: Math.round(Math.min(1, duty) * 100_000) / 100_000 };
       } else if (driven) {
         state = { kind: "digital", level: trace.level };
       }
       trace.high = 0;
       trace.rises = [];
+      trace.riseHigh = [];
       if (state && changed(this.reported.get(name), state)) {
         this.reported.set(name, state);
         this.events.pin(name, state, end / (CLOCK_HZ / 1000));

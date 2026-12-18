@@ -3,6 +3,7 @@
 // Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa.
 import * as z from "zod/mini";
 import type { PowerSnapshot } from "./power.ts";
+import { DEVICE_MODELS } from "./parts/devices.ts";
 import { I2C_MODELS } from "./sensors/catalog.ts";
 import { TIMING_MODES } from "./sensors/timing.ts";
 
@@ -68,6 +69,25 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   // "ideal" (everything at once). Sent before "load" and whenever the student switches; the
   // engines in the browser take it, a server emulator ignores it.
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("timing"), mode: z.enum(TIMING_MODES) }),
+  /**
+   * Etapa 23.2: a part that lives next to the CPU (parts/devices.ts) on these pins (signal → pin),
+   * under an id the page chooses. Only the in-browser engine of the Uno has them today.
+   */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("device"),
+    id: z.string().check(z.minLength(1), z.maxLength(40)),
+    model: z.enum(DEVICE_MODELS),
+    pins: z.record(z.string(), Pin),
+    options: z.optional(z.record(z.string(), z.number())),
+  }),
+  /** Etapa 23.2: the page's control of a device: a distance (cm), a key (its index, −1 none). */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("device-input"),
+    id: z.string().check(z.minLength(1), z.maxLength(40)),
+    values: z.record(z.string(), z.number()),
+  }),
 ]);
 
 /** Etapa 18.6: one I²C message as the engine's bus saw it. `at` in simulated ms. */
@@ -133,6 +153,13 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   }),
   // Etapa 18.9: the power meter, about once a second and when the run ends (engines in the browser).
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("power"), ...PowerSnapshotSchema.shape }),
+  /** Etapa 23.2: a device's state when it changed (parts/devices.ts DeviceState). */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("device"),
+    id: z.string(),
+    state: z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.array(z.number())])),
+  }),
 ]);
 
 export const I2C_LOG_BATCH = 200;

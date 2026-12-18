@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Contrato SimAdapter (simulación conductual y emulación por WebSocket) de FirmLab",
+  "description": "Contrato SimAdapter (simulaci\u00f3n conductual y emulaci\u00f3n por WebSocket) de FirmLab",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
@@ -13,7 +13,8 @@
     "./behavioral": "./src/behavioral.ts",
     "./sensors": "./src/sensors/index.ts",
     "./protocol": "./src/protocol.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./parts": "./src/parts/index.ts"
   },
   "scripts": {
     "test": "vitest run",

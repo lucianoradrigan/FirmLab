@@ -1,4 +1,5 @@
 import { Emitter } from "./emitter.ts";
+import type { DeviceModel, DeviceState } from "./parts/devices.ts";
 import type { PowerSnapshot } from "./power.ts";
 import type { I2cModelName } from "./sensors/catalog.ts";
 import type { I2cExtras } from "./sensors/model-binding.ts";
@@ -48,6 +49,13 @@ export interface EmulatorAdapter extends SimAdapter {
   /** Etapa 18.9: the power meter's totals, as the engine last sent them (null: it sends none). */
   power(): PowerSnapshot | null;
   onPower(listener: (snapshot: PowerSnapshot) => void): Unsubscribe;
+  /**
+   * Etapa 23.2: a part next to the CPU (parts/devices.ts) on the board's pins; kept and sent again,
+   * with its last input, before each load. Only the Uno's in-browser engine runs them.
+   */
+  addDevice(id: string, model: DeviceModel, pins: Readonly<Record<string, string>>, options?: Readonly<Record<string, number>>): void;
+  deviceInput(id: string, values: Readonly<Record<string, number>>): void;
+  onDevice(listener: (event: { readonly id: string; readonly state: DeviceState }) => void): Unsubscribe;
 }
 
 export interface I2cLogBatch {
@@ -69,6 +77,14 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
   const i2cEvents = new Emitter<I2cLogBatch>();
   const powerEvents = new Emitter<PowerSnapshot>();
   let power: PowerSnapshot | null = null;
+  const deviceEvents = new Emitter<{ readonly id: string; readonly state: DeviceState }>();
+  const devices = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
+  const sendDevice = (id: string) => {
+    const d = devices.get(id);
+    if (!d) return;
+    send({ v: PROTOCOL_VERSION, type: "device", id, model: d.model, pins: { ...d.pins }, ...(Object.keys(d.options).length ? { options: { ...d.options } } : {}) });
+    if (Object.keys(d.input).length) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...d.input } });
+  };
   let timing: TimingMode | null = null;
   let speed: number | null = null;
   let status: SimStatus = { state: "idle" };
@@ -115,6 +131,9 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
         power = { at: message.at, parts: message.parts };
         powerEvents.emit(power);
         return;
+      case "device":
+        deviceEvents.emit({ id: message.id, state: message.state });
+        return;
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -160,6 +179,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
         failed = reject;
       });
       if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
+      for (const id of devices.keys()) sendDevice(id);
       send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
       return done;
     },
@@ -198,6 +218,16 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       if (socket) send({ v: PROTOCOL_VERSION, type: "timing", mode });
     },
     onI2cLog: (listener) => i2cEvents.on(listener),
+    addDevice(id, model, pins, options = {}) {
+      devices.set(id, { model, pins: { ...pins }, options: { ...options }, input: devices.get(id)?.input ?? {} });
+      if (socket) sendDevice(id);
+    },
+    deviceInput(id, values) {
+      const d = devices.get(id);
+      if (d) d.input = { ...d.input, ...values };
+      if (socket) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
+    },
+    onDevice: (listener) => deviceEvents.on(listener),
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
     pins: () => pinMap,

@@ -6,6 +6,7 @@ import { type Clock, serveAvr } from "./worker.ts";
 import { workerSocket } from "./worker-socket.ts";
 
 const blink = readFileSync(new URL("../../fixtures/uno/UNO-01.hex", import.meta.url), "utf8");
+const keypadHex = readFileSync(new URL("../../fixtures/parts/keypad-4x4.hex", import.meta.url), "utf8");
 const twiMpu = readFileSync(new URL("../../fixtures/uno/TWI-MPU6050.hex", import.meta.url), "utf8");
 
 /** A worker in the same thread, on a clock the test moves by hand. */
@@ -101,5 +102,25 @@ describe("the protocol's i2c message (Etapa 14.6)", () => {
     advance(200);
     expect(text).toContain("accel 0 0 -16384");
     adapter.dispose();
+  });
+
+  // Etapa 23.2: a part next to the CPU, over the protocol: the page adds it before the load and
+  // sends its control; the worker answers its state.
+  it("runs a keypad device: the page's key reaches the program, the state comes back", async () => {
+    const { worker, advance } = fakeWorker(10, keypadHex);
+    const adapter = createWebSocketAdapter(() => workerSocket(worker));
+    const states: Record<string, unknown>[] = [];
+    adapter.onDevice((e) => states.push({ id: e.id, ...e.state }));
+    let text = "";
+    adapter.onSerial((c) => {
+      text += c.text;
+    });
+    adapter.addDevice("k", "keypad", { R1: "PD2", R2: "PD3", R3: "PD4", R4: "PD5", C1: "PC0", C2: "PC1", C3: "PC2", C4: "PC3" });
+    await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "keypad.hex" });
+    advance(100);
+    adapter.deviceInput("k", { key: 14 }); // "#"
+    advance(200);
+    expect(text).toContain("tecla: #");
+    expect(states.some((s) => s["pressed"] === "#" && s["scanning"] === true)).toBe(true);
   });
 });
