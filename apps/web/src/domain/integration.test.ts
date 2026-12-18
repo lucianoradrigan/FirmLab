@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PROJECT_SCHEMA,
   checkProject,
   currentIncrement,
   newProject,
@@ -95,7 +96,7 @@ describe("schema 1 → 2 (Etapa 16.6)", () => {
 
   it("turns a Wi-Fi/MQTT link into an IoT network and keeps everything else", () => {
     const [p] = parseProjects([v1]);
-    expect(p?.schema).toBe(2);
+    expect(p?.schema).toBe(PROJECT_SCHEMA);
     expect(p?.links).toEqual(v1.links);
     expect(p?.iot?.nodes.map((n) => [n.board, n.role, n.name])).toEqual([
       ["raspberry-pi-5", "gateway", "gateway"],
@@ -111,7 +112,41 @@ describe("schema 1 → 2 (Etapa 16.6)", () => {
 
   it("marks a project without MQTT as schema 2 and adds no network", () => {
     const [p] = parseProjects([{ ...v1, links: [{ from: "a", to: "b", bus: "uart" }] }]);
-    expect(p?.schema).toBe(2);
+    expect(p?.schema).toBe(PROJECT_SCHEMA);
     expect(p?.iot).toBeUndefined();
+  });
+});
+
+describe("schema 2 → 3 (Etapa 26)", () => {
+  const v2 = {
+    schema: 2,
+    id: "old",
+    name: "Proyecto de la Etapa 25",
+    created: "2026-12-01T00:00:00.000Z",
+    updated: "2026-12-01T00:00:00.000Z",
+    boards: ["esp32-s3-devkitc1"],
+    links: [],
+    increments: [],
+    parts: [{ id: "p1", module: "bme688", board: "esp32-s3-devkitc1", pins: { SDA: "8", SCL: "9" }, address: 0x77, options: { divider: true } }],
+    snapshots: [],
+  };
+
+  it("opens a schema-2 project as it was, now at schema 3, with no positions and the pull-ups as before", () => {
+    const [p] = parseProjects([v2]);
+    expect(p?.schema).toBe(3);
+    expect(p?.parts).toEqual(v2.parts);
+    expect(p?.layout).toBeUndefined();
+    expect(p?.pullups).toBeUndefined();
+  });
+
+  it("keeps the positions and the pull-up choice of a schema-3 project, and copies them with a snapshot", () => {
+    const [p] = parseProjects([{ ...v2, schema: 3, pullups: { "esp32-s3-devkitc1": false }, layout: { schematic: { p1: [40, -20] } } }]);
+    expect(p?.layout?.["schematic"]?.["p1"]).toEqual([40, -20]);
+    if (!p) throw new Error("project");
+    const saved = saveSnapshot(p, "uno");
+    const state = saved.snapshots[0]?.state;
+    expect(state?.layout).toEqual(p.layout);
+    expect(state?.layout).not.toBe(p.layout);
+    expect(state?.pullups).toEqual({ "esp32-s3-devkitc1": false });
   });
 });

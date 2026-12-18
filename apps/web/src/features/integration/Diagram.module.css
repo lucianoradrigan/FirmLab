@@ -76,3 +76,38 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
+
+/* Etapa 26.1: the rail under a board, each part's branch in its bus's colour, solid. */
+.rail {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.wire {
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+.w_i2c { stroke: var(--sch-i2c); }
+.w_spi { stroke: var(--sch-spi); }
+.w_uart { stroke: var(--sch-uart); }
+.w_adc { stroke: var(--sch-adc); }
+.w_pwm { stroke: var(--sch-pwm); }
+.w_gpio { stroke: var(--sch-gpio); }
+.partSub {
+  font: 500 10.5px var(--font-mono);
+  fill: var(--muted);
+}
+.pinLabel {
+  fill: var(--ink);
+}
+.pickable {
+  cursor: pointer;
+}
+/* Etapa 26.4: the branches of the chosen net or part. */
+g[data-net-on] .wire {
+  stroke-width: 4;
+}
+g[data-net-on] .pinLabel {
+  font-weight: 700;
+}

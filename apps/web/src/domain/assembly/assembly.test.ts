@@ -77,8 +77,8 @@ describe("the 3D assembly (Etapa 20.6)", () => {
       return net && bus ? { net, bus } : undefined;
     }, (m) => catalog.module(m)?.signals.map((s) => s.name) ?? []);
     const live = new Map([
-      ["A1_GPIO17", { level: 1 as const }],
-      ["A1_SDA", { activity: { text: "0x77 R 0x1F" } }],
+      ["ANODE", { level: 1 as const }],
+      ["SDA", { activity: { text: "0x77 R 0x1F" } }],
     ]);
     const s = assemblyLive(a, live);
     const led = (ex.state.parts ?? []).find((p) => p.module === "led")?.id ?? "";

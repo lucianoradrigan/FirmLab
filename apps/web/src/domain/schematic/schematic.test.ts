@@ -7,7 +7,7 @@ import type { ProjectState } from "../integration";
 import { kicadSchematic } from "./kicad-sch";
 import { i2cText, liveNets, liveText, trafficOf } from "./live";
 import { layoutSchematic } from "./layout";
-import { buildNetlist, kicadNetlist, type Netlist, pullupFromNote } from "./netlist";
+import { bomOf, buildNetlist, kicadNetlist, ledResistor, type Netlist, pullupFromNote } from "./netlist";
 import { pdfText, schematicPdf } from "./pdf";
 
 const input = { boardName: (id: string) => catalog.board(id)?.display.short ?? id, partName: (m: string) => catalog.module(m)?.name ?? m };
@@ -31,20 +31,20 @@ describe("the schematic (Etapa 20.5)", () => {
     const refs = n.components.map((c) => c.ref);
     expect(refs[0]).toBe("A1");
     // The two I²C sensors share SDA and SCL with the board, named by function.
-    const sda = n.nets.find((x) => x.name === "A1_SDA");
+    const sda = n.nets.find((x) => x.name === "SDA");
     expect(sda?.bus).toBe("i2c");
     expect(sda?.nodes.map((x) => x.ref)).toEqual(expect.arrayContaining(["A1", "U1", "U2"]));
-    // No pull-ups on the DevKitC: FirmLab puts 4.7 kΩ on each line.
+    // No pull-ups on the DevKitC: FirmLab puts 4.7 kΩ on each line (Etapa 26: unless taken out).
     const pullups = n.components.filter((c) => c.note === "pullup");
     expect(pullups.map((c) => c.value)).toEqual(["4,7k", "4,7k"]);
-    // The LED: pin → 330 Ω → anode; cathode to ground.
+    // The LED: pin → its resistor (Etapa 26: 270 Ω for 5 mA from 3.3 V) → anode; cathode to ground.
     const led = n.components.find((c) => c.symbol === "led");
     const series = n.components.find((c) => c.note === `led:${led?.part ?? ""}`);
-    expect(series?.value).toBe("330");
-    expect(netOf(n, series?.ref ?? "", "1")).toBe("A1_GPIO4");
+    expect(series?.value).toBe("270");
+    expect(netOf(n, series?.ref ?? "", "1")).toBe("ANODE");
     expect(netOf(n, led?.ref ?? "", "ANODE")).toBe(netOf(n, series?.ref ?? "", "2"));
-    expect(netOf(n, led?.ref ?? "", "K")).toBe("A1_GND");
-    expect(n.pinNets.get("esp32-s3-devkitc1|8")).toBe("A1_SDA");
+    expect(netOf(n, led?.ref ?? "", "K")).toBe("GND");
+    expect(n.pinNets.get("esp32-s3-devkitc1|8")).toBe("SDA");
   });
 
   it("takes the pull-ups from the board when it has them", () => {
@@ -98,14 +98,14 @@ describe("the schematic (Etapa 20.5)", () => {
       now,
     });
     const soon = liveNets(n, input(1200));
-    expect(soon.get("A1_GPIO17")).toEqual({ level: 1 });
-    expect(soon.get("A1_SDA")?.activity?.text).toBe("0x77 R 0x1F");
-    expect(liveText(soon.get("A1_SDA"))).toBe("↔ 0x77 R 0x1F");
-    expect(liveText(soon.get("A1_GPIO17"))).toBe("▲ 1");
+    expect(soon.get("ANODE")).toEqual({ level: 1 });
+    expect(soon.get("SDA")?.activity?.text).toBe("0x77 R 0x1F");
+    expect(liveText(soon.get("SDA"))).toBe("↔ 0x77 R 0x1F");
+    expect(liveText(soon.get("ANODE"))).toBe("▲ 1");
     // Later, the bus is quiet again; the pin keeps its level.
     const later = liveNets(n, input(5000));
-    expect(later.get("A1_SDA")).toBeUndefined();
-    expect(later.get("A1_GPIO17")).toEqual({ level: 1 });
+    expect(later.get("SDA")).toBeUndefined();
+    expect(later.get("ANODE")).toEqual({ level: 1 });
     expect(i2cText({ ...entry, op: "write", ack: false })).toBe("0x77 W 0x1F NACK");
   });
 
@@ -137,5 +137,56 @@ describe("the schematic (Etapa 20.5)", () => {
       const projects = Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `ejemplo-${id}`, name: ex.name, created: at, updated: at, ...ex.state, snapshots: [] }));
       writeFileSync(join(out, "projects.json"), JSON.stringify(projects));
     }
+  });
+});
+
+describe("the netlist of Etapa 26.1", () => {
+  it("names nets as KiCad does, without a board prefix on a one-board project, and knows their voltage", () => {
+    const n = net(EXAMPLES["esp32"]?.state ?? { boards: [], links: [], increments: [] });
+    const names = n.nets.map((x) => x.name);
+    expect(names).toEqual(expect.arrayContaining(["+3V3", "GND", "SDA", "SCL", "ANODE", "OUT", "WIPER"]));
+    expect(n.nets.find((x) => x.name === "+3V3")?.volts).toBe(3.3);
+    expect(n.nets.find((x) => x.name === "GND")?.volts).toBe(0);
+    expect(n.nets.find((x) => x.name === "SDA")?.volts).toBe(3.3);
+    // Every component knows its block, and every pin of a part its function.
+    for (const c of n.components) expect(c.block).toBeTruthy();
+    const bme = n.components.find((c) => c.value.startsWith("BME688"));
+    expect(bme?.pins.map((p) => p.fn)).toEqual(["SDA", "SCL", "VCC", "GND"]);
+  });
+
+  it("keeps the board prefix when there are two boards, and one GND when they are wired together", () => {
+    const n = net(EXAMPLES["sensor-network"]?.state ?? { boards: [], links: [], increments: [] });
+    expect(n.nets.some((x) => x.name.startsWith("A1_") || x.name.startsWith("A2_"))).toBe(true);
+  });
+
+  it("sizes an LED's resistor for the board's logic, and lets the project choose another", () => {
+    expect(ledResistor(3.3)).toBe(270);
+    expect(ledResistor(5)).toBe(680);
+    const uno = { boards: ["arduino-uno-r3"], links: [], increments: [], parts: [{ id: "p1", module: "led", board: "arduino-uno-r3", pins: { ANODE: "PB5" } }] };
+    expect(net(uno).components.find((c) => c.note === "led:p1")?.value).toBe("680");
+    const chosen = { ...uno, parts: [{ ...uno.parts[0], options: { resistor: 1000 } }] } as ProjectState;
+    expect(net(chosen).components.find((c) => c.note === "led:p1")?.value).toBe("1k");
+  });
+
+  it("draws a level shifter and a button's pull-up as real parts, and the bus pull-ups only when wanted", () => {
+    const base = { boards: ["esp32-s3-devkitc1"], links: [], increments: [] };
+    const strip = net({ ...base, parts: [{ id: "s", module: "ws2812b-strip", board: "esp32-s3-devkitc1", pins: { DIN: "15" }, options: { levelShifter: true } }] });
+    const shifter = strip.components.find((c) => c.symbol === "shifter");
+    expect(shifter?.pins.map((p) => p.net)).toEqual(["+3V3", "DIN", "+5V", "J1_DIN", "GND"]);
+    const button = net({ ...base, parts: [{ id: "b", module: "button", board: "esp32-s3-devkitc1", pins: { OUT: "5" }, options: { pullup: "external" } }] });
+    expect(button.components.find((c) => c.note === "pullup-button:b")?.value).toBe("10k");
+    const i2c = { ...base, parts: [{ id: "x", module: "bme688", board: "esp32-s3-devkitc1", pins: { SDA: "8", SCL: "9" } }] };
+    expect(net(i2c).components.filter((c) => c.note === "pullup")).toHaveLength(2);
+    const none = net({ ...i2c, pullups: { "esp32-s3-devkitc1": false } });
+    expect(none.components.filter((c) => c.note === "pullup")).toHaveLength(0);
+    expect(none.notes).toContain("pullups-none:esp32-s3-devkitc1");
+  });
+
+  it("lists the materials: one line per part, the added resistors grouped by value and reason", () => {
+    const n = net(EXAMPLES["esp32"]?.state ?? { boards: [], links: [], increments: [] });
+    const bom = bomOf(n);
+    expect(bom.find((l) => l.note === "pullup")?.refs).toHaveLength(2);
+    expect(bom.filter((l) => l.part).length).toBe(5);
+    expect(bom.reduce((s, l) => s + l.refs.length, 0)).toBe(n.components.length);
   });
 });

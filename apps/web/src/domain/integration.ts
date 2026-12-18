@@ -32,6 +32,10 @@ const PartOptions = z.object({
   power: z.optional(z.enum(POWER_SOURCES)),
   leds: z.optional(z.number().check(z.int(), z.minimum(1), z.maximum(300))),
   levelShifter: z.optional(z.boolean()),
+  /** Etapa 26.2: an LED's series resistor (ohms), worked out from the board's logic when absent. */
+  resistor: z.optional(z.number().check(z.minimum(1), z.maximum(1_000_000))),
+  /** Etapa 26.2: a button's pull-up: the pin's own (the default) or a 10 kΩ resistor to the supply. */
+  pullup: z.optional(z.enum(["internal", "external"])),
 });
 const Part = z.object({
   id: z.string(),
@@ -60,10 +64,26 @@ const State = z.object({
   code: z.optional(Code),
   /** The network (Etapa 16.6): nodes, one per physical board, and links with their parameters. */
   iot: z.optional(IotStateSchema),
+  /**
+   * Etapa 26.2: the I²C pull-ups of each board's bus. Absent (every project before Etapa 26, and
+   * the default) means FirmLab draws them when the board has none; false means the student took
+   * them out (a module that brings its own), and the checks say so.
+   */
+  pullups: z.optional(z.record(z.string(), z.boolean())),
+  /**
+   * Etapa 26.1/26.4: where the student moved things in each view, by the id of the block (a part,
+   * a board, or a board's I²C pull-ups), in the view's units. Only positions: the connections are
+   * the parts' pins and the links' wires, the netlist every view draws.
+   */
+  layout: z.optional(z.record(z.string(), z.record(z.string(), z.tuple([z.number(), z.number()])))),
 });
 const Snapshot = z.object({ id: z.string(), at: z.string(), label: z.string(), state: State });
-/** The stored shape's version: 1 (no field) before Etapa 16.6, 2 since. migrateProject moves 1 to 2. */
-export const PROJECT_SCHEMA = 2;
+/**
+ * The stored shape's version: 1 (no field) before Etapa 16.6, 2 since, 3 since Etapa 26 (the I²C
+ * pull-ups, the views' positions and two part options, all optional: a schema-2 project reads as
+ * it is). migrateProject brings any older one to the current version.
+ */
+export const PROJECT_SCHEMA = 3;
 const Project = z.object({
   schema: z.optional(z.number()),
   id: z.string(),
@@ -111,6 +131,8 @@ const looksLikeGateway = (board: string) => board.startsWith("raspberry-pi");
  */
 export function migrateProject(p: Project): Project {
   if ((p.schema ?? 1) >= PROJECT_SCHEMA) return p;
+  // 2 → 3: nothing to move (the new fields are optional, their absence is the old behaviour).
+  if ((p.schema ?? 1) === 2) return { ...p, schema: PROJECT_SCHEMA };
   const mqtt = p.links.filter((l) => l.bus === "wifi-mqtt" && l.from !== l.to);
   if (p.iot || mqtt.length === 0) return { ...p, schema: PROJECT_SCHEMA };
   const boards = [...new Set(mqtt.flatMap((l) => [l.from, l.to]))].filter((b) => p.boards.includes(b));
@@ -166,6 +188,8 @@ export const stateOf = (p: ProjectState): ProjectState => ({
   ...(p.iot
     ? { iot: { nodes: p.iot.nodes.map((n) => ({ ...n, blocks: [...n.blocks] })), links: p.iot.links.map((l) => ({ ...l })) } }
     : {}),
+  ...(p.pullups ? { pullups: { ...p.pullups } } : {}),
+  ...(p.layout ? { layout: Object.fromEntries(Object.entries(p.layout).map(([view, at]) => [view, { ...at }])) } : {}),
 });
 
 /** Save the current state as a named increment, newest first. */
@@ -179,7 +203,7 @@ export function restoreSnapshot(p: Project, snapshotId: string, now: Date = new 
   const snap = p.snapshots.find((s) => s.id === snapshotId);
   if (!snap) return p;
   // A snapshot from before parts and code existed brings the project back to none of either.
-  return { ...p, parts: undefined, code: undefined, iot: undefined, ...stateOf(snap.state), updated: now.toISOString() };
+  return { ...p, parts: undefined, code: undefined, iot: undefined, pullups: undefined, layout: undefined, ...stateOf(snap.state), updated: now.toISOString() };
 }
 
 export function progressOf(p: ProjectState): { done: number; total: number } {

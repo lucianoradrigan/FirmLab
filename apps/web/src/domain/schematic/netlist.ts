@@ -1,14 +1,20 @@
 import type { ProjectState } from "../integration";
-import { type Catalog, mcuPinOf } from "../project-wiring";
+import { type Catalog, mcuPinOf, partNames } from "../project-wiring";
 
-// Etapa 20.5: the project's electrical netlist. Every board and part is a component; every pin a
-// node of a net. FirmLab adds what the wiring implies and a real circuit needs: a series resistor
-// for each LED, the I²C pull-ups (on the board when its kit says so, otherwise on the bus), the
-// fixed resistor of a light divider, and the supply and ground of each part. Pure and deterministic:
-// the same project gives the same netlist, byte for byte (the KiCad export depends on it).
+// Etapa 20.5, rehecho en la Etapa 26.1: the project's electrical netlist, the one source every view
+// draws (diagram, schematic, 3D, code, parts list and checks). Every board and part is a component;
+// every pin a node of a net, with its function and voltage. FirmLab adds what the wiring implies and
+// a real circuit needs, as real components: a series resistor for each LED (its value worked out
+// from the board's logic), the I²C pull-ups (on the board when its kit says so, otherwise on the bus
+// unless the student took them out), the divider of an output above the board's logic, a level
+// shifter, a button's external pull-up, the fixed resistor of a light divider, and the supply and
+// ground of each part. Nets are named as in KiCad: +3V3, +5V and GND; SDA, SCL, MOSI, MISO, SCK, TX
+// and RX for a bus; CS_<part> for a chip select; <signal> or <signal>_<part> for the rest; with a
+// board prefix (A1_) only when the project has more than one board. Pure and deterministic: the same
+// project gives the same netlist, byte for byte (the KiCad exports depend on it).
 
 export type NetBus = "i2c" | "spi" | "uart" | "gpio" | "adc" | "pwm" | "power" | "gnd";
-export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr";
+export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr" | "shifter";
 export type PinType = "power_in" | "power_out" | "bidirectional" | "input" | "output" | "passive";
 
 export interface NetPin {
@@ -17,6 +23,8 @@ export interface NetPin {
   readonly name: string;
   readonly net: string;
   readonly type: PinType;
+  /** Etapa 26.1: what the pin does (SDA, MOSI, CS, GPIO, ADC, PWM, VCC, GND…), for the symbols. */
+  readonly fn?: string;
 }
 export interface Component {
   readonly ref: string;
@@ -26,11 +34,15 @@ export interface Component {
   readonly board?: string;
   readonly part?: string;
   readonly note?: string;
+  /** Etapa 26.1: the block it is drawn in: its part, its board, or `i2c:<board>` for the pull-ups. */
+  readonly block: string;
   readonly pins: readonly NetPin[];
 }
 export interface Net {
   readonly name: string;
   readonly bus: NetBus;
+  /** Etapa 26.1: its voltage: the supply's, or the logic level of the pins on it. */
+  readonly volts?: number;
   readonly nodes: readonly { readonly ref: string; readonly pin: string }[];
 }
 export interface Netlist {
@@ -48,7 +60,9 @@ const BOARD_PULLUPS: Readonly<Record<string, number>> = {
   "raspberry-pi-zero-2w": 1800,
 };
 /** What FirmLab puts on a bus without them: 4.7 kΩ, the usual value at 100–400 kHz and 3.3 V. */
-const BUS_PULLUP = 4700;
+export const BUS_PULLUP = 4700;
+/** A button's external pull-up. */
+const BUTTON_PULLUP = 10_000;
 
 const PREFIX: Readonly<Record<string, string>> = {
   led: "D",
@@ -58,7 +72,9 @@ const PREFIX: Readonly<Record<string, string>> = {
   ldr: "R",
   relay: "K",
   servo: "M",
+  "dc-motor": "U",
   "microsd-spi": "J",
+  "ws2812b-strip": "J",
 };
 const SYMBOL: Readonly<Record<string, SymbolKind>> = { led: "led", button: "button", potentiometer: "pot", ldr: "ldr", relay: "relay", servo: "servo" };
 
@@ -75,6 +91,7 @@ const BUS_OF_NEED: Readonly<Record<string, NetBus>> = {
   pwm: "pwm",
 };
 
+/** The shared bus lines: their net is named by function. */
 const FUNCTION: Readonly<Record<string, string>> = {
   "i2c-sda": "SDA",
   "i2c-scl": "SCL",
@@ -84,14 +101,41 @@ const FUNCTION: Readonly<Record<string, string>> = {
   "uart-tx": "TX",
   "uart-rx": "RX",
 };
+/** What a pin does, for the symbol (a part's signal by its need). */
+const ROLE: Readonly<Record<string, string>> = {
+  ...FUNCTION,
+  "spi-cs": "CS",
+  "gpio-in": "GPIO",
+  "gpio-out": "GPIO",
+  adc: "ADC",
+  pwm: "PWM",
+};
 
-const ohms = (r: number) => (r >= 1000 ? `${String(r / 1000).replace(".", ",")}k` : String(r));
+const ohms = (r: number) => (r >= 1_000_000 ? `${String(r / 1_000_000).replace(".", ",")}M` : r >= 1000 ? `${String(r / 1000).replace(".", ",")}k` : String(r));
 const clean = (s: string) => s.replace(/[^A-Za-z0-9_+-]/g, "_");
 
 /** The kit's note on a pin says how strong its pull-up is ("5.2 kΩ pull-ups"): ohms, if any. */
 export function pullupFromNote(note: string | undefined): number | null {
   const m = /([\d.,]+)\s*k\s*Ω?\s*pull-?ups?/i.exec(note ?? "");
   return m?.[1] ? Math.round(Number(m[1].replace(",", ".")) * 1000) : null;
+}
+
+/** The I²C pull-ups a board has on itself (ohms), from FirmLab's table or the kit's notes. */
+export function boardPullup(board: string, sda: string | undefined, scl: string | undefined, pinNote?: (board: string, pin: string) => string | undefined): number | null {
+  return BOARD_PULLUPS[board] ?? pullupFromNote((sda ? pinNote?.(board, sda) : undefined) ?? (scl ? pinNote?.(board, scl) : undefined));
+}
+
+/** E12 values, one decade: an LED's resistor is the next one up from what the current needs. */
+const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+/**
+ * Etapa 26.2: an LED's series resistor, from the board's logic level: a red LED drops about 2 V
+ * and 5 mA is bright enough and well within any pin, so (V − 2 V) / 5 mA, up to the next E12
+ * value. 3.3 V → 270 Ω; 5 V → 680 Ω.
+ */
+export function ledResistor(logicVolts: number | undefined, forward = 2, ma = 5): number {
+  const want = Math.max(10, (((logicVolts ?? 3.3) - forward) / ma) * 1000);
+  for (let decade = 1; decade <= 100_000; decade *= 10) for (const v of E12) if (v * decade >= want - 1e-9) return v * decade;
+  return 1_000_000;
 }
 
 export interface NetlistInput {
@@ -113,6 +157,9 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
     return `${prefix}${n}`;
   };
   const boardRef = new Map(p.boards.map((b) => [b, ref("A")]));
+  const many = p.boards.length > 1;
+  const pre = (board: string) => (many ? `${boardRef.get(board) ?? board}_` : "");
+  const names = partNames(p.parts ?? []);
   // Union of nets: link wires join a pin of one board with a pin of another.
   const parent = new Map<string, string>();
   const find = (x: string): string => {
@@ -126,88 +173,129 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
     if (x && y && x !== y) parent.set(y, x);
   };
 
-  const pinNet = (board: string, pin: string) => `${boardRef.get(board) ?? board}_${clean(pin)}`;
-  const gnd = (board: string) => `${boardRef.get(board) ?? board}_GND`;
-  const vcc = (board: string) => `${boardRef.get(board) ?? board}_+3V3`;
+  // Internal ids: always board-prefixed (unique); the readable names come at the end.
+  const pinNet = (board: string, pin: string) => `${boardRef.get(board) ?? board}:${clean(pin)}`;
+  const gnd = (board: string) => `${boardRef.get(board) ?? board}:GND`;
+  const vcc = (board: string) => `${boardRef.get(board) ?? board}:+3V3`;
+  const five = (board: string) => `${boardRef.get(board) ?? board}:+5V`;
   const busOf = new Map<string, NetBus>();
-  const used = new Map<string, Map<string, PinType>>();
-  // A net's readable name: the bus function when it has one (A1_SDA), else the MCU pin (A1_GPIO4).
+  const voltsOf = new Map<string, number>();
+  const used = new Map<string, Map<string, { type: PinType; fn?: string }>>();
+  // A net's readable name: the bus function when it has one (SDA), a part's signal (TRIG), a chip
+  // select (CS_ST7789), else the MCU pin (GPIO4).
   const alias = new Map<string, string>();
-  const claim = (board: string, pin: string, type: PinType, bus: NetBus, fn?: string) => {
+  const claim = (board: string, pin: string, type: PinType, bus: NetBus, name?: string, fn?: string) => {
     const id = pinNet(board, pin);
-    if (fn && !alias.has(id)) alias.set(id, `${boardRef.get(board) ?? board}_${fn}`);
-    const pins = used.get(board) ?? new Map<string, PinType>();
-    if (!pins.has(pin) || type === "bidirectional") pins.set(pin, type);
+    if (name && !alias.has(id)) alias.set(id, `${pre(board)}${name}`);
+    const pins = used.get(board) ?? new Map<string, { type: PinType; fn?: string }>();
+    const had = pins.get(pin);
+    if (!had || type === "bidirectional") pins.set(pin, { type, fn: fn ?? had?.fn });
     used.set(board, pins);
-    const net = pinNet(board, pin);
-    if (!busOf.has(net) || busOf.get(net) === "gpio") busOf.set(net, bus);
+    if (!busOf.has(id) || busOf.get(id) === "gpio") busOf.set(id, bus);
+    const logic = cat.board(board)?.logicVolts;
+    if (logic !== undefined) voltsOf.set(id, logic);
   };
 
-  for (const l of p.links)
+  for (const l of p.links) {
+    const bus: NetBus = l.bus === "i2c" ? "i2c" : l.bus === "spi" ? "spi" : l.bus === "uart" ? "uart" : "gpio";
     for (const w of l.wires ?? []) {
-      claim(l.from, w.from, "bidirectional", l.bus === "i2c" ? "i2c" : l.bus === "spi" ? "spi" : l.bus === "uart" ? "uart" : "gpio");
-      claim(l.to, w.to, "bidirectional", l.bus === "i2c" ? "i2c" : l.bus === "spi" ? "spi" : l.bus === "uart" ? "uart" : "gpio");
+      claim(l.from, w.from, "bidirectional", bus);
+      claim(l.to, w.to, "bidirectional", bus);
       join(pinNet(l.from, w.from), pinNet(l.to, w.to));
     }
+  }
   // Boards wired together share their ground, or no signal between them has a reference.
   for (const l of p.links) if (l.wires?.length) join(gnd(l.from), gnd(l.to));
+
+  // A signal's net name: unique in the project, or with the part's name after it.
+  const signalCount = new Map<string, number>();
+  for (const part of p.parts ?? []) for (const s of cat.module(part.module)?.signals ?? []) if (!FUNCTION[s.needs] && s.needs !== "spi-cs") signalCount.set(s.name, (signalCount.get(s.name) ?? 0) + 1);
+  const short = (partId: string, module: string) => clean((names.get(partId) ?? module).toUpperCase());
 
   const partComps: Component[] = [];
   const extra: Component[] = [];
   const i2cBoards = new Map<string, { sda?: string; scl?: string }>();
   for (const board of p.boards) {
+    const logic = cat.board(board)?.logicVolts;
     for (const part of (p.parts ?? []).filter((x) => x.board === board)) {
       const mod = cat.module(part.module);
       if (!mod) continue;
       const r = ref(PREFIX[part.module] ?? "U");
       const pins: NetPin[] = [];
-      const logic = cat.board(board)?.logicVolts;
+      const own = (s: string) => `${r}:${clean(s)}`;
       // Etapa 23.4: an output above the board's logic (an HC-SR04's 5 V echo) reaches the pin through
       // a divider, drawn always: chosen in the project, or suggested by FirmLab when it is not.
       const highOut = mod.drives !== undefined && logic !== undefined && mod.drives > logic;
+      // Etapa 26.1: an input whose high is above the board's logic (WS2812B data at 5 V) gets its level
+      // shifter as a real part when the project has one.
+      const shifted = part.options?.levelShifter === true && mod.inputHigh !== undefined;
       for (const s of mod.signals) {
         const pin = part.pins[s.name];
-        const bus = BUS_OF_NEED[s.needs] ?? "gpio";
+        const role = ROLE[s.needs] ?? "GPIO";
         if (!pin) {
-          pins.push({ num: s.name, name: s.name, net: `${r}_${clean(s.name)}_NC`, type: "passive" });
+          pins.push({ num: s.name, name: s.name, net: `${r}:${clean(s.name)}_NC`, type: "passive", fn: role });
           continue;
         }
+        const bus = BUS_OF_NEED[s.needs] ?? "gpio";
         const out = s.needs === "gpio-out" || s.needs === "pwm";
-        const fn = FUNCTION[s.needs];
-        claim(board, pin, s.needs.startsWith("i2c") ? "bidirectional" : out ? "output" : "input", bus, fn);
+        const fname = FUNCTION[s.needs] ?? (s.needs === "spi-cs" ? `CS_${short(part.id, part.module)}` : (signalCount.get(s.name) ?? 0) > 1 ? `${clean(s.name)}_${short(part.id, part.module)}` : clean(s.name));
+        claim(board, pin, s.needs.startsWith("i2c") ? "bidirectional" : out ? "output" : "input", bus, fname, role);
         const net = pinNet(board, pin);
         if (s.needs === "i2c-sda") i2cBoards.set(board, { ...i2cBoards.get(board), sda: pin });
         if (s.needs === "i2c-scl") i2cBoards.set(board, { ...i2cBoards.get(board), scl: pin });
         if (part.module === "led" || part.module === "led-rgb") {
-          // The pin drives the LED through its resistor: 330 Ω gives ~4 mA from 3.3 V with a red LED.
-          const rr = ref("R");
-          const mid = `${r}_${clean(s.name)}`;
+          // The pin drives the LED through its resistor, sized for the board's logic (ledResistor).
+          const mid = own(s.name);
           busOf.set(mid, "gpio");
           extra.push({
-            ref: rr,
-            value: "330",
+            ref: ref("R"),
+            value: ohms(part.options?.resistor ?? ledResistor(logic)),
             symbol: "resistor",
             board,
             note: `led:${part.id}`,
+            block: part.id,
             pins: [
               { num: "1", name: "1", net, type: "passive" },
               { num: "2", name: "2", net: mid, type: "passive" },
             ],
           });
-          pins.push({ num: s.name, name: s.name, net: mid, type: "passive" });
+          pins.push({ num: s.name, name: s.name, net: mid, type: "passive", fn: "A" });
         } else if (highOut && s.needs === "gpio-in") {
           // 1 kΩ from the part, 2 kΩ to ground: 5 V × 2/3 ≈ 3.3 V at the pin.
-          const mid = `${r}_${clean(s.name)}`;
+          const mid = own(s.name);
           busOf.set(mid, "gpio");
+          if (mod.drives !== undefined) voltsOf.set(mid, mod.drives);
           const why = part.options?.divider ? "divider-out" : "divider-suggested";
           extra.push(
-            { ref: ref("R"), value: "1k", symbol: "resistor", board, note: `${why}:${part.id}`, pins: [{ num: "1", name: "1", net: mid, type: "passive" }, { num: "2", name: "2", net, type: "passive" }] },
-            { ref: ref("R"), value: "2k", symbol: "resistor", board, note: `${why}:${part.id}`, pins: [{ num: "1", name: "1", net, type: "passive" }, { num: "2", name: "2", net: gnd(board), type: "passive" }] },
+            { ref: ref("R"), value: "1k", symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net: mid, type: "passive" }, { num: "2", name: "2", net, type: "passive" }] },
+            { ref: ref("R"), value: "2k", symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net, type: "passive" }, { num: "2", name: "2", net: gnd(board), type: "passive" }] },
           );
-          pins.push({ num: s.name, name: s.name, net: mid, type: "output" });
+          pins.push({ num: s.name, name: s.name, net: mid, type: "output", fn: role });
           if (!part.options?.divider) notes.push(`divider-suggested:${part.id}`);
+        } else if (shifted && s.needs === "gpio-out") {
+          // A one-channel level shifter: the pin on its low side, the part on its high side.
+          const mid = own(s.name);
+          busOf.set(mid, "gpio");
+          voltsOf.set(mid, 5);
+          extra.push({
+            ref: ref("U"),
+            value: "Level shifter",
+            symbol: "shifter",
+            board,
+            note: `shifter:${part.id}`,
+            block: part.id,
+            pins: [
+              { num: "1", name: "LV", net: vcc(board), type: "passive", fn: "VCC" },
+              { num: "2", name: "A", net, type: "passive", fn: "GPIO" },
+              { num: "3", name: "HV", net: five(board), type: "passive", fn: "VCC" },
+              { num: "4", name: "B", net: mid, type: "passive", fn: "GPIO" },
+              { num: "5", name: "GND", net: gnd(board), type: "passive", fn: "GND" },
+            ],
+          });
+          busOf.set(five(board), "power");
+          pins.push({ num: s.name, name: s.name, net: mid, type: "input", fn: role });
         } else {
-          pins.push({ num: s.name, name: s.name, net, type: s.needs.startsWith("i2c") ? "bidirectional" : out ? "input" : "output" });
+          pins.push({ num: s.name, name: s.name, net, type: s.needs.startsWith("i2c") ? "bidirectional" : out ? "input" : "output", fn: role });
         }
         if (part.module === "ldr") {
           // The light divider: the LDR to 3.3 V, a fixed 10 kΩ to ground, the middle to the ADC.
@@ -217,98 +305,159 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
             symbol: "resistor",
             board,
             note: `divider:${part.id}`,
+            block: part.id,
             pins: [
               { num: "1", name: "1", net, type: "passive" },
               { num: "2", name: "2", net: gnd(board), type: "passive" },
             ],
           });
         }
+        if (part.module === "button" && part.options?.pullup === "external") {
+          extra.push({
+            ref: ref("R"),
+            value: ohms(BUTTON_PULLUP),
+            symbol: "resistor",
+            board,
+            note: `pullup-button:${part.id}`,
+            block: part.id,
+            pins: [
+              { num: "1", name: "1", net: vcc(board), type: "passive" },
+              { num: "2", name: "2", net, type: "passive" },
+            ],
+          });
+        }
       }
       // Supply and ground: every part takes them from its board (an LED and a button only ground).
-      if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive" });
-      else if (part.module === "button") pins.push({ num: "2", name: "2", net: gnd(board), type: "passive" });
+      if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
+      else if (part.module === "button") pins.push({ num: "2", name: "2", net: gnd(board), type: "passive", fn: "GND" });
       else if (part.module === "potentiometer") {
-        pins.push({ num: "1", name: "1", net: vcc(board), type: "passive" }, { num: "3", name: "3", net: gnd(board), type: "passive" });
-      } else if (part.module === "ldr") pins.push({ num: "1", name: "1", net: vcc(board), type: "passive" });
+        pins.push({ num: "1", name: "1", net: vcc(board), type: "passive", fn: "VCC" }, { num: "3", name: "3", net: gnd(board), type: "passive", fn: "GND" });
+      } else if (part.module === "ldr") pins.push({ num: "1", name: "1", net: vcc(board), type: "passive", fn: "VCC" });
       else {
         // Etapa 23.4: a load with its own supply (servo, motor, strip) draws from an external 5 V that
         // shares the ground; a 5 V part (HC-SR04, relay module) from the board's 5 V pin.
-        const own = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
-        const five = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
-        const supply = own ? `${r}_EXT_5V` : five ? `${boardRef.get(board) ?? board}_+5V` : vcc(board);
+        const ownSupply = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
+        const needsFive = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
+        const supply = ownSupply ? `${r}:EXT_5V` : needsFive ? five(board) : vcc(board);
         if (supply !== vcc(board)) busOf.set(supply, "power");
-        pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive" }, { num: "GND", name: "GND", net: gnd(board), type: "passive" });
+        if (supply !== vcc(board)) voltsOf.set(supply, 5);
+        pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive", fn: "VCC" }, { num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
       }
       const addr = part.address !== undefined ? ` @0x${part.address.toString(16).toUpperCase()}` : "";
       // A chip goes by its name (BME688), the rest by what it is in the reader's language (LED).
       const label = /\d/.test(part.module) ? part.module.toUpperCase() : input.partName(part.module);
-      partComps.push({ ref: r, value: `${label}${addr}`, symbol: SYMBOL[part.module] ?? "ic", board, part: part.id, pins });
+      partComps.push({ ref: r, value: `${label}${addr}`, symbol: SYMBOL[part.module] ?? "ic", board, part: part.id, block: part.id, pins });
     }
     const bus = i2cBoards.get(board);
     if (bus?.sda && bus.scl) {
-      const onBoard = BOARD_PULLUPS[board] ?? pullupFromNote(input.pinNote?.(board, bus.sda) ?? input.pinNote?.(board, bus.scl));
+      const onBoard = boardPullup(board, bus.sda, bus.scl, input.pinNote);
       if (onBoard) notes.push(`pullups-board:${board}:${onBoard}`);
-      for (const pin of [bus.sda, bus.scl]) {
-        extra.push({
-          ref: ref("R"),
-          value: ohms(onBoard ?? BUS_PULLUP),
-          symbol: "resistor",
-          board,
-          note: onBoard ? "pullup-board" : "pullup",
-          pins: [
-            { num: "1", name: "1", net: vcc(board), type: "passive" },
-            { num: "2", name: "2", net: pinNet(board, pin), type: "passive" },
-          ],
-        });
-      }
+      // Etapa 26.2: without pull-ups on the board, FirmLab adds them unless the student took them out.
+      const wanted = onBoard !== null || p.pullups?.[board] !== false;
+      if (!wanted) notes.push(`pullups-none:${board}`);
+      if (wanted)
+        for (const pin of [bus.sda, bus.scl]) {
+          extra.push({
+            ref: ref("R"),
+            value: ohms(onBoard ?? BUS_PULLUP),
+            symbol: "resistor",
+            board,
+            note: onBoard ? "pullup-board" : "pullup",
+            block: `i2c:${board}`,
+            pins: [
+              { num: "1", name: "1", net: vcc(board), type: "passive" },
+              { num: "2", name: "2", net: pinNet(board, pin), type: "passive" },
+            ],
+          });
+        }
     }
   }
   // Each board: the pins in use, its supply and ground.
   for (const board of p.boards) {
     const r = boardRef.get(board) ?? board;
-    const pins: NetPin[] = [...(used.get(board) ?? new Map<string, PinType>())]
+    const pins: NetPin[] = [...(used.get(board) ?? new Map<string, { type: PinType; fn?: string }>())]
       .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
-      .map(([pin, type]) => ({ num: mcuPinOf(pin), name: mcuPinOf(pin), net: pinNet(board, pin), type: type === "output" ? "output" : type === "input" ? "input" : "bidirectional" }));
-    pins.push({ num: "3V3", name: "3V3", net: vcc(board), type: "passive" }, { num: "GND", name: "GND", net: gnd(board), type: "passive" });
-    comps.push({ ref: r, value: input.boardName(board), symbol: "board", board, pins });
+      .map(([pin, u]) => ({ num: mcuPinOf(pin), name: mcuPinOf(pin), net: pinNet(board, pin), type: u.type === "output" ? "output" : u.type === "input" ? "input" : "bidirectional", fn: u.fn ?? "GPIO" }));
+    pins.push({ num: "3V3", name: "3V3", net: vcc(board), type: "passive", fn: "VCC" });
+    if ([...comps, ...partComps, ...extra].some((c) => c.pins.some((x) => x.net === five(board)))) pins.push({ num: "5V", name: "5V", net: five(board), type: "passive", fn: "VCC" });
+    pins.push({ num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
+    comps.push({ ref: r, value: input.boardName(board), symbol: "board", board, block: board, pins });
+    voltsOf.set(vcc(board), 3.3);
+    voltsOf.set(five(board), 5);
+    voltsOf.set(gnd(board), 0);
   }
   comps.push(...partComps, ...extra);
 
   // Nets: the union's representative names each one; a net's bus is the most specific of its pins'.
   const RANK: Readonly<Record<NetBus, number>> = { gnd: 7, power: 6, i2c: 5, spi: 4, uart: 3, pwm: 2, adc: 1, gpio: 0 };
-  const nets = new Map<string, { bus: NetBus; nodes: { ref: string; pin: string }[] }>();
+  const nets = new Map<string, { bus: NetBus; volts?: number; nodes: { ref: string; pin: string }[] }>();
   const pinNets = new Map<string, string>();
+  const isGnd = (id: string) => id.endsWith(":GND");
+  const isVcc = (id: string) => id.endsWith(":+3V3");
   for (const c of comps)
     for (const pin of c.pins) {
       const root = find(pin.net);
-      const bus: NetBus = pin.net.endsWith("_GND") ? "gnd" : pin.net.endsWith("_+3V3") ? "power" : (busOf.get(pin.net) ?? "gpio");
+      const bus: NetBus = isGnd(pin.net) ? "gnd" : isVcc(pin.net) ? "power" : (busOf.get(pin.net) ?? "gpio");
       const n = nets.get(root) ?? { bus, nodes: [] };
       if (RANK[bus] > RANK[n.bus]) n.bus = bus;
+      const v = voltsOf.get(pin.net);
+      if (v !== undefined && n.volts === undefined) n.volts = v;
       n.nodes.push({ ref: c.ref, pin: pin.num });
       nets.set(root, n);
     }
   const order = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
-  // The final names: an alias of any member (the smallest, to stay deterministic), else the
-  // board pin's id; a name two nets would share keeps the id.
+  // The final names: an alias of any member (the smallest, to stay deterministic), else a readable
+  // form of the id (A1:GND → GND, A1:4 → GPIO4); a name two nets would share keeps a longer form.
+  const readable = (root: string) => {
+    const [b = "", rest = ""] = root.split(":");
+    const p0 = many ? `${b}_` : "";
+    if (rest === "GND" || rest === "+3V3" || rest === "+5V") {
+      // One ground for linked boards: GND when every board's ground is on it.
+      if (rest === "GND" && many && p.boards.every((bd) => find(gnd(bd)) === root)) return "GND";
+      return `${p0}${rest}`;
+    }
+    if (/^\d+$/.test(rest)) return `${p0}GPIO${rest}`;
+    return `${b.startsWith("A") ? p0 : `${b}_`}${rest}`;
+  };
   const pretty = new Map<string, string>();
   const taken = new Set<string>();
   for (const root of [...nets.keys()].sort(order)) {
     const members = [...alias.entries()].filter(([id]) => find(id) === root).map(([, a]) => a).sort(order);
-    const want = members[0] ?? root.replace(/_(\d+)$/, "_GPIO$1");
-    const name = taken.has(want) ? root : want;
+    const want = members[0] ?? readable(root);
+    const name = taken.has(want) ? readable(root).replace(/:/g, "_") : want;
     taken.add(name);
     pretty.set(root, name);
   }
-  const final_ = (net: string) => pretty.get(find(net)) ?? find(net);
+  const final_ = (net: string) => pretty.get(find(net)) ?? find(net).replace(/:/g, "_");
   for (const board of p.boards) for (const [pin] of used.get(board) ?? []) pinNets.set(`${board}|${pin}`, final_(pinNet(board, pin)));
   const out: Net[] = [...nets]
-    .map(([root, n]) => ({ name: final_(root), bus: n.bus, nodes: n.nodes.sort((x, y) => order(x.ref, y.ref) || order(x.pin, y.pin)) }))
+    .map(([root, n]) => ({ name: final_(root), bus: n.bus, ...(n.volts !== undefined ? { volts: n.volts } : {}), nodes: n.nodes.sort((x, y) => order(x.ref, y.ref) || order(x.pin, y.pin)) }))
     .sort((a, b) => order(a.name, b.name));
   // A component's pins point at their net's final name.
   const final = comps
     .map((c) => ({ ...c, pins: c.pins.map((pin) => ({ ...pin, net: final_(pin.net) })) }))
     .sort((a, b) => order(a.ref.replace(/\d+$/, ""), b.ref.replace(/\d+$/, "")) || order(a.ref, b.ref));
   return { components: final, nets: out, pinNets, notes };
+}
+
+/** Etapa 26.1: the bill of materials: one line per kind of component, with its references. */
+export interface BomLine {
+  readonly refs: readonly string[];
+  readonly value: string;
+  readonly symbol: SymbolKind;
+  readonly part?: string;
+  /** Why FirmLab added it (an LED's resistor, the pull-ups…), for the components it added. */
+  readonly note?: string;
+}
+export function bomOf(n: Netlist): BomLine[] {
+  const lines = new Map<string, { refs: string[]; value: string; symbol: SymbolKind; part?: string; note?: string }>();
+  for (const c of n.components) {
+    const key = c.part ? `part:${c.part}` : `${c.symbol}|${c.value}|${c.note?.split(":")[0] ?? ""}`;
+    const line = lines.get(key) ?? { refs: [], value: c.value, symbol: c.symbol, ...(c.part ? { part: c.part } : {}), ...(c.note ? { note: c.note.split(":")[0] } : {}) };
+    line.refs.push(c.ref);
+    lines.set(key, line);
+  }
+  return [...lines.values()];
 }
 
 /** The netlist in KiCad's format (.net, s-expression "E"), to open it in Pcbnew. */

@@ -572,7 +572,8 @@
       "diagram": "Diagram",
       "schematic": "Schematic",
       "assembly": "3D",
-      "code": "Code"
+      "code": "Code",
+      "bom": "Parts list"
     }
   },
   "schematic": {
@@ -640,6 +641,25 @@
     "approx": {
       "estimated": "{{board}} {{pin}}: the board does not give its pins' positions; the wire leaves from an estimated place on its connector.",
       "nearest": "{{board}} {{pin}}: the pin is on no connector with a position; the wire leaves from the nearest connector."
+    }
+  },
+  "bom": {
+    "title": "Parts list",
+    "qty": "Qty",
+    "refs": "References",
+    "value": "Value",
+    "why": "What it is",
+    "board": "Board",
+    "part": "Part of the project",
+    "note": {
+      "led": "LED series resistor (5 mA)",
+      "pullup": "I²C pull-up, added by FirmLab",
+      "pullup-board": "I²C pull-up already on the board",
+      "pullup-button": "Button pull-up",
+      "divider": "Light divider, fixed resistor",
+      "divider-out": "Divider on a 5 V output",
+      "divider-suggested": "Divider still to add on a 5 V output",
+      "shifter": "Level shifter, 3.3 V to 5 V"
     }
   }
 }

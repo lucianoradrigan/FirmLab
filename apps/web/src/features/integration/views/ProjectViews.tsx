@@ -4,6 +4,7 @@ import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
 import { ProjectDiagram } from "../ProjectDiagram";
 import { AssemblyView } from "./AssemblyView";
+import { BomView } from "./BomView";
 import { ProjectRun } from "./ProjectRun";
 import { SchematicView } from "./SchematicView";
 import styles from "./Views.module.css";
@@ -12,7 +13,7 @@ import styles from "./Views.module.css";
 // diagram, the schematic, the 3D assembly and the code. Choosing a part in one marks it in the
 // others (and the code shows its board). The boards that run here run from above the tabs.
 
-export type ViewTab = "diagram" | "schematic" | "assembly" | "code";
+export type ViewTab = "diagram" | "schematic" | "assembly" | "code" | "bom";
 
 export function ProjectViews(props: {
   readonly name: string;
@@ -28,18 +29,20 @@ export function ProjectViews(props: {
   const [tab, setTab] = useState<ViewTab>("schematic");
   const [selected, setSelected] = useState<string | null>(null);
   const parts = props.state.parts ?? [];
-  const tabs: ViewTab[] = ["diagram", "schematic", "assembly", "code"];
+  const tabs: ViewTab[] = ["diagram", "schematic", "assembly", "code", "bom"];
   const focusBoard = parts.find((p) => p.id === selected)?.board;
   const panel = (which: ViewTab) => {
     switch (which) {
       case "diagram":
-        return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} />;
+        return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "schematic":
         return <SchematicView name={props.name} state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} partLabel={props.partLabel} />;
       case "assembly":
         return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "code":
         return props.code(focusBoard);
+      case "bom":
+        return <BomView state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} />;
     }
   };
   return (

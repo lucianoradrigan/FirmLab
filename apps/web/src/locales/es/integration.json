@@ -574,7 +574,8 @@
       "diagram": "Diagrama",
       "schematic": "Esquemático",
       "assembly": "3D",
-      "code": "Código"
+      "code": "Código",
+      "bom": "Lista de piezas"
     }
   },
   "schematic": {
@@ -645,6 +646,25 @@
     "approx": {
       "estimated": "{{board}} {{pin}}: la placa no trae la posición de sus pines; el cable sale de una posición estimada en su conector.",
       "nearest": "{{board}} {{pin}}: el pin no está en un conector con posición; el cable sale del conector más cercano."
+    }
+  },
+  "bom": {
+    "title": "Lista de piezas",
+    "qty": "Cant.",
+    "refs": "Referencias",
+    "value": "Valor",
+    "why": "Qué es",
+    "board": "Placa",
+    "part": "Pieza del proyecto",
+    "note": {
+      "led": "Resistencia en serie del LED (5 mA)",
+      "pullup": "Pull-up del I²C, agregada por FirmLab",
+      "pullup-board": "Pull-up del I²C que ya trae la placa",
+      "pullup-button": "Pull-up del botón",
+      "divider": "Resistencia fija del divisor de luz",
+      "divider-out": "Divisor de una salida de 5 V",
+      "divider-suggested": "Divisor que falta en una salida de 5 V",
+      "shifter": "Conversor de nivel, de 3,3 V a 5 V"
     }
   }
 }

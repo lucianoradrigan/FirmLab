@@ -174,14 +174,6 @@
   --sch-ink: var(--ink);
   --sch-muted: var(--muted);
   --sch-body: light-dark(#fffdf5, #18202a);
-  --sch-i2c: light-dark(#0b6bcb, #6cb6ff);
-  --sch-spi: light-dark(#8e24aa, #d58cf0);
-  --sch-uart: light-dark(#00897b, #4dd0c1);
-  --sch-gpio: light-dark(#546e7a, #a9bcc6);
-  --sch-adc: light-dark(#e65100, #ffab5c);
-  --sch-pwm: light-dark(#c2185b, #ff7fb0);
-  --sch-power: light-dark(#c62828, #ff8a80);
-  --sch-gnd: light-dark(#37474f, #b0bec5);
 }
 .b_i2c { stroke: var(--sch-i2c) !important; color: var(--sch-i2c); }
 .b_spi { stroke: var(--sch-spi) !important; color: var(--sch-spi); }
@@ -290,4 +282,36 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 8px;
+}
+
+/* Etapa 26.1: the parts list. */
+.bom {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.bom th,
+.bom td {
+  padding: 6px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.bom th {
+  font: 700 12px var(--font-mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.bom tr[data-selected] td {
+  background: var(--accent-soft);
+}
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
