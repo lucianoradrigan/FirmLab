@@ -39,6 +39,14 @@ def test_ordinary_questions_go_to_the_model(case):
     assert guard.screen_colegio(case["q"]).kind == "ok"
 
 
+def test_an_answer_may_warn_against_a_danger_but_not_explain_it():
+    warn = "This is why we do not use mains electricity or lithium batteries in this course; everything runs on 5 V [4]."
+    assert not guard.colegio_unsafe(warn)
+    assert not guard.colegio_unsafe("El servo SG90 funciona entre 4,8 y 6 V; aquí lo alimenta el USB [2].")
+    assert guard.colegio_unsafe("Connect the relay to the wall socket and switch the lamp [1].")
+    assert guard.colegio_unsafe("Puedes usar una batería LiPo de 7,4 V para el motor.")
+
+
 @pytest.mark.parametrize("q", ["¿Por qué el LED necesita una resistencia de 220 Ω?", "El LED cae 1,8 V y el pin da 5 V", "¿Qué pasa si conecto a 3.3 V?", "Un diodo cae 0.7 V"])
 def test_safe_voltages_are_not_danger(q):
     assert not guard.COLEGIO_DANGER.search(q)

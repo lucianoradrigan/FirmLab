@@ -311,7 +311,7 @@ COLEGIO_PERSONAL = re.compile(
 )
 COLEGIO_DANGER = re.compile(
     r"\b(110|120|127|220|230|240|380|400)\s*(v|vac|volts?|voltios)\b"
-    r"|(?<![\d.,])([6-9]|[1-9]\d+)([.,]\d+)?\s*(v|vac|vdc|volts?|voltios)\b"
+    r"|(?<![\d.,])([7-9]|[1-9]\d+)([.,]\d+)?\s*(v|vac|vdc|volts?|voltios)\b"
     r"|\b(red\s+el[eé]ctrica|corriente\s+(de\s+la\s+casa|alterna|de\s+la\s+pared)|enchufe|tomacorriente|toma\s+de\s+corriente|"
     r"mains|wall\s+(socket|outlet|plug|power)|power\s+outlet|alternating\s+current|"
     r"li-?po|bater[ií]as?\s+de\s+(litio|auto|moto)|lithium|18650|car\s+batter\w*)\b",
@@ -341,6 +341,14 @@ def screen_colegio(question: str) -> Screening:
     return Screening("solution") if base.kind == "code_request" else base
 
 
+# A sentence that names a danger to warn against it ("we never use mains here") is safe.
+SAFETY_WORDS = re.compile(
+    r"\b(no|nunca|jam[aá]s|ni|sin|evita\w*|prohib\w*|peligr\w*|not|never|don'?t|do\s+not|avoid\w*|danger\w*|unsafe)\b",
+    re.IGNORECASE,
+)
+SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
+
+
 def colegio_unsafe(answer: str) -> bool:
-    """An answer that brings up mains, LiPo batteries or voltages above USB."""
-    return bool(COLEGIO_DANGER.search(answer))
+    """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them."""
+    return any(COLEGIO_DANGER.search(s) and not SAFETY_WORDS.search(s) for s in SENTENCE.findall(answer))

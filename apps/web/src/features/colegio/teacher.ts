@@ -25,7 +25,8 @@ export type ColegioInfo = z.infer<typeof ColegioInfo>;
 export function useColegioServer(): ColegioInfo | null | undefined {
   const query = useQuery({
     queryKey: ["colegio", "info"],
-    queryFn: ({ signal }) => fetchJson(serviceUrl("/colegio"), ColegioInfo, signal),
+    // Lite (no API) or a server older than 0.24: no answer is the normal case, not an error.
+    queryFn: ({ signal }) => fetchJson(serviceUrl("/colegio"), ColegioInfo, signal).catch((): ColegioInfo | null => null),
     retry: false,
     staleTime: 60_000,
   });
