@@ -89,6 +89,14 @@
 
   /* Status */
   --ok: #1f7a4a;
+  /* Etapa 24.1: the two sections' colours. Each fill carries its ink at AA (≥ 4.5:1) and each
+     colour reads as text on --surface at AA. Universidad keeps the platform's blue. */
+  --sec-uni: #2c49a0;
+  --sec-uni-ink: #ffffff;
+  --sec-uni-soft: #dde6fb;
+  --sec-col: #0b6e5f;
+  --sec-col-ink: #ffffff;
+  --sec-col-soft: #d3efe9;
   --warn: #a05a00;
   --danger: #b3261e;
 
@@ -221,6 +229,12 @@
     --pcb: #0a110e;
     --pcb-edge: #2f423a;
     --ok: #5fcf8f;
+  --sec-uni: #b9ccff;
+  --sec-uni-ink: #101730;
+  --sec-uni-soft: #1d2a4d;
+  --sec-col: #6fdcc6;
+  --sec-col-ink: #062a24;
+  --sec-col-soft: #123a33;
     --warn: #f0b85a;
     --danger: #ff8a80;
     /* PCB topics (Etapa 15.2): lighter on the dark surfaces. */
@@ -303,6 +317,12 @@
   --pcb: #0a110e;
   --pcb-edge: #2f423a;
   --ok: #5fcf8f;
+  --sec-uni: #b9ccff;
+  --sec-uni-ink: #101730;
+  --sec-uni-soft: #1d2a4d;
+  --sec-col: #6fdcc6;
+  --sec-col-ink: #062a24;
+  --sec-col-soft: #123a33;
   --warn: #f0b85a;
   --danger: #ff8a80;
   /* PCB topics (Etapa 15.2): lighter on the dark surfaces. */

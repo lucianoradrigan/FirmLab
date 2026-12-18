@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "buzzer-active",
   "name": "Active buzzer",
+  "nivel": "ambos",
   "kind": "actuator",
   "description": "A buzzer with its own oscillator: a high level makes it sound at its fixed tone.",
   "bus": "gpio",

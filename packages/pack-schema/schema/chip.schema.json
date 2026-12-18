@@ -485,7 +485,8 @@
                     "stm32",
                     "idf",
                     "rpi",
-                    "arduino"
+                    "arduino",
+                    "colegio"
                   ]
                 }
               },

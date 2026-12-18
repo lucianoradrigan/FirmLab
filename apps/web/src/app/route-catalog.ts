@@ -1,3 +1,4 @@
+import type { Nivel } from "@firmlab/pack-schema/nivel";
 import type { CourseIndex } from "@firmlab/pack-schema/theory";
 import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
@@ -23,6 +24,8 @@ export interface CatalogEntry {
   readonly text: { readonly en: string; readonly es: string };
   /** The boards it is about or written for; absent: any board. */
   readonly boards?: readonly string[];
+  /** Etapa 24.1: the section the page belongs to (absent: Universidad). The tutor's Colegio search uses only colegio and ambos. */
+  readonly nivel?: Nivel;
 }
 
 /** A fixed-language t(): keys are built from data here, so they are plain strings. */

@@ -23,8 +23,10 @@ type State struct {
 	APIPort    int    `json:"apiPort,omitempty"`
 	RunnerPort int    `json:"runnerPort,omitempty"`
 	Server     string `json:"server,omitempty"`
-	Backend    string `json:"backend,omitempty"`
-	PID        int    `json:"pid,omitempty"`
+	// Etapa 24.1: the section fixed for this computer's guide (colegio, universidad), or none.
+	Section string `json:"section,omitempty"`
+	Backend string `json:"backend,omitempty"`
+	PID     int    `json:"pid,omitempty"`
 }
 
 // findRoot looks for the install from the launcher's own folder and from the working folder,

@@ -123,6 +123,14 @@
 		}
 	}
 
+	# Etapa 24.1: la sección fija del curso (FIRMLAB_SECCION en .env.deploy). La guía lee
+	# local-config.json al arrancar; con la sección vacía, cada alumno elige.
+	handle /local-config.json {
+		header Content-Type application/json
+		header Cache-Control no-cache
+		respond `{"section":"{$FIRMLAB_SECCION}"}` 200
+	}
+
 	# La guía: archivos estáticos. Los de assets/ llevan hash en el nombre: caché de un año.
 	# index.html y el service worker se revisan siempre, así una versión nueva llega al recargar.
 	handle {

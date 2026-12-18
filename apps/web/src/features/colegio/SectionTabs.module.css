@@ -1,0 +1,64 @@
+/* Etapa 24.1: two tabs side by side at any width (at 390 px each takes half, with a short hint
+   hidden), each in its section's colour when it is the current one. */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: var(--radius-m);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+.tab[data-section="universidad"] {
+  --tab: var(--sec-uni);
+  --tab-ink: var(--sec-uni-ink);
+  --tab-soft: var(--sec-uni-soft);
+}
+.tab[data-section="colegio"] {
+  --tab: var(--sec-col);
+  --tab-ink: var(--sec-col-ink);
+  --tab-soft: var(--sec-col-soft);
+}
+.tab:hover {
+  border-color: var(--tab);
+  background: var(--tab-soft);
+}
+.tab[aria-current] {
+  background: var(--tab);
+  border-color: var(--tab);
+  color: var(--tab-ink);
+}
+.tab:focus-visible {
+  outline: 3px solid var(--tab);
+  outline-offset: 2px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.15;
+}
+.hint {
+  display: none;
+  font-size: 13px;
+  line-height: 1.3;
+}
+@media (min-width: 720px) {
+  .hint {
+    display: block;
+  }
+}

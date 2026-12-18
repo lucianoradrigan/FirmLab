@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "led",
   "name": "LED",
+  "nivel": "ambos",
   "kind": "actuator",
   "description": "An LED with its series resistor (220–470 Ω) from a pin to GND.",
   "bus": "gpio",

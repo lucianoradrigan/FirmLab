@@ -268,6 +268,10 @@
     "arduino": {
       "title": "Arduino Uno",
       "blurb": "Blink, serial commands, PWM, a button and the ADC on the ATmega328P"
+    },
+    "colegio": {
+      "title": "School: Arduino projects",
+      "blurb": "Ten projects with the Arduino Uno, from the first LED to a parking barrier"
     }
   },
   "states": {
@@ -802,5 +806,24 @@
       "python3": "Python 3",
       "raspberry-pi-os": "Raspberry Pi OS"
     }
+  },
+  "section": {
+    "label": "University or School",
+    "colegioNav": "Colegio sections",
+    "universidad": {
+      "title": "University",
+      "hint": "The full course: several boards, theory and PCB"
+    },
+    "colegio": {
+      "title": "School",
+      "hint": "Arduino projects, ages 14 to 18"
+    },
+    "nav": {
+      "panel": {
+        "label": "Home",
+        "hint": "The School panel"
+      }
+    },
+    "footnote": "School works without an account and without the Internet. Your progress is kept only in this browser."
   }
 }

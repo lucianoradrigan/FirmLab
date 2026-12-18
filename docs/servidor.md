@@ -78,6 +78,31 @@ lanzador (`firmlab start --server https://…`), para que un enlace no pueda man
 del alumno a otro sitio. El WebSocket del emulador rechaza páginas de otros sitios. Para agregar
 otro origen: `RUNNER_ALLOWED_ORIGINS=https://otra-guia.ejemplo.edu`.
 
+## Fijar la sección: Universidad o Colegio (Etapa 24)
+
+FirmLab tiene dos secciones: **Universidad** (el curso completo) y **Colegio** (14 a 18 años, solo
+el Arduino Uno y el lenguaje Arduino; ver [colegio.md](colegio.md)). Por defecto cada alumno elige
+con las pestañas de arriba, y la primera vez una página le pregunta.
+
+Un servidor puede fijar una sección para todos. En `.env.deploy`:
+
+```
+FIRMLAB_SECCION=colegio      # o universidad; vacío = cada alumno elige
+```
+
+Caddy sirve entonces `local-config.json` con `{"section":"colegio"}`, que la guía lee al arrancar:
+la pestaña de la otra sección no aparece y sus páginas llevan al inicio de esta. La API recibe la
+misma variable: con `colegio`, PhD Radrigan responde siempre con las reglas de Colegio, aunque una
+guía modificada pida otra cosa.
+
+En un notebook con el lanzador: `firmlab start --seccion colegio` (lo recuerda en los arranques
+siguientes; `--seccion libre` vuelve a las dos).
+
+Es una ayuda de presentación, no un control de acceso: quien sabe la dirección de una página de
+Universidad en una guía sin la sección fija puede abrirla. Lo que sí se aplica en el servidor son las
+reglas del tutor (arriba) y quién ve las soluciones de Colegio (`FIRMLAB_DOCENTES`, en
+[colegio.md](colegio.md)).
+
 ## Medir de nuevo
 
 ```

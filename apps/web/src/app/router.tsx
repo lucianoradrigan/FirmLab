@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { createHashRouter, data, redirect } from "react-router";
 import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { PROJECTS_PATH, projectPath } from "@/features/integration/paths";
+import { chosenSection, fixedSection, sectionRedirect } from "@/platform/section";
 import { syncBoardWithUrl } from "./board-url-sync";
 import { syncLocaleWithUrl } from "./locale-url";
 import { AppLayout } from "./AppLayout";
@@ -25,6 +26,14 @@ export const router = createHashRouter([
   {
     path: "/",
     Component: AppLayout,
+    // Etapa 24.1: the welcome page the first time, the chosen section's start page after, and a
+    // section fixed by the course server (platform/section.ts). Runs when the page changes, not
+    // when only its query does (a filter on the page stays as immediate as it was).
+    loader: ({ request }) => {
+      const to = sectionRedirect(new URL(request.url).pathname, fixedSection(), chosenSection());
+      return to ? redirect(to) : null;
+    },
+    shouldRevalidate: ({ currentUrl, nextUrl }) => currentUrl.pathname !== nextUrl.pathname,
     ErrorBoundary: RouteError,
     // First paint while the first lesson's content chunk loads (a few ms from cache).
     HydrateFallback: LoadingGuide,
@@ -36,6 +45,19 @@ export const router = createHashRouter([
           // Labs in three pages (Etapa 14.2): the entry, Guided and Projects. Static segments win
           // over lessons/:lessonId.
           { path: "lessons", loader: homeLoader(queryClient), Component: LabsRoute },
+          {
+            // Etapa 24.1: «¿Universidad o Colegio?», the first time (the choice is kept).
+            path: "bienvenida",
+            lazy: async () => ({ Component: (await import("@/features/colegio/WelcomePage")).WelcomePage }),
+          },
+          {
+            // Etapa 24: the Colegio section (14 to 18): the Uno and the Arduino language only.
+            path: "colegio",
+            lazy: async () => ({ Component: (await import("@/features/colegio/ColegioLayout")).ColegioLayout }),
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import("@/features/colegio/ColegioHome")).ColegioHome }) },
+            ],
+          },
           { path: "lessons/guided", loader: homeLoader(queryClient), Component: GuidedRoute },
           {
             path: STUDY_PATH,

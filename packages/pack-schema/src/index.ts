@@ -11,3 +11,4 @@ export * from "./protocol.ts";
 export * from "./sensor-model.ts";
 export * from "./sensor-fidelity.ts";
 export * from "./variants.ts";
+export * from "./nivel.ts";

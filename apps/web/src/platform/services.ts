@@ -2,6 +2,7 @@ import * as z from "zod/mini";
 import { env } from "@/config/env";
 import { createLogger } from "@/lib/logger";
 import { createPersistentStore } from "@/lib/storage";
+import { parseSeccion, setFixedSection } from "./section";
 
 // Where the heavy services live (Etapa 12.1): the API, the runner and PhD Radrigan. By default, the
 // same place that served the guide (env.apiBase: the laptop's own install, or the course server
@@ -43,7 +44,8 @@ export function normalizeServer(raw: string): string | null {
 const chosen = createPersistentStore<unknown>("firmlab-server", "");
 let launcherServer: string | null = null;
 
-const LocalConfig = z.object({ server: z.optional(z.string()) });
+// Etapa 24.1: `section` fixes Universidad or Colegio for everybody (a school's server or launcher).
+const LocalConfig = z.object({ server: z.optional(z.string()), section: z.optional(z.string()) });
 
 /**
  * Reads local-config.json once at start-up (a missing file is the normal case). Bounded so a slow
@@ -51,13 +53,16 @@ const LocalConfig = z.object({ server: z.optional(z.string()) });
  */
 export async function loadLocalConfig(fetcher: typeof fetch = fetch): Promise<void> {
   launcherServer = null;
+  setFixedSection(null);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 800);
   try {
     const response = await fetcher("./local-config.json", { signal: controller.signal, cache: "no-store" });
     if (!response.ok) return;
     const config = LocalConfig.safeParse(await response.json());
-    if (!config.success || config.data.server === undefined) return;
+    if (!config.success) return;
+    setFixedSection(parseSeccion(config.data.section));
+    if (config.data.server === undefined) return;
     launcherServer = normalizeServer(config.data.server);
     if (launcherServer === null && config.data.server.trim() !== "") {
       log.warn("local-config.json names a server that is not a valid https address", { server: config.data.server });

@@ -270,6 +270,10 @@
     "arduino": {
       "title": "Arduino Uno",
       "blurb": "Parpadeo, comandos por serie, PWM, un botón y el ADC del ATmega328P"
+    },
+    "colegio": {
+      "title": "Colegio: proyectos con Arduino",
+      "blurb": "Diez proyectos con el Arduino Uno, del primer LED a una barrera de estacionamiento"
     }
   },
   "states": {
@@ -810,5 +814,24 @@
       "python3": "Python 3",
       "raspberry-pi-os": "Raspberry Pi OS"
     }
+  },
+  "section": {
+    "label": "Universidad o Colegio",
+    "colegioNav": "Secciones de Colegio",
+    "universidad": {
+      "title": "Universidad",
+      "hint": "El curso completo: varias placas, teoría y PCB"
+    },
+    "colegio": {
+      "title": "Colegio",
+      "hint": "Proyectos con Arduino, de 14 a 18 años"
+    },
+    "nav": {
+      "panel": {
+        "label": "Inicio",
+        "hint": "El panel de Colegio"
+      }
+    },
+    "footnote": "Colegio funciona sin cuenta y sin Internet. Tu avance se guarda solo en este navegador."
   }
 }

@@ -13,6 +13,14 @@
       "type": "string",
       "minLength": 1
     },
+    "nivel": {
+      "type": "string",
+      "enum": [
+        "universidad",
+        "colegio",
+        "ambos"
+      ]
+    },
     "kind": {
       "type": "string",
       "enum": [

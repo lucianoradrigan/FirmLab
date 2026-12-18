@@ -35,7 +35,7 @@ export const PIN_FUNCTION_KINDS = [
 
 // Pistas del curso. Las reglas de uso las nombran y cada placa dice cuáles muestra; se revisará
 // cuando los cursos sean packs (Etapa 4).
-export const TRACK_IDS = ["intro", "display", "wifi", "rfid", "sensors", "iot", "ble", "sound", "stm32", "idf", "rpi", "arduino"] as const;
+export const TRACK_IDS = ["intro", "display", "wifi", "rfid", "sensors", "iot", "ble", "sound", "stm32", "idf", "rpi", "arduino", "colegio"] as const;
 
 // Modelos 3D que la web sabe construir sin archivo (apps/web/src/features/home/board3d).
 /** How a model file sits in the scene: in the board's own frame (mm, the anchors' frame) or fitted. */

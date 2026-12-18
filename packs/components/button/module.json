@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "button",
   "name": "Push button",
+  "nivel": "ambos",
   "kind": "input",
   "description": "A momentary push button to GND, read with the pin's internal pull-up (pressed reads 0).",
   "bus": "gpio",

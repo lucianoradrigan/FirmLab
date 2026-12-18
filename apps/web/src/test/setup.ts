@@ -2,6 +2,11 @@ import { cleanup, configure, prettyDOM } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { initI18n } from "@/i18n/i18n";
 
+// Etapa 24.1: the start page opens the welcome page until a section is chosen. The tests of the
+// pages as they were run as a reader who chose Universidad (platform/section.test.ts tests the rest).
+// Written before any module creates its store, so it is what the section store reads.
+if (typeof localStorage !== "undefined") localStorage.setItem("firmlab-section", JSON.stringify("universidad"));
+
 // jsdom has no layout: give the few browser APIs the app calls a harmless stand-in. A test that
 // runs in Node instead (`@vitest-environment node`: the Pi's Pyodide) has no DOM to patch.
 if (typeof Element !== "undefined") {

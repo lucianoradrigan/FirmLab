@@ -69,7 +69,7 @@ func TestLiteServesTheGuideAndItsConfig(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("guide"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	h := guideHandler(web, "https://course.example.edu", 0, 0)
+	h := guideHandler(web, "https://course.example.edu", "", 0, 0)
 	get := func(path string) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
@@ -84,6 +84,13 @@ func TestLiteServesTheGuideAndItsConfig(t *testing.T) {
 	if rec := get("/api/runner/health"); rec.Code != http.StatusServiceUnavailable {
 		t.Errorf("Lite has no services: got %d", rec.Code)
 	}
+	// Etapa 24.1: a school's launcher fixes the Colegio section for its guide.
+	school := guideHandler(web, "", "colegio", 0, 0)
+	rec := httptest.NewRecorder()
+	school.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/local-config.json", nil))
+	if rec.Body.String() != `{"server":"","section":"colegio"}` {
+		t.Errorf("local-config.json with a section = %q", rec.Body.String())
+	}
 }
 
 func TestStandardProxiesEachPathToItsService(t *testing.T) {
@@ -91,7 +98,7 @@ func TestStandardProxiesEachPathToItsService(t *testing.T) {
 	defer api.Close()
 	runner := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "runner "+r.URL.Path) }))
 	defer runner.Close()
-	h := guideHandler(t.TempDir(), "", port(t, api.URL), port(t, runner.URL))
+	h := guideHandler(t.TempDir(), "", "", port(t, api.URL), port(t, runner.URL))
 	for path, want := range map[string]string{"/api/health": "api /api/health", "/api/build": "runner /api/build"} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))

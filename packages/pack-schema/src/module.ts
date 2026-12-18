@@ -1,4 +1,5 @@
 import * as z from "zod/mini";
+import { NivelSchema } from "./nivel.ts";
 
 // Etapa 13.6: a part as a project uses it (packs/components/<id>/module.json), next to the
 // component.json of the KiCad part search when there is one (same id, same datasheet header).
@@ -64,6 +65,8 @@ export const ModulePackSchema = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
   name: Text,
+  /** Etapa 24.1: the section that shows it (absent: Universidad). Colegio shows colegio and ambos. */
+  nivel: z.optional(NivelSchema),
   /** peripheral (Etapa 16.3): a part that is none of the others, as an I/O expander or a memory card. */
   kind: z.enum(["input", "sensor", "actuator", "display", "peripheral"]),
   description: Text,

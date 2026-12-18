@@ -48,6 +48,8 @@ const PATHS = {
 
   // The reference reader: its documents, its controls and the kinds of number it tags
   module: "M5 3h14v18H5zM8 6h8v5H8zM5 15h-2M5 18h-2M19 15h2M19 18h2M9 15h6",
+  // Etapa 24.1: the Colegio section (a school bag).
+  school: "M7 7V5a5 5 0 0 1 10 0v2M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h16M10 13v3h4v-3",
   book: "M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3M8 7h7M8 10h5",
   external: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
   close: "M6 6l12 12M18 6L6 18",

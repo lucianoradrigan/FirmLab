@@ -94,7 +94,8 @@
           "stm32",
           "idf",
           "rpi",
-          "arduino"
+          "arduino",
+          "colegio"
         ]
       }
     },
@@ -220,7 +221,8 @@
                     "stm32",
                     "idf",
                     "rpi",
-                    "arduino"
+                    "arduino",
+                    "colegio"
                   ]
                 }
               },

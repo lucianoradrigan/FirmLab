@@ -1,6 +1,7 @@
 import * as z from "zod/mini";
 import { SIGNAL_NEEDS, SIM_ENGINES } from "./module.ts";
 import { BlockVariantSchema } from "./variants.ts";
+import { NivelSchema } from "./nivel.ts";
 
 // Etapa 16.2: a block (packs/blocks/<id>/block.json) is a reusable piece of code, isolated and
 // commented to teach: an ESP-IDF component (C) or a Python module. It never fixes a pin: the
@@ -30,6 +31,8 @@ const Exact = z.string().check(z.regex(/^\d+(\.\d+)*([.-][0-9A-Za-z.-]+)?$/));
 const RelPath = z.string().check(z.regex(/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/));
 
 export const BlockPackSchema = z.strictObject({
+  /** Etapa 24.1: the section that shows it (absent: Universidad). */
+  nivel: z.optional(NivelSchema),
   $schema: z.optional(z.string()),
   id: Id,
   name: I18n,

@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "servo",
   "name": "Hobby servo (SG90 class)",
+  "nivel": "ambos",
   "kind": "actuator",
   "description": "A position servo driven by a pulse every 20 ms; the pulse width sets the angle.",
   "bus": "pwm",

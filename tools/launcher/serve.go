@@ -20,9 +20,12 @@ func isRunnerPath(p string) bool {
 
 // guideHandler serves the built guide, the launcher's local-config.json and, when the Standard or
 // Full services run, /api through to them (so the guide and its services share one origin).
-func guideHandler(webDir, server string, apiPort, runnerPort int) http.Handler {
+func guideHandler(webDir, server, section string, apiPort, runnerPort int) http.Handler {
 	mux := http.NewServeMux()
-	config, _ := json.Marshal(map[string]string{"server": server})
+	config, _ := json.Marshal(struct {
+		Server  string `json:"server"`
+		Section string `json:"section,omitempty"`
+	}{server, section})
 	mux.HandleFunc("/local-config.json", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

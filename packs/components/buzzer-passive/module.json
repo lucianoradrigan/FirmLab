@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "buzzer-passive",
   "name": "Passive buzzer",
+  "nivel": "ambos",
   "kind": "actuator",
   "description": "A buzzer without an oscillator: it sounds at the frequency of the square wave you give it (tone(), LEDC, a timer's PWM).",
   "bus": "pwm",

@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "keypad-4x4",
   "name": "4×4 matrix keypad",
+  "nivel": "ambos",
   "kind": "input",
   "description": "Sixteen keys on four rows and four columns: drive one row low at a time and read which column goes low.",
   "bus": "gpio",

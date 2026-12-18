@@ -29,7 +29,7 @@ export const LAB_NAMESPACES = [
 ] as const;
 
 /** Loaded on demand, with the lazily loaded pages that use them. */
-export const PAGE_NAMESPACES = ["chip", "theory", "pcb", "assistant", "kit", "integration"] as const;
+export const PAGE_NAMESPACES = ["chip", "theory", "pcb", "assistant", "kit", "integration", "colegio"] as const;
 
 export const NAMESPACES = [...CORE_NAMESPACES, ...LAB_NAMESPACES, ...PAGE_NAMESPACES] as const;
 export type Namespace = (typeof NAMESPACES)[number];

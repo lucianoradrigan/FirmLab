@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "potentiometer",
   "name": "Potentiometer",
+  "nivel": "ambos",
   "kind": "input",
   "description": "A 10 kΩ potentiometer between the board's supply and GND; its wiper gives a voltage to an analog input.",
   "bus": "adc",

@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "ldr",
   "name": "Light-dependent resistor (GL5528 class)",
+  "nivel": "ambos",
   "kind": "sensor",
   "description": "A CdS photoresistor in a divider with a fixed resistor: more light, lower resistance, and the analog voltage changes.",
   "bus": "adc",

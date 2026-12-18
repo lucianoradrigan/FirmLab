@@ -1,3 +1,4 @@
+import type { Nivel } from "@firmlab/pack-schema/nivel";
 // The lesson model: pure data, no React. Content files in src/content/lessons describe lessons
 // with these types; widgets (simulators, diagrams) are referenced by id and resolved by the
 // widget registry, so content never imports code.
@@ -116,6 +117,8 @@ interface LessonHead {
    * (sockets, an HTTP server) or SocketCAN. (NumPy runs since Etapa 18.7.)
    */
   readonly browserLimit?: BrowserLimit;
+  /** Etapa 24.1: the section that shows it (absent: Universidad). Colegio shows colegio and ambos. */
+  readonly nivel?: Nivel;
 }
 
 export const BROWSER_LIMITS = ["network", "socketcan"] as const;

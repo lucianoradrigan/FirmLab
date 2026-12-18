@@ -14,6 +14,7 @@ import { CalibrationSchema, CaptureMetaSchema, ModelMetricsSchema, SensorModelSc
 import { SensorTimingSchema } from "./sensor-fidelity.ts";
 import { TheoryMapSchema } from "./theory.ts";
 import { VariantsPackSchema } from "./variants.ts";
+import { LabFileSchema, RouteCatalogSchema } from "./nivel.ts";
 
 const out = new URL("../schema/", import.meta.url);
 for (const [name, schema] of [
@@ -25,6 +26,9 @@ for (const [name, schema] of [
   ["board-kit", BoardKitSchema],
   ["theory-map", TheoryMapSchema],
   ["block", BlockPackSchema],
+  // Etapa 24.1: a lab's own file and the route catalog, both with the section (nivel).
+  ["lab", LabFileSchema],
+  ["route-catalog", RouteCatalogSchema],
   ["protocol", ProtocolPackSchema],
   // Etapa 17.2: the sensor models (contract between the IM-V2 bench and the platform, §5).
   ["sensor-model", SensorModelSchema],

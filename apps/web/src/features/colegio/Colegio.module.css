@@ -1,0 +1,21 @@
+/* Etapa 24: Colegio reads larger and calmer than Universidad: 17 px body, short lines. */
+.colegio {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.page h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 5vw, 36px);
+}
+.lead {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 18px;
+  color: var(--muted);
+}

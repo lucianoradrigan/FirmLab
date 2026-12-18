@@ -20,7 +20,8 @@
     "./sensor-model": "./src/sensor-model.ts",
     "./sensor-fidelity": "./src/sensor-fidelity.ts",
     "./theory": "./src/theory.ts",
-    "./variants": "./src/variants.ts"
+    "./variants": "./src/variants.ts",
+    "./nivel": "./src/nivel.ts"
   },
   "scripts": {
     "schema": "node src/write-json-schema.ts",

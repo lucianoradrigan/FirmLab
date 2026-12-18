@@ -2,6 +2,12 @@
 
 Todo el curso es texto en el repo: los handbooks en LaTeX, las lecciones en TypeScript, las placas en JSON y el código de los labs en C/C++. Agregar algo es editar archivos, probar en local y desplegar. Esta guía dice **dónde** va cada cosa y **cómo** se comprueba. Para más detalle técnico, ver [teoria.md](teoria.md), [agregar-una-placa.md](agregar-una-placa.md), [emulacion.md](emulacion.md) y `apps/web/docs/I18N.md`.
 
+> **¿Enseñas en un colegio?** La sección **Colegio** (14 a 18 años) trae su propia guía para
+> docentes dentro de la plataforma (`#/colegio/docentes`) y en [colegio.md](colegio.md): cómo
+> instalarla sin Internet, cómo fijar la sección para todo el curso (`FIRMLAB_SECCION=colegio` en el
+> servidor o `firmlab start --seccion colegio` en cada equipo, ver [servidor.md](servidor.md)), la
+> planificación de cada proyecto y el modo docente. Esta página es otra cosa: cómo agregar contenido.
+
 ## Antes de empezar
 
 ```

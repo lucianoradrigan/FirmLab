@@ -1,3 +1,4 @@
+import type { Nivel } from "@firmlab/pack-schema/nivel";
 import type { Increment, Link, ProjectState } from "@/domain/integration";
 
 // The guided integration labs: each step is one increment of the project it starts, with its
@@ -15,6 +16,8 @@ export interface GuideCode {
 
 export interface Guide {
   readonly id: string;
+  /** Etapa 24.1: the section that offers it (absent: Universidad). */
+  readonly nivel?: Nivel;
   readonly boards: readonly string[];
   readonly links: readonly Link[];
   readonly steps: readonly { readonly code: readonly GuideCode[] }[];

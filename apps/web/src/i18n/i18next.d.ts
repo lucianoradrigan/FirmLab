@@ -23,6 +23,7 @@ import type pcb from "@/locales/en/pcb.json";
 import type assistant from "@/locales/en/assistant.json";
 import type kit from "@/locales/en/kit.json";
 import type integration from "@/locales/en/integration.json";
+import type colegio from "@/locales/en/colegio.json";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -51,6 +52,7 @@ declare module "i18next" {
       assistant: typeof assistant;
       kit: typeof kit;
       integration: typeof integration;
+      colegio: typeof colegio;
     };
   }
 }

@@ -7,7 +7,11 @@ import { AssistantLauncher } from "@/features/assistant/AssistantLauncher";
 import { LanguageMenu } from "@/features/language/LanguageMenu";
 import { SettingsLink } from "@/features/settings/SettingsLink";
 import { ThemeToggle } from "@/features/theme/ThemeToggle";
+import { SectionTabs } from "@/features/colegio/SectionTabs";
+import { COLEGIO_NAV } from "@/features/colegio/nav";
 import { runsEspLabsKit } from "@/domain/board";
+import { getBoard } from "@/platform/board-registry";
+import { COLEGIO_PATH, sectionOfPath } from "@/platform/section";
 import { useActiveBoard } from "@/platform/board-store";
 import { BoardContext } from "@/platform/use-board";
 import { BackToTop } from "@/ui/BackToTop";
@@ -36,7 +40,12 @@ export function AppLayout() {
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const { t } = useTranslation();
-  const board = useActiveBoard();
+  const active = useActiveBoard();
+  // Etapa 24.1: Colegio works with the Uno only; the reader's board choice stays for Universidad.
+  const section = sectionOfPath(pathname);
+  const colegio = section === "colegio";
+  const board = colegio ? (getBoard("arduino-uno-r3") ?? active) : active;
+  const nav = colegio ? COLEGIO_NAV : SECTIONS;
   return (
     <BoardContext value={board}>
       <div className={styles.wrap}>
@@ -54,8 +63,9 @@ export function AppLayout() {
         {navigation.state !== "idle" ? (
           <div className={styles.progress} role="progressbar" aria-label={t("layout.loading")} />
         ) : null}
-        <header className={styles.top}>
-          <Link to="/" className={styles.brand}>
+        <SectionTabs current={section} />
+        <header className={styles.top} data-section={section}>
+          <Link to={colegio ? COLEGIO_PATH : "/"} className={styles.brand}>
             <span className={styles.mark} aria-hidden="true">
               <Icon name="chip" size={20} />
             </span>
@@ -67,8 +77,8 @@ export function AppLayout() {
               </span>
             </span>
           </Link>
-          <nav aria-label={t("layout.sections")} className={styles.sections}>
-            {SECTIONS.map((s) => {
+          <nav aria-label={t(colegio ? "section.colegioNav" : "layout.sections")} className={styles.sections}>
+            {nav.map((s) => {
               const here = s.match.test(pathname);
               return (
                 <Link
@@ -77,10 +87,12 @@ export function AppLayout() {
                   onPointerEnter={s.key === "chip" ? prefetchChip : undefined}
                   onFocus={s.key === "chip" ? prefetchChip : undefined}
                   aria-current={here ? (pathname === s.to ? "page" : "true") : undefined}
-                  title={t(`layout.navHint.${s.key}`)}
+                  title={colegio ? t(`section.nav.${s.key}.hint` as "section.nav.panel.hint") : t(`layout.navHint.${s.key}` as "layout.navHint.labs")}
                 >
                   <Icon name={s.icon} size={17} />
-                  <span className={styles.navLabel}>{t(`layout.nav.${s.key}`)}</span>
+                  <span className={styles.navLabel}>
+                    {colegio ? t(`section.nav.${s.key}.label` as "section.nav.panel.label") : t(`layout.nav.${s.key}` as "layout.nav.labs")}
+                  </span>
                   {"newUntil" in s && isNewUntil(s.newUntil) ? (
                     <span className={styles.newBadge}>{t("layout.new")}</span>
                   ) : null}
@@ -99,12 +111,18 @@ export function AppLayout() {
           <Outlet />
         </main>
         <AssistantLauncher />
-        <p className={styles.foot}>
-          {runsEspLabsKit(board)
-            ? t("layout.footnote")
-            : t("layout.footnoteBoard", { board: board.display.short })}{" "}
-          <Link to="/resources">{t("study.resources")}</Link> · <Link to="/parts">{t("layout.partsLink")}</Link> · <Link to="/help">{t("layout.helpLink")}</Link>
-        </p>
+        {colegio ? (
+          <p className={styles.foot}>
+            {t("section.footnote")} <Link to="/help">{t("layout.helpLink")}</Link>
+          </p>
+        ) : (
+          <p className={styles.foot}>
+            {runsEspLabsKit(board)
+              ? t("layout.footnote")
+              : t("layout.footnoteBoard", { board: board.display.short })}{" "}
+            <Link to="/resources">{t("study.resources")}</Link> · <Link to="/parts">{t("layout.partsLink")}</Link> · <Link to="/help">{t("layout.helpLink")}</Link>
+          </p>
+        )}
         <p className={styles.credit}>
           <Trans
             t={t}

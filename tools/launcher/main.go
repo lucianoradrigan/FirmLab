@@ -76,6 +76,7 @@ const usage = `FirmLab · launcher
   firmlab install [--profile P]  P = lite (no Docker), standard (compile and emulate), full (+ PhD Radrigan, the tutor)
           [--from bundle.tar]        install from an offline bundle (USB stick) instead of the network
   firmlab start [--server URL]   open the platform (URL: your course server, for the heavy parts)
+          [--seccion S]              S = colegio or universidad: only that section; libre: both (the default)
   firmlab stop | status
   firmlab update                 a newer version; keeps your progress and your boards
   firmlab uninstall              removes what install added; asks before deleting your data
@@ -180,8 +181,17 @@ func cmdStart(in Install, args []string) error {
 	fs := flag.NewFlagSet("start", flag.ContinueOnError)
 	server := fs.String("server", "", "your course server, for compiling, emulation and PhD Radrigan")
 	noBrowser := fs.Bool("no-browser", false, "do not open the browser")
+	section := fs.String("seccion", "", "colegio or universidad: show only that section; libre: both")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	switch *section {
+	case "":
+	case "colegio", "universidad":
+	case "libre":
+		*section = "-"
+	default:
+		return fmt.Errorf("--seccion %q: use colegio, universidad or libre", *section)
 	}
 	state := in.LoadState()
 	if state.Profile == "" {
@@ -189,6 +199,12 @@ func cmdStart(in Install, args []string) error {
 	}
 	if *server != "" {
 		state.Server = *server
+	}
+	// Remembered like the server: a school's computers keep their section across starts.
+	if *section == "-" {
+		state.Section = ""
+	} else if *section != "" {
+		state.Section = *section
 	}
 	var err error
 	// The same port as last time when it is free: the browser keeps the progress per address.
@@ -214,7 +230,7 @@ func cmdStart(in Install, args []string) error {
 	if err := in.SaveState(state); err != nil {
 		return err
 	}
-	srv := newServer(state.Port, guideHandler(in.WebDir(), state.Server, apiPort, runnerPort))
+	srv := newServer(state.Port, guideHandler(in.WebDir(), state.Server, state.Section, apiPort, runnerPort))
 	address := fmt.Sprintf("http://127.0.0.1:%d/", state.Port)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()

@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "hc-sr04",
   "name": "HC-SR04 ultrasonic distance",
+  "nivel": "ambos",
   "kind": "sensor",
   "description": "Distance by the time of an ultrasound echo: a 10 µs trigger pulse, then an echo pulse as long as the round trip.",
   "bus": "gpio",

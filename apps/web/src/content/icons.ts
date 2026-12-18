@@ -18,6 +18,8 @@ export const TRACK_PART: Record<TrackId, PartName> = {
   idf: "header",
   rpi: "router",
   arduino: "devkit",
+  // Etapa 24: the Colegio projects (not listed by any board: the Colegio section shows them).
+  colegio: "rgb-led",
 };
 
 export const LESSON_PART: Readonly<Record<string, PartName>> = {
