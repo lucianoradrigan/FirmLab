@@ -12,6 +12,16 @@ export interface Catalog {
   board(id: string): Board | undefined;
   mcu(id: string): McuPack | undefined;
   module(id: string): ModulePack | undefined;
+  /** Etapa 21.5: the LEDs soldered on a board, as its kit lists them (for the code generator). */
+  onboardLeds?(id: string): readonly OnboardLed[];
+}
+
+/** An LED on the board itself (packs/boards/<id>/board.json, `onboard` of kind "led"). */
+export interface OnboardLed {
+  readonly label: string;
+  readonly pin: string;
+  readonly activeLow: boolean;
+  readonly color?: string;
 }
 
 export type SignalNeed = ModulePack["signals"][number]["needs"];

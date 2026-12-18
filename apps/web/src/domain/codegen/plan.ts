@@ -91,10 +91,20 @@ export interface MqttIn {
   readonly from: readonly string[];
 }
 
+/** Etapa 21.5: an LED on the board itself, which the generated code can use without wiring. */
+export interface LedPlan {
+  readonly label: string;
+  readonly pin: PinRef;
+  readonly activeLow: boolean;
+  readonly color?: string;
+}
+
 export interface BoardPlan {
   readonly board: Board;
   readonly family: Family;
   readonly parts: readonly PartPlan[];
+  /** The board's own LEDs (from its kit): the IM-V2's RGB LED is three, active low. */
+  readonly leds: readonly LedPlan[];
   /** The I²C bus of the board's parts (they share it), when any part is on I²C. */
   readonly i2c?: { readonly sda: PinRef; readonly scl: PinRef };
   /** The board's IoT nodes (two ESP32-S3 in the network are two nodes of one board kind). */
@@ -178,10 +188,16 @@ export function planBoard(p: ProjectState, boardId: string, cat: Catalog, text: 
   }
   const otherLinks = links.filter((l) => l.protocol !== "mqtt");
   const intervals = links.map((l) => l.intervalMs).filter((x) => x > 0);
+  // A board LED whose pin the project wires to a part is the part's, not the board's.
+  const wired = new Set(mine.flatMap((x) => Object.values(x.pins)));
+  const leds: LedPlan[] = (cat.onboardLeds?.(boardId) ?? [])
+    .filter((l) => !wired.has(l.pin))
+    .map((l) => ({ label: l.label, pin: pinRef(board, l.pin), activeLow: l.activeLow, ...(l.color ? { color: l.color } : {}) }));
   return {
     board,
     family,
     parts,
+    leds,
     ...(sda && scl ? { i2c: { sda, scl } } : {}),
     nodes,
     publish,

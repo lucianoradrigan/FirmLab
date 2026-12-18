@@ -42,6 +42,15 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   for (const l of plan.otherLinks) notes.push(`El enlace ${l.protocol.toUpperCase()} ${l.id}: el generador escribe MQTT; para ${l.protocol.toUpperCase()} usa el bloque de la biblioteca a mano.`);
   if (plan.nodes.length > 1) notes.push(`Esta placa es ${plan.nodes.length} nodos de la red (${plan.nodes.map((n) => n.name).join(", ")}): compila una vez por nodo, cambiando NODE_NAME en main/net_config.h.`);
 
+  // Etapa 21.5: the board's own LEDs, by the LEDC as the IM-V2's imv2_led component does (on the
+  // board, the RGB LED did not light as plain GPIO outputs, and did by the LEDC). A timer of their
+  // own (LEDC_TIMER_1, 8 bits) and the channels after the PWM parts'.
+  const pwmCount = Math.min(8, plan.parts.filter((p) => p.role === "pwm").reduce((n, p) => n + Object.keys(p.pins).length, 0));
+  const leds = plan.leds.filter((l) => l.pin.gpio !== undefined).slice(0, 8 - pwmCount);
+  if (leds.length < plan.leds.length) notes.push("Algún LED de la placa quedó fuera: el LEDC tiene 8 canales y los usan los PWM del proyecto.");
+  const color = (c: string) => leds.findIndex((l) => l.color === c);
+  const rgb = color("red") >= 0 && color("green") >= 0 && color("blue") >= 0;
+
   const blocks = withDeps([...(sensors.blocks.length || plan.i2c ? ["firmlab-i2c"] : []), ...sensors.blocks, ...(net ? ["firmlab-wifi", "firmlab-mqtt"] : []), ...(proto ? ["telemetry-proto"] : [])], src);
 
   // board_pins.h: the one place that knows the board.
@@ -72,6 +81,10 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
     }
     if (p.address !== undefined) pins.push(`#define ${upper(p.name)}_ADDR  ${hex(p.address)}`);
   }
+  if (leds.length) {
+    pins.push("", `/* Los LED de la placa (${leds.map((l) => l.label).join(", ")})${leds.some((l) => l.activeLow) ? ": activos en bajo, se encienden con 0 V" : ""}. */`);
+    leds.forEach((l, i) => pins.push(`#define BOARD_LED_${i}  ${l.pin.gpio}   /* ${l.label}${l.color ? `, ${l.color}` : ""}${l.activeLow ? ", activo en bajo" : ""} */`));
+  }
   pins.push("", "#endif", "");
 
   const inc = [
@@ -83,7 +96,7 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
     `#include "freertos/task.h"`,
     `#include "driver/gpio.h"`,
     ...(adcs.length ? [`#include "esp_adc/adc_oneshot.h"`] : []),
-    ...(pwms.length ? [`#include "driver/ledc.h"`] : []),
+    ...(pwms.length || leds.length ? [`#include "driver/ledc.h"`] : []),
     ...(plan.i2c ? [`#include "firmlab_i2c.h"`] : []),
     ...sensors.includes,
     ...(net ? [`#include "nvs_flash.h"`, `#include "esp_timer.h"`, `#include "firmlab_wifi.h"`, `#include "firmlab_mqtt.h"`, `#include "net_config.h"`] : []),
@@ -159,6 +172,46 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
     });
     c.push("}", "");
   }
+  if (leds.length) {
+    c.push(
+      "/* Los LED de la placa por el LEDC: 1 kHz y 8 bits. Activo en bajo (ánodo común), el ciclo se",
+      " * invierte: en 8 bits el 100 % es 256, no 255; con 255 el LED queda tenue cuando debe estar apagado.",
+      " * BOARD_LED_BRIGHTNESS limita el brillo: a tope encandila. */",
+      "#define BOARD_LED_BRIGHTNESS 40",
+      `static const int board_led_pin[${leds.length}] = {${leds.map((_, i) => `BOARD_LED_${i}`).join(", ")}};`,
+      `static const bool board_led_low[${leds.length}] = {${leds.map((l) => (l.activeLow ? "true" : "false")).join(", ")}};`,
+      "",
+      "/* El LED `i` con brillo `value` (0–255). */",
+      "static void board_led(int i, uint8_t value) {",
+      "    uint32_t duty = (uint32_t)value * BOARD_LED_BRIGHTNESS / 255;",
+      `    ledc_set_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)(${pwmCount} + i), board_led_low[i] ? 256 - duty : duty);`,
+      `    ledc_update_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)(${pwmCount} + i));`,
+      "}",
+      "",
+      "static void board_leds_init(void) {",
+      "    const ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE, .duty_resolution = LEDC_TIMER_8_BIT,",
+      "                                       .timer_num = LEDC_TIMER_1, .freq_hz = 1000, .clk_cfg = LEDC_AUTO_CLK};",
+      "    ledc_timer_config(&timer);",
+      `    for (int i = 0; i < ${leds.length}; i++) {`,
+      `        const ledc_channel_config_t ch = {.gpio_num = board_led_pin[i], .speed_mode = LEDC_LOW_SPEED_MODE, .channel = (ledc_channel_t)(${pwmCount} + i),`,
+      "                                          .timer_sel = LEDC_TIMER_1, .duty = board_led_low[i] ? 256 : 0};",
+      "        ledc_channel_config(&ch);",
+      "    }",
+      "}",
+      "",
+    );
+    if (rgb) {
+      c.push(
+        "/* El LED RGB de la placa: rojo, verde y azul de 0 a 255. */",
+        "static void board_rgb(uint8_t r, uint8_t g, uint8_t b) {",
+        `    board_led(${color("red")}, r);`,
+        `    board_led(${color("green")}, g);`,
+        `    board_led(${color("blue")}, b);`,
+        "}",
+        "",
+      );
+    }
+  }
   if (plan.i2c) {
     c.push(
       "static void sensors_init(void) {",
@@ -229,9 +282,20 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   c.push("void app_main(void) {", `    say("\\n${plan.board.display.short}: proyecto «${project}» (FirmLab)\\n");`);
   if (outs.length || ins.length) c.push("    gpio_init();");
   if (pwmSignals.length) c.push("    pwm_init();");
+  if (leds.length) {
+    c.push("    board_leds_init();");
+    c.push(rgb ? "    board_rgb(0, 0, 255);   /* azul: arrancando */" : "    board_led(0, 255);   /* encendido: arrancando */");
+  }
   if (plan.i2c) c.push("    sensors_init();");
   if (net) c.push("    const bool online = net_init();");
   c.push("", "    for (uint32_t seq = 0;; seq++) {");
+  if (leds.length) {
+    c.push(
+      rgb
+        ? "        board_rgb(0, (seq & 1) ? 255 : 0, 0);   /* LED de la placa: verde que parpadea, el programa corre */"
+        : "        board_led(0, (seq & 1) ? 255 : 0);   /* LED de la placa: parpadea, el programa corre */",
+    );
+  }
   for (const p of outs) {
     const s = Object.keys(p.pins)[0] ?? "";
     c.push(`        gpio_set_level(${upper(p.name)}_${upper(s)}, seq & 1);   /* ${p.title}: cambia en cada vuelta */`);
@@ -254,7 +318,7 @@ export function espIdf(plan: BoardPlan, project: string, src: Sources): Generate
   const requires = [
     "esp_driver_gpio",
     ...(adcs.length ? ["esp_adc"] : []),
-    ...(pwmSignals.length ? ["esp_driver_ledc"] : []),
+    ...(pwmSignals.length || leds.length ? ["esp_driver_ledc"] : []),
     ...(net ? ["nvs_flash", "esp_timer"] : []),
     ...blocks,
   ];

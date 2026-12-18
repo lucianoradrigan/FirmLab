@@ -109,6 +109,50 @@ describe("the code generator (Etapa 20.4)", () => {
     expect(runnerFiles(pi.boards[0] as never)).toBeNull();
   });
 
+  it("drives the IM-V2's own RGB LED by the LEDC, active low, as the owner's imv2_led (Etapa 21.5)", () => {
+    const ex = EXAMPLES["imv2"];
+    if (!ex) throw new Error("example");
+    const r = gen(ex.name, ex.state);
+    if (!r.ok) throw new Error(r.errors.join(", "));
+    const files = r.boards[0]?.files ?? {};
+    const c = files["main/app_main.c"] ?? "";
+    expect(files["main/board_pins.h"]).toContain("#define BOARD_LED_0  4   /* LED1 R, red, activo en bajo */");
+    expect(files["main/board_pins.h"]).toContain("#define BOARD_LED_2  6   /* LED1 B, blue, activo en bajo */");
+    expect(c).toContain("static const bool board_led_low[3] = {true, true, true};");
+    expect(c).toContain("board_led_low[i] ? 256 - duty : duty");
+    expect(c).toContain(".timer_num = LEDC_TIMER_1");
+    expect(c).toContain("board_rgb(0, 0, 255);");
+    expect(c).toContain("board_rgb(0, (seq & 1) ? 255 : 0, 0);");
+    expect(files["main/CMakeLists.txt"]).toContain("esp_driver_ledc");
+    // A board without its own LEDs in its kit gets none.
+    const plain = gen("e", EXAMPLES["esp32"]?.state ?? { boards: [], links: [], increments: [] });
+    if (!plain.ok) throw new Error("generate");
+    expect(plain.boards[0]?.files["main/app_main.c"]).not.toContain("board_led");
+  });
+
+  it("leaves a board LED alone when the project wires its pin to a part", () => {
+    // The ESP32 example wires its LED part to GPIO 4; a board LED there is the part's, and GPIO 15 is free.
+    const ex = EXAMPLES["esp32"];
+    if (!ex) throw new Error("example");
+    const withLeds = {
+      ...catalog,
+      onboardLeds: (id: string) =>
+        id === "esp32-s3-devkitc1"
+          ? [
+              { label: "LED A", pin: "4", activeLow: false },
+              { label: "LED B", pin: "15", activeLow: false },
+            ]
+          : [],
+    };
+    const r = generateProject(ex.state, withLeds, src, { name: ex.name, moduleText: (m) => m.name });
+    if (!r.ok) throw new Error(r.errors.join(", "));
+    const c = r.boards[0]?.files["main/app_main.c"] ?? "";
+    expect(c).toContain("static const bool board_led_low[1] = {false};");
+    expect(r.boards[0]?.files["main/board_pins.h"]).toContain("#define BOARD_LED_0  15   /* LED B */");
+    expect(c).not.toContain("board_rgb");
+    expect(c).toContain("board_led(0, (seq & 1) ? 255 : 0);");
+  });
+
   it("diffs by lines", () => {
     expect(diffLines("a\nb\nc", "a\nx\nc")).toEqual([
       { op: "same", text: "a" },

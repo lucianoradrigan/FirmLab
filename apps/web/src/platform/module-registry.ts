@@ -4,6 +4,7 @@ import * as z from "zod/mini";
 import type { Catalog } from "@/domain/project-wiring";
 import { getBoard } from "./board-registry";
 import { MCUS } from "./mcu-registry";
+import { onboardLeds } from "./onboard-sensors";
 
 const PACKS = import.meta.glob<unknown>("../../../../packs/components/*/module.json", { eager: true, import: "default" });
 
@@ -30,4 +31,5 @@ export const catalog: Catalog = {
   board: getBoard,
   mcu: (id) => MCUS.get(id),
   module: (id) => MODULES.get(id),
+  onboardLeds,
 };
