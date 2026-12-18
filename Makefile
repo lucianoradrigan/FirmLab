@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: variants help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: variants handbook-idf help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -44,6 +44,7 @@ help:
 	@echo "make stm32 LAB=ST-26   compila un lab ST-2x del handbook para la NUCLEO-G474RE"
 	@echo "make uno LAB=UNO-01    compila un lab UNO-0x para el Arduino Uno R3 (.hex para avr8js)"
 	@echo "make variants          compila las variantes de framework (Arduino-ESP32, STM32duino) en Docker"
+	@echo "make handbook-idf      compila los labs ESP-2x del handbook con ESP-IDF 5.5.5 en Docker"
 	@echo "make uno-fixtures      los .hex de UNO-01…05 y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
 	@echo "make web-ai      como make web, más el asistente (Ollama local); baja los modelos la primera vez"
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
@@ -173,6 +174,10 @@ wasm-drivers:
 # Etapa 22: las variantes de framework (Arduino-ESP32, STM32duino), cada una en su entorno, sin red.
 variants:
 	tools/variants/build.sh
+
+# Los labs ESP-2x del handbook con ESP-IDF 5.5.5 (la matriz los marca ✅ solo si compilan).
+handbook-idf:
+	tools/variants/handbook-idf.sh
 
 uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\

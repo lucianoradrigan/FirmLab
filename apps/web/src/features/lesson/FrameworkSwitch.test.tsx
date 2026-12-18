@@ -57,6 +57,6 @@ describe("FrameworkSwitch (Etapa 22)", () => {
     show("01", "intro", "esp32-s3-devkitc1");
     await userEvent.click(screen.getByRole("button", { name: /ESP-IDF/ }));
     expect(screen.getByRole("link", { name: "Open lesson ESP-21" }).getAttribute("href")).toBe("/lessons/ESP-21");
-    expect(screen.getByText(/not yet built by a check/)).toBeTruthy();
+    expect(screen.getByText(/exists and builds/)).toBeTruthy();
   });
 });

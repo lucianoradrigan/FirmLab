@@ -84,11 +84,11 @@
           "files": [
             "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-21/main/main.c"
           ],
-          "status": "unverified",
+          "status": "ok",
           "emulation": "none",
           "notes": {
-            "en": "GPIO interrupt to a FreeRTOS queue; not built by any check yet.",
-            "es": "Interrupción de GPIO a una cola de FreeRTOS; ningún control lo compila todavía."
+            "en": "GPIO interrupt to a FreeRTOS queue; builds with ESP-IDF 5.5.5 (make handbook-idf).",
+            "es": "Interrupción de GPIO a una cola de FreeRTOS; compila con ESP-IDF 5.5.5 (make handbook-idf)."
           }
         },
         {
@@ -222,11 +222,11 @@
           "files": [
             "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-22/main/main.c"
           ],
-          "status": "unverified",
+          "status": "ok",
           "emulation": "none",
           "notes": {
-            "en": "Calibrated one-shot ADC; not built by any check yet.",
-            "es": "ADC one-shot calibrado; ningún control lo compila todavía."
+            "en": "Calibrated one-shot ADC; builds with ESP-IDF 5.5.5 (make handbook-idf).",
+            "es": "ADC one-shot calibrado; compila con ESP-IDF 5.5.5 (make handbook-idf)."
           }
         },
         {
@@ -344,8 +344,12 @@
           "files": [
             "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-25/main/main.c"
           ],
-          "status": "unverified",
-          "emulation": "none"
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Does not build with ESP-IDF 5.5.5: uart_set_pin() takes 5 arguments and the lab passes 7. The handbook's source needs the fix.",
+            "es": "No compila con ESP-IDF 5.5.5: uart_set_pin() recibe 5 argumentos y el lab pasa 7. Hay que corregir la fuente del handbook."
+          }
         },
         {
           "framework": "stm32-arduino",
@@ -545,7 +549,7 @@
           "files": [
             "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-23/main/main.c"
           ],
-          "status": "unverified",
+          "status": "ok",
           "emulation": "none"
         },
         {
