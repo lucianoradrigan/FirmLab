@@ -510,6 +510,10 @@
       ],
       "hc-sr04": [
         "funcionando"
+      ],
+      "dc-motor": [
+        "lógica, moviendo (VCC = 3 V)",
+        "lógica, en reposo"
       ]
     }
   },

@@ -500,6 +500,10 @@
       ],
       "hc-sr04": [
         "working"
+      ],
+      "dc-motor": [
+        "logic, driving (VCC = 3 V)",
+        "logic, standby"
       ]
     }
   },
