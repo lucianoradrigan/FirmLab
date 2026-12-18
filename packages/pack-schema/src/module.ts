@@ -34,6 +34,24 @@ export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i
 const Text = z.string().check(z.minLength(1));
 const Volts = z.number().check(z.positive());
 
+/**
+ * Etapa 21.1 (decision D2.1): how far a rest model's mean error may go for some magnitudes, from the
+ * sensor's datasheet. Only for scenarios at rest (quieto, reposo), where the verdict's bound is
+ * max(0.1·sd_real, valor) (sensor-fidelity.ts). A magnitude without one keeps the plain D2 rule.
+ */
+export const RestToleranceSchema = z.strictObject({
+  /** The model magnitudes it applies to (acc_x, mag_z, press…). */
+  magnitudes: z.array(z.string().check(z.regex(/^[a-z][a-z0-9_]*$/))).check(z.minLength(1)),
+  valor: z.number().check(z.positive(), z.refine(Number.isFinite, "finite")),
+  /** The magnitude's unit in the model (g, dps, µT, °C, hPa, %RH). */
+  unidad: Text,
+  /** Document, revision, table or section, and page. */
+  cita: Text,
+  /** Which datasheet figure it is and how it compares with the captures' settings. */
+  como_se_calculo: Text,
+});
+export type RestTolerance = z.infer<typeof RestToleranceSchema>;
+
 export const ModulePackSchema = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
@@ -90,6 +108,16 @@ export const ModulePackSchema = z.strictObject({
     engines: z.array(z.enum(SIM_ENGINES)),
     note: z.optional(Text),
   }),
+  /** Etapa 21.1: datasheet tolerances for the verdict of a model at rest; one entry per magnitude. */
+  tolerancias_reposo: z.optional(
+    z.array(RestToleranceSchema).check(
+      z.minLength(1),
+      z.refine((ts) => {
+        const all = ts.flatMap((t) => t.magnitudes);
+        return new Set(all).size === all.length;
+      }, "each magnitude in one tolerance only"),
+    ),
+  ),
 });
 
 export type ModulePack = z.infer<typeof ModulePackSchema>;

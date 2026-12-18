@@ -143,8 +143,50 @@ simulación: [fidelidad.md](fidelidad.md).
 - **Tiempos:** bueno dentro de ±10 % de la mediana medida; aceptable dentro de ±25 %.
 
 Con D2, `bmi270-quieto-chip-a` y su reproducción bajaron de bueno a pobre (en acc_x el error medio
-supera 0,2 · sd_real), y `bmm350-quieto-chip-a` de aceptable a pobre. El asistente de modelos
-(`fit.ts`) sigue con su criterio provisional (abajo).
+supera 0,2 · sd_real), y `bmm350-quieto-chip-a` de aceptable a pobre.
+
+### Veredicto en reposo (decisión D2.1, Etapa 21.1)
+
+En un escenario en reposo (`quieto`, `reposo`), el error medio compara la media de dos sesiones
+distintas contra el ruido de la segunda, que es muy chico. Un corrimiento del offset del chip menor
+que su propio ruido especificado bastaba para dejar pobre un modelo bueno. Por eso:
+
+- cada sensor puede declarar `tolerancias_reposo` en su `module.json`, por magnitud. Cada una lleva
+  `valor`, `unidad`, `cita` (documento, revisión, tabla y página de la hoja de datos oficial) y
+  `como_se_calculo` (qué cifra es y en qué difieren sus condiciones de las de las capturas);
+- en esos escenarios, bueno si |error_medio| ≤ max(0,1 · sd_real, tolerancia); aceptable con el doble
+  de las dos; las razones de SD y de Allan no cambian;
+- sin tolerancia declarada, o fuera del reposo, rige D2 tal cual.
+
+Las tolerancias de hoy, todas cifras típicas de Bosch Sensortec:
+
+| Sensor | Magnitudes | Tolerancia | De dónde |
+|---|---|---|---|
+| BMI270 | acc_x, acc_y, acc_z | 1,06 mg | ruido RMS a ODR 100 Hz, normal filter mode (Table 8) |
+| BMI270 | gyr_x, gyr_y, gyr_z | 62,0 mdps | ruido RMS a ODR 100 Hz, normal mode (Table 11) |
+| BMM350 | mag_x, mag_y | 0,19 µT | ruido RMS a 100 Hz, promedio de 2 (Table 3) |
+| BMM350 | mag_z | 0,45 µT | ruido RMS a 100 Hz, promedio de 2 (Table 3) |
+| BME688 | temp | 0,005 °C | ruido RMS (Table 10) |
+| BME688 | press | 0,12 hPa | exactitud relativa (Table 9) |
+| BME688 | hum | 0,01 %RH | ruido RMS (Table 8) |
+
+La temperatura del BMM350 no tiene tolerancia: la hoja no da una cifra de ruido ni de exactitud para
+ella.
+
+Los seis modelos medidos, antes y después:
+
+| Modelo | D2 | D2.1 | Qué lo deja pobre |
+|---|---|---|---|
+| `bmi270-quieto-chip-a` | pobre | **bueno** | — (acc_x: 0,90 mg de error, bajo 1,06 mg) |
+| `bmi270-quieto-reproduccion-chip-a` | pobre | **bueno** | — |
+| `bmm350-quieto-chip-a` | pobre | pobre | mag_x y mag_z (2,8 µT de error), temp |
+| `bmm350-quieto-reproduccion-chip-a` | pobre | pobre | mag_z, temp |
+| `bme688-reposo-chip-a` | pobre | pobre | razon_sd de temp (3,4), press y hum |
+| `bme688-reposo-reproduccion-chip-a` | pobre | pobre | razon_sd de temp y hum, error de press |
+
+El asistente de modelos usa las mismas reglas: D2 en `ruido-deriva` y `reproduccion` (Etapa 20.8),
+D2.1 cuando además el escenario es de reposo y el sensor tiene tolerancias. Los modelos `respuesta` y
+`tabla` siguen con su criterio provisional (abajo).
 
 ### Licencia (decisión D3)
 
@@ -208,9 +250,10 @@ Un modelo inválido detiene la carga de la web con el mensaje: nunca se publica 
 
    El asistente muestra las métricas del contrato, el veredicto y el gráfico real frente a modelo.
    - La razón de Allan a 1 s solo se calcula si la parte separada dura al menos 30 s: con menos, varía ±30 % entre dos corridas del mismo ruido.
-   - El **veredicto es provisional** hasta que el informe del banco fije el criterio:
-     - ruido: razones de desviación y de Allan entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable;
-     - respuesta y tabla: RMSE de hasta 30 % de la desviación medida = bueno; hasta 60 % = aceptable.
+   - El veredicto de `ruido-deriva` y `reproduccion` es el de D2, o el de D2.1 en reposo (arriba); el
+     asistente dice cuál usó.
+   - El de `respuesta` y `tabla` es **provisional**: D2 no los cubre. RMSE de hasta 30 % de la
+     desviación medida = bueno; hasta 60 % = aceptable.
 5. **Guardar o exportar.**
    - «Guardar en este navegador» deja el modelo en `localStorage` (`firmlab-sensor-models`), y viaja en el archivo de avance. Las capturas de más de 512 KB no se guardan; el modelo sí.
    - «Exportar (.zip)» entrega la carpeta con el formato de entrega del contrato, con `validacion.png`:

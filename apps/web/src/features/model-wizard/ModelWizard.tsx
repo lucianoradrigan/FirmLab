@@ -2,6 +2,7 @@ import { SPDX_LICENSES } from "@firmlab/pack-schema/sensor-model";
 import { type ModelledSensor, SENSOR_CHANNELS } from "@firmlab/sim-core/sensors";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MODULES } from "@/platform/module-registry";
 import { Button } from "@/ui/Button";
 import {
   type Analysis,
@@ -19,6 +20,13 @@ import { download, validationPng, zipModel } from "./export";
 import { saveModel } from "./saved-models";
 import { ValidationChart } from "./ValidationChart";
 import styles from "./wizard.module.css";
+
+/** Etapa 21.1: the sensor's datasheet tolerances for a model at rest, by magnitude (module.json). */
+function restTolerancesOf(sensor: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const tol of MODULES.get(sensor)?.tolerancias_reposo ?? []) for (const m of tol.magnitudes) out[m] = tol.valor;
+  return out;
+}
 
 /** Now, as ISO 8601 with this computer's offset (2026-12-14T10:30:00-03:00). */
 export function isoNow(now: Date = new Date()): string {
@@ -235,7 +243,7 @@ export function ModelWizard({ sensor }: { readonly sensor: ModelledSensor }) {
           disabled={!csv}
           onClick={() => {
             setStatus("");
-            setResult(analyse(csv, form()));
+            setResult(analyse(csv, form(), 1, restTolerancesOf(form().sensor)));
           }}
         >
           {t("wizard.fit")}
@@ -256,7 +264,7 @@ export function ModelWizard({ sensor }: { readonly sensor: ModelledSensor }) {
       {analysis ? (
         <div className={styles.result}>
           <p className={styles.verdict} data-verdict={analysis.verdict}>
-            {t(analysis.rule === "d2" ? "wizard.verdictD2" : "wizard.verdict", { verdict: t(`verdict.${analysis.verdict}`) })}
+            {t(analysis.rule === "d2" ? "wizard.verdictD2" : analysis.rule === "d2.1" ? "wizard.verdictD21" : "wizard.verdict", { verdict: t(`verdict.${analysis.verdict}`) })}
           </p>
           <p className={styles.hint}>{t("wizard.split", { fit: analysis.split.fit, check: analysis.split.check })}</p>
           <div className={styles.tableWrap}>

@@ -30,7 +30,8 @@ describe("ModelWizard (Etapa 17.6)", () => {
     await user.type(screen.getByLabelText("Conditions (where, how, temperature…)"), "on the desk");
     expect((screen.getByLabelText("Column of temp (°C)") as HTMLSelectElement).value).toBe("temp_c");
     await user.click(screen.getByRole("button", { name: "Fit and validate" }));
-    expect(screen.getByText(/^Verdict: (good|acceptable|poor) \(criterion D2, the one the repository.s models pass\)$/)).toBeTruthy();
+    // Etapa 21.1: a BME688 at rest, whose module.json gives temp a datasheet tolerance: D2.1.
+    expect(screen.getByText(/^Verdict: (good|acceptable|poor) \(criterion D2\.1: at rest, the mean error may also reach the datasheet.s tolerance\)$/)).toBeTruthy();
     expect(screen.getByText("Fitted on 420 samples, checked on 180 it did not use.")).toBeTruthy();
     expect(screen.getByRole("table", { name: /held-out samples/ })).toBeTruthy();
     expect(screen.getByRole("img", { name: "temp: measured and model" })).toBeTruthy();

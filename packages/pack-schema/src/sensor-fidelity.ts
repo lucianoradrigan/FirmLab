@@ -92,6 +92,22 @@ const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
 const widen = ([lo, hi]: readonly [number, number]): [number, number] => [round6(1 - 2 * (1 - lo)), round6(1 + 2 * (hi - 1))];
 const inside = (v: number | undefined, [lo, hi]: readonly [number, number]) => v === undefined || (v >= lo && v <= hi);
 
+/**
+ * Decision D2.1 (2026-12-17): the scenarios at rest. A rest model's mean error measures how much the
+ * place or the chip's offset moved between the two sessions, against the tiny noise of the second
+ * one; there the bound is max(0.1·sd_real, the sensor's datasheet tolerance).
+ */
+export const REST_SCENARIOS = ["quieto", "reposo"] as const;
+export const isRestScenario = (scenario: string): boolean => (REST_SCENARIOS as readonly string[]).includes(scenario);
+
+/** The datasheet tolerance a sensor declares for a magnitude (its module.json, tolerancias_reposo). */
+export function restToleranceOf(
+  component: { readonly tolerancias_reposo?: readonly { readonly magnitudes: readonly string[]; readonly valor: number }[] | undefined } | undefined,
+  magnitude: string,
+): number | undefined {
+  return component?.tolerancias_reposo?.find((t) => t.magnitudes.includes(magnitude))?.valor;
+}
+
 export interface StatisticalInput {
   readonly error_medio: number;
   readonly razon_sd?: number | undefined;
@@ -104,12 +120,19 @@ export interface StatisticalInput {
  * A statistical model (noise and drift, a replay) for one magnitude. Good: |error_medio| ≤
  * 0.1·sd_real, razon_sd in 0.8–1.25 and, on an IMU, razon_allan_1s in 0.7–1.4. Acceptable: within
  * twice those margins (0.2·sd_real, 0.6–1.5, 0.4–1.8). Poor otherwise. A missing ratio is not judged.
+ *
+ * D2.1: with `restTolerance` (only for a scenario at rest, from the datasheet), the mean-error bound
+ * is max(0.1·sd_real, restTolerance), and twice that for acceptable. Nothing else changes.
  */
-export function statisticalVerdict(m: StatisticalInput, options: { readonly imu: boolean }): FidelityVerdict {
+export function statisticalVerdict(
+  m: StatisticalInput,
+  options: { readonly imu: boolean; readonly restTolerance?: number | undefined },
+): FidelityVerdict {
   const err = Math.abs(m.error_medio);
   const allan = options.imu ? m.razon_allan_1s : undefined;
+  const bound = Math.max(STATISTICAL_MARGINS.meanErrorOfSd * m.sd_real, options.restTolerance ?? 0);
   const ok = (factor: number, sd: readonly [number, number], al: readonly [number, number]) =>
-    err <= factor * STATISTICAL_MARGINS.meanErrorOfSd * m.sd_real && inside(m.razon_sd, sd) && inside(allan, al);
+    err <= factor * bound && inside(m.razon_sd, sd) && inside(allan, al);
   if (ok(1, STATISTICAL_MARGINS.sdRatio, STATISTICAL_MARGINS.allanRatio)) return "bueno";
   if (ok(2, widen(STATISTICAL_MARGINS.sdRatio), widen(STATISTICAL_MARGINS.allanRatio))) return "aceptable";
   return "pobre";

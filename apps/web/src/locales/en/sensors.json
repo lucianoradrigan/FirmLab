@@ -177,6 +177,7 @@
     },
     "verdict": "Verdict: {{verdict}} (provisional criterion)",
     "verdictD2": "Verdict: {{verdict}} (criterion D2, the one the repository's models pass)",
+    "verdictD21": "Verdict: {{verdict}} (criterion D2.1: at rest, the mean error may also reach the datasheet's tolerance)",
     "split": "Fitted on {{fit}} samples, checked on {{check}} it did not use.",
     "metrics": {
       "caption": "The model against the held-out samples (contract §5.5)",

@@ -1,6 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { conversionVerdict, SensorTimingSchema, statisticalVerdict, timingVerdict, worstFidelity } from "./sensor-fidelity.ts";
+import { ModulePackSchema } from "./module.ts";
+import {
+  conversionVerdict,
+  isRestScenario,
+  restToleranceOf,
+  SensorTimingSchema,
+  statisticalVerdict,
+  timingVerdict,
+  worstFidelity,
+} from "./sensor-fidelity.ts";
 import { blockValues, CalibrationSchema, calibrationBlocks, calibrationRegisters, ModelMetricsSchema } from "./sensor-model.ts";
 
 // Etapa 18.2: contract v2 (decisions D1–D3): the calibration file, the timing file and the verdict.
@@ -53,12 +62,89 @@ describe("the verdict v1 (D2)", () => {
     expect(worstFidelity(["bueno"])).toBe("bueno");
   });
 
-  it("the measured models' verdict is D2's, from their own metrics", () => {
+  it("the measured models' verdict is D2.1's, from their own metrics and the datasheet's tolerances", () => {
+    const verdicts: Record<string, string> = {};
     for (const sensor of ["bme688", "bmi270", "bmm350"]) {
+      const module = ModulePackSchema.parse(json(`${sensor}/module.json`));
       for (const id of readdirSync(new URL(`${sensor}/models/`, components)).filter((d) => d.endsWith("-chip-a"))) {
         const m = ModelMetricsSchema.parse(json(`${sensor}/models/${id}/metricas.json`));
-        const per = Object.values(m.por_magnitud).map((x) => statisticalVerdict({ ...x, sd_real: x.sd_real ?? Number.NaN }, { imu: sensor === "bmi270" }));
+        const scenario = (json(`${sensor}/models/${id}/model.json`) as { origen: { escenario: string } }).origen.escenario;
+        const per = Object.entries(m.por_magnitud).map(([name, x]) =>
+          statisticalVerdict(
+            { ...x, sd_real: x.sd_real ?? Number.NaN },
+            { imu: sensor === "bmi270", restTolerance: isRestScenario(scenario) ? restToleranceOf(module, name) : undefined },
+          ),
+        );
         expect(m.veredicto, id).toBe(worstFidelity(per));
+        verdicts[id] = m.veredicto;
+      }
+    }
+    // Etapa 21.1: the two BMI270 models at rest pass only through D2.1 (acc_x's offset moved
+    // 0.9 mg between sessions, under the datasheet's 1.06 mg of noise); the others stay poor.
+    expect(verdicts).toEqual({
+      "bme688-reposo-chip-a": "pobre",
+      "bme688-reposo-reproduccion-chip-a": "pobre",
+      "bmi270-quieto-chip-a": "bueno",
+      "bmi270-quieto-reproduccion-chip-a": "bueno",
+      "bmm350-quieto-chip-a": "pobre",
+      "bmm350-quieto-reproduccion-chip-a": "pobre",
+    });
+  });
+});
+
+describe("the verdict at rest (D2.1, Etapa 21.1)", () => {
+  const imu = { imu: true } as const;
+  // BMI270 quieto, acc_x (metricas.json): the mean error is 0.8·sd_real; the datasheet gives 1.06 mg.
+  const accX = { error_medio: -0.000898819, razon_sd: 1.0609, razon_allan_1s: 0.9288, sd_real: 0.0010982 };
+
+  it("only quieto and reposo are rest scenarios", () => {
+    expect(isRestScenario("quieto")).toBe(true);
+    expect(isRestScenario("reposo")).toBe(true);
+    expect(isRestScenario("giro-x")).toBe(false);
+    expect(isRestScenario("encendido-frio")).toBe(false);
+  });
+
+  it("a model goes from poor to good only through the criterion", () => {
+    expect(statisticalVerdict(accX, imu)).toBe("pobre");
+    expect(statisticalVerdict(accX, { ...imu, restTolerance: 0.00106 })).toBe("bueno");
+  });
+
+  it("the bound is the larger of 0.1·sd_real and the tolerance, its edge inside, and twice it acceptable", () => {
+    const m = { error_medio: 0.5, razon_sd: 1, sd_real: 1 };
+    expect(statisticalVerdict(m, { imu: false, restTolerance: 0.5 })).toBe("bueno");
+    expect(statisticalVerdict({ ...m, error_medio: -0.5 }, { imu: false, restTolerance: 0.5 })).toBe("bueno");
+    expect(statisticalVerdict({ ...m, error_medio: 0.51 }, { imu: false, restTolerance: 0.5 })).toBe("aceptable");
+    expect(statisticalVerdict({ ...m, error_medio: 1.0 }, { imu: false, restTolerance: 0.5 })).toBe("aceptable");
+    expect(statisticalVerdict({ ...m, error_medio: 1.01 }, { imu: false, restTolerance: 0.5 })).toBe("pobre");
+    // A tolerance under 0.1·sd_real changes nothing: D2 is the floor.
+    expect(statisticalVerdict({ ...m, error_medio: 0.1 }, { imu: false, restTolerance: 0.01 })).toBe("bueno");
+    expect(statisticalVerdict({ ...m, error_medio: 0.15 }, { imu: false, restTolerance: 0.01 })).toBe("aceptable");
+  });
+
+  it("the tolerance widens only the mean error: the SD and Allan ratios still judge", () => {
+    expect(statisticalVerdict({ ...accX, razon_sd: 1.6 }, { ...imu, restTolerance: 0.00106 })).toBe("pobre");
+    expect(statisticalVerdict({ ...accX, razon_allan_1s: 1.5 }, { ...imu, restTolerance: 0.00106 })).toBe("aceptable");
+  });
+
+  it("each sensor's tolerances name magnitudes once, and restToleranceOf finds them", () => {
+    const bmi = ModulePackSchema.parse(json("bmi270/module.json"));
+    expect(restToleranceOf(bmi, "acc_z")).toBe(0.00106);
+    expect(restToleranceOf(bmi, "gyr_x")).toBe(0.062);
+    expect(restToleranceOf(bmi, "temp")).toBeUndefined();
+    expect(restToleranceOf(undefined, "acc_x")).toBeUndefined();
+    const twice = { ...bmi, tolerancias_reposo: [...(bmi.tolerancias_reposo ?? []), { magnitudes: ["acc_x"], valor: 1, unidad: "g", cita: "x", como_se_calculo: "x" }] };
+    expect(ModulePackSchema.safeParse(twice).success).toBe(false);
+    expect(ModulePackSchema.safeParse({ ...bmi, tolerancias_reposo: [{ magnitudes: ["acc_x"], valor: 0, unidad: "g", cita: "x", como_se_calculo: "x" }] }).success).toBe(false);
+  });
+
+  it("every tolerance cites the datasheet and names one of its models' magnitudes", () => {
+    for (const sensor of ["bme688", "bmi270", "bmm350"]) {
+      const module = ModulePackSchema.parse(json(`${sensor}/module.json`));
+      const ids = readdirSync(new URL(`${sensor}/models/`, components)).filter((d) => d.endsWith("-chip-a"));
+      const names = new Set(ids.flatMap((id) => Object.keys(ModelMetricsSchema.parse(json(`${sensor}/models/${id}/metricas.json`)).por_magnitud)));
+      for (const t of module.tolerancias_reposo ?? []) {
+        expect(t.cita, sensor).toMatch(/datasheet BST-/);
+        for (const name of t.magnitudes) expect(names.has(name), `${sensor} ${name}`).toBe(true);
       }
     }
   });

@@ -84,5 +84,26 @@
       "python-mock"
     ],
     "note": "model with an all-zero OTP and the nominal gains; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
-  }
+  },
+  "tolerancias_reposo": [
+    {
+      "magnitudes": [
+        "mag_x",
+        "mag_y"
+      ],
+      "valor": 0.19,
+      "unidad": "µT",
+      "cita": "Bosch Sensortec, BMM350 datasheet BST-BMM350-DS002-29 (rev. 1.29, marzo 2026), Table 3: Magnetometer output signal, «Output noise rms, x.y channel», p. 10",
+      "como_se_calculo": "190 nT rms típico con ODR = 100 Hz, averaging = 2 samples y 3 dB BW = ODR/2. Las capturas usan el mismo promedio a 25 Hz: menos ancho de banda, así que su ruido es igual o menor y la tolerancia queda del lado exigente."
+    },
+    {
+      "magnitudes": [
+        "mag_z"
+      ],
+      "valor": 0.45,
+      "unidad": "µT",
+      "cita": "Bosch Sensortec, BMM350 datasheet BST-BMM350-DS002-29 (rev. 1.29, marzo 2026), Table 3: Magnetometer output signal, «Output noise rms, z channel», p. 10",
+      "como_se_calculo": "450 nT rms típico con ODR = 100 Hz, averaging = 2 samples y 3 dB BW = ODR/2 (las capturas: 25 Hz, mismo promedio)."
+    }
+  ]
 }

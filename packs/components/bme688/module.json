@@ -107,5 +107,34 @@
       "python-mock"
     ],
     "note": "sim-core inverts the datasheet's integer compensation, so a driver reads back the °C, hPa, %RH and ohms set; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"
-  }
+  },
+  "tolerancias_reposo": [
+    {
+      "magnitudes": [
+        "temp"
+      ],
+      "valor": 0.005,
+      "unidad": "°C",
+      "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 10: Temperature parameter specification, «RMS noise», p. 15",
+      "como_se_calculo": "Ruido RMS típico de 0,005 °C con el sobremuestreo más bajo. Las capturas usan ×2, con igual o menos ruido."
+    },
+    {
+      "magnitudes": [
+        "press"
+      ],
+      "valor": 0.12,
+      "unidad": "hPa",
+      "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 9: Pressure parameter specification, «Relative accuracy pressure», p. 14",
+      "como_se_calculo": "Exactitud relativa típica de ±0,12 hPa (700–1100 hPa, 25–40 °C, humedad constante): cuánto puede diferir la lectura entre dos momentos, que es lo que mide el error medio en reposo. Las capturas estuvieron a unos 24 °C, apenas bajo el rango de la condición."
+    },
+    {
+      "magnitudes": [
+        "hum"
+      ],
+      "valor": 0.01,
+      "unidad": "%RH",
+      "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 8: Humidity parameter specification, «Noise in humidity (RMS)», p. 12",
+      "como_se_calculo": "Ruido RMS típico de 0,01 %RH con el sobremuestreo más alto. Las capturas usan ×1 (más ruido), así que la tolerancia queda del lado exigente."
+    }
+  ]
 }

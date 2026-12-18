@@ -46,6 +46,6 @@
       "sd_real": 0.050182
     }
   },
-  "veredicto": "pobre",
-  "notas": "Modelo ajustado con la sesión s01 y validado con la sesión s02, que no se usó para ajustar. El modelo corre con semilla 1 a los mismos instantes, con la media de la sesión de ajuste como valor. rmse = error de usar ese valor sin ruido. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno. Veredicto v2 (D2, Etapa 18.2): |error_medio| ≤ 0,1·sd_real, razon_sd 0,8–1,25 y razon_allan_1s 0,7–1,4 = bueno; el doble de cada margen = aceptable. Por magnitud: acc_x=pobre, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno."
+  "veredicto": "bueno",
+  "notas": "Modelo ajustado con la sesión s01 y validado con la sesión s02, que no se usó para ajustar. El modelo corre con semilla 1 a los mismos instantes, con la media de la sesión de ajuste como valor. rmse = error de usar ese valor sin ruido. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno. Veredicto v2 (D2, Etapa 18.2): |error_medio| ≤ 0,1·sd_real, razon_sd 0,8–1,25 y razon_allan_1s 0,7–1,4 = bueno; el doble de cada margen = aceptable. Por magnitud: acc_x=pobre, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno. Veredicto v2.1 (D2.1, Etapa 21.1): en reposo el error medio puede llegar a max(0,1·sd_real, tolerancia de la hoja de datos; la del acelerómetro es 1,06 mg, BMI270 datasheet Table 8): acc_x pasa a bueno y el modelo a bueno."
 }

@@ -68,6 +68,20 @@ describe("the model wizard (Etapa 17.6)", () => {
     expect(metrics.notas).toContain("D2");
   });
 
+  it("at rest, D2.1: the same shift passes within the datasheet's tolerance, and not in another scenario", () => {
+    // Etapa 21.1. The last 30 % sits 0.05 °C higher; a tolerance of 0.06 °C (module.json) covers it.
+    const shifted = csvOf(["t_s", "adc_temp", "temp_c", "hum_pct"], 6000, (i) => [i / 10, 500000 + i, 22 + (i >= 4200 ? 0.05 : 0) + 0.1 * g(), 45 + 0.1 * g()]);
+    const atRest = analyse(shifted, base, 1, { temp: 0.06 }).analysis;
+    expect(atRest?.verdict).toBe("bueno");
+    expect(atRest?.rule).toBe("d2.1");
+    expect(atRest?.files["bme688/modelos/bme688-reposo-chip-a/metricas.json"]).toContain("D2.1");
+    const warm = analyse(shifted, { ...base, scenario: "encendido-frio" }, 1, { temp: 0.06 }).analysis;
+    expect(warm?.verdict).toBe("pobre");
+    expect(warm?.rule).toBe("d2");
+    // With no tolerance from the datasheet the rule stays D2.
+    expect(analyse(still, base, 1, {}).analysis?.rule).toBe("d2");
+  });
+
   it("refuses MAC and IP addresses and e-mails, in the CSV and in the form", () => {
     expect(privateText("aa:bb:cc:dd:ee:ff")).toBe("mac");
     expect(privateText("10.0.0.12")).toBe("ip");

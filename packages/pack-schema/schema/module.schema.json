@@ -257,6 +257,47 @@
         "engines"
       ],
       "additionalProperties": false
+    },
+    "tolerancias_reposo": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "magnitudes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "valor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unidad": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cita": {
+            "type": "string",
+            "minLength": 1
+          },
+          "como_se_calculo": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "magnitudes",
+          "valor",
+          "unidad",
+          "cita",
+          "como_se_calculo"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

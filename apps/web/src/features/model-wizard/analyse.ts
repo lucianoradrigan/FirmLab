@@ -6,7 +6,7 @@ import {
   type SPDX_LICENSES,
   validateSensorModel,
 } from "@firmlab/pack-schema/sensor-model";
-import { statisticalVerdict } from "@firmlab/pack-schema/sensor-fidelity";
+import { isRestScenario, statisticalVerdict } from "@firmlab/pack-schema/sensor-fidelity";
 import {
   channelMap,
   fitNoise,
@@ -84,8 +84,11 @@ export interface Analysis {
   readonly files: Readonly<Record<string, string>>;
   readonly metrics: Readonly<Record<string, MagnitudeMetrics>>;
   readonly verdict: Verdict;
-  /** Etapa 20.8: the rule behind the verdict: D2 for noise and replays, provisional (RMSE) otherwise. */
-  readonly rule: "d2" | "provisional";
+  /**
+   * Etapa 20.8: the rule behind the verdict: D2 for noise and replays, provisional (RMSE) otherwise.
+   * Etapa 21.1: d2.1 when the scenario is at rest and the sensor's datasheet gave a tolerance.
+   */
+  readonly rule: "d2" | "d2.1" | "provisional";
   readonly chart: readonly ChartSeries[];
   /** How many samples fitted the model and how many checked it. */
   readonly split: { readonly fit: number; readonly check: number };
@@ -147,8 +150,17 @@ function formProblems(form: WizardForm): Problem[] {
   return out;
 }
 
-/** The capture and the form, fitted and validated; or what stops it. */
-export function analyse(csv: string, form: WizardForm, seed = 1): { readonly problems: readonly Problem[]; readonly analysis: Analysis | null } {
+/**
+ * The capture and the form, fitted and validated; or what stops it.
+ * `restTolerances`: the sensor's datasheet tolerances by magnitude (module.json, tolerancias_reposo),
+ * used only when the scenario is at rest (decision D2.1).
+ */
+export function analyse(
+  csv: string,
+  form: WizardForm,
+  seed = 1,
+  restTolerances: Readonly<Record<string, number>> = {},
+): { readonly problems: readonly Problem[]; readonly analysis: Analysis | null } {
   const problems = formProblems(form);
   if (new TextEncoder().encode(csv).length > MODEL_CSV_MAX_BYTES) return { problems: [...problems, { kind: "too-big" }], analysis: null };
   // A MAC, an IP or an e-mail anywhere in the file (a header, a stray column) stops it first.
@@ -250,6 +262,7 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
       : predict(model as ModelSpec, tCheck, options);
   const metrics: Record<string, MagnitudeMetrics> = {};
   const verdicts: Verdict[] = [];
+  let usedRest = false;
   const chart: ChartSeries[] = [];
   const checkRate = form.kind === "ruido-deriva" || form.kind === "reproduccion" ? rate : rate * (split.check.length / t.length);
   for (const m of chosen) {
@@ -262,7 +275,14 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
     const statistical = form.kind === "ruido-deriva" || form.kind === "reproduccion";
     const mm: MagnitudeMetrics = statistical ? { ...fitted, sd_real: Number(standardDeviation(measured).toPrecision(4)) } : fitted;
     metrics[m.name] = mm;
-    verdicts.push(statistical ? statisticalVerdict({ ...fitted, sd_real: standardDeviation(measured) }, { imu: form.sensor === "bmi270" }) : verdictOf(form.kind, mm, measured));
+    // Etapa 21.1 (D2.1): at rest, the mean error may also reach the datasheet's tolerance.
+    const restTolerance = statistical && isRestScenario(form.scenario) ? restTolerances[m.name] : undefined;
+    if (restTolerance !== undefined) usedRest = true;
+    verdicts.push(
+      statistical
+        ? statisticalVerdict({ ...fitted, sd_real: standardDeviation(measured) }, { imu: form.sensor === "bmi270", restTolerance })
+        : verdictOf(form.kind, mm, measured),
+    );
     chart.push({ name: m.name, unit: m.unit, t: tCheck, measured, model: modelled });
   }
   const verdict = worstVerdict(verdicts);
@@ -272,7 +292,8 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
     veredicto: verdict,
     notas:
       form.kind === "ruido-deriva" || form.kind === "reproduccion"
-        ? "Validated in the browser on a held-out part of the same capture (Etapa 17.6). Verdict v2 (D2): |error_medio| ≤ 0.1·sd_real, razon_sd 0.8–1.25 and, on an IMU, razon_allan_1s 0.7–1.4 = good; twice each margin = acceptable."
+        ? "Validated in the browser on a held-out part of the same capture (Etapa 17.6). Verdict v2 (D2): |error_medio| ≤ 0.1·sd_real, razon_sd 0.8–1.25 and, on an IMU, razon_allan_1s 0.7–1.4 = good; twice each margin = acceptable." +
+          (usedRest ? " At rest (D2.1, Etapa 21.1): the mean error may reach max(0.1·sd_real, the datasheet's tolerance in module.json)." : "")
         : "Validated in the browser on a held-out part of the same capture (Etapa 17.6). D2 does not cover this kind of model: RMSE against the data's spread (≤ 0.3 good, ≤ 0.6 acceptable).",
   };
   const meta = {
@@ -313,5 +334,5 @@ export function analyse(csv: string, form: WizardForm, seed = 1): { readonly pro
     [`${root}modelos/${id}/metricas.json`]: json(metricas),
   };
   if (form.kind === "reproduccion") files[`${root}modelos/${id}/data.csv`] = csv;
-  return { problems: [], analysis: { id, files, metrics, verdict, rule: form.kind === "ruido-deriva" || form.kind === "reproduccion" ? "d2" : "provisional", chart, split: { fit: split.fit.length, check: split.check.length } } };
+  return { problems: [], analysis: { id, files, metrics, verdict, rule: form.kind === "ruido-deriva" || form.kind === "reproduccion" ? (usedRest ? "d2.1" : "d2") : "provisional", chart, split: { fit: split.fit.length, check: split.check.length } } };
 }
