@@ -45,7 +45,7 @@ describe("the project labs on the Uno (Etapa 23.6)", { timeout: 60_000 }, () => 
     const sonar = createDevice("hc-sr04", { TRIG: "PB4", ECHO: "PB3" }, lab.machine.pinIo());
     // The preview's scene: a box between 40° and 60°, a wall at 150 cm elsewhere.
     let seen = -1;
-    for (let t = 0; t < 4000; t += 20) {
+    for (let t = 0; t < 7000; t += 20) {
       const a = Math.round(lab.angle() ?? 0);
       if (a !== seen) sonar?.input({ cm: a >= 40 && a <= 60 ? 35 : 150 });
       seen = a;
@@ -53,6 +53,9 @@ describe("the project labs on the Uno (Etapa 23.6)", { timeout: 60_000 }, () => 
     }
     expect(lab.text()).toMatch(/radar: 50 3[45]/);
     expect(lab.text()).toMatch(/barrido completo: 19 puntos; el mas cercano a 3[45] cm en 40 grados/);
+    // There and back: the way back measures its own end too, so both sweeps have 19 points.
+    expect(lab.text().match(/barrido completo: 19 puntos/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(lab.text()).not.toMatch(/barrido completo: 18 puntos/);
   });
 
   it("OBJ-03 lamp: darkness fades the strip in, the scenes change, light fades it out", () => {

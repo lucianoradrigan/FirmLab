@@ -90,7 +90,7 @@ void loop() {
   angle += dir;
   if (angle > 180 || angle < 0) {   // un extremo: fin del barrido
     dir = -dir;
-    angle += 2 * dir;
+    angle += dir;   // el barrido siguiente empieza midiendo este mismo extremo: 19 puntos cada uno
     Serial.print(F("barrido completo: "));
     Serial.print(points);
     Serial.print(F(" puntos; "));
