@@ -1,0 +1,252 @@
+import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
+import { colegioProject, COLEGIO_PROJECTS } from "@/content/colegio/projects";
+import { useModuleText } from "@/features/integration/module-text";
+import { catalog } from "@/platform/module-registry";
+import { Icon } from "@/ui/Icon";
+import { Switch } from "@/ui/Switch";
+import styles from "./Colegio.module.css";
+import { COLEGIO_PATHS } from "./nav";
+import { useProjectText } from "./project-text";
+import { groupKit, type TeacherMode, useTeacherMode } from "./teacher";
+import { useColegioCode } from "./use-code";
+
+// Etapa 24.4: «Para docentes». How to use FirmLab in class, the teacher's own learning path, a plan
+// for each project (objectives, 45 and 90 minutes, questions, rubric, common mistakes), the shopping
+// list, a space for the curriculum (left to the course team), and teacher mode, which shows the
+// challenges' solutions. All of it is public: no personal data.
+
+interface Plan {
+  readonly objectives: readonly string[];
+  readonly s45: string;
+  readonly s90: string;
+  readonly needs: string;
+  readonly start: string;
+  readonly questions: readonly string[];
+  readonly rubric: readonly { criterion: string; levels: readonly string[] }[];
+  readonly mistakes: readonly { problem: string; help: string }[];
+  readonly solutionNote: string;
+}
+
+const list = <T,>(v: unknown): readonly T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+export function TeachersPage() {
+  const { t } = useTranslation("docentes");
+  const tc = useTranslation("colegio").t;
+  const text = useProjectText();
+  const moduleText = useModuleText();
+  const mode = useTeacherMode();
+  const items = list<{ title: string; text: string }>(t("class.items", { returnObjects: true }));
+  const steps = list<{ minutes: number; text: string }>(t("path.steps", { returnObjects: true }));
+  const total = steps.reduce((s, x) => s + x.minutes, 0);
+  const name = (item: string) => (catalog.module(item) ? moduleText.name(item) : tc(`materials.${item}` as "materials.uno"));
+  return (
+    <section className={styles.page} aria-labelledby="teachers-title">
+      <h1 id="teachers-title">{t("title")}</h1>
+      <p className={styles.lead}>{t("lead")}</p>
+      <nav aria-label={t("nav.label")} className={styles.pager}>
+        {(["class", "path", "plans", "kit", "curriculum", "mode"] as const).map((k) => (
+          <a key={k} href={`#t-${k}`} onClick={(e) => {
+            e.preventDefault();
+            document.getElementById(`t-${k}`)?.scrollIntoView();
+          }}>
+            {t(`nav.${k}`)}
+          </a>
+        ))}
+      </nav>
+
+      <section className={styles.block} aria-labelledby="t-class">
+        <h2 id="t-class">{t("class.title")}</h2>
+        {items.map((i) => (
+          <div key={i.title}>
+            <h3>{i.title}</h3>
+            <p>{i.text}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className={styles.block} aria-labelledby="t-path">
+        <h2 id="t-path">{t("path.title")}</h2>
+        <p>{t("path.lead")}</p>
+        <ol className={styles.steps}>
+          {steps.map((s) => (
+            <li key={s.text}>
+              <strong>{t("path.minutes", { n: s.minutes })}</strong> {s.text}
+            </li>
+          ))}
+        </ol>
+        <p className={styles.meta}>{t("path.total", { n: total, hours: Math.round((total / 60) * 10) / 10 })}</p>
+      </section>
+
+      <section className={styles.block} aria-labelledby="t-plans">
+        <h2 id="t-plans">{t("plans.title")}</h2>
+        <p>{t("plans.lead")}</p>
+        <ol className={styles.list}>
+          {COLEGIO_PROJECTS.map((p, i) => (
+            <li key={p.id}>
+              <Link to={`${COLEGIO_PATHS.teachers}/${p.id}`} className={styles.item}>
+                <span className={styles.kicker}>{tc("project.number", { n: i + 1, total: COLEGIO_PROJECTS.length })}</span>
+                <span className={styles.itemTitle}>{text(p.id).title}</span>
+                <span>{t("plans.open")}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={styles.block} aria-labelledby="t-kit">
+        <h2 id="t-kit">{t("kit.title")}</h2>
+        <p>{t("kit.lead")}</p>
+        <ul className={styles.materials}>
+          {groupKit().map((m) => (
+            <li key={m.item}>
+              <span className={styles.qty}>{m.qty}×</span> {name(m.item)}
+            </li>
+          ))}
+        </ul>
+        <p className={styles.meta}>{t("kit.note")}</p>
+        <p className={styles.meta}>{t("kit.usb")}</p>
+      </section>
+
+      <section className={styles.block} aria-labelledby="t-curriculum">
+        <h2 id="t-curriculum">{t("curriculum.title")}</h2>
+        <p>{t("curriculum.lead")}</p>
+        <p className={styles.challenge}>{t("curriculum.placeholder")}</p>
+      </section>
+
+      <section className={styles.block} aria-labelledby="t-mode">
+        <h2 id="t-mode">{t("mode.title")}</h2>
+        <p>{t("mode.lead")}</p>
+        <ModeControl mode={mode} />
+        <p className={styles.meta}>{t("mode.limits")}</p>
+      </section>
+    </section>
+  );
+}
+
+function ModeControl({ mode }: { readonly mode: TeacherMode }) {
+  const { t } = useTranslation("docentes");
+  if (mode.kind === "login") return <p className={styles.note}>{mode.on ? t("mode.loginOn") : t("mode.loginOff")}</p>;
+  return (
+    <div className={styles.modeBox}>
+      <Switch checked={mode.on} onChange={mode.set} label={t("mode.switch")} />
+      <p role="note" className={styles.safety}>
+        <Icon name="warning" size={18} /> {t("mode.warning")}
+      </p>
+    </div>
+  );
+}
+
+export function PlanPage() {
+  const { projectId } = useParams();
+  const { t } = useTranslation("docentes");
+  const tc = useTranslation("colegio").t;
+  const text = useProjectText();
+  const mode = useTeacherMode();
+  const project = colegioProject(projectId);
+  const solution = useColegioCode("solution", mode.on ? project?.id : undefined);
+  if (!project) {
+    return (
+      <section className={styles.page}>
+        <h1>{t("plan.notFound")}</h1>
+        <Link to={COLEGIO_PATHS.teachers}>{t("plan.back")}</Link>
+      </section>
+    );
+  }
+  const plan = t(`projects.${project.id}` as "projects.COL-01", { returnObjects: true }) as unknown as Plan;
+  const levels = list<string>(t("plan.levels", { returnObjects: true }));
+  const p = text(project.id);
+  const index = COLEGIO_PROJECTS.indexOf(project);
+  return (
+    <article className={styles.page} aria-labelledby="plan-title">
+      <p>
+        <Link to={COLEGIO_PATHS.teachers} className={styles.back}>
+          <Icon name="back" size={16} /> {t("plan.back")}
+        </Link>
+      </p>
+      <header className={styles.projectHead}>
+        <p className={styles.kicker}>{tc("project.number", { n: index + 1, total: COLEGIO_PROJECTS.length })}</p>
+        <h1 id="plan-title">{p.title}</h1>
+        <Link to={`${COLEGIO_PATHS.projects}/${project.id}`}>{t("plan.toProject")}</Link>
+      </header>
+      <section className={styles.block} aria-labelledby="p-obj">
+        <h2 id="p-obj">{t("plan.objectives")}</h2>
+        <ul>
+          {list<string>(plan.objectives).map((o) => (
+            <li key={o}>{o}</li>
+          ))}
+        </ul>
+        <h3>{t("plan.s45")}</h3>
+        <p>{plan.s45}</p>
+        <h3>{t("plan.s90")}</h3>
+        <p>{plan.s90}</p>
+        <h3>{t("plan.needs")}</h3>
+        <p>{plan.needs}</p>
+        <h3>{t("plan.start")}</h3>
+        <p>{plan.start}</p>
+      </section>
+      <section className={styles.block} aria-labelledby="p-q">
+        <h2 id="p-q">{t("plan.questions")}</h2>
+        <ul>
+          {list<string>(plan.questions).map((q) => (
+            <li key={q}>{q}</li>
+          ))}
+        </ul>
+      </section>
+      <section className={styles.block} aria-labelledby="p-r">
+        <h2 id="p-r">{t("plan.rubric")}</h2>
+        <div className={styles.tableWrap}>
+          <table className={styles.rubric}>
+            <thead>
+              <tr>
+                <th scope="col">{t("plan.criterion")}</th>
+                {levels.map((l) => (
+                  <th key={l} scope="col">
+                    {l}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list<{ criterion: string; levels: readonly string[] }>(plan.rubric).map((r) => (
+                <tr key={r.criterion}>
+                  <th scope="row">{r.criterion}</th>
+                  {r.levels.map((l) => (
+                    <td key={l}>{l}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className={styles.block} aria-labelledby="p-m">
+        <h2 id="p-m">{t("plan.mistakes")}</h2>
+        <dl className={styles.glossary}>
+          {list<{ problem: string; help: string }>(plan.mistakes).map((m) => (
+            <div key={m.problem}>
+              <dt>{m.problem}</dt>
+              <dd>{m.help}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section className={`${styles.block} ${styles.challenge}`} aria-labelledby="p-s">
+        <h2 id="p-s">{t("plan.solution")}</h2>
+        <p>
+          <strong>{p.challenge}</strong>
+        </p>
+        {mode.on ? (
+          <>
+            <p>{plan.solutionNote}</p>
+            <pre className={styles.solution} dir="ltr">
+              <code>{solution ?? ""}</code>
+            </pre>
+          </>
+        ) : (
+          <p className={styles.note}>{t("plan.solutionHidden")}</p>
+        )}
+      </section>
+    </article>
+  );
+}

@@ -55,3 +55,10 @@ BOARDS_DIR = Path(setting("BOARDS", str(REPO / ".cache" / "boards")))
 # Who may add and remove them: "open" (development), "off", or login groups ("teachers,admins")
 # that the proxy passes in X-Auth-Request-Groups (AUTH=oidc).
 BOARDS_EDITORS = os.environ.get("BOARDS_EDITORS", "open")
+
+# Etapa 24: the section fixed for the whole course ("colegio", "universidad" or empty: each student
+# chooses). With "colegio", PhD Radrigan always answers with the Colegio rules.
+FIRMLAB_SECCION = os.environ.get("FIRMLAB_SECCION", "").strip().lower()
+# Who sees the Colegio challenges' solutions: "open" (anyone, with the teacher-mode switch and its
+# warning) or login groups ("docentes,admins") from X-Auth-Request-Groups (AUTH=oidc).
+FIRMLAB_DOCENTES = os.environ.get("FIRMLAB_DOCENTES", "open")

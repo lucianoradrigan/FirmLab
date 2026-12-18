@@ -330,3 +330,49 @@
 .glossary dd {
   margin: 2px 0 0;
 }
+.note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  background: var(--sec-col-soft);
+}
+.modeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modeBox .safety {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.rubric {
+  border-collapse: collapse;
+  min-width: 560px;
+}
+.rubric th,
+.rubric td {
+  text-align: start;
+  vertical-align: top;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+}
+.rubric thead th {
+  background: var(--sec-col-soft);
+}
+.solution {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+}

@@ -1,0 +1,684 @@
+{
+  "title": "Para docentes",
+  "lead": "Todo lo que necesitas para usar los proyectos de Colegio en clase. No hace falta saber electrónica antes: la ruta de abajo te prepara en dos o tres horas.",
+  "nav": {
+    "label": "Secciones para docentes",
+    "class": "En clase",
+    "path": "Tu ruta",
+    "plans": "Planificación",
+    "kit": "Materiales",
+    "curriculum": "Currículo",
+    "mode": "Modo docente"
+  },
+  "class": {
+    "title": "Cómo usar FirmLab en clase",
+    "items": [
+      {
+        "title": "Sin Internet y sin Docker (Lite)",
+        "text": "Instala FirmLab con el perfil Lite en cada computador del laboratorio o en el servidor del colegio. Los proyectos de Colegio corren completos: el simulador, el monitor serie y los pasos guiados no necesitan red. Para un laboratorio sin Internet, prepara un paquete en un pendrive con «firmlab bundle --profile lite» y en cada equipo usa «firmlab install --from paquete.tar»."
+      },
+      {
+        "title": "Que todos entren directo a Colegio",
+        "text": "En cada equipo: «firmlab start --seccion colegio». En el servidor del colegio: FIRMLAB_SECCION=colegio en .env.deploy. Con la sección fija, la pestaña Universidad no aparece y nadie tiene que elegir."
+      },
+      {
+        "title": "Guardar y mover el avance",
+        "text": "El avance de cada estudiante queda solo en su navegador, sin cuentas ni nombres. Para llevarlo a otro computador: Ajustes → «Tu avance» → «Descargar mi avance», y en el otro equipo, «Cargar el avance desde un archivo». El archivo incluye los proyectos de «Crea el tuyo»."
+      },
+      {
+        "title": "Probar código propio",
+        "text": "En Lite, los estudiantes leen, copian y descargan el código, y el simulador corre el de cada proyecto. Para compilar y probar sus cambios hace falta el servidor del curso o una instalación Standard (con Docker). Si no hay, los pasos que piden cambiar el código se pueden hacer en papel o con un Arduino real y el IDE de Arduino."
+      }
+    ]
+  },
+  "path": {
+    "title": "Tu ruta de aprendizaje (2 a 3 horas)",
+    "lead": "Hazla antes de la primera clase, en orden. Al final habrás hecho lo mismo que tus estudiantes.",
+    "steps": [
+      {
+        "minutes": 20,
+        "text": "Lee el glosario y haz el proyecto 1 completo, incluido el paso que se marca a mano."
+      },
+      {
+        "minutes": 30,
+        "text": "Haz los proyectos 2 y 3. En el 3, aprieta el botón rápido varias veces y mira el monitor: ahí se ve el antirrebote."
+      },
+      {
+        "minutes": 30,
+        "text": "Haz los proyectos 4 y 5. Fíjate en la diferencia entre analogRead (0 a 1023) y analogWrite (0 a 255)."
+      },
+      {
+        "minutes": 30,
+        "text": "Haz los proyectos 7 y 8: un servo y un sensor de distancia. Lee las notas de seguridad sobre la alimentación por USB."
+      },
+      {
+        "minutes": 20,
+        "text": "Haz el proyecto final (10) y piensa cómo lo explicarías sin mirar el código."
+      },
+      {
+        "minutes": 20,
+        "text": "Lee la planificación del proyecto que vas a hacer primero en clase, su rúbrica y sus errores frecuentes. Si puedes, arma ese proyecto con piezas reales."
+      }
+    ],
+    "minutes": "{{n}} min.",
+    "total": "En total, {{n}} minutos (unas {{hours}} horas)."
+  },
+  "plans": {
+    "title": "Planificación por proyecto",
+    "lead": "Cada proyecto tiene objetivos, cómo usarlo en 45 o 90 minutos, preguntas para conversar, una rúbrica, los errores más comunes y la solución del desafío (con el modo docente).",
+    "open": "Ver planificación"
+  },
+  "kit": {
+    "title": "Lista de compras por grupo",
+    "lead": "Con esto un grupo de 2 a 3 estudiantes hace los diez proyectos (las piezas se reutilizan). Son piezas genéricas: cualquier marca sirve.",
+    "note": "Suma un 10 % de LED, resistencias y cables de repuesto: se pierden y se doblan.",
+    "usb": "Cada grupo necesita además un computador con un puerto USB libre."
+  },
+  "curriculum": {
+    "title": "Alineación curricular",
+    "lead": "Este espacio queda para que el equipo del curso lo complete con los objetivos y códigos del currículo oficial que corresponda. FirmLab no los inventa.",
+    "placeholder": "Pendiente: objetivos de aprendizaje del currículo vigente (asignatura, nivel y código) para cada proyecto."
+  },
+  "mode": {
+    "title": "Modo docente",
+    "lead": "Muestra la solución del desafío extra de cada proyecto, para revisar el trabajo de tus estudiantes.",
+    "switch": "Mostrar las soluciones (modo docente)",
+    "warning": "Las soluciones quedan visibles en este equipo: cualquiera que lo use después las puede ver. Apágalo al terminar.",
+    "loginOn": "Entraste con una cuenta docente: las soluciones están visibles.",
+    "loginOff": "Las soluciones solo se muestran a las cuentas docentes del colegio.",
+    "limits": "Un límite honesto: el modo docente esconde las soluciones en la pantalla, pero no las protege. Están en el repositorio público de FirmLab y en los archivos de la guía. Úsalas como apoyo para revisar, no como secreto."
+  },
+  "plan": {
+    "back": "Para docentes",
+    "notFound": "No encontramos esa planificación",
+    "objectives": "Objetivos",
+    "s45": "En una clase de 45 minutos",
+    "s90": "En una clase de 90 minutos",
+    "needs": "Qué necesitas",
+    "start": "Cómo empezar",
+    "questions": "Preguntas para conversar",
+    "rubric": "Rúbrica",
+    "criterion": "Criterio",
+    "levels": [
+      "Logrado",
+      "En camino",
+      "Por empezar"
+    ],
+    "mistakes": "Errores frecuentes y cómo ayudar",
+    "solution": "Solución del desafío",
+    "solutionHidden": "La solución está oculta. Enciende el modo docente en «Para docentes».",
+    "toProject": "Ver el proyecto como estudiante"
+  },
+  "projects": {
+    "COL-01": {
+      "objectives": [
+        "Reconocer las partes de un programa de Arduino: setup() y loop().",
+        "Usar una salida digital para encender y apagar un LED.",
+        "Conectar un LED con su resistencia, respetando la polaridad."
+      ],
+      "s45": "5 min: qué es un Arduino. 15 min: armado o simulador. 15 min: pasos guiados. 10 min: preguntas y cierre.",
+      "s90": "Agrega el armado con piezas reales y el desafío SOS en parejas, con 15 minutos para mostrar los resultados.",
+      "needs": "Un Arduino, un LED y una resistencia de 220 Ω por grupo, o solo el simulador.",
+      "start": "Muestra un semáforo o una luz de la calle y pregunta: ¿quién le dice cuándo encenderse?",
+      "questions": [
+        "¿Qué pasa si quitas el delay() después del digitalWrite(LOW)?",
+        "¿Por qué el LED necesita una resistencia?",
+        "¿Qué otras cosas de tu casa encienden y apagan solas?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "El LED enciende con su resistencia y la polaridad correcta.",
+            "Enciende, pero faltó la resistencia o hubo que corregir la polaridad.",
+            "El circuito todavía no funciona."
+          ]
+        },
+        {
+          "criterion": "Programa",
+          "levels": [
+            "Explica qué hace cada línea de loop().",
+            "Cambia ESPERA y describe el efecto.",
+            "Corre el programa sin cambiarlo."
+          ]
+        },
+        {
+          "criterion": "Comunicación",
+          "levels": [
+            "Usa setup, loop, HIGH y LOW con sentido al explicar.",
+            "Usa algunas de esas palabras.",
+            "Todavía no las usa."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El LED no enciende.",
+          "help": "Que lo dé vuelta: la pata larga va hacia el pin 13."
+        },
+        {
+          "problem": "El LED de la placa parpadea pero el externo no.",
+          "help": "Revisar que el cable de GND llegue a la línea correcta de la protoboard."
+        },
+        {
+          "problem": "El monitor serie muestra símbolos raros.",
+          "help": "La velocidad del monitor debe ser 9600, la misma de Serial.begin."
+        }
+      ],
+      "solutionNote": "Una función destello(duracion) evita repetir código. El punto dura 200 ms, la raya el triple y las pausas siguen la regla del código Morse."
+    },
+    "COL-02": {
+      "objectives": [
+        "Controlar varias salidas en una secuencia.",
+        "Escribir y usar una función propia.",
+        "Usar constantes con nombre para los tiempos."
+      ],
+      "s45": "5 min: cómo funciona un semáforo real. 20 min: armado y pasos guiados. 10 min: cambiar tiempos. 10 min: cierre.",
+      "s90": "Suma el desafío del semáforo peatonal y una discusión sobre por qué el amarillo es más corto.",
+      "needs": "Tres LED (rojo, amarillo y verde) y tres resistencias de 220 Ω por grupo.",
+      "start": "Pide que describan en orden qué hace un semáforo, como si fuera una receta.",
+      "questions": [
+        "¿Por qué conviene una función como soloEncender?",
+        "¿Qué pasaría si dos luces quedaran encendidas a la vez?",
+        "¿Cuánto debería durar el amarillo en una calle rápida?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "Los tres LED con su resistencia en los pines indicados.",
+            "Funcionan dos de tres, o hubo que cambiar pines.",
+            "No funciona todavía."
+          ]
+        },
+        {
+          "criterion": "Secuencia",
+          "levels": [
+            "Explica el orden y los tiempos, y los cambia con intención.",
+            "Cambia los tiempos por ensayo y error.",
+            "No relaciona el código con la secuencia."
+          ]
+        },
+        {
+          "criterion": "Funciones",
+          "levels": [
+            "Explica para qué sirve soloEncender.",
+            "Sabe dónde se usa, pero no por qué.",
+            "No la identifica."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Una luz no enciende nunca.",
+          "help": "Revisar ese LED y su pin: el número del código debe coincidir con el cable."
+        },
+        {
+          "problem": "Encienden dos luces a la vez.",
+          "help": "Revisar que soloEncender apague las tres antes de encender una."
+        },
+        {
+          "problem": "Los tiempos no cambian.",
+          "help": "Cambiaron el comentario y no el número, o no volvieron a probar."
+        }
+      ],
+      "solutionNote": "El LED peatonal se enciende junto con el rojo de los autos y parpadea con un for antes del verde de los autos."
+    },
+    "COL-03": {
+      "objectives": [
+        "Leer una entrada digital con INPUT_PULLUP.",
+        "Detectar el momento en que se aprieta un botón.",
+        "Entender el rebote y cómo evitarlo."
+      ],
+      "s45": "10 min: entradas y salidas. 20 min: armado y pasos guiados. 15 min: el rebote y cierre.",
+      "s90": "Agrega el desafío de los tres modos y compara soluciones con y sin delay().",
+      "needs": "Un pulsador, un LED y una resistencia de 220 Ω por grupo.",
+      "start": "Pregunta: ¿cómo sabe un control remoto que apretaste un botón una sola vez y no diez?",
+      "questions": [
+        "¿Por qué el botón suelto se lee HIGH?",
+        "¿Qué guarda la variable lecturaAnterior?",
+        "¿Qué pasaría con un botón real sin el antirrebote?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "El botón cruza el canal y cambia el LED en cada apretón.",
+            "Funciona, pero hubo que girar el botón.",
+            "No responde todavía."
+          ]
+        },
+        {
+          "criterion": "Lógica",
+          "levels": [
+            "Explica cómo se detecta el apretón con la lectura anterior.",
+            "Sabe que compara lecturas, sin detalles.",
+            "No lo explica."
+          ]
+        },
+        {
+          "criterion": "Rebote",
+          "levels": [
+            "Explica el rebote y para qué sirve la espera.",
+            "Sabe que existe.",
+            "No lo menciona."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El LED cambia solo, sin tocar el botón.",
+          "help": "El botón está en patas que ya están unidas por dentro: girarlo 90 grados."
+        },
+        {
+          "problem": "Un apretón cuenta dos veces.",
+          "help": "Ver el antirrebote: con botones reales hace falta esperar 50 ms."
+        },
+        {
+          "problem": "No pasa nada al apretar.",
+          "help": "La otra pata del botón debe ir a GND."
+        }
+      ],
+      "solutionNote": "Una variable modo va de 0 a 2 con (modo + 1) % 3. El parpadeo usa millis() para no bloquear la lectura del botón."
+    },
+    "COL-04": {
+      "objectives": [
+        "Leer una entrada analógica con analogRead.",
+        "Usar PWM con analogWrite.",
+        "Convertir escalas con map()."
+      ],
+      "s45": "10 min: qué es una tensión entre 0 y 5 V. 20 min: armado y pasos guiados. 15 min: map() y cierre.",
+      "s90": "Agrega el desafío de la velocidad de parpadeo y una tabla con lecturas de la perilla.",
+      "needs": "Un potenciómetro, un LED y una resistencia de 220 Ω por grupo.",
+      "start": "Muestra un regulador de luz o de volumen y pregunta qué tiene por dentro.",
+      "questions": [
+        "¿Por qué analogRead llega a 1023 y analogWrite solo a 255?",
+        "¿Qué hace map() con los números?",
+        "¿Por qué el LED va en el pin 9 y no en el 13?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "El brillo sigue a la perilla en todo su recorrido.",
+            "Cambia, pero con las puntas invertidas.",
+            "No cambia todavía."
+          ]
+        },
+        {
+          "criterion": "Conceptos",
+          "levels": [
+            "Distingue entrada analógica y PWM.",
+            "Usa los términos sin distinguirlos.",
+            "No los usa."
+          ]
+        },
+        {
+          "criterion": "Datos",
+          "levels": [
+            "Usa el monitor para explicar la relación perilla-brillo.",
+            "Lee los números sin relacionarlos.",
+            "No usa el monitor."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El brillo no cambia, solo prende o apaga.",
+          "help": "El LED tiene que ir a un pin con ~ (el 9)."
+        },
+        {
+          "problem": "La lectura salta o no cambia.",
+          "help": "La pata del medio va a A0; las puntas, a 5V y GND."
+        },
+        {
+          "problem": "Al girar a un lado se apaga y al otro también.",
+          "help": "Una punta quedó en el mismo lugar que la otra."
+        }
+      ],
+      "solutionNote": "map() pasa la lectura a una espera entre 50 y 1000 ms, que se usa en los dos delay() del parpadeo."
+    },
+    "COL-05": {
+      "objectives": [
+        "Usar un sensor de luz con un divisor de tensión.",
+        "Tomar decisiones con if/else y un umbral.",
+        "Ajustar un programa con datos reales."
+      ],
+      "s45": "10 min: sensores. 20 min: armado y pasos guiados. 15 min: elegir el umbral con datos.",
+      "s90": "Agrega el desafío de la histéresis y prueben la luz en distintos lugares de la sala.",
+      "needs": "Una LDR, una resistencia de 10 kΩ, un LED y una de 220 Ω por grupo.",
+      "start": "Pregunta: ¿cómo sabe una luz de la calle que ya es de noche?",
+      "questions": [
+        "¿Qué número da la sala con luz y cuál tapando la LDR?",
+        "¿Por qué el LED puede titilar justo en el límite?",
+        "¿Dónde más se usan sensores de luz?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "El divisor funciona y la lectura cambia con la luz.",
+            "Funciona tras corregir la resistencia.",
+            "La lectura no cambia."
+          ]
+        },
+        {
+          "criterion": "Umbral",
+          "levels": [
+            "Elige el umbral con datos del monitor y lo justifica.",
+            "Elige un umbral sin datos.",
+            "Usa el del ejemplo sin pensar."
+          ]
+        },
+        {
+          "criterion": "Decisión",
+          "levels": [
+            "Explica el if/else con sus palabras.",
+            "Lo lee en voz alta sin explicarlo.",
+            "No lo identifica."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "La lectura queda fija en 0 o en 1023.",
+          "help": "Falta la resistencia de 10 kΩ o está en el pin equivocado."
+        },
+        {
+          "problem": "Usaron la resistencia de 220 Ω en el divisor.",
+          "help": "Revisar los colores: café, negro, naranjo es 10 kΩ."
+        },
+        {
+          "problem": "El LED nunca se enciende en la sala.",
+          "help": "El umbral es muy bajo para esa sala: medir y ajustar."
+        }
+      ],
+      "solutionNote": "Dos umbrales (280 para encender y 340 para apagar) evitan el titileo. El brillo crece cuanto más oscuro está, con map() y analogWrite en el pin 9."
+    },
+    "COL-06": {
+      "objectives": [
+        "Relacionar frecuencia y tono.",
+        "Usar listas (arreglos) y un ciclo for.",
+        "Usar tone() y noTone()."
+      ],
+      "s45": "10 min: el sonido como vibración. 20 min: armado y melodía. 15 min: componer cambiando la lista.",
+      "s90": "Organiza una muestra de melodías y suma el desafío del botón.",
+      "needs": "Un zumbador pasivo por grupo. Audífonos no hacen falta: el volumen es bajo.",
+      "start": "Toca una nota grave y una aguda (con la voz o un instrumento) y pregunta qué cambia.",
+      "questions": [
+        "¿Qué pasa con el sonido si duplicas la frecuencia?",
+        "¿Por qué la melodía está en dos listas?",
+        "¿Para qué sirve el noTone() entre notas?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "El zumbador pasivo suena con cada nota.",
+            "Suena tras cambiar al zumbador correcto.",
+            "No suena todavía."
+          ]
+        },
+        {
+          "criterion": "Programa",
+          "levels": [
+            "Modifica la lista y la cantidad de notas sin errores.",
+            "Cambia notas, pero olvida CANTIDAD.",
+            "No cambia la melodía."
+          ]
+        },
+        {
+          "criterion": "Creatividad",
+          "levels": [
+            "Compone una melodía propia y la presenta.",
+            "Copia una melodía conocida.",
+            "No termina la melodía."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Suena siempre el mismo tono.",
+          "help": "Es un zumbador activo: hace falta uno pasivo."
+        },
+        {
+          "problem": "La melodía se corta o suenan notas raras.",
+          "help": "CANTIDAD debe ser igual al largo de las listas."
+        },
+        {
+          "problem": "Mucho ruido en la sala.",
+          "help": "Acuerden turnos para probar o usen el simulador."
+        }
+      ],
+      "solutionNote": "La melodía queda en una función y suena solo cuando el botón del pin 2 está apretado (INPUT_PULLUP, LOW al apretar)."
+    },
+    "COL-07": {
+      "objectives": [
+        "Mover un servo a un ángulo.",
+        "Usar una librería con #include.",
+        "Conocer los límites de la alimentación por USB."
+      ],
+      "s45": "10 min: motores y servos. 20 min: armado y pasos guiados. 15 min: inventar un movimiento.",
+      "s90": "Suma el desafío con la perilla y una conversación sobre la seguridad con motores.",
+      "needs": "Un servo pequeño tipo SG90 por grupo, sin carga.",
+      "start": "Muestra un brazo robótico o una barrera y pregunta cómo sabe a qué posición ir.",
+      "questions": [
+        "¿Qué diferencia hay entre un servo y un motor común?",
+        "¿Por qué no hay que cargar el servo con peso?",
+        "¿Qué hace la librería por nosotros?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "Los tres cables bien conectados y el servo sin carga.",
+            "Funciona tras corregir un cable.",
+            "No se mueve todavía."
+          ]
+        },
+        {
+          "criterion": "Programa",
+          "levels": [
+            "Crea un movimiento propio con varios ángulos.",
+            "Cambia un solo ángulo.",
+            "No cambia el programa."
+          ]
+        },
+        {
+          "criterion": "Seguridad",
+          "levels": [
+            "Explica por qué el servo va sin carga con USB.",
+            "Sigue la regla sin explicarla.",
+            "No la sigue."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El servo tiembla o el Arduino se reinicia.",
+          "help": "El servo está forzado o con carga: soltarlo y dejar solo el brazo de plástico."
+        },
+        {
+          "problem": "No se mueve.",
+          "help": "El cable naranjo va al pin 9; el rojo a 5V y el marrón a GND."
+        },
+        {
+          "problem": "Gira menos de lo esperado.",
+          "help": "Algunos servos llegan a unos 170 grados reales: es normal."
+        }
+      ],
+      "solutionNote": "analogRead de la perilla en A0, map() de 0–1023 a 0–180 y write() en cada vuelta, con una espera corta."
+    },
+    "COL-08": {
+      "objectives": [
+        "Medir distancias con un sensor de ultrasonido.",
+        "Relacionar tiempo, velocidad y distancia.",
+        "Escribir una función que devuelve un valor."
+      ],
+      "s45": "10 min: el eco y la velocidad del sonido. 20 min: armado y pasos guiados. 15 min: medir con regla y comparar.",
+      "s90": "Agrega el desafío del sensor de retroceso y una tabla de error de medición.",
+      "needs": "Un sensor HC-SR04 por grupo y una regla.",
+      "start": "Pregunta cómo se orienta un murciélago en la oscuridad.",
+      "questions": [
+        "¿Por qué se divide por 58?",
+        "¿Qué superficies miden mal y por qué?",
+        "¿Dónde se usan sensores así en un auto?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "Mide distancias coherentes con una regla.",
+            "Mide, pero con errores grandes.",
+            "No mide todavía."
+          ]
+        },
+        {
+          "criterion": "Ciencia",
+          "levels": [
+            "Explica el cálculo con la velocidad del sonido.",
+            "Sabe que usa el eco, sin el cálculo.",
+            "No lo explica."
+          ]
+        },
+        {
+          "criterion": "Datos",
+          "levels": [
+            "Compara mediciones y explica las diferencias.",
+            "Anota mediciones sin compararlas.",
+            "No mide."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Siempre dice «sin eco».",
+          "help": "Revisar TRIG en 12 y ECHO en 11, y que nada tape el sensor."
+        },
+        {
+          "problem": "Mediciones que saltan.",
+          "help": "Apuntar a una superficie plana y dura, no a ropa o cortinas."
+        },
+        {
+          "problem": "El sensor se calienta.",
+          "help": "VCC y GND están al revés: desconectar el USB de inmediato."
+        }
+      ],
+      "solutionNote": "Con el zumbador en el pin 8, la pausa entre pitidos se calcula con map() desde la distancia; bajo 10 cm suena continuo."
+    },
+    "COL-09": {
+      "objectives": [
+        "Leer un teclado matricial con una librería.",
+        "Guardar y comparar texto (String).",
+        "Pensar en ideas básicas de seguridad."
+      ],
+      "s45": "10 min: cómo funciona un teclado. 25 min: armado y pasos guiados. 10 min: cierre.",
+      "s90": "Agrega el desafío del bloqueo y una conversación sobre claves seguras.",
+      "needs": "Un teclado 4×4 y un zumbador pasivo por grupo.",
+      "start": "Pregunta qué hace un cajero automático cuando alguien se equivoca de clave muchas veces.",
+      "questions": [
+        "¿Por qué el monitor muestra asteriscos?",
+        "¿Qué tan segura es una clave de 4 números?",
+        "¿Qué hace la tecla *?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Montaje",
+          "levels": [
+            "Las 8 líneas del teclado en orden y todas las teclas responden.",
+            "Algunas teclas no responden.",
+            "El teclado no responde."
+          ]
+        },
+        {
+          "criterion": "Programa",
+          "levels": [
+            "Cambia la clave y explica la comparación.",
+            "Cambia la clave sin explicar.",
+            "No la cambia."
+          ]
+        },
+        {
+          "criterion": "Seguridad",
+          "levels": [
+            "Propone mejoras (largo, intentos, bloqueo).",
+            "Menciona una mejora.",
+            "No propone."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Algunas teclas dan otra letra.",
+          "help": "Los cables de filas y columnas están cruzados: revisar el orden."
+        },
+        {
+          "problem": "La clave correcta no funciona.",
+          "help": "Hay que apretar # al final; con * se borra y se empieza de nuevo."
+        },
+        {
+          "problem": "Suena todo el tiempo.",
+          "help": "El zumbador es activo: hace falta uno pasivo."
+        }
+      ],
+      "solutionNote": "Un contador de errores; al tercero, una sirena que sube y baja durante 10 segundos y después vuelve a cero."
+    },
+    "COL-10": {
+      "objectives": [
+        "Integrar un sensor y un actuador en un sistema.",
+        "Usar dos límites (histéresis) y millis().",
+        "Pensar en la seguridad de las personas al diseñar."
+      ],
+      "s45": "5 min: repaso de los proyectos 7 y 8. 25 min: armado y pasos guiados. 15 min: presentación.",
+      "s90": "Agrega la barrera de cartón, el desafío del contador y presentaciones de cada grupo.",
+      "needs": "Un HC-SR04, un servo pequeño y cartón liviano por grupo.",
+      "start": "Muestra la foto de una barrera de estacionamiento y pide que dibujen sus partes y cómo decide.",
+      "questions": [
+        "¿Por qué la barrera se abre bajo 20 cm y se cierra sobre 30?",
+        "¿Qué pasaría si se cerrara apenas el auto se aleja un poco?",
+        "¿Qué más necesitaría una barrera real para ser segura?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Integración",
+          "levels": [
+            "Sensor y servo funcionan juntos según lo esperado.",
+            "Funcionan por separado.",
+            "No funcionan todavía."
+          ]
+        },
+        {
+          "criterion": "Diseño",
+          "levels": [
+            "Explica la histéresis y la espera para cerrar.",
+            "Explica una de las dos.",
+            "No las explica."
+          ]
+        },
+        {
+          "criterion": "Presentación",
+          "levels": [
+            "Muestra el proyecto y responde preguntas.",
+            "Lo muestra sin explicar.",
+            "No lo presenta."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "La barrera abre y cierra sin parar.",
+          "help": "Revisar que se usen los dos límites (ABRIR_CM y CERRAR_CM)."
+        },
+        {
+          "problem": "El Arduino se reinicia al mover la barrera.",
+          "help": "La barrera es pesada o está trabada: usar cartón liviano."
+        },
+        {
+          "problem": "No detecta el auto.",
+          "help": "El sensor debe mirar hacia donde llega el objeto, a la altura correcta."
+        }
+      ],
+      "solutionNote": "Un contador aumenta cada vez que la barrera se abre; dos LED (pines 6 y 7) muestran el estado con una función luces()."
+    }
+  }
+}

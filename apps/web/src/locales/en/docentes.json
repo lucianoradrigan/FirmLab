@@ -1,0 +1,684 @@
+{
+  "title": "For teachers",
+  "lead": "Everything you need to use the School projects in class. You do not need to know electronics first: the path below gets you ready in two or three hours.",
+  "nav": {
+    "label": "Teachers' sections",
+    "class": "In class",
+    "path": "Your path",
+    "plans": "Lesson plans",
+    "kit": "Materials",
+    "curriculum": "Curriculum",
+    "mode": "Teacher mode"
+  },
+  "class": {
+    "title": "How to use FirmLab in class",
+    "items": [
+      {
+        "title": "Without the Internet and without Docker (Lite)",
+        "text": "Install FirmLab with the Lite profile on each computer in the lab or on the school's server. The School projects run in full: the simulator, the serial monitor and the guided steps need no network. For a lab without the Internet, prepare a bundle on a USB stick with «firmlab bundle --profile lite» and on each computer use «firmlab install --from bundle.tar»."
+      },
+      {
+        "title": "Everyone straight into School",
+        "text": "On each computer: «firmlab start --seccion colegio». On the school's server: FIRMLAB_SECCION=colegio in .env.deploy. With the section fixed, the University tab does not show and nobody has to choose."
+      },
+      {
+        "title": "Saving and moving progress",
+        "text": "Each student's progress stays only in their browser, with no accounts and no names. To take it to another computer: Settings → «Your progress» → «Download my progress», and on the other computer, «Load progress from a file». The file includes the «Make your own» projects."
+      },
+      {
+        "title": "Running your own code",
+        "text": "In Lite, students read, copy and download the code, and the simulator runs each project's own. Compiling and running their changes needs the course server or a Standard install (with Docker). Without one, the steps that ask to change the code can be done on paper or with a real Arduino and the Arduino IDE."
+      }
+    ]
+  },
+  "path": {
+    "title": "Your learning path (2 to 3 hours)",
+    "lead": "Do it before the first class, in order. At the end you will have done what your students do.",
+    "steps": [
+      {
+        "minutes": 20,
+        "text": "Read the glossary and do project 1 in full, including the step you tick by hand."
+      },
+      {
+        "minutes": 30,
+        "text": "Do projects 2 and 3. In 3, press the button quickly several times and look at the monitor: that is where debounce shows."
+      },
+      {
+        "minutes": 30,
+        "text": "Do projects 4 and 5. Notice the difference between analogRead (0 to 1023) and analogWrite (0 to 255)."
+      },
+      {
+        "minutes": 30,
+        "text": "Do projects 7 and 8: a servo and a distance sensor. Read the safety notes about USB power."
+      },
+      {
+        "minutes": 20,
+        "text": "Do the final project (10) and think how you would explain it without looking at the code."
+      },
+      {
+        "minutes": 20,
+        "text": "Read the plan of the project you will do first in class, its rubric and its common mistakes. If you can, build that project with real parts."
+      }
+    ],
+    "minutes": "{{n}} min.",
+    "total": "{{n}} minutes in all (about {{hours}} hours)."
+  },
+  "plans": {
+    "title": "Lesson plan for each project",
+    "lead": "Each project has objectives, how to use it in 45 or 90 minutes, questions to discuss, a rubric, the most common mistakes and the challenge's solution (in teacher mode).",
+    "open": "See the plan"
+  },
+  "kit": {
+    "title": "Shopping list for each group",
+    "lead": "With this, a group of 2 or 3 students does all ten projects (the parts are used again). They are generic parts: any brand will do.",
+    "note": "Add 10 % spare LEDs, resistors and wires: they get lost and bent.",
+    "usb": "Each group also needs a computer with a free USB port."
+  },
+  "curriculum": {
+    "title": "Curriculum alignment",
+    "lead": "This space is left for the course team to fill in with the objectives and codes of the relevant official curriculum. FirmLab does not invent them.",
+    "placeholder": "To do: learning objectives of the current curriculum (subject, level and code) for each project."
+  },
+  "mode": {
+    "title": "Teacher mode",
+    "lead": "Shows the solution of each project's extra challenge, to check your students' work.",
+    "switch": "Show the solutions (teacher mode)",
+    "warning": "The solutions stay visible on this computer: anyone who uses it afterwards can see them. Turn it off when you finish.",
+    "loginOn": "You signed in with a teacher account: the solutions are visible.",
+    "loginOff": "The solutions show only to the school's teacher accounts.",
+    "limits": "An honest limit: teacher mode hides the solutions on the screen, but does not protect them. They are in FirmLab's public repository and in the guide's files. Use them to help you check work, not as a secret."
+  },
+  "plan": {
+    "back": "For teachers",
+    "notFound": "We could not find that plan",
+    "objectives": "Objectives",
+    "s45": "In a 45-minute class",
+    "s90": "In a 90-minute class",
+    "needs": "What you need",
+    "start": "How to begin",
+    "questions": "Questions to discuss",
+    "rubric": "Rubric",
+    "criterion": "Criterion",
+    "levels": [
+      "Achieved",
+      "On the way",
+      "Getting started"
+    ],
+    "mistakes": "Common mistakes and how to help",
+    "solution": "The challenge's solution",
+    "solutionHidden": "The solution is hidden. Turn on teacher mode in «For teachers».",
+    "toProject": "See the project as a student"
+  },
+  "projects": {
+    "COL-01": {
+      "objectives": [
+        "Recognise the parts of an Arduino program: setup() and loop().",
+        "Use a digital output to switch an LED on and off.",
+        "Wire an LED with its resistor, minding the polarity."
+      ],
+      "s45": "5 min: what an Arduino is. 15 min: build or simulator. 15 min: guided steps. 10 min: questions and wrap-up.",
+      "s90": "Add building with real parts and the SOS challenge in pairs, with 15 minutes to show the results.",
+      "needs": "An Arduino, an LED and a 220 Ω resistor per group, or only the simulator.",
+      "start": "Show a traffic light or a street light and ask: who tells it when to switch on?",
+      "questions": [
+        "What happens if you remove the delay() after digitalWrite(LOW)?",
+        "Why does the LED need a resistor?",
+        "What else at home switches on and off by itself?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The LED lights with its resistor and the right polarity.",
+            "It lights, but the resistor was missing or the polarity had to be fixed.",
+            "The circuit does not work yet."
+          ]
+        },
+        {
+          "criterion": "Program",
+          "levels": [
+            "Explains what each line of loop() does.",
+            "Changes ESPERA and describes the effect.",
+            "Runs the program without changing it."
+          ]
+        },
+        {
+          "criterion": "Communication",
+          "levels": [
+            "Uses setup, loop, HIGH and LOW meaningfully when explaining.",
+            "Uses some of those words.",
+            "Does not use them yet."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The LED does not light.",
+          "help": "Turn it round: the long leg goes towards pin 13."
+        },
+        {
+          "problem": "The board's LED blinks but the external one does not.",
+          "help": "Check that the GND wire reaches the right line of the breadboard."
+        },
+        {
+          "problem": "The serial monitor shows odd symbols.",
+          "help": "The monitor's speed must be 9600, the same as Serial.begin."
+        }
+      ],
+      "solutionNote": "A function destello(duracion) saves repeating code. The dot lasts 200 ms, the dash three times that, and the pauses follow the Morse code rule."
+    },
+    "COL-02": {
+      "objectives": [
+        "Control several outputs in a sequence.",
+        "Write and use a function of your own.",
+        "Use named constants for the times."
+      ],
+      "s45": "5 min: how a real traffic light works. 20 min: build and guided steps. 10 min: change the times. 10 min: wrap-up.",
+      "s90": "Add the pedestrian light challenge and a discussion of why the yellow light is shorter.",
+      "needs": "Three LEDs (red, yellow and green) and three 220 Ω resistors per group.",
+      "start": "Ask them to describe in order what a traffic light does, like a recipe.",
+      "questions": [
+        "Why is a function like soloEncender worth having?",
+        "What would happen if two lights were on at once?",
+        "How long should the yellow light last on a fast road?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The three LEDs with their resistors on the right pins.",
+            "Two of three work, or the pins had to be changed.",
+            "It does not work yet."
+          ]
+        },
+        {
+          "criterion": "Sequence",
+          "levels": [
+            "Explains the order and the times, and changes them on purpose.",
+            "Changes the times by trial and error.",
+            "Does not link the code to the sequence."
+          ]
+        },
+        {
+          "criterion": "Functions",
+          "levels": [
+            "Explains what soloEncender is for.",
+            "Knows where it is used, but not why.",
+            "Does not spot it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "One light never switches on.",
+          "help": "Check that LED and its pin: the number in the code must match the wire."
+        },
+        {
+          "problem": "Two lights are on at once.",
+          "help": "Check that soloEncender switches all three off before switching one on."
+        },
+        {
+          "problem": "The times do not change.",
+          "help": "They changed the comment and not the number, or did not run it again."
+        }
+      ],
+      "solutionNote": "The pedestrian LED switches on with the cars' red and blinks with a for loop before the cars' green."
+    },
+    "COL-03": {
+      "objectives": [
+        "Read a digital input with INPUT_PULLUP.",
+        "Notice the moment a button is pressed.",
+        "Understand bounce and how to avoid it."
+      ],
+      "s45": "10 min: inputs and outputs. 20 min: build and guided steps. 15 min: bounce and wrap-up.",
+      "s90": "Add the three-modes challenge and compare solutions with and without delay().",
+      "needs": "A push button, an LED and a 220 Ω resistor per group.",
+      "start": "Ask: how does a remote control know you pressed a button once and not ten times?",
+      "questions": [
+        "Why does a released button read HIGH?",
+        "What does the variable lecturaAnterior keep?",
+        "What would happen with a real button without debounce?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The button crosses the channel and changes the LED on each press.",
+            "It works, but the button had to be turned.",
+            "It does not respond yet."
+          ]
+        },
+        {
+          "criterion": "Logic",
+          "levels": [
+            "Explains how the press is noticed with the previous reading.",
+            "Knows it compares readings, without details.",
+            "Does not explain it."
+          ]
+        },
+        {
+          "criterion": "Bounce",
+          "levels": [
+            "Explains bounce and what the wait is for.",
+            "Knows it exists.",
+            "Does not mention it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The LED changes by itself, without touching the button.",
+          "help": "The button is on legs that are already joined inside: turn it 90 degrees."
+        },
+        {
+          "problem": "One press counts twice.",
+          "help": "Look at the debounce: with real buttons you need to wait 50 ms."
+        },
+        {
+          "problem": "Nothing happens when pressing.",
+          "help": "The button's other leg must go to GND."
+        }
+      ],
+      "solutionNote": "A variable modo goes from 0 to 2 with (modo + 1) % 3. Blinking uses millis() so that reading the button is not blocked."
+    },
+    "COL-04": {
+      "objectives": [
+        "Read an analog input with analogRead.",
+        "Use PWM with analogWrite.",
+        "Convert scales with map()."
+      ],
+      "s45": "10 min: what a voltage between 0 and 5 V is. 20 min: build and guided steps. 15 min: map() and wrap-up.",
+      "s90": "Add the blinking-speed challenge and a table of knob readings.",
+      "needs": "A potentiometer, an LED and a 220 Ω resistor per group.",
+      "start": "Show a light dimmer or a volume knob and ask what is inside.",
+      "questions": [
+        "Why does analogRead reach 1023 and analogWrite only 255?",
+        "What does map() do with the numbers?",
+        "Why does the LED go on pin 9 and not 13?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The brightness follows the knob all the way.",
+            "It changes, but with the ends swapped.",
+            "It does not change yet."
+          ]
+        },
+        {
+          "criterion": "Concepts",
+          "levels": [
+            "Tells analog input from PWM.",
+            "Uses the words without telling them apart.",
+            "Does not use them."
+          ]
+        },
+        {
+          "criterion": "Data",
+          "levels": [
+            "Uses the monitor to explain how knob and brightness relate.",
+            "Reads the numbers without relating them.",
+            "Does not use the monitor."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The brightness does not change, it only switches on or off.",
+          "help": "The LED must go to a pin with ~ (pin 9)."
+        },
+        {
+          "problem": "The reading jumps or does not change.",
+          "help": "The middle leg goes to A0; the ends to 5V and GND."
+        },
+        {
+          "problem": "It goes dark when turned either way.",
+          "help": "One end was put in the same place as the other."
+        }
+      ],
+      "solutionNote": "map() turns the reading into a wait between 50 and 1000 ms, used in both of the blink's delay() calls."
+    },
+    "COL-05": {
+      "objectives": [
+        "Use a light sensor with a voltage divider.",
+        "Make decisions with if/else and a threshold.",
+        "Fit a program with real data."
+      ],
+      "s45": "10 min: sensors. 20 min: build and guided steps. 15 min: choose the threshold with data.",
+      "s90": "Add the hysteresis challenge and try the light in different places in the room.",
+      "needs": "An LDR, a 10 kΩ resistor, an LED and a 220 Ω resistor per group.",
+      "start": "Ask: how does a street light know it is night already?",
+      "questions": [
+        "What number does the room give in the light, and with the LDR covered?",
+        "Why can the LED flicker right at the limit?",
+        "Where else are light sensors used?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The divider works and the reading changes with the light.",
+            "It works after fixing the resistor.",
+            "The reading does not change."
+          ]
+        },
+        {
+          "criterion": "Threshold",
+          "levels": [
+            "Chooses the threshold with data from the monitor and justifies it.",
+            "Chooses a threshold without data.",
+            "Uses the example's without thinking."
+          ]
+        },
+        {
+          "criterion": "Decision",
+          "levels": [
+            "Explains the if/else in their own words.",
+            "Reads it aloud without explaining it.",
+            "Does not spot it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The reading stays at 0 or 1023.",
+          "help": "The 10 kΩ resistor is missing or on the wrong pin."
+        },
+        {
+          "problem": "They used the 220 Ω resistor in the divider.",
+          "help": "Check the colours: brown, black, orange is 10 kΩ."
+        },
+        {
+          "problem": "The LED never lights in the room.",
+          "help": "The threshold is too low for that room: measure and adjust."
+        }
+      ],
+      "solutionNote": "Two thresholds (280 to switch on and 340 to switch off) stop the flicker. The brightness grows the darker it is, with map() and analogWrite on pin 9."
+    },
+    "COL-06": {
+      "objectives": [
+        "Relate frequency and pitch.",
+        "Use lists (arrays) and a for loop.",
+        "Use tone() and noTone()."
+      ],
+      "s45": "10 min: sound as vibration. 20 min: build and tune. 15 min: compose by changing the list.",
+      "s90": "Hold a show of tunes and add the button challenge.",
+      "needs": "A passive buzzer per group. No headphones needed: the volume is low.",
+      "start": "Play a low note and a high one (with your voice or an instrument) and ask what changes.",
+      "questions": [
+        "What happens to the sound if you double the frequency?",
+        "Why is the tune in two lists?",
+        "What is the noTone() between notes for?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The passive buzzer sounds each note.",
+            "It sounds after changing to the right buzzer.",
+            "It does not sound yet."
+          ]
+        },
+        {
+          "criterion": "Program",
+          "levels": [
+            "Changes the list and the number of notes without errors.",
+            "Changes notes, but forgets CANTIDAD.",
+            "Does not change the tune."
+          ]
+        },
+        {
+          "criterion": "Creativity",
+          "levels": [
+            "Writes a tune of their own and presents it.",
+            "Copies a known tune.",
+            "Does not finish the tune."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "It always plays the same tone.",
+          "help": "It is an active buzzer: a passive one is needed."
+        },
+        {
+          "problem": "The tune stops short or plays odd notes.",
+          "help": "CANTIDAD must equal the length of the lists."
+        },
+        {
+          "problem": "A lot of noise in the room.",
+          "help": "Take turns to test, or use the simulator."
+        }
+      ],
+      "solutionNote": "The tune goes in a function and plays only while the button on pin 2 is pressed (INPUT_PULLUP, LOW when pressed)."
+    },
+    "COL-07": {
+      "objectives": [
+        "Move a servo to an angle.",
+        "Use a library with #include.",
+        "Know the limits of USB power."
+      ],
+      "s45": "10 min: motors and servos. 20 min: build and guided steps. 15 min: invent a movement.",
+      "s90": "Add the knob challenge and a conversation about safety with motors.",
+      "needs": "A small SG90-type servo per group, with no load.",
+      "start": "Show a robot arm or a barrier and ask how it knows which position to go to.",
+      "questions": [
+        "How is a servo different from an ordinary motor?",
+        "Why must the servo not carry weight?",
+        "What does the library do for us?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The three wires well connected and the servo unloaded.",
+            "It works after fixing a wire.",
+            "It does not move yet."
+          ]
+        },
+        {
+          "criterion": "Program",
+          "levels": [
+            "Makes a movement of their own with several angles.",
+            "Changes a single angle.",
+            "Does not change the program."
+          ]
+        },
+        {
+          "criterion": "Safety",
+          "levels": [
+            "Explains why the servo goes unloaded on USB.",
+            "Follows the rule without explaining it.",
+            "Does not follow it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The servo shakes or the Arduino resets.",
+          "help": "The servo is forced or loaded: free it and leave only the plastic arm."
+        },
+        {
+          "problem": "It does not move.",
+          "help": "The orange wire goes to pin 9; red to 5V and brown to GND."
+        },
+        {
+          "problem": "It turns less than expected.",
+          "help": "Some servos reach about 170 real degrees: that is normal."
+        }
+      ],
+      "solutionNote": "analogRead of the knob on A0, map() from 0–1023 to 0–180 and write() on every turn, with a short wait."
+    },
+    "COL-08": {
+      "objectives": [
+        "Measure distances with an ultrasonic sensor.",
+        "Relate time, speed and distance.",
+        "Write a function that returns a value."
+      ],
+      "s45": "10 min: echo and the speed of sound. 20 min: build and guided steps. 15 min: measure with a ruler and compare.",
+      "s90": "Add the parking-sensor challenge and a table of measurement error.",
+      "needs": "An HC-SR04 sensor per group and a ruler.",
+      "start": "Ask how a bat finds its way in the dark.",
+      "questions": [
+        "Why divide by 58?",
+        "Which surfaces measure badly, and why?",
+        "Where are sensors like this used in a car?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "Measures distances that agree with a ruler.",
+            "Measures, but with large errors.",
+            "Does not measure yet."
+          ]
+        },
+        {
+          "criterion": "Science",
+          "levels": [
+            "Explains the calculation with the speed of sound.",
+            "Knows it uses the echo, without the calculation.",
+            "Does not explain it."
+          ]
+        },
+        {
+          "criterion": "Data",
+          "levels": [
+            "Compares measurements and explains the differences.",
+            "Writes measurements down without comparing them.",
+            "Does not measure."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "It always says «sin eco».",
+          "help": "Check TRIG on 12 and ECHO on 11, and that nothing covers the sensor."
+        },
+        {
+          "problem": "Readings that jump.",
+          "help": "Aim at a flat, hard surface, not at clothes or curtains."
+        },
+        {
+          "problem": "The sensor gets hot.",
+          "help": "VCC and GND are swapped: unplug the USB at once."
+        }
+      ],
+      "solutionNote": "With the buzzer on pin 8, the pause between beeps comes from the distance with map(); under 10 cm it sounds continuously."
+    },
+    "COL-09": {
+      "objectives": [
+        "Read a matrix keypad with a library.",
+        "Keep and compare text (String).",
+        "Think about basic security ideas."
+      ],
+      "s45": "10 min: how a keypad works. 25 min: build and guided steps. 10 min: wrap-up.",
+      "s90": "Add the lockout challenge and a conversation about safe codes.",
+      "needs": "A 4×4 keypad and a passive buzzer per group.",
+      "start": "Ask what a cash machine does when someone gets the code wrong many times.",
+      "questions": [
+        "Why does the monitor show asterisks?",
+        "How safe is a 4-digit code?",
+        "What does the * key do?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Build",
+          "levels": [
+            "The keypad's 8 lines in order and every key responds.",
+            "Some keys do not respond.",
+            "The keypad does not respond."
+          ]
+        },
+        {
+          "criterion": "Program",
+          "levels": [
+            "Changes the code and explains the comparison.",
+            "Changes the code without explaining.",
+            "Does not change it."
+          ]
+        },
+        {
+          "criterion": "Security",
+          "levels": [
+            "Suggests improvements (length, attempts, lockout).",
+            "Mentions one improvement.",
+            "Suggests none."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Some keys give another letter.",
+          "help": "The row and column wires are crossed: check the order."
+        },
+        {
+          "problem": "The right code does not work.",
+          "help": "You have to press # at the end; * clears and starts again."
+        },
+        {
+          "problem": "It sounds all the time.",
+          "help": "The buzzer is active: a passive one is needed."
+        }
+      ],
+      "solutionNote": "An error counter; at the third, a siren that rises and falls for 10 seconds, and then it goes back to zero."
+    },
+    "COL-10": {
+      "objectives": [
+        "Bring a sensor and an actuator together in a system.",
+        "Use two limits (hysteresis) and millis().",
+        "Think about people's safety when designing."
+      ],
+      "s45": "5 min: review of projects 7 and 8. 25 min: build and guided steps. 15 min: presentation.",
+      "s90": "Add the cardboard barrier, the counter challenge and presentations by each group.",
+      "needs": "An HC-SR04, a small servo and light cardboard per group.",
+      "start": "Show a photo of a parking barrier and ask them to draw its parts and how it decides.",
+      "questions": [
+        "Why does the barrier open under 20 cm and close above 30?",
+        "What would happen if it closed as soon as the car moved away a little?",
+        "What else would a real barrier need to be safe?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Integration",
+          "levels": [
+            "Sensor and servo work together as expected.",
+            "They work separately.",
+            "They do not work yet."
+          ]
+        },
+        {
+          "criterion": "Design",
+          "levels": [
+            "Explains the hysteresis and the wait before closing.",
+            "Explains one of the two.",
+            "Explains neither."
+          ]
+        },
+        {
+          "criterion": "Presentation",
+          "levels": [
+            "Shows the project and answers questions.",
+            "Shows it without explaining.",
+            "Does not present it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The barrier opens and closes without stopping.",
+          "help": "Check that both limits are used (ABRIR_CM and CERRAR_CM)."
+        },
+        {
+          "problem": "The Arduino resets when the barrier moves.",
+          "help": "The barrier is heavy or stuck: use light cardboard."
+        },
+        {
+          "problem": "It does not detect the car.",
+          "help": "The sensor must face where the object arrives, at the right height."
+        }
+      ],
+      "solutionNote": "A counter goes up each time the barrier opens; two LEDs (pins 6 and 7) show the state with a function luces()."
+    }
+  }
+}

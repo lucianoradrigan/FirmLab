@@ -14,7 +14,7 @@ from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import kicad_check, settings
+from . import colegio, kicad_check, settings
 from .assistant import chat as assistant_chat
 from .boards import store as boards
 from .assistant import llm, store
@@ -245,6 +245,12 @@ _KIT_STATUS = {"not_found": 404, "id_taken": 409}
 def _editor(groups: str | None) -> None:
     if not boards.editors_allow(groups):
         raise HTTPException(status_code=403, detail="boards_read_only")
+
+
+@app.get("/api/colegio")
+async def colegio_info(x_auth_request_groups: Annotated[str | None, Header()] = None) -> dict:
+    """Etapa 24.4: the section fixed for the course, and whether this person is a teacher."""
+    return colegio.info(x_auth_request_groups)
 
 
 @app.get("/api/boards")

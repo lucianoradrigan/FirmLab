@@ -62,6 +62,8 @@ export const router = createHashRouter([
               { path: "crea/:projectId", lazy: async () => ({ Component: (await import("@/features/colegio/CreatePage")).CreateEditor }) },
               { path: "piezas", lazy: async () => ({ Component: (await import("@/features/colegio/PartsPage")).PartsPage }) },
               { path: "piezas/:partId", lazy: async () => ({ Component: (await import("@/features/colegio/PartsPage")).ColegioPartPage }) },
+              { path: "docentes", lazy: async () => ({ Component: (await import("@/features/colegio/TeachersPage")).TeachersPage }) },
+              { path: "docentes/:projectId", lazy: async () => ({ Component: (await import("@/features/colegio/TeachersPage")).PlanPage }) },
               { path: "glosario", lazy: async () => ({ Component: (await import("@/features/colegio/GlossaryPage")).GlossaryPage }) },
             ],
           },
