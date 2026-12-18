@@ -5,6 +5,7 @@ import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
 import { Switch } from "@/ui/Switch";
+import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { useProjectText } from "./project-text";
@@ -159,11 +160,7 @@ export function PlanPage() {
   const index = COLEGIO_PROJECTS.indexOf(project);
   return (
     <article className={styles.page} aria-labelledby="plan-title">
-      <p>
-        <Link to={COLEGIO_PATHS.teachers} className={styles.back}>
-          <Icon name="back" size={16} /> {t("plan.back")}
-        </Link>
-      </p>
+      <BackBar to={COLEGIO_PATHS.teachers} back={t("plan.back")} section={t("title")} current={p.title} />
       <header className={styles.projectHead}>
         <p className={styles.kicker}>{tc("project.number", { n: index + 1, total: COLEGIO_PROJECTS.length })}</p>
         <h1 id="plan-title">{p.title}</h1>

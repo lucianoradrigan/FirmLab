@@ -14,6 +14,7 @@ import { useModuleText } from "@/features/integration/module-text";
 import { getBoard } from "@/platform/board-registry";
 import { catalog } from "@/platform/module-registry";
 import { EXAMPLE_BOARD, exampleFrameworks, loadExample } from "@/platform/part-examples";
+import { BackBar } from "@/ui/BackBar";
 import { PartArt } from "./PartArt";
 import styles from "./PartPage.module.css";
 import { PartTryIt } from "./PartTryIt";
@@ -47,9 +48,7 @@ export function PartPage({ module }: { readonly module: ModulePack }) {
     );
   return (
     <article className={styles.page} aria-labelledby={`${id}-title`}>
-      <p className={styles.crumbs}>
-        <Link to="/parts">{t("catalog.title")}</Link>
-      </p>
+      <BackBar to="/parts" back={t("catalog.all")} section={t("catalog.title")} current={name} />
       <header className={styles.head}>
         <PartArt module={module} />
         <div>

@@ -4,6 +4,7 @@ import { DeleteBoardButton } from "@/features/board-kit/DeleteBoardButton";
 import { TheoryList } from "@/features/theory/LessonTheory";
 import { theoryOfBoard } from "@/features/theory/theory-map";
 import { BoardContext } from "@/platform/use-board";
+import { BackBar } from "@/ui/BackBar";
 import { BoardPinout } from "./BoardPinout";
 import { BoardThumb } from "./BoardThumb";
 import { BoardSignalsProvider } from "./board-signals";
@@ -25,6 +26,8 @@ export function BoardPage({ board }: { board: Board }) {
   return (
     <BoardContext value={board}>
       <section className={styles.page} aria-labelledby="board-page-title">
+        {/* Etapa 25.1: the way back to the gallery, before anything else on the page. */}
+        <BackBar to="/boards" back={t("boardPage.allBoards")} section={t("boardPage.crumb")} current={board.name} />
         <header className={styles.head}>
           <div>
             <p className={styles.kicker}>{t("boardPage.label")}</p>

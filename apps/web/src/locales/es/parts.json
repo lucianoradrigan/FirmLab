@@ -51,7 +51,8 @@
   "catalog": {
     "title": "Piezas",
     "intro": "Cada pieza del catálogo tiene su ficha: qué es, cómo se conecta en cada placa, su código en cada framework, sus datos con la fuente y, en las que tienen modelo, un «Pruébalo» que corre en el navegador.",
-    "tryable": "se prueba en el navegador"
+    "tryable": "se prueba en el navegador",
+    "all": "Todas las piezas"
   },
   "kind": {
     "actuator": "Actuadores",

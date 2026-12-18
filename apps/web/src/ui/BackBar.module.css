@@ -1,0 +1,54 @@
+/* Etapa 25.1: «← All boards» and «Boards › name» on one line, wrapping on a phone. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.back:hover {
+  border-color: var(--accent);
+}
+.back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+.crumbs li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.crumbs li + li::before {
+  content: "›";
+  margin-inline-end: 6px;
+}
+.crumbs a {
+  color: var(--accent);
+}
+.crumbs [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}

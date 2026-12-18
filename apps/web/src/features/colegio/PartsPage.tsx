@@ -9,6 +9,7 @@ import { Icon } from "@/ui/Icon";
 import { arduinoPin } from "./arduino-pins";
 import type { BenchPart } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
+import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { useProjectText } from "./project-text";
@@ -86,11 +87,7 @@ export function ColegioPartPage() {
 
   return (
     <article className={styles.page} aria-labelledby="part-title">
-      <p>
-        <Link to={COLEGIO_PATHS.parts} className={styles.back}>
-          <Icon name="back" size={16} /> {t("partsPage.back")}
-        </Link>
-      </p>
+      <BackBar to={COLEGIO_PATHS.parts} back={t("partsPage.back")} section={t("partsPage.title")} current={name} />
       <header className={styles.partHead}>
         <PartArt module={module} size={160} />
         <div>

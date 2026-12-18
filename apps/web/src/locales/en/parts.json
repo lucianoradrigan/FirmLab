@@ -83,7 +83,8 @@
   "catalog": {
     "title": "Parts",
     "intro": "Every part of the catalogue has its page: what it is, how it connects on each board, its code in each framework, its facts with their source and, for the parts with a model, a «Try it» that runs in the browser.",
-    "tryable": "runs in the browser"
+    "tryable": "runs in the browser",
+    "all": "All parts"
   },
   "kind": {
     "actuator": "Actuators",

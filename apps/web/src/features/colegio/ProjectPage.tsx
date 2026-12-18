@@ -8,6 +8,7 @@ import { Icon } from "@/ui/Icon";
 import { type BenchSnapshot, passes, projectStateOf } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
 import { BuildViews } from "./BuildViews";
+import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { colegioProgress, useColegioProgress } from "./progress";
@@ -51,11 +52,7 @@ export function ProjectPage() {
 
   return (
     <article className={styles.page} aria-labelledby="project-title">
-      <p>
-        <Link to={COLEGIO_PATHS.projects} className={styles.back}>
-          <Icon name="back" size={16} /> {t("project.back")}
-        </Link>
-      </p>
+      <BackBar to={COLEGIO_PATHS.projects} back={t("project.back")} section={t("list.title")} current={p.title} />
       <header className={styles.projectHead}>
         <p className={styles.kicker}>{t("project.number", { n: index + 1, total: COLEGIO_PROJECTS.length })}</p>
         <h1 id="project-title">{p.title}</h1>

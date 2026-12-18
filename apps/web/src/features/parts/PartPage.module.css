@@ -51,10 +51,6 @@
   color: var(--ok);
   font-weight: 600;
 }
-.crumbs {
-  margin: 0;
-  font-size: 13px;
-}
 .head {
   display: flex;
   flex-wrap: wrap;

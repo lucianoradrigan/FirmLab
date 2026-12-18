@@ -115,7 +115,8 @@
     "mineNone": "Todavía ninguno. Haz uno con el asistente de abajo; también viaja en tu archivo de avance.",
     "csvLeftOut": "(la captura era demasiado grande para guardarla: expórtala de nuevo desde el asistente)",
     "exportAgain": "Exportar (.zip)",
-    "delete": "Borrar"
+    "delete": "Borrar",
+    "crumb": "Modelos de sensor"
   },
   "wizard": {
     "title": "Agrega un modelo propio",

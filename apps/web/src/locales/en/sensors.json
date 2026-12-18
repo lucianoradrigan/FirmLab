@@ -114,7 +114,8 @@
     "mineNone": "None yet. Make one with the wizard below; it also travels in your progress file.",
     "csvLeftOut": "(the capture was too big to keep: export it again from the wizard)",
     "exportAgain": "Export (.zip)",
-    "delete": "Delete"
+    "delete": "Delete",
+    "crumb": "Sensor models"
   },
   "wizard": {
     "title": "Add a model of your own",

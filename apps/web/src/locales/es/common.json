@@ -401,7 +401,8 @@
         "selfTimed": "Paso {{step}} de {{total}} · {{from}} · unos {{duration}}",
         "callTimed": "Paso {{step}} de {{total}} · {{from}} → {{to}} · unos {{duration}}"
       }
-    }
+    },
+    "whereYouAre": "Dónde estás"
   },
   "offline": {
     "ready": "La guía está guardada en este dispositivo: ya funciona sin conexión.",
@@ -451,7 +452,9 @@
     "model": "Conoce la placa",
     "labs": "Laboratorios de esta placa",
     "noLabs": "Todavía no hay laboratorios escritos para esta placa. Aquí están su pinout, su modelo 3D y sus documentos; los laboratorios del {{mcu}} usan las placas para las que se escribieron.",
-    "bySoc": "{{vendor}} · procesador {{mcu}}"
+    "bySoc": "{{vendor}} · procesador {{mcu}}",
+    "allBoards": "Todas las placas",
+    "crumb": "Placas"
   },
   "boards": {
     "title": "Placas",

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ModelCard } from "@/features/sensors/ModelCard";
 import { modelsFor } from "@/platform/sensor-model-registry";
+import { BackBar } from "@/ui/BackBar";
 import { Button } from "@/ui/Button";
 import { download, zipModel } from "./export";
 import { ModelWizard } from "./ModelWizard";
@@ -50,9 +51,7 @@ function Page({ sensor }: { readonly sensor: ModelledSensor }) {
   const models = modelsFor(sensor);
   return (
     <section className={styles.page} aria-labelledby="sensor-title">
-      <p>
-        <Link to="/sensors">{t("page.back")}</Link>
-      </p>
+      <BackBar to="/sensors" back={t("page.back")} section={t("page.crumb")} current={sensor.toUpperCase()} />
       <h2 id="sensor-title">{t("page.title", { sensor: sensor.toUpperCase() })}</h2>
       <p>{t("page.intro")}</p>
       <h3>{t("page.repo")}</h3>

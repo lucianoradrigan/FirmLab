@@ -10,11 +10,11 @@ import { useModuleText } from "@/features/integration/module-text";
 import { getBoard } from "@/platform/board-registry";
 import { catalog } from "@/platform/module-registry";
 import { Button, ButtonRow } from "@/ui/Button";
-import { Icon } from "@/ui/Icon";
 import { arduinoPin } from "./arduino-pins";
 import { type BenchPart, UNO } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
 import { BuildViews } from "./BuildViews";
+import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { ownProjects, useOwnProjects } from "./create-store";
 import { COLEGIO_PATHS } from "./nav";
@@ -112,11 +112,7 @@ export function CreateEditor() {
 
   return (
     <article className={styles.page} aria-labelledby="own-title">
-      <p>
-        <Link to={COLEGIO_PATHS.create} className={styles.back}>
-          <Icon name="back" size={16} /> {t("create.back")}
-        </Link>
-      </p>
+      <BackBar to={COLEGIO_PATHS.create} back={t("create.back")} section={t("create.title")} current={project.name || t("create.untitled")} />
       <label className={styles.field}>
         <span id="own-title">{t("create.name")}</span>
         <input className={styles.nameInput} value={project.name} maxLength={60} onChange={(e) => update({ name: e.target.value })} />

@@ -398,7 +398,8 @@
         "selfTimed": "Step {{step}} of {{total}} · {{from}} · about {{duration}}",
         "callTimed": "Step {{step}} of {{total}} · {{from}} → {{to}} · about {{duration}}"
       }
-    }
+    },
+    "whereYouAre": "Where you are"
   },
   "charts": {
     "showTable": "Show as table",
@@ -474,7 +475,9 @@
     "model": "Meet the board",
     "labs": "Labs for this board",
     "noLabs": "No labs are written for this board yet. Its pinout, 3D model and documents are here; the labs for the {{mcu}} use the boards they were written on.",
-    "bySoc": "{{vendor}} · processor {{mcu}}"
+    "bySoc": "{{vendor}} · processor {{mcu}}",
+    "allBoards": "All boards",
+    "crumb": "Boards"
   },
   "boards": {
     "title": "Boards",
