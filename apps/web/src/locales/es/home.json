@@ -344,6 +344,10 @@
       }
     },
     "goInside": "Entra en el chip",
+    "still": {
+      "note": "Este equipo dibuja la placa en 3D demasiado lento: aquí va una imagen de ella, con los mismos puntos.",
+      "back": "Volver al 3D"
+    },
     "modelNucleo": "Modelo 3D de la NUCLEO-G474RE: el depurador ST-LINK arriba, el STM32G474RE en el centro, los botones USER azul y RESET negro, el LED verde LD2 y los headers Arduino y morpho. Arrastra para girarlo.",
     "modelGeneric": "Modelo 3D de la {{board}}, dibujado a partir de sus medidas y su lista de pines: la placa, sus pines y el microcontrolador. Arrástralo para girarlo.",
     "modelFile": "Modelo 3D de la {{board}}, del archivo que trae su kit. Arrástralo para girarlo.",

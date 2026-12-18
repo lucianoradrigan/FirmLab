@@ -338,6 +338,10 @@
       }
     },
     "goInside": "Go inside the chip",
+    "still": {
+      "note": "This computer draws the board in 3D too slowly: here is a picture of it, with the same points.",
+      "back": "Back to 3D"
+    },
     "modelNucleo": "3D model of the NUCLEO-G474RE: the ST-LINK debugger on top, the STM32G474RE in the middle, the blue USER and black RESET buttons, the green LED LD2, and the Arduino and morpho headers. Drag to turn it.",
     "modelGeneric": "3D model of the {{board}}, drawn from its size and pin list: the board, its header pins and the microcontroller. Drag to turn it.",
     "modelFile": "3D model of the {{board}}, from the file its kit provides. Drag to turn it.",

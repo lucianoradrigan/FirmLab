@@ -4,6 +4,7 @@
     python3 tools/board3d/renders.py .cache/renders
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -20,7 +21,11 @@ def main(folder: str) -> None:
         if not box:
             raise SystemExit(f"{png.name}: empty picture")
         pad = 24
-        img = img.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, img.width), min(box[3] + pad, img.height)))
+        crop = (max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, img.width), min(box[3] + pad, img.height))
+        img = img.crop(crop)
+        # Etapa 21.6: where the picture was cut, for still-points.ts (the points of «mínima»).
+        x0, y0, x1, y1 = crop
+        (Path(folder) / f"{png.stem}.crop.json").write_text(json.dumps({"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}))
         if img.width > WIDTH:
             img = img.resize((WIDTH, round(img.height * WIDTH / img.width)), Image.LANCZOS)
         dest = REPO / "apps" / "web" / "src" / "assets" / "board-renders" / f"{png.stem}.webp"

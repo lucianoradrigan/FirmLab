@@ -232,3 +232,47 @@
     justify-self: start;
   }
 }
+
+/* Etapa 21.6: «mínima», the still picture of the board with its points in 2D. */
+.stillView {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+}
+.picture {
+  position: relative;
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 720px);
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stillPoint {
+  position: absolute;
+  cursor: pointer;
+}
+.stillPoint[data-on] {
+  background: var(--copper);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--copper) 30%, transparent);
+}
+.stillNote {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.back3d {
+  font: inherit;
+  font-weight: 700;
+  color: var(--copper);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isProgressKey } from "@/platform/progress-file";
-import { chooseLight, isLowEnd, isSoftwareRenderer } from "./quality3d";
+import { chooseLight, isLowEnd, isSoftwareRenderer, mayFallToStill, STILL_FOR_MS, STILL_FPS, stillView } from "./quality3d";
 
 const GPU = { renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)", memoryGb: 8, cores: 8 };
 
@@ -36,5 +36,36 @@ describe("3D quality (Etapa 19.5)", () => {
 
   it("travels in the progress file", () => {
     expect(isProgressKey("firmlab-quality-3d")).toBe(true);
+  });
+});
+
+describe("the still picture, «mínima» (Etapa 21.6)", () => {
+  it("falls once, under 5 frames a second for 5 s, and only in automatic quality", () => {
+    stillView.reset();
+    expect([STILL_FPS, STILL_FOR_MS]).toEqual([5, 5000]);
+    expect(mayFallToStill("auto")).toBe(true);
+    expect(mayFallToStill("basic")).toBe(false);
+    expect(mayFallToStill("high")).toBe(false);
+    stillView.fall();
+    expect(stillView.state()).toBe("still");
+    expect(mayFallToStill("auto")).toBe(false);
+  });
+
+  it("goes back to 3D on the student's word, and stays there for the session", () => {
+    stillView.reset();
+    stillView.fall();
+    stillView.back();
+    expect(stillView.state()).toBe("chosen-3d");
+    stillView.fall();
+    expect(stillView.state()).toBe("chosen-3d");
+    expect(mayFallToStill("auto")).toBe(false);
+    stillView.reset();
+  });
+
+  it("is not saved: a reload starts in 3D", () => {
+    stillView.reset();
+    stillView.fall();
+    expect(Object.keys(localStorage).filter((k) => k.includes("still"))).toEqual([]);
+    stillView.reset();
   });
 });

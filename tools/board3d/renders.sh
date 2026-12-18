@@ -14,3 +14,6 @@ docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$repo:/re
   mcr.microsoft.com/playwright:v1.65.2-noble sh -c \
   "mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --silent --no-audit --no-fund playwright@1.65.2 && node /repo/tools/board3d/renders.mjs '$url' /repo/.cache/renders $*"
 python3 "$here/renders.py" "$repo/.cache/renders"
+# Etapa 21.6: each part's point on the picture, from the camera that took it.
+docker run --rm --network none -u "$(id -u):$(id -g)" -v "$repo:/repo" -w /repo node:24.14.0-slim \
+  node tools/board3d/still-points.ts .cache/renders

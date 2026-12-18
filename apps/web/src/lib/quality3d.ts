@@ -1,4 +1,4 @@
-import { createPersistentStore, useStore } from "./storage";
+import { createPersistentStore, type PersistentStore, useStore } from "./storage";
 
 // Etapa 19.5: how the 3D viewer lights a board's model file. "high" is the studio light (a room
 // environment and neutral tone mapping: metals reflect something), "basic" the flat light every
@@ -62,3 +62,51 @@ export const sessionLight = {
     slow = false;
   },
 };
+
+// Etapa 21.6: the last level of "auto", «mínima». If even the basic light keeps drawing under
+// STILL_FPS frames a second for STILL_FOR_MS (a software renderer on a weak machine draws the
+// IM-V2 at 5–8), the explorer shows a still picture of the board instead (its gallery render) with
+// the parts' points on top, in 2D. For this session only, like the basic light. A button goes back
+// to 3D, and then the viewer does not fall again.
+export const STILL_FPS = 5;
+export const STILL_FOR_MS = 5000;
+export type StillState = "3d" | "still" | "chosen-3d";
+
+/** A store kept in memory for this page (not saved): the still picture is for this session. */
+function sessionStore<T>(initial: T): PersistentStore<T> {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(next) {
+      value = typeof next === "function" ? (next as (prev: T) => T)(value) : next;
+      listeners.forEach((l) => l());
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+const still = sessionStore<StillState>("3d");
+export const stillView = {
+  store: still,
+  state: (): StillState => still.get(),
+  /** The basic light was still too slow: show the still picture (once per session). */
+  fall(): void {
+    if (still.get() === "3d") still.set("still");
+  },
+  /** The student asked for 3D again: keep it for the rest of the session. */
+  back(): void {
+    still.set("chosen-3d");
+  },
+  /** For tests. */
+  reset(): void {
+    still.set("3d");
+  },
+};
+export const useStillView = (): StillState => useStore(still);
+
+/** Whether a slow stage may still fall to the still picture: automatic quality, and not sent back. */
+export const mayFallToStill = (choice: QualityChoice): boolean => choice === "auto" && still.get() === "3d";
