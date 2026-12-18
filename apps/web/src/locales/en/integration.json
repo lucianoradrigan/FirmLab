@@ -277,7 +277,14 @@
     "same": "Your code already is the generated one.",
     "diffSize": "The generated code adds {{add}} lines and removes {{del}} of yours.",
     "diffLabel": "Differences: + generated lines, - your lines",
-    "use": "Use the generated code as mine"
+    "use": "Use the generated code as mine",
+    "framework": "Framework",
+    "frameworks": {
+      "esp32-idf": "ESP-IDF (C)",
+      "esp32-arduino": "Arduino-ESP32",
+      "stm32-hal": "STM32 HAL (C)",
+      "stm32-arduino": "STM32duino"
+    }
   },
   "sim": {
     "title": "Simulation",

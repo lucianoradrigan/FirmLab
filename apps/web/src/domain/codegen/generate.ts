@@ -1,4 +1,5 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
+import type { Framework } from "@firmlab/pack-schema/variants";
 import type { ProjectState } from "../integration";
 import { checkIot } from "../iot";
 import { type Catalog, checkWiring, severityOf } from "../project-wiring";
@@ -73,6 +74,8 @@ const HOWTO: Readonly<Record<Family, readonly string[]>> = {
 export interface GenerateOptions {
   readonly name: string;
   readonly moduleText: (module: ModulePack) => string;
+  /** Etapa 22: the framework of each board (board id → framework), when not its own. */
+  readonly frameworks?: Readonly<Record<string, Framework>>;
 }
 
 /** The errors that stop the generator: the same checks the project page shows, errors only. */
@@ -88,7 +91,7 @@ export function generateProject(state: ProjectState, cat: Catalog, src: Sources,
   const boards: GeneratedBoard[] = [];
   const skipped: string[] = [];
   for (const id of state.boards) {
-    const plan = planBoard(state, id, cat, opts.moduleText);
+    const plan = planBoard(state, id, cat, opts.moduleText, opts.frameworks?.[id]);
     if (!plan) {
       skipped.push(id);
       continue;
@@ -109,7 +112,7 @@ function readme(out: GeneratedBoard, plan: BoardPlan, project: string): string {
     "",
     "## Compilar y cargar",
     "",
-    ...HOWTO[plan.family],
+    ...howto(plan),
     "",
     "## Qué hay",
     "",
@@ -120,7 +123,7 @@ function readme(out: GeneratedBoard, plan: BoardPlan, project: string): string {
     ...(plan.subscribe.length ? [`- Se suscribe a: ${plan.subscribe.map((s) => `\`${s.filter}\``).join(", ")}.`] : []),
   ];
   if (out.notes.length) lines.push("", "## Lo que falta hacer a mano", "", ...out.notes.map((n) => `- ${n}`));
-  lines.push("", "## Simular", "", SIMULATE[plan.family], "");
+  lines.push("", "## Simular", "", simulate(plan), "");
   return lines.join("\n");
 }
 
@@ -130,6 +133,44 @@ const SIMULATE: Readonly<Record<Family, string>> = {
   arduino: "El sketch compila en el runner de FirmLab y corre en avr8js, en el navegador, con los mismos modelos de sensor.",
   python: "El programa corre tal cual en el emulador de la Pi de FirmLab (Pyodide), con gpiozero, smbus2 y paho simulados.",
 };
+
+// Etapa 22: the Arduino writer also writes for the ESP32-S3 (Arduino-ESP32) and the NUCLEO
+// (STM32duino); those projects carry a platformio.ini, and LEEME.md says how to use it.
+const ARDUINO_CORE_HOWTO: Readonly<Record<string, readonly string[]>> = {
+  esp32s3: [
+    "**Sketch de Arduino-ESP32** (core 3.3.12, el de pioarduino 55.03.312). Con PlatformIO, en esta carpeta:",
+    "",
+    "```sh",
+    "pio run -t upload",
+    "pio device monitor -b 115200",
+    "```",
+    "",
+    "En el IDE de Arduino: instala «esp32» de Espressif (3.3.x), elige «ESP32S3 Dev Module» y abre la carpeta del sketch.",
+    "La placa es de 3,3 V: ningún pin tolera 5 V.",
+  ],
+  stm32g474: [
+    "**Sketch de STM32duino** (Arduino_Core_STM32 2.12.0, `ststm32@19.6.0`). Con PlatformIO, en esta carpeta:",
+    "",
+    "```sh",
+    "pio run -t upload        # por el ST-LINK de la NUCLEO",
+    "pio device monitor -b 115200",
+    "```",
+    "",
+    "En el IDE de Arduino: instala «STM32 MCU based boards» (STMicroelectronics), elige Nucleo-64 → Nucleo G474RE.",
+    "`platformio.ini` pone Serial en USART2 (PA2/PA3), el puerto del ST-LINK, como la HAL.",
+  ],
+};
+
+const howto = (plan: BoardPlan): readonly string[] =>
+  plan.family === "arduino" ? (ARDUINO_CORE_HOWTO[plan.board.mcu] ?? HOWTO.arduino) : HOWTO[plan.family];
+
+function simulate(plan: BoardPlan): string {
+  if (plan.family === "arduino" && plan.board.mcu === "esp32s3")
+    return "Compila con el runner de FirmLab como las variantes Arduino-ESP32 (ESPA-0x); la DevKitC corre en QEMU. Los drivers de los sensores son los mismos que en ESP-IDF.";
+  if (plan.family === "arduino" && plan.board.mcu === "stm32g474")
+    return "La NUCLEO con STM32duino corre en el mismo Renode que la HAL (salvo el I²C de Wire: ver docs/paridad-frameworks.md).";
+  return SIMULATE[plan.family];
+}
 
 /** Every file of the generated project, under `<board>/`, plus a LEEME.md at the root. */
 export function projectFiles(name: string, boards: readonly GeneratedBoard[]): Record<string, string> {

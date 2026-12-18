@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import type { Framework } from "@firmlab/pack-schema/variants";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sourcesFrom } from "@/platform/codegen-sources";
@@ -19,7 +20,12 @@ const TEMPLATES = import.meta.glob<string>(
   { query: "?raw", import: "default", eager: true },
 );
 const src = sourcesFrom(BLOCKS, TEMPLATES);
-const gen = (name: string, state: ProjectState) => generateProject(state, catalog, src, { name, moduleText: (m) => m.name });
+const PACK_INIS = import.meta.glob<string>(
+  ["../../../../../packs/firmware/esp32-arduino/platformio.ini", "../../../../../packs/firmware/nucleo-g474re-arduino/platformio.ini"],
+  { query: "?raw", import: "default", eager: true },
+);
+const gen = (name: string, state: ProjectState, frameworks?: Readonly<Record<string, Framework>>) =>
+  generateProject(state, catalog, src, { name, moduleText: (m) => m.name, ...(frameworks ? { frameworks } : {}) });
 
 describe("the code generator (Etapa 20.4)", () => {
   it("names each board's pins as its toolchain does", () => {
@@ -37,7 +43,7 @@ describe("the code generator (Etapa 20.4)", () => {
 
   for (const [id, ex] of Object.entries(EXAMPLES)) {
     it(`generates «${ex.name}» with no wiring error`, () => {
-      const r = gen(ex.name, ex.state);
+      const r = gen(ex.name, ex.state, ex.frameworks);
       if (!r.ok) throw new Error(r.errors.join(", "));
       expect(r.boards.length).toBe(ex.state.boards.length);
       for (const b of r.boards) {
@@ -160,5 +166,51 @@ describe("the code generator (Etapa 20.4)", () => {
       { op: "add", text: "x" },
       { op: "same", text: "c" },
     ]);
+  });
+
+  // Etapa 22: the generator can write an Arduino core instead of the board's own framework.
+  it("writes Arduino-ESP32 and STM32duino sketches with their pins and PlatformIO project", () => {
+    const esp = gen("e", EXAMPLES["esp32-arduino"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "esp32-s3-devkitc1": "esp32-arduino" });
+    if (!esp.ok) throw new Error(esp.errors.join());
+    const b = esp.boards[0];
+    expect(b?.family).toBe("arduino");
+    const ino = b?.files[b.main] ?? "";
+    expect(ino).toContain("#define LED_ANODE 4");
+    expect(ino).toContain("Wire.begin(I2C_SDA, I2C_SCL, 100000);");
+    expect(ino).toContain("de 4095");
+    expect(ino).toContain("delay(ms + 1);");
+    expect(b?.files["platformio.ini"]).toContain("src_dir = e");
+    expect(b?.files["LEEME.md"]).toContain("Arduino-ESP32");
+    expect(b && runnerFiles(b)).toBeNull();
+
+    const st = gen("s", EXAMPLES["nucleo-arduino"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "nucleo-g474re": "stm32-arduino" });
+    if (!st.ok) throw new Error(st.errors.join());
+    const n = st.boards[0];
+    expect(n?.files[n.main]).toContain("#define LED_ANODE PA5");
+    expect(n?.files[n.main]).toContain("Wire.setSDA(I2C_SDA);");
+    expect(n?.files["platformio.ini"]).toContain("-DSERIAL_UART_INSTANCE=2");
+  });
+
+  it("keeps each board's own framework when none is picked (the Uno's sketch has no platformio.ini)", () => {
+    const uno = gen("u", EXAMPLES["uno"]?.state ?? { boards: [], links: [], increments: [], parts: [] });
+    if (!uno.ok) throw new Error(uno.errors.join());
+    expect(uno.boards[0]?.files["platformio.ini"]).toBeUndefined();
+    expect(uno.boards[0]?.files[uno.boards[0].main]).toContain("  delay(ms);");
+    const esp = gen("e", EXAMPLES["esp32"]?.state ?? { boards: [], links: [], increments: [], parts: [] });
+    expect(esp.ok && esp.boards[0]?.family).toBe("esp-idf");
+    // An Arduino core the board does not have is ignored.
+    const odd = gen("u", EXAMPLES["uno"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "arduino-uno-r3": "stm32-arduino" });
+    expect(odd.ok && odd.boards[0]?.files["platformio.ini"]).toBeUndefined();
+  });
+
+  it("pins the same toolchains as the variant packs", () => {
+    const espPack = PACK_INIS["../../../../../packs/firmware/esp32-arduino/platformio.ini"] ?? "";
+    const stPack = PACK_INIS["../../../../../packs/firmware/nucleo-g474re-arduino/platformio.ini"] ?? "";
+    const esp = gen("e", EXAMPLES["esp32-arduino"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "esp32-s3-devkitc1": "esp32-arduino" });
+    const st = gen("s", EXAMPLES["nucleo-arduino"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "nucleo-g474re": "stm32-arduino" });
+    const platform = (ini: string) => /^platform = (.+)$/m.exec(ini)?.[1];
+    expect(esp.ok && platform(esp.boards[0]?.files["platformio.ini"] ?? "")).toBe(platform(espPack));
+    expect(st.ok && platform(st.boards[0]?.files["platformio.ini"] ?? "")).toBe(platform(stPack));
+    for (const flag of ["-DSERIAL_UART_INSTANCE=2", "-DPIN_SERIAL_TX=PA_2_ALT1", "-DPIN_SERIAL_RX=PA_3_ALT1"]) expect(stPack).toContain(flag);
   });
 });

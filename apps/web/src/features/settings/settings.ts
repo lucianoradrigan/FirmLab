@@ -30,6 +30,8 @@ export const SettingsSchema = z.object({
   pace: z.enum(["slow", "normal", "fast"]),
   /** Etapa 22: el framework elegido en el selector de las lecciones, por placa (id del pack). */
   frameworks: z.record(z.string(), z.enum(FRAMEWORKS)),
+  /** Etapa 22: el framework con que el generador de Proyectos escribe cada placa (id del pack). */
+  projectFrameworks: z.record(z.string(), z.enum(FRAMEWORKS)),
 });
 
 export type Settings = z.infer<typeof SettingsSchema>;
@@ -46,6 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fold: true,
   pace: "normal",
   frameworks: {},
+  projectFrameworks: {},
 };
 
 export const PACE_MS: Readonly<Record<Settings["pace"], number>> = {

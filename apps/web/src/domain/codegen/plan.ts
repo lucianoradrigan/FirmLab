@@ -1,4 +1,5 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
+import type { Framework } from "@firmlab/pack-schema/variants";
 import { type Board, runsLinux } from "../board";
 import type { Part, ProjectState } from "../integration";
 import type { IotLink, IotNode } from "../iot";
@@ -11,7 +12,18 @@ import { addressOf, type Catalog, partNames } from "../project-wiring";
 /** The toolchain a board's generated project is written for. */
 export type Family = "esp-idf" | "stm32-hal" | "arduino" | "python";
 
-export function familyOf(board: Board): Family | null {
+/**
+ * Etapa 22: the frameworks the generator can write for a board, its own first. The ESP32-S3 and
+ * the NUCLEO also take an Arduino core (Arduino-ESP32, STM32duino), written by the Arduino writer.
+ */
+export function codegenFrameworks(board: Board): readonly Framework[] {
+  if (board.mcu === "esp32s3" && !runsLinux(board)) return ["esp32-idf", "esp32-arduino"];
+  if (board.mcu === "stm32g474") return ["stm32-hal", "stm32-arduino"];
+  return [];
+}
+
+export function familyOf(board: Board, framework?: Framework): Family | null {
+  if (framework && codegenFrameworks(board).includes(framework) && framework.endsWith("-arduino")) return "arduino";
   if (runsLinux(board)) return "python";
   if (board.mcu === "esp32s3") return "esp-idf";
   if (board.mcu === "stm32g474") return "stm32-hal";
@@ -130,10 +142,16 @@ function roleOf(module: ModulePack): PartRole {
   return "other";
 }
 
-export function planBoard(p: ProjectState, boardId: string, cat: Catalog, text: (module: ModulePack) => string): BoardPlan | null {
+export function planBoard(
+  p: ProjectState,
+  boardId: string,
+  cat: Catalog,
+  text: (module: ModulePack) => string,
+  framework?: Framework,
+): BoardPlan | null {
   const board = cat.board(boardId);
   if (!board) return null;
-  const family = familyOf(board);
+  const family = familyOf(board, framework);
   if (!family) return null;
   const mine: Part[] = (p.parts ?? []).filter((x) => x.board === boardId);
   const names = partNames(mine);

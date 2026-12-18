@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { strToU8, zipSync } from "three/addons/libs/fflate.module.js";
 import { diffLines, diffSize } from "@/domain/codegen/diff";
 import { generateProject, projectFiles } from "@/domain/codegen/generate";
+import { codegenFrameworks } from "@/domain/codegen/plan";
 import { PROJECT_LAB, runnerFiles } from "@/domain/codegen/runner";
 import type { GeneratedBoard, Sources } from "@/domain/codegen/types";
 import { type BuildResult, buildFirmware, RunnerError } from "@/domain/emulator/runner-api";
 import type { ProjectState } from "@/domain/integration";
+import { settingsStore, useSettings } from "@/features/settings/settings-store";
 import { loadSources } from "@/platform/codegen-sources";
 import { catalog } from "@/platform/module-registry";
 import styles from "./Integration.module.css";
@@ -40,12 +42,19 @@ export function GeneratedCode(props: {
   const [sources, setSources] = useState<Sources | null>(null);
   const [file, setFile] = useState("");
   const [build, setBuild] = useState<{ busy: boolean; result?: BuildResult; error?: string }>({ busy: false });
+  // Etapa 22: the framework of each board, remembered in the settings; none = the board's own.
+  const { projectFrameworks } = useSettings();
+  const boardPack = catalog.board(props.board);
+  const options = boardPack ? codegenFrameworks(boardPack) : [];
   useEffect(() => {
     if (open && !sources) void loadSources().then(setSources);
   }, [open, sources]);
   const result = useMemo(
-    () => (sources ? generateProject(props.state, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id) }) : null),
-    [sources, props.state, props.name, moduleText],
+    () =>
+      sources
+        ? generateProject(props.state, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id), frameworks: projectFrameworks })
+        : null,
+    [sources, props.state, props.name, moduleText, projectFrameworks],
   );
   const gen: GeneratedBoard | undefined = result?.ok ? result.boards.find((b) => b.board === props.board) : undefined;
   const path = gen && file in gen.files ? file : (gen?.main ?? "");
@@ -84,6 +93,26 @@ export function GeneratedCode(props: {
       {gen && result?.ok && (
         <>
           <div className={styles.fileRow}>
+            {options.length > 1 && (
+              <label className={styles.field}>
+                <span>{t("gen.framework")}</span>
+                <select
+                  value={projectFrameworks[props.board] ?? options[0]}
+                  onChange={(e) => {
+                    const fw = options.find((o) => o === e.target.value);
+                    if (fw) settingsStore.change("projectFrameworks", { ...settingsStore.get().projectFrameworks, [props.board]: fw });
+                    setBuild({ busy: false });
+                    setFile("");
+                  }}
+                >
+                  {options.map((o) => (
+                    <option key={o} value={o}>
+                      {t(`gen.frameworks.${o}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className={styles.field}>
               <span>{t("gen.file")}</span>
               <select value={path} onChange={(e) => setFile(e.target.value)}>
