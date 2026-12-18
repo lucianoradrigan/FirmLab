@@ -212,3 +212,25 @@ def test_sen02_compiles_to_webassembly_and_reports_the_students_errors():
     failed = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "SEN-02", "files": broken}).json()
     assert not failed["ok"]
     assert [d["file"] for d in failed["diagnostics"] if d["severity"] == "error"] == ["bme688.c"]
+
+
+# Etapa 22: una variante STM32duino compila sin red y corre en el mismo Renode que la HAL.
+@docker
+def test_sta03_stm32duino_compiles_and_echoes_in_renode():
+    source = client.get("/api/build/labs/nucleo-g474re/STA-03").json()["files"]
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-03", "files": source}).json()
+    assert build["ok"], build["log"]
+    with _emulate() as ws:
+        _load(ws, build)
+        _collect(ws, lambda seen: "STA-03 en la NUCLEO" in _serial(seen))
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "on\n"}))
+        seen = _collect(ws, lambda seen: "eco: on" in _serial(seen) and {"kind": "digital", "level": 1} in _pins(seen, "PA5"))
+
+
+@docker
+def test_espa04_arduino_esp32_compiles_for_both_boards():
+    for board in ("esp32-s3-devkitc1", "im-v2"):
+        source = client.get(f"/api/build/labs/{board}/ESPA-04").json()["files"]
+        build = client.post("/api/build", json={"board": board, "lab": "ESPA-04", "files": source}).json()
+        assert build["ok"], build["log"][-2000:]
+        assert build["format"] == "bin" and build["firmware"]

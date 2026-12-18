@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "topics": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "gpio",
+              "adc-pwm",
+              "serial",
+              "i2c-sensor",
+              "spi",
+              "wifi-mqtt",
+              "ble",
+              "deep-sleep"
+            ]
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "lessons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+            }
+          },
+          "variants": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "framework": {
+                  "type": "string",
+                  "enum": [
+                    "arduino-avr",
+                    "esp32-arduino",
+                    "esp32-idf",
+                    "stm32-arduino",
+                    "stm32-hal",
+                    "rpi-python"
+                  ]
+                },
+                "toolchain": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9._-]+$"
+                },
+                "board": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                },
+                "lab": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./()-]*$"
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "unverified",
+                    "added",
+                    "adapt",
+                    "none"
+                  ]
+                },
+                "emulation": {
+                  "type": "string",
+                  "enum": [
+                    "qemu",
+                    "renode",
+                    "avr8js",
+                    "wasm",
+                    "pyodide",
+                    "none"
+                  ]
+                },
+                "notes": {
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "es": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "en",
+                    "es"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "framework",
+                "toolchain",
+                "board",
+                "files",
+                "status",
+                "emulation"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "topic",
+          "title",
+          "lessons",
+          "variants"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "topics"
+  ],
+  "additionalProperties": false
+}

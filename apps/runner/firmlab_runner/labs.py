@@ -12,6 +12,10 @@ Tres familias:
 - **uno-labs** (Arduino Uno R3, núcleo Arduino AVR, Etapa 11.1): los labs UNO-0x de
   packs/firmware/arduino-uno-r3/labs/. El main.cpp del lab va en src/; el resultado es un .hex
   que el navegador corre en avr8js (no hay emulación en el servidor).
+- **framework-labs** (Etapa 22): las variantes de framework de los labs base, Arduino-ESP32 en la
+  DevKitC-1 y la IM-V2 (packs/firmware/esp32-arduino) y STM32duino en la NUCLEO
+  (packs/firmware/nucleo-g474re-arduino). El main.cpp del lab, y los archivos de bloques que pida
+  su lab.json, van a src/; se corre `pio run -e <entorno de la placa>`.
 - **wasm-labs** (ESP32-S3, Etapa 17.5): los labs de sensores SEN-0x, con el bloque y su ejemplo.
   wasi-sdk (imagen firmlab/wasm-worker) compila el driver, el código del alumno y la capa de
   tools/wasm/compat a un .wasm que el navegador corre contra los modelos de sim-core: no se
@@ -53,6 +57,13 @@ WASM_LABS = {
 }
 
 
+# Etapa 22: los packs de variantes de framework -> la placa y su entorno de PlatformIO.
+FRAMEWORK_PACKS = {
+    "esp32-arduino": {"esp32-s3-devkitc1": "devkitc1", "im-v2": "im_v2"},
+    "nucleo-g474re-arduino": {"nucleo-g474re": "nucleo_g474re"},
+}
+
+
 class LabError(ValueError):
     """Un pedido que no se puede compilar; el texto es el código que ve la web."""
 
@@ -65,13 +76,17 @@ class Lab:
     family: str
     #: Archivos que el alumno puede cambiar, con su contenido original.
     files: dict[str, str] = field(default_factory=dict)
-    #: Para esp-labs: el env de PlatformIO; para handbook-fw: la función del lab.
+    #: Para esp-labs y framework-labs: el env de PlatformIO; para handbook-fw: la función del lab.
     target: str = ""
+    #: framework-labs: la carpeta del pack (packs/firmware/<pack>).
+    pack: str = ""
 
     @property
     def format(self) -> str:
         if self.family == "projects":
             return "hex" if self.board == "arduino-uno-r3" else "elf"
+        if self.family == "framework-labs":
+            return "elf" if self.board == "nucleo-g474re" else "bin"
         return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm"}.get(self.family, "elf")
 
 
@@ -97,6 +112,37 @@ def _uno_labs() -> list[Lab]:
         readme = lab / "README.md"
         title = readme.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip() if readme.is_file() else lab.name
         out.append(Lab("arduino-uno-r3", lab.name, title, "uno-labs", {"main.cpp": main.read_text(encoding="utf-8")}, "uno"))
+    return out
+
+
+def _block_files(lab_dir: Path) -> dict[str, str]:
+    """Los archivos de bloques que pide labs/<id>/lab.json, por su nombre plano (src/<nombre>)."""
+    meta_path = lab_dir / "lab.json"
+    if not meta_path.is_file():
+        return {}
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    out = {}
+    for block, files in meta.get("blockFiles", {}).items():
+        for rel in files:
+            path = settings.REPO / "packs" / "blocks" / block / rel
+            out[Path(rel).name] = path.read_text(encoding="utf-8")
+    return out
+
+
+def _framework_labs() -> list[Lab]:
+    """Etapa 22: cada lab de un pack de variantes, una vez por placa de ese pack."""
+    out = []
+    for pack, boards in FRAMEWORK_PACKS.items():
+        labs_dir = settings.REPO / "packs" / "firmware" / pack / "labs"
+        for lab in sorted(labs_dir.iterdir()) if labs_dir.is_dir() else []:
+            main = lab / "src" / "main.cpp"
+            if not main.is_file():
+                continue
+            readme = lab / "README.md"
+            title = readme.read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip() if readme.is_file() else lab.name
+            files = {"main.cpp": main.read_text(encoding="utf-8"), **_block_files(lab)}
+            for board, env in boards.items():
+                out.append(Lab(board, lab.name, title, "framework-labs", files, env, pack))
     return out
 
 
@@ -148,6 +194,7 @@ def catalogue() -> list[Lab]:
             labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
     labs.extend(_uno_labs())
     labs.extend(_wasm_labs())
+    labs.extend(_framework_labs())
     # Etapa 20.4: los proyectos que genera FirmLab (domain/codegen), con la misma plantilla que
     # los labs de cada placa. No traen archivos: el alumno manda los suyos (los generados).
     labs.append(Lab("arduino-uno-r3", PROJECT_LAB, "Proyecto generado", "projects", {}, "uno"))
@@ -176,7 +223,7 @@ def check_files(lab: Lab, files: dict[str, str]) -> dict[str, str]:
     for name, text in files.items():
         if not SOURCE_NAME.match(name):
             raise LabError("bad_file_name")
-        if lab.family in ("handbook-fw", "uno-labs", "wasm-labs") and name not in lab.files:
+        if lab.family in ("handbook-fw", "uno-labs", "wasm-labs", "framework-labs") and name not in lab.files:
             raise LabError("bad_file_name")
         size = len(text.encode("utf-8"))
         if size > settings.MAX_FILE_BYTES:
@@ -210,6 +257,17 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         return job
     if lab.family == "projects":
         return _prepare_project(lab, files, job)
+    if lab.family == "framework-labs":
+        template = settings.REPO / "packs" / "firmware" / lab.pack
+        project = job / "project"
+        project.mkdir()
+        shutil.copy2(template / "platformio.ini", project / "platformio.ini")
+        if (template / "include").is_dir():
+            shutil.copytree(template / "include", project / "include")
+        (project / "src").mkdir()
+        for name, text in {**lab.files, **files}.items():
+            (project / "src" / name).write_text(text, encoding="utf-8")
+        return project
     if lab.family == "uno-labs":
         project = job / "project"
         project.mkdir()
@@ -287,6 +345,14 @@ def artifact(lab: Lab, project: Path) -> Path:
             boot_app0 = settings.REPO / ".cache" / "platformio" / BOOT_APP0
             factory.write_bytes(factory_image(build_dir, boot_app0))
         return factory
+    if lab.family == "framework-labs":
+        build_dir = project / ".pio" / "build" / lab.target
+        if lab.format == "elf":
+            return build_dir / "firmware.elf"
+        factory = build_dir / "firmware.factory.bin"
+        if not factory.is_file() and (build_dir / "firmware.bin").is_file():
+            factory.write_bytes(factory_image(build_dir, settings.REPO / ".cache" / "platformio" / BOOT_APP0))
+        return factory
     if lab.family == "uno-labs" or (lab.family == "projects" and lab.board == "arduino-uno-r3"):
         return project / ".pio" / "build" / lab.target / "firmware.hex"
     return project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"
@@ -355,6 +421,8 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
             "-w", "/job",
         ]
     # Sin --silent: con él pioarduino no arma firmware.factory.bin.
+    if lab.family == "framework-labs":
+        return [*cmd, settings.BUILD_IMAGE, "pio", "run", "-e", lab.target]
     return [*cmd, settings.BUILD_IMAGE, "pio", "run"]
 
 

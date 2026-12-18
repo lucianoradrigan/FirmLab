@@ -19,7 +19,8 @@
     "./protocol": "./src/protocol.ts",
     "./sensor-model": "./src/sensor-model.ts",
     "./sensor-fidelity": "./src/sensor-fidelity.ts",
-    "./theory": "./src/theory.ts"
+    "./theory": "./src/theory.ts",
+    "./variants": "./src/variants.ts"
   },
   "scripts": {
     "schema": "node src/write-json-schema.ts",

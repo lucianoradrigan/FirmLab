@@ -213,3 +213,38 @@ def test_generated_projects_need_their_main_file(tmp_path: Path):
         labs.prepare(labs.find("nucleo-g474re", labs.PROJECT_LAB), {"main.c": ""}, tmp_path / "b")
     with pytest.raises(labs.LabError, match="too_many_files"):
         labs.check_files(labs.find("nucleo-g474re", labs.PROJECT_LAB), {f"f{i}.c": "" for i in range(17)})
+
+
+# Etapa 22: las variantes de framework (Arduino-ESP32 y STM32duino).
+def test_framework_labs_are_in_the_catalogue_once_per_board():
+    found = {(lab.board, lab.id) for lab in labs.catalogue() if lab.family == "framework-labs"}
+    esp = {f"ESPA-0{i}" for i in range(1, 6)}
+    assert {i for b, i in found if b == "esp32-s3-devkitc1"} == esp
+    assert {i for b, i in found if b == "im-v2"} == esp
+    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04"}
+    assert labs.find("im-v2", "ESPA-01").target == "im_v2" and labs.find("im-v2", "ESPA-01").format == "bin"
+    assert labs.find("nucleo-g474re", "STA-02").format == "elf"
+    ids = [(lab.board, lab.id) for lab in labs.catalogue()]
+    assert len(ids) == len(set(ids))
+
+
+def test_framework_lab_brings_the_block_driver_it_asks_for(tmp_path: Path):
+    lab = labs.find("esp32-s3-devkitc1", "ESPA-04")
+    assert sorted(lab.files) == ["bme688.c", "bme688.h", "main.cpp", "sensor_bus.h"]
+    with pytest.raises(labs.LabError, match="bad_file_name"):
+        labs.check_files(lab, {"other.cpp": ""})
+    project = labs.prepare(lab, {"main.cpp": "// alumno"}, tmp_path / "job")
+    assert (project / "src" / "main.cpp").read_text() == "// alumno"
+    assert (project / "src" / "bme688.c").is_file() and (project / "include" / "board_pins.h").is_file()
+    assert "[env:im_v2]" in (project / "platformio.ini").read_text()
+    assert labs.artifact(lab, project) == project / ".pio" / "build" / "devkitc1" / "firmware.factory.bin"
+
+
+def test_framework_lab_builds_its_board_env(tmp_path: Path):
+    lab = labs.find("nucleo-g474re", "STA-01")
+    job = tmp_path / "job"
+    project = labs.prepare(lab, {"main.cpp": "// alumno"}, job)
+    cmd = labs.build_command(lab, job, project, "fw-test")
+    assert cmd[-5:] == [settings.BUILD_IMAGE, "pio", "run", "-e", "nucleo_g474re"]
+    assert cmd[cmd.index("--network") + 1] == "none"
+    assert labs.artifact(lab, project) == project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"

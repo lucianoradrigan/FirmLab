@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import { SIGNAL_NEEDS, SIM_ENGINES } from "./module.ts";
+import { BlockVariantSchema } from "./variants.ts";
 
 // Etapa 16.2: a block (packs/blocks/<id>/block.json) is a reusable piece of code, isolated and
 // commented to teach: an ESP-IDF component (C) or a Python module. It never fixes a pin: the
@@ -79,6 +80,11 @@ export const BlockPackSchema = z.strictObject({
   example: RelPath,
   /** How it is checked: a build for the ESP32-S3, pytest, or a test compiled on the host. */
   test: z.strictObject({ kind: z.enum(["build-esp32s3", "pytest", "host-c", "none"]), path: z.optional(RelPath) }),
+  /**
+   * Etapa 22: los frameworks donde se usa, con el lab que lo hace. Opcional: sin la lista, el bloque
+   * vale solo para su lenguaje (`language`), como antes.
+   */
+  variants: z.optional(z.array(BlockVariantSchema)),
 });
 
 export type BlockPack = z.infer<typeof BlockPackSchema>;

@@ -341,6 +341,53 @@
         "kind"
       ],
       "additionalProperties": false
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "framework": {
+            "type": "string",
+            "enum": [
+              "arduino-avr",
+              "esp32-arduino",
+              "esp32-idf",
+              "stm32-arduino",
+              "stm32-hal",
+              "rpi-python"
+            ]
+          },
+          "toolchain": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9._-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unverified",
+              "added",
+              "adapt",
+              "none"
+            ]
+          },
+          "lab": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "framework",
+          "toolchain",
+          "status"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

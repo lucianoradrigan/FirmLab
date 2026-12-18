@@ -1,0 +1,886 @@
+{
+  "$schema": "../../packages/pack-schema/schema/variants.schema.json",
+  "$comment": "Etapa 22: las variantes de framework de cada tema (docs/paridad-frameworks.md). Estados: ok ✅, unverified 🟡, added ➕ (compila), adapt ⚠️, none ❌.",
+  "topics": [
+    {
+      "topic": "gpio",
+      "title": {
+        "en": "GPIO: blink",
+        "es": "GPIO: blink"
+      },
+      "lessons": [
+        "UNO-01",
+        "01",
+        "02",
+        "ESP-21",
+        "ST-21",
+        "RPI-21"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "UNO-01",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/UNO-01/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "5 V logic; LED L on D13 (PB5).",
+            "es": "Lógica de 5 V; LED L en D13 (PB5)."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-01",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "qemu",
+          "notes": {
+            "en": "3.3 V; the on-board LED is a WS2812 on GPIO48 (38 on v1.1), driven with rgbLedWrite().",
+            "es": "3,3 V; el LED de la placa es un WS2812 en GPIO48 (38 en la v1.1), con rgbLedWrite()."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-01",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "IM-V2: no emulator; LED1 is active low and did not light on the bench board (open hardware issue).",
+            "es": "IM-V2: sin emulador; LED1 es activo en bajo y no encendió en la placa del banco (problema de hardware abierto)."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "01",
+          "files": [
+            "upstream/esp-labs/labs/01-hello/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "qemu",
+          "notes": {
+            "en": "esp-labs lesson 01 (Arduino-ESP32 3.3.12): the RGB LED and the board's identity.",
+            "es": "Lección 01 de esp-labs (Arduino-ESP32 3.3.12): el LED RGB y la identidad de la placa."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESP-21",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-21/main/main.c"
+          ],
+          "status": "unverified",
+          "emulation": "none",
+          "notes": {
+            "en": "GPIO interrupt to a FreeRTOS queue; not built by any check yet.",
+            "es": "Interrupción de GPIO a una cola de FreeRTOS; ningún control lo compila todavía."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-01",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
+          "notes": {
+            "en": "LD2 on PA5 (D13); 3.3 V.",
+            "es": "LD2 en PA5 (D13); 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "ST-21",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ST-21/main.c",
+            "packs/firmware/nucleo-g474re/src/main.c"
+          ],
+          "status": "ok",
+          "emulation": "renode",
+          "notes": {
+            "en": "GPIO lives in the CubeMX-style template (LD2, B1 on EXTI); the lab itself is PWM.",
+            "es": "El GPIO está en la plantilla tipo CubeMX (LD2, B1 por EXTI); el lab es de PWM."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "RPI-21",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-21/main.py"
+          ],
+          "status": "ok",
+          "emulation": "pyodide",
+          "notes": {
+            "en": "gpiozero; 3.3 V GPIO, no 5 V input.",
+            "es": "gpiozero; GPIO de 3,3 V, sin entradas de 5 V."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "adc-pwm",
+      "title": {
+        "en": "ADC and PWM",
+        "es": "ADC y PWM"
+      },
+      "lessons": [
+        "UNO-03",
+        "UNO-05",
+        "ESP-22",
+        "ST-21",
+        "ST-22",
+        "RPI-22"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "UNO-03",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/UNO-03/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "analogWrite on D9: Timer1, 490 Hz, 8 bits.",
+            "es": "analogWrite en D9: Timer1, 490 Hz, 8 bits."
+          }
+        },
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "UNO-05",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/UNO-05/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "10-bit ADC, 5 V reference.",
+            "es": "ADC de 10 bits, referencia de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-02",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "qemu",
+          "notes": {
+            "en": "12-bit ADC, non-linear at the ends; ADC1 pins only (ADC2 is taken by Wi-Fi). PWM through LEDC.",
+            "es": "ADC de 12 bits, no lineal en los extremos; solo pines del ADC1 (el ADC2 lo ocupa el Wi-Fi). PWM por LEDC."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-02",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Reads the battery divider on GPIO3 (a strapping pin); PWM on LED1 G, active low.",
+            "es": "Lee el divisor de la batería en GPIO3 (pin de arranque); PWM en LED1 G, activo en bajo."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESP-22",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-22/main/main.c"
+          ],
+          "status": "unverified",
+          "emulation": "none",
+          "notes": {
+            "en": "Calibrated one-shot ADC; not built by any check yet.",
+            "es": "ADC one-shot calibrado; ningún control lo compila todavía."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-02",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
+          "notes": {
+            "en": "12-bit ADC at 3.3 V on A0 (PA0): analog pins are not 5 V tolerant. PWM with HardwareTimer on TIM3_CH1 (PA6).",
+            "es": "ADC de 12 bits a 3,3 V en A0 (PA0): las entradas analógicas no toleran 5 V. PWM con HardwareTimer en TIM3_CH1 (PA6)."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "ST-22",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ST-22/main.c"
+          ],
+          "status": "ok",
+          "emulation": "renode"
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "ST-21",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ST-21/main.c"
+          ],
+          "status": "ok",
+          "emulation": "renode"
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "RPI-22",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-22/main.py"
+          ],
+          "status": "ok",
+          "emulation": "pyodide",
+          "notes": {
+            "en": "The Pi has no ADC: an MCP3008 over SPI.",
+            "es": "La Pi no tiene ADC: un MCP3008 por SPI."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "serial",
+      "title": {
+        "en": "UART and the serial monitor",
+        "es": "UART y monitor serie"
+      },
+      "lessons": [
+        "UNO-02",
+        "ESP-25",
+        "ST-26"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "UNO-02",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/UNO-02/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "avr8js"
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-03",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "qemu",
+          "notes": {
+            "en": "UART0 through the USB-serial bridge.",
+            "es": "UART0 por el puente USB-serie."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-03",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Native USB (USB Serial/JTAG): ARDUINO_USB_CDC_ON_BOOT=1.",
+            "es": "USB nativo (USB Serial/JTAG): ARDUINO_USB_CDC_ON_BOOT=1."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESP-25",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-25/main/main.c"
+          ],
+          "status": "unverified",
+          "emulation": "none"
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-03",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
+          "notes": {
+            "en": "Serial on USART2 (PA2/PA3), as the HAL template; the core's default is LPUART1 on the same pins.",
+            "es": "Serial en USART2 (PA2/PA3), como la plantilla HAL; el core trae LPUART1 en los mismos pines."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "ST-26",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ST-26/main.c"
+          ],
+          "status": "ok",
+          "emulation": "renode"
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "No serial lab yet: pyserial on /dev/serial0 after enabling the UART.",
+            "es": "Sin lab de serie todavía: pyserial en /dev/serial0 tras habilitar la UART."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "i2c-sensor",
+      "title": {
+        "en": "I²C with a catalogue sensor",
+        "es": "I²C con un sensor del catálogo"
+      },
+      "lessons": [
+        "SEN-01",
+        "SEN-02",
+        "ST-25",
+        "RPI-23"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "PROYECTO",
+          "files": [],
+          "status": "ok",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "The Projects generator writes the sketch with the bme688 block's driver over Wire (make codegen-examples). The Uno is 5 V: a 3.3 V sensor needs a level shifter.",
+            "es": "El generador de Proyectos escribe el sketch con el driver del bloque bme688 sobre Wire (make codegen-examples). El Uno es de 5 V: un sensor de 3,3 V necesita conversor de nivel."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-04",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "The bme688 block's driver, unchanged, over a Wire sensor_bus_t.",
+            "es": "El driver del bloque bme688, sin cambios, sobre un sensor_bus_t de Wire."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-04",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "On-board BME688 at 0x76, SDA GPIO42, SCL GPIO2.",
+            "es": "BME688 de la placa en 0x76, SDA GPIO42, SCL GPIO2."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "firmlab/wasm-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "SEN-02",
+          "files": [
+            "packs/blocks/bme688/example/main.c",
+            "packs/blocks/bme688/bme688.c"
+          ],
+          "status": "ok",
+          "emulation": "wasm"
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-04",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Compiles; in Renode it hangs in Wire before its first message, and Renode's sensor is a BME280.",
+            "es": "Compila; en Renode se cuelga en Wire antes del primer mensaje, y el sensor de Renode es un BME280."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "ST-25",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ST-25/main.c"
+          ],
+          "status": "ok",
+          "emulation": "renode"
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "RPI-23",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-23/main.py"
+          ],
+          "status": "ok",
+          "emulation": "pyodide",
+          "notes": {
+            "en": "TMP102 with smbus2; the bme688-smbus block has the BME688.",
+            "es": "TMP102 con smbus2; el bloque bme688-smbus tiene el BME688."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "spi",
+      "title": {
+        "en": "SPI",
+        "es": "SPI"
+      },
+      "lessons": [
+        "03",
+        "R1",
+        "ESP-23",
+        "RPI-22"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "No SPI lab: SPI.h on D11/D12/D13, 5 V.",
+            "es": "Sin lab de SPI: SPI.h en D11/D12/D13, 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "03",
+          "files": [
+            "upstream/esp-labs/labs/03-display/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "qemu",
+          "notes": {
+            "en": "The ST7789 display (esp-labs 03); RFID R1–R8 use SPI too.",
+            "es": "La pantalla ST7789 (esp-labs 03); los RFID R1–R8 también usan SPI."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESP-23",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-23/main/main.c"
+          ],
+          "status": "unverified",
+          "emulation": "none"
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Would need a lab: SPI.h on D11/D12/D13 (PA7/PA6/PA5, shared with LD2).",
+            "es": "Faltaría el lab: SPI.h en D11/D12/D13 (PA7/PA6/PA5, compartido con LD2)."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "No SPI lab in the handbook's ST-2x set.",
+            "es": "No hay lab de SPI entre los ST-2x del handbook."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "RPI-22",
+          "files": [
+            "packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-22/main.py"
+          ],
+          "status": "ok",
+          "emulation": "pyodide"
+        }
+      ]
+    },
+    {
+      "topic": "wifi-mqtt",
+      "title": {
+        "en": "Wi-Fi and MQTT",
+        "es": "Wi-Fi y MQTT"
+      },
+      "lessons": [
+        "W1",
+        "IOT-01",
+        "IOT-02"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The Uno has no radio.",
+            "es": "El Uno no tiene radio."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-05",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "MQTT 3.1.1 by hand against the local Mosquitto; placeholder credentials only.",
+            "es": "MQTT 3.1.1 a mano contra el Mosquitto local; credenciales solo como marcadores."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-05",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none"
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "W1",
+          "files": [
+            "upstream/esp-labs/labs/wifi-lab-w1/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "none",
+          "notes": {
+            "en": "esp-labs Wi-Fi track (W1–W3).",
+            "es": "Pista Wi-Fi de esp-labs (W1–W3)."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "IOT-02",
+          "files": [
+            "packs/blocks/firmlab-mqtt/firmlab_mqtt.c",
+            "packs/blocks/firmlab-wifi/firmlab_wifi.c"
+          ],
+          "status": "ok",
+          "emulation": "none",
+          "notes": {
+            "en": "Blocks firmlab-wifi and firmlab-mqtt (make blocks-build); the network runs in the Projects simulation.",
+            "es": "Bloques firmlab-wifi y firmlab-mqtt (make blocks-build); la red corre en la simulación de Proyectos."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The NUCLEO-G474RE has no radio.",
+            "es": "La NUCLEO-G474RE no tiene radio."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The NUCLEO-G474RE has no radio.",
+            "es": "La NUCLEO-G474RE no tiene radio."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "IOT-08",
+          "files": [
+            "packs/blocks/mqtt-telemetry-sub/telemetry_subscriber.py"
+          ],
+          "status": "ok",
+          "emulation": "none",
+          "notes": {
+            "en": "The gateway's subscriber (paho-mqtt), tested with pytest.",
+            "es": "El suscriptor del gateway (paho-mqtt), probado con pytest."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "ble",
+      "title": {
+        "en": "Bluetooth LE",
+        "es": "Bluetooth LE"
+      },
+      "lessons": [
+        "B1",
+        "IOT-05"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The Uno has no radio.",
+            "es": "El Uno no tiene radio."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "B1",
+          "files": [
+            "upstream/esp-labs/labs/ble-lab-b1/src/main.cpp"
+          ],
+          "status": "ok",
+          "emulation": "none",
+          "notes": {
+            "en": "esp-labs BLE track (B1–B8), NimBLE-Arduino 2.5.1.",
+            "es": "Pista BLE de esp-labs (B1–B8), NimBLE-Arduino 2.5.1."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "IOT-05",
+          "files": [
+            "packs/blocks/firmlab-ble-config/firmlab_ble_config.c"
+          ],
+          "status": "ok",
+          "emulation": "none"
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The NUCLEO-G474RE has no radio.",
+            "es": "La NUCLEO-G474RE no tiene radio."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The NUCLEO-G474RE has no radio.",
+            "es": "La NUCLEO-G474RE no tiene radio."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "lab": "IOT-05",
+          "files": [
+            "packs/blocks/ble-config-client/ble_config_client.py"
+          ],
+          "status": "ok",
+          "emulation": "none",
+          "notes": {
+            "en": "bleak client, tested with pytest against a fake node.",
+            "es": "Cliente bleak, probado con pytest contra un nodo falso."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "deep-sleep",
+      "title": {
+        "en": "Deep sleep",
+        "es": "Deep sleep"
+      },
+      "lessons": [
+        "IOT-07"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Would need a lab: avr/sleep.h (power-down) and a watchdog or pin wake-up.",
+            "es": "Faltaría el lab: avr/sleep.h (power-down) y despertar por watchdog o pin."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Would need a lab: esp_sleep_* works from Arduino-ESP32 too.",
+            "es": "Faltaría el lab: esp_sleep_* también funciona desde Arduino-ESP32."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "IOT-07",
+          "files": [
+            "packs/blocks/firmlab-deep-sleep/firmlab_deep_sleep.c"
+          ],
+          "status": "ok",
+          "emulation": "none"
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Would need a lab and the STM32LowPower library.",
+            "es": "Faltaría el lab y la librería STM32LowPower."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Would need a lab: HAL_PWREx_EnterSTOP1Mode and an RTC or EXTI wake-up.",
+            "es": "Faltaría el lab: HAL_PWREx_EnterSTOP1Mode y despertar por RTC o EXTI."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "Linux on the Pi has no MCU-style deep sleep.",
+            "es": "Linux en la Pi no tiene un deep sleep de microcontrolador."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import { ProtocolPackSchema } from "./protocol.ts";
 import { CalibrationSchema, CaptureMetaSchema, ModelMetricsSchema, SensorModelSchema } from "./sensor-model.ts";
 import { SensorTimingSchema } from "./sensor-fidelity.ts";
 import { TheoryMapSchema } from "./theory.ts";
+import { VariantsPackSchema } from "./variants.ts";
 
 const out = new URL("../schema/", import.meta.url);
 for (const [name, schema] of [
@@ -32,6 +33,8 @@ for (const [name, schema] of [
   ["calibration", CalibrationSchema],
   // Etapa 18.2: the times a real chip takes (contract v2).
   ["sensor-timing", SensorTimingSchema],
+  // Etapa 22: las variantes de framework (packs/firmware/variants.json).
+  ["variants", VariantsPackSchema],
 ] as const) {
   const json = z.toJSONSchema(schema, { io: "input" });
   writeFileSync(new URL(`${name}.schema.json`, out), `${JSON.stringify(json, null, 2)}\n`);

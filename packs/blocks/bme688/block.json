@@ -63,5 +63,34 @@
   "example": "example/main.c",
   "test": {
     "kind": "build-esp32s3"
-  }
+  },
+  "variants": [
+    {
+      "framework": "esp32-idf",
+      "toolchain": "espressif/idf:v5.5.5",
+      "status": "ok",
+      "lab": "SEN-02"
+    },
+    {
+      "framework": "esp32-arduino",
+      "toolchain": "firmlab/build-worker:dev",
+      "status": "added",
+      "lab": "ESPA-04",
+      "note": "El mismo bme688.c sobre un sensor_bus_t hecho con Wire."
+    },
+    {
+      "framework": "stm32-arduino",
+      "toolchain": "firmlab/build-worker:dev",
+      "status": "added",
+      "lab": "STA-04",
+      "note": "El mismo bme688.c sobre Wire de STM32duino (búfer de 32 bytes)."
+    },
+    {
+      "framework": "arduino-avr",
+      "toolchain": "firmlab/build-worker:dev",
+      "status": "ok",
+      "lab": "PROYECTO",
+      "note": "El generador de Proyectos lo copia junto al sketch del Uno."
+    }
+  ]
 }
