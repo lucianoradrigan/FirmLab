@@ -23,6 +23,7 @@
 #include <stdint.h>
 #include "driver/i2c_master.h"
 #include "esp_err.h"
+#include "freertos/FreeRTOS.h"
 #include "sensor_bus.h"
 
 #ifdef __cplusplus
@@ -53,6 +54,14 @@ typedef struct {
     } devices[FIRMLAB_I2C_MAX_DEVICES];
     int n_devices;
 } firmlab_i2c_t;
+
+/* Los ticks que pide sensor_bus_t.delay_ms(ms) para esperar AL MENOS `ms` (Etapa 21.5).
+ * vTaskDelay(n) termina en el n-ésimo cambio de tick, así que dura entre n−1 y n ticks según en qué
+ * momento del tick se llame: en la placa, vTaskDelay(1) duró de 1,9 a 8,1 ms con el tick de 10 ms.
+ * Por eso: los ticks de `ms` redondeados hacia arriba, más uno. */
+static inline TickType_t firmlab_i2c_delay_ticks(uint32_t ms) {
+    return (TickType_t)(((uint64_t)ms * configTICK_RATE_HZ + 999) / 1000) + 1;
+}
 
 esp_err_t firmlab_i2c_init(firmlab_i2c_t *i2c, const firmlab_i2c_config_t *config);
 esp_err_t firmlab_i2c_deinit(firmlab_i2c_t *i2c);

@@ -68,16 +68,21 @@ int firmlab_i2c_scan(firmlab_i2c_t *i2c, uint8_t *found, int max) {
     return n;
 }
 
-/* El handle de ESP-IDF de un dispositivo: lo agrega al bus la primera vez que se le habla. */
-static i2c_master_dev_handle_t device_for(firmlab_i2c_t *i2c, uint8_t addr) {
+/* El handle de ESP-IDF de un dispositivo: lo agrega al bus la primera vez que se le habla.
+ * `*nuevo` dice si se agregó ahora: si esa primera transacción falla, forget() lo saca (Etapa 21.5:
+ * en la placa, leer 10 direcciones que no responden llenaba la tabla de 8 y dejaba sin lugar a los
+ * sensores de verdad). Con la tabla llena, SENSOR_ERR_FULL, distinto de un sensor que no responde. */
+static int device_for(firmlab_i2c_t *i2c, uint8_t addr, i2c_master_dev_handle_t *out, bool *nuevo) {
+    *nuevo = false;
     for (int i = 0; i < i2c->n_devices; i++) {
         if (i2c->devices[i].addr == addr) {
-            return i2c->devices[i].dev;
+            *out = i2c->devices[i].dev;
+            return SENSOR_OK;
         }
     }
     if (i2c->n_devices == FIRMLAB_I2C_MAX_DEVICES) {
-        ESP_LOGE(TAG, "más de %d dispositivos: sube FIRMLAB_I2C_MAX_DEVICES", FIRMLAB_I2C_MAX_DEVICES);
-        return NULL;
+        ESP_LOGE(TAG, "0x%02X: ya hay %d dispositivos, sube FIRMLAB_I2C_MAX_DEVICES", addr, FIRMLAB_I2C_MAX_DEVICES);
+        return SENSOR_ERR_FULL;
     }
     i2c_device_config_t dev_config = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,
@@ -86,29 +91,52 @@ static i2c_master_dev_handle_t device_for(firmlab_i2c_t *i2c, uint8_t addr) {
     };
     i2c_master_dev_handle_t dev = NULL;
     if (i2c_master_bus_add_device(i2c->bus, &dev_config, &dev) != ESP_OK) {
-        return NULL;
+        return SENSOR_ERR_BUS;
     }
     i2c->devices[i2c->n_devices].addr = addr;
     i2c->devices[i2c->n_devices].dev = dev;
     i2c->n_devices++;
-    return dev;
+    *out = dev;
+    *nuevo = true;
+    return SENSOR_OK;
+}
+
+/* Saca de la tabla (y del driver) un dispositivo que se agregó y no respondió. */
+static void forget(firmlab_i2c_t *i2c, uint8_t addr) {
+    for (int i = 0; i < i2c->n_devices; i++) {
+        if (i2c->devices[i].addr == addr) {
+            i2c_master_bus_rm_device(i2c->devices[i].dev);
+            i2c->devices[i] = i2c->devices[i2c->n_devices - 1];
+            i2c->n_devices--;
+            return;
+        }
+    }
 }
 
 static int bus_read(void *ctx, uint8_t addr, uint8_t reg, uint8_t *data, size_t len) {
-    i2c_master_dev_handle_t dev = device_for((firmlab_i2c_t *)ctx, addr);
-    if (dev == NULL) {
-        return SENSOR_ERR_BUS;
+    firmlab_i2c_t *i2c = (firmlab_i2c_t *)ctx;
+    i2c_master_dev_handle_t dev = NULL;
+    bool nuevo = false;
+    int st = device_for(i2c, addr, &dev, &nuevo);
+    if (st != SENSOR_OK) {
+        return st;
     }
     /* Una sola transacción con START repetido: escribir el registro y leer sin soltar el bus.
      * Así ninguna otra tarea se cuela entre las dos mitades. */
     esp_err_t err = i2c_master_transmit_receive(dev, &reg, 1, data, len, XFER_TIMEOUT_MS);
+    if (err != ESP_OK && nuevo) {
+        forget(i2c, addr);
+    }
     return err == ESP_OK ? SENSOR_OK : SENSOR_ERR_BUS;
 }
 
 static int bus_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, size_t len) {
-    i2c_master_dev_handle_t dev = device_for((firmlab_i2c_t *)ctx, addr);
-    if (dev == NULL) {
-        return SENSOR_ERR_BUS;
+    firmlab_i2c_t *i2c = (firmlab_i2c_t *)ctx;
+    i2c_master_dev_handle_t dev = NULL;
+    bool nuevo = false;
+    int st = device_for(i2c, addr, &dev, &nuevo);
+    if (st != SENSOR_OK) {
+        return st;
     }
     /* El registro y los datos van en el mismo mensaje: dos buffers, una transacción. */
     i2c_master_transmit_multi_buffer_info_t parts[2] = {
@@ -116,13 +144,15 @@ static int bus_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, 
         {.write_buffer = (uint8_t *)data, .buffer_size = len},
     };
     esp_err_t err = i2c_master_multi_buffer_transmit(dev, parts, 2, XFER_TIMEOUT_MS);
+    if (err != ESP_OK && nuevo) {
+        forget(i2c, addr);
+    }
     return err == ESP_OK ? SENSOR_OK : SENSOR_ERR_BUS;
 }
 
 static void bus_delay(void *ctx, uint32_t ms) {
     (void)ctx;
-    /* Redondea hacia arriba: con el tick de 10 ms, pedir 5 ms no debe dar 0. */
-    vTaskDelay((pdMS_TO_TICKS(ms) > 0) ? pdMS_TO_TICKS(ms) : 1);
+    vTaskDelay(firmlab_i2c_delay_ticks(ms));
 }
 
 void firmlab_i2c_sensor_bus(firmlab_i2c_t *i2c, sensor_bus_t *out) {

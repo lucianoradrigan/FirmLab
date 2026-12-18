@@ -5,6 +5,7 @@
  * reloj simulado. No se emula la ESP32: corren el driver y el código del alumno, compilados con
  * wasi-sdk. printf sale por WASI (fd_write) a la consola del lab.
  */
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "esp_err.h"
@@ -35,9 +36,32 @@ static const char *TAG = "firmlab_i2c";
 
 /* ---- FreeRTOS y ESP-IDF mínimos ---- */
 
+/* Etapa 21.5: como el de FreeRTOS, vTaskDelay(n) termina en el n-ésimo cambio de tick, contado
+ * desde el arranque; dura entre n−1 y n ticks según la fase. En la placa, vTaskDelay(1) duró de 1,9
+ * a 8,1 ms con el tick de 10 ms; antes, aquí duraba siempre 10 ms. La fracción de ms va primero,
+ * como espera activa (el reloj avanza igual), y el resto suspende el programa. */
 void vTaskDelay(TickType_t ticks) {
     fflush(stdout);
-    firmlab_host_delay(pdTICKS_TO_MS(ticks));
+    if (ticks == 0) {
+        firmlab_host_delay(0);
+        return;
+    }
+    const double tick_ms = 1000.0 / configTICK_RATE_HZ;
+    const double now = firmlab_host_now_ms();
+    double wait = (floor(now / tick_ms + 1e-9) + (double)ticks) * tick_ms - now;
+    if (wait < 0) {
+        wait = 0;
+    }
+    uint32_t whole = (uint32_t)wait;
+    uint32_t frac_us = (uint32_t)lround((wait - whole) * 1000.0);
+    if (frac_us >= 1000) {
+        whole++;
+        frac_us -= 1000;
+    }
+    if (frac_us > 0) {
+        firmlab_host_delay_us(frac_us);
+    }
+    firmlab_host_delay(whole);
 }
 
 TickType_t xTaskGetTickCount(void) {
@@ -132,7 +156,7 @@ static int bus_write(void *ctx, uint8_t addr, uint8_t reg, const uint8_t *data, 
 
 static void bus_delay(void *ctx, uint32_t ms) {
     (void)ctx;
-    vTaskDelay((pdMS_TO_TICKS(ms) > 0) ? pdMS_TO_TICKS(ms) : 1);
+    vTaskDelay(firmlab_i2c_delay_ticks(ms));
 }
 
 void firmlab_i2c_sensor_bus(firmlab_i2c_t *i2c, sensor_bus_t *out) {

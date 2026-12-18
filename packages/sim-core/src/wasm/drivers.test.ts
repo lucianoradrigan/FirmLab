@@ -8,7 +8,7 @@ import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
 import { SimClock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import { PowerLedger } from "../power.ts";
-import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
+import { canSuspend, ESP_IDF_I2C_DRIVER_US, runWasm, type WasmEnd } from "./program.ts";
 import { WASM_SENSOR_BOARD } from "./worker.ts";
 
 // Etapa 17.5: the ESP32 sensor blocks, compiled to WebAssembly with wasi-sdk (tools/wasm), run
@@ -167,12 +167,48 @@ describe("the golden tests of time (Etapa 18.4, WebAssembly engine)", () => {
     const t = temps(out);
     expect(t.length, out).toBeGreaterThanOrEqual(3);
     for (const c of t) expect(c).toBeCloseTo(31.5, 1);
-    // Polled every 10 ms, the 118.9 ms measurement shows 0x1D read as not ready (bit 7 clear)
-    // eleven times, then ready.
+    // Etapa 21.5: delay_ms(10) waits at least 10 ms, two ticks (vTaskDelay(2) ends on the second
+    // tick change: 10–20 ms), so after the first wait the polls are 20 ms apart. The 118.9 ms
+    // measurement shows 0x1D read as not ready (bit 7 clear) five or six times, then ready.
     const status = log.filter((x) => x.op === "read" && x.reg === 0x1d).map((x) => x.bytes[0] ?? 0);
     const firstReady = status.findIndex((b) => (b & 0x80) !== 0);
-    expect(firstReady).toBeGreaterThanOrEqual(11);
-    expect(firstReady).toBeLessThanOrEqual(12);
+    expect(firstReady).toBeGreaterThanOrEqual(5);
+    expect(firstReady).toBeLessThanOrEqual(6);
+  });
+
+  it("vTaskDelay(n) ends on the n-th tick change, as FreeRTOS's (Etapa 21.5)", async () => {
+    // On the board, vTaskDelay(1) lasted 1.9–8.1 ms with the 10 ms tick: it depends on the phase.
+    // The BME688's polls of 0x1D, two ticks each, start at a tick change plus the poll's own bus
+    // time; the first wait after the forced-mode write is shorter than 20 ms (the rest of a tick
+    // and one more).
+    const { bus } = board({ bme688: air }, "real");
+    const log: I2cTransaction[] = [];
+    bus.onTransaction((t) => log.push(t));
+    await run("bme688", bus, 1500);
+    const polls = log.filter((x) => x.op === "write" && x.reg === 0x1d).map((x) => x.atUs);
+    expect(polls.length).toBeGreaterThan(4);
+    for (const at of polls) expect(at % 10_000, `${at}`).toBeLessThan(1_000);
+    const forced = log.find((x) => x.op === "write" && x.reg === 0x74 && ((x.bytes[1] ?? 0) & 0x03) === 0x01);
+    if (!forced) throw new Error("no forced-mode write");
+    const first = polls.find((at) => at > forced.atUs) ?? Number.NaN;
+    expect(first - forced.atUs).toBeGreaterThan(10_000);
+    expect(first - forced.atUs).toBeLessThanOrEqual(20_000);
+  });
+
+  it("each transaction costs ESP-IDF's driver time too: the BMI270's upload as on the board (Etapa 21.5)", async () => {
+    // On the IM-V2 the configuration upload (INIT_CTRL 0 → 1) took 228.9 ms; the wire alone gave
+    // 201.3 ms. With the driver's cost per transaction it is within ±10 % ("bueno", D2's timing rule).
+    const { bus } = board({ bmi270: {} }, "real");
+    const log: I2cTransaction[] = [];
+    bus.onTransaction((t) => log.push(t));
+    await run("bmi270", bus, 1500);
+    const ctrl = log.filter((x) => x.op === "write" && x.reg === 0x59);
+    const start = ctrl.find((x) => x.bytes[1] === 0x00)?.atUs ?? Number.NaN;
+    const end = ctrl.find((x) => x.bytes[1] === 0x01)?.atUs ?? Number.NaN;
+    const ms = (end - start) / 1000;
+    expect(ms).toBeGreaterThan(228.9 * 0.9);
+    expect(ms).toBeLessThan(228.9 * 1.1);
+    expect(ESP_IDF_I2C_DRIVER_US).toBe(108);
   });
 
   it("BME688 without its wait, real mode: the first reading comes from empty registers, as on the board", async () => {

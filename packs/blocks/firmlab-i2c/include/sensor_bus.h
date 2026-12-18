@@ -34,6 +34,7 @@ extern "C" {
 #define SENSOR_ERR_ARG      -4   /* un parámetro fuera de lo que acepta el chip */
 #define SENSOR_ERR_TIMEOUT  -5   /* el chip no terminó a tiempo */
 #define SENSOR_ERR_INIT     -6   /* la inicialización del chip falló (por ejemplo, el BMI270) */
+#define SENSOR_ERR_FULL     -7   /* firmlab-i2c: no caben más dispositivos (FIRMLAB_I2C_MAX_DEVICES) */
 
 typedef struct sensor_bus {
     /* Lee `len` bytes a partir del registro `reg` del dispositivo de 7 bits `addr`.

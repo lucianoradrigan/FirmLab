@@ -9,6 +9,7 @@
 #define REG_PMU_CMD_AGGR_SET 0x04   /* bits 3:0 ODR, bits 5:4 promedio */
 #define REG_PMU_CMD_AXIS_EN  0x05
 #define REG_PMU_CMD          0x06
+#define REG_PMU_CMD_STATUS_0 0x07   /* bit 0: el PMU todavía ejecuta un comando */
 #define REG_INT_CTRL         0x2E
 #define REG_INT_STATUS       0x30   /* bit 2 drdy_data_reg; 0x31..0x3C siguen: X, Y, Z, T */
 #define REG_OTP_CMD          0x50
@@ -100,6 +101,20 @@ static int odr_code(uint32_t mhz, uint8_t *code) {
     return SENSOR_ERR_ARG;
 }
 
+/* Etapa 21.5: espera a que el PMU termine su comando. En la placa, un comando que llega con el PMU
+ * ocupado se pierde (no se encola): el reinicio de bit tardó ~12 ms y el flux guide reset ~16,5, más
+ * que las esperas fijas de antes en algunos casos. Sondea con esperas de 1 ms, hasta `intentos`. */
+static int wait_pmu(const bmm350_t *dev, int intentos) {
+    for (int i = 0;; i++) {
+        uint8_t status = 0;
+        int err = read_regs(dev, REG_PMU_CMD_STATUS_0, &status, 1);
+        if (err != SENSOR_OK) return err;
+        if (!(status & 0x01)) return SENSOR_OK;
+        if (i >= intentos) return SENSOR_ERR_TIMEOUT;
+        dev->bus->delay_ms(dev->bus->ctx, 1);
+    }
+}
+
 int bmm350_init(bmm350_t *dev, const sensor_bus_t *bus, uint8_t addr, uint32_t odr_mhz, uint8_t average) {
     if (dev == 0 || bus == 0) return SENSOR_ERR_ARG;
     uint8_t odr = 0;
@@ -130,13 +145,13 @@ int bmm350_init(bmm350_t *dev, const sensor_bus_t *bus, uint8_t addr, uint32_t o
     /* Reinicio magnético (bit reset y flux guide reset): borra la magnetización que dejó un
      * campo fuerte. La API de Bosch lo hace al arrancar. */
     err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD, PMU_BR);
-    bus->delay_ms(bus->ctx, 14);
+    if (err == SENSOR_OK) err = wait_pmu(dev, 50);
     if (err == SENSOR_OK) err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD, PMU_FGR);
-    bus->delay_ms(bus->ctx, 18);
+    if (err == SENSOR_OK) err = wait_pmu(dev, 50);
 
     if (err == SENSOR_OK) err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD_AGGR_SET, (uint8_t)(avg << 4 | odr));
     if (err == SENSOR_OK) err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD, PMU_UPD_OAE);
-    bus->delay_ms(bus->ctx, 1);
+    if (err == SENSOR_OK) err = wait_pmu(dev, 50);
     if (err == SENSOR_OK) err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD_AXIS_EN, 0x07);
     if (err == SENSOR_OK) err = sensor_bus_write_u8(bus, addr, REG_PMU_CMD, PMU_NORMAL);
     bus->delay_ms(bus->ctx, 38);

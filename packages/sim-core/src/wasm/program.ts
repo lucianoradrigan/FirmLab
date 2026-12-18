@@ -12,6 +12,16 @@ import type { PowerLedger } from "../power.ts";
 import { I2cBus } from "../sensors/i2c.ts";
 import { WasiExit, wasiImports } from "./wasi.ts";
 
+/**
+ * Etapa 21.5: the software cost of one transaction through ESP-IDF's I²C master driver (the call,
+ * its queue and its interrupt), on top of the bits on the wire, in real mode. From the IM-V2
+ * (ESP32-S3 at 240 MHz, 400 kHz): the BMI270's configuration upload, 256 transactions (128 of
+ * INIT_ADDR and 128 of 64 bytes to INIT_DATA), took 228.9 ms on the board and 201.3 ms with the
+ * wire alone: (228.9 − 201.3) ms / 256 ≈ 108 µs each. (The bench's 202 µs between two INIT_DATA
+ * writes holds the INIT_ADDR write too: its wire time and two drivers' costs.)
+ */
+export const ESP_IDF_I2C_DRIVER_US = 108;
+
 /** Why a run ended: the program returned, or Stop, or it used up its simulated time. */
 export type WasmEnd =
   | { readonly kind: "exit"; readonly code: number }
@@ -116,6 +126,7 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
   const imports = WebAssembly.Module.imports(module);
   const firmlab: Record<string, unknown> = {
     i2c(address: number, w: number, wlen: number, r: number, rlen: number): number {
+      if (bus.mode === "real") clock.advance(ESP_IDF_I2C_DRIVER_US);
       const write = new Uint8Array(mem().buffer, w, wlen).slice();
       const reply = transact(bus, address & 0x7f, write, rlen);
       if (!reply) return -1;
