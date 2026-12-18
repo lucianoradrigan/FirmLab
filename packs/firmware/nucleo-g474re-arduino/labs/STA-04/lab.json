@@ -1,0 +1,7 @@
+{
+  "$comment": "Archivos de la biblioteca de bloques que se copian junto al sketch antes de compilar (el runner y `make variants`). No se duplican en el pack.",
+  "blockFiles": {
+    "firmlab-i2c": ["include/sensor_bus.h"],
+    "bme688": ["include/bme688.h", "bme688.c"]
+  }
+}

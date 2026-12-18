@@ -15,4 +15,8 @@ done
 pio run -d labs/01-hello
 pio pkg install -d /repo/packs/firmware/nucleo-g474re
 pio pkg install -d /repo/packs/firmware/arduino-uno-r3
+# Etapa 22: STM32duino (framework-arduinoststm32) para las variantes de la NUCLEO; las de
+# Arduino-ESP32 usan la plataforma de esp-labs, ya instalada arriba.
+pio pkg install -d /repo/packs/firmware/nucleo-g474re-arduino
+pio pkg install -d /repo/packs/firmware/esp32-arduino
 echo "toolchains ok"

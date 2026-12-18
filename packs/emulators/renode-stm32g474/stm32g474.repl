@@ -47,6 +47,9 @@ elif request.IsRead:
         value |= (value & 1) << 1
     elif request.Offset == 0x94:
         value |= (value & 1) << 1
+    elif request.Offset == 0x98:
+        # CRRCR: HSI48RDY sigue a HSI48ON (Etapa 22: el reloj de STM32duino enciende el HSI48 del USB).
+        value |= (value & 1) << 1
     request.Value = value
 '''
 
