@@ -95,7 +95,8 @@ tutor con un LLM local (PhD Radrigan).
   tiene la radio. La dirección 0x44 del FXL6408 de la IM‑V2 en OBJ‑06 está por confirmar.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor de Universidad (30 y 173 casos) no se volvieron a correr en la Etapa 24.
-  La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU: ver la Etapa 24.
+  La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU y sin Internet:
+  26/26 (la primera pasada dio 25/26 y llevó a afinar el filtro de salida de seguridad).
 - **Colegio (Etapa 24):** los diez proyectos corren en el Uno del navegador y sus soluciones compilan;
   nada se probó con piezas reales ni con estudiantes. La planificación, las rúbricas y los tiempos de
   45 y 90 minutos son una propuesta que debe revisar el equipo docente. El espacio de alineación
