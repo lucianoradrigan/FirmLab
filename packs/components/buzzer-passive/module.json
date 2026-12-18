@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "buzzer-passive",
+  "name": "Passive buzzer",
+  "kind": "actuator",
+  "description": "A buzzer without an oscillator: it sounds at the frequency of the square wave you give it (tone(), LEDC, a timer's PWM).",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "IN",
+      "needs": "pwm",
+      "note": "a square wave; a steady level is silent"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "No manufacturer sheet could be read. Magnetic transducers resonate near 2–4 kHz and draw tens of milliamps: check yours.",
+    "es": "No se pudo leer una hoja del fabricante. Los transductores magnéticos resuenan cerca de 2–4 kHz y piden decenas de miliamperios: revisa el tuyo."
+  },
+  "safety": [
+    {
+      "en": "Drive it through a transistor if it draws more than the pin gives; a magnetic one needs a diode across it.",
+      "es": "Manéjalo con un transistor si pide más de lo que da el pin; uno magnético necesita un diodo en paralelo."
+    },
+    {
+      "en": "A steady high level does not sound but still draws current: leave the pin low when quiet.",
+      "es": "Un nivel alto fijo no suena pero igual consume: deja el pin en bajo cuando calle."
+    }
+  ],
+  "simulation": {
+    "model": "digital-out",
+    "part": "buzzer-passive",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474",
+      "python-mock"
+    ],
+    "note": "the tone is the pin's PWM frequency"
+  }
+}

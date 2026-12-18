@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "dc-motor",
+  "name": "DC motor with a TB6612FNG driver",
+  "kind": "actuator",
+  "description": "A small DC motor behind one channel of a TB6612FNG H-bridge: two pins choose the direction, a PWM pin the speed, STBY wakes the driver.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "AIN1",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "AIN2",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "PWMA",
+      "needs": "pwm"
+    },
+    {
+      "name": "STBY",
+      "needs": "gpio-out",
+      "note": "low = standby; tie it high if you do not need it"
+    }
+  ],
+  "supply": {
+    "min": 2.7,
+    "max": 5.5,
+    "note": "VCC, the driver's logic (works with a 3.3 V board); the motor goes on VM, 2.5–13.5 V"
+  },
+  "power": [
+    {
+      "mode": "logic, driving (VCC = 3 V)",
+      "currentMa": {
+        "typ": 1.1,
+        "max": 1.8
+      },
+      "where": "Electrical Characteristics, ICC(3 V), page 5"
+    },
+    {
+      "mode": "logic, standby",
+      "currentMa": {
+        "max": 0.001
+      },
+      "where": "Electrical Characteristics, ICC(STB), page 5"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "peakMa": 1000,
+    "why": {
+      "en": "The motor runs from VM, its own supply; the TB6612FNG gives up to 1.0 A per channel with VM ≥ 4.5 V (3.2 A peak absolute).",
+      "es": "El motor va en VM, con su propia fuente; el TB6612FNG da hasta 1,0 A por canal con VM ≥ 4,5 V (3,2 A de pico absoluto)."
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TB6612FNG Driver IC for Dual DC motor (Toshiba, 2026-05-13)",
+    "url": "https://toshiba.semicon-storage.com/info/docget.jsp?did=10660",
+    "cite": [
+      {
+        "what": "VCC 2.7–5.5 V; VM 2.5–13.5 V; output current 1.0 A (VM ≥ 4.5 V); PWM up to 100 kHz",
+        "where": "Operating Range, page 3"
+      },
+      {
+        "what": "input high at least 0.7·VCC, low at most 0.3·VCC (IN1, IN2, PWM, STBY)",
+        "where": "Electrical Characteristics, page 5"
+      },
+      {
+        "what": "IN1/IN2 = H/L: CW, L/H: CCW, H/H: short brake, L/L: stop (high impedance); PWM low = short brake; STBY low = standby",
+        "where": "H-SW Control Function, page 4"
+      },
+      {
+        "what": "regenerative diodes built in (VF 1 V at 1 A)",
+        "where": "Electrical Characteristics, page 5"
+      },
+      {
+        "what": "IN1, IN2, PWM and STBY have 200 kΩ internal pull-downs",
+        "where": "Pin Functions, page 2"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Never connect a motor straight to a board pin: use the driver.",
+      "es": "Nunca conectes un motor directo a un pin de la placa: usa el driver."
+    },
+    {
+      "en": "Feed VM from a separate supply (battery or adapter) and join the grounds.",
+      "es": "Alimenta VM con una fuente aparte (batería o adaptador) y une las tierras."
+    },
+    {
+      "en": "The TB6612FNG has its flyback diodes inside; a bare transistor driver needs a diode across the motor.",
+      "es": "El TB6612FNG trae sus diodos de rueda libre; un driver con un transistor suelto necesita un diodo en paralelo con el motor."
+    },
+    {
+      "en": "The L298N is not recommended here: about 2 V lost in the bridge and 5 V logic.",
+      "es": "No se recomienda el L298N aquí: pierde cerca de 2 V en el puente y su lógica es de 5 V."
+    }
+  ],
+  "simulation": {
+    "model": "digital-out",
+    "part": "dc-motor",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474",
+      "python-mock"
+    ],
+    "note": "speed and direction from the pins, as the driver's truth table says"
+  }
+}

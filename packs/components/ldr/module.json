@@ -1,25 +1,40 @@
 {
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "ldr",
-  "name": "Light-dependent resistor (LDR)",
+  "name": "Light-dependent resistor (GL5528 class)",
   "kind": "sensor",
-  "description": "An LDR with a fixed resistor as a voltage divider: more light, lower resistance, a different voltage at the analog input.",
+  "description": "A CdS photoresistor in a divider with a fixed resistor: more light, lower resistance, and the analog voltage changes.",
   "bus": "adc",
   "signals": [
     {
       "name": "DIVIDER",
       "needs": "adc",
-      "note": "the joint of the LDR and a 10 kΩ resistor"
+      "note": "the middle of the divider: LDR to VCC, 10 kΩ to GND"
     }
   ],
   "generic": true,
   "datasheet": null,
   "simulation": {
     "model": "analog",
+    "part": "ldr",
     "engines": [
       "avr8js",
       "renode-stm32g474"
     ],
-    "note": "a slider sets the voltage, today on A0 (Uno PC0, NUCLEO PA0)"
-  }
+    "note": "a light slider (lux) gives the divider's voltage"
+  },
+  "verify": {
+    "en": "The GL5528 sheet (Senba) could not be read; the model uses the usual figures: about 10 kΩ at 10 lux (8–20 kΩ), gamma 0.7, at least 1 MΩ in the dark. The precision is low: each LDR differs.",
+    "es": "No se pudo leer la hoja del GL5528 (Senba); el modelo usa las cifras habituales: cerca de 10 kΩ a 10 lux (8–20 kΩ), gamma 0,7, al menos 1 MΩ a oscuras. La precisión es baja: cada LDR es distinta."
+  },
+  "safety": [
+    {
+      "en": "Feed the divider from the board's own logic supply (3.3 V on an ESP32 or a NUCLEO), never from 5 V on a 3.3 V board.",
+      "es": "Alimenta el divisor con el voltaje lógico de la placa (3,3 V en una ESP32 o una NUCLEO), nunca con 5 V en una placa de 3,3 V."
+    },
+    {
+      "en": "CdS cells contain cadmium: do not break them, and recycle them as electronics.",
+      "es": "Las celdas de CdS tienen cadmio: no las rompas y recíclalas como electrónica."
+    }
+  ]
 }

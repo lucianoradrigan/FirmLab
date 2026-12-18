@@ -8,19 +8,62 @@
   "signals": [
     {
       "name": "IN",
-      "needs": "gpio-out"
+      "needs": "gpio-out",
+      "note": "many modules switch on with IN low: check yours"
     }
   ],
+  "supply": {
+    "min": 5,
+    "max": 5,
+    "note": "the usual 5 V coil module; 3.3 V coil modules exist"
+  },
+  "load": {
+    "supply": "board",
+    "peakMa": 80,
+    "why": {
+      "en": "The coil draws tens of milliamps from the module's VCC, never from the signal pin: the module's transistor switches it.",
+      "es": "La bobina pide decenas de miliamperios del VCC del módulo, nunca del pin de señal: la conmuta el transistor del módulo."
+    }
+  },
   "generic": true,
   "datasheet": null,
+  "verify": {
+    "en": "The coil current of the common Songle SRD-05VDC module could not be read from an official sheet; check your module's coil voltage and current on its label.",
+    "es": "La corriente de bobina del módulo común Songle SRD-05VDC no se pudo leer de una hoja oficial; revisa en la etiqueta el voltaje y la corriente de bobina de tu módulo."
+  },
+  "safety": [
+    {
+      "en": "Never mains voltage in the labs: switch only a low-voltage load (an LED strip, a 12 V pump).",
+      "es": "Nunca red eléctrica en los labs: conmuta solo cargas de baja tensión (una tira LED, una bomba de 12 V)."
+    },
+    {
+      "en": "Use a module with its transistor and flyback diode; a bare relay coil on a pin breaks the pin.",
+      "es": "Usa un módulo con su transistor y su diodo; la bobina de un relé suelta en un pin lo rompe."
+    },
+    {
+      "en": "A 5 V module on a 3.3 V board may not switch: check its input threshold.",
+      "es": "Un módulo de 5 V en una placa de 3,3 V puede no conmutar: revisa su umbral de entrada."
+    }
+  ],
+  "onboard": [
+    {
+      "board": "im-v2",
+      "point": "imv2-rele",
+      "how": {
+        "en": "The IM-V2 carries a relay driven by its FXL6408 I/O expander (pin 1), over I²C.",
+        "es": "La IM-V2 trae un relé manejado por su expansor FXL6408 (pin 1), por I²C."
+      }
+    }
+  ],
   "simulation": {
     "model": "digital-out",
+    "part": "relay",
     "engines": [
       "avr8js",
       "qemu-esp32s3",
       "renode-stm32g474",
       "python-mock"
     ],
-    "note": "check the module's coil voltage (often 5 V) on its own label"
+    "note": "open or closed from the pin's level"
   }
 }

@@ -221,6 +221,154 @@
         }
       ]
     },
+    "safety": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "es": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "en",
+          "es"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verify": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "es": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "en",
+        "es"
+      ],
+      "additionalProperties": false
+    },
+    "load": {
+      "type": "object",
+      "properties": {
+        "supply": {
+          "type": "string",
+          "enum": [
+            "separate",
+            "board"
+          ]
+        },
+        "peakMa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "perUnitMa": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "why": {
+          "type": "object",
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1
+            },
+            "es": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "en",
+            "es"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "supply",
+        "why"
+      ],
+      "additionalProperties": false
+    },
+    "inputHigh": {
+      "type": "object",
+      "properties": {
+        "ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "supply": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "ratio",
+        "supply",
+        "where"
+      ],
+      "additionalProperties": false
+    },
+    "onboard": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "type": "string",
+            "minLength": 1
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "how": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "es": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "board",
+          "point",
+          "how"
+        ],
+        "additionalProperties": false
+      }
+    },
     "simulation": {
       "type": "object",
       "properties": {
@@ -233,6 +381,20 @@
             "pulse",
             "i2c-registers",
             "none"
+          ]
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "servo",
+            "dc-motor",
+            "relay",
+            "buzzer-active",
+            "buzzer-passive",
+            "ws2812",
+            "hc-sr04",
+            "ldr",
+            "keypad"
           ]
         },
         "engines": {

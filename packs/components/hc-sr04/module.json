@@ -42,12 +42,37 @@
       {
         "what": "10 µs trigger pulse; distance = echo time / 58 (cm); measure every 60 ms or more",
         "where": "Timing diagram"
+      },
+      {
+        "what": "ranging distance 2 cm to 4 m",
+        "where": "Electric Parameter"
       }
     ]
   },
   "simulation": {
     "model": "pulse",
-    "engines": [],
-    "note": "no model yet"
-  }
+    "part": "hc-sr04",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "an ECHO pulse as long as the distance set on a slider"
+  },
+  "verify": {
+    "en": "The range and the 58 µs/cm figure come from the Elecfreaks sheet; 3.3 V variants (HC-SR04P and others) exist, with their own sheets.",
+    "es": "El alcance y la cifra de 58 µs/cm vienen de la hoja de Elecfreaks; existen variantes de 3,3 V (HC-SR04P y otras), con su propia hoja."
+  },
+  "safety": [
+    {
+      "en": "It works at 5 V and its ECHO is a 5 V pulse: on an ESP32 or an STM32 put a voltage divider on ECHO (1 kΩ over 2 kΩ gives 3.3 V).",
+      "es": "Funciona a 5 V y su ECHO es un pulso de 5 V: en una ESP32 o una STM32 pon un divisor de voltaje en ECHO (1 kΩ sobre 2 kΩ da 3,3 V)."
+    },
+    {
+      "en": "TRIG accepts a 3.3 V high from the board.",
+      "es": "TRIG acepta el alto de 3,3 V de la placa."
+    },
+    {
+      "en": "Wait 60 ms between measurements so the last echo dies out.",
+      "es": "Espera 60 ms entre mediciones para que se apague el eco anterior."
+    }
+  ]
 }

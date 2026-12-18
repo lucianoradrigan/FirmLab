@@ -341,8 +341,8 @@
       "description": "Distance by the time of an ultrasound echo: a 10 µs trigger pulse, then an echo pulse as long as the round trip."
     },
     "ldr": {
-      "name": "Light-dependent resistor (LDR)",
-      "description": "An LDR with a fixed resistor as a voltage divider: more light, lower resistance, a different voltage at the analog input."
+      "name": "Light-dependent resistor (GL5528 class)",
+      "description": "A CdS photoresistor in a divider with a fixed resistor: more light, lower resistance, and the analog voltage changes."
     },
     "led": {
       "name": "LED",
@@ -375,6 +375,26 @@
     "ssd1306": {
       "name": "OLED display SSD1306 (I²C)",
       "description": "128×64 monochrome OLED controller on I²C; most modules add a regulator for their panel."
+    },
+    "dc-motor": {
+      "name": "DC motor with a TB6612FNG driver",
+      "description": "A small DC motor behind one channel of a TB6612FNG H-bridge: two pins choose the direction, a PWM pin the speed, STBY wakes the driver."
+    },
+    "buzzer-active": {
+      "name": "Active buzzer",
+      "description": "A buzzer with its own oscillator: a high level makes it sound at its fixed tone."
+    },
+    "buzzer-passive": {
+      "name": "Passive buzzer",
+      "description": "A buzzer without an oscillator: it sounds at the frequency of the square wave you give it (tone(), LEDC, a timer's PWM)."
+    },
+    "ws2812b-strip": {
+      "name": "Addressable LED strip (WS2812B)",
+      "description": "A chain of WS2812B LEDs on one data wire: 24 bits per LED (green, red, blue); each LED keeps the first 24 and passes the rest on."
+    },
+    "keypad-4x4": {
+      "name": "4×4 matrix keypad",
+      "description": "Sixteen keys on four rows and four columns: drive one row low at a time and read which column goes low."
     }
   },
   "iot": {

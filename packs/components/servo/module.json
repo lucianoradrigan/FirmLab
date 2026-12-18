@@ -8,17 +8,51 @@
   "signals": [
     {
       "name": "SIGNAL",
-      "needs": "pwm"
+      "needs": "pwm",
+      "note": "a 50 Hz pulse train; its own 5 V supply, common GND"
     }
   ],
+  "supply": {
+    "min": 4.8,
+    "max": 6,
+    "note": "the motor's supply, not the board's 3.3 V (por verificar against the maker's sheet)"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The motor draws current peaks when it starts and stalls: from the board's 5 V they can reset the board.",
+      "es": "El motor pide picos de corriente al arrancar y al trabarse: desde el 5 V de la placa pueden reiniciarla."
+    }
+  },
   "generic": true,
   "datasheet": null,
+  "verify": {
+    "en": "No TowerPro datasheet could be read. The 50 Hz frame and the 1–2 ms pulse (1.5 ms at the centre) are the usual hobby-servo convention; many SG90 clones accept about 0.5–2.4 ms. Check your servo's sheet.",
+    "es": "No se pudo leer una hoja de TowerPro. El cuadro de 50 Hz y el pulso de 1–2 ms (1,5 ms al centro) son la convención de los servos de modelismo; muchos clones del SG90 aceptan cerca de 0,5–2,4 ms. Revisa la hoja de tu servo."
+  },
+  "safety": [
+    {
+      "en": "Power the servo from its own 5 V supply and join its GND to the board's GND.",
+      "es": "Alimenta el servo con su propia fuente de 5 V y une su GND con el de la placa."
+    },
+    {
+      "en": "Never power it from a board pin: a pin gives a few milliamps; the servo, hundreds.",
+      "es": "Nunca lo alimentes desde un pin de la placa: un pin da unos pocos miliamperios; el servo pide cientos."
+    },
+    {
+      "en": "Do not push the arm past its stops: the gears strip and the motor stalls.",
+      "es": "No fuerces el brazo más allá de sus topes: se rompen los engranajes y el motor se traba."
+    }
+  ],
   "simulation": {
     "model": "digital-out",
+    "part": "servo",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474",
       "python-mock"
     ],
-    "note": "the pulse width on the pin"
+    "note": "the angle from the pulse width the pin reports"
   }
 }

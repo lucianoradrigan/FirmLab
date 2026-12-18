@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "keypad-4x4",
+  "name": "4×4 matrix keypad",
+  "kind": "input",
+  "description": "Sixteen keys on four rows and four columns: drive one row low at a time and read which column goes low.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "R1",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "R2",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "R3",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "R4",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "C1",
+      "needs": "gpio-in",
+      "note": "with a pull-up"
+    },
+    {
+      "name": "C2",
+      "needs": "gpio-in",
+      "note": "with a pull-up"
+    },
+    {
+      "name": "C3",
+      "needs": "gpio-in",
+      "note": "with a pull-up"
+    },
+    {
+      "name": "C4",
+      "needs": "gpio-in",
+      "note": "with a pull-up"
+    }
+  ],
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "A passive membrane keypad: no datasheet; the order of the eight wires changes between makers, check yours with a multimeter.",
+    "es": "Un teclado de membrana pasivo: sin hoja de datos; el orden de los ocho cables cambia entre fabricantes, revisa el tuyo con un multímetro."
+  },
+  "safety": [
+    {
+      "en": "The columns need pull-ups (INPUT_PULLUP) and the rows that are not scanned must be high or inputs: two rows driven against each other short through a pressed pair of keys.",
+      "es": "Las columnas necesitan pull-ups (INPUT_PULLUP) y las filas que no se barren deben quedar en alto o como entradas: dos filas manejadas una contra la otra hacen corto por dos teclas apretadas."
+    },
+    {
+      "en": "Debounce in software: a key bounces for a few milliseconds.",
+      "es": "Elimina el rebote por software: una tecla rebota algunos milisegundos."
+    }
+  ],
+  "simulation": {
+    "model": "digital-in",
+    "part": "keypad",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "click a key: its column follows the row the program drives"
+  }
+}

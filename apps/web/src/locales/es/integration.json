@@ -343,8 +343,8 @@
       "description": "Distancia por el tiempo de un eco de ultrasonido: un pulso de disparo de 10 µs y luego un pulso de eco tan largo como el viaje de ida y vuelta."
     },
     "ldr": {
-      "name": "Fotorresistencia (LDR)",
-      "description": "Una LDR con una resistencia fija como divisor de tensión: más luz, menos resistencia y otra tensión en la entrada analógica."
+      "name": "Fotorresistencia LDR (tipo GL5528)",
+      "description": "Una fotorresistencia de CdS en un divisor con una resistencia fija: más luz, menos resistencia, y cambia el voltaje analógico."
     },
     "led": {
       "name": "LED",
@@ -377,6 +377,26 @@
     "ssd1306": {
       "name": "Pantalla OLED SSD1306 (I²C)",
       "description": "Controlador de OLED monocromo de 128×64 por I²C; la mayoría de los módulos agregan un regulador para el panel."
+    },
+    "dc-motor": {
+      "name": "Motor DC con driver TB6612FNG",
+      "description": "Un motor DC pequeño detrás de un canal del puente H TB6612FNG: dos pines eligen el sentido, un pin PWM la velocidad y STBY despierta al driver."
+    },
+    "buzzer-active": {
+      "name": "Zumbador activo",
+      "description": "Un zumbador con su propio oscilador: un nivel alto lo hace sonar en su tono fijo."
+    },
+    "buzzer-passive": {
+      "name": "Zumbador pasivo",
+      "description": "Un zumbador sin oscilador: suena a la frecuencia de la onda cuadrada que le des (tone(), LEDC, el PWM de un timer)."
+    },
+    "ws2812b-strip": {
+      "name": "Tira de LED direccionables (WS2812B)",
+      "description": "Una cadena de LED WS2812B en un solo cable de datos: 24 bits por LED (verde, rojo, azul); cada LED se queda con los primeros 24 y pasa el resto."
+    },
+    "keypad-4x4": {
+      "name": "Teclado matricial 4×4",
+      "description": "Dieciséis teclas en cuatro filas y cuatro columnas: lleva una fila a bajo cada vez y lee qué columna baja."
     }
   },
   "iot": {

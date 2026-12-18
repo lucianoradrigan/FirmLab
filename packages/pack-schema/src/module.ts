@@ -31,8 +31,16 @@ export const SIM_ENGINES = ["avr8js", "qemu-esp32s3", "renode-stm32g474", "pytho
 /** How the part's behaviour is described once for every engine (Etapa 13.7). */
 export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i2c-registers", "none"] as const;
 
+/**
+ * Etapa 23.2: the behaviour model of sim-core (src/parts) that turns the part's pins into what the
+ * interface shows (an angle, a turning wheel, a tone, the colours of a strip) or the other way round.
+ */
+export const PART_MODELS = ["servo", "dc-motor", "relay", "buzzer-active", "buzzer-passive", "ws2812", "hc-sr04", "ldr", "keypad"] as const;
+
 const Text = z.string().check(z.minLength(1));
 const Volts = z.number().check(z.positive());
+/** Etapa 23.1: a sentence the interface shows in the reader's language. */
+const Bilingual = z.strictObject({ en: Text, es: Text });
 
 /**
  * Etapa 21.1 (decision D2.1): how far a rest model's mean error may go for some magnitudes, from the
@@ -102,8 +110,36 @@ export const ModulePackSchema = z.strictObject({
       cite: z.array(z.strictObject({ what: Text, where: Text })).check(z.minLength(1)),
     }),
   ),
+  /**
+   * Etapa 23.1: what can hurt the part, the board or the student, shown highlighted wherever the part
+   * appears (its page, the project). One sentence each.
+   */
+  safety: z.optional(z.array(Bilingual).check(z.minLength(1))),
+  /** Etapa 23.1: facts not yet checked against a datasheet that could be read («por verificar»). */
+  verify: z.optional(Bilingual),
+  /**
+   * Etapa 23.1: a load the board's pins or regulator cannot feed. `supply: "separate"` means its own
+   * supply with a common GND; `perUnitMa` is per LED of a strip, at full white.
+   */
+  load: z.optional(
+    z.strictObject({
+      supply: z.enum(["separate", "board"]),
+      peakMa: z.optional(z.number().check(z.positive())),
+      perUnitMa: z.optional(z.number().check(z.positive())),
+      why: Bilingual,
+    }),
+  ),
+  /**
+   * Etapa 23.1: an input whose high threshold is a fraction of the part's own supply (VIH = 0.7·VDD
+   * on a WS2812B at 5 V is 3.5 V: a 3.3 V board's high is below it).
+   */
+  inputHigh: z.optional(z.strictObject({ ratio: z.number().check(z.positive(), z.lte(1)), supply: Volts, where: Text })),
+  /** Etapa 23.1: boards that already carry the part (their explorer point, and how it is driven). */
+  onboard: z.optional(z.array(z.strictObject({ board: Text, point: Text, how: Bilingual })).check(z.minLength(1))),
   simulation: z.strictObject({
     model: z.enum(SENSOR_MODELS),
+    /** Etapa 23.2: sim-core's behaviour model for the part, when it has one. */
+    part: z.optional(z.enum(PART_MODELS)),
     /** Engines where the part works today, with the student changing its value from the interface. */
     engines: z.array(z.enum(SIM_ENGINES)),
     note: z.optional(Text),

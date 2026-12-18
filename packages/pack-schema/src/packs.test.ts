@@ -150,6 +150,28 @@ describe("the packs in packs/", () => {
       expect(part.i2c.addresses).toContain(part.i2c.default);
     }
     if (part.supply) expect(part.supply.min).toBeLessThanOrEqual(part.supply.max);
+    // Etapa 23.1: a generic part, or one whose sheet could not be read, says what is «por verificar».
+    if (part.datasheet === null && part.simulation.part) expect(part.verify, id).toBeDefined();
+    if (part.load?.perUnitMa !== undefined) expect(part.load.supply).toBe("separate");
+    for (const o of part.onboard ?? []) {
+      // The point of the board explorer (board.json anchors) that shows the part.
+      const board = read(`boards/${o.board}/board.json`) as { anchors?: { part?: string }[] };
+      expect(board.anchors?.some((x) => x.part === o.point), `${id} on ${o.board}`).toBe(true);
+    }
+  });
+
+  // Etapa 23.1: the eight parts of the stage, each with its safety notes and its behaviour model.
+  it("the parts of Etapa 23 carry safety notes and a behaviour model", () => {
+    const parts = ["servo", "dc-motor", "relay", "buzzer-active", "buzzer-passive", "ws2812b-strip", "hc-sr04", "ldr", "keypad-4x4"];
+    for (const id of parts) {
+      const part = ModulePackSchema.parse(read(`components/${id}/module.json`));
+      expect(part.safety?.length ?? 0, id).toBeGreaterThan(0);
+      expect(part.simulation.part, id).toBeDefined();
+    }
+    const hc = ModulePackSchema.parse(read("components/hc-sr04/module.json"));
+    expect(hc.drives).toBe(5);
+    const strip = ModulePackSchema.parse(read("components/ws2812b-strip/module.json"));
+    expect(strip.inputHigh?.ratio).toBe(0.7);
   });
 
   // Etapa 13.7: a part only claims an engine some board really runs (the Pis' python-mock since

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "buzzer-active",
+  "name": "Active buzzer",
+  "kind": "actuator",
+  "description": "A buzzer with its own oscillator: a high level makes it sound at its fixed tone.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "IN",
+      "needs": "gpio-out",
+      "note": "high = sound"
+    }
+  ],
+  "supply": {
+    "min": 3,
+    "max": 5.5,
+    "note": "typical range of 5 V indicators; por verificar on your part's sheet"
+  },
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "No manufacturer sheet could be read (the CUI/Same Sky sheets refuse automated download). Its current is often 15–35 mA at 5 V: check yours before driving it from a pin.",
+    "es": "No se pudo leer una hoja del fabricante (las de CUI/Same Sky no se dejan descargar). Su corriente suele ser 15–35 mA a 5 V: revisa la tuya antes de manejarlo desde un pin."
+  },
+  "safety": [
+    {
+      "en": "A pin gives little current (about 20 mA on the Uno, less on an ESP32): above that, drive it through a transistor.",
+      "es": "Un pin da poca corriente (cerca de 20 mA en el Uno, menos en una ESP32): por encima, manéjalo con un transistor."
+    },
+    {
+      "en": "Mind the polarity: the long leg or the + mark goes to the signal.",
+      "es": "Cuida la polaridad: la pata larga o la marca + va a la señal."
+    }
+  ],
+  "simulation": {
+    "model": "digital-out",
+    "part": "buzzer-active",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474",
+      "python-mock"
+    ],
+    "note": "sounds while the pin is high"
+  }
+}
