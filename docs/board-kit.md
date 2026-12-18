@@ -233,8 +233,10 @@ in `packages/pack-schema/src/platform.ts`):
 
 Without `platform.json` a kit in git is a board with no lessons, exactly like one saved through
 the wizard. **Worked example: `packs/boards/arduino-uno-r3/`** (Etapa 11.1): the kit (five headers,
-the LED L on PB5, USART0 through the ATmega16U2), its `platform.json`, a 3D model written by
-`tools/board3d/uno.py` with named parts and anchors, and the five labs in
+the LED L on PB5, USART0 through the ATmega16U2), its `platform.json`, a 3D model made from
+Arduino's own design files (`tools/board3d/uno-oficial.sh`, Etapa 25: KiCad's official 3D
+library on the official board, CC BY-SA 4.0, its notice in `model.notice`) with named parts and
+anchors, and the five labs in
 `packs/firmware/arduino-uno-r3/labs/`.
 
 ## 6. Problem codes

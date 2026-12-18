@@ -11,7 +11,7 @@ diseñador.
 | Archivo de origen | ¿Obligatorio? | Para qué sirve | En la IM-V2 |
 |---|---|---|---|
 | **Diseño de la PCB**: el esquemático y la placa (Eagle `.sch` + `.brd`, Fusion `.f3z`, KiCad `.kicad_sch` + `.kicad_pcb`) | Muy recomendable | De él salen el tamaño de la placa, qué pin del MCU va a cada conector (`pins.csv`), los LEDs, botones y sensores (`onboard`) y la vista superior | `Imv2.f3z` (Fusion 360). Dentro están el `.sch` y el `.brd` en XML de Eagle |
-| **Modelo 3D** (STEP `.step`/`.stp`) | Recomendable | El explorador 3D de la placa y los puntos que señalan cada componente | `Imv22.step`, 66 MB, 212 piezas con su referencia (`XDCR_BMI270:U11`) |
+| **Modelo 3D** (STEP `.step`/`.stp`) | Recomendable | El explorador 3D de la placa y los puntos que señalan cada componente. **Sin STEP**, el diseño de la PCB alcanza: KiCad le pone los modelos de su librería oficial (§5) | `Imv22.step`, 66 MB, 212 piezas con su referencia (`XDCR_BMI270:U11`) |
 | **Foto o imagen de la cara superior** (PNG o JPEG ≥ 1200 px, o SVG) | Sí, si no hay diseño | `images.top`. Con el diseño, se genera un SVG | Se generó `images/top.svg` desde el `.brd`. El `imv2.png` del paquete es el **esquemático** como imagen, no una foto |
 | **Lista de pines de los conectores** | Sí, si no hay diseño | `pins.csv` | Se generó desde el `.brd` y se corrigió a mano (§3) |
 | **Hojas de datos** (MCU, módulo, sensores) | No | `documents[]`, solo como enlaces si su licencia no permite copiarlas | Enlaces a Espressif y onsemi |
@@ -85,3 +85,22 @@ El borrador adivina a partir de los nombres de las redes. Revisa siempre:
 
 Nivel que alcanza: **Simulada** (consola USB y UART0, LED RGB y botón BOOT). Para **Emulada** falta
 probarla en el emulador `qemu-esp32s3` y marcar como `ok` solo lo que funcione.
+
+## 5. Sin STEP: el diseño de la PCB y la librería 3D de KiCad (Etapa 25)
+
+El Arduino Uno R3 no tiene STEP oficial, pero Arduino publica su diseño (Eagle, CC BY‑SA 4.0).
+`tools/board3d/uno-oficial.sh` muestra el camino, que sirve para cualquier placa con diseño:
+
+1. KiCad 10 importa el `.brd` (`kicad-cli pcb import --format eagle`);
+2. `uno_kicad.py place` asigna a cada huella el modelo 3D de la librería oficial de KiCad que mejor
+   calza con sus pads (la tabla `CANDIDATES` dice qué modelos probar para cada paquete);
+3. `kicad-cli pcb export step` y, desde ahí, el mismo camino que un STEP (§2): `step_board.py`,
+   gltfpack y el taller 3D para los materiales.
+
+El modelo hereda la licencia del diseño (CC BY‑SA 4.0 en el Uno): va en `models/LICENSE-board-model.txt`,
+que `board.json` nombra en `model.notice`. Las piezas que la librería no tiene se dibujan aparte
+(el USB‑B del Uno, `usb_b.py`).
+
+Sin diseño ni STEP (la Raspberry Pi Zero 2 W), el modelo se hace con las medidas del plano
+mecánico: el taller 3D tiene un ejemplo en Blender (`firmlab-modelos/scripts/zero2w.py`).
+

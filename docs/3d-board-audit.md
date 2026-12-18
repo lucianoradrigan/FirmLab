@@ -40,8 +40,9 @@ Ninguno de estos archivos se versiona. Los hashes de los 9 coinciden con `manife
 |---|---|---|---|---|
 | Raspberry Pi 5 | `rpi-5b_with_graphics.step` (dentro de «RP‑010082‑CA‑1 … With Graphics») | `625683b4…478b3e0` (contenedor `1b38b554…`) | MIT, © 2026 Raspberry Pi Ltd | ✅ **Usado**: `board-cad.glb` |
 | Raspberry Pi 5 | `raspberry-pi-5.step` (Innerscene) | `2919d49b…` | CC0 1.0 (declarada en el encabezado `FILE_DESCRIPTION` del STEP; corregido en la Etapa 17.7) | ❌ No se usa: el CAD oficial tiene gráficos, serigrafía y un componente por nodo; queda como respaldo libre |
-| Pi Zero 2 W | `.3mf` / `.stl` | `b3a1e48e…` / `43d8368c…` | Sin licencia; malla sin componentes | ❌ Se mantiene el modelo del curso |
-| Arduino Uno R3 | `ARDUINO_PCB 3v3.step`, `ARDUINO_PCB_3D.step`, `arduino-model-main.zip` | `fbac6e4f…`, `f2a11a92…`, `d7728e50…` | Terceros, sin licencia | ❌ Se mantiene el modelo del curso |
+| Pi Zero 2 W | `.3mf` / `.stl` | `b3a1e48e…` / `43d8368c…` | Sin licencia; malla sin componentes | ❌ No se usa: desde la Etapa 25, modelo propio del taller 3D |
+| Arduino Uno R3 | `ARDUINO_PCB 3v3.step`, `ARDUINO_PCB_3D.step`, `arduino-model-main.zip` | `fbac6e4f…`, `f2a11a92…`, `d7728e50…` | Terceros, sin licencia | ❌ No se usa |
+| Arduino Uno R3 | `A000066-cad-files.zip` (docs.arduino.cc/hardware/uno-rev3, «CAD files»): `UNO-TH_Rev3e.brd` / `.sch` (Eagle), **sin STEP** | `532b306c…845ec820` (`.brd` `599de43d…`) | **CC BY‑SA 4.0** (`License.txt` del archivo) | ✅ **Usado** (Etapa 25): el `.brd` en KiCad 10.0.8 con la librería 3D oficial de KiCad → `board.glb` |
 | NUCLEO‑G474RE | `mb1367_bdp.zip` (Altium MB1367 C y D) | `ca308314…` | ST OPLA (uso con productos ST; no es una licencia libre de redistribución) | 🔗 Solo se consultó: se importó a KiCad 10 (190 huellas) para medir posiciones; no se publica nada derivado |
 | ESP32‑S3 | `ESP32-S3_N16R8_DevKitC_GOOUUU-main.zip` | `53c2e261…` | CERN‑OHL‑P / CC BY‑SA (el repositorio no lo deja claro) | ❌ Es un clon GOOUUU con USB‑C, de otra revisión que la DevKitC‑1 v1.0 del curso |
 
@@ -49,11 +50,56 @@ Ninguno de estos archivos se versiona. Los hashes de los 9 coinciden con `manife
 
 | Placa | Modelo | Tipo | SHA‑256 (16) | Tamaño | Marco | Puntos |
 |---|---|---|---|---|---|---|
-| Arduino Uno R3 | `packs/boards/arduino-uno-r3/models/board.glb` | GLB del curso (`uno.py`) | `658416cedeefe25d` | 91 KB | board | 9 |
+| Arduino Uno R3 | `packs/boards/arduino-uno-r3/models/board.glb` (liviano: `board-lite.glb`, 205 KB) | Diseño oficial de Arduino + librería 3D de KiCad (Etapa 25), CC BY‑SA 4.0 | `d218ca52363d9b90` | 790 KB | board | 9 |
 | ESP32‑S3 DevKitC‑1 | `esp32-scene.ts` | Dibujado en código | — | — | — | 6 |
 | NUCLEO‑G474RE | `nucleo-scene.ts` | Dibujado en código | — | — | — | 5 |
 | Raspberry Pi 5 | `models/board-cad.glb` (respaldo: `board.glb`) | CAD del fabricante | `cd34988e2fe4dd95` | 1,7 MB | board | 16 |
-| Pi Zero 2 W | `models/board.glb` | GLB del curso (`rpi.py`) | `bb9d743b2867c754` | 142 KB | board | 9 |
+| Pi Zero 2 W | `models/board.glb` (liviano: `board-lite.glb`, 152 KB) | Modelo propio del taller 3D (`zero2w.py`, Etapa 25), MIT | `ba3aa2a308843c60` | 213 KB | board | 9 |
+
+## 3 b. Etapa 25: el Uno desde los archivos de Arduino y la Zero 2 W propia
+
+**Arduino Uno R3.** Arduino no publica un STEP de la placa, pero sí su diseño (Eagle) bajo
+CC BY‑SA 4.0. `tools/board3d/uno-oficial.sh <zip> <carpeta>` lo convierte, todo en Docker:
+
+1. verifica el SHA‑256 del archivo de Arduino y saca el `.brd` y su `License.txt`;
+2. KiCad 10.0.8 (`kicad/kicad:10.0.8-full`) importa el `.brd`; `uno_kicad.py fix` pasa a
+   Cmts.User los dibujos que Eagle dejó en una capa que KiCad no conoce;
+3. `uno_kicad.py place` pone a cada huella el modelo de la librería 3D oficial de KiCad que mejor
+   calza con sus pads (48 modelos; el error de pad es ≤ 0,6 mm salvo el cristal HC49, 1,7 mm, con
+   el cuerpo centrado). La librería no tiene USB‑B: `usb_b.py` dibuja uno propio (MIT);
+4. `kicad-cli pcb export step` con pads, máscara y serigrafía; `uno_step.py` nombra cada
+   instancia `<modelo>:<referencia>` y lo pasa a GLB (OpenCascade 7.8);
+5. `step_board.py` encuentra las 9 anclas por referencia (`uno-callouts.json`) y gltfpack 1.1.0
+   lo comprime; el taller 3D le da los materiales (color de la marca `#00878f`, el de la foto de
+   la hoja de datos A000066) y hace la versión liviana.
+
+**Raspberry Pi Zero 2 W.** Raspberry Pi no publica un modelo 3D. El nuevo es propio (MIT), hecho
+en Blender por un script del taller 3D (`firmlab-modelos/scripts/zero2w.py`) con las medidas del
+plano mecánico oficial (contornos medidos sobre el dibujo a 400 dpi) y de la hoja de test pads:
+RP3A0, blindaje inalámbrico, mini‑HDMI, dos micro‑USB, microSD, CSI, el header de 40 pines sin
+soldar (pads con el pin 1 cuadrado), LED, cristal, PMIC, inductores, 70 pasivos y 22 test pads
+en la cara inferior. El verde de la máscara es la media de dos fotos oficiales (`#54a779`).
+
+| Placa | Antes | Ahora | Triángulos (alto / básico) |
+|---|---|---|---|
+| Arduino Uno R3 | 91 KB, dibujado (cajas) | 790 KB / 205 KB | 141 k / 23 k |
+| Pi Zero 2 W | 118 KB, dibujado (cajas) | 213 KB / 152 KB | 27 k / 12 k |
+
+FPS en el explorador, GL por software (SwiftShader, 4 CPU, 1280 × 900, arrastrando 6 s; la
+calidad básica es la que la guía elige sola cuando no hay GPU):
+
+| Placa | Alta antes → ahora | Básica antes → ahora |
+|---|---|---|
+| Arduino Uno R3 | 4,3 → 0,6 | 9,5 → 4,9 |
+| Pi Zero 2 W | 7,9 → 1,1 | 13,3 → 8,5 |
+| Referencia: Pi 5 (CAD) / IM‑V2, alta | 0,7 / 0,2 | — |
+
+La calidad alta cuesta lo mismo que en las placas que ya tenían los materiales del taller. Con
+GPU está pendiente de medir.
+
+Las anclas del Uno las escribe `uno_install.py` (de `step_board.py`); las de la Zero, que se hace
+fuera del repositorio, las lee `anchors_from_glb.py` del propio modelo. `uno.py` ya solo escribe
+`top.svg` y `rpi.py` ya no escribe la Zero.
 
 ## 4. Conversión del CAD de la Pi 5
 
