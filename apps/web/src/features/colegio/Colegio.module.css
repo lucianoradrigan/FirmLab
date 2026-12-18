@@ -376,3 +376,44 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+/* Etapa 26.6: what keeps the parts safe, and the schematic's symbols explained. */
+.safe {
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--ok);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.safe h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+.safe ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.symbols dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.symbol {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.symbol dt {
+  display: contents;
+}
+.symbol dt span {
+  font-weight: 700;
+}
+.symbol dd {
+  grid-column: 1 / -1;
+  margin: 0;
+}

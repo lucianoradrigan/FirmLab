@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from "react-router";
 import { generateProject } from "@/domain/codegen/generate";
 import { PROJECT_LAB } from "@/domain/codegen/runner";
 import { newId, newProject, type Part, type Project } from "@/domain/integration";
-import { pinFits, usablePins } from "@/domain/project-wiring";
+import { fixOf } from "@/domain/connections/fixes";
+import { checkWiring, pinFits, severityOf, usablePins } from "@/domain/project-wiring";
 import { COLEGIO_PARTS } from "@/content/colegio/projects";
 import { useModuleText } from "@/features/integration/module-text";
 import { getBoard } from "@/platform/board-registry";
@@ -18,6 +19,7 @@ import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { ownProjects, useOwnProjects } from "./create-store";
 import { COLEGIO_PATHS } from "./nav";
+import { autoPins } from "./protection";
 import { useCodegenSources } from "./use-code";
 
 // Etapa 24.2: «Crea el tuyo». The Projects editor cut down for Colegio: one board (the Uno), the
@@ -99,6 +101,11 @@ export function CreateEditor() {
   const used = new Map<string, number>();
   for (const part of parts) for (const pin of Object.values(part.pins)) used.set(pin, (used.get(pin) ?? 0) + 1);
   const clash = [...used].filter(([, n]) => n > 1).map(([pin]) => arduinoPin(pin));
+  // Etapa 26.6: the engine's checks, in plain words, each with its fix when there is one (a pin
+  // left empty, a pin that cannot do the job). Two parts on one pin is said above.
+  const problems = checkWiring(project, catalog)
+    .filter((w) => severityOf(w) === "error" && "part" in w)
+    .map((w) => ({ w, part: "part" in w ? w.part : "", fix: fixOf(project, catalog, w) }));
   const code = project.code?.["main.cpp"] ?? "";
   const bench: BenchPart[] = parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins }));
   const download = () => {
@@ -121,6 +128,7 @@ export function CreateEditor() {
       <section className={styles.block} aria-labelledby="own-parts">
         <h2 id="own-parts">{t("create.parts")}</h2>
         <p>{t("create.partsHint")}</p>
+        <p className={styles.meta}>{t("create.autoHint")}</p>
         <ol className={styles.ownParts}>
           {parts.map((part) => {
             const module = catalog.module(part.module);
@@ -149,11 +157,27 @@ export function CreateEditor() {
           })}
         </ol>
         {clash.length ? <p role="alert" className={styles.safety}>{t("create.clash", { pins: clash.join(", ") })}</p> : null}
+        {problems.length ? (
+          <ul className={styles.safety} role="alert">
+            {problems.map(({ w, part, fix }) => (
+              <li key={`${w.kind}-${part}`}>
+                {t("create.problem", { part: moduleText.name(parts.find((p) => p.id === part)?.module ?? part) })}{" "}
+                {fix ? (
+                  <button type="button" className={styles.tick} onClick={() => update(fix)}>
+                    {t("create.fix")}
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <form
           className={styles.newForm}
           onSubmit={(e) => {
             e.preventDefault();
-            setParts([...parts, { id: newId(), module: pick, board: UNO, pins: {} }]);
+            // Etapa 26.6: connected on its own, with the kit's 220 Ω for an LED.
+            const part: Part = { id: newId(), module: pick, board: UNO, pins: {}, ...(pick === "led" ? { options: { resistor: 220 } } : {}) };
+            setParts([...parts, { ...part, pins: autoPins(project, part) }]);
           }}
         >
           <label className={styles.field}>

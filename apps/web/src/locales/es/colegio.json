@@ -67,7 +67,8 @@
     "more": "Seguir",
     "next": "Siguiente: {{title}}",
     "toCreate": "Ahora, crea el tuyo",
-    "glossary": "Glosario de palabras"
+    "glossary": "Glosario de palabras",
+    "schematic": "Ver esquema"
   },
   "materials": {
     "uno": "Arduino Uno con su cable USB",
@@ -252,7 +253,10 @@
     "download": "Descargar para el IDE de Arduino",
     "confirmDelete": "¿Borrar «{{name}}»? No se puede deshacer.",
     "delete": "Borrar este proyecto",
-    "partsCount_many": "{{count}} piezas"
+    "partsCount_many": "{{count}} piezas",
+    "fix": "Arreglarlo",
+    "problem": "{{part}}: algo no quedó bien conectado.",
+    "autoHint": "Cada pieza que agregas se conecta sola a un buen pin, con su protección. Si quieres, puedes cambiar un pin."
   },
   "glossary": {
     "title": "Glosario",
@@ -623,6 +627,51 @@
         "Pensar en la seguridad de las personas es parte del diseño."
       ],
       "challenge": "Cuenta cuántos autos pasaron y muéstralo en el monitor serie. Agrega luces: verde con la barrera abierta y roja con la barrera cerrada."
+    }
+  },
+  "protect": {
+    "title": "Lo que cuida tu circuito",
+    "led": "{{part}}: lleva una resistencia de {{value}} Ω en su camino, para que la corriente no lo queme.",
+    "button": "{{part}}: una resistencia de {{value}} Ω deja su pin quieto mientras no lo aprietas.",
+    "light": "{{part}}: trabaja junto a una resistencia de {{value}} Ω, así el Arduino lee la luz como un voltaje.",
+    "lower": "{{part}}: dos resistencias bajan su señal a lo que el pin aguanta.",
+    "shifter": "{{part}}: una plaquita traductora une los dos voltajes sin riesgo.",
+    "supply": "{{part}}: toma la energía de su propia fuente de 5 V, nunca de un pin (puede pedir mucha corriente). Su GND se une con el del Arduino."
+  },
+  "symbols": {
+    "title": "Cómo leer el esquema",
+    "intro": "Un esquema es el mapa del circuito: cada pieza es un dibujo y las líneas son los cables. Esto significa cada dibujo.",
+    "board": {
+      "name": "Caja con patitas",
+      "what": "El Arduino o una pieza: cada rayita es una patita, con su nombre al lado."
+    },
+    "power": {
+      "name": "Flecha con +5V",
+      "what": "De dónde sale la energía. Todos los +5V son el mismo punto, aunque estén dibujados separados."
+    },
+    "ground": {
+      "name": "Tres rayas cada vez más cortas",
+      "what": "GND, el camino de vuelta de la corriente. Todos los GND son el mismo punto."
+    },
+    "resistor": {
+      "name": "Rectángulo",
+      "what": "Una resistencia: frena la corriente. El número dice cuánto (Ω)."
+    },
+    "led": {
+      "name": "Triángulo con flechitas",
+      "what": "Un LED: la corriente pasa hacia donde apunta el triángulo y la luz sale por las flechitas."
+    },
+    "button": {
+      "name": "Puente sobre un hueco",
+      "what": "Un botón: al apretarlo, el puente cierra el hueco y pasa la corriente."
+    },
+    "label": {
+      "name": "Banderita con nombre",
+      "what": "Los cables con el mismo nombre están unidos, aunque no haya una línea entre ellos: así el mapa queda ordenado."
+    },
+    "nc": {
+      "name": "Crucecita",
+      "what": "Una patita que no se usa: ahí no va nada conectado."
     }
   }
 }

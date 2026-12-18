@@ -8,6 +8,7 @@ import { Icon } from "@/ui/Icon";
 import { type BenchSnapshot, passes, projectStateOf } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
 import { BuildViews } from "./BuildViews";
+import { labAssembly } from "@/content/lab-assemblies";
 import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
@@ -63,7 +64,7 @@ export function ProjectPage() {
       <section aria-labelledby="goal" className={styles.block}>
         <h2 id="goal">{t("project.goal")}</h2>
         <p className={styles.lead}>{p.goal}</p>
-        <BuildViews state={projectStateOf(project.parts)} />
+        <BuildViews state={labAssembly(project.id) ?? projectStateOf(project.parts)} />
       </section>
 
       <section aria-labelledby="materials" className={styles.block}>

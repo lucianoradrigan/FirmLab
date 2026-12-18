@@ -67,7 +67,8 @@
     "more": "Keep going",
     "next": "Next: {{title}}",
     "toCreate": "Now, make your own",
-    "glossary": "Glossary of words"
+    "glossary": "Glossary of words",
+    "schematic": "See the schematic"
   },
   "materials": {
     "uno": "Arduino Uno with its USB cable",
@@ -251,7 +252,10 @@
     "useStarter": "Use the starting code",
     "download": "Download for the Arduino IDE",
     "confirmDelete": "Delete «{{name}}»? This cannot be undone.",
-    "delete": "Delete this project"
+    "delete": "Delete this project",
+    "fix": "Fix it",
+    "problem": "{{part}}: something is not well connected.",
+    "autoHint": "Each part you add is connected on its own to a good pin, with its protection. You can change a pin if you want."
   },
   "glossary": {
     "title": "Glossary",
@@ -622,6 +626,51 @@
         "Thinking about people's safety is part of the design."
       ],
       "challenge": "Count how many cars went through and show it in the serial monitor. Add lights: green with the barrier open and red with it closed."
+    }
+  },
+  "protect": {
+    "title": "What keeps your circuit safe",
+    "led": "{{part}}: a {{value}} Ω resistor goes in its path, so the current does not burn it out.",
+    "button": "{{part}}: a {{value}} Ω resistor holds its pin steady while you do not press it.",
+    "light": "{{part}}: a {{value}} Ω resistor works with it, so the Arduino can read the light as a voltage.",
+    "lower": "{{part}}: two resistors lower its signal to what the pin can take.",
+    "shifter": "{{part}}: a small translator board joins the two voltages safely.",
+    "supply": "{{part}}: it takes its power from its own 5 V supply, never from a pin (it can draw a lot of current). Its GND joins the Arduino's."
+  },
+  "symbols": {
+    "title": "How to read the schematic",
+    "intro": "A schematic is the circuit's map: each part is a drawing, and the lines are the wires. Here is what each drawing means.",
+    "board": {
+      "name": "Box with pins",
+      "what": "The Arduino or a part: each little line is a pin, with its name next to it."
+    },
+    "power": {
+      "name": "Arrow with +5V",
+      "what": "Where the energy comes from. Every +5V is the same point, even when they are drawn apart."
+    },
+    "ground": {
+      "name": "Three lines getting shorter",
+      "what": "GND, the way back for the current. Every GND is the same point."
+    },
+    "resistor": {
+      "name": "Rectangle",
+      "what": "A resistor: it slows the current down. The number says how much (Ω)."
+    },
+    "led": {
+      "name": "Triangle with arrows",
+      "what": "An LED: the current goes the way the triangle points, and the light comes out through the arrows."
+    },
+    "button": {
+      "name": "Bridge over a gap",
+      "what": "A push button: when you press it, the bridge closes the gap and the current passes."
+    },
+    "label": {
+      "name": "Flag with a name",
+      "what": "Wires with the same name are joined, even with no line between them: it keeps the map tidy."
+    },
+    "nc": {
+      "name": "Little cross",
+      "what": "A pin nobody uses: nothing is connected there."
     }
   }
 }
