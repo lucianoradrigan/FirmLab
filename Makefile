@@ -191,7 +191,7 @@ handbook-idf:
 
 uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\
-	  set -e; mkdir -p src; for lab in labs/UNO-* labs/OBJ-*; do id=$$(basename $$lab); \
+	  set -e; mkdir -p src; for lab in labs/UNO-* labs/OBJ-* labs/COL-*; do id=$$(basename $$lab); \
 	  cp $$lab/src/main.cpp src/main.cpp; pio run -s; \
 	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done; \
 	  for fx in fixtures/*; do id=$$(basename $$fx); \

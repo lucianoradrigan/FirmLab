@@ -102,6 +102,14 @@ def _uno_project() -> Path:
     return settings.REPO / "packs" / "firmware" / "arduino-uno-r3"
 
 
+def _uno_libraries(project: Path) -> None:
+    """Etapa 24: las librerías propias del Uno (Servo y Keypad, packs/firmware/arduino-uno-r3/lib),
+    que el núcleo AVR no trae. PlatformIO compila solo las que el sketch incluye."""
+    lib = _uno_project() / "lib"
+    if lib.is_dir():
+        shutil.copytree(lib, project / "lib", ignore=shutil.ignore_patterns("*.md"))
+
+
 def _uno_labs() -> list[Lab]:
     out = []
     labs_dir = _uno_project() / "labs"
@@ -272,6 +280,7 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         project = job / "project"
         project.mkdir()
         shutil.copy2(_uno_project() / "platformio.ini", project / "platformio.ini")
+        _uno_libraries(project)
         (project / "src").mkdir()
         (project / "src" / "main.cpp").write_text(files.get("main.cpp", lab.files["main.cpp"]), encoding="utf-8")
         return project
@@ -296,6 +305,7 @@ def _prepare_project(lab: Lab, files: dict[str, str], job: Path) -> Path:
             raise LabError("bad_file_name")
         project.mkdir()
         shutil.copy2(_uno_project() / "platformio.ini", project / "platformio.ini")
+        _uno_libraries(project)
         dest = project / "src"
     else:
         if "project.c" not in files:

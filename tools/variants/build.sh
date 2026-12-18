@@ -27,6 +27,7 @@ stage() {  # stage <pack> <lab> <env>: arma la copia y devuelve su carpeta
   mkdir -p "$job/src"
   cp "$src/platformio.ini" "$job/"
   [ -d "$src/include" ] && cp -r "$src/include" "$job/"
+  [ -d "$src/lib" ] && cp -r "$src/lib" "$job/"   # Etapa 24: Servo y Keypad del Uno
   cp "$src/labs/$lab/src/"* "$job/src/"
   if [ -f "$src/labs/$lab/lab.json" ]; then
     python3 -I - "$src/labs/$lab/lab.json" "$job/src" <<'PY'

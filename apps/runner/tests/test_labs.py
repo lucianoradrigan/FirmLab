@@ -134,7 +134,8 @@ def test_uno_labs_are_in_the_catalogue():
     """Etapa 11.1: the Arduino track's labs build to a .hex for avr8js."""
     found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
     objects = {f"OBJ-0{i}" for i in range(1, 7)}   # Etapa 23.6: the project labs
-    assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"} | objects
+    colegio = {f"COL-{i:02d}" for i in range(1, 11)}   # Etapa 24.3: the Colegio projects
+    assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"} | objects | colegio
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
     assert "LED_BUILTIN" in blink.files["main.cpp"] and blink.title.startswith("UNO-01")
@@ -148,6 +149,16 @@ def test_prepare_uno_lab(tmp_path: Path):
     assert labs.artifact(lab, project) == project / ".pio" / "build" / "uno" / "firmware.hex"
     with pytest.raises(labs.LabError, match="bad_file_name"):
         labs.check_files(lab, {"other.cpp": ""})
+
+
+def test_prepare_uno_lab_brings_the_servo_and_keypad_libraries(tmp_path: Path):
+    """Etapa 24: a Colegio project includes <Servo.h> or <Keypad.h>; the core does not have them."""
+    lab = labs.find("arduino-uno-r3", "COL-07")
+    assert "#include <Servo.h>" in lab.files["main.cpp"]
+    project = labs.prepare(lab, {"main.cpp": lab.files["main.cpp"]}, tmp_path / "job")
+    assert (project / "lib" / "Servo" / "src" / "Servo.h").is_file()
+    assert (project / "lib" / "Keypad" / "src" / "Keypad.cpp").is_file()
+    assert not (project / "lib" / "README.md").exists()
 
 
 # Etapa 17.5: los labs de sensores de la ESP32 que corren como WebAssembly.
