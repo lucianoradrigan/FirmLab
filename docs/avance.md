@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.23.0): qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.24.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
 [`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -44,18 +44,19 @@ tutor con un LLM local (PhD Radrigan).
 | 21 | La simulación contrastada con la IM‑V2 en el banco (0.21.0): sensores en reposo juzgados con su hoja de datos, esperas del I²C y del motor WebAssembly como en la placa, el BMA530 en el bus, los LED propios de cada placa en Proyectos → Código, calidad 3D «mínima» | ✅ |
 | 22 | Un tema, varios frameworks (0.22.0): matriz de paridad (`variants.json`, `paridad-frameworks.md`), labs ESPA‑01…05 en Arduino‑ESP32 (DevKitC e IM‑V2) y STA‑01…04 en STM32duino, selector de framework en la lección y en Proyectos → Código, STM32duino en Renode | ✅ |
 | 23 | Piezas y labs‑proyecto (0.23.0): servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC, LDR, zumbadores y relé con ficha, modelo en sim‑core y «Pruébalo»; las piezas en Proyectos (divisor, corriente, alimentación); ESP‑NOW en la red IoT, el bloque `firmlab-espnow` e IOT‑09; seis labs‑proyecto OBJ‑01…06 | ✅ |
+| 24 | Universidad y Colegio (0.24.0): dos pestañas y la sección fija por curso; Colegio con diez proyectos en el Uno (avr8js, sin red), «Crea el tuyo», piezas, glosario, «Para docentes» con planificación, rúbricas y modo docente; PhD Radrigan con reglas de Colegio en código y su propio corpus | ✅ |
 
 ## Cifras al cierre
 
 | Qué | Cuánto |
 |---|---|
 | Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit; corre las variantes ESPA en Arduino‑ESP32) |
-| Labs | 90 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 11 en el Uno; los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
+| Labs | 100 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 21 en el Uno (10 de ellos son los proyectos de Colegio COL‑01…10); los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
 | Bloques | 22 (15 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
 | Piezas del catálogo | 22, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo» |
 | Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 267, sim-core 132, content-tools 11, web 168 archivos (979 pasan, 2 omitidas sin JSPI); API 165; runner 68 (1 omitida); bloques 2 en C + 34 pytest |
+| Pruebas | `make check`: pack-schema 271, sim-core 142, content-tools 11, web 1006 (2 omitidas sin JSPI); API 205; runner 68 con Docker (1 omitida); `make variants` 55; bloques 2 en C + 34 pytest |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 
@@ -93,7 +94,14 @@ tutor con un LLM local (PhD Radrigan).
   simula en la red de la página y compila (pioarduino e `idf.py`), pero ningún emulador del curso
   tiene la radio. La dirección 0x44 del FXL6408 de la IM‑V2 en OBJ‑06 está por confirmar.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
-- Las evaluaciones del tutor no se corrieron en esta máquina (no hay modelos en `.cache/ollama`).
+- Las evaluaciones del tutor de Universidad (30 y 173 casos) no se volvieron a correr en la Etapa 24.
+  La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU: ver la Etapa 24.
+- **Colegio (Etapa 24):** los diez proyectos corren en el Uno del navegador y sus soluciones compilan;
+  nada se probó con piezas reales ni con estudiantes. La planificación, las rúbricas y los tiempos de
+  45 y 90 minutos son una propuesta que debe revisar el equipo docente. El espacio de alineación
+  curricular está vacío a propósito. El modo docente esconde las soluciones, no las protege.
+- Sin API (Lite), la consola del navegador muestra errores de las consultas de salud del tutor y del
+  runner (404); es así desde antes de la Etapa 24 y no afecta a Colegio.
 - Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».
 
 ## Decisiones del dueño pendientes

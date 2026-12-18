@@ -3,6 +3,34 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.24.0 — sin publicar
+
+Dos secciones: Universidad, el curso como estaba, y Colegio, para estudiantes de 14 a 18 años, solo
+con el Arduino Uno y el lenguaje Arduino.
+
+- **Dos pestañas, Universidad y Colegio,** en todas las páginas. La primera visita pregunta cuál;
+  quien ya tenía avance entra directo a Universidad. Un curso puede fijar la sección:
+  `FIRMLAB_SECCION=colegio` en el servidor, `firmlab start --seccion colegio` en un notebook. Las
+  páginas, direcciones y pruebas de Universidad no cambian.
+- **Colegio** (`#/colegio`): un panel con cuatro tarjetas, diez proyectos desde un primer LED hasta
+  una barrera de estacionamiento (qué vas a construir en dibujo y en 3D, materiales, armado con
+  notas de seguridad, el Uno simulado con pasos guiados que se marcan solos, qué aprendiste y un
+  desafío extra), «Crea el tuyo» con el Uno y las piezas de Colegio, las piezas explicadas simple y
+  un glosario. Todo funciona con el perfil Lite y sin red: cada proyecto trae su firmware
+  compilado. Librerías `Servo` y `Keypad` propias para el Uno en PlatformIO.
+- **Para docentes** (`#/colegio/docentes`): cómo usarlo en clase sin Internet ni Docker, fijar la
+  sección, mover el avance, una ruta de 2 h 30, la planificación de cada proyecto (objetivos, 45 y
+  90 minutos, preguntas, rúbrica, errores frecuentes), la lista de compras por grupo con piezas
+  genéricas y un espacio para el currículo que completa el equipo del curso. El **modo docente**
+  muestra las soluciones de los desafíos: un interruptor con advertencia en Lite, los grupos
+  docentes del login en un servidor (`FIRMLAB_DOCENTES`). Las esconde, no las protege (están en el
+  repositorio público).
+- **PhD Radrigan en Colegio:** simple y cálido, siempre en modo tutor, nunca una solución ni código,
+  solo temas del curso. Pedir la solución, la red eléctrica, LiPo o más de 5 V, datos personales o
+  un tema sensible recibe una respuesta fija, en código, sin el modelo; busca solo en el contenido
+  de Colegio. `make assistant-eval-colegio` (26 casos).
+- Sin cuentas ni datos personales en Colegio: el avance queda en el navegador.
+
 ## 0.23.0 — sin publicar
 
 Piezas que se pueden tomar con la mano: nueve con ficha y modelo propios, en Proyectos con sus

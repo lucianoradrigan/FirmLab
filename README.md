@@ -10,9 +10,15 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT): la web parte de [esp-labs-web @ `8661f1b`](https://github.com/agharsallah/esp-labs-web/tree/8661f1b2d493423913e2571a4cc76fa282cf8c65) y el firmware de [esp-labs](https://github.com/agharsallah/esp-labs) (copia en `upstream/esp-labs/`); la licencia completa está en `THIRD_PARTY_NOTICES.md`. El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-**Estado:** versión 0.19.0. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
+**Estado:** versión 0.24.0. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Funcionalidades
+
+### Dos secciones: Universidad y Colegio
+
+- **Universidad:** todo lo que sigue en esta lista, para las asignaturas universitarias.
+- **Colegio** (`#/colegio`, 14 a 18 años): solo el Arduino Uno simulado y el lenguaje Arduino. Diez proyectos con pasos guiados que se marcan solos, «Crea el tuyo», las piezas explicadas simple, un glosario y **Para docentes** (planificación de 45 y 90 minutos, rúbricas, errores frecuentes, lista de compras y el modo docente con las soluciones de los desafíos). Funciona sin Docker y sin Internet. Sin cuentas ni datos personales. PhD Radrigan con reglas de Colegio ([docs/colegio.md](docs/colegio.md), [docs/docentes.md](docs/docentes.md)).
+- La primera visita pregunta la sección; un curso la puede fijar (`FIRMLAB_SECCION=colegio` o `firmlab start --seccion colegio`).
 
 ### Placas
 

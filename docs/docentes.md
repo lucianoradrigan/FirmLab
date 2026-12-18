@@ -8,6 +8,23 @@ Todo el curso es texto en el repo: los handbooks en LaTeX, las lecciones en Type
 > servidor o `firmlab start --seccion colegio` en cada equipo, ver [servidor.md](servidor.md)), la
 > planificación de cada proyecto y el modo docente. Esta página es otra cosa: cómo agregar contenido.
 
+## Colegio: el material para docentes (Etapa 24.4)
+
+| En la plataforma | Qué tiene | Dónde se edita |
+|---|---|---|
+| `#/colegio/docentes` | Uso en clase (Lite sin Internet, sección fija, mover el avance), ruta del docente de 2 h 30, lista de compras por grupo, espacio para el currículo, modo docente | `apps/web/src/locales/{es,en}/docentes.json`; la lista de compras sale de los materiales de cada proyecto (`content/colegio/projects.ts`) |
+| `#/colegio/docentes/COL-xx` | Objetivos, clase de 45 y de 90 minutos, qué se necesita, cómo empezar, preguntas, rúbrica (3 criterios × 3 niveles), errores frecuentes y la solución del desafío | `docentes.json` → `projects.COL-xx`; la solución en `packs/firmware/arduino-uno-r3/labs/COL-xx/solucion/main.cpp` |
+
+- **Currículo:** el espacio queda vacío a propósito. FirmLab no inventa objetivos ni códigos
+  oficiales; los completa el equipo del curso en `docentes.json` → `curriculum`.
+- **Modo docente:** en Lite (o con `FIRMLAB_DOCENTES=open`) es un interruptor en ese navegador, con
+  la advertencia «las soluciones quedan visibles en este equipo». En el servidor con login
+  (`FIRMLAB_DOCENTES=docentes`, grupos separados por coma) solo lo tienen esos grupos
+  (`GET /api/colegio`). **Esconde las soluciones, no las protege:** están en el repositorio público
+  y en los archivos de la guía.
+- La prueba `features/colegio/teachers.test.tsx` revisa que cada proyecto tenga su planificación
+  completa en los dos idiomas y que el currículo no traiga códigos inventados.
+
 ## Antes de empezar
 
 ```

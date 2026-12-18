@@ -3,6 +3,33 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.24.0 — unreleased
+
+Two sections: University, the course as it was, and School, for students aged 14 to 18 with the
+Arduino Uno and the Arduino language only.
+
+- **Two tabs, University and School,** on every page. The first visit asks which one; a reader
+  with earlier progress goes straight to University. A course can fix the section:
+  `FIRMLAB_SECCION=colegio` on the server, `firmlab start --seccion colegio` on a laptop.
+  University's pages, addresses and tests are unchanged.
+- **School** (`#/colegio`): a panel with four cards, ten projects from a first LED to a parking
+  barrier (what you will build in a drawing and in 3D, materials, building with safety notes, the
+  simulated Uno with guided steps that tick themselves, what you learned and an extra challenge),
+  «Make your own» with the Uno and School's parts, the parts explained simply, and a glossary.
+  It all works with the Lite profile and without a network: each project brings its compiled
+  firmware. `Servo` and `Keypad` libraries of our own for the Uno in PlatformIO.
+- **For teachers** (`#/colegio/docentes`): how to use it in class without the Internet or Docker,
+  fixing the section, moving progress, a 2½-hour learning path, a plan for each project (objectives,
+  45 and 90 minutes, questions, a rubric, common mistakes), a shopping list per group with generic
+  parts, and a space for the curriculum left to the course team. **Teacher mode** shows the
+  challenges' solutions: a switch with a warning in Lite, the login's teacher groups on a server
+  (`FIRMLAB_DOCENTES`). It hides them; it does not protect them (they are in the public repository).
+- **PhD Radrigan in School:** simple and warm, always in tutor mode, never a solution or code, only
+  the course's topics. Asking for a solution, mains, LiPo or more than 5 V, personal data or a
+  sensitive topic gets a fixed answer, in code, without the model; it searches School's content
+  only. `make assistant-eval-colegio` (26 cases).
+- No accounts and no personal data in School: progress stays in the browser.
+
 ## 0.23.0 — unreleased
 
 Parts you can hold: nine of them with their own page and model, in Projects with their electrical
