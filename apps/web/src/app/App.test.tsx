@@ -116,7 +116,8 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeTruthy();
     // The board menu lists the sensors after the microprocessors, each a link to its card.
     await userEvent.click(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" }));
-    const groups = screen.getAllByRole("group").map((g) => g.getAttribute("aria-labelledby") ?? "");
+    // The menu opens after the click's render: wait for it (Etapa 21.7, it raced under load).
+    const groups = (await screen.findAllByRole("group", undefined, LOAD)).map((g) => g.getAttribute("aria-labelledby") ?? "");
     expect(groups.map((g) => document.getElementById(g)?.textContent)).toEqual(["Microcontrollers", "Microprocessors (Linux)", "Sensors"]);
     expect(screen.getByRole("menuitem", { name: /BME688/ }).getAttribute("href")).toContain("/boards/sensors?sensor=bme688");
     await userEvent.keyboard("{Escape}");
