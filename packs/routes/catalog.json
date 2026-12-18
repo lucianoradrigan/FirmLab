@@ -2482,6 +2482,186 @@
    ]
   },
   {
+   "route": "/lessons/OBJ-01",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-01 A barrier that opens for a car that waits",
+    "es": "OBJ-01 Una barrera que se abre para el auto que espera"
+   },
+   "text": {
+    "en": "Arduino Uno. Measure the distance to the entrance with an HC-SR04 and raise a servo barrier when a car stays close, then lower it when the entrance is clear, with two limits so it never trembles.",
+    "es": "Arduino Uno. Mide la distancia a la entrada con un HC-SR04 y levanta una barrera con un servo cuando un auto se queda cerca; bájala cuando la entrada queda despejada, con dos límites para que nunca tiemble."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-01/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-01 A barrier that opens for a car that waits: the code",
+    "es": "OBJ-01 Una barrera que se abre para el auto que espera: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-02",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-02 A radar that sweeps 180° and draws what it sees",
+    "es": "OBJ-02 Un radar que barre 180° y dibuja lo que ve"
+   },
+   "text": {
+    "en": "Arduino Uno. Turn an HC-SR04 with a servo in 10° steps, measure at each one, send «radar: angle cm» for the radar view, and name the nearest object of each sweep.",
+    "es": "Arduino Uno. Gira un HC-SR04 con un servo en pasos de 10°, mide en cada uno, manda «radar: ángulo cm» a la vista de radar y nombra el objeto más cercano de cada barrido."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-02/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-02 A radar that sweeps 180° and draws what it sees: the code",
+    "es": "OBJ-02 Un radar que barre 180° y dibuja lo que ve: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-03",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-03 A lamp that lights up when the room gets dark",
+    "es": "OBJ-03 Una lámpara que se enciende cuando oscurece"
+   },
+   "text": {
+    "en": "Arduino Uno. Read the room's light with an LDR, fade a WS2812 strip in when it gets dark and out when the light returns, and go through three colour scenes with smooth transitions.",
+    "es": "Arduino Uno. Lee la luz del cuarto con una LDR, enciende de a poco una tira WS2812 cuando oscurece y apágala cuando vuelve la luz, y pasa por tres escenas de color con transiciones suaves."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-03/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-03 A lamp that lights up when the room gets dark: the code",
+    "es": "OBJ-03 Una lámpara que se enciende cuando oscurece: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-04",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-04 A lock with a code, a beep and a latch",
+    "es": "OBJ-04 Una cerradura con clave, un pitido y un pestillo"
+   },
+   "text": {
+    "en": "Arduino Uno. Scan a 4×4 keypad, confirm each key with a beep, open a servo latch for the right code, and lock the keypad for 10 s after three wrong ones.",
+    "es": "Arduino Uno. Barre un teclado 4×4, confirma cada tecla con un pitido, abre un pestillo con un servo para la clave correcta y bloquea el teclado 10 s después de tres claves malas."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-04/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-04 A lock with a code, a beep and a latch: the code",
+    "es": "OBJ-04 Una cerradura con clave, un pitido y un pestillo: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-05",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-05 Two eyes on a servo that turn towards the light",
+    "es": "OBJ-05 Dos ojos sobre un servo que giran hacia la luz"
+   },
+   "text": {
+    "en": "Arduino Uno. Read two LDRs mounted on a servo and turn it towards the brighter side in proportion to the difference, with a dead band so it rests once the light is centred.",
+    "es": "Arduino Uno. Lee dos LDR montadas sobre un servo y gíralo hacia el lado más iluminado en proporción a la diferencia, con una banda muerta para que descanse cuando la luz quedó al centro."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-05/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-05 Two eyes on a servo that turn towards the light: the code",
+    "es": "OBJ-05 Dos ojos sobre un servo que giran hacia la luz: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-06",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-06 An alarm that sounds, switches a relay and tells the network",
+    "es": "OBJ-06 Una alarma que suena, activa un relé y avisa a la red"
+   },
+   "text": {
+    "en": "Arduino Uno. Watch a door contact, sound a two-tone siren and close a relay when the door opens, send a notice to the network, and re-arm five seconds after the door closes; then the same on an ESP32 or an IM-V2.",
+    "es": "Arduino Uno. Vigila un contacto de puerta, haz sonar una sirena de dos tonos y cierra un relé cuando la puerta se abre, manda un aviso a la red y rearma cinco segundos después de que se cierra; después, lo mismo en una ESP32 o una IM-V2."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-06/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-06 An alarm that sounds, switches a relay and tells the network: the code",
+    "es": "OBJ-06 Una alarma que suena, activa un relé y avisa a la red: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
    "route": "/theory/firmware-v9/how-to-use-this-handbook",
    "kind": "theory",
    "title": {

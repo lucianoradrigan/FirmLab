@@ -73,6 +73,7 @@ export function lessonModes(lesson: Pick<ResolvedLesson, "preview" | "hardware">
       return ["simulation", "emulation", "physical"];
     case "st-emulated":
     case "uno-run":
+    case "uno-parts":
       return ["emulation", "physical"];
     case "pi-run":
       return ["browserPython", "physical"];

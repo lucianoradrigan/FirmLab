@@ -370,7 +370,11 @@ function twiHandler(twi: AVRTWI, bus: I2cBus): TWIEventHandler {
 function changed(before: PinState | undefined, now: PinState): boolean {
   if (!before || before.kind !== now.kind) return true;
   if (before.kind === "digital" && now.kind === "digital") return before.level !== now.level;
-  if (before.kind === "pwm" && now.kind === "pwm")
-    return Math.abs(before.duty - now.duty) > 0.004 || Math.abs(before.hz - now.hz) > before.hz * 0.02;
+  if (before.kind === "pwm" && now.kind === "pwm") {
+    // Etapa 23.6: a slow PWM is judged by its pulse too. At 50 Hz a duty step of 0.004 is 80 µs,
+    // 14° of a servo, so a radar's 10° steps went unreported; 20 µs of pulse (3.6°) is one now.
+    const pulseStep = Math.abs(before.duty / before.hz - now.duty / now.hz);
+    return Math.abs(before.duty - now.duty) > 0.004 || pulseStep > 20e-6 || Math.abs(before.hz - now.hz) > before.hz * 0.02;
+  }
   return true;
 }

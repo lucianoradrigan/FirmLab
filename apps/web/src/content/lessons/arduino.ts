@@ -1,5 +1,6 @@
 import type { LessonEntry } from "@/domain/lesson";
 import { GUIDED } from "@/content/guided";
+import { OBJECT_LESSONS } from "./objects";
 
 // The Arduino track, on the Arduino Uno R3 (packs/boards/arduino-uno-r3, a board kit): five first
 // labs with the Arduino AVR core. Code: packs/firmware/arduino-uno-r3/labs/UNO-0x/src/main.cpp,
@@ -164,4 +165,8 @@ export const arduinoLessons: readonly LessonEntry[] = [
     ],
     note: "The ADC measures against its reference: if the 5 V rail sags (a weak USB port), every reading shifts with it. Inputs above 5 V or below 0 V damage the pin.",
   },
+  // Etapa 23.6: project labs, one recognisable object each, with the parts of Etapa 23. The same
+  // main.cpp builds for Arduino-ESP32 and STM32duino (packs/firmware/{esp32-arduino,
+  // nucleo-g474re-arduino}/labs/OBJ-0x); the Uno version runs here with its parts live.
+  ...OBJECT_LESSONS,
 ];

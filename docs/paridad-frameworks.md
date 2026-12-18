@@ -23,6 +23,17 @@ variante en la placa elegida, aparece un **selector de framework** junto a la le
 | Wi-Fi y MQTT | ❌ | ✅ ➕ W1, ESPA-05 | ✅ IOT-02 | ❌ | ❌ | ✅ IOT-08 |
 | Bluetooth LE | ❌ | ✅ B1 | ✅ IOT-05 | ❌ | ❌ | ✅ IOT-05 |
 | Deep sleep | ⚠️ | ⚠️ | ✅ IOT-07 | ⚠️ | ⚠️ | ❌ |
+| ESP-NOW sin router | ❌ | ➕ ESPA-06 (DevKitC‑1, IM‑V2) | ➕ IOT-09 (bloque firmlab-espnow) | ❌ | ❌ | ❌ |
+| Proyecto: barrera de estacionamiento | ➕ OBJ-01 | ➕ OBJ-01 | ⚠️ Proyectos (generador) | ➕ OBJ-01 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| Proyecto: radar de barrido | ➕ OBJ-02 | ➕ OBJ-02 | ⚠️ Proyectos (generador) | ➕ OBJ-02 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| Proyecto: lámpara de ambiente | ➕ OBJ-03 | ➕ OBJ-03 | ⚠️ Proyectos (generador) | ➕ OBJ-03 | ⚠️ Proyectos (generador) | ❌ |
+| Proyecto: cerradura con clave | ➕ OBJ-04 | ➕ OBJ-04 | ⚠️ Proyectos (generador) | ➕ OBJ-04 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| Proyecto: seguidor de luz | ➕ OBJ-05 | ➕ OBJ-05 | ⚠️ Proyectos (generador) | ➕ OBJ-05 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| Proyecto: alarma de puerta | ➕ OBJ-06 | ➕ OBJ-06 (DevKitC‑1, IM‑V2) | ⚠️ Proyectos (generador) | ➕ OBJ-06 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+
+Las filas de ESP‑NOW y de los labs‑proyecto OBJ‑01…06 son de la Etapa 23: su ➕ es de esa etapa. Un
+mismo `main.cpp` por lab compila en el Uno, la DevKitC‑1, la IM‑V2 y la NUCLEO (`make variants`); en
+ESP‑IDF y en la HAL, el generador de Proyectos escribe las mismas piezas.
 
 Las celdas con dos marcas tienen un lab que ya existía y uno nuevo. Por ejemplo, en Arduino‑ESP32
 GPIO está la lección 01 de esp‑labs y ESPA‑01. Los ids son labs del runner o lecciones de FirmLab.

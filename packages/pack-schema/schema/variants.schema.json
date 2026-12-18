@@ -24,7 +24,14 @@
               "spi",
               "wifi-mqtt",
               "ble",
-              "deep-sleep"
+              "deep-sleep",
+              "espnow",
+              "obj-parking",
+              "obj-radar",
+              "obj-lamp",
+              "obj-lock",
+              "obj-light",
+              "obj-door"
             ]
           },
           "title": {

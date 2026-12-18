@@ -66,7 +66,16 @@
       "fxl6408": "FXL6408 I²C I/O expander",
       "microsd": "microSD card and SPI socket",
       "pi": "Raspberry Pi (gateway and MQTT broker)",
-      "esp32": "A second ESP32-S3 board"
+      "esp32": "A second ESP32-S3 board",
+      "servo": "SG90 servo or similar",
+      "hcsr04": "HC-SR04 distance sensor",
+      "ws2812": "8-LED WS2812B strip",
+      "keypad": "4×4 membrane keypad",
+      "buzzer": "Passive buzzer",
+      "relay": "5 V relay module",
+      "ldr": "LDR and 10 kΩ resistor",
+      "reed": "Magnetic door contact",
+      "supply5v": "Separate 5 V supply (servo or strip)"
     }
   },
   "board": {

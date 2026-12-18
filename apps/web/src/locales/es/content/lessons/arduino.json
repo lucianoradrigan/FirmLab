@@ -257,5 +257,606 @@
       "Promedia ocho lecturas antes de imprimir y compara qué tan estable queda el valor."
     ],
     "note": "El ADC mide contra su referencia: si los 5 V bajan (un puerto USB débil), todas las lecturas se corren con ellos. Entradas sobre 5 V o bajo 0 V dañan el pin."
+  },
+  "OBJ-01": {
+    "title": "Barrera de estacionamiento",
+    "heading": "Una barrera que se abre para el auto que espera",
+    "goal": "Mide la distancia a la entrada con un HC-SR04 y levanta una barrera con un servo cuando un auto se queda cerca; bájala cuando la entrada queda despejada, con dos límites para que nunca tiemble.",
+    "goalLine": "cerca 0,5 s → abre · despejado 2 s → cierra",
+    "learn": [
+      "medir un eco con pulseIn",
+      "el pulso del servo con el Timer1",
+      "histéresis",
+      "tiempos sin bloquear"
+    ],
+    "pins": {
+      "2": {
+        "role": "servo"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "TRIG / ECHO del HC-SR04",
+          "D12 (PB4) / D11 (PB3)",
+          "VCC 5 V, GND; en una placa de 3,3 V, ECHO por un divisor de 1 kΩ / 2 kΩ"
+        ],
+        [
+          "Señal del servo (naranja)",
+          "D9 (PB1)",
+          "su propia fuente de 5 V; GND común con el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y lee la distancia.",
+      "Acerca un auto a menos de 20 cm: la barrera se abre.",
+      "Aléjalo: dos segundos después se cierra.",
+      "Déjalo a 25 cm y descubre por qué hay dos límites."
+    ],
+    "note": "El servo consume hasta cerca de 1 A al arrancar o si se traba: nunca desde un pin, y mejor no desde el 5 V del Uno. La página del proyecto lo comprueba.",
+    "guided": {
+      "measure": {
+        "goal": "Leer la distancia a la entrada.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mueve el control del HC-SR04.",
+        "expect": "Unas cinco líneas por segundo, <code>distancia: N cm</code>, que siguen al control (un eco largo puede leer 1 cm menos).",
+        "hints": [
+          "Busca <code>readCm()</code>: ¿qué manda por TRIG y qué cronometra en ECHO?",
+          "El sonido va y vuelve: ¿cuántos µs por centímetro a 343 m/s?"
+        ],
+        "why": "El HC-SR04 deja ECHO en alto mientras viaja el sonido; <code>pulseIn()</code> lo cronometra, y 58 µs son un centímetro de ida y vuelta.",
+        "link": {
+          "label": "El HC-SR04"
+        }
+      },
+      "open": {
+        "goal": "Levantar la barrera para un auto que espera.",
+        "do": "Acerca el auto a menos de 20 cm y déjalo ahí un momento.",
+        "expect": "<code>barrera: abierta (N cm)</code> medio segundo después, y el brazo del servo en 90°.",
+        "hints": [
+          "Busca <code>HOLD_MS</code>: ¿por qué un auto tiene que esperar antes de que se abra?"
+        ],
+        "why": "Un servo lee el ancho de un pulso que se repite cada 20 ms: 1 ms es 0°, 2 ms es 180°. El Timer1 hace el pulso en hardware, así el brazo queda quieto mientras el programa mide.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "close": {
+        "goal": "Bajarla cuando la entrada queda despejada.",
+        "do": "Aleja el auto a más de 30 cm y espera.",
+        "expect": "<code>barrera: se cierra (entrada despejada)</code> dos segundos después, y el brazo de vuelta en 0°.",
+        "hints": [
+          "¿Qué constante dice cuánto tiempo tiene que quedar despejada la entrada?"
+        ],
+        "why": "Esperar a que la entrada quede despejada evita cerrar sobre un auto que el sensor perdió un instante.",
+        "link": {
+          "label": "El servo"
+        }
+      },
+      "hysteresis": {
+        "goal": "Ver por qué hay dos límites.",
+        "do": "Deja el auto a 25 cm, entre OPEN_CM y CLEAR_CM, con la barrera arriba y después abajo.",
+        "expect": "No cambia nada en ninguno de los dos estados: 25 cm no está lo bastante cerca para abrir ni lo bastante lejos para cerrar.",
+        "hints": [
+          "¿Qué pasaría con un solo límite en 20 cm si la lectura salta entre 19 y 21?"
+        ],
+        "why": "Dos límites (histéresis) impiden que una lectura con ruido en el umbral abra y cierre la barrera una y otra vez."
+      }
+    }
+  },
+  "OBJ-02": {
+    "title": "Radar de barrido",
+    "heading": "Un radar que barre 180° y dibuja lo que ve",
+    "goal": "Gira un HC-SR04 con un servo en pasos de 10°, mide en cada uno, manda «radar: ángulo cm» a la vista de radar y nombra el objeto más cercano de cada barrido.",
+    "goalLine": "19 puntos por barrido",
+    "learn": [
+      "servo y sensor juntos",
+      "esperar a que un mecanismo se asiente",
+      "coordenadas polares",
+      "velocidad contra resolución"
+    ],
+    "pins": {
+      "2": {
+        "role": "servo"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "TRIG / ECHO del HC-SR04",
+          "D12 (PB4) / D11 (PB3)",
+          "VCC 5 V, GND; en una placa de 3,3 V, ECHO por un divisor de 1 kΩ / 2 kΩ"
+        ],
+        [
+          "Señal del servo (naranja)",
+          "D9 (PB1)",
+          "su propia fuente de 5 V; GND común con el Uno"
+        ],
+        [
+          "HC-SR04 sobre el brazo del servo",
+          "un soporte pequeño",
+          "deja el cable suelto para los 180°"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y mira aparecer los puntos.",
+      "Lee el resumen en cada extremo.",
+      "Mueve la caja y espera un barrido.",
+      "Reduce el paso a la mitad y compara."
+    ],
+    "note": "La escena de la vista previa es una caja entre 40° y 60° (su distancia es el control) y una pared a 150 cm. El haz de un HC-SR04 mide unos 15° de ancho, así que un radar real ve los objetos un poco más anchos de lo que son.",
+    "guided": {
+      "sweep": {
+        "goal": "Ver barrer el radar.",
+        "do": "Compila y corre el lab y mira la vista de radar bajo las piezas.",
+        "expect": "Una línea por paso, <code>radar: ángulo cm</code>, y un punto en cada ángulo: la pared a 150 cm, la caja más cerca.",
+        "hints": [
+          "Primero se mueve el servo y después el programa espera: busca <code>SETTLE_MS</code>."
+        ],
+        "why": "Medir mientras el servo se mueve mezcla dos direcciones; esperar a que el brazo se asiente le da a cada punto un solo ángulo.",
+        "link": {
+          "label": "El servo"
+        }
+      },
+      "nearest": {
+        "goal": "Encontrar el objeto más cercano de un barrido.",
+        "do": "Deja que llegue a 180° y lee la línea de resumen.",
+        "expect": "<code>barrido completo: 19 puntos; el mas cercano a … cm en … grados</code>, en la caja.",
+        "hints": [
+          "¿Cuántos pasos de 10° caben de 0° a 180°, contando los dos extremos?"
+        ],
+        "why": "El programa guarda la distancia válida más chica del barrido y su ángulo, y empieza de nuevo en cada extremo.",
+        "link": {
+          "label": "El HC-SR04"
+        }
+      },
+      "move": {
+        "goal": "Mover la caja y ver que el radar la sigue.",
+        "do": "Cambia la distancia de la caja con su control y espera el barrido siguiente.",
+        "expect": "Los puntos entre 40° y 60° pasan a la nueva distancia; el resumen la nombra.",
+        "hints": [
+          "El radar solo ve la caja cuando el haz pasa sobre ella."
+        ],
+        "why": "Cada punto es un eco en un ángulo: un radar es un sensor de distancia más el ángulo al que apunta."
+      },
+      "resolution": {
+        "goal": "Cambiar velocidad por detalle.",
+        "do": "Cambia <code>STEP</code> a 5 y vuelve a correrlo.",
+        "expect": "El doble de puntos (37 por barrido) y un barrido que tarda el doble.",
+        "hints": [
+          "Cada paso cuesta el tiempo de asentarse más una medición."
+        ],
+        "why": "El tiempo de barrido es pasos × (asentarse + eco): ángulos más finos cuestan tiempo, como en un radar real.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      }
+    }
+  },
+  "OBJ-03": {
+    "title": "Lámpara de ambiente",
+    "heading": "Una lámpara que se enciende cuando oscurece",
+    "goal": "Lee la luz del cuarto con una LDR, enciende de a poco una tira WS2812 cuando oscurece y apágala cuando vuelve la luz, y pasa por tres escenas de color con transiciones suaves.",
+    "goalLine": "oscuro → enciende · 3 escenas · luz → apaga",
+    "learn": [
+      "un divisor con LDR en el ADC",
+      "los bits con tiempo de la WS2812",
+      "fundidos y mezcla de colores",
+      "la corriente de una tira"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "DIN de la tira",
+          "D6 (PD6), con 330 Ω",
+          "5 V y GND de su propia fuente; GND común"
+        ],
+        [
+          "LDR",
+          "de 5 V a A0 (PC0)",
+          "10 kΩ de A0 a GND"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y lee la luz.",
+      "Oscurece el cuarto: la lámpara se enciende de a poco.",
+      "Espera las escenas.",
+      "Devuelve la luz.",
+      "Dimensiona la fuente."
+    ],
+    "note": "El programa limita el brillo a un cuarto (MAX_LEVEL 64): 8 LED en blanco total consumirían 480 mA.",
+    "guided": {
+      "light": {
+        "goal": "Leer la luz del cuarto.",
+        "do": "Compila y corre el lab; mueve el control de la LDR.",
+        "expect": "<code>luz: N %</code> una vez por segundo: más lux, más porcentaje.",
+        "hints": [
+          "La LDR y los 10 kΩ forman un divisor: ¿cuál de los dos cambia con la luz?"
+        ],
+        "why": "La resistencia de la LDR baja con la luz, así que la tensión del divisor sube; el ADC la convierte en 0…1023.",
+        "link": {
+          "label": "ADC y cadenas de señal analógica"
+        }
+      },
+      "dark": {
+        "goal": "Encender la lámpara cuando oscurece.",
+        "do": "Baja la luz a unos pocos lux.",
+        "expect": "<code>lampara: encendida</code>, la tira que se enciende de a poco en un segundo, y <code>escena: calida</code>.",
+        "hints": [
+          "Busca <code>level</code>: ¿cuánto cambia por cuadro y cada cuánto hay un cuadro?"
+        ],
+        "why": "Un fundido son muchos pasos chicos: un paso de brillo cada 20 ms, 64 pasos hasta el máximo.",
+        "link": {
+          "label": "La tira WS2812"
+        }
+      },
+      "scenes": {
+        "goal": "Pasar por las escenas.",
+        "do": "Mantén la oscuridad y espera unos 20 segundos.",
+        "expect": "<code>escena: atardecer</code> y después <code>escena: arcoiris</code>, cada una fundiéndose con la siguiente durante un segundo.",
+        "hints": [
+          "<code>mix()</code> recibe dos colores y una fracción: ¿de dónde sale la fracción?"
+        ],
+        "why": "Cada LED recibe 24 bits, el verde primero; un 0 es un pulso de 0,4 µs y un 1 uno de 0,8 µs, por eso en el Uno los bits salen en ensamblador con las interrupciones apagadas.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "off": {
+        "goal": "Apagarla cuando vuelve la luz.",
+        "do": "Sube la luz de nuevo, por encima de 40 %.",
+        "expect": "<code>lampara: apagada</code> y la tira que se apaga de a poco.",
+        "hints": [
+          "¿Por qué dos umbrales, 30 % y 40 %?"
+        ],
+        "why": "Con un solo umbral, una lámpara que ilumina a la propia LDR se encendería y apagaría para siempre; el espacio entre los dos lo evita."
+      },
+      "current": {
+        "goal": "Dimensionar la fuente.",
+        "do": "Lee <code>MAX_LEVEL</code> y las notas de seguridad de la tira en su ficha.",
+        "expect": "Hasta 60 mA por LED en blanco total: 480 mA para 8, mucho más de lo que deberían dar un pin o el USB del Uno; a un cuarto del brillo, unos 120 mA.",
+        "hints": [
+          "La página de Proyectos también lo calcula: agrega la tira y pon su cantidad de LED."
+        ],
+        "why": "Cada LED son tres LED de unos 20 mA: el brillo es corriente, y la tira necesita su propia fuente de 5 V.",
+        "link": {
+          "label": "La tira WS2812"
+        }
+      }
+    }
+  },
+  "OBJ-04": {
+    "title": "Cerradura con clave",
+    "heading": "Una cerradura con clave, un pitido y un pestillo",
+    "goal": "Barre un teclado 4×4, confirma cada tecla con un pitido, abre un pestillo con un servo para la clave correcta y bloquea el teclado 10 s después de tres claves malas.",
+    "goalLine": "1234 # → abierta 5 s",
+    "learn": [
+      "barrido de matriz",
+      "antirrebote",
+      "tone() en un zumbador pasivo",
+      "un bloqueo contra adivinar"
+    ],
+    "pins": {
+      "0": {
+        "role": "fila 1"
+      },
+      "1": {
+        "role": "fila 4"
+      },
+      "2": {
+        "role": "col. 1"
+      },
+      "3": {
+        "role": "col. 4"
+      },
+      "4": {
+        "role": "zumbador"
+      },
+      "5": {
+        "role": "pestillo"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Filas 1–4 del teclado",
+          "D2–D5 (PD2–PD5)",
+          "salidas, una en bajo a la vez"
+        ],
+        [
+          "Columnas 1–4 del teclado",
+          "A0–A3 (PC0–PC3)",
+          "entradas con los pull-ups internos"
+        ],
+        [
+          "Zumbador pasivo",
+          "D8 (PB0)",
+          "y GND"
+        ],
+        [
+          "Señal del servo (naranja)",
+          "D9 (PB1)",
+          "su propia fuente de 5 V; GND común con el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y aprieta teclas.",
+      "Escribe la clave y #.",
+      "Escribe una mala.",
+      "Tres malas seguidas.",
+      "Lee el antirrebote."
+    ],
+    "note": "La clave está en el programa solo para aprender: una cerradura real guarda un hash y nunca la imprime.",
+    "guided": {
+      "keys": {
+        "goal": "Leer el teclado.",
+        "do": "Compila y corre el lab; haz clic en algunas teclas del teclado.",
+        "expect": "<code>tecla: N</code> por cada tecla y <code>clave: ***</code>, un asterisco por dígito, con un pitido corto.",
+        "hints": [
+          "<code>scan()</code> pone una fila en bajo a la vez: ¿qué columnas pueden leer bajo entonces?"
+        ],
+        "why": "Dieciséis teclas con ocho cables: una tecla apretada une su fila con su columna, y los pull-ups mantienen altas las demás columnas.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "open": {
+        "goal": "Abrir la cerradura.",
+        "do": "Escribe la clave y confírmala con <b>#</b>.",
+        "expect": "<code>cerradura: abierta</code>, dos pitidos que suben y el pestillo (el servo) en 90°; cinco segundos después, <code>cerradura: cerrada</code>.",
+        "hints": [
+          "La clave es una constante cerca del principio del programa.",
+          "<b>*</b> borra lo que escribiste."
+        ],
+        "why": "El programa compara lo escrito con la clave solo cuando llega #, y el pestillo vuelve a cerrar solo.",
+        "link": {
+          "label": "El teclado 4×4"
+        }
+      },
+      "wrong": {
+        "goal": "Ver cómo se rechaza una clave mala.",
+        "do": "Escribe una clave mala y #.",
+        "expect": "<code>clave incorrecta (intento 1)</code> y un tono grave.",
+        "hints": [
+          "¿Qué tono toca <code>beep()</code> para una clave mala, y cuánto dura?"
+        ],
+        "why": "<code>tone()</code> hace una onda cuadrada con un timer: la frecuencia es la nota que toca el zumbador pasivo.",
+        "link": {
+          "label": "El zumbador pasivo"
+        }
+      },
+      "lockout": {
+        "goal": "Frenar a quien adivina.",
+        "do": "Escribe tres claves malas seguidas.",
+        "expect": "<code>teclado: bloqueado 10 s</code>; las teclas solo zumban hasta <code>teclado: desbloqueado</code>.",
+        "hints": [
+          "¿Cuántas claves de cuatro dígitos hay, y cuánto tardaría ahora probarlas todas?"
+        ],
+        "why": "Un bloqueo convierte diez mil intentos en días: la clave sigue siendo corta, el ataque se vuelve lento."
+      },
+      "debounce": {
+        "goal": "Entender los 20 ms.",
+        "do": "Lee <code>readKey()</code> y cambia la espera de 20 ms a 0.",
+        "expect": "En el emulador no cambia nada; en un teclado real algunas pulsaciones contarían dos veces.",
+        "hints": [
+          "Un contacto metálico rebota unos ms al cerrarse."
+        ],
+        "why": "Leer la tecla otra vez 20 ms después ignora los rebotes del contacto.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      }
+    }
+  },
+  "OBJ-05": {
+    "title": "Seguidor de luz",
+    "heading": "Dos ojos sobre un servo que giran hacia la luz",
+    "goal": "Lee dos LDR montadas sobre un servo y gíralo hacia el lado más iluminado en proporción a la diferencia, con una banda muerta para que descanse cuando la luz quedó al centro.",
+    "goalLine": "izquierda − derecha → giro",
+    "learn": [
+      "dos entradas del ADC",
+      "un control proporcional",
+      "ganancia y sobreimpulso",
+      "una banda muerta"
+    ],
+    "pins": {
+      "0": {
+        "role": "LDR izq."
+      },
+      "1": {
+        "role": "LDR der."
+      },
+      "2": {
+        "role": "servo"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "LDR izquierda / derecha",
+          "de 5 V a A0 (PC0) / A1 (PC1)",
+          "10 kΩ de cada entrada a GND"
+        ],
+        [
+          "Una pantallita entre las LDR",
+          "sobre el brazo del servo",
+          "cada LDR ve un lado"
+        ],
+        [
+          "Señal del servo (naranja)",
+          "D9 (PB1)",
+          "su propia fuente de 5 V; GND común con el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y lee los dos lados.",
+      "Mueve la lámpara.",
+      "Sube la ganancia.",
+      "Quita la banda muerta."
+    ],
+    "note": "En la vista previa cada LDR mira 20° hacia su lado del servo, y la luz que recibe baja con el ángulo hacia la lámpara.",
+    "guided": {
+      "read": {
+        "goal": "Leer los dos ojos.",
+        "do": "Compila y corre el lab; mueve la lámpara con su control.",
+        "expect": "<code>izq: N % der: M % angulo: A</code> diez veces por segundo.",
+        "hints": [
+          "Cada LDR mira 20° hacia un lado del servo: ¿cuál apunta más cerca de la lámpara?"
+        ],
+        "why": "Dos divisores en dos entradas del ADC: su diferencia dice de qué lado está la luz.",
+        "link": {
+          "label": "ADC y cadenas de señal analógica"
+        }
+      },
+      "follow": {
+        "goal": "Verlo seguir a la lámpara.",
+        "do": "Mueve la lámpara a otro ángulo y espera.",
+        "expect": "El servo gira hacia ella y se detiene con <code>luz centrada en A grados</code>, cerca de la lámpara.",
+        "hints": [
+          "Busca <code>error</code> y <code>GAIN_DIV</code>: ¿qué tan grande es cada giro?"
+        ],
+        "why": "Un control proporcional gira en proporción al error: mucho cuando está lejos, poco cuando está cerca, así que frena al llegar.",
+        "link": {
+          "label": "La LDR"
+        }
+      },
+      "gain": {
+        "goal": "Hacerlo rápido, y después demasiado.",
+        "do": "Pon <code>GAIN_DIV</code> en 1 y <code>MAX_STEP</code> en 30, y vuelve a mover la lámpara.",
+        "expect": "Llega antes, pero puede pasarse y oscilar alrededor de la lámpara antes de quedarse quieto.",
+        "hints": [
+          "¿Qué hace un paso grande cuando la lámpara está apenas hacia un lado?"
+        ],
+        "why": "Demasiada ganancia hace que cada corrección se pase del objetivo: el lazo oscila.",
+        "link": {
+          "label": "El servo"
+        }
+      },
+      "deadband": {
+        "goal": "Quitar el temblor.",
+        "do": "Pon <code>DEAD_BAND</code> en 0 y mira el ángulo cuando ya está centrado.",
+        "expect": "Nunca se detiene del todo: un por ciento de ruido basta para moverlo un grado a cada lado.",
+        "hints": [
+          "Las LDR reales nunca leen exactamente lo mismo."
+        ],
+        "why": "Una banda muerta ignora diferencias demasiado chicas para importar, así el servo descansa en vez de gastarse."
+      }
+    }
+  },
+  "OBJ-06": {
+    "title": "Alarma de puerta",
+    "heading": "Una alarma que suena, activa un relé y avisa a la red",
+    "goal": "Vigila un contacto de puerta, haz sonar una sirena de dos tonos y cierra un relé cuando la puerta se abre, manda un aviso a la red y rearma cinco segundos después de que se cierra; después, lo mismo en una ESP32 o una IM-V2.",
+    "goalLine": "abre → sirena + relé + aviso",
+    "learn": [
+      "INPUT_PULLUP y un contacto de puerta",
+      "un relé para otro circuito",
+      "un aviso por serie a una pasarela",
+      "la misma lógica en tres placas"
+    ],
+    "pins": {
+      "0": {
+        "role": "puerta"
+      },
+      "1": {
+        "role": "zumbador"
+      },
+      "2": {
+        "role": "relé"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Contacto de puerta (reed)",
+          "D2 (PD2) y GND",
+          "puerta cerrada: contacto cerrado"
+        ],
+        [
+          "Zumbador pasivo",
+          "D8 (PB0)",
+          "y GND"
+        ],
+        [
+          "IN del módulo de relé",
+          "D7 (PD7)",
+          "VCC 5 V y GND; lo que conmuta queda en su propio circuito"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo con la puerta cerrada.",
+      "Abre la puerta.",
+      "Lee la pasarela.",
+      "Ciérrala y espera.",
+      "Compílalo para la IM-V2."
+    ],
+    "note": "Nunca conmutes la red eléctrica con un módulo de relé de protoboard. En la IM-V2 el relé es el de la placa, detrás de su expansor FXL6408 (dirección 0x44 como en el ejemplo del bloque fxl6408: confírmala en tu placa).",
+    "guided": {
+      "armed": {
+        "goal": "Armar la alarma.",
+        "do": "Compila y corre el lab con la puerta cerrada.",
+        "expect": "<code>OBJ-06 alarma: armada</code>.",
+        "hints": [
+          "Con la puerta cerrada, el contacto lleva D2 a GND: ¿qué hace <code>INPUT_PULLUP</code> cuando está abierta?"
+        ],
+        "why": "El pull-up interno mantiene D2 en alto; un contacto cerrado lo baja. Un cable cortado se lee como una puerta abierta, que es lo que quiere una alarma.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "alarm": {
+        "goal": "Dispararla.",
+        "do": "Abre la puerta.",
+        "expect": "<code>ALARMA: puerta abierta</code>, la sirena alternando dos tonos y el relé cerrado.",
+        "hints": [
+          "Busca <code>SIREN_MS</code>: ¿qué cambia cada 250 ms?"
+        ],
+        "why": "El relé deja que una bobina de 5 V conmute otro circuito (una sirena más fuerte, una luz) que el Uno nunca podría manejar.",
+        "link": {
+          "label": "El relé"
+        }
+      },
+      "notice": {
+        "goal": "Mandar el aviso por la red.",
+        "do": "Lee el recuadro de la pasarela bajo las piezas.",
+        "expect": "<code>aviso #1 enviado: puerta abierta</code> en el monitor, y la pasarela publicando <code>firmlab/alarma</code> con el mensaje.",
+        "hints": [
+          "El Uno no tiene radio: ¿quién podría llevar su línea a la red?"
+        ],
+        "why": "Por el puerto serie el Uno le entrega el aviso a una pasarela (la Pi) que lo publica por MQTT; una ESP32 lo manda ella misma, por ESP-NOW.",
+        "link": {
+          "label": "MQTT"
+        }
+      },
+      "rearm": {
+        "goal": "Rearmarla.",
+        "do": "Cierra la puerta y espera cinco segundos.",
+        "expect": "<code>alarma: rearmada</code>, la sirena y el relé apagados, y un segundo aviso: <code>puerta cerrada</code>.",
+        "hints": [
+          "¿Qué variable recuerda cuándo se vio la puerta abierta por última vez?"
+        ],
+        "why": "Esperar después de que la puerta se cierra evita que una puerta que rebota al cerrarse rearme la alarma a mitad de camino.",
+        "link": {
+          "label": "El zumbador pasivo"
+        }
+      },
+      "espnow": {
+        "goal": "Llevarla a una ESP32 o a la IM-V2.",
+        "do": "Lee las partes <code>ARDUINO_ARCH_ESP32</code> y <code>FIRMLAB_BOARD_IMV2</code> del mismo archivo, y compílalo para la IM-V2 (<code>make variants</code>).",
+        "expect": "En la ESP32 el aviso sale por ESP-NOW en difusión; en la IM-V2 la puerta es el botón BOOT, el relé es el de la placa (por su expansor FXL6408) y el LED rojo, activo en bajo, parpadea.",
+        "hints": [
+          "En la IM-V2 el LED se enciende con LOW: ¿qué nivel lo apaga?"
+        ],
+        "why": "La lógica es la misma en todas las placas; solo cambian los pines y cómo sale el aviso. El lab IOT-09 muestra el lado que recibe.",
+        "link": {
+          "label": "ESP-NOW"
+        }
+      }
+    }
   }
 }

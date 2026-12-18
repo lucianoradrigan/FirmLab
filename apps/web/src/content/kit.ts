@@ -29,6 +29,16 @@ export const KIT_ITEMS = [
   { id: "microsd", part: "memory" },
   { id: "pi", part: "router" },
   { id: "esp32", part: "devkit" },
+  // Etapa 23.6: the parts of the project labs.
+  { id: "servo", part: "module" },
+  { id: "hcsr04", part: "radar" },
+  { id: "ws2812", part: "rgb-led" },
+  { id: "keypad", part: "keyboard" },
+  { id: "buzzer", part: "speaker" },
+  { id: "relay", part: "module" },
+  { id: "ldr", part: "sensor" },
+  { id: "reed", part: "button" },
+  { id: "supply5v", part: "cable" },
 ] as const satisfies readonly { id: string; part: PartName }[];
 
 export type KitItemId = (typeof KIT_ITEMS)[number]["id"];
@@ -103,6 +113,12 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "UNO-03": { need: [["led"]] },
   "UNO-04": { need: [["button"]] },
   "UNO-05": { need: [["pot"]] },
+  "OBJ-01": { need: [["hcsr04"], ["servo"], ["supply5v"]] },
+  "OBJ-02": { need: [["hcsr04"], ["servo"], ["supply5v"]] },
+  "OBJ-03": { need: [["ws2812"], ["ldr"], ["supply5v"]] },
+  "OBJ-04": { need: [["keypad"], ["buzzer"], ["servo"], ["supply5v"]] },
+  "OBJ-05": { need: [["ldr"], ["servo"], ["supply5v"]] },
+  "OBJ-06": { need: [["reed", "button"], ["buzzer"], ["relay"]] },
   "SEN-01": { need: [] },
   "SEN-02": { need: [["bme688"]] },
   "SEN-03": { need: [["bmi270"]] },

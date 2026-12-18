@@ -191,7 +191,8 @@
       "A 4×4 matrix keypad has 16 keys and only 8 wires: each key joins a row with a column.",
       "The program scans it: it pulls one row low, reads the four columns (with pull-ups), and the one that reads low says which key is pressed. Row by row, many times a second.",
       "Keys bounce when they close: for a few milliseconds the contact opens and closes. Wait about 20 ms and read again before taking the key."
-    ]
+    ],
+    "usedIn": "Labs that use it:"
   },
   "connect": {
     "board": "Board",
@@ -320,6 +321,29 @@
       "label": "4×4 keypad",
       "scanning": "The program is scanning the rows.",
       "idle": "Nothing is scanning the rows yet."
+    }
+  },
+  "objects": {
+    "left": "left",
+    "right": "right",
+    "box": "Box distance",
+    "lamp": "Lamp position",
+    "openDoor": "Open the door",
+    "closeDoor": "Close the door",
+    "gateway": "Gateway (Pi): what it publishes over MQTT",
+    "noNotice": "No notice has arrived yet.",
+    "radarSummary": "Radar: {{count}} points nearby ({{list}}).",
+    "radarEmpty": "Radar: nothing nearer than the wall.",
+    "radarScale": "0 · 50 · 100 · 150 cm",
+    "cm": "{{cm}} cm",
+    "deg": "{{deg}}°",
+    "labs": {
+      "OBJ-01": "OBJ-01 Parking barrier",
+      "OBJ-02": "OBJ-02 Sweeping radar",
+      "OBJ-03": "OBJ-03 Ambient lamp",
+      "OBJ-04": "OBJ-04 Keypad lock",
+      "OBJ-05": "OBJ-05 Light follower",
+      "OBJ-06": "OBJ-06 Door alarm"
     }
   }
 }

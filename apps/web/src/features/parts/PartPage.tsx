@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { OBJECT_LABS } from "@/content/object-labs";
 import type { Board } from "@/domain/board";
 import { connectionOf, PAGE_BOARDS } from "@/domain/parts/pins";
 import { layoutSchematic } from "@/domain/schematic/layout";
@@ -118,6 +119,10 @@ function About({ module, name, lang }: { readonly module: ModulePack; readonly n
   const text = useModuleText();
   // The parts of Etapa 23 have three paragraphs of their own (parts:about.<id>); the rest, from their bus.
   const plain = t as unknown as (key: string, options: Readonly<Record<string, unknown>>) => unknown;
+  // Etapa 23.6: the project labs that wire it.
+  const usedIn = Object.entries(OBJECT_LABS)
+    .filter(([, lab]) => lab.parts.some((p) => p.module === module.id))
+    .map(([id]) => id);
   const own = plain(`about.${module.id}`, { returnObjects: true, defaultValue: [] });
   const paragraphs = Array.isArray(own) && own.length > 0
     ? (own as string[])
@@ -138,6 +143,17 @@ function About({ module, name, lang }: { readonly module: ModulePack; readonly n
             <Link to={`/boards/${o.board}`}>{t("about.onboardLink", { board: getBoard(o.board)?.display.short ?? o.board })}</Link>
           </p>
         ))}
+        {usedIn.length > 0 && (
+          <p>
+            {t("about.usedIn")}{" "}
+            {usedIn.map((lab, i) => (
+              <span key={lab}>
+                {i > 0 ? ", " : ""}
+                <Link to={`/lessons/${lab}`}>{t(`objects.labs.${lab}` as "objects.labs.OBJ-01", { defaultValue: lab })}</Link>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
       <PartArt module={module} size={200} />
     </div>

@@ -70,7 +70,16 @@
       "fxl6408": "Expansor de E/S FXL6408 por I²C",
       "microsd": "Tarjeta microSD y zócalo SPI",
       "pi": "Raspberry Pi (gateway y broker MQTT)",
-      "esp32": "Una segunda placa ESP32-S3"
+      "esp32": "Una segunda placa ESP32-S3",
+      "servo": "Servo SG90 o similar",
+      "hcsr04": "Sensor de distancia HC-SR04",
+      "ws2812": "Tira de 8 LED WS2812B",
+      "keypad": "Teclado de membrana 4×4",
+      "buzzer": "Zumbador pasivo",
+      "relay": "Módulo de relé de 5 V",
+      "ldr": "LDR y resistencia de 10 kΩ",
+      "reed": "Contacto magnético de puerta",
+      "supply5v": "Fuente de 5 V aparte (servo o tira)"
     }
   },
   "board": {

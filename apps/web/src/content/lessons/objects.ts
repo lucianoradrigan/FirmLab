@@ -1,0 +1,187 @@
+import type { LessonEntry } from "@/domain/lesson";
+import { GUIDED } from "@/content/guided";
+
+// Etapa 23.6: the project labs OBJ-01…06 of the Arduino track. Code: packs/firmware/arduino-uno-r3/
+// labs/OBJ-0x/src/main.cpp, the same file in the Arduino-ESP32 and STM32duino packs (its #if blocks
+// choose the pins). Parts and pins: src/content/object-labs.ts; the preview runs them in avr8js.
+
+const STATUS = "emulated in the browser (avr8js) with its parts · ESP32-S3 and NUCLEO versions build · not yet run on a board";
+const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
+const PREVIEW = { widget: "uno-parts" } as const;
+const SERVO_ROW = ["Servo signal (orange)", "D9 (PB1)", "its own 5 V supply; GND shared with the Uno"] as const;
+const SONAR_ROWS = [
+  ["HC-SR04 TRIG / ECHO", "D12 (PB4) / D11 (PB3)", "VCC 5 V, GND; on a 3.3 V board, ECHO through a 1 kΩ / 2 kΩ divider"],
+] as const;
+
+export const OBJECT_LESSONS: readonly LessonEntry[] = [
+  {
+    kind: "lesson",
+    id: "OBJ-01",
+    track: "arduino",
+    title: "Parking barrier",
+    status: STATUS,
+    heading: "A barrier that opens for a car that waits",
+    goal: "Measure the distance to the entrance with an HC-SR04 and raise a servo barrier when a car stays close, then lower it when the entrance is clear, with two limits so it never trembles.",
+    goalLine: "near for 0.5 s → open · clear for 2 s → close",
+    learn: ["timing an echo with pulseIn", "a servo pulse from Timer1", "hysteresis", "timing without blocking"],
+    usb: true,
+    pins: [
+      { pin: "PB4", role: "TRIG", side: "L" },
+      { pin: "PB3", role: "ECHO", side: "L" },
+      { pin: "PB1", role: "servo", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-01",
+    guided: GUIDED["OBJ-01"],
+    wiring: { rows: [...SONAR_ROWS, SERVO_ROW] },
+    steps: ["Run it and read the distance.", "Bring a car closer than 20 cm: the barrier opens.", "Take it away: two seconds later it closes.", "Leave it at 25 cm and see why there are two limits."],
+    note: "The servo draws up to about 1 A when it starts or is blocked: never from a pin, and better not from the Uno's 5 V. The project page checks it.",
+  },
+  {
+    kind: "lesson",
+    id: "OBJ-02",
+    track: "arduino",
+    title: "Sweeping radar",
+    status: STATUS,
+    heading: "A radar that sweeps 180° and draws what it sees",
+    goal: "Turn an HC-SR04 with a servo in 10° steps, measure at each one, send «radar: angle cm» for the radar view, and name the nearest object of each sweep.",
+    goalLine: "19 points per sweep",
+    learn: ["servo and sensor together", "waiting for a mechanism to settle", "polar coordinates", "speed against resolution"],
+    usb: true,
+    pins: [
+      { pin: "PB4", role: "TRIG", side: "L" },
+      { pin: "PB3", role: "ECHO", side: "L" },
+      { pin: "PB1", role: "servo", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-02",
+    guided: GUIDED["OBJ-02"],
+    wiring: { rows: [...SONAR_ROWS, SERVO_ROW, ["HC-SR04 on the servo's horn", "a small bracket", "keep the cable loose for the 180°"]] },
+    steps: ["Run it and watch the points appear.", "Read the summary at each end.", "Move the box and wait for a sweep.", "Halve the step and compare."],
+    note: "The preview's scene is a box between 40° and 60° (its distance is the slider) and a wall at 150 cm. An HC-SR04's beam is about 15° wide, so a real radar sees objects a little wider than they are.",
+  },
+  {
+    kind: "lesson",
+    id: "OBJ-03",
+    track: "arduino",
+    title: "Ambient lamp",
+    status: STATUS,
+    heading: "A lamp that lights up when the room gets dark",
+    goal: "Read the room's light with an LDR, fade a WS2812 strip in when it gets dark and out when the light returns, and go through three colour scenes with smooth transitions.",
+    goalLine: "dark → fade in · 3 scenes · light → fade out",
+    learn: ["an LDR divider on the ADC", "the WS2812's timed bits", "fades and colour mixing", "current of a strip"],
+    usb: true,
+    pins: [
+      { pin: "PD6", role: "DIN", side: "L" },
+      { pin: "PC0", role: "LDR", side: "R" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-03",
+    guided: GUIDED["OBJ-03"],
+    wiring: {
+      rows: [
+        ["Strip DIN", "D6 (PD6), through 330 Ω", "5 V and GND from its own supply; GND shared"],
+        ["LDR", "from 5 V to A0 (PC0)", "10 kΩ from A0 to GND"],
+      ],
+    },
+    steps: ["Run it and read the light.", "Darken the room: the lamp fades in.", "Wait for the scenes.", "Bring the light back.", "Size the supply."],
+    note: "The program caps the brightness at a quarter (MAX_LEVEL 64): 8 LEDs in full white would take 480 mA.",
+  },
+  {
+    kind: "lesson",
+    id: "OBJ-04",
+    track: "arduino",
+    title: "Keypad lock",
+    status: STATUS,
+    heading: "A lock with a code, a beep and a latch",
+    goal: "Scan a 4×4 keypad, confirm each key with a beep, open a servo latch for the right code, and lock the keypad for 10 s after three wrong ones.",
+    goalLine: "1234 # → open for 5 s",
+    learn: ["matrix scanning", "debouncing", "tone() on a passive buzzer", "a lockout against guessing"],
+    usb: true,
+    pins: [
+      { pin: "PD2", role: "row 1", side: "L" },
+      { pin: "PD5", role: "row 4", side: "L" },
+      { pin: "PC0", role: "col 1", side: "R" },
+      { pin: "PC3", role: "col 4", side: "R" },
+      { pin: "PB0", role: "buzzer", side: "L" },
+      { pin: "PB1", role: "latch", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-04",
+    guided: GUIDED["OBJ-04"],
+    wiring: {
+      rows: [
+        ["Keypad rows 1–4", "D2–D5 (PD2–PD5)", "outputs, one low at a time"],
+        ["Keypad columns 1–4", "A0–A3 (PC0–PC3)", "inputs with the internal pull-ups"],
+        ["Passive buzzer", "D8 (PB0)", "and GND"],
+        SERVO_ROW,
+      ],
+    },
+    steps: ["Run it and press keys.", "Type the code and #.", "Type a wrong one.", "Three wrong ones in a row.", "Read the debounce."],
+    note: "The code is in the program only to learn: a real lock stores a hash of it and never prints it.",
+  },
+  {
+    kind: "lesson",
+    id: "OBJ-05",
+    track: "arduino",
+    title: "Light follower",
+    status: STATUS,
+    heading: "Two eyes on a servo that turn towards the light",
+    goal: "Read two LDRs mounted on a servo and turn it towards the brighter side in proportion to the difference, with a dead band so it rests once the light is centred.",
+    goalLine: "left − right → turn",
+    learn: ["two ADC inputs", "a proportional control", "gain and overshoot", "a dead band"],
+    usb: true,
+    pins: [
+      { pin: "PC0", role: "LDR left", side: "R" },
+      { pin: "PC1", role: "LDR right", side: "R" },
+      { pin: "PB1", role: "servo", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-05",
+    guided: GUIDED["OBJ-05"],
+    wiring: {
+      rows: [
+        ["LDR left / right", "from 5 V to A0 (PC0) / A1 (PC1)", "10 kΩ from each input to GND"],
+        ["A small screen between the LDRs", "on the servo's horn", "each LDR sees one side"],
+        SERVO_ROW,
+      ],
+    },
+    steps: ["Run it and read both sides.", "Move the lamp.", "Raise the gain.", "Remove the dead band."],
+    note: "In the preview each LDR looks 20° to its side of the servo, and the light it gets falls off with the angle to the lamp.",
+  },
+  {
+    kind: "lesson",
+    id: "OBJ-06",
+    track: "arduino",
+    title: "Door alarm",
+    status: STATUS,
+    heading: "An alarm that sounds, switches a relay and tells the network",
+    goal: "Watch a door contact, sound a two-tone siren and close a relay when the door opens, send a notice to the network, and re-arm five seconds after the door closes; then the same on an ESP32 or an IM-V2.",
+    goalLine: "open → siren + relay + notice",
+    learn: ["INPUT_PULLUP and a door contact", "a relay for another circuit", "a notice over serial to a gateway", "the same logic on three boards"],
+    usb: true,
+    pins: [
+      { pin: "PD2", role: "door", side: "L" },
+      { pin: "PB0", role: "buzzer", side: "L" },
+      { pin: "PD7", role: "relay", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "OBJ-06",
+    guided: GUIDED["OBJ-06"],
+    wiring: {
+      rows: [
+        ["Door contact (reed switch)", "D2 (PD2) and GND", "closed door: contact closed"],
+        ["Passive buzzer", "D8 (PB0)", "and GND"],
+        ["Relay module IN", "D7 (PD7)", "VCC 5 V and GND; what it switches stays on its own circuit"],
+      ],
+    },
+    steps: ["Run it with the door closed.", "Open the door.", "Read the gateway.", "Close it and wait.", "Build it for the IM-V2."],
+    note: "Never switch mains with a breadboard relay module. On the IM-V2 the relay is the board's own, behind its FXL6408 expander (address 0x44 as in the fxl6408 block's example: confirm it on your board).",
+  },
+];

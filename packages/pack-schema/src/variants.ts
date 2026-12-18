@@ -47,7 +47,24 @@ export const LabVariantSchema = z.strictObject({
 });
 export type LabVariant = z.infer<typeof LabVariantSchema>;
 
-export const TOPICS = ["gpio", "adc-pwm", "serial", "i2c-sensor", "spi", "wifi-mqtt", "ble", "deep-sleep"] as const;
+export const TOPICS = [
+  "gpio",
+  "adc-pwm",
+  "serial",
+  "i2c-sensor",
+  "spi",
+  "wifi-mqtt",
+  "ble",
+  "deep-sleep",
+  // Etapa 23: ESP-NOW and the project labs OBJ-01…06.
+  "espnow",
+  "obj-parking",
+  "obj-radar",
+  "obj-lamp",
+  "obj-lock",
+  "obj-light",
+  "obj-door",
+] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export const VariantTopicSchema = z.strictObject({

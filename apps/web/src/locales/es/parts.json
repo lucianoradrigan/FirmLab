@@ -159,7 +159,8 @@
       "Un teclado matricial 4×4 tiene 16 teclas y solo 8 cables: cada tecla une una fila con una columna.",
       "El programa lo barre: pone una fila en bajo, lee las cuatro columnas (con pull-up) y la que lea bajo dice qué tecla está apretada. Fila por fila, muchas veces por segundo.",
       "Las teclas rebotan al cerrarse: durante unos milisegundos el contacto se abre y se cierra. Hay que esperar unos 20 ms y volver a leer antes de aceptar la tecla."
-    ]
+    ],
+    "usedIn": "Labs que la usan:"
   },
   "connect": {
     "board": "Placa",
@@ -288,6 +289,29 @@
       "label": "Teclado 4×4",
       "scanning": "El programa está barriendo las filas.",
       "idle": "Nadie barre las filas todavía."
+    }
+  },
+  "objects": {
+    "left": "izquierda",
+    "right": "derecha",
+    "box": "Distancia de la caja",
+    "lamp": "Posición de la lámpara",
+    "openDoor": "Abrir la puerta",
+    "closeDoor": "Cerrar la puerta",
+    "gateway": "Pasarela (Pi): lo que publica por MQTT",
+    "noNotice": "Todavía no llegó ningún aviso.",
+    "radarSummary": "Radar: {{count}} puntos cerca ({{list}}).",
+    "radarEmpty": "Radar: nada más cerca que la pared.",
+    "radarScale": "0 · 50 · 100 · 150 cm",
+    "cm": "{{cm}} cm",
+    "deg": "{{deg}}°",
+    "labs": {
+      "OBJ-01": "OBJ-01 Barrera de estacionamiento",
+      "OBJ-02": "OBJ-02 Radar de barrido",
+      "OBJ-03": "OBJ-03 Lámpara de ambiente",
+      "OBJ-04": "OBJ-04 Cerradura con clave",
+      "OBJ-05": "OBJ-05 Seguidor de luz",
+      "OBJ-06": "OBJ-06 Alarma de puerta"
     }
   }
 }

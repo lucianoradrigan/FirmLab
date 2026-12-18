@@ -37,12 +37,23 @@ describe("packs/firmware/variants.json", () => {
     }
   });
 
-  it("lists the labs added in Etapa 22 with their own pack folder", () => {
+  it("lists the labs added in Etapas 22 and 23 with their own pack folder", () => {
     const added = variants.filter((v) => v.status === "added");
-    expect(added.length).toBeGreaterThanOrEqual(13);
+    expect(added.length).toBeGreaterThanOrEqual(13 + 2 + 6 * 3);
+    // Etapa 23: the Uno's project labs live in its own pack; ESP-NOW in ESP-IDF is a block.
+    const PACK: Partial<Record<string, string>> = { "arduino-avr": "arduino-uno-r3", "esp32-arduino": "esp32-arduino", "stm32-arduino": "nucleo-g474re-arduino" };
     for (const v of added) {
-      const dir = v.framework === "esp32-arduino" ? "esp32-arduino" : "nucleo-g474re-arduino";
-      expect(existsSync(new URL(`packs/firmware/${dir}/labs/${v.lab}/src/main.cpp`, repo)), v.lab).toBe(true);
+      const dir = PACK[v.framework];
+      if (dir) expect(existsSync(new URL(`packs/firmware/${dir}/labs/${v.lab}/src/main.cpp`, repo)), v.lab).toBe(true);
+      else expect(v.files.length, `${v.topic} ${v.framework}`).toBeGreaterThan(0);
+    }
+  });
+
+  it("builds each project lab from one main.cpp in the Uno, Arduino-ESP32 and STM32duino packs", () => {
+    for (const lab of ["OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06"]) {
+      const [uno, esp, st] = ["arduino-uno-r3", "esp32-arduino", "nucleo-g474re-arduino"].map((p) => readFileSync(new URL(`packs/firmware/${p}/labs/${lab}/src/main.cpp`, repo), "utf8"));
+      expect(esp, lab).toBe(uno);
+      expect(st, lab).toBe(uno);
     }
   });
 });

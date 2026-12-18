@@ -1,6 +1,6 @@
 # Firmware de prueba del Arduino Uno R3
 
-Los `.hex` de los labs UNO-01…05 (`packs/firmware/arduino-uno-r3/labs`), compilados con
+Los `.hex` de los labs UNO-01…05 y de los labs-proyecto OBJ-01…06 (Etapa 23; `packs/firmware/arduino-uno-r3/labs`), compilados con
 `make uno-fixtures` (PlatformIO `atmelavr@5.1.0`, núcleo Arduino AVR 5.2.0). Los tests de
 `src/avr/machine.test.ts` corren este firmware real en avr8js. Si cambia el código de un lab,
 vuelve a generarlos. Código propio del curso (MIT).

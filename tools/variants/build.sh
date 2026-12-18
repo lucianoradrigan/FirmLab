@@ -12,7 +12,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 REPO=$PWD
 IMAGE=${BUILD_IMAGE:-firmlab/build-worker:dev}
-PACKS="esp32-arduino nucleo-g474re-arduino"
+PACKS="arduino-uno-r3 esp32-arduino nucleo-g474re-arduino"
 
 envs_of() {  # los entornos [env:x] de un platformio.ini
   sed -n 's/^\[env:\([A-Za-z0-9_-]*\)\]$/\1/p' "$1"

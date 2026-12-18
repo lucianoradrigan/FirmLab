@@ -883,6 +883,685 @@
           }
         }
       ]
+    },
+    {
+      "topic": "espnow",
+      "title": {
+        "en": "ESP-NOW without a router",
+        "es": "ESP-NOW sin router"
+      },
+      "lessons": [
+        "IOT-09"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "No radio: ESP-NOW is an ESP32 protocol.",
+            "es": "Sin radio: ESP-NOW es un protocolo de la ESP32."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "ESPA-06",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Compile only: no course emulator has the ESP32's radio; the IoT network simulates the link.",
+            "es": "Solo compila: ningún emulador del curso tiene la radio de la ESP32; la red IoT simula el enlace."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "ESPA-06",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/ESPA-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "The same program, built with -e im_v2 (console on the native USB).",
+            "es": "El mismo programa, compilado con -e im_v2 (consola por el USB nativo)."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "lab": "IOT-09",
+          "files": [
+            "packs/blocks/firmlab-espnow/firmlab_espnow.c",
+            "packs/blocks/firmlab-espnow/example/main.c"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "The firmlab-espnow block; builds with pioarduino and with idf.py (ESP-IDF 5.5.5).",
+            "es": "El bloque firmlab-espnow; compila con pioarduino y con idf.py (ESP-IDF 5.5.5)."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "No radio: ESP-NOW is an ESP32 protocol.",
+            "es": "Sin radio: ESP-NOW es un protocolo de la ESP32."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "No radio: ESP-NOW is an ESP32 protocol.",
+            "es": "Sin radio: ESP-NOW es un protocolo de la ESP32."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The Pi's Wi-Fi does not speak ESP-NOW; a gateway would need an ESP32 on its USB.",
+            "es": "El Wi-Fi de la Pi no habla ESP-NOW; una pasarela necesitaría una ESP32 en su USB."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-parking",
+      "title": {
+        "en": "Project: parking barrier",
+        "es": "Proyecto: barrera de estacionamiento"
+      },
+      "lessons": [
+        "OBJ-01"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-01",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-01",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-01",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-01/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-radar",
+      "title": {
+        "en": "Project: sweeping radar",
+        "es": "Proyecto: radar de barrido"
+      },
+      "lessons": [
+        "OBJ-02"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-02",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-02",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-02",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-02/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-lamp",
+      "title": {
+        "en": "Project: ambient lamp",
+        "es": "Proyecto: lámpara de ambiente"
+      },
+      "lessons": [
+        "OBJ-03"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-03",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-03",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-03",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-03/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "A WS2812 needs a PWM/SPI driver on the Pi, outside the course.",
+            "es": "Una WS2812 necesita un driver de PWM o SPI en la Pi, fuera del curso."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-lock",
+      "title": {
+        "en": "Project: keypad lock",
+        "es": "Proyecto: cerradura con clave"
+      },
+      "lessons": [
+        "OBJ-04"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-04",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-04",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-04",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-04/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-light",
+      "title": {
+        "en": "Project: light follower",
+        "es": "Proyecto: seguidor de luz"
+      },
+      "lessons": [
+        "OBJ-05"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-05",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-05",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-05",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "obj-door",
+      "title": {
+        "en": "Project: door alarm",
+        "es": "Proyecto: alarma de puerta"
+      },
+      "lessons": [
+        "OBJ-06"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-06",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with its parts; 5 V logic.",
+            "es": "Corre en el navegador con sus piezas; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-06",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; 3.3 V: 5 V signals through a divider or level shifter.",
+            "es": "El mismo main.cpp, pines de la ESP32; 3,3 V: las señales de 5 V por un divisor o un conversor."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "im-v2",
+          "lab": "OBJ-06",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "IM-V2: the door is BOOT (GPIO0), the relay is the board's own on its FXL6408 expander, the red LED is active low; the notice goes by ESP-NOW.",
+            "es": "IM-V2: la puerta es BOOT (GPIO0), el relé es el de la placa en su expansor FXL6408, el LED rojo es activo en bajo; el aviso sale por ESP-NOW."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "OBJ-06",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/OBJ-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "none",
+          "notes": {
+            "en": "Same main.cpp on the Arduino connector (D9, D12…); 3.3 V logic.",
+            "es": "El mismo main.cpp en el conector Arduino (D9, D12…); lógica de 3,3 V."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
     }
   ]
 }

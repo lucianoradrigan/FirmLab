@@ -1,0 +1,97 @@
+.wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+
+.scene {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: min(100%, 280px);
+  flex: 1 1 280px;
+}
+
+.radar {
+  margin: 0;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.radar svg {
+  width: 100%;
+  height: auto;
+  background: var(--pcb);
+  border-radius: 8px;
+}
+
+.radar figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.ring {
+  fill: none;
+  stroke: #2f7d5b;
+  stroke-width: 0.6;
+}
+
+.beam {
+  stroke: #45d48a;
+  stroke-width: 1.2;
+}
+
+.hit {
+  fill: #ffb347;
+}
+
+.wall {
+  fill: #45d48a;
+  opacity: 0.6;
+}
+
+.label {
+  font-size: 5px;
+  fill: #8fbca6;
+  text-anchor: middle;
+}
+
+.door {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.gateway {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.gateway h4 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.gateway ol {
+  margin: 0;
+  padding-left: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
