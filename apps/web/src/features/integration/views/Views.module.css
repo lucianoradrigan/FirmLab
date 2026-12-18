@@ -331,3 +331,36 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Etapa 26.4: the net under the pointer, the choice below the sheet, the net picker. */
+.netTip {
+  position: absolute;
+  z-index: 2;
+  max-inline-size: 260px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.15);
+}
+.netTip ul {
+  margin: 4px 0 0;
+  padding-inline-start: 16px;
+}
+.selInfo {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.frame:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

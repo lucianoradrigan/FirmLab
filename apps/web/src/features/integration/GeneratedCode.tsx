@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { strToU8, zipSync } from "three/addons/libs/fflate.module.js";
 import { diffLines, diffSize } from "@/domain/codegen/diff";
+import { linesUsing } from "@/domain/connections/code-lines";
 import { generateProject, projectFiles } from "@/domain/codegen/generate";
 import { codegenFrameworks } from "@/domain/codegen/plan";
 import { PROJECT_LAB, runnerFiles } from "@/domain/codegen/runner";
@@ -35,6 +36,8 @@ export function GeneratedCode(props: {
   readonly board: string;
   readonly code: string;
   readonly onUse: (code: string) => void;
+  /** Etapa 26.4: the words that name the chosen part's or net's pins: their lines are listed. */
+  readonly words?: readonly string[];
 }) {
   const { t } = useTranslation("integration");
   const moduleText = useModuleText();
@@ -60,6 +63,7 @@ export function GeneratedCode(props: {
   const path = gen && file in gen.files ? file : (gen?.main ?? "");
   const diff = useMemo(() => (gen ? diffLines(props.code, gen.files[gen.main] ?? "") : []), [gen, props.code]);
   const size = diffSize(diff);
+  const used = useMemo(() => (gen && props.words?.length ? linesUsing(gen.files, props.words) : []), [gen, props.words]);
   const forRunner = gen ? runnerFiles(gen) : null;
 
   const compile = async () => {
@@ -76,6 +80,21 @@ export function GeneratedCode(props: {
     <details className={styles.generated} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{t("gen.title")}</summary>
       <p className={styles.muted}>{t("gen.hint")}</p>
+      {used.length ? (
+        <div className={styles.usedBy}>
+          <p>{t("gen.usedBy", { count: used.length })}</p>
+          <ol>
+            {used.map((l) => (
+              <li key={`${l.file}:${l.line}`}>
+                <button type="button" className={styles.linkish} onClick={() => setFile(l.file)}>
+                  {l.file}:{l.line}
+                </button>{" "}
+                <code dir="ltr">{l.text}</code>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       {!result && open && <p role="status">{t("gen.loading")}</p>}
       {result && !result.ok && (
         <div role="alert">

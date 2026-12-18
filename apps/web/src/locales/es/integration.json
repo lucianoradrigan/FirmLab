@@ -72,7 +72,9 @@
       "unlinked": "{{board}} no está conectada a ninguna otra placa.",
       "strayLink": "La conexión {{n}} usa una placa que no está en el proyecto.",
       "selfLink": "La conexión {{n}} va de una placa a sí misma."
-    }
+    },
+    "undo": "Deshacer",
+    "redo": "Rehacer"
   },
   "buses": {
     "uart": "UART (pines)",
@@ -350,7 +352,12 @@
     "board": "Placa",
     "insert": "Insertar el mapa de pines",
     "placeholder": "Escribe aquí el programa de esta placa, o empieza por el mapa de pines.",
-    "preview": "Mapa de pines según el cableado"
+    "preview": "Mapa de pines según el cableado",
+    "mapFile": "mapa de pines",
+    "programFile": "programa",
+    "usedBy_one": "{{what}}: {{count}} línea usa sus pines",
+    "usedBy_many": "{{what}}: {{count}} líneas usan sus pines",
+    "usedBy_other": "{{what}}: {{count}} líneas usan sus pines"
   },
   "gen": {
     "title": "Código generado del proyecto",
@@ -379,7 +386,10 @@
       "stm32-arduino": "STM32duino",
       "arduino-avr": "Arduino (AVR)",
       "rpi-python": "Python"
-    }
+    },
+    "usedBy_one": "{{count}} línea del código generado usa estos pines",
+    "usedBy_many": "{{count}} líneas del código generado usan estos pines",
+    "usedBy_other": "{{count}} líneas del código generado usan estos pines"
   },
   "sim": {
     "title": "Simulación",
@@ -661,7 +671,14 @@
     "sch": ".kicad_sch",
     "dividerSuggested": "{{part}}: su salida pasa de la lógica de la placa; FirmLab dibuja el divisor que falta (1 kΩ y 2 kΩ). Márcalo en la pieza cuando lo pongas.",
     "fitDrawing": "Ajustar al dibujo",
-    "pullupsNone": "{{board}}: sin resistencias de pull-up en I²C, como elegiste; deben venir en los módulos de las piezas."
+    "pullupsNone": "{{board}}: sin resistencias de pull-up en I²C, como elegiste; deben venir en los módulos de las piezas.",
+    "pullupsBlock": "{{board}}: pull-ups de I²C",
+    "arrange": "Ordenar",
+    "arrangeHint": "Vuelve a poner cada bloque donde lo ubica FirmLab (Deshacer recupera tus movimientos)",
+    "netPick": "Red",
+    "frameLabel": "Hoja del esquemático: arrastra para desplazar, rueda o dos dedos para acercar",
+    "frameMove": "Hoja del esquemático: toca un símbolo para elegirlo y luego arrástralo o muévelo con las flechas (Mayús: más lejos); Escape quita la elección",
+    "moveHint": "arrástralo, o usa las flechas con la hoja enfocada"
   },
   "run": {
     "start": "Simular",

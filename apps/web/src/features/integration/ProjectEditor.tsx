@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { boardGroups, runsLinux } from "@/domain/board";
@@ -41,6 +41,7 @@ import { ProjectSimulation } from "./ProjectSimulation";
 import { IotSection } from "./iot/IotSection";
 import { PROJECTS_PATH } from "./paths";
 import { projectStore, useProjects } from "./project-store";
+import { useUndo } from "./use-undo";
 
 const isBus = (v: string): v is Bus => (BUSES as readonly string[]).includes(v);
 const isStatus = (v: string): v is Status => (STATUSES as readonly string[]).includes(v);
@@ -56,6 +57,14 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
   const boards = useBoardList();
   const [label, setLabel] = useState("");
   const [saved, setSaved] = useState(false);
+  // Etapa 26.4: undo and redo, with the buttons and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (not while typing).
+  const history = useUndo<Project>(projectId);
+  const shortcut = useRef<((e: KeyboardEvent) => void) | null>(null);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => shortcut.current?.(e);
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const moduleText = useModuleText();
   // Etapa 26.2: a straight UART and an I²C without pull-ups are checked too.
   const wiring = project
@@ -70,6 +79,26 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
     : [];
   // PhD Radrigan sees the project the student has open (boards, wires, parts, what the checks found).
   usePublishScreen("project", project ? describeProject(project.name, project, catalog, wiring) : "");
+
+  const travel = (to: Project | undefined) => {
+    if (!to) return;
+    projectStore.put({ ...to, updated: new Date().toISOString() });
+    setSaved(false);
+  };
+  const undo = () => travel(project && history.undo(project));
+  const redo = () => travel(project && history.redo(project));
+  useEffect(() => {
+    shortcut.current = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) undo();
+      else if ((k === "z" && e.shiftKey) || k === "y") redo();
+      else return;
+      e.preventDefault();
+    };
+  });
 
   if (!project) {
     return (
@@ -88,6 +117,9 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
     return b ? runsLinux(b) : false;
   };
   const update = (change: Partial<Project>) => {
+    const keys = Object.keys(change);
+    const typing = keys.length === 1 && (keys[0] === "name" || keys[0] === "code") ? keys[0] : undefined;
+    history.record(project, typing);
     projectStore.put({ ...project, ...change, updated: new Date().toISOString() });
     setSaved(false);
   };
@@ -137,6 +169,12 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         <p className={styles.meta}>{t("projects.progress", { done, total })}</p>
         <progress max={Math.max(total, 1)} value={done} aria-label={t("projects.progress", { done, total })} />
         <p className={styles.fileRow}>
+          <button type="button" className={styles.secondary} onClick={undo} disabled={!history.canUndo} aria-keyshortcuts="Control+Z">
+            {t("editor.undo")}
+          </button>
+          <button type="button" className={styles.secondary} onClick={redo} disabled={!history.canRedo} aria-keyshortcuts="Control+Shift+Z Control+Y">
+            {t("editor.redo")}
+          </button>
           <button type="button" className={styles.secondary} onClick={download}>
             {t("file.export")}
           </button>
@@ -280,12 +318,15 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
         boards={projectBoards}
         boardOf={boardOf}
         partLabel={(id) => names.get(id) ?? id}
-        code={(focusBoard) => (
+        onLayout={(layout) => update({ layout })}
+        code={(focus) => (
           <ProjectCode
             name={project.name}
             state={project}
             boards={projectBoards}
-            focusBoard={focusBoard}
+            focusBoard={focus.board}
+            focusWords={focus.words}
+            {...(focus.what ? { focusWhat: focus.what } : {})}
             onCode={(board, code) => update({ code: { ...project.code, [board]: code } })}
           />
         )}

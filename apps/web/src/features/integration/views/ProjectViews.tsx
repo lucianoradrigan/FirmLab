@@ -1,7 +1,11 @@
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
+import { pinWords } from "@/domain/connections/code-lines";
 import type { ProjectState } from "@/domain/integration";
+import { buildNetlist } from "@/domain/schematic/netlist";
+import { kitPinNote } from "@/platform/board-registry";
+import { catalog } from "@/platform/module-registry";
 import { ProjectDiagram } from "../ProjectDiagram";
 import { AssemblyView } from "./AssemblyView";
 import { BomView } from "./BomView";
@@ -15,14 +19,26 @@ import styles from "./Views.module.css";
 
 export type ViewTab = "diagram" | "schematic" | "assembly" | "code" | "bom";
 
+export interface CodeFocus {
+  readonly board?: string | undefined;
+  readonly words: readonly string[];
+  /** The part's name or the net's, for the heading of the lines. */
+  readonly what?: string | undefined;
+}
+
 export function ProjectViews(props: {
   readonly name: string;
   readonly state: ProjectState;
   readonly boards: readonly Board[];
   readonly boardOf: (id: string) => Board | undefined;
   readonly partLabel: (id: string) => string;
-  /** The code tab: it needs the board of the selection. */
-  readonly code: (focusBoard: string | undefined) => ReactNode;
+  /**
+   * The code tab: the board of the selection and, Etapa 26.4, the words that name its pins in code
+   * (the lines that use them are marked) and what was chosen.
+   */
+  readonly code: (focus: CodeFocus) => ReactNode;
+  /** Etapa 26.4: where the student moved the blocks of a view (absent: the views are read-only). */
+  readonly onLayout?: (layout: NonNullable<ProjectState["layout"]>) => void;
   /** Etapa 26.3: the schematic's title block: when it last changed, and its revision. */
   readonly updated?: string;
   readonly revision?: number;
@@ -30,14 +46,41 @@ export function ProjectViews(props: {
   const { t } = useTranslation("integration");
   const id = useId();
   const [tab, setTab] = useState<ViewTab>("schematic");
-  const [selected, setSelected] = useState<string | null>(null);
-  const parts = props.state.parts ?? [];
+  const [selected, setSelectedPart] = useState<string | null>(null);
+  // Etapa 26.4: a net can be chosen too (in the schematic); a part and a net are never both chosen.
+  const [net, setNetChoice] = useState<string | null>(null);
+  const setSelected = (part: string | null) => {
+    setSelectedPart(part);
+    if (part) setNetChoice(null);
+  };
+  const setNet = (n: string | null) => {
+    setNetChoice(n);
+    if (n) setSelectedPart(null);
+  };
+  const parts = useMemo(() => props.state.parts ?? [], [props.state.parts]);
   const tabs: ViewTab[] = ["diagram", "schematic", "assembly", "code", "bom"];
-  const focusBoard = parts.find((p) => p.id === selected)?.board;
+  const netlist = useMemo(() => buildNetlist(props.state, catalog, { boardName: (b) => b, partName: (m) => m, pinNote: kitPinNote }), [props.state]);
+  // The code's focus: a part's pins, or a net's pins on its first board.
+  const { state, partLabel } = props;
+  const focus = useMemo((): CodeFocus => {
+    const part = parts.find((p) => p.id === selected);
+    if (part) return { board: part.board, words: pinWords(state, catalog, part.board, new Set(), part.id), what: partLabel(part.id) };
+    const n = net ? netlist.nets.find((x) => x.name === net) : undefined;
+    if (!n) return { words: [] };
+    const boardPins = n.nodes.flatMap((node) => {
+      const c = netlist.components.find((x) => x.ref === node.ref && x.symbol === "board");
+      const pin = c?.pins.find((x) => x.num === node.pin)?.board;
+      return c?.board && pin ? [{ board: c.board, pin }] : [];
+    });
+    const board = boardPins[0]?.board;
+    if (!board) return { words: [], what: n.name };
+    return { board, words: pinWords(state, catalog, board, new Set(boardPins.filter((x) => x.board === board).map((x) => x.pin))), what: n.name };
+  }, [parts, selected, net, netlist, state, partLabel]);
+  const layout = props.state.layout ?? {};
   const panel = (which: ViewTab) => {
     switch (which) {
       case "diagram":
-        return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
+        return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} net={net} onSelect={setSelected} />;
       case "schematic":
         return (
           <SchematicView
@@ -49,12 +92,23 @@ export function ProjectViews(props: {
             partLabel={props.partLabel}
             {...(props.updated ? { updated: props.updated } : {})}
             {...(props.revision ? { revision: props.revision } : {})}
+            net={net}
+            onNet={setNet}
+            {...(props.onLayout
+              ? {
+                  onMove: (block: string, offset: readonly [number, number]) => props.onLayout?.({ ...layout, schematic: { ...layout["schematic"], [block]: [offset[0], offset[1]] } }),
+                  onArrange: () => {
+                    const { schematic: _, ...rest } = layout;
+                    props.onLayout?.(rest);
+                  },
+                }
+              : {})}
           />
         );
       case "assembly":
         return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;
       case "code":
-        return props.code(focusBoard);
+        return props.code(focus);
       case "bom":
         return <BomView state={props.state} boardOf={props.boardOf} selected={selected} onSelect={setSelected} />;
     }

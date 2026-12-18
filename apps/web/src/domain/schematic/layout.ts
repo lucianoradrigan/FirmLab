@@ -780,7 +780,9 @@ export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
     for (const b of panel) b.move(snap(opts.stack === "column" ? -bb.x : at - bb.x), snap(opts.stack === "column" ? at - bb.y : -bb.y));
     at += snap(opts.stack === "column" ? bb.h : bb.w) + 160;
   }
-  // The student's moves (Etapa 26.4).
+  // The student's moves (Etapa 26.4). The sheet is centred on FirmLab's own drawing, so a move
+  // moves one block and not the rest; the paper grows to hold the moved ones.
+  const auto = unionBox(blocks.map((b) => b.bbox()));
   for (const b of blocks) {
     const o = opts.offsets?.[b.id];
     if (o) b.move(snap(o[0]), snap(o[1]));
@@ -795,10 +797,16 @@ export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
     const p = fits ?? (portrait ? { ...big, w: big.h, h: big.w } : big);
     paper = { name: fits ? p.name : "fit", portrait, w: Math.max(p.w, content.w + 2 * ORIGIN), h: Math.max(p.h, content.h + 2 * ORIGIN + TITLE_H) };
   } else paper = { name: "fit", portrait: false, w: snap(content.w + 40), h: snap(content.h + 40) };
-  // On a sheet, the drawing in the middle of the room above the title block.
-  const ox = opts.title ? Math.max(ORIGIN, (paper.w - content.w) / 2) : 20;
-  const oy = opts.title ? Math.max(ORIGIN, (paper.h - TITLE_H - content.h) / 2) : 20;
-  for (const b of blocks) b.move(snap(ox - content.x), snap(oy - content.y));
+  // On a sheet, FirmLab's drawing in the middle of the room above the title block, the moved
+  // blocks kept inside the frame.
+  const centre = (lo: number, room: number, autoLo: number, autoSize: number, allLo: number, allSize: number) => {
+    let shift = Math.max(ORIGIN, (room - autoSize) / 2) - autoLo;
+    shift = Math.min(shift, room - ORIGIN - (allLo + allSize));
+    return Math.max(shift, lo - allLo);
+  };
+  const dx = opts.title ? centre(ORIGIN, paper.w, auto.x, auto.w, content.x, content.w) : 20 - content.x;
+  const dy = opts.title ? centre(ORIGIN, paper.h - TITLE_H, auto.y, auto.h, content.y, content.h) : 20 - content.y;
+  for (const b of blocks) b.move(snap(dx), snap(dy));
 
   const symbols = blocks.flatMap((b) => b.symbols);
   // A power flag on each supply and ground, under the drawing, for KiCad's checks.

@@ -347,7 +347,7 @@ export function partNames(parts: readonly Part[]): ReadonlyMap<string, string> {
   return names;
 }
 
-const constant = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+export const constant = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
 
 /**
  * The pin map of one board as the start of its program: Python constants with BCM numbers on a

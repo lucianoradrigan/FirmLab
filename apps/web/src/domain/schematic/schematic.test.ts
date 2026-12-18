@@ -191,6 +191,11 @@ describe("the schematic's quality (Etapa 26.3)", () => {
     const after = moved.drawing.blocks.find((x) => x.id === "p1");
     const other = (s: typeof a) => s.drawing.blocks.find((x) => x.id === "p2");
     expect(after && before && Math.round(after.x - before.x - (other(moved)?.x ?? 0) + (other(a)?.x ?? 0))).toBe(40);
+    // Etapa 26.4: the others stay where they were, and a block moved far keeps inside the frame.
+    expect(other(moved)?.x).toBe(other(a)?.x);
+    expect(other(moved)?.y).toBe(other(a)?.y);
+    const far = layoutSchematic(net(r.state), { title: { title: "x", date: "d", rev: "1" }, offsets: { p1: [-9000, 0] } });
+    expect(sheetQuality(far).outside).toEqual([]);
   });
 });
 

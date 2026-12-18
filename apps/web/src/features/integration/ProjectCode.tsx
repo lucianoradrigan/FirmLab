@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import { type ProjectState } from "@/domain/integration";
+import { linesUsing } from "@/domain/connections/code-lines";
 import { pinMapCode } from "@/domain/project-wiring";
 import { catalog } from "@/platform/module-registry";
 import { GeneratedCode } from "./GeneratedCode";
@@ -14,7 +15,10 @@ export function ProjectCode(props: {
   readonly boards: readonly Board[];
   readonly onCode: (board: string, code: string) => void;
   /** Etapa 20.6: the board of the part chosen in another view. */
-  readonly focusBoard?: string;
+  readonly focusBoard?: string | undefined;
+  /** Etapa 26.4: the words that name the chosen part's or net's pins, and its name. */
+  readonly focusWords?: readonly string[];
+  readonly focusWhat?: string;
 }) {
   const { t } = useTranslation("integration");
   const { state, boards } = props;
@@ -29,6 +33,9 @@ export function ProjectCode(props: {
   if (!board) return null;
   const map = pinMapCode(state, board.id, catalog);
   const code = state.code?.[board.id] ?? "";
+  // Etapa 26.4: the lines that use the chosen part's or net's pins, in the pin map and the program.
+  const words = board.id === props.focusBoard ? (props.focusWords ?? []) : [];
+  const used = linesUsing({ [t("code.mapFile")]: map, [t("code.programFile")]: code }, words);
   return (
     <section aria-labelledby="code-title" className={styles.section}>
       <div className={styles.sectionHead}>
@@ -50,6 +57,23 @@ export function ProjectCode(props: {
           {t("code.insert")}
         </button>
       </div>
+      {props.focusWhat && words.length ? (
+        <div className={styles.usedBy} aria-live="polite">
+          <p>{t("code.usedBy", { what: props.focusWhat, count: used.length })}</p>
+          {used.length ? (
+            <ol>
+              {used.map((l) => (
+                <li key={`${l.file}:${l.line}`}>
+                  <span className={styles.usedAt}>
+                    {l.file}:{l.line}
+                  </span>{" "}
+                  <code dir="ltr">{l.text}</code>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+      ) : null}
       <details>
         <summary>{t("code.preview")}</summary>
         <figure className={styles.code}>
@@ -70,7 +94,7 @@ export function ProjectCode(props: {
           onChange={(e) => props.onCode(board.id, e.target.value)}
         />
       </label>
-      <GeneratedCode name={props.name} state={state} board={board.id} code={code} onUse={(text) => props.onCode(board.id, text)} />
+      <GeneratedCode name={props.name} state={state} board={board.id} code={code} words={words} onUse={(text) => props.onCode(board.id, text)} />
     </section>
   );
 }

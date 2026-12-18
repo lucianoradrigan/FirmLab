@@ -71,7 +71,9 @@
       "unlinked": "{{board}} is not connected to any other board.",
       "strayLink": "Connection {{n}} uses a board that is not in the project.",
       "selfLink": "Connection {{n}} goes from a board to itself."
-    }
+    },
+    "undo": "Undo",
+    "redo": "Redo"
   },
   "buses": {
     "uart": "UART (pins)",
@@ -348,7 +350,11 @@
     "board": "Board",
     "insert": "Insert the pin map",
     "placeholder": "Write this board's program here, or start from the pin map.",
-    "preview": "Pin map from the wiring"
+    "preview": "Pin map from the wiring",
+    "mapFile": "pin map",
+    "programFile": "program",
+    "usedBy_one": "{{what}}: {{count}} line uses its pins",
+    "usedBy_other": "{{what}}: {{count}} lines use its pins"
   },
   "gen": {
     "title": "Generated project code",
@@ -377,7 +383,9 @@
       "stm32-arduino": "STM32duino",
       "arduino-avr": "Arduino (AVR)",
       "rpi-python": "Python"
-    }
+    },
+    "usedBy_one": "{{count}} line of the generated code uses these pins",
+    "usedBy_other": "{{count}} lines of the generated code use these pins"
   },
   "sim": {
     "title": "Simulation",
@@ -657,7 +665,14 @@
     "sch": ".kicad_sch",
     "dividerSuggested": "{{part}}: its output is above the board's logic; FirmLab draws the missing divider (1 kΩ and 2 kΩ). Tick it on the part once it is there.",
     "fitDrawing": "Fit drawing",
-    "pullupsNone": "{{board}}: no pull-up resistors on I²C, as you chose; the parts' modules must bring them."
+    "pullupsNone": "{{board}}: no pull-up resistors on I²C, as you chose; the parts' modules must bring them.",
+    "pullupsBlock": "{{board}}: I²C pull-ups",
+    "arrange": "Arrange",
+    "arrangeHint": "Put every block back where FirmLab places it (Undo brings your moves back)",
+    "netPick": "Net",
+    "frameLabel": "Schematic sheet: drag to pan, wheel or two fingers to zoom",
+    "frameMove": "Schematic sheet: tap a symbol to choose it, then drag it or move it with the arrow keys (Shift: farther); Escape clears the choice",
+    "moveHint": "drag it, or use the arrow keys with the sheet focused"
   },
   "run": {
     "start": "Simulate",

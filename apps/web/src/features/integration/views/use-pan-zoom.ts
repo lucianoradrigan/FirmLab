@@ -36,7 +36,7 @@ export function fitBox(box: View, aspect: number): View {
  * `start`: what to show first (and with fitStart), when not the whole drawing: a schematic's
  * drawing without the empty paper around it.
  */
-export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, height: number, start?: View) {
+export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, height: number, start?: View, opts?: { readonly ignore?: RefObject<((target: Element) => boolean) | null> }) {
   const [aspect, setAspect] = useState(1.6);
   const first = (a: number) => (start ? fitBox(start, a) : fitView(width, height, a));
   const [view, setView] = useState<View>(() => first(aspect));
@@ -57,6 +57,7 @@ export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, 
     observer.observe(el);
     return () => observer.disconnect();
   }, [frame]);
+  const ignore = opts?.ignore;
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
@@ -69,6 +70,8 @@ export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, 
     const down = new Map<number, { x: number; y: number }>();
     const pointerdown = (e: PointerEvent) => {
       if ((e.target as Element).closest("button, a")) return;
+      // Etapa 26.4: a drag that moves a block is not a pan.
+      if (ignore?.current?.(e.target as Element)) return;
       down.set(e.pointerId, { x: e.clientX, y: e.clientY });
       el.setPointerCapture(e.pointerId);
     };
@@ -101,7 +104,7 @@ export function usePanZoom(frame: RefObject<HTMLElement | null>, width: number, 
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
     };
-  }, [frame]);
+  }, [frame, ignore]);
   return {
     view,
     fit: () => setView(fitView(width, height, aspect)),

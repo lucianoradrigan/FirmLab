@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
@@ -24,7 +24,8 @@ import styles from "./Views.module.css";
 function Shape({ it, selected }: { readonly it: Item; readonly selected: boolean }) {
   const cls = [styles[`r_${it.role}`], it.bus ? styles[`b_${it.bus}`] : undefined, selected ? styles.sel : undefined].filter(Boolean).join(" ");
   const n = it.n;
-  const common = { className: cls, "data-part": it.part };
+  // Etapa 26.4: its block (to move it) and its net (to choose it; only wires and labels).
+  const common = { className: cls, "data-part": it.part, "data-block": it.block, "data-net": it.role === "wire" || it.role === "label" ? it.net : undefined };
   switch (it.kind) {
     case "line":
       return <line {...common} x1={n[0]} y1={n[1]} x2={n[2]} y2={n[3]} />;
@@ -43,6 +44,22 @@ function Shape({ it, selected }: { readonly it: Item; readonly selected: boolean
   }
 }
 
+/** Etapa 26.4: the pins of the net under the pointer, and its voltage. */
+function NetTip({ info, x, y }: { readonly info: { readonly name: string; readonly volts?: number | undefined; readonly pins: readonly string[] } | null; readonly x: number; readonly y: number }) {
+  if (!info) return null;
+  return (
+    <div className={styles.netTip} style={{ left: x + 14, top: y + 14 }} role="tooltip">
+      <strong>{info.name}</strong>
+      {info.volts !== undefined ? <span> · {info.volts.toLocaleString()} V</span> : null}
+      <ul>
+        {info.pins.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function SchematicView(props: {
   readonly name: string;
   readonly state: ProjectState;
@@ -54,6 +71,13 @@ export function SchematicView(props: {
   /** Etapa 26.3: for the title block. */
   readonly updated?: string;
   readonly revision?: number;
+  /** Etapa 26.4: the net chosen in any view. */
+  readonly net?: string | null;
+  readonly onNet?: (net: string | null) => void;
+  /** Etapa 26.4: a block moved, as its new offset from where FirmLab puts it (absent: read-only). */
+  readonly onMove?: (block: string, offset: readonly [number, number]) => void;
+  /** Etapa 26.4: FirmLab's own layout again (the moves forgotten; the project's undo brings them back). */
+  readonly onArrange?: () => void;
 }) {
   const { t } = useTranslation("integration");
   const moduleText = useModuleText();
@@ -81,7 +105,43 @@ export function SchematicView(props: {
   const fileSheet = () => (narrow ? layoutSchematic(netlist, { stack: "row", boardOf, title, ...(offsets ? { offsets } : {}) }) : sheet);
   const live = liveNets(netlist, useProjectLive());
   const frame = useRef<HTMLDivElement>(null);
-  const tap = useRef<{ x: number; y: number; part: string | null } | null>(null);
+  const tap = useRef<{ x: number; y: number; target: Element } | null>(null);
+  // Etapa 26.4: the block chosen when it is not a part's (a board, its pull-ups), the one being
+  // dragged (how far, in sheet units), and the net under the pointer.
+  const [blockSel, setBlockSel] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ readonly block: string; readonly x0: number; readonly y0: number; readonly dx: number; readonly dy: number } | null>(null);
+  const [hover, setHover] = useState<{ readonly net: string; readonly x: number; readonly y: number } | null>(null);
+  const blocks = sheet.drawing.blocks;
+  const active = selected ? blocks.find((b) => b.part === selected)?.id : blockSel && blocks.some((b) => b.id === blockSel) ? blockSel : undefined;
+  const canMove = !!props.onMove;
+  const blockOf = (el: Element) => el.closest("[data-block]")?.getAttribute("data-block") ?? null;
+  // A drag on the chosen block moves it; anywhere else, it pans.
+  const ignore = useRef<((el: Element) => boolean) | null>(null);
+  useEffect(() => {
+    ignore.current = (el) => canMove && !!active && blockOf(el) === active;
+  }, [canMove, active]);
+  const moveBy = (block: string, dx: number, dy: number) => {
+    const o = offsets?.[block] ?? [0, 0];
+    if (dx || dy) props.onMove?.(block, [o[0] + dx, o[1] + dy]);
+  };
+  const blockName = (id: string) => {
+    const b = blocks.find((x) => x.id === id);
+    if (b?.part) return props.partLabel?.(b.part) ?? b.part;
+    if (id.startsWith("i2c:")) return t("schematic.pullupsBlock", { board: boardOf(id.slice(4))?.display.short ?? id.slice(4) });
+    return boardOf(id)?.display.short ?? id;
+  };
+  // A net's pins (its components' references and pin names) and its voltage, for the hover and the choice.
+  const netInfo = (name: string) => {
+    const n = netlist.nets.find((x) => x.name === name);
+    if (!n) return null;
+    const pins = n.nodes.map((node) => {
+      const c = netlist.components.find((x) => x.ref === node.ref);
+      const pin = c?.pins.find((x) => x.num === node.pin);
+      return `${node.ref} ${pin?.name ?? node.pin}`;
+    });
+    return { name, volts: n.volts, pins };
+  };
+  const chosenNet = props.net ? netInfo(props.net) : null;
   // First the drawing itself (its blocks), not the whole sheet; «Whole sheet» shows the paper.
   const content = useMemo(() => {
     const bs = sheet.drawing.blocks;
@@ -90,11 +150,12 @@ export function SchematicView(props: {
     const y = Math.min(...bs.map((b) => b.y)) - 20;
     return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x + 20, h: Math.max(...bs.map((b) => b.y + b.h)) - y + 20 };
   }, [sheet]);
-  const pz = usePanZoom(frame, sheet.width, sheet.height, content);
+  const pz = usePanZoom(frame, sheet.width, sheet.height, content, { ignore });
   const v = pz.view;
   const buses = BUS_ORDER.filter((b) => netlist.nets.some((n) => n.bus === b));
   const slug = fileSlug(props.name);
-  const selBox = selected ? [...sheet.boxes.values()].find((b) => b.part === selected) : undefined;
+  const selBlock = active ? blocks.find((b) => b.id === active) : undefined;
+  const selBox = selBlock ? { ...selBlock, x: selBlock.x + (drag?.block === selBlock.id ? drag.dx : 0), y: selBlock.y + (drag?.block === selBlock.id ? drag.dy : 0) } : undefined;
   const busy = [...live.values()].filter((l) => l.activity).length;
 
   if (state.boards.length === 0) return <p>{t("schematic.empty")}</p>;
@@ -118,6 +179,24 @@ export function SchematicView(props: {
             {t("schematic.toSelected")}
           </button>
         ) : null}
+        {props.onArrange ? (
+          <button type="button" onClick={props.onArrange} disabled={!offsets || Object.keys(offsets).length === 0} title={t("schematic.arrangeHint")}>
+            {t("schematic.arrange")}
+          </button>
+        ) : null}
+        {props.onNet ? (
+          <label className={styles.pick}>
+            <span>{t("schematic.netPick")}</span>
+            <select value={props.net ?? ""} onChange={(e) => props.onNet?.(e.target.value || null)}>
+              <option value="">—</option>
+              {netlist.nets.map((n) => (
+                <option key={n.name} value={n.name}>
+                  {n.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <span className={styles.spacer} />
         <button type="button" onClick={() => download(`${slug}.svg`, schematicSvg(fileSheet(), props.name), "image/svg+xml")}>
           SVG
@@ -132,21 +211,76 @@ export function SchematicView(props: {
           {t("schematic.sch")}
         </button>
       </div>
+      {/* Etapa 26.4: a pointer surface (role application) with its own keys: the arrows move the chosen block. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions */}
       <div
         ref={frame}
         className={styles.frame}
         data-testid="schematic-frame"
-        // A tap (not a drag) on a part selects it; on the paper, clears the selection. The keyboard
-        // selects from the parts list above the views.
-        onPointerDown={(e) => {
-          // Read the part now: the drag captures the pointer, and the release lands on the frame.
-          tap.current = { x: e.clientX, y: e.clientY, part: (e.target as Element).closest("[data-part]")?.getAttribute("data-part") ?? null };
+        role="application"
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+        tabIndex={0}
+        aria-label={canMove ? t("schematic.frameMove") : t("schematic.frameLabel")}
+        aria-describedby={active ? `${slug}-sel` : undefined}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            props.onSelect(null);
+            setBlockSel(null);
+            props.onNet?.(null);
+            return;
+          }
+          const step = e.shiftKey ? 50 : 10;
+          const by: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+          const d = by[e.key];
+          if (!d || !active || !canMove) return;
+          e.preventDefault();
+          moveBy(active, d[0], d[1]);
         }}
+        // A tap (not a drag) chooses: a wire or a label, its net; a symbol, its part or its block; the
+        // paper, nothing. A drag on the chosen block moves it.
+        onPointerDown={(e) => {
+          // Read the target now: the drag captures the pointer, and the release lands on the frame.
+          const target = e.target as Element;
+          tap.current = { x: e.clientX, y: e.clientY, target };
+          if (canMove && active && blockOf(target) === active) {
+            frame.current?.setPointerCapture(e.pointerId);
+            setDrag({ block: active, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 });
+          }
+        }}
+        onPointerMove={(e) => {
+          const r = frame.current?.getBoundingClientRect();
+          if (!r) return;
+          if (drag) {
+            const k = v.w / r.width;
+            setDrag({ ...drag, dx: Math.round(((e.clientX - drag.x0) * k) / 10) * 10, dy: Math.round(((e.clientY - drag.y0) * k) / 10) * 10 });
+            return;
+          }
+          if (e.pointerType !== "mouse") return;
+          const net = (e.target as Element).closest("[data-net]")?.getAttribute("data-net");
+          setHover(net ? { net, x: e.clientX - r.left, y: e.clientY - r.top } : null);
+        }}
+        onPointerLeave={() => setHover(null)}
         onPointerUp={(e) => {
           const start = tap.current;
           tap.current = null;
+          if (drag) {
+            setDrag(null);
+            if (drag.dx || drag.dy) {
+              moveBy(drag.block, drag.dx, drag.dy);
+              return;
+            }
+          }
           if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
-          props.onSelect(start.part);
+          const net = start.target.closest("[data-net]")?.getAttribute("data-net") ?? null;
+          const part = start.target.closest("[data-part]")?.getAttribute("data-part") ?? null;
+          const block = blockOf(start.target);
+          if (net && props.onNet) {
+            props.onNet(net);
+            return;
+          }
+          props.onSelect(part);
+          setBlockSel(part ? null : block);
+          if (!part && !block) props.onNet?.(null);
         }}
       >
         <svg
@@ -156,9 +290,17 @@ export function SchematicView(props: {
           aria-label={t("schematic.label", { parts: netlist.components.length, nets: netlist.nets.length })}
         >
           {selBox ? <rect className={styles.selBox} x={selBox.x - 8} y={selBox.y - 14} width={selBox.w + 16} height={selBox.h + 22} rx={6} /> : null}
-          {sheet.items.map((it, i) => (
-            <Shape key={i} it={it} selected={!!selected && it.part === selected} />
-          ))}
+          {sheet.items.map((it, i) => {
+            const on = (!!selected && it.part === selected) || (!!props.net && it.net === props.net) || (!selected && !!active && it.block === active && it.role !== "wire");
+            const shape = <Shape key={i} it={it} selected={on} />;
+            return drag && it.block === drag.block ? (
+              <g key={i} transform={`translate(${drag.dx} ${drag.dy})`}>
+                {shape}
+              </g>
+            ) : (
+              shape
+            );
+          })}
           {sheet.labels.map((l) => {
             const state = live.get(l.net);
             const text = liveText(state);
@@ -179,7 +321,24 @@ export function SchematicView(props: {
             );
           })}
         </svg>
+        {hover ? (
+          <NetTip info={netInfo(hover.net)} x={hover.x} y={hover.y} />
+        ) : null}
       </div>
+      {active || chosenNet ? (
+        <p id={`${slug}-sel`} className={styles.selInfo} aria-live="polite">
+          {chosenNet ? (
+            <>
+              <strong>{chosenNet.name}</strong>
+              {chosenNet.volts !== undefined ? ` · ${chosenNet.volts.toLocaleString()} V` : ""} · {chosenNet.pins.join(", ")}
+            </>
+          ) : active ? (
+            <>
+              <strong>{blockName(active)}</strong> · {canMove ? t("schematic.moveHint") : null}
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <ul className={styles.legend} aria-label={t("schematic.legend")}>
         {buses.map((b) => (
           <li key={b}>

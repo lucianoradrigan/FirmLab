@@ -657,3 +657,31 @@ progress {
 .fixBtn {
   margin-inline-start: auto;
 }
+
+/* Etapa 26.4: the code lines that use the part or net chosen in another view. */
+.usedBy {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-s);
+}
+.usedBy p {
+  margin: 0 0 4px;
+}
+.usedBy ol {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 0.85rem;
+}
+.usedAt {
+  color: var(--muted);
+}
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
