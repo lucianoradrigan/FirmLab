@@ -1,0 +1,152 @@
+import { spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { connect } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { Mcp3008 } from "../sensors/spi.ts";
+import { emulatedBoard, SENSOR_BOARD } from "./boards.ts";
+import { DEV_OP, DEV_STATUS, decodeRequests, encodeReply, encodeRequest } from "./frames.ts";
+import { DeviceHost } from "./host.ts";
+
+const ns = (ms: number) => BigInt(Math.round(ms * 1e6));
+const req = (op: number, ms: number, payload: number[] = [], bus = 0) => decodeRequests(encodeRequest(op, bus, ns(ms), payload)).requests[0]!;
+
+/** A register read the way i2c_master does it: START+address(W), register, reSTART(R), n bytes, STOP. */
+function readRegs(host: DeviceHost, at: number, address: number, reg: number, n: number, pins = [8, 9]): number[] | null {
+  if (host.handle(req(DEV_OP.i2cStart, at, [address, 0, ...pins])).status !== DEV_STATUS.ok) {
+    host.handle(req(DEV_OP.i2cStop, at));
+    return null;
+  }
+  host.handle(req(DEV_OP.i2cWrite, at + 0.03, [reg]));
+  host.handle(req(DEV_OP.i2cStart, at + 0.05, [address, 1, ...pins]));
+  const bytes = Array.from(host.handle(req(DEV_OP.i2cRead, at + 0.08, [n, 1])).payload ?? []);
+  host.handle(req(DEV_OP.i2cStop, at + 0.1));
+  return bytes;
+}
+
+function writeReg(host: DeviceHost, at: number, address: number, reg: number, value: number): boolean {
+  const ok = host.handle(req(DEV_OP.i2cStart, at, [address, 0, 8, 9])).status === DEV_STATUS.ok;
+  if (ok) host.handle(req(DEV_OP.i2cWrite, at + 0.03, [reg, value]));
+  host.handle(req(DEV_OP.i2cStop, at + 0.06));
+  return ok;
+}
+
+describe("device server frames (Etapa 27.0)", () => {
+  it("round-trips a request and keeps an incomplete frame for the next chunk", () => {
+    const a = encodeRequest(DEV_OP.i2cWrite, 1, 1_234_567n, [0xd0, 0x01]);
+    const b = encodeRequest(DEV_OP.i2cStop, 1, 2_000_000n);
+    const joined = new Uint8Array([...a, ...b.slice(0, 5)]);
+    const first = decodeRequests(joined);
+    expect(first.requests).toEqual([{ op: DEV_OP.i2cWrite, bus: 1, atUs: 1234.567, payload: new Uint8Array([0xd0, 0x01]) }]);
+    expect(first.rest.length).toBe(5);
+    const second = decodeRequests(new Uint8Array([...first.rest, ...b.slice(5)]));
+    expect(second.requests.map((r) => r.op)).toEqual([DEV_OP.i2cStop]);
+    expect(Array.from(encodeReply({ status: 1, payload: [7] }))).toEqual([1, 0, 1, 0, 7]);
+  });
+
+  it("refuses a frame longer than the protocol allows", () => {
+    const bad = encodeRequest(DEV_OP.i2cWrite, 0, 0n);
+    bad[2] = 0xff;
+    bad[3] = 0xff;
+    expect(() => decodeRequests(bad)).toThrow(/too long/);
+  });
+});
+
+describe("device host (Etapa 27.0)", () => {
+  it("answers on the board's pins with sim-core's models, and NACKs other pins and empty addresses", () => {
+    const host = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"));
+    expect(readRegs(host, 10, 0x76, 0xd0, 1)).toEqual([0x61]); // BME688 chip id
+    expect(readRegs(host, 11, 0x68, 0x00, 1)).toEqual([0x24]); // BMI270 chip id
+    expect(readRegs(host, 12, 0x50, 0x00, 1)).toBeNull();
+    expect(readRegs(host, 13, 0x76, 0xd0, 1, [4, 5])).toBeNull(); // the sensor board is on GPIO 8/9
+    expect(readRegs(host, 14, 0x76, 0xd0, 1, [0xff, 0xff])).toBeNull(); // SDA not routed to any pin
+  });
+
+  it("follows the emulator's clock: the BMI270 NACKs during its measured reset, in real mode only", () => {
+    const real = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"), { mode: "real" });
+    expect(writeReg(real, 100, 0x68, 0x7e, 0xb6)).toBe(true); // soft reset
+    expect(readRegs(real, 100.5, 0x68, 0x00, 1)).toBeNull(); // 0.5 ms later: still resetting
+    expect(readRegs(real, 103, 0x68, 0x00, 1)).toEqual([0x24]); // the measured 1.8 ms have passed
+    const ideal = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"), { mode: "ideal" });
+    expect(writeReg(ideal, 100, 0x68, 0x7e, 0xb6)).toBe(true);
+    expect(readRegs(ideal, 100.5, 0x68, 0x00, 1)).toEqual([0x24]);
+  });
+
+  it("logs each message with the emulator's time, the same way on every run", () => {
+    const run = () => {
+      const host = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"), { seed: 7 });
+      const log: string[] = [];
+      host.onI2c((t) => log.push(`${t.atUs.toFixed(3)} ${t.address.toString(16)} ${t.op} ${t.ack ? "ACK" : "NACK"} ${t.bytes.join(",")}`));
+      for (const s of SENSOR_BOARD) readRegs(host, 1 + s.address / 10, s.address, 0, 2);
+      writeReg(host, 50, 0x68, 0x7e, 0xb6);
+      readRegs(host, 50.2, 0x68, 0, 1);
+      return log;
+    };
+    const first = run();
+    expect(first).toEqual(run());
+    expect(first).toContain("50000.000 68 write ACK 126,182");
+    expect(first).toContain("50200.000 68 write NACK ");
+  });
+
+  it("takes the student's values as the WebAssembly engine does", () => {
+    const host = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"), { mode: "ideal" });
+    expect(host.setValues(0, "fxl6408", 0x44, { in7: 0 })).toBe(true);
+    expect(host.setValues(0, "bme688", 0x10, {})).toBe(false); // not an address the part takes
+    expect(readRegs(host, 1, 0x44, 0x0f, 1)?.[0]! & 0x80).toBe(0); // FXL6408 input status, IO7 low
+  });
+
+  it("sends SPI bytes only to the device whose chip-select is low", () => {
+    const adc = new Mcp3008(3.3);
+    adc.setVolts(2, 1.65);
+    const host = new DeviceHost({ i2c: [], spi: [{ host: 2, devices: [{ cs: 10, id: "mcp3008", device: adc }] }] });
+    const xfer = (at: number) => Array.from(host.handle(req(DEV_OP.spiXfer, at, [0x01, 0xa0, 0x00], 2)).payload ?? []);
+    expect(xfer(1)).toEqual([0xff, 0xff, 0xff]); // nobody selected: MISO floats high
+    host.handle(req(DEV_OP.spiCs, 2, [0, 0, 10], 2));
+    expect(xfer(3)).toEqual([0x00, 0x02, 0x00]); // channel 2 at VREF/2 = 512
+    host.handle(req(DEV_OP.spiCs, 4, [0, 1, 10], 2));
+    expect(xfer(5)).toEqual([0xff, 0xff, 0xff]);
+  });
+});
+
+describe("device server process (Etapa 27.0)", () => {
+  it("serves frames on a Unix socket and logs on stdout", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "devsrv-"));
+    const socketPath = join(dir, "dev.sock");
+    const server = spawn(process.execPath, [join(import.meta.dirname, "server.ts"), "--socket", socketPath, "--board", "esp32-s3-devkitc1"], { stdio: ["pipe", "pipe", "inherit"] });
+    let out = "";
+    server.stdout.on("data", (d: Buffer) => (out += d.toString()));
+    try {
+      await waitFor(() => out.includes('"ready":true'));
+      const socket = connect(socketPath);
+      const replies: Buffer[] = [];
+      socket.on("data", (d: Buffer) => replies.push(d));
+      socket.write(
+        Buffer.concat([
+          encodeRequest(DEV_OP.i2cStart, 0, 1_000_000n, [0x76, 0, 8, 9]),
+          encodeRequest(DEV_OP.i2cWrite, 0, 1_030_000n, [0xd0]),
+          encodeRequest(DEV_OP.i2cStart, 0, 1_050_000n, [0x76, 1, 8, 9]),
+          encodeRequest(DEV_OP.i2cRead, 0, 1_080_000n, [1, 1]),
+          encodeRequest(DEV_OP.i2cStop, 0, 1_100_000n),
+        ]),
+      );
+      await waitFor(() => Buffer.concat(replies).length >= 22);
+      const bytes = Array.from(Buffer.concat(replies));
+      // START ACK; WRITE ACK, 1 byte taken; reSTART ACK; READ 0x61; STOP.
+      expect(bytes).toEqual([0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0x61, 0, 0, 0, 0]);
+      await waitFor(() => out.includes('"i2c-log"'));
+      expect(out).toContain('"address":118,"op":"read","reg":208,"ack":true,"bytes":[97]');
+      socket.destroy();
+    } finally {
+      server.kill();
+    }
+  });
+});
+
+async function waitFor(ok: () => boolean, ms = 10_000): Promise<void> {
+  const until = Date.now() + ms;
+  while (!ok()) {
+    if (Date.now() > until) throw new Error("timed out");
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}

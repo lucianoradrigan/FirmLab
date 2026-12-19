@@ -9,6 +9,7 @@ import { applyI2cExtras } from "../sensors/model-binding.ts";
 import { SimClock, timingContext } from "../sensors/timing.ts";
 import { PowerLedger } from "../power.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
+import { SENSOR_BOARD } from "../devices/boards.ts";
 
 /**
  * How much simulated time a run may use: as long as an emulator session with JSPI (the page
@@ -22,18 +23,8 @@ export const WASM_LIMIT_MS = { paced: 15 * 60_000, flat: 30_000 } as const;
  */
 export const WASM_PERIPHERALS = { i2c: "partial", gpio: "missing", uart: "missing", network: "missing" } as const;
 
-/**
- * The sensor board on GPIO 8 and 9 that the SEN labs wire (the blocks' examples, board_pins.h):
- * each chip at its example's address, so a scan finds them and each driver finds its own. Etapa
- * 21.5: the IM-V2's BMA530 at 0x18 too (its ID only), since a scan on the board finds it.
- */
-export const WASM_SENSOR_BOARD: readonly { readonly model: I2cModelName; readonly address: number }[] = [
-  { model: "bmm350", address: 0x14 },
-  { model: "bma530", address: 0x18 },
-  { model: "fxl6408", address: 0x44 },
-  { model: "bmi270", address: 0x68 },
-  { model: "bme688", address: 0x76 },
-];
+/** The sensor board on GPIO 8 and 9 that the SEN labs wire: the same list as the device server's (devices/boards.ts). */
+export const WASM_SENSOR_BOARD = SENSOR_BOARD;
 
 export interface WasmScopeLike {
   postMessage(message: string): void;
