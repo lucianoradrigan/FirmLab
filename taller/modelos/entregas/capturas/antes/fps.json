@@ -1,0 +1,8 @@
+{
+  "im-v2": 0.7,
+  "arduino-uno-r3": 17,
+  "raspberry-pi-zero-2w": 23.5,
+  "raspberry-pi-5": 2.2,
+  "esp32-s3-devkitc1": 20.3,
+  "nucleo-g474re": 17.7
+}

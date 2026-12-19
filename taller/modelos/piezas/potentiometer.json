@@ -1,0 +1,169 @@
+{
+  "id": "potentiometer",
+  "nombre": "Potenciómetro de 10 kΩ con perilla",
+  "version": 1,
+  "modulo": "potentiometer",
+  "netlist": [
+    "1",
+    "3"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Bourns, PTV09 (9 mm Rotary Potentiometer), hoja de datos",
+      "pagina": "«Product Dimensions»",
+      "que": "cuerpo de 9,8 × 10 mm, terminales en fila a 5,0 mm, giro de 300°"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas tomadas de memoria de la PTV09; la perilla es genérica (Ø9 mm, 7 mm de alto).",
+    "Las patitas a 5,08 mm (2 agujeros) en vez de 5,0 mm, para que calcen en la protoboard."
+  ],
+  "nota_netlist": "Pines como en netlist.ts: 1 (a la alimentación), WIPER (el cursor, la señal) y 3 (a GND).",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.5,
+  "nodos": [
+    {
+      "tipo": "vacio",
+      "nombre": "anim:knob",
+      "en": [
+        0,
+        6.8,
+        0
+      ],
+      "extras": {
+        "eje": "y",
+        "min": 0,
+        "max": 300,
+        "unidad": "grados",
+        "nota": "0° = el cursor junto al pin 1; la marca blanca apunta a −z en 0°"
+      }
+    }
+  ],
+  "materiales": {
+    "perilla": {
+      "base": "#2a2c30",
+      "metalico": 0,
+      "rugosidad": 0.5
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "plastico_negro",
+      "tam": [
+        9.8,
+        4.0,
+        10.0
+      ],
+      "en": [
+        0,
+        0.5,
+        0
+      ],
+      "bisel": 0.2
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "tapa",
+      "material": "metal",
+      "partes": [
+        {
+          "tipo": "caja",
+          "tam": [
+            9.8,
+            0.8,
+            10.0
+          ],
+          "en": [
+            0,
+            4.5,
+            0
+          ]
+        },
+        {
+          "tipo": "cilindro",
+          "r": 3.5,
+          "h": 1.5,
+          "en": [
+            0,
+            5.3,
+            0
+          ],
+          "seg": 16
+        }
+      ]
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "perilla",
+      "material": "perilla",
+      "r": 4.5,
+      "h": 7.0,
+      "en": [
+        0,
+        6.8,
+        0
+      ],
+      "seg": 18,
+      "facetado": true,
+      "padre": "anim:knob"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "perilla:marca",
+      "material": "serigrafia",
+      "tam": [
+        0.8,
+        0.15,
+        3.0
+      ],
+      "en": [
+        0,
+        13.8,
+        -2.6
+      ],
+      "padre": "anim:knob"
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "1",
+      "x": -5.08,
+      "z": 3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "desde": 0.6
+      }
+    },
+    {
+      "nombre": "WIPER",
+      "x": 0,
+      "z": 3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "desde": 0.6
+      }
+    },
+    {
+      "nombre": "3",
+      "x": 5.08,
+      "z": 3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "desde": 0.6
+      }
+    }
+  ]
+}

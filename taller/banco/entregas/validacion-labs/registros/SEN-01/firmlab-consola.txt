@@ -1,0 +1,9 @@
+I (1) firmlab_i2c: 0x14 responde
+I (6) firmlab_i2c: 0x44 responde
+I (10) firmlab_i2c: 0x68 responde
+I (12) firmlab_i2c: 0x76 responde
+I (12) firmlab_i2c: 4 dispositivo(s) en el bus
+I2C 0x14
+I2C 0x44
+I2C 0x68
+I2C 0x76

@@ -1,0 +1,80 @@
+{
+  "id": "jumper-pin",
+  "nombre": "Punta macho de cable de protoboard",
+  "version": 1,
+  "modulo": null,
+  "netlist": [],
+  "fisicos": [
+    "TIP"
+  ],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Conector de crimpar de 2,54 mm de una vía (tipo «Dupont»), medidas habituales",
+      "pagina": "-",
+      "que": "carcasa de 2,54 × 2,54 × 14 mm, pin cuadrado de 0,64 mm que asoma 6 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas habituales, sin hoja de fabricante."
+  ],
+  "nota_netlist": "No es una pieza del netlist: la 28B la pone en cada extremo de un cable.",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "cable_desde": [
+      0,
+      0.016,
+      0
+    ],
+    "radio_cable": 0.0007,
+    "nota": "La 28B la instancia en cada punta de un cable: pin:TIP en el agujero, y el tubo del cable sale de 'cable_desde' (m) hacia arriba."
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "plastico_negro",
+      "tam": [
+        2.54,
+        14.0,
+        2.54
+      ],
+      "en": [
+        0,
+        0,
+        0
+      ],
+      "bisel": 0.15
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "manga",
+      "material": "plastico_negro",
+      "r": 0.95,
+      "h": 2.0,
+      "en": [
+        0,
+        14.0,
+        0
+      ],
+      "seg": 8
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "TIP",
+      "x": 0,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": 0.0
+      }
+    }
+  ]
+}

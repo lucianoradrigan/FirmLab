@@ -1,0 +1,54 @@
+{
+  "formato": 1,
+  "sensor": "bme688",
+  "escenario": "reposo",
+  "chip": "chip-a",
+  "placa": "im-v2",
+  "fecha": "2026-12-14T01:08:09-03:00",
+  "duracion_s": 1199.32,
+  "frecuencia_hz": 1.0,
+  "frecuencia_medida_hz": 0.9997,
+  "muestras": 1200,
+  "config": {
+    "periodo_ms": 1000,
+    "calefactor_c": 300,
+    "calefactor_ms": 100,
+    "os_t": 2,
+    "os_p": 4,
+    "os_h": 1,
+    "modo": "forzado",
+    "i2c_hz": 400000
+  },
+  "condiciones": "sin supervisión: placa en el lugar donde la dejó el dueño, sin tocarla; USB y batería conectados",
+  "autores": [
+    "Luciano Radrigan"
+  ],
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics",
+  "columnas": {
+    "t_s": "s",
+    "seq": "1",
+    "adc_temp": "LSB",
+    "adc_press": "LSB",
+    "adc_hum": "LSB",
+    "adc_gas": "LSB",
+    "gas_range": "1",
+    "gas_valid": "1",
+    "heat_stab": "1",
+    "temp_c": "°C",
+    "press_hpa": "hPa",
+    "hum_pct": "%RH",
+    "gas_ohm": "ohm"
+  },
+  "huecos": [],
+  "eventos": [],
+  "firmware": "banco-captura-1",
+  "ajuste_tiempo": null,
+  "estado_final": {
+    "fifo_max_bytes": 12,
+    "fifo_desbordes": 0,
+    "errores_i2c": 0
+  },
+  "notas_tiempo": "t_s es el reloj de la placa (esp_timer) desde START. BMI270: la placa fecha cada lectura de la FIFO; t_s es la recta t = a + b·seq ajustada a esas marcas (ver ajuste_tiempo). BMM350: momento de la lectura. BME688: momento del disparo de la medición forzada.",
+  "escenario_original": "quieto"
+}

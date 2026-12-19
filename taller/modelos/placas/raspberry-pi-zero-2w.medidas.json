@@ -1,0 +1,803 @@
+{
+ "$comment": "FirmLab Etapa 25.3: the measures of the Raspberry Pi Zero 2 W model (scripts/zero2w.py). mm from the PCB's top-left corner, x right, y down, the 40-pin header along the top edge. Sources (Raspberry Pi Ltd, downloaded 2026-12-18 from datasheets.raspberrypi.com/rpizero2/): the mechanical drawing (raspberry-pi-zero-2-w-mechanical-drawing.pdf, SHA-256 58a9cb55…5692d): outline, holes, header and the three edge connectors are dimensioned; every other box was measured on its outlines (rasterised at 400 dpi, scale 15.76 px/mm from the hole centres, line width taken off; about ±0.2 mm). The test pad sheet (raspberry-pi-zero-2-w-test-pads.pdf, SHA-256 1ed75848…205cb6): the bottom pads, as printed. The official photos (raspberrypi/documentation, zero-2-w.jpg and zero2wandwh.jpg; only looked at, not copied): which outline is which part, the labels on the silkscreen, and the mask colour (median of the board's green pixels: #60b388 and #499b6a; their mean #54a779). Not in any document, our estimate: the heights, the PCB's thickness (1.6 mm as the course's earlier model), the LED's place (the drawing does not show it: kept near the course's earlier estimate) and the passives (generic shapes where the photo shows small parts; only where they touch nothing).",
+ "pcb": {
+  "ancho": 65,
+  "alto": 30,
+  "espesor": 1.6,
+  "radio_esquina": 3,
+  "color": "#54a779"
+ },
+ "agujeros": {
+  "diametro": 2.75,
+  "anillo": 6.3,
+  "centros": [
+   [
+    3.5,
+    3.5
+   ],
+   [
+    61.5,
+    3.5
+   ],
+   [
+    3.5,
+    26.5
+   ],
+   [
+    61.5,
+    26.5
+   ]
+  ]
+ },
+ "header": {
+  "pin1": [
+   8.37,
+   4.77
+  ],
+  "fila_par": [
+   8.37,
+   2.23
+  ],
+  "paso": 2.54,
+  "agujero": 1.0,
+  "pad": 1.7
+ },
+ "piezas": {
+  "rp3a0": {
+   "forma": "sip",
+   "caja": [
+    19.86,
+    8.48,
+    34.85,
+    23.43
+   ],
+   "alto": 1.3,
+   "marca": "RP3A0-AU"
+  },
+  "wireless": {
+   "forma": "blindaje",
+   "caja": [
+    37.7,
+    10.33,
+    49.84,
+    22.48
+   ],
+   "alto": 1.3
+  },
+  "microsd": {
+   "forma": "microsd",
+   "caja": [
+    1.72,
+    7.15,
+    13.1,
+    19.1
+   ],
+   "alto": 1.6
+  },
+  "mini-hdmi": {
+   "forma": "mini_hdmi",
+   "caja": [
+    6.9,
+    23.1,
+    17.9,
+    30.5
+   ],
+   "alto": 3.2
+  },
+  "usb-data": {
+   "forma": "micro_usb",
+   "caja": [
+    37.7,
+    25.3,
+    45.1,
+    30.7
+   ],
+   "alto": 2.6
+  },
+  "usb-power": {
+   "forma": "micro_usb",
+   "caja": [
+    50.3,
+    25.3,
+    57.7,
+    30.7
+   ],
+   "alto": 2.6
+  },
+  "csi": {
+   "forma": "fpc",
+   "caja": [
+    61.6,
+    8.7,
+    65.0,
+    22.9
+   ],
+   "alto": 1.3
+  },
+  "cristal": {
+   "forma": "cristal",
+   "caja": [
+    13.86,
+    12.17,
+    16.22,
+    15.37
+   ],
+   "alto": 0.8
+  },
+  "chip-hdmi": {
+   "forma": "chip",
+   "caja": [
+    20.82,
+    25.44,
+    22.61,
+    28.19
+   ],
+   "alto": 1.0
+  },
+  "pmic": {
+   "forma": "chip",
+   "caja": [
+    54.02,
+    15.03,
+    57.02,
+    17.97
+   ],
+   "alto": 0.9
+  },
+  "chip-csi": {
+   "forma": "chip",
+   "caja": [
+    52.24,
+    6.57,
+    54.23,
+    8.12
+   ],
+   "alto": 0.9
+  },
+  "inductor": {
+   "forma": "inductor",
+   "caja": [
+    55.92,
+    11.85,
+    58.35,
+    13.78
+   ],
+   "alto": 1.0
+  },
+  "inductor-redondo": {
+   "forma": "inductor",
+   "octogono": true,
+   "caja": [
+    50.9,
+    20.11,
+    54.85,
+    24.05
+   ],
+   "alto": 1.8
+  },
+  "led": {
+   "forma": "led",
+   "caja": [
+    52.2,
+    18.4,
+    53.8,
+    19.6
+   ],
+   "alto": 0.6
+  }
+ },
+ "llamadas": {
+  "rp3a0": {
+   "pieza": "rp3a0"
+  },
+  "gpio40": {
+   "pieza": "header-J8"
+  },
+  "zero-power": {
+   "pieza": "usb-power"
+  },
+  "zero-usb": {
+   "pieza": "usb-data"
+  },
+  "zero-hdmi": {
+   "pieza": "mini-hdmi"
+  },
+  "zero-csi": {
+   "pieza": "csi"
+  },
+  "zero-microsd": {
+   "pieza": "microsd"
+  },
+  "zero-wireless": {
+   "pieza": "wireless"
+  },
+  "zero-led": {
+   "pieza": "led"
+  }
+ },
+ "pasivos": [
+  [
+   "R0402",
+   18.7,
+   9.0,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   10.2,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   11.4,
+   false
+  ],
+  [
+   "R0402",
+   18.7,
+   12.6,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   13.8,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   15.0,
+   false
+  ],
+  [
+   "R0402",
+   18.7,
+   16.2,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   17.4,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   18.6,
+   false
+  ],
+  [
+   "R0402",
+   18.7,
+   19.799999999999997,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   21.0,
+   false
+  ],
+  [
+   "C0402",
+   18.7,
+   22.2,
+   false
+  ],
+  [
+   "C0402",
+   24.0,
+   24.6,
+   true
+  ],
+  [
+   "R0402",
+   25.35,
+   24.6,
+   true
+  ],
+  [
+   "C0402",
+   26.7,
+   24.6,
+   true
+  ],
+  [
+   "R0402",
+   28.05,
+   24.6,
+   true
+  ],
+  [
+   "C0402",
+   29.4,
+   24.6,
+   true
+  ],
+  [
+   "R0402",
+   30.75,
+   24.6,
+   true
+  ],
+  [
+   "C0402",
+   32.1,
+   24.6,
+   true
+  ],
+  [
+   "R0402",
+   33.45,
+   24.6,
+   true
+  ],
+  [
+   "C0402",
+   21.0,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   22.4,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   23.8,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   25.2,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   26.6,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   28.0,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   29.4,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   30.799999999999997,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   32.2,
+   7.45,
+   true
+  ],
+  [
+   "C0402",
+   33.6,
+   7.45,
+   true
+  ],
+  [
+   "R0402",
+   36.65,
+   11.0,
+   false
+  ],
+  [
+   "C0402",
+   36.65,
+   12.3,
+   false
+  ],
+  [
+   "R0402",
+   36.65,
+   13.6,
+   false
+  ],
+  [
+   "C0402",
+   36.65,
+   14.9,
+   false
+  ],
+  [
+   "R0402",
+   36.65,
+   16.2,
+   false
+  ],
+  [
+   "C0402",
+   36.65,
+   17.5,
+   false
+  ],
+  [
+   "R0402",
+   36.65,
+   18.8,
+   false
+  ],
+  [
+   "C0402",
+   36.65,
+   20.1,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   9.3,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   10.600000000000001,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   11.9,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   13.200000000000001,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   14.5,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   15.8,
+   false
+  ],
+  [
+   "C0402",
+   50.9,
+   17.1,
+   false
+  ],
+  [
+   "C0805",
+   59.7,
+   10.0,
+   true
+  ],
+  [
+   "C0805",
+   59.7,
+   18.8,
+   true
+  ],
+  [
+   "R0402",
+   58.6,
+   15.4,
+   true
+  ],
+  [
+   "C0402",
+   58.4,
+   9.0,
+   false
+  ],
+  [
+   "C0402",
+   56.0,
+   9.3,
+   false
+  ],
+  [
+   "C0603",
+   56.2,
+   19.6,
+   false
+  ],
+  [
+   "C0603",
+   57.6,
+   23.0,
+   false
+  ],
+  [
+   "C0402",
+   2.6,
+   21.3,
+   true
+  ],
+  [
+   "C0402",
+   3.7,
+   21.3,
+   true
+  ],
+  [
+   "C0402",
+   4.800000000000001,
+   21.3,
+   true
+  ],
+  [
+   "C0402",
+   5.9,
+   21.3,
+   true
+  ],
+  [
+   "R0402",
+   17.3,
+   12.6,
+   false
+  ],
+  [
+   "R0402",
+   17.3,
+   13.799999999999999,
+   false
+  ],
+  [
+   "R0402",
+   17.3,
+   15.0,
+   false
+  ],
+  [
+   "R0402",
+   24.5,
+   27.3,
+   true
+  ],
+  [
+   "C0402",
+   25.85,
+   27.3,
+   true
+  ],
+  [
+   "R0402",
+   27.2,
+   27.3,
+   true
+  ],
+  [
+   "C0402",
+   28.55,
+   27.3,
+   true
+  ],
+  [
+   "R0402",
+   29.9,
+   27.3,
+   true
+  ],
+  [
+   "C0402",
+   31.25,
+   27.3,
+   true
+  ],
+  [
+   "R0402",
+   32.6,
+   27.3,
+   true
+  ],
+  [
+   "C0402",
+   33.95,
+   27.3,
+   true
+  ],
+  [
+   "C0603",
+   19.5,
+   26.6,
+   true
+  ],
+  [
+   "C0603",
+   4.0,
+   24.5,
+   false
+  ],
+  [
+   "R0402",
+   46.5,
+   24.8,
+   true
+  ],
+  [
+   "C0402",
+   47.6,
+   24.8,
+   true
+  ],
+  [
+   "C0402",
+   35.8,
+   23.8,
+   false
+  ]
+ ],
+ "test_pads": {
+  "diametro": 1.1,
+  "pads": [
+   [
+    "STATUS_LED",
+    5.15,
+    8.8
+   ],
+   [
+    "CORE",
+    6.3,
+    18.98
+   ],
+   [
+    "RUN",
+    8.37,
+    22.69
+   ],
+   [
+    "5V",
+    8.75,
+    11.05
+   ],
+   [
+    "5V",
+    11.21,
+    6.3
+   ],
+   [
+    "GND",
+    10.9,
+    3.69
+   ],
+   [
+    "GND",
+    17.29,
+    2.41
+   ],
+   [
+    "USB_DP",
+    22.55,
+    1.92
+   ],
+   [
+    "USB_DM",
+    24.68,
+    1.92
+   ],
+   [
+    "OTG",
+    39.9,
+    7.42
+   ],
+   [
+    "1V8",
+    42.03,
+    8.42
+   ],
+   [
+    "TV",
+    45.58,
+    3.17
+   ],
+   [
+    "GND",
+    49.38,
+    3.05
+   ],
+   [
+    "GND",
+    55.99,
+    22.87
+   ],
+   [
+    "3V3",
+    48.55,
+    22.44
+   ],
+   [
+    "SD_CLK",
+    60.95,
+    18.45
+   ],
+   [
+    "SD_CMD",
+    58.2,
+    16.42
+   ],
+   [
+    "SD_DAT0",
+    58.13,
+    20.42
+   ],
+   [
+    "SD_DAT1",
+    60.65,
+    21.1
+   ],
+   [
+    "SD_DAT2",
+    57.78,
+    13.57
+   ],
+   [
+    "SD_DAT3",
+    60.8,
+    15.22
+   ],
+   [
+    "BT_ON",
+    25.13,
+    19.55
+   ],
+   [
+    "WL_ON",
+    27.7,
+    19.2
+   ]
+  ]
+ },
+ "serigrafia": {
+  "marco_header": [
+   7.1,
+   0.9,
+   58.0,
+   6.05
+  ],
+  "textos": [
+   [
+    "GPIO",
+    36.6,
+    7.3,
+    0.8,
+    0
+   ],
+   [
+    "USB",
+    36.4,
+    27.0,
+    0.8,
+    90
+   ],
+   [
+    "PWR IN",
+    49.3,
+    26.6,
+    0.8,
+    90
+   ]
+  ]
+ }
+}

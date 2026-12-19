@@ -1,0 +1,261 @@
+{
+  "id": "resistor",
+  "id_variante": "resistor-${nombre_valor}",
+  "nombre": "Resistencia de 1/4 W",
+  "version": 1,
+  "modulo": null,
+  "netlist": [
+    "1",
+    "2"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Yageo, CFR series (Carbon Film Resistors), hoja de datos",
+      "pagina": "«Dimensions» (CFR-25: L 6,3 ± 0,5 mm; Ø 2,4 mm; alambre Ø 0,55 mm)",
+      "que": "cuerpo y alambre"
+    },
+    {
+      "doc": "IEC 60062 (código de colores)",
+      "pagina": "-",
+      "que": "bandas: dígito, dígito, multiplicador y tolerancia (dorado, 5 %)"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas tomadas de memoria de la tabla de la CFR-25; confirmar con la hoja."
+  ],
+  "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts).",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.75,
+  "parametros": {
+    "valor": 220,
+    "nombre_valor": "220"
+  },
+  "variantes": {
+    "1k": {
+      "valor": 1000,
+      "nombre_valor": "1k"
+    },
+    "10k": {
+      "valor": 10000,
+      "nombre_valor": "10k"
+    },
+    "330": {
+      "valor": 330,
+      "nombre_valor": "330"
+    }
+  },
+  "extras": {
+    "ohmios": "${valor}",
+    "bandas": "${bandas}",
+    "nota": "Las bandas son las mallas banda:1…banda:4, cada una con su material: la 28B las puede recolorear con el código de colores de otro valor."
+  },
+  "materiales": {
+    "cuerpo_resistencia": {
+      "base": "#d8c39a",
+      "metalico": 0,
+      "rugosidad": 0.55
+    },
+    "banda1": {
+      "base": "${bandas.0}",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "banda2": {
+      "base": "${bandas.1}",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "banda3": {
+      "base": "${bandas.2}",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "banda4": {
+      "base": "${bandas.3}",
+      "metalico": 0.4,
+      "rugosidad": 0.35
+    }
+  },
+  "formas": [
+    {
+      "tipo": "grupo",
+      "nombre": "cuerpo",
+      "material": "cuerpo_resistencia",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 1.05,
+          "h": 3.6,
+          "en": [
+            -1.8,
+            2.0,
+            0
+          ],
+          "seg": 12
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 1.25,
+          "h": 1.35,
+          "en": [
+            -3.15,
+            2.0,
+            0
+          ],
+          "seg": 12
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 1.25,
+          "h": 1.35,
+          "en": [
+            1.8,
+            2.0,
+            0
+          ],
+          "seg": 12
+        }
+      ]
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "banda:1",
+      "material": "banda1",
+      "eje": "x",
+      "r": 1.29,
+      "h": 0.45,
+      "en": [
+        -2.85,
+        2.0,
+        0
+      ],
+      "seg": 12
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "banda:2",
+      "material": "banda2",
+      "eje": "x",
+      "r": 1.09,
+      "h": 0.5,
+      "en": [
+        -1.5,
+        2.0,
+        0
+      ],
+      "seg": 12
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "banda:3",
+      "material": "banda3",
+      "eje": "x",
+      "r": 1.09,
+      "h": 0.5,
+      "en": [
+        -0.5,
+        2.0,
+        0
+      ],
+      "seg": 12
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "banda:4",
+      "material": "banda4",
+      "eje": "x",
+      "r": 1.29,
+      "h": 0.45,
+      "en": [
+        2.3,
+        2.0,
+        0
+      ],
+      "seg": 12
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "1",
+      "x": -5.08,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.28,
+        "seg": 6,
+        "puntos": [
+          [
+            -3.1,
+            2.0,
+            0
+          ],
+          [
+            -4.5,
+            2.0,
+            0
+          ],
+          [
+            -5.0,
+            1.6,
+            0
+          ],
+          [
+            -5.08,
+            1.0,
+            0
+          ],
+          [
+            -5.08,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "2",
+      "x": 5.08,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.28,
+        "seg": 6,
+        "puntos": [
+          [
+            3.1,
+            2.0,
+            0
+          ],
+          [
+            4.5,
+            2.0,
+            0
+          ],
+          [
+            5.0,
+            1.6,
+            0
+          ],
+          [
+            5.08,
+            1.0,
+            0
+          ],
+          [
+            5.08,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

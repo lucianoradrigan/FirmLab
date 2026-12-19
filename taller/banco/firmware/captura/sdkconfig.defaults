@@ -1,0 +1,7 @@
+# Lo común a toda placa. El objetivo, la consola, la flash y la PSRAM salen del perfil de la
+# placa (sdkconfig.placa, que genera herramientas/compilar.py).
+# Tick de 1 ms: el lazo de captura atiende los sensores cada 1 ms.
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_COMPILER_OPTIMIZATION_PERF=y

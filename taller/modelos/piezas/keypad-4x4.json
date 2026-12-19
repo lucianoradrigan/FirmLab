@@ -1,0 +1,629 @@
+{
+  "id": "keypad-4x4",
+  "nombre": "Teclado de membrana 4×4",
+  "version": 1,
+  "modulo": "keypad-4x4",
+  "netlist": [],
+  "fisicos": [],
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de los teclados de membrana 4×4 de 8 pines (sin hoja de fabricante; las fichas de los distribuidores dan 69 × 77 × 0,8 mm y una cinta de unos 85 mm)",
+      "pagina": "-",
+      "que": "membrana, teclas, cinta de 8 hilos con conector hembra de 2,54 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas sin hoja de fabricante.",
+    "Orden de los pines del conector (R1…R4 y C1…C4 de izquierda a derecha, mirando el frente): es el más común, pero varía entre fabricantes."
+  ],
+  "nota_netlist": "R1…R4 y C1…C4 son las señales (module.json). El netlist le agrega VCC y GND, que el teclado real no tiene.",
+  "cuerpo": [
+    "membrana"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "teclas": [
+      {
+        "tecla": "1",
+        "fila": "R1",
+        "columna": "C1",
+        "x": -0.024,
+        "z": -0.02255,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "2",
+        "fila": "R1",
+        "columna": "C2",
+        "x": -0.008,
+        "z": -0.02255,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "3",
+        "fila": "R1",
+        "columna": "C3",
+        "x": 0.008,
+        "z": -0.02255,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "A",
+        "fila": "R1",
+        "columna": "C4",
+        "x": 0.024,
+        "z": -0.02255,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "4",
+        "fila": "R2",
+        "columna": "C1",
+        "x": -0.024,
+        "z": -0.00555,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "5",
+        "fila": "R2",
+        "columna": "C2",
+        "x": -0.008,
+        "z": -0.00555,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "6",
+        "fila": "R2",
+        "columna": "C3",
+        "x": 0.008,
+        "z": -0.00555,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "B",
+        "fila": "R2",
+        "columna": "C4",
+        "x": 0.024,
+        "z": -0.00555,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "7",
+        "fila": "R3",
+        "columna": "C1",
+        "x": -0.024,
+        "z": 0.01145,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "8",
+        "fila": "R3",
+        "columna": "C2",
+        "x": -0.008,
+        "z": 0.01145,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "9",
+        "fila": "R3",
+        "columna": "C3",
+        "x": 0.008,
+        "z": 0.01145,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "C",
+        "fila": "R3",
+        "columna": "C4",
+        "x": 0.024,
+        "z": 0.01145,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "*",
+        "fila": "R4",
+        "columna": "C1",
+        "x": -0.024,
+        "z": 0.02845,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "0",
+        "fila": "R4",
+        "columna": "C2",
+        "x": -0.008,
+        "z": 0.02845,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "#",
+        "fila": "R4",
+        "columna": "C3",
+        "x": 0.008,
+        "z": 0.02845,
+        "ancho": 0.013,
+        "alto": 0.012
+      },
+      {
+        "tecla": "D",
+        "fila": "R4",
+        "columna": "C4",
+        "x": 0.024,
+        "z": 0.02845,
+        "ancho": 0.013,
+        "alto": 0.012
+      }
+    ],
+    "nota": "Va suelto en la mesa, con la cinta hacia −z. 'teclas' da el centro de cada tecla (m) y qué fila y columna une al apretarla."
+  },
+  "texturas": {
+    "cara_teclado": {
+      "tam": [
+        460,
+        512
+      ],
+      "mm": [
+        69.2,
+        76.9
+      ],
+      "fondo": "#1f2228",
+      "dibujos": [
+        {
+          "rect": [
+            4.100000000000001,
+            9.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "1",
+          "en": [
+            10.600000000000001,
+            15.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            20.1,
+            9.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "2",
+          "en": [
+            26.6,
+            15.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            36.1,
+            9.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "3",
+          "en": [
+            42.6,
+            15.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            52.1,
+            9.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#c23b3b"
+        },
+        {
+          "texto": "A",
+          "en": [
+            58.6,
+            15.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            4.100000000000001,
+            26.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "4",
+          "en": [
+            10.600000000000001,
+            32.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            20.1,
+            26.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "5",
+          "en": [
+            26.6,
+            32.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            36.1,
+            26.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "6",
+          "en": [
+            42.6,
+            32.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            52.1,
+            26.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#c23b3b"
+        },
+        {
+          "texto": "B",
+          "en": [
+            58.6,
+            32.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            4.100000000000001,
+            43.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "7",
+          "en": [
+            10.600000000000001,
+            49.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            20.1,
+            43.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "8",
+          "en": [
+            26.6,
+            49.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            36.1,
+            43.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "9",
+          "en": [
+            42.6,
+            49.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            52.1,
+            43.9,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#c23b3b"
+        },
+        {
+          "texto": "C",
+          "en": [
+            58.6,
+            49.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            4.100000000000001,
+            60.900000000000006,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#6b7079"
+        },
+        {
+          "texto": "*",
+          "en": [
+            10.600000000000001,
+            66.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            20.1,
+            60.900000000000006,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#3567b5"
+        },
+        {
+          "texto": "0",
+          "en": [
+            26.6,
+            66.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            36.1,
+            60.900000000000006,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#6b7079"
+        },
+        {
+          "texto": "#",
+          "en": [
+            42.6,
+            66.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        },
+        {
+          "rect": [
+            52.1,
+            60.900000000000006,
+            13.0,
+            12.0
+          ],
+          "radio": 1.6,
+          "color": "#c23b3b"
+        },
+        {
+          "texto": "D",
+          "en": [
+            58.6,
+            66.9
+          ],
+          "alto": 4.6,
+          "color": "#ffffff"
+        }
+      ]
+    }
+  },
+  "materiales": {
+    "cara_teclado": {
+      "textura": "cara_teclado",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "cinta": {
+      "base": "#cfc7b0",
+      "metalico": 0.2,
+      "rugosidad": 0.4
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "membrana",
+      "material": "cara_teclado",
+      "tam": [
+        69.2,
+        0.8,
+        76.9
+      ],
+      "en": [
+        0,
+        0,
+        0
+      ],
+      "uv_arriba": true
+    },
+    {
+      "tipo": "caja",
+      "nombre": "cinta",
+      "material": "cinta",
+      "tam": [
+        18.0,
+        0.3,
+        85.0
+      ],
+      "en": [
+        0,
+        0,
+        -80.95
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector",
+      "material": "plastico_negro",
+      "tam": [
+        20.32,
+        2.6,
+        12.0
+      ],
+      "en": [
+        0,
+        0,
+        -129.45
+      ],
+      "bisel": 0.15
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "conector:huecos",
+      "material": "hueco",
+      "n": [
+        8
+      ],
+      "cada": [
+        2.54
+      ],
+      "pieza": {
+        "tipo": "caja",
+        "tam": [
+          1.0,
+          1.0,
+          0.1
+        ],
+        "en": [
+          -8.89,
+          0.8,
+          -135.49
+        ]
+      }
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "R1",
+      "x": -8.89,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "R2",
+      "x": -6.35,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "R3",
+      "x": -3.81,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "R4",
+      "x": -1.27,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "C1",
+      "x": 1.27,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "C2",
+      "x": 3.81,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "C3",
+      "x": 6.35,
+      "z": -135.45,
+      "y": 1.3
+    },
+    {
+      "nombre": "C4",
+      "x": 8.89,
+      "z": -135.45,
+      "y": 1.3
+    }
+  ]
+}

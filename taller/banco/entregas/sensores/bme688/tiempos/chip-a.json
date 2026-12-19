@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../packages/pack-schema/schema/sensor-timing.schema.json",
+  "formato": 2,
+  "sensor": "bme688",
+  "chip": "chip-a",
+  "placa": "im-v2",
+  "fecha": "2026-12-15T03:17:58+00:00",
+  "metodo": "firmware/diagnostico, comando «tiempos»: cada paso se repite 10 veces; se sondea el registro con el bus I²C a 400 kHz y 20 µs entre lecturas, así que cada tiempo tiene una resolución de ~0,1 ms. «tiempo» es desde la escritura de la orden hasta la primera lectura que la ve cumplida. p10 y p90 interpolan entre las muestras ordenadas.",
+  "pasos": [
+    {
+      "id": "medicion_forzada_con_calentador",
+      "que": "ctrl_meas 0x74 modo forzado (os_t ×2, os_p ×4, os_h ×1) → meas_status_0 0x1D new_data (bit 7); con el calefactor a 300 °C por 100 ms o sin él",
+      "mediana_ms": 118.86,
+      "p10_ms": 118.86,
+      "p90_ms": 118.877,
+      "min_ms": 118.86,
+      "max_ms": 119.023,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "config": "os_t ×2, os_p ×4, os_h ×1",
+        "calefactor_c": 300,
+        "calefactor_ms": 100
+      },
+      "nack": false,
+      "borra_al_leer": false,
+      "notas": "heat_stab_r en las 10 repeticiones: [0, 1, 1, 1, 1, 1, 1, 1, 1, 1]; la primera tras iniciar da 0"
+    },
+    {
+      "id": "medicion_forzada_sin_calentador",
+      "que": "ctrl_meas 0x74 modo forzado (os_t ×2, os_p ×4, os_h ×1) → meas_status_0 0x1D new_data (bit 7); con el calefactor a 300 °C por 100 ms o sin él",
+      "mediana_ms": 16.068,
+      "p10_ms": 16.067,
+      "p90_ms": 16.068,
+      "min_ms": 16.063,
+      "max_ms": 16.068,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "config": "os_t ×2, os_p ×4, os_h ×1"
+      },
+      "nack": false,
+      "borra_al_leer": false
+    },
+    {
+      "id": "reset_a_respuesta",
+      "que": "0xE0 = 0xB6 → la primera lectura de chip_id 0xD0 que da 0x61",
+      "mediana_ms": 0.223,
+      "p10_ms": 0.22,
+      "p90_ms": 0.234,
+      "min_ms": 0.208,
+      "max_ms": 0.239,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    }
+  ],
+  "autores": [
+    "Luciano Radrigan"
+  ],
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+}

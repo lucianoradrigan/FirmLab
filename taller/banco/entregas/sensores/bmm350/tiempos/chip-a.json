@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../packages/pack-schema/schema/sensor-timing.schema.json",
+  "formato": 2,
+  "sensor": "bmm350",
+  "chip": "chip-a",
+  "placa": "im-v2",
+  "fecha": "2026-12-15T03:17:58+00:00",
+  "metodo": "firmware/diagnostico, comando «tiempos»: cada paso se repite 10 veces; se sondea el registro con el bus I²C a 400 kHz y 20 µs entre lecturas, así que cada tiempo tiene una resolución de ~0,1 ms. «tiempo» es desde la escritura de la orden hasta la primera lectura que la ve cumplida. p10 y p90 interpolan entre las muestras ordenadas.",
+  "pasos": [
+    {
+      "id": "bit_reset",
+      "que": "PMU_CMD 0x06 = 0x07 (reinicio de bit) → PMU_CMD_STATUS_0 0x07 bit 0 (ocupado) en 0",
+      "mediana_ms": 12.495,
+      "p10_ms": 12.492,
+      "p90_ms": 12.499,
+      "min_ms": 12.487,
+      "max_ms": 12.502,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "flux_guide_reset",
+      "que": "PMU_CMD 0x06 = 0x05 (flux guide reset) → PMU_CMD_STATUS_0 0x07 bit 0 en 0",
+      "mediana_ms": 16.741,
+      "p10_ms": 16.729,
+      "p90_ms": 16.75,
+      "min_ms": 16.729,
+      "max_ms": 16.755,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "normal_a_drdy",
+      "que": "PMU_CMD 0x06 = 0x01 (modo normal, 100 Hz, sin promedio) → INT_STATUS 0x30 drdy (bit 2)",
+      "mediana_ms": 18.067,
+      "p10_ms": 18.06,
+      "p90_ms": 18.071,
+      "min_ms": 18.059,
+      "max_ms": 18.077,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100,
+        "config": "sin promedio"
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "otp_palabra",
+      "que": "OTP_CMD 0x50 = 0x20 | palabra → OTP_STATUS 0x55 bit 0 (cmd_done)",
+      "mediana_ms": 0.269,
+      "p10_ms": 0.269,
+      "p90_ms": 0.279,
+      "min_ms": 0.269,
+      "max_ms": 0.287,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "periodo_drdy",
+      "que": "tiempo medio entre datos nuevos a 100 Hz; drdy_se_borra_al_leer: leer 0x31–0x3C borra drdy",
+      "mediana_ms": 9.955,
+      "p10_ms": 9.955,
+      "p90_ms": 9.955,
+      "min_ms": 9.955,
+      "max_ms": 9.955,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100
+      },
+      "nack": false,
+      "borra_al_leer": true
+    },
+    {
+      "id": "reset_a_respuesta",
+      "que": "CMD 0x7E = 0xB6 → la primera lectura de CHIP_ID que da 0x33; antes, el chip no hace ACK",
+      "mediana_ms": 2.051,
+      "p10_ms": 2.051,
+      "p90_ms": 2.059,
+      "min_ms": 2.048,
+      "max_ms": 2.059,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": true,
+      "lecturas_sin_ack": {
+        "min": 11,
+        "max": 11
+      },
+      "borra_al_leer": false
+    }
+  ],
+  "autores": [
+    "Luciano Radrigan"
+  ],
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+}

@@ -1,0 +1,37 @@
+{
+  "validado_con": [
+    "capturas/quieto/s02"
+  ],
+  "por_magnitud": {
+    "mag_x": {
+      "error_medio": -0.206118,
+      "rmse": 1.64555,
+      "razon_sd": 1.0536,
+      "razon_allan_1s": 0.9997,
+      "sd_real": 1.11477
+    },
+    "mag_y": {
+      "error_medio": 0.00370658,
+      "rmse": 0.301096,
+      "razon_sd": 1.0028,
+      "razon_allan_1s": 0.9415,
+      "sd_real": 0.208898
+    },
+    "mag_z": {
+      "error_medio": 2.90829,
+      "rmse": 2.98391,
+      "razon_sd": 1.0738,
+      "razon_allan_1s": 0.9545,
+      "sd_real": 0.45892
+    },
+    "temp": {
+      "error_medio": 0.0389365,
+      "rmse": 0.0945553,
+      "razon_sd": 3.055,
+      "razon_allan_1s": 0.9601,
+      "sd_real": 0.0233644
+    }
+  },
+  "veredicto": "pobre",
+  "notas": "Reproducción de los primeros 1140 s de la sesión s01, comparada con el mismo tramo de la sesión s02 (otra medición en las mismas condiciones). rmse = muestra a muestra en el tiempo: mide cuánto cambia el ambiente o el ruido de una sesión a otra, no un error de la reproducción. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: mag_x=bueno, mag_y=bueno, mag_z=bueno, temp=pobre. Veredicto v2 (D2, Etapa 18.2): |error_medio| ≤ 0,1·sd_real, razon_sd 0,8–1,25 = bueno; el doble de cada margen = aceptable. D2.1 (contrato v2.1): en reposo, la cota del error medio es max(0,1·sd_real, la tolerancia de la hoja de datos, herramientas/tolerancias_reposo.json). Por magnitud: mag_x=aceptable, mag_y=bueno, mag_z=pobre, temp=pobre."
+}

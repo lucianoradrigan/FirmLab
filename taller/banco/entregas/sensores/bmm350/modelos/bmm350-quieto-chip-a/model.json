@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bmm350-quieto-chip-a",
+  "sensor": "bmm350",
+  "tipo": "ruido-deriva",
+  "nombre": {
+    "es": "BMM350 quieto (IM-V2, chip A)",
+    "en": "BMM350 at rest (IM-V2, chip A)"
+  },
+  "descripcion": {
+    "es": "El valor que fijas, más el ruido y la deriva que midió un BMM350 real quieto durante 20 minutos (25 Hz, promedio de 2). El sesgo queda en 0: una captura sola no sabe el valor verdadero. Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
+    "en": "The value you set, plus the noise and drift a real BMM350 showed at rest for 20 minutes (25 Hz, average of 2). The bias is left at 0: a capture alone does not know the true value. Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
+  },
+  "origen": {
+    "placa": "im-v2",
+    "chip": "chip-a",
+    "escenario": "quieto",
+    "capturas": [
+      "capturas/quieto/s01"
+    ],
+    "autores": [
+      "Luciano Radrigan"
+    ],
+    "licencia": "CC-BY-4.0",
+    "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+  },
+  "magnitudes": [
+    {
+      "nombre": "mag_x",
+      "unidad": "µT",
+      "registro": "mag_x_raw"
+    },
+    {
+      "nombre": "mag_y",
+      "unidad": "µT",
+      "registro": "mag_y_raw"
+    },
+    {
+      "nombre": "mag_z",
+      "unidad": "µT",
+      "registro": "mag_z_raw"
+    },
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "temp_raw"
+    }
+  ],
+  "calibracion": "calibracion/chip-a.json",
+  "parametros": {
+    "frecuencia_hz": 25.124,
+    "magnitudes": {
+      "mag_x": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 1.11164,
+        "ar1_phi": 0.0,
+        "paseo_aleatorio_sd": 0.0222886
+      },
+      "mag_y": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.180816,
+        "ar1_phi": 0.210929,
+        "paseo_aleatorio_sd": 0.00882119
+      },
+      "mag_z": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.402369,
+        "ar1_phi": 0.370601,
+        "paseo_aleatorio_sd": 0.0220162
+      },
+      "temp": {
+        "sesgo": 0.0,
+        "ruido_blanco_sd": 0.0102519,
+        "ar1_phi": 0.224928,
+        "paseo_aleatorio_sd": 0.00365662
+      }
+    }
+  }
+}

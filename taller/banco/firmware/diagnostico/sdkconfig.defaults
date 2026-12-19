@@ -1,0 +1,5 @@
+# Lo común a toda placa. El objetivo, la consola, la flash y la PSRAM salen del perfil de la
+# placa (sdkconfig.placa, que genera herramientas/compilar.py). Si la placa no tiene PSRAM,
+# el diagnóstico informa 0 bytes.
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30

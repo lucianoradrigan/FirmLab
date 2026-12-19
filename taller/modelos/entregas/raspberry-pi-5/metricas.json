@@ -1,0 +1,119 @@
+{
+ "board": "raspberry-pi-5",
+ "before": {
+  "bytes": 1786952,
+  "triangles": 369865,
+  "materials": 27,
+  "textures": 0,
+  "size_mm": [
+   88.5,
+   18.977,
+   57.628
+  ]
+ },
+ "after": {
+  "bytes": 2251784,
+  "triangles": 367551,
+  "materials": 18,
+  "textures": 1,
+  "size_mm": [
+   88.5,
+   18.977,
+   57.628
+  ]
+ },
+ "classified_triangles": {
+  "conservar": 7353,
+  "metal": 179182,
+  "epoxi": 7341,
+  "led": 354,
+  "metal_claro": 31781,
+  "plastico_negro": 11770,
+  "plastico_blanco": 8260,
+  "oro": 12216,
+  "mascara": 720,
+  "serigrafia": 104432,
+  "pad_enig": 906,
+  "ceramico": 4816,
+  "plastico_beige": 492
+ },
+ "unclassified": [],
+ "baked": [
+  {
+   "object": "part:pcb",
+   "side": "arriba",
+   "px": 2048,
+   "s": 0.5,
+   "reused": true
+  }
+ ],
+ "beveled": [],
+ "timings": {
+  "import_s": 0.6,
+  "classify_s": 2.3,
+  "geometry_s": 2.3,
+  "bake_s": 2.8,
+  "total_s": 3.3
+ },
+ "validation": {
+  "board": "raspberry-pi-5",
+  "ok": true,
+  "checks": [
+   {
+    "check": "anclas",
+    "ok": true,
+    "detail": "16 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "anclas: extras.lights",
+    "ok": true,
+    "detail": "iguales"
+   },
+   {
+    "check": "nombres usados",
+    "ok": true,
+    "detail": "38 nombres; faltan ninguno"
+   },
+   {
+    "check": "posiciones de los nodos con nombre",
+    "ok": true,
+    "detail": "mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "caja contenedora",
+    "ok": true,
+    "detail": "diferencia máxima 0.000 mm"
+   },
+   {
+    "check": "marco (unidades, origen, tamaño)",
+    "ok": true,
+    "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [85, 85], \"height\": [56, 56]}"
+   },
+   {
+    "check": "copyright",
+    "ok": true,
+    "detail": "3D model (c) 2026 Raspberry Pi Ltd, MIT License (see LICENSE-board-cad.txt); converted by Embedded IA"
+   },
+   {
+    "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+    "ok": true,
+    "detail": "1745 KB → 2199 KB (1.26×)"
+   },
+   {
+    "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+    "ok": true,
+    "detail": "[(2048, 2048)]; grandes 1 de 1 permitidas"
+   },
+   {
+    "check": "triángulos ≤ 1,2×",
+    "ok": true,
+    "detail": "369,865 → 367,551 (0.99×)"
+   }
+  ]
+ },
+ "fps": {
+  "antes": 2.1,
+  "despues": 2.1,
+  "despues_luz_propuesta": 0.8
+ }
+}

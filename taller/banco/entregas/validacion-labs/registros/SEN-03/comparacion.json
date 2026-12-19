@@ -1,0 +1,153 @@
+{
+ "transacciones": {
+  "placa": 424,
+  "firmlab": 424,
+  "alineadas": 424
+ },
+ "secuencia_igual": true,
+ "parecido": 1.0,
+ "nack": {
+  "placa": 0,
+  "firmlab": 0,
+  "primeros_placa": [],
+  "primeros_firmlab": []
+ },
+ "diferencias": [],
+ "esperas": {
+  "cuenta": {
+   "bueno": 206,
+   "aceptable": 1,
+   "pobre": 1
+  },
+  "peores": [
+   {
+    "antes_de": "68 W 7C",
+    "placa_ms": 2.239,
+    "firmlab_ms": 10.072,
+    "veredicto": "pobre"
+   },
+   {
+    "antes_de": "68 R 21",
+    "placa_ms": 16.963,
+    "firmlab_ms": 20.073,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 98.179,
+    "firmlab_ms": 100.097,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.737,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "68 R 03",
+    "placa_ms": 99.738,
+    "firmlab_ms": 100.345,
+    "veredicto": "bueno"
+   }
+  ]
+ },
+ "registro_placa": {
+  "costo_por_transaccion": {
+   "n": 650,
+   "medio_us": 4.98,
+   "max_us": 320
+  },
+  "perdidas": 0
+ },
+ "consola": {
+  "placa": [
+   "ESP-ROM:esp32s3-20210327",
+   "Build:Mar 27 2021",
+   "rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)",
+   "Saved PC:0x40377ec2",
+   "SPIWP:0xee",
+   "mode:DIO, clock div:1",
+   "load:0x3fce2820,len:0x1530",
+   "load:0x403c8700,len:0xcec",
+   "load:0x403cb700,len:0x2ef8",
+   "entry 0x403c8920",
+   "I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader",
+   "I (24) boot: compile time Dec 17 2026 23:55:15"
+  ],
+  "firmlab": [
+   "BMI270 status 1",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps",
+   "acc 0 0 1000 mg  gyr 0 0 0 mdps"
+  ]
+ }
+}

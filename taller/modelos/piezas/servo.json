@@ -1,0 +1,401 @@
+{
+  "id": "servo",
+  "nombre": "Servo micro 9 g",
+  "version": 1,
+  "modulo": "servo",
+  "netlist": [
+    "VCC",
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de la clase de servos micro de 9 g (hoja del fabricante original no leída: module.json dice lo mismo)",
+      "pagina": "-",
+      "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Todas las medidas: no hay hoja de fabricante leída (lo mismo anota servo/module.json).",
+    "El cable se acorta a unos 45 mm para el banco (el real mide unos 250 mm)."
+  ],
+  "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate).",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "nota": "Va suelto en la mesa. Los pines están en la boca del conector hembra (los cables macho entran por −x)."
+  },
+  "nodos": [
+    {
+      "tipo": "vacio",
+      "nombre": "anim:horn",
+      "en": [
+        5.4,
+        27.7,
+        0
+      ],
+      "extras": {
+        "eje": "y",
+        "min": 0,
+        "max": 180,
+        "unidad": "grados",
+        "nota": "0° = el brazo apunta a +x; gira en sentido antihorario visto desde arriba"
+      }
+    }
+  ],
+  "materiales": {
+    "servo_azul": {
+      "base": "#3563c4",
+      "metalico": 0,
+      "rugosidad": 0.38
+    },
+    "hilo_GND": {
+      "base": "#6b3f1e",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_VCC": {
+      "base": "#c8231d",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_SIGNAL": {
+      "base": "#f08a1c",
+      "metalico": 0,
+      "rugosidad": 0.5
+    }
+  },
+  "formas": [
+    {
+      "tipo": "grupo",
+      "nombre": "cuerpo",
+      "material": "servo_azul",
+      "partes": [
+        {
+          "tipo": "caja",
+          "tam": [
+            22.5,
+            15.9,
+            11.8
+          ],
+          "en": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            32.2,
+            2.5,
+            11.8
+          ],
+          "en": [
+            0,
+            15.9,
+            0
+          ]
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            22.5,
+            4.3,
+            11.8
+          ],
+          "en": [
+            0,
+            18.4,
+            0
+          ]
+        },
+        {
+          "tipo": "cilindro",
+          "r": 5.9,
+          "h": 4.0,
+          "en": [
+            5.4,
+            22.7,
+            0
+          ],
+          "seg": 20
+        },
+        {
+          "tipo": "cilindro",
+          "r": 2.8,
+          "h": 2.0,
+          "en": [
+            -1.3,
+            22.7,
+            0
+          ],
+          "seg": 12
+        }
+      ]
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "orejas:agujeros",
+      "material": "hueco",
+      "n": [
+        2
+      ],
+      "cada": [
+        28.0
+      ],
+      "pieza": {
+        "tipo": "cilindro",
+        "r": 1.0,
+        "h": 0.05,
+        "en": [
+          -14.0,
+          18.4,
+          0
+        ],
+        "seg": 10
+      }
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "eje",
+      "material": "plastico_blanco",
+      "r": 2.4,
+      "h": 1.0,
+      "en": [
+        5.4,
+        26.7,
+        0
+      ],
+      "seg": 12
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "brazo",
+      "material": "plastico_blanco",
+      "padre": "anim:horn",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "r": 3.6,
+          "h": 1.6,
+          "en": [
+            5.4,
+            27.7,
+            0
+          ],
+          "seg": 16
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            14.5,
+            1.4,
+            4.2
+          ],
+          "en": [
+            12.9,
+            27.9,
+            0
+          ]
+        },
+        {
+          "tipo": "cilindro",
+          "r": 2.1,
+          "h": 1.4,
+          "en": [
+            20.2,
+            27.9,
+            0
+          ],
+          "seg": 12
+        }
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector",
+      "material": "plastico_negro",
+      "tam": [
+        14.0,
+        2.6,
+        7.9
+      ],
+      "en": [
+        -49.0,
+        0,
+        0
+      ],
+      "bisel": 0.15
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "conector:huecos",
+      "material": "hueco",
+      "n": [
+        1,
+        1,
+        3
+      ],
+      "cada": [
+        0,
+        0,
+        2.54
+      ],
+      "pieza": {
+        "tipo": "caja",
+        "tam": [
+          0.1,
+          1.0,
+          1.0
+        ],
+        "en": [
+          -56.04,
+          0.8,
+          -2.54
+        ]
+      }
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:GND",
+      "material": "hilo_GND",
+      "r": 0.55,
+      "seg": 6,
+      "puntos": [
+        [
+          -11.0,
+          3.0,
+          -1.1
+        ],
+        [
+          -14.5,
+          3.0,
+          -1.1
+        ],
+        [
+          -19.0,
+          0.6,
+          -1.1
+        ],
+        [
+          -35.0,
+          0.6,
+          -1.1
+        ],
+        [
+          -39.5,
+          1.3,
+          -2.54
+        ],
+        [
+          -42.2,
+          1.3,
+          -2.54
+        ]
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:VCC",
+      "material": "hilo_VCC",
+      "r": 0.55,
+      "seg": 6,
+      "puntos": [
+        [
+          -11.0,
+          3.0,
+          0
+        ],
+        [
+          -14.5,
+          3.0,
+          0
+        ],
+        [
+          -19.0,
+          0.6,
+          0
+        ],
+        [
+          -35.0,
+          0.6,
+          0
+        ],
+        [
+          -39.5,
+          1.3,
+          0
+        ],
+        [
+          -42.2,
+          1.3,
+          0
+        ]
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:SIGNAL",
+      "material": "hilo_SIGNAL",
+      "r": 0.55,
+      "seg": 6,
+      "puntos": [
+        [
+          -11.0,
+          3.0,
+          1.1
+        ],
+        [
+          -14.5,
+          3.0,
+          1.1
+        ],
+        [
+          -19.0,
+          0.6,
+          1.1
+        ],
+        [
+          -35.0,
+          0.6,
+          1.1
+        ],
+        [
+          -39.5,
+          1.3,
+          2.54
+        ],
+        [
+          -42.2,
+          1.3,
+          2.54
+        ]
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "GND",
+      "x": -56.0,
+      "z": -2.54,
+      "y": 1.3
+    },
+    {
+      "nombre": "VCC",
+      "x": -56.0,
+      "z": 0,
+      "y": 1.3
+    },
+    {
+      "nombre": "SIGNAL",
+      "x": -56.0,
+      "z": 2.54,
+      "y": 1.3
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "firmlab-modelos-tools",
+  "private": true,
+  "type": "module",
+  "description": "Node tools of the workshop: unpack FirmLab's packed GLBs for Blender, and pack the results (gltfpack).",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "gltfpack": "1.1.0"
+  }
+}

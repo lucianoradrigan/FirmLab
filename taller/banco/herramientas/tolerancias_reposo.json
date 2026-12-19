@@ -1,0 +1,79 @@
+{
+  "_nota": "Copia de tolerancias_reposo de FirmLab (packs/components/<sensor>/module.json, Etapa 21.1). FirmLab es la fuente: si cambian allá, se copian acá.",
+  "sensores": {
+    "bmi270": [
+      {
+        "magnitudes": [
+          "acc_x",
+          "acc_y",
+          "acc_z"
+        ],
+        "valor": 0.00106,
+        "unidad": "g",
+        "cita": "Bosch Sensortec, BMI270 datasheet BST-BMI270-DS000-08 (rev. 1.6, marzo 2026), Table 8: Accelerometer noise according to ODR, Normal & Performance Mode, ±8g range, p. 28",
+        "como_se_calculo": "Ruido RMS típico a ODR 100 Hz en normal filter mode (acc_bwp = 0x02): 1,06 mg, ya integrado en el ancho de banda (corte de 3 dB a 44 Hz, Table 7). Es la configuración de las capturas: ODR 100 Hz, ±8 g."
+      },
+      {
+        "magnitudes": [
+          "gyr_x",
+          "gyr_y",
+          "gyr_z"
+        ],
+        "valor": 0.062,
+        "unidad": "dps",
+        "cita": "Bosch Sensortec, BMI270 datasheet BST-BMI270-DS000-08 (rev. 1.6, marzo 2026), Table 11: Gyroscope noise according to ODR, Normal Mode, ±2000 dps range, p. 30",
+        "como_se_calculo": "Ruido RMS típico a ODR 100 Hz en normal filter mode (gyr_bwp = 0x02): 62,0 mdps. Las capturas usan el modo normal (gyr_noise_perf = 0) a 100 Hz, pero con ±500 dps; la hoja solo da la tabla de ±2000 dps."
+      }
+    ],
+    "bmm350": [
+      {
+        "magnitudes": [
+          "mag_x",
+          "mag_y"
+        ],
+        "valor": 0.19,
+        "unidad": "µT",
+        "cita": "Bosch Sensortec, BMM350 datasheet BST-BMM350-DS002-29 (rev. 1.29, marzo 2026), Table 3: Magnetometer output signal, «Output noise rms, x.y channel», p. 10",
+        "como_se_calculo": "190 nT rms típico con ODR = 100 Hz, averaging = 2 samples y 3 dB BW = ODR/2. Las capturas usan el mismo promedio a 25 Hz: menos ancho de banda, así que su ruido es igual o menor y la tolerancia queda del lado exigente."
+      },
+      {
+        "magnitudes": [
+          "mag_z"
+        ],
+        "valor": 0.45,
+        "unidad": "µT",
+        "cita": "Bosch Sensortec, BMM350 datasheet BST-BMM350-DS002-29 (rev. 1.29, marzo 2026), Table 3: Magnetometer output signal, «Output noise rms, z channel», p. 10",
+        "como_se_calculo": "450 nT rms típico con ODR = 100 Hz, averaging = 2 samples y 3 dB BW = ODR/2 (las capturas: 25 Hz, mismo promedio)."
+      }
+    ],
+    "bme688": [
+      {
+        "magnitudes": [
+          "temp"
+        ],
+        "valor": 0.005,
+        "unidad": "°C",
+        "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 10: Temperature parameter specification, «RMS noise», p. 15",
+        "como_se_calculo": "Ruido RMS típico de 0,005 °C con el sobremuestreo más bajo. Las capturas usan ×2, con igual o menos ruido."
+      },
+      {
+        "magnitudes": [
+          "press"
+        ],
+        "valor": 0.12,
+        "unidad": "hPa",
+        "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 9: Pressure parameter specification, «Relative accuracy pressure», p. 14",
+        "como_se_calculo": "Exactitud relativa típica de ±0,12 hPa (700–1100 hPa, 25–40 °C, humedad constante): cuánto puede diferir la lectura entre dos momentos, que es lo que mide el error medio en reposo. Las capturas estuvieron a unos 24 °C, apenas bajo el rango de la condición."
+      },
+      {
+        "magnitudes": [
+          "hum"
+        ],
+        "valor": 0.01,
+        "unidad": "%RH",
+        "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 8: Humidity parameter specification, «Noise in humidity (RMS)», p. 12",
+        "como_se_calculo": "Ruido RMS típico de 0,01 %RH con el sobremuestreo más alto. Las capturas usan ×1 (más ruido), así que la tolerancia queda del lado exigente."
+      }
+    ]
+  }
+}

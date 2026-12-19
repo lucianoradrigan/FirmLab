@@ -1,0 +1,617 @@
+{
+  "id": "lcd-16x2",
+  "id_variante": "lcd-16x2-${nombre_variante}",
+  "nombre": "Pantalla LCD 16×2",
+  "version": 1,
+  "modulo": null,
+  "netlist": [],
+  "fisicos": [
+    "VSS",
+    "VDD",
+    "V0",
+    "RS",
+    "RW",
+    "E",
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "A",
+    "K",
+    "GND",
+    "VCC",
+    "SDA",
+    "SCL"
+  ],
+  "protoboard": "${protoboard}",
+  "fuentes": [
+    {
+      "doc": "Hoja de datos de un módulo LCD 1602A con controlador HD44780 (por ejemplo, la de Shenzhen Eone, 1602A)",
+      "pagina": "«Outline dimension»",
+      "que": "PCB de 80 × 36 mm, marco de 71,2 × 24,2 mm, zona visible de 64,5 × 14,5 mm, 16 pines a 2,54 mm en el borde superior, agujeros de montaje a 75 × 31 mm"
+    },
+    {
+      "doc": "Hitachi, HD44780U (LCD-II), hoja de datos",
+      "pagina": "«Pin Functions»",
+      "que": "nombres de los 16 pines (VSS, VDD, V0, RS, R/W, E, DB0–DB7, A y K de la retroiluminación)"
+    },
+    {
+      "doc": "NXP, PCF8574 (expansor I²C de 8 bits), hoja de datos",
+      "pagina": "-",
+      "que": "el adaptador I²C de la variante (sus 4 pines GND, VCC, SDA, SCL)"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas de la placa de memoria; la posición del pin 1 (8 mm desde el borde izquierdo) varía entre fabricantes.",
+    "La LCD no está en el catálogo de FirmLab ni la usa ningún proyecto de Colegio: los nombres de los pines son los del HD44780 (sin module.json)."
+  ],
+  "nota_netlist": "Sin module.json: los pines llevan los nombres del HD44780 (o del adaptador I²C en la variante).",
+  "cuerpo": [
+    "pcb"
+  ],
+  "base_y_cuerpo": "${y_pcb}",
+  "parametros": {
+    "i2c": false,
+    "y_pcb": 2.5,
+    "protoboard": true,
+    "nombre_variante": "",
+    "fondo": "#9cc23c",
+    "brillo": "#c8f060"
+  },
+  "variantes": {
+    "i2c": {
+      "i2c": true,
+      "y_pcb": 10.0,
+      "protoboard": false,
+      "nombre_variante": "i2c"
+    },
+    "azul": {
+      "fondo": "#2f62c8",
+      "brillo": "#8fb6ff",
+      "nombre_variante": "azul"
+    }
+  },
+  "extras": {
+    "caracteres": [
+      16,
+      2
+    ],
+    "matriz_caracter": [
+      5,
+      8
+    ],
+    "zona_caracteres_mm": [
+      56.2,
+      11.5
+    ],
+    "nota": "screen:lcd es un plano de 64,5 × 16 mm con UV 0–1 (u a la derecha, v hacia atrás); la 28B pinta ahí los caracteres. emit:backlight es la retroiluminación."
+  },
+  "materiales": {
+    "pcb_verde": {
+      "base": "#2a6b3c",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "fondo_lcd": {
+      "base": "${fondo}",
+      "metalico": 0,
+      "rugosidad": 0.3
+    },
+    "pantalla": {
+      "base": "#000000",
+      "metalico": 0,
+      "rugosidad": 0.2,
+      "alfa": 0.0
+    },
+    "pcb_azul": {
+      "base": "#1f4fa0",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "trimmer": {
+      "base": "#2a62c9",
+      "metalico": 0,
+      "rugosidad": 0.5
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "pcb",
+      "material": "pcb_verde",
+      "tam": [
+        80.0,
+        1.6,
+        36.0
+      ],
+      "en": [
+        0,
+        "${y_pcb}",
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "marco",
+      "material": "plastico_negro",
+      "tam": [
+        71.2,
+        7.0,
+        24.2
+      ],
+      "en": [
+        0,
+        "${y_pcb+1.6}",
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "emit:backlight",
+      "material": "fondo_lcd",
+      "tam": [
+        64.5,
+        0.3,
+        16.0
+      ],
+      "en": [
+        0,
+        "${y_pcb+8.6}",
+        0
+      ],
+      "extras": {
+        "color": "${brillo}",
+        "nota": "la retroiluminación; emissive en 0 por defecto"
+      }
+    },
+    {
+      "tipo": "plano",
+      "nombre": "screen:lcd",
+      "material": "pantalla",
+      "tam": [
+        64.5,
+        16.0
+      ],
+      "en": [
+        0,
+        "${y_pcb+8.95}",
+        0
+      ]
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "agujeros",
+      "material": "hueco",
+      "n": [
+        2,
+        1,
+        2
+      ],
+      "cada": [
+        75.0,
+        0,
+        31.0
+      ],
+      "pieza": {
+        "tipo": "cilindro",
+        "r": 1.25,
+        "h": 0.05,
+        "en": [
+          -37.5,
+          "${y_pcb+1.6}",
+          -15.5
+        ],
+        "seg": 12
+      }
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "pads",
+      "material": "pad_hasl",
+      "n": [
+        16
+      ],
+      "cada": [
+        2.54
+      ],
+      "pieza": {
+        "tipo": "cilindro",
+        "r": 0.8,
+        "h": 0.04,
+        "en": [
+          -32.0,
+          "${y_pcb+1.6}",
+          -15.5
+        ],
+        "seg": 8
+      }
+    },
+    {
+      "tipo": "caja",
+      "nombre": "cabezal",
+      "material": "plastico_negro",
+      "tam": [
+        40.64,
+        2.5,
+        2.54
+      ],
+      "en": [
+        -12.95,
+        0,
+        -15.5
+      ],
+      "si_no": "${i2c}"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "i2c:pcb",
+      "material": "pcb_azul",
+      "tam": [
+        41.6,
+        1.6,
+        19.0
+      ],
+      "en": [
+        -12.95,
+        0,
+        -7.27
+      ],
+      "si": "${i2c}"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "i2c:conector",
+      "material": "plastico_negro",
+      "tam": [
+        40.64,
+        8.4,
+        2.54
+      ],
+      "en": [
+        -12.95,
+        1.6,
+        -15.5
+      ],
+      "si": "${i2c}"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "i2c:chip",
+      "material": "epoxi",
+      "tam": [
+        10.0,
+        1.8,
+        5.3
+      ],
+      "en": [
+        -12.0,
+        1.6,
+        -6.0
+      ],
+      "si": "${i2c}"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "i2c:trimmer",
+      "material": "trimmer",
+      "tam": [
+        6.5,
+        4.5,
+        6.5
+      ],
+      "en": [
+        -26.0,
+        1.6,
+        -6.0
+      ],
+      "si": "${i2c}"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "i2c:cabezal",
+      "material": "plastico_negro",
+      "tam": [
+        2.54,
+        2.5,
+        10.16
+      ],
+      "en": [
+        -35.0,
+        1.6,
+        -7.27
+      ],
+      "si": "${i2c}"
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "VSS",
+      "x": -32.0,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "VDD",
+      "x": -29.46,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "V0",
+      "x": -26.92,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "RS",
+      "x": -24.38,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "RW",
+      "x": -21.84,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "E",
+      "x": -19.3,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D0",
+      "x": -16.76,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D1",
+      "x": -14.22,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D2",
+      "x": -11.68,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D3",
+      "x": -9.14,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D4",
+      "x": -6.6,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D5",
+      "x": -4.06,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D6",
+      "x": -1.52,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "D7",
+      "x": 1.02,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "A",
+      "x": 3.56,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "K",
+      "x": 6.1,
+      "z": -15.5,
+      "y": -6.0,
+      "si_no": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "desde": "${y_pcb+1.6}"
+      }
+    },
+    {
+      "nombre": "GND",
+      "x": -41.0,
+      "z": -11.08,
+      "y": 2.85,
+      "si": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -34.0,
+            2.85,
+            -11.08
+          ],
+          [
+            -41.0,
+            2.85,
+            -11.08
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "VCC",
+      "x": -41.0,
+      "z": -8.54,
+      "y": 2.85,
+      "si": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -34.0,
+            2.85,
+            -8.54
+          ],
+          [
+            -41.0,
+            2.85,
+            -8.54
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "SDA",
+      "x": -41.0,
+      "z": -6.0,
+      "y": 2.85,
+      "si": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -34.0,
+            2.85,
+            -6.0
+          ],
+          [
+            -41.0,
+            2.85,
+            -6.0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "SCL",
+      "x": -41.0,
+      "z": -3.46,
+      "y": 2.85,
+      "si": "${i2c}",
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -34.0,
+            2.85,
+            -3.46
+          ],
+          [
+            -41.0,
+            2.85,
+            -3.46
+          ]
+        ]
+      }
+    }
+  ]
+}

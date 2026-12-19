@@ -1,0 +1,56 @@
+{
+ "board": "raspberry-pi-zero-2w",
+ "ok": true,
+ "checks": [
+  {
+   "check": "anclas",
+   "ok": true,
+   "detail": "9 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "anclas: extras.lights",
+   "ok": true,
+   "detail": "iguales"
+  },
+  {
+   "check": "nombres usados",
+   "ok": true,
+   "detail": "120 nombres; faltan ninguno"
+  },
+  {
+   "check": "posiciones de los nodos con nombre",
+   "ok": true,
+   "detail": "mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "caja contenedora (liviana: tolerancia 1 mm)",
+   "ok": true,
+   "detail": "diferencia máxima 0.000 mm"
+  },
+  {
+   "check": "marco (unidades, origen, tamaño)",
+   "ok": true,
+   "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [65, 65], \"height\": [30, 30]}"
+  },
+  {
+   "check": "copyright",
+   "ok": true,
+   "detail": "Raspberry Pi Zero 2 W: own model by FirmLab contributors (MIT), from Raspberry Pi Ltd's mechanical drawing and test pad sheet"
+  },
+  {
+   "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+   "ok": true,
+   "detail": "165 KB → 152 KB (0.92×)"
+  },
+  {
+   "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+   "ok": true,
+   "detail": "[(512, 512)]; grandes 0 de 0 permitidas"
+  },
+  {
+   "check": "triángulos ≤ 1,2×",
+   "ok": true,
+   "detail": "27,038 → 12,248 (0.45×)"
+  }
+ ]
+}

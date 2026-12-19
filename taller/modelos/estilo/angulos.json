@@ -1,0 +1,18 @@
+{
+  "$comment": "The four fixed camera views of every before/after picture (R.1). Scene units: 1 unit = 10 mm, the board's centre at the origin, its top at y = 0. az and el in radians, as Stage3d.view; radius = factor × the board's longest side (units). 'chip' aims at the board's main chip anchor (mm in board.json).",
+  "viewport": { "width": 1280, "height": 800 },
+  "views": {
+    "iso": { "az": 0.7, "el": 0.62, "factor": 2.7 },
+    "frontal": { "az": 1.5708, "el": 0.16, "factor": 2.1 },
+    "chip": { "az": 0.95, "el": 0.78, "factor": 0.75, "target": "chip" },
+    "abajo": { "az": 0.7, "el": -0.72, "factor": 2.7 }
+  },
+  "boards": {
+    "im-v2": { "chip": [37.5, 3.4, 0.5], "side": 90.17 },
+    "arduino-uno-r3": { "chip": [13.11, 6.4, 11.03], "side": 68.58 },
+    "raspberry-pi-zero-2w": { "chip": [-5.35, 1.2, -0.25], "side": 65 },
+    "raspberry-pi-5": { "chip": [-9.35, 2.35, 5.25], "side": 85 },
+    "esp32-s3-devkitc1": { "chip": [16, 4.2, -2], "side": 69 },
+    "nucleo-g474re": { "chip": [17, 1.6, 0], "side": 82.5 }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../packages/pack-schema/schema/sensor-model.schema.json",
+  "formato": 1,
+  "id": "bme688-reposo-reproduccion-chip-a",
+  "sensor": "bme688",
+  "tipo": "reproduccion",
+  "nombre": {
+    "es": "BME688 en reposo, captura real (IM-V2, chip A)",
+    "en": "BME688 at rest, real capture (IM-V2, chip A)"
+  },
+  "descripcion": {
+    "es": "20 minutos de un BME688 real en reposo (una medición forzada cada 1 s, calefactor a 300 °C por 100 ms), en bucle, con los registros crudos de cada muestra y la calibración del chip: tu driver lee lo que leyó la placa.",
+    "en": "20 minutes of a real BME688 at rest (one forced measurement every 1 s, heater at 300 °C for 100 ms), looped, with each sample's raw registers and the chip's calibration: your driver reads what the board read."
+  },
+  "origen": {
+    "placa": "im-v2",
+    "chip": "chip-a",
+    "escenario": "reposo",
+    "capturas": [
+      "capturas/reposo/s01"
+    ],
+    "autores": [
+      "Luciano Radrigan"
+    ],
+    "licencia": "CC-BY-4.0",
+    "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+  },
+  "magnitudes": [
+    {
+      "nombre": "temp",
+      "unidad": "°C",
+      "registro": "adc_temp",
+      "columna": "temp_c"
+    },
+    {
+      "nombre": "press",
+      "unidad": "hPa",
+      "registro": "adc_press",
+      "columna": "press_hpa"
+    },
+    {
+      "nombre": "hum",
+      "unidad": "%RH",
+      "registro": "adc_hum",
+      "columna": "hum_pct"
+    }
+  ],
+  "calibracion": "calibracion/chip-a.json",
+  "parametros": {
+    "archivo": "data.csv",
+    "columnas": [
+      "adc_temp",
+      "adc_press",
+      "adc_hum",
+      "gas_range",
+      "temp_c",
+      "press_hpa",
+      "hum_pct"
+    ],
+    "bucle": true
+  }
+}

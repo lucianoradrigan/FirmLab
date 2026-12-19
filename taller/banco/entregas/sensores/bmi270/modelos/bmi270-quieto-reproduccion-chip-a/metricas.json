@@ -1,0 +1,51 @@
+{
+  "validado_con": [
+    "capturas/quieto/s02"
+  ],
+  "por_magnitud": {
+    "acc_x": {
+      "error_medio": -0.000444568,
+      "rmse": 0.00171008,
+      "razon_sd": 1.1263,
+      "razon_allan_1s": 1.1044,
+      "sd_real": 0.00110312
+    },
+    "acc_y": {
+      "error_medio": 0.00010554,
+      "rmse": 0.00153847,
+      "razon_sd": 1.028,
+      "razon_allan_1s": 1.0369,
+      "sd_real": 0.00107141
+    },
+    "acc_z": {
+      "error_medio": 1.12327e-05,
+      "rmse": 0.00169595,
+      "razon_sd": 1.0703,
+      "razon_allan_1s": 1.118,
+      "sd_real": 0.00116335
+    },
+    "gyr_x": {
+      "error_medio": 0.00360163,
+      "rmse": 0.076825,
+      "razon_sd": 1.0687,
+      "razon_allan_1s": 0.9951,
+      "sd_real": 0.0523021
+    },
+    "gyr_y": {
+      "error_medio": 0.000701335,
+      "rmse": 0.0759626,
+      "razon_sd": 1.0828,
+      "razon_allan_1s": 0.9583,
+      "sd_real": 0.0512315
+    },
+    "gyr_z": {
+      "error_medio": -0.0029105,
+      "rmse": 0.0703885,
+      "razon_sd": 0.9924,
+      "razon_allan_1s": 0.9702,
+      "sd_real": 0.0503673
+    }
+  },
+  "veredicto": "bueno",
+  "notas": "Reproducción de los primeros 240 s de la sesión s01, comparada con el mismo tramo de la sesión s02 (otra medición en las mismas condiciones). rmse = muestra a muestra en el tiempo: mide cuánto cambia el ambiente o el ruido de una sesión a otra, no un error de la reproducción. Veredicto: razon_sd y razon_allan_1s entre 0,8 y 1,25 = bueno; entre 0,6 y 1,6 = aceptable; el del modelo es el de su peor magnitud. Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno. Veredicto v2 (D2, Etapa 18.2): |error_medio| ≤ 0,1·sd_real, razon_sd 0,8–1,25 y razon_allan_1s 0,7–1,4 = bueno; el doble de cada margen = aceptable. D2.1 (contrato v2.1): en reposo, la cota del error medio es max(0,1·sd_real, la tolerancia de la hoja de datos, herramientas/tolerancias_reposo.json). Por magnitud: acc_x=bueno, acc_y=bueno, acc_z=bueno, gyr_x=bueno, gyr_y=bueno, gyr_z=bueno."
+}

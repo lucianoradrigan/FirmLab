@@ -1,0 +1,179 @@
+{
+  "$comment": "Redesign config of the Raspberry Pi 5 (R.5): the official CAD model (MIT, Raspberry Pi Ltd). Rules on the part:* groups and the CAD's own colours. No bevel and no added geometry (it is already 370k triangles); only materials, finish and the PCB's occlusion.",
+  "id": "raspberry-pi-5",
+  "entrada": "vendor/firmlab/packs/boards/raspberry-pi-5/models/board-cad.glb",
+  "color_placa": "#008c49",
+  "acabado_pads": "pad_enig",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km"
+  ],
+  "nota_rediseno": "Materials and finish redone in Blender 4.5.18 LTS from the MIT CAD model; geometry and parts unchanged.",
+  "geometria": {
+    "bisel_mm": 0,
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^part:pcb$",
+        "lado": "arriba"
+      }
+    ],
+    "px": 2048,
+    "muestras": 48,
+    "distancia_mm": 5
+  },
+  "reglas": [
+    {
+      "pieza": "mascara",
+      "padre": "^part:pcb$"
+    },
+    {
+      "pieza": "led",
+      "padre": "^part:leds$",
+      "color": [
+        "#f2da79",
+        "#ffffff"
+      ]
+    },
+    {
+      "pieza": "led",
+      "padre": "^part:ethernet$",
+      "color": [
+        "#458845",
+        "#aaaa00"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": "^part:power-button$",
+      "color": [
+        "#ffffff"
+      ]
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^part:board$",
+      "color": [
+        "#ffeb87"
+      ]
+    },
+    {
+      "pieza": "serigrafia",
+      "padre": "^part:board$",
+      "color": [
+        "#ffffff"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^part:board$",
+      "color": [
+        "#323232",
+        "#222222"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "padre": "^part:board$",
+      "color": [
+        "#777777"
+      ]
+    },
+    {
+      "pieza": "oro",
+      "color": [
+        "#ffeb87"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "color": [
+        "#cccccc",
+        "#bbbbbb"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "color": [
+        "#b2b2b2"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^part:(ram|wireless)$",
+      "color": [
+        "#323232"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "color": [
+        "#222222",
+        "#323232"
+      ]
+    },
+    {
+      "pieza": "plastico_beige",
+      "color": [
+        "#f0ddb8"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "color": [
+        "#b17c5a",
+        "#388eff"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": "^part:board$",
+      "color": [
+        "#eeeeee",
+        "#f5f5de"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "padre": "^part:board$",
+      "color": [
+        "#adb5bd",
+        "#bbc5cb"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^part:board$",
+      "color": [
+        "#555555",
+        "#404040"
+      ]
+    },
+    {
+      "pieza": "ceramico",
+      "padre": "^part:board$",
+      "color": [
+        "#604538",
+        "#695547",
+        "#63585c"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^part:board$",
+      "color": [
+        "#3d7069"
+      ]
+    }
+  ],
+  "liviana": {
+    "ratio": 0.05,
+    "sin_material": [],
+    "sin_barniz": true,
+    "texturas_px": 1024
+  }
+}

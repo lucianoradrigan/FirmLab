@@ -1,0 +1,21 @@
+{
+  "_comentario": "Plantilla: copia esta carpeta a placas/<id>/, cambia el id y revisa cada campo con el esquemático de tu placa. Las claves que empiezan con _ son comentarios. Revísala con: python3 -I herramientas/perfil.py <id>. Los valores de abajo son de ejemplo (un módulo ESP32-S3 con flash quad de 8 MB y consola por un puente USB-UART): no son de una placa probada.",
+  "id": "mi-placa",
+  "nombre": "Mi placa",
+  "objetivo": "esp32s3",
+  "_consola": "usb-serial-jtag si el USB va directo al ESP32-S3/C3/C6 (puerto /dev/ttyACM*); uart si hay un puente USB-UART (CP2102, CH340: /dev/ttyUSB*). Por UART, 921600 baudios alcanza para la IMU a 400 Hz.",
+  "consola": { "tipo": "uart", "uart": 0, "baudios": 921600 },
+  "i2c": { "sda": 8, "scl": 9, "hz": 400000, "pullups_internos": false },
+  "_gpio_reservados": "Los que el diagnóstico nunca debe mover: flash y PSRAM del módulo, USB y pines de arranque. Para un módulo S3 con flash quad: 0, 3, 19, 20, 26–32, 45, 46.",
+  "gpio_reservados": [0, 3, 19, 20, 26, 27, 28, 29, 30, 31, 32, 45, 46],
+  "_sdkconfig": "Lo propio del módulo: tamaño de la flash, PSRAM (CONFIG_SPIRAM=y y su modo). El objetivo y la consola se generan solos.",
+  "sdkconfig": ["CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y", "CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y"],
+  "sensores": ["bmi270", "bme688"],
+  "_expansor": "Opcional. Si la placa no tiene un expansor de GPIO, borra este campo.",
+  "_spi": "Opcional. Cada CS es gpio:<n> (pin del MCU) o exp:<n> (salida del expansor). Tipos: microsd, sx1276 (LoRa, solo se leen registros), max6675, otro (solo se deja sin seleccionar).",
+  "spi": {
+    "host": "SPI2_HOST", "mosi": 11, "sclk": 12, "miso": 13,
+    "dispositivos": [ { "nombre": "sd", "tipo": "microsd", "cs": "gpio:10", "khz": 4000 } ]
+  },
+  "_notas_modelos": "Opcional: una frase por sensor que se agrega a la descripción de sus modelos (algo raro de esta placa)."
+}

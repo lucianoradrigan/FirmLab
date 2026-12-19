@@ -1,0 +1,74 @@
+diff --git a/apps/web/src/features/home/board3d/glb-scene.ts b/apps/web/src/features/home/board3d/glb-scene.ts
+index 123d3f2..4574509 100644
+--- a/apps/web/src/features/home/board3d/glb-scene.ts
++++ b/apps/web/src/features/home/board3d/glb-scene.ts
+@@ -178,6 +178,7 @@ export function buildGlbScene(
+         // late model never lands on the next board's stage.
+         if (S.disposed) return;
+         placeModel(T, holder, model, pack);
++        void S.studioLight();
+         S.occludeWith(holder, markOccluders(model));
+         lights = anchorLights(model);
+         const anchors = modelAnchors(T, holder);
+diff --git a/apps/web/src/ui/stage3d/stage3d.ts b/apps/web/src/ui/stage3d/stage3d.ts
+index 35875a6..d73c529 100644
+--- a/apps/web/src/ui/stage3d/stage3d.ts
++++ b/apps/web/src/ui/stage3d/stage3d.ts
+@@ -101,6 +101,8 @@ export class Stage3d {
+   #retest = true;
+   #layered = false;
+   #testedAt = 0;
++  #hemi: Three.HemisphereLight;
++  #studio = false;
+ 
+   constructor(
+     T: ThreeModule,
+@@ -126,7 +128,8 @@ export class Stage3d {
+     this.scene = new T.Scene();
+     this.camera = new T.PerspectiveCamera(o.fov ?? 36, 1.6, 0.1, 200);
+     // A flat, bright key from the top front and a cool fill: shapes read, nothing goes black.
+-    this.scene.add(new T.HemisphereLight(0xffffff, 0x445566, 1.7));
++    this.#hemi = new T.HemisphereLight(0xffffff, 0x445566, 1.7);
++    this.scene.add(this.#hemi);
+     const sun = new T.DirectionalLight(0xffffff, 1.7);
+     sun.position.set(4, 9, 6);
+     this.scene.add(sun);
+@@ -330,6 +333,30 @@ export class Stage3d {
+     }
+   }
+ 
++  /**
++   * Studio light for a model file with real materials (a board's GLB): a room environment built in
++   * code (three.js RoomEnvironment through PMREM, no image file), so metals have something to
++   * reflect; neutral tone mapping (Khronos PBR Neutral: colours stay true); a weaker hemisphere,
++   * since the environment now lights the shadows. Drawn scenes (toon materials) never call it.
++   * Built once per stage, after the model; nothing moves, so reduced motion is unaffected.
++   */
++  async studioLight(): Promise<void> {
++    if (this.#studio) return;
++    this.#studio = true;
++    const T = this.#T;
++    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
++    if (this.#disposed) return;
++    const pmrem = new T.PMREMGenerator(this.renderer);
++    const room = new RoomEnvironment();
++    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
++    this.scene.environmentIntensity = 0.5;
++    room.dispose();
++    pmrem.dispose();
++    this.renderer.toneMapping = T.NeutralToneMapping;
++    this.renderer.toneMappingExposure = 0.9;
++    this.#hemi.intensity = 1.0;
++  }
++
+   /** A label pinned to a 3D point (or a moving one). */
+   label(text: string, at: Label["at"], show: () => boolean = () => true, className?: string) {
+     const node = document.createElement("span");
+@@ -519,6 +546,7 @@ export class Stage3d {
+   dispose() {
+     this.#disposed = true;
+     this.#occluder = null;
++    this.scene.environment?.dispose();
+     this.#ro.disconnect();
+     cancelAnimationFrame(this.#resizing);
+     const d = this.#drag;

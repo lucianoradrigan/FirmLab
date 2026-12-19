@@ -1,0 +1,159 @@
+{
+  "$comment": "Etapa 25.2 of FirmLab: the Arduino UNO R3 from Arduino's official design (UNO-TH_Rev3e, Eagle, CC BY-SA 4.0), with the 3D parts of KiCad's official library (CC BY-SA 4.0 with its design exception) and a USB-B drawn by FirmLab. The input is the GLB of FirmLab's tools/board3d/uno-oficial.sh (fuente/board.glb, built outside this repo; see README). Rules on the component names (<KiCad model>:<reference>) and KiCad's colours. The mask colour is Arduino's brand teal #00878F (arduino.cc), confirmed on the photo of the official datasheet A000066 (median of the board's pixels #0e8582; the photo is not copied).",
+  "id": "arduino-uno-r3",
+  "entrada": "trabajo/arduino-uno-r3/fuente/board.glb",
+  "color_placa": "#00878f",
+  "acabado_pads": "pad_hasl",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km",
+    "-si",
+    "0.5",
+    "-se",
+    "0.0005"
+  ],
+  "nota_rediseno": "Materials and finish redone in Blender 4.5.18 LTS (FirmLab workshop); geometry from Arduino's official UNO R3 design via KiCad 10 (tools/board3d/uno-oficial.sh), simplified with gltfpack -si 0.5.",
+  "geometria": {
+    "bisel_mm": 0,
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^mask-top$",
+        "lado": "arriba"
+      }
+    ],
+    "px": 1024,
+    "muestras": 48,
+    "distancia_mm": 6,
+    "calidad_jpeg": 80
+  },
+  "liviana": {
+    "ratio": 0.15,
+    "sin_material": [
+      "fm:pad_hasl"
+    ],
+    "sin_barniz": true,
+    "texturas_px": 512
+  },
+  "separar": "^LED_0805_2012Metric:",
+  "reglas": [
+    {
+      "pieza": "mascara",
+      "padre": "^mask-(top|bottom)$"
+    },
+    {
+      "pieza": "serigrafia",
+      "padre": "^silk-(top|bottom)$"
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^pads$"
+    },
+    {
+      "pieza": "sustrato",
+      "padre": "^PCB$"
+    },
+    {
+      "pieza": "metal",
+      "padre": ":X2$",
+      "color": [
+        "#ebedef"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": ":X2$"
+    },
+    {
+      "pieza": "led_amarillo",
+      "padre": ":(L0|RX0|TX0)$",
+      "color": [
+        "#57ad71"
+      ]
+    },
+    {
+      "pieza": "led_verde",
+      "padre": ":ON0$",
+      "color": [
+        "#57ad71"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": "^LED_",
+      "color": [
+        "#e4e3cf"
+      ]
+    },
+    {
+      "pieza": "oro",
+      "color": [
+        "#dbbc7e"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^(BarrelJack|PinSocket|PinHeader|DIP-28_W7.62mm_Socket|SW_SPST)",
+      "color": [
+        "#262525"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "padre": "^(CP_Elec|Crystal|SW_SPST)",
+      "color": [
+        "#d2d1c7",
+        "#818181"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^CP_Elec",
+      "color": [
+        "#262525"
+      ]
+    },
+    {
+      "pieza": "ceramico",
+      "color": [
+        "#614537"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^D_MiniMELF",
+      "color": [
+        "#0000ff",
+        "#b2190d"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^Crystal",
+      "color": [
+        "#b34515"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "color": [
+        "#262525",
+        "#151618",
+        "#464646"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "color": [
+        "#d2d1c7",
+        "#b0a998",
+        "#e4e3cf",
+        "#818181"
+      ]
+    }
+  ]
+}

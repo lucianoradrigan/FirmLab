@@ -1,0 +1,56 @@
+{
+ "board": "raspberry-pi-5",
+ "ok": true,
+ "checks": [
+  {
+   "check": "anclas",
+   "ok": true,
+   "detail": "16 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "anclas: extras.lights",
+   "ok": true,
+   "detail": "iguales"
+  },
+  {
+   "check": "nombres usados",
+   "ok": true,
+   "detail": "38 nombres; faltan ninguno"
+  },
+  {
+   "check": "posiciones de los nodos con nombre",
+   "ok": true,
+   "detail": "mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "caja contenedora",
+   "ok": true,
+   "detail": "diferencia máxima 0.000 mm"
+  },
+  {
+   "check": "marco (unidades, origen, tamaño)",
+   "ok": true,
+   "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [85, 85], \"height\": [56, 56]}"
+  },
+  {
+   "check": "copyright",
+   "ok": true,
+   "detail": "3D model (c) 2026 Raspberry Pi Ltd, MIT License (see LICENSE-board-cad.txt); converted by Embedded IA"
+  },
+  {
+   "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+   "ok": true,
+   "detail": "1745 KB → 1852 KB (1.06×)"
+  },
+  {
+   "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+   "ok": true,
+   "detail": "[(2048, 2048)]; grandes 1 de 1 permitidas"
+  },
+  {
+   "check": "triángulos ≤ 1,2×",
+   "ok": true,
+   "detail": "369,865 → 270,047 (0.73×)"
+  }
+ ]
+}

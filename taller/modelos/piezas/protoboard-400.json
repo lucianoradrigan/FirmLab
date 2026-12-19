@@ -1,0 +1,124 @@
+{
+  "id": "protoboard-400",
+  "nombre": "Protoboard de 400 puntos (media)",
+  "version": 1,
+  "modulo": null,
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "BusBoard Prototype Systems, BB400 Solderless Plug-in BreadBoard, hoja del producto",
+      "pagina": "1",
+      "que": "400 puntos: 300 de terminales (30 columnas × 10 filas) y 100 de rieles (4 de 25); paso de 2,54 mm; canaleta de 7,62 mm"
+    },
+    {
+      "doc": "Medida genérica de las protoboards de 400 puntos",
+      "pagina": "-",
+      "que": "82,6 × 54,6 × 8,5 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas exteriores (82,6 × 54,6 × 8,5 mm).",
+    "Posición de los rieles y su alineación con las columnas (como en la de 830)."
+  ],
+  "cuerpo": [
+    "protoboard-400:cuerpo"
+  ],
+  "presupuesto": {
+    "triangulos": 10000,
+    "kb": 500,
+    "textura_px": 1024
+  },
+  "formas": [
+    {
+      "tipo": "protoboard",
+      "nombre": "protoboard-400",
+      "paso": 2.54,
+      "largo": 82.6,
+      "ancho": 54.6,
+      "alto": 8.5,
+      "columnas": 30,
+      "filas": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j"
+      ],
+      "canaleta_pasos": 3,
+      "canaleta_ancho": 2.6,
+      "canaleta_hondo": 1.2,
+      "agujero": 1.0,
+      "profundidad": 2.2,
+      "rieles": [
+        {
+          "id": "T+",
+          "signo": "+",
+          "lado": "arriba",
+          "pasos_desde_a": 3.5,
+          "primera_columna": 2,
+          "grupos": 5,
+          "color": "#d0312d",
+          "cortado": false
+        },
+        {
+          "id": "T-",
+          "signo": "−",
+          "lado": "arriba",
+          "pasos_desde_a": 2.5,
+          "primera_columna": 2,
+          "grupos": 5,
+          "color": "#2b5fb8",
+          "cortado": false
+        },
+        {
+          "id": "B+",
+          "signo": "+",
+          "lado": "abajo",
+          "pasos_desde_a": 2.5,
+          "primera_columna": 2,
+          "grupos": 5,
+          "color": "#d0312d",
+          "cortado": false
+        },
+        {
+          "id": "B-",
+          "signo": "−",
+          "lado": "abajo",
+          "pasos_desde_a": 3.5,
+          "primera_columna": 2,
+          "grupos": 5,
+          "color": "#2b5fb8",
+          "cortado": false
+        }
+      ],
+      "material_cara": "cara_protoboard",
+      "material_agujero": "hueco",
+      "material_cuerpo": "plastico_protoboard",
+      "textura": "serigrafia_protoboard",
+      "textura_px": 1024,
+      "color_fondo": "#f3f1ea",
+      "color_canaleta": "#e3e0d6",
+      "color_agujero_textura": "#3a3a3a",
+      "color_tinta": "#55565a"
+    }
+  ],
+  "materiales": {
+    "cara_protoboard": {
+      "textura": "serigrafia_protoboard",
+      "metalico": 0,
+      "rugosidad": 0.62
+    },
+    "plastico_protoboard": {
+      "base": "#efece3",
+      "metalico": 0,
+      "rugosidad": 0.62
+    }
+  },
+  "puntos": 400
+}

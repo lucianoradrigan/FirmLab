@@ -1,0 +1,130 @@
+{
+  "id": "buzzer-active",
+  "nombre": "Zumbador activo de 12 mm",
+  "version": 1,
+  "modulo": "buzzer-active",
+  "netlist": [
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "CUI Devices, CPI-1201 / zumbadores activos de 12 mm (familia), hoja de datos",
+      "pagina": "«Dimensions»",
+      "que": "Ø12 mm, alto 8,5 mm (pasivo) o 9,5 mm (activo), patitas a 7,6 mm, el + marcado"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Medidas de la familia de 12 mm tomadas de memoria; el paso de 7,6 mm se lleva a 7,62 (3 agujeros).",
+    "El netlist le da además VCC al zumbador; la pieza real tiene solo dos patitas (IN y GND)."
+  ],
+  "nota_netlist": "IN es la señal (module.json) y GND el netlist; el VCC que agrega netlist.ts no existe en la pieza.",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.5,
+  "extras": {
+    "nota": "La 28B hace vibrar el nodo raíz mientras suena (no hay nodo anim)."
+  },
+  "materiales": {
+    "pcb_verde": {
+      "base": "#2f7d3a",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "sello": {
+      "base": "#f0efe9",
+      "metalico": 0,
+      "rugosidad": 0.7
+    }
+  },
+  "formas": [
+    {
+      "tipo": "cilindro",
+      "nombre": "cuerpo",
+      "material": "plastico_negro",
+      "r": 6.0,
+      "h": 9.0,
+      "en": [
+        0,
+        0.5,
+        0
+      ],
+      "seg": 24
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "sello",
+      "material": "sello",
+      "r": 5.4,
+      "h": 0.05,
+      "en": [
+        0,
+        9.5,
+        0
+      ],
+      "seg": 24
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "marca_mas",
+      "material": "plastico_negro",
+      "partes": [
+        {
+          "tipo": "caja",
+          "tam": [
+            1.6,
+            0.06,
+            0.35
+          ],
+          "en": [
+            -3.3,
+            9.57,
+            -2.6
+          ],
+          "material": "plastico_negro"
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            0.35,
+            0.06,
+            1.6
+          ],
+          "en": [
+            -3.3,
+            9.57,
+            -2.6
+          ],
+          "material": "plastico_negro"
+        }
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "IN",
+      "x": -3.81,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seg": 6,
+        "desde": 0.6
+      }
+    },
+    {
+      "nombre": "GND",
+      "x": 3.81,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seg": 6,
+        "desde": 0.6
+      }
+    }
+  ]
+}

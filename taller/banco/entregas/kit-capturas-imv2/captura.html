@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capturas IM-V2</title>
+<style>
+  :root { --fondo:#f6f7f9; --tinta:#16202c; --suave:#5b6878; --borde:#d5dbe3; --azul:#1d5fd6; --verde:#16794a; --rojo:#b3261e; --ambar:#9a6700; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fondo); color:var(--tinta); }
+  header { background:#10294f; color:#fff; padding:14px 24px; display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header span { opacity:.8; font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 24px 60px; display:grid; gap:18px; }
+  section { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:16px 18px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  label { display:block; font-size:14px; color:var(--suave); margin:8px 0 3px; }
+  input, select, textarea { width:100%; font:inherit; padding:7px 9px; border:1px solid var(--borde); border-radius:6px; background:#fff; }
+  textarea { min-height:54px; }
+  .fila { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; }
+  button { font:inherit; padding:9px 16px; border-radius:7px; border:1px solid var(--azul); background:var(--azul); color:#fff; cursor:pointer; }
+  button.sec { background:#fff; color:var(--azul); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .botones { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .estado { font-size:14px; color:var(--suave); margin-top:8px; }
+  .ok { color:var(--verde); } .mal { color:var(--rojo); } .aviso { color:var(--ambar); }
+  #instruccion { font-size:15px; background:#eef3fb; border-radius:8px; padding:12px 14px; white-space:pre-line; }
+  #pantalla { text-align:center; padding:26px 10px; border-radius:10px; background:#10294f; color:#fff; }
+  #paso { font-size:28px; font-weight:600; min-height:40px; }
+  #cuenta { font-size:64px; font-weight:700; line-height:1.1; min-height:72px; }
+  #cuenta.ahora { color:#ffd54a; }
+  #reloj { font-size:15px; opacity:.85; }
+  #siguiente { font-size:15px; opacity:.75; margin-top:6px; min-height:22px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--borde); }
+  #registro { font:12px/1.35 ui-monospace, monospace; background:#0d1520; color:#c9d4e3; padding:8px; height:120px; overflow:auto; border-radius:6px; white-space:pre; }
+  .nota { font-size:13px; color:var(--suave); }
+</style>
+</head>
+<body>
+<header><h1>Capturas de sensores · IM-V2</h1><span>BMI270 · BMM350 · BME688 · página 1.0 (Chrome o Edge)</span></header>
+<main>
+
+<section id="sinSerial" hidden>
+  <h2 class="mal">Este navegador no puede hablar con la placa</h2>
+  <p>Abre esta página en <b>Google Chrome</b> o <b>Microsoft Edge</b> en un computador (Windows, macOS o Linux). Firefox y Safari no tienen Web Serial.</p>
+</section>
+
+<section>
+  <h2>1 · Datos de la sesión (se recuerdan para la próxima)</h2>
+  <div class="fila">
+    <div><label for="autores">Quién captura (nombre y apellido)</label><input id="autores" autocomplete="name"></div>
+    <div><label for="chip">Placa (nombre neutro, no el número de serie)</label><input id="chip" value="chip-a"></div>
+    <div><label for="condiciones">Lugar y condiciones (mesa, sala, temperatura aproximada)</label><input id="condiciones" placeholder="mesa de madera, oficina, ~22 °C, ventana cerrada"></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Conectar la placa</h2>
+  <p class="nota">La placa debe tener cargado el firmware de captura (<code>firmware-captura-im-v2.bin</code>, ver la guía). Conéctala por el USB-C y pulsa «Conectar»: el navegador te mostrará el puerto (Espressif / USB JTAG/serial debug unit).</p>
+  <div class="botones"><button id="conectar">Conectar</button><button id="desconectar" class="sec" disabled>Desconectar</button></div>
+  <div class="estado" id="estadoConexion">Sin conectar.</div>
+</section>
+
+<section>
+  <h2>3 · Escenario</h2>
+  <div class="fila">
+    <div><label for="escenario">Escenario</label><select id="escenario"></select></div>
+    <div><label for="sesion">Sesión</label><select id="sesion"><option>s01</option><option>s02</option><option>s03</option><option>s04</option></select></div>
+    <div><label>Duración</label><div id="duracion" style="padding:7px 0"></div></div>
+  </div>
+  <label>Qué hacer</label>
+  <div id="instruccion"></div>
+  <label for="notas">Notas de esta captura (qué pasó, si algo salió distinto)</label>
+  <textarea id="notas"></textarea>
+  <div class="botones">
+    <button id="iniciar" disabled>Iniciar captura</button>
+    <button id="marcar" class="sec" disabled title="También con la barra espaciadora">Marcar momento (espacio)</button>
+    <button id="cancelar" class="sec" disabled>Cancelar</button>
+  </div>
+</section>
+
+<section id="pantalla">
+  <div id="paso">Listo para empezar</div>
+  <div id="cuenta"></div>
+  <div id="reloj"></div>
+  <div id="siguiente"></div>
+</section>
+
+<section>
+  <h2>4 · Revisión de la captura</h2>
+  <div id="revision" class="nota">Aparece al terminar cada captura.</div>
+  <div class="botones"><button id="guardar" disabled>Guardar archivo .txt</button></div>
+</section>
+
+<section>
+  <h2>Capturas guardadas en este computador</h2>
+  <table><thead><tr><th>Escenario</th><th>Sensor</th><th>s01</th><th>s02</th></tr></thead><tbody id="avance"></tbody></table>
+  <p class="nota">Se marca cuando guardas el archivo de una captura que salió bien. Faltan las celdas vacías.</p>
+</section>
+
+<section>
+  <h2>Lo que llega de la placa</h2>
+  <div id="registro"></div>
+</section>
+</main>
+
+<script id="nucleo">
+/* ---- Núcleo sin navegador (se prueba con Node): escenarios, archivo y revisión. ---- */
+const Nucleo = (() => {
+  const VERSION_PAGINA = "1.0";
+  const FIRMWARE = "banco-captura-2";
+  const PLACA = "im-v2";
+  const CFG = {
+    imu: "CFG bmi270 odr=100 acc=8 gyr=500",
+    imuFuerte: "CFG bmi270 odr=100 acc=16 gyr=2000",
+    mag: "CFG bmm350 odr_mhz=25000 avg=2",
+    amb: "CFG bme688 periodo_ms=1000 calor_c=300 calor_ms=100",
+  };
+  // Cada paso: desde t (s desde START), el texto en pantalla; con "evento", se anota y se avisa con
+  // cuenta regresiva 3-2-1 y «¡AHORA!».
+  const caras = [
+    ["componentes-arriba", "Placa plana, componentes hacia ARRIBA"],
+    ["componentes-abajo", "Placa plana, componentes hacia ABAJO"],
+    ["usb-arriba", "De canto, el USB-C hacia ARRIBA"],
+    ["usb-abajo", "De canto, el USB-C hacia ABAJO"],
+    ["borde-izq-arriba", "De canto, el borde IZQUIERDO hacia arriba"],
+    ["borde-der-arriba", "De canto, el borde DERECHO hacia arriba"],
+  ];
+  const pasosCaras = [];
+  caras.forEach(([id, texto], i) => {
+    const t = i * 35;
+    if (i > 0) pasosCaras.push({ t: t - 5, texto: "Cambia de posición: " + texto });
+    pasosCaras.push({ t, texto: texto + " · quieta", evento: "cara-" + id });
+  });
+  pasosCaras.push({ t: 6 * 35 - 5, texto: "Fin: déjala quieta" });
+  const giro = (eje) => [
+    { t: 0, texto: "Quieta sobre la mesa" },
+    { t: 10, texto: "Gira una vuelta completa, lento (≈15 s), " + eje, evento: "giro-ida" },
+    { t: 25, texto: "Quieta" },
+    { t: 35, texto: "Gira una vuelta completa en sentido CONTRARIO, lento (≈15 s)", evento: "giro-vuelta" },
+    { t: 50, texto: "Quieta" },
+  ];
+  const ESCENARIOS = [
+    { id: "seis-caras", sensor: "bmi270", cfg: CFG.imu, dur: 210, pasos: pasosCaras,
+      que: "La placa conectada solo por el cable USB, con el cable holgado para que no tire.\nCada 35 s la pantalla te pide una cara distinta: apóyala 30 s QUIETA en esa posición sobre la mesa (puedes sostenerla contra una caja o un libro para que no se mueva). En los 5 s entre caras, cámbiala.\nReferencia: miras los componentes con el USB-C hacia ti; «izquierdo» y «derecho» son los bordes a tu izquierda y derecha." },
+    { id: "giro-x", sensor: "bmi270", cfg: CFG.imu, dur: 60, pasos: giro("alrededor del eje que va del USB-C al borde opuesto (como un asador)"),
+      que: "Gira la placa sobre el eje que une el USB-C con el borde opuesto, como un asador. Una vuelta lenta (≈15 s), quieta, y otra vuelta lenta en sentido contrario. Cuida que el cable no tire." },
+    { id: "giro-y", sensor: "bmi270", cfg: CFG.imu, dur: 60, pasos: giro("alrededor del eje paralelo al borde del USB-C (dar vuelta la hoja)"),
+      que: "Gira la placa sobre el eje paralelo al borde donde está el USB-C, como dando vuelta la hoja de un libro hacia ti. Una vuelta lenta (≈15 s), quieta, y otra en sentido contrario." },
+    { id: "giro-z", sensor: "bmi270", cfg: CFG.imu, dur: 60, pasos: giro("plana sobre la mesa, como las agujas del reloj"),
+      que: "La placa plana sobre la mesa, componentes arriba. Hazla girar sobre la mesa, sin levantarla, una vuelta completa lenta (≈15 s); quieta; y otra vuelta en sentido contrario." },
+    { id: "agitar", sensor: "bmi270", cfg: CFG.imuFuerte, dur: 60,
+      pasos: [{ t: 0, texto: "Quieta en la mano" }, { t: 10, texto: "AGITA fuerte, en todas direcciones (15 s)", evento: "agitar" },
+              { t: 25, texto: "Quieta" }, { t: 35, texto: "AGITA otra vez (15 s)", evento: "agitar" }, { t: 50, texto: "Quieta" }],
+      que: "Sostén la placa firme en la mano (que no se te caiga: el cable puede soltarse). Cuando la pantalla diga AGITA, sacúdela fuerte 15 s, como un salero. Usa el rango ±16 g." },
+    { id: "golpecito", sensor: "bmi270", cfg: CFG.imuFuerte, dur: 70,
+      pasos: [{ t: 0, texto: "Quieta sobre la mesa" }, ...[10, 20, 30, 40, 50].map((t, i) => ({ t, texto: `Golpecito ${i + 1} de 5`, evento: "golpecito" })),
+              { t: 55, texto: "Quieta" }],
+      que: "La placa sobre la mesa. Cada vez que la pantalla diga ¡AHORA!, da UN golpecito seco con el dedo en la mesa, a 5 cm de la placa (no a la placa). Son 5, cada 10 s." },
+    { id: "vibracion", sensor: "bmi270", cfg: CFG.imu, dur: 120,
+      pasos: [{ t: 0, texto: "Placa sobre el celular, celular quieto" }, { t: 20, texto: "Activa la vibración del celular (80 s)", evento: "vibracion-inicio" },
+              { t: 100, texto: "Apaga la vibración; quieta", evento: "vibracion-fin" }],
+      que: "Pon la placa encima de un celular (con una cinta o una goma, que no se deslice). A los 20 s activa una vibración continua (una app de masaje o de prueba de vibración, o que te llamen). A los 100 s apágala." },
+    { id: "giro-horizontal", sensor: "bmm350", cfg: CFG.mag, dur: 100,
+      pasos: [{ t: 0, texto: "Plana y quieta, lejos de metales" }, { t: 10, texto: "Gira una vuelta completa sobre la mesa, lento (≈30 s)", evento: "giro-ida" },
+              { t: 40, texto: "Quieta" }, { t: 50, texto: "Gira una vuelta en sentido CONTRARIO (≈30 s)", evento: "giro-vuelta" }, { t: 80, texto: "Quieta" }],
+      que: "Es para la brújula: una mesa de madera o plástico, a más de 50 cm del notebook, del celular y de cosas de metal. Plana, componentes arriba. Gírala sobre la mesa una vuelta completa en 30 s, quieta, y otra vuelta en sentido contrario." },
+    { id: "iman-cerca", sensor: "bmm350", cfg: CFG.mag, dur: 100,
+      pasos: [{ t: 0, texto: "Quieta, imán lejos (>50 cm)" },
+              ...[10, 40, 70].flatMap((t, i) => [{ t, texto: `Acerca el imán a ≈10 cm (${i + 1} de 3) y déjalo quieto`, evento: "iman-cerca" },
+                                                 { t: t + 15, texto: "Aleja el imán (>50 cm)", evento: "iman-lejos" }])],
+      que: "Usa un imán de refrigerador. NO toques la placa con el imán. Cuando diga AHORA, acércalo a unos 10 cm por encima de la placa y déjalo quieto; cuando diga «Aleja», llévalo a más de 50 cm. Son 3 veces." },
+    { id: "cerca-notebook", sensor: "bmm350", cfg: CFG.mag, dur: 120,
+      pasos: [{ t: 0, texto: "Placa lejos del notebook (>50 cm)" }, { t: 20, texto: "Lleva la placa junto al teclado del notebook", evento: "notebook-cerca" },
+              { t: 60, texto: "Vuelve a alejarla (>50 cm)", evento: "notebook-lejos" }, { t: 80, texto: "Junto al notebook otra vez", evento: "notebook-cerca" },
+              { t: 100, texto: "Lejos otra vez", evento: "notebook-lejos" }],
+      que: "Usa un cable USB largo o un notebook distinto del que captura. Plana, sin girarla: solo desplázala entre «lejos» (más de 50 cm) y «junto al teclado» del notebook cuando lo pida la pantalla." },
+    { id: "soplido", sensor: "bme688", cfg: CFG.amb, dur: 360,
+      pasos: [{ t: 0, texto: "Quieta, sin respirar encima" }, ...[60, 120, 180, 240, 300].map((t, i) => ({ t, texto: `Sopla suave 2 s desde ≈20 cm (${i + 1} de 5)`, evento: "soplido" }))],
+      que: "La placa debe llevar al menos 10 min encendida antes (el sensor de gas se calienta). Cuando diga AHORA, sopla suave 2 s hacia el sensor desde unos 20 cm. Son 5 soplidos, uno por minuto. Entre medio, aléjate y no respires sobre la placa." },
+    { id: "mano-encima", sensor: "bme688", cfg: CFG.amb, dur: 300,
+      pasos: [{ t: 0, texto: "Quieta, mano lejos" }, { t: 60, texto: "Mano ahuecada a ≈2 cm sobre la placa, SIN tocar (2 min)", evento: "mano-encima" },
+              { t: 180, texto: "Retira la mano", evento: "mano-fuera" }],
+      que: "La placa debe llevar al menos 10 min encendida. A los 60 s pon la mano ahuecada a 2 cm encima de la placa, sin tocarla, durante 2 min. Después retírala y deja que se recupere." },
+    { id: "ventilacion", sensor: "bme688", cfg: CFG.amb, dur: 360,
+      pasos: [{ t: 0, texto: "Quieta, aire quieto" }, { t: 60, texto: "Enciende el ventilador hacia la placa, a ≈1 m (3 min)", evento: "ventilador-on" },
+              { t: 240, texto: "Apaga el ventilador", evento: "ventilador-off" }],
+      que: "La placa debe llevar al menos 10 min encendida. Un ventilador (o abrir una ventana con corriente) apuntando a la placa a ≈1 m: se enciende a los 60 s y se apaga a los 240 s." },
+  ];
+
+  /** Las líneas que vinieron de la placa → filas por sensor y estado final. */
+  function analizar(lineas) {
+    const filas = { bmi270: [], bmm350: [], bme688: [] };
+    let estado = null;
+    for (const l of lineas) {
+      const p = l.split(",");
+      if (p[0] === "I" && p.length === 9) filas.bmi270.push(p.slice(1).map(Number));
+      else if (p[0] === "M" && p.length === 11) filas.bmm350.push(p.slice(1).map(Number));
+      else if (p[0] === "E" && p.length === 14) filas.bme688.push(p.slice(1).map(Number));
+      else if (p[0] === "S" && p.length === 5) estado = p.slice(1).map(Number);
+    }
+    return { filas, estado };
+  }
+
+  /** Revisión rápida: muestras, duración, tasa, huecos, saturación, errores y eventos. */
+  function revisar(esc, lineas, eventos, durReal) {
+    const { filas, estado } = analizar(lineas);
+    const f = filas[esc.sensor];
+    const res = { sensor: esc.sensor, muestras: f.length, problemas: [], avisos: [], datos: {} };
+    const nominal = esc.sensor === "bmi270" ? 100 : esc.sensor === "bmm350" ? 25 : 1;
+    if (f.length < 2) { res.problemas.push("casi no llegaron datos del sensor"); return res; }
+    const dur = (f[f.length - 1][1] - f[0][1]) / 1e6;
+    const tasa = (f.length - 1) / dur;
+    res.datos = { duracion_s: +dur.toFixed(1), tasa_hz: +tasa.toFixed(2), nominal_hz: nominal };
+    if (dur < 0.9 * esc.dur) res.problemas.push(`duró ${dur.toFixed(0)} s de ${esc.dur} s`);
+    if (Math.abs(tasa - nominal) / nominal > 0.05) res.problemas.push(`tasa ${tasa.toFixed(2)} Hz (se esperaban ≈${nominal})`);
+    let saltos = 0, faltan = 0;
+    for (let i = 1; i < f.length; i++) {
+      const dseq = f[i][0] - f[i - 1][0];
+      if (dseq !== 1) { saltos++; faltan += dseq - 1; }
+      else if (esc.sensor === "bmm350" && (f[i][1] - f[i - 1][1]) / 1e6 > 1.5 / nominal) { saltos++; faltan++; }
+    }
+    res.datos.huecos = saltos;
+    if (saltos) res.problemas.push(`${saltos} huecos (faltan ≈${faltan} muestras)`);
+    if (esc.sensor === "bmi270") {
+      let sat = 0;
+      for (const r of f) for (let k = 2; k < 8; k++) if (Math.abs(r[k]) >= 32700) sat++;
+      res.datos.saturadas = sat;
+      if (sat) (esc.id === "agitar" || esc.id === "golpecito" ? res.avisos : res.problemas).push(`${sat} valores en el tope del rango (saturación)`);
+      const quietas = f.slice(0, 300).map((r) => Math.hypot(r[2], r[3], r[4]));
+      const g = quietas.reduce((a, b) => a + b, 0) / quietas.length;
+      const lsb = 32768 / (esc.cfg.includes("acc=16") ? 16 : 8);
+      res.datos.g_inicio = +(g / lsb).toFixed(3);
+      if (Math.abs(g / lsb - 1) > 0.1) res.avisos.push(`al inicio la aceleración es ${(g / lsb).toFixed(2)} g (quieta debería ser ≈1 g)`);
+    }
+    if (esc.sensor === "bme688") {
+      const malas = f.filter((r) => r[7] !== 1 || r[8] !== 1).length;
+      res.datos.gas_no_valido = malas;
+      if (malas > 2) res.avisos.push(`${malas} mediciones de gas no válidas o sin calefactor estable (¿10 min encendida?)`);
+    }
+    if (estado) {
+      res.datos.fifo_desbordes = estado[2]; res.datos.errores_i2c = estado[3];
+      if (estado[2]) res.problemas.push(`${estado[2]} desbordes de la FIFO`);
+      if (estado[3]) res.problemas.push(`${estado[3]} errores de I²C`);
+    } else res.avisos.push("no llegó el estado final (S,…)");
+    const esperados = esc.pasos.filter((p) => p.evento).length;
+    res.datos.eventos = eventos.length;
+    if (eventos.filter((e) => e.origen === "programado").length < esperados) res.problemas.push("faltan eventos (¿se canceló antes?)");
+    if (durReal < esc.dur - 1) res.problemas.push("la captura se cortó antes de tiempo");
+    return res;
+  }
+
+  /** El archivo .txt que se guarda (formato que lee importar_captura_web.py). */
+  function archivo(m, lineas, eventos) {
+    const una = (s) => String(s || "").replace(/[\r\n]+/g, " ").trim();
+    const cab = [
+      `# captura-web formato=1 pagina=${VERSION_PAGINA}`,
+      `# escenario=${m.escenario} sesion=${m.sesion} chip=${m.chip} placa=${PLACA}`,
+      `# fecha=${m.fecha}`,
+      `# sensores=${m.sensor}`,
+      `# condiciones=${una(m.condiciones)}`,
+      `# autores=${una(m.autores)}`,
+      `# notas=${una(m.notas)}`,
+    ];
+    const ev = eventos.map((e) => ({ t: e.t_s, l: `# evento t_s=${e.t_s.toFixed(3)} etiqueta=${e.etiqueta} origen=${e.origen}` }));
+    // Los eventos van intercalados por tiempo con las líneas de datos (que llevan su t en µs).
+    const salida = [...cab];
+    let j = 0;
+    for (const l of lineas) {
+      const p = l.split(",");
+      const t = /^[IME],/.test(l) && p.length > 2 ? Number(p[2]) / 1e6 : null;
+      while (t !== null && j < ev.length && ev[j].t <= t) salida.push(ev[j++].l);
+      salida.push(l);
+    }
+    while (j < ev.length) salida.push(ev[j++].l);
+    return salida.join("\n") + "\n";
+  }
+
+  function fechaLocal(d) {
+    const z = -d.getTimezoneOffset(), s = z >= 0 ? "+" : "-", a = Math.abs(z);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${s}${p(Math.floor(a / 60))}:${p(a % 60)}`;
+  }
+
+  return { VERSION_PAGINA, FIRMWARE, PLACA, ESCENARIOS, analizar, revisar, archivo, fechaLocal };
+})();
+if (typeof module !== "undefined") module.exports = Nucleo;
+</script>
+
+<script>
+/* ---- La página: Web Serial, la secuencia de comandos y la pantalla guiada. ---- */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const { ESCENARIOS } = Nucleo;
+  if (!("serial" in navigator)) $("sinSerial").hidden = false;
+
+  for (const id of ["autores", "chip", "condiciones"]) {
+    $(id).value = localStorage.getItem("cap-" + id) || $(id).value;
+    $(id).addEventListener("change", () => localStorage.setItem("cap-" + id, $(id).value.trim()));
+  }
+  for (const e of ESCENARIOS) $("escenario").add(new Option(`${e.id} (${e.sensor})`, e.id));
+  const esc = () => ESCENARIOS.find((e) => e.id === $("escenario").value);
+  const hechas = () => JSON.parse(localStorage.getItem("cap-hechas") || "{}");
+  function mostrarEscenario() {
+    const e = esc();
+    $("duracion").textContent = `${Math.floor(e.dur / 60)} min ${e.dur % 60} s · sensor ${e.sensor}`;
+    $("instruccion").textContent = e.que;
+    const h = hechas();
+    $("sesion").value = h[e.id + "/s01"] ? (h[e.id + "/s02"] ? "s03" : "s02") : "s01";
+  }
+  function mostrarAvance() {
+    const h = hechas();
+    $("avance").innerHTML = ESCENARIOS.map((e) => `<tr><td>${e.id}</td><td>${e.sensor}</td>` +
+      ["s01", "s02"].map((s) => `<td>${h[e.id + "/" + s] ? "✓" : ""}</td>`).join("") + "</tr>").join("");
+  }
+  $("escenario").addEventListener("change", mostrarEscenario);
+  mostrarEscenario(); mostrarAvance();
+
+  // ---- Puerto serie ----
+  let puerto = null, lector = null, resto = "", oyentes = [];
+  const reg = [];
+  function anotar(l) {
+    reg.push(l); if (reg.length > 200) reg.shift();
+    $("registro").textContent = reg.join("\n"); $("registro").scrollTop = 1e9;
+  }
+  async function leerSiempre() {
+    const dec = new TextDecoderStream();
+    puerto.readable.pipeTo(dec.writable).catch(() => {});
+    lector = dec.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await lector.read();
+        if (done) break;
+        resto += value;
+        let i;
+        while ((i = resto.indexOf("\n")) >= 0) {
+          const l = resto.slice(0, i).replace(/\r$/, ""); resto = resto.slice(i + 1);
+          if (!l) continue;
+          if (!/^[IME],/.test(l)) anotar(l);
+          for (const f of oyentes) f(l);
+        }
+      }
+    } catch (err) { anotar("lectura terminada: " + err.message); }
+  }
+  async function enviar(texto) {
+    const w = puerto.writable.getWriter();
+    await w.write(new TextEncoder().encode(texto + "\n"));
+    w.releaseLock();
+  }
+  /** Envía un comando y junta las líneas hasta OK o ERR. */
+  function comando(texto, tope = 8000) {
+    return new Promise(async (resolver, rechazar) => {
+      const juntas = [];
+      const f = (l) => { juntas.push(l); if (l.startsWith("OK") || l.startsWith("ERR")) { fin(); resolver(juntas); } };
+      const reloj = setTimeout(() => { fin(); rechazar(new Error(`sin respuesta a «${texto}»`)); }, tope);
+      const fin = () => { clearTimeout(reloj); oyentes = oyentes.filter((x) => x !== f); };
+      oyentes.push(f);
+      anotar("> " + texto);
+      await enviar(texto);
+    });
+  }
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  $("conectar").onclick = async () => {
+    try {
+      puerto = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+      await puerto.open({ baudRate: 115200 });
+      leerSiempre();
+      $("estadoConexion").textContent = "Abriendo…";
+      await espera(1500);
+      await enviar("");                       // el primer renglón a veces llega dañado: uno vacío primero
+      await espera(300);
+      let r = null;
+      for (let i = 0; i < 3 && !r; i++) r = await comando("STOP", 3000).catch(() => null);
+      if (!r) throw new Error("la placa no responde: ¿tiene el firmware de captura?");
+      const info = await comando("INFO");
+      const txt = info.join(" ");
+      if (!txt.includes("version=" + Nucleo.FIRMWARE) || !txt.includes("placa=" + Nucleo.PLACA))
+        throw new Error("la placa tiene otro firmware: carga firmware-captura-im-v2.bin (ver la guía)");
+      $("estadoConexion").innerHTML = '<span class="ok">Conectada: firmware de captura para la IM-V2.</span>';
+      $("conectar").disabled = true; $("desconectar").disabled = false; $("iniciar").disabled = false;
+    } catch (err) {
+      $("estadoConexion").innerHTML = `<span class="mal">${err.message}</span>`;
+      try { await puerto?.close(); } catch {}
+      puerto = null;
+    }
+  };
+  $("desconectar").onclick = async () => {
+    try { await lector?.cancel(); await puerto?.close(); } catch {}
+    puerto = null;
+    $("conectar").disabled = false; $("desconectar").disabled = true; $("iniciar").disabled = true;
+    $("estadoConexion").textContent = "Sin conectar.";
+  };
+
+  // ---- Sonido ----
+  let audio = null;
+  function pitido(f = 880, ms = 120) {
+    try {
+      audio ??= new AudioContext();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime + ms / 1000);
+    } catch {}
+  }
+
+  // ---- Captura ----
+  let corriendo = false, cancelada = false, lineas = [], eventos = [], t0 = 0, ultimo = null;
+  const marcar = (etiqueta, origen) => {
+    if (!corriendo) return;
+    const t_s = (performance.now() - t0) / 1000;
+    eventos.push({ t_s, etiqueta, origen });
+    if (origen === "en-vivo") { pitido(660, 60); anotar(`marca en ${t_s.toFixed(1)} s`); }
+  };
+  $("marcar").onclick = () => marcar("marca", "en-vivo");
+  document.addEventListener("keydown", (ev) => { if (ev.code === "Space" && corriendo && ev.target.tagName !== "TEXTAREA") { ev.preventDefault(); marcar("marca", "en-vivo"); } });
+  $("cancelar").onclick = () => { cancelada = true; };
+
+  $("iniciar").onclick = async () => {
+    const e = esc();
+    if (!$("autores").value.trim()) { alert("Escribe quién captura (paso 1)."); return; }
+    if (!/^chip-[a-z]+$/.test($("chip").value.trim())) { alert("La placa va como chip-a, chip-b… (paso 1)."); return; }
+    for (const id of ["autores", "chip", "condiciones"]) localStorage.setItem("cap-" + id, $(id).value.trim());
+    $("iniciar").disabled = true; $("guardar").disabled = true; $("escenario").disabled = true; $("sesion").disabled = true;
+    $("revision").textContent = "Capturando…";
+    try {
+      await comando("STOP");
+      await comando("CFG i2c hz=400000");
+      for (const s of ["bmi270", "bmm350", "bme688"]) await comando(`CFG ${s} on=${s === e.sensor ? 1 : 0}`);
+      await comando(e.cfg);
+      const info = (await comando("INFO")).filter((l) => l.startsWith("# info"));
+      // Cuenta regresiva antes de START, para que la persona esté lista.
+      $("paso").textContent = "Prepárate: " + e.pasos[0].texto;
+      for (let n = 5; n > 0; n--) { $("cuenta").textContent = n; pitido(520, 80); await espera(1000); }
+      $("cuenta").textContent = "";
+      lineas = [...info]; eventos = []; cancelada = false;
+      const juntar = (l) => { if (corriendo) lineas.push(l); };
+      oyentes.push(juntar);
+      const ok = await comando("START");
+      if (!ok[ok.length - 1].startsWith("OK")) throw new Error("START falló: " + ok.join(" "));
+      t0 = performance.now(); corriendo = true;
+      const fecha = Nucleo.fechaLocal(new Date());
+      $("marcar").disabled = false; $("cancelar").disabled = false;
+      const pasos = e.pasos;
+      let k = -1;
+      while (!cancelada) {
+        const t = (performance.now() - t0) / 1000;
+        if (t >= e.dur) break;
+        while (k + 1 < pasos.length && pasos[k + 1].t <= t) {
+          k++;
+          $("paso").textContent = pasos[k].texto;
+          if (pasos[k].evento) { marcar(pasos[k].evento, "programado"); $("cuenta").textContent = "¡AHORA!"; $("cuenta").className = "ahora"; pitido(1200, 250); }
+        }
+        const prox = pasos[k + 1];
+        const falta = prox ? prox.t - t : e.dur - t;
+        if (prox && prox.evento && falta <= 3.05) {
+          const n = Math.ceil(falta);
+          if ($("cuenta").textContent !== String(n)) { $("cuenta").textContent = n; $("cuenta").className = ""; pitido(700, 80); }
+        } else if (k >= 0 && pasos[k].evento && t - pasos[k].t > 1.5 && $("cuenta").className === "ahora") {
+          $("cuenta").textContent = ""; $("cuenta").className = "";
+        }
+        $("reloj").textContent = `${Math.floor(t)} s de ${e.dur} s`;
+        $("siguiente").textContent = prox ? `Siguiente en ${Math.ceil(falta)} s: ${prox.texto}` : "";
+        await espera(100);
+      }
+      const durReal = (performance.now() - t0) / 1000;
+      const fin = await comando("STOP").catch(() => []);
+      corriendo = false;
+      oyentes = oyentes.filter((x) => x !== juntar);
+      for (const l of fin) if (!lineas.includes(l)) lineas.push(l);
+      $("paso").textContent = cancelada ? "Cancelada" : "Terminó"; $("cuenta").textContent = ""; $("reloj").textContent = ""; $("siguiente").textContent = "";
+      pitido(440, 300);
+      const r = Nucleo.revisar(e, lineas, eventos, durReal);
+      const bien = r.problemas.length === 0 && !cancelada;
+      $("revision").innerHTML =
+        `<p class="${bien ? "ok" : "mal"}"><b>${bien ? "Bien: guárdala." : "Conviene repetirla."}</b></p>` +
+        `<p>${e.sensor}: ${r.muestras} muestras · ${r.datos.duracion_s ?? "?"} s · ${r.datos.tasa_hz ?? "?"} Hz (nominal ${r.datos.nominal_hz ?? "?"}) · ` +
+        `huecos ${r.datos.huecos ?? "?"} · eventos ${r.datos.eventos}</p>` +
+        r.problemas.map((p) => `<p class="mal">✗ ${p}</p>`).join("") + r.avisos.map((p) => `<p class="aviso">• ${p}</p>`).join("") +
+        `<p class="nota">Guarda el archivo aunque salga «repetir» y anota por qué en las notas: también sirve. Repite con la sesión siguiente.</p>`;
+      ultimo = { e, sesion: $("sesion").value, fecha, bien, texto: null };
+      ultimo.texto = Nucleo.archivo({ escenario: e.id, sesion: $("sesion").value, chip: $("chip").value.trim(), fecha, sensor: e.sensor,
+        condiciones: $("condiciones").value, autores: $("autores").value, notas: $("notas").value }, lineas, eventos);
+      $("guardar").disabled = false;
+    } catch (err) {
+      corriendo = false;
+      $("revision").innerHTML = `<p class="mal">${err.message}</p>`;
+      await comando("STOP").catch(() => {});
+    } finally {
+      $("iniciar").disabled = !puerto; $("marcar").disabled = true; $("cancelar").disabled = true;
+      $("escenario").disabled = false; $("sesion").disabled = false;
+    }
+  };
+
+  $("guardar").onclick = () => {
+    if (!ultimo) return;
+    // Las notas se pueden escribir después de capturar: se vuelven a poner en el archivo.
+    const texto = ultimo.texto.replace(/^# notas=.*$/m, "# notas=" + $("notas").value.replace(/[\r\n]+/g, " ").trim());
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texto], { type: "text/plain" }));
+    a.download = `im-v2_${ultimo.e.id}_${ultimo.sesion}${ultimo.bien ? "" : "_revisar"}.txt`;
+    a.click();
+    if (ultimo.bien) { const h = hechas(); h[ultimo.e.id + "/" + ultimo.sesion] = ultimo.fecha; localStorage.setItem("cap-hechas", JSON.stringify(h)); }
+    mostrarAvance(); mostrarEscenario();
+    $("notas").value = "";
+  };
+})();
+</script>
+</body>
+</html>

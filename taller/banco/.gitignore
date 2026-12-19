@@ -1,0 +1,15 @@
+# Clon de FirmLab fijo en 42c3522: se recrea con las instrucciones del README.
+/vendor/firmlab/
+# Datos crudos: grandes y fuera de la entrega.
+/crudo/**
+!/crudo/.gitkeep
+# Entornos y compilaciones.
+.venv/
+build/
+sdkconfig.old
+managed_components/
+__pycache__/
+*.pyc
+build-*/
+# El kit comprimido para el estudiante (se rehace desde entregas/kit-capturas-imv2).
+/kit-capturas-imv2.zip

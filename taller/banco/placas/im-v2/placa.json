@@ -1,0 +1,100 @@
+{
+  "id": "im-v2",
+  "nombre": "IM-V2",
+  "objetivo": "esp32s3",
+  "_fuente": "Verificado en la placa con el firmware de diagnóstico (2026-12-13/14); el SPI y el expansor, de Nebula Edge (board_pinout.h). Ver notas/b2-hallazgos.md.",
+  "consola": {
+    "tipo": "usb-serial-jtag"
+  },
+  "i2c": {
+    "sda": 42,
+    "scl": 2,
+    "hz": 400000,
+    "pullups_internos": false
+  },
+  "_gpio_reservados": "Flash y PSRAM octal (26–37, y 22–25 que no existen en el S3), USB (19, 20) y pines de arranque (0, 3, 45, 46).",
+  "gpio_reservados": [
+    0,
+    3,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    45,
+    46
+  ],
+  "sdkconfig": [
+    "CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y",
+    "CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y",
+    "CONFIG_SPIRAM=y",
+    "CONFIG_SPIRAM_MODE_OCT=y",
+    "CONFIG_SPIRAM_IGNORE_NOTFOUND=y"
+  ],
+  "sensores": [
+    "bmi270",
+    "bmm350",
+    "bme688"
+  ],
+  "expansor": {
+    "tipo": "fxl6408",
+    "direccion": "0x44",
+    "salidas_altas": [
+      0,
+      4,
+      6,
+      7
+    ],
+    "salidas": {
+      "rele": 1
+    }
+  },
+  "spi": {
+    "host": "SPI3_HOST",
+    "mosi": 21,
+    "sclk": 38,
+    "miso": 47,
+    "dispositivos": [
+      {
+        "nombre": "sd",
+        "tipo": "microsd",
+        "cs": "exp:0",
+        "khz": 4000
+      },
+      {
+        "nombre": "ad7794",
+        "tipo": "otro",
+        "cs": "exp:4"
+      },
+      {
+        "nombre": "lora",
+        "tipo": "sx1276",
+        "cs": "exp:6"
+      },
+      {
+        "nombre": "termo",
+        "tipo": "max6675",
+        "cs": "exp:7"
+      }
+    ]
+  },
+  "notas_modelos": {
+    "bmm350": {
+      "es": "Ojo: en esta placa el eje X marca unos −5100 µT, un desvío que todavía no se explica.",
+      "en": "Note: on this board the X axis reads about −5100 µT, an offset not yet explained."
+    }
+  }
+}

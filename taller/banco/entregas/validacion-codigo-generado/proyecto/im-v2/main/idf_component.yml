@@ -1,0 +1,4 @@
+# Sin dependencias del registro de componentes: los bloques van en components/ y el resto es
+# de ESP-IDF. Así compila sin Internet.
+dependencies:
+  idf: ">=5.5"

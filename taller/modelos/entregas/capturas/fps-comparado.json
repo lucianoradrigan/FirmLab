@@ -1,0 +1,107 @@
+{
+ "antes": {
+  "arduino-uno-r3": 15.8,
+  "raspberry-pi-zero-2w": 23.0,
+  "esp32-s3-devkitc1": 19.6,
+  "nucleo-g474re": 18.4,
+  "raspberry-pi-5": 2.1,
+  "im-v2": 0.6
+ },
+ "despues": {
+  "im-v2": 0.7,
+  "arduino-uno-r3": 14.9,
+  "raspberry-pi-zero-2w": 22.7,
+  "raspberry-pi-5": 2.1,
+  "esp32-s3-devkitc1": 16.4,
+  "nucleo-g474re": 15.2
+ },
+ "luz": {
+  "im-v2": 0.2,
+  "arduino-uno-r3": 6.0,
+  "raspberry-pi-zero-2w": 9.2,
+  "raspberry-pi-5": 0.8,
+  "esp32-s3-devkitc1": 6.5,
+  "nucleo-g474re": 6.3
+ },
+ "nota": "SwiftShader (software), 2 CPU, light theme, isometric view, the board turning 6 s; mean of the rounds, the three conditions back to back.",
+ "rondas": {
+  "antes": {
+   "arduino-uno-r3": [
+    15.5,
+    16.2
+   ],
+   "raspberry-pi-zero-2w": [
+    22.8,
+    23.2
+   ],
+   "esp32-s3-devkitc1": [
+    20,
+    19.2
+   ],
+   "nucleo-g474re": [
+    17,
+    19.7
+   ],
+   "raspberry-pi-5": [
+    2.2,
+    2
+   ],
+   "im-v2": [
+    0.7,
+    0.5
+   ]
+  },
+  "despues": {
+   "im-v2": [
+    0.7,
+    0.7
+   ],
+   "arduino-uno-r3": [
+    14.2,
+    15.7
+   ],
+   "raspberry-pi-zero-2w": [
+    22.7,
+    22.7
+   ],
+   "raspberry-pi-5": [
+    2.2,
+    2
+   ],
+   "esp32-s3-devkitc1": [
+    16.2,
+    16.5
+   ],
+   "nucleo-g474re": [
+    15,
+    15.5
+   ]
+  },
+  "luz": {
+   "im-v2": [
+    0.2,
+    0.2
+   ],
+   "arduino-uno-r3": [
+    6.2,
+    5.7
+   ],
+   "raspberry-pi-zero-2w": [
+    8.8,
+    9.5
+   ],
+   "raspberry-pi-5": [
+    0.7,
+    0.8
+   ],
+   "esp32-s3-devkitc1": [
+    6.5,
+    6.5
+   ],
+   "nucleo-g474re": [
+    6.3,
+    6.3
+   ]
+  }
+ }
+}

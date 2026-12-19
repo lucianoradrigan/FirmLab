@@ -1,0 +1,56 @@
+{
+ "board": "im-v2",
+ "ok": true,
+ "checks": [
+  {
+   "check": "anclas",
+   "ok": true,
+   "detail": "20 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "anclas: extras.lights",
+   "ok": true,
+   "detail": "iguales"
+  },
+  {
+   "check": "nombres usados",
+   "ok": true,
+   "detail": "48 nombres; faltan ninguno"
+  },
+  {
+   "check": "posiciones de los nodos con nombre",
+   "ok": true,
+   "detail": "mayor desplazamiento 0.0000 mm"
+  },
+  {
+   "check": "caja contenedora (liviana: tolerancia 1 mm)",
+   "ok": true,
+   "detail": "diferencia máxima 0.000 mm"
+  },
+  {
+   "check": "marco (unidades, origen, tamaño)",
+   "ok": true,
+   "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [90.17, 90.17], \"height\": [84.969, 84.969]}"
+  },
+  {
+   "check": "copyright",
+   "ok": true,
+   "detail": "© InertialMetrics. Published in FirmLab with its authorization; all rights reserved."
+  },
+  {
+   "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+   "ok": true,
+   "detail": "1570 KB → 453 KB (0.29×)"
+  },
+  {
+   "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+   "ok": true,
+   "detail": "[(1024, 1024), (1024, 1024)]; grandes 0 de 2 permitidas"
+  },
+  {
+   "check": "triángulos ≤ 1,2×",
+   "ok": true,
+   "detail": "296,527 → 30,155 (0.10×)"
+  }
+ ]
+}

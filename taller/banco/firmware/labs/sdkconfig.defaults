@@ -1,0 +1,12 @@
+# Lo común a toda placa; el objetivo, la consola, la flash y la PSRAM salen del perfil.
+# Tick de 10 ms (100 Hz, el de ESP-IDF por omisión): el mismo que simula FirmLab para estos labs
+# (tools/wasm/compat/include/freertos/FreeRTOS.h, configTICK_RATE_HZ 100), así una espera de 2 ms
+# dura 10 ms en los dos lados. Con 1000 Hz (el del proyecto que genera FirmLab), el BMI270 recibe
+# NACK después del reinicio: ver notas/b2-hallazgos.md (2026-12-17). Para probar ese caso:
+#   --tick 1000 en compilar.py.
+CONFIG_FREERTOS_HZ=100
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# app_main en el núcleo 0; el registro se escribe desde el núcleo 1.
+CONFIG_ESP_MAIN_TASK_AFFINITY_CPU0=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

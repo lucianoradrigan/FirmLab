@@ -1,0 +1,139 @@
+{
+  "$comment": "Redesign config of the ESP32-S3 DevKitC-1 (R.6). Its input is the scene esp32-scene.ts draws, exported to GLB from the viewer (light theme). The top keeps the drawn silkscreen texture; its mask colour is the drawing's own (por verificar).",
+  "id": "esp32-s3-devkitc1",
+  "entrada": "trabajo/esp32-s3-devkitc1/dibujo.glb",
+  "color_placa": "#14201c",
+  "acabado_pads": "pad_enig",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km"
+  ],
+  "nota_rediseno": "Exported from the viewer (scripts/exportar-dibujo.sh) and redesigned in Blender 4.5.18 LTS: materials and finish; geometry and parts unchanged.",
+  "geometria": {
+    "bisel_mm": 0.25,
+    "bisel_objetos": [
+      "^part:pcb$"
+    ],
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^part:pcb$",
+        "lado": "arriba"
+      }
+    ],
+    "px": 1024,
+    "muestras": 48,
+    "distancia_mm": 5,
+    "calidad_jpeg": 82
+  },
+  "reglas": [
+    {
+      "pieza": "mascara_textura",
+      "padre": "^part:pcb$",
+      "color": [
+        "#e7e7e7"
+      ]
+    },
+    {
+      "pieza": "mascara",
+      "padre": "^part:pcb$",
+      "color": [
+        "#14201c"
+      ]
+    },
+    {
+      "pieza": "sustrato",
+      "padre": "^part:pcb$",
+      "color": [
+        "#2a3a34"
+      ]
+    },
+    {
+      "pieza": "metal_textura",
+      "padre": "^part:module$",
+      "color": [
+        "#e7e7e7"
+      ]
+    },
+    {
+      "pieza": "mascara",
+      "padre": "^part:antenna$",
+      "color": [
+        "#14201c"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^part:antenna$",
+      "color": [
+        "#c9a227"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": "^part:rgb$",
+      "color": [
+        "#f3f5f7"
+      ]
+    },
+    {
+      "pieza": "led",
+      "padre": "^part:rgb$"
+    },
+    {
+      "pieza": "oro",
+      "padre": "^part:headers$",
+      "color": [
+        "#c9a227"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "padre": "^part:headers$",
+      "color": [
+        "#c9d1d4"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^part:headers$",
+      "color": [
+        "#2b3331"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "color": [
+        "#c9d1d4"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^part:board$",
+      "color": [
+        "#2b3331"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "color": [
+        "#2b3331"
+      ]
+    },
+    {
+      "pieza": "ceramico",
+      "padre": "^part:board$",
+      "color": [
+        "#7f8a8e"
+      ]
+    }
+  ],
+  "presupuesto": {
+    "texturas_grandes": 1,
+    "motivo": "la serigrafía del PCB, dibujada a 2048 px de ancho por el código de la escena; a 1024 los nombres de los pines no se leen"
+  }
+}

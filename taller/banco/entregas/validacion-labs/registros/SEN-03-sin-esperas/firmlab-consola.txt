@@ -1,0 +1,2 @@
+BMI270 status 0
+BMI270: error -1

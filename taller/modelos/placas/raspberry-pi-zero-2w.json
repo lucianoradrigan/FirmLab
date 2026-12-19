@@ -1,0 +1,139 @@
+{
+  "$comment": "Etapa 25.3 of FirmLab: the Raspberry Pi Zero 2 W, an own model (MIT) built by scripts/zero2w.py from Raspberry Pi Ltd's mechanical drawing and test pad sheet (measures and sources: placas/raspberry-pi-zero-2w.medidas.json). The input is that model, stamped (scripts/sellar.py) and packed: trabajo/raspberry-pi-zero-2w/fuente/board.glb (scripts/zero2w.sh). Rules on the node names the script writes.",
+  "id": "raspberry-pi-zero-2w",
+  "entrada": "trabajo/raspberry-pi-zero-2w/fuente/board.glb",
+  "color_placa": "#54a779",
+  "acabado_pads": "pad_enig",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km"
+  ],
+  "nota_rediseno": "Own model (FirmLab Etapa 25, scripts/zero2w.py in the 3D workshop) from Raspberry Pi Ltd's mechanical drawing; materials of the style guide and baked contact shadows (Blender 4.5.18 LTS).",
+  "geometria": {
+    "bisel_mm": 0,
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^part:pcb$",
+        "lado": "arriba"
+      }
+    ],
+    "px": 512,
+    "muestras": 48,
+    "distancia_mm": 5,
+    "calidad_jpeg": 80
+  },
+  "liviana": {
+    "ratio": 0.35,
+    "sin_barniz": true,
+    "texturas_px": 512
+  },
+  "reglas": [
+    {
+      "pieza": "sustrato",
+      "padre": "^pcb:nucleo$"
+    },
+    {
+      "pieza": "mascara",
+      "padre": "^(part:pcb|pcb:mascara-abajo)$"
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^hole:\\d+:cobre$"
+    },
+    {
+      "pieza": "sustrato",
+      "padre": "^hole:\\d+$"
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^(pad:J8:\\d+|tp:)"
+    },
+    {
+      "pieza": "oro",
+      "padre": "^pin:J8:"
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^part:header-J8$"
+    },
+    {
+      "pieza": "serigrafia",
+      "padre": "^silk:"
+    },
+    {
+      "pieza": "pcb_modulo",
+      "padre": "^rp3a0:sustrato$"
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^rp3a0:marca$"
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^(rp3a0:cuerpo|chip-hdmi:|pmic:|chip-csi:)"
+    },
+    {
+      "pieza": "metal",
+      "padre": "^(wireless|microsd:carcasa|mini-hdmi:carcasa|usb-(data|power):(carcasa|oreja)|cristal:tapa)"
+    },
+    {
+      "pieza": "hueco",
+      "padre": ":(ranura|boca)$"
+    },
+    {
+      "pieza": "oro",
+      "padre": ":contacto\\d+$"
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": ":(lengua|traba)$"
+    },
+    {
+      "pieza": "plastico_beige",
+      "padre": "^csi:cuerpo$"
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^(inductor|inductor-redondo):"
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^cristal:base$"
+    },
+    {
+      "pieza": "plastico_blanco",
+      "padre": "^led:cuerpo$"
+    },
+    {
+      "pieza": "led_verde",
+      "padre": "^led:lente$"
+    },
+    {
+      "pieza": "metal_claro",
+      "padre": "^pasivo\\d+:terminal"
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^pasivo\\d+:cuerpo$",
+      "color": [
+        "#1b1c1f"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^pasivo\\d+:cuerpo$",
+      "color": [
+        "#c9a77a"
+      ]
+    },
+    {
+      "pieza": "ceramico",
+      "padre": "^pasivo\\d+:cuerpo$"
+    }
+  ]
+}

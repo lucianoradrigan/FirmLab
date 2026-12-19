@@ -1,0 +1,5 @@
+{"at_us":0,"address":104,"op":"write","reg":0,"ack":true,"bytes":[0]}
+{"at_us":47.5,"address":104,"op":"read","reg":0,"ack":true,"bytes":[36]}
+{"at_us":97.5,"address":104,"op":"write","reg":126,"ack":true,"bytes":[126,182]}
+{"at_us":170,"address":104,"op":"write","reg":null,"ack":false,"bytes":[]}
+{"at_us":197.5,"address":104,"op":"write","reg":null,"ack":false,"bytes":[]}

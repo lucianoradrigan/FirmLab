@@ -1,0 +1,176 @@
+{
+  "$comment": "Redesign config of the IM-V2 (R.4). Rules are tried in order on each material slot of each mesh; the first that matches wins. 'padre' is a regex on the names of the mesh's named ancestors (original names, extras.fm); 'color' a list of the slot's original sRGB colours (as scripts/inspeccionar.py prints them). Only materials and finish change: no bevel, no smoothing, nothing moved (its geometry is the design's).",
+  "id": "im-v2",
+  "entrada": "vendor/firmlab/packs/boards/im-v2/models/board.glb",
+  "color_placa": "#1a4590",
+  "acabado_pads": "pad_enig",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km"
+  ],
+  "geometria": {
+    "bisel_mm": 0,
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^1-soldermask:1$",
+        "lado": "arriba"
+      },
+      {
+        "nombre": "^16-soldermask:1$",
+        "lado": "abajo"
+      }
+    ],
+    "px": 2048,
+    "muestras": 48,
+    "distancia_mm": 6
+  },
+  "reglas": [
+    {
+      "pieza": "mascara",
+      "padre": "^(1|16)-soldermask:1$"
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^(1|16)-copper:1$"
+    },
+    {
+      "pieza": "sustrato",
+      "padre": "^Board:1$",
+      "color": [
+        "#786e46"
+      ]
+    },
+    {
+      "pieza": "acabado_pads",
+      "padre": "^Board:1$",
+      "color": [
+        "#ffbf00"
+      ]
+    },
+    {
+      "pieza": "pcb_modulo",
+      "padre": "RFM95W",
+      "color": [
+        "#008000"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "padre": "^12402012E212A",
+      "color": [
+        "#999999"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "padre": "^12402012E212A",
+      "color": [
+        "#69ffb9"
+      ]
+    },
+    {
+      "pieza": "plastico_verde",
+      "color": [
+        "#5abe5a"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "color": [
+        "#dcdcd2",
+        "#b2b2b2",
+        "#bfbfbf",
+        "#b9b9b9",
+        "#c0c0c0",
+        "#b3b3b3",
+        "#d7d7d7",
+        "#a0a0a0"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "color": [
+        "#cad1ee",
+        "#e0f2ff",
+        "#808080",
+        "#999999",
+        "#969696"
+      ]
+    },
+    {
+      "pieza": "oro",
+      "color": [
+        "#ffcf80",
+        "#f7e099",
+        "#dd9922",
+        "#fcbc84"
+      ]
+    },
+    {
+      "pieza": "plastico_blanco",
+      "color": [
+        "#ffffff",
+        "#fbfaf5",
+        "#f6f6f3",
+        "#faf0c8",
+        "#fefeff"
+      ]
+    },
+    {
+      "pieza": "ceramico",
+      "color": [
+        "#a08782"
+      ]
+    },
+    {
+      "pieza": "led",
+      "color": [
+        "#ff0000",
+        "#ffff00",
+        "#00ff00"
+      ]
+    },
+    {
+      "pieza": "pcb_modulo",
+      "padre": "PCB_3\\^|BOTTOM_PCB",
+      "color": [
+        "#404040"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "color": [
+        "#404040",
+        "#191919",
+        "#1f1f1f",
+        "#494949"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "color": [
+        "#323232",
+        "#0a0a0a"
+      ]
+    },
+    {
+      "pieza": "conservar",
+      "color": [
+        "#7c3c04"
+      ]
+    }
+  ],
+  "liviana": {
+    "ratio": 0.2,
+    "sin_material": [
+      "fm:pad_enig"
+    ],
+    "sin_barniz": true,
+    "texturas_px": 1024
+  }
+}

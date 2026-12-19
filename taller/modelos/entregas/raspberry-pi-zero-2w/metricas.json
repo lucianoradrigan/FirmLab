@@ -1,0 +1,122 @@
+{
+ "board": "raspberry-pi-zero-2w",
+ "before": {
+  "bytes": 169012,
+  "triangles": 27038,
+  "materials": 19,
+  "textures": 0,
+  "size_mm": [
+   65.001,
+   5.301,
+   30.75
+  ]
+ },
+ "after": {
+  "bytes": 219104,
+  "triangles": 27038,
+  "materials": 20,
+  "textures": 1,
+  "size_mm": [
+   65.001,
+   5.301,
+   30.75
+  ]
+ },
+ "classified_triangles": {
+  "mascara": 5521,
+  "sustrato": 3085,
+  "conservar": 592,
+  "pcb_modulo": 12,
+  "metal": 340,
+  "oro": 24,
+  "hueco": 36,
+  "plastico_negro": 68,
+  "plastico_beige": 12,
+  "epoxi": 188,
+  "plastico_blanco": 12,
+  "led_verde": 12,
+  "metal_claro": 60,
+  "ceramico": 36,
+  "pad_enig": 828,
+  "serigrafia": 788
+ },
+ "unclassified": [],
+ "baked": [
+  {
+   "object": "part:pcb",
+   "side": "arriba",
+   "px": 512,
+   "s": 14.5,
+   "reused": false
+  }
+ ],
+ "beveled": [],
+ "timings": {
+  "import_s": 0.2,
+  "classify_s": 0.2,
+  "geometry_s": 0.2,
+  "bake_s": 14.7,
+  "total_s": 14.9
+ },
+ "validation": {
+  "board": "raspberry-pi-zero-2w",
+  "ok": true,
+  "checks": [
+   {
+    "check": "anclas",
+    "ok": true,
+    "detail": "9 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "anclas: extras.lights",
+    "ok": true,
+    "detail": "iguales"
+   },
+   {
+    "check": "nombres usados",
+    "ok": true,
+    "detail": "120 nombres; faltan ninguno"
+   },
+   {
+    "check": "posiciones de los nodos con nombre",
+    "ok": true,
+    "detail": "mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "caja contenedora",
+    "ok": true,
+    "detail": "diferencia máxima 0.000 mm"
+   },
+   {
+    "check": "marco (unidades, origen, tamaño)",
+    "ok": true,
+    "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [65, 65], \"height\": [30, 30]}"
+   },
+   {
+    "check": "copyright",
+    "ok": true,
+    "detail": "Raspberry Pi Zero 2 W: own model by FirmLab contributors (MIT), from Raspberry Pi Ltd's mechanical drawing and test pad sheet"
+   },
+   {
+    "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+    "ok": true,
+    "detail": "165 KB → 214 KB (1.30×)"
+   },
+   {
+    "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+    "ok": true,
+    "detail": "[(512, 512)]; grandes 0 de 0 permitidas"
+   },
+   {
+    "check": "triángulos ≤ 1,2×",
+    "ok": true,
+    "detail": "27,038 → 27,038 (1.00×)"
+   }
+  ]
+ },
+ "fps": {
+  "antes": 23.0,
+  "despues": 22.7,
+  "despues_luz_propuesta": 9.2
+ }
+}

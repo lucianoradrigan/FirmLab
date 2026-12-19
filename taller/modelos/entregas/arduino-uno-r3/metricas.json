@@ -1,0 +1,120 @@
+{
+ "board": "arduino-uno-r3",
+ "before": {
+  "bytes": 1063236,
+  "triangles": 279407,
+  "materials": 24,
+  "textures": 0,
+  "size_mm": [
+   75.043,
+   14.795,
+   53.74
+  ]
+ },
+ "after": {
+  "bytes": 809092,
+  "triangles": 141163,
+  "materials": 17,
+  "textures": 1,
+  "size_mm": [
+   75.043,
+   14.795,
+   53.74
+  ]
+ },
+ "classified_triangles": {
+  "metal_claro": 49723,
+  "ceramico": 88,
+  "plastico_negro": 9505,
+  "plastico_blanco": 224,
+  "oro": 3092,
+  "led_verde": 7,
+  "led_amarillo": 21,
+  "epoxi": 2231,
+  "metal": 9301,
+  "conservar": 448,
+  "pad_hasl": 119812,
+  "serigrafia": 25269,
+  "mascara": 15522,
+  "sustrato": 16260
+ },
+ "unclassified": [],
+ "baked": [
+  {
+   "object": "mask-top",
+   "side": "arriba",
+   "px": 1024,
+   "s": 47.2,
+   "reused": false
+  }
+ ],
+ "beveled": [],
+ "timings": {
+  "import_s": 0.5,
+  "classify_s": 0.7,
+  "geometry_s": 0.7,
+  "bake_s": 48.0,
+  "total_s": 48.5
+ },
+ "validation": {
+  "board": "arduino-uno-r3",
+  "ok": true,
+  "checks": [
+   {
+    "check": "anclas",
+    "ok": true,
+    "detail": "9 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "anclas: extras.lights",
+    "ok": true,
+    "detail": "iguales"
+   },
+   {
+    "check": "nombres usados",
+    "ok": true,
+    "detail": "21 nombres; faltan ninguno"
+   },
+   {
+    "check": "posiciones de los nodos con nombre",
+    "ok": true,
+    "detail": "mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "caja contenedora",
+    "ok": true,
+    "detail": "diferencia máxima 0.000 mm"
+   },
+   {
+    "check": "marco (unidades, origen, tamaño)",
+    "ok": true,
+    "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [68.58, 68.58], \"height\": [53.34, 53.34]}"
+   },
+   {
+    "check": "copyright",
+    "ok": true,
+    "detail": "Arduino UNO R3 (UNO-TH_Rev3e) by Arduino, CC BY-SA 4.0; 3D parts: KiCad library, CC BY-SA 4.0 with its design exception; USB-B: FirmLab"
+   },
+   {
+    "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+    "ok": true,
+    "detail": "1038 KB → 790 KB (0.76×)"
+   },
+   {
+    "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+    "ok": true,
+    "detail": "[(1024, 1024)]; grandes 0 de 0 permitidas"
+   },
+   {
+    "check": "triángulos ≤ 1,2×",
+    "ok": true,
+    "detail": "279,407 → 141,163 (0.51×)"
+   }
+  ]
+ },
+ "fps": {
+  "antes": 15.8,
+  "despues": 14.9,
+  "despues_luz_propuesta": 6.0
+ }
+}

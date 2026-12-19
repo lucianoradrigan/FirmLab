@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/block.schema.json",
+  "id": "bmm350",
+  "name": {
+    "en": "BMM350 magnetometer",
+    "es": "Magnetómetro BMM350"
+  },
+  "summary": {
+    "en": "Reads the three-axis magnetic field and the chip temperature, compensated with the OTP coefficients; the example is a compass.",
+    "es": "Lee el campo magnético en tres ejes y la temperatura del chip, compensados con los coeficientes de la OTP; el ejemplo es una brújula."
+  },
+  "language": "c-esp-idf",
+  "kind": "sensor",
+  "boards": [
+    "esp32-s3-devkitc1"
+  ],
+  "dependencies": [],
+  "blocks": [
+    "firmlab-i2c"
+  ],
+  "buses": [
+    "i2c"
+  ],
+  "pins": [],
+  "teaches": {
+    "en": [
+      "The two dummy bytes of an I²C read on this chip",
+      "Factory calibration in OTP memory",
+      "Offset, sensitivity, temperature drift and cross-axis coupling",
+      "A compass: atan2 of the horizontal field"
+    ],
+    "es": [
+      "Los dos bytes de relleno de una lectura I²C en este chip",
+      "La calibración de fábrica en la memoria OTP",
+      "Offset, sensibilidad, deriva con la temperatura y acople entre ejes",
+      "Una brújula: atan2 del campo horizontal"
+    ]
+  },
+  "provenance": {
+    "origin": "adapted",
+    "author": "Gabriel Díaz Carrasco",
+    "license": "Sin licencia publicada; el autor autorizó publicarlo en FirmLab",
+    "status": "ok",
+    "from": "Nebula Edge: esp32/components/bmm350"
+  },
+  "sensors": [
+    "bmm350"
+  ],
+  "simulation": {
+    "engines": [
+      "avr8js"
+    ],
+    "note": "Runs on the Uno against the sim-core model, which also returns the two dummy bytes."
+  },
+  "files": [
+    "include/bmm350.h",
+    "bmm350.c",
+    "CMakeLists.txt"
+  ],
+  "example": "example/main.c",
+  "test": {
+    "kind": "build-esp32s3"
+  }
+}

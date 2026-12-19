@@ -1,0 +1,241 @@
+{
+  "id": "button",
+  "nombre": "Botón táctil de 6 × 6 mm",
+  "version": 1,
+  "modulo": "button",
+  "netlist": [
+    "2"
+  ],
+  "fisicos": [
+    "OUT_B",
+    "2_B"
+  ],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Omron, B3F (Tactile Switch), hoja de datos",
+      "pagina": "«Dimensions» y «Terminal Arrangement/Internal Connections»",
+      "que": "cuerpo de 6 × 6 mm, alto 3,5 mm sin el actuador (5,0 mm con el de 1,5 mm), terminales a 6,5 × 4,5 mm, dos pares unidos por dentro, recorrido 0,25 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Qué par está unido por dentro: aquí, las patitas a 6,5 mm (las que cruzan la canaleta, en la misma columna), como enseña la práctica habitual; confirmar con el diagrama de la hoja de Omron.",
+    "En la protoboard las patitas se abren a 7,62 × 5,08 mm (3 y 2 agujeros)."
+  ],
+  "nota_netlist": "El netlist usa OUT (la señal) y 2 (a GND). Las otras dos patitas, OUT_B y 2_B, están unidas por dentro a OUT y a 2.",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.2,
+  "extras": {
+    "unidos_por_dentro": [
+      [
+        "OUT",
+        "OUT_B"
+      ],
+      [
+        "2",
+        "2_B"
+      ]
+    ],
+    "al_apretar": [
+      "OUT",
+      "2"
+    ],
+    "nota": "Las patitas de cada par están unidas siempre; apretar une OUT con 2. Si OUT y 2 quedan en la misma fila de la protoboard, el botón no hace nada."
+  },
+  "parametros": {
+    "color_boton": "#2b2d31"
+  },
+  "variantes": {
+    "rojo": {
+      "color_boton": "#c8302a"
+    },
+    "azul": {
+      "color_boton": "#2a5fc8"
+    }
+  },
+  "materiales": {
+    "boton": {
+      "base": "${color_boton}",
+      "metalico": 0,
+      "rugosidad": 0.55
+    }
+  },
+  "nodos": [
+    {
+      "tipo": "vacio",
+      "nombre": "anim:cap",
+      "en": [
+        0,
+        3.55,
+        0
+      ],
+      "extras": {
+        "eje": "y",
+        "min": -0.00025,
+        "max": 0,
+        "unidad": "m",
+        "nota": "el actuador baja 0,25 mm al apretar"
+      }
+    }
+  ],
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "plastico_negro",
+      "tam": [
+        6.0,
+        3.1,
+        6.0
+      ],
+      "en": [
+        0,
+        0.2,
+        0
+      ],
+      "bisel": 0.2
+    },
+    {
+      "tipo": "caja",
+      "nombre": "tapa",
+      "material": "metal",
+      "tam": [
+        6.0,
+        0.25,
+        6.0
+      ],
+      "en": [
+        0,
+        3.3,
+        0
+      ]
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "actuador",
+      "material": "boton",
+      "r": 1.75,
+      "h": 1.45,
+      "en": [
+        0,
+        3.55,
+        0
+      ],
+      "seg": 16,
+      "padre": "anim:cap"
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "OUT",
+      "x": -2.54,
+      "z": -3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -2.54,
+            1.4,
+            -2.8956
+          ],
+          [
+            -2.54,
+            1.4,
+            -3.81
+          ],
+          [
+            -2.54,
+            -6.0,
+            -3.81
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "OUT_B",
+      "x": -2.54,
+      "z": 3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -2.54,
+            1.4,
+            2.8956
+          ],
+          [
+            -2.54,
+            1.4,
+            3.81
+          ],
+          [
+            -2.54,
+            -6.0,
+            3.81
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "2",
+      "x": 2.54,
+      "z": -3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            2.54,
+            1.4,
+            -2.8956
+          ],
+          [
+            2.54,
+            1.4,
+            -3.81
+          ],
+          [
+            2.54,
+            -6.0,
+            -3.81
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "2_B",
+      "x": 2.54,
+      "z": 3.81,
+      "y": -6.0,
+      "patita": {
+        "r": 0.3,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            2.54,
+            1.4,
+            2.8956
+          ],
+          [
+            2.54,
+            1.4,
+            3.81
+          ],
+          [
+            2.54,
+            -6.0,
+            3.81
+          ]
+        ]
+      }
+    }
+  ]
+}

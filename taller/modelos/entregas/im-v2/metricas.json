@@ -1,0 +1,127 @@
+{
+ "board": "im-v2",
+ "before": {
+  "bytes": 1607732,
+  "triangles": 296527,
+  "materials": 38,
+  "textures": 0,
+  "size_mm": [
+   100.776,
+   19.931,
+   86.023
+  ]
+ },
+ "after": {
+  "bytes": 2255656,
+  "triangles": 295916,
+  "materials": 18,
+  "textures": 2,
+  "size_mm": [
+   100.776,
+   19.931,
+   86.023
+  ]
+ },
+ "classified_triangles": {
+  "sustrato": 10862,
+  "pad_enig": 161646,
+  "metal_claro": 5330,
+  "epoxi": 198,
+  "plastico_blanco": 1690,
+  "plastico_negro": 8052,
+  "led": 28,
+  "metal": 33988,
+  "oro": 7216,
+  "pcb_modulo": 15214,
+  "mascara": 21200,
+  "ceramico": 24,
+  "plastico_verde": 8487,
+  "conservar": 132
+ },
+ "unclassified": [],
+ "baked": [
+  {
+   "object": "1-soldermask:1",
+   "side": "arriba",
+   "px": 2048,
+   "s": 0.5,
+   "reused": true
+  },
+  {
+   "object": "16-soldermask:1",
+   "side": "abajo",
+   "px": 2048,
+   "s": 0.5,
+   "reused": true
+  }
+ ],
+ "beveled": [],
+ "timings": {
+  "import_s": 1.0,
+  "classify_s": 1.2,
+  "geometry_s": 1.2,
+  "bake_s": 2.3,
+  "total_s": 3.0
+ },
+ "validation": {
+  "board": "im-v2",
+  "ok": true,
+  "checks": [
+   {
+    "check": "anclas",
+    "ok": true,
+    "detail": "20 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "anclas: extras.lights",
+    "ok": true,
+    "detail": "iguales"
+   },
+   {
+    "check": "nombres usados",
+    "ok": true,
+    "detail": "48 nombres; faltan ninguno"
+   },
+   {
+    "check": "posiciones de los nodos con nombre",
+    "ok": true,
+    "detail": "mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "caja contenedora",
+    "ok": true,
+    "detail": "diferencia máxima 0.000 mm"
+   },
+   {
+    "check": "marco (unidades, origen, tamaño)",
+    "ok": true,
+    "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [90.17, 90.17], \"height\": [84.969, 84.969]}"
+   },
+   {
+    "check": "copyright",
+    "ok": true,
+    "detail": "© InertialMetrics. Published in FirmLab with its authorization; all rights reserved."
+   },
+   {
+    "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+    "ok": true,
+    "detail": "1570 KB → 2203 KB (1.40×)"
+   },
+   {
+    "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+    "ok": true,
+    "detail": "[(2048, 2048), (2048, 2048)]; grandes 2 de 2 permitidas"
+   },
+   {
+    "check": "triángulos ≤ 1,2×",
+    "ok": true,
+    "detail": "296,527 → 295,916 (1.00×)"
+   }
+  ]
+ },
+ "fps": {
+  "antes": 0.6,
+  "despues": 0.7,
+  "despues_luz_propuesta": 0.2
+ }
+}

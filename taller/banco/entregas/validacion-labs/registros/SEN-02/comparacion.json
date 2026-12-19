@@ -1,0 +1,167 @@
+{
+ "transacciones": {
+  "placa": 118,
+  "firmlab": 118,
+  "alineadas": 117
+ },
+ "secuencia_igual": false,
+ "parecido": 0.9915,
+ "nack": {
+  "placa": 0,
+  "firmlab": 0,
+  "primeros_placa": [],
+  "primeros_firmlab": []
+ },
+ "diferencias": [
+  {
+   "tipo": "delete",
+   "placa": [
+    "76 R 1D"
+   ],
+   "firmlab": [],
+   "en_placa": 11,
+   "en_firmlab": 11
+  },
+  {
+   "tipo": "insert",
+   "placa": [],
+   "firmlab": [
+    "76 R 1D"
+   ],
+   "en_placa": 118,
+   "en_firmlab": 117
+  }
+ ],
+ "esperas": {
+  "cuenta": {
+   "bueno": 100,
+   "aceptable": 0,
+   "pobre": 2
+  },
+  "peores": [
+   {
+    "antes_de": "76 R 8A",
+    "placa_ms": 1.949,
+    "firmlab_ms": 10.29,
+    "veredicto": "pobre"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.493,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.502,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.511,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.511,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.511,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.511,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W 74",
+    "placa_ms": 999.513,
+    "firmlab_ms": 1001.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 W E0",
+    "placa_ms": 1.119,
+    "firmlab_ms": 0.39,
+    "veredicto": "pobre"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "76 R 1D",
+    "placa_ms": 9.999,
+    "firmlab_ms": 10.39,
+    "veredicto": "bueno"
+   }
+  ]
+ },
+ "registro_placa": {
+  "costo_por_transaccion": {
+   "n": 263,
+   "medio_us": 5.37,
+   "max_us": 309
+  },
+  "perdidas": 0
+ },
+ "consola": {
+  "placa": [
+   "I (825) cpu_start: Pro cpu start user code",
+   "ESP-ROM:esp32s3-20210327",
+   "Build:Mar 27 2021",
+   "rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)",
+   "Saved PC:0x40041a76",
+   "SPIWP:0xee",
+   "mode:DIO, clock div:1",
+   "load:0x3fce2820,len:0x1530",
+   "load:0x403c8700,len:0xcec",
+   "load:0x403cb700,len:0x2ef8",
+   "entry 0x403c8920",
+   "I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader"
+  ],
+  "firmlab": [
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=0 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm",
+   "T=22.00 C  P=101325 Pa  H=44.998 %  gas=50000 ohm"
+  ]
+ }
+}

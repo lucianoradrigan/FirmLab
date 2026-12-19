@@ -1,0 +1,1032 @@
+{
+ "piezas": {
+  "button": {
+   "id": "button",
+   "variante_de": "button",
+   "modulo": "button",
+   "variante": null,
+   "nombre": "Botón táctil de 6 × 6 mm",
+   "version": 1,
+   "archivo": "button.glb",
+   "imagen": "button.png",
+   "bytes": 15268,
+   "sha256": "851674b9fb5edf6c224bbf9d684891fb1ce96ac68672c07b0cdd59ada63b32e6",
+   "tamano_mm": [
+    6.0,
+    11.0,
+    8.22
+   ],
+   "triangulos": 196,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Omron, B3F (Tactile Switch), hoja de datos",
+     "pagina": "«Dimensions» y «Terminal Arrangement/Internal Connections»",
+     "que": "cuerpo de 6 × 6 mm, alto 3,5 mm sin el actuador (5,0 mm con el de 1,5 mm), terminales a 6,5 × 4,5 mm, dos pares unidos por dentro, recorrido 0,25 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Qué par está unido por dentro: aquí, las patitas a 6,5 mm (las que cruzan la canaleta, en la misma columna), como enseña la práctica habitual; confirmar con el diagrama de la hoja de Omron.",
+    "En la protoboard las patitas se abren a 7,62 × 5,08 mm (3 y 2 agujeros)."
+   ],
+   "pin": [
+    "2",
+    "2_B",
+    "OUT",
+    "OUT_B"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:cap"
+   ],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "El netlist usa OUT (la señal) y 2 (a GND). Las otras dos patitas, OUT_B y 2_B, están unidas por dentro a OUT y a 2."
+  },
+  "buzzer-active": {
+   "id": "buzzer-active",
+   "variante_de": "buzzer-active",
+   "modulo": "buzzer-active",
+   "variante": null,
+   "nombre": "Zumbador activo de 12 mm",
+   "version": 1,
+   "archivo": "buzzer-active.glb",
+   "imagen": "buzzer-active.png",
+   "bytes": 11964,
+   "sha256": "85f4b24a5b44b8de23e7f0dbdef5b86ce2f6a095d878dc54b5495ee6ac664533",
+   "tamano_mm": [
+    12.0,
+    15.63,
+    12.0
+   ],
+   "triangulos": 248,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "CUI Devices, CPI-1201 / zumbadores activos de 12 mm (familia), hoja de datos",
+     "pagina": "«Dimensions»",
+     "que": "Ø12 mm, alto 8,5 mm (pasivo) o 9,5 mm (activo), patitas a 7,6 mm, el + marcado"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la familia de 12 mm tomadas de memoria; el paso de 7,6 mm se lleva a 7,62 (3 agujeros).",
+    "El netlist le da además VCC al zumbador; la pieza real tiene solo dos patitas (IN y GND)."
+   ],
+   "pin": [
+    "GND",
+    "IN"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "IN es la señal (module.json) y GND el netlist; el VCC que agrega netlist.ts no existe en la pieza."
+  },
+  "buzzer-passive": {
+   "id": "buzzer-passive",
+   "variante_de": "buzzer-passive",
+   "modulo": "buzzer-passive",
+   "variante": null,
+   "nombre": "Zumbador pasivo de 12 mm",
+   "version": 1,
+   "archivo": "buzzer-passive.glb",
+   "imagen": "buzzer-passive.png",
+   "bytes": 14612,
+   "sha256": "a8e4120b462b1ebad4d50aeef68ab362fba3908c7a1e5b01e4f66f49e81de41f",
+   "tamano_mm": [
+    12.0,
+    14.56,
+    12.0
+   ],
+   "triangulos": 276,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "CUI Devices, CEM-1203(42) (transductor magnético de 12 mm), hoja de datos",
+     "pagina": "«Dimensions»",
+     "que": "Ø12 mm, alto 8,5 mm (pasivo) o 9,5 mm (activo), patitas a 7,6 mm, el + marcado"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la familia de 12 mm tomadas de memoria; el paso de 7,6 mm se lleva a 7,62 (3 agujeros).",
+    "El netlist le da además VCC al zumbador; la pieza real tiene solo dos patitas (IN y GND)."
+   ],
+   "pin": [
+    "GND",
+    "IN"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "IN es la señal (module.json) y GND el netlist; el VCC que agrega netlist.ts no existe en la pieza."
+  },
+  "hc-sr04": {
+   "id": "hc-sr04",
+   "variante_de": "hc-sr04",
+   "modulo": "hc-sr04",
+   "variante": null,
+   "nombre": "Sensor ultrasónico HC-SR04",
+   "version": 1,
+   "archivo": "hc-sr04.glb",
+   "imagen": "hc-sr04.png",
+   "bytes": 28064,
+   "sha256": "3cf424da692543a4430e6c237dafc73bd042670800283c6d24b67be9a12158c9",
+   "tamano_mm": [
+    45.0,
+    27.5,
+    16.18
+   ],
+   "triangulos": 552,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Elecfreaks, HC-SR04 Ultrasonic Ranging Module, manual de usuario",
+     "pagina": "1–2 («Electric Parameter», «Dimension»: 45 × 20 × 15 mm)",
+     "que": "placa de 45 × 20 mm, dos transductores de Ø16 mm, cuatro pines VCC, Trig, Echo, GND"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Separación de los transductores (26–27 mm entre centros) y su alto (12 mm) tomados de memoria.",
+    "Las fotos de la placa (los chips del reverso) no se copiaron: se dibujan tres encapsulados genéricos."
+   ],
+   "pin": [
+    "ECHO",
+    "GND",
+    "TRIG",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "TRIG y ECHO son las señales (module.json); VCC (5 V de la placa) y GND los agrega netlist.ts."
+  },
+  "jumper-pin": {
+   "id": "jumper-pin",
+   "variante_de": "jumper-pin",
+   "modulo": null,
+   "variante": null,
+   "nombre": "Punta macho de cable de protoboard",
+   "version": 1,
+   "archivo": "jumper-pin.glb",
+   "imagen": "jumper-pin.png",
+   "bytes": 7104,
+   "sha256": "18f6b477b36cb1c0954a6c2fd37b472bee8d13bbfb4d42023295942d6aa2add0",
+   "tamano_mm": [
+    2.54,
+    22.0,
+    2.54
+   ],
+   "triangulos": 84,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Conector de crimpar de 2,54 mm de una vía (tipo «Dupont»), medidas habituales",
+     "pagina": "-",
+     "que": "carcasa de 2,54 × 2,54 × 14 mm, pin cuadrado de 0,64 mm que asoma 6 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas habituales, sin hoja de fabricante."
+   ],
+   "pin": [
+    "TIP"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "No es una pieza del netlist: la 28B la pone en cada extremo de un cable."
+  },
+  "keypad-4x4": {
+   "id": "keypad-4x4",
+   "variante_de": "keypad-4x4",
+   "modulo": "keypad-4x4",
+   "variante": null,
+   "nombre": "Teclado de membrana 4×4",
+   "version": 1,
+   "archivo": "keypad-4x4.glb",
+   "imagen": "keypad-4x4.png",
+   "bytes": 34568,
+   "sha256": "400e91ac572cefe02eea19466a88b61cf9553d7313a148a081a83b0210469360",
+   "tamano_mm": [
+    69.2,
+    2.6,
+    173.99
+   ],
+   "triangulos": 164,
+   "texturas": [
+    "460x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de los teclados de membrana 4×4 de 8 pines (sin hoja de fabricante; las fichas de los distribuidores dan 69 × 77 × 0,8 mm y una cinta de unos 85 mm)",
+     "pagina": "-",
+     "que": "membrana, teclas, cinta de 8 hilos con conector hembra de 2,54 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas sin hoja de fabricante.",
+    "Orden de los pines del conector (R1…R4 y C1…C4 de izquierda a derecha, mirando el frente): es el más común, pero varía entre fabricantes."
+   ],
+   "pin": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "R1…R4 y C1…C4 son las señales (module.json). El netlist le agrega VCC y GND, que el teclado real no tiene."
+  },
+  "lcd-16x2": {
+   "id": "lcd-16x2",
+   "variante_de": "lcd-16x2",
+   "modulo": null,
+   "variante": null,
+   "nombre": "Pantalla LCD 16×2",
+   "version": 1,
+   "archivo": "lcd-16x2.glb",
+   "imagen": "lcd-16x2.png",
+   "bytes": 49156,
+   "sha256": "4e432acae070a397cc09ffbb8e42a814f1ca4c208762da09242bf375637c4799",
+   "tamano_mm": [
+    80.0,
+    17.45,
+    36.0
+   ],
+   "triangulos": 866,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Hoja de datos de un módulo LCD 1602A con controlador HD44780 (por ejemplo, la de Shenzhen Eone, 1602A)",
+     "pagina": "«Outline dimension»",
+     "que": "PCB de 80 × 36 mm, marco de 71,2 × 24,2 mm, zona visible de 64,5 × 14,5 mm, 16 pines a 2,54 mm en el borde superior, agujeros de montaje a 75 × 31 mm"
+    },
+    {
+     "doc": "Hitachi, HD44780U (LCD-II), hoja de datos",
+     "pagina": "«Pin Functions»",
+     "que": "nombres de los 16 pines (VSS, VDD, V0, RS, R/W, E, DB0–DB7, A y K de la retroiluminación)"
+    },
+    {
+     "doc": "NXP, PCF8574 (expansor I²C de 8 bits), hoja de datos",
+     "pagina": "-",
+     "que": "el adaptador I²C de la variante (sus 4 pines GND, VCC, SDA, SCL)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la placa de memoria; la posición del pin 1 (8 mm desde el borde izquierdo) varía entre fabricantes.",
+    "La LCD no está en el catálogo de FirmLab ni la usa ningún proyecto de Colegio: los nombres de los pines son los del HD44780 (sin module.json)."
+   ],
+   "pin": [
+    "A",
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "E",
+    "K",
+    "RS",
+    "RW",
+    "V0",
+    "VDD",
+    "VSS"
+   ],
+   "emit": [
+    "emit:backlight"
+   ],
+   "anim": [],
+   "screen": [
+    "screen:lcd"
+   ],
+   "protoboard": true,
+   "nota_netlist": "Sin module.json: los pines llevan los nombres del HD44780 (o del adaptador I²C en la variante)."
+  },
+  "lcd-16x2-azul": {
+   "id": "lcd-16x2-azul",
+   "variante_de": "lcd-16x2",
+   "modulo": null,
+   "variante": "azul",
+   "nombre": "Pantalla LCD 16×2",
+   "version": 1,
+   "archivo": "lcd-16x2-azul.glb",
+   "imagen": "lcd-16x2-azul.png",
+   "bytes": 49184,
+   "sha256": "96c83cea555c61dc3b2debd35f43c3db42692aff7d2f5fd3f8ff91758bea02b3",
+   "tamano_mm": [
+    80.0,
+    17.45,
+    36.0
+   ],
+   "triangulos": 866,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Hoja de datos de un módulo LCD 1602A con controlador HD44780 (por ejemplo, la de Shenzhen Eone, 1602A)",
+     "pagina": "«Outline dimension»",
+     "que": "PCB de 80 × 36 mm, marco de 71,2 × 24,2 mm, zona visible de 64,5 × 14,5 mm, 16 pines a 2,54 mm en el borde superior, agujeros de montaje a 75 × 31 mm"
+    },
+    {
+     "doc": "Hitachi, HD44780U (LCD-II), hoja de datos",
+     "pagina": "«Pin Functions»",
+     "que": "nombres de los 16 pines (VSS, VDD, V0, RS, R/W, E, DB0–DB7, A y K de la retroiluminación)"
+    },
+    {
+     "doc": "NXP, PCF8574 (expansor I²C de 8 bits), hoja de datos",
+     "pagina": "-",
+     "que": "el adaptador I²C de la variante (sus 4 pines GND, VCC, SDA, SCL)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la placa de memoria; la posición del pin 1 (8 mm desde el borde izquierdo) varía entre fabricantes.",
+    "La LCD no está en el catálogo de FirmLab ni la usa ningún proyecto de Colegio: los nombres de los pines son los del HD44780 (sin module.json)."
+   ],
+   "pin": [
+    "A",
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "E",
+    "K",
+    "RS",
+    "RW",
+    "V0",
+    "VDD",
+    "VSS"
+   ],
+   "emit": [
+    "emit:backlight"
+   ],
+   "anim": [],
+   "screen": [
+    "screen:lcd"
+   ],
+   "protoboard": true,
+   "nota_netlist": "Sin module.json: los pines llevan los nombres del HD44780 (o del adaptador I²C en la variante)."
+  },
+  "lcd-16x2-i2c": {
+   "id": "lcd-16x2-i2c",
+   "variante_de": "lcd-16x2",
+   "modulo": null,
+   "variante": "i2c",
+   "nombre": "Pantalla LCD 16×2",
+   "version": 1,
+   "archivo": "lcd-16x2-i2c.glb",
+   "imagen": "lcd-16x2-i2c.png",
+   "bytes": 39580,
+   "sha256": "1d9c3a69a282a4c51c26af1df4f28eeeaccd2b829fe02e0cf919b0c5a8ab3f56",
+   "tamano_mm": [
+    81.0,
+    18.95,
+    36.0
+   ],
+   "triangulos": 770,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Hoja de datos de un módulo LCD 1602A con controlador HD44780 (por ejemplo, la de Shenzhen Eone, 1602A)",
+     "pagina": "«Outline dimension»",
+     "que": "PCB de 80 × 36 mm, marco de 71,2 × 24,2 mm, zona visible de 64,5 × 14,5 mm, 16 pines a 2,54 mm en el borde superior, agujeros de montaje a 75 × 31 mm"
+    },
+    {
+     "doc": "Hitachi, HD44780U (LCD-II), hoja de datos",
+     "pagina": "«Pin Functions»",
+     "que": "nombres de los 16 pines (VSS, VDD, V0, RS, R/W, E, DB0–DB7, A y K de la retroiluminación)"
+    },
+    {
+     "doc": "NXP, PCF8574 (expansor I²C de 8 bits), hoja de datos",
+     "pagina": "-",
+     "que": "el adaptador I²C de la variante (sus 4 pines GND, VCC, SDA, SCL)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la placa de memoria; la posición del pin 1 (8 mm desde el borde izquierdo) varía entre fabricantes.",
+    "La LCD no está en el catálogo de FirmLab ni la usa ningún proyecto de Colegio: los nombres de los pines son los del HD44780 (sin module.json)."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [
+    "emit:backlight"
+   ],
+   "anim": [],
+   "screen": [
+    "screen:lcd"
+   ],
+   "protoboard": false,
+   "nota_netlist": "Sin module.json: los pines llevan los nombres del HD44780 (o del adaptador I²C en la variante)."
+  },
+  "ldr": {
+   "id": "ldr",
+   "variante_de": "ldr",
+   "modulo": "ldr",
+   "variante": null,
+   "nombre": "Fotorresistencia (LDR) de 5 mm",
+   "version": 1,
+   "archivo": "ldr.glb",
+   "imagen": "ldr.png",
+   "bytes": 11576,
+   "sha256": "51ca650303ac949b53f38876e13cf6d5baef32399ec2ecaae5f6fef879afa87d",
+   "tamano_mm": [
+    5.1,
+    12.05,
+    5.1
+   ],
+   "triangulos": 240,
+   "texturas": [
+    "128x128"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Senba Optical & Electronic, GL55 Series Photoresistor (GL5528), hoja de datos",
+     "pagina": "1 (dibujo de dimensiones)",
+     "que": "cabeza Ø5,1 mm de unos 2 mm de espesor, patitas de Ø0,5 mm a 3,4 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Espesor de la cabeza y paso de 3,4 mm tomados de memoria.",
+    "En la protoboard las patitas se juntan a 2,54 mm (un agujero de diferencia)."
+   ],
+   "pin": [
+    "1",
+    "DIVIDER"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en netlist.ts: 1 (a la alimentación) y DIVIDER (el punto medio del divisor, la señal)."
+  },
+  "led": {
+   "id": "led",
+   "variante_de": "led",
+   "modulo": "led",
+   "variante": null,
+   "nombre": "LED de 5 mm",
+   "version": 1,
+   "archivo": "led.glb",
+   "imagen": "led.png",
+   "bytes": 14748,
+   "sha256": "3e600224d79cf57c5619c30d741e045cbbde50bb2637301f85131a02b17657db",
+   "tamano_mm": [
+    5.8,
+    17.6,
+    5.8
+   ],
+   "triangulos": 386,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Kingbright, L-53SRD (LED de 5 mm, T-1 3/4), hoja de datos",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,8 mm de 1,0 mm, alto 8,6 mm sobre el aro, patitas de 0,5 mm cuadradas a 2,54 mm, la del ánodo más larga y el lado plano en el cátodo"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la hoja citada tal como las conozco; no se abrió en esta sesión.",
+    "El lado plano del aro (cátodo) no se modela; la patita larga del ánodo se marca con un codo."
+   ],
+   "pin": [
+    "ANODE",
+    "K"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "led-blue": {
+   "id": "led-blue",
+   "variante_de": "led",
+   "modulo": "led",
+   "variante": "blue",
+   "nombre": "LED de 5 mm",
+   "version": 1,
+   "archivo": "led-blue.glb",
+   "imagen": "led-blue.png",
+   "bytes": 14776,
+   "sha256": "68cabe735c71d4ce8d36dbabd70082bd8f5aeed0e1fd5e99f7fcb3eee71d425f",
+   "tamano_mm": [
+    5.8,
+    17.6,
+    5.8
+   ],
+   "triangulos": 386,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Kingbright, L-53SRD (LED de 5 mm, T-1 3/4), hoja de datos",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,8 mm de 1,0 mm, alto 8,6 mm sobre el aro, patitas de 0,5 mm cuadradas a 2,54 mm, la del ánodo más larga y el lado plano en el cátodo"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la hoja citada tal como las conozco; no se abrió en esta sesión.",
+    "El lado plano del aro (cátodo) no se modela; la patita larga del ánodo se marca con un codo."
+   ],
+   "pin": [
+    "ANODE",
+    "K"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "led-green": {
+   "id": "led-green",
+   "variante_de": "led",
+   "modulo": "led",
+   "variante": "green",
+   "nombre": "LED de 5 mm",
+   "version": 1,
+   "archivo": "led-green.glb",
+   "imagen": "led-green.png",
+   "bytes": 14780,
+   "sha256": "8f25a653ed41adcc9ce5cc5b737bb883dde4f20f0910e1dae3694772ea259373",
+   "tamano_mm": [
+    5.8,
+    17.6,
+    5.8
+   ],
+   "triangulos": 386,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Kingbright, L-53SRD (LED de 5 mm, T-1 3/4), hoja de datos",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,8 mm de 1,0 mm, alto 8,6 mm sobre el aro, patitas de 0,5 mm cuadradas a 2,54 mm, la del ánodo más larga y el lado plano en el cátodo"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la hoja citada tal como las conozco; no se abrió en esta sesión.",
+    "El lado plano del aro (cátodo) no se modela; la patita larga del ánodo se marca con un codo."
+   ],
+   "pin": [
+    "ANODE",
+    "K"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "led-white": {
+   "id": "led-white",
+   "variante_de": "led",
+   "modulo": "led",
+   "variante": "white",
+   "nombre": "LED de 5 mm",
+   "version": 1,
+   "archivo": "led-white.glb",
+   "imagen": "led-white.png",
+   "bytes": 14776,
+   "sha256": "aa9a6a0fbc8e06392053d2942daac2fbb3c21b3581246f8781563da31c796b2a",
+   "tamano_mm": [
+    5.8,
+    17.6,
+    5.8
+   ],
+   "triangulos": 386,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Kingbright, L-53SRD (LED de 5 mm, T-1 3/4), hoja de datos",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,8 mm de 1,0 mm, alto 8,6 mm sobre el aro, patitas de 0,5 mm cuadradas a 2,54 mm, la del ánodo más larga y el lado plano en el cátodo"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la hoja citada tal como las conozco; no se abrió en esta sesión.",
+    "El lado plano del aro (cátodo) no se modela; la patita larga del ánodo se marca con un codo."
+   ],
+   "pin": [
+    "ANODE",
+    "K"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "led-yellow": {
+   "id": "led-yellow",
+   "variante_de": "led",
+   "modulo": "led",
+   "variante": "yellow",
+   "nombre": "LED de 5 mm",
+   "version": 1,
+   "archivo": "led-yellow.glb",
+   "imagen": "led-yellow.png",
+   "bytes": 14764,
+   "sha256": "3a8efb260a9ff22c15a5651e361a51a654b4687a0869996af5d90de7f3606f9e",
+   "tamano_mm": [
+    5.8,
+    17.6,
+    5.8
+   ],
+   "triangulos": 386,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Kingbright, L-53SRD (LED de 5 mm, T-1 3/4), hoja de datos",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,8 mm de 1,0 mm, alto 8,6 mm sobre el aro, patitas de 0,5 mm cuadradas a 2,54 mm, la del ánodo más larga y el lado plano en el cátodo"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas de la hoja citada tal como las conozco; no se abrió en esta sesión.",
+    "El lado plano del aro (cátodo) no se modela; la patita larga del ánodo se marca con un codo."
+   ],
+   "pin": [
+    "ANODE",
+    "K"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "potentiometer": {
+   "id": "potentiometer",
+   "variante_de": "potentiometer",
+   "modulo": "potentiometer",
+   "variante": null,
+   "nombre": "Potenciómetro de 10 kΩ con perilla",
+   "version": 1,
+   "archivo": "potentiometer.glb",
+   "imagen": "potentiometer.png",
+   "bytes": 16756,
+   "sha256": "1146a12726d416da96105501d45cd897dfbcf261a91629a844acf28d8337bf1b",
+   "tamano_mm": [
+    10.76,
+    19.95,
+    10.0
+   ],
+   "triangulos": 232,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bourns, PTV09 (9 mm Rotary Potentiometer), hoja de datos",
+     "pagina": "«Product Dimensions»",
+     "que": "cuerpo de 9,8 × 10 mm, terminales en fila a 5,0 mm, giro de 300°"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas tomadas de memoria de la PTV09; la perilla es genérica (Ø9 mm, 7 mm de alto).",
+    "Las patitas a 5,08 mm (2 agujeros) en vez de 5,0 mm, para que calcen en la protoboard."
+   ],
+   "pin": [
+    "1",
+    "3",
+    "WIPER"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:knob"
+   ],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Pines como en netlist.ts: 1 (a la alimentación), WIPER (el cursor, la señal) y 3 (a GND)."
+  },
+  "protoboard-400": {
+   "id": "protoboard-400",
+   "variante_de": "protoboard-400",
+   "modulo": null,
+   "variante": null,
+   "nombre": "Protoboard de 400 puntos (media)",
+   "version": 1,
+   "archivo": "protoboard-400.glb",
+   "imagen": "protoboard-400.png",
+   "bytes": 228120,
+   "sha256": "1e9938879270e5df3112b79f2bae349250ecab60c1e871c1dab395fb8e972ba2",
+   "tamano_mm": [
+    82.6,
+    8.5,
+    54.6
+   ],
+   "triangulos": 6996,
+   "texturas": [
+    "1024x676"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "BusBoard Prototype Systems, BB400 Solderless Plug-in BreadBoard, hoja del producto",
+     "pagina": "1",
+     "que": "400 puntos: 300 de terminales (30 columnas × 10 filas) y 100 de rieles (4 de 25); paso de 2,54 mm; canaleta de 7,62 mm"
+    },
+    {
+     "doc": "Medida genérica de las protoboards de 400 puntos",
+     "pagina": "-",
+     "que": "82,6 × 54,6 × 8,5 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas exteriores (82,6 × 54,6 × 8,5 mm).",
+    "Posición de los rieles y su alineación con las columnas (como en la de 830)."
+   ],
+   "pin": [],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
+  "protoboard-830": {
+   "id": "protoboard-830",
+   "variante_de": "protoboard-830",
+   "modulo": null,
+   "variante": null,
+   "nombre": "Protoboard de 830 puntos",
+   "version": 1,
+   "archivo": "protoboard-830.glb",
+   "imagen": "protoboard-830.png",
+   "bytes": 434292,
+   "sha256": "6162a9fdb40a716e9f25f78d6a1528d575d61218a62f701d874bfaa3480f0fc1",
+   "tamano_mm": [
+    165.1,
+    8.5,
+    54.6
+   ],
+   "triangulos": 14528,
+   "texturas": [
+    "1024x340"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "BusBoard Prototype Systems, BB830 Solderless Plug-in BreadBoard, hoja del producto",
+     "pagina": "1 (dibujo y especificaciones)",
+     "que": "830 puntos: 630 de terminales (63 columnas × 10 filas a–j) y 200 de rieles (4 rieles de 50); paso de 2,54 mm; canaleta central de 7,62 mm entre e y f (0,3\", para integrados DIP)"
+    },
+    {
+     "doc": "Medida genérica de las protoboards MB-102 de 830 puntos",
+     "pagina": "-",
+     "que": "165 × 55 × 8,5 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas exteriores (165,1 × 54,6 × 8,5 mm): varían entre fabricantes; no se tuvo la hoja delante al dibujar.",
+    "Posición de los rieles (2,5 pasos desde las filas a y j) y que sus grupos de 5 calcen con las columnas: en muchas protoboards los rieles van corridos medio paso.",
+    "Orden de los rieles (+ afuera arriba, + adentro abajo, como las MB-102) y si el riel está cortado a la mitad: aquí, continuo (parámetro 'cortado')."
+   ],
+   "pin": [],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
+  "resistor": {
+   "id": "resistor",
+   "variante_de": "resistor",
+   "modulo": null,
+   "variante": null,
+   "nombre": "Resistencia de 1/4 W",
+   "version": 1,
+   "archivo": "resistor.glb",
+   "imagen": "resistor.png",
+   "bytes": 17396,
+   "sha256": "6be28ac7476bc425c9dcbf3cc4387fcb04084c15f7d30c72ff652cfbc2318433",
+   "tamano_mm": [
+    10.72,
+    9.29,
+    2.58
+   ],
+   "triangulos": 420,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Yageo, CFR series (Carbon Film Resistors), hoja de datos",
+     "pagina": "«Dimensions» (CFR-25: L 6,3 ± 0,5 mm; Ø 2,4 mm; alambre Ø 0,55 mm)",
+     "que": "cuerpo y alambre"
+    },
+    {
+     "doc": "IEC 60062 (código de colores)",
+     "pagina": "-",
+     "que": "bandas: dígito, dígito, multiplicador y tolerancia (dorado, 5 %)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas tomadas de memoria de la tabla de la CFR-25; confirmar con la hoja."
+   ],
+   "pin": [
+    "1",
+    "2"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts)."
+  },
+  "resistor-10k": {
+   "id": "resistor-10k",
+   "variante_de": "resistor",
+   "modulo": null,
+   "variante": "10k",
+   "nombre": "Resistencia de 1/4 W",
+   "version": 1,
+   "archivo": "resistor-10k.glb",
+   "imagen": "resistor-10k.png",
+   "bytes": 17424,
+   "sha256": "dba7b088583fc1eccaca7ddeb5c522dd0ae100ace75422efb5cb6572255bdfb5",
+   "tamano_mm": [
+    10.72,
+    9.29,
+    2.58
+   ],
+   "triangulos": 420,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Yageo, CFR series (Carbon Film Resistors), hoja de datos",
+     "pagina": "«Dimensions» (CFR-25: L 6,3 ± 0,5 mm; Ø 2,4 mm; alambre Ø 0,55 mm)",
+     "que": "cuerpo y alambre"
+    },
+    {
+     "doc": "IEC 60062 (código de colores)",
+     "pagina": "-",
+     "que": "bandas: dígito, dígito, multiplicador y tolerancia (dorado, 5 %)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas tomadas de memoria de la tabla de la CFR-25; confirmar con la hoja."
+   ],
+   "pin": [
+    "1",
+    "2"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts)."
+  },
+  "resistor-1k": {
+   "id": "resistor-1k",
+   "variante_de": "resistor",
+   "modulo": null,
+   "variante": "1k",
+   "nombre": "Resistencia de 1/4 W",
+   "version": 1,
+   "archivo": "resistor-1k.glb",
+   "imagen": "resistor-1k.png",
+   "bytes": 17420,
+   "sha256": "10b1765bab823346f27bffc2ded2f5fcfe49fd4cfa740ec68df5769de1e7f8e3",
+   "tamano_mm": [
+    10.72,
+    9.29,
+    2.58
+   ],
+   "triangulos": 420,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Yageo, CFR series (Carbon Film Resistors), hoja de datos",
+     "pagina": "«Dimensions» (CFR-25: L 6,3 ± 0,5 mm; Ø 2,4 mm; alambre Ø 0,55 mm)",
+     "que": "cuerpo y alambre"
+    },
+    {
+     "doc": "IEC 60062 (código de colores)",
+     "pagina": "-",
+     "que": "bandas: dígito, dígito, multiplicador y tolerancia (dorado, 5 %)"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Medidas tomadas de memoria de la tabla de la CFR-25; confirmar con la hoja."
+   ],
+   "pin": [
+    "1",
+    "2"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts)."
+  },
+  "servo": {
+   "id": "servo",
+   "variante_de": "servo",
+   "modulo": "servo",
+   "variante": null,
+   "nombre": "Servo micro 9 g",
+   "version": 1,
+   "archivo": "servo.glb",
+   "imagen": "servo.png",
+   "bytes": 29808,
+   "sha256": "f2073fdf2c9c986a94bc981914a19b3427c5e6072dede422ca55270451997eab",
+   "tamano_mm": [
+    78.39,
+    29.3,
+    11.8
+   ],
+   "triangulos": 672,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de la clase de servos micro de 9 g (hoja del fabricante original no leída: module.json dice lo mismo)",
+     "pagina": "-",
+     "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: no hay hoja de fabricante leída (lo mismo anota servo/module.json).",
+    "El cable se acorta a unos 45 mm para el banco (el real mide unos 250 mm)."
+   ],
+   "pin": [
+    "GND",
+    "SIGNAL",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:horn"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
+  }
+ },
+ "contrato": "FirmLab Etapa 28A/28B §2: glTF 2.0 binario, metros, Y arriba, frente +Z; origen en el centro de la base; nodos pin:/emit:/anim:/screen:; la rejilla de la protoboard en los extras del nodo raíz.",
+ "licencia": "MIT (modelos propios de FirmLab contributors, hechos en Blender con scripts del taller)",
+ "actualizado": "2026-12-19"
+}

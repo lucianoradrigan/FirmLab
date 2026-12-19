@@ -1,0 +1,136 @@
+{
+  "$schema": "../../../../packages/pack-schema/schema/sensor-timing.schema.json",
+  "formato": 2,
+  "sensor": "bmi270",
+  "chip": "chip-a",
+  "placa": "im-v2",
+  "fecha": "2026-12-15T03:17:58+00:00",
+  "metodo": "firmware/diagnostico, comando «tiempos»: cada paso se repite 10 veces; se sondea el registro con el bus I²C a 400 kHz y 20 µs entre lecturas, así que cada tiempo tiene una resolución de ~0,1 ms. «tiempo» es desde la escritura de la orden hasta la primera lectura que la ve cumplida. p10 y p90 interpolan entre las muestras ordenadas.",
+  "pasos": [
+    {
+      "id": "init_ok",
+      "que": "INIT_CTRL 0x59 = 1, con el archivo de configuración cargado → INTERNAL_STATUS 0x21 = 0x01 (init_ok); antes lee 0x00",
+      "mediana_ms": 9.779,
+      "p10_ms": 9.777,
+      "p90_ms": 9.787,
+      "min_ms": 9.776,
+      "max_ms": 9.787,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "lecturas_sin_ack": {
+        "min": 0,
+        "max": 0
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "periodo_drdy",
+      "que": "tiempo medio entre datos nuevos a 100 Hz; drdy_se_borra_al_leer: leer 0x0C–0x17 borra drdy_acc",
+      "mediana_ms": 9.986,
+      "p10_ms": 9.974,
+      "p90_ms": 9.988,
+      "min_ms": 9.974,
+      "max_ms": 9.989,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100
+      },
+      "nack": false,
+      "borra_al_leer": true
+    },
+    {
+      "id": "primer_dato_acc",
+      "que": "PWR_CTRL 0x7D = 0x0E (100 Hz, rendimiento) → STATUS 0x03 drdy_acc (bit 7), drdy_gyr (bit 6) y el primer giro distinto de 0",
+      "mediana_ms": 44.113,
+      "p10_ms": 44.108,
+      "p90_ms": 44.128,
+      "min_ms": 44.108,
+      "max_ms": 44.147,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100,
+        "config": "PWR_CTRL 0x0E, filtro en modo rendimiento"
+      },
+      "nack": false,
+      "borra_al_leer": false
+    },
+    {
+      "id": "primer_dato_gyr",
+      "que": "PWR_CTRL 0x7D = 0x0E (100 Hz, rendimiento) → STATUS 0x03 drdy_acc (bit 7), drdy_gyr (bit 6) y el primer giro distinto de 0",
+      "mediana_ms": 54.258,
+      "p10_ms": 54.254,
+      "p90_ms": 54.282,
+      "min_ms": 54.254,
+      "max_ms": 54.292,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100,
+        "config": "PWR_CTRL 0x0E, filtro en modo rendimiento"
+      },
+      "nack": false,
+      "borra_al_leer": false
+    },
+    {
+      "id": "primer_giro_distinto_de_0",
+      "que": "PWR_CTRL 0x7D = 0x0E (100 Hz, rendimiento) → STATUS 0x03 drdy_acc (bit 7), drdy_gyr (bit 6) y el primer giro distinto de 0",
+      "mediana_ms": 54.571,
+      "p10_ms": 54.566,
+      "p90_ms": 54.596,
+      "min_ms": 54.566,
+      "max_ms": 54.618,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000,
+        "odr_hz": 100,
+        "config": "PWR_CTRL 0x0E, filtro en modo rendimiento"
+      },
+      "nack": false,
+      "borra_al_leer": false
+    },
+    {
+      "id": "reset_a_respuesta",
+      "que": "CMD 0x7E = 0xB6 → la primera lectura de CHIP_ID (0x00) que da 0x24; antes, el chip no hace ACK",
+      "mediana_ms": 1.816,
+      "p10_ms": 1.799,
+      "p90_ms": 1.828,
+      "min_ms": 1.695,
+      "max_ms": 1.829,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": true,
+      "lecturas_sin_ack": {
+        "min": 9,
+        "max": 10
+      },
+      "borra_al_leer": false
+    },
+    {
+      "id": "subida_config",
+      "que": "los 8192 bytes del archivo de configuración en INIT_DATA 0x5E, en ráfagas, a 400 kHz",
+      "mediana_ms": 228.845,
+      "p10_ms": 228.833,
+      "p90_ms": 228.85,
+      "min_ms": 228.825,
+      "max_ms": 228.853,
+      "n": 10,
+      "condiciones": {
+        "bus_hz": 400000
+      },
+      "nack": false,
+      "borra_al_leer": false
+    }
+  ],
+  "autores": [
+    "Luciano Radrigan"
+  ],
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics"
+}

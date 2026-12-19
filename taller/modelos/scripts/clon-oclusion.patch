@@ -1,0 +1,141 @@
+diff --git a/apps/web/src/features/home/board3d/glb-scene.test.ts b/apps/web/src/features/home/board3d/glb-scene.test.ts
+index c6de90d..e78d817 100644
+--- a/apps/web/src/features/home/board3d/glb-scene.test.ts
++++ b/apps/web/src/features/home/board3d/glb-scene.test.ts
+@@ -96,10 +96,42 @@ describe("markOccluders", () => {
+     root.add(usb.g, rest.g);
+     const probe = new T.Layers();
+     probe.set(OCCLUDER_LAYER);
+-    expect(markOccluders(root)).toBe(true);
++    expect(markOccluders(T, root)).toBe(true);
+     expect(usb.m.layers.test(probe)).toBe(true);
+     expect(rest.m.layers.test(probe)).toBe(false);
+-    expect(markOccluders(new T.Group())).toBe(false);
++    expect(markOccluders(T, new T.Group())).toBe(false);
++  });
++
++  it("without named components, plain boxes stand in for the board's flat layers and for each part", () => {
++    const root = new T.Group();
++    const copper = new T.Mesh(new T.BoxGeometry(60, 0.035, 40));
++    copper.position.y = -0.02;
++    const pcb = new T.Mesh(new T.BoxGeometry(60, 1.6, 40));
++    pcb.position.y = -0.8;
++    const chip = new T.Mesh(new T.BoxGeometry(5, 1, 5));
++    chip.position.set(10, 0.5, 0);
++    root.add(copper, pcb, chip);
++    const probe = new T.Layers();
++    probe.set(OCCLUDER_LAYER);
++    expect(markOccluders(T, root)).toBe(true);
++    // The real meshes stay off the occluder layer: boxes stand in for them.
++    expect(chip.layers.test(probe)).toBe(false);
++    expect(copper.layers.test(probe)).toBe(false);
++    const part = root.getObjectByName("occluder:part") as InstanceType<typeof T.Mesh>;
++    expect(part.layers.mask).toBe(1 << OCCLUDER_LAYER);
++    expect(new T.Box3().setFromObject(part).getCenter(new T.Vector3()).x).toBeCloseTo(10, 5);
++    expect(pcb.layers.test(probe)).toBe(false);
++    const slab = root.getObjectByName("occluder:board") as InstanceType<typeof T.Mesh>;
++    // Only on the occluder layer: the camera never draws it.
++    expect(slab.layers.mask).toBe(1 << OCCLUDER_LAYER);
++    const box = new T.Box3().setFromObject(slab);
++    expect(box.max.y).toBeCloseTo(0, 2);
++    expect(box.min.y).toBeCloseTo(-1.6, 2);
++    expect(box.getSize(new T.Vector3()).x).toBeCloseTo(60, 5);
++    // A ray from above to a point under the board meets the box.
++    const ray = new T.Raycaster(new T.Vector3(0, 10, 0), new T.Vector3(0, -1, 0));
++    ray.layers.set(OCCLUDER_LAYER);
++    expect(ray.intersectObject(root, true)[0]?.object).toBe(slab);
+   });
+ });
+ 
+diff --git a/apps/web/src/features/home/board3d/glb-scene.ts b/apps/web/src/features/home/board3d/glb-scene.ts
+index 123d3f2..b371bd4 100644
+--- a/apps/web/src/features/home/board3d/glb-scene.ts
++++ b/apps/web/src/features/home/board3d/glb-scene.ts
+@@ -82,11 +82,20 @@ export function modelAnchors(T: ThreeModule, root: Three.Object3D): Map<string,
+   return out;
+ }
+ 
++/** A mesh this flat (height / its longest side) and this wide (share of the model's plan) is a board layer. */
++const LAYER_FLATNESS = 0.05;
++const LAYER_SPAN = 0.25;
++
+ /**
+- * On a model with named components (`part:<id>`), only the PCB and those components hide a point:
+- * they join the occluder layer; the loose rest (`part:board`) does not. True when it marked any.
++ * What hides a point, on the occluder layer, so that a few rays stay cheap on a big CAD model:
++ * - with named components (`part:<id>`), the PCB and those components; not the loose rest
++ *   (`part:board`);
++ * - without them (a KiCad export: copper, mask and silkscreen as board-wide meshes of tens of
++ *   thousands of triangles each), plain boxes: one for the board's flat layers and one per part.
++ *   Testing every ray against the real triangles took ~118 ms on the IM-V2, every 150 ms of a drag.
++ * True when it marked any.
+  */
+-export function markOccluders(root: Three.Object3D): boolean {
++export function markOccluders(T: ThreeModule, root: Three.Object3D): boolean {
+   let marked = false;
+   root.traverse((o) => {
+     const name = fileName(o);
+@@ -98,7 +107,43 @@ export function markOccluders(root: Three.Object3D): boolean {
+       }
+     });
+   });
+-  return marked;
++  if (marked) return true;
++  root.updateWorldMatrix(true, true);
++  const all = new T.Box3().setFromObject(root);
++  const span = all.getSize(new T.Vector3());
++  const plan = span.x * span.z;
++  if (!(plan > 0)) return false;
++  const meshes: Three.Mesh[] = [];
++  root.traverse((o) => {
++    if ((o as Partial<Three.Mesh>).isMesh) meshes.push(o as Three.Mesh);
++  });
++  // Stand-ins on the occluder layer only, so the camera (layer 0) never draws them: one box for the
++  // board's flat layers and one per part. A part's box hides a point as well as its thousands of
++  // triangles would (a connector's or a module's), and a ray tests 12 triangles instead.
++  const toLocal = root.matrixWorld.clone().invert();
++  const board = new T.Box3();
++  const ghost = new T.MeshBasicMaterial();
++  const stand = (box: Three.Box3, name: string) => {
++    const local = box.clone().applyMatrix4(toLocal);
++    const size = local.getSize(new T.Vector3());
++    const m = new T.Mesh(new T.BoxGeometry(size.x, size.y, size.z), ghost);
++    local.getCenter(m.position);
++    m.layers.set(OCCLUDER_LAYER);
++    m.name = name;
++    root.add(m);
++  };
++  for (const mesh of meshes) {
++    const box = new T.Box3().setFromObject(mesh);
++    const s = box.getSize(new T.Vector3());
++    if (s.y <= LAYER_FLATNESS * Math.max(s.x, s.z) && s.x * s.z >= LAYER_SPAN * plan) board.union(box);
++    else if (!box.isEmpty()) {
++      // See-through parts (glass, lenses) do not hide what is behind them.
++      const m = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
++      if (!(m?.transparent && m.opacity < 0.5)) stand(box, "occluder:part");
++    }
++  }
++  if (!board.isEmpty()) stand(board, "occluder:board");
++  return true;
+ }
+ 
+ /** Load a GLB, decoding meshopt compression (the CAD models are packed with gltfpack). */
+@@ -152,7 +197,8 @@ export function buildGlbScene(
+     const faded = new T.Color(colours().fade);
+     holder.traverse((o) => {
+       const mesh = o as Partial<Three.Mesh>;
+-      if (!mesh.isMesh) return;
++      // The occlusion stand-ins are never drawn: nothing to light or fade.
++      if (!mesh.isMesh || o.name.startsWith("occluder:")) return;
+       if (lit.has(o as Three.Mesh))
+         wear(o as Three.Mesh, (c) => {
+           if ("color" in c && c.color instanceof T.Color) c.color.copy(glow);
+@@ -178,7 +224,7 @@ export function buildGlbScene(
+         // late model never lands on the next board's stage.
+         if (S.disposed) return;
+         placeModel(T, holder, model, pack);
+-        S.occludeWith(holder, markOccluders(model));
++        S.occludeWith(holder, markOccluders(T, model));
+         lights = anchorLights(model);
+         const anchors = modelAnchors(T, holder);
+         if (anchors.size) onAnchors(anchors);

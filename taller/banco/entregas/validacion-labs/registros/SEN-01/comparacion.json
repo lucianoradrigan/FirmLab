@@ -1,0 +1,83 @@
+{
+ "transacciones": {
+  "placa": 112,
+  "firmlab": 112,
+  "alineadas": 111
+ },
+ "secuencia_igual": false,
+ "parecido": 0.9911,
+ "nack": {
+  "placa": 107,
+  "firmlab": 108,
+  "primeros_placa": [
+   "08 NACK",
+   "09 NACK",
+   "0A NACK",
+   "0B NACK",
+   "0C NACK"
+  ],
+  "primeros_firmlab": [
+   "08 NACK",
+   "09 NACK",
+   "0A NACK",
+   "0B NACK",
+   "0C NACK"
+  ]
+ },
+ "diferencias": [
+  {
+   "tipo": "replace",
+   "placa": [
+    "18 P --"
+   ],
+   "firmlab": [
+    "18 NACK"
+   ],
+   "en_placa": 16,
+   "en_firmlab": 16
+  }
+ ],
+ "esperas": {
+  "cuenta": {
+   "bueno": 0,
+   "aceptable": 0,
+   "pobre": 0
+  },
+  "peores": []
+ },
+ "registro_placa": {
+  "costo_por_transaccion": {
+   "n": 112,
+   "medio_us": 6.04,
+   "max_us": 297
+  },
+  "perdidas": 0
+ },
+ "consola": {
+  "placa": [
+   "ESP-ROM:esp32s3-20210327",
+   "Build:Mar 27 2021",
+   "rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)",
+   "Saved PC:0x420066e1",
+   "SPIWP:0xee",
+   "mode:DIO, clock div:1",
+   "load:0x3fce2820,len:0x1530",
+   "load:0x403c8700,len:0xcec",
+   "load:0x403cb700,len:0x2ef8",
+   "entry 0x403c8920",
+   "I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader",
+   "I (24) boot: compile time Dec 17 2026 23:53:19"
+  ],
+  "firmlab": [
+   "I (1) firmlab_i2c: 0x14 responde",
+   "I (6) firmlab_i2c: 0x44 responde",
+   "I (10) firmlab_i2c: 0x68 responde",
+   "I (12) firmlab_i2c: 0x76 responde",
+   "I (12) firmlab_i2c: 4 dispositivo(s) en el bus",
+   "I2C 0x14",
+   "I2C 0x44",
+   "I2C 0x68",
+   "I2C 0x76"
+  ]
+ }
+}

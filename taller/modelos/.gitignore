@@ -1,0 +1,7 @@
+# Intermediate files, the FirmLab clone (re-created from README), Node modules and big Blender files.
+trabajo/
+vendor/
+tools-node/node_modules/
+*.blend
+*.blend1
+__pycache__/

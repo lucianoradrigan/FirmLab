@@ -1,0 +1,153 @@
+{
+ "transacciones": {
+  "placa": 144,
+  "firmlab": 144,
+  "alineadas": 144
+ },
+ "secuencia_igual": true,
+ "parecido": 1.0,
+ "nack": {
+  "placa": 0,
+  "firmlab": 0,
+  "primeros_placa": [],
+  "primeros_firmlab": []
+ },
+ "diferencias": [],
+ "esperas": {
+  "cuenta": {
+   "bueno": 40,
+   "aceptable": 32,
+   "pobre": 2
+  },
+  "peores": [
+   {
+    "antes_de": "14 R 00",
+    "placa_ms": 13.092,
+    "firmlab_ms": 20.29,
+    "veredicto": "pobre"
+   },
+   {
+    "antes_de": "14 W 06",
+    "placa_ms": 8.116,
+    "firmlab_ms": 10.29,
+    "veredicto": "pobre"
+   },
+   {
+    "antes_de": "14 R 30",
+    "placa_ms": 199.612,
+    "firmlab_ms": 201.65,
+    "veredicto": "bueno"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.271,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.445,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.546,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.546,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   },
+   {
+    "antes_de": "14 R 55",
+    "placa_ms": 8.547,
+    "firmlab_ms": 10.29,
+    "veredicto": "aceptable"
+   }
+  ]
+ },
+ "registro_placa": {
+  "costo_por_transaccion": {
+   "n": 201,
+   "medio_us": 9.71,
+   "max_us": 313
+  },
+  "perdidas": 0
+ },
+ "consola": {
+  "placa": [
+   "ESP-ROM:esp32s3-20210327",
+   "Build:Mar 27 2021",
+   "rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)",
+   "Saved PC:0x42017fd2",
+   "SPIWP:0xee",
+   "mode:DIO, clock div:1",
+   "load:0x3fce2820,len:0x1530",
+   "load:0x403c8700,len:0xcec",
+   "load:0x403cb700,len:0x2ef8",
+   "entry 0x403c8920",
+   "I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader",
+   "I (24) boot: compile time Dec 17 2026 23:56:13"
+  ],
+  "firmlab": [
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados",
+   "B = 20.0 0.0 -40.0 uT  rumbo 0 grados"
+  ]
+ }
+}

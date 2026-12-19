@@ -1,0 +1,117 @@
+{
+  "$comment": "Redesign config of the NUCLEO-G474RE (R.6). Its input is the scene nucleo-scene.ts draws (MB1367 D positions, Etapa 14.7), exported to GLB from the viewer (light theme). The top keeps the drawn silkscreen texture; its mask colour is the drawing's own (por verificar).",
+  "id": "nucleo-g474re",
+  "entrada": "trabajo/nucleo-g474re/dibujo.glb",
+  "color_placa": "#14201c",
+  "acabado_pads": "pad_enig",
+  "gltfpack": [
+    "-cc",
+    "-kn",
+    "-ke",
+    "-km"
+  ],
+  "nota_rediseno": "Exported from the viewer (scripts/exportar-dibujo.sh) and redesigned in Blender 4.5.18 LTS: materials and finish; geometry and parts unchanged.",
+  "geometria": {
+    "bisel_mm": 0.25,
+    "bisel_objetos": [
+      "^part:pcb$"
+    ],
+    "suavizar": false
+  },
+  "horneado": {
+    "objetos": [
+      {
+        "nombre": "^part:pcb$",
+        "lado": "arriba"
+      }
+    ],
+    "px": 1024,
+    "muestras": 48,
+    "distancia_mm": 5,
+    "calidad_jpeg": 82
+  },
+  "reglas": [
+    {
+      "pieza": "mascara_textura",
+      "padre": "^part:pcb$",
+      "color": [
+        "#e7e7e7"
+      ]
+    },
+    {
+      "pieza": "mascara",
+      "padre": "^part:pcb$",
+      "color": [
+        "#14201c"
+      ]
+    },
+    {
+      "pieza": "sustrato",
+      "padre": "^part:pcb$",
+      "color": [
+        "#2a3a34"
+      ]
+    },
+    {
+      "pieza": "epoxi_textura",
+      "padre": "^part:mcu$",
+      "color": [
+        "#e7e7e7"
+      ]
+    },
+    {
+      "pieza": "metal_claro",
+      "padre": "^part:mcu$",
+      "color": [
+        "#c9d1d4"
+      ]
+    },
+    {
+      "pieza": "led",
+      "padre": "^part:user-led$"
+    },
+    {
+      "pieza": "conservar",
+      "padre": "^part:user-button$",
+      "color": [
+        "#3e63dd"
+      ]
+    },
+    {
+      "pieza": "oro",
+      "color": [
+        "#c9a227"
+      ]
+    },
+    {
+      "pieza": "hueco",
+      "padre": "^part:board$",
+      "color": [
+        "#7f8a8e"
+      ]
+    },
+    {
+      "pieza": "epoxi",
+      "padre": "^part:stlink$",
+      "color": [
+        "#2b3331"
+      ]
+    },
+    {
+      "pieza": "metal",
+      "color": [
+        "#c9d1d4"
+      ]
+    },
+    {
+      "pieza": "plastico_negro",
+      "color": [
+        "#2b3331"
+      ]
+    }
+  ],
+  "presupuesto": {
+    "texturas_grandes": 1,
+    "motivo": "la serigrafía del PCB, dibujada a 2048 px de ancho por el código de la escena; a 1024 los nombres de los pines no se leen"
+  }
+}

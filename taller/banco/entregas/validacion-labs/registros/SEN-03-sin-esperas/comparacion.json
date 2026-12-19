@@ -1,0 +1,58 @@
+{
+ "transacciones": {
+  "placa": 4,
+  "firmlab": 4,
+  "alineadas": 4
+ },
+ "secuencia_igual": true,
+ "parecido": 1.0,
+ "nack": {
+  "placa": 2,
+  "firmlab": 2,
+  "primeros_placa": [
+   "68 NACK",
+   "68 NACK"
+  ],
+  "primeros_firmlab": [
+   "68 NACK",
+   "68 NACK"
+  ]
+ },
+ "diferencias": [],
+ "esperas": {
+  "cuenta": {
+   "bueno": 0,
+   "aceptable": 0,
+   "pobre": 0
+  },
+  "peores": []
+ },
+ "registro_placa": {
+  "costo_por_transaccion": {
+   "n": 4,
+   "medio_us": 83.25,
+   "max_us": 320
+  },
+  "perdidas": 0
+ },
+ "consola": {
+  "placa": [
+   "ESP-ROM:esp32s3-20210327",
+   "Build:Mar 27 2021",
+   "rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)",
+   "Saved PC:0x420066e9",
+   "SPIWP:0xee",
+   "mode:DIO, clock div:1",
+   "load:0x3fce2820,len:0x1530",
+   "load:0x403c8700,len:0xcec",
+   "load:0x403cb700,len:0x2ef8",
+   "entry 0x403c8920",
+   "I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader",
+   "I (24) boot: compile time Dec 17 2026 23:59:03"
+  ],
+  "firmlab": [
+   "BMI270 status 0",
+   "BMI270: error -1"
+  ]
+ }
+}

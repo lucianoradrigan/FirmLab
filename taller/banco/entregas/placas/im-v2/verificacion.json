@@ -1,0 +1,28 @@
+{
+  "fecha": "2026-12-14",
+  "chip": { "modelo": "ESP32-S3 (QFN56)", "revision": "v0.2", "nucleos": 2, "cristal_mhz": 40, "flash_mb": 16, "flash_modo": "quad (eFuse), 3,3 V", "psram_mb": 8, "psram_modo": "octal" },
+  "usb": { "vid": "303a", "pid": "1001", "tipo": "usb-serial-jtag nativo" },
+  "i2c": {
+    "pines": { "sda": "GPIO42", "scl": "GPIO2" },
+    "frecuencias_probadas_hz": [100000, 400000],
+    "dispositivos": [
+      { "direccion": "0x14", "registro": "0x00", "valor": "0x33", "componente": "bmm350" },
+      { "direccion": "0x18", "registro": "0x00", "valor": "0xC2", "componente": "bma530" },
+      { "direccion": "0x44", "registro": "0x01", "valor": "0xA2", "componente": "fxl6408" },
+      { "direccion": "0x68", "registro": "0x00", "valor": "0x24", "componente": "bmi270" },
+      { "direccion": "0x76", "registro": "0xD0", "valor": "0x61", "componente": "bme688" }
+    ]
+  },
+  "pruebas": [
+    { "que": "PSRAM", "como": "esp_psram_get_size() desde el firmware de diagnóstico", "resultado": "ok: 8 MB" },
+    { "que": "I²C a 400 kHz con los tres sensores", "como": "firmware de captura, 3 × 20 min", "resultado": "ok: 0 errores de bus" },
+    { "que": "BMI270, BMM350 y BME688", "como": "lectura continua con los bloques de FirmLab", "resultado": "ok" },
+    { "que": "FXL6408: salidas IO0, IO4, IO6, IO7", "como": "escritura y lectura de los registros de dirección y salida", "resultado": "ok" },
+    { "que": "microSD por SPI (MOSI 21, CLK 38, MISO 47, CS en FXL IO0)", "como": "montaje con tarjeta puesta por el dueño", "resultado": "falla: ESP_ERR_INVALID_RESPONSE; MISO (GPIO47) queda en 0 aun con pull-up" },
+    { "que": "LoRa SX1276 (CS en FXL IO6), solo lectura de RegVersion", "como": "SPI, sin transmitir", "resultado": "sin respuesta (0x00); el dueño confirma que está soldado" },
+    { "que": "Termocupla MAX6675 (CS en FXL IO7)", "como": "lectura de 16 bits", "resultado": "sin respuesta (0x0000)" },
+    { "que": "LED RGB en GPIO4/5/6", "como": "parpadeo y nivel fijo alto y bajo, confirmado por el dueño", "resultado": "no se ve luz" },
+    { "que": "Relé en GPIO8, sin carga", "como": "tres activaciones, confirmado por el dueño", "resultado": "no suena" },
+    { "que": "Botón BOOT (GPIO0)", "como": "lectura de entrada durante 30 s mientras el dueño lo presionaba", "resultado": "sin cambios de nivel (sin confirmar que se presionó en la ventana)" }
+  ]
+}

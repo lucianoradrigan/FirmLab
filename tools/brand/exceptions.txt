@@ -9,6 +9,9 @@ CHANGELOG.es.md                               # past releases
 # Third-party code and generated binaries
 upstream/*                                    # ESP32 Labs, third party
 *.glb                                         # glTF "generator" written when the model was made
+taller/modelos/entregas/*/metricas.json       # quotes the copyright string read from the GLB
+taller/modelos/entregas/*/validacion-*.json   # same
+taller/modelos/entregas/revision.html         # same, in the review page
 
 # KiCad reference projects: regenerated together by make kicad-ref (pending, see docs)
 packs/courses/pcb-v12/kicad/generate.py

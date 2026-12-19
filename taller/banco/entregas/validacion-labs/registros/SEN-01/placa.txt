@@ -1,0 +1,293 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x9 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420066e1
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1530
+load:0x403c8700,len:0xcec
+load:0x403cb700,len:0x2ef8
+entry 0x403c8920
+I (24) boot: ESP-IDF v5.5.5 2nd stage bootloader
+I (24) boot: compile time Dec 17 2026 23:53:19
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (25) boot: efuse block revision: v1.3
+I (25) boot.esp32s3: Boot SPI Speed : 80MHz
+I (25) boot.esp32s3: SPI Mode       : DIO
+I (26) boot.esp32s3: SPI Flash Size : 16MB
+I (26) boot: Enabling RNG early entropy source...
+I (26) boot: Partition Table:
+I (26) boot: ## Label            Usage          Type ST Offset   Length
+I (27) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (27) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (27) boot:  2 factory          factory app      00 00 00010000 00177000
+I (28) boot: End of partition table
+I (28) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=0b260h ( 45664) map
+I (37) esp_image: segment 1: paddr=0001b288 vaddr=3fc93100 size=03104h ( 12548) load
+I (40) esp_image: segment 2: paddr=0001e394 vaddr=40374000 size=01c84h (  7300) load
+I (42) esp_image: segment 3: paddr=00020020 vaddr=42000020 size=196f4h (104180) map
+I (61) esp_image: segment 4: paddr=0003971c vaddr=40375c84 size=0d3f4h ( 54260) load
+I (74) esp_image: segment 5: paddr=00046b18 vaddr=50000000 size=00020h (    32) load
+I (80) boot: Loaded app from partition at offset 0x10000
+I (81) boot: Disabling RNG early entropy source...
+I (82) octal_psram: vendor id    : 0x0d (AP)
+I (82) octal_psram: dev id       : 0x02 (generation 3)
+I (82) octal_psram: density      : 0x03 (64 Mbit)
+I (82) octal_psram: good-die     : 0x01 (Pass)
+I (83) octal_psram: Latency      : 0x01 (Fixed)
+I (83) octal_psram: VCC          : 0x01 (3V)
+I (83) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (83) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (83) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (84) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (84) octal_psram: DriveStrength: 0x00 (1/1)
+I (84) esp_psram: Found 8MB PSRAM device
+I (84) esp_psram: Speed: 40MHz
+I (85) cpu_start: Multicore app
+I (816) esp_psram: SPI SRAM memory test OK
+I (825) cpu_start: Pro cpu start user code
+I (825) cpu_start: cpu freq: 160000000 Hz
+I (825) app_init: Application information:
+I (825) app_init: Project name:     banco_labs
+I (825) app_init: App version:      2da2659-dirty
+I (825) app_init: Compile time:     Dec 17 2026 23:53:11
+I (825) app_init: ELF file SHA256:  3bc22ae91...
+I (826) app_init: ESP-IDF:          v5.5.5
+I (826) efuse_init: Min chip rev:     v0.0
+I (826) efuse_init: Max chip rev:     v0.99
+I (826) efuse_init: Chip rev:         v0.2
+I (826) heap_init: Initializing. RAM available for dynamic allocation:
+I (827) heap_init: At 3FCAB558 len 0003E1B8 (248 KiB): RAM
+I (827) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (827) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (827) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (828) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (829) spi_flash: detected chip: generic
+I (829) spi_flash: flash io: dio
+I (829) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (830) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (830) main_task: Started on CPU0
+I (830) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (830) main_task: Calling app_main()
+@I2C_INICIO,5013
+I (830) firmlab_i2c: 0x14 responde
+I (840) firmlab_i2c: 0x18 responde
+I (840) firmlab_i2c: 0x44 responde
+I (850) firmlab_i2c: 0x68 responde
+I (850) firmlab_i2c: 0x76 responde
+I (850) firmlab_i2c: 5 dispositivo(s) en el bus
+I2C 0x14
+I2C 0x18
+I2C 0x44
+I2C 0x68
+I2C 0x76
+I (850) main_task: Returned from app_main()
+@I2C,5328,315,0x08,W,-,NACK,0,
+@I2C,5802,163,0x09,W,-,NACK,0,
+@I2C,5965,155,0x0A,W,-,NACK,0,
+@I2C,6126,155,0x0B,W,-,NACK,0,
+@I2C,6287,155,0x0C,W,-,NACK,0,
+@I2C,6448,155,0x0D,W,-,NACK,0,
+@I2C,6609,155,0x0E,W,-,NACK,0,
+@I2C,6770,155,0x0F,W,-,NACK,0,
+@I2C,6931,155,0x10,W,-,NACK,0,
+@I2C,7092,155,0x11,W,-,NACK,0,
+@I2C,7253,155,0x12,W,-,NACK,0,
+@I2C,7415,156,0x13,W,-,NACK,0,
+@I2C,7583,163,0x14,W,-,ACK,0,
+@I2C,8021,174,0x15,W,-,NACK,0,
+@I2C,8184,155,0x16,W,-,NACK,0,
+@I2C,8345,155,0x17,W,-,NACK,0,
+@I2C,8513,162,0x18,W,-,ACK,0,
+@I2C,8811,158,0x19,W,-,NACK,0,
+@I2C,8974,155,0x1A,W,-,NACK,0,
+@I2C,9136,156,0x1B,W,-,NACK,0,
+@I2C,9297,156,0x1C,W,-,NACK,0,
+@I2C,9458,156,0x1D,W,-,NACK,0,
+@I2C,9619,155,0x1E,W,-,NACK,0,
+@I2C,9780,155,0x1F,W,-,NACK,0,
+@I2C,9941,155,0x20,W,-,NACK,0,
+@I2C,10102,155,0x21,W,-,NACK,0,
+@I2C,10263,155,0x22,W,-,NACK,0,
+@I2C,10424,155,0x23,W,-,NACK,0,
+@I2C,10585,155,0x24,W,-,NACK,0,
+@I2C,10746,155,0x25,W,-,NACK,0,
+@I2C,10907,155,0x26,W,-,NACK,0,
+@I2C,11068,155,0x27,W,-,NACK,0,
+@I2C,11229,155,0x28,W,-,NACK,0,
+@I2C,11390,155,0x29,W,-,NACK,0,
+@I2C,11551,155,0x2A,W,-,NACK,0,
+@I2C,11712,155,0x2B,W,-,NACK,0,
+@I2C,11873,155,0x2C,W,-,NACK,0,
+@I2C,12034,155,0x2D,W,-,NACK,0,
+@I2C,12195,155,0x2E,W,-,NACK,0,
+@I2C,12357,156,0x2F,W,-,NACK,0,
+@I2C,12518,156,0x30,W,-,NACK,0,
+@I2C,12679,156,0x31,W,-,NACK,0,
+@I2C,12840,155,0x32,W,-,NACK,0,
+@I2C,13001,155,0x33,W,-,NACK,0,
+@I2C,13162,155,0x34,W,-,NACK,0,
+@I2C,13323,155,0x35,W,-,NACK,0,
+@I2C,13484,155,0x36,W,-,NACK,0,
+@I2C,13645,155,0x37,W,-,NACK,0,
+@I2C,13806,155,0x38,W,-,NACK,0,
+@I2C,13967,155,0x39,W,-,NACK,0,
+@I2C,14128,155,0x3A,W,-,NACK,0,
+@I2C,14289,155,0x3B,W,-,NACK,0,
+@I2C,14450,155,0x3C,W,-,NACK,0,
+@I2C,14611,155,0x3D,W,-,NACK,0,
+@I2C,14772,155,0x3E,W,-,NACK,0,
+@I2C,14933,155,0x3F,W,-,NACK,0,
+@I2C,15094,155,0x40,W,-,NACK,0,
+@I2C,15255,155,0x41,W,-,NACK,0,
+@I2C,15416,155,0x42,W,-,NACK,0,
+@I2C,15578,156,0x43,W,-,NACK,0,
+@I2C,15746,163,0x44,W,-,ACK,0,
+@I2C,16031,159,0x45,W,-,NACK,0,
+@I2C,16194,155,0x46,W,-,NACK,0,
+@I2C,16355,155,0x47,W,-,NACK,0,
+@I2C,16516,155,0x48,W,-,NACK,0,
+@I2C,16678,156,0x49,W,-,NACK,0,
+@I2C,16839,156,0x4A,W,-,NACK,0,
+@I2C,17000,156,0x4B,W,-,NACK,0,
+@I2C,17161,155,0x4C,W,-,NACK,0,
+@I2C,17322,155,0x4D,W,-,NACK,0,
+@I2C,17483,155,0x4E,W,-,NACK,0,
+@I2C,17644,155,0x4F,W,-,NACK,0,
+@I2C,17805,155,0x50,W,-,NACK,0,
+@I2C,17966,155,0x51,W,-,NACK,0,
+@I2C,18133,161,0x52,W,-,NACK,0,
+@I2C,18294,155,0x53,W,-,NACK,0,
+@I2C,18455,155,0x54,W,-,NACK,0,
+@I2C,18616,155,0x55,W,-,NACK,0,
+@I2C,18777,155,0x56,W,-,NACK,0,
+@I2C,18938,155,0x57,W,-,NACK,0,
+@I2C,19099,155,0x58,W,-,NACK,0,
+@I2C,19260,155,0x59,W,-,NACK,0,
+@I2C,19421,155,0x5A,W,-,NACK,0,
+@I2C,19582,155,0x5B,W,-,NACK,0,
+@I2C,19743,155,0x5C,W,-,NACK,0,
+@I2C,19904,155,0x5D,W,-,NACK,0,
+@I2C,20065,155,0x5E,W,-,NACK,0,
+@I2C,20226,155,0x5F,W,-,NACK,0,
+@I2C,20388,156,0x60,W,-,NACK,0,
+@I2C,20549,156,0x61,W,-,NACK,0,
+@I2C,20710,156,0x62,W,-,NACK,0,
+@I2C,20871,155,0x63,W,-,NACK,0,
+@I2C,21032,155,0x64,W,-,NACK,0,
+@I2C,21193,155,0x65,W,-,NACK,0,
+@I2C,21354,155,0x66,W,-,NACK,0,
+@I2C,21515,155,0x67,W,-,NACK,0,
+@I2C,21683,162,0x68,W,-,ACK,0,
+@I2C,21969,159,0x69,W,-,NACK,0,
+@I2C,22132,155,0x6A,W,-,NACK,0,
+@I2C,22293,155,0x6B,W,-,NACK,0,
+@I2C,22454,155,0x6C,W,-,NACK,0,
+@I2C,22615,155,0x6D,W,-,NACK,0,
+@I2C,22776,155,0x6E,W,-,NACK,0,
+@I2C,22937,155,0x6F,W,-,NACK,0,
+@I2C,23098,155,0x70,W,-,NACK,0,
+@I2C,23260,156,0x71,W,-,NACK,0,
+@I2C,23421,156,0x72,W,-,NACK,0,
+@I2C,23582,156,0x73,W,-,NACK,0,
+@I2C,23743,155,0x74,W,-,NACK,0,
+@I2C,23904,155,0x75,W,-,NACK,0,
+@I2C,24072,162,0x76,W,-,ACK,0,
+@I2C,24357,158,0x77,W,-,NACK,0,
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297
+@I2C_COSTO,112,676,297

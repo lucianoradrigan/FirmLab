@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/board-kit.schema.json",
+  "kit": 1,
+  "id": "im-v2",
+  "name": "IM-V2",
+  "vendor": "PENDIENTE",
+  "revision": "PENDIENTE",
+  "type": "custom",
+  "mcu": "esp32s3",
+  "description": "BORRADOR, no válido todavía: faltan medidas, conectores e imágenes (ver FALTANTES.md). Placa de sensores con ESP32-S3 (16 MB de flash, 8 MB de PSRAM) y, en su bus I²C, BMI270, BMM350, BME688, BMA530 y un expansor FXL6408.",
+  "dimensions": { "width": 0, "height": 0 },
+  "license": "PENDIENTE",
+  "authors": [],
+  "headers": [],
+  "onboard": [
+    { "kind": "console", "peripheral": "USB_SERIAL_JTAG", "via": "native-usb" },
+    { "kind": "crystal", "frequency_hz": 40000000 },
+    { "kind": "sensor", "name": "BMI270", "bus": "i2c", "pins": ["GPIO42", "GPIO2"], "address": "0x68" },
+    { "kind": "sensor", "name": "BMM350", "bus": "i2c", "pins": ["GPIO42", "GPIO2"], "address": "0x14" },
+    { "kind": "sensor", "name": "BME688", "bus": "i2c", "pins": ["GPIO42", "GPIO2"], "address": "0x76" },
+    { "kind": "sensor", "name": "BMA530", "bus": "i2c", "pins": ["GPIO42", "GPIO2"], "address": "0x18" }
+  ],
+  "images": {}
+}

@@ -1,0 +1,120 @@
+{
+ "board": "nucleo-g474re",
+ "before": {
+  "bytes": 468400,
+  "triangles": 2472,
+  "materials": 22,
+  "textures": 2,
+  "size_mm": [
+   84.14,
+   10.2,
+   70.0
+  ]
+ },
+ "after": {
+  "bytes": 181300,
+  "triangles": 2568,
+  "materials": 13,
+  "textures": 3,
+  "size_mm": [
+   84.14,
+   10.2,
+   70.001
+  ]
+ },
+ "classified_triangles": {
+  "metal": 48,
+  "epoxi_textura": 12,
+  "hueco": 384,
+  "plastico_negro": 192,
+  "oro": 912,
+  "metal_claro": 768,
+  "epoxi": 24,
+  "led": 24,
+  "conservar": 96,
+  "sustrato": 8,
+  "mascara_textura": 2,
+  "mascara": 2
+ },
+ "unclassified": [],
+ "baked": [
+  {
+   "object": "part:pcb",
+   "side": "arriba",
+   "px": 1024,
+   "s": 0.1,
+   "reused": true
+  }
+ ],
+ "beveled": [
+  "part:pcb"
+ ],
+ "timings": {
+  "import_s": 0.2,
+  "classify_s": 0.2,
+  "geometry_s": 0.2,
+  "bake_s": 0.3,
+  "total_s": 0.6
+ },
+ "validation": {
+  "board": "nucleo-g474re",
+  "ok": true,
+  "checks": [
+   {
+    "check": "anclas",
+    "ok": true,
+    "detail": "5 anclas; faltan ninguna; mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "anclas: extras.lights",
+    "ok": true,
+    "detail": "iguales"
+   },
+   {
+    "check": "nombres usados",
+    "ok": true,
+    "detail": "12 nombres; faltan ninguno"
+   },
+   {
+    "check": "posiciones de los nodos con nombre",
+    "ok": true,
+    "detail": "mayor desplazamiento 0.0000 mm"
+   },
+   {
+    "check": "caja contenedora",
+    "ok": true,
+    "detail": "diferencia máxima 0.001 mm"
+   },
+   {
+    "check": "marco (unidades, origen, tamaño)",
+    "ok": true,
+    "detail": "{\"units\": [\"mm\", \"mm\"], \"frame\": [\"board\", \"board\"], \"width\": [82.5, 82.5], \"height\": [70, 70]}"
+   },
+   {
+    "check": "copyright",
+    "ok": true,
+    "detail": "FirmLab course model, drawn in code (nucleo-g474re), exported from the viewer with three.js GLTFExporter by firmlab-modelos"
+   },
+   {
+    "check": "tamaño ≤ 1,5× y ≤ 8 MB",
+    "ok": true,
+    "detail": "457 KB → 177 KB (0.39×)"
+   },
+   {
+    "check": "texturas ≤ 1024 px (2048 solo las del PCB, declaradas)",
+    "ok": true,
+    "detail": "[(256, 256), (1024, 1024), (2048, 1738)]; grandes 1 de 1 permitidas (la serigrafía del PCB, dibujada a 2048 px de ancho por el código de la escena; a 1024 los nombres de los pines no se leen)"
+   },
+   {
+    "check": "triángulos ≤ 1,2× (con bisel declarado)",
+    "ok": true,
+    "detail": "2,472 → 2,568 (1.04×)"
+   }
+  ]
+ },
+ "fps": {
+  "antes": 18.4,
+  "despues": 15.2,
+  "despues_luz_propuesta": 6.3
+ }
+}

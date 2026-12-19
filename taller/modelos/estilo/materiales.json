@@ -1,0 +1,159 @@
+{
+  "$comment": "R.2: the PBR material library (glTF metallic-roughness). Colours are sRGB hex, as a designer writes them; scripts/redisenar.py turns them into linear baseColorFactor. 'placa' means the board's own mask colour from placas/<id>.json. 'conservar' keeps the part's original colour. Final values after the IM-V2 iterations (estilo/guia.md §3). Metals stay at metallic 0.5–0.6: the viewer has no environment map, and a fully metallic surface with nothing to reflect renders almost black in three.js (R.4, iteration 2).",
+  "piezas": {
+    "mascara": {
+      "base": "placa",
+      "metalico": 0,
+      "rugosidad": 0.45,
+      "barniz": 0.25,
+      "barniz_rugosidad": 0.3,
+      "nota": "máscara de soldadura; barniz = KHR_materials_clearcoat"
+    },
+    "sustrato": {
+      "base": "#b9a878",
+      "metalico": 0,
+      "rugosidad": 0.7,
+      "nota": "canto de FR4"
+    },
+    "pad_enig": {
+      "base": "#e9c46a",
+      "metalico": 0.6,
+      "rugosidad": 0.28,
+      "nota": "oro de inmersión (ENIG)"
+    },
+    "pad_hasl": {
+      "base": "#d9dcde",
+      "metalico": 0.5,
+      "rugosidad": 0.34,
+      "nota": "estaño (HASL)"
+    },
+    "oro": {
+      "base": "#e9c46a",
+      "metalico": 0.6,
+      "rugosidad": 0.3,
+      "nota": "contactos dorados de conectores y módulos"
+    },
+    "serigrafia": {
+      "base": "#efeee6",
+      "metalico": 0,
+      "rugosidad": 0.8
+    },
+    "epoxi": {
+      "base": "#1b1c1f",
+      "metalico": 0,
+      "rugosidad": 0.52,
+      "nota": "encapsulado de chip"
+    },
+    "metal": {
+      "base": "#d4d8dc",
+      "metalico": 0.55,
+      "rugosidad": 0.34,
+      "nota": "blindajes, USB, RJ45, D-sub"
+    },
+    "metal_claro": {
+      "base": "#e4e6e8",
+      "metalico": 0.5,
+      "rugosidad": 0.3,
+      "nota": "estaño de terminales y tornillos"
+    },
+    "plastico_blanco": {
+      "base": "#f1efe6",
+      "metalico": 0,
+      "rugosidad": 0.6,
+      "nota": "JST, conectores claros"
+    },
+    "plastico_negro": {
+      "base": "#202124",
+      "metalico": 0,
+      "rugosidad": 0.62
+    },
+    "plastico_verde": {
+      "base": "#2f9a46",
+      "metalico": 0,
+      "rugosidad": 0.55,
+      "nota": "bornes de tornillo"
+    },
+    "plastico_beige": {
+      "base": "#e6dcc0",
+      "metalico": 0,
+      "rugosidad": 0.6,
+      "nota": "FPC/CSI"
+    },
+    "ceramico": {
+      "base": "#b48a62",
+      "metalico": 0,
+      "rugosidad": 0.5,
+      "nota": "condensadores cerámicos"
+    },
+    "cristal": {
+      "base": "#d4d8dc",
+      "metalico": 0.55,
+      "rugosidad": 0.3
+    },
+    "pcb_modulo": {
+      "base": "conservar",
+      "metalico": 0,
+      "rugosidad": 0.45,
+      "nota": "PCB de un módulo soldado (RFM95W, WROOM): su color propio"
+    },
+    "led": {
+      "base": "conservar",
+      "metalico": 0,
+      "rugosidad": 0.25,
+      "emision": 0.15,
+      "nota": "lente de LED: su color, con un brillo leve"
+    },
+    "led_amarillo": {
+      "base": "#f2c230",
+      "metalico": 0,
+      "rugosidad": 0.25,
+      "emision": 0.15,
+      "nota": "Etapa 25: lente de LED amarilla (L, TX y RX del Uno)"
+    },
+    "led_verde": {
+      "base": "#3fc35a",
+      "metalico": 0,
+      "rugosidad": 0.25,
+      "emision": 0.15,
+      "nota": "Etapa 25: lente de LED verde (ON del Uno)"
+    },
+    "conservar": {
+      "base": "conservar",
+      "metalico": 0,
+      "rugosidad": 0.5,
+      "nota": "pieza sin regla propia pero reconocida: su color, con un acabado neutro"
+    },
+    "neutro": {
+      "base": "#8a8f95",
+      "metalico": 0,
+      "rugosidad": 0.6,
+      "nota": "lo que no clasifica (se reporta)"
+    },
+    "mascara_textura": {
+      "base": "textura",
+      "metalico": 0,
+      "rugosidad": 0.45,
+      "barniz": 0.25,
+      "barniz_rugosidad": 0.3,
+      "nota": "cara superior dibujada con su serigrafía (ESP32, NUCLEO): conserva la textura, cambia el acabado"
+    },
+    "metal_textura": {
+      "base": "textura",
+      "metalico": 0.5,
+      "rugosidad": 0.38,
+      "nota": "blindaje con su etiqueta impresa"
+    },
+    "epoxi_textura": {
+      "base": "textura",
+      "metalico": 0,
+      "rugosidad": 0.5,
+      "nota": "chip con su marca impresa"
+    },
+    "hueco": {
+      "base": "#0b0b0c",
+      "metalico": 0,
+      "rugosidad": 0.9,
+      "nota": "abertura de un zócalo o agujero: más oscura que el plástico que la rodea"
+    }
+  }
+}

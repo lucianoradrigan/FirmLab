@@ -1,0 +1,288 @@
+{
+  "id": "hc-sr04",
+  "nombre": "Sensor ultrasónico HC-SR04",
+  "version": 1,
+  "modulo": "hc-sr04",
+  "netlist": [
+    "VCC",
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Elecfreaks, HC-SR04 Ultrasonic Ranging Module, manual de usuario",
+      "pagina": "1–2 («Electric Parameter», «Dimension»: 45 × 20 × 15 mm)",
+      "que": "placa de 45 × 20 mm, dos transductores de Ø16 mm, cuatro pines VCC, Trig, Echo, GND"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Separación de los transductores (26–27 mm entre centros) y su alto (12 mm) tomados de memoria.",
+    "Las fotos de la placa (los chips del reverso) no se copiaron: se dibujan tres encapsulados genéricos."
+  ],
+  "nota_netlist": "TRIG y ECHO son las señales (module.json); VCC (5 V de la placa) y GND los agrega netlist.ts.",
+  "cuerpo": [
+    "pcb"
+  ],
+  "base_y_cuerpo": 1.5,
+  "extras": {
+    "nota": "Se pincha de pie en la protoboard; los transductores miran a +z. La 28B mide la distancia desde el frente de los transductores (z = 0,0128 m)."
+  },
+  "materiales": {
+    "pcb_azul": {
+      "base": "#1f5aa6",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "malla": {
+      "base": "#2c2d30",
+      "metalico": 0.2,
+      "rugosidad": 0.8
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "pcb",
+      "material": "pcb_azul",
+      "tam": [
+        45.0,
+        20.0,
+        1.6
+      ],
+      "en": [
+        0,
+        1.5,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "cabezal",
+      "material": "plastico_negro",
+      "tam": [
+        10.16,
+        2.5,
+        2.5
+      ],
+      "en": [
+        0,
+        0,
+        -2.05
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "transductores",
+      "material": "metal",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "z",
+          "r": 8.0,
+          "h": 12.0,
+          "en": [
+            -13.5,
+            11.5,
+            0.8
+          ],
+          "seg": 24
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "z",
+          "r": 8.0,
+          "h": 12.0,
+          "en": [
+            13.5,
+            11.5,
+            0.8
+          ],
+          "seg": 24
+        }
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "rejillas",
+      "material": "malla",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "z",
+          "r": 6.6,
+          "h": 0.08,
+          "en": [
+            -13.5,
+            11.5,
+            12.8
+          ],
+          "seg": 24
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "z",
+          "r": 6.6,
+          "h": 0.08,
+          "en": [
+            13.5,
+            11.5,
+            12.8
+          ],
+          "seg": 24
+        }
+      ]
+    },
+    {
+      "tipo": "repetir",
+      "nombre": "chips",
+      "material": "epoxi",
+      "n": [
+        3
+      ],
+      "cada": [
+        9.0
+      ],
+      "pieza": {
+        "tipo": "caja",
+        "tam": [
+          6.0,
+          4.0,
+          1.0
+        ],
+        "en": [
+          -9.0,
+          9.0,
+          -1.8
+        ]
+      }
+    },
+    {
+      "tipo": "caja",
+      "nombre": "cristal",
+      "material": "metal",
+      "tam": [
+        10.0,
+        3.5,
+        2.0
+      ],
+      "en": [
+        0,
+        15.0,
+        0.8
+      ],
+      "bisel": 0.4
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "VCC",
+      "x": -3.81,
+      "z": -2.05,
+      "y": -6.0,
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -3.81,
+            4.5,
+            -0.8
+          ],
+          [
+            -3.81,
+            4.5,
+            -2.05
+          ],
+          [
+            -3.81,
+            -6.0,
+            -2.05
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "TRIG",
+      "x": -1.27,
+      "z": -2.05,
+      "y": -6.0,
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -1.27,
+            4.5,
+            -0.8
+          ],
+          [
+            -1.27,
+            4.5,
+            -2.05
+          ],
+          [
+            -1.27,
+            -6.0,
+            -2.05
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "ECHO",
+      "x": 1.27,
+      "z": -2.05,
+      "y": -6.0,
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            1.27,
+            4.5,
+            -0.8
+          ],
+          [
+            1.27,
+            4.5,
+            -2.05
+          ],
+          [
+            1.27,
+            -6.0,
+            -2.05
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "GND",
+      "x": 3.81,
+      "z": -2.05,
+      "y": -6.0,
+      "patita": {
+        "r": 0.32,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            3.81,
+            4.5,
+            -0.8
+          ],
+          [
+            3.81,
+            4.5,
+            -2.05
+          ],
+          [
+            3.81,
+            -6.0,
+            -2.05
+          ]
+        ]
+      }
+    }
+  ]
+}

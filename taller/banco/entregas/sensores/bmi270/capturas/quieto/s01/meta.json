@@ -1,0 +1,93 @@
+{
+  "formato": 1,
+  "sensor": "bmi270",
+  "escenario": "quieto",
+  "chip": "chip-a",
+  "placa": "im-v2",
+  "fecha": "2026-12-14T01:08:09-03:00",
+  "duracion_s": 599.991,
+  "frecuencia_hz": 100,
+  "frecuencia_medida_hz": 99.1667,
+  "muestras": 59499,
+  "config": {
+    "odr_hz": 100,
+    "acc_rango_g": 8,
+    "gyr_rango_dps": 500,
+    "fifo": "sin encabezado, giro + acelerómetro",
+    "i2c_hz": 400000
+  },
+  "condiciones": "sin supervisión: placa en el lugar donde la dejó el dueño, sin tocarla; USB y batería conectados",
+  "autores": [
+    "Luciano Radrigan"
+  ],
+  "licencia": "CC-BY-4.0",
+  "atribucion": "Medido por Luciano Radrigan en una IM-V2 de InertialMetrics",
+  "columnas": {
+    "t_s": "s",
+    "seq": "1",
+    "acc_x_raw": "LSB",
+    "acc_y_raw": "LSB",
+    "acc_z_raw": "LSB",
+    "gyr_x_raw": "LSB",
+    "gyr_y_raw": "LSB",
+    "gyr_z_raw": "LSB",
+    "acc_x_g": "g",
+    "acc_y_g": "g",
+    "acc_z_g": "g",
+    "gyr_x_dps": "dps",
+    "gyr_y_dps": "dps",
+    "gyr_z_dps": "dps"
+  },
+  "huecos": [
+    {
+      "desde_t_s": 102.698446,
+      "hasta_t_s": 102.718613,
+      "tipo": "seq",
+      "faltan": 1
+    },
+    {
+      "desde_t_s": 253.714221,
+      "hasta_t_s": 253.734387,
+      "tipo": "seq",
+      "faltan": 1
+    },
+    {
+      "desde_t_s": 253.754554,
+      "hasta_t_s": 253.77472,
+      "tipo": "seq",
+      "faltan": 1
+    },
+    {
+      "desde_t_s": 404.639247,
+      "hasta_t_s": 404.659413,
+      "tipo": "seq",
+      "faltan": 1
+    },
+    {
+      "desde_t_s": 480.061427,
+      "hasta_t_s": 480.081593,
+      "tipo": "seq",
+      "faltan": 1
+    },
+    {
+      "desde_t_s": 555.352526,
+      "hasta_t_s": 555.372692,
+      "tipo": "seq",
+      "faltan": 1
+    }
+  ],
+  "eventos": [],
+  "firmware": "banco-captura-1",
+  "ajuste_tiempo": {
+    "periodo_s": 0.010083179,
+    "residuo_sd_ms": 0.4806,
+    "residuo_max_ms": 3.4891
+  },
+  "estado_final": {
+    "fifo_max_bytes": 12,
+    "fifo_desbordes": 0,
+    "errores_i2c": 0
+  },
+  "notas_tiempo": "t_s es el reloj de la placa (esp_timer) desde START. BMI270: la placa fecha cada lectura de la FIFO; t_s es la recta t = a + b·seq ajustada a esas marcas (ver ajuste_tiempo). BMM350: momento de la lectura. BME688: momento del disparo de la medición forzada.",
+  "recorte": "Se entregan los primeros 600 s de 1200 s (límite de tamaño de la entrega). La captura completa está en el banco."
+}

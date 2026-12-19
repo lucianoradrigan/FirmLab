@@ -1,0 +1,22 @@
+diff --git a/apps/web/src/ui/stage3d/stage3d.ts b/apps/web/src/ui/stage3d/stage3d.ts
+index 35875a6..2d1f66b 100644
+--- a/apps/web/src/ui/stage3d/stage3d.ts
++++ b/apps/web/src/ui/stage3d/stage3d.ts
+@@ -156,6 +156,17 @@ export class Stage3d {
+     d.addEventListener("pointerup", this.#up);
+     d.addEventListener("pointercancel", this.#up);
+     d.addEventListener("wheel", this.#wheel, { passive: false });
++    // firmlab-modelos (capture hook, development only; never committed): fixed camera views for
++    // before/after pictures. canvas.fmAim(x, y, z, az, el, radius) in scene units.
++    if (import.meta.env.DEV)
++      Object.assign(canvas, {
++        fmAim: (x: number, y: number, z: number, az: number, el: number, radius: number) => {
++          this.#target.set(x, y, z);
++          Object.assign(this.view, { az, el, radius, spinning: false });
++          this.#touched = true;
++        },
++        fmStage: this,
++      });
+   }
+ 
+   /** A radial-gradient disc under the model: the contact shadow of an illustration. */

@@ -1,0 +1,318 @@
+{
+  "id": "ldr",
+  "nombre": "Fotorresistencia (LDR) de 5 mm",
+  "version": 1,
+  "modulo": "ldr",
+  "netlist": [
+    "1"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Senba Optical & Electronic, GL55 Series Photoresistor (GL5528), hoja de datos",
+      "pagina": "1 (dibujo de dimensiones)",
+      "que": "cabeza Ø5,1 mm de unos 2 mm de espesor, patitas de Ø0,5 mm a 3,4 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Espesor de la cabeza y paso de 3,4 mm tomados de memoria.",
+    "En la protoboard las patitas se juntan a 2,54 mm (un agujero de diferencia)."
+  ],
+  "nota_netlist": "Pines como en netlist.ts: 1 (a la alimentación) y DIVIDER (el punto medio del divisor, la señal).",
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 4.0,
+  "texturas": {
+    "cara_ldr": {
+      "tam": [
+        128,
+        128
+      ],
+      "mm": [
+        4.6,
+        4.6
+      ],
+      "fondo": "#dcd3c0",
+      "dibujos": [
+        {
+          "rect": [
+            0,
+            0,
+            4.6,
+            0.55
+          ],
+          "color": "#bdbdbd"
+        },
+        {
+          "rect": [
+            0,
+            4.05,
+            4.6,
+            0.55
+          ],
+          "color": "#bdbdbd"
+        },
+        {
+          "linea": [
+            0.7,
+            0.95,
+            3.9,
+            0.95
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            3.9,
+            0.95,
+            3.9,
+            1.4
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            1.4,
+            3.9,
+            1.4
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            1.4,
+            0.7,
+            1.85
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            1.85,
+            3.9,
+            1.85
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            3.9,
+            1.85,
+            3.9,
+            2.3
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            2.3,
+            3.9,
+            2.3
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            2.3,
+            0.7,
+            2.75
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            2.75,
+            3.9,
+            2.75
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            3.9,
+            2.75,
+            3.9,
+            3.2
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            3.2,
+            3.9,
+            3.2
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            3.2,
+            0.7,
+            3.6500000000000004
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            3.6500000000000004,
+            3.9,
+            3.6500000000000004
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            0.55,
+            0.7,
+            0.95
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        },
+        {
+          "linea": [
+            0.7,
+            3.6500000000000004,
+            0.7,
+            4.05
+          ],
+          "ancho": 0.22,
+          "color": "#b4531c"
+        }
+      ]
+    }
+  },
+  "materiales": {
+    "ceramica": {
+      "base": "#e6dfcf",
+      "metalico": 0,
+      "rugosidad": 0.35
+    },
+    "cara_ldr": {
+      "textura": "cara_ldr",
+      "metalico": 0,
+      "rugosidad": 0.25
+    }
+  },
+  "formas": [
+    {
+      "tipo": "cilindro",
+      "nombre": "cuerpo",
+      "material": "ceramica",
+      "r": 2.55,
+      "h": 2.0,
+      "en": [
+        0,
+        4.0,
+        0
+      ],
+      "seg": 20
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "cara",
+      "material": "cara_ldr",
+      "r": 2.3,
+      "h": 0.05,
+      "en": [
+        0,
+        6.0,
+        0
+      ],
+      "seg": 20,
+      "uv_tapa": true
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "1",
+      "x": -1.27,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seg": 6,
+        "puntos": [
+          [
+            -1.7,
+            4.0,
+            0
+          ],
+          [
+            -1.7,
+            2.6,
+            0
+          ],
+          [
+            -1.27,
+            1.9,
+            0
+          ],
+          [
+            -1.27,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "DIVIDER",
+      "x": 1.27,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seg": 6,
+        "puntos": [
+          [
+            1.7,
+            4.0,
+            0
+          ],
+          [
+            1.7,
+            2.6,
+            0
+          ],
+          [
+            1.27,
+            1.9,
+            0
+          ],
+          [
+            1.27,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}
