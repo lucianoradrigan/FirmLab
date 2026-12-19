@@ -3,6 +3,20 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.28.2 — 2026-12-19
+
+Videos de demostración (Etapa 28.1, Parte B).
+
+- **Ocho videos cortos** (57 a 89 s, sin voz, subtítulos en español e inglés): qué es FirmLab, el
+  primer circuito de Colegio, el sensor y el servo, Para docentes, un lab guiado de Universidad,
+  varios sensores por I²C y SPI con esquemático, 3D y KiCad, QEMU y los NACK del bus, y la hoja de
+  datos en 3D. Están en la **portada** (se ven sin internet), en **Para docentes** (V2, V3 y V4) y
+  en el README, con un fragmento animado de V1.
+- **`make videos`** los vuelve a grabar desde la plataforma, con Playwright y ffmpeg en Docker; cada
+  video es un guion en `tools/videos/guiones` ([tools/videos/README.md](tools/videos/README.md)).
+- **El banco 3D ya no pasa a 2D sin motivo**: mover el puntero despacio sobre él dibujaba pocos
+  cuadros por segundo y se tomaba por un equipo lento. Ahora cuenta cuánto espera cada cuadro.
+
 ## 0.28.1 — 2026-12-19
 
 Pulido del banco, la portada y la instalación (Etapa 28.1, Parte A).

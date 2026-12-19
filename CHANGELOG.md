@@ -3,6 +3,20 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.28.2 — 2026-12-19
+
+Demo videos (Etapa 28.1, Part B).
+
+- **Eight short videos** (57 to 89 s, no voice, Spanish and English captions): what FirmLab is,
+  the first School circuit, the sensor and the servo, For teachers, a guided University lab,
+  several sensors over I²C and SPI with schematic, 3D and KiCad, QEMU and the bus NACKs, and the
+  datasheet in 3D. They are on the **front page** (they play offline), in **For teachers** (V2, V3
+  and V4) and in the README, with an animated clip of V1.
+- **`make videos`** records them again from the platform, with Playwright and ffmpeg in Docker; each
+  video is a script in `tools/videos/guiones` ([tools/videos/README.md](tools/videos/README.md)).
+- **The 3D bench no longer falls back to 2D for no reason**: moving the pointer slowly over it drew
+  few frames a second, which was taken for a slow computer. Now it measures how long each frame waits.
+
 ## 0.28.1 — 2026-12-19
 
 Polish for the bench, the front page and installing (Etapa 28.1, Part A).
