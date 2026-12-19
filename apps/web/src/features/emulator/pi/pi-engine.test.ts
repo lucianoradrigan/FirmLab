@@ -240,7 +240,9 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
         expect(out).not.toMatch(/late \[0, 0, 0\]/);
         expect(out).toContain("nack 121");
       } else {
-        expect(waited).toBeLessThan(5);
+        // No measurement wait at all: only the loop's own computing time on the wall clock, a
+        // few ms alone and more on a loaded machine or a CI runner; far from the 119 ms of real.
+        expect(waited).toBeLessThan(40);
         expect(out).not.toContain("early [0, 0, 0]");
         expect(out).toContain("ack\n");
       }
