@@ -149,14 +149,16 @@ export class BenchScene {
   #reduce: boolean;
   #glow: Three.CanvasTexture;
   #ro: ResizeObserver;
-  #onFrame: () => void;
+  #onFrame: (waitMs: number) => void;
+  /** When the pending frame was asked for: its wait tells whether the machine keeps up. */
+  #asked = 0;
   #pickMeshes: Three.Object3D[] = [];
   #wireKey = "";
   #ghostKey = "";
   #note: Three.CanvasTexture;
   #ledMat = new Map<string, Three.Material>();
 
-  constructor(T: ThreeModule, canvas: HTMLCanvasElement, opts: { readonly quality: "basic" | "high"; readonly reduce: boolean; readonly onFrame?: () => void }) {
+  constructor(T: ThreeModule, canvas: HTMLCanvasElement, opts: { readonly quality: "basic" | "high"; readonly reduce: boolean; readonly onFrame?: (waitMs: number) => void }) {
     this.#T = T;
     this.#canvas = canvas;
     this.#reduce = opts.reduce;
@@ -207,7 +209,10 @@ export class BenchScene {
 
   invalidate(): void {
     this.#dirty = true;
-    if (!this.#raf && !this.#disposed) this.#raf = requestAnimationFrame((t) => this.#frame(t));
+    if (!this.#raf && !this.#disposed) {
+      this.#asked = performance.now();
+      this.#raf = requestAnimationFrame((t) => this.#frame(t));
+    }
   }
 
   #frame(t: number): void {
@@ -220,10 +225,15 @@ export class BenchScene {
       this.#dirty = false;
       this.renderer.render(this.scene, this.camera);
       this.frames++;
-      this.#onFrame();
+      this.#onFrame(this.#asked ? performance.now() - this.#asked : 0);
     }
-    if (moving) this.#raf = requestAnimationFrame((n) => this.#frame(n));
-    else this.#last = 0;
+    if (moving) {
+      this.#asked = performance.now();
+      this.#raf = requestAnimationFrame((n) => this.#frame(n));
+    } else {
+      this.#last = 0;
+      this.#asked = 0;
+    }
   }
 
   /** Ease the camera and the moving parts; true while anything still moves. */

@@ -9,6 +9,7 @@ import { WIRE_COLORS } from "@/domain/bench/model";
 import type { Part, ProjectState } from "@/domain/integration";
 import { useModuleText } from "@/features/integration/module-text";
 import { chooseLight, qualityChoice, sessionLight } from "@/lib/quality3d";
+import { FRAME_WATCH_START, type FrameWatch, watchFrame } from "./frame-watch";
 import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
 import { Bench2d, type Surface } from "./Bench2d";
 import { benchModel, drawerImage, firstFit, footprintFor, wireEnds } from "./bench-data";
@@ -128,8 +129,8 @@ export function BenchEditor(props: BenchEditorProps) {
   const [polar, setPolar] = useState<string | null>(null);
   const marksBox = useRef<HTMLDivElement>(null);
   const tipTimer = useRef(0);
-  const fps = useRef({ frames: 0, since: 0, low: 0 });
-  const frameFn = useRef<() => void>(() => {});
+  const fps = useRef<FrameWatch>(FRAME_WATCH_START);
+  const frameFn = useRef<(waitMs: number) => void>(() => {});
   const overlayRef = useRef<Overlay>(NO_OVERLAY);
   /** Gestures that need no re-render while they last: turning the view, a knob, the object, a press. */
   const gesture = useRef<Exclude<Drag, { kind: "new" | "item" }> | null>(null);
@@ -173,7 +174,7 @@ export function BenchEditor(props: BenchEditorProps) {
       .then((T) => {
         if (!alive || !canvas.current) return;
         try {
-          scene.current = new BenchScene(T, canvas.current, { quality: light, reduce, onFrame: () => frameFn.current() });
+          scene.current = new BenchScene(T, canvas.current, { quality: light, reduce, onFrame: (waitMs) => frameFn.current(waitMs) });
         } catch {
           setMode("2d");
           setAutoNote("noWebgl");
@@ -232,7 +233,7 @@ export function BenchEditor(props: BenchEditorProps) {
     scene.current?.setOverlay(overlay);
   }, [overlay]);
 
-  // ---- FPS watch: too slow while moving → the 2D view, with a note --------------------------------
+  // ---- slowness watch (frame-watch.ts): frames that can't keep up → the 2D view, with a note ------
   /** The + and − beside the legs of the part whose polarity shows. */
   const markSpots = (): { key: string; at: V3 }[] => {
     if (!polar || !model) return [];
@@ -256,22 +257,14 @@ export function BenchEditor(props: BenchEditorProps) {
       el.style.setProperty("visibility", p.visible ? "visible" : "hidden");
     }
   };
-  const onFrame = () => {
-    const f = fps.current;
-    const now = performance.now();
-    if (!f.since) f.since = now;
-    f.frames++;
-    if (now - f.since >= 1000) {
-      const rate = (f.frames * 1000) / (now - f.since);
-      // only meaningful while something moves continuously (a drag): ~1 s windows of steady frames
-      f.low = rate < 8 && f.frames > 2 ? f.low + 1 : 0;
-      f.frames = 0;
-      f.since = now;
-      if (f.low >= 3) {
-        sessionLight.downgrade();
-        setMode("2d");
-        setAutoNote("slow");
-      }
+  const onFrame = (waitMs: number) => {
+    const w = watchFrame(fps.current, waitMs);
+    fps.current = w.next;
+    if (w.tooSlow && mode === "3d") {
+      fps.current = FRAME_WATCH_START;
+      sessionLight.downgrade();
+      setMode("2d");
+      setAutoNote("slow");
     }
     // balloons follow their parts
     for (const [id, el] of balloons.current) {
