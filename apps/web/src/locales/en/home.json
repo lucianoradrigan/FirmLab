@@ -591,5 +591,57 @@
     "chipBlock": "How the chip of your board does it (datasheet)",
     "related": "Related protocols",
     "standard": "Where the facts come from"
+  },
+  "portada": {
+    "pageTitle": "{{brand}} · Learn to program microcontrollers",
+    "title": "Learn to program microcontrollers by doing: simulate, wire up and test, offline and free.",
+    "lead": "FirmLab is a firmware and electronics lab with real boards, simulated: you write the code, build the circuit and watch it work as it would on the bench. It works in class and at home, and you don't need the board.",
+    "sectionsLabel": "The two sections",
+    "universidad": {
+      "title": "University",
+      "who": "For microcontroller and PCB design courses.",
+      "points": [
+        "ESP32‑S3, NUCLEO‑G474RE, Arduino Uno, Raspberry Pi 5 and Zero 2 W boards.",
+        "Guided labs with real chip emulation (QEMU and Renode), I²C and SPI included.",
+        "Multi-board and IoT projects, with a schematic and KiCad export.",
+        "The datasheet in 3D, the handbooks and the tutor PhD Radrigan."
+      ],
+      "enter": "Enter University",
+      "alt": "A University project's schematic beside the board in 3D."
+    },
+    "colegio": {
+      "title": "School",
+      "who": "For students aged 14 to 18 and the teachers who teach them.",
+      "points": [
+        "The Arduino Uno and the Arduino language.",
+        "A 3D bench with a breadboard: place the parts, connect the wires and test.",
+        "10 guided projects, from the first LED to a car-park barrier.",
+        "Works offline and without accounts, and comes with «For teachers»."
+      ],
+      "enter": "Enter School",
+      "alt": "School's 3D bench: an Arduino Uno, the breadboard, a distance sensor and a servo."
+    },
+    "how": {
+      "title": "How it works",
+      "open": {
+        "title": "It is open source.",
+        "text": "The code is on GitHub under the MIT licence: use it, review it and improve it."
+      },
+      "where": {
+        "title": "It runs on your computer or on the course server.",
+        "text": "It installs with one command and opens in the browser."
+      },
+      "offline": {
+        "title": "It works offline.",
+        "text": "Once installed, it needs no connection and no accounts."
+      },
+      "install": "How to install it",
+      "installAnchor": "how-to-install-it"
+    },
+    "videos": {
+      "title": "Videos",
+      "items": {}
+    },
+    "foot": "{{license}} licence · <repo>Code on GitHub</repo> · Based on <upstream>ESP32 Labs</upstream> by Abderrehmen Gharsallah."
   }
 }

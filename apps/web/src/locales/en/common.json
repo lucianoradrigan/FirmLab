@@ -171,7 +171,8 @@
       "pcb": "KiCad tutorials, calculators and checks of your project",
       "boards": "The supported boards, their pinout and 3D model",
       "settings": "Language, level of detail, appearance and your progress"
-    }
+    },
+    "home": "Home"
   },
   "titles": {
     "labs": "Labs · {{brand}}",

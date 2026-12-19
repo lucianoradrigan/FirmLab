@@ -15,6 +15,8 @@ export const BRAND = {
   subtitle: "Learn firmware by doing",
   description:
     "Open-source embedded systems lab: browser-emulated Arduino and STM32 labs, ESP32 and Raspberry Pi guides, interactive 3D boards, multi-board integration projects and a local AI tutor that guides without giving away the answer.",
+  /** The public repository: source, licence, installation (README) and issues. */
+  repo: "https://github.com/lucianoradrigan/FirmLab",
   /** The guide this platform is built on (MIT): its credit stays visible in the footer and About. */
   upstream: {
     name: "ESP32 Labs",

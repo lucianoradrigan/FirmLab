@@ -8,6 +8,11 @@ import { createPersistentStore, safeStorage, useStore } from "@/lib/storage";
 // section the other one's tab is not shown and its pages lead back to this one.
 
 export const COLEGIO_PATH = "/colegio";
+/** Universidad's start page: the platform overview, where it always was. */
+export const UNIVERSIDAD_PATH = "/";
+/** Etapa 28.1.3: the front page, always (the logo leads here). "/" shows it too, before a choice. */
+export const HOME_PATH = "/inicio";
+/** The welcome page of 24.1, replaced by the front page: old links lead there. */
 export const WELCOME_PATH = "/bienvenida";
 
 const chosen = createPersistentStore<unknown>("firmlab-section", "");
@@ -55,24 +60,31 @@ export function useChosenSection(): Seccion | null {
 export const sectionOfPath = (pathname: string): Seccion =>
   pathname === COLEGIO_PATH || pathname.startsWith(`${COLEGIO_PATH}/`) ? "colegio" : "universidad";
 
-/** Pages that belong to both sections: help, settings and the welcome page itself. */
-const SHARED = [/^\/help(\/|$)/, /^\/settings(\/|$)/, new RegExp(`^${WELCOME_PATH}$`)];
+/** Pages that belong to both sections: help, settings and the front page. */
+const SHARED = [/^\/help(\/|$)/, /^\/settings(\/|$)/, new RegExp(`^(${WELCOME_PATH}|${HOME_PATH})$`)];
+
+/** A section's start page. */
+export const sectionStart = (section: Seccion): string => (section === "colegio" ? COLEGIO_PATH : UNIVERSIDAD_PATH);
 
 /**
- * Where the reader should go instead of `pathname`, or null to stay: the start page opens the
- * welcome page the first time and then the chosen section; with a fixed section, the other
- * section's pages lead to this one's start.
+ * Whether `pathname` shows the front page: /inicio always, and the start page "/" to whoever has not
+ * chosen a section yet. With a section fixed by the course there is no front page: it goes to it.
+ */
+export const showsPortada = (pathname: string, fixedNow: Seccion | null, chosenNow: Seccion | null): boolean =>
+  !fixedNow && (pathname === HOME_PATH || (pathname === UNIVERSIDAD_PATH && chosenNow === null));
+
+/**
+ * Where the reader should go instead of `pathname`, or null to stay: the start page shows the
+ * front page the first time and then opens the chosen section; with a fixed section, the other
+ * section's pages (and the front page) lead to this one's start.
  */
 export function sectionRedirect(pathname: string, fixedNow: Seccion | null, chosenNow: Seccion | null): string | null {
-  if (SHARED.some((re) => re.test(pathname))) {
-    if (pathname === WELCOME_PATH && fixedNow) return fixedNow === "colegio" ? COLEGIO_PATH : "/";
-    return null;
-  }
+  if (pathname === WELCOME_PATH) return fixedNow ? sectionStart(fixedNow) : HOME_PATH;
+  if (pathname === HOME_PATH) return fixedNow ? sectionStart(fixedNow) : null;
+  if (SHARED.some((re) => re.test(pathname))) return null;
   const here = sectionOfPath(pathname);
-  if (fixedNow && here !== fixedNow) return fixedNow === "colegio" ? COLEGIO_PATH : "/";
-  if (pathname === "/" && !fixedNow) {
-    if (chosenNow === null) return WELCOME_PATH;
-    if (chosenNow === "colegio") return COLEGIO_PATH;
-  }
+  if (fixedNow && here !== fixedNow) return sectionStart(fixedNow);
+  // The start page: the front page before a choice (shown in place), the chosen section after.
+  if (pathname === UNIVERSIDAD_PATH && !fixedNow && chosenNow === "colegio") return COLEGIO_PATH;
   return null;
 }

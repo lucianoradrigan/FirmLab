@@ -11,7 +11,7 @@ import { SectionTabs } from "@/features/colegio/SectionTabs";
 import { COLEGIO_NAV } from "@/features/colegio/nav";
 import { runsEspLabsKit } from "@/domain/board";
 import { getBoard } from "@/platform/board-registry";
-import { COLEGIO_PATH, sectionOfPath } from "@/platform/section";
+import { chosenSection, fixedSection, HOME_PATH, sectionOfPath, sectionStart, showsPortada, useChosenSection } from "@/platform/section";
 import { useActiveBoard } from "@/platform/board-store";
 import { BoardContext } from "@/platform/use-board";
 import { BackToTop } from "@/ui/BackToTop";
@@ -46,6 +46,12 @@ export function AppLayout() {
   const colegio = section === "colegio";
   const board = colegio ? (getBoard("arduino-uno-r3") ?? active) : active;
   const nav = colegio ? COLEGIO_NAV : SECTIONS;
+  // Etapa 28.1.3: the front page stands alone (no section tabs or section menu); the logo leads to
+  // it, or to the section's start when the course fixed one (then there is no front page)
+  const chosen = useChosenSection() ?? chosenSection();
+  const fixed = fixedSection();
+  const portada = showsPortada(pathname, fixed, chosen);
+  const home = fixed ? sectionStart(fixed) : HOME_PATH;
   return (
     <BoardContext value={board}>
       <div className={styles.wrap}>
@@ -63,9 +69,9 @@ export function AppLayout() {
         {navigation.state !== "idle" ? (
           <div className={styles.progress} role="progressbar" aria-label={t("layout.loading")} />
         ) : null}
-        <SectionTabs current={section} />
-        <header className={styles.top} data-section={section}>
-          <Link to={colegio ? COLEGIO_PATH : "/"} className={styles.brand}>
+        {portada ? null : <SectionTabs current={section} />}
+        <header className={styles.top} data-section={portada ? "portada" : section}>
+          <Link to={home} className={styles.brand} title={t("layout.home")} aria-label={`${BRAND.name} · ${t("layout.home")}`}>
             <span className={styles.mark} aria-hidden="true">
               <Icon name="chip" size={20} />
             </span>
@@ -77,7 +83,7 @@ export function AppLayout() {
               </span>
             </span>
           </Link>
-          <nav aria-label={t(colegio ? "section.colegioNav" : "layout.sections")} className={styles.sections}>
+          {portada ? <span className={styles.sections} /> : <nav aria-label={t(colegio ? "section.colegioNav" : "layout.sections")} className={styles.sections}>
             {nav.map((s) => {
               const here = s.match.test(pathname);
               return (
@@ -99,7 +105,7 @@ export function AppLayout() {
                 </Link>
               );
             })}
-          </nav>
+          </nav>}
           <div className={styles.tools}>
             <AboutDialog />
             <ThemeToggle />
@@ -111,6 +117,9 @@ export function AppLayout() {
           <Outlet />
         </main>
         <AssistantLauncher />
+        {/* the front page has its own footer: licence, repository and credits */}
+        {portada ? null : (
+          <>
         {colegio ? (
           <p className={styles.foot}>
             {t("section.footnote")} <Link to="/help">{t("layout.helpLink")}</Link>
@@ -130,6 +139,8 @@ export function AppLayout() {
             components={{ link: <UpstreamLink /> }}
           />
         </p>
+          </>
+        )}
         <BackToTop />
         <ScrollRestoration />
       </div>

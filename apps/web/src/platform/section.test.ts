@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadLocalConfig } from "./services";
-import { chooseSection, chosenSection, fixedSection, parseSeccion, sectionOfPath, sectionRedirect } from "./section";
+import { chooseSection, chosenSection, fixedSection, parseSeccion, sectionOfPath, sectionRedirect, showsPortada } from "./section";
 
 // Etapa 24.1: the two sections, by address; the welcome page, the kept choice and a fixed section.
 const config = (body: unknown, status = 200): typeof fetch =>
@@ -15,23 +15,34 @@ describe("sections", () => {
       expect(sectionOfPath(path)).toBe("universidad");
   });
 
-  it("the start page asks the first time, then opens the chosen section", () => {
-    expect(sectionRedirect("/", null, null)).toBe("/bienvenida");
+  it("the start page shows the front page the first time, then opens the chosen section (28.1.3)", () => {
+    expect(sectionRedirect("/", null, null)).toBeNull();
+    expect(showsPortada("/", null, null)).toBe(true);
+    expect(showsPortada("/", null, "universidad")).toBe(false);
     expect(sectionRedirect("/", null, "universidad")).toBeNull();
     expect(sectionRedirect("/", null, "colegio")).toBe("/colegio");
+    // The logo's link: the front page always, whatever was chosen.
+    expect(showsPortada("/inicio", null, "colegio")).toBe(true);
+    expect(sectionRedirect("/inicio", null, "colegio")).toBeNull();
+    // 24.1's welcome page leads to it.
+    expect(sectionRedirect("/bienvenida", null, null)).toBe("/inicio");
     // Any other address keeps working without a choice: a shared link is never interrupted.
     expect(sectionRedirect("/lessons/UNO-01", null, null)).toBeNull();
     expect(sectionRedirect("/colegio", null, null)).toBeNull();
-    expect(sectionRedirect("/bienvenida", null, null)).toBeNull();
+    expect(showsPortada("/colegio", null, null)).toBe(false);
   });
 
-  it("a fixed section hides the other one: its pages lead to this one's start", () => {
+  it("a fixed section hides the other one and the front page: they lead to this one's start", () => {
     expect(sectionRedirect("/", "colegio", null)).toBe("/colegio");
     expect(sectionRedirect("/datasheet", "colegio", "universidad")).toBe("/colegio");
     expect(sectionRedirect("/colegio/proyectos", "colegio", null)).toBeNull();
     expect(sectionRedirect("/colegio", "universidad", "colegio")).toBe("/");
     expect(sectionRedirect("/", "universidad", "colegio")).toBeNull();
     expect(sectionRedirect("/bienvenida", "colegio", null)).toBe("/colegio");
+    expect(sectionRedirect("/inicio", "colegio", null)).toBe("/colegio");
+    expect(sectionRedirect("/inicio", "universidad", null)).toBe("/");
+    expect(showsPortada("/", "universidad", null)).toBe(false);
+    expect(showsPortada("/inicio", "colegio", null)).toBe(false);
     // Help and settings belong to both.
     expect(sectionRedirect("/help", "colegio", null)).toBeNull();
     expect(sectionRedirect("/settings", "colegio", null)).toBeNull();

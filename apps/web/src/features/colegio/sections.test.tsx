@@ -33,19 +33,44 @@ describe("the two sections", () => {
     router = null;
   });
 
-  it("asks «University or School?» the first time and keeps the answer", async () => {
+  it("shows the front page the first time, keeps the answer, and the logo leads back to it (28.1.3)", async () => {
     window.location.hash = "#/";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "University or School?" }, LOAD)).toBeTruthy();
-    const tabs = screen.getByRole("navigation", { name: "University or School" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/", "#/colegio"]);
-    await userEvent.click(screen.getByRole("button", { name: /^School/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: /^Learn to program microcontrollers by doing/ }, LOAD)).toBeTruthy();
+    // The front page stands alone: no section tabs, no section menu, and its own footer.
+    expect(screen.queryByRole("navigation", { name: "University or School" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Code on GitHub" }).getAttribute("href")).toBe("https://github.com/lucianoradrigan/FirmLab");
+    expect(screen.queryByRole("heading", { name: "Videos" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Enter School" }));
     expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("firmlab-section") ?? "null")).toBe("colegio");
+    const tabs = screen.getByRole("navigation", { name: "University or School" });
+    expect(within(tabs).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["#/", "#/colegio"]);
     // In School the menu is its own and the University sections are not offered.
     expect(screen.queryByRole("link", { name: "Datasheet" })).toBeNull();
     expect(screen.queryByRole("link", { name: "PCB" })).toBeNull();
+    // The logo: back to the front page, whatever was chosen.
+    await userEvent.click(screen.getByRole("link", { name: /FirmLab · Home/ }));
+    expect(await screen.findByRole("button", { name: "Enter University" }, LOAD)).toBeTruthy();
+    expect(window.location.hash).toMatch(/^#\/inicio(\?|$)/);
+  });
+
+  it("whoever chose before goes straight to their section", async () => {
+    localStorage.setItem("firmlab-section", '"colegio"');
+    window.location.hash = "#/";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Enter School" })).toBeNull();
+  });
+
+  it("24.1's welcome address leads to the front page", async () => {
+    window.location.hash = "#/bienvenida";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("button", { name: "Enter School" }, LOAD)).toBeTruthy();
+    expect(window.location.hash).toMatch(/^#\/inicio(\?|$)/);
   });
 
   it("keeps University's addresses: a lesson opens as before, with the University tab current", async () => {
@@ -63,5 +88,13 @@ describe("the two sections", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
     expect(screen.queryByRole("navigation", { name: "University or School" })).toBeNull();
+  });
+
+  it("with a fixed section there is no front page: it and the logo go to the section", async () => {
+    window.location.hash = "#/inicio";
+    const App = await loadApp({ section: "colegio" });
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /FirmLab · Home/ }).getAttribute("href")).toBe("#/colegio");
   });
 });

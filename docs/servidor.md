@@ -82,7 +82,7 @@ otro origen: `RUNNER_ALLOWED_ORIGINS=https://otra-guia.ejemplo.edu`.
 
 FirmLab tiene dos secciones: **Universidad** (el curso completo) y **Colegio** (14 a 18 años, solo
 el Arduino Uno y el lenguaje Arduino; ver [colegio.md](colegio.md)). Por defecto cada alumno elige
-con las pestañas de arriba, y la primera vez una página le pregunta.
+con las pestañas de arriba, y la primera vez la portada le muestra las dos.
 
 Un servidor puede fijar una sección para todos. En `.env.deploy`:
 
@@ -91,12 +91,26 @@ FIRMLAB_SECCION=colegio      # o universidad; vacío = cada alumno elige
 ```
 
 Caddy sirve entonces `local-config.json` con `{"section":"colegio"}`, que la guía lee al arrancar:
-la pestaña de la otra sección no aparece y sus páginas llevan al inicio de esta. La API recibe la
+la pestaña de la otra sección no aparece y sus páginas llevan al inicio de esta. Tampoco hay
+portada: `#/`, `#/inicio` y el logo van directo a la sección (es lo más simple para una clase:
+nadie ve una sección que no le toca). La API recibe la
 misma variable: con `colegio`, PhD Radrigan responde siempre con las reglas de Colegio, aunque una
 guía modificada pida otra cosa.
 
 En un notebook con el lanzador: `firmlab start --seccion colegio` (lo recuerda en los arranques
 siguientes; `--seccion libre` vuelve a las dos).
+
+### Ocultar «Ármalo por mí» en Colegio (Etapa 28.1.2)
+
+En el banco de Colegio la ayuda principal es «Siguiente paso», que pone una pieza o un cable por vez
+con su explicación. «Ármalo por mí» arma todo de una vez; un curso lo puede ocultar para todos:
+
+```
+FIRMLAB_ARMALO=no            # vacío = cada docente decide en «Para docentes»
+```
+
+Caddy lo agrega a `local-config.json` (`"buildForMe":"no"`). Sin servidor (Lite en cada equipo), el
+docente lo oculta en ese navegador desde «Para docentes» → «El banco en clase», con el modo docente.
 
 Es una ayuda de presentación, no un control de acceso: quien sabe la dirección de una página de
 Universidad en una guía sin la sección fija puede abrirla. Lo que sí se aplica en el servidor son las

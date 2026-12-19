@@ -6,8 +6,12 @@ FirmLab tiene dos secciones, con dos pestañas grandes arriba en todas las pági
 - **Colegio**: para el último ciclo escolar (14 a 18 años). Solo el **Arduino Uno** simulado con
   avr8js y solo el **lenguaje Arduino**: sin ESP-IDF, sin HAL, sin registros. Vive en `#/colegio`.
 
-La primera vez, `#/bienvenida` pregunta «¿Universidad o Colegio?» y la elección se guarda en el
-navegador. Quien ya usaba FirmLab antes de la Etapa 24 entra a Universidad sin que se le pregunte.
+La primera vez, `#/` muestra la **portada** (Etapa 28.1.3): qué es FirmLab y las dos secciones en
+dos tarjetas, «Entrar a Universidad» y «Entrar a Colegio». La elección se guarda en el navegador: la
+próxima vez `#/` entra directo a esa sección, y el logo lleva de vuelta a la portada (`#/inicio`).
+La dirección antigua `#/bienvenida` lleva a la portada. Quien ya usaba FirmLab antes de la Etapa 24
+entra a Universidad sin pasar por ella. Con la sección fija (`FIRMLAB_SECCION`) no hay portada:
+`#/`, `#/inicio` y el logo van directo a esa sección.
 
 ## Qué hay en Colegio
 

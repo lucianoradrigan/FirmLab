@@ -1,12 +1,12 @@
 import type { Seccion } from "@firmlab/pack-schema/nivel";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { chooseSection, COLEGIO_PATH, fixedSection } from "@/platform/section";
+import { chooseSection, COLEGIO_PATH, fixedSection, UNIVERSIDAD_PATH } from "@/platform/section";
 import { Icon } from "@/ui/Icon";
 import styles from "./SectionTabs.module.css";
 
 const TABS = [
-  { section: "universidad", to: "/", icon: "book" },
+  { section: "universidad", to: UNIVERSIDAD_PATH, icon: "book" },
   { section: "colegio", to: COLEGIO_PATH, icon: "school" },
 ] as const satisfies readonly { section: Seccion; to: string; icon: "book" | "school" }[];
 

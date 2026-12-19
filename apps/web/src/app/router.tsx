@@ -11,7 +11,7 @@ import { queryClient } from "./query-client";
 import { RouteError } from "./RouteError";
 import type { RouteErrorReason } from "./route-errors";
 import { MODULES } from "@/platform/module-registry";
-import { GuidedRoute, HomeRoute, homeLoader, LabsRoute } from "./routes/home-route";
+import { GuidedRoute, HomeRoute, homeLoader, LabsRoute, PortadaRoute } from "./routes/home-route";
 import { LessonRoute, lessonLoader, trackLoader } from "./routes/lesson-route";
 
 // A hash router: the guide is a static bundle that must work on any static host and in any
@@ -45,11 +45,10 @@ export const router = createHashRouter([
           // Labs in three pages (Etapa 14.2): the entry, Guided and Projects. Static segments win
           // over lessons/:lessonId.
           { path: "lessons", loader: homeLoader(queryClient), Component: LabsRoute },
-          {
-            // Etapa 24.1: «¿Universidad o Colegio?», the first time (the choice is kept).
-            path: "bienvenida",
-            lazy: async () => ({ Component: (await import("@/features/colegio/WelcomePage")).WelcomePage }),
-          },
+          // Etapa 28.1.3: the front page (it replaced 24.1's «¿Universidad o Colegio?», whose
+          // address leads here: the layout's loader redirects it).
+          { path: "inicio", Component: PortadaRoute },
+          { path: "bienvenida", Component: PortadaRoute },
           {
             // Etapa 24: the Colegio section (14 to 18): the Uno and the Arduino language only.
             path: "colegio",

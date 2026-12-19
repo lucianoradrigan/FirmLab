@@ -1,17 +1,4 @@
 {
-  "welcome": {
-    "title": "University or School?",
-    "lead": "FirmLab has two sections. Choose yours; you can change it at any time with the tabs at the top.",
-    "universidad": {
-      "title": "University",
-      "text": "The full embedded systems course: ESP32, STM32, Raspberry Pi and Arduino, with theory, datasheets and PCB design."
-    },
-    "colegio": {
-      "title": "School",
-      "text": "For the last school years (ages 14 to 18): projects with the Arduino Uno, step by step, in the simulator."
-    },
-    "note": "Your choice is kept only in this browser."
-  },
   "home": {
     "title": "School",
     "lead": "Build projects with the Arduino Uno, step by step. Everything works in the browser, without a board and without the Internet.",

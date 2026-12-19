@@ -608,5 +608,57 @@
     "chipBlock": "Cómo lo hace el chip de tu placa (hoja de datos)",
     "related": "Protocolos relacionados",
     "standard": "De dónde salen los datos"
+  },
+  "portada": {
+    "pageTitle": "{{brand}} · Aprende a programar microcontroladores",
+    "title": "Aprende a programar microcontroladores haciendo: simula, conecta y prueba, sin internet y gratis.",
+    "lead": "FirmLab es un laboratorio de firmware y electrónica con placas reales simuladas: escribes el código, armas el circuito y lo ves funcionar como en el banco de trabajo. Sirve en clase y en la casa, y no hace falta tener la placa.",
+    "sectionsLabel": "Las dos secciones",
+    "universidad": {
+      "title": "Universidad",
+      "who": "Para asignaturas de microcontroladores y diseño de PCB.",
+      "points": [
+        "Placas ESP32‑S3, NUCLEO‑G474RE, Arduino Uno, Raspberry Pi 5 y Zero 2 W.",
+        "Labs guiados con emulación real del chip (QEMU y Renode), con I²C y SPI.",
+        "Proyectos de varias placas e IoT, con esquemático y exportación a KiCad.",
+        "La hoja de datos en 3D, los handbooks y el tutor PhD Radrigan."
+      ],
+      "enter": "Entrar a Universidad",
+      "alt": "El esquemático de un proyecto de Universidad junto a la placa en 3D."
+    },
+    "colegio": {
+      "title": "Colegio",
+      "who": "Para estudiantes de 14 a 18 años y los profesores que lo enseñan.",
+      "points": [
+        "El Arduino Uno y el lenguaje Arduino.",
+        "Un banco 3D con protoboard: pones las piezas, conectas los cables y pruebas.",
+        "10 proyectos guiados, del primer LED a una barrera de estacionamiento.",
+        "Funciona sin internet y sin cuentas, y trae «Para docentes»."
+      ],
+      "enter": "Entrar a Colegio",
+      "alt": "El banco 3D de Colegio: un Arduino Uno, la protoboard, un sensor de distancia y un servo."
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "open": {
+        "title": "Es open source.",
+        "text": "El código está en GitHub con licencia MIT: lo puedes usar, revisar y mejorar."
+      },
+      "where": {
+        "title": "Corre en tu computador o en el servidor del curso.",
+        "text": "Se instala con un comando y se abre en el navegador."
+      },
+      "offline": {
+        "title": "Funciona sin internet.",
+        "text": "Una vez instalada, no necesita conexión ni cuentas."
+      },
+      "install": "Cómo instalarla",
+      "installAnchor": "cómo-instalarla"
+    },
+    "videos": {
+      "title": "Videos",
+      "items": {}
+    },
+    "foot": "Licencia {{license}} · <repo>Código en GitHub</repo> · Basado en <upstream>ESP32 Labs</upstream> de Abderrehmen Gharsallah."
   }
 }

@@ -22,6 +22,13 @@ Todo el curso es texto en el repo: los handbooks en LaTeX, las lecciones en Type
   (`FIRMLAB_DOCENTES=docentes`, grupos separados por coma) solo lo tienen esos grupos
   (`GET /api/colegio`). **Esconde las soluciones, no las protege:** están en el repositorio público
   y en los archivos de la guía.
+- **El banco en clase (Etapa 28.1.2):** con el modo docente, «Para docentes» muestra una tabla con
+  cómo empieza el banco en cada proyecto: **armado** (el alumno mira, toca las piezas y programa),
+  **con piezas** (faltan los cables) o **vacío** (arma todo). Lo recomendado: proyectos 1 y 2
+  armados, 3 y 4 con piezas, del 5 en adelante vacío; el valor de fábrica está en
+  `content/colegio/projects.ts` → `armado`. Ahí mismo se puede **ocultar «Ármalo por mí»** en ese
+  navegador; para todo el curso, `FIRMLAB_ARMALO=no` en el servidor ([servidor.md](servidor.md)).
+  «Siguiente paso» queda siempre: pone solo la próxima pieza o el próximo cable, con su explicación.
 - La prueba `features/colegio/teachers.test.tsx` revisa que cada proyecto tenga su planificación
   completa en los dos idiomas y que el currículo no traiga códigos inventados.
 

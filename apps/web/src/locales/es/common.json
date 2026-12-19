@@ -173,7 +173,8 @@
       "pcb": "Tutoriales de KiCad, calculadoras y revisión de tu proyecto",
       "boards": "Las placas compatibles, su pinout y su modelo 3D",
       "settings": "Idioma, nivel de detalle, apariencia y tu avance"
-    }
+    },
+    "home": "Inicio"
   },
   "titles": {
     "labs": "Laboratorios · {{brand}}",

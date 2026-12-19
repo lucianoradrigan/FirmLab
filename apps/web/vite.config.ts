@@ -91,6 +91,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: [
           "index.html",
           "assets/**/*.{js,css,woff2}",
+          // Etapa 28.1.3: the front page's two captures, so it shows offline too.
+          "assets/portada-*.webp",
           "firmware/*.json",
           "reference/index.json",
           "reference/sections/*.json",
