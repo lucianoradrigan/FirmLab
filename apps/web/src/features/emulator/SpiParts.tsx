@@ -108,12 +108,24 @@ export function useSpiParts(lab: string) {
   return { attach, input, display, tft, heard, log, setCanvas };
 }
 
+/**
+ * Where each part hangs on each board (sim-core devices/boards.ts): the DevKitC-1's esp-labs kit
+ * and, Etapa 27B.3, the NUCLEO's Arduino connector. Pin names, the same in every language.
+ */
+const SPI_PINS: Readonly<Record<string, { readonly display: string; readonly mcp3008: string }>> = {
+  "esp32-s3-devkitc1": { display: "SPI2, CS GPIO10, D/C GPIO9", mcp3008: "SPI2, CS GPIO21" },
+  "nucleo-g474re": { display: "SPI1, CS D10 (PB6), D/C D9 (PC7)", mcp3008: "SPI1, CS D7 (PA8)" },
+};
+
 export interface SpiPartsProps {
   readonly parts: ReturnType<typeof useSpiParts>;
   readonly running: boolean;
+  /** The board, for the parts' pins in the captions. */
+  readonly board?: string;
 }
 
-export function SpiParts({ parts, running }: SpiPartsProps) {
+export function SpiParts({ parts, running, board = "esp32-s3-devkitc1" }: SpiPartsProps) {
+  const pins = SPI_PINS[board] ?? SPI_PINS["esp32-s3-devkitc1"]!;
   const { t } = useTranslation("emulator");
   const [card, setCard] = useState(-1);
   const [volts, setVolts] = useState<readonly number[]>(() => new Array<number>(8).fill(0));
@@ -132,7 +144,7 @@ export function SpiParts({ parts, running }: SpiPartsProps) {
             aria-label={t("spi.display", { width: display.width, height: display.height })}
             data-off={tft && (!tft.on || tft.sleeping) ? true : undefined}
           />
-          <figcaption>{t(tft && (!tft.on || tft.sleeping) ? "spi.displayOff" : "spi.displayCaption")}</figcaption>
+          <figcaption>{t(tft && (!tft.on || tft.sleeping) ? "spi.displayOff" : "spi.displayCaption", { pins: pins.display })}</figcaption>
         </figure>
       ) : null}
       {heard.has("rc522") ? (
@@ -154,7 +166,7 @@ export function SpiParts({ parts, running }: SpiPartsProps) {
       ) : null}
       {heard.has("mcp3008") ? (
         <fieldset className={styles.adc}>
-          <legend>{t("spi.mcp3008")}</legend>
+          <legend>{t("spi.mcp3008", { pins: pins.mcp3008 })}</legend>
           {volts.map((v, ch) => (
             <label key={ch} className={styles.analog}>
               <span>{t("spi.channel", { ch, volts: v.toFixed(2) })}</span>

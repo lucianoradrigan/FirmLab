@@ -327,7 +327,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         }}
       />
 
-      <SpiParts parts={spiParts} running={phase.kind === "running"} />
+      <SpiParts parts={spiParts} running={phase.kind === "running"} board={board} />
 
       {inputs.length > 0 && (
         <ButtonRow aria-label={t("inputs.title")}>
