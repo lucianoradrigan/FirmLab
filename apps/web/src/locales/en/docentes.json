@@ -683,5 +683,21 @@
       ],
       "solutionNote": "A counter goes up each time the barrier opens; two LEDs (pins 6 and 7) show the state with a function luces()."
     }
+  },
+  "benchClass": {
+    "title": "The bench in class",
+    "lead": "How the bench starts in each project. At first it helps to give it built, so the class looks and programs; then with the parts in place, so they only connect the wires; at the end, empty. Kept in this browser.",
+    "project": "Project",
+    "start": "The bench starts",
+    "startOf": "How the bench starts in {{project}}",
+    "default": "(recommended)",
+    "level": {
+      "completo": "Built",
+      "piezas": "Parts in place, no wires",
+      "nada": "Empty"
+    },
+    "hide": "Hide «Build it for me» from the students",
+    "hideNote": "«Next step» stays: it places one part or one wire, with its explanation. Kept in this browser; for the whole course, set FIRMLAB_ARMALO=no on the server.",
+    "courseFixed": "The course server already decides whether «Build it for me» shows (FIRMLAB_ARMALO)."
   }
 }

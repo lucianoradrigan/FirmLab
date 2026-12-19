@@ -349,3 +349,45 @@
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.5);
 }
+
+/* Etapa 28.1.2: the + and − beside a polar part's legs */
+.mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  font: 700 15px/1 var(--font-sans, system-ui);
+  color: #fff;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+.markPlus {
+  background: #b91c1c;
+}
+.markMinus {
+  background: #1e293b;
+}
+
+/* Etapa 28.1.2: «Next step», the main help, and what it just did */
+.row .primary {
+  background: var(--accent, #1d4ed8);
+  border-color: var(--accent, #1d4ed8);
+  color: var(--accent-ink, #fff);
+  font-weight: 600;
+}
+.row .primary:disabled {
+  opacity: 0.55;
+}
+.told {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--accent, #1d4ed8);
+  background: color-mix(in srgb, var(--accent, #1d4ed8) 8%, transparent);
+  border-radius: 4px;
+}

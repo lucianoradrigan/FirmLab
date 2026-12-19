@@ -2,6 +2,7 @@ import type * as Three from "three";
 import type { BenchCtx } from "@/domain/bench/connect";
 import { type Footprint, itemOrigin, legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd, BenchItem, WireColor } from "@/domain/bench/model";
+import { BAND_HEX, bandsOf } from "@/domain/bench/bands";
 import { fileName, loadGlb } from "@/features/home/board3d/glb-scene";
 
 // Etapa 28B.3–28B.4: the bench in 3D, without React. The board and a breadboard on a table, the
@@ -114,6 +115,9 @@ const loadOnce = (url: string) => {
 const SERVO_DEG_PER_S = 600; // a hobby servo: about 0.1 s per 60°
 /** The object in front of the ultrasonic sensor is drawn closer than it is: 1 mm on the table per cm measured. */
 const OBJECT_MM_PER_CM = 1;
+/** The ruler in front of the ultrasonic sensor: 0 to 200 cm. */
+const RULER_CM = 200;
+const group = (b: Built) => b.group;
 
 export class BenchScene {
   readonly renderer: Three.WebGLRenderer;
@@ -461,7 +465,7 @@ export class BenchScene {
       const fp = data.ctx.footprint(item);
       if (!fp) continue;
       seen.add(item.id);
-      const key = `${fp.model}|${data.modelUrl(item) ?? ""}|${JSON.stringify(item.at)}|${item.rot}`;
+      const key = `${fp.model}|${data.modelUrl(item) ?? ""}|${JSON.stringify(item.at)}|${item.rot}|${item.ohms ?? ""}`;
       const had = this.#items.get(item.id);
       if (had?.key === key) continue;
       if (had) this.#drop(item.id);
@@ -561,8 +565,22 @@ export class BenchScene {
         const c = g.clone(true);
         c.scale.setScalar(1000);
         group.add(c);
+        const bands = item.ohms !== undefined ? bandsOf(item.ohms) : null;
         c.traverse((o) => {
           const name = fileName(o);
+          // Etapa 28.1.2: the bands of this value, painted on the model's band meshes
+          const band = /^banda:([1-4])$/.exec(name);
+          if (band && bands) {
+            const mesh = o as Three.Mesh;
+            if (mesh.isMesh) {
+              const m = (mesh.material as Three.MeshStandardMaterial).clone();
+              m.color.set(BAND_HEX[bands[Number(band[1]) - 1]!]);
+              const metal = bands[Number(band[1]) - 1] === "gold" || bands[Number(band[1]) - 1] === "silver";
+              m.metalness = metal ? 0.7 : 0;
+              m.roughness = metal ? 0.35 : 0.6;
+              mesh.material = m;
+            }
+          }
           if (name.startsWith("emit:")) {
             const mesh = o as Three.Mesh;
             if (mesh.isMesh) {
@@ -632,8 +650,17 @@ export class BenchScene {
       obj.userData["pick"] = "object";
       obj.userData["item"] = item.id;
       obj.userData["front"] = Number((d.extras(item)["frente_z"] as number | undefined) ?? 0.0128) * 1000;
+      // Etapa 28.1.2: what the sensor measures, over the object, and a ruler on the table (the object
+      // is drawn closer than it is: the ruler's numbers are the measured centimetres)
+      const label = this.#textSprite("100 cm");
+      label.position.y = 66;
+      obj.add(label);
+      obj.userData["label"] = label;
       this.#itemsRoot.add(obj);
       built.object = obj;
+      const ruler = this.#ruler();
+      ruler.position.set(30, 0.3 - group(built).position.y, Number(obj.userData["front"]) + (RULER_CM * OBJECT_MM_PER_CM) / 2);
+      built.group.add(ruler);
     }
     if (fp.model === "ldr") {
       const lamp = new T.Group();
@@ -928,6 +955,9 @@ export class BenchScene {
         b.object.position.y = 0;
         b.object.rotation.y = b.group.rotation.y;
         b.object.userData["dir"] = dir;
+        const text = `${Math.round(cm)} cm`;
+        const label = b.object.userData["label"] as Three.Sprite | undefined;
+        if (label && label.userData["text"] !== text) this.#setText(label, text);
       }
       if (b.lamp) {
         const lux = live.lux.get(id) ?? 300;
@@ -939,6 +969,73 @@ export class BenchScene {
     }
   }
 
+  /** A flat label that faces the camera: white text on a dark rounded box. */
+  #textSprite(text: string): Three.Sprite {
+    const T = this.#T;
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 96;
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    const sprite = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sprite.scale.set(36, 13.5, 1);
+    sprite.renderOrder = 10;
+    sprite.raycast = () => {};
+    this.#setText(sprite, text);
+    return sprite;
+  }
+  #setText(sprite: Three.Sprite, text: string): void {
+    const tex = sprite.material.map as Three.CanvasTexture;
+    const canvas = tex.image as HTMLCanvasElement;
+    const c = canvas.getContext("2d");
+    if (!c) return;
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = "rgba(15, 23, 42, 0.85)";
+    c.beginPath();
+    c.roundRect(4, 4, canvas.width - 8, canvas.height - 8, 22);
+    c.fill();
+    c.fillStyle = "#ffffff";
+    c.font = "bold 54px system-ui, sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+    tex.needsUpdate = true;
+    sprite.userData["text"] = text;
+  }
+  /** A ruler on the table in front of the sensor, marked in the centimetres it measures. */
+  #ruler(): Three.Mesh {
+    const T = this.#T;
+    const len = RULER_CM * OBJECT_MM_PER_CM;
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 1024;
+    const c = canvas.getContext("2d");
+    if (c) {
+      c.fillStyle = "#f8e7a8";
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.strokeStyle = "#3b2f12";
+      c.fillStyle = "#3b2f12";
+      c.font = "bold 30px system-ui, sans-serif";
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      for (let cm = 0; cm <= RULER_CM; cm += 10) {
+        const y = (cm / RULER_CM) * (canvas.height - 24) + 12;
+        const major = cm % 50 === 0;
+        c.lineWidth = major ? 4 : 2;
+        c.beginPath();
+        c.moveTo(0, y);
+        c.lineTo(major ? 46 : 26, y);
+        c.stroke();
+        if (major && cm > 0) c.fillText(`${cm}`, 52, y);
+      }
+    }
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    const mesh = new T.Mesh(new T.PlaneGeometry(14, len), new T.MeshBasicMaterial({ map: tex }));
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.raycast = () => {};
+    return mesh;
+  }
   /** The distance (cm) an HC-SR04 would measure with its object at a point of the table. */
   distanceFor(item: string, at: V3): number | null {
     const b = this.#items.get(item);

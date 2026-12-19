@@ -125,10 +125,11 @@
 
 	# Etapa 24.1: la sección fija del curso (FIRMLAB_SECCION en .env.deploy). La guía lee
 	# local-config.json al arrancar; con la sección vacía, cada alumno elige.
+	# Etapa 28.1.2: FIRMLAB_ARMALO=no oculta «Ármalo por mí» en Colegio para todo el curso.
 	handle /local-config.json {
 		header Content-Type application/json
 		header Cache-Control no-cache
-		respond `{"section":"{$FIRMLAB_SECCION}"}` 200
+		respond `{"section":"{$FIRMLAB_SECCION}","buildForMe":"{$FIRMLAB_ARMALO}"}` 200
 	}
 
 	# La guía: archivos estáticos. Los de assets/ llevan hash en el nombre: caché de un año.

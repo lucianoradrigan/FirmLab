@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { colegioProject, COLEGIO_PROJECTS } from "@/content/colegio/projects";
+import { ARMADOS, type Armado, colegioProject, COLEGIO_PROJECTS } from "@/content/colegio/projects";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
@@ -8,6 +8,7 @@ import { Switch } from "@/ui/Switch";
 import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
+import { useBenchSettings } from "./bench/class-settings";
 import { useProjectText } from "./project-text";
 import { groupKit, type TeacherMode, useTeacherMode } from "./teacher";
 import { useColegioCode } from "./use-code";
@@ -125,6 +126,50 @@ export function TeachersPage() {
         <ModeControl mode={mode} />
         <p className={styles.meta}>{t("mode.limits")}</p>
       </section>
+
+      {mode.on ? <BenchClass /> : null}
+    </section>
+  );
+}
+
+/** Etapa 28.1.2: how each project's bench starts and whether «Build it for me» shows (teacher mode). */
+function BenchClass() {
+  const { t } = useTranslation("docentes");
+  const text = useProjectText();
+  const settings = useBenchSettings();
+  return (
+    <section className={styles.block} aria-labelledby="t-bench">
+      <h2 id="t-bench">{t("benchClass.title")}</h2>
+      <p>{t("benchClass.lead")}</p>
+      <table className={styles.benchLevels}>
+        <thead>
+          <tr>
+            <th scope="col">{t("benchClass.project")}</th>
+            <th scope="col">{t("benchClass.start")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COLEGIO_PROJECTS.map((p) => (
+            <tr key={p.id}>
+              <th scope="row">
+                {p.id} · {text(p.id).title}
+              </th>
+              <td>
+                <select aria-label={t("benchClass.startOf", { project: text(p.id).title })} value={settings.armado(p)} onChange={(e) => settings.setArmado(p.id, e.target.value === p.armado ? null : (e.target.value as Armado))}>
+                  {ARMADOS.map((a) => (
+                    <option key={a} value={a}>
+                      {t(`benchClass.level.${a}`)}
+                      {a === p.armado ? ` ${t("benchClass.default")}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {settings.courseFixed ? null : <Switch checked={settings.hidden} onChange={(on) => settings.setHidden(on)} label={t("benchClass.hide")} />}
+      <p className={styles.meta}>{settings.courseFixed ? t("benchClass.courseFixed") : t("benchClass.hideNote")}</p>
     </section>
   );
 }

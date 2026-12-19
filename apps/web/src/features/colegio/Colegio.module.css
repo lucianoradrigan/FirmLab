@@ -417,3 +417,24 @@
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* Etapa 28.1.2: how each project's bench starts (teacher mode) */
+.benchLevels {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+}
+.benchLevels th,
+.benchLevels td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: normal;
+}
+.benchLevels thead th {
+  font-weight: 600;
+}
+.benchLevels select {
+  min-height: 34px;
+  max-width: 100%;
+}

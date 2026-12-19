@@ -199,13 +199,11 @@ describe("the bench's own warnings", () => {
   const kinds = (b: Bench) => benchChecks(s, b, ctx, signalsOf).map((w) => w.kind);
 
   it("an LED straight to a pin, without its resistor", () => {
-    const b: Bench = { ...bench, items: bench.items.filter((i) => i.id !== "led~r"), wires: [...bench.wires, { id: "u1", a: { hole: "a40" }, b: { hole: "a41" }, color: "yellow" }] };
-    // the anode's column gets the board pin directly: move the board wire onto the anode's column
-    const led = b.items.find((i) => i.id === "led")!;
-    const anode = legSpots(led, ctx.footprint(led)!, ctx.grid).find((p) => p.name === "ANODE")!.hole!;
-    const col = anode.slice(1);
-    const wires = b.wires.map((w) => (w.id.startsWith("led~") && "board" in w.a && w.color !== "black" && w.color !== "red" ? { ...w, b: { hole: `a${col}` } } : w));
-    expect(kinds({ ...b, wires })).toContain("noResistor");
+    // take the resistor away and run a wire from the cathode's column to the − rail instead
+    const led = bench.items.find((i) => i.id === "led")!;
+    const k = legSpots(led, ctx.footprint(led)!, ctx.grid).find((p) => p.name === "K")!.hole!;
+    const b: Bench = { ...bench, items: bench.items.filter((i) => i.id !== "led~r"), wires: [...bench.wires, { id: "u1", a: { hole: `a${k.slice(1)}` }, b: { hole: "T-40" }, color: "black" }] };
+    expect(kinds(b)).toContain("noResistor");
   });
 
   it("5 V joined to GND is a short", () => {

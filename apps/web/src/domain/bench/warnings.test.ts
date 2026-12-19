@@ -6,7 +6,7 @@ import { MODULES } from "@/platform/module-registry";
 import { benchContext, signalsOf } from "@/platform/bench-registry";
 import { type BenchCtx, benchChecks, benchPins } from "./connect";
 import { legSpots } from "./geometry";
-import { currentStep, guideSteps } from "./guide";
+import { currentStep, guideSteps, nextMove, startBench } from "./guide";
 import { autoBench } from "./layout";
 import type { Bench, BenchItem } from "./model";
 
@@ -123,5 +123,61 @@ describe("parts without polarity work either way round", () => {
     if (!id) return expect(s.parts!.some((p) => p.module === "buzzer-passive")).toBe(false);
     expect(kinds(s, bench, ctx)).toEqual([]);
     expect(kinds(s, swapItem(bench, id, ctx, [["IN", "GND"]]), ctx)).toEqual([]);
+  });
+});
+
+describe("the reference layout with fewer wires (28.1.2)", () => {
+  it("the traffic light: each LED needs one wire, its resistor goes straight into the − rail", () => {
+    const { s, ctx, bench } = setup("COL-02");
+    for (const p of s.parts!) {
+      expect(bench.wires.filter((w) => w.id.startsWith(`${p.id}~`)), p.id).toHaveLength(1);
+      const r = bench.items.find((i) => i.id === `${p.id}~r`)!;
+      const holes = [...legs(r, ctx).values()];
+      expect(holes.some((h) => h!.startsWith("T-")), p.id).toBe(true);
+    }
+    expect(kinds(s, bench, ctx)).toEqual([]);
+    expect(bench.wires).toHaveLength(2 + 3); // the rails' power, and one per LED
+  });
+});
+
+describe("scaffolding and «Next step» (28.1.2)", () => {
+  it("each level starts as it says", () => {
+    const { s, ctx, bench } = setup("COL-03");
+    expect(startBench("completo", s, ctx, signalsOf, supplyMin)).toEqual(bench);
+    const parts = startBench("piezas", s, ctx, signalsOf, supplyMin);
+    expect(parts.items).toEqual(bench.items);
+    expect(parts.wires).toEqual([]);
+    expect(startBench("nada", s, ctx, signalsOf, supplyMin).items).toEqual([]);
+  });
+
+  it.each(["COL-01", "COL-02", "COL-03", "COL-04", "COL-05", "COL-10"])("%s: «Next step» alone builds it, one thing at a time", (id) => {
+    const { s, ctx } = setup(id);
+    const steps = guideSteps(s, ctx, signalsOf, supplyMin);
+    let b: Bench = startBench("nada", s, ctx, signalsOf, supplyMin);
+    let moves = 0;
+    for (let guard = 0; guard < 60; guard++) {
+      const now = currentStep(steps, s, b, ctx, signalsOf);
+      if (now === null) break;
+      const next = nextMove(steps, now, b, ctx);
+      expect(next, `${id} step ${now}`).not.toBeNull();
+      // one thing: one item or one wire more (or a part moved)
+      const added = next!.bench.items.length - b.items.length + next!.bench.wires.length - b.wires.length;
+      expect(added === 1 || next!.move.kind === "move").toBe(true);
+      b = next!.bench;
+      moves++;
+    }
+    expect(currentStep(steps, s, b, ctx, signalsOf)).toBeNull();
+    expect(kinds(s, b, ctx)).toEqual([]);
+    expect(moves).toBeGreaterThan(1);
+  });
+
+  it("from parts already in place it adds only the wires", () => {
+    const { s, ctx } = setup("COL-03");
+    const steps = guideSteps(s, ctx, signalsOf, supplyMin);
+    let b = startBench("piezas", s, ctx, signalsOf, supplyMin);
+    const items = b.items.length;
+    for (let i = 0; i < 30 && currentStep(steps, s, b, ctx, signalsOf) !== null; i++) b = nextMove(steps, currentStep(steps, s, b, ctx, signalsOf)!, b, ctx)!.bench;
+    expect(b.items).toHaveLength(items);
+    expect(kinds(s, b, ctx)).toEqual([]);
   });
 });

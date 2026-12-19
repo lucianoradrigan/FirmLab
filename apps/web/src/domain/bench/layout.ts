@@ -118,6 +118,24 @@ class Builder {
   fits(width: number): boolean {
     return this.col + width <= this.c.ctx.grid.columns;
   }
+  /**
+   * A resistor from a column of the top half straight into a rail, both legs in free holes (null: it
+   * does not reach). Found by trying the placements near the column.
+   */
+  bridge(id: string, ohms: number, col: number, rail: string): BenchItem | null {
+    const grid = this.c.ctx.grid;
+    for (const row of ["a", "b", "c"])
+      for (const rot of [1, 3])
+        for (const hole of grid.holes.keys()) {
+          const item: BenchItem = { id, ohms, at: { hole }, rot };
+          const fp = this.c.ctx.footprint(item);
+          if (!fp) return null;
+          const legs = legSpots(item, fp, grid).map((l) => l.hole);
+          if (legs.some((l) => !l || !this.free(l))) continue;
+          if (legs.includes(`${row}${col}`) && legs.some((l) => l!.startsWith(rail) && /\d$/.test(l!) && grid.rails.some((r) => r.id === rail))) return item;
+        }
+    return null;
+  }
   /** Mark a plugged item's legs as used. */
   mark(id: string): void {
     const item = this.items.find((i) => i.id === id)!;
@@ -134,6 +152,29 @@ function placePart(b: Builder, part: Part): void {
   const m = part.module;
   const table = !fp.breadboard || ON_TABLE.has(m) || (fp.standIn && fp.pins.length > 6);
   if (!table) {
+    if (m === "led") {
+      // Etapa 28.1.2: the resistor bridges the cathode's column straight to the − rail, so the LED
+      // needs one wire (from its pin); the older layout below stays when it does not fit
+      const ohms = part.options?.resistor ?? 220;
+      // the rail has a gap every five holes: shift the LED a column or two until its resistor reaches
+      for (const shift of [0, 1, 2]) {
+        const at = c + shift;
+        if (!b.fits(shift + 3)) break;
+        const led: BenchItem = { id: part.id, part: part.id, at: { hole: h("d", at) }, rot: 0 };
+        const lfp = b.c.ctx.footprint(led);
+        const k = lfp ? legSpots(led, lfp, b.c.ctx.grid).find((l) => l.name === "K")?.hole : undefined;
+        const bridge = k ? b.bridge(`${part.id}~r`, ohms, holeRowCol(k)!.col, b.railOf("top", "-")) : null;
+        if (!bridge) continue;
+        b.items.push(led);
+        b.items.push(bridge);
+        b.mark(part.id);
+        b.mark(bridge.id);
+        b.feed("top");
+        b.toBoard(part, "ANODE", h("a", at));
+        b.col = at + 3;
+        return;
+      }
+    }
     if (m === "led" || m === "led-rgb") {
       if (!b.fits(7)) return placeOnTable(b, part);
       const ohms = part.options?.resistor ?? 220;

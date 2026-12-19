@@ -7,7 +7,11 @@ import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
 import { type BenchSnapshot, passes, projectStateOf } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
-import { ColegioBuild, simParts, useColegioBench } from "./bench/ColegioBuild";
+import { startBench } from "@/domain/bench/guide";
+import { benchContext, signalsOf } from "@/platform/bench-registry";
+import { MODULES } from "@/platform/module-registry";
+import { useBenchSettings } from "./bench/class-settings";
+import { ColegioBuild, EMPTY_BENCH, simParts, useColegioBench } from "./bench/ColegioBuild";
 import { BuildViews } from "./BuildViews";
 import { labAssembly } from "@/content/lab-assemblies";
 import { BackBar } from "@/ui/BackBar";
@@ -29,8 +33,15 @@ export function ProjectPage() {
 
   const code = useColegioCode("project", project?.id);
   // Etapa 28B.5: the project is built on the bench; the simulation runs what the bench connects.
-  const [bench, setBench] = useColegioBench(project?.id ?? "");
   const state = useMemo(() => (project ? (labAssembly(project.id) ?? projectStateOf(project.parts)) : null), [project]);
+  // Etapa 28.1.2: the bench starts as the project's level says (built, parts only, empty)
+  const settings = useBenchSettings();
+  const level = project ? settings.armado(project) : "nada";
+  const start = useMemo(() => {
+    const ctx = state ? benchContext(state, EMPTY_BENCH) : null;
+    return state && ctx ? startBench(level, state, ctx, signalsOf, (m) => MODULES.get(m)?.supply?.min) : EMPTY_BENCH;
+  }, [state, level]);
+  const [bench, setBench] = useColegioBench(project?.id ?? "", start);
   const colors = useMemo(() => new Map((project?.parts ?? []).map((p) => [p.id, p.color])), [project]);
   const running = useMemo(() => (state ? simParts(state, bench, colors) : []), [state, bench, colors]);
 
@@ -114,7 +125,7 @@ export function ProjectPage() {
           code={code}
           hex={projectHex(project.id)}
           onSnapshot={onSnapshot}
-          renderBench={(live) => <ColegioBuild state={state} bench={bench} onBench={setBench} live={live} guided title={t("project.benchTitle", { title: p.title })} />}
+          renderBench={(live) => <ColegioBuild state={state} bench={bench} onBench={setBench} live={live} guided buildForMe={settings.buildForMe} title={t("project.benchTitle", { title: p.title })} />}
         />
         <h3>{t("project.guided")}</h3>
         <ol className={styles.checks}>

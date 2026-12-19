@@ -2,7 +2,8 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from "react-i18next";
 import { benchGraph, type BenchWarning, endNode, legKey } from "@/domain/bench/connect";
 import { addWire, anchorFor, deleteItem, deleteWire, fitOf, moveItem, newItemId, placeItem } from "@/domain/bench/edit";
-import { holeRowCol, type V3 } from "@/domain/bench/geometry";
+import { bandsOf } from "@/domain/bench/bands";
+import { holeRowCol, legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd, BenchItem, WireColor } from "@/domain/bench/model";
 import { WIRE_COLORS } from "@/domain/bench/model";
 import type { Part, ProjectState } from "@/domain/integration";
@@ -77,6 +78,14 @@ type Drag =
   | { readonly kind: "object"; readonly item: string; readonly pointer: number }
   | { readonly kind: "press"; readonly item: string; readonly pointer: number };
 
+/** How long a tip shown by a touch stays (ms). */
+const TOUCH_TIP_MS = 2500;
+/** Parts with polarity: which leg is + and which −. */
+const POLAR: Readonly<Record<string, { readonly plus: string; readonly minus: string }>> = {
+  led: { plus: "ANODE", minus: "K" },
+  "buzzer-active": { plus: "IN", minus: "GND" },
+};
+
 /** A quiet moment after the last change: the warnings beyond a short appear. */
 const QUIET_MS = 5000;
 
@@ -115,6 +124,10 @@ export function BenchEditor(props: BenchEditorProps) {
   const surface2d = useRef<Surface>(null);
   const stage = useRef<HTMLDivElement>(null);
   const balloons = useRef(new Map<string, HTMLDivElement>());
+  /** Etapa 28.1.2: the part whose polarity (+ and −) shows: hovered, touched or being moved. */
+  const [polar, setPolar] = useState<string | null>(null);
+  const marksBox = useRef<HTMLDivElement>(null);
+  const tipTimer = useRef(0);
   const fps = useRef({ frames: 0, since: 0, low: 0 });
   const frameFn = useRef<() => void>(() => {});
   const overlayRef = useRef<Overlay>(NO_OVERLAY);
@@ -220,6 +233,29 @@ export function BenchEditor(props: BenchEditorProps) {
   }, [overlay]);
 
   // ---- FPS watch: too slow while moving → the 2D view, with a note --------------------------------
+  /** The + and − beside the legs of the part whose polarity shows. */
+  const markSpots = (): { key: string; at: V3 }[] => {
+    if (!polar || !model) return [];
+    const item = bench.items.find((i) => i.id === polar);
+    const part = item?.part ? parts.get(item.part) : undefined;
+    const pol = part ? POLAR[part.module] : undefined;
+    const fp = item ? model.ctx.footprint(item) : null;
+    if (!item || !pol || !fp) return [];
+    const legs = legSpots(item, fp, model.ctx.grid);
+    return (["plus", "minus"] as const).flatMap((k) => {
+      const l = legs.find((x) => x.name === pol[k]);
+      return l ? [{ key: k, at: [l.at[0], l.at[1] + 2, l.at[2]] as V3 }] : [];
+    });
+  };
+  const placeMarks = (s: Surface | null) => {
+    for (const { key, at } of markSpots()) {
+      const el = marksBox.current?.querySelector<HTMLElement>(`[data-mark="${key}"]`);
+      const p = s?.screenOf(at);
+      if (!el || !p) continue;
+      el.style.setProperty("transform", `translate(${p.x}px, ${p.y}px)`);
+      el.style.setProperty("visibility", p.visible ? "visible" : "hidden");
+    }
+  };
   const onFrame = () => {
     const f = fps.current;
     const now = performance.now();
@@ -245,9 +281,14 @@ export function BenchEditor(props: BenchEditorProps) {
       el.style.setProperty("transform", `translate(${s.x}px, ${s.y}px)`);
       el.style.setProperty("visibility", s.visible ? "visible" : "hidden");
     }
+    placeMarks(scene.current);
   };
   useEffect(() => {
     frameFn.current = onFrame;
+  });
+  useEffect(() => {
+    placeMarks(mode === "3d" ? scene.current : surface2d.current);
+    if (polar) scene.current?.invalidate();
   });
   useEffect(() => {
     if (mode !== "2d") return;
@@ -265,6 +306,71 @@ export function BenchEditor(props: BenchEditorProps) {
   const surface = (): Surface | null => (mode === "3d" ? scene.current : surface2d.current);
 
   // ---- picking, hover ----------------------------------------------------------------------------
+  /** What a tip says about the thing under the pointer or the finger (null: nothing to say). */
+  const tipFor = (p: Pick | null): string | null => {
+    if (!p || !model) return null;
+    if (p.kind === "wire") {
+      const w = bench.wires.find((x) => x.id === p.wire);
+      return w ? t("wire.tip", { color: t(`wireColor.${w.color}`) }) : null;
+    }
+    if (p.kind === "item") {
+      const control = props.live?.running ? p.control : undefined;
+      if (control) return t(`touch.${control}`, { cm: props.live?.scene.cm.get(p.item) ?? 100 });
+      const item = bench.items.find((i) => i.id === p.item);
+      if (!item) return null;
+      if (item.ohms !== undefined) {
+        const b = bandsOf(item.ohms);
+        return b ? t("resistorTip", { value: ohmsText(item.ohms), bands: b.map((c) => t(`band.${c}`)).join(", ") }) : t("resistor", { value: ohmsText(item.ohms) });
+      }
+      const part = item.part ? parts.get(item.part) : undefined;
+      if (part && POLAR[part.module]) return t(part.module === "led" ? "polarTip.led" : "polarTip.buzzer-active", { part: itemLabel(item) });
+      return itemLabel(item);
+    }
+    if (p.kind === "board") return model.ctx.boardPins.find((b) => b.id === p.pin)?.label ?? null;
+    if (p.kind === "hole") {
+      // a hole under a part's body (a resistor lies over the holes between its legs): the part
+      const under = itemOver(p.hole);
+      return under ? tipFor({ kind: "item", item: under, at: p.at }) : holeText(p.hole);
+    }
+    if (p.kind === "leg") return pinName(p.pin);
+    return null;
+  };
+  /** The plugged part whose body covers a hole (between its legs), if any. */
+  const itemOver = (hole: string): string | null => {
+    if (!model) return null;
+    const at = model.ctx.grid.holes.get(hole);
+    if (!at) return null;
+    for (const item of bench.items) {
+      const fp = "hole" in item.at ? model.ctx.footprint(item) : null;
+      if (!fp) continue;
+      const legs = legSpots(item, fp, model.ctx.grid);
+      const xs = legs.map((l) => l.at[0]);
+      const zs = legs.map((l) => l.at[2]);
+      const pad = 0.6;
+      const inside = at[0] >= Math.min(...xs) - pad && at[0] <= Math.max(...xs) + pad && at[1] >= Math.min(...zs) - pad && at[1] <= Math.max(...zs) + pad;
+      if (inside && !legs.some((l) => l.hole === hole)) return item.id;
+    }
+    return null;
+  };
+  const polarOf = (p: Pick | null): string | null => {
+    const id = p?.kind === "item" ? p.item : p?.kind === "hole" ? itemOver(p.hole) : null;
+    if (!id) return null;
+    const item = bench.items.find((i) => i.id === id);
+    const part = item?.part ? parts.get(item.part) : undefined;
+    return part && POLAR[part.module] ? item!.id : null;
+  };
+  /** A tip for a finger: there is no hover, so a touch shows it and it closes by itself. */
+  const touchTip = (e: React.PointerEvent, p: Pick | null) => {
+    const text = tipFor(p);
+    const r = stage.current?.getBoundingClientRect();
+    window.clearTimeout(tipTimer.current);
+    setTip(text && r ? { x: e.clientX - r.left, y: e.clientY - r.top, text } : null);
+    setPolar(polarOf(p));
+    tipTimer.current = window.setTimeout(() => {
+      setTip(null);
+      setPolar(null);
+    }, TOUCH_TIP_MS);
+  };
   const netHover = (p: Pick | null) => {
     if (!model || !p) return setHover({ holes: [], wires: [], items: [] });
     const g = model.ctx.grid;
@@ -311,6 +417,7 @@ export function BenchEditor(props: BenchEditorProps) {
     const s = surface();
     if (!s || !model) return;
     const p = s.pick(e.clientX, e.clientY);
+    if (e.pointerType !== "mouse") touchTip(e, p);
     try {
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     } catch {
@@ -335,6 +442,7 @@ export function BenchEditor(props: BenchEditorProps) {
       }
       if (!readOnly && item) {
         choose(item.id);
+        if (polarOf(p)) setPolar(item.id);
         return setDrag({ kind: "item", id: item.id, rot: item.rot, at: null, moved: false, x: e.clientX, y: e.clientY, pointer: e.pointerId, grab: p.at });
       }
       choose(p.item);
@@ -380,17 +488,8 @@ export function BenchEditor(props: BenchEditorProps) {
         const p = s.pick(e.clientX, e.clientY);
         netHover(p);
         const r = stage.current?.getBoundingClientRect();
-        const w = p?.kind === "wire" ? bench.wires.find((x) => x.id === p.wire) : undefined;
-        const control = p?.kind === "item" && props.live?.running ? p.control : undefined;
-        const text = w
-          ? t("wire.tip", { color: t(`wireColor.${w.color}`) })
-          : control
-            ? t(`touch.${control}`, { cm: props.live?.scene.cm.get(p?.kind === "item" ? p.item : "") ?? 100 })
-            : p?.kind === "board"
-              ? (model.ctx.boardPins.find((b) => b.id === p.pin)?.label ?? null)
-              : p?.kind === "hole"
-                ? holeText(p.hole)
-                : null;
+        const text = tipFor(p);
+        setPolar(polarOf(p));
         setTip(text && r ? { x: e.clientX - r.left, y: e.clientY - r.top, text } : null);
       }
       return;
@@ -831,6 +930,7 @@ export function BenchEditor(props: BenchEditorProps) {
           onPointerUp={onPointerUp}
           onPointerLeave={() => {
             setTip(null);
+            setPolar(null);
             if (!drag && !gesture.current) setHover({ holes: [], wires: [], items: [] });
           }}
           onWheel={(e) => mode === "3d" && scene.current?.zoom(e.deltaY > 0 ? 1.1 : 0.9)}
@@ -868,6 +968,15 @@ export function BenchEditor(props: BenchEditorProps) {
               {warnText(ws[0]!)}
             </div>
           ))}
+          <div ref={marksBox} aria-hidden="true">
+            {polar
+              ? (["plus", "minus"] as const).map((k) => (
+                  <span key={k} data-mark={k} className={`${styles.mark} ${k === "plus" ? styles.markPlus : styles.markMinus}`}>
+                    {k === "plus" ? "+" : "−"}
+                  </span>
+                ))
+              : null}
+          </div>
           {pending ? <p className={styles.pending}>{t("wire.pending")}</p> : null}
           {tip ? (
             <span className={styles.tip} style={{ transform: `translate(${tip.x + 12}px, ${tip.y + 12}px)` }}>

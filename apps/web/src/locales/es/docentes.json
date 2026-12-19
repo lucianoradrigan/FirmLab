@@ -683,5 +683,21 @@
       ],
       "solutionNote": "Un contador aumenta cada vez que la barrera se abre; dos LED (pines 6 y 7) muestran el estado con una función luces()."
     }
+  },
+  "benchClass": {
+    "title": "El banco en clase",
+    "lead": "Cómo empieza el banco en cada proyecto. Al principio conviene darlo armado, para que el curso mire y programe; después, con las piezas puestas, para que solo conecten los cables; al final, vacío. Se guarda en este navegador.",
+    "project": "Proyecto",
+    "start": "El banco empieza",
+    "startOf": "Cómo empieza el banco en {{project}}",
+    "default": "(recomendado)",
+    "level": {
+      "completo": "Armado",
+      "piezas": "Con las piezas, sin cables",
+      "nada": "Vacío"
+    },
+    "hide": "Ocultar «Ármalo por mí» a los alumnos",
+    "hideNote": "«Siguiente paso» sigue disponible: pone una sola pieza o un cable, con su explicación. Esto se guarda en este navegador; para todo el curso, use FIRMLAB_ARMALO=no en el servidor.",
+    "courseFixed": "El servidor del curso ya decide si se muestra «Ármalo por mí» (FIRMLAB_ARMALO)."
   }
 }

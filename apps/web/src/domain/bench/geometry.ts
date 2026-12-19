@@ -87,6 +87,27 @@ export interface Footprint {
   readonly joined?: readonly (readonly string[])[];
   /** A stand-in made in code (no model for this part yet). */
   readonly standIn?: boolean;
+  /**
+   * Etapa 28.1.2: axial leads that bend (a resistor): a leg after the first lands in the nearest hole
+   * within half a pitch, as a real one is bent into a rail that sits off the rows' pitch.
+   */
+  readonly bendable?: boolean;
+}
+
+/** How far a bendable lead reaches for a hole (mm): half a pitch. */
+const BEND_MM = 1.3;
+
+function nearHole(g: Grid, x: number, z: number): string | undefined {
+  let best: string | undefined;
+  let bd = BEND_MM ** 2 + 1e-6;
+  for (const [name, [hx, hz]] of g.holes) {
+    const d = (hx - x) ** 2 + (hz - z) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = name;
+    }
+  }
+  return best;
 }
 
 /** A quarter-turn rotation about y, as three.js turns an object by rotation.y = rot · π/2. */
@@ -120,10 +141,15 @@ export function itemOrigin(item: { at: BenchAt; rot: number }, fp: Footprint, gr
 export function legSpots(item: BenchItem, fp: Footprint, grid: Grid): { name: string; at: V3; hole: string | null }[] {
   const { origin } = itemOrigin(item, fp, grid);
   const plugged = "hole" in item.at;
-  return fp.pins.map((p) => {
+  return fp.pins.map((p, i) => {
     const [dx, dz] = turn(item.rot, p.at[0], p.at[2]);
-    const x = origin[0] + dx;
-    const z = origin[2] + dz;
-    return { name: p.name, at: [x, plugged ? grid.top : origin[1] + p.at[1], z] as V3, hole: plugged ? (holeAt(grid, x, z) ?? null) : null };
+    let x = origin[0] + dx;
+    let z = origin[2] + dz;
+    let hole = plugged ? holeAt(grid, x, z) : undefined;
+    if (plugged && !hole && fp.bendable && i > 0) {
+      hole = nearHole(grid, x, z);
+      if (hole) [x, z] = grid.holes.get(hole)!;
+    }
+    return { name: p.name, at: [x, plugged ? grid.top : origin[1] + p.at[1], z] as V3, hole: plugged ? (hole ?? null) : null };
   });
 }

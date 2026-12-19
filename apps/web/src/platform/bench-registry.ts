@@ -121,7 +121,10 @@ export function benchContext(state: ProjectState, bench: Pick<Bench, "breadboard
     grid,
     boardPins,
     footprint(item: BenchItem): Footprint | null {
-      if (item.ohms !== undefined) return footprintOfModel(resistorModel(item.ohms), "resistor");
+      if (item.ohms !== undefined) {
+        const fp = footprintOfModel(resistorModel(item.ohms), "resistor");
+        return fp ? { ...fp, bendable: true } : fp;
+      }
       // a kit part dragged from the drawer, before the page adds it to the project
       if (item.part?.startsWith("~new:")) {
         const module = item.part.slice(5);

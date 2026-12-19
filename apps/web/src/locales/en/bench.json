@@ -141,5 +141,35 @@
     "knob": "Drag up or down to turn",
     "key": "Click a key to press it",
     "object": "Drag to move it: {{cm}} cm from the sensor"
+  },
+  "resistorTip": "{{value}}: {{bands}}",
+  "band": {
+    "black": "black",
+    "brown": "brown",
+    "red": "red",
+    "orange": "orange",
+    "yellow": "yellow",
+    "green": "green",
+    "blue": "blue",
+    "violet": "violet",
+    "grey": "grey",
+    "white": "white",
+    "gold": "gold",
+    "silver": "silver"
+  },
+  "polarTip": {
+    "led": "{{part}}: the long leg (+) goes toward the pin, the short one (−) toward GND.",
+    "buzzer-active": "{{part}}: the + leg goes toward the pin, the − one toward GND."
+  },
+  "next": {
+    "button": "Next step",
+    "part": "I placed {{part}} on the breadboard, where the step shows.",
+    "move": "I moved {{part}} to where the step's wires connect it.",
+    "resistor": "I placed the {{value}} resistor: it limits the current so nothing is damaged.",
+    "wire": "A wire from {{from}} to {{to}}.",
+    "railPlus": "the + rail (5 V)",
+    "railMinus": "the − rail (GND)",
+    "row": "column {{col}}",
+    "stuck": "I cannot place what comes next: something is in the way. Move that part or use «Undo»."
   }
 }

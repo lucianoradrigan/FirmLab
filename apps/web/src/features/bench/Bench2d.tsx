@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import { BAND_HEX, bandsOf } from "@/domain/bench/bands";
 import type { BenchCtx } from "@/domain/bench/connect";
 import { legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd } from "@/domain/bench/model";
@@ -219,10 +220,13 @@ export const Bench2d = forwardRef<
             {legs.map((l) => (
               <circle key={l.name} cx={l.at[0]} cy={l.at[2]} r={0.7} fill={l.hole || "table" in item.at ? "#b45309" : "#ef4444"} />
             ))}
+            {item.ohms !== undefined ? <Bands legs={legs} ohms={item.ohms} /> : null}
+            <Polarity model={p.ctx.footprint(item)?.model ?? ""} legs={legs} />
             <text x={(x0 + x1) / 2} y={z0 - 1} fontSize={2.6} textAnchor="middle" fill="#1e293b">
               {p.label(item.id)}
               {p.live.servos.has(item.id) ? ` ${Math.round(p.live.servos.get(item.id)!)}°` : ""}
               {p.live.buzzing.has(item.id) ? " ♪" : ""}
+              {p.live.cm.has(item.id) ? ` · ${Math.round(p.live.cm.get(item.id)!)} cm` : ""}
             </text>
             {p.live.lcd.get(item.id)?.map((line, i) => (
               <text key={i} x={(x0 + x1) / 2} y={(z0 + z1) / 2 + (i - 0.5) * 4} fontSize={3} textAnchor="middle" fontFamily="monospace" fill="#16260a">
@@ -254,4 +258,43 @@ function keyIndex(it: { x0: number; x1: number; z0: number; z1: number }, px: nu
   const col = Math.max(0, Math.min(3, Math.floor(((px - it.x0) / (it.x1 - it.x0)) * 4)));
   const row = Math.max(0, Math.min(3, Math.floor(((pz - it.z0) / ((it.z1 - it.z0) * 0.45)) * 4)));
   return row * 4 + col;
+}
+
+/** Etapa 28.1.2: a resistor's four bands from its value, across its body between the legs. */
+function Bands({ legs, ohms }: { legs: readonly { at: V3 }[]; ohms: number }) {
+  const bands = bandsOf(ohms);
+  if (!bands || legs.length < 2) return null;
+  const [a, b] = [legs[0]!.at, legs[legs.length - 1]!.at];
+  const dx = b[0] - a[0];
+  const dz = b[2] - a[2];
+  const len = Math.hypot(dx, dz) || 1;
+  const [nx, nz] = [-dz / len, dx / len];
+  return (
+    <g>
+      {bands.map((c, i) => {
+        const f = [0.3, 0.4, 0.5, 0.68][i]!;
+        const cx = a[0] + dx * f;
+        const cz = a[2] + dz * f;
+        return <line key={i} x1={cx - nx * 1.1} y1={cz - nz * 1.1} x2={cx + nx * 1.1} y2={cz + nz * 1.1} stroke={BAND_HEX[c]} strokeWidth={0.6} />;
+      })}
+    </g>
+  );
+}
+
+/** The + and − of a polar part, beside its legs. */
+function Polarity({ model, legs }: { model: string; legs: readonly { name: string; at: V3 }[] }) {
+  const pol = model.startsWith("led") ? (["ANODE", "K"] as const) : model === "buzzer-active" ? (["IN", "GND"] as const) : null;
+  if (!pol) return null;
+  return (
+    <g fontSize={2.4} fontWeight={700} textAnchor="middle">
+      {pol.map((name, i) => {
+        const l = legs.find((x) => x.name === name);
+        return l ? (
+          <text key={name} x={l.at[0]} y={l.at[2] + 3.2} fill={i === 0 ? "#b91c1c" : "#1e293b"}>
+            {i === 0 ? "+" : "−"}
+          </text>
+        ) : null;
+      })}
+    </g>
+  );
 }

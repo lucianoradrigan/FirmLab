@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { applyBench } from "@/domain/bench/connect";
-import { currentStep, guideSteps, stepDone } from "@/domain/bench/guide";
+import { currentStep, guideSteps, type NextMove, nextMove, stepDone } from "@/domain/bench/guide";
 import { autoBench } from "@/domain/bench/layout";
 import { type Bench, BenchSchema } from "@/domain/bench/model";
 import type { Part, ProjectState } from "@/domain/integration";
@@ -20,13 +20,14 @@ import type { BenchPart } from "./bench-logic";
 export const EMPTY_BENCH: Bench = { breadboard: "protoboard-830", items: [], wires: [] };
 const store = createPersistentStore<Record<string, unknown>>("firmlab-colegio-banco", {});
 
-export function useColegioBench(id: string): [Bench, (b: Bench) => void] {
+/** A project's bench in this browser; `start` is what it shows before the student touched it (28.1.2). */
+export function useColegioBench(id: string, start: Bench = EMPTY_BENCH): [Bench, (b: Bench) => void] {
   const all = useStore(store);
   const raw = all[id];
   const bench = useMemo(() => {
     const r = BenchSchema.safeParse(raw);
-    return r.success ? r.data : EMPTY_BENCH;
-  }, [raw]);
+    return r.success ? r.data : start;
+  }, [raw, start]);
   const set = useCallback((b: Bench) => store.set((m) => ({ ...m, [id]: b })), [id]);
   return [bench, set];
 }
@@ -94,6 +95,8 @@ export function ColegioBuild(props: {
   readonly kit?: readonly string[];
   readonly onPlaceNew?: (module: string, at: Bench["items"][number]["at"], rot: number) => void;
   readonly onPartOption?: (part: string, options: Partial<NonNullable<Part["options"]>>) => void;
+  /** Etapa 28.1.2: «Build it for me» shows (a teacher or the course may hide it). */
+  readonly buildForMe?: boolean;
 }) {
   const { t } = useTranslation("bench");
   const moduleText = useModuleText();
@@ -111,6 +114,30 @@ export function ColegioBuild(props: {
     return out;
   }, [props.guided, props.kit, state.parts, bench.items]);
   const auto = () => (ctx ? autoBench(state, ctx, signalsOf, supplyMin) : bench);
+  // «Next step»: one part or one wire of the current step, with what it is for
+  const [told, setTold] = useState<string | null>(null);
+  const endText = (e: Bench["wires"][number]["a"]): string => {
+    if ("board" in e) return ctx?.boardPins.find((b) => b.id === e.board)?.label ?? e.board;
+    if ("hole" in e) {
+      const rail = ctx?.grid.rails.find((r) => e.hole.startsWith(r.id));
+      if (rail) return t(rail.sign === "+" ? "next.railPlus" : "next.railMinus");
+      return t("next.row", { col: e.hole.replace(/^[a-j]/, "") });
+    }
+    return e.pin;
+  };
+  const moveText = (m: NextMove): string => {
+    if (m.kind === "part") return t("next.part", { part: partName(m.part) });
+    if (m.kind === "move") return t("next.move", { part: partName(m.part) });
+    if (m.kind === "resistor") return t("next.resistor", { value: m.ohms >= 1000 ? `${m.ohms / 1000} kΩ` : `${m.ohms} Ω` });
+    return t("next.wire", { from: endText(m.a), to: endText(m.b) });
+  };
+  const nextStep = () => {
+    if (!ctx || now === null) return;
+    const r = nextMove(steps, now, bench, ctx);
+    if (!r) return setTold(t("next.stuck"));
+    history.push(r.bench);
+    setTold(moveText(r.move));
+  };
   const changed = bench.items.length > 0 || bench.wires.length > 0;
   const partName = (id: string) => {
     const p = state.parts?.find((x) => x.id === id);
@@ -137,10 +164,20 @@ export function ColegioBuild(props: {
             })}
           </ol>
           {now === null ? <p className={styles.ok}>{t("guide.done")}</p> : null}
+          {told && now !== null ? (
+            <p className={styles.told} role="status">
+              {told}
+            </p>
+          ) : null}
           <div className={styles.row}>
-            <button type="button" onClick={() => (!changed || window.confirm(t("guide.autoConfirm"))) && history.push(auto())}>
-              {t("guide.auto")}
+            <button type="button" className={styles.primary} disabled={now === null} onClick={nextStep}>
+              {t("next.button")}
             </button>
+            {props.buildForMe !== false ? (
+              <button type="button" onClick={() => (!changed || window.confirm(t("guide.autoConfirm"))) && history.push(auto())}>
+                {t("guide.auto")}
+              </button>
+            ) : null}
             <button type="button" disabled={!changed} onClick={() => window.confirm(t("guide.clearConfirm")) && history.push({ ...bench, items: [], wires: [] })}>
               {t("guide.clear")}
             </button>

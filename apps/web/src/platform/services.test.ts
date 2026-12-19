@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { courseBuildForMe, parseSwitch } from "./course-options";
 import {
   apiBase,
   courseServer,
@@ -50,6 +51,17 @@ describe("course server", () => {
     expect(setCourseServer("https://typed.example.edu")).toBe(true);
     expect(setCourseServer("http://insecure.example.edu")).toBe(false);
     expect(courseServer()).toBe("https://typed.example.edu");
+  });
+
+  it("reads whether the course hides «Build it for me» (28.1.2)", async () => {
+    await loadLocalConfig(config({ buildForMe: "no" }));
+    expect(courseBuildForMe()).toBe(false);
+    await loadLocalConfig(config({ buildForMe: "" }));
+    expect(courseBuildForMe()).toBeNull();
+    await loadLocalConfig(config({ section: "colegio" }));
+    expect(courseBuildForMe()).toBeNull();
+    expect(parseSwitch("Sí")).toBe(true);
+    expect(parseSwitch("off")).toBe(false);
   });
 
   it("ignores a missing, malformed or insecure local-config.json", async () => {

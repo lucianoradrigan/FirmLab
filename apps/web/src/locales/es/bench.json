@@ -141,5 +141,35 @@
     "knob": "Arrastra hacia arriba o abajo para girar",
     "key": "Haz clic en una tecla para pulsarla",
     "object": "Arrástralo para moverlo: a {{cm}} cm del sensor"
+  },
+  "resistorTip": "{{value}}: {{bands}}",
+  "band": {
+    "black": "negro",
+    "brown": "café",
+    "red": "rojo",
+    "orange": "naranja",
+    "yellow": "amarillo",
+    "green": "verde",
+    "blue": "azul",
+    "violet": "violeta",
+    "grey": "gris",
+    "white": "blanco",
+    "gold": "dorado",
+    "silver": "plateado"
+  },
+  "polarTip": {
+    "led": "{{part}}: la patita larga (+) va hacia el pin, la corta (−) hacia GND.",
+    "buzzer-active": "{{part}}: la patita + va hacia el pin, la − hacia GND."
+  },
+  "next": {
+    "button": "Siguiente paso",
+    "part": "Puse {{part}} en la protoboard, donde muestra el paso.",
+    "move": "Moví {{part}} a donde lo conectan los cables del paso.",
+    "resistor": "Puse la resistencia de {{value}}: limita la corriente para que nada se dañe.",
+    "wire": "Un cable desde {{from}} hasta {{to}}.",
+    "railPlus": "el riel + (5 V)",
+    "railMinus": "el riel − (GND)",
+    "row": "la columna {{col}}",
+    "stuck": "No puedo poner lo que sigue: hay algo en ese lugar. Mueve esa pieza o usa «Deshacer»."
   }
 }

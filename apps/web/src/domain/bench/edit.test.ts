@@ -36,11 +36,11 @@ describe("placing on the breadboard", () => {
     const b = autoBench(s, ctx, signalsOf, supplyMin);
     const moved = moveItem(b, ctx, "led", { hole: "d40" }, 0);
     const before = benchPins(s, b, ctx, signalsOf).pins.get("led");
-    // the resistor stayed: the LED's anode row lost it, so the pin no longer reaches it…
     expect(moved.items.find((i) => i.id === "led")!.at).toEqual({ hole: "d40" });
-    // …but the wire to GND that was in the cathode's row came along
-    const k = legSpots(moved.items.find((i) => i.id === "led")!, ctx.footprint({ ...led, at: { hole: "d40" } })!, ctx.grid).find((l) => l.name === "K")!;
-    expect(moved.wires.some((w) => [w.a, w.b].some((e) => "hole" in e && ctx.grid.group.get(e.hole) === ctx.grid.group.get(k.hole!)))).toBe(true);
+    // the wire from the pin, that was in the anode's row, came along (28.1.2: the resistor bridges
+    // the cathode to the rail and stays behind)
+    const a = legSpots(moved.items.find((i) => i.id === "led")!, ctx.footprint({ ...led, at: { hole: "d40" } })!, ctx.grid).find((l) => l.name === "ANODE")!;
+    expect(moved.wires.some((w) => [w.a, w.b].some((e) => "hole" in e && ctx.grid.group.get(e.hole) === ctx.grid.group.get(a.hole!)))).toBe(true);
     expect(before).toBeDefined();
   });
 

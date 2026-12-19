@@ -26,7 +26,16 @@ export interface ColegioProject {
   readonly checks: readonly (StepCheck | null)[];
   /** Earlier projects whose ideas this one uses. */
   readonly builds: readonly ColegioProjectId[];
+  /**
+   * Etapa 28.1.2: how the bench starts, from easy to hard: "completo" (built: the student looks,
+   * touches the parts and programs), "piezas" (the parts in place, the wires missing), "nada" (the
+   * student builds it all). A teacher can change it (Para docentes).
+   */
+  readonly armado: Armado;
 }
+
+export const ARMADOS = ["completo", "piezas", "nada"] as const;
+export type Armado = (typeof ARMADOS)[number];
 
 const BASE: readonly Material[] = [
   { item: "uno", qty: 1 },
@@ -54,6 +63,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: [],
+    armado: "completo",
   },
   {
     id: "COL-02",
@@ -70,6 +80,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-01"],
+    armado: "completo",
   },
   {
     id: "COL-03",
@@ -85,6 +96,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-01"],
+    armado: "piezas",
   },
   {
     id: "COL-04",
@@ -100,6 +112,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-01"],
+    armado: "piezas",
   },
   {
     id: "COL-05",
@@ -114,6 +127,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-04"],
+    armado: "nada",
   },
   {
     id: "COL-06",
@@ -126,6 +140,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-02"],
+    armado: "nada",
   },
   {
     id: "COL-07",
@@ -138,6 +153,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-02"],
+    armado: "nada",
   },
   {
     id: "COL-08",
@@ -149,6 +165,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-04"],
+    armado: "nada",
   },
   {
     id: "COL-09",
@@ -161,6 +178,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-03", "COL-06"],
+    armado: "nada",
   },
   {
     id: "COL-10",
@@ -173,6 +191,7 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
       null,
     ],
     builds: ["COL-07", "COL-08"],
+    armado: "nada",
   },
 ];
 
