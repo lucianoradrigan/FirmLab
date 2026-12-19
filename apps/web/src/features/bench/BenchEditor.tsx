@@ -568,7 +568,11 @@ export function BenchEditor(props: BenchEditorProps) {
   const placeFirst = (entry: DrawerEntry) => {
     if (!model) return;
     const fp = footprintFor(entry);
-    const spot = firstFit(bench, model.ctx, { id: "~probe", rot: 0, ...(entry.ohms !== undefined ? { ohms: entry.ohms } : {}) }, fp);
+    const probe: BenchItem = { id: "~probe", rot: 0, at: { table: [0, 0] }, ...(entry.part ? { part: entry.part.id } : {}), ...(entry.ohms !== undefined ? { ohms: entry.ohms } : {}) };
+    // Etapa 28.1.7: in a guided build, where the blue ghost of this part is (a tap on a tablet)
+    const ghost = props.ghost?.items.find((g) => "hole" in g.at && (g.part ?? null) === (probe.part ?? null) && g.ohms === probe.ohms);
+    if (ghost && fitOf(bench, model.ctx, { ...probe, at: ghost.at, rot: ghost.rot }, fp).ok) return place(entry, ghost.at, ghost.rot);
+    const spot = firstFit(bench, model.ctx, probe, fp);
     if (spot) place(entry, spot.at, spot.rot);
   };
 
@@ -949,9 +953,12 @@ export function BenchEditor(props: BenchEditorProps) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerLeave={() => {
-            setTip(null);
-            setPolar(null);
+          onPointerLeave={(e) => {
+            // a finger «leaves» when it lifts: its balloon closes by itself (TOUCH_TIP_MS)
+            if (e.pointerType === "mouse") {
+              setTip(null);
+              setPolar(null);
+            }
             if (!drag && !gesture.current) setHover({ holes: [], wires: [], items: [] });
           }}
           onWheel={(e) => mode === "3d" && scene.current?.zoom(e.deltaY > 0 ? 1.1 : 0.9)}

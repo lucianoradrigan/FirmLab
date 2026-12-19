@@ -130,6 +130,17 @@ export const Bench2d = forwardRef<
           bestHole = name;
         }
       }
+      // Etapa 28.1.7: a part you work with your finger (a button, a knob, a keypad) owns the holes
+      // its body covers: a tap or a drag on it reaches the control, not a free hole underneath
+      const controlOf = (it: (typeof items)[number]) => {
+        const model = p.ctx.footprint(it.item)?.model;
+        return model === "button" ? "cap" : model === "potentiometer" ? "knob" : model && /keypad/.test(model) ? "key" : undefined;
+      };
+      const onControl = [...items].reverse().find((it) => controlOf(it) && px >= it.x0 && px <= it.x1 && pz >= it.z0 && pz <= it.z1);
+      if (onControl) {
+        const control = controlOf(onControl)!;
+        return { kind: "item", item: onControl.item.id, at, control, ...(control === "key" ? { key: keyIndex(onControl, px, pz) } : {}) };
+      }
       // a free hole right under the pointer comes first (wiring next to a part), then wires, then
       // the part whose body is under the pointer, then a hole a little farther
       if (bestHole && bd < 0.8 ** 2) {
