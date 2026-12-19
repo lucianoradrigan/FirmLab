@@ -42,7 +42,7 @@ export function placeModel(
 }
 
 /** A node's name as the file wrote it (three.js strips ":" and other characters from `name`). */
-const fileName = (o: Three.Object3D): string =>
+export const fileName = (o: Three.Object3D): string =>
   typeof o.userData["name"] === "string" ? o.userData["name"] : o.name;
 
 /**

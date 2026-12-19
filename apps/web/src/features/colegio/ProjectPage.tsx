@@ -7,6 +7,7 @@ import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
 import { type BenchSnapshot, passes, projectStateOf } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
+import { ColegioBuild, simParts, useColegioBench } from "./bench/ColegioBuild";
 import { BuildViews } from "./BuildViews";
 import { labAssembly } from "@/content/lab-assemblies";
 import { BackBar } from "@/ui/BackBar";
@@ -27,6 +28,11 @@ export function ProjectPage() {
   const done = useMemo(() => new Set(project ? (progress[project.id] ?? []) : []), [progress, project]);
 
   const code = useColegioCode("project", project?.id);
+  // Etapa 28B.5: the project is built on the bench; the simulation runs what the bench connects.
+  const [bench, setBench] = useColegioBench(project?.id ?? "");
+  const state = useMemo(() => (project ? (labAssembly(project.id) ?? projectStateOf(project.parts)) : null), [project]);
+  const colors = useMemo(() => new Map((project?.parts ?? []).map((p) => [p.id, p.color])), [project]);
+  const running = useMemo(() => (state ? simParts(state, bench, colors) : []), [state, bench, colors]);
 
   const onSnapshot = useCallback(
     (snap: BenchSnapshot) => {
@@ -38,7 +44,7 @@ export function ProjectPage() {
     [project, done],
   );
 
-  if (!project) {
+  if (!project || !state) {
     return (
       <section className={styles.page}>
         <h1>{t("project.notFound")}</h1>
@@ -64,7 +70,7 @@ export function ProjectPage() {
       <section aria-labelledby="goal" className={styles.block}>
         <h2 id="goal">{t("project.goal")}</h2>
         <p className={styles.lead}>{p.goal}</p>
-        <BuildViews state={labAssembly(project.id) ?? projectStateOf(project.parts)} />
+        <BuildViews state={state} />
       </section>
 
       <section aria-labelledby="materials" className={styles.block}>
@@ -101,7 +107,15 @@ export function ProjectPage() {
       <section aria-labelledby="try" className={styles.block}>
         <h2 id="try">{t("project.try")}</h2>
         <p>{t("project.tryHint")}</p>
-        <ColegioBench key={project.id} lab={project.id} parts={project.parts} code={code} hex={projectHex(project.id)} onSnapshot={onSnapshot} />
+        <ColegioBench
+          key={project.id}
+          lab={project.id}
+          parts={running}
+          code={code}
+          hex={projectHex(project.id)}
+          onSnapshot={onSnapshot}
+          renderBench={(live) => <ColegioBuild state={state} bench={bench} onBench={setBench} live={live} guided title={t("project.benchTitle", { title: p.title })} />}
+        />
         <h3>{t("project.guided")}</h3>
         <ol className={styles.checks}>
           {p.guided.map((s, i) => {

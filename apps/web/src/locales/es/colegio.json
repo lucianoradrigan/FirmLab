@@ -55,7 +55,7 @@
     "safety": "Con cuidado",
     "usbOnly": "Conecta el Arduino solo con el cable USB al computador. No uses baterías, fuentes externas ni enchufes.",
     "try": "Pruébalo en el simulador",
-    "tryHint": "Aprieta «Probar». El Arduino del simulador ejecuta el programa del proyecto y las piezas reaccionan como las de verdad.",
+    "tryHint": "Arma el circuito en el banco (o aprieta «Ármalo por mí») y aprieta «Probar». El Arduino del simulador ejecuta el programa del proyecto y las piezas reaccionan como las de verdad, en el banco.",
     "guided": "Pasos guiados",
     "stepDone": "hecho",
     "didIt": "Lo hice",
@@ -68,7 +68,8 @@
     "next": "Siguiente: {{title}}",
     "toCreate": "Ahora, crea el tuyo",
     "glossary": "Glosario de palabras",
-    "schematic": "Ver esquema"
+    "schematic": "Ver esquema",
+    "benchTitle": "El banco de «{{title}}»: la placa, la protoboard y las piezas"
   },
   "materials": {
     "uno": "Arduino Uno con su cable USB",
@@ -124,7 +125,8 @@
       "label": "Código Arduino (main.cpp)",
       "restore": "Volver al original",
       "copy": "Copiar"
-    }
+    },
+    "panelControls": "Controles (los mismos del banco)"
   },
   "partsPage": {
     "title": "Piezas",
@@ -256,7 +258,8 @@
     "partsCount_many": "{{count}} piezas",
     "fix": "Arreglarlo",
     "problem": "{{part}}: algo no quedó bien conectado.",
-    "autoHint": "Cada pieza que agregas se conecta sola a un buen pin, con su protección. Si quieres, puedes cambiar un pin."
+    "autoHint": "Cada pieza que agregas se conecta sola a un buen pin, con su protección. Si quieres, puedes cambiar un pin.",
+    "benchTitle": "El banco de «{{name}}»"
   },
   "glossary": {
     "title": "Glosario",

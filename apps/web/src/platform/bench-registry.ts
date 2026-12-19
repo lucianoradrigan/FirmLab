@@ -58,7 +58,7 @@ export function resistorModel(ohms: number): string {
 }
 
 /** The model of a project part (an LED by its colour), or null: it needs a stand-in. */
-export function partModel(part: Pick<Part, "module" | "options">): string | null {
+export function partModel(part: Pick<Part, "module"> & Partial<Pick<Part, "options">>): string | null {
   if (part.module === "led") {
     const c = part.options?.color ?? "red";
     const id = c === "red" ? "led" : `led-${c}`;
@@ -122,6 +122,11 @@ export function benchContext(state: ProjectState, bench: Pick<Bench, "breadboard
     boardPins,
     footprint(item: BenchItem): Footprint | null {
       if (item.ohms !== undefined) return footprintOfModel(resistorModel(item.ohms), "resistor");
+      // a kit part dragged from the drawer, before the page adds it to the project
+      if (item.part?.startsWith("~new:")) {
+        const module = item.part.slice(5);
+        return footprintOfModel(partModel({ module }), module);
+      }
       const part = item.part ? parts.get(item.part) : undefined;
       return part ? footprintOfModel(partModel(part), part.module) : null;
     },

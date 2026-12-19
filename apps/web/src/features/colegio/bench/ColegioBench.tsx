@@ -1,7 +1,8 @@
 import type { PinState } from "@firmlab/sim-core";
 import { type DeviceState, servoFromPin } from "@firmlab/sim-core/parts";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import type { BenchLive } from "@/features/bench/BenchEditor";
 import { useTranslation } from "react-i18next";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { runnerHealthQuery } from "@/domain/emulator/runner-api";
@@ -17,6 +18,7 @@ import styles from "./Bench.module.css";
 import { ButtonView, KnobView, LedView } from "./SimpleParts";
 
 const VCC = 5;
+const LED_HEX: Readonly<Record<string, string>> = { red: "#ff2a1f", yellow: "#ffd21f", green: "#2bff5a", blue: "#3a7bff", white: "#ffffff" };
 const MAX_LINES = 400;
 
 /**
@@ -39,6 +41,8 @@ export function ColegioBench(props: {
   readonly onCodeChange?: (code: string) => void;
   /** The serial speed the code opens (the Colegio projects: 9600; the parts' examples: 115200). */
   readonly baud?: number;
+  /** Etapa 28B: the bench, drawn with what the simulation does and the parts the student touches. */
+  readonly renderBench?: (live: BenchLive) => ReactNode;
 }) {
   const { t } = useTranslation("colegio");
   const moduleText = useModuleText();
@@ -111,6 +115,67 @@ export function ColegioBench(props: {
   });
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const press = (id: string, down: boolean) => {
+    const p = props.parts.find((x) => x.id === id);
+    if (!p || kindOf(p.module) !== "button") return;
+    setHeld((h) => {
+      const next = new Set(h);
+      if (down) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    if (p.pins["OUT"]) emulator.setInput(p.pins["OUT"], down ? 0 : 1);
+  };
+  // The engine's callbacks read the inputs from the ref, kept in step with the state here.
+  useEffect(() => {
+    inputs.current = { knobs: { ...knobs }, lux, cm };
+  }, [knobs, lux, cm]);
+  const turn = (id: string, v: number) => {
+    const p = props.parts.find((x) => x.id === id);
+    if (!p) return;
+    setKnobs((k) => ({ ...k, [id]: v }));
+    if (p.pins["WIPER"]) emulator.setInput(p.pins["WIPER"], knobVolts(v));
+  };
+  const distance = (id: string, v: number) => {
+    setCm(v);
+    emulator.deviceInput(id, { cm: v });
+  };
+  const light = (id: string, v: number) => {
+    const p = props.parts.find((x) => x.id === id);
+    setLux(v);
+    if (p?.pins["DIVIDER"]) emulator.setInput(p.pins["DIVIDER"], lightVolts(v, VCC));
+  };
+
+  // What the bench shows of the simulation (Etapa 28B.4): the part ids are the bench's item ids.
+  const benchLive = useMemo((): BenchLive => {
+    const leds = new Map<string, { level: number; color: string }>();
+    const servos = new Map<string, number>();
+    const buzzing = new Set<string>();
+    const cms = new Map<string, number>();
+    const luxes = new Map<string, number>();
+    const knobMap = new Map<string, number>();
+    for (const p of wired) {
+      if (p.module === "led") leds.set(p.id, { level: brightnessOf(pins.get(p.pins["ANODE"] ?? "")), color: LED_HEX[p.color ?? "red"] ?? "#ff3030" });
+      if (p.module === "servo" && angle !== null) servos.set(p.id, angle);
+      if (p.module === "potentiometer") knobMap.set(p.id, (knobs[p.id] ?? 512) / 1023);
+      if (p.module === "hc-sr04") cms.set(p.id, cm);
+      if (p.module === "ldr") luxes.set(p.id, lux);
+      if (p.wired && (p.module === "buzzer-active" || p.module === "buzzer-passive")) {
+        const live = liveOf(p.wired, pins, null, null);
+        if (live.kind === "buzzer" && live.state.sounding) buzzing.add(p.id);
+      }
+    }
+    return {
+      scene: { leds, servos, buzzing, lcd: new Map(), pressed: held, knobs: knobMap, cm: cms, lux: luxes },
+      onPress: press,
+      onKnob: (id, v) => turn(id, Math.round(v * 1023)),
+      onCm: distance,
+      onKey: (id, i) => emulator.deviceInput(id, { key: i }),
+    };
+    // the handlers read refs and the engine; the scene's state is what changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pins, angle, held, knobs, cm, lux, props.parts]);
   const { onSnapshot } = props;
   useEffect(() => {
     onSnapshot?.({ lines, pins });
@@ -160,8 +225,9 @@ export function ColegioBench(props: {
           </ul>
         </div>
       )}
+      {props.renderBench ? props.renderBench(benchLive) : null}
       <div className={styles.grid}>
-        <div className={styles.parts}>
+        <div className={styles.parts} aria-label={props.renderBench ? t("bench.panelControls") : undefined}>
           {wired.map((p) => {
             const name = moduleText.name(p.module);
             const kind = kindOf(p.module);
@@ -173,15 +239,7 @@ export function ColegioBench(props: {
                   key={p.id}
                   name={name}
                   pressed={held.has(p.id)}
-                  onPress={(down) => {
-                    setHeld((h) => {
-                      const next = new Set(h);
-                      if (down) next.add(p.id);
-                      else next.delete(p.id);
-                      return next;
-                    });
-                    if (p.pins["OUT"]) emulator.setInput(p.pins["OUT"], down ? 0 : 1);
-                  }}
+                  onPress={(down) => press(p.id, down)}
                 />
               );
             if (kind === "pot")
@@ -190,11 +248,7 @@ export function ColegioBench(props: {
                   key={p.id}
                   name={name}
                   value={knobs[p.id] ?? 512}
-                  onChange={(v) => {
-                    inputs.current.knobs = { ...inputs.current.knobs, [p.id]: v };
-                    setKnobs(inputs.current.knobs);
-                    if (p.pins["WIPER"]) emulator.setInput(p.pins["WIPER"], knobVolts(v));
-                  }}
+                  onChange={(v) => turn(p.id, v)}
                 />
               );
             if (!p.wired) return null;
@@ -205,18 +259,10 @@ export function ColegioBench(props: {
                 live={liveOf(p.wired, pins, devices.get(p.id) ?? null, p.module === "servo" ? angle : null)}
                 controls={{
                   cm,
-                  onCm: (v) => {
-                    inputs.current.cm = v;
-                    setCm(v);
-                    emulator.deviceInput(p.id, { cm: v });
-                  },
+                  onCm: (v) => distance(p.id, v),
                   lux,
                   vcc: VCC,
-                  onLux: (v) => {
-                    inputs.current.lux = v;
-                    setLux(v);
-                    if (p.pins["DIVIDER"]) emulator.setInput(p.pins["DIVIDER"], lightVolts(v, VCC));
-                  },
+                  onLux: (v) => light(p.id, v),
                   onKey: (i) => emulator.deviceInput(p.id, { key: i }),
                 }}
               />

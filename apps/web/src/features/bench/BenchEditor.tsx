@@ -1,0 +1,826 @@
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { benchGraph, type BenchWarning, endNode, legKey } from "@/domain/bench/connect";
+import { addWire, anchorFor, deleteItem, deleteWire, fitOf, moveItem, newItemId, placeItem } from "@/domain/bench/edit";
+import { holeRowCol, type V3 } from "@/domain/bench/geometry";
+import type { Bench, BenchEnd, BenchItem, WireColor } from "@/domain/bench/model";
+import { WIRE_COLORS } from "@/domain/bench/model";
+import type { Part, ProjectState } from "@/domain/integration";
+import { useModuleText } from "@/features/integration/module-text";
+import { chooseLight, qualityChoice, sessionLight } from "@/lib/quality3d";
+import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
+import { Bench2d, type Surface } from "./Bench2d";
+import { benchModel, drawerImage, firstFit, footprintFor, wireEnds } from "./bench-data";
+import styles from "./Bench.module.css";
+import { BenchScene, type CameraView, NO_LIVE, NO_OVERLAY, type Overlay, type Pick, type SceneLive } from "./scene";
+
+// Etapa 28B.3–28B.7: the bench, where the student builds the circuit. The parts drawer on the left,
+// the bench in the middle (3D, or 2D from above when there is no WebGL or it is too slow), the
+// warnings and the chosen thing's properties on the right. Placing, wiring, moving, deleting and
+// the parts the student touches (button, knob, keypad, the object in front of the ultrasonic
+// sensor) all go through here; the page keeps the bench, its history and the simulation.
+
+export interface DrawerEntry {
+  readonly key: string;
+  /** A project part not on the bench yet. */
+  readonly part?: Part;
+  /** A module of the kit (a new part when placed: «Create your own»). */
+  readonly module?: string;
+  /** A resistor of this value. */
+  readonly ohms?: number;
+}
+
+export interface BenchLive {
+  readonly scene: SceneLive;
+  readonly onPress: (item: string, down: boolean) => void;
+  readonly onKnob: (item: string, value: number) => void;
+  readonly onCm: (item: string, cm: number) => void;
+  readonly onKey: (item: string, key: number) => void;
+}
+
+export interface BenchEditorProps {
+  readonly state: ProjectState;
+  readonly bench: Bench;
+  readonly onBench: (next: Bench) => void;
+  readonly drawer?: readonly DrawerEntry[];
+  /** A new part from the kit placed on the bench: the page adds it to the project with its item. */
+  readonly onPlaceNew?: (module: string, item: Omit<BenchItem, "id" | "part">) => void;
+  readonly onPartOption?: (part: string, options: Partial<NonNullable<Part["options"]>>) => void;
+  readonly live?: BenchLive;
+  readonly ghost?: Bench | null;
+  /** The board pins a guided project uses (a warning when one is left free). */
+  readonly expected?: readonly string[];
+  readonly readOnly?: boolean;
+  /** Small, as the University's «this is how it will look» (no drawer, no side panel). */
+  readonly compact?: boolean;
+  readonly history?: { readonly undo: () => void; readonly redo: () => void; readonly canUndo: boolean; readonly canRedo: boolean };
+  readonly onTidy?: () => void;
+  /** The part chosen (synced with the schematic and the parts list). */
+  readonly selected?: string | null;
+  readonly onSelect?: (part: string | null) => void;
+  readonly title: string;
+  readonly children?: ReactNode;
+}
+
+type Drag =
+  | { readonly kind: "new"; readonly entry: DrawerEntry; rot: number; at: string | null; pointer: number }
+  | { readonly kind: "item"; readonly id: string; rot: number; at: string | null | { table: [number, number] }; moved: boolean; readonly x: number; readonly y: number; readonly pointer: number; readonly grab: V3 }
+  | { readonly kind: "orbit"; x: number; y: number; moved: boolean; readonly pointer: number }
+  | { readonly kind: "knob"; readonly item: string; readonly y: number; readonly start: number; readonly pointer: number }
+  | { readonly kind: "object"; readonly item: string; readonly pointer: number }
+  | { readonly kind: "press"; readonly item: string; readonly pointer: number };
+
+const pickEnd = (p: Pick): BenchEnd | null => (p.kind === "hole" ? { hole: p.hole } : p.kind === "board" ? { board: p.pin } : p.kind === "leg" ? { item: p.item, pin: p.pin } : null);
+
+export function BenchEditor(props: BenchEditorProps) {
+  const { t } = useTranslation("bench");
+  const moduleText = useModuleText();
+  const { state, bench, readOnly } = props;
+  const parts = useMemo(() => new Map((state.parts ?? []).map((p) => [p.id, p])), [state.parts]);
+  const itemLabel = useCallback(
+    (item: BenchItem): string => {
+      if (item.ohms !== undefined) return t("resistor", { value: ohmsText(item.ohms) });
+      const part = item.part ? parts.get(item.part) : undefined;
+      if (!part) return item.id;
+      const name = moduleText.name(part.module);
+      const color = part.module === "led" ? (part.options?.color ?? "red") : null;
+      return color ? `${name} (${t(`color.${color}`)})` : name;
+    },
+    [parts, moduleText, t],
+  );
+  const [light] = useState(() => chooseLight(qualityChoice(), { renderer: webglRenderer() }, sessionLight.downgraded()));
+  const model = useMemo(() => benchModel(state, bench, light, props.expected, itemLabel), [state, bench, light, props.expected, itemLabel]);
+  const [mode, setMode] = useState<"3d" | "2d">(() => (webglAvailable() ? "3d" : "2d"));
+  const [autoNote, setAutoNote] = useState<"noWebgl" | "slow" | null>(() => (webglAvailable() ? null : "noWebgl"));
+  const [selected, setSelected] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ end: BenchEnd; at: V3 } | null>(null);
+  const [hover, setHover] = useState<{ holes: string[]; wires: string[]; items: string[] }>({ holes: [], wires: [], items: [] });
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [sheet, setSheet] = useState<"drawer" | "side" | null>(null);
+  const [say, setSay] = useState("");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<BenchScene | null>(null);
+  const surface2d = useRef<Surface>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const balloons = useRef(new Map<string, HTMLDivElement>());
+  const fps = useRef({ frames: 0, since: 0, low: 0 });
+  const frameFn = useRef<() => void>(() => {});
+  const overlayRef = useRef<Overlay>(NO_OVERLAY);
+  /** Gestures that need no re-render while they last: turning the view, a knob, the object, a press. */
+  const gesture = useRef<Exclude<Drag, { kind: "new" | "item" }> | null>(null);
+
+  // the part chosen elsewhere (schematic, parts list) is chosen here too
+  const [seen, setSeen] = useState(props.selected);
+  if (props.selected !== seen) {
+    setSeen(props.selected);
+    if (props.selected !== undefined) setSelected(props.selected ? (bench.items.find((i) => i.part === props.selected)?.id ?? null) : null);
+  }
+
+  const choose = (id: string | null) => {
+    setSelected(id);
+    const item = id ? bench.items.find((i) => i.id === id) : undefined;
+    props.onSelect?.(item?.part ?? null);
+  };
+
+  // ---- the 3D scene ------------------------------------------------------------------------------
+  useEffect(() => {
+    if (mode !== "3d" || !canvas.current) return;
+    let alive = true;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    void import("three")
+      .then((T) => {
+        if (!alive || !canvas.current) return;
+        try {
+          scene.current = new BenchScene(T, canvas.current, { quality: light, reduce, onFrame: () => frameFn.current() });
+        } catch {
+          setMode("2d");
+          setAutoNote("noWebgl");
+          return;
+        }
+        if (model) scene.current.setData(model.scene);
+        scene.current.setLive(props.live?.scene ?? NO_LIVE);
+        scene.current.setOverlay(overlayRef.current);
+      })
+      .catch(() => {
+        setMode("2d");
+        setAutoNote("noWebgl");
+      });
+    return () => {
+      alive = false;
+      scene.current?.dispose();
+      scene.current = null;
+    };
+    // the scene is made once per mode; data and live go in below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, light]);
+
+  useEffect(() => {
+    if (model) scene.current?.setData(model.scene);
+  }, [model]);
+  useEffect(() => {
+    scene.current?.setLive(props.live?.scene ?? NO_LIVE);
+  }, [props.live?.scene]);
+
+  const preview = useMemo((): Overlay["preview"] => {
+    if (!drag || !model) return null;
+    if (drag.kind === "new" && drag.at) {
+      const fp = footprintFor(drag.entry);
+      const item: BenchItem = { id: "~preview", at: { hole: drag.at }, rot: drag.rot, ...(drag.entry.ohms !== undefined ? { ohms: drag.entry.ohms } : {}) };
+      const fit = fitOf(bench, model.ctx, item, fp);
+      // the preview needs a footprint the context knows: resistors are known by value; parts by their model
+      return { item: drag.entry.ohms !== undefined ? item : { ...item, part: drag.entry.part?.id ?? `~new:${drag.entry.module}` }, ok: fit.ok, legs: fit.legs };
+    }
+    if (drag.kind === "item" && drag.moved && drag.at) {
+      const it = bench.items.find((i) => i.id === drag.id);
+      const fp = it ? model.ctx.footprint(it) : null;
+      if (!it || !fp) return null;
+      const moved: BenchItem = { ...it, at: typeof drag.at === "string" ? { hole: drag.at } : drag.at, rot: drag.rot };
+      const fit = fitOf(bench, model.ctx, moved, fp);
+      return { item: moved, ok: fit.ok, legs: fit.legs };
+    }
+    return null;
+  }, [drag, bench, model]);
+
+  const overlay: Overlay = useMemo(
+    () => ({ ...NO_OVERLAY, holes: hover.holes, wires: hover.wires, items: hover.items, selected, preview, pending: pending?.at ?? null, ghost: props.ghost ?? null }),
+    [hover, selected, preview, pending, props.ghost],
+  );
+  useEffect(() => {
+    overlayRef.current = overlay;
+    scene.current?.setOverlay(overlay);
+  }, [overlay]);
+
+  // ---- FPS watch: too slow while moving → the 2D view, with a note --------------------------------
+  const onFrame = () => {
+    const f = fps.current;
+    const now = performance.now();
+    if (!f.since) f.since = now;
+    f.frames++;
+    if (now - f.since >= 1000) {
+      const rate = (f.frames * 1000) / (now - f.since);
+      // only meaningful while something moves continuously (a drag): ~1 s windows of steady frames
+      f.low = rate < 8 && f.frames > 2 ? f.low + 1 : 0;
+      f.frames = 0;
+      f.since = now;
+      if (f.low >= 3) {
+        sessionLight.downgrade();
+        setMode("2d");
+        setAutoNote("slow");
+      }
+    }
+    // balloons follow their parts
+    for (const [id, el] of balloons.current) {
+      const top = scene.current?.itemTop(id);
+      const s = top ? scene.current?.screenOf(top) : null;
+      if (!s) continue;
+      el.style.setProperty("transform", `translate(${s.x}px, ${s.y}px)`);
+      el.style.setProperty("visibility", s.visible ? "visible" : "hidden");
+    }
+  };
+  useEffect(() => {
+    frameFn.current = onFrame;
+  });
+  useEffect(() => {
+    if (mode !== "2d") return;
+    for (const [id, el] of balloons.current) {
+      const item = bench.items.find((i) => i.id === id);
+      const fp = item && model ? model.ctx.footprint(item) : null;
+      if (!item || !fp || !model) continue;
+      const at: V3 = "table" in item.at ? [item.at.table[0], 0, item.at.table[1] - fp.size[2] / 2] : [model.ctx.grid.holes.get(item.at.hole)?.[0] ?? 0, 0, (model.ctx.grid.holes.get(item.at.hole)?.[1] ?? 0) - 4];
+      const s = surface2d.current?.screenOf(at);
+      if (s) el.style.setProperty("transform", `translate(${s.x}px, ${s.y}px)`);
+    }
+  });
+
+  const onCamera = (e: React.MouseEvent<HTMLButtonElement>) => scene.current?.view((e.currentTarget.dataset["view"] ?? "iso") as CameraView);
+  const surface = (): Surface | null => (mode === "3d" ? scene.current : surface2d.current);
+
+  // ---- picking, hover ----------------------------------------------------------------------------
+  const netHover = (p: Pick | null) => {
+    if (!model || !p) return setHover({ holes: [], wires: [], items: [] });
+    const g = model.ctx.grid;
+    if (p.kind === "hole") {
+      const group = g.group.get(p.hole);
+      return setHover({ holes: group ? [...(g.groups.get(group) ?? [])] : [], wires: [], items: [] });
+    }
+    let key: string | null = null;
+    if (p.kind === "board") key = endNode({ board: p.pin }, model.ctx);
+    if (p.kind === "leg") key = legKey(p.item, p.pin);
+    if (p.kind === "wire") {
+      const w = bench.wires.find((x) => x.id === p.wire);
+      key = w ? endNode(w.a, model.ctx) : null;
+    }
+    if (!key) return setHover({ holes: [], wires: [], items: p.kind === "item" ? [p.item] : [] });
+    const net = new Set(benchGraph(bench, model.ctx).net(key));
+    const holes = [...net].filter((k) => k.startsWith("h:")).flatMap((k) => [...(g.groups.get(k.slice(2)) ?? [])]);
+    const wires = bench.wires.filter((w) => [w.a, w.b].some((e) => net.has(endNode(e, model.ctx) ?? ""))).map((w) => w.id);
+    const items = [...new Set([...net].filter((k) => k.startsWith("p:")).map((k) => k.split(":")[1]!))];
+    setHover({ holes, wires, items });
+  };
+
+  const commit = (next: Bench, message?: string) => {
+    props.onBench(next);
+    if (message) setSay(message);
+  };
+
+  const wireTo = (p: Pick) => {
+    if (!model || readOnly) return;
+    const end = pickEnd(p);
+    if (!end) return;
+    if (!pending) {
+      setPending({ end, at: p.at });
+      setSay(t("wire.started"));
+      return;
+    }
+    const r = addWire(bench, model.ctx, pending.end, end);
+    setPending(null);
+    if (r) commit(r.bench, t("wire.done", { color: t(`wireColor.${r.wire.color}`) }));
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const s = surface();
+    if (!s || !model) return;
+    const p = s.pick(e.clientX, e.clientY);
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    } catch {
+      // a pointer the browser does not track (a synthetic event): the moves still arrive
+    }
+    const live = props.live;
+    if (p?.kind === "item") {
+      const item = bench.items.find((i) => i.id === p.item);
+      if (live && p.control === "cap") {
+        live.onPress(p.item, true);
+        gesture.current = { kind: "press", item: p.item, pointer: e.pointerId };
+        return;
+      }
+      if (live && p.control === "knob") {
+        gesture.current = { kind: "knob", item: p.item, y: e.clientY, start: live.scene.knobs.get(p.item) ?? 0.5, pointer: e.pointerId };
+        return;
+      }
+      if (live && p.control === "key" && p.key !== undefined) return live.onKey(p.item, p.key);
+      if (live && p.control === "object") {
+        gesture.current = { kind: "object", item: p.item, pointer: e.pointerId };
+        return;
+      }
+      if (!readOnly && item) {
+        choose(item.id);
+        return setDrag({ kind: "item", id: item.id, rot: item.rot, at: null, moved: false, x: e.clientX, y: e.clientY, pointer: e.pointerId, grab: p.at });
+      }
+      choose(p.item);
+      return;
+    }
+    if (p?.kind === "wire") {
+      choose(p.wire);
+      return;
+    }
+    if (p && (p.kind === "hole" || p.kind === "board" || p.kind === "leg")) {
+      wireTo(p);
+      return;
+    }
+    gesture.current = { kind: "orbit", x: e.clientX, y: e.clientY, moved: false, pointer: e.pointerId };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const s = surface();
+    if (!s || !model) return;
+    const g = gesture.current;
+    if (g?.kind === "orbit") {
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) g.moved = true;
+      if (mode === "3d") scene.current?.orbit(dx, dy);
+      g.x = e.clientX;
+      g.y = e.clientY;
+      return;
+    }
+    if (g?.kind === "knob") {
+      const v = Math.max(0, Math.min(1, g.start + (g.y - e.clientY) / 150));
+      props.live?.onKnob(g.item, v);
+      return;
+    }
+    if (g?.kind === "object") {
+      const at = s.planeAt(e.clientX, e.clientY, 0);
+      const cm = at && mode === "3d" ? scene.current?.distanceFor(g.item, at) : null;
+      if (cm) props.live?.onCm(g.item, cm);
+      return;
+    }
+    if (!drag) {
+      if (e.pointerType === "mouse" && !g) netHover(s.pick(e.clientX, e.clientY));
+      return;
+    }
+    if (drag.kind === "new" || drag.kind === "item") moveDrag(e.clientX, e.clientY);
+  };
+
+  const moveDrag = (x: number, y: number) => {
+    const s = surface();
+    if (!s || !model || !drag) return;
+    if (drag.kind === "item" && !drag.moved && Math.hypot(x - drag.x, y - drag.y) < 5) return;
+    const at = s.planeAt(x, y, model.ctx.grid.top);
+    if (!at) return;
+    if (drag.kind === "new") {
+      const fp = footprintFor(drag.entry);
+      setDrag({ ...drag, at: anchorFor(model.ctx.grid, fp, drag.rot, at[0], at[2]) });
+    } else if (drag.kind === "item") {
+      const item = bench.items.find((i) => i.id === drag.id);
+      const fp = item ? model.ctx.footprint(item) : null;
+      if (!item || !fp) return;
+      if ("table" in item.at) setDrag({ ...drag, moved: true, at: { table: [Math.round(at[0]), Math.round(at[2])] } });
+      else setDrag({ ...drag, moved: true, at: anchorFor(model.ctx.grid, fp, drag.rot, at[0], at[2]) });
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (g?.kind === "press") props.live?.onPress(g.item, false);
+    if (g?.kind === "orbit" && !g.moved) {
+      // a click on the table: nothing chosen, no wire half drawn
+      setPending(null);
+      choose(null);
+      const p = surface()?.pick(e.clientX, e.clientY);
+      if (p && p.kind !== "table" && mode === "3d") scene.current?.focus(p.at);
+    }
+    const d = drag;
+    setDrag(null);
+    if (!d || !model) return;
+    if (d.kind === "new") dropNew(d);
+    if (d.kind === "item" && d.moved && d.at) {
+      const to = typeof d.at === "string" ? { hole: d.at } : d.at;
+      if (preview?.ok) commit(moveItem(bench, model.ctx, d.id, to, d.rot), t("moved"));
+      else setSay(t("cannotPlace"));
+    }
+  };
+
+  const dropNew = (d: Extract<Drag, { kind: "new" }>) => {
+    if (!model || !d.at) return;
+    if (!preview?.ok) return setSay(t("cannotPlace"));
+    place(d.entry, { hole: d.at }, d.rot);
+  };
+
+  const place = (entry: DrawerEntry, at: BenchItem["at"], rot: number) => {
+    if (!model) return;
+    if (entry.part) commit(placeItem(bench, { id: entry.part.id, part: entry.part.id, at, rot }), t("placed", { part: itemLabel({ id: entry.part.id, part: entry.part.id, at, rot }) }));
+    else if (entry.ohms !== undefined) commit(placeItem(bench, { id: newItemId(bench, "r"), ohms: entry.ohms, at, rot }), t("placed", { part: t("resistor", { value: ohmsText(entry.ohms) }) }));
+    else if (entry.module) {
+      props.onPlaceNew?.(entry.module, { at, rot });
+      setSay(t("placed", { part: moduleText.name(entry.module) }));
+    }
+  };
+
+  /** Place without dragging: at the first free spot (keyboard, a tap on a phone). */
+  const placeFirst = (entry: DrawerEntry) => {
+    if (!model) return;
+    const fp = footprintFor(entry);
+    const spot = firstFit(bench, model.ctx, { id: "~probe", rot: 0, ...(entry.ohms !== undefined ? { ohms: entry.ohms } : {}) }, fp);
+    if (spot) place(entry, spot.at, spot.rot);
+  };
+
+  // drags from the drawer: the pointer leaves the drawer and moves over the bench
+  useEffect(() => {
+    if (drag?.kind !== "new") return;
+    const move = (e: PointerEvent) => moveDrag(e.clientX, e.clientY);
+    const up = (e: PointerEvent) => {
+      const over = stage.current?.getBoundingClientRect();
+      const inside = over && e.clientX >= over.left && e.clientX <= over.right && e.clientY >= over.top && e.clientY <= over.bottom;
+      const d = drag;
+      setDrag(null);
+      if (inside) dropNew(d);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  });
+
+  // ---- keys: R turns, Delete deletes, Escape lets go, Ctrl+Z / Ctrl+Y ----------------------------
+  const rotate = () => {
+    if (drag && (drag.kind === "new" || drag.kind === "item")) {
+      setDrag({ ...drag, rot: (drag.rot + 1) % 4 });
+      return;
+    }
+    const item = selected ? bench.items.find((i) => i.id === selected) : undefined;
+    if (!item || !model || readOnly) return;
+    const fp = model.ctx.footprint(item);
+    if (!fp) return;
+    const turned = { ...item, rot: (item.rot + 1) % 4 };
+    if (fitOf(bench, model.ctx, turned, fp).ok) commit(moveItem(bench, model.ctx, item.id, item.at, turned.rot), t("rotated"));
+    else setSay(t("cannotPlace"));
+  };
+  const remove = () => {
+    if (!selected || readOnly) return;
+    if (bench.items.some((i) => i.id === selected)) commit(deleteItem(bench, selected), t("deleted"));
+    else if (bench.wires.some((w) => w.id === selected)) commit(deleteWire(bench, selected), t("wire.deleted"));
+    choose(null);
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest("select, input, textarea")) return;
+    if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      rotate();
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      remove();
+    } else if (e.key === "Escape") {
+      setPending(null);
+      setDrag(null);
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) props.history?.redo();
+      else props.history?.undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      props.history?.redo();
+    }
+  };
+
+  if (!model) return <p className={styles.note}>{t("noBench")}</p>;
+
+  const selItem = selected ? bench.items.find((i) => i.id === selected) : undefined;
+  const selWire = selected ? bench.wires.find((w) => w.id === selected) : undefined;
+  const selPart = selItem?.part ? parts.get(selItem.part) : undefined;
+  const warnings = model.warnings;
+  const byItem = new Map<string, BenchWarning[]>();
+  for (const w of warnings) if ("item" in w) byItem.set(w.item, [...(byItem.get(w.item) ?? []), w]);
+
+  const warnText = (w: BenchWarning): string => {
+    const item = "item" in w ? bench.items.find((i) => i.id === w.item) : undefined;
+    const part = item ? itemLabel(item) : "";
+    switch (w.kind) {
+      case "noResistor":
+        return t("warn.noResistor", { part });
+      case "short":
+        return t("warn.short");
+      case "offHole":
+        return t("warn.offHole", { part, pin: pinName(w.pin) });
+      case "buttonSameRow":
+        return t("warn.buttonSameRow");
+      case "unconnected":
+        return t("warn.unconnected", { part, pin: pinName(w.pin) });
+      case "noBoardPin":
+        return t("warn.noBoardPin", { part, pin: pinName(w.pin) });
+      case "noSupply":
+        return t("warn.noSupply", { part, pin: pinName(w.pin) });
+      case "noGround":
+        return t("warn.noGround", { part, pin: pinName(w.pin) });
+      case "boardPinFree":
+        return t("warn.boardPinFree", { pin: w.pin });
+    }
+  };
+  const reality = (w: BenchWarning): string | null =>
+    w.kind === "noResistor" ? t("reality.noResistor") : w.kind === "short" ? t("reality.short") : w.kind === "noGround" || w.kind === "noSupply" ? t("reality.noPower") : w.kind === "buttonSameRow" ? t("reality.buttonSameRow") : null;
+  function pinName(pin: string): string {
+    return t(`pin.${pin}` as "pin.ANODE", { defaultValue: pin });
+  }
+
+  const ends = wireEnds(
+    bench,
+    model.ctx,
+    (item, pin) => `${itemLabel(item)} · ${pinName(pin)}`,
+    (col, half) => t(half === "top" ? "rowTop" : "rowBottom", { col }),
+    (id) => t(`rail.${id.endsWith("+") ? "plus" : "minus"}`, { side: id.startsWith("T") ? t("rail.top") : t("rail.bottom") }),
+  );
+
+  const drawer = props.drawer ?? [];
+  const cameraButtons: { view: CameraView; label: string }[] = [
+    { view: "iso", label: t("camera.iso") },
+    { view: "top", label: t("camera.top") },
+    { view: "front", label: t("camera.front") },
+    { view: "fit", label: t("camera.fit") },
+  ];
+
+  const drawerPanel = drawer.length && !readOnly ? (
+    <section className={`${styles.drawer} ${sheet === "drawer" ? styles.sheetOpen : ""}`} aria-label={t("drawer.title")}>
+      <h3>{t("drawer.title")}</h3>
+      <p className={styles.hint}>{t("drawer.hint")}</p>
+      <ul>
+        {drawer.map((entry) => {
+          const name = entry.part ? itemLabel({ id: entry.part.id, part: entry.part.id, at: { table: [0, 0] }, rot: 0 }) : entry.ohms !== undefined ? t("resistor", { value: ohmsText(entry.ohms) }) : moduleText.name(entry.module ?? "");
+          const img = drawerImage(entry);
+          return (
+            <li key={entry.key}>
+              <button
+                type="button"
+                className={styles.card}
+                aria-label={t("drawer.place", { part: name })}
+                onPointerDown={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  e.preventDefault();
+                  setDrag({ kind: "new", entry, rot: 0, at: null, pointer: e.pointerId });
+                  setSheet(null);
+                }}
+                onClick={(e) => {
+                  // a click without a drag (keyboard, touch): the first free place
+                  if (e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType !== "mouse") placeFirst(entry);
+                }}
+              >
+                {img ? <img src={img} alt="" width={56} height={56} loading="lazy" /> : <span className={styles.noImg} aria-hidden="true" />}
+                <span>{name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ) : null;
+
+  const sidePanel = props.compact ? null : (
+    <aside className={`${styles.side} ${sheet === "side" ? styles.sheetOpen : ""}`} aria-label={t("side.title")}>
+      <h3>{t("warnings.title")}</h3>
+      {warnings.length ? (
+        <ul className={styles.warnings}>
+          {warnings.map((w, i) => {
+            const why = reality(w);
+            return (
+              <li key={`${w.kind}-${"item" in w ? w.item : ""}-${"pin" in w ? w.pin : ""}-${i}`}>
+                <button type="button" className={styles.warnLink} onClick={() => "item" in w && choose(w.item)}>
+                  {warnText(w)}
+                </button>
+                {why ? (
+                  <details>
+                    <summary>{t("reality.title")}</summary>
+                    <p>{why}</p>
+                  </details>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className={styles.ok}>{t("warnings.none")}</p>
+      )}
+      <h3>{t("props.title")}</h3>
+      {selItem ? (
+        <div className={styles.props}>
+          <p>
+            <strong>{itemLabel(selItem)}</strong>
+          </p>
+          {selItem.ohms !== undefined && !readOnly ? (
+            <label className={styles.field}>
+              <span>{t("props.ohms")}</span>
+              <select value={selItem.ohms} onChange={(e) => commit({ ...bench, items: bench.items.map((i) => (i.id === selItem.id ? { ...i, ohms: Number(e.target.value) } : i)) })}>
+                {[220, 330, 1000, 10000].map((v) => (
+                  <option key={v} value={v}>
+                    {ohmsText(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {selPart?.module === "led" && props.onPartOption && !readOnly ? (
+            <label className={styles.field}>
+              <span>{t("props.ledColor")}</span>
+              <select value={selPart.options?.color ?? "red"} onChange={(e) => props.onPartOption?.(selPart.id, { color: e.target.value as "red" })}>
+                {(["red", "green", "yellow", "blue", "white"] as const).map((c) => (
+                  <option key={c} value={c}>
+                    {t(`color.${c}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {!readOnly ? (
+            <div className={styles.row}>
+              <button type="button" onClick={rotate}>
+                {t("rotate")}
+              </button>
+              <button type="button" onClick={remove}>
+                {t("delete")}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : selWire ? (
+        <div className={styles.props}>
+          <p>
+            <strong>{t("wire.title")}</strong> <span className={styles.swatch} data-color={selWire.color} /> {t(`wireColor.${selWire.color}`)}
+          </p>
+          {!readOnly ? (
+            <>
+              <label className={styles.field}>
+                <span>{t("props.wireColor")}</span>
+                <select value={selWire.color} onChange={(e) => commit({ ...bench, wires: bench.wires.map((w) => (w.id === selWire.id ? { ...w, color: e.target.value as WireColor } : w)) })}>
+                  {WIRE_COLORS.map((c) => (
+                    <option key={c} value={c}>
+                      {t(`wireColor.${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" onClick={remove}>
+                {t("delete")}
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : (
+        <p className={styles.hint}>{t("props.none")}</p>
+      )}
+      {!readOnly ? (
+        <form
+          className={styles.keyWire}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const a = ends.find((x) => x.key === f.get("from"));
+            const b = ends.find((x) => x.key === f.get("to"));
+            if (!a || !b) return;
+            const r = addWire(bench, model.ctx, a.end, b.end);
+            if (r) commit(r.bench, t("wire.done", { color: t(`wireColor.${r.wire.color}`) }));
+          }}
+        >
+          <h3>{t("keyWire.title")}</h3>
+          <label className={styles.field}>
+            <span>{t("keyWire.from")}</span>
+            <select name="from">
+              {ends.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.field}>
+            <span>{t("keyWire.to")}</span>
+            <select name="to">
+              {ends.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit">{t("keyWire.connect")}</button>
+        </form>
+      ) : null}
+      {props.children}
+    </aside>
+  );
+
+  return (
+    <div className={`${styles.editor} ${props.compact ? styles.compact : ""}`}>
+      {props.compact ? null : drawerPanel}
+      <div className={styles.center}>
+        <div className={styles.toolbar} role="toolbar" aria-label={t("toolbar")} onKeyDown={onKeyDown}>
+          {mode === "3d"
+            ? cameraButtons.map((b) => (
+                <button key={b.view} type="button" data-view={b.view} onClick={onCamera}>
+                  {b.label}
+                </button>
+              ))
+            : null}
+          <button type="button" aria-pressed={mode === "2d"} onClick={() => setMode(mode === "3d" ? "2d" : "3d")} disabled={mode === "2d" && !webglAvailable()}>
+            {mode === "3d" ? t("view2d") : t("view3d")}
+          </button>
+          {!readOnly ? (
+            <>
+              <button type="button" onClick={rotate} disabled={!selItem && !(drag && (drag.kind === "new" || drag.kind === "item"))} aria-keyshortcuts="R">
+                {t("rotate")}
+              </button>
+              <button type="button" onClick={remove} disabled={!selected} aria-keyshortcuts="Delete">
+                {t("delete")}
+              </button>
+              {props.history ? (
+                <>
+                  <button type="button" onClick={props.history.undo} disabled={!props.history.canUndo} aria-keyshortcuts="Control+Z">
+                    {t("undo")}
+                  </button>
+                  <button type="button" onClick={props.history.redo} disabled={!props.history.canRedo} aria-keyshortcuts="Control+Y">
+                    {t("redo")}
+                  </button>
+                </>
+              ) : null}
+              {props.onTidy ? (
+                <button type="button" onClick={props.onTidy}>
+                  {t("tidy")}
+                </button>
+              ) : null}
+            </>
+          ) : null}
+          {!props.compact ? (
+            <span className={styles.sheetButtons}>
+              {drawerPanel ? (
+                <button type="button" aria-expanded={sheet === "drawer"} onClick={() => setSheet(sheet === "drawer" ? null : "drawer")}>
+                  {t("drawer.title")}
+                </button>
+              ) : null}
+              <button type="button" aria-expanded={sheet === "side"} onClick={() => setSheet(sheet === "side" ? null : "side")}>
+                {t("warnings.short", { count: warnings.length })}
+              </button>
+            </span>
+          ) : null}
+        </div>
+        {autoNote ? (
+          <p className={styles.note} role="status">
+            {t(autoNote === "slow" ? "auto2d.slow" : "auto2d.noWebgl")}
+          </p>
+        ) : null}
+        {/* A pointer surface (role application) with its own keys: R turns, Delete deletes, Ctrl+Z undoes. */}
+        {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions */}
+        <div
+          ref={stage}
+          className={styles.stage}
+          role="application"
+          aria-roledescription={t("title")}
+          // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- focusable so keyboard users can rotate, delete and undo
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          aria-label={props.title}
+          aria-describedby={undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={() => !drag && !gesture.current && setHover({ holes: [], wires: [], items: [] })}
+          onWheel={(e) => mode === "3d" && scene.current?.zoom(e.deltaY > 0 ? 1.1 : 0.9)}
+          data-mode={mode}
+        >
+          {mode === "3d" ? (
+            <canvas ref={canvas} className={styles.canvas} role="img" aria-label={props.title} />
+          ) : (
+            <Bench2d
+              ref={surface2d}
+              bench={bench}
+              ctx={model.ctx}
+              boardSpots={model.scene.boardSpots}
+              boardAt={model.scene.boardAt}
+              boardSize={model.scene.boardSize}
+              live={props.live?.scene ?? NO_LIVE}
+              overlay={overlay}
+              label={(id) => {
+                const item = bench.items.find((i) => i.id === id);
+                return item ? itemLabel(item) : id;
+              }}
+              title={props.title}
+            />
+          )}
+          {[...byItem].map(([id, ws]) => (
+            <div
+              key={id}
+              className={styles.balloon}
+              ref={(el) => {
+                if (el) balloons.current.set(id, el);
+                else balloons.current.delete(id);
+              }}
+            >
+              {warnText(ws[0]!)}
+            </div>
+          ))}
+          {pending ? <p className={styles.pending}>{t("wire.pending")}</p> : null}
+        </div>
+        <p className={styles.visuallyHidden} role="status" aria-live="polite">
+          {say}
+        </p>
+      </div>
+      {sidePanel}
+    </div>
+  );
+}
+
+export function ohmsText(ohms: number): string {
+  return ohms >= 1000 ? `${ohms / 1000} kΩ` : `${ohms} Ω`;
+}
+
+export { holeRowCol };

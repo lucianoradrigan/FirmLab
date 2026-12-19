@@ -55,7 +55,7 @@
     "safety": "Take care",
     "usbOnly": "Power the Arduino only with the USB cable to the computer. Do not use batteries, external supplies or wall sockets.",
     "try": "Try it in the simulator",
-    "tryHint": "Press «Run». The simulator's Arduino runs the project's program and the parts react like real ones.",
+    "tryHint": "Build the circuit on the bench (or press «Build it for me») and press «Run». The simulator's Arduino runs the project's program and the parts react like real ones, on the bench.",
     "guided": "Guided steps",
     "stepDone": "done",
     "didIt": "I did it",
@@ -68,7 +68,8 @@
     "next": "Next: {{title}}",
     "toCreate": "Now, make your own",
     "glossary": "Glossary of words",
-    "schematic": "See the schematic"
+    "schematic": "See the schematic",
+    "benchTitle": "The bench of «{{title}}»: the board, the breadboard and the parts"
   },
   "materials": {
     "uno": "Arduino Uno with its USB cable",
@@ -124,7 +125,8 @@
       "label": "Arduino code (main.cpp)",
       "restore": "Back to the original",
       "copy": "Copy"
-    }
+    },
+    "panelControls": "Controls (the same as on the bench)"
   },
   "partsPage": {
     "title": "Parts",
@@ -255,7 +257,8 @@
     "delete": "Delete this project",
     "fix": "Fix it",
     "problem": "{{part}}: something is not well connected.",
-    "autoHint": "Each part you add is connected on its own to a good pin, with its protection. You can change a pin if you want."
+    "autoHint": "Each part you add is connected on its own to a good pin, with its protection. You can change a pin if you want.",
+    "benchTitle": "The bench of «{{name}}»"
   },
   "glossary": {
     "title": "Glossary",

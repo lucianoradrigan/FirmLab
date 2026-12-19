@@ -1,0 +1,278 @@
+/* Etapa 28B: the bench editor. Drawer | bench | warnings and properties; at 390 px the bench takes
+   the whole width and the two panels open as sheets from the bottom. */
+.editor {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 260px;
+  gap: 12px;
+  align-items: start;
+}
+.editor.compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+.center {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.toolbar button,
+.row button,
+.props button,
+.keyWire button {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: var(--radius-s, 6px);
+  border: 1px solid var(--line);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.toolbar button[aria-pressed="true"] {
+  background: var(--accent-soft, #dbeafe);
+}
+.toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.toolbar button:focus-visible,
+.card:focus-visible,
+.stage:focus-visible,
+.warnLink:focus-visible {
+  outline: 3px solid var(--focus, #2f80ed);
+  outline-offset: 2px;
+}
+.sheetButtons {
+  display: none;
+  gap: 6px;
+}
+.stage {
+  position: relative;
+  height: clamp(320px, 58vh, 560px);
+  border-radius: var(--radius-m, 10px);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  touch-action: none;
+  background: #e9edf2;
+  user-select: none;
+}
+.compact .stage {
+  height: clamp(220px, 34vh, 320px);
+}
+.canvas,
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.balloon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 220px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff7ed;
+  border: 1px solid #f59e0b;
+  color: #7c2d12;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  pointer-events: none;
+  translate: -50% calc(-100% - 8px);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+}
+.pending {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.9);
+  color: #1e293b;
+  font-size: 0.85rem;
+}
+.drawer,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.drawer h3,
+.side h3 {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}
+.drawer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+.card img,
+.noImg {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 6px;
+  background: #f1f5f9;
+}
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted, #64748b);
+}
+.note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--sec-col-soft, #f1f5f9);
+}
+.ok {
+  margin: 0;
+  color: #15803d;
+}
+.warnings {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+.warnLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+.warnings details {
+  font-size: 0.82rem;
+}
+.props,
+.keyWire {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+.field select {
+  min-height: 32px;
+}
+.row {
+  display: flex;
+  gap: 6px;
+}
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: middle;
+  border: 1px solid #0003;
+}
+.swatch[data-color="red"] { background: #d7263d; }
+.swatch[data-color="black"] { background: #222; }
+.swatch[data-color="yellow"] { background: #f2c200; }
+.swatch[data-color="green"] { background: #1f9d55; }
+.swatch[data-color="blue"] { background: #1e6fd9; }
+.swatch[data-color="orange"] { background: #f07c1b; }
+.swatch[data-color="purple"] { background: #8e44ad; }
+.swatch[data-color="white"] { background: #eee; }
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sec-col-soft, #f1f5f9);
+}
+.guide ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+.stepDone {
+  color: #15803d;
+}
+.stepNow {
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheetButtons {
+    display: inline-flex;
+  }
+  .drawer,
+  .side {
+    display: none;
+  }
+  .sheetOpen {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    max-height: 60vh;
+    overflow: auto;
+    padding: 14px 16px 22px;
+    border-radius: 16px 16px 0 0;
+    background: var(--bg, #fff);
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.25);
+  }
+  .drawer.sheetOpen ul {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  .stage {
+    height: 62vh;
+  }
+}

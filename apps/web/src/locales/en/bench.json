@@ -1,0 +1,135 @@
+{
+  "title": "The bench",
+  "noBench": "This project has no board with its header pins listed, so it cannot be built on the bench.",
+  "toolbar": "Bench tools",
+  "camera": {
+    "iso": "Iso",
+    "top": "Top",
+    "front": "Front",
+    "fit": "Fit"
+  },
+  "view2d": "2D view",
+  "view3d": "3D view",
+  "auto2d": {
+    "noWebgl": "This computer cannot draw 3D: the bench is shown from above, and works the same.",
+    "slow": "The 3D was too slow on this computer: the bench is shown from above. You can try the 3D again with the button."
+  },
+  "rotate": "Rotate (R)",
+  "delete": "Delete",
+  "undo": "Undo",
+  "redo": "Redo",
+  "tidy": "Tidy up",
+  "tidyConfirm": "Tidy up puts every part and wire back in the automatic layout. Your changes on the bench will be lost (you can undo). Continue?",
+  "resistor": "Resistor {{value}}",
+  "placed": "{{part}} placed.",
+  "moved": "Moved.",
+  "rotated": "Rotated.",
+  "deleted": "Deleted.",
+  "cannotPlace": "It does not fit there: a leg would be off the breadboard, on a taken hole, or across the middle channel.",
+  "color": {
+    "red": "red",
+    "green": "green",
+    "yellow": "yellow",
+    "blue": "blue",
+    "white": "white"
+  },
+  "wireColor": {
+    "red": "red",
+    "black": "black",
+    "yellow": "yellow",
+    "green": "green",
+    "blue": "blue",
+    "orange": "orange",
+    "purple": "purple",
+    "white": "white"
+  },
+  "wire": {
+    "title": "Wire",
+    "started": "Wire started: click where it ends.",
+    "pending": "Click where the wire ends (Esc cancels).",
+    "done": "Wire connected ({{color}}).",
+    "deleted": "Wire deleted."
+  },
+  "drawer": {
+    "title": "Parts",
+    "hint": "Drag a part onto the breadboard, or press it to place it in the first free spot.",
+    "place": "Place {{part}}"
+  },
+  "side": {
+    "title": "Warnings and properties"
+  },
+  "warnings": {
+    "title": "Warnings",
+    "none": "No warnings: everything is connected.",
+    "short": "Warnings ({{count}})"
+  },
+  "warn": {
+    "noResistor": "This LED ({{part}}) has no resistor.",
+    "short": "These wires join 5 V and GND: it is a short circuit.",
+    "offHole": "A leg of {{part}} ({{pin}}) is not in any hole.",
+    "buttonSameRow": "Both legs of this button are in the same row: the button does nothing.",
+    "unconnected": "{{part}}: the {{pin}} leg is not connected to anything.",
+    "noBoardPin": "{{part}}: {{pin}} does not reach any pin of the board.",
+    "noSupply": "{{part}}: {{pin}} needs 5 V (or 3.3 V) and does not get it.",
+    "noGround": "{{part}}: {{pin}} needs to go to GND.",
+    "boardPinFree": "Pin {{pin}} of the board is not connected to anything."
+  },
+  "reality": {
+    "title": "What would happen in real life?",
+    "noResistor": "Nothing burns in the simulation. A real LED straight on a 5 V pin draws too much current: it shines very bright for a moment and can burn out, and it can damage the board's pin. The resistor limits the current.",
+    "short": "In real life a short circuit lets a lot of current through: the wires heat up, the board can switch off or be damaged, and the USB port can cut the power. Unplug it at once.",
+    "noPower": "Without its supply or ground, a real part does not work, or works strangely: the circuit is not closed.",
+    "buttonSameRow": "The breadboard joins the five holes of a row. With both sides of the button in one row, they are always joined: pressing it changes nothing."
+  },
+  "props": {
+    "title": "Properties",
+    "none": "Choose a part or a wire to see its properties.",
+    "ohms": "Value",
+    "ledColor": "LED colour",
+    "wireColor": "Wire colour"
+  },
+  "keyWire": {
+    "title": "Connect with the keyboard",
+    "from": "From",
+    "to": "To",
+    "connect": "Connect"
+  },
+  "rowTop": "Row {{col}} (a–e)",
+  "rowBottom": "Row {{col}} (f–j)",
+  "rail": {
+    "plus": "Rail + ({{side}})",
+    "minus": "Rail − ({{side}})",
+    "top": "top",
+    "bottom": "bottom"
+  },
+  "pin": {
+    "ANODE": "anode (+)",
+    "K": "cathode (−)",
+    "OUT": "signal",
+    "WIPER": "middle",
+    "VCC": "VCC",
+    "GND": "GND",
+    "SIGNAL": "signal",
+    "DIVIDER": "signal",
+    "IN": "signal"
+  },
+  "guide": {
+    "title": "Build it step by step",
+    "lead": "Each step shows in blue where the part or the wires go. Any equivalent row or rail is fine: the step is done when it connects the same.",
+    "power": "Bring 5 V and GND from the Uno to the breadboard's rails.",
+    "part": "Place {{part}} and connect it.",
+    "done": "Built! Now try the code.",
+    "auto": "Build it for me",
+    "autoConfirm": "This places every part and wire automatically, replacing what is on the bench. Continue?",
+    "clear": "Empty the bench",
+    "clearConfirm": "Take everything off the bench?",
+    "stepDone": "done",
+    "now": "now"
+  },
+  "reference": {
+    "title": "This is how it will look",
+    "enlarge": "Enlarge",
+    "close": "Close",
+    "note": "The automatic bench for this circuit; it follows the connections of the schematic."
+  }
+}

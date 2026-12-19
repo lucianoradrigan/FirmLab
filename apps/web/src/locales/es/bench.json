@@ -1,0 +1,135 @@
+{
+  "title": "El banco",
+  "noBench": "Este proyecto no tiene una placa con sus pines listados, así que no se puede armar en el banco.",
+  "toolbar": "Herramientas del banco",
+  "camera": {
+    "iso": "Iso",
+    "top": "Arriba",
+    "front": "Frente",
+    "fit": "Ajustar"
+  },
+  "view2d": "Vista 2D",
+  "view3d": "Vista 3D",
+  "auto2d": {
+    "noWebgl": "Este computador no puede dibujar 3D: el banco se muestra desde arriba y funciona igual.",
+    "slow": "El 3D iba muy lento en este computador: el banco se muestra desde arriba. Puedes volver a probar el 3D con el botón."
+  },
+  "rotate": "Rotar (R)",
+  "delete": "Borrar",
+  "undo": "Deshacer",
+  "redo": "Rehacer",
+  "tidy": "Ordenar",
+  "tidyConfirm": "Ordenar vuelve a poner todas las piezas y cables en la disposición automática. Se pierden tus cambios en el banco (puedes deshacer). ¿Seguir?",
+  "resistor": "Resistencia {{value}}",
+  "placed": "{{part}} colocada.",
+  "moved": "Movida.",
+  "rotated": "Rotada.",
+  "deleted": "Borrada.",
+  "cannotPlace": "No cabe ahí: una patita quedaría fuera de la protoboard, en un agujero ocupado o cruzando la canaleta del medio.",
+  "color": {
+    "red": "rojo",
+    "green": "verde",
+    "yellow": "amarillo",
+    "blue": "azul",
+    "white": "blanco"
+  },
+  "wireColor": {
+    "red": "rojo",
+    "black": "negro",
+    "yellow": "amarillo",
+    "green": "verde",
+    "blue": "azul",
+    "orange": "naranjo",
+    "purple": "morado",
+    "white": "blanco"
+  },
+  "wire": {
+    "title": "Cable",
+    "started": "Cable empezado: haz clic donde termina.",
+    "pending": "Haz clic donde termina el cable (Esc cancela).",
+    "done": "Cable conectado ({{color}}).",
+    "deleted": "Cable borrado."
+  },
+  "drawer": {
+    "title": "Piezas",
+    "hint": "Arrastra una pieza a la protoboard, o presiónala para ponerla en el primer lugar libre.",
+    "place": "Colocar {{part}}"
+  },
+  "side": {
+    "title": "Avisos y propiedades"
+  },
+  "warnings": {
+    "title": "Avisos",
+    "none": "Sin avisos: todo está conectado.",
+    "short": "Avisos ({{count}})"
+  },
+  "warn": {
+    "noResistor": "A este LED ({{part}}) le falta una resistencia.",
+    "short": "Estos cables unen 5 V con GND: es un cortocircuito.",
+    "offHole": "Una patita de {{part}} ({{pin}}) no está en ningún agujero.",
+    "buttonSameRow": "Las dos patitas de este botón están en la misma fila: el botón no hace nada.",
+    "unconnected": "{{part}}: la patita {{pin}} no está conectada a nada.",
+    "noBoardPin": "{{part}}: {{pin}} no llega a ningún pin de la placa.",
+    "noSupply": "{{part}}: {{pin}} necesita 5 V (o 3,3 V) y no le llega.",
+    "noGround": "{{part}}: {{pin}} tiene que ir a GND.",
+    "boardPinFree": "El pin {{pin}} de la placa no está conectado a nada."
+  },
+  "reality": {
+    "title": "¿Qué pasaría en la realidad?",
+    "noResistor": "En la simulación no se quema nada. Un LED real directo a un pin de 5 V toma demasiada corriente: brilla muy fuerte un momento y se puede quemar, y puede dañar el pin de la placa. La resistencia limita la corriente.",
+    "short": "En la realidad, un cortocircuito deja pasar mucha corriente: los cables se calientan, la placa se puede apagar o dañar y el puerto USB puede cortar la energía. Desconéctala de inmediato.",
+    "noPower": "Sin su alimentación o su tierra, una pieza real no funciona, o funciona raro: el circuito no se cierra.",
+    "buttonSameRow": "La protoboard une los cinco agujeros de una fila. Con los dos lados del botón en la misma fila, quedan siempre unidos: apretarlo no cambia nada."
+  },
+  "props": {
+    "title": "Propiedades",
+    "none": "Elige una pieza o un cable para ver sus propiedades.",
+    "ohms": "Valor",
+    "ledColor": "Color del LED",
+    "wireColor": "Color del cable"
+  },
+  "keyWire": {
+    "title": "Conectar con el teclado",
+    "from": "Desde",
+    "to": "Hasta",
+    "connect": "Conectar"
+  },
+  "rowTop": "Fila {{col}} (a–e)",
+  "rowBottom": "Fila {{col}} (f–j)",
+  "rail": {
+    "plus": "Riel + ({{side}})",
+    "minus": "Riel − ({{side}})",
+    "top": "arriba",
+    "bottom": "abajo"
+  },
+  "pin": {
+    "ANODE": "ánodo (+)",
+    "K": "cátodo (−)",
+    "OUT": "señal",
+    "WIPER": "centro",
+    "VCC": "VCC",
+    "GND": "GND",
+    "SIGNAL": "señal",
+    "DIVIDER": "señal",
+    "IN": "señal"
+  },
+  "guide": {
+    "title": "Ármalo paso a paso",
+    "lead": "Cada paso muestra en azul dónde van la pieza o los cables. Vale cualquier fila o riel equivalente: el paso se cumple cuando conecta lo mismo.",
+    "power": "Lleva 5 V y GND del Uno a los rieles de la protoboard.",
+    "part": "Coloca {{part}} y conéctalo.",
+    "done": "¡Armado! Ahora prueba el código.",
+    "auto": "Ármalo por mí",
+    "autoConfirm": "Esto pone todas las piezas y cables automáticamente, en lugar de lo que hay en el banco. ¿Seguir?",
+    "clear": "Vaciar el banco",
+    "clearConfirm": "¿Sacar todo del banco?",
+    "stepDone": "listo",
+    "now": "ahora"
+  },
+  "reference": {
+    "title": "Así se verá armado",
+    "enlarge": "Agrandar",
+    "close": "Cerrar",
+    "note": "El banco automático de este circuito; sigue las conexiones del esquemático."
+  }
+}

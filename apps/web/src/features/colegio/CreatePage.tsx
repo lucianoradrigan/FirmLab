@@ -14,6 +14,12 @@ import { Button, ButtonRow } from "@/ui/Button";
 import { arduinoPin } from "./arduino-pins";
 import { type BenchPart, UNO } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
+import { ColegioBuild, EMPTY_BENCH, simParts } from "./bench/ColegioBuild";
+import { applyBench } from "@/domain/bench/connect";
+import { syncBench } from "@/domain/bench/layout";
+import type { Bench } from "@/domain/bench/model";
+import { benchContext, signalsOf } from "@/platform/bench-registry";
+import { MODULES } from "@/platform/module-registry";
 import { BuildViews } from "./BuildViews";
 import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
@@ -96,7 +102,21 @@ export function CreateEditor() {
     );
   }
   const update = (change: Partial<Project>) => ownProjects.put({ ...project, ...change, updated: new Date().toISOString() });
-  const setParts = (next: Part[]) => update({ parts: next });
+  // Etapa 28B.5: one circuit, two ways to connect it. The bench (the 3D) and the pin lists below
+  // edit the same parts: a change on the bench gives the parts' pins; a pin changed in a list moves
+  // that part on the bench.
+  const bench = project.bench ?? EMPTY_BENCH;
+  const setBench = (next: Bench, base: Project = project) => {
+    const ctx = benchContext(base, next);
+    const applied = ctx ? applyBench(base, next, ctx, signalsOf) : { ...base, bench: next };
+    update({ parts: applied.parts ?? [], bench: next });
+  };
+  const setParts = (next: Part[]) => {
+    const st = { ...project, parts: next };
+    const ctx = benchContext(st, bench);
+    update({ parts: next, bench: ctx ? syncBench(st, bench, ctx, signalsOf, (m) => MODULES.get(m)?.supply?.min) : bench });
+  };
+  const colors = new Map(parts.map((p) => [p.id, (p.options as { color?: BenchPart["color"] } | undefined)?.color]));
   const pinsFor = (need: Parameters<typeof pinFits>[3]) => usablePins(uno).filter((p) => /^P[BCD][0-7]$/.test(p) && !["PD0", "PD1"].includes(p) && pinFits(uno, mcu, p, need) === "yes");
   const used = new Map<string, number>();
   for (const part of parts) for (const pin of Object.values(part.pins)) used.set(pin, (used.get(pin) ?? 0) + 1);
@@ -107,7 +127,7 @@ export function CreateEditor() {
     .filter((w) => severityOf(w) === "error" && "part" in w)
     .map((w) => ({ w, part: "part" in w ? w.part : "", fix: fixOf(project, catalog, w) }));
   const code = project.code?.["main.cpp"] ?? "";
-  const bench: BenchPart[] = parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins }));
+  const running: BenchPart[] = simParts(project, bench, colors);
   const download = () => {
     const url = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
     const a = document.createElement("a");
@@ -212,7 +232,31 @@ export function CreateEditor() {
             {t("create.download")}
           </Button>
         </ButtonRow>
-        <ColegioBench lab={PROJECT_LAB} parts={bench} code={code} hex={undefined} onCodeChange={(c) => update({ code: { ...project.code, "main.cpp": c } })} />
+        <ColegioBench
+          lab={PROJECT_LAB}
+          parts={running}
+          code={code}
+          hex={undefined}
+          onCodeChange={(c) => update({ code: { ...project.code, "main.cpp": c } })}
+          renderBench={(live) => (
+            <ColegioBuild
+              state={project}
+              bench={bench}
+              onBench={(b) => setBench(b)}
+              live={live}
+              guided={false}
+              kit={COLEGIO_PARTS}
+              title={t("create.benchTitle", { name: project.name || t("create.untitled") })}
+              onPlaceNew={(module, at, rot) => {
+                const id = newId();
+                const part: Part = { id, module, board: UNO, pins: {}, ...(module === "led" ? { options: { resistor: 220 } } : {}) };
+                const base = { ...project, parts: [...parts, part] };
+                setBench({ ...bench, items: [...bench.items, { id, part: id, at, rot }] }, base);
+              }}
+              onPartOption={(id, options) => update({ parts: parts.map((p) => (p.id === id ? { ...p, options: { ...p.options, ...options } } : p)) })}
+            />
+          )}
+        />
       </section>
 
       <p>
