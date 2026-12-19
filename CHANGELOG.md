@@ -3,7 +3,24 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
-## 0.27.0 — unreleased
+## 0.27.1 — unreleased
+
+The NUCLEO‑G474RE in Renode uses the same sensors and parts as the ESP32 in QEMU (Etapa 27, Part B).
+
+- **STA‑04 runs.** It used to hang in `Wire.begin()`: STM32duino counts its microseconds with the
+  DWT, and the platform had none. It now reads the BME688 with the block's driver, and the page's
+  slider changes the reading.
+- **FirmLab's I²C in Renode** (`FirmLabI2C.cs`, MIT). It models the G474's controller, with the
+  bus time from TIMINGR. Each transaction goes to sim-core's device server, with Renode's virtual
+  time. ST‑25 now reads 0x61, the ID of the BME688 its README asks for.
+- **FirmLab's SPI in Renode** (`FirmLabSPI.cs`, MIT): SPI1 with the ST7789, the RC522 and the
+  MCP3008 on the Arduino connector. The chip-selects are GPIOs, and every edge reaches the part.
+- **New lab STA‑05:** the eight channels of an MCP3008 over SPI, with sliders.
+- **Comparison with the board:** STA‑04 lines up 228 of 244 transactions with the board, and the
+  waits that depend on the sensor come out «good». Without the waits it fails as the board does
+  (`docs/fidelidad.md`).
+
+## 0.27.0 — 2026-12-18
 
 The ESP32‑S3's whole firmware runs in QEMU with its I²C sensors and SPI parts. The sim-core models
 are the single source of truth, the same ones WebAssembly and the Uno use.
