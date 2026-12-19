@@ -52,7 +52,8 @@ export function benchModel(state: ProjectState, bench: Bench, light: "basic" | "
 
 /** The footprint of something not on the bench yet (a module from the drawer, a resistor). */
 export function footprintFor(entry: { readonly module?: string; readonly ohms?: number; readonly part?: Part }): Footprint {
-  if (entry.ohms !== undefined) return footprintOfModel(resistorModel(entry.ohms), "resistor");
+  // a resistor's leads bend, as on the bench (platform/bench-registry.ts): from a row into the rail
+  if (entry.ohms !== undefined) return { ...footprintOfModel(resistorModel(entry.ohms), "resistor"), bendable: true };
   const part = entry.part ?? { module: entry.module ?? "led" };
   return footprintOfModel(partModel(part), part.module);
 }

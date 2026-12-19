@@ -63,21 +63,89 @@ export function fitOf(bench: Bench, ctx: BenchCtx, item: BenchItem, fp: Footprin
   return { ok: problems.size === 0, legs, problems: [...problems] };
 }
 
-/** The hole an item's first leg would take for a point (mm) under the pointer, its turn given. */
-export function anchorFor(grid: Grid, fp: Footprint, rot: number, x: number, z: number): string | null {
-  // The pointer holds the item by its middle: the first leg is offset from it.
+/** Where an item's first leg is from its middle (mm), turned: the pointer holds the item by its middle. */
+function firstLegOffset(fp: Footprint, rot: number): readonly [number, number] {
   const xs = fp.pins.map((p) => p.at[0]);
   const zs = fp.pins.map((p) => p.at[2]);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
   const first = fp.pins[0];
-  if (!first) return null;
-  const turnOf = (px: number, pz: number): readonly [number, number] => {
-    const r = ((rot % 4) + 4) % 4;
-    return r === 0 ? [px, pz] : r === 1 ? [pz, -px] : r === 2 ? [-px, -pz] : [-pz, px];
-  };
-  const [ox, oz] = turnOf(first.at[0] - cx, first.at[2] - cz);
-  return nearestHole(grid, x + ox, z + oz, 2.54);
+  if (!first) return [0, 0];
+  const px = first.at[0] - cx;
+  const pz = first.at[2] - cz;
+  const r = ((rot % 4) + 4) % 4;
+  return r === 0 ? [px, pz] : r === 1 ? [pz, -px] : r === 2 ? [-px, -pz] : [-pz, px];
+}
+
+/** The hole an item's first leg would take for a point (mm) under the pointer, its turn given. */
+export function anchorFor(grid: Grid, fp: Footprint, rot: number, x: number, z: number): string | null {
+  if (!fp.pins[0]) return null;
+  const [ox, oz] = firstLegOffset(fp, rot);
+  if (!fp.bendable) return nearestHole(grid, x + ox, z + oz, 2.54);
+  // Etapa 28.1.7: a part whose leads bend (a resistor from a row to the rail, half a pitch off)
+  // takes the nearest first hole from which every lead reaches a hole, so dropping it where its
+  // ghost shows works; a hole that leaves a lead in the air only if there is none.
+  const near = [...grid.holes]
+    .map(([name, [hx, hz]]) => ({ name, d: (hx - x - ox) ** 2 + (hz - z - oz) ** 2 }))
+    .filter((h) => h.d < 2.54 * 2.54)
+    .sort((a, b) => a.d - b.d);
+  const reaches = (hole: string) => legSpots({ id: "drop", at: { hole }, rot }, fp, grid).every((l) => l.hole !== null);
+  return near.find((h) => reaches(h.name))?.name ?? near[0]?.name ?? null;
+}
+
+/**
+ * Etapa 28.1.7: where a part dragged to a point (mm) goes, and turned how. Over the blue ghost of
+ * the same part (or a resistor of the same value): exactly where the ghost is, or turned as it is on
+ * the nearest free holes when the student took one of its holes. Otherwise the turn the student
+ * chose if it fits there, or the first other turn that does (a tablet has no R key); the chosen
+ * turn, not fitting, if none does.
+ */
+export function dropSpot(bench: Bench, ctx: BenchCtx, item: BenchItem, fp: Footprint, rot: number, x: number, z: number, ghost: Bench | null): { at: string | null; rot: number } {
+  for (const g of ghost?.items ?? []) {
+    if (!("hole" in g.at) || (g.part ?? null) !== (item.part ?? null) || g.ohms !== item.ohms) continue;
+    const legs = legSpots(g, fp, ctx.grid);
+    const xs = legs.map((l) => l.at[0]);
+    const zs = legs.map((l) => l.at[2]);
+    const pad = 2;
+    if (x < Math.min(...xs) - pad || x > Math.max(...xs) + pad || z < Math.min(...zs) - pad || z > Math.max(...zs) + pad) continue;
+    if (fitOf(bench, ctx, { ...item, at: g.at, rot: g.rot }, fp).ok) return { at: g.at.hole, rot: g.rot };
+    // one of its holes is taken: holes nearby that connect the same (the same column, the same rail)
+    const want = legs.map((l) => holeGroup(l.hole));
+    for (const hole of holesNear(ctx.grid, fp, g.rot, x, z)) {
+      const moved = { ...item, at: { hole }, rot: g.rot };
+      const same = legSpots(moved, fp, ctx.grid).every((l, i) => holeGroup(l.hole) === want[i]);
+      if (same && fitOf(bench, ctx, moved, fp).ok) return { at: hole, rot: g.rot };
+    }
+    // none: where the ghost is, shown red with the reason (better than a spot that connects wrong)
+    return { at: g.at.hole, rot: g.rot };
+  }
+  for (const turn of [0, 1, 3, 2]) {
+    const r = (rot + turn) % 4;
+    // a part whose leads bend may shift to the next free column; a rigid one stays under the pointer
+    const holes = fp.bendable ? holesNear(ctx.grid, fp, r, x, z) : [anchorFor(ctx.grid, fp, r, x, z)];
+    for (const hole of holes) if (hole && fitOf(bench, ctx, { ...item, at: { hole }, rot: r }, fp).ok) return { at: hole, rot: r };
+  }
+  return { at: anchorFor(ctx.grid, fp, rot, x, z), rot };
+}
+
+/** What a hole connects to on the breadboard: its five-hole column, or its rail. */
+function holeGroup(hole: string | null): string | null {
+  if (!hole) return null;
+  const rail = /^([TB][+-])/.exec(hole);
+  if (rail) return rail[1]!;
+  const rc = /^([a-j])(\d+)$/.exec(hole);
+  return rc ? `${rc[1]! <= "e" ? "L" : "R"}${rc[2]}` : hole;
+}
+
+/** The holes for an item's first leg within a pitch of where the pointer puts it, nearest first. */
+function holesNear(grid: Grid, fp: Footprint, rot: number, x: number, z: number): string[] {
+  const [ox, oz] = firstLegOffset(fp, rot);
+  const reach = 2.6;
+  return [...grid.holes]
+    .map(([name, [hx, hz]]) => ({ name, d: (hx - x - ox) ** 2 + (hz - z - oz) ** 2 }))
+    .filter((h) => h.d <= reach * reach)
+    .sort((a, b) => a.d - b.d)
+    .map((h) => h.name);
 }
 
 /** The hole nearest a point (mm), within a distance. */

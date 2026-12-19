@@ -1,9 +1,9 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { benchGraph, type BenchWarning, endNode, legKey } from "@/domain/bench/connect";
-import { addWire, anchorFor, deleteItem, deleteWire, fitOf, moveItem, newItemId, placeItem } from "@/domain/bench/edit";
+import { addWire, deleteItem, deleteWire, dropSpot, fitOf, moveItem, newItemId, placeItem } from "@/domain/bench/edit";
 import { bandsOf } from "@/domain/bench/bands";
-import { holeRowCol, legSpots, type V3 } from "@/domain/bench/geometry";
+import { type Footprint, holeRowCol, legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd, BenchItem, WireColor } from "@/domain/bench/model";
 import { WIRE_COLORS } from "@/domain/bench/model";
 import type { Part, ProjectState } from "@/domain/integration";
@@ -505,15 +505,26 @@ export function BenchEditor(props: BenchEditorProps) {
     if (!at) return;
     if (drag.kind === "new") {
       const fp = footprintFor(drag.entry);
-      setDrag({ ...drag, at: anchorFor(model.ctx.grid, fp, drag.rot, at[0], at[2]) });
+      const probe: BenchItem = {
+        id: "~probe",
+        rot: drag.rot,
+        at: { table: [0, 0] },
+        ...(drag.entry.part ? { part: drag.entry.part.id } : {}),
+        ...(drag.entry.ohms !== undefined ? { ohms: drag.entry.ohms } : {}),
+      };
+      setDrag({ ...drag, ...fitting(probe, fp, drag.rot, at[0], at[2]) });
     } else if (drag.kind === "item") {
       const item = bench.items.find((i) => i.id === drag.id);
       const fp = item ? model.ctx.footprint(item) : null;
       if (!item || !fp) return;
       if ("table" in item.at) setDrag({ ...drag, moved: true, at: { table: [Math.round(at[0]), Math.round(at[2])] } });
-      else setDrag({ ...drag, moved: true, at: anchorFor(model.ctx.grid, fp, drag.rot, at[0], at[2]) });
+      else setDrag({ ...drag, moved: true, ...fitting(item, fp, drag.rot, at[0], at[2]) });
     }
   };
+
+  /** Etapa 28.1.7: where a dragged part would go, and turned how (domain/bench/edit.ts dropSpot). */
+  const fitting = (item: BenchItem, fp: Footprint, rot: number, x: number, z: number): { at: string | null; rot: number } =>
+    model ? dropSpot(bench, model.ctx, item, fp, rot, x, z, props.ghost ?? null) : { at: null, rot };
 
   const onPointerUp = (e: React.PointerEvent) => {
     const g = gesture.current;
@@ -572,11 +583,21 @@ export function BenchEditor(props: BenchEditorProps) {
       setDrag(null);
       if (inside) dropNew(d);
     };
+    // R and Escape while dragging from the drawer: the focus is on the drawer, not on the bench
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        setDrag({ ...drag, rot: (drag.rot + 1) % 4 });
+      } else if (e.key === "Escape") setDrag(null);
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("keydown", key);
     };
   });
 

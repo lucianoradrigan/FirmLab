@@ -5,6 +5,7 @@ import type { ProjectState } from "@/domain/integration";
 import { MODULES } from "@/platform/module-registry";
 import { benchContext, signalsOf } from "@/platform/bench-registry";
 import { type BenchCtx, benchChecks, benchPins } from "./connect";
+import { anchorFor, dropSpot, fitOf } from "./edit";
 import { legSpots } from "./geometry";
 import { currentStep, guideSteps, nextMove, startBench } from "./guide";
 import { autoBench } from "./layout";
@@ -137,6 +138,58 @@ describe("the reference layout with fewer wires (28.1.2)", () => {
     }
     expect(kinds(s, bench, ctx)).toEqual([]);
     expect(bench.wires).toHaveLength(2 + 3); // the rails' power, and one per LED
+  });
+
+  it("a resistor dropped where its ghost shows lands where the ghost is (28.1.7)", () => {
+    const { s, ctx, bench } = setup("COL-02");
+    for (const p of s.parts!) {
+      const ghost = bench.items.find((i) => i.id === `${p.id}~r`)!;
+      const fp = ctx.footprint(ghost)!;
+      const spots = legSpots(ghost, fp, ctx.grid);
+      // the student holds it by its middle and lets go over the middle of the blue ghost
+      const x = spots.reduce((a, l) => a + l.at[0], 0) / spots.length;
+      const z = spots.reduce((a, l) => a + l.at[2], 0) / spots.length;
+      const hole = anchorFor(ctx.grid, fp, ghost.rot, x, z)!;
+      const dropped = { ...ghost, at: { hole } };
+      expect(legs(dropped, ctx), p.id).toEqual(legs(ghost, ctx));
+    }
+  });
+
+  it("a part dragged over its ghost takes the ghost's place and turn, from an empty bench (28.1.7)", () => {
+    const { s, ctx } = setup("COL-02");
+    const steps = guideSteps(s, ctx, signalsOf, supplyMin);
+    let bench: Bench = { breadboard: "protoboard-830", items: [], wires: steps[0]!.ghost.wires };
+    for (const step of steps.slice(1)) {
+      for (const g of step.ghost.items) {
+        const fp = ctx.footprint(g)!;
+        const spots = legSpots(g, fp, ctx.grid);
+        const x = spots.reduce((a, l) => a + l.at[0], 0) / spots.length;
+        const z = spots.reduce((a, l) => a + l.at[2], 0) / spots.length;
+        // straight from the drawer: not turned yet, and no id of its own
+        const probe: BenchItem = { id: "~probe", rot: 0, at: { table: [0, 0] }, ...(g.part ? { part: g.part } : {}), ...(g.ohms !== undefined ? { ohms: g.ohms } : {}) };
+        const spot = dropSpot(bench, ctx, probe, fp, 0, x, z, step.ghost);
+        expect(spot, g.id).toEqual({ at: (g.at as { hole: string }).hole, rot: g.rot });
+        bench = { ...bench, items: [...bench.items, g] };
+      }
+    }
+  });
+
+  it("over its ghost with the ghost's rail hole taken, a resistor never lands somewhere that connects wrong", () => {
+    const { s, ctx } = setup("COL-02");
+    const steps = guideSteps(s, ctx, signalsOf, supplyMin);
+    const ghost = steps[1]!.ghost;
+    const r = ghost.items.find((i) => i.ohms !== undefined)!;
+    const fp = ctx.footprint(r)!;
+    const rail = legSpots(r, fp, ctx.grid).find((l) => l.hole!.startsWith("T-"))!.hole!;
+    const bench: Bench = { breadboard: "protoboard-830", items: [], wires: [{ id: "w", a: { board: "POWER:6" }, b: { hole: rail }, color: "black" }] };
+    const spots = legSpots(r, fp, ctx.grid);
+    const x = spots.reduce((a, l) => a + l.at[0], 0) / spots.length;
+    const z = spots.reduce((a, l) => a + l.at[2], 0) / spots.length;
+    const probe: BenchItem = { id: "~probe", rot: 0, at: { table: [0, 0] }, ohms: 220 };
+    const spot = dropSpot(bench, ctx, probe, fp, 0, x, z, ghost);
+    // no free spot connects the LED's column to the − rail here: the ghost's own spot, shown red
+    expect(spot).toEqual({ at: (r.at as { hole: string }).hole, rot: r.rot });
+    expect(fitOf(bench, ctx, { ...probe, at: { hole: spot.at! }, rot: spot.rot }, fp).problems).toEqual(["taken"]);
   });
 });
 
