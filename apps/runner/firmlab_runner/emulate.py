@@ -21,6 +21,10 @@ SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log
 # Etapa 27.4: `device-input` llega a las piezas SPI (la tarjeta del RC522, los voltios del MCP3008).
 CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input"}
 MAX_CLIENT_MESSAGE = 8 * 1024
+# Etapa 27.4: messages the page may send before `load` (its timing, sensors and parts' inputs),
+# and how many. Anything else first is still a bad request.
+EARLY_TYPES = {"timing", "i2c", "device-input"}
+MAX_EARLY_MESSAGES = 32
 
 
 def engine(board: str) -> str:

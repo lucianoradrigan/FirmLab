@@ -179,6 +179,16 @@ escribe los registros directamente) y `spi_master` de ESP‑IDF sin DMA:
   `clk_equ_sysclk`); TRANS_DONE (bit 12 de DMA_INT_RAW) llega cuando ese tiempo pasó;
 - **CS por hardware** (CS0…CS5 desde MISC, con `cs_keep_active`) y **CS por GPIO**: QEMU manda al
   servidor cada cambio de las salidas del GPIO, y el servidor sabe qué pieza está seleccionada;
+- **escrituras sin espera**: cuando lo elegido en un host es solo de escritura (la ST7789 no tiene
+  MISO), el servidor lo dice en su respuesta a `gpio` y `spiCs`, y QEMU manda esas transferencias
+  como `spiPost` sin esperar respuesta (MISO lee 0xFF, la línea en reposo). Los CS por hardware
+  que no salen a un pin no se informan: Arduino deja los seis habilitados, y eran doce llamadas
+  por transacción;
+- **velocidad**: con la pantalla refrescando entera, QEMU corre a ~9 % del tiempo real (03‑display
+  marca 31 fps en su reloj virtual). El costo es el sondeo de `cmd.usr` mientras dura la
+  transferencia: con `-icount` cada lectura de un registro es cara. Decidí conservar el tiempo de
+  bus porque el lab mide fps; terminar la transferencia al instante da ×4 pero fps que la placa no
+  alcanza. Para cambiarlo: `edu_spi_run` en `esp32s3_edu_spi.c`, el `timer_mod` del final;
 - **no modelado:** DMA (GDMA). Una transacción de `spi_master` con DMA (más de 64 bytes) no llega.
   Ningún lab actual la usa: Adafruit_ST7789 y el kit RFID van por la CPU. Tampoco el orden LSB
   primero ni el modo esclavo.
@@ -198,6 +208,10 @@ Las piezas están en `packages/sim-core/src/spi` y la DevKitC‑1 las pone en `d
   (F0 2B 38 02) y «Llavero» (F0 3C 49 03), con la clave de fábrica. Los UID son inventados. No hay
   señal de radio ni Crypto1: la respuesta llega en el tiempo del emulador (86 µs más 9 bits por
   byte a 106 kbit/s) y el estado de cifrado es una bandera.
+- **En la lección.** Las vistas previas de 03, 03b y R1…R8 tienen el selector «Simulado /
+  Emulado»: emulado compila el lab de esp‑labs y lo corre en QEMU. La página manda lo que guarda
+  (los tiempos, la tarjeta en el lector) antes de `load`, y el runner lo pasa al puente apenas
+  arranca.
 - **La página.** El servidor manda `display` (el rectángulo que cambió, RGB565 en base64, cada
   50 ms como mucho), `spi-log` (cada trama de CS: sus primeros 16 bytes y cuántos fueron) y
   `device` (pantalla encendida o dormida). La página manda `device-input` (la tarjeta en el

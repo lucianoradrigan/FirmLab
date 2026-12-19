@@ -214,6 +214,8 @@ export class DeviceHost {
 
   handle(req: DevRequest): DevReply {
     const reply = this.dispatch(req);
+    // A posted transfer gets no reply: its IRQ changes wait for the next one.
+    if (req.op === DEV_OP.spiPost) return reply;
     const pins = this.irqChanges();
     return pins.length ? { ...reply, pins } : reply;
   }
@@ -273,7 +275,7 @@ export class DeviceHost {
         if ((p[1] ?? 1) === 0) set.add(pin);
         else set.delete(pin);
         this.updateSelection();
-        return { status: DEV_STATUS.ok };
+        return { status: DEV_STATUS.ok, payload: [this.postedMask()] };
       }
       case DEV_OP.gpio: {
         let out = 0n;
@@ -285,10 +287,13 @@ export class DeviceHost {
         this.gpioOut = out;
         this.gpioEnable = en;
         this.updateSelection();
-        return { status: DEV_STATUS.ok };
+        return { status: DEV_STATUS.ok, payload: [this.postedMask()] };
       }
       case DEV_OP.spiXfer:
         return { status: DEV_STATUS.ok, payload: this.transfer(req.bus, Array.from(p)) };
+      case DEV_OP.spiPost:
+        this.transfer(req.bus, Array.from(p));
+        return { status: DEV_STATUS.ok };
       default:
         return { status: DEV_STATUS.unknown };
     }
@@ -296,6 +301,19 @@ export class DeviceHost {
 
   private routed(wiring: I2cBusWiring, sda: number, scl: number): boolean {
     return (wiring.sda === null || wiring.sda === sda) && (wiring.scl === null || wiring.scl === scl);
+  }
+
+  /**
+   * Bit h set when SPI host h has parts selected and all of them are write-only: the emulator then
+   * posts that host's transfers without waiting for MISO (frames.ts, spiPost).
+   */
+  private postedMask(): number {
+    let mask = 0;
+    for (const [host, wiring] of this.spi) {
+      const selected = wiring.devices.filter((part) => this.active.has(part));
+      if (selected.length > 0 && selected.every((part) => part.device.writeOnly === true)) mask |= 1 << host;
+    }
+    return mask;
   }
 
   /** Every selected part sees the bytes; MISO is the AND of their outputs (idle high). */

@@ -21,6 +21,7 @@ import {
   tap,
 } from "./door-sim";
 import styles from "./door.module.css";
+import { withEmulator } from "@/labs/shared/with-emulator";
 
 const TAPS: readonly DoorKey[] = ["white", "tag", "stranger"];
 const COPY_MS = 4000;
@@ -159,3 +160,6 @@ export function DoorPreview(_: WidgetProps) {
     </div>
   );
 }
+
+/** Etapa 27.4: the preview with "Simulated / Emulated"; emulated runs the lab in QEMU. */
+export const DoorRun = withEmulator(DoorPreview, () => "rfid-lab-r7");

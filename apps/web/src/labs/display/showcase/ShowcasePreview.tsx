@@ -34,6 +34,7 @@ import {
   startLines,
   wrapScene,
 } from "./showcase-firmware";
+import { withEmulator } from "@/labs/shared/with-emulator";
 
 interface ShowcaseState {
   scene: number;
@@ -217,3 +218,6 @@ function Showcase({ mode }: { mode: ShowcaseMode }) {
     </div>
   );
 }
+
+/** Etapa 27.4: the preview with "Simulated / Emulated"; emulated runs the lab in QEMU. */
+export const ShowcaseRun = withEmulator(ShowcasePreview, () => "03b-showcase");

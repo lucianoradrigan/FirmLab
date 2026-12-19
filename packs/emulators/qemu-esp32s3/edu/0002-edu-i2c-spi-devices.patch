@@ -473,10 +473,10 @@ index bf61038..1cdc7bd 100644
      int pin, level;
 diff --git a/hw/misc/esp_edu_dev.c b/hw/misc/esp_edu_dev.c
 new file mode 100644
-index 0000000..e885132
+index 0000000..97b1780
 --- /dev/null
 +++ b/hw/misc/esp_edu_dev.c
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,156 @@
 +/*
 + * FirmLab "edudev" channel (see include/hw/misc/esp_edu_dev.h).
 + *
@@ -549,15 +549,15 @@ index 0000000..e885132
 +    return true;
 +}
 +
-+int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
-+                     uint8_t *reply, size_t reply_max, size_t *reply_len)
++static uint8_t posted_mask;
++
++bool esp_edu_dev_spi_posted(int host)
 +{
-+    if (reply_len) {
-+        *reply_len = 0;
-+    }
-+    if (!dev_bound || len > EDU_DEV_PAYLOAD_MAX) {
-+        return EDU_DEV_STATUS_NONE;
-+    }
++    return dev_bound && host >= 0 && host < 8 && (posted_mask >> host) & 1;
++}
++
++static bool send_frame(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len)
++{
 +    uint8_t frame[12 + EDU_DEV_PAYLOAD_MAX];
 +    uint64_t t = at_ns < 0 ? 0 : (uint64_t)at_ns;
 +    frame[0] = op;
@@ -573,6 +573,28 @@ index 0000000..e885132
 +    if (qemu_chr_fe_write_all(&dev_be, frame, 12 + len) != (int)(12 + len)) {
 +        error_report("edudev: the device server went away");
 +        dev_bound = false;
++        return false;
++    }
++    return true;
++}
++
++void esp_edu_dev_post(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len)
++{
++    if (dev_bound && len <= EDU_DEV_PAYLOAD_MAX) {
++        send_frame(op, bus, at_ns, payload, len);
++    }
++}
++
++int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
++                     uint8_t *reply, size_t reply_max, size_t *reply_len)
++{
++    if (reply_len) {
++        *reply_len = 0;
++    }
++    if (!dev_bound || len > EDU_DEV_PAYLOAD_MAX) {
++        return EDU_DEV_STATUS_NONE;
++    }
++    if (!send_frame(op, bus, at_ns, payload, len)) {
 +        return EDU_DEV_STATUS_NONE;
 +    }
 +    uint8_t head[4];
@@ -599,6 +621,9 @@ index 0000000..e885132
 +        }
 +        esp_edu_gpio_input(ev[0], ev[1]);
 +    }
++    if ((op == EDU_DEV_GPIO || op == EDU_DEV_SPI_CS) && n >= 1) {
++        posted_mask = body[0];
++    }
 +    if (reply) {
 +        size_t keep = n < reply_max ? n : reply_max;
 +        memcpy(reply, body, keep);
@@ -622,10 +647,10 @@ index 82a81ec..f08062d 100644
  ))
 diff --git a/hw/ssi/esp32s3_edu_spi.c b/hw/ssi/esp32s3_edu_spi.c
 new file mode 100644
-index 0000000..914e8a0
+index 0000000..c9a85a2
 --- /dev/null
 +++ b/hw/ssi/esp32s3_edu_spi.c
-@@ -0,0 +1,353 @@
+@@ -0,0 +1,363 @@
 +/*
 + * FirmLab: the ESP32-S3 GPSPI2 and GPSPI3 controllers in master mode, CPU-controlled ("user")
 + * transactions, as Arduino-ESP32's SPIClass (esp32-hal-spi.c) and ESP-IDF 5.5's spi_master
@@ -742,7 +767,12 @@ index 0000000..914e8a0
 +            continue;
 +        }
 +        int pin = esp32s3_edu_gpio_pin_of(edu_spi_cs_signal(s->host, line));
-+        uint8_t msg[3] = { line, (wanted & bit) ? 0 : 1, pin < 0 ? 0xff : (uint8_t)pin };
++        if (pin < 0) {
++            /* Not routed to a pin: it selects nothing. Arduino leaves all six lines enabled, and
++             * twelve synchronous calls per transaction slowed the emulation down tenfold. */
++            continue;
++        }
++        uint8_t msg[3] = { line, (wanted & bit) ? 0 : 1, (uint8_t)pin };
 +        esp_edu_dev_call(EDU_DEV_SPI_CS, s->host, at, msg, sizeof(msg), NULL, 0, NULL);
 +    }
 +    s->cs_active = wanted;
@@ -782,7 +812,12 @@ index 0000000..914e8a0
 +    if (n == 0) {
 +        return;
 +    }
-+    esp_edu_dev_call(EDU_DEV_SPI_XFER, s->host, at, src, n, in, sizeof(in), &got);
++    if (esp_edu_dev_spi_posted(s->host)) {
++        /* Only write-only parts are selected (esp_edu_dev.h): no need to wait for the answer. */
++        esp_edu_dev_post(EDU_DEV_SPI_POST, s->host, at, src, n);
++    } else {
++        esp_edu_dev_call(EDU_DEV_SPI_XFER, s->host, at, src, n, in, sizeof(in), &got);
++    }
 +    if (dst) {
 +        for (size_t i = 0; i < n; i++) {
 +            dst[i] = i < got ? in[i] : 0xff;
@@ -1105,10 +1140,10 @@ index b7eb736..5f4bf02 100644
 +void esp_edu_gpio_input(int pin, int level);
 diff --git a/include/hw/misc/esp_edu_dev.h b/include/hw/misc/esp_edu_dev.h
 new file mode 100644
-index 0000000..d8d732b
+index 0000000..9c8b467
 --- /dev/null
 +++ b/include/hw/misc/esp_edu_dev.h
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,61 @@
 +/*
 + * FirmLab "edudev" channel: the I2C and SPI devices of a FirmLab run live in a separate
 + * process (the device server, MIT, packages/sim-core/src/devices), not in QEMU. The bus
@@ -1142,6 +1177,7 @@ index 0000000..d8d732b
 +    EDU_DEV_SPI_XFER = 6,   /* bytes out -> payload: bytes in (bus = the SPI host, 2 or 3) */
 +    EDU_DEV_TIME = 7,
 +    EDU_DEV_GPIO = 8,       /* u64 output levels, u64 output enables (one bit per pin) */
++    EDU_DEV_SPI_POST = 9,   /* bytes out, no reply: a transfer to write-only parts */
 +};
 +
 +#define EDU_DEV_STATUS_OK   0
@@ -1159,6 +1195,16 @@ index 0000000..d8d732b
 + */
 +int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
 +                     uint8_t *reply, size_t reply_max, size_t *reply_len);
++/*
++ * Write-only selections. The replies to EDU_DEV_GPIO and EDU_DEV_SPI_CS carry one byte: bit h set
++ * when everything selected on SPI host h is write-only (a display with no MISO line). Its
++ * transfers then go as EDU_DEV_SPI_POST, without waiting for the server, and MISO reads 0xFF (the
++ * idle line, as the server would answer). A full frame of a 320x170 display is about 1700
++ * transfers of 64 bytes: waiting for each reply made the emulation run at a few percent of real
++ * time.
++ */
++bool esp_edu_dev_spi_posted(int host);
++void esp_edu_dev_post(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len);
 diff --git a/include/hw/ssi/esp32s3_edu_spi.h b/include/hw/ssi/esp32s3_edu_spi.h
 new file mode 100644
 index 0000000..e5a3185

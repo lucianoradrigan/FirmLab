@@ -22,6 +22,7 @@ import {
   tapCard,
 } from "./friends-sim";
 import styles from "./friends.module.css";
+import { withEmulator } from "@/labs/shared/with-emulator";
 
 const LED_MS = 1500;
 
@@ -150,3 +151,6 @@ export function FriendsPreview(_: WidgetProps) {
     </div>
   );
 }
+
+/** Etapa 27.4: the preview with "Simulated / Emulated"; emulated runs the lab in QEMU. */
+export const FriendsRun = withEmulator(FriendsPreview, () => "rfid-lab-r8");

@@ -16,6 +16,7 @@ import styles from "../screen/screen.module.css";
 import { isLabId, type LabId, QUICK } from "./labs";
 import { type FieldOn, initialLabState, RfidLab } from "./rfid-lab";
 import { useTimers } from "./use-timers";
+import { rfidLab, withEmulator } from "@/labs/shared/with-emulator";
 
 const LONG_PRESS_MS = 600;
 const DOUBLE_CLICK_MS = 300;
@@ -175,3 +176,6 @@ function Lab({ labId, lessonId, view }: { labId: LabId; lessonId: string; view: 
     </div>
   );
 }
+
+/** Etapa 27.4: the preview with "Simulated / Emulated"; emulated runs the lab in QEMU. */
+export const RfidRun = withEmulator(RfidPreview, rfidLab);

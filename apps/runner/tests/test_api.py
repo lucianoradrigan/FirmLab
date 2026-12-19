@@ -52,6 +52,17 @@ def test_emulate_needs_a_load_first():
         assert ws.receive_json() == {"v": 1, "type": "status", "state": "error", "reason": "bad_request"}
 
 
+def test_emulate_takes_the_pages_settings_before_the_load():
+    """Etapa 27.4: the adapter sends the kept timing and a part's input before `load`; a serial line
+    first is still refused, and so is a load the runner cannot find."""
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "timing", "mode": "real"}))
+        ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "rc522", "values": {"card": 0}}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "esp32-s3-devkitc1", "format": "bin", "url": "api/build/0123456789abcdef/firmware"}))
+        message = ws.receive_json()
+        assert message["type"] == "status" and message["reason"] != "bad_request"
+
+
 def _collect(ws, until, limit=400):
     seen = []
     for _ in range(limit):

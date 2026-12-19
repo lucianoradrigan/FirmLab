@@ -9,6 +9,7 @@ import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
 import type { WidgetProps } from "@/widgets/types";
 import styles from "../display.module.css";
 import { COLOUR_CHECK_MS, displayPalette, drawColourCheck, drawScope } from "./display-scope";
+import { withEmulator } from "@/labs/shared/with-emulator";
 
 const FPS_LOG_MS = 5000;
 
@@ -76,3 +77,6 @@ export function DisplayPreview(_: WidgetProps) {
     </div>
   );
 }
+
+/** Etapa 27.4: the preview with "Simulated / Emulated"; emulated runs the lab in QEMU. */
+export const DisplayRun = withEmulator(DisplayPreview, () => "03-display");

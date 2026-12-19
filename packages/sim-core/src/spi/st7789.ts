@@ -70,6 +70,9 @@ export class St7789 implements SpiBusDevice {
     // A frame boundary does not end RAMWR (Adafruit raises CS between its chunks).
   }
 
+  /** The module has no MISO (SDO) pin: it only listens. */
+  readonly writeOnly = true;
+
   exchange(out: readonly number[], lines: SpiLines): number[] {
     for (const b of out) {
       if (lines.dc === 0) this.startCommand(b);

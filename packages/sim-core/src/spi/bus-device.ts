@@ -22,6 +22,11 @@ export interface SpiBusDevice {
   input?(values: Readonly<Record<string, number>>): void;
   /** An output line the part drives (the RC522's IRQ), at the emulator's time now: 0, 1. */
   irq?(): number;
+  /**
+   * No MISO line (the ST7789 module): what it answers is the idle line, so the emulator may send
+   * its transfers without waiting (DEV_OP.spiPost).
+   */
+  readonly writeOnly?: boolean;
 }
 
 /**

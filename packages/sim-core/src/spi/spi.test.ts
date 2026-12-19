@@ -250,6 +250,17 @@ describe("SPI parts on the emulated DevKitC-1 (Etapa 27.4)", () => {
     expect(log).toEqual([{ id: "st7789", count: 1 }]);
   });
 
+  it("tells the emulator when only the write-only display is selected, and takes its posted bytes", () => {
+    const host = new DeviceHost((clock) => emulatedBoard("esp32-s3-devkitc1", clock));
+    const tft = host.spiParts().find((p) => p.id === "st7789")!.device as St7789;
+    // The display alone on SPI2: bit 2 of the mask. Its transfers come as spiPost, with no reply.
+    expect(Array.from(host.handle(req(DEV_OP.gpio, 1, gpio([10, 9], [10, 9]))).payload ?? [])).toEqual([1 << 2]);
+    expect(host.handle(req(DEV_OP.spiPost, 2, [0x29]))).toEqual({ status: 0 });
+    expect(tft.on).toBe(true);
+    // The RC522 answers on MISO: selecting it clears its host's bit.
+    expect(Array.from(host.handle(req(DEV_OP.gpio, 3, gpio([15], [10, 9, 15]))).payload ?? [])).toEqual([0]);
+  });
+
   it("reaches the RC522 on SPI3 with its SS on GPIO15, and nothing answers on a free pin", () => {
     const host = new DeviceHost((clock) => emulatedBoard("esp32-s3-devkitc1", clock));
     host.handle(req(DEV_OP.gpio, 1, gpio([15], [15]), 0));

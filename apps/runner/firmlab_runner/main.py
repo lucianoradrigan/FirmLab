@@ -164,8 +164,19 @@ async def emulate_ws(ws: WebSocket) -> None:
     if _sessions >= settings.EMULATOR_SLOTS:
         await _error(ws, "busy")
         return
+    # Etapa 27.4: the page sends what it keeps between runs (the sensors' timing, a card on the
+    # RC522) before `load`; those go to the bridge as soon as it starts, in the order they came.
+    early: list[bytes] = []
     try:
-        first = json.loads(await asyncio.wait_for(ws.receive_text(), 30))
+        while True:
+            raw = await asyncio.wait_for(ws.receive_text(), 30)
+            first = json.loads(raw)
+            if not isinstance(first, dict) or first.get("type") not in emulate.EARLY_TYPES or len(early) >= emulate.MAX_EARLY_MESSAGES:
+                break
+            data = emulate.to_bridge(raw)
+            if data is None:
+                break
+            early.append(data)
     except (TimeoutError, ValueError, WebSocketDisconnect):
         await _error(ws, "bad_request")
         return
@@ -188,6 +199,8 @@ async def emulate_ws(ws: WebSocket) -> None:
         limit=1 << 20,
     )
     assert proc.stdin and proc.stdout
+    for data in early:
+        proc.stdin.write(data)
     throttle = emulate.PinThrottle()
     started = time.monotonic()
     now = lambda: (time.monotonic() - started) * 1000  # noqa: E731

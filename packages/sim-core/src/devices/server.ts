@@ -25,7 +25,7 @@ import { createInterface } from "node:readline";
 import { I2C_MODELS, type I2cModelName } from "../sensors/catalog.ts";
 import type { TimingMode } from "../sensors/timing.ts";
 import { emulatedBoard } from "./boards.ts";
-import { decodeRequests, encodeReply } from "./frames.ts";
+import { DEV_OP, decodeRequests, encodeReply } from "./frames.ts";
 import { DeviceHost } from "./host.ts";
 import { St7789 } from "../spi/st7789.ts";
 
@@ -144,7 +144,9 @@ function serve(socket: Socket): void {
     // In order: the emulator waits for each reply before it sends the next request.
     busy = busy.then(async () => {
       for (const r of requests) {
-        const reply = encodeReply(host.handle(r));
+        const answer = host.handle(r);
+        if (r.op === DEV_OP.spiPost) continue; // posted: the emulator does not wait for a reply
+        const reply = encodeReply(answer);
         const wait = holdMs(r.atUs);
         if (wait > 0) await new Promise((done) => setTimeout(done, wait));
         socket.write(reply);

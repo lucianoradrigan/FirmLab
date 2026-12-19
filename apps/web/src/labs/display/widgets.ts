@@ -2,8 +2,8 @@ import { lazyWidget, type WidgetMap } from "@/widgets/lazy-widget";
 
 // Every widget the display lessons reference, each in its own chunk.
 export const displayWidgets = {
-  display: lazyWidget(() => import("./preview/DisplayPreview"), "DisplayPreview"),
-  showcase: lazyWidget(() => import("./showcase/ShowcasePreview"), "ShowcasePreview"),
+  display: lazyWidget(() => import("./preview/DisplayPreview"), "DisplayRun"),
+  showcase: lazyWidget(() => import("./showcase/ShowcasePreview"), "ShowcaseRun"),
   displayWiring: lazyWidget(() => import("./wiring/DisplayWiring"), "DisplayWiring"),
   fullWiring: lazyWidget(() => import("./wiring/FullWiring"), "FullWiring"),
   screenVsButton: lazyWidget(() => import("./wiring/ScreenVsButton"), "ScreenVsButton"),

@@ -2,9 +2,9 @@ import { lazyWidget, type WidgetMap } from "@/widgets/lazy-widget";
 
 // Every widget the rfid lessons reference, each in its own chunk (three.js only with the 3D panels).
 export const rfidWidgets = {
-  rfid: lazyWidget(() => import("./lab/RfidPreview"), "RfidPreview"),
-  door: lazyWidget(() => import("./door/DoorPreview"), "DoorPreview"),
-  friends: lazyWidget(() => import("./friends/FriendsPreview"), "FriendsPreview"),
+  rfid: lazyWidget(() => import("./lab/RfidPreview"), "RfidRun"),
+  door: lazyWidget(() => import("./door/DoorPreview"), "DoorRun"),
+  friends: lazyWidget(() => import("./friends/FriendsPreview"), "FriendsRun"),
   rfidSpi: lazyWidget(() => import("./panels/RfidSpi"), "RfidSpi"),
   rfidScreens: lazyWidget(() => import("./screen/RfidScreens"), "RfidScreens"),
   rfidField3d: lazyWidget(() => import("./three/RfidField3d"), "RfidField3d"),

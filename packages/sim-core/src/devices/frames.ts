@@ -26,6 +26,8 @@ export const DEV_OP = {
   time: 7,
   /** payload: u64 output levels, u64 output enables, one bit per GPIO (little endian). */
   gpio: 8,
+  /** Etapa 27.4: a transfer to write-only parts (a display); the server sends no reply. */
+  spiPost: 9,
 } as const;
 
 export const DEV_STATUS = { ok: 0, nack: 1, unknown: 0xfe } as const;
