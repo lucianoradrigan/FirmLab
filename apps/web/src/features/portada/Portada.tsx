@@ -1,11 +1,11 @@
 import type { Seccion } from "@firmlab/pack-schema/nivel";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import colegioShot from "@/assets/portada/portada-colegio.webp";
 import universidadShot from "@/assets/portada/portada-universidad.webp";
 import { BRAND } from "@/config/brand";
-import { VIDEOS } from "@/content/videos";
+import { videosFor } from "@/content/videos";
 import { chooseSection, COLEGIO_PATH, UNIVERSIDAD_PATH } from "@/platform/section";
 import { Icon } from "@/ui/Icon";
 import styles from "./Portada.module.css";
@@ -23,7 +23,14 @@ const HOW = ["open", "where", "offline"] as const;
  * runs, the demo videos when there are any, and the licence and credits.
  */
 export function Portada() {
-  const { t } = useTranslation("home");
+  const { t, i18n } = useTranslation("home");
+  const videos = videosFor(i18n.language);
+  // «Para docentes» links to one video (/inicio?video=<id>): bring it into view.
+  const [params] = useSearchParams();
+  const asked = params.get("video");
+  useEffect(() => {
+    if (asked) document.getElementById(`video-${asked}`)?.scrollIntoView({ block: "center" });
+  }, [asked]);
   const navigate = useNavigate();
   const enter = (section: Seccion, to: string) => {
     chooseSection(section);
@@ -88,12 +95,12 @@ export function Portada() {
         </p>
       </section>
 
-      {VIDEOS.length > 0 ? (
+      {videos.length > 0 ? (
         <section aria-labelledby="portada-videos" className={styles.videos}>
           <h2 id="portada-videos">{t("portada.videos.title")}</h2>
           <ul>
-            {VIDEOS.map((v) => (
-              <li key={v.id}>
+            {videos.map((v) => (
+              <li key={v.id} id={`video-${v.id}`}>
                 <figure>
                   <video controls preload="none" poster={v.poster} width={640} height={360}>
                     <source src={v.src} type="video/mp4" />

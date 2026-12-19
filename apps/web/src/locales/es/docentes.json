@@ -12,6 +12,7 @@
   },
   "class": {
     "title": "Cómo usar FirmLab en clase",
+    "videos": "Tres videos cortos, sin voz y con subtítulos, para ver antes de la clase:",
     "items": [
       {
         "title": "Sin Internet y sin Docker (Lite)",

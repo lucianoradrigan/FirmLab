@@ -657,7 +657,16 @@
     },
     "videos": {
       "title": "Videos",
-      "items": {}
+      "items": {
+        "v1-que-es-firmlab": "Qué es FirmLab: las dos secciones, un proyecto de Colegio y un lab de Universidad",
+        "v2-colegio-primer-circuito": "Colegio: tu primer circuito, del banco 3D al LED que parpadea",
+        "v3-colegio-sensor-servo": "Colegio: un sensor de distancia que mueve un servo",
+        "v4-colegio-docentes": "Colegio, para docentes: planificación, soluciones y modo docente",
+        "v5-universidad-lab-guiado": "Universidad: un lab guiado con pasos que se comprueban solos",
+        "v6-universidad-buses": "Universidad: varios sensores por I²C y SPI, esquemático, 3D y KiCad",
+        "v7-universidad-qemu-nack": "Universidad: el driver en QEMU y los NACK del bus I²C",
+        "v8-universidad-hoja-de-datos": "Universidad: la hoja de datos en 3D, de la placa al die"
+      }
     },
     "foot": "Licencia {{license}} · <repo>Código en GitHub</repo> · Basado en <upstream>ESP32 Labs</upstream> de Abderrehmen Gharsallah."
   }

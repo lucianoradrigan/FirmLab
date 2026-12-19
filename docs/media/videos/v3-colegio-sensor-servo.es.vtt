@@ -1,0 +1,49 @@
+WEBVTT
+
+1
+00:00:00.363 --> 00:00:04.508
+Proyecto final de Colegio: una barrera de estacionamiento.
+
+2
+00:00:04.508 --> 00:00:09.726
+Un sensor de ultrasonido mide la distancia y un servo levanta la barrera.
+
+3
+00:00:09.726 --> 00:00:12.854
+«Ármalo por mí» pone todas las piezas y los cables de una vez.
+
+4
+00:00:12.854 --> 00:00:17.143
+Así queda: el Uno, el sensor HC‑SR04, el servo y sus cables.
+
+5
+00:00:18.251 --> 00:00:22.194
+Aprietas «Probar» y el programa del proyecto corre en el Arduino simulado.
+
+6
+00:00:22.194 --> 00:00:26.265
+El monitor serie muestra la distancia que mide el sensor.
+
+7
+00:00:26.265 --> 00:00:31.457
+Acercamos el objeto al sensor…
+
+8
+00:00:31.457 --> 00:00:35.099
+…a menos de 20 cm, el servo gira y la barrera sube.
+
+9
+00:00:35.099 --> 00:00:41.811
+Cuando el auto se aleja, la barrera vuelve a bajar.
+
+10
+00:00:41.811 --> 00:00:51.030
+La vista 2D muestra el mismo circuito desde arriba, con la distancia junto al objeto.
+
+11
+00:00:51.030 --> 00:00:55.030
+El simulador sigue corriendo: la barrera responde igual.
+
+12
+00:00:59.077 --> 00:01:02.934
+Así se prueba el proyecto antes de armarlo en la mesa.

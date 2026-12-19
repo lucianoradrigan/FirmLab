@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.323 --> 00:00:05.967
+En Proyectos armas algo propio: una o varias placas y los sensores que quieras.
+
+2
+00:00:09.454 --> 00:00:14.792
+Le ponemos nombre y elegimos la placa: una ESP32‑S3.
+
+3
+00:00:14.792 --> 00:00:18.466
+Agregamos un sensor ambiental BME688: va al bus I²C.
+
+4
+00:00:18.466 --> 00:00:22.066
+Una pantalla TFT ST7789: va al bus SPI.
+
+5
+00:00:22.066 --> 00:00:25.691
+Y un HC‑SR04, que usa dos pines libres.
+
+6
+00:00:25.691 --> 00:00:30.192
+FirmLab conecta cada pieza y explica por qué eligió esos pines.
+
+7
+00:00:31.306 --> 00:00:37.163
+Las comprobaciones revisan el cableado: niveles de 3,3 y 5 V, direcciones y pines.
+
+8
+00:00:40.781 --> 00:00:46.070
+El esquemático se dibuja solo, con cada bus y sus resistencias de pull‑up.
+
+9
+00:00:46.070 --> 00:00:56.936
+Se exporta a KiCad: el esquemático (.kicad_sch) o la netlist.
+
+10
+00:00:56.936 --> 00:01:03.958
+La vista 3D muestra cómo se verá armado, con los mismos cables.
+
+11
+00:01:03.958 --> 00:01:08.240
+Y el código de cada placa: «Insertar el mapa de pines» escribe los pines según el cableado.

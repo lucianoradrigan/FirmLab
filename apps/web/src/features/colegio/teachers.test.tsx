@@ -65,6 +65,14 @@ describe("For teachers (Etapa 24.4)", () => {
     expect(await screen.findByText(/void letraS/, undefined, { timeout: 5000 })).toBeTruthy();
   });
 
+  it("links the three School videos, which play on the front page with their captions (28.1.9)", async () => {
+    show("/colegio/docentes");
+    const first = await screen.findByRole("link", { name: "School: your first circuit, from the 3D bench to the blinking LED" });
+    expect(first.getAttribute("href")).toBe("/inicio?video=v2-colegio-primer-circuito");
+    expect(screen.getByRole("link", { name: "School: a distance sensor that moves a servo" }).getAttribute("href")).toBe("/inicio?video=v3-colegio-sensor-servo");
+    expect(screen.getByRole("link", { name: "School, for teachers: planning, solutions and teacher mode" }).getAttribute("href")).toBe("/inicio?video=v4-colegio-docentes");
+  });
+
   it("leaves the curriculum to the course team: no invented codes", () => {
     for (const lang of [es, en]) expect(JSON.stringify(lang.curriculum)).not.toMatch(/OA\s?\d|\b[A-Z]{2,}\d{2,}\b/);
   });

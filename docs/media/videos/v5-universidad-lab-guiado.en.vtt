@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.331 --> 00:00:05.835
+A guided University lab: SEN-01, finding every device on the I²C bus.
+
+2
+00:00:06.965 --> 00:00:11.898
+It brings the wiring, the schematic and the code; here we go to the steps.
+
+3
+00:00:13.006 --> 00:00:17.510
+Each step says what to do, what you should see and how it is checked.
+
+4
+00:00:17.510 --> 00:00:23.646
+The first one is reading the code: you tick it yourself when done.
+
+5
+00:00:23.646 --> 00:00:28.932
+The second ticks itself: run the scan and see the addresses.
+
+6
+00:00:30.041 --> 00:00:32.732
+The preview runs the driver in the browser, compiled to WebAssembly.
+
+7
+00:00:32.732 --> 00:00:37.232
+Five devices answer, each at its own bus address…
+
+8
+00:00:38.342 --> 00:00:42.989
+…and step 2 is already checked: the emulator's output matches.
+
+9
+00:00:42.989 --> 00:00:50.733
+Stuck? PhD Radrigan gives hints, one at a time, without giving the answer away.
+
+10
+00:00:50.733 --> 00:00:55.499
+And «Why does it work?» explains what happened on the bus.

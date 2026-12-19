@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.331 --> 00:00:05.835
+Un lab guiado de Universidad: SEN-01, encontrar cada dispositivo del bus I²C.
+
+2
+00:00:06.965 --> 00:00:11.898
+Trae el cableado, el esquemático y el código; aquí vamos a los pasos.
+
+3
+00:00:13.006 --> 00:00:17.510
+Cada paso dice qué hacer, qué deberías ver y cómo se comprueba.
+
+4
+00:00:17.510 --> 00:00:23.646
+El primero es leer el código: se marca a mano cuando lo hiciste.
+
+5
+00:00:23.646 --> 00:00:28.932
+El segundo se marca solo: hay que correr el escaneo y ver las direcciones.
+
+6
+00:00:30.041 --> 00:00:32.732
+La vista previa corre el driver en el navegador, compilado a WebAssembly.
+
+7
+00:00:32.732 --> 00:00:37.232
+Responden cinco dispositivos, cada uno en su dirección del bus…
+
+8
+00:00:38.342 --> 00:00:42.989
+…y el paso 2 ya está comprobado: la salida del emulador coincide.
+
+9
+00:00:42.989 --> 00:00:50.733
+¿Atascado? PhD Radrigan da pistas, una a la vez, sin regalar la respuesta.
+
+10
+00:00:50.733 --> 00:00:55.499
+Y «¿Por qué funciona?» explica lo que pasó en el bus.

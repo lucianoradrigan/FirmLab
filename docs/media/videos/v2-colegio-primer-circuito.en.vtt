@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.376 --> 00:00:04.806
+School project 1: an LED that turns on and off by itself.
+
+2
+00:00:04.806 --> 00:00:10.833
+The 3D bench has an Arduino Uno and a breadboard, like the lab table.
+
+3
+00:00:10.833 --> 00:00:13.277
+To build, the 2D view shows the breadboard from above, hole by hole.
+
+4
+00:00:13.277 --> 00:00:16.709
+The blue shows where each thing goes in this step.
+
+5
+00:00:16.712 --> 00:00:21.654
+A wire takes two clicks: the Arduino's pin and the breadboard's hole.
+
+6
+00:00:21.654 --> 00:00:25.225
+That brings 5 V and GND to the rails on the sides.
+
+7
+00:00:25.227 --> 00:00:33.239
+Parts are dragged from the drawer to their place.
+
+8
+00:00:33.239 --> 00:00:35.887
+One wire left: from pin 13 to the LED's row.
+
+9
+00:00:35.887 --> 00:00:40.033
+Built! The step ticks itself once everything is connected.
+
+10
+00:00:40.034 --> 00:00:44.915
+What if the LED is in backwards? Let's turn it with the R key…
+
+11
+00:00:44.915 --> 00:00:48.383
+…and soon the bench warns: this LED is in backwards.
+
+12
+00:00:48.383 --> 00:00:54.388
+In real life it doesn't burn out: it just doesn't light, because no current flows.
+
+13
+00:00:54.388 --> 00:00:58.424
+Fix it by turning it again: the long leg goes towards the pin.
+
+14
+00:00:58.424 --> 00:01:00.711
+No warnings: everything is connected.
+
+15
+00:01:04.487 --> 00:01:09.776
+This is the program: it turns the LED on, waits 1000 milliseconds and turns it off.
+
+16
+00:01:10.738 --> 00:01:13.462
+Let's change it to 200, so it blinks faster.
+
+17
+00:01:13.462 --> 00:01:19.735
+Back in 3D, we test it: the simulator compiles the code and runs it.
+
+18
+00:01:19.735 --> 00:01:24.735
+The LED blinks on the bench, just as on the lab table.

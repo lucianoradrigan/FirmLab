@@ -41,7 +41,20 @@ describe("the two sections", () => {
     // The front page stands alone: no section tabs, no section menu, and its own footer.
     expect(screen.queryByRole("navigation", { name: "University or School" })).toBeNull();
     expect(screen.getByRole("link", { name: "Code on GitHub" }).getAttribute("href")).toBe("https://github.com/lucianoradrigan/FirmLab");
-    expect(screen.queryByRole("heading", { name: "Videos" })).toBeNull();
+    // Etapa 28.1.9: the eight demo videos, captions in the page's language by default and the other
+    // language to choose; their files come with the app (no Internet).
+    const videos = screen.getByRole("heading", { name: "Videos" }).closest("section")!;
+    const players = videos.querySelectorAll("video");
+    expect(players).toHaveLength(8);
+    for (const v of players) {
+      expect(v.querySelector("source")?.getAttribute("src")).toMatch(/v\d-[a-z0-9-]+\.mp4$/);
+      expect(v.getAttribute("poster")).toMatch(/\.webp$/);
+      const tracks = [...v.querySelectorAll("track")];
+      expect(tracks.map((t) => [t.getAttribute("srclang"), t.hasAttribute("default")])).toEqual([["en", true], ["es", false]]);
+      for (const t of tracks) expect(t.getAttribute("src")).toMatch(/\.(en|es)\.vtt$/);
+      expect(v.querySelector("source")?.getAttribute("src")).not.toMatch(/^https?:/);
+    }
+    expect(within(videos).getByText("School, for teachers: planning, solutions and teacher mode")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Enter School" }));
     expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("firmlab-section") ?? "null")).toBe("colegio");

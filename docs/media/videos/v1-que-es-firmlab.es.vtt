@@ -1,0 +1,53 @@
+WEBVTT
+
+1
+00:00:00.325 --> 00:00:05.898
+FirmLab es un laboratorio de firmware y electrónica que corre en el navegador.
+
+2
+00:00:05.898 --> 00:00:10.330
+Las placas son reales, pero simuladas: no hace falta tenerlas.
+
+3
+00:00:11.984 --> 00:00:18.629
+Tiene dos secciones. Colegio: el Arduino Uno y un banco 3D, para estudiantes de 14 a 18 años.
+
+4
+00:00:19.369 --> 00:00:25.012
+Universidad: varias placas, emulación real del chip, proyectos y diseño de PCB.
+
+5
+00:00:26.132 --> 00:00:30.849
+Es open source, se instala con un comando y funciona sin internet.
+
+6
+00:00:31.963 --> 00:00:37.873
+Entremos a Colegio.
+
+7
+00:00:37.873 --> 00:00:43.020
+Diez proyectos guiados, del primer LED a una barrera de estacionamiento.
+
+8
+00:00:46.496 --> 00:00:52.358
+Cada proyecto trae su circuito en un banco 3D: el Uno, la protoboard y las piezas.
+
+9
+00:00:53.472 --> 00:01:00.025
+Se aprieta «Probar» y el Arduino del simulador ejecuta el programa.
+
+10
+00:01:00.025 --> 00:01:08.747
+La barra de arriba cambia de sección: ahora, Universidad.
+
+11
+00:01:08.747 --> 00:01:14.394
+Los laboratorios guiados van por temas, con sus pasos, el cableado y el código.
+
+12
+00:01:18.983 --> 00:01:22.771
+Cada lab trae su esquemático, que se exporta a KiCad.
+
+13
+00:01:22.772 --> 00:01:26.989
+Todo esto, gratis y en tu computador. Bienvenido a FirmLab.

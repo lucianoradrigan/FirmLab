@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.319 --> 00:00:06.536
+The datasheet explains your board's microcontroller from the inside: here, the ESP32‑S3.
+
+2
+00:00:07.737 --> 00:00:17.243
+Layer 1, the board: USB ports, buttons, a regulator and two rows of pins around one module.
+
+3
+00:00:17.243 --> 00:00:25.523
+Layer 2, the module: the chip, its flash and PSRAM, a crystal and the antenna, under a metal can.
+
+4
+00:00:25.523 --> 00:00:33.479
+Layer 3, under the can: the ESP32‑S3 package next to its memory and the 40 MHz crystal.
+
+5
+00:00:33.479 --> 00:00:41.883
+Layer 4, the package: a 7 × 7 mm QFN; every header pin ends at one of its 56 pads.
+
+6
+00:00:41.883 --> 00:00:54.439
+Layer 5, the die: the silicon, as 32 blocks by family. The ones your labs used stand taller.
+
+7
+00:00:54.439 --> 00:01:00.111
+In «Pins and power» is every GPIO of the board.
+
+8
+00:01:00.111 --> 00:01:05.687
+Choosing a pin shows its functions, its strapping role and its dangers.
+
+9
+00:01:07.726 --> 00:01:14.017
+GPIO 8 is the I²C SDA in the labs: the bar marks the pins they have used.
+
+10
+00:01:17.410 --> 00:01:22.556
+And they filter by function: here, the ones that can read voltages with the ADC.

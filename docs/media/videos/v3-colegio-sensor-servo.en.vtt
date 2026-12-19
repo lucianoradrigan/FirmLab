@@ -1,0 +1,49 @@
+WEBVTT
+
+1
+00:00:00.363 --> 00:00:04.508
+School's final project: a parking barrier.
+
+2
+00:00:04.508 --> 00:00:09.726
+An ultrasonic sensor measures the distance and a servo lifts the barrier.
+
+3
+00:00:09.726 --> 00:00:12.854
+«Build it for me» places every part and wire at once.
+
+4
+00:00:12.854 --> 00:00:17.143
+Here it is: the Uno, the HC‑SR04 sensor, the servo and their wires.
+
+5
+00:00:18.251 --> 00:00:22.194
+Press «Test» and the project's program runs on the simulated Arduino.
+
+6
+00:00:22.194 --> 00:00:26.265
+The serial monitor shows the distance the sensor measures.
+
+7
+00:00:26.265 --> 00:00:31.457
+We bring the object closer to the sensor…
+
+8
+00:00:31.457 --> 00:00:35.099
+…closer than 20 cm, the servo turns and the barrier goes up.
+
+9
+00:00:35.099 --> 00:00:41.811
+When the car moves away, the barrier goes back down.
+
+10
+00:00:41.811 --> 00:00:51.030
+The 2D view shows the same circuit from above, with the distance by the object.
+
+11
+00:00:51.030 --> 00:00:55.030
+The simulator keeps running: the barrier responds the same.
+
+12
+00:00:59.077 --> 00:01:02.934
+That's how you test the project before building it on the table.

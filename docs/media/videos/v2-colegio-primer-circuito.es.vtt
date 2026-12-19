@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.376 --> 00:00:04.806
+Proyecto 1 de Colegio: un LED que se enciende y se apaga solo.
+
+2
+00:00:04.806 --> 00:00:10.833
+El banco 3D tiene un Arduino Uno y una protoboard, como la mesa del laboratorio.
+
+3
+00:00:10.833 --> 00:00:13.277
+Para armar, la vista 2D muestra la protoboard desde arriba, agujero por agujero.
+
+4
+00:00:13.277 --> 00:00:16.709
+Lo azul muestra dónde va cada cosa en este paso.
+
+5
+00:00:16.712 --> 00:00:21.654
+Un cable se pone con dos clics: el pin del Arduino y el agujero de la protoboard.
+
+6
+00:00:21.654 --> 00:00:25.225
+Así llegan 5 V y GND a los rieles de los costados.
+
+7
+00:00:25.227 --> 00:00:33.239
+Las piezas se arrastran desde el cajón hasta su lugar.
+
+8
+00:00:33.239 --> 00:00:35.887
+Falta un cable: del pin 13 a la fila del LED.
+
+9
+00:00:35.887 --> 00:00:40.033
+¡Armado! El paso se marca solo cuando todo está conectado.
+
+10
+00:00:40.034 --> 00:00:44.915
+¿Y si el LED queda al revés? Lo giramos con la tecla R…
+
+11
+00:00:44.915 --> 00:00:48.383
+…y al rato el banco avisa: este LED está al revés.
+
+12
+00:00:48.383 --> 00:00:54.388
+En la realidad no se quema: simplemente no se enciende, porque la corriente no pasa.
+
+13
+00:00:54.388 --> 00:00:58.424
+Se arregla girándolo otra vez: la patita larga va hacia el pin.
+
+14
+00:00:58.424 --> 00:01:00.711
+Sin avisos: todo está conectado.
+
+15
+00:01:04.487 --> 00:01:09.776
+Este es el programa: enciende el LED, espera 1000 milisegundos y lo apaga.
+
+16
+00:01:10.738 --> 00:01:13.462
+Lo cambiamos a 200, para que parpadee más rápido.
+
+17
+00:01:13.462 --> 00:01:19.735
+De vuelta en 3D, lo probamos: el simulador compila el código y lo ejecuta.
+
+18
+00:01:19.735 --> 00:01:24.735
+El LED parpadea en el banco, igual que en la mesa del laboratorio.
