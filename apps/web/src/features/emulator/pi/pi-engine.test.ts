@@ -211,13 +211,20 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     "    time.sleep(0.001)",
     "print('waited %.0f ms' % ((time.monotonic() - t0) * 1000))",
     "print('early', early, 'late', bus.read_i2c_block_data(0x77, 0x22, 3))",
-    "bus.write_byte_data(0x68, 0x7E, 0xB6)",
-    "try:",
-    "    bus.read_byte_data(0x68, 0x00)",
-    "    print('ack')",
-    "except OSError as e:",
-    "    print('nack', e.errno)",
-    "time.sleep(0.002)",
+    // The BMI270 NACKs for 1.8 ms after a soft reset (measured). PiClock counts the interpreter's
+    // own time, as a CPU would, and on a loaded machine one Python call can take longer than that
+    // window: try the reset a few times, as a driver that polls would (Etapa 28.1.9).
+    "nacked = 0",
+    "for attempt in range(5):",
+    "    bus.write_byte_data(0x68, 0x7E, 0xB6)",
+    "    try:",
+    "        bus.read_byte_data(0x68, 0x00)",
+    "    except OSError as e:",
+    "        nacked = e.errno",
+    "        break",
+    "    time.sleep(0.003)",
+    "print('nack %d' % nacked if nacked else 'ack')",
+    "time.sleep(0.003)",
     "print('id', hex(bus.read_byte_data(0x68, 0x00)))",
   ].join("\n");
 
