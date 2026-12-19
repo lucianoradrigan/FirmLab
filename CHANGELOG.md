@@ -3,6 +3,52 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.26.0 — unreleased
+
+Connecting several devices is fast, guided and hard to get wrong, and the schematic reads like an
+engineer's KiCad sheet.
+
+- **One netlist is the single source of truth.** A project keeps its boards, links and parts with
+  their pins and options. The diagram, schematic, 3D, parts list, checks and code all come from
+  that netlist. Views keep only where each block sits. Saved projects and `.firmlab.json` files
+  are migrated (schema 3).
+- **Connect by bus.** «Add and connect» wires a part in one click:
+  - I²C and SPI share their lines, and each SPI device gets its own CS;
+  - a UART is crossed (TX→RX);
+  - plain GPIO parts go to free pins.
+  Each pin says why it fits or not. Templates cover an I²C sensor, an SPI display, a button and an
+  LED. Pull-ups, the LED's resistor, dividers and level shifters are added as real components.
+  Every warning that has a fix gets a «Fix» button. The reference task (three devices on an
+  ESP32-S3) took 26 actions; it now takes 10, or 6 with templates, and ends with no errors.
+- **A real schematic.**
+  - Our own symbols: the MCU with grouped pins, the Pi's 40-pin header, sensors with their
+    datasheet pin names, and passives.
+  - Power and GND symbols, net labels named as KiCad does, and short orthogonal wires on a
+    1.27 mm grid.
+  - One block per device with its I²C address or CS, and a title block.
+  - The layout is deterministic. Its quality is tested: no overlaps, no crossings, nothing off the
+    grid, and the drawing's connectivity equals the netlist.
+  - Exports: SVG, A4 PDF, `.net` and `.kicad_sch`. `kicad-cli sch erc` finds no errors in 22 of
+    22 sheets (`make schematic-check`).
+- **Editing.**
+  - Move a block by dragging it or with the arrow keys. «Arrange» brings back the automatic layout.
+  - Undo and redo (Ctrl+Z, Ctrl+Shift+Z) cover every change to the project.
+  - A part or a net chosen in one view is marked in the others; «Code» lists the lines that use
+    its pins.
+  - Hovering a net shows its pins and voltage.
+- **Labs use the same engine.**
+  - 33 labs declare their assembly: SEN, OBJ, COL, the multi-board guides and others. Their
+    «Connection» section shows the diagram, schematic and parts list, with «Open as a project».
+  - The labs still without an assembly are listed in `docs/proyectos.md`.
+- **School:**
+  - each part added in «Create your own» connects itself to a simple Uno pin;
+  - what keeps the circuit safe is said in plain words;
+  - an optional «See the schematic» explains each symbol without jargon.
+- Fixes:
+  - the Uno no longer offers NC, IOREF or AREF as pins, and its parts run from 5 V;
+  - the IM-V2's sensors use its own I²C bus (GPIO42/GPIO2).
+- New guide: [`docs/proyectos.md`](docs/proyectos.md).
+
 ## 0.25.0 — unreleased
 
 Better 3D models for the Arduino Uno and the Raspberry Pi Zero 2 W, and a way back from every

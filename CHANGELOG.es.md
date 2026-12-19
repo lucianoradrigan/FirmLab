@@ -3,6 +3,55 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.26.0 — sin publicar
+
+Conectar varios dispositivos es rápido, guiado y difícil de hacer mal, y el esquemático se lee
+como la hoja de KiCad de un ingeniero.
+
+- **Un netlist como única fuente de verdad.** El proyecto guarda placas, enlaces y piezas con sus
+  pines y opciones. El diagrama, el esquemático, el 3D, la lista de piezas, las comprobaciones y
+  el código salen de ese netlist. Las vistas guardan solo dónde está cada bloque. Los proyectos
+  guardados y los `.firmlab.json` se migran (esquema 3).
+- **Conectar por bus.** «Agregar y conectar» cablea una pieza con un clic:
+  - I²C y SPI comparten sus líneas, y cada dispositivo SPI recibe su propio CS;
+  - el UART va cruzado (TX→RX);
+  - las piezas de GPIO van a pines libres.
+  Cada pin dice por qué sirve o no. Hay plantillas para un sensor I²C, una pantalla SPI, un botón y
+  un LED. Las pull-ups, la resistencia del LED, los divisores y los adaptadores de nivel se agregan
+  como componentes reales. Cada aviso que tiene arreglo trae el botón «Arreglar». La tarea de
+  referencia (tres dispositivos en una ESP32-S3) tomaba 26 acciones; ahora toma 10, o 6 con
+  plantillas, y termina sin errores.
+- **Un esquemático de verdad.**
+  - Símbolos propios: la MCU con los pines agrupados, el cabezal de 40 pines de la Pi, los
+    sensores con los nombres de pin de su hoja de datos y los pasivos.
+  - Símbolos de alimentación y GND, etiquetas de red con nombres como en KiCad, y cables cortos y
+    ortogonales sobre una rejilla de 1,27 mm.
+  - Un bloque por dispositivo, con su dirección I²C o su CS, y un rótulo.
+  - La disposición es determinista. Su calidad se prueba: sin solapes, sin cruces, nada fuera de
+    la rejilla, y la conectividad del dibujo igual al netlist.
+  - Exporta SVG, PDF A4, `.net` y `.kicad_sch`. `kicad-cli sch erc` no encuentra errores en 22 de
+    22 hojas (`make schematic-check`).
+- **Edición.**
+  - Un bloque se mueve arrastrándolo o con las flechas. «Ordenar» vuelve a la disposición
+    automática.
+  - Deshacer y rehacer (Ctrl+Z, Ctrl+Mayús+Z) cubren todo cambio del proyecto.
+  - Una pieza o una red elegida en una vista se marca en las demás; «Código» lista las líneas que
+    usan sus pines.
+  - Al pasar el mouse por una red se ven sus pines y su voltaje.
+- **Los labs usan el mismo motor.**
+  - 33 labs declaran su montaje: SEN, OBJ, COL, las guías de varias placas y otros. Su sección
+    «Conexión» muestra el diagrama, el esquemático y la lista de piezas, con «Abrir como
+    proyecto».
+  - Los labs que aún no tienen montaje están en `docs/proyectos.md`.
+- **Colegio:**
+  - cada pieza que se agrega en «Crea el tuyo» se conecta sola a un pin simple del Uno;
+  - lo que cuida el circuito se dice en simple;
+  - «Ver esquema», opcional, explica cada símbolo sin jerga.
+- Correcciones:
+  - el Uno ya no ofrece NC, IOREF ni AREF como pines, y sus piezas van a 5 V;
+  - los sensores de la IM-V2 usan su propio bus I²C (GPIO42/GPIO2).
+- Guía nueva: [`docs/proyectos.md`](docs/proyectos.md).
+
 ## 0.25.0 — sin publicar
 
 Modelos 3D mejores del Arduino Uno y de la Raspberry Pi Zero 2 W, y un camino de vuelta en cada

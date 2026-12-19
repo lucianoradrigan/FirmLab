@@ -46,6 +46,7 @@ tutor con un LLM local (PhD Radrigan).
 | 23 | Piezas y labs‑proyecto (0.23.0): servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC, LDR, zumbadores y relé con ficha, modelo en sim‑core y «Pruébalo»; las piezas en Proyectos (divisor, corriente, alimentación); ESP‑NOW en la red IoT, el bloque `firmlab-espnow` e IOT‑09; seis labs‑proyecto OBJ‑01…06 | ✅ |
 | 24 | Universidad y Colegio (0.24.0): dos pestañas y la sección fija por curso; Colegio con diez proyectos en el Uno (avr8js, sin red), «Crea el tuyo», piezas, glosario, «Para docentes» con planificación, rúbricas y modo docente; PhD Radrigan con reglas de Colegio en código y su propio corpus | ✅ |
 | 25 | Modelos 3D del Uno y la Zero 2 W (0.25.0): el Uno desde el diseño oficial de Arduino (CC BY‑SA 4.0) con KiCad 10 y su librería 3D, la Zero 2 W con modelo propio (MIT) del plano oficial, ambos con versión liviana; «← Todas las placas» y miga de pan en las páginas de detalle | ✅ |
+| 26 | Conexiones y esquemáticos (0.26.0): un netlist como única fuente de verdad; conectar por bus con pines válidos y protección automática (la tarea de referencia pasa de 26 acciones a 10, o a 6 con plantillas, sin errores); esquemático con símbolos propios, rótulo y métricas de calidad, `kicad-cli sch erc` sin errores en 22 de 22 hojas; mover, ordenar, deshacer y selección sincronizada; «Conexión» en 33 labs con «Abrir como proyecto»; Colegio con conexión guiada y «Ver esquema» | ✅ |
 
 ## Cifras al cierre
 
@@ -57,7 +58,7 @@ tutor con un LLM local (PhD Radrigan).
 | Piezas del catálogo | 22, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo» |
 | Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 271, sim-core 142, content-tools 11, web 1006 (2 omitidas sin JSPI); API 205; runner 68 con Docker (1 omitida); `make variants` 55; bloques 2 en C + 34 pytest |
+| Pruebas | `make check`: pack-schema 271, sim-core 142, content-tools 11, web 1120 (2 omitidas sin JSPI); API 205; runner 68 con Docker (1 omitida); `make variants` 55; bloques 2 en C + 34 pytest |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 

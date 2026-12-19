@@ -128,6 +128,24 @@ La matriz pública, con los riesgos de pines y de voltaje, está en
   auditarlos con la lista del handbook, agregarlos al proyecto (`sym-lib-table` y `fp-lib-table` con
   `${KIPRJMOD}`) y asociar el modelo 3D. Detalle en [`kicad.md`](kicad.md).
 
+### Proyectos: un netlist como fuente de verdad (Etapa 26)
+
+Un proyecto guarda placas, enlaces, piezas con sus pines y opciones, y la posición de cada bloque
+en cada vista (`layout`). Desde ahí se deriva el netlist (`domain/schematic/netlist.ts`), que
+alimenta:
+
+- el diagrama, el esquemático y sus exportaciones (SVG, PDF A4, `.net`, `.kicad_sch`);
+- el 3D;
+- la lista de piezas;
+- las comprobaciones;
+- el código.
+
+`domain/connections/` conecta por bus (pines por defecto de cada placa, CS por dispositivo, UART
+cruzado) y arregla los avisos. El esquemático usa símbolos propios y una disposición determinista
+(`schematic/layout.ts`), con métricas de calidad como pruebas, y se verifica con
+`kicad-cli sch erc` (`make schematic-check`). Los labs (`content/lab-assemblies.ts`)
+y Colegio usan el mismo motor. Detalle en [`proyectos.md`](proyectos.md).
+
 ## 6. Teoría
 
 El LaTeX de los handbooks es la fuente de verdad. pandoc con filtros Lua lo convierte en JSON por
@@ -172,6 +190,8 @@ solo en las instrucciones al modelo. Detalle en [`asistente.md`](asistente.md).
 | 25 | Tiempos | Modo «real» por defecto en los labs guiados y en Proyectos; «ideal» (sin tiempos) como opción |
 | 26 | Calidad 3D | Automática por defecto: luz básica si el navegador dibuja por software o el equipo es modesto, y baja a básica si el visor cae de 24 FPS por 3 s. Etapa 21.6: si la básica sigue bajo 5 FPS por 5 s, «mínima»: la imagen de la galería con los puntos en 2D (`tools/board3d/still-points.ts`) y un botón para volver al 3D. Alta y básica se pueden fijar en Ajustes |
 | 27 | Frameworks | El framework de una lección es un dato (`variants.json`), no una copia de la lección. Solo es ✅ lo que un control compila; lo que se agrega en la Etapa 22 queda ➕ hasta probarse en hardware. STM32duino usa USART2 como consola, como la HAL, para correr en el mismo Renode |
+| 28 | Esquemático | Disposición propia y determinista, no ELK.js (EPL-2.0): un esquemático de proyecto tiene pocas formas (placa, piezas en columnas, pull-ups) y así no hay dependencia nueva, y la rejilla y las etiquetas quedan bajo control. Símbolos dibujados por FirmLab, nunca copiados de la librería de KiCad (CC-BY-SA). Archivo en formato de KiCad 9, que KiCad 10 abre; `PWR_FLAG` solo en ese archivo |
+| 29 | Edición | Se mueve cada bloque entero (el símbolo con sus etiquetas), como desplazamiento desde la posición automática, el mismo en la hoja apaisada y en la vertical. Deshacer y rehacer cubren todo el proyecto, con un paso por pausa al escribir |
 
 ## 9. Riesgos
 
