@@ -13,6 +13,12 @@ nvic: IRQControllers.NVIC @ sysbus 0xE000E000
     systickFrequency: 170000000
     -> cpu@0
 
+// DWT (Etapa 27B.1): CYCCNT cuenta a la frecuencia del núcleo. delayMicroseconds de STM32duino
+// cuenta con él (dwt.h), y Wire.begin() lo usa en recoverBus(): sin DWT, CYCCNT leía 0 y STA-04 se
+// quedaba antes del primer mensaje. Arm v7-M ARM, C1.8 "The Data Watchpoint and Trace unit".
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 170000000
+
 flash: Memory.MappedMemory @ sysbus 0x08000000
     size: 0x80000
 
