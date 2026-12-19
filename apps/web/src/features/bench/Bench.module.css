@@ -276,3 +276,56 @@
     height: 62vh;
   }
 }
+
+/* Etapa 28B.6: the University's reference bench, next to the schematic. */
+.withReference {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+/* side by side when both fit (Projects), the bench under the schematic when not (a lab's column) */
+.withReference > :first-child {
+  flex: 2 1 480px;
+  min-width: 0;
+}
+.withReference > .reference {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.reference {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.reference > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.enlarge {
+  align-self: flex-start;
+  min-height: 34px;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.dialog {
+  width: min(1240px, 96vw);
+  max-height: 94vh;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg, #fff);
+  color: inherit;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}

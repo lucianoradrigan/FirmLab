@@ -7,6 +7,8 @@ import { buildNetlist } from "@/domain/schematic/netlist";
 import { kitPinNote } from "@/platform/board-registry";
 import { catalog } from "@/platform/module-registry";
 import { ProjectDiagram } from "../ProjectDiagram";
+import { BenchReference } from "@/features/bench/BenchReference";
+import benchStyles from "@/features/bench/Bench.module.css";
 import { AssemblyView } from "./AssemblyView";
 import { BomView } from "./BomView";
 import { ProjectRun } from "./ProjectRun";
@@ -82,28 +84,32 @@ export function ProjectViews(props: {
       case "diagram":
         return <ProjectDiagram bare state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} net={net} onSelect={setSelected} />;
       case "schematic":
+        // Etapa 28B.6: the schematic first; the bench «this is how it will look» at its side.
         return (
-          <SchematicView
-            name={props.name}
-            state={props.state}
-            boardOf={props.boardOf}
-            selected={selected}
-            onSelect={setSelected}
-            partLabel={props.partLabel}
-            {...(props.updated ? { updated: props.updated } : {})}
-            {...(props.revision ? { revision: props.revision } : {})}
-            net={net}
-            onNet={setNet}
-            {...(props.onLayout
-              ? {
-                  onMove: (block: string, offset: readonly [number, number]) => props.onLayout?.({ ...layout, schematic: { ...layout["schematic"], [block]: [offset[0], offset[1]] } }),
-                  onArrange: () => {
-                    const { schematic: _, ...rest } = layout;
-                    props.onLayout?.(rest);
-                  },
-                }
-              : {})}
-          />
+          <div className={benchStyles.withReference}>
+            <SchematicView
+              name={props.name}
+              state={props.state}
+              boardOf={props.boardOf}
+              selected={selected}
+              onSelect={setSelected}
+              partLabel={props.partLabel}
+              {...(props.updated ? { updated: props.updated } : {})}
+              {...(props.revision ? { revision: props.revision } : {})}
+              net={net}
+              onNet={setNet}
+              {...(props.onLayout
+                ? {
+                    onMove: (block: string, offset: readonly [number, number]) => props.onLayout?.({ ...layout, schematic: { ...layout["schematic"], [block]: [offset[0], offset[1]] } }),
+                    onArrange: () => {
+                      const { schematic: _, ...rest } = layout;
+                      props.onLayout?.(rest);
+                    },
+                  }
+                : {})}
+            />
+            <BenchReference state={props.state} selected={selected} onSelect={setSelected} title={t("views.benchTitle", { name: props.name })} />
+          </div>
         );
       case "assembly":
         return <AssemblyView state={props.state} boardOf={props.boardOf} partLabel={props.partLabel} selected={selected} onSelect={setSelected} />;

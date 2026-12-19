@@ -93,7 +93,7 @@ export const Bench2d = forwardRef<
 
   const toMm = (clientX: number, clientY: number): V3 | null => {
     const el = svg.current;
-    const m = el?.getScreenCTM();
+    const m = el?.getScreenCTM?.();
     if (!el || !m) return null;
     const pt = new DOMPoint(clientX, clientY).matrixTransform(m.inverse());
     return [pt.x, 0, pt.y];
@@ -106,7 +106,7 @@ export const Bench2d = forwardRef<
     },
     screenOf: (at) => {
       const el = svg.current;
-      const m = el?.getScreenCTM();
+      const m = el?.getScreenCTM?.();
       const r = el?.getBoundingClientRect();
       if (!el || !m || !r) return { x: 0, y: 0, visible: false };
       const pt = new DOMPoint(at[0], at[2]).matrixTransform(m);

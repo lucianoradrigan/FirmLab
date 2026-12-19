@@ -72,7 +72,10 @@
     "title": "Lista de compras por grupo",
     "lead": "Con esto un grupo de 2 a 3 estudiantes hace los diez proyectos (las piezas se reutilizan). Son piezas genéricas: cualquier marca sirve.",
     "note": "Suma un 10 % de LED, resistencias y cables de repuesto: se pierden y se doblan.",
-    "usb": "Cada grupo necesita además un computador con un puerto USB libre."
+    "usb": "Cada grupo necesita además un computador con un puerto USB libre.",
+    "benchTitle": "El banco en clase",
+    "benchUse": "Cada proyecto se arma en el banco: el Uno y una protoboard a escala real. Los pasos muestran en azul dónde va cada pieza y cada cable, y se cumplen cuando el circuito conecta lo mismo, aunque el alumno use otra fila. Los avisos aparecen junto a la pieza (un LED sin resistencia, un cortocircuito, un botón en una sola fila) con «¿Qué pasaría en la realidad?» para conversar en clase sin quemar nada. «Ármalo por mí» deja el montaje listo cuando el tiempo es corto y la clase va al código.",
+    "bench2d": "En computadores sin 3D, o muy lentos, el banco se muestra solo desde arriba (vista 2D) y se usa igual; también se puede elegir a mano con el botón «Vista 2D». Todo funciona sin internet, y el banco de cada proyecto queda guardado en el navegador del alumno."
   },
   "curriculum": {
     "title": "Alineación curricular",

@@ -645,7 +645,8 @@
       "assembly": "3D",
       "code": "Código",
       "bom": "Lista de piezas"
-    }
+    },
+    "benchTitle": "El banco de «{{name}}»: la placa, la protoboard y las piezas, como se verán armadas"
   },
   "schematic": {
     "empty": "Agrega una placa para ver su esquemático.",

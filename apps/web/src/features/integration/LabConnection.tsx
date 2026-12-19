@@ -13,13 +13,16 @@ import { projectStore } from "./project-store";
 import { BomView } from "./views/BomView";
 import { SchematicView } from "./views/SchematicView";
 import views from "./views/Views.module.css";
+import { BenchReference } from "@/features/bench/BenchReference";
+import benchStyles from "@/features/bench/Bench.module.css";
 
 // Etapa 26.5: a lab's «Connection»: the same views as Projects (the diagram, the schematic and the
 // parts list), from the same netlist, read-only; and «Open as a project», which copies the
 // assembly to Projects to change it there.
 
 type Tab = "diagram" | "schematic" | "bom";
-const TABS: readonly Tab[] = ["diagram", "schematic", "bom"];
+// Etapa 28B.6: the schematic first, with the bench «this is how it will look» at its side.
+const TABS: readonly Tab[] = ["schematic", "diagram", "bom"];
 
 export function LabConnection(props: {
   /** The project's name when opened (the lab's title). */
@@ -34,7 +37,7 @@ export function LabConnection(props: {
   const boards = useBoardList();
   const moduleText = useModuleText();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<Tab>("diagram");
+  const [tab, setTab] = useState<Tab>("schematic");
   const [selected, setSelected] = useState<string | null>(null);
   const [net, setNet] = useState<string | null>(null);
   const boardOf = (b: string) => boards.find((x) => x.id === b);
@@ -84,7 +87,10 @@ export function LabConnection(props: {
         {tab === "diagram" ? (
           <ProjectDiagram bare state={props.state} boardOf={boardOf} partLabel={partLabel} selected={selected} net={net} onSelect={setSelected} />
         ) : tab === "schematic" ? (
-          <SchematicView name={props.name} state={props.state} boardOf={boardOf} selected={selected} onSelect={setSelected} partLabel={partLabel} net={net} onNet={setNet} />
+          <div className={benchStyles.withReference}>
+            <SchematicView name={props.name} state={props.state} boardOf={boardOf} selected={selected} onSelect={setSelected} partLabel={partLabel} net={net} onNet={setNet} />
+            <BenchReference state={props.state} selected={selected} onSelect={setSelected} title={t("views.benchTitle", { name: props.name })} />
+          </div>
         ) : (
           <BomView state={props.state} boardOf={boardOf} selected={selected} onSelect={setSelected} />
         )}

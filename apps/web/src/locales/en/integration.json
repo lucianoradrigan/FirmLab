@@ -641,7 +641,8 @@
       "assembly": "3D",
       "code": "Code",
       "bom": "Parts list"
-    }
+    },
+    "benchTitle": "The bench of «{{name}}»: the board, the breadboard and the parts, as they will look built"
   },
   "schematic": {
     "empty": "Add a board to see its schematic.",

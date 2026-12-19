@@ -72,7 +72,10 @@
     "title": "Shopping list for each group",
     "lead": "With this, a group of 2 or 3 students does all ten projects (the parts are used again). They are generic parts: any brand will do.",
     "note": "Add 10 % spare LEDs, resistors and wires: they get lost and bent.",
-    "usb": "Each group also needs a computer with a free USB port."
+    "usb": "Each group also needs a computer with a free USB port.",
+    "benchTitle": "The bench in class",
+    "benchUse": "Each project is built on the bench: the Uno and a full-size breadboard. The steps show in blue where each part and wire goes, and they are done when the circuit connects the same, even if the student uses another row. Warnings appear next to the part (an LED without its resistor, a short circuit, a button in a single row) with «What would happen in real life?» to talk about in class without burning anything. «Build it for me» leaves the circuit ready when time is short and the class moves on to the code.",
+    "bench2d": "On computers without 3D, or very slow ones, the bench is shown from above (2D view) and works the same; it can also be chosen by hand with the «2D view» button. Everything works without Internet, and each project's bench is kept in the student's browser."
   },
   "curriculum": {
     "title": "Curriculum alignment",
