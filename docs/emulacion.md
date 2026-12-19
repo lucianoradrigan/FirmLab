@@ -283,7 +283,7 @@ la frecuencia del núcleo. La unidad está descrita en el Arm v7‑M Architectur
 C1.8.
 
 Con el DWT, el `STM32F7_I2C` sí sigue a la Wire registro por registro. Las referencias son RM0440
-39.4.8, «I2C master mode», y 39.7, «I2C registers»:
+39.4.9, «I2C controller mode», y 39.9, «I2C registers»:
 - **ISR.** TXIS antes de cada byte; TC cuando terminan NBYTES sin AUTOEND (el reSTART del driver);
   RXNE por cada byte leído; STOPF tras el STOP.
 - **NACKF.** Nunca hizo falta: el sensor responde.
@@ -296,8 +296,8 @@ espera 0x61.
 
 Por eso no se parcheó el modelo de Renode. I2C1 pasó a un controlador propio, `FirmLabI2C.cs` (MIT),
 que hace dos cosas:
-- **El bus.** Hace la máquina del maestro de 39.4.8: START, NBYTES, RELOAD, AUTOEND, TXIS, RXNE, TC,
-  TCR, STOPF, y NACKF con su STOP automático. Toma el tiempo de cada byte de TIMINGR (39.4.9:
+- **El bus.** Hace la máquina del controlador de 39.4.9: START, NBYTES, RELOAD, AUTOEND, TXIS, RXNE, TC,
+  TCR, STOPF, y NACKF con su STOP automático. Toma el tiempo de cada byte de TIMINGR (39.4.10:
   (SCLL+1 + SCLH+1)·(PRESC+1) ciclos de I2CCLK por bit).
 - **Las transacciones.** Las manda al servidor de dispositivos con las tramas de la Etapa 27 y el
   tiempo virtual de Renode. Así la NUCLEO usa los modelos y los tiempos de la ESP32 y del navegador.

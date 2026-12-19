@@ -4,10 +4,10 @@
 // same process and the same models the ESP32-S3 uses in QEMU, with Renode's virtual time.
 //
 // Etapa 27B.2. Source of the registers and their behaviour: RM0440 (STM32G4 reference manual),
-// section 39 "Inter-integrated circuit (I2C) interface": 39.4.8 "I2C master mode" (the CR2
+// chapter 39 "Inter-integrated circuit interface (I2C)": 39.4.9 "I2C controller mode" (the CR2
 // fields START, STOP, NBYTES, RELOAD, AUTOEND; TXIS, RXNE, TC, TCR; a NACK sets NACKF and sends
-// a STOP whatever AUTOEND says), 39.4.9 "I2C_TIMINGR register configuration examples" and 39.7
-// "I2C registers" (offsets, reset values). Cited, not copied.
+// a STOP whatever AUTOEND says), 39.4.6 "I2C reset", 39.4.10 (the TIMINGR configuration
+// examples) and 39.9 "I2C registers" (offsets, reset values). Cited, not copied.
 //
 // What is modelled: CR1 (PE and the interrupt enables), CR2, TIMINGR (the bus time of each
 // byte), ISR, ICR, RXDR and TXDR; the event and error interrupts. Not modelled: slave mode,
@@ -113,7 +113,7 @@ namespace Antmicro.Renode.Peripherals.I2C
                     cr1 = value;
                     if(wasOn && (cr1 & Cr1Pe) == 0)
                     {
-                        // Software reset (39.4.6): PE low clears the state machine and the flags.
+                        // Reset by PE (39.4.6): PE low clears the state machine and the flags.
                         isr = IsrTxe;
                         txFull = false;
                         state = State.Idle;
@@ -137,7 +137,7 @@ namespace Antmicro.Renode.Peripherals.I2C
                 case 0x10: timingr = value; break;
                 case 0x14: timeoutr = value; break;
                 case 0x18:
-                    // TXE can be set by software to flush TXDR (39.7.7).
+                    // TXE can be set by software to flush TXDR (39.9, I2C_ISR).
                     if((value & IsrTxe) != 0)
                     {
                         isr |= IsrTxe;
@@ -168,7 +168,7 @@ namespace Antmicro.Renode.Peripherals.I2C
             }
         }
 
-        // ---- the master state machine (RM0440, 39.4.8) ----
+        // ---- the master state machine (RM0440, 39.4.9) ----
 
         private void Start()
         {
@@ -244,7 +244,7 @@ namespace Antmicro.Renode.Peripherals.I2C
         private void ReceiveByte()
         {
             state = State.Shifting;
-            // The master NACKs the last byte before a STOP or a repeated START (39.4.8).
+            // The master NACKs the last byte before a STOP or a repeated START (39.4.9).
             var last = remaining == 1 && (cr2 & Cr2Reload) == 0;
             After(9, () =>
             {
@@ -333,7 +333,7 @@ namespace Antmicro.Renode.Peripherals.I2C
             var mine = generation;
             var presc = ((timingr >> 28) & 0xF) + 1;
             var period = ((timingr & 0xFF) + 1 + ((timingr >> 8) & 0xFF) + 1) * presc;
-            // 39.4.9: a period of SCLL+1 + SCLH+1 prescaled I2CCLK ticks (plus the synchronisation,
+            // 39.4.10: a period of SCLL+1 + SCLH+1 prescaled I2CCLK ticks (plus the synchronisation,
             // left out). An unset TIMINGR (0) would be 2 ticks: 100 kHz then, the standard mode.
             var bitNs = timingr == 0 ? 10000.0 : period * 1000000000.0 / clockHz;
             var ns = (ulong)bitNs * (ulong)bits;
