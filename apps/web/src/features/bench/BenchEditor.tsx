@@ -605,6 +605,20 @@ export function BenchEditor(props: BenchEditorProps) {
     };
   });
 
+  // R and Escape while dragging a part already on the bench, wherever the focus is
+  useEffect(() => {
+    if (drag?.kind !== "item") return;
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        setDrag({ ...drag, rot: (drag.rot + 1) % 4 });
+      } else if (e.key === "Escape") setDrag(null);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+
   // ---- keys: R turns, Delete deletes, Escape lets go, Ctrl+Z / Ctrl+Y ----------------------------
   const rotate = () => {
     if (drag && (drag.kind === "new" || drag.kind === "item")) {
