@@ -25,6 +25,14 @@ export class Mcp3008 implements SpiDevice {
     if (channel >= 0 && channel < 8) this.volts[channel] = volts;
   }
 
+  /** Etapa 27.4: the page's sliders, `ch0`…`ch7` in volts (protocol device-input). */
+  input(values: Readonly<Record<string, number>>): void {
+    for (let ch = 0; ch < 8; ch++) {
+      const v = values[`ch${ch}`];
+      if (typeof v === "number" && Number.isFinite(v)) this.setVolts(ch, Math.max(0, Math.min(this.vref, v)));
+    }
+  }
+
   code(channel: number): number {
     const v = this.volts[channel] ?? 0;
     return Math.max(0, Math.min(1023, Math.floor((1024 * v) / this.vref)));

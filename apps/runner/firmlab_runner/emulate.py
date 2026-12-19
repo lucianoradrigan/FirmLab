@@ -16,9 +16,10 @@ from . import builds, labs, settings
 
 PROTOCOL_VERSION = 1
 FIRMWARE_URL = re.compile(r"(?:^|/)api/build/(?P<id>[a-f0-9]{16})/firmware$")
-SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed"}
+SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log", "display", "device"}
 # Etapa 27: `timing` y `i2c` llegan al servidor de dispositivos del emulador (sim-core).
-CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c"}
+# Etapa 27.4: `device-input` llega a las piezas SPI (la tarjeta del RC522, los voltios del MCP3008).
+CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input"}
 MAX_CLIENT_MESSAGE = 8 * 1024
 
 

@@ -271,3 +271,24 @@ def test_sen03_runs_its_whole_firmware_in_qemu():
         ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bmi270", "address": 0x68, "values": {"ax": 0.5}}))
         seen = _collect(ws, lambda seen: "acc 500 0" in _serial(seen), limit=6000)
         assert "BMI270 status 1" in _serial(seen)
+
+
+@docker
+def test_rfid_lab_reads_a_virtual_card_and_draws_on_the_display_in_qemu():
+    """Etapa 27.4: R3 in QEMU. The RC522 on SPI3 (SS GPIO15, IRQ GPIO13) finds the card the page put
+    on the reader, and the ST7789 on SPI2 sends its frames. Needs `make esp-labs-deps` once."""
+    if not (main.settings.REPO / "upstream" / "esp-labs" / ".pio" / "libdeps" / "rfid-lab-r3").is_dir():
+        pytest.skip("the RFID lab's libraries are not there: make esp-labs-deps")
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/rfid-lab-r3").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "rfid-lab-r3", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": build["format"], "url": build["firmware"]}))
+        ready = ws.receive_json()
+        assert ready["type"] == "ready" and ready["peripherals"]["spi"] == "ok"
+        ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "rc522", "values": {"card": 0}}))
+        seen = _collect(ws, lambda seen: "card F0:1A:27:01" in _serial(seen), limit=20000)
+        assert "VersionReg 0x92" in _serial(seen)
+        assert any(m["type"] == "display" and m["id"] == "st7789" for m in seen)
+        assert any(m["type"] == "spi-log" and any(e["id"] == "rc522" for e in m["entries"]) for m in seen)

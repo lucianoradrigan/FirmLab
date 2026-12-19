@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Mcp3008 } from "../sensors/spi.ts";
+import { framed } from "../spi/bus-device.ts";
 import { emulatedBoard, SENSOR_BOARD } from "./boards.ts";
 import { DEV_OP, DEV_STATUS, decodeRequests, encodeReply, encodeRequest } from "./frames.ts";
 import { DeviceHost } from "./host.ts";
@@ -99,7 +100,7 @@ describe("device host (Etapa 27.0)", () => {
   it("sends SPI bytes only to the device whose chip-select is low", () => {
     const adc = new Mcp3008(3.3);
     adc.setVolts(2, 1.65);
-    const host = new DeviceHost({ i2c: [], spi: [{ host: 2, devices: [{ cs: 10, id: "mcp3008", device: adc }] }] });
+    const host = new DeviceHost({ i2c: [], spi: [{ host: 2, devices: [{ cs: 10, id: "mcp3008", device: framed(adc) }] }] });
     const xfer = (at: number) => Array.from(host.handle(req(DEV_OP.spiXfer, at, [0x01, 0xa0, 0x00], 2)).payload ?? []);
     expect(xfer(1)).toEqual([0xff, 0xff, 0xff]); // nobody selected: MISO floats high
     host.handle(req(DEV_OP.spiCs, 2, [0, 0, 10], 2));
@@ -130,10 +131,11 @@ describe("device server process (Etapa 27.0)", () => {
           encodeRequest(DEV_OP.i2cStop, 0, 1_100_000n),
         ]),
       );
-      await waitFor(() => Buffer.concat(replies).length >= 22);
+      await waitFor(() => Buffer.concat(replies).length >= 24);
       const bytes = Array.from(Buffer.concat(replies));
-      // START ACK; WRITE ACK, 1 byte taken; reSTART ACK; READ 0x61; STOP.
-      expect(bytes).toEqual([0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0x61, 0, 0, 0, 0]);
+      // START ACK, with the RC522's IRQ at rest (GPIO13 high, Etapa 27.4); WRITE ACK, 1 byte taken;
+      // reSTART ACK; READ 0x61; STOP.
+      expect(bytes).toEqual([0, 1, 0, 0, 13, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0x61, 0, 0, 0, 0]);
       await waitFor(() => out.includes('"i2c-log"'));
       expect(out).toContain('"address":118,"op":"read","reg":208,"ack":true,"bytes":[97]');
       socket.destroy();

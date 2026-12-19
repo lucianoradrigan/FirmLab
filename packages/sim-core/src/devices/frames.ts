@@ -24,6 +24,8 @@ export const DEV_OP = {
   spiXfer: 6,
   /** Only the time: the clock moves. */
   time: 7,
+  /** payload: u64 output levels, u64 output enables, one bit per GPIO (little endian). */
+  gpio: 8,
 } as const;
 
 export const DEV_STATUS = { ok: 0, nack: 1, unknown: 0xfe } as const;
@@ -41,6 +43,8 @@ export interface DevRequest {
 export interface DevReply {
   readonly status: number;
   readonly payload?: ArrayLike<number>;
+  /** Etapa 27.4: GPIO inputs a device drives (an IRQ line) that changed: [pin, level] pairs. */
+  readonly pins?: readonly (readonly [number, number])[];
 }
 
 /** Splits a byte stream into requests; `rest` is an incomplete frame to keep for the next chunk. */
@@ -77,10 +81,13 @@ export function encodeRequest(op: number, bus: number, atNs: bigint, payload: Ar
 
 export function encodeReply(reply: DevReply): Uint8Array {
   const payload = reply.payload ?? [];
-  const out = new Uint8Array(4 + payload.length);
+  const pins = (reply.pins ?? []).slice(0, 255);
+  const out = new Uint8Array(4 + payload.length + 2 * pins.length);
   out[0] = reply.status;
+  out[1] = pins.length;
   out[2] = payload.length & 0xff;
   out[3] = (payload.length >> 8) & 0xff;
   out.set(Array.from(payload), 4);
+  pins.forEach(([pin, level], i) => out.set([pin & 0xff, level ? 1 : 0], 4 + payload.length + 2 * i));
   return out;
 }

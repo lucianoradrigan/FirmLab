@@ -334,6 +334,12 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         shutil.copy2(root / "labs" / lab.id / "platformio.ini", project / "platformio.ini")
         shutil.copytree(root / "labs" / lab.id / "src", project / "src")
         (job / ".pio").mkdir()
+        # Etapa 27: las librerías del lab (make esp-labs-deps) van copiadas al trabajo. PlatformIO
+        # escribe un .lock en libdeps aunque no instale nada, así que una caché compartida montada
+        # de solo lectura hacía fallar todo lab con lib_deps (03-display, el RFID, el sonido).
+        libs = root / ".pio" / "libdeps" / lab.target
+        if libs.is_dir():
+            shutil.copytree(libs, job / ".pio" / "libdeps" / lab.target, symlinks=True)
         for name, text in files.items():
             (project / "src" / name).write_text(text, encoding="utf-8")
         return project
@@ -504,7 +510,6 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
             (shared / sub).mkdir(parents=True, exist_ok=True)
         cmd += [
             "-v", f"{job}:/job",
-            "-v", f"{shared / 'libdeps'}:/job/.pio/libdeps:ro",
             "-v", f"{shared / 'build-cache'}:/job/.pio/build-cache",
             "-w", f"/job/{project.relative_to(job)}",
         ]

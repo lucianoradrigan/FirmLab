@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -284,3 +285,19 @@ def test_sensor_labs_build_the_block_example_for_qemu(tmp_path):
     assert "lib_deps = firmlab-i2c" in (project / "platformio.ini").read_text(encoding="utf-8")
     with pytest.raises(labs.LabError, match="unknown_lab"):
         labs.find("esp32-s3-devkitc1", "SEN-02", "elf")
+
+
+def test_esp_lab_gets_its_own_copy_of_the_libraries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Etapa 27: PlatformIO writes a lock in libdeps even with nothing to install, so the libraries
+    (make esp-labs-deps) are copied into the job, writable and thrown away with it."""
+    lab = labs.find("esp32-s3-devkitc1", "03-display")
+    root = tmp_path / "esp-labs"
+    shutil.copytree(labs._esp_labs_root(), root, ignore=shutil.ignore_patterns(".pio", "docs", "apps", "tools"))
+    lib = root / ".pio" / "libdeps" / lab.target / "Adafruit GFX Library"
+    lib.mkdir(parents=True)
+    (lib / "library.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(labs, "_esp_labs_root", lambda: root)
+    labs.prepare(lab, {}, tmp_path / "job")
+    assert (tmp_path / "job" / ".pio" / "libdeps" / lab.target / "Adafruit GFX Library" / "library.json").is_file()
+    cmd = labs.build_command(lab, tmp_path / "job", tmp_path / "job" / "labs" / lab.id, "eia-build-x")
+    assert not any("libdeps" in part and part.endswith(":ro") for part in cmd)

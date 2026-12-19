@@ -19,7 +19,9 @@ sensores de la placa ($FIRMLAB_BOARD) y QEMU le habla por el chardev "edudev": c
 I²C del firmware va a los modelos de sim-core con el tiempo virtual. QEMU corre con
 -icount shift=2,sleep=off (4 ns por instrucción, cerca de los 240 MHz del S3): la corrida es
 determinista y el servidor la acompasa al reloj de pared (--pace). Los mensajes `timing` e `i2c`
-de la página van al servidor; su `i2c-log` y su `speed` vuelven a la página.
+de la página van al servidor; su `i2c-log` y su `speed` vuelven a la página. Etapa 27.4: también
+el SPI (GPSPI2 y GPSPI3 del parche): `device-input` va al servidor (la tarjeta en el RC522, los
+voltios del MCP3008) y `spi-log`, `display` (el cuadro de la pantalla) y `device` vuelven.
 
 Uso: bridge.py <firmware.factory.bin>
 """
@@ -54,7 +56,7 @@ PERIPHERALS = {
     "ledc": "ok",
     "rmt": "partial",
     "psram-octal": "missing",
-    "spi": "missing",
+    "spi": "ok",
     "i2c": "ok",
     "adc": "missing",
     "wifi": "missing",
@@ -313,7 +315,7 @@ def main() -> int:
     session.start()
     peripherals = dict(PERIPHERALS)
     if session.devices is None:
-        peripherals["i2c"] = "missing"
+        peripherals["i2c"] = peripherals["spi"] = "missing"
     emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": peripherals})
 
     sel = selectors.DefaultSelector()
@@ -379,6 +381,10 @@ def main() -> int:
                         key = (str(message.get("model")), int(message.get("address", 0)))
                         session.sensor_values[key] = line + b"\n"
                         session.to_devices(line + b"\n")
+                    elif kind == "device-input":
+                        # Etapa 27.4: a card on the RC522, the MCP3008's volts; kept for a reset.
+                        session.sensor_values[("device", str(message.get("id")))] = line + b"\n"
+                        session.to_devices(line + b"\n")
                     elif kind == "reset":
                         unregister()
                         session.stop()
@@ -398,7 +404,7 @@ def main() -> int:
                         message = json.loads(line)
                     except ValueError:
                         continue
-                    if message.get("type") in ("i2c-log", "speed"):
+                    if message.get("type") in ("i2c-log", "speed", "spi-log", "display", "device"):
                         emit(message)
                 continue
             sock: socket.socket = key.fileobj  # type: ignore[assignment]

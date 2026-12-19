@@ -14,7 +14,8 @@
     "./sensors": "./src/sensors/index.ts",
     "./protocol": "./src/protocol.ts",
     "./types": "./src/types.ts",
-    "./parts": "./src/parts/index.ts"
+    "./parts": "./src/parts/index.ts",
+    "./spi": "./src/spi/index.ts"
   },
   "scripts": {
     "test": "vitest run",

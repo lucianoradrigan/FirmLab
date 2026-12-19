@@ -1,17 +1,38 @@
 diff --git a/hw/gpio/esp32s3_edu_gpio.c b/hw/gpio/esp32s3_edu_gpio.c
-index 67a492e..ecb3fef 100644
+index 67a492e..ae50ea3 100644
 --- a/hw/gpio/esp32s3_edu_gpio.c
 +++ b/hw/gpio/esp32s3_edu_gpio.c
-@@ -102,7 +102,7 @@ static void edu_gpio_emit_outputs(Esp32s3EduGpioState *s)
+@@ -20,6 +20,8 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/misc/esp_edu.h"
+ #include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp_edu_dev.h"
++#include "qemu/timer.h"
+ 
+ #define R_OUT            0x04
+ #define R_OUT_W1TS       0x08
+@@ -102,7 +104,19 @@ static void edu_gpio_emit_outputs(Esp32s3EduGpioState *s)
      s->emitted_out = s->out;
      s->emitted_enable = s->enable;
      esp_edu_emit("\"t\":\"gpio\",\"out\":%" PRIu64 ",\"en\":%" PRIu64,
 -                 s->out & MASK_PINS, s->enable & MASK_PINS);
 +                 (uint64_t)(s->out & MASK_PINS), (uint64_t)(s->enable & MASK_PINS));
++    /* The device server sees the levels too: a chip select or a D/C line driven by software
++     * (Adafruit's ST7789, the RC522 kit) selects its SPI device there. */
++    if (esp_edu_dev_active()) {
++        uint8_t levels[16];
++        uint64_t out = s->out & MASK_PINS, en = s->enable & MASK_PINS;
++        for (int i = 0; i < 8; i++) {
++            levels[i] = (out >> (8 * i)) & 0xff;
++            levels[8 + i] = (en >> (8 * i)) & 0xff;
++        }
++        esp_edu_dev_call(EDU_DEV_GPIO, 0, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL), levels,
++                         sizeof(levels), NULL, 0, NULL);
++    }
  }
  
  static void edu_gpio_input(void *opaque, int pin, int level)
-@@ -225,8 +225,25 @@ static void edu_gpio_reset_hold(Object *obj, ResetType type)
+@@ -225,8 +239,25 @@ static void edu_gpio_reset_hold(Object *obj, ResetType type)
      memset(s->other, 0, sizeof(s->other));
  }
  
@@ -432,12 +453,30 @@ index e72dca0..0d9ddd8 100644
  i2c_ss.add(when: 'CONFIG_PCA954X', if_true: files('i2c_mux_pca954x.c'))
  i2c_ss.add(when: 'CONFIG_PMBUS', if_true: files('pmbus_device.c'))
  i2c_ss.add(when: 'CONFIG_BCM2835_I2C', if_true: files('bcm2835_i2c.c'))
+diff --git a/hw/misc/esp_edu.c b/hw/misc/esp_edu.c
+index bf61038..1cdc7bd 100644
+--- a/hw/misc/esp_edu.c
++++ b/hw/misc/esp_edu.c
+@@ -51,6 +51,13 @@ void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque)
+     edu_gpio_opaque = opaque;
+ }
+ 
++void esp_edu_gpio_input(int pin, int level)
++{
++    if (edu_gpio_fn && pin >= 0 && pin < 64) {
++        edu_gpio_fn(edu_gpio_opaque, pin, level ? 1 : 0);
++    }
++}
++
+ static void edu_command(const char *line)
+ {
+     int pin, level;
 diff --git a/hw/misc/esp_edu_dev.c b/hw/misc/esp_edu_dev.c
 new file mode 100644
-index 0000000..1854443
+index 0000000..e885132
 --- /dev/null
 +++ b/hw/misc/esp_edu_dev.c
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,131 @@
 +/*
 + * FirmLab "edudev" channel (see include/hw/misc/esp_edu_dev.h).
 + *
@@ -455,6 +494,7 @@ index 0000000..1854443
 +#include "chardev/char.h"
 +#include "chardev/char-fe.h"
 +#include "hw/misc/esp_edu_dev.h"
++#include "hw/misc/esp_edu.h"
 +
 +static CharBackend dev_be;
 +static bool dev_bound;
@@ -548,6 +588,17 @@ index 0000000..1854443
 +        dev_bound = false;
 +        return EDU_DEV_STATUS_NONE;
 +    }
++    /* After the payload, head[1] pairs (pin, level): a device's output line (an IRQ) changed;
++     * it reaches the GPIO input now, at the request's virtual time. */
++    for (int i = 0; i < head[1]; i++) {
++        uint8_t ev[2];
++        if (!read_exact(ev, sizeof(ev))) {
++            error_report("edudev: bad reply from the device server");
++            dev_bound = false;
++            return EDU_DEV_STATUS_NONE;
++        }
++        esp_edu_gpio_input(ev[0], ev[1]);
++    }
 +    if (reply) {
 +        size_t keep = n < reply_max ? n : reply_max;
 +        memcpy(reply, body, keep);
@@ -569,20 +620,393 @@ index 82a81ec..f08062d 100644
    'esp32s3_edu_ledc.c',
    'esp32s3_edu_rmt.c'
  ))
+diff --git a/hw/ssi/esp32s3_edu_spi.c b/hw/ssi/esp32s3_edu_spi.c
+new file mode 100644
+index 0000000..914e8a0
+--- /dev/null
++++ b/hw/ssi/esp32s3_edu_spi.c
+@@ -0,0 +1,353 @@
++/*
++ * FirmLab: the ESP32-S3 GPSPI2 and GPSPI3 controllers in master mode, CPU-controlled ("user")
++ * transactions, as Arduino-ESP32's SPIClass (esp32-hal-spi.c) and ESP-IDF 5.5's spi_master
++ * without DMA drive them. The devices are not here: each transaction goes to the FirmLab device
++ * server (hw/misc/esp_edu_dev.c), which runs the device models.
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ *
++ * Source of the registers: ESP32-S3 Technical Reference Manual, chapter "SPI Controller (SPI)",
++ * sections on GP-SPI2/3 master mode, CPU-controlled transfer and the register summary (cited, not
++ * copied); the field layout matches ESP-IDF's soc/esp32s3/register/soc/spi_reg.h and
++ * hal/esp32s3/include/hal/spi_ll.h (Apache-2.0).
++ *
++ * What is modelled:
++ *  - a user transaction started by CMD.usr: the command phase (USER2, up to 16 bits), the
++ *    address phase (ADDR, up to 32 bits), dummy cycles (time only), and the data phase of
++ *    MS_DLEN+1 bits from W0..W15 (or W8.. with the "highpart" bits), full duplex (doutdin) or
++ *    half duplex; what comes in on MISO is written back to the buffer;
++ *  - CMD.update (configuration sync) completes at once;
++ *  - the hardware chip selects CS0..CS5 (MISC.csN_dis, cs_keep_active), whose pins come from the
++ *    GPIO matrix; chip selects driven as plain GPIO reach the server through the GPIO model;
++ *  - the bus time: the transaction ends (CMD.usr drops, TRANS_DONE) after its bits at the SCLK
++ *    that CLOCK configures (80 MHz APB / ((pre+1)(n+1)), or the APB clock itself);
++ *  - the TRANS_DONE interrupt (DMA_INT_RAW bit 12).
++ * Not modelled: DMA (GDMA), slave mode, dual/quad/octal lines, segmented transfers, LSB-first
++ * bit order (the bytes go as written).
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/ssi/esp32s3_edu_spi.h"
++#include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp_edu_dev.h"
++
++#define R_CMD        0x00
++#define R_ADDR       0x04
++#define R_CTRL       0x08
++#define R_CLOCK      0x0c
++#define R_USER       0x10
++#define R_USER1      0x14
++#define R_USER2      0x18
++#define R_MS_DLEN    0x1c
++#define R_MISC       0x20
++#define R_DMA_CONF   0x30
++#define R_INT_ENA    0x34
++#define R_INT_CLR    0x38
++#define R_INT_RAW    0x3c
++#define R_INT_ST     0x40
++#define R_INT_SET    0x44
++#define R_W0         0x98
++#define R_W15        0xd4
++#define R_DATE       0xf0
++
++#define CMD_UPDATE   BIT(23)
++#define CMD_USR      BIT(24)
++
++#define USER_DOUTDIN        BIT(0)
++#define USER_MISO_HIGHPART  BIT(24)
++#define USER_MOSI_HIGHPART  BIT(25)
++#define USER_USR_MOSI       BIT(27)
++#define USER_USR_MISO       BIT(28)
++#define USER_USR_DUMMY      BIT(29)
++#define USER_USR_ADDR       BIT(30)
++#define USER_USR_COMMAND    BIT(31)
++
++#define MISC_CS_KEEP_ACTIVE BIT(30)
++#define CLOCK_EQU_SYSCLK    BIT(31)
++
++#define INT_TRANS_DONE      BIT(12)
++
++/* Output signals of the GPIO matrix (soc/gpio_sig_map.h). */
++static int edu_spi_cs_signal(uint32_t host, int line)
++{
++    if (host == 2) {
++        return 110 + line;                         /* FSPICS0..5 */
++    }
++    static const int spi3_cs[3] = { 71, 72, 127 }; /* SPI3_CS0..2 */
++    return line < 3 ? spi3_cs[line] : -1;
++}
++
++static int edu_spi_lines(uint32_t host)
++{
++    return host == 2 ? 6 : 3;
++}
++
++static void edu_spi_update_irq(Esp32s3EduSpiState *s)
++{
++    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++}
++
++static uint32_t edu_spi_hz(Esp32s3EduSpiState *s)
++{
++    uint32_t clk = s->regs[R_CLOCK / 4];
++    if (clk & CLOCK_EQU_SYSCLK) {
++        return 80000000;
++    }
++    uint32_t pre = (clk >> 18) & 0xf;
++    uint32_t n = (clk >> 12) & 0x3f;
++    return 80000000 / ((pre + 1) * (n + 1));
++}
++
++static void edu_spi_set_cs(Esp32s3EduSpiState *s, uint32_t wanted, int64_t at)
++{
++    for (int line = 0; line < edu_spi_lines(s->host); line++) {
++        uint32_t bit = BIT(line);
++        if ((wanted & bit) == (s->cs_active & bit)) {
++            continue;
++        }
++        int pin = esp32s3_edu_gpio_pin_of(edu_spi_cs_signal(s->host, line));
++        uint8_t msg[3] = { line, (wanted & bit) ? 0 : 1, pin < 0 ? 0xff : (uint8_t)pin };
++        esp_edu_dev_call(EDU_DEV_SPI_CS, s->host, at, msg, sizeof(msg), NULL, 0, NULL);
++    }
++    s->cs_active = wanted;
++}
++
++/* The hardware chip selects this transaction drives: the lines whose csN_dis bit is clear. */
++static uint32_t edu_spi_cs_enabled(Esp32s3EduSpiState *s)
++{
++    uint32_t dis = s->regs[R_MISC / 4];
++    uint32_t on = 0;
++    for (int line = 0; line < edu_spi_lines(s->host); line++) {
++        if (!(dis & BIT(line))) {
++            on |= BIT(line);
++        }
++    }
++    return on;
++}
++
++static void edu_spi_done(void *opaque)
++{
++    Esp32s3EduSpiState *s = opaque;
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    s->busy = false;
++    if (!(s->regs[R_MISC / 4] & MISC_CS_KEEP_ACTIVE)) {
++        edu_spi_set_cs(s, 0, now);
++    }
++    s->int_raw |= INT_TRANS_DONE;
++    edu_spi_update_irq(s);
++}
++
++/* Bytes `n` from `src` to the server, MISO back into `dst` (may be NULL). */
++static void edu_spi_xfer(Esp32s3EduSpiState *s, int64_t at, const uint8_t *src, size_t n,
++                         uint8_t *dst)
++{
++    uint8_t in[ESP32S3_EDU_SPI_BUF + 8];
++    size_t got = 0;
++    if (n == 0) {
++        return;
++    }
++    esp_edu_dev_call(EDU_DEV_SPI_XFER, s->host, at, src, n, in, sizeof(in), &got);
++    if (dst) {
++        for (size_t i = 0; i < n; i++) {
++            dst[i] = i < got ? in[i] : 0xff;
++        }
++    }
++}
++
++static void edu_spi_run(Esp32s3EduSpiState *s)
++{
++    int64_t t0 = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint32_t user = s->regs[R_USER / 4];
++    uint32_t user1 = s->regs[R_USER1 / 4];
++    uint32_t user2 = s->regs[R_USER2 / 4];
++    uint64_t bits = 0;
++    uint32_t hz = edu_spi_hz(s);
++    uint8_t phase[8];
++
++    edu_spi_set_cs(s, s->cs_active | edu_spi_cs_enabled(s), t0);
++
++    if (user & USER_USR_COMMAND) {
++        /* spi_ll_set_command: the first byte out is in the low bits (byte-swapped for MSB first). */
++        uint32_t nbits = ((user2 >> 28) & 0xf) + 1;
++        uint32_t value = user2 & 0xffff;
++        size_t n = (nbits + 7) / 8;
++        for (size_t i = 0; i < n; i++) {
++            phase[i] = (value >> (8 * i)) & 0xff;
++        }
++        edu_spi_xfer(s, t0, phase, n, NULL);
++        bits += nbits;
++    }
++    if (user & USER_USR_ADDR) {
++        uint32_t nbits = ((user1 >> 27) & 0x1f) + 1;
++        uint32_t value = s->regs[R_ADDR / 4];
++        size_t n = (nbits + 7) / 8;
++        for (size_t i = 0; i < n; i++) {
++            phase[i] = (value >> (8 * i)) & 0xff;
++        }
++        edu_spi_xfer(s, t0 + bits * 1000000000LL / hz, phase, n, NULL);
++        bits += nbits;
++    }
++    if (user & USER_USR_DUMMY) {
++        bits += (user1 & 0xff) + 1;
++    }
++    bool mosi = user & USER_USR_MOSI;
++    bool miso = user & USER_USR_MISO;
++    if (mosi || miso) {
++        uint32_t nbits = (s->regs[R_MS_DLEN / 4] & 0x3ffff) + 1;
++        size_t n = MIN((nbits + 7) / 8, (size_t)ESP32S3_EDU_SPI_BUF);
++        size_t out_at = (user & USER_MOSI_HIGHPART) ? 32 : 0;
++        size_t in_at = (user & USER_MISO_HIGHPART) ? 32 : 0;
++        uint8_t out[ESP32S3_EDU_SPI_BUF];
++        uint8_t in[ESP32S3_EDU_SPI_BUF];
++        for (size_t i = 0; i < n; i++) {
++            size_t k = out_at + i;
++            /* Half duplex read: MOSI idles; the device only sees clocks. */
++            out[i] = mosi && k < ESP32S3_EDU_SPI_BUF ? s->buf[k] : 0x00;
++        }
++        edu_spi_xfer(s, t0 + bits * 1000000000LL / hz, out, n, in);
++        if (miso) {
++            for (size_t i = 0; i < n && in_at + i < ESP32S3_EDU_SPI_BUF; i++) {
++                s->buf[in_at + i] = in[i];
++            }
++        }
++        bits += nbits;
++    }
++    s->busy = true;
++    timer_mod(s->done_timer, t0 + MAX(bits, 1) * 1000000000LL / hz);
++}
++
++static uint64_t edu_spi_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32s3EduSpiState *s = opaque;
++    switch (addr) {
++    case R_CMD:
++        return s->regs[R_CMD / 4] | (s->busy ? CMD_USR : 0);
++    case R_INT_RAW:
++        return s->int_raw;
++    case R_INT_ENA:
++        return s->int_ena;
++    case R_INT_ST:
++        return s->int_raw & s->int_ena;
++    case R_W0 ... R_W15 + 3: {
++        size_t k = (addr - R_W0) & ~3;
++        return ldl_le_p(&s->buf[k]);
++    }
++    case R_DATE:
++        return 0x2101190;   /* the S3's SPI_DATE reset value */
++    default:
++        return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++    }
++}
++
++static void edu_spi_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32s3EduSpiState *s = opaque;
++    uint32_t v = value;
++    switch (addr) {
++    case R_CMD:
++        /* UPDATE syncs the configuration to the SPI clock domain: done at once here. */
++        s->regs[R_CMD / 4] = v & ~(CMD_UPDATE | CMD_USR);
++        if ((v & CMD_USR) && !s->busy) {
++            edu_spi_run(s);
++        }
++        break;
++    case R_MISC:
++        s->regs[R_MISC / 4] = v;
++        if (!(v & MISC_CS_KEEP_ACTIVE) && !s->busy && s->cs_active) {
++            edu_spi_set_cs(s, 0, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
++        }
++        break;
++    case R_INT_CLR:
++        s->int_raw &= ~v;
++        edu_spi_update_irq(s);
++        break;
++    case R_INT_SET:
++        s->int_raw |= v;
++        edu_spi_update_irq(s);
++        break;
++    case R_INT_ENA:
++        s->int_ena = v;
++        edu_spi_update_irq(s);
++        break;
++    case R_W0 ... R_W15 + 3: {
++        size_t k = (addr - R_W0) & ~3;
++        stl_le_p(&s->buf[k], v);
++        break;
++    }
++    case R_INT_RAW:
++    case R_INT_ST:
++    case R_DATE:
++        break;
++    default:
++        if (addr < sizeof(s->regs)) {
++            s->regs[addr / 4] = v;
++        }
++        break;
++    }
++}
++
++static const MemoryRegionOps edu_spi_ops = {
++    .read = edu_spi_read,
++    .write = edu_spi_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 1,
++    .valid.max_access_size = 4,
++    .impl.min_access_size = 4,
++    .impl.max_access_size = 4,
++};
++
++static void edu_spi_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduSpiState *s = ESP32S3_EDU_SPI(obj);
++    memset(s->regs, 0, sizeof(s->regs));
++    memset(s->buf, 0, sizeof(s->buf));
++    s->int_raw = s->int_ena = 0;
++    s->busy = false;
++    s->cs_active = 0;
++    timer_del(s->done_timer);
++}
++
++static void edu_spi_init(Object *obj)
++{
++    Esp32s3EduSpiState *s = ESP32S3_EDU_SPI(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_spi_ops, s, TYPE_ESP32S3_EDU_SPI, 0x1000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++    s->done_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_spi_done, s);
++}
++
++static Property edu_spi_props[] = {
++    DEFINE_PROP_UINT32("host", Esp32s3EduSpiState, host, 2),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
++static void edu_spi_class_init(ObjectClass *klass, void *data)
++{
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    rc->phases.hold = edu_spi_reset_hold;
++    device_class_set_props(dc, edu_spi_props);
++}
++
++static const TypeInfo edu_spi_info = {
++    .name = TYPE_ESP32S3_EDU_SPI,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduSpiState),
++    .instance_init = edu_spi_init,
++    .class_init = edu_spi_class_init,
++};
++
++static void edu_spi_register_types(void)
++{
++    type_register_static(&edu_spi_info);
++}
++
++type_init(edu_spi_register_types)
+diff --git a/hw/ssi/meson.build b/hw/ssi/meson.build
+index 4c12114..96bce77 100644
+--- a/hw/ssi/meson.build
++++ b/hw/ssi/meson.build
+@@ -18,7 +18,7 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32H4', if_true: files('esp32c3_spi.c', 'esp
+ system_ss.add(when: 'CONFIG_RISCV_ESP32P4', if_true: files('esp32c3_spi.c', 'esp32p4_spi.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files('esp32c3_spi.c', 'esp32c6_spi.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32H2', if_true: files('esp32c3_spi.c', 'esp32h2_spi.c'))
+-system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32s3_spi.c'))
++system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32s3_spi.c', 'esp32s3_edu_spi.c'))
+ system_ss.add(when: 'CONFIG_IBEX', if_true: files('ibex_spi_host.c'))
+ system_ss.add(when: 'CONFIG_BCM2835_SPI', if_true: files('bcm2835_spi.c'))
+ system_ss.add(when: 'CONFIG_PNV_SPI', if_true: files('pnv_spi.c'))
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 4f77f99..0596559 100644
+index 4f77f99..f228127 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -73,6 +73,8 @@
+@@ -73,6 +73,9 @@
  #include "hw/gpio/esp32s3_edu_gpio.h"
  #include "hw/misc/esp32s3_edu_ledc.h"
  #include "hw/misc/esp32s3_edu_rmt.h"
 +#include "hw/misc/esp_edu_dev.h"
 +#include "hw/i2c/esp32s3_edu_i2c.h"
++#include "hw/ssi/esp32s3_edu_spi.h"
  
  #define TYPE_ESP32S3_SOC "xtensa.esp32s3"
  #define ESP32S3_SOC(obj) OBJECT_CHECK(Esp32s3SocState, (obj), TYPE_ESP32S3_SOC)
-@@ -918,6 +920,19 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -918,6 +921,31 @@ static void esp32s3_machine_init(MachineState *machine)
          sysbus_connect_irq(SYS_BUS_DEVICE(rmt), 0,
                             qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE));
          esp_edu_init();
@@ -597,6 +1021,18 @@ index 4f77f99..0596559 100644
 +            memory_region_add_subregion_overlap(sys_mem, i2c_base[i],
 +                                                sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c), 0), 1);
 +            sysbus_connect_irq(SYS_BUS_DEVICE(i2c), 0, qdev_get_gpio_in(intmatrix_dev, i2c_irq[i]));
++        }
++
++        /* GPSPI2 and GPSPI3 (FirmLab, Etapa 27): the devices live in the device server too. */
++        static const hwaddr spi_base[2] = { 0x60024000, 0x60025000 };   /* DR_REG_SPI2/3_BASE */
++        static const int spi_irq[2] = { ETS_SPI2_INTR_SOURCE, ETS_SPI3_INTR_SOURCE };
++        for (int i = 0; i < 2; i++) {
++            DeviceState *spi = qdev_new(TYPE_ESP32S3_EDU_SPI);
++            qdev_prop_set_uint32(spi, "host", 2 + i);
++            sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++            memory_region_add_subregion_overlap(sys_mem, spi_base[i],
++                                                sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0), 1);
++            sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0, qdev_get_gpio_in(intmatrix_dev, spi_irq[i]));
 +        }
 +        esp_edu_dev_init();
      }
@@ -657,12 +1093,22 @@ index 0000000..d30c095
 +    bool on_wire;             /* the commands' bus time has not passed yet */
 +    bool need_address;        /* after a (re)START, the next byte written is the address */
 +};
+diff --git a/include/hw/misc/esp_edu.h b/include/hw/misc/esp_edu.h
+index b7eb736..5f4bf02 100644
+--- a/include/hw/misc/esp_edu.h
++++ b/include/hw/misc/esp_edu.h
+@@ -24,3 +24,5 @@ bool esp_edu_active(void);
+ /* body: the JSON members after "ns" (no braces), e.g. "\"t\":\"gpio\",\"pin\":4" */
+ void esp_edu_emit(const char *fmt, ...) G_GNUC_PRINTF(1, 2);
+ void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque);
++/* A level on a GPIO input, as if it came from outside (FirmLab: a device's IRQ line). */
++void esp_edu_gpio_input(int pin, int level);
 diff --git a/include/hw/misc/esp_edu_dev.h b/include/hw/misc/esp_edu_dev.h
 new file mode 100644
-index 0000000..0a81db0
+index 0000000..d8d732b
 --- /dev/null
 +++ b/include/hw/misc/esp_edu_dev.h
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,50 @@
 +/*
 + * FirmLab "edudev" channel: the I2C and SPI devices of a FirmLab run live in a separate
 + * process (the device server, MIT, packages/sim-core/src/devices), not in QEMU. The bus
@@ -679,7 +1125,8 @@ index 0000000..0a81db0
 + * Each request is one frame, little endian:
 + *   u8 op, u8 bus, u16 length, u64 virtual time in ns, then `length` payload bytes;
 + * and each reply:
-+ *   u8 status, u8 0, u16 length, then `length` payload bytes.
++ *   u8 status, u8 n, u16 length, then `length` payload bytes, then n pairs (u8 pin, u8 level):
++ *   the GPIO inputs a device drives (an RC522's IRQ) that changed, applied at once.
 + * Without the chardev every address is a NACK and every SPI byte reads 0xFF, as on a board
 + * with nothing wired.
 + */
@@ -691,9 +1138,10 @@ index 0000000..0a81db0
 +    EDU_DEV_I2C_WRITE = 2,  /* bytes -> status 0 ACK, 1 NACK; payload: bytes taken */
 +    EDU_DEV_I2C_READ = 3,   /* count, NACK after the last byte -> payload: the bytes */
 +    EDU_DEV_I2C_STOP = 4,
-+    EDU_DEV_SPI_CS = 5,     /* line, level, pin */
-+    EDU_DEV_SPI_XFER = 6,   /* bytes out -> payload: bytes in */
++    EDU_DEV_SPI_CS = 5,     /* line, level, pin: a hardware chip select of the controller */
++    EDU_DEV_SPI_XFER = 6,   /* bytes out -> payload: bytes in (bus = the SPI host, 2 or 3) */
 +    EDU_DEV_TIME = 7,
++    EDU_DEV_GPIO = 8,       /* u64 output levels, u64 output enables (one bit per pin) */
 +};
 +
 +#define EDU_DEV_STATUS_OK   0
@@ -711,3 +1159,42 @@ index 0000000..0a81db0
 + */
 +int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
 +                     uint8_t *reply, size_t reply_max, size_t *reply_len);
+diff --git a/include/hw/ssi/esp32s3_edu_spi.h b/include/hw/ssi/esp32s3_edu_spi.h
+new file mode 100644
+index 0000000..e5a3185
+--- /dev/null
++++ b/include/hw/ssi/esp32s3_edu_spi.h
+@@ -0,0 +1,33 @@
++/*
++ * FirmLab: the ESP32-S3 general-purpose SPI controllers GPSPI2 and GPSPI3 in master mode, with
++ * their devices in the FirmLab device server (hw/misc/esp_edu_dev.c).
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++#include "qemu/timer.h"
++
++#define TYPE_ESP32S3_EDU_SPI "esp32s3.edu-spi"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduSpiState, ESP32S3_EDU_SPI)
++
++#define ESP32S3_EDU_SPI_BUF 64   /* W0..W15: SOC_SPI_MAXIMUM_BUFFER_SIZE */
++
++struct Esp32s3EduSpiState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    qemu_irq irq;
++    QEMUTimer *done_timer;
++    uint32_t host;            /* 2 (GPSPI2, "FSPI") or 3 (GPSPI3) */
++
++    uint32_t regs[0x100 / 4]; /* configuration registers, kept as written */
++    uint8_t buf[ESP32S3_EDU_SPI_BUF];
++    uint32_t int_raw, int_ena;
++    bool busy;                /* CMD.usr: until the bits have gone over the wire */
++    uint32_t cs_active;       /* the hardware chip selects held low now (bit per line) */
++};

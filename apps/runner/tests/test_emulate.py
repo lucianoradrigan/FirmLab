@@ -45,6 +45,18 @@ def test_bridge_messages_gain_the_version():
     assert emulate.from_bridge(b"garbage") is None
 
 
+def test_spi_parts_pass_both_ways():
+    """Etapa 27.4: a card on the RC522 goes to the bridge; a display's frame and the SPI log come back."""
+    assert json.loads(emulate.to_bridge('{"v":1,"type":"device-input","id":"rc522","values":{"card":0}}')) == {
+        "type": "device-input", "id": "rc522", "values": {"card": 0}}
+    # A whole 320 x 170 frame is about 145 KB of base64: under the line limit of the relay (1 MiB).
+    frame = {"type": "display", "id": "st7789", "width": 320, "height": 170, "x": 0, "y": 0, "w": 320, "h": 170,
+             "rgb565": "A" * (320 * 170 * 2 * 4 // 3)}
+    assert emulate.from_bridge(json.dumps(frame).encode())["type"] == "display"
+    assert emulate.from_bridge(b'{"type":"spi-log","entries":[]}') == {"v": 1, "type": "spi-log", "entries": []}
+    assert emulate.from_bridge(b'{"type":"device","id":"st7789","state":{"on":true}}')["id"] == "st7789"
+
+
 def test_pin_throttle_keeps_the_last_state():
     throttle = emulate.PinThrottle(interval=16)
     on = {"type": "pin", "pin": "PA5", "state": {"kind": "digital", "level": 1}}

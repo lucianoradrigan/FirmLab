@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ClientMessageSchema, PROTOCOL_VERSION } from "./protocol.ts";
 import type { PinEvent, SerialChunk } from "./types.ts";
-import { createWebSocketAdapter, type SocketLike } from "./websocket.ts";
+import { createWebSocketAdapter, type DisplayUpdate, type SocketLike, type SpiLogBatch } from "./websocket.ts";
 
 /** A socket the test drives by hand: it records what the adapter sends. */
 class FakeSocket implements SocketLike {
@@ -63,6 +63,30 @@ describe("WebSocket adapter", () => {
     expect(out).toEqual([{ text: "G474 spike: hello\n", tone: "plain", at: 1.5 }]);
     expect(pins).toEqual([{ pin: "PA5", state: { kind: "digital", level: 1 }, at: 8 }]);
     expect(sim.pins().get("PA5")).toEqual({ kind: "digital", level: 1 });
+  });
+
+  it("decodes a display's rectangle and the SPI frames, and sends a part's input again on each load (Etapa 27.4)", async () => {
+    const socket = new FakeSocket();
+    const sim = createWebSocketAdapter(() => socket);
+    const frames: DisplayUpdate[] = [];
+    const spi: SpiLogBatch[] = [];
+    sim.onDisplay((u) => frames.push(u));
+    sim.onSpiLog((b) => spi.push(b));
+    // Before any session: kept, and sent with the load.
+    sim.deviceInput("rc522", { card: 1 });
+    const loading = sim.load(program);
+    socket.fire("open");
+    expect(socket.sent).toContainEqual({ v: PROTOCOL_VERSION, type: "device-input", id: "rc522", values: { card: 1 } });
+    socket.server({ type: "ready", engine: "qemu-esp32s3-edu", peripherals: { spi: "ok" } });
+    await loading;
+    // RGB565 big-endian: F800h is red, 001Fh blue.
+    socket.server({ type: "display", id: "st7789", width: 320, height: 170, x: 4, y: 2, w: 2, h: 1, rgb565: btoa("\xf8\x00\x00\x1f") });
+    socket.server({ type: "spi-log", entries: [{ at: 1, host: 2, cs: 10, id: "st7789", count: 3, out: [0x2a, 0, 0], in: [0, 0, 0] }], dropped: 4 });
+    expect(frames).toHaveLength(1);
+    expect(frames[0]).toMatchObject({ id: "st7789", x: 4, y: 2, w: 2, h: 1 });
+    expect(Array.from(frames[0]!.pixels)).toEqual([0xf800, 0x001f]);
+    expect(spi).toEqual([{ entries: [{ at: 1, host: 2, cs: 10, id: "st7789", count: 3, out: [0x2a, 0, 0], in: [0, 0, 0] }], dropped: 4 }]);
+    for (const m of socket.sent) expect(ClientMessageSchema.safeParse(m).success).toBe(true);
   });
 
   it("fails the load on a message outside the protocol, or a dropped connection", async () => {

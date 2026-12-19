@@ -100,6 +100,17 @@ export const I2cLogEntrySchema = z.strictObject({
   bytes: z.array(Byte),
 });
 
+/** Etapa 27.4: one SPI chip-select frame as the emulated bus saw it: its first bytes and how many. */
+export const SpiLogEntrySchema = z.strictObject({
+  at: z.number(),
+  host: z.int(),
+  cs: z.int(),
+  id: z.nullable(z.string()),
+  count: z.int().check(z.nonnegative()),
+  out: z.array(Byte),
+  in: z.array(Byte),
+});
+
 /** Etapa 18.9: what one part spent in one state (power.ts). */
 const PowerStateTotalSchema = z.strictObject({ ms: z.number().check(z.nonnegative()), entries: z.int().check(z.nonnegative()) });
 
@@ -153,6 +164,29 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   }),
   // Etapa 18.9: the power meter, about once a second and when the run ends (engines in the browser).
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("power"), ...PowerSnapshotSchema.shape }),
+  /** Etapa 27.4: the SPI frames of the emulated board, like i2c-log. */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("spi-log"),
+    entries: z.array(SpiLogEntrySchema),
+    dropped: z.optional(z.int().check(z.nonnegative())),
+  }),
+  /**
+   * Etapa 27.4: a display's changed rectangle (x, y, w, h) of its width × height view, RGB565
+   * big-endian in base64. The first message of a run covers the whole view.
+   */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("display"),
+    id: z.string(),
+    width: z.int().check(z.positive(), z.lte(1024)),
+    height: z.int().check(z.positive(), z.lte(1024)),
+    x: z.int().check(z.nonnegative()),
+    y: z.int().check(z.nonnegative()),
+    w: z.int().check(z.positive()),
+    h: z.int().check(z.positive()),
+    rgb565: z.string(),
+  }),
   /** Etapa 23.2: a device's state when it changed (parts/devices.ts DeviceState). */
   z.strictObject({
     v: z.literal(PROTOCOL_VERSION),
@@ -163,6 +197,8 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
 ]);
 
 export const I2C_LOG_BATCH = 200;
+
+export type SpiLogEntry = z.infer<typeof SpiLogEntrySchema>;
 
 /** Etapa 18.9: the `power` message for a snapshot of the meter. */
 export const powerMessage = (s: PowerSnapshot): ServerMessage => ({ v: PROTOCOL_VERSION, type: "power", at: s.at, parts: [...s.parts] });

@@ -2,7 +2,12 @@
 // SEN labs is the same one the WebAssembly engine puts on its bus (wasm/worker.ts uses this list).
 
 import type { I2cModelName } from "../sensors/catalog.ts";
-import type { DeviceBoard } from "./host.ts";
+import { Mcp3008 } from "../sensors/spi.ts";
+import { framed } from "../spi/bus-device.ts";
+import { Rc522 } from "../spi/rc522.ts";
+import { St7789 } from "../spi/st7789.ts";
+import type { Clock } from "../sensors/timing.ts";
+import type { DeviceBoard, SpiWiring } from "./host.ts";
 
 /**
  * The sensor board the SEN labs wire (the blocks' examples, board_pins.h): each chip at its
@@ -22,11 +27,44 @@ export const SENSOR_BOARD: readonly { readonly model: I2cModelName; readonly add
  * and 9 (SCL) (packs/blocks/<id>/example/board_pins.h); on the IM-V2 its own sensor bus, J15_I2C,
  * SDA GPIO42 and SCL GPIO2 (packs/firmware/esp32-arduino/include/board_pins.h).
  */
-export const EMULATED_BOARDS: Readonly<Record<string, DeviceBoard>> = {
-  "esp32-s3-devkitc1": { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }] },
-  "im-v2": { i2c: [{ port: 0, sda: 42, scl: 2, devices: SENSOR_BOARD }] },
-};
-
-export function emulatedBoard(id: string): DeviceBoard {
-  return EMULATED_BOARDS[id] ?? { i2c: [] };
+/**
+ * Etapa 27.4: the SPI parts of the course on the DevKitC-1, on the pins of esp-labs' kit
+ * (upstream/esp-labs/kit/include/pins.h):
+ *  - the 1.9" ST7789 display on SPI2 (FSPI): CS GPIO10, D/C GPIO9 (SCLK 12, MOSI 11);
+ *  - the RC522 reader on SPI3: SS GPIO15 (SCK 16, MOSI 17, MISO 18), its IRQ to GPIO13;
+ *  - an MCP3008 ADC on SPI2 with CS GPIO21, for the projects (eight sliders).
+ * A part answers only while its chip-select is low, so a lab that wires none of them sees a bus
+ * with nothing on it. Each run gets new parts (the cards' contents start over).
+ */
+export function devkitSpi(clock?: Clock): SpiWiring[] {
+  return [
+    {
+      host: 2,
+      devices: [
+        { cs: 10, dc: 9, id: "st7789", device: new St7789() },
+        { cs: 21, id: "mcp3008", device: framed(new Mcp3008(3.3)) },
+      ],
+    },
+    { host: 3, devices: [{ cs: 15, irq: 13, id: "rc522", device: new Rc522(clock ? { clock } : {}) }] },
+  ];
 }
+
+/**
+ * Per board, the I²C bus the sensor board hangs from: on the DevKitC-1 the SEN labs' GPIO 8 (SDA)
+ * and 9 (SCL) (packs/blocks/<id>/example/board_pins.h); on the IM-V2 its own sensor bus, J15_I2C,
+ * SDA GPIO42 and SCL GPIO2 (packs/firmware/esp32-arduino/include/board_pins.h). GPIO9 is also the
+ * display's D/C: a lab uses one or the other, as on the bench.
+ */
+export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
+  switch (id) {
+    case "esp32-s3-devkitc1":
+      return { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }], spi: devkitSpi(clock) };
+    case "im-v2":
+      return { i2c: [{ port: 0, sda: 42, scl: 2, devices: SENSOR_BOARD }] };
+    default:
+      return { i2c: [] };
+  }
+}
+
+/** The boards the device server knows. */
+export const EMULATED_BOARD_IDS = ["esp32-s3-devkitc1", "im-v2"] as const;

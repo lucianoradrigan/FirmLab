@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -65,6 +65,7 @@ help:
 	@echo "make tutorial-videos [TUTORIAL=id]   videos de los tutoriales de KiCad, desde los estados de cada paso"
 	@echo "make host-tests  tests C++ de esp-labs (sin placa)"
 	@echo "make fw LAB=02-led   compila un lab de esp-labs"
+	@echo "make esp-labs-deps   baja las librerías de los labs de esp-labs (para el runner)"
 	@echo "make spike-qemu LAB=01-hello   ejecuta un lab compilado en QEMU ESP32-S3 (15 s)"
 	@echo "make spike-renode  compila y ejecuta el blinky del STM32G474 en Renode"
 
@@ -255,6 +256,13 @@ host-tests:
 
 fw:
 	$(FW) pio run -d labs/$(LAB)
+
+# Etapa 27: las librerías de los labs de esp-labs (Adafruit ST7789 y GFX, BusIO…) en la caché
+# compartida upstream/esp-labs/.pio/libdeps/<lab>, que el runner monta de solo lectura (sus
+# compilaciones no tienen red). Sin esto, un lab con lib_deps no compila en el runner.
+ESP_LABS_DEPS ?= $(shell python3 -I -c 'import json; print(" ".join(l["id"] for t in json.load(open("upstream/esp-labs/labs.json"))["tracks"] for l in t["labs"] if l.get("buildable")))')
+esp-labs-deps:
+	$(FW) sh -c 'for lab in $(ESP_LABS_DEPS); do pio pkg install -d labs/$$lab || exit 1; done'
 
 spike-qemu: fw
 	$(COMPOSE) run --rm emulator-qemu packs/emulators/qemu-esp32s3/run.sh upstream/esp-labs/labs/$(LAB)/.pio/build/$(LAB) 15

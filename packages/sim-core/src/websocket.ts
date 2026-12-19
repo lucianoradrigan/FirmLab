@@ -7,6 +7,7 @@ import type { TimingMode } from "./sensors/timing.ts";
 import {
   type ClientMessage,
   type I2cLogEntry,
+  type SpiLogEntry,
   PROTOCOL_VERSION,
   type ServerMessage,
   ServerMessageSchema,
@@ -56,6 +57,35 @@ export interface EmulatorAdapter extends SimAdapter {
   addDevice(id: string, model: DeviceModel, pins: Readonly<Record<string, string>>, options?: Readonly<Record<string, number>>): void;
   deviceInput(id: string, values: Readonly<Record<string, number>>): void;
   onDevice(listener: (event: { readonly id: string; readonly state: DeviceState }) => void): Unsubscribe;
+  /** Etapa 27.4: the SPI frames of the emulated board. */
+  onSpiLog(listener: (batch: SpiLogBatch) => void): Unsubscribe;
+  /** Etapa 27.4: a display's changed rectangle (RGB565, decoded). */
+  onDisplay(listener: (update: DisplayUpdate) => void): Unsubscribe;
+}
+
+export interface SpiLogBatch {
+  readonly entries: readonly SpiLogEntry[];
+  readonly dropped: number;
+}
+
+export interface DisplayUpdate {
+  readonly id: string;
+  readonly width: number;
+  readonly height: number;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  /** w × h pixels, RGB565, row by row. */
+  readonly pixels: Uint16Array;
+}
+
+/** RGB565 big-endian bytes in base64 → pixels. */
+export function decodeRgb565(base64: string): Uint16Array {
+  const bin = atob(base64);
+  const out = new Uint16Array(bin.length >> 1);
+  for (let i = 0; i < out.length; i++) out[i] = (bin.charCodeAt(2 * i) << 8) | bin.charCodeAt(2 * i + 1);
+  return out;
 }
 
 export interface I2cLogBatch {
@@ -78,6 +108,10 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
   const powerEvents = new Emitter<PowerSnapshot>();
   let power: PowerSnapshot | null = null;
   const deviceEvents = new Emitter<{ readonly id: string; readonly state: DeviceState }>();
+  const spiEvents = new Emitter<SpiLogBatch>();
+  const displayEvents = new Emitter<DisplayUpdate>();
+  /** Etapa 27.4: the inputs of the emulator's own parts (an RC522's card), sent again on each load. */
+  const partInputs = new Map<string, Record<string, number>>();
   const devices = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
   const sendDevice = (id: string) => {
     const d = devices.get(id);
@@ -134,6 +168,14 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       case "device":
         deviceEvents.emit({ id: message.id, state: message.state });
         return;
+      case "spi-log":
+        spiEvents.emit({ entries: message.entries, dropped: message.dropped ?? 0 });
+        return;
+      case "display": {
+        const { id, width, height, x, y, w, h } = message;
+        displayEvents.emit({ id, width, height, x, y, w, h, pixels: decodeRgb565(message.rgb565) });
+        return;
+      }
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -180,6 +222,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       });
       if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
       for (const id of devices.keys()) sendDevice(id);
+      for (const [id, values] of partInputs) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
       send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
       return done;
     },
@@ -225,9 +268,12 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
     deviceInput(id, values) {
       const d = devices.get(id);
       if (d) d.input = { ...d.input, ...values };
+      else partInputs.set(id, { ...partInputs.get(id), ...values });
       if (socket) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
     },
     onDevice: (listener) => deviceEvents.on(listener),
+    onSpiLog: (listener) => spiEvents.on(listener),
+    onDisplay: (listener) => displayEvents.on(listener),
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
     pins: () => pinMap,

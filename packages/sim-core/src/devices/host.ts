@@ -5,7 +5,7 @@
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
 import { applyI2cExtras, type I2cExtras } from "../sensors/model-binding.ts";
-import type { SpiDevice } from "../sensors/spi.ts";
+import type { SpiBusDevice } from "../spi/bus-device.ts";
 import { type Clock, timingContext, type TimingMode } from "../sensors/timing.ts";
 import { DEV_OP, DEV_STATUS, type DevReply, type DevRequest } from "./frames.ts";
 
@@ -34,11 +34,21 @@ export interface I2cBusWiring {
   readonly devices: readonly { readonly model: I2cModelName; readonly address: number }[];
 }
 
+export interface SpiPart {
+  /** The chip-select pin: selected while the controller's hardware CS on it, or the GPIO, is low. */
+  readonly cs: number;
+  /** A display's D/C pin (a GPIO the firmware drives). */
+  readonly dc?: number;
+  /** The GPIO the part's IRQ output reaches (the RC522's IRQ on GPIO13). */
+  readonly irq?: number;
+  readonly id: string;
+  readonly device: SpiBusDevice;
+}
+
 export interface SpiWiring {
-  /** The SPI controller (GPSPI2 = 2). */
+  /** The SPI controller (GPSPI2 = 2, GPSPI3 = 3). */
   readonly host: number;
-  /** The device behind each chip-select pin. */
-  readonly devices: readonly { readonly cs: number; readonly id: string; readonly device: SpiDevice }[];
+  readonly devices: readonly SpiPart[];
 }
 
 export interface DeviceBoard {
@@ -46,14 +56,26 @@ export interface DeviceBoard {
   readonly spi?: readonly SpiWiring[];
 }
 
-/** One SPI transfer as the bus saw it (the panel's SPI log). */
+/** One chip-select frame as the bus saw it (the panel's SPI log): its first bytes and how many. */
 export interface SpiTransaction {
   readonly atUs: number;
   readonly host: number;
   readonly cs: number;
   readonly id: string | null;
+  /** Bytes in the frame. */
+  readonly count: number;
+  /** The first SPI_LOG_BYTES of each direction. */
   readonly out: readonly number[];
   readonly in: readonly number[];
+}
+
+export const SPI_LOG_BYTES = 16;
+
+interface OpenFrame {
+  atUs: number;
+  count: number;
+  out: number[];
+  in: number[];
 }
 
 export interface DeviceHostOptions {
@@ -72,13 +94,22 @@ export class DeviceHost {
   readonly clock = new FrameClock();
   private readonly ports = new Map<number, I2cPort>();
   private readonly spi = new Map<number, SpiWiring>();
-  /** Per SPI host: the chip-select pins held low now. */
+  /** Per SPI host: the pins its hardware chip-selects hold low now. */
   private readonly selected = new Map<number, Set<number>>();
+  /** The board's GPIO output levels and enables (bit per pin), as the emulator reports them. */
+  private gpioOut = 0n;
+  private gpioEnable = 0n;
+  /** The levels last told to the emulator, per IRQ pin. */
+  private readonly irqLevels = new Map<number, number>();
+  /** The parts selected now, and the frame each one is in. */
+  private readonly active = new Map<SpiPart, OpenFrame>();
   private i2cListener: ((t: I2cTransaction & { port: number }) => void) | null = null;
   private spiListener: ((t: SpiTransaction) => void) | null = null;
   private mode: TimingMode;
 
-  constructor(board: DeviceBoard, options: DeviceHostOptions = {}) {
+  /** `board` may be built on the host's clock, for parts that keep their own time (the RC522). */
+  constructor(boardOrFactory: DeviceBoard | ((clock: Clock) => DeviceBoard), options: DeviceHostOptions = {}) {
+    const board = typeof boardOrFactory === "function" ? boardOrFactory(this.clock) : boardOrFactory;
     this.mode = options.mode ?? "real";
     for (const wiring of board.i2c) {
       const bus = new I2cBus({ timing: timingContext({ mode: this.mode, clock: this.clock, ...(options.seed === undefined ? {} : { seed: options.seed }) }) });
@@ -129,12 +160,79 @@ export class DeviceHost {
     return this.ports.get(port)?.sensors.get(address) ?? null;
   }
 
-  spiDevice(id: string): SpiDevice | null {
+  spiDevice(id: string): SpiBusDevice | null {
     for (const s of this.spi.values()) for (const d of s.devices) if (d.id === id) return d.device;
     return null;
   }
 
+  /** The page's control of a part (protocol device-input): a card on the reader, a channel's volts. */
+  deviceInput(id: string, values: Readonly<Record<string, number>>): boolean {
+    const device = this.spiDevice(id);
+    if (!device?.input) return false;
+    device.input(values);
+    return true;
+  }
+
+  /** Every SPI part, for the server to read the displays from. */
+  spiParts(): SpiPart[] {
+    return [...this.spi.values()].flatMap((s) => [...s.devices]);
+  }
+
+  private level(pin: number): number {
+    return Number((this.gpioOut >> BigInt(pin)) & 1n);
+  }
+
+  private driven(pin: number): boolean {
+    return ((this.gpioEnable >> BigInt(pin)) & 1n) === 1n;
+  }
+
+  /** Selected: a hardware chip-select on its pin is active, or the pin is a GPIO output held low. */
+  private isSelected(host: number, part: SpiPart): boolean {
+    if (this.selected.get(host)?.has(part.cs)) return true;
+    return this.driven(part.cs) && this.level(part.cs) === 0;
+  }
+
+  /** Calls select/deselect on the parts whose chip-select changed, and closes their log frames. */
+  private updateSelection(): void {
+    for (const [host, wiring] of this.spi) {
+      for (const part of wiring.devices) {
+        const now = this.isSelected(host, part);
+        const was = this.active.has(part);
+        if (now && !was) {
+          this.active.set(part, { atUs: this.clock.now(), count: 0, out: [], in: [] });
+          part.device.select();
+        } else if (!now && was) {
+          const frame = this.active.get(part);
+          this.active.delete(part);
+          part.device.deselect();
+          if (frame && frame.count > 0)
+            this.spiListener?.({ atUs: frame.atUs, host, cs: part.cs, id: part.id, count: frame.count, out: frame.out, in: frame.in });
+        }
+      }
+    }
+  }
+
   handle(req: DevRequest): DevReply {
+    const reply = this.dispatch(req);
+    const pins = this.irqChanges();
+    return pins.length ? { ...reply, pins } : reply;
+  }
+
+  /** The IRQ lines that changed since the last reply (each reply carries them to the emulator). */
+  private irqChanges(): [number, number][] {
+    const out: [number, number][] = [];
+    for (const part of this.spiParts()) {
+      if (part.irq === undefined || !part.device.irq) continue;
+      const level = part.device.irq();
+      if (this.irqLevels.get(part.irq) !== level) {
+        this.irqLevels.set(part.irq, level);
+        out.push([part.irq, level]);
+      }
+    }
+    return out;
+  }
+
+  private dispatch(req: DevRequest): DevReply {
     this.clock.set(req.atUs);
     const p = req.payload;
     switch (req.op) {
@@ -174,6 +272,19 @@ export class DeviceHost {
         const pin = p[2] ?? 0xff;
         if ((p[1] ?? 1) === 0) set.add(pin);
         else set.delete(pin);
+        this.updateSelection();
+        return { status: DEV_STATUS.ok };
+      }
+      case DEV_OP.gpio: {
+        let out = 0n;
+        let en = 0n;
+        for (let i = 7; i >= 0; i--) {
+          out = (out << 8n) | BigInt(p[i] ?? 0);
+          en = (en << 8n) | BigInt(p[8 + i] ?? 0);
+        }
+        this.gpioOut = out;
+        this.gpioEnable = en;
+        this.updateSelection();
         return { status: DEV_STATUS.ok };
       }
       case DEV_OP.spiXfer:
@@ -187,21 +298,22 @@ export class DeviceHost {
     return (wiring.sda === null || wiring.sda === sda) && (wiring.scl === null || wiring.scl === scl);
   }
 
-  /** Every device whose chip-select is low sees the bytes; MISO is the AND of their outputs (idle high). */
+  /** Every selected part sees the bytes; MISO is the AND of their outputs (idle high). */
   private transfer(host: number, out: number[]): number[] {
     const wiring = this.spi.get(host);
-    const selected = this.selected.get(host) ?? new Set<number>();
     let reply = out.map(() => 0xff);
-    let id: string | null = null;
-    let cs = 0xff;
-    for (const d of wiring?.devices ?? []) {
-      if (!selected.has(d.cs)) continue;
-      const answer = d.device.transfer(out);
+    let heard = false;
+    for (const part of wiring?.devices ?? []) {
+      const frame = this.active.get(part);
+      if (!frame) continue;
+      heard = true;
+      const answer = part.device.exchange(out, { dc: part.dc === undefined ? null : this.level(part.dc) });
       reply = reply.map((b, i) => b & (answer[i] ?? 0xff));
-      id = d.id;
-      cs = d.cs;
+      frame.count += out.length;
+      if (frame.out.length < SPI_LOG_BYTES) frame.out.push(...out.slice(0, SPI_LOG_BYTES - frame.out.length));
+      if (frame.in.length < SPI_LOG_BYTES) frame.in.push(...answer.slice(0, SPI_LOG_BYTES - frame.in.length));
     }
-    this.spiListener?.({ atUs: this.clock.now(), host, cs, id, out, in: reply });
+    if (!heard && out.length > 0) this.spiListener?.({ atUs: this.clock.now(), host, cs: 0xff, id: null, count: out.length, out: out.slice(0, SPI_LOG_BYTES), in: reply.slice(0, SPI_LOG_BYTES) });
     return reply;
   }
 }
