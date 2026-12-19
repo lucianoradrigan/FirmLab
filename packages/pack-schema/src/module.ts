@@ -29,8 +29,11 @@ export const SIGNAL_NEEDS = [
 /** Simulation engines: the in-browser behavioural models, the emulators, and the Python mock for Linux boards. */
 export const SIM_ENGINES = ["avr8js", "qemu-esp32s3", "renode-stm32g474", "python-mock"] as const;
 
-/** How the part's behaviour is described once for every engine (Etapa 13.7). */
-export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i2c-registers", "none"] as const;
+/**
+ * How the part's behaviour is described once for every engine (Etapa 13.7). Etapa 27.4:
+ * "spi-device", a chip on an emulator's SPI bus that the device server runs (sim-core src/spi).
+ */
+export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i2c-registers", "spi-device", "none"] as const;
 
 /**
  * Etapa 23.2: the behaviour model of sim-core (src/parts) that turns the part's pins into what the

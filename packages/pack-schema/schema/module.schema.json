@@ -388,6 +388,7 @@
             "digital-out",
             "pulse",
             "i2c-registers",
+            "spi-device",
             "none"
           ]
         },

@@ -47,6 +47,13 @@ const OTHER_LABS: Readonly<Record<string, ProjectState>> = {
   "UNO-05": single(UNO, [{ id: "pot", module: "potentiometer", pins: { WIPER: "PC0" } }]),
   "RPI-21": single(RPI, [{ id: "led", module: "led", pins: { ANODE: "GPIO17" }, options: { resistor: 330 } }]),
   "RPI-BME": single(RPI, [i2c("bme688", "bme688", "GPIO2", "GPIO3", 0x77)]),
+  // Etapa 27.4: the RFID track's reader (r1.ts) next to the course display (lab 03), and the Pi's
+  // SPI ADC (rpi.ts), now that the catalogue has the RC522 and the MCP3008.
+  R1: single(ESP32, [
+    { id: "tft", module: "st7789", pins: { SDA: "11", SCL: "12", CS: "10", DC: "9", RES: "8" } },
+    { id: "rc522", module: "rc522", pins: { SDA: "15", SCK: "16", MOSI: "17", MISO: "18", IRQ: "13", RST: "14" } },
+  ]),
+  "RPI-22": single(RPI, [{ id: "adc", module: "mcp3008", pins: { CLK: "GPIO11", DIN: "GPIO10", DOUT: "GPIO9", "CS/SHDN": "GPIO8" } }]),
 };
 
 const objectLab = (id: string): ProjectState | undefined => {
@@ -71,14 +78,15 @@ export const LAB_ASSEMBLY_IDS: readonly string[] = [...Object.keys(SENSOR_LABS),
 /**
  * The labs with a wiring table and no assembly yet (Etapa 26.5), checked by the tests so the list in
  * docs/proyectos.md stays true: Wi-Fi and IoT (the network is the connection), RFID, sound (I²S),
- * STM32, ESP-IDF and most of the Pi's (parts the catalogue does not have yet: the MCP3008, the
- * RC522, the INMP441, the MAX98357A), and the Uno's first two (only the board).
+ * STM32, ESP-IDF and most of the Pi's (parts the catalogue does not have yet: the INMP441, the
+ * MAX98357A; Etapa 27.4 added the RC522 and the MCP3008, with R1 and RPI-22), and the Uno's first
+ * two (only the board).
  */
 export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
-  "R1", "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09",
+  "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09",
   "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8",
   "ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26",
   "ESP-21", "ESP-22", "ESP-23", "ESP-24", "ESP-25",
-  "RPI-22", "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW",
+  "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW",
   "UNO-01", "UNO-02",
 ];

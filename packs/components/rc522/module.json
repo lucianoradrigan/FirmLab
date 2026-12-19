@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "rc522",
+  "name": "RFID reader MFRC522 (RC522, SPI)",
+  "kind": "peripheral",
+  "description": "13.56 MHz reader for ISO/IEC 14443 A cards (MIFARE Classic and others) with the NXP MFRC522 on SPI. The common blue module labels its chip select SDA and has an IRQ output.",
+  "bus": "spi",
+  "signals": [
+    { "name": "SDA", "needs": "spi-cs", "note": "the chip select (NSS), active low, despite its name" },
+    { "name": "SCK", "needs": "spi-sck" },
+    { "name": "MOSI", "needs": "spi-mosi" },
+    { "name": "MISO", "needs": "spi-miso" },
+    { "name": "IRQ", "needs": "gpio-in", "note": "interrupt output, active low by default; optional" },
+    { "name": "RST", "needs": "gpio-out", "note": "NRSTPD: low powers the chip down, a rising edge resets it" }
+  ],
+  "supply": {
+    "min": 2.5,
+    "max": 3.6,
+    "note": "3.3 V only: the module has no regulator and its inputs are not 5 V tolerant"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "MFRC522 Standard performance MIFARE and NTAG frontend (NXP), data sheet",
+    "url": "https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf",
+    "cite": [
+      { "what": "SPI: address byte with read/write in bit 7, MSB first, up to 10 Mbit/s", "where": "section 8.1.2, Serial Peripheral Interface" },
+      { "what": "commands Transceive, CalcCRC, MFAuthent, SoftReset and the FIFO", "where": "section 10, MFRC522 command set, and 9.3.1.11, FIFODataReg" },
+      { "what": "the IRQ pin and its inversion (IRqInv)", "where": "sections 9.3.1.3, ComIEnReg, and 9.3.1.5, ComIrqReg" },
+      { "what": "supply ranges", "where": "section 13, Limiting values, and 14, Recommended operating conditions" }
+    ]
+  },
+  "verify": {
+    "en": "Section numbers are those of revision 3.9 of the data sheet; check them against your copy. Clone chips answer VersionReg with B2h or 88h instead of 91h or 92h.",
+    "es": "Los números de sección son los de la revisión 3.9 de la hoja de datos; compruébalos con tu copia. Los clones responden VersionReg con B2h u 88h en vez de 91h o 92h."
+  },
+  "safety": [
+    {
+      "en": "Power it from 3.3 V, never 5 V: the chip's limit is 4 V and the module has no regulator.",
+      "es": "Aliméntalo con 3,3 V, nunca con 5 V: el límite del chip es 4 V y el módulo no trae regulador."
+    },
+    {
+      "en": "Read only cards you own: the labs use the factory key and never try to break one.",
+      "es": "Lee solo tarjetas tuyas: los labs usan la clave de fábrica y nunca intentan romper una."
+    }
+  ],
+  "simulation": {
+    "model": "spi-device",
+    "engines": ["qemu-esp32s3"],
+    "note": "Etapa 27: emulated in QEMU on the DevKitC's SPI3 (SS GPIO15, IRQ GPIO13), with three invented MIFARE Classic 1K cards the page puts on the reader. Not the RF signal: answers arrive in the emulator's time at 106 kbit/s, and Crypto1 is not computed"
+  }
+}

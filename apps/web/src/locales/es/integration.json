@@ -502,6 +502,14 @@
     "st7789": {
       "name": "Pantalla TFT ST7789 (SPI)",
       "description": "TFT a color de 240×240 o 240×320, por SPI, con un pin de datos/comando y un reset. Los módulos rotulan MOSI como SDA y SCK como SCL."
+    },
+    "rc522": {
+      "name": "Lector RFID MFRC522 (RC522, SPI)",
+      "description": "Lector de 13,56 MHz para tarjetas ISO/IEC 14443 A (MIFARE Classic y otras) por SPI. El módulo rotula su chip select como SDA; IRQ es opcional."
+    },
+    "mcp3008": {
+      "name": "ADC MCP3008 de 8 canales y 10 bits (SPI)",
+      "description": "Ocho entradas analógicas que se leen por SPI, tres bytes cada una: la Pi no tiene ADC, y a un microcontrolador le da más canales."
     }
   },
   "iot": {

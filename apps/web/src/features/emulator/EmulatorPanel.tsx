@@ -26,6 +26,7 @@ import { hasJspi } from "./pi/jspi";
 import { TimingToggle } from "./TimingToggle";
 import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
+import { SpiParts, useSpiParts } from "./SpiParts";
 import { SensorSource } from "@/features/sensors/SensorSource";
 import { manualBase } from "@/features/sensors/manual-base";
 import { getBoard } from "@/platform/board-registry";
@@ -115,8 +116,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const frame = useRef(0);
   const eol = SERIAL_EOL[board] ?? "\n";
 
+  // Etapa 27.4: the display, the RC522 and the MCP3008 of the emulated ESP32-S3.
+  const spiParts = useSpiParts(lab);
   const emulator = useEmulator(board, (adapter) => {
     term.clear();
+    spiParts.attach(adapter);
     setPins(new Map());
     setHeld(new Set());
     if (sensors.length > 0) adapter.setTiming(timingRef.current);
@@ -322,6 +326,8 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
           emulator.writeSerial(`${line}${eol}`);
         }}
       />
+
+      <SpiParts parts={spiParts} running={phase.kind === "running"} />
 
       {inputs.length > 0 && (
         <ButtonRow aria-label={t("inputs.title")}>

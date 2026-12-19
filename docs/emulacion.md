@@ -22,6 +22,7 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 | NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 en PA2/PA3 (los pines del VCP del ST‑LINK; UM2505 tabla 11 los nombra LPUART1), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
 | ESP32‑S3 DevKitC‑1 (drivers de sensores, Etapa 17.5) | **SEN‑01…05**: escaneo I²C, BME688, BMI270, brújula BMM350 y CS por el FXL6408 | wasi‑sdk 34.0 (clang 23.1, `wasm32-wasip1`) con una capa de compatibilidad de ESP‑IDF (`tools/wasm/compat`) | **WebAssembly en el navegador** (Web Worker), contra los modelos de registros de sim-core | El monitor serie (`printf`/`ESP_LOGI`), el bus I²C con sus cuatro sensores y sus deslizadores, o un modelo de sensor (Etapa 17.3) |
 | ESP32‑S3 DevKitC‑1 e IM‑V2 (firmware entero con sensores, Etapa 27) | **SEN‑01…05** (eligiendo «QEMU» en el panel) y **ESPA‑04** (BME688 con Wire) | pioarduino 55.03.312‑1 (Arduino‑ESP32 3.3.12 sobre ESP‑IDF 5.5.5); los SEN con un `shim.cpp` que llama a su `app_main` | `qemu-esp32s3-edu` con el controlador I²C del parche `0002` y el **servidor de dispositivos** de sim-core | Lo mismo que en QEMU, más el bus I²C con los sensores de la placa, sus deslizadores, el registro de transacciones y el interruptor de tiempos |
+| ESP32‑S3 DevKitC‑1 (piezas SPI, Etapa 27.4) | **03‑display**, **03b‑showcase**, **pin‑check** y el track RFID **R1…R8** (`rfid-lab-r1…r8`) | pioarduino, con las librerías del lab preinstaladas (`make esp-labs-deps`) | `qemu-esp32s3-edu` con GPSPI2/GPSPI3 del parche `0002` y el servidor de dispositivos | La pantalla ST7789 en un lienzo, el lector RC522 con tres tarjetas virtuales, el MCP3008 con ocho deslizadores y el registro SPI |
 | Arduino Uno R3 | **UNO‑01…05** y los labs‑proyecto **OBJ‑01…06** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
 | Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
@@ -119,7 +120,7 @@ Para cambiar el parche:
 
 ### I²C en QEMU y el servidor de dispositivos (Etapa 27)
 
-El parche `0002-edu-i2c-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
+El parche `0002-edu-i2c-spi-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
 `DR_REG_I2C_EXT_BASE`) y el chardev `edudev`. El controlador modela lo que usa el driver
 `i2c_master` de ESP‑IDF 5.5 (y la Wire de Arduino‑ESP32 3.x, construida sobre él):
 
@@ -145,8 +146,10 @@ el tiempo virtual del emulador, así los tiempos reales (NACK tras el reinicio, 
 corren en el reloj del firmware.
 
 - **Protocolo** (`devices/frames.ts`): pedido `u8 op, u8 bus, u16 largo, u64 ns`, y la carga;
-  respuesta `u8 estado, u8 0, u16 largo`, y la carga. Operaciones: I²C start/write/read/stop, CS y
-  transferencia SPI, y `time`.
+  respuesta `u8 estado, u8 n, u16 largo`, la carga y `n` pares `(u8 pin, u8 nivel)`: las entradas
+  GPIO que maneja un dispositivo (la IRQ del RC522) y que cambiaron. Operaciones: I²C
+  start/write/read/stop, CS y transferencia SPI, `time` y `gpio` (las salidas del GPIO, para los
+  CS y el D/C que el firmware maneja con `digitalWrite`).
 - **Determinismo.** QEMU corre con `-icount shift=2,sleep=off`: 4 ns por instrucción (cerca de los
   240 MHz del S3) y el reloj virtual avanza solo con las instrucciones. Dos corridas dan el mismo
   registro. Cada 10 ms virtuales QEMU manda `time` y el servidor (`--pace`) retiene la respuesta
@@ -162,6 +165,54 @@ corren en el reloj del firmware.
   equivocados, NACK del BMI270 tras el reinicio solo en modo real, registro determinista) y el
   servidor por socket. Con Docker: `test_espa04_reads_the_bme688_inside_qemu` y
   `test_sen03_runs_its_whole_firmware_in_qemu` (`apps/runner/tests/test_api.py`).
+
+### SPI en QEMU (Etapa 27.4)
+
+El mismo parche agrega **GPSPI2 y GPSPI3** como maestros (`esp32s3.edu-spi`, en 0x60024000 y
+0x60025000, IRQ `SPI2`/`SPI3`). Modela lo que usan `esp32-hal-spi.c` de Arduino‑ESP32 3.3 (que
+escribe los registros directamente) y `spi_master` de ESP‑IDF sin DMA:
+
+- una transacción de usuario con sus fases: comando (USER2), dirección (ADDR), dummy (solo tiempo)
+  y datos desde W0…W15 (o W8 con `*_highpart`), hasta 64 bytes; lo que vuelve por MISO se escribe
+  en los mismos registros;
+- el **tiempo**: los bits a la frecuencia de CLOCK (80 MHz / ((pre+1)(n+1)), o 80 MHz con
+  `clk_equ_sysclk`); TRANS_DONE (bit 12 de DMA_INT_RAW) llega cuando ese tiempo pasó;
+- **CS por hardware** (CS0…CS5 desde MISC, con `cs_keep_active`) y **CS por GPIO**: QEMU manda al
+  servidor cada cambio de las salidas del GPIO, y el servidor sabe qué pieza está seleccionada;
+- **no modelado:** DMA (GDMA). Una transacción de `spi_master` con DMA (más de 64 bytes) no llega.
+  Ningún lab actual la usa: Adafruit_ST7789 y el kit RFID van por la CPU. Tampoco el orden LSB
+  primero ni el modo esclavo.
+
+Fuente: ESP32‑S3 Technical Reference Manual, capítulo «SPI Controller (SPI)» (citado, no copiado),
+y `spi_ll.h`/`spi_reg.h` de ESP‑IDF.
+
+Las piezas están en `packages/sim-core/src/spi` y la DevKitC‑1 las pone en `devices/boards.ts`:
+
+| Pieza | Bus | CS | Otras líneas | Qué modela |
+|---|---|---|---|---|
+| ST7789 170×320 (`st7789.ts`) | SPI2 (SCLK 12, MOSI 11) | GPIO10 | D/C GPIO9 | SWRESET, SLPIN/SLPOUT, INVOFF/INVON, DISPOFF/DISPON, CASET, RASET, RAMWR, MADCTL (MV/MX/MY); la vista es la del módulo del curso, apaisada, con el desplazamiento de 35 columnas |
+| MCP3008 (`sensors/spi.ts`) | SPI2 | GPIO21 | — | conversión de un canal simple, 10 bits, VREF 3,3 V, byte a byte; los canales diferenciales no |
+| RC522 (`rc522.ts`) | SPI3 (SCK 16, MOSI 17, MISO 18) | GPIO15 | IRQ a GPIO13 | registros con sus valores de reinicio, FIFO, Transceive, CalcCRC, MFAuthent, SoftReset, el temporizador y la línea IRQ (IRqInv); tarjetas MIFARE Classic 1K con estados ISO/IEC 14443‑3 (IDLE, READY, ACTIVE, HALT), REQA/WUPA, anticolisión, SELECT, HLTA, READ, WRITE y las operaciones de valor |
+
+- **Tarjetas virtuales.** «Tarjeta A» (UID F0 1A 27 01, «FirmLab» en el bloque 4), «Tarjeta B»
+  (F0 2B 38 02) y «Llavero» (F0 3C 49 03), con la clave de fábrica. Los UID son inventados. No hay
+  señal de radio ni Crypto1: la respuesta llega en el tiempo del emulador (86 µs más 9 bits por
+  byte a 106 kbit/s) y el estado de cifrado es una bandera.
+- **La página.** El servidor manda `display` (el rectángulo que cambió, RGB565 en base64, cada
+  50 ms como mucho), `spi-log` (cada trama de CS: sus primeros 16 bytes y cuántos fueron) y
+  `device` (pantalla encendida o dormida). La página manda `device-input` (la tarjeta en el
+  lector, los voltios de cada canal). El panel muestra el lienzo, la bandeja de tarjetas en los
+  labs RFID, los deslizadores del MCP3008 cuando el firmware le habla y el registro SPI.
+- **Librerías.** Los labs de esp‑labs con `lib_deps` (03‑display, el RFID) necesitan sus
+  librerías en `upstream/esp-labs/.pio/libdeps`: `make esp-labs-deps` las baja una vez, con red.
+  El runner copia las del lab al trabajo, porque PlatformIO escribe un `.lock` en esa carpeta
+  aunque no instale nada.
+- **Verificado** con el firmware entero en QEMU: 03‑display dibuja «hello, bench», la onda y el
+  reloj a 12 fps; R3 lee la Tarjeta A (ATQA 0004, SAK 08) y la muestra; R4 autentica y lee el
+  bloque 4 («FirmLab»); R5 escribe un bloque y usa el bloque de valor (`credits`).
+- **Hallazgo para el lab R5.** `credits` no manda HLTA al terminar. Con dos órdenes seguidas y sin
+  sondeo entre ellas, la segunda no encuentra la tarjeta: sigue seleccionada y toma el WUPA como
+  error, como una tarjeta real (ISO/IEC 14443‑3, diagrama de estados). El modelo hace lo mismo.
 
 ## Renode y la HAL de ST (`packs/emulators/renode-stm32g474/stm32g474.repl`)
 
@@ -274,6 +325,9 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ✅ SEN‑04 con el firmware entero (Etapa 27) | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
+| ST7789 (`spi-device`, Etapa 27.4) | ❌ | ✅ 03‑display, 03b y R1…R8: el lienzo muestra lo que dibuja Adafruit_ST7789 | ❌ sin SPI | ❌ (Parte B) | ❌ |
+| RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ❌ (Parte B) | ❌ |
+| MCP3008 (`spi-device`, Etapa 27.4) | ❌ | ✅ en SPI2 con CS GPIO21 y ocho deslizadores (sin lab propio en QEMU: ESP‑23 es de ESP‑IDF) | ❌ | ❌ (Parte B) | ✅ RPI‑22 por `spidev` |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ sin modelo en el bus de WebAssembly | ❌ | ❌ sin modelo |
 | DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
 | Servo SG90 (`servo`, Etapa 23) | ✅ Timer1 a 50 Hz: el ejemplo pide 60° y el modelo lee 60° (`parts/firmware.test.ts`) | ⚠️ LEDC llega con frecuencia y duty (como el LED RGB); el ejemplo con `ledcAttach` solo se compiló | — | ⚠️ PC7 es TIM3_CH2, que Renode informa; el ejemplo de STM32duino solo se compiló | ✅ `AngularServo(18)` en Pyodide: el brazo sigue los ángulos del programa |
@@ -518,7 +572,9 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 ## Lo que falta de la Etapa 6
 
 - **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
-- **6c.** Los dispositivos SPI/I²C virtuales (ST7789, RC522, BMI270) no están hechos. Los labs que los usan compilan y arrancan, pero sin el dispositivo.
+- **6c.** Hecho en la Etapa 27 para el ESP32‑S3 en QEMU: los sensores I²C (BMI270, BME688, BMM350,
+  FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos. Falta la
+  microSD (sin modelo) y el DMA de SPI. La NUCLEO en Renode es la Parte B de la Etapa 27.
 
 ## Anexo: por qué QEMU, Renode y avr8js
 

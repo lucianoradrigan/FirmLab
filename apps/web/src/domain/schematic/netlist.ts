@@ -77,6 +77,8 @@ const PREFIX: Readonly<Record<string, string>> = {
   "dc-motor": "U",
   "microsd-spi": "J",
   st7789: "DS",
+  rc522: "U",
+  mcp3008: "U",
   "ws2812b-strip": "J",
 };
 const SYMBOL: Readonly<Record<string, SymbolKind>> = { led: "led", button: "button", potentiometer: "pot", ldr: "ldr", relay: "relay", servo: "servo" };

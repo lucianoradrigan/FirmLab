@@ -210,5 +210,20 @@
     "qemu": "QEMU (whole firmware)",
     "qemuNote": "Runs the whole firmware in QEMU, with the ESP32-S3 emulated",
     "qemuExplain": "The same code is compiled for the chip (Arduino-ESP32 3.3 on ESP-IDF 5.5) and runs in QEMU: ESP-IDF's i2c_master driver drives the emulated I²C controller, and each transaction reaches the same sim-core models, at the emulator's virtual time. The I²C log shows what went over the bus."
+  },
+  "spi": {
+    "title": "SPI parts",
+    "display": "ST7789 display, {{width}}×{{height}}",
+    "displayCaption": "What the firmware draws on the ST7789 display (SPI2, CS GPIO10, D/C GPIO9).",
+    "displayOff": "The display is off or asleep (DISPOFF or SLPIN).",
+    "cards": "Card on the RC522 reader",
+    "noCard": "None",
+    "cardsHint": "Hold a virtual card to the reader (MIFARE Classic 1K, factory keys FF FF FF FF FF FF).",
+    "cardOn": "{{name}} is on the reader (UID {{uid}}, invented).",
+    "mcp3008": "MCP3008 (SPI2, CS GPIO21): each channel's voltage",
+    "channel": "CH{{ch}}: {{volts}} V",
+    "log": "SPI log ({{count}} frames)",
+    "nobody": "nobody",
+    "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}"
   }
 }

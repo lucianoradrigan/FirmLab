@@ -14,6 +14,8 @@ const ICON: Readonly<Record<string, PartName>> = {
   ssd1306: "tft",
   "microsd-spi": "card",
   st7789: "tft",
+  rc522: "reader",
+  mcp3008: "meter",
 };
 
 export function PartArt({ module, size = 120 }: { readonly module: ModulePack; readonly size?: number }) {

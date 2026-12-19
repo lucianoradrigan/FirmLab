@@ -154,12 +154,13 @@ ejemplos y en los 33 montajes de labs:
 - Cada lab con montaje lo declara como un proyecto (`content/lab-assemblies.ts`):
   - SEN-01…06, OBJ-01…06 y COL-01…10;
   - 02, 03, UNO-03…05, RPI-21 y RPI-BME;
+  - R1 (la pantalla y el lector RC522) y RPI-22 (el MCP3008), desde la Etapa 27;
   - las cuatro guías de varias placas (`features/integration/guides.ts`).
 - Su sección «Conexión» muestra el diagrama, el esquemático y la lista de piezas en solo lectura,
   y el botón «Abrir como proyecto».
 - Los labs con cableado pero sin montaje están en `LABS_WITHOUT_ASSEMBLY`, y una prueba mantiene
   la lista exacta. Son de Wi-Fi e IoT (la conexión es la red), o usan piezas que el catálogo aún no
-  tiene (RC522, INMP441, MAX98357A, MCP3008), o periféricos internos (STM32, ESP-IDF).
+  tiene (INMP441, MAX98357A), o periféricos internos (STM32, ESP-IDF).
 - **Colegio** muestra el diagrama de cableado y el 3D.
   - En «Crea», cada pieza se conecta sola a un pin simple del Uno, y lo que la protege se explica
     en simple («Lo que cuida tu circuito»).

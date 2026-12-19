@@ -46,6 +46,8 @@ function fakeFetch(routes: Record<string, unknown>) {
 /** A WebSocket whose server answers a load with a short 02-led session. */
 class FakeSocket {
   static sent: string[] = [];
+  /** Etapa 27.4: what the device server adds to the session (a display frame, SPI frames). */
+  static extra: unknown[] = [];
   readyState = 0;
   #listeners = new Map<string, ((event: { data: unknown }) => void)[]>();
   readonly url: string;
@@ -69,6 +71,7 @@ class FakeSocket {
       { v: 1, type: "serial", data: "[  1932][I][main.cpp:163] setup(): LED on GPI", at: 1 },
       { v: 1, type: "serial", data: "O 4 ready.\n", at: 2 },
       { v: 1, type: "pin", pin: "4", state: { kind: "pwm", hz: 5000, duty: 0.5 }, at: 3 },
+      ...FakeSocket.extra,
     ])
       queueMicrotask(() => this.#emit("message", { data: JSON.stringify(reply) }));
   }
@@ -98,6 +101,7 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.unstubAllGlobals();
   FakeSocket.sent = [];
+  FakeSocket.extra = [];
 });
 
 describe("EmulatorPanel", () => {
@@ -212,5 +216,36 @@ describe("EmulatorPanel", () => {
     expect(Object.keys((posted?.body as { files: object }).files).sort()).toEqual(["bme688.c", "main.c"]);
     // The sensor goes on the bus before the firmware boots, as in WebAssembly.
     expect(FakeSocket.sent.some((m) => (JSON.parse(m) as { type: string; model?: string }).model === "bme688")).toBe(true);
+  });
+
+  it("draws the emulated display on a canvas and puts a virtual card on the RC522 (Etapa 27.4)", async () => {
+    fakeFetch({ "/runner/health": healthy, "/build/labs/esp32-s3-devkitc1/rfid-lab-r3": source, "/build": build(true) });
+    vi.stubGlobal("WebSocket", FakeSocket);
+    // A 2 × 1 red-and-white corner of a 320 × 170 display, then one RC522 frame.
+    const rgb565 = btoa(String.fromCharCode(0xf8, 0x00, 0xff, 0xff));
+    FakeSocket.extra = [
+      { v: 1, type: "display", id: "st7789", width: 320, height: 170, x: 0, y: 0, w: 2, h: 1, rgb565 },
+      { v: 1, type: "device", id: "st7789", state: { on: true, sleeping: false, inverted: true } },
+      { v: 1, type: "spi-log", entries: [{ at: 2.5, host: 3, cs: 15, id: "rc522", count: 2, out: [0xee, 0], in: [0, 0x92] }] },
+    ];
+    const putImageData = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ putImageData } as unknown as CanvasRenderingContext2D);
+    vi.stubGlobal("ImageData", function ImageData(this: { data: Uint8ClampedArray }, data: Uint8ClampedArray) {
+      this.data = data;
+    });
+    renderPanel("rfid-lab-r3");
+    await screen.findByRole("textbox", { name: "Code of main.cpp" });
+    // An RFID lab shows its card tray from the start.
+    expect(screen.getByRole("group", { name: "Card on the RC522 reader" })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Compile and run" }));
+    const canvas = await screen.findByRole("img", { name: "ST7789 display, 320×170" });
+    expect(canvas.getAttribute("width")).toBe("320");
+    await vi.waitFor(() => expect(putImageData).toHaveBeenCalled());
+    const image = putImageData.mock.calls.at(-1)?.[0] as { data: Uint8ClampedArray };
+    expect(Array.from(image.data.slice(0, 8))).toEqual([255, 0, 0, 255, 255, 255, 255, 255]);
+    expect(screen.getByText(/SPI3 · rc522 · 2 B · ↑ ee 00 · ↓ 00 92/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Tarjeta A" }));
+    expect(FakeSocket.sent).toContain(JSON.stringify({ v: 1, type: "device-input", id: "rc522", values: { card: 0 } }));
+    expect(screen.getByText("Tarjeta A is on the reader (UID F0 1A 27 01, invented).")).toBeTruthy();
   });
 });

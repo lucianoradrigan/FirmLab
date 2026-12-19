@@ -31,8 +31,8 @@
     "es": "El rango de alimentación y las secciones de la interfaz están por verificar en la hoja de datos; los nombres de los pines son los habituales de los módulos de 240×240 y 240×320."
   },
   "simulation": {
-    "model": "none",
-    "engines": [],
-    "note": "not simulated: drawn in the project's views and checked for its wiring"
+    "model": "spi-device",
+    "engines": ["qemu-esp32s3"],
+    "note": "Etapa 27: emulated in QEMU on the DevKitC's SPI2 (CS GPIO10, D/C GPIO9), the course's 170×320 module; the page draws its memory on a canvas. Commands SWRESET, SLPIN/SLPOUT, INVOFF/INVON, DISPOFF/DISPON, CASET, RASET, RAMWR and MADCTL; RGB565 only, no read-back"
   }
 }
