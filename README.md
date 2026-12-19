@@ -1,5 +1,7 @@
 # FirmLab
 
+[![CI](https://github.com/lucianoradrigan/FirmLab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucianoradrigan/FirmLab/actions/workflows/ci.yml)
+
 **Learn firmware by doing — from blinking an LED to multi-board systems.**
 
 Open-source embedded systems lab: guided labs on five boards with in-browser simulation and real emulation, multi-board and IoT projects, a sensor and IoT code library, interactive datasheets with 3D boards, KiCad tools, the course handbooks and a local AI tutor that guides without giving away the answer. Self-hosted, offline-first, classroom-ready. English and Spanish.

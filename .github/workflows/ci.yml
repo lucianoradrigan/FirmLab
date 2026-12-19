@@ -1,0 +1,47 @@
+# Etapa 28.1.6: what every push to main and every pull request must pass. The same checks as
+# `make check` plus the web build, without Docker, QEMU or Renode (those stay local: make
+# runner-test, make variants). Node matches the web image (infra/docker/web.Dockerfile); pnpm comes
+# from package.json (packageManager).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Brand
+        run: sh tools/check-brand.sh
+      - name: Public repository
+        run: sh tools/check-public.sh
+      - name: pack-schema tests
+        run: pnpm --filter @firmlab/pack-schema run check
+      - name: sim-core tests
+        run: pnpm --filter @firmlab/sim-core run check
+      - name: Types
+        run: pnpm --filter web run typecheck
+      - name: Lint
+        run: pnpm --filter web run lint
+      - name: Web tests
+        run: pnpm --filter web run test
+      - name: Web build
+        run: pnpm --filter web exec vite build
