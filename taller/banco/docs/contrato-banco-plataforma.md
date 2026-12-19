@@ -4,7 +4,7 @@
 
 > **v2 (2026-12-15, Etapa 18.2):** calibración v1 (D1), criterio de veredicto (D2), archivo de tiempos (§5.6) y licencia de los datos (D3), con las decisiones que aprobó el dueño. La v1 queda en `contrato-banco-plataforma-v1.md`. Lo revisa `firmlab-banco/herramientas/validar_entrega.py`; los esquemas están en FirmLab, `packages/pack-schema` (`calibration.schema.json`, `sensor-timing.schema.json`).
 
-> Lo leen **las dos** sesiones de Claude Code antes de empezar. Define qué produce el Banco, en qué formato, y qué hace con eso la Plataforma. Si una sesión necesita cambiar algo de este contrato, **no lo cambia sola**: lo anota en su informe y el dueño decide.
+> Lo leen **los dos** frentes de trabajo antes de empezar. Define qué produce el Banco, en qué formato, y qué hace con eso la Plataforma. Si una sesión necesita cambiar algo de este contrato, **no lo cambia sola**: lo anota en su informe y el dueño decide.
 
 ---
 
@@ -12,8 +12,8 @@
 
 | Parte | Quién | Dónde trabaja | Supervisión | Qué produce |
 |---|---|---|---|---|
-| **A. Plataforma** (Etapa 17) | Claude Code 1 | El repo FirmLab, rama `etapa-17` | Puede ir sola | Formato y motor de modelos de sensor, interfaz para usarlos, drivers de la ESP32 corriendo en el navegador, arreglos pendientes |
-| **B. Banco IM‑V2** | Claude Code 2 | Un repo local aparte, `firmlab-banco/` | **Con el dueño presente** (conecta la placa y hace los movimientos) | Ficha de la placa IM‑V2, calibraciones, capturas reales y modelos de sensor (regresores) |
+| **A. Plataforma** (Etapa 17) | Frente 1 | El repo FirmLab, rama `etapa-17` | Puede ir sola | Formato y motor de modelos de sensor, interfaz para usarlos, drivers de la ESP32 corriendo en el navegador, arreglos pendientes |
+| **B. Banco IM‑V2** | Frente 2 | Un repo local aparte, `firmlab-banco/` | **Con el dueño presente** (conecta la placa y hace los movimientos) | Ficha de la placa IM‑V2, calibraciones, capturas reales y modelos de sensor (regresores) |
 | **C. Integración** (Etapa 18) | Una sesión, después de A y B | FirmLab | Puede ir sola | La IM‑V2 como placa, los modelos reales en la interfaz y labs guiados con datos reales |
 
 A y B corren **al mismo tiempo**. C se escribe cuando las dos terminen, con sus informes.

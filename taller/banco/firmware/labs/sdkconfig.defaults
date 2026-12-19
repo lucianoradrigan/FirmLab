@@ -2,7 +2,7 @@
 # Tick de 10 ms (100 Hz, el de ESP-IDF por omisión): el mismo que simula FirmLab para estos labs
 # (tools/wasm/compat/include/freertos/FreeRTOS.h, configTICK_RATE_HZ 100), así una espera de 2 ms
 # dura 10 ms en los dos lados. Con 1000 Hz (el del proyecto que genera FirmLab), el BMI270 recibe
-# NACK después del reinicio: ver notas/b2-hallazgos.md (2026-12-17). Para probar ese caso:
+# NACK después del reinicio: ver entregas/hardware/hallazgos-2026-12.md. Para probar ese caso:
 #   --tick 1000 en compilar.py.
 CONFIG_FREERTOS_HZ=100
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=30

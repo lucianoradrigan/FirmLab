@@ -12,9 +12,9 @@ Lo que produce:
 - **capturas** de escenarios reales (quieto, giros, soplidos…);
 - **modelos de sensor** (regresores) ajustados y validados con esas capturas.
 
-El contrato que define el formato de todo esto está en el repo de la plataforma
-(`docs/claude/contrato-banco-plataforma.md`). Este repo **no modifica FirmLab**: lo usa
-solo para leer y compilar.
+El contrato que define el formato de todo esto está en
+[`docs/contrato-banco-plataforma.md`](docs/contrato-banco-plataforma.md). El banco **no modifica
+la plataforma**: la usa solo para leer y compilar.
 
 ## Estructura
 

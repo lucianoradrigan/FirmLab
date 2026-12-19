@@ -1,6 +1,6 @@
 # IM-V2 (chip-a): hallazgos de hardware, sesión del 2026-12-17
 
-Detalle y método en `notas/b2-hallazgos.md` (sección 2026-12-17) del banco.
+Resumen de la sesión de hardware: punto probado y resultado.
 
 | Punto | Resultado |
 |---|---|

@@ -2,7 +2,7 @@
   "id": "im-v2",
   "nombre": "IM-V2",
   "objetivo": "esp32s3",
-  "_fuente": "Verificado en la placa con el firmware de diagnóstico (2026-12-13/14); el SPI y el expansor, de Nebula Edge (board_pinout.h). Ver notas/b2-hallazgos.md.",
+  "_fuente": "Verificado en la placa con el firmware de diagnóstico (2026-12-13/14); el SPI y el expansor, de Nebula Edge (board_pinout.h). Ver entregas/hardware/hallazgos-2026-12.md.",
   "consola": {
     "tipo": "usb-serial-jtag"
   },

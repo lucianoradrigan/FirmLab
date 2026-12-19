@@ -90,7 +90,7 @@ static void diag_i2c(void) {
         /* El BMM350 entrega 2 bytes de relleno antes del dato en cada lectura I²C. */
         { "bmm350", { 0x14, 0x15 }, 0x00, 2 },
         /* El BMA530 (0x18) no va en esta lista: en la IM-V2, leerlo durante el arranque dejó al
-         * FXL6408 (0x44) sin responder lecturas hasta reiniciar (notas/b2-hallazgos.md). El
+         * FXL6408 (0x44) sin responder lecturas hasta reiniciar (entregas/hardware/hallazgos-2026-12.md). El
          * escaneo lo muestra y «rd 0x18 0x00 1» lo identifica (0xC2). */
     };
     for (size_t k = 0; k < sizeof ids / sizeof ids[0]; k++) {

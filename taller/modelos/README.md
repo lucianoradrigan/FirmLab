@@ -69,7 +69,7 @@ docker run --rm -u $(id -u):$(id -g) -v $PWD:/w -w /w banco-blender:4.5 blender 
 ```
 
 El contrato con FirmLab (nodos `pin:`, `emit:`, `anim:`, `screen:` y la rejilla de la protoboard) está
-en `scripts/pieza.py` y lo comprueba `scripts/validar_pieza.py`. Bitácora: `docs/auditoria-etapa-28a.md`.
+en `scripts/pieza.py` y lo comprueba `scripts/validar_pieza.py`.
 
 ## Carpetas
 

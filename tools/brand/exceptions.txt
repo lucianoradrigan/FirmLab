@@ -37,4 +37,5 @@ install.ps1                                   # same
 
 # This check and its list
 tools/check-brand.sh
+tools/check-public.sh                         # searches taller/ for the old name (Etapa 28.1.6)
 tools/brand/exceptions.txt

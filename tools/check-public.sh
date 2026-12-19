@@ -36,5 +36,17 @@ envs=$(git ls-files -- . ':(exclude)upstream' | grep -E '(^|/)\.env$|(^|/)\.env\
 [ -z "$envs" ] || fail ".env files are tracked:
 $envs"
 
+# 5. Etapa 28.1.6: the workshops (taller/) hold tools and results, not the work's own notes. Stage
+# logbooks (auditoria-etapa-*, PROGRESO.md), notes folders and mentions of the AI tooling or of the
+# owner's local folders belong in the private folder outside the repository. Exceptions, each with
+# its reason: none today (old-name mentions outside taller/ are history: CHANGELOG, the rename notice,
+# legacy keys and formats that keep loading).
+files=$(git ls-files -- . ':(exclude)upstream' | grep -E '(^|/)auditoria-etapa-[^/]*$|^taller/(.*/)?notas/|^taller/(.*/)?PROGRESO\.md$' || true)
+[ -z "$files" ] || fail "stage logbooks or notes are tracked (move them to the private folder):
+$files"
+hits=$(git grep -n -I -i -E "claude|docs/claude|embedded-ia" -- taller || true)
+[ -z "$hits" ] || fail "mentions of the AI tooling or of local folders inside taller/:
+$hits"
+
 [ "$bad" = 0 ] || exit 1
 echo "check-public: ok"
