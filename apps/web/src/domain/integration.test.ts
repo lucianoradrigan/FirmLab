@@ -133,9 +133,9 @@ describe("schema 2 → 3 (Etapa 26)", () => {
     snapshots: [],
   };
 
-  it("opens a schema-2 project as it was, now at schema 3, with no positions and the pull-ups as before", () => {
+  it("opens a schema-2 project as it was, now at the current schema (4 since Etapa 28B), with no positions and the pull-ups as before", () => {
     const [p] = parseProjects([v2]);
-    expect(p?.schema).toBe(3);
+    expect(p?.schema).toBe(PROJECT_SCHEMA);
     expect(p?.parts).toEqual(v2.parts);
     expect(p?.layout).toBeUndefined();
     expect(p?.pullups).toBeUndefined();

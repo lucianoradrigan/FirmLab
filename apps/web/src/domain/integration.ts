@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import { type IotState, IotStateSchema, newLink, telemetryTopic, VIRTUAL_BROKER } from "./iot";
+import { BenchSchema } from "./bench/model";
 
 // Integration projects: one or more microcontrollers with one or more microprocessors (a Linux
 // board), the links between them, and the increments the student builds one after another. Each
@@ -36,6 +37,8 @@ const PartOptions = z.object({
   resistor: z.optional(z.number().check(z.minimum(1), z.maximum(1_000_000))),
   /** Etapa 26.2: a button's pull-up: the pin's own (the default) or a 10 kΩ resistor to the supply. */
   pullup: z.optional(z.enum(["internal", "external"])),
+  /** Etapa 28B: an LED's colour on the bench (its model); absent: red. */
+  color: z.optional(z.enum(["red", "green", "yellow", "blue", "white"])),
 });
 const Part = z.object({
   id: z.string(),
@@ -76,14 +79,20 @@ const State = z.object({
    * the parts' pins and the links' wires, the netlist every view draws.
    */
   layout: z.optional(z.record(z.string(), z.record(z.string(), z.tuple([z.number(), z.number()])))),
+  /**
+   * Etapa 28B.1: the bench (breadboard, parts in their holes, wires), when the project has one.
+   * The parts' pins stay the connections every view reads; domain/bench keeps the two in step.
+   */
+  bench: z.optional(BenchSchema),
 });
 const Snapshot = z.object({ id: z.string(), at: z.string(), label: z.string(), state: State });
 /**
  * The stored shape's version: 1 (no field) before Etapa 16.6, 2 since, 3 since Etapa 26 (the I²C
  * pull-ups, the views' positions and two part options, all optional: a schema-2 project reads as
- * it is). migrateProject brings any older one to the current version.
+ * it is), 4 since Etapa 28B (the bench, optional: a schema-3 project reads as it is and opens with
+ * an automatic bench). migrateProject brings any older one to the current version.
  */
-export const PROJECT_SCHEMA = 3;
+export const PROJECT_SCHEMA = 4;
 const Project = z.object({
   schema: z.optional(z.number()),
   id: z.string(),
@@ -131,8 +140,8 @@ const looksLikeGateway = (board: string) => board.startsWith("raspberry-pi");
  */
 export function migrateProject(p: Project): Project {
   if ((p.schema ?? 1) >= PROJECT_SCHEMA) return p;
-  // 2 → 3: nothing to move (the new fields are optional, their absence is the old behaviour).
-  if ((p.schema ?? 1) === 2) return { ...p, schema: PROJECT_SCHEMA };
+  // 2 → 3 and 3 → 4: nothing to move (the new fields are optional, their absence is the old behaviour).
+  if ((p.schema ?? 1) === 2 || p.schema === 3) return { ...p, schema: PROJECT_SCHEMA };
   const mqtt = p.links.filter((l) => l.bus === "wifi-mqtt" && l.from !== l.to);
   if (p.iot || mqtt.length === 0) return { ...p, schema: PROJECT_SCHEMA };
   const boards = [...new Set(mqtt.flatMap((l) => [l.from, l.to]))].filter((b) => p.boards.includes(b));
@@ -189,6 +198,7 @@ export const stateOf = (p: ProjectState): ProjectState => ({
     ? { iot: { nodes: p.iot.nodes.map((n) => ({ ...n, blocks: [...n.blocks] })), links: p.iot.links.map((l) => ({ ...l })) } }
     : {}),
   ...(p.pullups ? { pullups: { ...p.pullups } } : {}),
+  ...(p.bench ? { bench: structuredClone(p.bench) } : {}),
   ...(p.layout ? { layout: Object.fromEntries(Object.entries(p.layout).map(([view, at]) => [view, { ...at }])) } : {}),
 });
 

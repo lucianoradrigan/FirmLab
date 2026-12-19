@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newProject } from "./integration";
+import { newProject, PROJECT_SCHEMA } from "./integration";
 import { projectFile, projectFileName, readProjectFile } from "./project-file";
 
 const at = new Date("2026-12-08T10:00:00Z");
@@ -41,14 +41,14 @@ describe("a project file", () => {
 });
 
 describe("a file from before Etapa 26", () => {
-  it("still opens: a version-1 file with a schema-2 project comes in at schema 3", () => {
+  it("still opens: a version-1 file with a schema-2 project comes in at the current schema", () => {
     const old = JSON.stringify({
       format: "firmlab-project",
       version: 1,
       project: { schema: 2, id: "f1", name: "Viejo", created: "2026-12-01T00:00:00.000Z", updated: "2026-12-01T00:00:00.000Z", boards: ["arduino-uno-r3"], links: [], increments: [], snapshots: [], parts: [{ id: "p1", module: "led", board: "arduino-uno-r3", pins: { ANODE: "PB5" } }] },
     });
     const r = readProjectFile(old, new Set());
-    expect(r.ok && r.project.schema).toBe(3);
+    expect(r.ok && r.project.schema).toBe(PROJECT_SCHEMA);
     expect(r.ok && r.project.parts?.[0]?.pins).toEqual({ ANODE: "PB5" });
   });
 });

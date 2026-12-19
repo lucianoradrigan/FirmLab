@@ -64,7 +64,7 @@ const objectLab = (id: string): ProjectState | undefined => {
 const colegioLab = (id: string): ProjectState | undefined => {
   const lab = COLEGIO_PROJECTS.find((p) => p.id === id);
   // The Colegio kit's LED resistor is 220 Ω (its materials list).
-  return lab ? single(UNO, lab.parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins, ...(p.module === "led" ? { options: { resistor: 220 } } : {}) }))) : undefined;
+  return lab ? single(UNO, lab.parts.map((p) => ({ id: p.id, module: p.module, pins: p.pins, ...(p.module === "led" ? { options: { resistor: 220, ...(p.color ? { color: p.color } : {}) } } : {}) }))) : undefined;
 };
 
 /** The assembly of a lab, as a project's state; undefined: the lab has none declared yet. */
