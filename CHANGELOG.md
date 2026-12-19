@@ -3,7 +3,38 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
-## 0.27.1 — unreleased
+## 0.28.0 — 2026-12-19
+
+One circuit, two presentations (Etapa 28B). The netlist is still the single source of truth; what
+changes per section is the main view.
+
+- **School: the 3D bench.** The Uno and a full-size 830-point breadboard on a table, the parts
+  drawer on the left, warnings and properties on the right. Parts snap into the breadboard with a
+  green or red preview, R turns them, a wire is two clicks (a curved tube with a pin at each end,
+  red for 5 V, black for GND, a signal colour otherwise), parts move with their wires, Delete,
+  undo and redo, «Tidy up» and the Iso, Top, Front and Fit views. Hovering a hole lights its whole
+  row; hovering a wire or pin, its whole net.
+- **The simulation on the bench.** LEDs glow with their pin (and its PWM), the servo turns at a
+  real servo's speed, the buzzer trembles while it sounds, and the student presses the button,
+  turns the knob, presses the keypad and drags an object in front of the ultrasonic sensor. The
+  panel's controls stay, in step with the 3D.
+- **Warnings next to the part** («This LED has no resistor», a short between 5 V and GND, a leg
+  in no hole, a button with both legs in one row, a board pin left free) with «What would happen
+  in real life?». **Guided build** in the 10 School projects: each step shows a ghost and is done
+  when the student's bench connects the same, in any equivalent row. «Create your own» starts
+  with an empty bench.
+- **University: the schematic first**, with «This is how it will look» at its side: the automatic
+  bench of the same circuit, smaller, with the selection in step and an «Enlarge» button.
+- **2D view** of the same bench from above, with the same actions: automatic without WebGL or
+  under 8 FPS, and by hand. The bench draws only when something changes: COL-10 at 27 FPS with
+  SwiftShader (basic), 8.5 in high; a still bench draws nothing.
+- **The parts' 3D models** (Etapa 28A): 22 own models, MIT, made with Blender scripts in the
+  `firmlab-modelos` workshop and checked against a contract (legs, glowing, moving and screen
+  nodes, the breadboard's grid) by `tools/models/instalar-piezas.ts` (`packs/bench`).
+- Projects are schema 4: an optional `bench` (breadboard, parts and wires); schema 3 projects
+  open unchanged.
+
+## 0.27.1 — 2026-12-19
 
 The NUCLEO‑G474RE in Renode uses the same sensors and parts as the ESP32 in QEMU (Etapa 27, Part B).
 

@@ -3,7 +3,39 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
-## 0.27.1 — sin publicar
+## 0.28.0 — 2026-12-19
+
+Un solo circuito, dos presentaciones (Etapa 28B). El netlist sigue siendo la única fuente de
+verdad; lo que cambia por sección es la vista principal.
+
+- **Colegio: el banco 3D.** El Uno y una protoboard de 830 puntos a escala real sobre una mesa,
+  el cajón de piezas a la izquierda, avisos y propiedades a la derecha. Las piezas calzan en la
+  protoboard con una vista previa verde o roja, R las rota, un cable son dos clics (un tubo curvo
+  con su punta en cada extremo, rojo para 5 V, negro para GND y otro color para las señales), las
+  piezas se mueven con sus cables, Supr, deshacer y rehacer, «Ordenar» y las vistas Iso, Arriba,
+  Frente y Ajustar. Al pasar por un agujero se marca toda su fila; por un cable o un pin, su red.
+- **La simulación en el banco.** Los LEDs brillan con su pin (y su PWM), el servo gira a la
+  velocidad de uno real, el zumbador tiembla mientras suena, y el alumno aprieta el botón, gira
+  la perilla, pulsa el teclado y arrastra un objeto frente al sensor de ultrasonido. Los
+  controles del panel siguen, sincronizados con el 3D.
+- **Avisos junto a la pieza** («A este LED le falta una resistencia», un corto entre 5 V y GND,
+  una patita fuera de los agujeros, un botón con las dos patitas en la misma fila, un pin de la
+  placa sin conectar) con «¿Qué pasaría en la realidad?». **Montaje guiado** en los 10 proyectos
+  de Colegio: cada paso muestra un fantasma y se cumple cuando el banco del alumno conecta lo
+  mismo, en cualquier fila equivalente. «Crea el tuyo» parte con el banco vacío.
+- **Universidad: el esquemático primero**, con «Así se verá armado» al lado: el banco automático
+  del mismo circuito, más chico, con la selección sincronizada y un botón «Agrandar».
+- **Vista 2D** del mismo banco desde arriba, con las mismas acciones: automática sin WebGL o bajo
+  8 FPS, y a mano. El banco dibuja solo cuando algo cambia: COL-10 a 27 FPS con SwiftShader
+  (básica), 8,5 en alta; quieto no dibuja.
+- **Los modelos 3D de las piezas** (Etapa 28A): 22 modelos propios, MIT, hechos con scripts de
+  Blender en el taller `firmlab-modelos` y comprobados contra un contrato (patitas, nodos que
+  brillan, se mueven o muestran texto, la rejilla de la protoboard) por
+  `tools/models/instalar-piezas.ts` (`packs/bench`).
+- Los proyectos pasan al esquema 4: un `bench` opcional (protoboard, piezas y cables); los del
+  esquema 3 abren sin cambios.
+
+## 0.27.1 — 2026-12-19
 
 La NUCLEO‑G474RE en Renode usa los mismos sensores y piezas que la ESP32 en QEMU (Etapa 27, Parte B).
 

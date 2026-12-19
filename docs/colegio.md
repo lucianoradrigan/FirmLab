@@ -14,8 +14,8 @@ navegador. Quien ya usaba FirmLab antes de la Etapa 24 entra a Universidad sin q
 | Página | Dirección | Qué tiene |
 |---|---|---|
 | Panel | `#/colegio` | Cuatro tarjetas: Proyectos (con avance), Crea el tuyo, Piezas, Para docentes |
-| Proyectos | `#/colegio/proyectos/COL-01…10` | Qué vas a construir (dibujo y 3D), materiales, armado con seguridad, simulador con pasos guiados que se marcan solos, qué aprendiste, desafío extra |
-| Crea el tuyo | `#/colegio/crea` | El editor de Proyectos con solo el Uno, las piezas de Colegio y Arduino |
+| Proyectos | `#/colegio/proyectos/COL-01…10` | Qué vas a construir (dibujo y esquema), materiales, armado con seguridad, el banco 3D con montaje guiado y el simulador, pasos de código que se marcan solos, qué aprendiste, desafío extra |
+| Crea el tuyo | `#/colegio/crea` | Un banco vacío con el cajón del kit, y las listas de pines del editor de Proyectos (las dos editan el mismo circuito) |
 | Piezas | `#/colegio/piezas/<id>` | Las mismas piezas del catálogo (`nivel: "ambos"`) con textos de Colegio |
 | Para docentes | `#/colegio/docentes` | Uso en clase, ruta del docente, planificación por proyecto, compras, modo docente |
 | Glosario | `#/colegio/glosario` | 27 palabras explicadas en pocas líneas |
@@ -27,6 +27,29 @@ Los diez proyectos: 1 Mi primer LED · 2 Semáforo · 3 Botón que manda · 4 Pe
 Colegio **no** muestra: la hoja de datos del chip (3D, registros), la teoría de los handbooks,
 PCB/KiCad, el selector de framework, placas que no sean el Uno, el registro I²C detallado ni el
 medidor de consumo avanzado.
+
+## El banco (Etapa 28B)
+
+Cada proyecto se arma en el **banco 3D** (`features/bench/`): el Uno y una protoboard de 830 a
+escala real, las piezas de la 28A (`packs/bench`) y cables de punto a punto.
+
+- **Lo que guarda:** la protoboard, dónde va cada pieza (el agujero de su primera patita y su giro,
+  o un lugar en la mesa) y cada cable (`domain/bench/model.ts`). Los proyectos de Colegio lo
+  guardan en el navegador (`firmlab-colegio-banco`); «Crea el tuyo», en el proyecto (esquema 4).
+- **Una sola verdad:** los pines de las piezas siguen siendo lo que leen el netlist, el código y la
+  simulación. Editar el banco recalcula esos pines (`applyBench`, `domain/bench/connect.ts`);
+  cambiar un pin en las listas mueve solo esa pieza en el banco (`syncBench`).
+- **Montaje guiado** (`domain/bench/guide.ts`): el banco automático cortado en pasos (primero los
+  rieles, después cada pieza con su resistencia y sus cables). Un paso se cumple cuando el banco
+  del alumno conecta lo mismo, en cualquier fila o riel equivalente.
+- **Avisos** (`benchChecks`): LED sin resistencia, corto entre 5 V y GND, patita fuera de los
+  agujeros, botón con sus dos lados en la misma fila (los pares internos vienen del modelo),
+  patita sin conectar, pin de la placa libre. Cada aviso eléctrico explica qué pasaría en la
+  realidad.
+- **Vista 2D:** la misma protoboard desde arriba, en SVG, con las mismas acciones. Se activa sola
+  sin WebGL o bajo 8 FPS durante unos segundos, y a mano con «Vista 2D».
+- **Teclado:** «Conectar con el teclado» elige origen y destino de una lista; R rota, Supr borra,
+  Ctrl+Z deshace. El color de cada cable se lee también al pasar el mouse.
 
 ## Sin Docker y sin Internet (Lite)
 

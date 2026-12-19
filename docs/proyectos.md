@@ -6,7 +6,7 @@ los tres usan el mismo motor (Etapa 26).
 
 ## 1. Una sola fuente de verdad
 
-Un proyecto guarda solo lo que el estudiante decidió (`domain/integration.ts`, esquema 3):
+Un proyecto guarda solo lo que el estudiante decidió (`domain/integration.ts`, esquema 4; el 4 agrega el `bench` opcional de la Etapa 28B, ver `docs/colegio.md`):
 
 - las **placas** y los **enlaces** entre ellas (bus y cables);
 - las **piezas**, con el pin de la placa que usa cada señal, su dirección I²C y sus opciones: la
@@ -165,3 +165,12 @@ ejemplos y en los 33 montajes de labs:
   - En «Crea», cada pieza se conecta sola a un pin simple del Uno, y lo que la protege se explica
     en simple («Lo que cuida tu circuito»).
   - El esquemático es opcional, en «Ver esquema», con cada símbolo explicado sin jerga.
+
+## Esquemático primero y «Así se verá armado» (Etapa 28B)
+
+En Proyectos y en la Conexión de los labs, la vista principal es el esquemático. A su lado va el
+banco automático del mismo circuito (`features/bench/BenchReference.tsx`, `domain/bench/layout.ts`):
+solo lectura, con la selección sincronizada y «Agrandar». Aparece cuando el circuito tiene una sola
+placa con sus pines listados (`pins.csv`); con varias placas, el 3D sigue en la pestaña «En 3D».
+La disposición es determinista: la misma entrada da el mismo banco, y las pruebas comprueban en
+todos los montajes que el banco conecta exactamente lo que dicen los pines (`bench.test.ts`).

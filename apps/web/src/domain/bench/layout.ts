@@ -32,10 +32,9 @@ class Builder {
   tableX = -70;
   colorIndex = 0;
   readonly logic: string;
-  constructor(
-    readonly c: Ctx,
-    start: Bench,
-  ) {
+  readonly c: Ctx;
+  constructor(c: Ctx, start: Bench) {
+    this.c = c;
     this.items = [...start.items];
     this.wires = [...start.wires];
     for (const item of this.items) {

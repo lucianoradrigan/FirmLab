@@ -55,7 +55,7 @@ export function parseGlb(data: Uint8Array): ParsedGlb {
   if (view.getUint32(0, true) !== 0x46546c67) throw new Error("not a GLB");
   let offset = 12;
   let gltf: Gltf | null = null;
-  let bin = new Uint8Array(0);
+  let bin: Uint8Array = new Uint8Array(0);
   while (offset < data.byteLength) {
     const size = view.getUint32(offset, true);
     const kind = view.getUint32(offset + 4, true);
