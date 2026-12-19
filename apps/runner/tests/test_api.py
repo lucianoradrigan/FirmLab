@@ -134,11 +134,14 @@ def test_st22_adc_reads_the_voltage_set_from_the_ui():
 
 @docker
 def test_st25_reads_the_virtual_sensor_id_over_i2c():
-    """Etapa 11.3: I2C1 reads register 0xD0 of the virtual BME280 at 0x76 (0x60; a BME688 is 0x61)."""
+    """Etapa 11.3 / 27B: I2C1 reads register 0xD0 of the BME688 at 0x76 (0x61), sim-core's model
+    behind FirmLabI2C.cs, and the device server's log comes back as on the ESP32."""
     build = _build_st("ST-25")
     with _emulate() as ws:
         _load(ws, build)
-        _collect(ws, lambda seen: "lab_bme_id = 96 (0x60)" in _serial(seen))
+        seen = _collect(ws, lambda seen: "lab_bme_id = 97 (0x61)" in _serial(seen))
+        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        assert any(e["address"] == 0x76 and e["op"] == "read" and e["bytes"] == [0x61] for e in log)
 
 
 @docker
@@ -236,6 +239,21 @@ def test_sta03_stm32duino_compiles_and_echoes_in_renode():
         _collect(ws, lambda seen: "STA-03 en la NUCLEO" in _serial(seen))
         ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "on\n"}))
         seen = _collect(ws, lambda seen: "eco: on" in _serial(seen) and {"kind": "digital", "level": 1} in _pins(seen, "PA5"))
+
+
+# Etapa 27B: STA-04, la Wire de STM32duino con el driver del bloque bme688, en el I²C de FirmLab.
+@docker
+def test_sta04_reads_the_bme688_through_the_device_server_in_renode():
+    source = client.get("/api/build/labs/nucleo-g474re/STA-04").json()["files"]
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-04", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        _load(ws, build)
+        ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bme688", "address": 0x76, "values": {"celsius": 30.5}}))
+        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen), limit=4000)
+        assert "STA-04: BME688 en 0x76 por PB9/PB8: ok" in _serial(seen)
+        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        assert log and all(e["ack"] for e in log)
 
 
 @docker

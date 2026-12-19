@@ -165,7 +165,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
     id: "ST-25",
     track: "stm32",
     title: "I2C sensor ID",
-    status: "emulated (Renode, a virtual BME280) · not yet run on a board",
+    status: "emulated (Renode, the course's BME688) · not yet run on a board",
     heading: "An I2C register read: the sensor's chip ID",
     goal: "Read register 0xD0 of a Bosch BME68x/BME280 at address 0x76 on I2C1 (PB8 SCL, PB9 SDA) every 500 ms, and count the errors.",
     learn: ["I2C addressing", "register reads (HAL_I2C_Mem_Read)", "ACK and repeated start", "pull-ups"],
@@ -187,7 +187,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
     steps: [
       "In CubeMX: I2C1 at 100 kHz with the timing for the real peripheral clock; check that PB8/PB9 take AF4.",
       "Generate code and call <code>bme_id_demo()</code> after <code>MX_I2C1_Init()</code>.",
-      "In the emulator: compile and run; the monitor shows <code>lab_bme_id</code>. The virtual sensor is a BME280, so it answers 0x60.",
+      "In the emulator: compile and run; the monitor shows <code>lab_bme_id</code>. The virtual sensor is the course's BME688 (the same model as on the ESP32 and in the browser), so it answers 0x61.",
       "On the board, a BME688 answers 0x61: compare, and read the errors counter when the sensor is unplugged.",
     ],
     note: "No answer (NACK)? Check the address (SDO), the pull-ups and the common ground before the code. 0x60 is a BME280, 0x61 a BME68x: the ID alone does not tell every variant apart.",

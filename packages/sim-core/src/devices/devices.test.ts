@@ -14,15 +14,15 @@ const ns = (ms: number) => BigInt(Math.round(ms * 1e6));
 const req = (op: number, ms: number, payload: number[] = [], bus = 0) => decodeRequests(encodeRequest(op, bus, ns(ms), payload)).requests[0]!;
 
 /** A register read the way i2c_master does it: START+address(W), register, reSTART(R), n bytes, STOP. */
-function readRegs(host: DeviceHost, at: number, address: number, reg: number, n: number, pins = [8, 9]): number[] | null {
-  if (host.handle(req(DEV_OP.i2cStart, at, [address, 0, ...pins])).status !== DEV_STATUS.ok) {
-    host.handle(req(DEV_OP.i2cStop, at));
+function readRegs(host: DeviceHost, at: number, address: number, reg: number, n: number, pins = [8, 9], bus = 0): number[] | null {
+  if (host.handle(req(DEV_OP.i2cStart, at, [address, 0, ...pins], bus)).status !== DEV_STATUS.ok) {
+    host.handle(req(DEV_OP.i2cStop, at, [], bus));
     return null;
   }
-  host.handle(req(DEV_OP.i2cWrite, at + 0.03, [reg]));
-  host.handle(req(DEV_OP.i2cStart, at + 0.05, [address, 1, ...pins]));
-  const bytes = Array.from(host.handle(req(DEV_OP.i2cRead, at + 0.08, [n, 1])).payload ?? []);
-  host.handle(req(DEV_OP.i2cStop, at + 0.1));
+  host.handle(req(DEV_OP.i2cWrite, at + 0.03, [reg], bus));
+  host.handle(req(DEV_OP.i2cStart, at + 0.05, [address, 1, ...pins], bus));
+  const bytes = Array.from(host.handle(req(DEV_OP.i2cRead, at + 0.08, [n, 1], bus)).payload ?? []);
+  host.handle(req(DEV_OP.i2cStop, at + 0.1, [], bus));
   return bytes;
 }
 
@@ -62,6 +62,16 @@ describe("device host (Etapa 27.0)", () => {
     expect(readRegs(host, 12, 0x50, 0x00, 1)).toBeNull();
     expect(readRegs(host, 13, 0x76, 0xd0, 1, [4, 5])).toBeNull(); // the sensor board is on GPIO 8/9
     expect(readRegs(host, 14, 0x76, 0xd0, 1, [0xff, 0xff])).toBeNull(); // SDA not routed to any pin
+  });
+
+  it("puts the NUCLEO's BME688 on I2C1, the bus Renode's controller sends (Etapa 27B)", () => {
+    const host = new DeviceHost(emulatedBoard("nucleo-g474re"));
+    // Renode does not model the pins' alternate functions: FirmLabI2C.cs sends 0xFF for them.
+    expect(readRegs(host, 10, 0x76, 0xd0, 1, [0xff, 0xff], 1)).toEqual([0x61]);
+    expect(readRegs(host, 11, 0x68, 0x00, 1, [0xff, 0xff], 1)).toBeNull(); // only the BME688 is wired
+    expect(readRegs(host, 12, 0x76, 0xd0, 1, [0xff, 0xff], 0)).toBeNull(); // there is no bus 0
+    expect(host.defaultI2cPort()).toBe(1); // where the page's `i2c` messages go
+    expect(new DeviceHost(emulatedBoard("esp32-s3-devkitc1")).defaultI2cPort()).toBe(0);
   });
 
   it("follows the emulator's clock: the BMI270 NACKs during its measured reset, in real mode only", () => {

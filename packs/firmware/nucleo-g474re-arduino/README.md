@@ -9,7 +9,7 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
 | STA‑01 | Blink en LD2 (PA5) | UNO‑01 | — (LD2 en ST‑21 guiado) | ✅ corre: LED y serie |
 | STA‑02 | ADC (A0 = PA0) + PWM 1 kHz en PA6 (TIM3_CH1) | UNO‑03, UNO‑05 | ST‑22, ST‑21 | ✅ corre: ADC, PWM y serie |
 | STA‑03 | Serie: eco y comandos por el VCP del ST‑LINK | UNO‑02 | ST‑26 | ✅ corre: serie en los dos sentidos |
-| STA‑04 | I²C: el BME688 con el driver del bloque `bme688` | — | ST‑25 | ⚠️ compila, sin emulación |
+| STA‑04 | I²C: el BME688 con el driver del bloque `bme688` | — | ST‑25 | ✅ corre: el BME688 de sim-core por I2C1 (Etapa 27B) |
 
 ## Toolchain e imagen
 
@@ -33,9 +33,10 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
   (UM2505); en Renode solo existe USART2.
 - **I²C1** en D14 (PB9, SDA) y D15 (PB8, SCL), como ST‑25. Wire guarda 32 bytes por transacción.
 - **Renode:** STA‑01, STA‑02 y STA‑03 corren en la plataforma de la NUCLEO. Para eso, el modelo de
-  RCC responde HSI48RDY: el reloj del core enciende el HSI48. STA‑04 compila, pero en Renode se
-  queda sin salida antes del primer mensaje, en el I²C de Wire. Además, el sensor virtual de Renode
-  es un BME280 y no un BME688. Queda sin emulación.
+  RCC responde HSI48RDY: el reloj del core enciende el HSI48. Desde la Etapa 27B corre también
+  STA‑04. Le faltaba el DWT, con el que STM32duino cuenta sus microsegundos, y su I2C1 es ahora
+  `FirmLabI2C.cs`, con el BME688 de sim-core en el servidor de dispositivos (ver
+  `docs/emulacion.md`).
 - **No hay otras placas STM32** (BluePill, Nucleo‑F4): ver la matriz.
 
 ## Seguridad

@@ -98,6 +98,8 @@ export const FXL6408_IN7: BoardI2cInput = { key: "fxl6408", model: "fxl6408", ad
 /** I²C sensors on the board's bus (sim-core's models), with a slider each (Etapa 14.3 / 14.6). */
 export const BOARD_I2C: Readonly<Record<string, readonly BoardI2cInput[]>> = {
   "arduino-uno-r3": [MPU_AX],
+  // Etapa 27B: the BME688 at 0x76 on I2C1 of the NUCLEO (ST-25, STA-04), in the device server.
+  "nucleo-g474re": [BME688_LOW],
   "raspberry-pi-5": [TMP102, MPU_AX, BME688],
   "raspberry-pi-zero-2w": [TMP102, MPU_AX, BME688],
 };

@@ -141,7 +141,7 @@ Lo que la validación encontró y la Etapa 21.5 corrigió:
 
 Esas correcciones todavía no se validaron en la placa: la tabla es la de `6f143a1`.
 
-### Comparativa de tres vías: placa, WebAssembly y QEMU (Etapa 27)
+### Comparativa de tres vías: placa, WebAssembly, QEMU y Renode (Etapa 27)
 
 Con la Etapa 27 los mismos labs corren también con el firmware entero en QEMU, contra los mismos
 modelos (el servidor de dispositivos de sim-core). Los registros de la placa son los de arriba, de
@@ -181,6 +181,25 @@ Por ejemplo, la espera de 10 ms antes de leer la calibración del BME688:
 
 Un registro nuevo de la placa con el código actual cerraría esa diferencia. Queda pendiente: esta
 etapa no usa la placa.
+
+**Renode en la NUCLEO (Etapa 27B).** STA‑04 lleva el mismo driver del BME688 (`bme688.c` sin
+cambios) sobre la Wire de STM32duino. Corre en Renode con `FirmLabI2C.cs` y el mismo servidor de
+dispositivos. Se graba con `tools/qemu/registro.py STA-04` y se compara contra el SEN‑02 de la placa
+con la misma herramienta. El `main` es otro: el del lab de la NUCLEO.
+
+| Lab | Secuencia: placa ↔ Renode | Esperas Renode (bueno / aceptable / pobre) |
+|---|---|---|
+| STA‑04 ↔ SEN‑02 | 228 de 244 | 172 / 22 / 2 |
+| STA‑04 sin esperas ↔ SEN‑02 sin esperas | 70 de 70 | 21 / 0 / 2 |
+
+- **Veredicto D2:** bueno en las esperas que dependen del sensor, como en QEMU.
+- **Las dos «pobres»:** son la espera de 10 ms antes de la calibración. Renode da 10,9 ms, porque
+  `wire_delay` de STA‑04 pide `ms + 1` con el SysTick de 1 ms; la placa da 1,9 ms, por su tick de
+  100 Hz.
+- **Sin esperas:** falla igual que en la placa y en QEMU. La primera lectura sale de registros vacíos
+  (`T=-130.33 C`) y las siguientes llegan con una medición de atraso.
+- **El bus:** toma su tiempo de TIMINGR. STM32duino lo deja en 0x90E04B4D, unos 110 kHz con I2CCLK
+  a 170 MHz.
 
 Los tiempos de los pasos del chip (la tabla D2 de arriba) son los mismos en QEMU: el modelo es el
 mismo y recibe el tiempo virtual del emulador. Lo que QEMU agrega es el bus real del controlador:

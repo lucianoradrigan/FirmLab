@@ -99,7 +99,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
   }
   if (m["type"] === "timing" && (m["mode"] === "real" || m["mode"] === "ideal")) host.setMode(m["mode"]);
   else if (m["type"] === "i2c" && I2C_MODELS.includes(m["model"] as I2cModelName) && typeof m["address"] === "number" && typeof m["values"] === "object" && m["values"]) {
-    host.setValues(0, m["model"] as I2cModelName, m["address"], m["values"] as Record<string, number>, {
+    host.setValues(host.defaultI2cPort(), m["model"] as I2cModelName, m["address"], m["values"] as Record<string, number>, {
       ...(m["raw"] === undefined ? {} : { raw: m["raw"] as Record<string, number> | null }),
       ...(m["calibration"] === undefined ? {} : { calibration: m["calibration"] as never }),
     });

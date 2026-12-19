@@ -1,7 +1,7 @@
 // STM32G474RE (NUCLEO-G474RE) para Renode. Renode no trae el G474: se compone con modelos de
 // familias con el mismo IP. Direcciones: RM0440. Alcanza para la HAL de ST generada por CubeMX
 // (relojes por PLL, SysTick, GPIO, USART2 con interrupciones) y, desde la Etapa 11.3, EXTI, el PWM
-// de TIM2/3/4, ADC1 (con DMA1 y DMAMUX) e I2C1 con un BME280 virtual.
+// de TIM2/3/4 y ADC1 (con DMA1 y DMAMUX). I2C1 lo agrega el puente (bridge.py).
 // Pendiente: DAC, FDCAN, LPUART1.
 
 cpu: CPU.CortexM @ sysbus
@@ -131,12 +131,9 @@ adc12: Analog.STM32L5_ADC @ sysbus 0x50000000
     dmaPeripheral: dmamux
     IRQ -> nvic@18
 
-// I2C1 (PB8/PB9): el I²C del G4 es el del F7. En el bus, un BME280 virtual en 0x76.
-i2c1: I2C.STM32F7_I2C @ sysbus 0x40005400
-    EventInterrupt -> nvic@31
-    ErrorInterrupt -> nvic@32
-
-bme280: I2C.BME280 @ i2c1 0x76
+// I2C1 (PB8/PB9): no está aquí. El puente lo agrega (bridge.py, i2c_description): con el servidor
+// de dispositivos de FirmLab, el controlador de FirmLabI2C.cs (Etapa 27B); sin él, el I²C del F7 de
+// Renode con su BME280 virtual, como hasta la Etapa 26.
 
 // LD2 (verde) en PA5: el puente informa sus cambios.
 ld2: Miscellaneous.LED @ gpioPortA 5

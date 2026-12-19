@@ -45,7 +45,7 @@ GPIO está la lección 01 de esp‑labs y ESPA‑01. Los ids son labs del runner
 | `arduino-avr` | Arduino Uno R3 | PlatformIO `atmelavr@5.1.0` en `firmlab/build-worker:dev` | `packs/firmware/arduino-uno-r3` | avr8js en el navegador |
 | `esp32-arduino` | DevKitC‑1, IM‑V2 | pioarduino 55.03.312 (Arduino‑ESP32 3.3.12) en `firmlab/build-worker:dev` | `upstream/esp-labs` (33 labs) y `packs/firmware/esp32-arduino` (ESPA‑01…05) | QEMU (DevKitC); la IM‑V2 no tiene emulador |
 | `esp32-idf` | DevKitC‑1 | `espressif/idf:v5.5.5`; los SEN, `firmlab/wasm-worker:dev` | bloques (`packs/blocks`), handbook ESP‑2x | WebAssembly (SEN), simulación de red (IOT) |
-| `stm32-arduino` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0` + `framework-arduinoststm32` 4.21200.0 (core 2.12.0) | `packs/firmware/nucleo-g474re-arduino` (STA‑01…04) | Renode (STA‑01…03) |
+| `stm32-arduino` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0` + `framework-arduinoststm32` 4.21200.0 (core 2.12.0) | `packs/firmware/nucleo-g474re-arduino` (STA‑01…04) | Renode (STA‑01…04; STA‑04 desde la Etapa 27B) |
 | `stm32-hal` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0`, `framework = stm32cube` | `packs/firmware/nucleo-g474re` + handbook ST‑2x | Renode |
 | `rpi-python` | Pi 5, Pi Zero 2 W | Python 3 (Pyodide en el navegador) | handbook RPI‑2x, bloques Python | Pyodide |
 

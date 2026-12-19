@@ -312,7 +312,7 @@
     "steps": [
       "En CubeMX: I2C1 a 100 kHz con el timing del reloj real del periférico; revisa que PB8/PB9 tomen AF4.",
       "Genera el código y llama a <code>bme_id_demo()</code> después de <code>MX_I2C1_Init()</code>.",
-      "En el emulador: compila y ejecuta; el monitor muestra <code>lab_bme_id</code>. El sensor virtual es un BME280, así que responde 0x60.",
+      "En el emulador: compila y ejecuta; el monitor muestra <code>lab_bme_id</code>. El sensor virtual es el BME688 del curso (el mismo modelo que en la ESP32 y en el navegador), así que responde 0x61.",
       "En la placa, un BME688 responde 0x61: compara, y lee el contador de errores con el sensor desconectado."
     ],
     "note": "¿Sin respuesta (NACK)? Revisa la dirección (SDO), los pull-ups y la tierra común antes que el código. 0x60 es un BME280 y 0x61 un BME68x: el ID solo no distingue todas las variantes."

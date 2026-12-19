@@ -61,10 +61,15 @@ export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
       return { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }], spi: devkitSpi(clock) };
     case "im-v2":
       return { i2c: [{ port: 0, sda: 42, scl: 2, devices: SENSOR_BOARD }] };
+    case "nucleo-g474re":
+      // Etapa 27B: the NUCLEO in Renode. I2C1 (bus 1) on the Arduino connector, D14 PB9 SDA and
+      // D15 PB8 SCL; Renode does not model the pins' alternate functions, so null. The labs wire
+      // a BME688 at 0x76 (ST-25, STA-04).
+      return { i2c: [{ port: 1, sda: null, scl: null, devices: [{ model: "bme688", address: 0x76 }] }] };
     default:
       return { i2c: [] };
   }
 }
 
 /** The boards the device server knows. */
-export const EMULATED_BOARD_IDS = ["esp32-s3-devkitc1", "im-v2"] as const;
+export const EMULATED_BOARD_IDS = ["esp32-s3-devkitc1", "im-v2", "nucleo-g474re"] as const;

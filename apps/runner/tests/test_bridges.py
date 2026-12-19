@@ -45,6 +45,16 @@ def test_renode_led_and_pwm_lines(renode_bridge):
     assert renode_bridge.pin_change("[INFO] usart2: hello") is None
 
 
+def test_renode_i2c1_is_firmlabs_with_the_device_server(renode_bridge):
+    """Etapa 27B: con servidor, I2C1 es FirmLabI2C.cs (bus 1) y se conecta al socket; sin él, el F7."""
+    script = renode_bridge.script("/fw/firmware.elf", "/tmp/renode/dev.sock")
+    assert "FirmLabI2C.cs" in script and "i2c1: I2C.FirmLabI2C @ sysbus 0x40005400 { bus: 1;" in script
+    assert script.index("ConnectDeviceServer") < script.index("sysbus LoadELF")
+    assert 'sysbus.i2c1 ConnectDeviceServer "/tmp/renode/dev.sock"' in script
+    plain = renode_bridge.script("/fw/firmware.elf")
+    assert "FirmLabI2C" not in plain and "i2c1: I2C.STM32F7_I2C" in plain and "bme280: I2C.BME280 @ i2c1 0x76" in plain
+
+
 def test_renode_button(renode_bridge):
     assert renode_bridge.button_command({"pin": "PC13", "value": 1}) == "sysbus.gpioPortC.b1 Press\n"
     assert renode_bridge.button_command({"pin": "PC13", "value": 0}) == "sysbus.gpioPortC.b1 Release\n"

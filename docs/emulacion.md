@@ -242,7 +242,10 @@ Etapa 11.3, con modelos de otras familias del mismo IP:
 
 - **EXTI** del F4 (`STM32F4_EXTI`), con las IRQ agrupadas (EXTI9_5, EXTI15_10) por `CombinedInput`. El SYSCFG no elige puerto: cada puerto va directo a sus líneas. B1 entra a `HAL_GPIO_EXTI_Callback`.
 - **ADC1/2** del L5 (`STM32L5_ADC`, el mismo IP del G4). El voltaje de un canal se fija por el monitor con `sysbus.adc12 SetVoltage <µV> <canal>`, en **microvoltios** (1 650 000 → 0x800 con referencia de 3,3 V: medido con ST‑22). La UI lo maneja con el deslizador de A0 (PA0 = IN1) y A1 (IN2).
-- **I2C1** del F7 (`STM32F7_I2C`) con un **BME280** virtual en 0x76. Su ID es **0x60**; el README de ST‑25 habla de un BME688 (0x61), que Renode no tiene: el lab lee 0x60 y la lección lo dice.
+- **I2C1** es el controlador de FirmLab (`FirmLabI2C.cs`, Etapa 27B), con el **BME688** de sim-core
+  en 0x76 detrás, en el servidor de dispositivos: ST‑25 lee el ID **0x61**, el del README. Sin el
+  servidor (una imagen sin Node), el puente vuelve al I²C del F7 con el BME280 de Renode (0x60).
+- **DWT** (Etapa 27B): `CYCCNT` a 170 MHz, el modelo `Miscellaneous.DWT` de Renode.
 - **DMA1/2 y DMAMUX** del L5 están en la plataforma, pero el ADC por DMA (ST‑23) no se verificó.
 - Las globales `lab_…` que el lab deja como resultado (`WATCH` en el puente) se leen por el monitor cada 200 ms con su tamaño del ELF (`ReadByte`/`ReadWord`/`ReadDoubleWord`) y se informan como líneas `[watch] nombre = v (0xV)` al cambiar.
 
@@ -268,7 +271,40 @@ otro modelo, con dos ajustes:
 | STA‑01 | LD2 (PA5) parpadea y el monitor serie lo dice |
 | STA‑02 | 1,65 V en A0 → `adc=2048`, 1650 mV; PWM de TIM3 en PA6 a 1 kHz con el duty del potenciómetro |
 | STA‑03 | Eco y órdenes `on`/`off`/`status` sobre LD2 |
-| STA‑04 | Compila; **sin emulación**: la Wire de STM32duino se queda esperando en el I²C del F7 que usa Renode. Se aborda en la Etapa 27, parte B |
+| STA‑04 | El BME688 del curso por la Wire de STM32duino, con el driver del bloque: `T=22.00 C …` cada segundo, y el deslizador lo cambia (Etapa 27B) |
+
+### Por qué STA‑04 se quedaba sin salida (Etapa 27B.1)
+
+El firmware no llegaba al I²C. `Wire.begin()` llama a `TwoWire::recoverBus()`, que mide sus pausas
+con `delayMicroseconds()` de STM32duino, y esta cuenta con el `CYCCNT` del DWT. La plataforma no
+tenía DWT: Renode avisaba «ReadDoubleWord from non existing peripheral at 0xE0001004» (el
+`DWT_CYCCNT`), la lectura daba siempre 0 y la pausa no terminaba nunca. Se agregó el DWT de Renode a
+la frecuencia del núcleo. La unidad está descrita en el Arm v7‑M Architecture Reference Manual,
+C1.8.
+
+Con el DWT, el `STM32F7_I2C` sí sigue a la Wire registro por registro. Las referencias son RM0440
+39.4.8, «I2C master mode», y 39.7, «I2C registers»:
+- **ISR.** TXIS antes de cada byte; TC cuando terminan NBYTES sin AUTOEND (el reSTART del driver);
+  RXNE por cada byte leído; STOPF tras el STOP.
+- **NACKF.** Nunca hizo falta: el sensor responde.
+- **TIMINGR.** El modelo lo guarda sin usarlo («Unhandled bits … SCLL, SCLH, SCLDEL, PRESC»): cada
+  transacción toma tiempo cero.
+- **CR2.** El bit NACK de CR2 no está modelado.
+
+El lab decía «no responde» por otra razón: el BME280 de Renode contesta 0x60 y el driver del BME688
+espera 0x61.
+
+Por eso no se parcheó el modelo de Renode. I2C1 pasó a un controlador propio, `FirmLabI2C.cs` (MIT),
+que hace dos cosas:
+- **El bus.** Hace la máquina del maestro de 39.4.8: START, NBYTES, RELOAD, AUTOEND, TXIS, RXNE, TC,
+  TCR, STOPF, y NACKF con su STOP automático. Toma el tiempo de cada byte de TIMINGR (39.4.9:
+  (SCLL+1 + SCLH+1)·(PRESC+1) ciclos de I2CCLK por bit).
+- **Las transacciones.** Las manda al servidor de dispositivos con las tramas de la Etapa 27 y el
+  tiempo virtual de Renode. Así la NUCLEO usa los modelos y los tiempos de la ESP32 y del navegador.
+
+Queda sin modelar: el modo esclavo, las direcciones de 10 bits, SMBus/PEC, las peticiones de DMA,
+los filtros y el estiramiento del reloj. El puente arranca el servidor como el de QEMU
+(`FIRMLAB_BOARD=nucleo-g474re`: I2C1, el BME688 en 0x76) y devuelve su `i2c-log` a la página.
 
 Las variantes Arduino‑ESP32 ESPA‑0x (`packs/firmware/esp32-arduino`) corren en `qemu-esp32s3-edu`
 como los labs de esp-labs: ESPA‑01 (el WS2812 de GPIO48 cambia de color) y ESPA‑03 (eco) se
@@ -276,7 +312,7 @@ verificaron. ESPA‑04 (BME688) corre desde la Etapa 27, con el I²C del parche 
 sim-core, en la DevKitC (GPIO8/9) y en la IM‑V2 (GPIO42/2). ESPA‑05 (Wi‑Fi y MQTT) compila, pero QEMU
 no modela la radio. La matriz completa está en [`paridad-frameworks.md`](paridad-frameworks.md).
 
-Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores.
+Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores (desde la Etapa 27B, el 0x61 del BME688 de sim-core).
 
 ### Los drivers de la ESP32 en el navegador (Etapa 17.5)
 
@@ -331,11 +367,11 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | — | ✅ GPIO | ✅ cualquier GPIO (gpiozero) |
 | LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | — | ✅ TIM2/3/4 (registros) · servo no probado | ⚠️ duty y frecuencia que fija gpiozero, sin forma de onda (`PWMLED` probado; servo no probado) |
 | Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | — | ✅ A0/A1 (ST‑22) | ⚠️ solo por el MCP3008 en SPI0 (RPI‑22); la Pi no tiene ADC |
-| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | ✅ modelo propio de Renode (ST‑25, ID 0x60) | ⚠️ solo el ID, por smbus2 |
+| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | ⚠️ solo si falta el servidor de dispositivos: el puente vuelve al modelo propio de Renode (ID 0x60) | ⚠️ solo el ID, por smbus2 |
 | MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
 | BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ✅ SEN‑03 con el firmware entero (Etapa 27) | ✅ SEN‑03: el driver del bloque sube el archivo de configuración y lee `BMI270 status 1` | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
-| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ✅ SEN‑02 y ESPA‑04 con el firmware entero (Etapa 27) | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
+| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ✅ SEN‑02 y ESPA‑04 con el firmware entero (Etapa 27) | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ✅ ST‑25 y STA‑04 por `FirmLabI2C.cs` y el servidor de dispositivos (Etapa 27B); STA‑04 con deslizador | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
 | BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ✅ SEN‑04 con el firmware entero (Etapa 27) | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
@@ -412,7 +448,7 @@ fidelidad y límites en [fidelidad.md](fidelidad.md).
 
 | Sensor | Uno · avr8js | ESP32‑S3 · WebAssembly | ESP32‑S3 · QEMU | NUCLEO · Renode | Pi · Pyodide |
 |---|---|---|---|---|---|
-| BME688 | ✅ reloj de los ciclos de la CPU; el bus no cobra ciclos | ✅ el reloj del bus en µs (`vTaskDelay`, `esp_rom_delay_us`, `esp_timer_get_time`); prueba dorada con y sin espera | ✅ el reloj virtual de QEMU (`-icount`); sin esperas, la primera lectura sale de registros vacíos (Etapa 27) | ❌ (BME280 de Renode) | ✅ `time.monotonic()` simulado; prueba dorada |
+| BME688 | ✅ reloj de los ciclos de la CPU; el bus no cobra ciclos | ✅ el reloj del bus en µs (`vTaskDelay`, `esp_rom_delay_us`, `esp_timer_get_time`); prueba dorada con y sin espera | ✅ el reloj virtual de QEMU (`-icount`); sin esperas, la primera lectura sale de registros vacíos (Etapa 27) | ✅ el reloj virtual de Renode y el tiempo de bus de TIMINGR; sin esperas, la misma primera lectura vacía (Etapa 27B) | ✅ `time.monotonic()` simulado; prueba dorada |
 | BMI270 | ✅ igual que el BME688 | ✅ prueba dorada: sin esperas da NACK y el arranque falla | ✅ sin esperas: 2 NACK tras el reinicio y `BMI270: error -1`, como en la placa | ❌ | ✅ NACK durante el reinicio = `OSError 121` |
 | BMM350 | ✅ | ✅ con esperas (sin copia sin espera) | ✅ con esperas | ❌ | ✅ |
 | FXL6408 | ⚠️ solo el bus (no tiene esperas propias) | ⚠️ solo el bus | ⚠️ solo el bus | ❌ | ⚠️ solo el bus |

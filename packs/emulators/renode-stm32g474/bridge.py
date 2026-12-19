@@ -8,6 +8,13 @@ Renode corre con la plataforma de este directorio (stm32g474.repl). USART2, el p
 del ST-LINK, sale por un socket TCP que solo existe dentro del contenedor (que no tiene red);
 el botón B1 se maneja por el monitor de Renode y el LED LD2 (PA5) se lee de su log.
 
+Etapa 27B: los sensores. Si el contenedor tiene node y el TypeScript de sim-core en /simcore, el
+puente arranca el servidor de dispositivos (packages/sim-core/src/devices/server.ts) y I2C1 es el
+controlador de FirmLabI2C.cs, que le pasa cada transacción con el tiempo virtual de Renode: los
+mismos modelos que el ESP32-S3 en QEMU y que la página. Los mensajes `timing` e `i2c` van al
+servidor; su `i2c-log` y su `speed` vuelven a la página. Sin servidor, el I²C del F7 de Renode con
+su BME280 virtual.
+
 Uso: bridge.py <firmware.elf>
 """
 
@@ -18,6 +25,7 @@ import json
 import os
 import re
 import selectors
+import shutil
 import socket
 import struct
 import subprocess
@@ -116,13 +124,32 @@ def timers_description(folder: str = HERE) -> str:
     )
 
 
-def script(firmware: str) -> str:
+DEVICE_SERVER = "/simcore/devices/server.ts"
+# I2C1 en 0x40005400, eventos y errores en las IRQ 31 y 32 (RM0440, tabla 97).
+I2C1_IRQS = "EventInterrupt -> nvic@31; ErrorInterrupt -> nvic@32"
+
+
+def devices_available() -> bool:
+    return shutil.which("node") is not None and os.path.isfile(DEVICE_SERVER)
+
+
+def i2c_description(devices: bool) -> str:
+    """I2C1: el de FirmLab (bus 1 del servidor) o, sin servidor, el del F7 con un BME280."""
+    if devices:
+        return f"i2c1: I2C.FirmLabI2C @ sysbus 0x40005400 {{ bus: 1; {I2C1_IRQS} }}\n"
+    return f"i2c1: I2C.STM32F7_I2C @ sysbus 0x40005400 {{ {I2C1_IRQS} }}\nbme280: I2C.BME280 @ i2c1 0x76\n"
+
+
+def script(firmware: str, device_socket: str | None = None) -> str:
+    devices = device_socket is not None
     return "\n".join(
         [
             f"path add @{HERE}",
+            *([f"include @{HERE}/FirmLabI2C.cs"] if devices else []),
             'mach create "nucleo-g474re"',
             f"machine LoadPlatformDescription @{HERE}/stm32g474.repl",
-            f'machine LoadPlatformDescriptionFromString """\n{timers_description()}"""',
+            f'machine LoadPlatformDescriptionFromString """\n{timers_description()}{i2c_description(devices)}"""',
+            *([f'sysbus.i2c1 ConnectDeviceServer "{device_socket}"'] if devices else []),
             f"sysbus LoadELF @{firmware}",
             f'emulation CreateServerSocketTerminal {UART_PORT} "term" false',
             "connector Connect sysbus.usart2 term",
@@ -220,11 +247,49 @@ class Session:
         self.asked_at = 0.0
         self.monitor_buffer = b""
         self.next_watch = 0.0
+        self.devices: subprocess.Popen[bytes] | None = None
+        self.mode = "real"
+        self.sensor_values: dict[tuple[str, int], bytes] = {}
+
+    def start_devices(self, socket_path: str) -> bool:
+        """El servidor de dispositivos (como en ../qemu-esp32s3/bridge.py); True cuando escucha."""
+        if not devices_available():
+            return False
+        board = os.environ.get("FIRMLAB_BOARD", "nucleo-g474re")
+        self.devices = subprocess.Popen(
+            ["node", DEVICE_SERVER, "--socket", socket_path, "--board", board, "--mode", self.mode, "--pace"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert self.devices.stdout is not None
+        line = self.devices.stdout.readline()  # {"type":"devices","ready":true,...}
+        if b'"ready":true' not in line:
+            self.devices.kill()
+            self.devices = None
+            return False
+        # Lo que la página ya fijó (valores de los sensores) sobrevive a un reinicio de la placa.
+        for message in self.sensor_values.values():
+            self.to_devices(message)
+        return True
+
+    def to_devices(self, line: bytes) -> None:
+        if self.devices is not None and self.devices.stdin is not None:
+            try:
+                self.devices.stdin.write(line)
+                self.devices.stdin.flush()
+            except OSError:
+                pass
 
     def start(self) -> None:
+        os.makedirs("/tmp/renode", exist_ok=True)
+        dev_path = "/tmp/renode/dev.sock"
+        if os.path.exists(dev_path):
+            os.unlink(dev_path)
+        devices = self.start_devices(dev_path)
         path = "/tmp/session.resc"
         with open(path, "w") as f:
-            f.write(script(self.firmware))
+            f.write(script(self.firmware, dev_path if devices else None))
         self.proc = subprocess.Popen(
             ["renode", "--disable-gui", "--plain", "-P", str(MONITOR_PORT), "-e", f"include @{path}"],
             stdin=subprocess.DEVNULL,
@@ -280,6 +345,10 @@ class Session:
             self.proc.kill()
             self.proc.wait()
             self.proc = None
+        if self.devices is not None:
+            self.devices.kill()
+            self.devices.wait()
+            self.devices = None
 
     def at(self) -> float:
         return round((time.monotonic() - self.started) * 1000, 3)
@@ -291,7 +360,10 @@ def main() -> int:
         return 2
     session = Session(sys.argv[1])
     session.start()
-    emit({"type": "ready", "engine": "renode-stm32g474", "peripherals": PERIPHERALS})
+    peripherals = dict(PERIPHERALS)
+    if session.devices is not None:
+        peripherals["i2c"] = "ok"
+    emit({"type": "ready", "engine": "renode-stm32g474", "peripherals": peripherals})
 
     sel = selectors.DefaultSelector()
 
@@ -300,16 +372,24 @@ def main() -> int:
         sel.register(session.uart, selectors.EVENT_READ, "uart")
         sel.register(session.monitor, selectors.EVENT_READ, "monitor")
         sel.register(session.proc.stdout, selectors.EVENT_READ, "log")
+        if session.devices is not None and session.devices.stdout is not None:
+            sel.register(session.devices.stdout, selectors.EVENT_READ, "devices")
 
     def unregister() -> None:
         for s in (session.uart, session.monitor, session.proc.stdout if session.proc else None):
             if s is not None:
                 sel.unregister(s)
+        if session.devices is not None and session.devices.stdout is not None:
+            try:
+                sel.unregister(session.devices.stdout)
+            except KeyError:  # ya se había ido (el servidor terminó)
+                pass
 
     register()
     sel.register(sys.stdin.buffer, selectors.EVENT_READ, "stdin")
     stdin_buffer = b""
     log_buffer = b""
+    devices_buffer = b""
     decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
     # La salida serie llega de a pocos bytes: se junta hasta 20 ms (o 2 KB) en un mensaje.
     pending: list[str] = []
@@ -342,6 +422,13 @@ def main() -> int:
                         command = button_command(message)
                         if command:
                             session.monitor.sendall(command.encode())
+                    elif kind == "timing" and message.get("mode") in ("real", "ideal"):
+                        session.mode = str(message["mode"])
+                        session.to_devices(line + b"\n")
+                    elif kind == "i2c":
+                        key = (str(message.get("model")), int(message.get("address", 0)))
+                        session.sensor_values[key] = line + b"\n"
+                        session.to_devices(line + b"\n")
                     elif kind == "reset":
                         unregister()
                         session.stop()
@@ -349,6 +436,21 @@ def main() -> int:
                         register()
                         log_buffer = b""
                         emit({"type": "status", "state": "running"})
+                continue
+            if key.data == "devices":
+                chunk = os.read(key.fileobj.fileno(), 65536)  # type: ignore[union-attr]
+                if not chunk:
+                    sel.unregister(key.fileobj)
+                    continue
+                devices_buffer += chunk
+                *dev_lines, devices_buffer = devices_buffer.split(b"\n")
+                for raw in dev_lines:
+                    try:
+                        event = json.loads(raw)
+                    except ValueError:
+                        continue
+                    if event.get("type") in ("i2c-log", "speed"):
+                        emit(event)
                 continue
             if key.data == "log":
                 data = os.read(key.fileobj.fileno(), 65536)  # type: ignore[union-attr]

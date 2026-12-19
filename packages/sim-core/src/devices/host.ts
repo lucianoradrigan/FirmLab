@@ -134,6 +134,14 @@ export class DeviceHost {
     for (const p of this.ports.values()) p.bus.setMode(mode);
   }
 
+  /**
+   * The bus the page's `i2c` messages mean (they carry no port): the board's first, I2C0 on the
+   * ESP32 boards and I2C1 on the NUCLEO (Etapa 27B).
+   */
+  defaultI2cPort(): number {
+    return this.ports.keys().next().value ?? 0;
+  }
+
   /** A sensor on a port's bus (attached the first time), as the protocol's `i2c` message asks. */
   attach(port: number, model: I2cModelName, address: number): RegisterDevice | null {
     const p = this.ports.get(port);
