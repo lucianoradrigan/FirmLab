@@ -152,40 +152,109 @@ function pinText(node: string, numeric: boolean): string {
   return numeric && m ? m[1]! : node;
 }
 
+/** The board nodes a net reaches directly, and the ones it reaches across one resistor (with its ohms). */
+function reachOf(g: BenchGraph, bench: Bench, key: string): { direct: string[]; across: { node: string; ohms: number }[] } {
+  const net = g.net(key);
+  const direct = boardNodesIn(net);
+  const across: { node: string; ohms: number }[] = [];
+  for (const r of bench.items) {
+    if (r.ohms === undefined || !g.footprints.has(r.id)) continue;
+    for (const [a, b] of [["1", "2"], ["2", "1"]] as const) {
+      if (!net.includes(legKey(r.id, a))) continue;
+      for (const node of boardNodesIn(g.net(legKey(r.id, b)))) across.push({ node, ohms: r.ohms });
+    }
+  }
+  return { direct, across };
+}
+
+// Etapa 28.1.1: parts without polarity work either way round. Each pair of legs can swap: a LDR's
+// two legs, a passive buzzer's, a button's two sides, a potentiometer's two ends.
+const SWAPS: Readonly<Record<string, readonly [string, string]>> = {
+  ldr: ["DIVIDER", "1"],
+  "buzzer-passive": ["IN", "GND"],
+  button: ["OUT", "2"],
+  potentiometer: ["1", "3"],
+};
+
+type Want = "io" | "supply" | "ground" | "rail";
+
+/** What each leg of a part wants to reach: a signal a board I/O pin, a supply pin its rail. */
+function wantsOf(module: string, signals: readonly string[]): Map<string, Want> {
+  const out = new Map<string, Want>();
+  for (const s of signals) out.set(s, "io");
+  for (const s of supplyPins(module)) {
+    if (module === "ldr") out.set(s, "rail"); // a divider works from 5 V or from GND
+    else out.set(s, s === "GND" || s === "K" || s === "2" || s === "3" ? "ground" : "supply");
+  }
+  return out;
+}
+
+interface Rails {
+  readonly io: ReadonlySet<string>;
+  readonly supply: ReadonlySet<string>;
+}
+
+function meets(want: Want, nodes: readonly string[], rails: Rails): boolean {
+  if (want === "io") return nodes.some((n) => rails.io.has(n));
+  if (want === "ground") return nodes.includes("GND");
+  if (want === "supply") return nodes.some((n) => rails.supply.has(n));
+  return nodes.includes("GND") || nodes.some((n) => rails.supply.has(n));
+}
+
+function railsOf(ctx: BenchCtx): Rails {
+  return {
+    io: new Set(ctx.boardPins.filter((b) => b.kind === "io").map((b) => b.node)),
+    supply: new Set(ctx.boardPins.filter((b) => b.kind === "power" && b.node !== "AREF" && b.node !== "IOREF").map((b) => b.node)),
+  };
+}
+
+/** leg name → the leg that plays it: a part without polarity placed the other way round swaps its pair. */
+function orientation(g: BenchGraph, bench: Bench, item: BenchItem, module: string, signals: readonly string[], rails: Rails): (name: string) => string {
+  const pair = SWAPS[module];
+  if (!pair) return (n) => n;
+  const wants = wantsOf(module, signals);
+  const nodesOf = (leg: string) => {
+    const r = reachOf(g, bench, legKey(item.id, leg));
+    return [...r.direct, ...r.across.map((a) => a.node)];
+  };
+  const score = (map: (n: string) => string) => [...wants].filter(([name, want]) => meets(want, nodesOf(map(name)), rails)).length;
+  const swap = (n: string) => (n === pair[0] ? pair[1] : n === pair[1] ? pair[0] : n);
+  return score(swap) > score((n) => n) ? swap : (n) => n;
+}
+
 /** Which board pin each part's signal reaches on the bench: directly, or through one resistor. */
 export function benchPins(state: ProjectState, bench: Bench, ctx: BenchCtx, signalsOf: (module: string) => readonly string[]): BenchPins {
   const g = benchGraph(bench, ctx);
   const parts = state.parts ?? [];
   const numeric = parts.some((p) => Object.values(p.pins).some((v) => /^\d+$/.test(v)));
-  const io = new Set(ctx.boardPins.filter((b) => b.kind === "io").map((b) => b.node));
-  const resistors = bench.items.filter((i) => i.ohms !== undefined && g.footprints.has(i.id));
+  const rails = railsOf(ctx);
   const pins = new Map<string, Record<string, string>>();
   const series = new Map<string, number>();
   for (const part of parts) {
     const item = bench.items.find((i) => i.part === part.id);
     if (!item || !g.footprints.has(item.id)) continue;
+    const signals = signalsOf(part.module);
+    const leg = orientation(g, bench, item, part.module, signals, rails);
+    const isLed = part.module === "led" || part.module === "led-rgb";
     const out: Record<string, string> = {};
-    for (const s of signalsOf(part.module)) {
-      const net = g.net(legKey(item.id, s));
-      let reach = boardNodesIn(net).filter((n) => io.has(n));
+    for (const s of signals) {
+      const r = reachOf(g, bench, legKey(item.id, leg(s)));
+      let reach = r.direct.filter((n) => rails.io.has(n));
       let ohms: number | undefined;
-      if (!reach.length)
-        for (const r of resistors) {
-          for (const [a, b] of [["1", "2"], ["2", "1"]] as const) {
-            if (!net.includes(legKey(r.id, a))) continue;
-            const far = boardNodesIn(g.net(legKey(r.id, b))).filter((n) => io.has(n));
-            if (far.length && !reach.length) {
-              reach = far;
-              ohms = r.ohms;
-            }
-          }
+      if (!reach.length) {
+        const far = r.across.filter((a) => rails.io.has(a.node));
+        if (far.length) {
+          reach = far.map((a) => a.node);
+          ohms = far[0]!.ohms;
         }
-      if (reach.length) {
-        const prev = part.pins[s];
-        const pick = prev && reach.includes(mcuPinOf(prev)) ? mcuPinOf(prev) : [...reach].sort()[0]!;
-        out[s] = pinText(pick, numeric);
-        if (ohms !== undefined && (part.module === "led" || part.module === "led-rgb")) series.set(part.id, ohms);
       }
+      if (!reach.length) continue;
+      const prev = part.pins[s];
+      const pick = prev && reach.includes(mcuPinOf(prev)) ? mcuPinOf(prev) : [...reach].sort()[0]!;
+      out[s] = pinText(pick, numeric);
+      // an LED's resistor may sit on its cathode's side as well: it is in series all the same
+      if (isLed && ohms === undefined && part.module === "led") ohms = reachOf(g, bench, legKey(item.id, "K")).across.find((a) => a.node === "GND")?.ohms;
+      if (isLed && ohms !== undefined) series.set(part.id, ohms);
     }
     pins.set(part.id, out);
   }
@@ -209,6 +278,7 @@ export function applyBench(state: ProjectState, bench: Bench, ctx: BenchCtx, sig
 
 export type BenchWarning =
   | { readonly kind: "noResistor"; readonly item: string }
+  | { readonly kind: "ledReversed"; readonly item: string }
   | { readonly kind: "short"; readonly wires: readonly string[] }
   | { readonly kind: "offHole"; readonly item: string; readonly pin: string }
   | { readonly kind: "buttonSameRow"; readonly item: string }
@@ -222,10 +292,9 @@ export type BenchWarning =
 export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, signalsOf: (module: string) => readonly string[], expected: readonly string[] = []): BenchWarning[] {
   const g = benchGraph(bench, ctx);
   const out: BenchWarning[] = [];
-  const supply = new Set(ctx.boardPins.filter((b) => b.kind === "power" && b.node !== "AREF" && b.node !== "IOREF").map((b) => b.node));
-  const isSupply = (net: readonly string[]) => boardNodesIn(net).some((n) => supply.has(n));
+  const rails = railsOf(ctx);
+  const isSupply = (net: readonly string[]) => boardNodesIn(net).some((n) => rails.supply.has(n));
   const isGround = (net: readonly string[]) => boardNodesIn(net).includes("GND");
-  const io = new Set(ctx.boardPins.filter((b) => b.kind === "io").map((b) => b.node));
   // a short: one net with a supply and ground (the wires on it are named)
   for (const [, net] of g.nets)
     if (isSupply(net) && isGround(net)) {
@@ -247,27 +316,57 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
       if (item.ohms !== undefined) for (const pin of ["1", "2"]) if (lonely(pin)) out.push({ kind: "unconnected", item: item.id, pin });
       continue;
     }
+    const signals = signalsOf(part.module);
     if (part.module === "button" && g.joins.find(legKey(item.id, "OUT")) === g.joins.find(legKey(item.id, "2"))) out.push({ kind: "buttonSameRow", item: item.id });
-    const noLeg = new Set(NO_LEG[part.module] ?? []);
-    for (const s of signalsOf(part.module)) {
-      if (!fp.pins.some((p) => p.name === s)) continue;
-      const net = g.net(legKey(item.id, s));
-      if (lonely(s)) out.push({ kind: "unconnected", item: item.id, pin: s });
-      else if (!boardNodesIn(net).some((n) => io.has(n))) {
-        const viaResistor = net.some((k) => bench.items.some((r) => r.ohms !== undefined && (k === legKey(r.id, "1") || k === legKey(r.id, "2"))));
-        if (!viaResistor) out.push({ kind: "noBoardPin", item: item.id, pin: s });
-      } else if ((part.module === "led" || part.module === "led-rgb") && s === "ANODE") out.push({ kind: "noResistor", item: item.id });
+    if (part.module === "led") {
+      out.push(...ledChecks(g, bench, item, rails, lonely));
+      continue;
     }
-    for (const s of supplyPins(part.module)) {
-      if (noLeg.has(s) || !fp.pins.some((p) => p.name === s)) continue;
-      const net = g.net(legKey(item.id, s));
-      const wantsGround = s === "GND" || s === "K" || s === "2" || s === "3";
-      if (lonely(s)) out.push({ kind: "unconnected", item: item.id, pin: s });
-      else if (wantsGround && !isGround(net)) out.push({ kind: "noGround", item: item.id, pin: s });
-      else if (!wantsGround && !isSupply(net)) out.push({ kind: "noSupply", item: item.id, pin: s });
+    const leg = orientation(g, bench, item, part.module, signals, rails);
+    const noLeg = new Set(NO_LEG[part.module] ?? []);
+    const wants = wantsOf(part.module, signals);
+    for (const [name, want] of wants) {
+      if (noLeg.has(name) || !fp.pins.some((p) => p.name === name)) continue;
+      const l = leg(name);
+      if (lonely(l)) {
+        out.push({ kind: "unconnected", item: item.id, pin: l });
+        continue;
+      }
+      const r = reachOf(g, bench, legKey(item.id, l));
+      // a signal may reach its pin through a resistor; a supply leg needs its rail directly
+      const nodes = want === "io" ? [...r.direct, ...r.across.map((a) => a.node)] : r.direct;
+      if (meets(want, nodes, rails)) continue;
+      out.push({ kind: want === "io" ? "noBoardPin" : want === "ground" ? "noGround" : "noSupply", item: item.id, pin: l });
     }
   }
   const reached = new Set([...g.nets.values()].filter((n) => n.some((k) => k.startsWith("p:"))).flatMap(boardNodesIn));
   for (const pin of expected) if (!reached.has(mcuPinOf(pin))) out.push({ kind: "boardPinFree", pin });
+  return out;
+}
+
+/**
+ * An LED: its resistor may sit on either side (what matters is one in series between the pin and
+ * GND); the anode toward GND or the cathode toward the pin is "reversed", the most common mistake.
+ */
+function ledChecks(g: BenchGraph, bench: Bench, item: BenchItem, rails: Rails, lonely: (pin: string) => boolean): BenchWarning[] {
+  const loose = ["ANODE", "K"].filter(lonely);
+  if (loose.length) return loose.map((pin) => ({ kind: "unconnected" as const, item: item.id, pin }));
+  const a = reachOf(g, bench, legKey(item.id, "ANODE"));
+  const k = reachOf(g, bench, legKey(item.id, "K"));
+  const drives = (n: string) => rails.io.has(n) || rails.supply.has(n);
+  const high = (r: typeof a) => ({ direct: r.direct.some(drives), across: r.across.some((x) => drives(x.node)) });
+  const low = (r: typeof a) => ({ direct: r.direct.includes("GND"), across: r.across.some((x) => x.node === "GND") });
+  const aHigh = high(a);
+  const kLow = low(k);
+  if ((aHigh.direct || aHigh.across) && (kLow.direct || kLow.across)) {
+    // the right way round: a resistor on one side at least
+    return aHigh.direct && kLow.direct ? [{ kind: "noResistor", item: item.id }] : [];
+  }
+  const aLow = low(a);
+  const kHigh = high(k);
+  if ((aLow.direct || aLow.across) && (kHigh.direct || kHigh.across)) return [{ kind: "ledReversed", item: item.id }];
+  const out: BenchWarning[] = [];
+  if (!aHigh.direct && !aHigh.across) out.push({ kind: "noBoardPin", item: item.id, pin: "ANODE" });
+  if (!kLow.direct && !kLow.across) out.push({ kind: "noGround", item: item.id, pin: "K" });
   return out;
 }

@@ -60,10 +60,12 @@ describe("the bench editor (Etapa 28B)", () => {
     place.focus();
     await user.keyboard("{Enter}");
     expect(last.items.map((i) => i.part)).toEqual(["led"]);
-    // the LED's legs are in the air: nothing reaches them
+    // the LED's legs are in the air: while building only a short would show (28.1.1); after a quiet
+    // moment the warning appears
     const side = screen.getByRole("complementary");
-    expect(within(side).getAllByText(/not connected to anything/).length).toBeGreaterThan(0);
-  });
+    expect(within(side).getByText(/only a short is flagged/)).toBeTruthy();
+    expect((await within(side).findAllByText(/not connected to anything/, {}, { timeout: 8000 })).length).toBeGreaterThan(0);
+  }, 15000);
 
   it("connects two places with the keyboard lists, red for 5 V", async () => {
     const user = userEvent.setup();

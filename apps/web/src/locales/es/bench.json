@@ -62,7 +62,8 @@
   "warnings": {
     "title": "Avisos",
     "none": "Sin avisos: todo está conectado.",
-    "short": "Avisos ({{count}})"
+    "short": "Avisos ({{count}})",
+    "later": "Mientras armas, solo se avisa un cortocircuito. Los demás avisos aparecen al presionar «Probar», al terminar un paso o si dejas de mover piezas un momento."
   },
   "warn": {
     "noResistor": "Al {{part}} le falta una resistencia.",
@@ -73,14 +74,16 @@
     "noBoardPin": "{{part}}: {{pin}} no llega a ningún pin de la placa.",
     "noSupply": "{{part}}: {{pin}} necesita 5 V (o 3,3 V) y no le llega.",
     "noGround": "{{part}}: {{pin}} tiene que ir a GND.",
-    "boardPinFree": "El pin {{pin}} de la placa no está conectado a nada."
+    "boardPinFree": "El pin {{pin}} de la placa no está conectado a nada.",
+    "ledReversed": "Este LED está al revés: la patita larga (+) va hacia el pin, la corta (−) hacia GND."
   },
   "reality": {
     "title": "¿Qué pasaría en la realidad?",
     "noResistor": "En la simulación no se quema nada. Un LED real directo a un pin de 5 V toma demasiada corriente: brilla muy fuerte un momento y se puede quemar, y puede dañar el pin de la placa. La resistencia limita la corriente.",
     "short": "En la realidad, un cortocircuito deja pasar mucha corriente: los cables se calientan, la placa se puede apagar o dañar y el puerto USB puede cortar la energía. Desconéctala de inmediato.",
     "noPower": "Sin su alimentación o su tierra, una pieza real no funciona, o funciona raro: el circuito no se cierra.",
-    "buttonSameRow": "La protoboard une los cinco agujeros de una fila. Con los dos lados del botón en la misma fila, quedan siempre unidos: apretarlo no cambia nada."
+    "buttonSameRow": "La protoboard une los cinco agujeros de una fila. Con los dos lados del botón en la misma fila, quedan siempre unidos: apretarlo no cambia nada.",
+    "ledReversed": "Un LED al revés no deja pasar la corriente: no enciende, pero no se daña. Dalo vuelta y funciona."
   },
   "props": {
     "title": "Propiedades",

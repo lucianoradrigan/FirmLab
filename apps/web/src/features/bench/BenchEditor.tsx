@@ -59,6 +59,11 @@ export interface BenchEditorProps {
   readonly onTidy?: () => void;
   /** The part chosen (synced with the schematic and the parts list). */
   readonly selected?: string | null;
+  /**
+   * Etapa 28.1.1: while the student builds, only a short is shown. The other warnings appear when this
+   * number changes (a guided step done), when the code runs, or after a quiet moment.
+   */
+  readonly reveal?: number;
   readonly onSelect?: (part: string | null) => void;
   readonly title: string;
   readonly children?: ReactNode;
@@ -71,6 +76,9 @@ type Drag =
   | { readonly kind: "knob"; readonly item: string; readonly y: number; readonly start: number; readonly pointer: number }
   | { readonly kind: "object"; readonly item: string; readonly pointer: number }
   | { readonly kind: "press"; readonly item: string; readonly pointer: number };
+
+/** A quiet moment after the last change: the warnings beyond a short appear. */
+const QUIET_MS = 5000;
 
 const pickEnd = (p: Pick): BenchEnd | null => (p.kind === "hole" ? { hole: p.hole } : p.kind === "board" ? { board: p.pin } : p.kind === "leg" ? { item: p.item, pin: p.pin } : null);
 
@@ -119,6 +127,23 @@ export function BenchEditor(props: BenchEditorProps) {
     setSeen(props.selected);
     if (props.selected !== undefined) setSelected(props.selected ? (bench.items.find((i) => i.part === props.selected)?.id ?? null) : null);
   }
+
+  // the warnings beyond a short: shown for the bench as it stood when they were revealed
+  const [revealedFor, setRevealedFor] = useState<Bench | null>(null);
+  const [seenReveal, setSeenReveal] = useState(props.reveal);
+  const running = props.live?.running ?? false;
+  const [seenRunning, setSeenRunning] = useState(running);
+  if (props.reveal !== seenReveal || running !== seenRunning) {
+    setSeenReveal(props.reveal);
+    setSeenRunning(running);
+    if (props.reveal !== seenReveal || running) setRevealedFor(bench);
+  }
+  useEffect(() => {
+    if (readOnly) return;
+    const id = window.setTimeout(() => setRevealedFor(bench), QUIET_MS);
+    return () => window.clearTimeout(id);
+  }, [bench, readOnly]);
+  const revealed = readOnly || props.compact || running || revealedFor === bench;
 
   const choose = (id: string | null) => {
     setSelected(id);
@@ -502,7 +527,8 @@ export function BenchEditor(props: BenchEditorProps) {
   const selItem = selected ? bench.items.find((i) => i.id === selected) : undefined;
   const selWire = selected ? bench.wires.find((w) => w.id === selected) : undefined;
   const selPart = selItem?.part ? parts.get(selItem.part) : undefined;
-  const warnings = model.warnings;
+  const warnings = revealed ? model.warnings : model.warnings.filter((w) => w.kind === "short");
+  const waiting = !revealed && model.warnings.length > warnings.length;
   const byItem = new Map<string, BenchWarning[]>();
   for (const w of warnings) if ("item" in w) byItem.set(w.item, [...(byItem.get(w.item) ?? []), w]);
 
@@ -512,6 +538,8 @@ export function BenchEditor(props: BenchEditorProps) {
     switch (w.kind) {
       case "noResistor":
         return t("warn.noResistor", { part });
+      case "ledReversed":
+        return t("warn.ledReversed");
       case "short":
         return t("warn.short");
       case "offHole":
@@ -531,7 +559,7 @@ export function BenchEditor(props: BenchEditorProps) {
     }
   };
   const reality = (w: BenchWarning): string | null =>
-    w.kind === "noResistor" ? t("reality.noResistor") : w.kind === "short" ? t("reality.short") : w.kind === "noGround" || w.kind === "noSupply" ? t("reality.noPower") : w.kind === "buttonSameRow" ? t("reality.buttonSameRow") : null;
+    w.kind === "noResistor" ? t("reality.noResistor") : w.kind === "ledReversed" ? t("reality.ledReversed") : w.kind === "short" ? t("reality.short") : w.kind === "noGround" || w.kind === "noSupply" ? t("reality.noPower") : w.kind === "buttonSameRow" ? t("reality.buttonSameRow") : null;
   function holeText(hole: string): string {
     const rail = model?.ctx.grid.rails.find((r) => hole.startsWith(r.id));
     if (rail) return t(`rail.${rail.sign === "+" ? "plus" : "minus"}`, { side: rail.side === "top" ? t("rail.top") : t("rail.bottom") });
@@ -615,6 +643,8 @@ export function BenchEditor(props: BenchEditorProps) {
             );
           })}
         </ul>
+      ) : waiting ? (
+        <p className={styles.note}>{t("warnings.later")}</p>
       ) : (
         <p className={styles.ok}>{t("warnings.none")}</p>
       )}

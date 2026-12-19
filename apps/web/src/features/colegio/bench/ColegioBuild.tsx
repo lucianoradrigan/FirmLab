@@ -155,6 +155,7 @@ export function ColegioBuild(props: {
         live={props.live}
         ghost={now !== null ? (steps[now]?.ghost ?? null) : null}
         expected={now === null ? expected : []}
+        reveal={now === null ? steps.length : now}
         history={history}
         onTidy={() => (!changed || window.confirm(t("tidyConfirm"))) && history.push(auto())}
         title={props.title}

@@ -62,7 +62,8 @@
   "warnings": {
     "title": "Warnings",
     "none": "No warnings: everything is connected.",
-    "short": "Warnings ({{count}})"
+    "short": "Warnings ({{count}})",
+    "later": "While you build, only a short is flagged. The other warnings appear when you press «Run», when you finish a step, or when you stop moving parts for a moment."
   },
   "warn": {
     "noResistor": "{{part}} has no resistor.",
@@ -73,14 +74,16 @@
     "noBoardPin": "{{part}}: {{pin}} does not reach any pin of the board.",
     "noSupply": "{{part}}: {{pin}} needs 5 V (or 3.3 V) and does not get it.",
     "noGround": "{{part}}: {{pin}} needs to go to GND.",
-    "boardPinFree": "Pin {{pin}} of the board is not connected to anything."
+    "boardPinFree": "Pin {{pin}} of the board is not connected to anything.",
+    "ledReversed": "This LED is the wrong way round: the long leg (+) goes toward the pin, the short one (−) toward GND."
   },
   "reality": {
     "title": "What would happen in real life?",
     "noResistor": "Nothing burns in the simulation. A real LED straight on a 5 V pin draws too much current: it shines very bright for a moment and can burn out, and it can damage the board's pin. The resistor limits the current.",
     "short": "In real life a short circuit lets a lot of current through: the wires heat up, the board can switch off or be damaged, and the USB port can cut the power. Unplug it at once.",
     "noPower": "Without its supply or ground, a real part does not work, or works strangely: the circuit is not closed.",
-    "buttonSameRow": "The breadboard joins the five holes of a row. With both sides of the button in one row, they are always joined: pressing it changes nothing."
+    "buttonSameRow": "The breadboard joins the five holes of a row. With both sides of the button in one row, they are always joined: pressing it changes nothing.",
+    "ledReversed": "An LED the wrong way round lets no current through: it does not light, but it is not damaged. Turn it round and it works."
   },
   "props": {
     "title": "Properties",
