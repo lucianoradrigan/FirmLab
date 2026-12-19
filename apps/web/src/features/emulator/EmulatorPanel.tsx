@@ -14,6 +14,7 @@ import { firmwareEnvQuery } from "@/features/code/queries";
 import { momentOfBuild } from "@/features/assistant/avatar-state";
 import { screenContext, usePublishScreen } from "@/features/assistant/screen-context";
 import { Button, ButtonRow } from "@/ui/Button";
+import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
 import { BuildReport } from "./BuildReport";
 import styles from "./emulator.module.css";
@@ -80,6 +81,12 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   // Etapa 17.5: edited code needs the runner's wasi-sdk; without it (Lite) the code is read only.
   const health = useQuery({ ...runnerHealthQuery, enabled: wasm !== undefined });
   const canCompile = health.data?.docker != null && health.data.wasm === true;
+  // Etapa 27: with the runner and its images, the same sensor lab can run as the whole firmware
+  // in QEMU (ESP-IDF's i2c_master on the emulated controller) instead of WebAssembly.
+  const [engine, setEngine] = useState<"wasm" | "qemu">("wasm");
+  const canQemu = wasm !== undefined && health.data?.ok === true;
+  const qemu = canQemu && engine === "qemu";
+  const inBrowser = wasm !== undefined && !qemu;
   const source = python ? bundledSource : wasm ? blockSource : runnerSource;
   const sensors = wasm ? wasm.sensors : (BOARD_I2C[board] ?? []);
   // The WebAssembly run has no GPIO: the board's buttons are not there.
@@ -221,7 +228,28 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
   return (
     <div className={styles.panel}>
-      {wasm ? (
+      {canQemu ? (
+        <ChoiceGroup
+          label={t("engine.label")}
+          value={engine}
+          onChange={(next) => {
+            emulator.stop();
+            setEngine(next);
+          }}
+          choices={[
+            { key: "wasm", label: t("engine.wasm") },
+            { key: "qemu", label: t("engine.qemu") },
+          ]}
+        />
+      ) : null}
+      {qemu ? (
+        <div className={styles.notice} role="note">
+          <p>
+            <strong>{t("engine.qemuNote")}</strong>
+          </p>
+          <p>{t("engine.qemuExplain")}</p>
+        </div>
+      ) : wasm ? (
         <div className={styles.notice} role="note">
           <p>
             <strong>{t("wasm.note")}</strong>
@@ -244,18 +272,20 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         onText={(text) => setEdits({ ...edits, [file]: text })}
         edited={edited}
         area={area}
-        readOnly={wasm !== undefined && !canCompile}
+        readOnly={inBrowser && !canCompile}
       />
       <ButtonRow>
         <Button
           className={styles.primary}
           disabled={busy || noJspi}
-          onClick={() => void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])), edited.size > 0)}
+          onClick={() =>
+            void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])), edited.size > 0, undefined, { qemu })
+          }
         >
-          {python || wasm
+          {python || inBrowser
             ? phase.kind === "idle"
-              ? t(wasm ? "run.startWasm" : "run.startPython")
-              : t(wasm ? "run.againWasm" : "run.againPython")
+              ? t(inBrowser ? "run.startWasm" : "run.startPython")
+              : t(inBrowser ? "run.againWasm" : "run.againPython")
             : phase.kind === "idle"
               ? t("run.start")
               : t("run.again")}
@@ -276,7 +306,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         )}
       </ButtonRow>
 
-      {noJspi ? null : <PhaseLine phase={phase} python={python} wasm={wasm !== undefined} />}
+      {noJspi ? null : <PhaseLine phase={phase} python={python} wasm={inBrowser} />}
       {phase.kind === "running" && emulator.speed !== null && (
         <p className={styles.speed} data-slow={emulator.speed < 0.9 || undefined}>
           {t("speed", { ratio: emulator.speed.toFixed(1) })}
@@ -286,7 +316,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
 
       <Terminal
         log={term}
-        title={wasm ? t("terminalWasm") : t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
+        title={inBrowser ? t("terminalWasm") : t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
         onCommand={(line) => {
           term.line(line, "you");
           emulator.writeSerial(`${line}${eol}`);

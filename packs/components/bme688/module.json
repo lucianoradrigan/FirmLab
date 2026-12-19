@@ -104,6 +104,7 @@
     "model": "i2c-registers",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
       "python-mock"
     ],
     "note": "sim-core inverts the datasheet's integer compensation, so a driver reads back the °C, hPa, %RH and ohms set; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"

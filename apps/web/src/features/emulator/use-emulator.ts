@@ -120,7 +120,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
   const adapter = useRef<EmulatorAdapter | null>(null);
   const pending = useRef<AbortController | null>(null);
   // The last program run, so a Pi's reset runs it again in a fresh interpreter.
-  const last = useRef<{ lab: string; files: Readonly<Record<string, string>>; edited: boolean } | null>(null);
+  const last = useRef<{ lab: string; files: Readonly<Record<string, string>>; edited: boolean; qemu: boolean } | null>(null);
   const blobUrl = useRef<string | null>(null);
   // `run` is an event handler that awaits: it reads the latest `connect` through a ref.
   const latestConnect = useRef(connect);
@@ -141,11 +141,19 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
 
   /**
    * `edited`: an ESP32 sensor lab's code differs from the reference (Etapa 17.5): the runner
-   * compiles it; unchanged, the reference .wasm runs.
+   * compiles it; unchanged, the reference .wasm runs. `qemu` (Etapa 27): the sensor lab is built
+   * as the whole firmware and runs in QEMU, its I²C going to the same sim-core models.
    */
-  async function run(lab: string, files: Readonly<Record<string, string>>, edited = true, prebuilt?: string) {
+  async function run(
+    lab: string,
+    files: Readonly<Record<string, string>>,
+    edited = true,
+    prebuilt?: string,
+    options: { readonly qemu?: boolean } = {},
+  ) {
     close();
-    last.current = { lab, files, edited };
+    const qemu = options.qemu === true;
+    last.current = { lab, files, edited, qemu };
     const controller = new AbortController();
     pending.current = controller;
     setPhase({ kind: "building" });
@@ -154,6 +162,8 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
       const wasm = wasmLabOf(lab);
       build = prebuilt
         ? prebuiltHex(board, lab, prebuilt)
+        : qemu
+        ? await buildFirmware({ board, lab, files, format: "bin" }, controller.signal)
         : PYTHON_BOARDS.has(board)
         ? pythonBuild(board, lab, files)
         : wasm && !edited
@@ -210,7 +220,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     // A Pi resets by running its program again in a new worker (a busy loop would never read
     // a reset message); the other engines reset their chip.
     reset: () => {
-      if ((PYTHON_BOARDS.has(board) || (last.current && wasmLabOf(last.current.lab))) && last.current)
+      if ((PYTHON_BOARDS.has(board) || (last.current && wasmLabOf(last.current.lab) && !last.current.qemu)) && last.current)
         void run(last.current.lab, last.current.files, last.current.edited);
       else adapter.current?.reset();
     },

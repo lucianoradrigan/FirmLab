@@ -21,6 +21,7 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 | ESP32‑S3 DevKitC‑1 | Los de `upstream/esp-labs/labs.json` marcados `buildable` (Arduino sobre PlatformIO). **Verificado de punta a punta: `02-led`** | pioarduino (Arduino‑ESP32 3.x) | `qemu-esp32s3-edu` | UART0, GPIO, PWM de LEDC (frecuencia y duty), color del WS2812 por RMT y botón BOOT (GPIO0) |
 | NUCLEO‑G474RE | **ST‑21** (PWM con TIM3), **ST‑22** (ADC), **ST‑25** (I²C) y **ST‑26** (UART por interrupciones) del handbook de firmware | HAL de ST (`framework = stm32cube`) + arm‑none‑eabi‑gcc | Renode 1.17.1 + `packs/emulators/renode-stm32g474` | USART2 en PA2/PA3 (los pines del VCP del ST‑LINK; UM2505 tabla 11 los nombra LPUART1), LD2 (PA5), PWM de los canales de TIM2/3/4, botón B1 (PC13) por EXTI, ADC1 en A0/A1 desde un deslizador, BME280 virtual en I2C1, y las globales `lab_…` como líneas `[watch]` |
 | ESP32‑S3 DevKitC‑1 (drivers de sensores, Etapa 17.5) | **SEN‑01…05**: escaneo I²C, BME688, BMI270, brújula BMM350 y CS por el FXL6408 | wasi‑sdk 34.0 (clang 23.1, `wasm32-wasip1`) con una capa de compatibilidad de ESP‑IDF (`tools/wasm/compat`) | **WebAssembly en el navegador** (Web Worker), contra los modelos de registros de sim-core | El monitor serie (`printf`/`ESP_LOGI`), el bus I²C con sus cuatro sensores y sus deslizadores, o un modelo de sensor (Etapa 17.3) |
+| ESP32‑S3 DevKitC‑1 e IM‑V2 (firmware entero con sensores, Etapa 27) | **SEN‑01…05** (eligiendo «QEMU» en el panel) y **ESPA‑04** (BME688 con Wire) | pioarduino 55.03.312‑1 (Arduino‑ESP32 3.3.12 sobre ESP‑IDF 5.5.5); los SEN con un `shim.cpp` que llama a su `app_main` | `qemu-esp32s3-edu` con el controlador I²C del parche `0002` y el **servidor de dispositivos** de sim-core | Lo mismo que en QEMU, más el bus I²C con los sensores de la placa, sus deslizadores, el registro de transacciones y el interruptor de tiempos |
 | Arduino Uno R3 | **UNO‑01…05** y los labs‑proyecto **OBJ‑01…06** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
 | Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
@@ -28,7 +29,7 @@ Desde la Etapa 22 el runner también compila las variantes por framework (famili
 ESPA‑0x en Arduino‑ESP32 para la DevKitC y la IM‑V2 (QEMU) y STA‑0x en STM32duino para la NUCLEO
 (Renode; ver más abajo).
 
-Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, SPI, I²C, ADC e I²S no están modelados en QEMU.
+Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, ADC e I²S no están modelados en QEMU; I²C sí desde la Etapa 27 (abajo).
 
 ### El Uno en el navegador (Etapa 11.2)
 
@@ -116,6 +117,52 @@ Para cambiar el parche:
 2. Regenera el parche con `git add -A && git diff --cached > …/0001-edu-gpio-ledc-rmt.patch`.
 3. Reconstruye la imagen.
 
+### I²C en QEMU y el servidor de dispositivos (Etapa 27)
+
+El parche `0002-edu-i2c-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
+`DR_REG_I2C_EXT_BASE`) y el chardev `edudev`. El controlador modela lo que usa el driver
+`i2c_master` de ESP‑IDF 5.5 (y la Wire de Arduino‑ESP32 3.x, construida sobre él):
+
+- la lista de comandos COMD0…7 (RSTART, WRITE, READ, STOP, END), cada uno marcado `done` al
+  ejecutarse; END pausa la lista hasta el siguiente `trans_start` (así sube el driver los 8 KB del
+  BMI270);
+- las FIFOs de 32 bytes, sus reinicios y `rxfifo_cnt`/`txfifo_cnt`;
+- las interrupciones TRANS_COMPLETE, END_DETECT y NACK. Tras un NACK el controlador manda su
+  propio STOP, como el chip: el driver solo espera que baje `bus_busy`;
+- el **tiempo de bus**: 10 bits de inicio y dirección, 9 por byte y 1 de parada, a la frecuencia
+  que dejan CLK_CONF y SCL_LOW/HIGH (100 o 400 kHz). La interrupción llega cuando ese tiempo pasó
+  en el reloj virtual;
+- los **pines**: SDA y SCL salen de la matriz GPIO (FUNC_OUT_SEL). Si el firmware rutea el bus a
+  otros pines que los de la placa, ningún sensor responde.
+
+Fuente de los registros: ESP32‑S3 Technical Reference Manual, capítulo «I2C Controller (I2C)»
+(citado, no copiado), y `i2c_ll.h`/`i2c_reg.h` de ESP‑IDF.
+
+Los sensores **no** están en QEMU. Cada transacción va por `edudev` (un socket Unix) al **servidor
+de dispositivos** (`packages/sim-core/src/devices/server.ts`, MIT), un proceso Node aparte que corre
+los mismos modelos de sim-core que WebAssembly y el Uno: una sola fuente de verdad. Cada trama lleva
+el tiempo virtual del emulador, así los tiempos reales (NACK tras el reinicio, medición en curso)
+corren en el reloj del firmware.
+
+- **Protocolo** (`devices/frames.ts`): pedido `u8 op, u8 bus, u16 largo, u64 ns`, y la carga;
+  respuesta `u8 estado, u8 0, u16 largo`, y la carga. Operaciones: I²C start/write/read/stop, CS y
+  transferencia SPI, y `time`.
+- **Determinismo.** QEMU corre con `-icount shift=2,sleep=off`: 4 ns por instrucción (cerca de los
+  240 MHz del S3) y el reloj virtual avanza solo con las instrucciones. Dos corridas dan el mismo
+  registro. Cada 10 ms virtuales QEMU manda `time` y el servidor (`--pace`) retiene la respuesta
+  hasta que el reloj de pared lo alcanza: el programa corre a tiempo real y la página recibe `speed`.
+- **El puente** (`bridge.py`) arranca el servidor con la placa (`FIRMLAB_BOARD`), le pasa los
+  mensajes `timing` e `i2c` de la página y devuelve su `i2c-log`. El runner monta
+  `packages/sim-core/src` en `/simcore`, de solo lectura; la imagen trae Node 24. Sin Node o sin
+  `/simcore`, QEMU corre como antes, sin sensores (`i2c: "missing"`).
+- **Placas.** `devices/boards.ts`: la DevKitC‑1 con el bus en GPIO8/9 y la IM‑V2 en GPIO42/2, las
+  dos con el BMM350 (0x14), el BMA530 (0x18, solo su ID), el FXL6408 (0x44), el BMI270 (0x68) y el
+  BME688 (0x76).
+- **Pruebas sin emulador.** `devices/devices.test.ts`: tramas, el host (ID, NACK, pines
+  equivocados, NACK del BMI270 tras el reinicio solo en modo real, registro determinista) y el
+  servidor por socket. Con Docker: `test_espa04_reads_the_bme688_inside_qemu` y
+  `test_sen03_runs_its_whole_firmware_in_qemu` (`apps/runner/tests/test_api.py`).
+
 ## Renode y la HAL de ST (`packs/emulators/renode-stm32g474/stm32g474.repl`)
 
 Renode no trae el G474, así que la plataforma se compone con modelos de familias que tienen el mismo IP. Para que la HAL generada por CubeMX arranque hicieron falta tres cosas:
@@ -156,20 +203,20 @@ otro modelo, con dos ajustes:
 | STA‑01 | LD2 (PA5) parpadea y el monitor serie lo dice |
 | STA‑02 | 1,65 V en A0 → `adc=2048`, 1650 mV; PWM de TIM3 en PA6 a 1 kHz con el duty del potenciómetro |
 | STA‑03 | Eco y órdenes `on`/`off`/`status` sobre LD2 |
-| STA‑04 | Compila; **sin emulación**: la Wire de STM32duino se queda esperando en el I²C del F7 que usa Renode. No se forzó |
+| STA‑04 | Compila; **sin emulación**: la Wire de STM32duino se queda esperando en el I²C del F7 que usa Renode. Se aborda en la Etapa 27, parte B |
 
 Las variantes Arduino‑ESP32 ESPA‑0x (`packs/firmware/esp32-arduino`) corren en `qemu-esp32s3-edu`
 como los labs de esp-labs: ESPA‑01 (el WS2812 de GPIO48 cambia de color) y ESPA‑03 (eco) se
-verificaron. ESPA‑04 (BME688) y ESPA‑05 (Wi‑Fi y MQTT) compilan, pero QEMU no modela ni el I²C ni
-la radio. La matriz completa está en [`paridad-frameworks.md`](paridad-frameworks.md).
+verificaron. ESPA‑04 (BME688) corre desde la Etapa 27, con el I²C del parche `0002` y el BME688 de
+sim-core, en la DevKitC (GPIO8/9) y en la IM‑V2 (GPIO42/2). ESPA‑05 (Wi‑Fi y MQTT) compila, pero QEMU
+no modela la radio. La matriz completa está en [`paridad-frameworks.md`](paridad-frameworks.md).
 
 Verificado en Renode 1.17.1 con el firmware real (2026-12-06): ST‑21 escribe `pwm ch1 psc=169 arr=999 ccr=250` en TIM3 y dos pulsaciones de B1 dejan `lab_b1_presses = 2`; ST‑22 lee 2048 con 1,65 V en A0; ST‑25 lee el ID 0x60 del BME280 sin errores.
 
 ### Los drivers de la ESP32 en el navegador (Etapa 17.5)
 
-QEMU no modela el I²C del ESP32‑S3 (ver la investigación al final). Por eso los labs de sensores
-de la ESP32 no corren el firmware entero: corren **el driver del bloque y el `main.c` del alumno,
-compilados a WebAssembly**, contra los mismos modelos de registros de sim-core que la prueba de
+Hasta la Etapa 27 QEMU no modelaba el I²C del ESP32‑S3. Por eso los labs de sensores de la ESP32
+corren por defecto **el driver del bloque y el `main.c` del alumno, compilados a WebAssembly**, contra los mismos modelos de registros de sim-core que la prueba de
 oro. Es el mismo C que se grabaría en la placa. Lo que cambia es lo que hay debajo del driver.
 
 - **Capa de compatibilidad** (`tools/wasm/compat`): cabeceras mínimas de ESP‑IDF.
@@ -187,7 +234,12 @@ oro. Es el mismo C que se grabaría en la placa. Lo que cambia es lo que hay deb
   - Sin JSPI, el programa corre de un tirón con tiempo simulado, hasta 30 s simulados. El panel lo avisa.
   - En los dos casos, el bus I²C tiene el BMM350 (0x14), el FXL6408 (0x44), el BMI270 (0x68) y el BME688 (0x76).
 - **Comprobación.** Cada lab SEN tiene un patrón para su monitor serie (`block-labs.ts`). `drivers.test.ts` corre los cinco `.wasm` contra los modelos. Hay además un driver con un registro equivocado (`bme688-wrong-register.wasm`, `REG_COEFF_1 = 0x8B`), que debe fallar.
-- **Qué no cubre.** Solo I²C con los cuatro sensores del bus. No cubre Wi‑Fi, BLE, SPI (la microSD), GPIO ni tiempos de bus reales: la transacción es instantánea. Para eso sigue QEMU, o la placa.
+- **Qué no cubre.** Solo I²C con los cuatro sensores del bus. No cubre Wi‑Fi, BLE, SPI (la microSD) ni GPIO, y el tiempo del driver de ESP‑IDF es una constante (108 µs por transacción). Para eso está QEMU, o la placa.
+- **El mismo lab en QEMU (Etapa 27).** Con el runner y sus imágenes, el panel ofrece «QEMU
+  (firmware completo)». El runner compila los mismos archivos del alumno para el chip (familia
+  `sensor-labs`, formato `bin`): el ejemplo es el programa, un `shim.cpp` llama a su `app_main`
+  desde `setup()` y los bloques de los que depende van a `lib/`, como en `make blocks-build`. Es el
+  firmware que se grabaría, con el `i2c_master` de ESP‑IDF sobre el controlador emulado.
 - **Licencias.** El `.wasm` incluye partes de wasi‑libc: musl (MIT), cloudlibc (BSD‑2) y dlmalloc (CC0). Están en `fixtures/wasm/NOTICE.md` y en `THIRD_PARTY_NOTICES.md`.
 
 ## Matriz de simulación por placa y sensor (Etapa 13.7)
@@ -217,10 +269,10 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | ✅ modelo propio de Renode (ST‑25, ID 0x60) | ⚠️ solo el ID, por smbus2 |
 | MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
-| BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ❌ sin I²C | ✅ SEN‑03: el driver del bloque sube el archivo de configuración y lee `BMI270 status 1` | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
-| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ❌ sin I²C | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
-| BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ❌ sin I²C | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
-| FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ❌ sin I²C | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
+| BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ✅ SEN‑03 con el firmware entero (Etapa 27) | ✅ SEN‑03: el driver del bloque sube el archivo de configuración y lee `BMI270 status 1` | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
+| BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ✅ SEN‑02 y ESPA‑04 con el firmware entero (Etapa 27) | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ❌ (Renode solo trae el BME280) | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
+| BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ✅ SEN‑04 con el firmware entero (Etapa 27) | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
+| FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ sin modelo en el bus de WebAssembly | ❌ | ❌ sin modelo |
 | DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
@@ -292,10 +344,10 @@ fidelidad y límites en [fidelidad.md](fidelidad.md).
 
 | Sensor | Uno · avr8js | ESP32‑S3 · WebAssembly | ESP32‑S3 · QEMU | NUCLEO · Renode | Pi · Pyodide |
 |---|---|---|---|---|---|
-| BME688 | ✅ reloj de los ciclos de la CPU; el bus no cobra ciclos | ✅ el reloj del bus en µs (`vTaskDelay`, `esp_rom_delay_us`, `esp_timer_get_time`); prueba dorada con y sin espera | ❌ sin I²C | ❌ (BME280 de Renode) | ✅ `time.monotonic()` simulado; prueba dorada |
-| BMI270 | ✅ igual que el BME688 | ✅ prueba dorada: sin esperas da NACK y el arranque falla | ❌ | ❌ | ✅ NACK durante el reinicio = `OSError 121` |
-| BMM350 | ✅ | ✅ con esperas (sin copia sin espera) | ❌ | ❌ | ✅ |
-| FXL6408 | ⚠️ solo el bus (no tiene esperas propias) | ⚠️ solo el bus | ❌ | ❌ | ⚠️ solo el bus |
+| BME688 | ✅ reloj de los ciclos de la CPU; el bus no cobra ciclos | ✅ el reloj del bus en µs (`vTaskDelay`, `esp_rom_delay_us`, `esp_timer_get_time`); prueba dorada con y sin espera | ✅ el reloj virtual de QEMU (`-icount`); sin esperas, la primera lectura sale de registros vacíos (Etapa 27) | ❌ (BME280 de Renode) | ✅ `time.monotonic()` simulado; prueba dorada |
+| BMI270 | ✅ igual que el BME688 | ✅ prueba dorada: sin esperas da NACK y el arranque falla | ✅ sin esperas: 2 NACK tras el reinicio y `BMI270: error -1`, como en la placa | ❌ | ✅ NACK durante el reinicio = `OSError 121` |
+| BMM350 | ✅ | ✅ con esperas (sin copia sin espera) | ✅ con esperas | ❌ | ✅ |
+| FXL6408 | ⚠️ solo el bus (no tiene esperas propias) | ⚠️ solo el bus | ⚠️ solo el bus | ❌ | ⚠️ solo el bus |
 | MPU‑6050, TMP102, MCP3008, BME280 (ID) | — sin medir: al instante | — | — | — | — |
 
 Mensajes nuevos del protocolo: `timing` (página → motor, `real` o `ideal`; se manda antes de

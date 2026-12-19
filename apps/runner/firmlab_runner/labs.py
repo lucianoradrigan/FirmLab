@@ -20,6 +20,11 @@ Tres familias:
   wasi-sdk (imagen firmlab/wasm-worker) compila el driver, el código del alumno y la capa de
   tools/wasm/compat a un .wasm que el navegador corre contra los modelos de sim-core: no se
   emula la ESP32. El alumno puede cambiar el ejemplo y el driver; el script es el del repo.
+- **sensor-labs** (ESP32-S3, Etapa 27): los mismos SEN-0x y los mismos archivos, compilados para
+  el chip con Arduino-ESP32 3.3.12 (ESP-IDF 5.5.5), como `make blocks-build`: el ejemplo es el
+  programa (un shim.cpp llama a su app_main desde setup()) y los bloques de los que depende van
+  a lib/. El firmware corre entero en QEMU con el I²C del parche edu y los sensores de sim-core.
+  La web elige esta familia pidiendo el formato "bin" (sin formato, el SEN-0x es el de WebAssembly).
 
 El alumno solo manda fuentes: nunca platformio.ini ni scripts, así que compilar no ejecuta nada suyo.
 """
@@ -87,7 +92,7 @@ class Lab:
             return "hex" if self.board == "arduino-uno-r3" else "elf"
         if self.family == "framework-labs":
             return "elf" if self.board == "nucleo-g474re" else "bin"
-        return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm"}.get(self.family, "elf")
+        return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm", "sensor-labs": "bin"}.get(self.family, "elf")
 
 
 def _esp_labs_root() -> Path:
@@ -172,6 +177,79 @@ def _wasm_labs() -> list[Lab]:
     return out
 
 
+# Etapa 27: la misma plataforma y placa que tools/blocks/esp32_project.py (make blocks-build).
+SENSOR_PLATFORM = "https://github.com/pioarduino/platform-espressif32/releases/download/55.03.312-1/platform-espressif32.zip"
+SENSOR_SHIM = """// Arduino-ESP32 define app_main() y llama a setup(): el ejemplo del bloque, escrito para
+// ESP-IDF, se renombra a example_app_main() con un #define al principio de su archivo.
+#include <Arduino.h>
+extern "C" void example_app_main(void);
+void setup() { example_app_main(); }
+void loop() { delay(1000); }
+"""
+
+
+def _sensor_labs() -> list[Lab]:
+    """Etapa 27: los SEN-0x para QEMU, con los mismos archivos del alumno que en WebAssembly."""
+    return [Lab(lab.board, lab.id, lab.title, "sensor-labs", lab.files, lab.target) for lab in _wasm_labs()]
+
+
+def _block_deps(block_id: str, seen: list[str]) -> list[str]:
+    """El bloque y los bloques de los que depende (`blocks` de su block.json), dependencias primero."""
+    if block_id in seen:
+        return seen
+    meta = json.loads((settings.REPO / "packs" / "blocks" / block_id / "block.json").read_text(encoding="utf-8"))
+    for dep in meta["blocks"]:
+        _block_deps(dep, seen)
+    seen.append(block_id)
+    return seen
+
+
+def _prepare_sensor_lab(lab: Lab, files: dict[str, str], job: Path) -> Path:
+    """El proyecto de un SEN-0x para la ESP32-S3: el código del alumno en src/ y los bloques que
+    no son suyos en lib/ (sin example/ ni test/), como lo arma tools/blocks/esp32_project.py."""
+    blocks = settings.REPO / "packs" / "blocks"
+    block = lab.target
+    meta = json.loads((blocks / block / "block.json").read_text(encoding="utf-8"))
+    project = job / "project"
+    src = project / "src"
+    src.mkdir(parents=True)
+    for name, text in {**lab.files, **files}.items():
+        if name == "main.c":
+            # Solo el ejemplo cambia de nombre su app_main(); #line deja los avisos en su línea.
+            text = f'#define app_main example_app_main\n#line 1 "main.c"\n{text}'
+        (src / name).write_text(text, encoding="utf-8")
+    example = (blocks / block / meta["example"]).parent
+    for f in example.iterdir():
+        if f.is_file() and f.suffix == ".h" and f.name not in files:
+            shutil.copy2(f, src / f.name)  # board_pins.h: los pines de la placa, no del alumno
+    (src / "shim.cpp").write_text(SENSOR_SHIM, encoding="utf-8")
+    libs: list[str] = []
+    for extra in meta.get("exampleBlocks", []):
+        _block_deps(extra, libs)
+    _block_deps(block, libs)
+    if block != "firmlab-i2c":
+        libs.remove(block)  # el driver del bloque es el del alumno (src/)
+    for dep in libs:
+        shutil.copytree(blocks / dep, project / "lib" / dep, ignore=shutil.ignore_patterns("example", "test", "*.md", "block.json"))
+    (project / "platformio.ini").write_text(
+        "\n".join(
+            [
+                "; Generado por el runner (Etapa 27, familia sensor-labs): no editar.",
+                "[env:esp32s3]",
+                f"platform = {SENSOR_PLATFORM}",
+                "board = esp32-s3-devkitc1-n16r8",
+                "framework = arduino",
+                "lib_deps = " + ", ".join(libs),
+                "lib_ldf_mode = chain",
+                "build_flags = -Wall -Wextra -Wno-unused-parameter",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    return project
+
+
 def _esp_lab(entry: dict) -> Lab | None:
     root = _esp_labs_root()
     src = root / entry["path"] / "src"
@@ -202,6 +280,7 @@ def catalogue() -> list[Lab]:
             labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
     labs.extend(_uno_labs())
     labs.extend(_wasm_labs())
+    labs.extend(_sensor_labs())
     labs.extend(_framework_labs())
     # Etapa 20.4: los proyectos que genera FirmLab (domain/codegen), con la misma plantilla que
     # los labs de cada placa. No traen archivos: el alumno manda los suyos (los generados).
@@ -210,9 +289,10 @@ def catalogue() -> list[Lab]:
     return labs
 
 
-def find(board: str, lab_id: str) -> Lab:
+def find(board: str, lab_id: str, fmt: str | None = None) -> Lab:
+    """El lab de esa placa; con `fmt`, el de ese formato (Etapa 27: un SEN-0x es "wasm" o "bin")."""
     for lab in catalogue():
-        if lab.board == board and lab.id == lab_id:
+        if lab.board == board and lab.id == lab_id and (fmt is None or lab.format == fmt):
             return lab
     raise LabError("unknown_lab")
 
@@ -231,7 +311,7 @@ def check_files(lab: Lab, files: dict[str, str]) -> dict[str, str]:
     for name, text in files.items():
         if not SOURCE_NAME.match(name):
             raise LabError("bad_file_name")
-        if lab.family in ("handbook-fw", "uno-labs", "wasm-labs", "framework-labs") and name not in lab.files:
+        if lab.family in ("handbook-fw", "uno-labs", "wasm-labs", "sensor-labs", "framework-labs") and name not in lab.files:
             raise LabError("bad_file_name")
         size = len(text.encode("utf-8"))
         if size > settings.MAX_FILE_BYTES:
@@ -265,6 +345,8 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
         return job
     if lab.family == "projects":
         return _prepare_project(lab, files, job)
+    if lab.family == "sensor-labs":
+        return _prepare_sensor_lab(lab, files, job)
     if lab.family == "framework-labs":
         template = settings.REPO / "packs" / "firmware" / lab.pack
         project = job / "project"
@@ -354,6 +436,12 @@ def artifact(lab: Lab, project: Path) -> Path:
         if not factory.is_file() and (build_dir / "firmware.bin").is_file():
             boot_app0 = settings.REPO / ".cache" / "platformio" / BOOT_APP0
             factory.write_bytes(factory_image(build_dir, boot_app0))
+        return factory
+    if lab.family == "sensor-labs":
+        build_dir = project / ".pio" / "build" / "esp32s3"
+        factory = build_dir / "firmware.factory.bin"
+        if not factory.is_file() and (build_dir / "firmware.bin").is_file():
+            factory.write_bytes(factory_image(build_dir, settings.REPO / ".cache" / "platformio" / BOOT_APP0))
         return factory
     if lab.family == "framework-labs":
         build_dir = project / ".pio" / "build" / lab.target

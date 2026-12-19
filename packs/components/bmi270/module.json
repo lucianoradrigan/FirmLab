@@ -83,6 +83,7 @@
     "model": "i2c-registers",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
       "python-mock"
     ],
     "note": "sim-core's model checks the 8 KB configuration upload (power save off, every byte, Bosch's file by hash) and answers INTERNAL_STATUS init_ok or init_err; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"

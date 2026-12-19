@@ -169,7 +169,8 @@ def test_wasm_labs_are_in_the_catalogue():
     assert bme.format == "wasm" and bme.target == "bme688"
     assert sorted(bme.files) == ["bme688.c", "bme688.h", "main.c"]
     assert sorted(labs.find("esp32-s3-devkitc1", "SEN-01").files) == ["main.c"]
-    ids = [(lab.board, lab.id) for lab in labs.catalogue()]
+    # Etapa 27: a SEN lab is there twice, as "wasm" and as "bin" (sensor-labs); (board, id, format) is unique.
+    ids = [(lab.board, lab.id, lab.format) for lab in labs.catalogue()]
     assert len(ids) == len(set(ids))
 
 
@@ -238,7 +239,8 @@ def test_framework_labs_are_in_the_catalogue_once_per_board():
     assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04"} | objects
     assert labs.find("im-v2", "ESPA-01").target == "im_v2" and labs.find("im-v2", "ESPA-01").format == "bin"
     assert labs.find("nucleo-g474re", "STA-02").format == "elf"
-    ids = [(lab.board, lab.id) for lab in labs.catalogue()]
+    # Etapa 27: a SEN lab is there twice, as "wasm" and as "bin" (sensor-labs); (board, id, format) is unique.
+    ids = [(lab.board, lab.id, lab.format) for lab in labs.catalogue()]
     assert len(ids) == len(set(ids))
 
 
@@ -262,3 +264,23 @@ def test_framework_lab_builds_its_board_env(tmp_path: Path):
     assert cmd[-5:] == [settings.BUILD_IMAGE, "pio", "run", "-e", "nucleo_g474re"]
     assert cmd[cmd.index("--network") + 1] == "none"
     assert labs.artifact(lab, project) == project / ".pio" / "build" / "nucleo_g474re" / "firmware.elf"
+
+
+def test_sensor_labs_build_the_block_example_for_qemu(tmp_path):
+    """Etapa 27: a SEN lab is "wasm" by default and "bin" (the whole firmware, for QEMU) on request,
+    with the same student files; the block's own driver comes from the student, its dependencies
+    from packs/blocks."""
+    wasm = labs.find("esp32-s3-devkitc1", "SEN-02")
+    qemu = labs.find("esp32-s3-devkitc1", "SEN-02", "bin")
+    assert (wasm.family, wasm.format) == ("wasm-labs", "wasm")
+    assert (qemu.family, qemu.format) == ("sensor-labs", "bin")
+    assert qemu.files == wasm.files
+    project = labs.prepare(qemu, {"main.c": "void app_main(void) {}\n"}, tmp_path / "work")
+    main = (project / "src" / "main.c").read_text(encoding="utf-8")
+    assert main.startswith('#define app_main example_app_main\n#line 1 "main.c"\n')
+    assert (project / "src" / "bme688.c").is_file() and (project / "src" / "board_pins.h").is_file()
+    assert (project / "lib" / "firmlab-i2c" / "firmlab_i2c.c").is_file()
+    assert not (project / "lib" / "bme688").exists()
+    assert "lib_deps = firmlab-i2c" in (project / "platformio.ini").read_text(encoding="utf-8")
+    with pytest.raises(labs.LabError, match="unknown_lab"):
+        labs.find("esp32-s3-devkitc1", "SEN-02", "elf")

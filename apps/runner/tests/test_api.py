@@ -255,3 +255,19 @@ def test_espa04_reads_the_bme688_inside_qemu():
         log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
         assert any(e["address"] == 0x76 and e["op"] == "read" and e["reg"] == 0xD0 and e["bytes"] == [0x61] for e in log)
 
+
+@docker
+def test_sen03_runs_its_whole_firmware_in_qemu():
+    """Etapa 27A.2: the BMI270 lab compiled for the chip (format "bin") boots in QEMU, uploads the
+    8 KB configuration file through the I2C controller (END-chunked commands) and reads data."""
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/SEN-03").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "SEN-03", "files": source, "format": "bin"}).json()
+    assert build["ok"], build["log"][-2000:]
+    assert build["format"] == "bin"
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bmi270", "address": 0x68, "values": {"ax": 0.5}}))
+        seen = _collect(ws, lambda seen: "acc 500 0" in _serial(seen), limit=6000)
+        assert "BMI270 status 1" in _serial(seen)

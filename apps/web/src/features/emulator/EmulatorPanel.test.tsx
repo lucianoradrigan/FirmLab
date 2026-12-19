@@ -80,12 +80,12 @@ class FakeSocket {
   }
 }
 
-function renderPanel() {
+function renderPanel(lab = "02-led") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <EmulatorPanel board="esp32-s3-devkitc1" lab="02-led" />
+        <EmulatorPanel board="esp32-s3-devkitc1" lab={lab} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -175,5 +175,42 @@ describe("EmulatorPanel", () => {
     expect(FakeSocket.sent).toContain(JSON.stringify({ v: 1, type: "serial", data: "level 30\n" }));
     await userEvent.click(screen.getByRole("button", { name: "Hold BOOT (GPIO 0)" }));
     expect(FakeSocket.sent).toContain(JSON.stringify({ v: 1, type: "input", pin: "0", value: 0 }));
+  });
+
+  it("runs a sensor lab's whole firmware in QEMU when the runner has its images (Etapa 27)", async () => {
+    const bundle = {
+      env: "BLK-bme688",
+      about: "",
+      files: [
+        { path: "bme688/example/main.c", role: "lab", group: "", lines: 1, text: "void app_main(void) {}\n" },
+        { path: "bme688/bme688.c", role: "lab", group: "", lines: 1, text: "int x;\n" },
+      ],
+    };
+    const calls: { url: string; body: unknown }[] = [];
+    const routes: Record<string, unknown> = {
+      "/runner/health": { ...healthy, wasm: true },
+      "BLK-bme688.json": bundle,
+      "/build": { ...build(true), lab: "SEN-02" },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+        const key = Object.keys(routes).find((path) => url.endsWith(path));
+        return key === undefined ? new Response("Bad gateway", { status: 502 }) : new Response(JSON.stringify(routes[key]), { status: 200 });
+      }),
+    );
+    vi.stubGlobal("WebSocket", FakeSocket);
+    renderPanel("SEN-02");
+    await userEvent.click(await screen.findByRole("button", { name: "QEMU (whole firmware)" }));
+    expect(screen.getByText("Runs the whole firmware in QEMU, with the ESP32-S3 emulated")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Compile and run" }));
+    expect(await screen.findByText("Running in QEMU ESP32-S3.")).toBeTruthy();
+    const posted = calls.find((c) => c.url.endsWith("/build"));
+    expect(posted?.body).toMatchObject({ board: "esp32-s3-devkitc1", lab: "SEN-02", format: "bin" });
+    expect(Object.keys((posted?.body as { files: object }).files).sort()).toEqual(["bme688.c", "main.c"]);
+    // The sensor goes on the bus before the firmware boots, as in WebAssembly.
+    expect(FakeSocket.sent.some((m) => (JSON.parse(m) as { type: string; model?: string }).model === "bme688")).toBe(true);
   });
 });

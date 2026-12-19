@@ -87,7 +87,13 @@ export const labSourceQuery = (board: string, lab: string) =>
   });
 
 export async function buildFirmware(
-  request: { readonly board: string; readonly lab: string; readonly files: Readonly<Record<string, string>> },
+  request: {
+    readonly board: string;
+    readonly lab: string;
+    readonly files: Readonly<Record<string, string>>;
+    /** Etapa 27: a SEN lab is "wasm" by default; "bin" builds the whole firmware for QEMU. */
+    readonly format?: "bin";
+  },
   signal?: AbortSignal,
 ): Promise<BuildResult> {
   const response = await fetch(url("/build"), {

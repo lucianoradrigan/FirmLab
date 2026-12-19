@@ -141,6 +141,52 @@ Lo que la validación encontró y la Etapa 21.5 corrigió:
 
 Esas correcciones todavía no se validaron en la placa: la tabla es la de `6f143a1`.
 
+### Comparativa de tres vías: placa, WebAssembly y QEMU (Etapa 27)
+
+Con la Etapa 27 los mismos labs corren también con el firmware entero en QEMU, contra los mismos
+modelos (el servidor de dispositivos de sim-core). Los registros de la placa son los de arriba, de
+`6f143a1`. Los de WebAssembly y QEMU son del código de la Etapa 27, en modo real.
+`tools/qemu/registro.py` graba el registro de QEMU con el formato del banco, y se compara con la
+misma herramienta y el mismo veredicto D2. Cada par se compara sobre las transacciones del más corto.
+
+| Lab | Secuencia: placa ↔ WebAssembly | Esperas WebAssembly (bueno / aceptable / pobre) | Secuencia: placa ↔ QEMU | Esperas QEMU (bueno / aceptable / pobre) |
+|---|---|---|---|---|
+| SEN-01 escaneo | 112 de 112 | — | 112 de 112 | — |
+| SEN-02 BME688 | 89 de 99 | 7 / 0 / 64 | 126 de 135 | 93 / 12 / 2 |
+| SEN-03 BMI270 | 504 de 504 | 245 / 0 / 3 | 468 de 468 | 225 / 2 / 3 |
+| SEN-04 BMM350 | 163 de 168 | 56 / 0 / 34 | 156 de 174 | 49 / 0 / 34 |
+| SEN-05 FXL6408 | 60 de 60 | 24 / 0 / 0 | 52 de 52 | 20 / 0 / 0 |
+| SEN-02 sin esperas | 46 de 46 | 13 / 0 / 2 | 43 de 43 | 12 / 0 / 2 |
+| SEN-03 sin esperas | 4 de 4, 2 NACK como la placa | — | 4 de 4, 2 NACK como la placa | — |
+
+**La prueba «sin esperas» falla igual en las tres:**
+- el BMI270 da NACK dos veces tras el reinicio y el lab termina en `BMI270: error -1`;
+- la primera lectura del BME688 sale de registros vacíos (`T=-130.33 C` en QEMU) y después cada
+  lectura llega con una medición de atraso.
+
+Veredicto D2 de las esperas que dependen del sensor: **bueno** en los tres motores. Esto incluye el
+segundo de los bucles, la medición del BME688 con calefactor y los 100 ms del BMI270 en sus datos.
+Las esperas «pobres» son todas de `delay_ms`:
+- el registro de la placa es anterior a la Etapa 21.5, que cambió `delay_ms` a «al menos `ms`»;
+- la placa corrió con tick de 100 Hz;
+- WebAssembly simula 100 Hz con la fase del tick;
+- QEMU corre la Arduino‑ESP32, que trae FreeRTOS a 1000 Hz (no se cambia sin recompilar el
+  framework).
+
+Por ejemplo, la espera de 10 ms antes de leer la calibración del BME688:
+
+| | Placa (`6f143a1`, 100 Hz) | WebAssembly (100 Hz) | QEMU (1000 Hz) |
+|---|---|---|---|
+| Duración | 1,9 ms (un tick parcial) | 19,5 ms (dos ticks) | 10,4 ms (`ms` + un tick) |
+
+Un registro nuevo de la placa con el código actual cerraría esa diferencia. Queda pendiente: esta
+etapa no usa la placa.
+
+Los tiempos de los pasos del chip (la tabla D2 de arriba) son los mismos en QEMU: el modelo es el
+mismo y recibe el tiempo virtual del emulador. Lo que QEMU agrega es el bus real del controlador:
+10 + 9·n + 1 bits a la frecuencia configurada, y el tiempo del driver `i2c_master`, que corre de
+verdad (no es la constante de 108 µs del motor WebAssembly).
+
 ### Límites conocidos
 
 - **FIFO del BMI270.** No se simula. En la misma placa y sesión, la FIFO entrega a 99,17 Hz y el dato

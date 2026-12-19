@@ -81,6 +81,7 @@
     "model": "i2c-registers",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
       "python-mock"
     ],
     "note": "model with an all-zero OTP and the nominal gains; the gold test (packages/sim-core/src/avr/gold.test.ts) runs the block's unmodified C driver on avr8js against this model; the Pis reach it through the fake smbus2"

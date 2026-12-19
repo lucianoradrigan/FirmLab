@@ -16,7 +16,7 @@ import asyncio
 import json
 import secrets
 import time
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -92,6 +92,8 @@ class BuildRequest(BaseModel):
     board: Name
     lab: Name
     files: dict[str, str] = Field(max_length=settings.MAX_PROJECT_FILES)
+    #: Etapa 27: el formato que se quiere cuando un lab tiene dos (SEN-0x: "wasm" o "bin" para QEMU).
+    format: Literal["bin", "elf", "hex", "wasm"] | None = None
 
 
 @app.post("/api/build")
@@ -105,7 +107,7 @@ async def build(request: BuildRequest) -> dict:
     finally:
         _build_waiting -= 1
     try:
-        return await builds.build(request.board, request.lab, request.files)
+        return await builds.build(request.board, request.lab, request.files, request.format)
     except labs.LabError as e:
         raise _fail(e) from e
     finally:

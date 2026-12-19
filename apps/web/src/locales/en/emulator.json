@@ -203,5 +203,12 @@
       "busy": "Running",
       "delay": "In vTaskDelay"
     }
+  },
+  "engine": {
+    "label": "Where it runs",
+    "wasm": "WebAssembly (in this browser)",
+    "qemu": "QEMU (whole firmware)",
+    "qemuNote": "Runs the whole firmware in QEMU, with the ESP32-S3 emulated",
+    "qemuExplain": "The same code is compiled for the chip (Arduino-ESP32 3.3 on ESP-IDF 5.5) and runs in QEMU: ESP-IDF's i2c_master driver drives the emulated I²C controller, and each transaction reaches the same sim-core models, at the emulator's virtual time. The I²C log shows what went over the bus."
   }
 }

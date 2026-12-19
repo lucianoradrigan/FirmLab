@@ -66,8 +66,8 @@ async def run(command: list[str], timeout: float, name: str) -> tuple[int | None
         return None, ""
 
 
-async def build(board: str, lab_id: str, files: dict[str, str]) -> dict:
-    lab = labs.find(board, lab_id)
+async def build(board: str, lab_id: str, files: dict[str, str], fmt: str | None = None) -> dict:
+    lab = labs.find(board, lab_id, fmt)
     labs.check_files(lab, files)
     cleanup()
     job_id = secrets.token_hex(8)
