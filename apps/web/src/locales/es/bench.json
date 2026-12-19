@@ -48,7 +48,8 @@
     "started": "Cable empezado: haz clic donde termina.",
     "pending": "Haz clic donde termina el cable (Esc cancela).",
     "done": "Cable conectado ({{color}}).",
-    "deleted": "Cable borrado."
+    "deleted": "Cable borrado.",
+    "tip": "Cable {{color}}"
   },
   "drawer": {
     "title": "Piezas",
@@ -64,7 +65,7 @@
     "short": "Avisos ({{count}})"
   },
   "warn": {
-    "noResistor": "A este LED ({{part}}) le falta una resistencia.",
+    "noResistor": "Al {{part}} le falta una resistencia.",
     "short": "Estos cables unen 5 V con GND: es un cortocircuito.",
     "offHole": "Una patita de {{part}} ({{pin}}) no está en ningún agujero.",
     "buttonSameRow": "Las dos patitas de este botón están en la misma fila: el botón no hace nada.",
@@ -131,5 +132,11 @@
     "enlarge": "Agrandar",
     "close": "Cerrar",
     "note": "El banco automático de este circuito; sigue las conexiones del esquemático."
+  },
+  "touch": {
+    "cap": "Aprieta (mantén el clic para dejarlo apretado)",
+    "knob": "Arrastra hacia arriba o abajo para girar",
+    "key": "Haz clic en una tecla para pulsarla",
+    "object": "Arrástralo para moverlo: a {{cm}} cm del sensor"
   }
 }

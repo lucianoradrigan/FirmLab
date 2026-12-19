@@ -168,6 +168,7 @@ export function ColegioBench(props: {
     }
     return {
       scene: { leds, servos, buzzing, lcd: new Map(), pressed: held, knobs: knobMap, cm: cms, lux: luxes },
+      running: emulator.phase.kind === "running",
       onPress: press,
       onKnob: (id, v) => turn(id, Math.round(v * 1023)),
       onCm: distance,
@@ -175,7 +176,7 @@ export function ColegioBench(props: {
     };
     // the handlers read refs and the engine; the scene's state is what changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pins, angle, held, knobs, cm, lux, props.parts]);
+  }, [pins, angle, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
   const { onSnapshot } = props;
   useEffect(() => {
     onSnapshot?.({ lines, pins });

@@ -112,8 +112,8 @@ const loadOnce = (url: string) => {
 };
 
 const SERVO_DEG_PER_S = 600; // a hobby servo: about 0.1 s per 60°
-/** The object in front of the ultrasonic sensor is drawn closer than it is: 1.5 mm on the table per cm measured. */
-const OBJECT_MM_PER_CM = 1.5;
+/** The object in front of the ultrasonic sensor is drawn closer than it is: 1 mm on the table per cm measured. */
+const OBJECT_MM_PER_CM = 1;
 
 export class BenchScene {
   readonly renderer: Three.WebGLRenderer;
@@ -300,6 +300,8 @@ export class BenchScene {
         z1 = Math.max(z1, item.at.table[1] + half);
       }
     }
+    // the object in front of an ultrasonic sensor, where it stands now
+    for (const [, b] of this.#items) if (b.object) z1 = Math.max(z1, b.object.position.z + 30);
     return { x0, x1, z0, z1 };
   }
 

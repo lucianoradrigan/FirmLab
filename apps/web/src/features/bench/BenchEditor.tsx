@@ -32,6 +32,8 @@ export interface DrawerEntry {
 
 export interface BenchLive {
   readonly scene: SceneLive;
+  /** The simulation runs: a click on a button, knob or key works it (else it chooses the part). */
+  readonly running: boolean;
   readonly onPress: (item: string, down: boolean) => void;
   readonly onKnob: (item: string, value: number) => void;
   readonly onCm: (item: string, cm: number) => void;
@@ -95,6 +97,8 @@ export function BenchEditor(props: BenchEditorProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ end: BenchEnd; at: V3 } | null>(null);
   const [hover, setHover] = useState<{ holes: string[]; wires: string[]; items: string[] }>({ holes: [], wires: [], items: [] });
+  /** The label by the pointer: a wire's colour (colour is never the only sign) or a hole's row. */
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [sheet, setSheet] = useState<"drawer" | "side" | null>(null);
   const [say, setSay] = useState("");
@@ -287,7 +291,7 @@ export function BenchEditor(props: BenchEditorProps) {
     } catch {
       // a pointer the browser does not track (a synthetic event): the moves still arrive
     }
-    const live = props.live;
+    const live = props.live?.running ? props.live : undefined;
     if (p?.kind === "item") {
       const item = bench.items.find((i) => i.id === p.item);
       if (live && p.control === "cap") {
@@ -347,7 +351,23 @@ export function BenchEditor(props: BenchEditorProps) {
       return;
     }
     if (!drag) {
-      if (e.pointerType === "mouse" && !g) netHover(s.pick(e.clientX, e.clientY));
+      if (e.pointerType === "mouse" && !g) {
+        const p = s.pick(e.clientX, e.clientY);
+        netHover(p);
+        const r = stage.current?.getBoundingClientRect();
+        const w = p?.kind === "wire" ? bench.wires.find((x) => x.id === p.wire) : undefined;
+        const control = p?.kind === "item" && props.live?.running ? p.control : undefined;
+        const text = w
+          ? t("wire.tip", { color: t(`wireColor.${w.color}`) })
+          : control
+            ? t(`touch.${control}`, { cm: props.live?.scene.cm.get(p?.kind === "item" ? p.item : "") ?? 100 })
+            : p?.kind === "board"
+              ? (model.ctx.boardPins.find((b) => b.id === p.pin)?.label ?? null)
+              : p?.kind === "hole"
+                ? holeText(p.hole)
+                : null;
+        setTip(text && r ? { x: e.clientX - r.left, y: e.clientY - r.top, text } : null);
+      }
       return;
     }
     if (drag.kind === "new" || drag.kind === "item") moveDrag(e.clientX, e.clientY);
@@ -383,9 +403,9 @@ export function BenchEditor(props: BenchEditorProps) {
       if (p && p.kind !== "table" && mode === "3d") scene.current?.focus(p.at);
     }
     const d = drag;
+    // a part from the drawer is dropped by the window's listener (it began outside the bench)
+    if (!d || d.kind === "new" || !model) return;
     setDrag(null);
-    if (!d || !model) return;
-    if (d.kind === "new") dropNew(d);
     if (d.kind === "item" && d.moved && d.at) {
       const to = typeof d.at === "string" ? { hole: d.at } : d.at;
       if (preview?.ok) commit(moveItem(bench, model.ctx, d.id, to, d.rot), t("moved"));
@@ -512,6 +532,12 @@ export function BenchEditor(props: BenchEditorProps) {
   };
   const reality = (w: BenchWarning): string | null =>
     w.kind === "noResistor" ? t("reality.noResistor") : w.kind === "short" ? t("reality.short") : w.kind === "noGround" || w.kind === "noSupply" ? t("reality.noPower") : w.kind === "buttonSameRow" ? t("reality.buttonSameRow") : null;
+  function holeText(hole: string): string {
+    const rail = model?.ctx.grid.rails.find((r) => hole.startsWith(r.id));
+    if (rail) return t(`rail.${rail.sign === "+" ? "plus" : "minus"}`, { side: rail.side === "top" ? t("rail.top") : t("rail.bottom") });
+    const rc = holeRowCol(hole);
+    return rc ? t("abcde".includes(rc.row) ? "rowTop" : "rowBottom", { col: rc.col }) : hole;
+  }
   function pinName(pin: string): string {
     return t(`pin.${pin}` as "pin.ANODE", { defaultValue: pin });
   }
@@ -773,7 +799,10 @@ export function BenchEditor(props: BenchEditorProps) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerLeave={() => !drag && !gesture.current && setHover({ holes: [], wires: [], items: [] })}
+          onPointerLeave={() => {
+            setTip(null);
+            if (!drag && !gesture.current) setHover({ holes: [], wires: [], items: [] });
+          }}
           onWheel={(e) => mode === "3d" && scene.current?.zoom(e.deltaY > 0 ? 1.1 : 0.9)}
           data-mode={mode}
         >
@@ -793,6 +822,7 @@ export function BenchEditor(props: BenchEditorProps) {
                 const item = bench.items.find((i) => i.id === id);
                 return item ? itemLabel(item) : id;
               }}
+              wireLabel={(c) => t("wire.tip", { color: t(`wireColor.${c as WireColor}`) })}
               title={props.title}
             />
           )}
@@ -809,6 +839,11 @@ export function BenchEditor(props: BenchEditorProps) {
             </div>
           ))}
           {pending ? <p className={styles.pending}>{t("wire.pending")}</p> : null}
+          {tip ? (
+            <span className={styles.tip} style={{ transform: `translate(${tip.x + 12}px, ${tip.y + 12}px)` }}>
+              {tip.text}
+            </span>
+          ) : null}
         </div>
         <p className={styles.visuallyHidden} role="status" aria-live="polite">
           {say}

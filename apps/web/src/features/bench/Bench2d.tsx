@@ -28,6 +28,7 @@ export const Bench2d = forwardRef<
     readonly live: SceneLive;
     readonly overlay: Overlay;
     readonly label: (item: string) => string;
+    readonly wireLabel: (color: string) => string;
     readonly title: string;
   }
 >(function Bench2d(p, ref) {
@@ -58,7 +59,7 @@ export const Bench2d = forwardRef<
     const legs = legSpots(item, fp, g);
     const xs = legs.map((l) => l.at[0]);
     const zs = legs.map((l) => l.at[2]);
-    const pad = "table" in item.at ? Math.max(4, Math.min(fp.size[0], fp.size[2]) / 2) : 2.2;
+    const pad = "table" in item.at ? Math.max(4, Math.min(fp.size[0], fp.size[2]) / 2) : 1.2;
     let x0 = Math.min(...xs) - pad;
     let x1 = Math.max(...xs) + pad;
     let z0 = Math.min(...zs) - pad;
@@ -128,16 +129,32 @@ export const Bench2d = forwardRef<
           bestHole = name;
         }
       }
-      // a part over the hole wins when the pointer is on its body, not on a free hole by its side
-      const onItem = [...items].reverse().find((it) => px >= it.x0 && px <= it.x1 && pz >= it.z0 && pz <= it.z1);
-      for (const wv of wires) {
-        for (let t = 0; t <= 1; t += 0.05) {
-          const qx = (1 - t) ** 2 * wv.a[0] + 2 * (1 - t) * t * wv.mx + t ** 2 * wv.b[0];
-          const qz = (1 - t) ** 2 * wv.a[2] + 2 * (1 - t) * t * wv.mz + t ** 2 * wv.b[2];
-          if (Math.hypot(qx - px, qz - pz) < 1 && t > 0.08 && t < 0.92) return { kind: "wire", wire: wv.w.id, at };
+      // a free hole right under the pointer comes first (wiring next to a part), then wires, then
+      // the part whose body is under the pointer, then a hole a little farther
+      if (bestHole && bd < 0.8 ** 2) {
+        const [hx, hz] = g.holes.get(bestHole)!;
+        return { kind: "hole", hole: bestHole, at: [hx, g.top, hz] };
+      }
+      let nearPin: string | null = null;
+      let np = 1.2 ** 2;
+      for (const [id, s] of p.boardSpots) {
+        if (!p.ctx.boardPins.some((b) => b.id === id && b.kind !== "other")) continue;
+        const d = (s[0] - px) ** 2 + (s[2] - pz) ** 2;
+        if (d < np) {
+          np = d;
+          nearPin = id;
         }
       }
-      if (onItem && !(bestHole && bd < 0.5)) {
+      if (nearPin) return { kind: "board", pin: nearPin, at: p.boardSpots.get(nearPin)! };
+      for (const wv of wires) {
+        for (let t = 0.08; t <= 0.92; t += 0.04) {
+          const qx = (1 - t) ** 2 * wv.a[0] + 2 * (1 - t) * t * wv.mx + t ** 2 * wv.b[0];
+          const qz = (1 - t) ** 2 * wv.a[2] + 2 * (1 - t) * t * wv.mz + t ** 2 * wv.b[2];
+          if (Math.hypot(qx - px, qz - pz) < 0.9) return { kind: "wire", wire: wv.w.id, at };
+        }
+      }
+      const onItem = [...items].reverse().find((it) => px >= it.x0 && px <= it.x1 && pz >= it.z0 && pz <= it.z1);
+      if (onItem) {
         const id = onItem.item.id;
         const fp = p.ctx.footprint(onItem.item);
         const control = fp?.model === "button" ? "cap" : fp?.model === "potentiometer" ? "knob" : fp && /keypad/.test(fp.model) ? "key" : undefined;
@@ -150,7 +167,7 @@ export const Bench2d = forwardRef<
       let bestPin: string | null = null;
       let bp = 1.6 ** 2;
       for (const [id, s] of p.boardSpots) {
-        if (!p.ctx.boardPins.some((b) => b.id === id)) continue;
+        if (!p.ctx.boardPins.some((b) => b.id === id && b.kind !== "other")) continue;
         const d = (s[0] - px) ** 2 + (s[2] - pz) ** 2;
         if (d < bp) {
           bp = d;
@@ -175,14 +192,14 @@ export const Bench2d = forwardRef<
       <rect x={box.x0} y={box.z0} width={box.w} height={box.h} fill="#d9cbb4" />
       <rect x={bx} y={bz} width={p.boardSize[0]} height={p.boardSize[1]} rx={2} fill="#1b6f8f" />
       {[...p.boardSpots].map(([id, s]) => (
-        <rect key={id} x={s[0] - 1} y={s[2] - 1} width={2} height={2} fill="#111" stroke={lit.has(`board:${id}`) ? "#22c55e" : "none"} strokeWidth={0.5} />
+        <rect key={id} data-pin={id} x={s[0] - 1} y={s[2] - 1} width={2} height={2} fill="#111" stroke={lit.has(`board:${id}`) ? "#22c55e" : "none"} strokeWidth={0.5} />
       ))}
       <rect x={Math.min(...holeXs) - 4} y={Math.min(...holeZs) - 4} width={Math.max(...holeXs) - Math.min(...holeXs) + 8} height={Math.max(...holeZs) - Math.min(...holeZs) + 8} rx={1.5} fill="#f6f6f2" stroke="#c9c9c0" strokeWidth={0.3} />
       {g.rails.map((r) => (
         <line key={r.id} x1={Math.min(...holeXs)} x2={Math.max(...holeXs)} y1={r.z + (r.sign === "+" ? -1.6 : 1.6) * (r.side === "top" ? 1 : -1)} y2={r.z + (r.sign === "+" ? -1.6 : 1.6) * (r.side === "top" ? 1 : -1)} stroke={r.sign === "+" ? "#d7263d" : "#1e40af"} strokeWidth={0.35} />
       ))}
       {holes.map(([name, [x, z]]) => (
-        <rect key={name} x={x - 0.6} y={z - 0.6} width={1.2} height={1.2} fill={lit.has(name) ? "#22c55e" : "#55554f"} />
+        <rect key={name} data-hole={name} x={x - 0.6} y={z - 0.6} width={1.2} height={1.2} fill={lit.has(name) ? "#22c55e" : "#55554f"} />
       ))}
       {p.overlay.ghost?.items.map((item) => {
         const fp = p.ctx.footprint(item);
@@ -217,7 +234,7 @@ export const Bench2d = forwardRef<
       })}
       {wires.map(({ w, a, b, mx, mz }) => (
         <path key={w.id} d={`M${a[0]} ${a[2]} Q${mx} ${mz} ${b[0]} ${b[2]}`} fill="none" stroke={hex(WIRE_HEX[w.color])} strokeWidth={litWires.has(w.id) ? 1.4 : 0.9} strokeLinecap="round">
-          <title>{w.color}</title>
+          <title>{p.wireLabel(w.color)}</title>
         </path>
       ))}
       {p.overlay.preview ? (

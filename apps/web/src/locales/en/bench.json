@@ -48,7 +48,8 @@
     "started": "Wire started: click where it ends.",
     "pending": "Click where the wire ends (Esc cancels).",
     "done": "Wire connected ({{color}}).",
-    "deleted": "Wire deleted."
+    "deleted": "Wire deleted.",
+    "tip": "{{color}} wire"
   },
   "drawer": {
     "title": "Parts",
@@ -64,7 +65,7 @@
     "short": "Warnings ({{count}})"
   },
   "warn": {
-    "noResistor": "This LED ({{part}}) has no resistor.",
+    "noResistor": "{{part}} has no resistor.",
     "short": "These wires join 5 V and GND: it is a short circuit.",
     "offHole": "A leg of {{part}} ({{pin}}) is not in any hole.",
     "buttonSameRow": "Both legs of this button are in the same row: the button does nothing.",
@@ -131,5 +132,11 @@
     "enlarge": "Enlarge",
     "close": "Close",
     "note": "The automatic bench for this circuit; it follows the connections of the schematic."
+  },
+  "touch": {
+    "cap": "Press (hold the click to keep it pressed)",
+    "knob": "Drag up or down to turn",
+    "key": "Click a key to press it",
+    "object": "Drag to move it: {{cm}} cm from the sensor"
   }
 }
