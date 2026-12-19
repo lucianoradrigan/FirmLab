@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Mcp3008 } from "../sensors/spi.ts";
 import { framed } from "../spi/bus-device.ts";
-import { emulatedBoard, SENSOR_BOARD } from "./boards.ts";
+import { emulatedBoard, SENSOR_BOARD, stm32Pin } from "./boards.ts";
 import { DEV_OP, DEV_STATUS, decodeRequests, encodeReply, encodeRequest } from "./frames.ts";
 import { DeviceHost } from "./host.ts";
 
@@ -72,6 +72,17 @@ describe("device host (Etapa 27.0)", () => {
     expect(readRegs(host, 12, 0x76, 0xd0, 1, [0xff, 0xff], 0)).toBeNull(); // there is no bus 0
     expect(host.defaultI2cPort()).toBe(1); // where the page's `i2c` messages go
     expect(new DeviceHost(emulatedBoard("esp32-s3-devkitc1")).defaultI2cPort()).toBe(0);
+  });
+
+  it("wires the SPI parts on the NUCLEO's SPI1, chip-selects on the Arduino connector (Etapa 27B.3)", () => {
+    expect([stm32Pin("A", 0), stm32Pin("B", 6), stm32Pin("C", 7), stm32Pin("A", 8)]).toEqual([0, 22, 39, 8]);
+    const spi = emulatedBoard("nucleo-g474re").spi ?? [];
+    expect(spi.map((w) => w.host)).toEqual([1]);
+    expect(spi[0]!.devices.map((d) => [d.id, d.cs, d.dc ?? null, d.irq ?? null])).toEqual([
+      ["st7789", 22, 39, null],
+      ["rc522", 9, null, null],
+      ["mcp3008", 8, null, null],
+    ]);
   });
 
   it("follows the emulator's clock: the BMI270 NACKs during its measured reset, in real mode only", () => {

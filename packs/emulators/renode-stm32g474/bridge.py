@@ -13,7 +13,8 @@ puente arranca el servidor de dispositivos (packages/sim-core/src/devices/server
 controlador de FirmLabI2C.cs, que le pasa cada transacción con el tiempo virtual de Renode: los
 mismos modelos que el ESP32-S3 en QEMU y que la página. Los mensajes `timing` e `i2c` van al
 servidor; su `i2c-log` y su `speed` vuelven a la página. Sin servidor, el I²C del F7 de Renode con
-su BME280 virtual.
+su BME280 virtual. Etapa 27B.3: SPI1 es FirmLabSPI.cs, con la pantalla, el RC522 y el MCP3008;
+`device-input` va al servidor y `spi-log`, `display` y `device` vuelven.
 
 Uso: bridge.py <firmware.elf>
 """
@@ -48,6 +49,7 @@ PERIPHERALS = {
     "dac": "missing",
     "dma": "missing",
     "i2c": "partial",
+    "spi": "missing",
     "lpuart1": "missing",
     "fdcan": "missing",
 }
@@ -134,9 +136,13 @@ def devices_available() -> bool:
 
 
 def i2c_description(devices: bool) -> str:
-    """I2C1: el de FirmLab (bus 1 del servidor) o, sin servidor, el del F7 con un BME280."""
+    """I2C1 (y SPI1, Etapa 27B.3): los de FirmLab (bus 1 del servidor) o, sin servidor, el I²C del
+    F7 con un BME280 y ningún SPI. SPI1 en 0x40013000, IRQ 35 (RM0440, tabla 97)."""
     if devices:
-        return f"i2c1: I2C.FirmLabI2C @ sysbus 0x40005400 {{ bus: 1; {I2C1_IRQS} }}\n"
+        return (
+            f"i2c1: I2C.FirmLabI2C @ sysbus 0x40005400 {{ bus: 1; {I2C1_IRQS} }}\n"
+            "spi1: SPI.FirmLabSPI @ sysbus 0x40013000 { bus: 1; IRQ -> nvic@35 }\n"
+        )
     return f"i2c1: I2C.STM32F7_I2C @ sysbus 0x40005400 {{ {I2C1_IRQS} }}\nbme280: I2C.BME280 @ i2c1 0x76\n"
 
 
@@ -145,11 +151,15 @@ def script(firmware: str, device_socket: str | None = None) -> str:
     return "\n".join(
         [
             f"path add @{HERE}",
-            *([f"include @{HERE}/FirmLabI2C.cs"] if devices else []),
+            *([f"include @{HERE}/FirmLabI2C.cs", f"include @{HERE}/FirmLabSPI.cs"] if devices else []),
             'mach create "nucleo-g474re"',
             f"machine LoadPlatformDescription @{HERE}/stm32g474.repl",
             f'machine LoadPlatformDescriptionFromString """\n{timers_description()}{i2c_description(devices)}"""',
-            *([f'sysbus.i2c1 ConnectDeviceServer "{device_socket}"'] if devices else []),
+            *(
+                [f'sysbus.i2c1 ConnectDeviceServer "{device_socket}"', f'sysbus.spi1 ConnectDeviceServer "{device_socket}"']
+                if devices
+                else []
+            ),
             f"sysbus LoadELF @{firmware}",
             f'emulation CreateServerSocketTerminal {UART_PORT} "term" false',
             "connector Connect sysbus.usart2 term",
@@ -362,7 +372,7 @@ def main() -> int:
     session.start()
     peripherals = dict(PERIPHERALS)
     if session.devices is not None:
-        peripherals["i2c"] = "ok"
+        peripherals["i2c"] = peripherals["spi"] = "ok"
     emit({"type": "ready", "engine": "renode-stm32g474", "peripherals": peripherals})
 
     sel = selectors.DefaultSelector()
@@ -429,6 +439,10 @@ def main() -> int:
                         key = (str(message.get("model")), int(message.get("address", 0)))
                         session.sensor_values[key] = line + b"\n"
                         session.to_devices(line + b"\n")
+                    elif kind == "device-input":
+                        # Etapa 27B.3: a card on the RC522, the MCP3008's volts; kept for a reset.
+                        session.sensor_values[("device", str(message.get("id")))] = line + b"\n"
+                        session.to_devices(line + b"\n")
                     elif kind == "reset":
                         unregister()
                         session.stop()
@@ -449,7 +463,7 @@ def main() -> int:
                         event = json.loads(raw)
                     except ValueError:
                         continue
-                    if event.get("type") in ("i2c-log", "speed"):
+                    if event.get("type") in ("i2c-log", "speed", "spi-log", "display", "device"):
                         emit(event)
                 continue
             if key.data == "log":

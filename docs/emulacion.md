@@ -272,6 +272,41 @@ otro modelo, con dos ajustes:
 | STA‑02 | 1,65 V en A0 → `adc=2048`, 1650 mV; PWM de TIM3 en PA6 a 1 kHz con el duty del potenciómetro |
 | STA‑03 | Eco y órdenes `on`/`off`/`status` sobre LD2 |
 | STA‑04 | El BME688 del curso por la Wire de STM32duino, con el driver del bloque: `T=22.00 C …` cada segundo, y el deslizador lo cambia (Etapa 27B) |
+| STA‑05 | El MCP3008 por SPI1 con SPI.h: los ocho canales cada medio segundo; los deslizadores de la página fijan sus voltios (Etapa 27B) |
+
+### SPI en la NUCLEO (Etapa 27B.3)
+
+SPI1 es `FirmLabSPI.cs` (MIT), el SPI del G474 como maestro. Las referencias son del RM0440,
+capítulo 42:
+- **42.5.9.** Las FIFO de 32 bits y FRXTH. Un acceso de 16 bits a DR mueve dos tramas de 8.
+- **42.5.10.** Las banderas TXE, RXNE, BSY, FTLVL, FRLVL y OVR.
+- **42.9.** El reloj, PCLK/2^(BR+1).
+
+Cada trama va al mismo servidor de dispositivos que el GPSPI de QEMU, con las mismas piezas y en
+el bus 1. En el conector Arduino:
+
+| Pieza | Chip‑select | Otros pines |
+|---|---|---|
+| Pantalla ST7789 | D10 (PB6) | D/C en D9 (PC7) |
+| RC522 | D8 (PA9) | — |
+| MCP3008 | D7 (PA8) | — |
+
+Los CS y el D/C son GPIO, como los manejan STM32duino y las bibliotecas. El controlador pone
+ganchos del bus en las escrituras a MODER, ODR, BSRR y BRR de GPIOA…D (RM0440 9.4). Cada cambio
+llega al servidor en el momento, con el pin numerado como puerto·16 + n.
+
+Una primera versión leía ODR antes de cada trama y perdía el pulso de CS entre dos lecturas: el
+MCP3008 veía 27 bytes seguidos y respondía 0 en los canales 1…7. Las escrituras a la pantalla, que
+es solo de escritura, salen sin esperar respuesta (`spiPost`), igual que en QEMU.
+
+Queda sin modelar:
+- el NSS por hardware, CRC, el modo TI, I²S y las peticiones de DMA;
+- la línea IRQ del RC522: los labs de la NUCLEO consultan el lector.
+
+Verificado:
+- STA‑05: 1,65 V en CH0 → 512 y 3,3 V en CH3 → 1023, una trama de 3 bytes por lectura;
+- con SPI.h a secas: VersionReg del RC522 = 0x92, y un cuadrado de 10×10 rojo en la ST7789
+  (`apps/runner/tests/fixtures/nucleo_spi_parts.cpp`).
 
 ### Por qué STA‑04 se quedaba sin salida (Etapa 27B.1)
 
@@ -375,9 +410,9 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ✅ SEN‑04 con el firmware entero (Etapa 27) | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
-| ST7789 (`spi-device`, Etapa 27.4) | ❌ | ✅ 03‑display, 03b y R1…R8: el lienzo muestra lo que dibuja Adafruit_ST7789 | ❌ sin SPI | ❌ (Parte B) | ❌ |
-| RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ❌ (Parte B) | ❌ |
-| MCP3008 (`spi-device`, Etapa 27.4) | ❌ | ✅ en SPI2 con CS GPIO21 y ocho deslizadores (sin lab propio en QEMU: ESP‑23 es de ESP‑IDF) | ❌ | ❌ (Parte B) | ✅ RPI‑22 por `spidev` |
+| ST7789 (`spi-device`, Etapa 27.4) | ❌ | ✅ 03‑display, 03b y R1…R8: el lienzo muestra lo que dibuja Adafruit_ST7789 | ❌ sin SPI | ✅ SPI1, CS D10 (PB6), D/C D9 (PC7), por `FirmLabSPI.cs` (Etapa 27B.3); probado con SPI.h a secas | ❌ |
+| RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ✅ SPI1, SS D8 (PA9), sin la línea IRQ (Etapa 27B.3); VersionReg 0x92 con SPI.h | ❌ |
+| MCP3008 (`spi-device`, Etapa 27.4) | ❌ | ✅ en SPI2 con CS GPIO21 y ocho deslizadores (sin lab propio en QEMU: ESP‑23 es de ESP‑IDF) | ❌ | ✅ SPI1, CS D7 (PA8): STA‑05 con los deslizadores (Etapa 27B.3) | ✅ RPI‑22 por `spidev` |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ sin modelo en el bus de WebAssembly | ❌ | ❌ sin modelo |
 | DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
 | Servo SG90 (`servo`, Etapa 23) | ✅ Timer1 a 50 Hz: el ejemplo pide 60° y el modelo lee 60° (`parts/firmware.test.ts`) | ⚠️ LEDC llega con frecuencia y duty (como el LED RGB); el ejemplo con `ledcAttach` solo se compiló | — | ⚠️ PC7 es TIM3_CH2, que Renode informa; el ejemplo de STM32duino solo se compiló | ✅ `AngularServo(18)` en Pyodide: el brazo sigue los ángulos del programa |
@@ -624,7 +659,9 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 - **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
 - **6c.** Hecho en la Etapa 27 para el ESP32‑S3 en QEMU: los sensores I²C (BMI270, BME688, BMM350,
   FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos. Falta la
-  microSD (sin modelo) y el DMA de SPI. La NUCLEO en Renode es la Parte B de la Etapa 27.
+  microSD (sin modelo) y el DMA de SPI. En la NUCLEO (Renode, Etapa 27B), I2C1 y SPI1 llevan al
+  mismo servidor: el BME688 (ST‑25, STA‑04) y las tres piezas SPI (STA‑05). Faltan el DMA de I²C y
+  SPI y la IRQ del RC522.
 
 ## Anexo: por qué QEMU, Renode y avr8js
 

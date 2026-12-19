@@ -237,7 +237,7 @@ def test_framework_labs_are_in_the_catalogue_once_per_board():
     esp = {f"ESPA-0{i}" for i in range(1, 7)} | objects
     assert {i for b, i in found if b == "esp32-s3-devkitc1"} == esp
     assert {i for b, i in found if b == "im-v2"} == esp
-    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04"} | objects
+    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04", "STA-05"} | objects
     assert labs.find("im-v2", "ESPA-01").target == "im_v2" and labs.find("im-v2", "ESPA-01").format == "bin"
     assert labs.find("nucleo-g474re", "STA-02").format == "elf"
     # Etapa 27: a SEN lab is there twice, as "wasm" and as "bin" (sensor-labs); (board, id, format) is unique.

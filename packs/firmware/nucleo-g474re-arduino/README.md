@@ -10,6 +10,7 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
 | STA‑02 | ADC (A0 = PA0) + PWM 1 kHz en PA6 (TIM3_CH1) | UNO‑03, UNO‑05 | ST‑22, ST‑21 | ✅ corre: ADC, PWM y serie |
 | STA‑03 | Serie: eco y comandos por el VCP del ST‑LINK | UNO‑02 | ST‑26 | ✅ corre: serie en los dos sentidos |
 | STA‑04 | I²C: el BME688 con el driver del bloque `bme688` | — | ST‑25 | ✅ corre: el BME688 de sim-core por I2C1 (Etapa 27B) |
+| STA‑05 | SPI: los ocho canales de un MCP3008 (CS en D7, PA8) | — | — (ESP‑23 en la ESP32) | ✅ corre: el MCP3008 de sim-core por SPI1, con deslizadores (Etapa 27B) |
 
 ## Toolchain e imagen
 
@@ -32,6 +33,9 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
   (AF7) en los mismos pines, como la plantilla HAL. En la placa, los dos llegan al VCP del ST‑LINK
   (UM2505); en Renode solo existe USART2.
 - **I²C1** en D14 (PB9, SDA) y D15 (PB8, SCL), como ST‑25. Wire guarda 32 bytes por transacción.
+- **SPI1** en D13 (PA5, SCK, el mismo pin que LD2), D12 (PA6, MISO) y D11 (PA7, MOSI). Cada pieza
+  lleva su CS en un GPIO: en el emulador, la pantalla ST7789 en D10 (PB6) con D/C en D9 (PC7), el
+  RC522 en D8 (PA9) y el MCP3008 en D7 (PA8).
 - **Renode:** STA‑01, STA‑02 y STA‑03 corren en la plataforma de la NUCLEO. Para eso, el modelo de
   RCC responde HSI48RDY: el reloj del core enciende el HSI48. Desde la Etapa 27B corre también
   STA‑04. Le faltaba el DWT, con el que STM32duino cuenta sus microsegundos, y su I2C1 es ahora

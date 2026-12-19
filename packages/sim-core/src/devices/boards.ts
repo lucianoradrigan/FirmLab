@@ -49,6 +49,29 @@ export function devkitSpi(clock?: Clock): SpiWiring[] {
   ];
 }
 
+/** A NUCLEO pin as FirmLabSPI.cs numbers it: port * 16 + n (PA0 = 0, PB6 = 22, PC7 = 39). */
+export const stm32Pin = (port: "A" | "B" | "C" | "D", n: number): number => (port.charCodeAt(0) - 65) * 16 + n;
+
+/**
+ * Etapa 27B.3: the same SPI parts on the NUCLEO-G474RE, on SPI1 of the Arduino connector (D13 PA5
+ * SCK, D12 PA6 MISO, D11 PA7 MOSI), each with a GPIO chip-select as the libraries drive it:
+ *  - the ST7789 display: CS D10 (PB6), D/C D9 (PC7);
+ *  - the RC522 reader: SS D8 (PA9); its IRQ is not wired (the NUCLEO labs poll);
+ *  - the MCP3008: CS D7 (PA8) (STA-05).
+ */
+export function nucleoSpi(clock?: Clock): SpiWiring[] {
+  return [
+    {
+      host: 1,
+      devices: [
+        { cs: stm32Pin("B", 6), dc: stm32Pin("C", 7), id: "st7789", device: new St7789() },
+        { cs: stm32Pin("A", 9), id: "rc522", device: new Rc522(clock ? { clock } : {}) },
+        { cs: stm32Pin("A", 8), id: "mcp3008", device: framed(new Mcp3008(3.3)) },
+      ],
+    },
+  ];
+}
+
 /**
  * Per board, the I²C bus the sensor board hangs from: on the DevKitC-1 the SEN labs' GPIO 8 (SDA)
  * and 9 (SCL) (packs/blocks/<id>/example/board_pins.h); on the IM-V2 its own sensor bus, J15_I2C,
@@ -65,7 +88,10 @@ export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
       // Etapa 27B: the NUCLEO in Renode. I2C1 (bus 1) on the Arduino connector, D14 PB9 SDA and
       // D15 PB8 SCL; Renode does not model the pins' alternate functions, so null. The labs wire
       // a BME688 at 0x76 (ST-25, STA-04).
-      return { i2c: [{ port: 1, sda: null, scl: null, devices: [{ model: "bme688", address: 0x76 }] }] };
+      return {
+        i2c: [{ port: 1, sda: null, scl: null, devices: [{ model: "bme688", address: 0x76 }] }],
+        spi: nucleoSpi(clock),
+      };
     default:
       return { i2c: [] };
   }

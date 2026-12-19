@@ -51,8 +51,9 @@ def test_renode_i2c1_is_firmlabs_with_the_device_server(renode_bridge):
     assert "FirmLabI2C.cs" in script and "i2c1: I2C.FirmLabI2C @ sysbus 0x40005400 { bus: 1;" in script
     assert script.index("ConnectDeviceServer") < script.index("sysbus LoadELF")
     assert 'sysbus.i2c1 ConnectDeviceServer "/tmp/renode/dev.sock"' in script
+    assert "spi1: SPI.FirmLabSPI @ sysbus 0x40013000" in script and "FirmLabSPI.cs" in script
     plain = renode_bridge.script("/fw/firmware.elf")
-    assert "FirmLabI2C" not in plain and "i2c1: I2C.STM32F7_I2C" in plain and "bme280: I2C.BME280 @ i2c1 0x76" in plain
+    assert "FirmLabI2C" not in plain and "spi1" not in plain and "i2c1: I2C.STM32F7_I2C" in plain and "bme280: I2C.BME280 @ i2c1 0x76" in plain
 
 
 def test_renode_button(renode_bridge):

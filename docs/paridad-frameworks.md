@@ -19,7 +19,7 @@ variante en la placa elegida, aparece un **selector de framework** junto a la le
 | ADC y PWM | ✅ UNO-03, UNO-05 | ➕ ESPA-02 | ✅ ESP-22 | ➕ STA-02 | ✅ ST-22, ST-21 | ✅ RPI-22 |
 | UART y monitor serie | ✅ UNO-02 | ➕ ESPA-03 | ⚠️ ESP-25 | ➕ STA-03 | ✅ ST-26 | ⚠️ |
 | I²C con un sensor del catálogo | ✅ Proyectos (generador) | ➕ ESPA-04 | ✅ SEN-02 | ➕ STA-04 | ✅ ST-25 | ✅ RPI-23 |
-| SPI | ⚠️ | ✅ 03 | ✅ ESP-23 | ⚠️ | ⚠️ | ✅ RPI-22 |
+| SPI | ⚠️ | ✅ 03 | ✅ ESP-23 | ➕ STA-05 | ⚠️ | ✅ RPI-22 |
 | Wi-Fi y MQTT | ❌ | ✅ ➕ W1, ESPA-05 | ✅ IOT-02 | ❌ | ❌ | ✅ IOT-08 |
 | Bluetooth LE | ❌ | ✅ B1 | ✅ IOT-05 | ❌ | ❌ | ✅ IOT-05 |
 | Deep sleep | ⚠️ | ⚠️ | ✅ IOT-07 | ⚠️ | ⚠️ | ❌ |
@@ -45,7 +45,7 @@ GPIO está la lección 01 de esp‑labs y ESPA‑01. Los ids son labs del runner
 | `arduino-avr` | Arduino Uno R3 | PlatformIO `atmelavr@5.1.0` en `firmlab/build-worker:dev` | `packs/firmware/arduino-uno-r3` | avr8js en el navegador |
 | `esp32-arduino` | DevKitC‑1, IM‑V2 | pioarduino 55.03.312 (Arduino‑ESP32 3.3.12) en `firmlab/build-worker:dev` | `upstream/esp-labs` (33 labs) y `packs/firmware/esp32-arduino` (ESPA‑01…05) | QEMU (DevKitC); la IM‑V2 no tiene emulador |
 | `esp32-idf` | DevKitC‑1 | `espressif/idf:v5.5.5`; los SEN, `firmlab/wasm-worker:dev` | bloques (`packs/blocks`), handbook ESP‑2x | WebAssembly (SEN), simulación de red (IOT) |
-| `stm32-arduino` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0` + `framework-arduinoststm32` 4.21200.0 (core 2.12.0) | `packs/firmware/nucleo-g474re-arduino` (STA‑01…04) | Renode (STA‑01…04; STA‑04 desde la Etapa 27B) |
+| `stm32-arduino` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0` + `framework-arduinoststm32` 4.21200.0 (core 2.12.0) | `packs/firmware/nucleo-g474re-arduino` (STA‑01…05) | Renode (STA‑01…05; STA‑04 y STA‑05 desde la Etapa 27B) |
 | `stm32-hal` | NUCLEO‑G474RE | PlatformIO `ststm32@19.6.0`, `framework = stm32cube` | `packs/firmware/nucleo-g474re` + handbook ST‑2x | Renode |
 | `rpi-python` | Pi 5, Pi Zero 2 W | Python 3 (Pyodide en el navegador) | handbook RPI‑2x, bloques Python | Pyodide |
 

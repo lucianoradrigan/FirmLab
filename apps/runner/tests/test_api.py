@@ -1,7 +1,9 @@
+import base64
 import json
 import os
 import re
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -254,6 +256,34 @@ def test_sta04_reads_the_bme688_through_the_device_server_in_renode():
         assert "STA-04: BME688 en 0x76 por PB9/PB8: ok" in _serial(seen)
         log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
         assert log and all(e["ack"] for e in log)
+
+
+# Etapa 27B.3: SPI1 de la NUCLEO (FirmLabSPI.cs) con las piezas SPI del servidor de dispositivos.
+@docker
+def test_sta05_reads_the_mcp3008_sliders_over_spi_in_renode():
+    source = client.get("/api/build/labs/nucleo-g474re/STA-05").json()["files"]
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-05", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        _load(ws, build)
+        ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "mcp3008", "values": {"ch0": 1.65, "ch3": 3.3}}))
+        seen = _collect(ws, lambda seen: "MCP3008: 512 0 0 1023 0 0 0 0" in _serial(seen), limit=4000)
+        frames = [e for m in seen if m["type"] == "spi-log" for e in m["entries"]]
+        # One chip-select per reading: the CS pulses between them reach the part.
+        assert frames and all(e["id"] == "mcp3008" and e["count"] == 3 for e in frames)
+
+
+@docker
+def test_nucleo_spi_reaches_the_rc522_and_draws_on_the_st7789():
+    sketch = (Path(__file__).parent / "fixtures" / "nucleo_spi_parts.cpp").read_text(encoding="utf-8")
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-05", "files": {"main.cpp": sketch}}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        _load(ws, build)
+        seen = _collect(ws, lambda seen: any(m["type"] == "display" and m["w"] == 10 for m in seen), limit=4000)
+        assert "RC522 VersionReg = 0x92" in _serial(seen)
+        square = next(m for m in seen if m["type"] == "display" and m["w"] == 10)
+        assert base64.b64decode(square["rgb565"]) == b"\xf8\x00" * 100
 
 
 @docker

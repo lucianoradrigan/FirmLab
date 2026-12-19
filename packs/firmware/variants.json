@@ -468,10 +468,10 @@
             "packs/firmware/nucleo-g474re-arduino/labs/STA-04/src/main.cpp"
           ],
           "status": "added",
-          "emulation": "none",
+          "emulation": "renode",
           "notes": {
-            "en": "Compiles; in Renode it hangs in Wire before its first message, and Renode's sensor is a BME280.",
-            "es": "Compila; en Renode se cuelga en Wire antes del primer mensaje, y el sensor de Renode es un BME280."
+            "en": "Renode since Etapa 27B: I2C1 is FirmLab's controller, with sim-core's BME688 in the device server.",
+            "es": "Renode desde la Etapa 27B: I2C1 es el controlador de FirmLab, con el BME688 de sim-core en el servidor de dispositivos."
           }
         },
         {
@@ -556,12 +556,15 @@
           "framework": "stm32-arduino",
           "toolchain": "firmlab/build-worker:dev",
           "board": "nucleo-g474re",
-          "files": [],
-          "status": "adapt",
-          "emulation": "none",
+          "lab": "STA-05",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-05/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
           "notes": {
-            "en": "Would need a lab: SPI.h on D11/D12/D13 (PA7/PA6/PA5, shared with LD2).",
-            "es": "Faltaría el lab: SPI.h en D11/D12/D13 (PA7/PA6/PA5, compartido con LD2)."
+            "en": "The MCP3008's eight channels with SPI.h on SPI1 (D13/D12/D11 = PA5/PA6/PA7, SCK shared with LD2), CS on D7 (PA8).",
+            "es": "Los ocho canales del MCP3008 con SPI.h en SPI1 (D13/D12/D11 = PA5/PA6/PA7, SCK compartido con LD2), CS en D7 (PA8)."
           }
         },
         {
