@@ -12,13 +12,15 @@ las cachés no se versionan.
 Los comandos de cada README asumen que se ejecutan dentro de su carpeta. Donde un README clona
 FirmLab en `vendor/firmlab`, el origen es este mismo repositorio.
 
-La historia de commits de cada taller queda en su repositorio original, ahora archivado
-(`firmlab-modelos`, `firmlab-banco`).
+Los dos talleres se trajeron aquí sin su historia de commits. Sus repositorios originales
+(`firmlab-modelos`, `firmlab-banco`) ya no existen, así que esa historia no es pública: lo que
+cuenta está en este repositorio desde la incorporación.
 
 ---
 
 **English.** FirmLab's two workshops, formerly separate repositories: `modelos/` (3D models built
 with Blender in Docker; the source of `packs/bench/`) and `banco/` (a real-hardware test bench:
 diagnostic and capture firmware, board profiles, calibrations and validated sensor models). Run each
-one from its own folder, following its README. Clones, raw data and caches are not versioned. Their
-commit history stays in the original, now archived, repositories.
+one from its own folder, following its README. Clones, raw data and caches are not versioned. They were
+brought in without their commit history; the original repositories no longer exist, so that history
+is not public.

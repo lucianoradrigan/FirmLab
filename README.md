@@ -10,15 +10,15 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehmen Gharsallah (MIT): la web parte de [esp-labs-web @ `8661f1b`](https://github.com/agharsallah/esp-labs-web/tree/8661f1b2d493423913e2571a4cc76fa282cf8c65) y el firmware de [esp-labs](https://github.com/agharsallah/esp-labs) (copia en `upstream/esp-labs/`); la licencia completa está en `THIRD_PARTY_NOTICES.md`. El nombre y la descripción están en un solo lugar: `apps/web/src/config/brand.ts` (y `brand.*` en `apps/web/src/locales/*/common.json`).
 
-**Estado:** versión 0.24.0. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
+**Estado:** la versión al día está en [CHANGELOG.es.md](CHANGELOG.es.md) y en «Acerca de» dentro de la plataforma. Resumen de lo hecho, lo que falta comprobar y las decisiones pendientes: [docs/avance.md](docs/avance.md). Cómo está armado: [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Funcionalidades
 
 ### Dos secciones: Universidad y Colegio
 
 - **Universidad:** todo lo que sigue en esta lista, para las asignaturas universitarias.
-- **Colegio** (`#/colegio`, 14 a 18 años): solo el Arduino Uno simulado y el lenguaje Arduino. Diez proyectos con pasos guiados que se marcan solos, «Crea el tuyo», las piezas explicadas simple, un glosario y **Para docentes** (planificación de 45 y 90 minutos, rúbricas, errores frecuentes, lista de compras y el modo docente con las soluciones de los desafíos). Funciona sin Docker y sin Internet. Sin cuentas ni datos personales. PhD Radrigan con reglas de Colegio ([docs/colegio.md](docs/colegio.md), [docs/docentes.md](docs/docentes.md)).
-- La primera visita pregunta la sección; un curso la puede fijar (`FIRMLAB_SECCION=colegio` o `firmlab start --seccion colegio`).
+- **Colegio** (`#/colegio`, 14 a 18 años): solo el Arduino Uno simulado y el lenguaje Arduino. Un **banco 3D** con el Uno y una protoboard a escala real (o en 2D): pones las piezas, conectas los cables y pruebas; los LEDs brillan, el servo gira y los avisos explican qué pasaría en la realidad. Diez proyectos con montaje guiado, «Siguiente paso» y pasos que se marcan solos, «Crea el tuyo», las piezas explicadas simple, un glosario y **Para docentes** (planificación de 45 y 90 minutos, rúbricas, errores frecuentes, lista de compras y el modo docente con las soluciones de los desafíos). Funciona sin Docker y sin Internet. Sin cuentas ni datos personales. PhD Radrigan con reglas de Colegio ([docs/colegio.md](docs/colegio.md), [docs/docentes.md](docs/docentes.md)).
+- La **portada** (`#/`) explica qué es FirmLab y lleva a cada sección; la elección se guarda. Un curso puede fijar la sección (`FIRMLAB_SECCION=colegio` o `firmlab start --seccion colegio`) y ocultar «Ármalo por mí» (`FIRMLAB_ARMALO=no`).
 
 ### Placas
 
@@ -42,13 +42,13 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
   - Raspberry Pi con Python real en Pyodide (gpiozero simulado, `smbus2`, `spidev` y `paho.mqtt`).
   - Los drivers de sensores de la ESP32‑S3 compilados a **WebAssembly**, contra los modelos de los sensores (labs SEN‑01…05).
   - Simuladores visuales de los labs de la ESP32.
-- **Emulación real** en el runner: el código del alumno se compila y corre en QEMU (ESP32‑S3, con GPIO, LEDC y RMT) o en Renode (STM32G474), cada trabajo en un contenedor desechable.
+- **Emulación real** en el runner: el código del alumno se compila y corre en QEMU (ESP32‑S3, con GPIO, LEDC y RMT) o en Renode (STM32G474), cada trabajo en un contenedor desechable. **I²C y SPI emulados** en los dos: los sensores (BME688, BMI270, BMM350…) responden con sus modelos, con NACK y tiempos reales, y la pantalla ST7789, el lector RC522 (tarjetas virtuales) y el ADC MCP3008 funcionan en QEMU y en Renode.
 - **Sensores simulados** (BME280, BME688, BMI270, BMM350, MPU‑6050, FXL6408…) con deslizadores para cambiar su valor. La matriz por placa y pieza está en [docs/emulacion.md](docs/emulacion.md).
 - **Modelos de sensor:** en vez del deslizador, los datos pueden salir de un modelo: una captura repetida, ruido y deriva medidos, la respuesta a un evento o una tabla. Cada modelo trae una ficha con su origen y su veredicto. En `#/sensors/<sensor>` hay un asistente que arma un modelo propio desde un CSV, lo valida con una parte de la captura y lo exporta en el formato del banco de pruebas ([docs/modelos-de-sensor.md](docs/modelos-de-sensor.md)).
 
 ### Proyectos
 
-- **Varias placas:** piezas de un catálogo de 22 (`packs/components`) con citas de sus hojas de datos, enlaces entre placas, comprobación del cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V con el divisor que falta, servo o motor alimentado desde un pin, corriente de una tira), el código de pines de cada placa, un diagrama SVG y exportar o importar `.firmlab.json`.
+- **Varias placas:** piezas de un catálogo de 25 (`packs/components`, con la pantalla ST7789, el RC522 y el MCP3008) con citas de sus hojas de datos, enlaces entre placas, comprobación del cableado (pin que no sirve, pin repetido, direcciones I²C que chocan, 5 V hacia 3,3 V con el divisor que falta, servo o motor alimentado desde un pin, corriente de una tira), el código de pines de cada placa, un diagrama SVG y exportar o importar `.firmlab.json`. El mismo netlist da el **esquemático** (exportable a KiCad) y **«Así se verá armado»**, el montaje en el banco 3D.
 - **Red IoT:** nodos (sensor, gateway, broker) y enlaces MQTT, UDP, TCP, BLE o ESP‑NOW (canal, MAC ficticia, 250 bytes, difusión) con su tópico, QoS, retain, puerto o UUID. La red se comprueba antes de correr y se simula en el navegador con pérdida, latencia y caídas, registro de mensajes y gráfico de telemetría. La guía «Red de sensores» arma una lista. Mosquitto en Docker para las placas reales ([docs/iot.md](docs/iot.md)).
 
 ### Bloques y protocolos
