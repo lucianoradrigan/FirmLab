@@ -77,17 +77,85 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 
 ## Cómo instalarla
 
-### Para alumnos: el instalador
+FirmLab se instala con un archivo comprimido que trae la plataforma y un lanzador para cada sistema
+(`bin/`). Ese archivo te lo da tu docente, o lo armas tú desde el código con
+`make build && make release VERSION=x.y.z` (queda en `dist/release/`; ver más abajo). Para Colegio
+basta **Lite**.
 
-Tu docente arma la versión con `make release VERSION=x.y.z` y te da el archivo. Lo descomprimes y lo abres con doble clic: `start.bat` en Windows, `FirmLab.command` en macOS o `sh install.sh` en Linux. Revisa tu equipo y te recomienda un perfil:
+### Qué perfil elegir
 
-| Perfil | Qué trae | Qué necesita |
-|---|---|---|
-| **Lite** | Guía, labs, simulaciones en el navegador, teoría y tutoriales de PCB | Solo un navegador; sin Docker (~125 MB) |
-| **Standard** | Lo de Lite, más compilar y emular tu código (ESP32‑S3, STM32) | Docker (~10 GB) |
-| **Full** | Lo de Standard, más PhD Radrigan en tu equipo. Es lo que se instala si hay Docker | Docker (~17 GB). Con 16 GB de memoria o una GPU responde rápido; con menos, lento |
+| Perfil | Qué trae | Qué necesita | Archivo |
+|---|---|---|---|
+| **Lite** | La guía, Colegio completo, las simulaciones y el emulador del Arduino Uno en el navegador, la teoría y los tutoriales de PCB | Solo un navegador. **Sin Docker**, sin Internet. Unos 125 MB | `firmlab-<versión>-lite.tar.gz` |
+| **Standard** | Lo de Lite, más compilar y emular tu código (ESP32‑S3 en QEMU, STM32 en Renode) | Docker. Unos 10 GB | `firmlab-<versión>.tar.gz` |
+| **Full** | Lo de Standard, más PhD Radrigan, el tutor, en tu equipo | Docker. Unos 17 GB; con 16 GB de memoria o una GPU responde rápido | `firmlab-<versión>.tar.gz` |
 
-Guía completa: [docs/instalar-alumnos.md](docs/instalar-alumnos.md) · [in English](docs/install-students.md).
+El instalador revisa tu equipo y elige solo: con Docker instala Full; sin Docker, Lite. Con Lite
+puedes usar el servidor del curso para lo pesado (**Ajustes → Servidor del curso**).
+
+### Windows
+
+1. Para Standard o Full, instala antes [Docker Desktop](https://docs.docker.com/get-docker/) con WSL2. Para Lite no hace falta.
+2. Descomprime el archivo en una carpeta tuya (clic derecho → **Extraer todo**). Los `.tar.gz` se abren con el Explorador de Windows 11, o con 7‑Zip.
+3. Abre la carpeta y haz doble clic en **`start.bat`**. Si Windows avisa que el archivo viene de Internet: **Más información → Ejecutar de todas formas**.
+4. La primera vez revisa tu equipo, instala el perfil y abre la plataforma en el navegador. Para elegir otro perfil, en PowerShell dentro de la carpeta: `powershell -ExecutionPolicy Bypass -File install.ps1 lite` (o `standard`, `full`).
+
+### macOS
+
+1. Para Standard o Full, instala antes [Docker Desktop](https://docs.docker.com/get-docker/). Para Lite no hace falta.
+2. Doble clic en el archivo para descomprimirlo, y mueve la carpeta a un lugar tuyo, por ejemplo `Documentos`.
+3. Abre la carpeta y haz **clic derecho → Abrir** sobre **`FirmLab.command`** (la primera vez macOS lo pide así, porque no viene de la App Store). Se abre una ventana de Terminal.
+4. La primera vez revisa tu equipo, instala el perfil y abre la plataforma. Para elegir otro perfil, en esa Terminal: `sh install.sh lite` (o `standard`, `full`).
+
+### Linux
+
+1. Para Standard o Full, instala antes Docker con el plugin `compose` ([Docker Engine](https://docs.docker.com/engine/install/)) y agrega tu usuario al grupo `docker`. Para Lite no hace falta.
+2. En una terminal, en la carpeta donde está el archivo:
+   ```sh
+   tar -xzf firmlab-<versión>-lite.tar.gz
+   cd firmlab-<versión>-lite
+   sh install.sh
+   ```
+   Con el archivo completo es igual, sin el `-lite`. Para elegir el perfil: `sh install.sh lite` (o `standard`, `full`).
+3. La primera vez revisa tu equipo, instala el perfil y abre la plataforma en el navegador. Si no se abre sola, escribe la dirección que muestra la terminal.
+
+### Abrir, cerrar y actualizar
+
+- **Abrir:** el mismo doble clic (o `sh install.sh`). La plataforma queda en **http://127.0.0.1:5180** (o el puerto libre siguiente, siempre el mismo en tu equipo). La ventana del lanzador debe quedar abierta.
+- **Cerrar:** cierra esa ventana o presiona **Ctrl+C**. Con Standard o Full, también `bin/firmlab-<sistema>-<procesador> stop` (por ejemplo `bin/firmlab-linux-amd64 stop`; en Windows `bin\firmlab-windows-amd64.exe stop`).
+- **¿Qué está corriendo?** `bin/firmlab-<sistema>-<procesador> status`.
+- **Actualizar:** descomprime la versión nueva **sobre la misma carpeta** y ejecuta `bin/firmlab-<sistema>-<procesador> update`. Tu avance, tus placas y los modelos del tutor se mantienen.
+- **Tu avance vive en el navegador:** usa siempre el mismo navegador y la misma dirección, y descárgalo en **Ajustes → Descargar mi avance** antes de cambiar de equipo.
+
+### Si algo falla
+
+- **«Missing bin/firmlab-…»:** descargaste el código y no el archivo de la versión; el lanzador viene solo en el archivo.
+- **«El runner no está corriendo» o «PhD Radrigan no está disponible»:** tu perfil no lo trae. Instala Standard o Full, o usa el servidor del curso.
+- **El puerto 5180 está ocupado:** el lanzador toma el siguiente libre y muestra la dirección.
+- **`bin/firmlab-<sistema>-<procesador> doctor`** dice qué tiene tu equipo y qué perfil le conviene.
+- Más detalle en [docs/instalar-alumnos.md](docs/instalar-alumnos.md) · [in English](docs/install-students.md). Para el servidor del curso: [docs/despliegue.md](docs/despliegue.md).
+
+Los pasos de Linux están probados en Ubuntu 24.04 con Lite. Los de Windows y macOS siguen los
+mismos scripts, pero aún no los recorrimos en un equipo real: **si algo no calza, avísanos** en
+[los issues](https://github.com/lucianoradrigan/FirmLab/issues).
+
+### How to install it
+
+FirmLab installs from an archive with the platform and a launcher for each system (`bin/`): your
+teacher gives it to you, or you build it with `make build && make release VERSION=x.y.z`. **Lite**
+(`firmlab-<version>-lite.tar.gz`, no Docker, offline, about 125 MB) is all School needs; Standard
+adds compiling and emulating (Docker, about 10 GB) and Full adds the tutor (Docker, about 17 GB).
+
+- **Windows:** extract the archive, double-click **`start.bat`** (Docker Desktop with WSL2 first, for Standard or Full).
+- **macOS:** extract it, then right-click **`FirmLab.command`** → Open (Docker Desktop first, for Standard or Full).
+- **Linux:** `tar -xzf firmlab-<version>-lite.tar.gz && cd firmlab-<version>-lite && sh install.sh`.
+
+The first run checks your computer, installs the profile and opens **http://127.0.0.1:5180**. Keep
+the launcher window open; close it or press Ctrl+C to stop. To update, extract the new version over
+the same folder and run `bin/firmlab-<os>-<arch> update`. Full guide:
+[docs/install-students.md](docs/install-students.md). The Linux steps are tested on Ubuntu 24.04
+with Lite; Windows and macOS are not yet tested on a real computer: **if something doesn't fit, tell
+us** in [the issues](https://github.com/lucianoradrigan/FirmLab/issues).
 
 ### Desde el código (desarrollo o servidor)
 
