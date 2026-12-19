@@ -1,0 +1,713 @@
+diff --git a/hw/gpio/esp32s3_edu_gpio.c b/hw/gpio/esp32s3_edu_gpio.c
+index 67a492e..ecb3fef 100644
+--- a/hw/gpio/esp32s3_edu_gpio.c
++++ b/hw/gpio/esp32s3_edu_gpio.c
+@@ -102,7 +102,7 @@ static void edu_gpio_emit_outputs(Esp32s3EduGpioState *s)
+     s->emitted_out = s->out;
+     s->emitted_enable = s->enable;
+     esp_edu_emit("\"t\":\"gpio\",\"out\":%" PRIu64 ",\"en\":%" PRIu64,
+-                 s->out & MASK_PINS, s->enable & MASK_PINS);
++                 (uint64_t)(s->out & MASK_PINS), (uint64_t)(s->enable & MASK_PINS));
+ }
+ 
+ static void edu_gpio_input(void *opaque, int pin, int level)
+@@ -225,8 +225,25 @@ static void edu_gpio_reset_hold(Object *obj, ResetType type)
+     memset(s->other, 0, sizeof(s->other));
+ }
+ 
++/* The pin that carries a peripheral's output signal (FUNC_OUT_SEL), or -1. */
++static Esp32s3EduGpioState *edu_gpio_instance;
++
++int esp32s3_edu_gpio_pin_of(int sig)
++{
++    if (!edu_gpio_instance) {
++        return -1;
++    }
++    for (int pin = 0; pin < ESP32S3_EDU_GPIO_PINS; pin++) {
++        if ((edu_gpio_instance->out_sel[pin] & 0x1ff) == (uint32_t)sig) {
++            return pin;
++        }
++    }
++    return -1;
++}
++
+ static void edu_gpio_realize(DeviceState *dev, Error **errp)
+ {
++    edu_gpio_instance = ESP32S3_EDU_GPIO(dev);
+     esp_edu_set_gpio_input(edu_gpio_input, ESP32S3_EDU_GPIO(dev));
+ }
+ 
+diff --git a/hw/i2c/esp32s3_edu_i2c.c b/hw/i2c/esp32s3_edu_i2c.c
+new file mode 100644
+index 0000000..dc0cb13
+--- /dev/null
++++ b/hw/i2c/esp32s3_edu_i2c.c
+@@ -0,0 +1,376 @@
++/*
++ * FirmLab: the ESP32-S3 I2C controller in master mode, as ESP-IDF 5.5's i2c_master driver (and
++ * Arduino-ESP32 3.x's Wire, built on it) drives it. The devices are not here: each transaction
++ * goes to the FirmLab device server (hw/misc/esp_edu_dev.c), which runs the register models.
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ *
++ * Source of the registers: ESP32-S3 Technical Reference Manual, chapter "I2C Controller (I2C)"
++ * (register summary and the command list), cited, not copied; the field layout matches ESP-IDF's
++ * soc/esp32s3/register/soc/i2c_reg.h and hal/esp32s3/include/hal/i2c_ll.h (Apache-2.0).
++ *
++ * What is modelled:
++ *  - the command list COMD0..7 (RSTART 6, WRITE 1, READ 3, STOP 2, END 4), each command marked
++ *    done (bit 31) as it runs; END pauses the list until the next TRANS_START;
++ *  - the TX and RX FIFOs (32 bytes) through the DATA register; FIFO resets;
++ *  - interrupts TRANS_COMPLETE (7), END_DETECT (3) and NACK (10, after which the controller sends
++ *    a STOP by itself), raised once the bus time of
++ *    the commands has passed on the virtual clock: start and address 10 bits, 9 bits per byte,
++ *    1 bit for the stop, at the SCL frequency the registers configure (CLK_CONF, SCL_LOW/HIGH);
++ *  - SR.bus_busy, rxfifo_cnt and txfifo_cnt; the self-clearing bits (TRANS_START, FSM_RST,
++ *    CONF_UPGATE, SCL_RST_SLV_EN).
++ * Not modelled: slave mode, non-FIFO (RAM) mode, 10-bit addresses, clock stretching, the SCL
++ * timeouts and arbitration (one master, devices that always release the bus).
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "qemu/error-report.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/i2c/esp32s3_edu_i2c.h"
++#include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp_edu_dev.h"
++#include "hw/misc/esp_edu.h"
++
++#define R_SCL_LOW_PERIOD  0x00
++#define R_CTR             0x04
++#define R_SR              0x08
++#define R_FIFO_CONF       0x18
++#define R_DATA            0x1c
++#define R_INT_RAW         0x20
++#define R_INT_CLR         0x24
++#define R_INT_ENA         0x28
++#define R_INT_STATUS      0x2c
++#define R_SCL_HIGH_PERIOD 0x38
++#define R_CLK_CONF        0x54
++#define R_COMD0           0x58
++#define R_SCL_SP_CONF     0x80
++#define R_DATE            0xf8
++
++#define CTR_TRANS_START   BIT(5)
++#define CTR_FSM_RST       BIT(10)
++#define CTR_CONF_UPGATE   BIT(11)
++#define FIFO_RX_RST       BIT(12)
++#define FIFO_TX_RST       BIT(13)
++#define SP_RST_SLV_EN     BIT(0)
++
++#define INT_END_DETECT    BIT(3)
++#define INT_TRANS_COMPLETE BIT(7)
++#define INT_NACK          BIT(10)
++
++#define OP_WRITE   1
++#define OP_STOP    2
++#define OP_READ    3
++#define OP_END     4
++#define OP_RSTART  6
++
++#define CMD_BYTES(c)   ((c) & 0xff)
++#define CMD_ACK_EN(c)  (((c) >> 8) & 1)
++#define CMD_ACK_EXP(c) (((c) >> 9) & 1)
++#define CMD_ACK_VAL(c) (((c) >> 10) & 1)
++#define CMD_OP(c)      (((c) >> 11) & 7)
++#define CMD_DONE       BIT(31)
++
++/* Signals of the GPIO matrix (soc/gpio_sig_map.h): I2CEXT0_SCL 89, SDA 90; I2CEXT1 91, 92. */
++#define SIG_SCL(port) (89 + 2 * (port))
++#define SIG_SDA(port) (90 + 2 * (port))
++
++static void edu_i2c_update_irq(Esp32s3EduI2cState *s)
++{
++    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++}
++
++/* SCL frequency in Hz from the clock registers (i2c_ll_master_cal_bus_clk does the inverse). */
++static uint32_t edu_i2c_hz(Esp32s3EduI2cState *s)
++{
++    uint32_t clk = s->regs[R_CLK_CONF / 4];
++    uint32_t src = (clk >> 20) & 1 ? 17500000 : 40000000;   /* RC_FAST or XTAL */
++    uint32_t div = (clk & 0xff) + 1;
++    uint32_t low = (s->regs[R_SCL_LOW_PERIOD / 4] & 0x1ff) + 1;
++    uint32_t high = s->regs[R_SCL_HIGH_PERIOD / 4] & 0x1ff;
++    uint32_t wait = (s->regs[R_SCL_HIGH_PERIOD / 4] >> 9) & 0x7f;
++    uint32_t cycles = low + high + wait;
++    if (cycles < 4) {
++        return 100000;
++    }
++    return src / div / cycles;
++}
++
++static int64_t edu_i2c_bits_ns(Esp32s3EduI2cState *s, uint32_t bits)
++{
++    return (int64_t)bits * 1000000000LL / edu_i2c_hz(s);
++}
++
++static void edu_i2c_done(void *opaque)
++{
++    Esp32s3EduI2cState *s = opaque;
++    s->on_wire = false;
++    s->int_raw |= s->pending_int;
++    s->pending_int = 0;
++    edu_i2c_update_irq(s);
++}
++
++static uint8_t edu_i2c_pin(int sig)
++{
++    int pin = esp32s3_edu_gpio_pin_of(sig);
++    return pin < 0 ? 0xff : (uint8_t)pin;
++}
++
++/* Runs the command list from COMD0 until STOP, END, a NACK or the end of the list. */
++static void edu_i2c_run(Esp32s3EduI2cState *s)
++{
++    int64_t t0 = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    uint32_t bits = 0;
++    uint32_t raise = 0;
++    uint8_t buf[ESP32S3_EDU_I2C_FIFO + 4];
++    uint8_t reply[ESP32S3_EDU_I2C_FIFO];
++    size_t got;
++
++    for (int i = 0; i < ESP32S3_EDU_I2C_CMDS && !raise; i++) {
++        uint32_t cmd = s->comd[i];
++        uint32_t n = CMD_BYTES(cmd);
++        int64_t at = t0 + edu_i2c_bits_ns(s, bits);
++        switch (CMD_OP(cmd)) {
++        case OP_RSTART:
++            s->busy = true;
++            s->need_address = true;
++            bits += 1;
++            break;
++        case OP_WRITE: {
++            uint32_t k = 0;
++            for (; k < n && !fifo8_is_empty(&s->tx); k++) {
++                buf[k] = fifo8_pop(&s->tx);
++            }
++            for (; k < n; k++) {
++                buf[k] = 0xff;   /* TX FIFO underflow: the line stays high */
++            }
++            uint32_t from = 0;
++            bool nack = false;
++            if (s->need_address && n > 0) {
++                uint8_t start[4] = {
++                    buf[0] >> 1, buf[0] & 1,
++                    edu_i2c_pin(SIG_SDA(s->port)), edu_i2c_pin(SIG_SCL(s->port)),
++                };
++                int st = esp_edu_dev_call(EDU_DEV_I2C_START, s->port, at, start, sizeof(start),
++                                          NULL, 0, NULL);
++                s->need_address = false;
++                bits += 9;
++                from = 1;
++                nack = st != EDU_DEV_STATUS_OK;
++            }
++            if (!nack && n > from) {
++                int st = esp_edu_dev_call(EDU_DEV_I2C_WRITE, s->port,
++                                          t0 + edu_i2c_bits_ns(s, bits), buf + from, n - from,
++                                          reply, 1, &got);
++                uint32_t taken = got ? reply[0] : 0;
++                bits += 9 * (st == EDU_DEV_STATUS_OK ? n - from : taken + 1);
++                nack = st != EDU_DEV_STATUS_OK;
++            }
++            if (nack && CMD_ACK_EN(cmd) && CMD_ACK_EXP(cmd) == 0) {
++                /* The controller ends the transaction with a STOP of its own: after a NACK,
++                 * i2c_master only waits for SR.bus_busy to drop. */
++                esp_edu_dev_call(EDU_DEV_I2C_STOP, s->port, t0 + edu_i2c_bits_ns(s, bits), NULL, 0,
++                                 NULL, 0, NULL);
++                bits += 1;
++                s->busy = false;
++                s->need_address = false;
++                raise = INT_NACK;
++            }
++            break;
++        }
++        case OP_READ: {
++            uint8_t req[2] = { n, CMD_ACK_VAL(cmd) };
++            got = 0;
++            if (n) {
++                esp_edu_dev_call(EDU_DEV_I2C_READ, s->port, at, req, sizeof(req), reply,
++                                 sizeof(reply), &got);
++            }
++            for (uint32_t k = 0; k < n; k++) {
++                if (fifo8_is_full(&s->rx)) {
++                    break;
++                }
++                fifo8_push(&s->rx, k < got ? reply[k] : 0xff);
++            }
++            bits += 9 * n;
++            break;
++        }
++        case OP_STOP:
++            esp_edu_dev_call(EDU_DEV_I2C_STOP, s->port, at, NULL, 0, NULL, 0, NULL);
++            bits += 1;
++            s->busy = false;
++            s->need_address = false;
++            raise = INT_TRANS_COMPLETE;
++            break;
++        case OP_END:
++            raise = INT_END_DETECT;
++            break;
++        default:
++            qemu_log_mask(LOG_GUEST_ERROR, "esp32s3.edu-i2c: unknown command %u in COMD%d\n",
++                          CMD_OP(cmd), i);
++            break;
++        }
++        s->comd[i] |= CMD_DONE;
++    }
++    /* The interrupt comes when the bytes have gone over the wire, on the virtual clock. */
++    s->pending_int |= raise;
++    s->on_wire = true;
++    timer_mod(s->done_timer, t0 + edu_i2c_bits_ns(s, bits));
++}
++
++static uint32_t edu_i2c_sr(Esp32s3EduI2cState *s)
++{
++    uint32_t sr = 0;
++    if (s->busy || s->on_wire) {
++        sr |= BIT(4);
++    }
++    sr |= (fifo8_num_used(&s->rx) & 0x3f) << 8;
++    sr |= (fifo8_num_used(&s->tx) & 0x3f) << 18;
++    return sr;
++}
++
++static uint64_t edu_i2c_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32s3EduI2cState *s = opaque;
++    switch (addr) {
++    case R_SR:
++        return edu_i2c_sr(s);
++    case R_DATA:
++        return fifo8_is_empty(&s->rx) ? 0 : fifo8_pop(&s->rx);
++    case R_INT_RAW:
++        return s->int_raw;
++    case R_INT_ENA:
++        return s->int_ena;
++    case R_INT_STATUS:
++        return s->int_raw & s->int_ena;
++    case R_COMD0 ... R_COMD0 + 4 * ESP32S3_EDU_I2C_CMDS - 1:
++        return s->comd[(addr - R_COMD0) / 4];
++    case R_DATE:
++        return 0x20070201;   /* the S3's I2C_DATE reset value */
++    default:
++        return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++    }
++}
++
++static void edu_i2c_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32s3EduI2cState *s = opaque;
++    uint32_t v = value;
++    switch (addr) {
++    case R_CTR:
++        if (v & CTR_FSM_RST) {
++            s->busy = false;
++            s->need_address = false;
++        }
++        s->regs[R_CTR / 4] = v & ~(CTR_TRANS_START | CTR_FSM_RST | CTR_CONF_UPGATE);
++        if (v & CTR_TRANS_START) {
++            edu_i2c_run(s);
++        }
++        break;
++    case R_FIFO_CONF:
++        if (v & FIFO_RX_RST) {
++            fifo8_reset(&s->rx);
++        }
++        if (v & FIFO_TX_RST) {
++            fifo8_reset(&s->tx);
++        }
++        s->regs[R_FIFO_CONF / 4] = v & ~(FIFO_RX_RST | FIFO_TX_RST);
++        break;
++    case R_DATA:
++        if (!fifo8_is_full(&s->tx)) {
++            fifo8_push(&s->tx, v & 0xff);
++        }
++        break;
++    case R_INT_CLR:
++        s->int_raw &= ~v;
++        edu_i2c_update_irq(s);
++        break;
++    case R_INT_ENA:
++        s->int_ena = v;
++        edu_i2c_update_irq(s);
++        break;
++    case R_COMD0 ... R_COMD0 + 4 * ESP32S3_EDU_I2C_CMDS - 1:
++        s->comd[(addr - R_COMD0) / 4] = v;
++        break;
++    case R_SCL_SP_CONF:
++        /* The bus clear finishes at once (nothing holds SDA low). */
++        s->regs[addr / 4] = v & ~SP_RST_SLV_EN;
++        break;
++    case R_SR:
++    case R_INT_RAW:
++    case R_INT_STATUS:
++    case R_DATE:
++        break;
++    default:
++        if (addr < sizeof(s->regs)) {
++            s->regs[addr / 4] = v;
++        }
++        break;
++    }
++}
++
++static const MemoryRegionOps edu_i2c_ops = {
++    .read = edu_i2c_read,
++    .write = edu_i2c_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 1,
++    .valid.max_access_size = 4,
++    .impl.min_access_size = 4,
++    .impl.max_access_size = 4,
++};
++
++static void edu_i2c_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduI2cState *s = ESP32S3_EDU_I2C(obj);
++    memset(s->regs, 0, sizeof(s->regs));
++    memset(s->comd, 0, sizeof(s->comd));
++    s->int_raw = s->int_ena = s->pending_int = 0;
++    s->busy = s->on_wire = s->need_address = false;
++    fifo8_reset(&s->tx);
++    fifo8_reset(&s->rx);
++    timer_del(s->done_timer);
++}
++
++static void edu_i2c_init(Object *obj)
++{
++    Esp32s3EduI2cState *s = ESP32S3_EDU_I2C(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_i2c_ops, s, TYPE_ESP32S3_EDU_I2C, 0x1000);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++    fifo8_create(&s->tx, ESP32S3_EDU_I2C_FIFO);
++    fifo8_create(&s->rx, ESP32S3_EDU_I2C_FIFO);
++    s->done_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_i2c_done, s);
++}
++
++static Property edu_i2c_props[] = {
++    DEFINE_PROP_UINT32("port", Esp32s3EduI2cState, port, 0),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
++static void edu_i2c_class_init(ObjectClass *klass, void *data)
++{
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    rc->phases.hold = edu_i2c_reset_hold;
++    device_class_set_props(dc, edu_i2c_props);
++}
++
++static const TypeInfo edu_i2c_info = {
++    .name = TYPE_ESP32S3_EDU_I2C,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduI2cState),
++    .instance_init = edu_i2c_init,
++    .class_init = edu_i2c_class_init,
++};
++
++static void edu_i2c_register_types(void)
++{
++    type_register_static(&edu_i2c_info);
++}
++
++type_init(edu_i2c_register_types)
+diff --git a/hw/i2c/meson.build b/hw/i2c/meson.build
+index e72dca0..0d9ddd8 100644
+--- a/hw/i2c/meson.build
++++ b/hw/i2c/meson.build
+@@ -16,7 +16,7 @@ i2c_ss.add(when: 'CONFIG_ARM_SBCON_I2C', if_true: files('arm_sbcon_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_OMAP', if_true: files('omap_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_PPC4XX', if_true: files('ppc4xx_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32_i2c.c'))
+-i2c_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_i2c.c'))
++i2c_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_i2c.c', 'esp32s3_edu_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_PCA954X', if_true: files('i2c_mux_pca954x.c'))
+ i2c_ss.add(when: 'CONFIG_PMBUS', if_true: files('pmbus_device.c'))
+ i2c_ss.add(when: 'CONFIG_BCM2835_I2C', if_true: files('bcm2835_i2c.c'))
+diff --git a/hw/misc/esp_edu_dev.c b/hw/misc/esp_edu_dev.c
+new file mode 100644
+index 0000000..1854443
+--- /dev/null
++++ b/hw/misc/esp_edu_dev.c
+@@ -0,0 +1,119 @@
++/*
++ * FirmLab "edudev" channel (see include/hw/misc/esp_edu_dev.h).
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/error-report.h"
++#include "qemu/timer.h"
++#include "qapi/error.h"
++#include "chardev/char.h"
++#include "chardev/char-fe.h"
++#include "hw/misc/esp_edu_dev.h"
++
++static CharBackend dev_be;
++static bool dev_bound;
++static QEMUTimer *pace_timer;
++
++/* Every 10 ms of virtual time the server hears the clock, even from a firmware that touches no
++ * bus: with -icount sleep=off the run is deterministic and as fast as the host allows, and the
++ * server holds this reply until the wall clock catches up, which paces the run in real time. */
++#define EDU_DEV_PACE_NS 10000000LL
++
++static void edu_dev_pace(void *opaque)
++{
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    esp_edu_dev_call(EDU_DEV_TIME, 0, now, NULL, 0, NULL, 0, NULL);
++    if (dev_bound) {
++        timer_mod(pace_timer, now + EDU_DEV_PACE_NS);
++    }
++}
++
++bool esp_edu_dev_active(void)
++{
++    return dev_bound;
++}
++
++void esp_edu_dev_init(void)
++{
++    Chardev *chr = qemu_chr_find("edudev");
++    if (!chr || dev_bound) {
++        return;
++    }
++    if (!qemu_chr_fe_init(&dev_be, chr, &error_warn)) {
++        return;
++    }
++    /* No read handlers: the replies are read synchronously, right after each request, so the
++     * main loop never takes bytes from this socket. The vCPU waits; with -icount the virtual
++     * clock does not move while it does. */
++    dev_bound = true;
++    pace_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_dev_pace, NULL);
++    timer_mod(pace_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + EDU_DEV_PACE_NS);
++}
++
++static bool read_exact(uint8_t *buf, size_t len)
++{
++    size_t got = 0;
++    while (got < len) {
++        int n = qemu_chr_fe_read_all(&dev_be, buf + got, len - got);
++        if (n <= 0) {
++            return false;
++        }
++        got += n;
++    }
++    return true;
++}
++
++int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
++                     uint8_t *reply, size_t reply_max, size_t *reply_len)
++{
++    if (reply_len) {
++        *reply_len = 0;
++    }
++    if (!dev_bound || len > EDU_DEV_PAYLOAD_MAX) {
++        return EDU_DEV_STATUS_NONE;
++    }
++    uint8_t frame[12 + EDU_DEV_PAYLOAD_MAX];
++    uint64_t t = at_ns < 0 ? 0 : (uint64_t)at_ns;
++    frame[0] = op;
++    frame[1] = bus;
++    frame[2] = len & 0xff;
++    frame[3] = (len >> 8) & 0xff;
++    for (int i = 0; i < 8; i++) {
++        frame[4 + i] = (t >> (8 * i)) & 0xff;
++    }
++    if (len) {
++        memcpy(frame + 12, payload, len);
++    }
++    if (qemu_chr_fe_write_all(&dev_be, frame, 12 + len) != (int)(12 + len)) {
++        error_report("edudev: the device server went away");
++        dev_bound = false;
++        return EDU_DEV_STATUS_NONE;
++    }
++    uint8_t head[4];
++    if (!read_exact(head, sizeof(head))) {
++        error_report("edudev: no reply from the device server");
++        dev_bound = false;
++        return EDU_DEV_STATUS_NONE;
++    }
++    size_t n = head[2] | (head[3] << 8);
++    uint8_t body[EDU_DEV_PAYLOAD_MAX];
++    if (n > sizeof(body) || (n && !read_exact(body, n))) {
++        error_report("edudev: bad reply from the device server");
++        dev_bound = false;
++        return EDU_DEV_STATUS_NONE;
++    }
++    if (reply) {
++        size_t keep = n < reply_max ? n : reply_max;
++        memcpy(reply, body, keep);
++        if (reply_len) {
++            *reply_len = keep;
++        }
++    }
++    return head[0];
++}
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 82a81ec..f08062d 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -268,6 +268,7 @@ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp_hmac.c',
+   'esp32s3_hmac.c',
+   'esp_edu.c',
++  'esp_edu_dev.c',
+   'esp32s3_edu_ledc.c',
+   'esp32s3_edu_rmt.c'
+ ))
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 4f77f99..0596559 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -73,6 +73,8 @@
+ #include "hw/gpio/esp32s3_edu_gpio.h"
+ #include "hw/misc/esp32s3_edu_ledc.h"
+ #include "hw/misc/esp32s3_edu_rmt.h"
++#include "hw/misc/esp_edu_dev.h"
++#include "hw/i2c/esp32s3_edu_i2c.h"
+ 
+ #define TYPE_ESP32S3_SOC "xtensa.esp32s3"
+ #define ESP32S3_SOC(obj) OBJECT_CHECK(Esp32s3SocState, (obj), TYPE_ESP32S3_SOC)
+@@ -918,6 +920,19 @@ static void esp32s3_machine_init(MachineState *machine)
+         sysbus_connect_irq(SYS_BUS_DEVICE(rmt), 0,
+                            qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE));
+         esp_edu_init();
++
++        /* I2C0 and I2C1 (FirmLab, Etapa 27): the devices live in the device server. */
++        static const hwaddr i2c_base[2] = { 0x60013000, 0x60027000 };   /* DR_REG_I2C_EXT_BASE */
++        static const int i2c_irq[2] = { ETS_I2C_EXT0_INTR_SOURCE, ETS_I2C_EXT1_INTR_SOURCE };
++        for (int i = 0; i < 2; i++) {
++            DeviceState *i2c = qdev_new(TYPE_ESP32S3_EDU_I2C);
++            qdev_prop_set_uint32(i2c, "port", i);
++            sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c), &error_fatal);
++            memory_region_add_subregion_overlap(sys_mem, i2c_base[i],
++                                                sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c), 0), 1);
++            sysbus_connect_irq(SYS_BUS_DEVICE(i2c), 0, qdev_get_gpio_in(intmatrix_dev, i2c_irq[i]));
++        }
++        esp_edu_dev_init();
+     }
+ 
+     {
+diff --git a/include/hw/gpio/esp32s3_edu_gpio.h b/include/hw/gpio/esp32s3_edu_gpio.h
+index 3105322..8eee6bf 100644
+--- a/include/hw/gpio/esp32s3_edu_gpio.h
++++ b/include/hw/gpio/esp32s3_edu_gpio.h
+@@ -35,3 +35,6 @@ struct Esp32s3EduGpioState {
+ 
+     uint64_t emitted_out, emitted_enable;
+ };
++
++/* The pin whose FUNC_OUT_SEL routes peripheral signal `sig` (soc/gpio_sig_map.h), or -1. */
++int esp32s3_edu_gpio_pin_of(int sig);
+diff --git a/include/hw/i2c/esp32s3_edu_i2c.h b/include/hw/i2c/esp32s3_edu_i2c.h
+new file mode 100644
+index 0000000..d30c095
+--- /dev/null
++++ b/include/hw/i2c/esp32s3_edu_i2c.h
+@@ -0,0 +1,38 @@
++/*
++ * FirmLab: the ESP32-S3 I2C controller in master mode, with its devices in the FirmLab
++ * device server (hw/misc/esp_edu_dev.c).
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++#include "qemu/fifo8.h"
++#include "qemu/timer.h"
++
++#define TYPE_ESP32S3_EDU_I2C "esp32s3.edu-i2c"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduI2cState, ESP32S3_EDU_I2C)
++
++#define ESP32S3_EDU_I2C_FIFO 32   /* SOC_I2C_FIFO_LEN */
++#define ESP32S3_EDU_I2C_CMDS 8
++
++struct Esp32s3EduI2cState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    qemu_irq irq;
++    QEMUTimer *done_timer;
++    uint32_t port;            /* 0 or 1: I2C0 (I2CEXT0) or I2C1 */
++
++    uint32_t regs[0x200 / 4]; /* configuration registers, kept as written */
++    uint32_t comd[ESP32S3_EDU_I2C_CMDS];
++    uint32_t int_raw, int_ena;
++    uint32_t pending_int;     /* raised when the bus time of the commands has passed */
++    Fifo8 tx, rx;
++    bool busy;                /* SR.bus_busy: from the first START until the STOP */
++    bool on_wire;             /* the commands' bus time has not passed yet */
++    bool need_address;        /* after a (re)START, the next byte written is the address */
++};
+diff --git a/include/hw/misc/esp_edu_dev.h b/include/hw/misc/esp_edu_dev.h
+new file mode 100644
+index 0000000..0a81db0
+--- /dev/null
++++ b/include/hw/misc/esp_edu_dev.h
+@@ -0,0 +1,48 @@
++/*
++ * FirmLab "edudev" channel: the I2C and SPI devices of a FirmLab run live in a separate
++ * process (the device server, MIT, packages/sim-core/src/devices), not in QEMU. The bus
++ * controllers modelled here send each transaction to it and wait for the answer.
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ *
++ * Start QEMU with a socket character device named "edudev" that connects to the server:
++ *   -chardev socket,id=edudev,path=/tmp/qemu/dev.sock
++ * Each request is one frame, little endian:
++ *   u8 op, u8 bus, u16 length, u64 virtual time in ns, then `length` payload bytes;
++ * and each reply:
++ *   u8 status, u8 0, u16 length, then `length` payload bytes.
++ * Without the chardev every address is a NACK and every SPI byte reads 0xFF, as on a board
++ * with nothing wired.
++ */
++#pragma once
++
++enum {
++    EDU_DEV_HELLO = 0,
++    EDU_DEV_I2C_START = 1,  /* addr, rw, sda pin, scl pin -> status 0 ACK, 1 NACK */
++    EDU_DEV_I2C_WRITE = 2,  /* bytes -> status 0 ACK, 1 NACK; payload: bytes taken */
++    EDU_DEV_I2C_READ = 3,   /* count, NACK after the last byte -> payload: the bytes */
++    EDU_DEV_I2C_STOP = 4,
++    EDU_DEV_SPI_CS = 5,     /* line, level, pin */
++    EDU_DEV_SPI_XFER = 6,   /* bytes out -> payload: bytes in */
++    EDU_DEV_TIME = 7,
++};
++
++#define EDU_DEV_STATUS_OK   0
++#define EDU_DEV_STATUS_NACK 1
++#define EDU_DEV_STATUS_NONE 0xff   /* no server: nothing answers */
++#define EDU_DEV_PAYLOAD_MAX 4096
++
++/* Binds the "edudev" chardev, if the command line has one. Call once, at machine init. */
++void esp_edu_dev_init(void);
++bool esp_edu_dev_active(void);
++/*
++ * One synchronous request. `reply` receives up to `reply_max` bytes and `*reply_len` how many came.
++ * `at_ns` is the virtual time the transaction happens at on the wire.
++ * Returns the status byte, or EDU_DEV_STATUS_NONE without a server (or if it went away).
++ */
++int esp_edu_dev_call(uint8_t op, uint8_t bus, int64_t at_ns, const uint8_t *payload, size_t len,
++                     uint8_t *reply, size_t reply_max, size_t *reply_len);

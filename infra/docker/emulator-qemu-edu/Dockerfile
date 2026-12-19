@@ -1,5 +1,6 @@
 # qemu-esp32s3-edu: QEMU de Espressif (GPL-2.0) en un tag fijado, con el parche de FirmLab
-# (packs/emulators/qemu-esp32s3/edu: GPIO, LEDC y RMT observables por un chardev "edu").
+# (packs/emulators/qemu-esp32s3/edu: GPIO, LEDC y RMT observables por un chardev "edu"; desde la
+# Etapa 27, I2C0/I2C1 con los dispositivos en el servidor de sim-core por el chardev "edudev").
 # La fuente del parche está en el repo; esta imagen la compila. Proceso aparte: nunca se enlaza
 # con el código MIT de la plataforma (THIRD_PARTY_NOTICES.md).
 # Contexto de build: packs/emulators/qemu-esp32s3/edu
@@ -21,12 +22,17 @@ RUN ./configure --prefix=/opt/qemu --target-list=xtensa-softmmu --enable-gcrypt 
  && ninja -C build -j"$(nproc)" qemu-system-xtensa \
  && ninja -C build install
 
+# Etapa 27: Node corre el servidor de dispositivos (packages/sim-core/src/devices, MIT) sobre el
+# TypeScript de sim-core, que el runner monta en solo lectura. Proceso aparte, como QEMU.
+FROM node:24.14.0-slim AS node
+
 FROM debian:bookworm-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libgcrypt20 libglib2.0-0 libpixman-1-0 libslirp0 \
-      zlib1g python3 \
+      zlib1g python3 libstdc++6 \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /opt/qemu /opt/qemu
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
 ENV PATH=/opt/qemu/bin:$PATH
-RUN qemu-system-xtensa --version && qemu-system-xtensa -machine help | grep -i esp32s3
+RUN qemu-system-xtensa --version && qemu-system-xtensa -machine help | grep -i esp32s3 && node --version
 WORKDIR /work

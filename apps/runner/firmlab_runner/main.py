@@ -179,7 +179,7 @@ async def emulate_ws(ws: WebSocket) -> None:
     _sessions += 1
     name = f"eia-emu-{secrets.token_hex(6)}"
     proc = await asyncio.create_subprocess_exec(
-        *emulate.emulator_command(engine_id, path, name),
+        *emulate.emulator_command(engine_id, path, name, str(first.get("board", ""))),
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,

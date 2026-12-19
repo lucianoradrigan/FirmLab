@@ -10,7 +10,16 @@ stdin/stdout: una línea JSON por mensaje, con la forma del protocolo de package
 QEMU expone dos sockets Unix: la consola (UART0) y el chardev "edu" del parche, que informa en JSON
 los cambios de GPIO, LEDC y RMT con el tiempo virtual. Este archivo los traduce a estados de pin:
 un pin ruteado a un canal LEDC es PWM, uno ruteado a RMT es un LED WS2812 (rgb), y uno de GPIO
-simple es digital. Solo usa la biblioteca estándar (la imagen trae python3, nada más).
+simple es digital. Solo usa la biblioteca estándar (la imagen trae python3 y, desde la Etapa 27,
+node).
+
+Etapa 27: los sensores. Si el contenedor tiene node y el TypeScript de sim-core en /simcore (lo
+monta el runner), el puente arranca el servidor de dispositivos (devices/server.ts) con los
+sensores de la placa ($FIRMLAB_BOARD) y QEMU le habla por el chardev "edudev": cada transacción
+I²C del firmware va a los modelos de sim-core con el tiempo virtual. QEMU corre con
+-icount shift=2,sleep=off (4 ns por instrucción, cerca de los 240 MHz del S3): la corrida es
+determinista y el servidor la acompasa al reloj de pared (--pace). Los mensajes `timing` e `i2c`
+de la página van al servidor; su `i2c-log` y su `speed` vuelven a la página.
 
 Uso: bridge.py <firmware.factory.bin>
 """
@@ -46,7 +55,7 @@ PERIPHERALS = {
     "rmt": "partial",
     "psram-octal": "missing",
     "spi": "missing",
-    "i2c": "missing",
+    "i2c": "ok",
     "adc": "missing",
     "wifi": "missing",
     "ble": "missing",
@@ -157,6 +166,16 @@ def pin_input(message: dict[str, object]) -> bytes | None:
     return f"gpio {pin} {value}\n".encode()
 
 
+DEVICE_SERVER = "/simcore/devices/server.ts"
+# 4 ns por instrucción (250 MIPS virtuales, cerca de los 240 MHz del ESP32-S3); sleep=off: el reloj
+# virtual solo avanza con las instrucciones, así que dos corridas dan el mismo registro.
+ICOUNT = "shift=2,sleep=off"
+
+
+def devices_available() -> bool:
+    return shutil.which("node") is not None and os.path.isfile(DEVICE_SERVER)
+
+
 def emit(message: dict[str, object]) -> None:
     sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -187,6 +206,39 @@ class Session:
         self.model = PinModel()
         self.started = 0.0
         self.edu_buffer = b""
+        self.devices: subprocess.Popen[bytes] | None = None
+        self.mode = "real"
+        self.sensor_values: dict[tuple[str, int], bytes] = {}
+
+    def start_devices(self, socket_path: str) -> bool:
+        """El servidor de dispositivos; True cuando escucha en `socket_path`."""
+        if not devices_available():
+            return False
+        board = os.environ.get("FIRMLAB_BOARD", "esp32-s3-devkitc1")
+        self.devices = subprocess.Popen(
+            ["node", DEVICE_SERVER, "--socket", socket_path, "--board", board, "--mode", self.mode, "--pace"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert self.devices.stdout is not None
+        line = self.devices.stdout.readline()  # {"type":"devices","ready":true,...}
+        if b'"ready":true' not in line:
+            self.devices.kill()
+            self.devices = None
+            return False
+        # Lo que la página ya fijó (valores de los sensores) sobrevive a un reinicio de la placa.
+        for message in self.sensor_values.values():
+            self.to_devices(message)
+        return True
+
+    def to_devices(self, line: bytes) -> None:
+        if self.devices is not None and self.devices.stdin is not None:
+            try:
+                self.devices.stdin.write(line)
+                self.devices.stdin.flush()
+            except OSError:
+                pass
 
     def start(self) -> None:
         os.makedirs(self.work, exist_ok=True)
@@ -194,10 +246,12 @@ class Session:
         shutil.copyfile(self.firmware, flash)
         with open(flash, "r+b") as f:
             f.truncate(FLASH_SIZE)
-        serial_path, edu_path = (os.path.join(self.work, n) for n in ("serial.sock", "edu.sock"))
+        serial_path, edu_path, dev_path = (os.path.join(self.work, n) for n in ("serial.sock", "edu.sock", "dev.sock"))
         for path in (serial_path, edu_path):
             if os.path.exists(path):
                 os.unlink(path)
+        devices = self.start_devices(dev_path)
+        extra = ["-icount", ICOUNT, "-chardev", f"socket,id=edudev,path={dev_path}"] if devices else []
         # wait=on: QEMU no arranca la CPU hasta que el puente se conecta (no se pierde el arranque).
         self.proc = subprocess.Popen(
             [
@@ -209,6 +263,7 @@ class Session:
                 "-chardev", f"socket,id=con,path={serial_path},server=on,wait=on",
                 "-serial", "chardev:con",
                 "-chardev", f"socket,id=edu,path={edu_path},server=on,wait=on",
+                *extra,
             ],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
@@ -229,6 +284,10 @@ class Session:
             self.proc.kill()
             self.proc.wait()
             self.proc = None
+        if self.devices is not None:
+            self.devices.kill()
+            self.devices.wait()
+            self.devices = None
 
     def at(self) -> float:
         return round((time.monotonic() - self.started) * 1000, 3)
@@ -252,7 +311,10 @@ def main() -> int:
         return 2
     session = Session(sys.argv[1])
     session.start()
-    emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": PERIPHERALS})
+    peripherals = dict(PERIPHERALS)
+    if session.devices is None:
+        peripherals["i2c"] = "missing"
+    emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": peripherals})
 
     sel = selectors.DefaultSelector()
 
@@ -260,15 +322,23 @@ def main() -> int:
         assert session.serial and session.edu
         sel.register(session.serial, selectors.EVENT_READ, "serial")
         sel.register(session.edu, selectors.EVENT_READ, "edu")
+        if session.devices is not None and session.devices.stdout is not None:
+            sel.register(session.devices.stdout, selectors.EVENT_READ, "devices")
 
     def unregister() -> None:
         for s in (session.serial, session.edu):
             if s is not None:
                 sel.unregister(s)
+        if session.devices is not None and session.devices.stdout is not None:
+            try:
+                sel.unregister(session.devices.stdout)
+            except KeyError:  # ya se había ido (el servidor terminó)
+                pass
 
     register()
     sel.register(sys.stdin.buffer, selectors.EVENT_READ, "stdin")
     stdin_buffer = b""
+    devices_buffer = b""
     # UTF-8 partido entre dos lecturas: el decodificador incremental guarda la cola incompleta.
     decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
     # La salida serie llega de a pocos bytes: se junta hasta 20 ms (o 2 KB) en un mensaje.
@@ -302,12 +372,34 @@ def main() -> int:
                         command = pin_input(message)
                         if command:
                             session.edu.sendall(command)
+                    elif kind == "timing" and message.get("mode") in ("real", "ideal"):
+                        session.mode = str(message["mode"])
+                        session.to_devices(line + b"\n")
+                    elif kind == "i2c":
+                        key = (str(message.get("model")), int(message.get("address", 0)))
+                        session.sensor_values[key] = line + b"\n"
+                        session.to_devices(line + b"\n")
                     elif kind == "reset":
                         unregister()
                         session.stop()
                         session.start()
                         register()
                         emit({"type": "status", "state": "running"})
+                continue
+            if key.data == "devices":
+                chunk = os.read(key.fileobj.fileno(), 65536)  # type: ignore[union-attr]
+                if not chunk:
+                    sel.unregister(key.fileobj)
+                    continue
+                devices_buffer += chunk
+                *lines, devices_buffer = devices_buffer.split(b"\n")
+                for line in lines:
+                    try:
+                        message = json.loads(line)
+                    except ValueError:
+                        continue
+                    if message.get("type") in ("i2c-log", "speed"):
+                        emit(message)
                 continue
             sock: socket.socket = key.fileobj  # type: ignore[assignment]
             try:

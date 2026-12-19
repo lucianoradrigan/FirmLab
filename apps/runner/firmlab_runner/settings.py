@@ -24,7 +24,7 @@ WASM_IMAGE = os.environ.get("RUNNER_WASM_IMAGE", "firmlab/wasm-worker:dev")
 WASM_MEMORY = "1g"
 # Motor del pack de la placa (simulation.emulator.engine) -> imagen y memoria del contenedor.
 ENGINES = {
-    "qemu-esp32s3": {"image": "firmlab/emulator-qemu-edu:dev", "memory": "768m", "format": "bin"},
+    "qemu-esp32s3": {"image": os.environ.get("RUNNER_QEMU_IMAGE", "firmlab/emulator-qemu-edu:dev"), "memory": "768m", "format": "bin"},
     "renode-stm32g474": {"image": "firmlab/emulator-renode:dev", "memory": "1g", "format": "elf"},
 }
 

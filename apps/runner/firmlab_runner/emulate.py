@@ -16,8 +16,9 @@ from . import builds, labs, settings
 
 PROTOCOL_VERSION = 1
 FIRMWARE_URL = re.compile(r"(?:^|/)api/build/(?P<id>[a-f0-9]{16})/firmware$")
-SERVER_TYPES = {"ready", "serial", "pin", "status"}
-CLIENT_TYPES = {"serial", "input", "reset"}
+SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed"}
+# Etapa 27: `timing` y `i2c` llegan al servidor de dispositivos del emulador (sim-core).
+CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c"}
 MAX_CLIENT_MESSAGE = 8 * 1024
 
 
@@ -45,10 +46,15 @@ def firmware_for(board: str, url: str) -> tuple[str, Path]:
     return engine(board), builds.firmware_path(match.group("id"))
 
 
-def emulator_command(engine_id: str, firmware: Path, name: str) -> list[str]:
-    """`docker run -i` del puente: sin red, raíz de solo lectura, cuotas y sin privilegios."""
+def emulator_command(engine_id: str, firmware: Path, name: str, board: str = "") -> list[str]:
+    """`docker run -i` del puente: sin red, raíz de solo lectura, cuotas y sin privilegios.
+
+    Etapa 27: el TypeScript de sim-core va en /simcore, en solo lectura, para el servidor de
+    dispositivos que el puente arranca junto al emulador; FIRMLAB_BOARD dice qué sensores lleva.
+    """
     spec = settings.ENGINES[engine_id]
     bridge_dir = settings.REPO / "packs" / "emulators" / engine_id
+    simcore = settings.REPO / "packages" / "sim-core" / "src"
     target = f"/fw/firmware.{spec['format']}"
     return [
         settings.DOCKER, "run", "--rm", "-i", "--name", name,
@@ -60,7 +66,9 @@ def emulator_command(engine_id: str, firmware: Path, name: str) -> list[str]:
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "-u", f"{settings.UID}:{settings.GID}",
         "-e", "HOME=/tmp",
+        "-e", f"FIRMLAB_BOARD={board}",
         "-v", f"{bridge_dir}:/bridge:ro",
+        "-v", f"{simcore}:/simcore:ro",
         "-v", f"{firmware}:{target}:ro",
         spec["image"], "python3", "/bridge/bridge.py", target,
     ]

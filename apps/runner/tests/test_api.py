@@ -234,3 +234,24 @@ def test_espa04_arduino_esp32_compiles_for_both_boards():
         build = client.post("/api/build", json={"board": board, "lab": "ESPA-04", "files": source}).json()
         assert build["ok"], build["log"][-2000:]
         assert build["format"] == "bin" and build["firmware"]
+
+
+@docker
+def test_espa04_reads_the_bme688_inside_qemu():
+    """Etapa 27A.1: Wire on the ESP32-S3's I2C controller (the edu patch) reaches sim-core's BME688
+    in the device server; the value the page sets is the one the firmware prints, and the page
+    gets the transaction log."""
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/ESPA-04").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "ESPA-04", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert (first := ws.receive_json())["type"] == "ready", first
+        assert first["peripherals"]["i2c"] == "ok"
+        ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bme688", "address": 0x76, "values": {"celsius": 30.5}}))
+        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen), limit=4000)
+        assert "BME688 en 0x76 por SDA GPIO8, SCL GPIO9: ok" in _serial(seen)
+        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        assert any(e["address"] == 0x76 and e["op"] == "read" and e["reg"] == 0xD0 and e["bytes"] == [0x61] for e in log)
+
