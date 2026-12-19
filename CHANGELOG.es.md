@@ -3,6 +3,33 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.28.1 — 2026-12-19
+
+Pulido del banco, la portada y la instalación (Etapa 28.1, Parte A).
+
+- **Avisos sin falsos positivos.** La resistencia del LED vale de cualquier lado (basta una en serie
+  entre el pin y GND); la LDR, el potenciómetro, el botón y el zumbador pasivo valen dados vuelta.
+  Aviso nuevo del **LED al revés**, con su «¿Qué pasaría en la realidad?». Solo el cortocircuito
+  avisa al instante; los demás, al probar, al terminar un paso o tras 5 s sin tocar nada.
+- **Ayudas para el alumno.** Las bandas de color de cada resistencia salen de su valor (3D y 2D) y
+  la pista dice «220 Ω: rojo, rojo, café, dorado»; + y − en las patitas del LED y del zumbador
+  activo. **Andamiaje**: los proyectos 1 y 2 empiezan armados, el 3 y el 4 con las piezas, del 5 en
+  adelante vacíos; el docente lo cambia en «Para docentes». **«Siguiente paso»** pone una pieza o un
+  cable por vez, con su explicación; «Ármalo por mí» se puede ocultar (modo docente o
+  `FIRMLAB_ARMALO=no`). La resistencia del LED va directo al riel −: **un cable por LED** (el
+  semáforo a mano pasa de 22 acciones a 16). Regla y distancia junto al objeto del sensor.
+- **Con el dedo.** Todo lo que explica el puntero aparece también con un toque, en un globo que se
+  cierra solo; un toque en el cajón pone la pieza donde está su fantasma; el botón y la perilla
+  responden aunque haya agujeros libres bajo su cuerpo. Una pieza soltada sobre su fantasma queda
+  donde él (girada como él); R funciona mientras se arrastra.
+- **Portada** en `#/`: qué es FirmLab, las dos secciones con capturas reales, cómo funciona y los
+  créditos. La elección se guarda; el logo vuelve a la portada; con la sección fija no hay portada.
+- **README: cómo instalarla** paso a paso en Windows, macOS y Linux (Linux probado en Ubuntu 24.04
+  con Lite).
+- **Repositorio público más limpio**: las bitácoras y notas internas de `taller/` salen del repo y
+  `check-public.sh` lo vigila. **Integración continua** en GitHub (marca, datos públicos, tipos,
+  lint, pruebas y build de la web).
+
 ## 0.28.0 — 2026-12-19
 
 Un solo circuito, dos presentaciones (Etapa 28B). El netlist sigue siendo la única fuente de

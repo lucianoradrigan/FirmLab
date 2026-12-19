@@ -3,6 +3,33 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.28.1 — 2026-12-19
+
+Polish for the bench, the front page and installing (Etapa 28.1, Part A).
+
+- **No false warnings.** The LED's resistor may go on either side (one in series between the pin
+  and GND is enough); the LDR, the potentiometer, the button and the passive buzzer work either way
+  round. New warning for an **LED put in backwards**, with its «What would happen for real?». Only a
+  short circuit warns at once; the rest on «Test», at the end of a step or after 5 s untouched.
+- **Help for students.** Each resistor's colour bands come from its value (3D and 2D) and its tip
+  says «220 Ω: red, red, brown, gold»; + and − on the LED's and the active buzzer's legs.
+  **Scaffolding**: projects 1 and 2 start built, 3 and 4 with the parts, 5 onwards empty; teachers
+  change it in «For teachers». **«Next step»** places one part or one wire at a time, with its
+  explanation; «Build it for me» can be hidden (teacher mode or `FIRMLAB_ARMALO=no`). The LED's
+  resistor goes straight into the − rail: **one wire per LED** (the traffic light by hand goes from
+  22 actions to 16). A ruler and the distance by the sensor's object.
+- **By touch.** Everything the pointer explains also shows on a tap, in a balloon that closes by
+  itself; a tap in the drawer puts the part where its ghost is; the button and the knob respond even
+  with free holes under their body. A part dropped over its ghost lands where it is (turned like
+  it); R works while dragging.
+- **Front page** at `#/`: what FirmLab is, both sections with real captures, how it works and the
+  credits. The choice is kept; the logo goes back to it; with a fixed section there is none.
+- **README: how to install it**, step by step on Windows, macOS and Linux (Linux tested on Ubuntu
+  24.04 with Lite).
+- **A cleaner public repository**: the internal logbooks and notes in `taller/` left the repository
+  and `check-public.sh` watches for them. **Continuous integration** on GitHub (brand, public data,
+  types, lint, tests and the web build).
+
 ## 0.28.0 — 2026-12-19
 
 One circuit, two presentations (Etapa 28B). The netlist is still the single source of truth; what

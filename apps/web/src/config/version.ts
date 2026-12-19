@@ -1,3 +1,3 @@
 // The guide's version, shown in About (Etapa 19). It moves with the root package.json and the top
 // entry of the CHANGELOGs; a test keeps the three equal.
-export const VERSION = "0.28.0";
+export const VERSION = "0.28.1";

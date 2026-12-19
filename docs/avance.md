@@ -61,7 +61,7 @@ tutor con un LLM local (PhD Radrigan).
 | Piezas del catálogo | 25, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo»; ST7789, RC522 y MCP3008 emuladas en QEMU y en Renode |
 | Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 277, sim-core 168, content-tools 11, web 1126 (2 omitidas sin JSPI); API 205; runner 80 con Docker (1 omitida; 3 en QEMU y 4 en Renode con el servidor de dispositivos); `make variants` 56; bloques 2 en C + 34 pytest |
+| Pruebas | `make check`: pack-schema 277, sim-core 168, content-tools 11, web 1209 (2 omitidas); API 205; runner 80 con Docker (78 en un worktree nuevo: 2 piden librerías o un build previo); `make variants` 56; bloques 2 en C + 34 pytest; CI en GitHub con las mismas pruebas web, sin Docker |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 
