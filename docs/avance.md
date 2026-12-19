@@ -1,6 +1,6 @@
 # Avance de FirmLab
 
-Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.25.0): qué trae cada etapa, cómo se comprobó, qué no
+Resumen de todo lo hecho hasta el 2026-12-18 (versión 0.27.0): qué trae cada etapa, cómo se comprobó, qué no
 se pudo comprobar y qué decisiones quedan pendientes. La arquitectura y las decisiones están en
 [`arquitectura.md`](arquitectura.md); los cambios visibles, en
 [`CHANGELOG.es.md`](../CHANGELOG.es.md).
@@ -23,7 +23,7 @@ tutor con un LLM local (PhD Radrigan).
 | 3 | `sim-core` y el contrato `SimAdapter`; segunda placa, NUCLEO‑G474RE | ✅ |
 | 4 | Teoría: los handbooks en LaTeX convertidos a la web (`make theory`), mapa teoría ↔ práctica | ✅ |
 | 5 | KiCad: lecciones, calculadoras, visor, ERC/DRC con KiCad 10 real y búsqueda de piezas | ✅ |
-| 6 | Compilación y emulación real: runner con QEMU (ESP32‑S3, con un parche para GPIO/LEDC/RMT) y Renode (STM32) | ✅ en lo central; los dispositivos I²C/SPI en QEMU siguen pendientes |
+| 6 | Compilación y emulación real: runner con QEMU (ESP32‑S3, con un parche para GPIO/LEDC/RMT) y Renode (STM32) | ✅; los dispositivos I²C/SPI de QEMU llegaron en la Etapa 27 |
 | 7 | Asistente con LLM local (Ollama), RAG con citas sobre los handbooks y el código | ✅ |
 | 8 | Despliegue universitario: Caddy con TLS, login institucional opcional, respaldos, guía para docentes | ✅ |
 | 9 | Multiplaca: inglés por defecto, galería de placas con 3D, packs de MCU, alta de placas sin código (`#/boards/new`) | ✅ |
@@ -47,6 +47,7 @@ tutor con un LLM local (PhD Radrigan).
 | 24 | Universidad y Colegio (0.24.0): dos pestañas y la sección fija por curso; Colegio con diez proyectos en el Uno (avr8js, sin red), «Crea el tuyo», piezas, glosario, «Para docentes» con planificación, rúbricas y modo docente; PhD Radrigan con reglas de Colegio en código y su propio corpus | ✅ |
 | 25 | Modelos 3D del Uno y la Zero 2 W (0.25.0): el Uno desde el diseño oficial de Arduino (CC BY‑SA 4.0) con KiCad 10 y su librería 3D, la Zero 2 W con modelo propio (MIT) del plano oficial, ambos con versión liviana; «← Todas las placas» y miga de pan en las páginas de detalle | ✅ |
 | 26 | Conexiones y esquemáticos (0.26.0): un netlist como única fuente de verdad; conectar por bus con pines válidos y protección automática (la tarea de referencia pasa de 26 acciones a 10, o a 6 con plantillas, sin errores); esquemático con símbolos propios, rótulo y métricas de calidad, `kicad-cli sch erc` sin errores en 22 de 22 hojas; mover, ordenar, deshacer y selección sincronizada; «Conexión» en 33 labs con «Abrir como proyecto»; Colegio con conexión guiada y «Ver esquema» | ✅ |
+| 27 | I²C y SPI emulados (0.27.0, Parte A): servidor de dispositivos con los modelos de sim-core y tiempo virtual; I²C en QEMU con SEN‑01…05 y ESPA‑04 enteros y la comparativa de tres vías; SPI en QEMU con la pantalla ST7789 en un lienzo, el RC522 con tarjetas virtuales (R1…R8) y el MCP3008; RC522 y MCP3008 en el catálogo | ✅ Parte A; la Parte B (Renode) aparte |
 
 ## Cifras al cierre
 
@@ -55,10 +56,10 @@ tutor con un LLM local (PhD Radrigan).
 | Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit; corre las variantes ESPA en Arduino‑ESP32) |
 | Labs | 100 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 21 en el Uno (10 de ellos son los proyectos de Colegio COL‑01…10); los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
 | Bloques | 22 (15 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
-| Piezas del catálogo | 22, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo» |
+| Piezas del catálogo | 25, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo»; ST7789, RC522 y MCP3008 emuladas en QEMU |
 | Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 271, sim-core 142, content-tools 11, web 1120 (2 omitidas sin JSPI); API 205; runner 68 con Docker (1 omitida); `make variants` 55; bloques 2 en C + 34 pytest |
+| Pruebas | `make check`: pack-schema 277, sim-core 166, content-tools 11, web 1126 (2 omitidas sin JSPI); API 205; runner 76 con Docker (1 omitida; 3 en QEMU con el servidor de dispositivos); `make variants` 55; bloques 2 en C + 34 pytest |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 

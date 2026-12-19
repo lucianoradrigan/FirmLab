@@ -3,7 +3,34 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
-## 0.26.0 — sin publicar
+## 0.27.0 — sin publicar
+
+El firmware entero de la ESP32‑S3 corre en QEMU con sus sensores I²C y sus piezas SPI. Los modelos
+de sim-core son la única fuente de verdad: los mismos de WebAssembly y del Uno.
+
+- **Servidor de dispositivos.** QEMU modela solo el controlador del bus. Cada transacción va, con
+  el tiempo virtual del emulador, a un proceso Node que corre los modelos de sim-core. Con
+  `-icount` dos corridas dan el mismo registro, y el servidor marca el ritmo del tiempo real.
+- **I²C en QEMU.** I2C0 e I2C1 con su lista de comandos, FIFOs, NACK y tiempo de bus.
+  - SEN‑01…05 corren con su firmware entero si eliges «QEMU» en el panel, y ESPA‑04 lee el BME688
+    con Wire.
+  - El registro I²C y el interruptor de tiempos funcionan igual que en WebAssembly.
+  - La comparativa de tres vías (placa, WebAssembly, QEMU) está en `docs/fidelidad.md`. Sin las
+    esperas del driver, QEMU falla igual que la placa: el BMI270 da NACK y el BME688 lee −130 °C.
+- **SPI en QEMU.** GPSPI2 y GPSPI3 por la CPU, con CS por hardware o por GPIO. El DMA no está
+  modelado.
+  - **Pantalla ST7789**: lo que dibuja el firmware aparece en un lienzo (03‑display, 03b y el
+    track RFID).
+  - **Lector RC522** con tres tarjetas virtuales (UID inventados): R1…R8 las leen, autentican y
+    escriben, y la IRQ llega a GPIO13.
+  - **MCP3008** con ocho deslizadores.
+  - El panel muestra el registro SPI.
+- **Catálogo y montajes.** RC522 y MCP3008 entran al catálogo con sus citas y avisos de seguridad.
+  R1 y RPI‑22 tienen montaje.
+- **Runner.** Los labs con librerías (la pantalla, el RFID) compilan: `make esp-labs-deps` las baja
+  una vez y el runner copia las del lab a cada trabajo.
+
+
 
 Conectar varios dispositivos es rápido, guiado y difícil de hacer mal, y el esquemático se lee
 como la hoja de KiCad de un ingeniero.

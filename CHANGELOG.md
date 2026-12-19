@@ -3,7 +3,34 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
-## 0.26.0 — unreleased
+## 0.27.0 — unreleased
+
+The ESP32‑S3's whole firmware runs in QEMU with its I²C sensors and SPI parts. The sim-core models
+are the single source of truth, the same ones WebAssembly and the Uno use.
+
+- **Device server.** QEMU models only the bus controller. Each transaction goes, with the
+  emulator's virtual time, to a Node process that runs the sim-core models. With `-icount` two runs
+  give the same log, and the server paces the program to real time.
+- **I²C in QEMU.** I2C0 and I2C1 with their command list, FIFOs, NACK and bus time.
+  - SEN‑01…05 run their whole firmware when you choose "QEMU" in the panel, and ESPA‑04 reads the
+    BME688 with Wire.
+  - The I²C log and the timing switch work as in WebAssembly.
+  - The three-way comparison (board, WebAssembly, QEMU) is in `docs/fidelidad.md`. Without the
+    driver's waits, QEMU fails like the board: the BMI270 NACKs and the BME688 reads −130 °C.
+- **SPI in QEMU.** GPSPI2 and GPSPI3 driven by the CPU, with hardware or GPIO chip selects. DMA is
+  not modelled.
+  - **ST7789 display**: what the firmware draws appears on a canvas (03‑display, 03b and the RFID
+    track).
+  - **RC522 reader** with three virtual cards (invented UIDs): R1…R8 read, authenticate and write
+    them, and the IRQ reaches GPIO13.
+  - **MCP3008** with eight sliders.
+  - The panel shows the SPI log.
+- **Catalogue and assemblies.** The RC522 and the MCP3008 join the catalogue with citations and
+  safety notes. R1 and RPI‑22 have assemblies.
+- **Runner.** Labs with libraries (the display, RFID) build: `make esp-labs-deps` fetches them once
+  and the runner copies a lab's libraries into each job.
+
+
 
 Connecting several devices is fast, guided and hard to get wrong, and the schematic reads like an
 engineer's KiCad sheet.
