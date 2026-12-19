@@ -1,0 +1,9 @@
+{
+  "name": "firmlab-videos",
+  "private": true,
+  "description": "Graba los videos de demostración de FirmLab (Etapa 28.1, Parte B). Fuera del workspace de pnpm: lo instala make videos.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

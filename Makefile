@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -295,6 +295,12 @@ theory-pdf:
 	$(WEB) node apps/web/tools/theory/check-public-pdf.mjs
 
 handbook-pdf: theory-pdf
+
+# Etapa 28.1, Parte B: los videos de demostración (tools/videos/README.md). Graba la plataforma que
+# corre en VIDEOS_URL (por defecto la local, 5180) con Playwright y codifica con ffmpeg, en Docker.
+# VIDEOS="v1 v6" graba solo esos.
+videos:
+	tools/videos/grabar.sh $(VIDEOS)
 
 # Videos de los tutoriales de KiCad (docs/kicad.md §videos): KiCad 10 exporta cada estado de
 # packs/courses/pcb-v12/kicad/tutorials/<id>/steps, ffmpeg los une. Salida: .cache/tutorial-videos/public.
