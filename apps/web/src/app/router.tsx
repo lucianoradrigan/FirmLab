@@ -10,7 +10,8 @@ import { AppLayout } from "./AppLayout";
 import { queryClient } from "./query-client";
 import { RouteError } from "./RouteError";
 import type { RouteErrorReason } from "./route-errors";
-import { MODULES } from "@/platform/module-registry";
+import { getModule } from "@/platform/module-registry";
+import { refreshUserParts } from "@/platform/user-parts";
 import { GuidedRoute, HomeRoute, homeLoader, LabsRoute, PortadaRoute } from "./routes/home-route";
 import { LessonRoute, lessonLoader, trackLoader } from "./routes/lesson-route";
 
@@ -273,9 +274,16 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/parts-route")).Component }),
           },
           {
+            // Before parts/:partId: "new" is the Add-a-part wizard, not a part's id.
+            path: "parts/new",
+            lazy: async () => ({ Component: (await import("./routes/part-new-route")).Component }),
+          },
+          {
             path: "parts/:partId",
-            loader: ({ params }) => {
-              if (!MODULES.has(params.partId ?? "")) throw data({ reason: "noPage" } satisfies RouteErrorReason, { status: 404 });
+            loader: async ({ params }) => {
+              // A part added from the platform may not be listed yet (a link opened in a new tab).
+              if (!getModule(params.partId ?? "")) await refreshUserParts();
+              if (!getModule(params.partId ?? "")) throw data({ reason: "noPage" } satisfies RouteErrorReason, { status: 404 });
               return null;
             },
             lazy: async () => ({ Component: (await import("./routes/part-route")).Component }),

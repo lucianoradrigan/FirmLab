@@ -1,13 +1,14 @@
 // Etapa 28.1, Parte B: what a video script (guion) uses to record the platform as a person would
-// use it. Chromium's own screencast gives the frames (sharper than recordVideo); a cursor drawn in
-// the page shows where the pointer goes and each click; the captions come from the script's own
-// timing, in Spanish and English. Node runs this file as is (only erasable TypeScript).
+// use it. Chromium's own screencast gives the frames, at 1920×1080 (sharper than recordVideo); a
+// cursor drawn in the page shows where the pointer goes and each click. The page is in English and
+// a voice narrates (Kokoro, tools/videos/voz): each line's own length sets the timing and its
+// captions, in English and Spanish. Node runs this file as is (only erasable TypeScript).
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BrowserContext, CDPSession, Locator, Page } from "playwright-core";
 
 export interface Guion {
-  /** File names and the id on the front page: v1-que-es-firmlab, … */
+  /** File names and the id on the front page: v1-overview, … */
   readonly id: string;
   readonly titulo: { readonly es: string; readonly en: string };
   /** The section already chosen when the video starts; null shows the front page. */
@@ -74,7 +75,6 @@ export class Escena {
   readonly page: Page;
   readonly base: string;
   readonly dir: string;
-  #cdp: CDPSession | null = null;
   #cuadros: Cuadro[] = [];
   #subs: Subtitulo[] = [];
   #x = 640;
@@ -83,6 +83,9 @@ export class Escena {
   #fin = 0;
   #pausa = 0;
   #pausas = 0;
+  #voz: { readonly start: number; readonly file: string }[] = [];
+  #vozFin = 0;
+  #cdp: CDPSession | null = null;
 
   constructor(page: Page, base: string, dir: string) {
     this.page = page;
@@ -92,9 +95,9 @@ export class Escena {
     mkdirSync(dir, { recursive: true });
   }
 
-  /** A route of the platform, in Spanish. */
+  /** A route of the platform, in English. */
   url(ruta: string): string {
-    return `${this.base}/?lang=es#${ruta}`;
+    return `${this.base}/?lang=en#${ruta}`;
   }
 
   // ---- the recording ------------------------------------------------------------------------
@@ -110,7 +113,9 @@ export class Escena {
       // the time the frame was drawn, minus the time spent paused (setup the video doesn't show)
       this.#cuadros.push({ file, ts: (f.metadata.timestamp ?? Date.now() / 1000) - this.#pausas });
     });
-    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1280, maxHeight: 720, everyNthFrame: 1 });
+    // the page is 1280×720 drawn at 1.5× by the browser itself (grabar.ts), so the frames come at
+    // 1920×1080 or a pixel more (codificar.sh crops to 1920×1080)
+    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1100, everyNthFrame: 1 });
     await this.mover({ x: this.#x, y: this.#y }, 1);
     // the first frame comes when something changes: nudge the page so it comes now
     await this.page.evaluate(() => window.scrollBy(0, 0));
@@ -133,9 +138,9 @@ export class Escena {
     return Date.now() / 1000 - this.#pausas - this.#t0;
   }
 
-  /** Ends the recording: the frames list for ffmpeg and the two caption files. */
+  /** Ends the recording: the frames list and the voice's lines for ffmpeg, and the two caption files. */
   async terminar(salida: string, id: string): Promise<{ duracion: number; cuadros: number }> {
-    this.callar();
+    await this.esperarVoz();
     await sleep(1200);
     this.#fin = Date.now() / 1000 - this.#pausas;
     await this.#cdp?.send("Page.stopScreencast").catch(() => {});
@@ -147,6 +152,8 @@ export class Escena {
     });
     if (c.length) lines.push(`file '${c[c.length - 1]!.file}'`);
     writeFileSync(join(this.dir, "frames.txt"), lines.join("\n") + "\n");
+    // each line of the voice: when it starts (seconds into the video) and its file in .cache/videos/voz
+    writeFileSync(join(this.dir, "voz.txt"), this.#voz.map((v) => `${v.start.toFixed(3)} ${v.file}\n`).join(""));
     const duracion = this.#fin - this.#t0;
     for (const lang of ["es", "en"] as const) writeFileSync(join(salida, `${id}.${lang}.vtt`), vtt(this.#subs, lang, duracion));
     return { duracion, cuadros: c.length };
@@ -158,26 +165,35 @@ export class Escena {
     await this.page.screenshot({ path: join(this.dir, `debug-${nombre}.png`) });
   }
 
-  // ---- captions -------------------------------------------------------------------------------
+  // ---- the voice and its captions ------------------------------------------------------------
 
-  /** A caption in both languages, from now until the next one (or `callar`). */
-  decir(es: string, en: string): void {
-    this.callar();
-    this.#subs.push({ start: this.#ahora(), end: -1, es, en });
+  /** Starts a narrated line (the voice says `en`; captions in English and Spanish) and returns once
+   * it is playing, so what comes next happens while it is said. A line waits for the one before to
+   * end. A line not yet in the voice's cache is made with the recording paused. */
+  async voz(en: string, es: string): Promise<void> {
+    // a breath between two lines, as a narrator takes
+    const falta = this.#vozFin ? this.#vozFin + 0.5 - this.#ahora() : 0;
+    if (falta > 0) await sleep(falta * 1000);
+    this.pausar();
+    const { file, seconds } = await sintetizar(en);
+    this.seguir();
+    const start = this.#ahora();
+    this.#voz.push({ start, file });
+    this.#subs.push({ start, end: start + seconds, es, en });
+    this.#vozFin = start + seconds;
   }
 
-  callar(): void {
-    const last = this.#subs[this.#subs.length - 1];
-    if (last && last.end < 0) last.end = this.#ahora();
+  /** A narrated line, waiting until it has been said and a breath after. */
+  async hablar(en: string, es: string, despues = 200): Promise<void> {
+    await this.voz(en, es);
+    await this.esperarVoz();
+    await sleep(despues);
   }
 
-  /** A caption and the time to read it: about 14 characters a second, at least `min` ms. It ends
-   * when that time is up, so it never stays on through the next scroll or click (a caption that
-   * should last through an action is a plain `decir`). */
-  async contar(es: string, en: string, min = 2200): Promise<void> {
-    this.decir(es, en);
-    await sleep(Math.max(min, (es.length / 14) * 1000));
-    this.callar();
+  /** Waits until the line being said ends. */
+  async esperarVoz(): Promise<void> {
+    const falta = this.#vozFin - this.#ahora();
+    if (falta > 0) await sleep(falta * 1000);
   }
 
   // ---- the pointer ----------------------------------------------------------------------------
@@ -283,6 +299,16 @@ export class Escena {
     await this.page.evaluate((y) => window.scrollBy({ top: y, behavior: "smooth" }), px);
     await sleep(ms);
   }
+}
+
+const VOZ_URL = process.env.VIDEOS_VOZ_URL ?? "http://127.0.0.1:8390";
+
+/** One line from the voice server (tools/videos/voz/voz.py): its WAV in .cache/videos/voz and length. */
+export async function sintetizar(text: string): Promise<{ file: string; seconds: number }> {
+  const r = await fetch(`${VOZ_URL}/tts`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  const data = (await r.json()) as { file?: string; seconds?: number; error?: string };
+  if (!r.ok || !data.file || !data.seconds) throw new Error(`la voz no pudo decir «${text}»: ${data.error ?? r.status}`);
+  return { file: data.file, seconds: data.seconds };
 }
 
 function stamp(t: number): string {

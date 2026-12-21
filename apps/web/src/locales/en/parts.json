@@ -2,7 +2,11 @@
   "page": {
     "title": "Parts library",
     "intro": "Every part the labs use, drawn once and reused everywhere: <code>{{example}}</code>.",
-    "tabs": "Sections of {{name}}"
+    "tabs": "Sections of {{name}}",
+    "addedNote": "This part was added on this server (#/parts/new). It wires, draws and checks like the catalogue's parts, but it is not simulated.",
+    "delete": "Remove this part",
+    "deleteConfirm": "Remove {{name}} from this server? Projects that use it will show it as unknown.",
+    "deleteFailed": "The server did not remove it."
   },
   "names": {
     "devkit": "ESP32-S3 DevKitC board",
@@ -84,7 +88,10 @@
     "title": "Parts",
     "intro": "Every part of the catalogue has its page: what it is, how it connects on each board, its code in each framework, its facts with their source and, for the parts with a model, a «Try it» that runs in the browser.",
     "tryable": "runs in the browser",
-    "all": "All parts"
+    "all": "All parts",
+    "add": "Add a part",
+    "addHint": "A sensor, actuator, display or input of your own: FirmLab wires it, checks it and draws it.",
+    "added": "added on this server"
   },
   "kind": {
     "actuator": "Actuators",

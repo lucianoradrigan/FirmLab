@@ -1,0 +1,37 @@
+WEBVTT
+
+1
+00:00:00.319 --> 00:00:07.644
+FirmLab isn't tied to one board. Pick the active board, and the labs, datasheets and 3D models follow it.
+
+2
+00:00:08.143 --> 00:00:16.593
+This is the NUCLEO‑G474RE. Each labelled point is a real component, linked to the labs that use it.
+
+3
+00:00:20.540 --> 00:00:31.615
+On the STM32, labs come in two flavours: STM32duino, or bare STM32 HAL like this I²C register read.
+
+4
+00:00:32.725 --> 00:00:38.875
+The firmware is compiled for the real chip and runs in Renode: the same binary you would flash.
+
+5
+00:00:43.000 --> 00:00:49.975
+The HAL driver reads the sensor's chip ID over I²C from the emulated peripheral.
+
+6
+00:00:52.766 --> 00:00:56.966
+Now pick another board from the gallery: a Raspberry Pi 5.
+
+7
+00:01:02.664 --> 00:01:12.639
+On the Pi, the labs are Python. This one reads the BME688 with smbus2, using the same compensation maths as the C driver.
+
+8
+00:01:13.948 --> 00:01:20.323
+Python runs right in the browser with Pyodide, talking to the same register-level sensor model.
+
+9
+00:01:21.823 --> 00:01:31.148
+ESP32, STM32, Arduino and Raspberry Pi: one platform, the same sensors, and the same way of checking your work.

@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.320 --> 00:00:07.270
+Real systems use more than one board. These labs join a microcontroller with a Linux microprocessor.
+
+2
+00:00:08.377 --> 00:00:16.427
+Here, an ESP32‑S3 sensor node talks to a Raspberry Pi 5 gateway over Wi‑Fi and MQTT.
+
+3
+00:00:17.742 --> 00:00:25.167
+Add a BME688 to the node: FirmLab puts it on the I²C bus, with its address and pull‑ups.
+
+4
+00:00:25.666 --> 00:00:33.566
+And an ST7789 display on SPI. Every pin choice explains itself, and you can change it.
+
+5
+00:00:34.677 --> 00:00:40.852
+The checks catch wiring mistakes: voltage levels, address clashes, pins the chip can't use.
+
+6
+00:00:44.597 --> 00:00:51.547
+The schematic draws itself from the same project, and exports to KiCad as a netlist or a schematic sheet.
+
+7
+00:00:54.374 --> 00:00:58.199
+The 3D view shows the assembly with the same wires.
+
+8
+00:01:00.109 --> 00:01:09.434
+The project is built in increments, each one working before the next: a broker on the Pi, the node says hello, telemetry, storage, commands back.
+
+9
+00:01:10.750 --> 00:01:16.800
+Simulate runs the boards together, and the schematic shows each net's activity as it happens.
+
+10
+00:01:17.300 --> 00:01:22.975
+Download the project as a file to hand in, share, or keep under version control.

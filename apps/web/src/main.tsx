@@ -9,6 +9,7 @@ import { initMotion } from "@/lib/motion";
 import { initTheme } from "@/lib/theme";
 import { loadLocalConfig } from "@/platform/services";
 import { refreshUserBoards } from "@/platform/user-boards";
+import { refreshUserParts } from "@/platform/user-parts";
 // Fonts ship with the app (no Google Fonts request): Archivo with its width axis, Plex Mono 400–600.
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/ibm-plex-mono/400.css";
@@ -32,8 +33,9 @@ initMotion();
 // The reader's language, its direction and its interface text are in place before the first paint,
 // and so is a local launcher's course server (local-config.json, Etapa 12.1), read meanwhile.
 await Promise.all([initI18n(), loadLocalConfig()]);
-// Boards added through the web: the last list is drawn at once, the API's answer follows.
+// Boards and parts added through the web: the last list is drawn at once, the API's answer follows.
 void refreshUserBoards();
+void refreshUserParts();
 
 const container = document.getElementById("root");
 if (!container) throw new Error("index.html is missing #root");

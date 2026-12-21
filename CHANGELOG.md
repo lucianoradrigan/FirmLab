@@ -3,6 +3,26 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## 0.28.3 — 2026-12-21
+
+University lab videos and your own parts.
+
+- **Four new University lab videos** (85 to 109 s), with the page in English, a narrating voice in
+  English and English and Spanish captions: an overview of the labs, drivers and debugging in QEMU,
+  multi-board systems over MQTT, and the STM32 in Renode with the Raspberry Pi. They are
+  **1080p at 30 frames a second**. They replace the eight silent videos; For teachers no longer
+  links videos.
+- **`make videos`** narrates with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)
+  (Apache-2.0), on your computer and offline. It records at 1920×1080 and, with an NVIDIA card,
+  draws the 3D on it at 60 frames a second ([tools/videos/README.md](tools/videos/README.md)).
+- **Add a part of your own** (`#/parts/new`, «Add a part» in Parts): a sensor, actuator, display or
+  input, over GPIO, PWM, ADC, I²C or SPI. The form checks it as it is written and shows how FirmLab
+  wires it on each board, with its schematic. It is saved on the course server (`/api/user-parts`,
+  the same permission as boards, `BOARDS_EDITORS`) or downloaded as `module.json` for
+  `packs/components/`. It joins the catalogue and the projects: it is wired, checked and drawn
+  (schematic, KiCad, 3D, parts list); it is not simulated
+  ([docs/agregar-una-pieza.md](docs/agregar-una-pieza.md)).
+
 ## 0.28.2 — 2026-12-19
 
 Demo videos (Etapa 28.1, Part B).

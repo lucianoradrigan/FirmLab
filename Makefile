@@ -297,8 +297,8 @@ theory-pdf:
 handbook-pdf: theory-pdf
 
 # Etapa 28.1, Parte B: los videos de demostración (tools/videos/README.md). Graba la plataforma que
-# corre en VIDEOS_URL (por defecto la local, 5180) con Playwright y codifica con ffmpeg, en Docker.
-# VIDEOS="v1 v6" graba solo esos.
+# corre en VIDEOS_URL (por defecto la local, 5180) en inglés con Playwright, narra con Kokoro (local)
+# y codifica con ffmpeg, todo en Docker. VIDEOS="v1 v4" graba solo esos.
 videos:
 	tools/videos/grabar.sh $(VIDEOS)
 

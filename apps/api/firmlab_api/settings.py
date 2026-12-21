@@ -55,6 +55,9 @@ BOARDS_DIR = Path(setting("BOARDS", str(REPO / ".cache" / "boards")))
 # Who may add and remove them: "open" (development), "off", or login groups ("teachers,admins")
 # that the proxy passes in X-Auth-Request-Groups (AUTH=oidc).
 BOARDS_EDITORS = os.environ.get("BOARDS_EDITORS", "open")
+# Parts added from the platform (#/parts/new): next to the boards, so a deploy keeps them in the
+# same volume; the same people who may add boards may add them.
+USER_PARTS_DIR = Path(setting("USER_PARTS", str(BOARDS_DIR / "_parts")))
 
 # Etapa 24: the section fixed for the whole course ("colegio", "universidad" or empty: each student
 # chooses). With "colegio", PhD Radrigan always answers with the Colegio rules.

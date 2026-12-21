@@ -5,16 +5,17 @@ Every route is under /api; the web guide works without it and says what needs it
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import colegio, kicad_check, settings
+from . import colegio, kicad_check, settings, user_parts
 from .assistant import chat as assistant_chat
 from .boards import store as boards
 from .assistant import llm, store
@@ -302,4 +303,42 @@ async def delete_board(board_id: str, x_auth_request_groups: Annotated[str | Non
         await asyncio.to_thread(boards.delete, board_id)
     except boards.KitError as e:
         raise HTTPException(status_code=_KIT_STATUS.get(str(e), 422), detail=str(e)) from e
+    return Response(status_code=204)
+
+
+# --------------------------------------------------------------------- user parts
+_part_slot = asyncio.Semaphore(1)
+
+
+@app.get("/api/user-parts")
+async def list_user_parts(x_auth_request_groups: Annotated[str | None, Header()] = None) -> dict:
+    """The parts added from the platform (#/parts/new), and whether this person may add them."""
+    return {"parts": await asyncio.to_thread(user_parts.list_all), "canEdit": boards.editors_allow(x_auth_request_groups)}
+
+
+@app.post("/api/user-parts", status_code=201)
+async def add_user_part(request: Request, x_auth_request_groups: Annotated[str | None, Header()] = None):
+    _editor(x_auth_request_groups)
+    body = await request.body()
+    if len(body) > user_parts.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="too_large")
+    try:
+        part = json.loads(body)
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise HTTPException(status_code=422, detail="not_json") from e
+    async with _part_slot:
+        issues = await asyncio.to_thread(user_parts.check, part, await asyncio.to_thread(user_parts.taken))
+        if issues:
+            return JSONResponse({"detail": "invalid_part", "issues": issues}, status_code=422)
+        try:
+            return await asyncio.to_thread(user_parts.save, part)
+        except FileExistsError as e:
+            raise HTTPException(status_code=409, detail="id_taken") from e
+
+
+@app.delete("/api/user-parts/{part_id}", status_code=204)
+async def delete_user_part(part_id: str, x_auth_request_groups: Annotated[str | None, Header()] = None) -> Response:
+    _editor(x_auth_request_groups)
+    if not await asyncio.to_thread(user_parts.delete, part_id):
+        raise HTTPException(status_code=404, detail="not_found")
     return Response(status_code=204)

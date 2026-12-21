@@ -641,14 +641,10 @@
     "videos": {
       "title": "Videos",
       "items": {
-        "v1-que-es-firmlab": "What FirmLab is: both sections, a School project and a University lab",
-        "v2-colegio-primer-circuito": "School: your first circuit, from the 3D bench to the blinking LED",
-        "v3-colegio-sensor-servo": "School: a distance sensor that moves a servo",
-        "v4-colegio-docentes": "School, for teachers: planning, solutions and teacher mode",
-        "v5-universidad-lab-guiado": "University: a guided lab whose steps check themselves",
-        "v6-universidad-buses": "University: several sensors over I²C and SPI, schematic, 3D and KiCad",
-        "v7-universidad-qemu-nack": "University: the driver in QEMU and the I²C bus NACKs",
-        "v8-universidad-hoja-de-datos": "University: the datasheet in 3D, from the board to the die"
+        "v1-overview": "FirmLab in two minutes: the University labs, guided and multi-board",
+        "v2-drivers-and-debugging": "Drivers and debugging: an I²C driver in QEMU, its NACKs and real timing",
+        "v3-multi-board-systems": "Multi-board systems: ESP32‑S3 and Raspberry Pi over MQTT, schematic, KiCad and 3D",
+        "v4-stm32-renode-and-pi": "Other boards: STM32 in Renode and Python on the Raspberry Pi"
       }
     },
     "foot": "{{license}} licence · <repo>Code on GitHub</repo> · Based on <upstream>ESP32 Labs</upstream> by Abderrehmen Gharsallah."

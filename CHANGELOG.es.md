@@ -3,6 +3,26 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.28.3 — 2026-12-21
+
+Videos de los labs de Universidad y piezas propias.
+
+- **Cuatro videos nuevos de los labs de Universidad** (85 a 109 s), con la página en inglés, una voz
+  que narra en inglés y subtítulos en inglés y español: una vista general de los labs, drivers y
+  depuración en QEMU, sistemas de varias placas por MQTT, y la STM32 en Renode con la Raspberry Pi.
+  Están en **1080p y a 30 cuadros por segundo**. Reemplazan a los ocho videos sin voz; «Para
+  docentes» ya no enlaza videos.
+- **`make videos`** narra con [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0),
+  en tu equipo y sin internet. Graba a 1920×1080 y, si hay una tarjeta NVIDIA, dibuja el 3D en
+  ella, a 60 cuadros por segundo ([tools/videos/README.md](tools/videos/README.md)).
+- **Agregar una pieza propia** (`#/parts/new`, «Add a part» en Piezas): un sensor, actuador,
+  pantalla o entrada, por GPIO, PWM, ADC, I²C o SPI. El formulario la revisa mientras se escribe y
+  muestra cómo la conecta FirmLab en cada placa, con su esquemático. Se guarda en el servidor del
+  curso (`/api/user-parts`, mismo permiso que las placas, `BOARDS_EDITORS`) o se descarga como
+  `module.json` para `packs/components/`. Entra al catálogo y a los proyectos: se conecta, se revisa
+  y se dibuja (esquemático, KiCad, 3D, lista de piezas); no se simula
+  ([docs/agregar-una-pieza.md](docs/agregar-una-pieza.md)).
+
 ## 0.28.2 — 2026-12-19
 
 Videos de demostración (Etapa 28.1, Parte B).

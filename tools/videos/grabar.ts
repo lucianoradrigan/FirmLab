@@ -2,12 +2,13 @@
 // then codificar.sh turns each recording into the MP4s, the still and (V1) the README clip.
 //   node tools/videos/grabar.ts [id …]      (every script in guiones/ when no id is given)
 // VIDEOS_URL is the platform to record (default http://127.0.0.1:5180, the local install running
-// with `make up`: the 3D bench needs the development server).
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+// with `make up`: the 3D bench needs the development server). The voice server (tools/videos/voz)
+// must be running: grabar.sh starts it.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { Escena, type Guion, preparar } from "./lib.ts";
+import { Escena, type Guion, preparar, sintetizar } from "./lib.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
@@ -22,16 +23,30 @@ const files = readdirSync(join(here, "guiones"))
   .sort()
   .filter((f) => !pedidos.length || pedidos.some((p) => f.startsWith(p)));
 
+// the 3D: on the NVIDIA GPU when grabar.sh lends it (full Chromium, its EGL), else SwiftShader on the CPU
+const gpu = process.env.VIDEOS_GPU === "1";
+// 1080p: a 1280×720 page drawn at 1.5× by the browser itself (with Playwright's emulated scale the
+// screencast would come at 1280×720); the window is 87 px taller than its page.
 const browser = await chromium.launch({
-  // the 3D bench without a GPU: SwiftShader, as in the tests
-  args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars"],
+  channel: "chromium",
+  args: [
+    ...(gpu ? ["--use-gl=angle", "--use-angle=gl-egl", "--ignore-gpu-blocklist"] : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
+    "--force-device-scale-factor=1.5",
+    "--window-size=1280,807",
+    "--hide-scrollbars",
+  ],
 });
+console.log(gpu ? "3D en la GPU" : "3D en la CPU (SwiftShader)");
 const resumen: Record<string, { duracion: number; cuadros: number }> = {};
 let fallos = 0;
 for (const f of files) {
   const g = (await import(join(here, "guiones", f))).default as Guion;
+  // every line of the script said once before recording, so the recording never waits for the voice
+  // (a line written some other way is made during the recording, with it paused)
+  const fuente = readFileSync(join(here, "guiones", f), "utf8");
+  for (const m of fuente.matchAll(/\.(?:voz|hablar)\(\s*("(?:[^"\\]|\\.)*")/g)) await sintetizar(JSON.parse(m[1]!) as string);
   // a clean profile per video: nothing of anyone's browser on screen
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, locale: "es-CL", colorScheme: "light", timezoneId: "America/Santiago" });
+  const ctx = await browser.newContext({ viewport: null, locale: "en-US", colorScheme: "light", timezoneId: "America/Santiago" });
   await preparar(ctx, g.seccion);
   const page = await ctx.newPage();
   page.on("dialog", (d) => void d.accept());

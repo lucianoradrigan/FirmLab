@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.320 --> 00:00:07.270
+Los sistemas reales usan más de una placa. Estos labs unen un microcontrolador con un microprocesador con Linux.
+
+2
+00:00:08.377 --> 00:00:16.427
+Aquí, un nodo sensor con una ESP32‑S3 habla con una Raspberry Pi 5 como gateway, por Wi‑Fi y MQTT.
+
+3
+00:00:17.742 --> 00:00:25.167
+Agregamos un BME688 al nodo: FirmLab lo pone en el bus I²C, con su dirección y sus pull‑ups.
+
+4
+00:00:25.666 --> 00:00:33.566
+Y una pantalla ST7789 por SPI. Cada pin elegido explica por qué, y lo puedes cambiar.
+
+5
+00:00:34.677 --> 00:00:40.852
+Las comprobaciones encuentran errores de cableado: niveles de voltaje, direcciones repetidas, pines que el chip no puede usar.
+
+6
+00:00:44.597 --> 00:00:51.547
+El esquemático se dibuja solo desde el mismo proyecto y se exporta a KiCad como netlist o como hoja de esquemático.
+
+7
+00:00:54.374 --> 00:00:58.199
+La vista 3D muestra el montaje con los mismos cables.
+
+8
+00:01:00.109 --> 00:01:09.434
+El proyecto se construye por incrementos, cada uno funcionando antes del siguiente: un broker en la Pi, el nodo saluda, telemetría, almacenamiento, comandos de vuelta.
+
+9
+00:01:10.750 --> 00:01:16.800
+«Simular» corre las placas juntas y el esquemático muestra la actividad de cada red mientras ocurre.
+
+10
+00:01:17.300 --> 00:01:22.975
+Descarga el proyecto como archivo para entregarlo, compartirlo o guardarlo en control de versiones.

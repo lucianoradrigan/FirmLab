@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.337 --> 00:00:11.837
+Guided labs take you from a datasheet to a working driver. This one brings up the BMI270 inertial sensor over I²C, on an ESP32‑S3.
+
+2
+00:00:12.336 --> 00:00:20.536
+Each lab has its wiring, a schematic you can export to KiCad, and steps that check themselves against the emulator's output.
+
+3
+00:00:21.647 --> 00:00:30.647
+Besides a fast WebAssembly preview, the lab runs the whole ESP‑IDF firmware in QEMU, against register-level sensor models.
+
+4
+00:00:31.148 --> 00:00:35.798
+It builds with ESP‑IDF on the course server, then boots in the emulator.
+
+5
+00:00:40.577 --> 00:00:46.077
+The driver starts and streams acceleration and rotation, a hundred times a second.
+
+6
+00:00:47.883 --> 00:00:57.608
+The I²C log decodes every transaction: device, register, acknowledge and data. The timing comes from measurements on real hardware.
+
+7
+00:01:04.760 --> 00:01:11.135
+After a soft reset, the driver waits two milliseconds. Let's see what happens without that wait.
+
+8
+00:01:14.636 --> 00:01:16.611
+Build and run it again.
+
+9
+00:01:24.584 --> 00:01:31.884
+Now the sensor doesn't acknowledge its address while it resets: a NACK, exactly as it happens on the board.
+
+10
+00:01:33.191 --> 00:01:37.291
+Switch to ideal timing, and the same broken code passes.
+
+11
+00:01:39.320 --> 00:01:46.495
+That's why drivers that work in a simple simulator fail on hardware. Here, you find the bug before you flash.

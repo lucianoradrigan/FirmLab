@@ -12,7 +12,8 @@ import { buildNetlist } from "@/domain/schematic/netlist";
 import { schematicSvg } from "@/domain/schematic/svg";
 import { useModuleText } from "@/features/integration/module-text";
 import { getBoard } from "@/platform/board-registry";
-import { catalog } from "@/platform/module-registry";
+import { catalog, isUserPart } from "@/platform/module-registry";
+import { DeletePartButton } from "@/features/part-kit/DeletePartButton";
 import { EXAMPLE_BOARD, exampleFrameworks, loadExample } from "@/platform/part-examples";
 import { BackBar } from "@/ui/BackBar";
 import { PartArt } from "./PartArt";
@@ -61,6 +62,11 @@ export function PartPage({ module }: { readonly module: ModulePack }) {
           </ul>
         </div>
       </header>
+      {isUserPart(module.id) && (
+        <aside className={styles.note}>
+          {t("page.addedNote")} <DeletePartButton id={module.id} name={name} />
+        </aside>
+      )}
       {module.safety && <Safety module={module} lang={lang} />}
       <div role="tablist" aria-label={t("page.tabs", { name })} className={styles.tabs}>
         {TABS.map((which) => (

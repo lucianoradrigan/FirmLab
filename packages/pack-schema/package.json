@@ -21,7 +21,8 @@
     "./sensor-fidelity": "./src/sensor-fidelity.ts",
     "./theory": "./src/theory.ts",
     "./variants": "./src/variants.ts",
-    "./nivel": "./src/nivel.ts"
+    "./nivel": "./src/nivel.ts",
+    "./user-part": "./src/user-part.ts"
   },
   "scripts": {
     "schema": "node src/write-json-schema.ts",

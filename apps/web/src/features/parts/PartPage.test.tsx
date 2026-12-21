@@ -87,6 +87,7 @@ describe("a part's page (Etapa 23.3)", () => {
     );
     await screen.findByRole("heading", { name: "Parts" });
     for (const id of NEW_PARTS) expect(document.querySelector(`a[href="/parts/${id}"]`), id).not.toBeNull();
-    expect(document.querySelectorAll("a[href^='/parts/']").length).toBe(MODULES.size);
+    expect(document.querySelectorAll("a[href^='/parts/']:not([href='/parts/new'])").length).toBe(MODULES.size);
+    expect(document.querySelector("a[href='/parts/new']")).not.toBeNull();
   });
 });

@@ -2,7 +2,11 @@
   "page": {
     "title": "Biblioteca de piezas",
     "intro": "Todas las piezas que usan los laboratorios, dibujadas una vez y reutilizadas en todas partes: <code>{{example}}</code>.",
-    "tabs": "Secciones de {{name}}"
+    "tabs": "Secciones de {{name}}",
+    "addedNote": "Esta pieza se agregó en este servidor (#/parts/new). Se conecta, se dibuja y se revisa como las del catálogo, pero no se simula.",
+    "delete": "Quitar esta pieza",
+    "deleteConfirm": "¿Quitar {{name}} de este servidor? Los proyectos que la usan la mostrarán como desconocida.",
+    "deleteFailed": "El servidor no la quitó."
   },
   "names": {
     "devkit": "placa ESP32-S3 DevKitC",
@@ -52,7 +56,10 @@
     "title": "Piezas",
     "intro": "Cada pieza del catálogo tiene su ficha: qué es, cómo se conecta en cada placa, su código en cada framework, sus datos con la fuente y, en las que tienen modelo, un «Pruébalo» que corre en el navegador.",
     "tryable": "se prueba en el navegador",
-    "all": "Todas las piezas"
+    "all": "Todas las piezas",
+    "add": "Agregar una pieza",
+    "addHint": "Un sensor, actuador, pantalla o entrada propio: FirmLab lo conecta, lo revisa y lo dibuja.",
+    "added": "agregada en este servidor"
   },
   "kind": {
     "actuator": "Actuadores",

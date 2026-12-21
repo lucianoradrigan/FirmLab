@@ -8,7 +8,7 @@ export interface Video {
   readonly src: string;
   /** The still shown before playing (WebP). */
   readonly poster: string;
-  /** The captions in the page's language, shown by default (the video has no voice: they carry it). */
+  /** The captions in the page's language, shown by default (the voice is English). */
   readonly captions: { readonly lang: "es" | "en"; readonly label: string; readonly src: string };
   /** Subtitles in the other languages. */
   readonly tracks: readonly { readonly lang: "es" | "en"; readonly label: string; readonly src: string }[];
@@ -16,19 +16,15 @@ export interface Video {
 
 /** The videos in the order the front page shows them. A video whose files are missing is skipped. */
 export const VIDEO_IDS = [
-  "v1-que-es-firmlab",
-  "v2-colegio-primer-circuito",
-  "v3-colegio-sensor-servo",
-  "v4-colegio-docentes",
-  "v5-universidad-lab-guiado",
-  "v6-universidad-buses",
-  "v7-universidad-qemu-nack",
-  "v8-universidad-hoja-de-datos",
+  "v1-overview",
+  "v2-drivers-and-debugging",
+  "v3-multi-board-systems",
+  "v4-stm32-renode-and-pi",
 ] as const;
 
-// Only the plain MP4s: the ones with burned-in captions are for sharing outside the platform.
+// The MP4s carry the narrating voice (English); the captions are apart, in English and Spanish.
 const FILES = import.meta.glob<string>(
-  ["../../../../docs/media/videos/*.{mp4,webp,vtt}", "!../../../../docs/media/videos/*.es-subtitulado.mp4"],
+  "../../../../docs/media/videos/*.{mp4,webp,vtt}",
   { eager: true, query: "?url", import: "default" },
 );
 

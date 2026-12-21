@@ -22,6 +22,7 @@ import type theory from "@/locales/en/theory.json";
 import type pcb from "@/locales/en/pcb.json";
 import type assistant from "@/locales/en/assistant.json";
 import type kit from "@/locales/en/kit.json";
+import type partKit from "@/locales/en/part-kit.json";
 import type integration from "@/locales/en/integration.json";
 import type colegio from "@/locales/en/colegio.json";
 import type docentes from "@/locales/en/docentes.json";
@@ -53,6 +54,7 @@ declare module "i18next" {
       pcb: typeof pcb;
       assistant: typeof assistant;
       kit: typeof kit;
+      "part-kit": typeof partKit;
       integration: typeof integration;
       colegio: typeof colegio;
       docentes: typeof docentes;

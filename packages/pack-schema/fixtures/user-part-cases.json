@@ -1,0 +1,476 @@
+{
+  "about": "User parts (#/parts/new, POST /api/user-parts): each case sets the keys of `patch` on `base` (null stays null) and drops the keys in `remove` and lists the issue codes expected, in any order. packages/pack-schema (user-part.test.ts) and apps/api (test_user_parts.py) run the same cases.",
+  "taken": [
+    "bme688",
+    "led",
+    "ya-existe"
+  ],
+  "base": {
+    "id": "sensor-humedad-demo",
+    "name": "Demo humidity sensor",
+    "kind": "sensor",
+    "description": "A made-up I²C humidity and temperature sensor for the shared tests.",
+    "bus": "i2c",
+    "signals": [
+      {
+        "name": "SDA",
+        "needs": "i2c-sda"
+      },
+      {
+        "name": "SCL",
+        "needs": "i2c-scl"
+      },
+      {
+        "name": "ALERT",
+        "needs": "gpio-in",
+        "note": "open drain, active low"
+      }
+    ],
+    "i2c": {
+      "addresses": [
+        68,
+        69
+      ],
+      "default": 68,
+      "select": "ADDR pin to GND or VDD"
+    },
+    "supply": {
+      "min": 2.4,
+      "max": 5.5
+    },
+    "generic": false,
+    "datasheet": {
+      "title": "Demo sensor datasheet",
+      "url": "https://example.org/demo-sensor.pdf",
+      "cite": [
+        {
+          "what": "supply 2.4 to 5.5 V",
+          "where": "Table 1"
+        }
+      ]
+    },
+    "safety": [
+      {
+        "en": "Keep it away from condensation.",
+        "es": "Mantenlo lejos de la condensación."
+      }
+    ],
+    "simulation": {
+      "model": "none",
+      "engines": []
+    }
+  },
+  "cases": [
+    {
+      "name": "the base part is valid",
+      "patch": {},
+      "expect": []
+    },
+    {
+      "name": "a GPIO actuator with no datasheet, generic",
+      "patch": {
+        "id": "vibration-motor",
+        "kind": "actuator",
+        "bus": "gpio",
+        "signals": [
+          {
+            "name": "IN",
+            "needs": "gpio-out"
+          }
+        ],
+        "generic": true,
+        "datasheet": null
+      },
+      "expect": [],
+      "remove": [
+        "i2c",
+        "safety"
+      ]
+    },
+    {
+      "name": "an SPI display with its own data/command pin",
+      "patch": {
+        "id": "spi-display-demo",
+        "kind": "display",
+        "bus": "spi",
+        "signals": [
+          {
+            "name": "SCK",
+            "needs": "spi-sck"
+          },
+          {
+            "name": "MOSI",
+            "needs": "spi-mosi"
+          },
+          {
+            "name": "CS",
+            "needs": "spi-cs"
+          },
+          {
+            "name": "DC",
+            "needs": "gpio-out"
+          }
+        ]
+      },
+      "expect": [],
+      "remove": [
+        "i2c"
+      ]
+    },
+    {
+      "name": "an id already in the catalogue",
+      "patch": {
+        "id": "bme688"
+      },
+      "expect": [
+        "id_taken"
+      ]
+    },
+    {
+      "name": "an id already added",
+      "patch": {
+        "id": "ya-existe"
+      },
+      "expect": [
+        "id_taken"
+      ]
+    },
+    {
+      "name": "an id with capitals",
+      "patch": {
+        "id": "Sensor"
+      },
+      "expect": [
+        "schema",
+        "id"
+      ]
+    },
+    {
+      "name": "a one-letter id",
+      "patch": {
+        "id": "s"
+      },
+      "expect": [
+        "id"
+      ]
+    },
+    {
+      "name": "an unknown key",
+      "patch": {
+        "colour": "red"
+      },
+      "expect": [
+        "schema"
+      ]
+    },
+    {
+      "name": "a field of the course's packs",
+      "patch": {
+        "nivel": "ambos"
+      },
+      "expect": [
+        "field_not_allowed"
+      ]
+    },
+    {
+      "name": "a wrong kind",
+      "patch": {
+        "kind": "robot"
+      },
+      "expect": [
+        "schema"
+      ]
+    },
+    {
+      "name": "a bus the wiring engine does not place",
+      "patch": {
+        "bus": "uart",
+        "signals": [
+          {
+            "name": "TX",
+            "needs": "uart-tx"
+          },
+          {
+            "name": "RX",
+            "needs": "uart-rx"
+          }
+        ]
+      },
+      "expect": [
+        "bus"
+      ],
+      "remove": [
+        "i2c"
+      ]
+    },
+    {
+      "name": "I²C without SCL",
+      "patch": {
+        "signals": [
+          {
+            "name": "SDA",
+            "needs": "i2c-sda"
+          }
+        ]
+      },
+      "expect": [
+        "bus_signals"
+      ]
+    },
+    {
+      "name": "I²C with an SPI line",
+      "patch": {
+        "signals": [
+          {
+            "name": "SDA",
+            "needs": "i2c-sda"
+          },
+          {
+            "name": "SCL",
+            "needs": "i2c-scl"
+          },
+          {
+            "name": "CS",
+            "needs": "spi-cs"
+          }
+        ]
+      },
+      "expect": [
+        "bus_signals"
+      ]
+    },
+    {
+      "name": "two signals with the same name",
+      "patch": {
+        "signals": [
+          {
+            "name": "SDA",
+            "needs": "i2c-sda"
+          },
+          {
+            "name": "SCL",
+            "needs": "i2c-scl"
+          },
+          {
+            "name": "sda",
+            "needs": "gpio-in"
+          }
+        ]
+      },
+      "expect": [
+        "signal_duplicate"
+      ]
+    },
+    {
+      "name": "a signal name with a space",
+      "patch": {
+        "signals": [
+          {
+            "name": "SDA",
+            "needs": "i2c-sda"
+          },
+          {
+            "name": "SCL",
+            "needs": "i2c-scl"
+          },
+          {
+            "name": "MY PIN",
+            "needs": "gpio-in"
+          }
+        ]
+      },
+      "expect": [
+        "signal_name"
+      ]
+    },
+    {
+      "name": "I²C with no addresses",
+      "patch": {},
+      "expect": [
+        "i2c_missing"
+      ],
+      "remove": [
+        "i2c"
+      ]
+    },
+    {
+      "name": "addresses on a GPIO part",
+      "patch": {
+        "bus": "gpio",
+        "signals": [
+          {
+            "name": "IN",
+            "needs": "gpio-out"
+          }
+        ]
+      },
+      "expect": [
+        "i2c_extra"
+      ]
+    },
+    {
+      "name": "a default address it cannot answer on",
+      "patch": {
+        "i2c": {
+          "addresses": [
+            68
+          ],
+          "default": 70
+        }
+      },
+      "expect": [
+        "i2c_default"
+      ]
+    },
+    {
+      "name": "an address twice",
+      "patch": {
+        "i2c": {
+          "addresses": [
+            68,
+            68
+          ],
+          "default": 68
+        }
+      },
+      "expect": [
+        "i2c_duplicate"
+      ]
+    },
+    {
+      "name": "an address out of the 7-bit range",
+      "patch": {
+        "i2c": {
+          "addresses": [
+            128
+          ],
+          "default": 128
+        }
+      },
+      "expect": [
+        "schema"
+      ]
+    },
+    {
+      "name": "a supply upside down",
+      "patch": {
+        "supply": {
+          "min": 5,
+          "max": 3.3
+        }
+      },
+      "expect": [
+        "supply_range"
+      ]
+    },
+    {
+      "name": "a mains supply",
+      "patch": {
+        "supply": {
+          "min": 100,
+          "max": 230
+        }
+      },
+      "expect": [
+        "volts"
+      ]
+    },
+    {
+      "name": "a specific part without a datasheet",
+      "patch": {
+        "datasheet": null
+      },
+      "expect": [
+        "datasheet_missing"
+      ]
+    },
+    {
+      "name": "a datasheet that is not on the web",
+      "patch": {
+        "datasheet": {
+          "title": "Sheet",
+          "url": "ftp://example.org/x.pdf",
+          "cite": [
+            {
+              "what": "a",
+              "where": "b"
+            }
+          ]
+        }
+      },
+      "expect": [
+        "datasheet_url"
+      ]
+    },
+    {
+      "name": "an e-mail address in the description",
+      "patch": {
+        "description": "Ask jane.doe@example.org for details."
+      },
+      "expect": [
+        "email"
+      ]
+    },
+    {
+      "name": "a simulation it does not have",
+      "patch": {
+        "simulation": {
+          "model": "digital-out",
+          "engines": [
+            "avr8js"
+          ]
+        }
+      },
+      "expect": [
+        "simulation"
+      ]
+    },
+    {
+      "name": "a name too long",
+      "patch": {
+        "name": "Demo humidity sensor with a very long name that goes on and on past eighty characters"
+      },
+      "expect": [
+        "too_long"
+      ]
+    },
+    {
+      "name": "an analog part without an ADC signal",
+      "patch": {
+        "bus": "adc",
+        "signals": [
+          {
+            "name": "OUT",
+            "needs": "gpio-in"
+          }
+        ]
+      },
+      "expect": [
+        "bus_signals"
+      ],
+      "remove": [
+        "i2c"
+      ]
+    },
+    {
+      "name": "an empty name",
+      "patch": {
+        "name": ""
+      },
+      "expect": [
+        "schema"
+      ]
+    },
+    {
+      "name": "a missing name hides no id problem",
+      "patch": {
+        "name": "",
+        "id": "bme688"
+      },
+      "expect": [
+        "schema",
+        "id_taken"
+      ]
+    }
+  ]
+}

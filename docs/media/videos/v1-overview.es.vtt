@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.324 --> 00:00:10.999
+FirmLab es un laboratorio open source de firmware embebido. Sus labs de Universidad ponen placas reales en el navegador: simuladas, emuladas y listas para el hardware.
+
+2
+00:00:11.498 --> 00:00:17.923
+Hay dos formas de trabajar: labs guiados, una placa a la vez, y proyectos que unen varias placas.
+
+3
+00:00:20.414 --> 00:00:34.789
+Más de ochenta labs guiados: pantallas y entradas, sensores por I²C y SPI, Wi‑Fi, Bluetooth, IoT y sonido, en placas ESP32‑S3, STM32, Arduino y Raspberry Pi.
+
+4
+00:00:39.562 --> 00:00:49.587
+Cada lab tiene un objetivo claro. Este lee un sensor ambiental BME688 por I²C, con un driver escrito a partir de su hoja de datos.
+
+5
+00:00:50.088 --> 00:00:56.563
+El cableado viene con su mapa de pines y un esquemático que se exporta a KiCad, listo para una placa real.
+
+6
+00:00:57.673 --> 00:01:04.573
+Los pasos guían el trabajo y se comprueban solos. Si te trabas, el tutor de IA local da una pista, no la respuesta.
+
+7
+00:01:05.681 --> 00:01:11.506
+Después lo corres: el driver aquí mismo en el navegador, o el firmware ESP‑IDF completo en QEMU.
+
+8
+00:01:12.005 --> 00:01:17.680
+El sensor está modelado a nivel de registros, así que la consola muestra lo que daría el chip real.
+
+9
+00:01:23.629 --> 00:01:32.354
+Los proyectos unen varias placas: un microcontrolador y una Raspberry Pi, cableados por FirmLab, revisados y simulados como un solo sistema.
+
+10
+00:01:32.854 --> 00:01:44.354
+Todo corre en un portátil o en el servidor del curso, sin internet. Los próximos videos profundizan: drivers y depuración, sistemas de varias placas, y STM32 y Raspberry Pi.

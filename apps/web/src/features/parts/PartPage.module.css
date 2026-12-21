@@ -291,3 +291,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The catalogue's link to the Add-a-part wizard (#/parts/new). */
+.addLink {
+  font-weight: 700;
+}

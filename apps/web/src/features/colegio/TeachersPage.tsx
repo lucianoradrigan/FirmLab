@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ARMADOS, type Armado, colegioProject, COLEGIO_PROJECTS } from "@/content/colegio/projects";
-import { VIDEO_IDS } from "@/content/videos";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
@@ -31,15 +30,11 @@ interface Plan {
   readonly solutionNote: string;
 }
 
-/** The videos for teachers: the first circuit, a sensor and a servo, and this page itself. */
-const TEACHER_VIDEOS = VIDEO_IDS.filter((id) => /^v[234]-/.test(id));
-
 const list = <T,>(v: unknown): readonly T[] => (Array.isArray(v) ? (v as T[]) : []);
 
 export function TeachersPage() {
   const { t } = useTranslation("docentes");
   const tc = useTranslation("colegio").t;
-  const th = useTranslation("home").t;
   const text = useProjectText();
   const moduleText = useModuleText();
   const mode = useTeacherMode();
@@ -70,15 +65,6 @@ export function TeachersPage() {
             <p>{i.text}</p>
           </div>
         ))}
-        {/* Etapa 28.1.9: the Colegio videos, on the front page (they play there with their captions). */}
-        <p>{t("class.videos")}</p>
-        <ul>
-          {TEACHER_VIDEOS.map((id) => (
-            <li key={id}>
-              <Link to={`/inicio?video=${id}`}>{th(`portada.videos.items.${id}` as "portada.videos.title")}</Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className={styles.block} aria-labelledby="t-path">
