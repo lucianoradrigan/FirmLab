@@ -12,6 +12,8 @@ export interface Video {
   readonly captions: { readonly lang: "es" | "en"; readonly label: string; readonly src: string };
   /** Subtitles in the other languages. */
   readonly tracks: readonly { readonly lang: "es" | "en"; readonly label: string; readonly src: string }[];
+  /** The same video on YouTube (its id), played there only when asked: the local copy works offline. */
+  readonly youtube?: string;
 }
 
 /** The videos in the order the front page shows them. A video whose files are missing is skipped. */
@@ -21,6 +23,19 @@ export const VIDEO_IDS = [
   "v3-multi-board-systems",
   "v4-stm32-renode-and-pi",
 ] as const;
+
+/** The videos as published on the author's YouTube channel (Etapa 28.2). */
+export const YOUTUBE: Readonly<Record<(typeof VIDEO_IDS)[number], string>> = {
+  "v1-overview": "sTPrFMqBXa0",
+  "v2-drivers-and-debugging": "Vw0pg_S07UQ",
+  "v3-multi-board-systems": "SV78RlFM15c",
+  "v4-stm32-renode-and-pi": "vqGje1YI_7Y",
+};
+
+/** Where a YouTube video is watched, and where it is embedded (no cookies until it plays). */
+export const youtubeWatch = (id: string): string => `https://www.youtube.com/watch?v=${id}`;
+export const youtubeEmbed = (id: string, lang: string): string =>
+  `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=${lang === "en" ? "en" : "es"}&hl=${lang === "en" ? "en" : "es"}`;
 
 // The MP4s carry the narrating voice (English); the captions are apart, in English and Spanish.
 const FILES = import.meta.glob<string>(
@@ -49,6 +64,7 @@ export function videosFor(lang: string): readonly Video[] {
       poster,
       captions: { lang: first, label: LABELS[first], src: main },
       tracks: alt ? [{ lang: other, label: LABELS[other], src: alt }] : [],
+      youtube: YOUTUBE[id],
     });
   }
   return out;

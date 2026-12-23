@@ -596,7 +596,143 @@
     "pageTitle": "{{brand}} · Learn to program microcontrollers",
     "title": "Learn to program microcontrollers by doing: simulate, wire up and test, offline and free.",
     "lead": "FirmLab is a firmware and electronics lab with real boards, simulated: you write the code, build the circuit and watch it work as it would on the bench. It works in class and at home, and you don't need the board.",
-    "sectionsLabel": "The two sections",
+    "diagram": {
+      "title": "What FirmLab does",
+      "intro": "It walks the whole firmware workflow, from code to board, with each step's tools in one place and no hardware to buy.",
+      "toolsLabel": "Tools for this step",
+      "steps": {
+        "code": {
+          "title": "You write the code",
+          "text": "In the lab's editor, from the chip's datasheet.",
+          "tools": [
+            "C · ESP-IDF",
+            "STM32 HAL",
+            "Arduino",
+            "Python"
+          ]
+        },
+        "wire": {
+          "title": "You wire it",
+          "text": "FirmLab picks valid pins per bus and checks levels, addresses and power.",
+          "tools": [
+            "Schematic",
+            "KiCad",
+            "3D",
+            "Breadboard"
+          ]
+        },
+        "test": {
+          "title": "You test it",
+          "text": "Simulated in the browser or on the emulated chip, against register-level sensor models with timing measured on real boards.",
+          "tools": [
+            "WebAssembly",
+            "QEMU",
+            "Renode",
+            "Pyodide"
+          ]
+        },
+        "board": {
+          "title": "It goes to the real board",
+          "text": "The program you ran is the one you flash: what would fail on the board has already failed here.",
+          "tools": [
+            "ESP32-S3",
+            "STM32",
+            "Arduino Uno",
+            "Raspberry Pi"
+          ]
+        }
+      },
+      "help": {
+        "title": "On every step you have",
+        "tutor": "PhD Radrigan, the local tutor: hints, not answers",
+        "datasheet": "The interactive datasheet, with the board in 3D",
+        "theory": "The course theory and handbooks",
+        "checks": "Steps that check themselves"
+      },
+      "caption": "The path of a lab or a project: write, wire, test and take it to the hardware."
+    },
+    "can": {
+      "title": "What you can do",
+      "labs": {
+        "title": "Guided labs",
+        "text": "More than 80 labs with a clear goal and self-checking steps: GPIO, displays, I²C and SPI sensors, Wi‑Fi, Bluetooth, IoT and sound."
+      },
+      "projects": {
+        "title": "Multi-board projects",
+        "text": "A microcontroller and a Raspberry Pi wired, checked and simulated as one system, in increments."
+      },
+      "emulate": {
+        "title": "Emulate the real chip",
+        "text": "The whole firmware in QEMU (ESP32‑S3) or Renode (STM32), with an I²C log that shows every transaction."
+      },
+      "schematic": {
+        "title": "Schematic and PCB",
+        "text": "The schematic draws itself from the project and exports to KiCad; PCB design tutorials and calculators."
+      },
+      "bench": {
+        "title": "3D bench for School",
+        "text": "An Arduino Uno and a breadboard to scale: place the parts, connect the wires and watch the circuit work."
+      },
+      "tutor": {
+        "title": "A tutor that guides",
+        "text": "PhD Radrigan runs on your computer, offline, and points the way without solving the exercise for you."
+      }
+    },
+    "resources": {
+      "title": "Resources",
+      "intro": "Everything is included and opens straight in the platform.",
+      "boards": {
+        "title": "Boards",
+        "text": "ESP32‑S3, NUCLEO‑G474RE, Arduino Uno, Raspberry Pi 5 and Zero 2 W, and IM‑V2."
+      },
+      "labs": {
+        "title": "Labs",
+        "text": "Guided, with their wiring and code, for every board."
+      },
+      "parts": {
+        "title": "Parts",
+        "text": "Sensors, actuators and displays with citations from their datasheets. You can add your own."
+      },
+      "models": {
+        "title": "Sensor models",
+        "text": "6 measured on a real board and 12 synthetic."
+      },
+      "protocols": {
+        "title": "Protocols",
+        "text": "I²C, SPI, Wi‑Fi, BLE, MQTT, ESP‑NOW and more, explained with examples."
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "text": "Each board in 3D: every point is a real component, linked to its labs."
+      },
+      "theory": {
+        "title": "Handbooks",
+        "text": "Firmware and PCB design, linked to the labs."
+      },
+      "pcb": {
+        "title": "PCB design",
+        "text": "Tutorials, calculators, design rules and KiCad export."
+      },
+      "colegio": {
+        "title": "School projects",
+        "text": "From the first LED to a car-park barrier, with a guide for teachers."
+      }
+    },
+    "videos": {
+      "title": "See FirmLab in video",
+      "items": {
+        "v1-overview": "FirmLab in two minutes: the University labs, guided and multi-board",
+        "v2-drivers-and-debugging": "Drivers and debugging: an I²C driver in QEMU, its NACKs and real timing",
+        "v3-multi-board-systems": "Multi-board systems: ESP32‑S3 and Raspberry Pi over MQTT, schematic, KiCad and 3D",
+        "v4-stm32-renode-and-pi": "Other boards: STM32 in Renode and Python on the Raspberry Pi"
+      },
+      "intro": "Four short videos of the University labs, narrated in English with captions. They play on YouTube and, offline, from the copy that comes with the platform.",
+      "jump": "Watch the videos",
+      "play": "Play «{{title}}»",
+      "youtube": "Watch on YouTube",
+      "local": "Watch the local copy (offline)"
+    },
+    "sectionsLabel": "Choose your section",
     "universidad": {
       "title": "University",
       "who": "For microcontroller and PCB design courses.",
@@ -637,15 +773,6 @@
       },
       "install": "How to install it",
       "installAnchor": "how-to-install-it"
-    },
-    "videos": {
-      "title": "Videos",
-      "items": {
-        "v1-overview": "FirmLab in two minutes: the University labs, guided and multi-board",
-        "v2-drivers-and-debugging": "Drivers and debugging: an I²C driver in QEMU, its NACKs and real timing",
-        "v3-multi-board-systems": "Multi-board systems: ESP32‑S3 and Raspberry Pi over MQTT, schematic, KiCad and 3D",
-        "v4-stm32-renode-and-pi": "Other boards: STM32 in Renode and Python on the Raspberry Pi"
-      }
     },
     "foot": "{{license}} licence · <repo>Code on GitHub</repo> · Based on <upstream>ESP32 Labs</upstream> by Abderrehmen Gharsallah."
   }

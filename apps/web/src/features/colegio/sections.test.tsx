@@ -42,8 +42,12 @@ describe("the two sections", () => {
     expect(screen.queryByRole("navigation", { name: "University or School" })).toBeNull();
     expect(screen.getByRole("link", { name: "Code on GitHub" }).getAttribute("href")).toBe("https://github.com/lucianoradrigan/FirmLab");
     // Etapa 28.1.9: the four demo videos of the University labs (an English voice), captions in the page's language by default and the other
-    // language to choose; their files come with the app (no Internet).
-    const videos = screen.getByRole("heading", { name: "Videos" }).closest("section")!;
+    // language to choose; their files come with the app (no Internet). Etapa 28.2: each is a still until played (on YouTube when online),
+    // and its local copy is a click away.
+    const videos = screen.getByRole("heading", { name: "See FirmLab in video" }).closest("section")!;
+    expect(within(videos).getAllByRole("button", { name: /^Play «/ })).toHaveLength(4);
+    expect(videos.querySelectorAll("video, iframe")).toHaveLength(0);
+    for (const b of within(videos).getAllByRole("button", { name: "Watch the local copy (offline)" })) await userEvent.click(b);
     const players = videos.querySelectorAll("video");
     expect(players).toHaveLength(4);
     for (const v of players) {
@@ -56,7 +60,7 @@ describe("the two sections", () => {
       expect(v.querySelector("source")?.getAttribute("src")).not.toMatch(/^https?:/);
     }
     expect(within(videos).getByText("FirmLab in two minutes: the University labs, guided and multi-board")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: "Enter School" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Enter School" })[0]!);
     expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("firmlab-section") ?? "null")).toBe("colegio");
     const tabs = screen.getByRole("navigation", { name: "University or School" });
@@ -66,7 +70,7 @@ describe("the two sections", () => {
     expect(screen.queryByRole("link", { name: "PCB" })).toBeNull();
     // The logo: back to the front page, whatever was chosen.
     await userEvent.click(screen.getByRole("link", { name: /FirmLab · Home/ }));
-    expect(await screen.findByRole("button", { name: "Enter University" }, LOAD)).toBeTruthy();
+    expect((await screen.findAllByRole("button", { name: "Enter University" }, LOAD)).length).toBeGreaterThan(0);
     expect(window.location.hash).toMatch(/^#\/inicio(\?|$)/);
   });
 
@@ -76,14 +80,14 @@ describe("the two sections", () => {
     const App = await loadApp();
     render(<App />);
     expect(await screen.findByRole("heading", { name: "School", level: 1 }, LOAD)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Enter School" })).toBeNull();
+    expect(screen.queryAllByRole("button", { name: "Enter School" })).toHaveLength(0);
   });
 
   it("24.1's welcome address leads to the front page", async () => {
     window.location.hash = "#/bienvenida";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByRole("button", { name: "Enter School" }, LOAD)).toBeTruthy();
+    expect((await screen.findAllByRole("button", { name: "Enter School" }, LOAD)).length).toBeGreaterThan(0);
     expect(window.location.hash).toMatch(/^#\/inicio(\?|$)/);
   });
 

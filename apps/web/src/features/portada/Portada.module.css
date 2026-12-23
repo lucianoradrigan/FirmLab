@@ -35,12 +35,12 @@
   overflow: hidden;
   min-width: 0;
 }
-.card[data-section="universidad"] {
+.portada [data-section="universidad"] {
   --sec: var(--sec-uni);
   --sec-ink: var(--sec-uni-ink);
   --sec-soft: var(--sec-uni-soft);
 }
-.card[data-section="colegio"] {
+.portada [data-section="colegio"] {
   --sec: var(--sec-col);
   --sec-ink: var(--sec-col-ink);
   --sec-soft: var(--sec-col-soft);
@@ -112,7 +112,9 @@
   outline-offset: 3px;
 }
 .how h2,
-.videos h2 {
+.videos h2,
+.block h2,
+.cardsTitle {
   margin: 0 0 12px;
   font-family: var(--font-display);
   font-size: 24px;
@@ -142,21 +144,300 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
 }
-.videos figure {
+.video {
   margin: 0;
 }
-.videos video {
-  display: block;
-  width: 100%;
-  height: auto;
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-s, 8px);
+  overflow: hidden;
   background: #000;
 }
-.videos figcaption {
+.frame video,
+.frame iframe,
+.still,
+.still img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.frame video {
+  height: auto;
+}
+.still {
+  position: relative;
+  padding: 0;
+  background: #000;
+  cursor: pointer;
+}
+.still img {
+  object-fit: cover;
+}
+.playMark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.62);
+  color: #fff;
+  transition: transform 0.15s;
+}
+.still:hover .playMark {
+  transform: scale(1.08);
+}
+.still:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.video figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-top: 8px;
+  line-height: 1.4;
+}
+.videoLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 15px;
+}
+.videoLinks a,
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.videoLinks a:focus-visible,
+.linkButton:focus-visible,
+.resources a:focus-visible,
+.heroVideos:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Etapa 28.2: the hero's ways in */
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 20px;
+}
+.heroActions .enter {
+  margin-top: 0;
+}
+.heroVideos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.intro {
+  margin: 0 0 16px;
+  max-width: 75ch;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* The diagram: four steps in a row (a column on a phone), joined by arrows, and the help under them */
+.diagram {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px;
+}
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-s, 8px);
+  background: var(--bg);
+}
+.step > svg {
+  color: var(--accent);
+}
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -30px;
+  width: 22px;
+  height: 22px;
+  translate: 0 -50%;
+  background: var(--accent);
+  clip-path: polygon(0 30%, 55% 30%, 55% 0, 100% 50%, 55% 100%, 55% 70%, 0 70%);
+}
+.stepNum {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--muted);
+}
+.stepTitle {
+  font-size: 18px;
+}
+.stepText {
+  line-height: 1.45;
+}
+.tools {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools li {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--surface);
+}
+.help {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-s, 8px);
+}
+.helpTitle {
+  display: block;
+  margin-bottom: 8px;
+}
+.help ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.help li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.help svg {
+  color: var(--accent);
+}
+.diagramCaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+@media (max-width: 900px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .step:not(:last-child)::after {
+    top: auto;
+    right: auto;
+    bottom: -30px;
+    left: 50%;
+    translate: -50% 0;
+    rotate: 90deg;
+  }
+}
+
+/* What can be done */
+.can {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.can li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s, 8px);
+  background: var(--surface);
+}
+.can svg {
+  grid-row: span 2;
+  color: var(--accent);
+}
+.can span {
+  line-height: 1.45;
+}
+
+/* Resources: a number, a name and where it opens */
+.resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.resources a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--sec);
+  border-radius: var(--radius-s, 8px);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.resources a:hover {
+  background: var(--sec-soft);
+}
+.resources a span:last-child {
+  color: var(--muted);
+  line-height: 1.4;
+  font-size: 15px;
+}
+.value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
 }
 .foot {
   border-top: 1px solid var(--line);
@@ -166,4 +447,8 @@
 }
 .foot p {
   margin: 0;
+}
+.cardsTitle {
+  grid-column: 1 / -1;
+  margin-bottom: -8px;
 }

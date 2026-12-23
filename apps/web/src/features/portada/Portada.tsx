@@ -1,14 +1,16 @@
 import type { Seccion } from "@firmlab/pack-schema/nivel";
 import { type ReactNode, useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import colegioShot from "@/assets/portada/portada-colegio.webp";
 import universidadShot from "@/assets/portada/portada-universidad.webp";
 import { BRAND } from "@/config/brand";
 import { videosFor } from "@/content/videos";
 import { chooseSection, COLEGIO_PATH, UNIVERSIDAD_PATH } from "@/platform/section";
 import { Icon } from "@/ui/Icon";
+import { Diagram } from "./Diagram";
 import styles from "./Portada.module.css";
+import { VideoCard } from "./VideoCard";
 
 const CARDS = [
   { section: "universidad", icon: "book", shot: universidadShot, to: UNIVERSIDAD_PATH },
@@ -17,10 +19,34 @@ const CARDS = [
 
 const HOW = ["open", "where", "offline"] as const;
 
+/** What can be done: one tile each (Etapa 28.2). */
+const CAN = [
+  { key: "labs", icon: "steps" },
+  { key: "projects", icon: "grid" },
+  { key: "emulate", icon: "terminal" },
+  { key: "schematic", icon: "wire" },
+  { key: "bench", icon: "flask" },
+  { key: "tutor", icon: "bulb" },
+] as const;
+
+/** The resources, with their size (docs/avance.md, «Cifras al cierre») and where each one opens. */
+const RESOURCES = [
+  { key: "boards", value: "6", to: "/boards", section: "universidad" },
+  { key: "labs", value: "100", to: "/lessons/guided", section: "universidad" },
+  { key: "parts", value: "25", to: "/parts", section: "universidad" },
+  { key: "models", value: "18", to: "/sensors", section: "universidad" },
+  { key: "protocols", value: "11", to: "/lessons/protocols", section: "universidad" },
+  { key: "datasheet", value: "3D", to: "/datasheet", section: "universidad" },
+  { key: "theory", value: "2", to: "/theory", section: "universidad" },
+  { key: "pcb", value: "KiCad", to: "/pcb", section: "universidad" },
+  { key: "colegio", value: "10", to: COLEGIO_PATH, section: "colegio" },
+] as const satisfies readonly { key: string; value: string; to: string; section: Seccion }[];
+
 /**
- * Etapa 28.1.3: the front page, the first thing anybody sees. What FirmLab is in a sentence, its two
- * sections side by side (the choice is kept: next time the start page opens that section), how it
- * runs, the demo videos when there are any, and the licence and credits.
+ * Etapa 28.1.3: the front page, the first thing anybody sees. Etapa 28.2 makes it explain the
+ * platform: what FirmLab is, a diagram of what it does, what can be done, its resources, the videos
+ * (on YouTube, or the copy bundled with the app offline), then its two sections side by side (the
+ * choice is kept: next time the start page opens that section), how it runs, and the credits.
  */
 export function Portada() {
   const { t, i18n } = useTranslation("home");
@@ -32,6 +58,11 @@ export function Portada() {
     if (asked) document.getElementById(`video-${asked}`)?.scrollIntoView({ block: "center" });
   }, [asked]);
   const navigate = useNavigate();
+  // The page lives under a hash route: an in-page anchor would change the route, so scroll instead.
+  const jump = (e: { preventDefault: () => void }, id: string) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const enter = (section: Seccion, to: string) => {
     chooseSection(section);
     void navigate(to);
@@ -42,10 +73,73 @@ export function Portada() {
       <header className={styles.hero} aria-labelledby="portada-title">
         <h1 id="portada-title">{t("portada.title")}</h1>
         <p className={styles.lead}>{t("portada.lead")}</p>
+        <div className={styles.heroActions}>
+          {CARDS.map((c) => (
+            <button key={c.section} type="button" className={styles.enter} data-section={c.section} onClick={() => enter(c.section, c.to)}>
+              <Icon name={c.icon} size={20} />
+              {t(`portada.${c.section}.enter`)}
+            </button>
+          ))}
+          {videos.length > 0 ? (
+            <a className={styles.heroVideos} href="#portada-videos" onClick={(e) => jump(e, "portada-videos")}>
+              <Icon name="play" size={18} />
+              {t("portada.videos.jump")}
+            </a>
+          ) : null}
+        </div>
       </header>
 
+      <section aria-labelledby="portada-what" className={styles.block}>
+        <h2 id="portada-what">{t("portada.diagram.title")}</h2>
+        <p className={styles.intro}>{t("portada.diagram.intro")}</p>
+        <Diagram />
+      </section>
+
+      <section aria-labelledby="portada-can" className={styles.block}>
+        <h2 id="portada-can">{t("portada.can.title")}</h2>
+        <ul className={styles.can}>
+          {CAN.map((c) => (
+            <li key={c.key}>
+              <Icon name={c.icon} size={24} />
+              <strong>{t(`portada.can.${c.key}.title`)}</strong>
+              <span>{t(`portada.can.${c.key}.text`)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="portada-resources" className={styles.block}>
+        <h2 id="portada-resources">{t("portada.resources.title")}</h2>
+        <p className={styles.intro}>{t("portada.resources.intro")}</p>
+        <ul className={styles.resources}>
+          {RESOURCES.map((r) => (
+            <li key={r.key} data-section={r.section}>
+              <Link to={r.to} onClick={() => chooseSection(r.section)}>
+                <span className={styles.value}>{r.value}</span>
+                <strong>{t(`portada.resources.${r.key}.title`)}</strong>
+                <span>{t(`portada.resources.${r.key}.text`)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {videos.length > 0 ? (
+        <section aria-labelledby="portada-videos" className={styles.videos}>
+          <h2 id="portada-videos">{t("portada.videos.title")}</h2>
+          <p className={styles.intro}>{t("portada.videos.intro")}</p>
+          <ul>
+            {videos.map((v) => (
+              <li key={v.id} id={`video-${v.id}`}>
+                <VideoCard video={v} title={t(`portada.videos.items.${v.id}` as "portada.videos.title")} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section aria-labelledby="portada-sections" className={styles.cards}>
-        <h2 id="portada-sections" className="visually-hidden">
+        <h2 id="portada-sections" className={styles.cardsTitle}>
           {t("portada.sectionsLabel")}
         </h2>
         {CARDS.map((c) => (
@@ -95,27 +189,6 @@ export function Portada() {
         </p>
       </section>
 
-      {videos.length > 0 ? (
-        <section aria-labelledby="portada-videos" className={styles.videos}>
-          <h2 id="portada-videos">{t("portada.videos.title")}</h2>
-          <ul>
-            {videos.map((v) => (
-              <li key={v.id} id={`video-${v.id}`}>
-                <figure>
-                  <video controls preload="none" poster={v.poster} width={640} height={360}>
-                    <source src={v.src} type="video/mp4" />
-                    <track kind="captions" src={v.captions.src} srcLang={v.captions.lang} label={v.captions.label} default />
-                    {v.tracks.map((tr) => (
-                      <track key={tr.lang} kind="subtitles" src={tr.src} srcLang={tr.lang} label={tr.label} />
-                    ))}
-                  </video>
-                  <figcaption>{t(`portada.videos.items.${v.id}` as "portada.videos.title")}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
 
       <footer className={styles.foot}>
         <p>

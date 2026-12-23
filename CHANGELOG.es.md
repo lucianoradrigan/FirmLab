@@ -3,6 +3,20 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## 0.28.4 — 2026-12-23
+
+Una portada que explica la plataforma, y los videos en YouTube.
+
+- **La portada explica qué es FirmLab:** un diagrama del trabajo de firmware (escribes el código, lo
+  conectas, lo pruebas y va a la placa real), con las herramientas de cada paso y lo que acompaña en
+  todos; qué se puede hacer; los recursos con sus cifras, cada uno abre su página; y botones a
+  Universidad y Colegio desde arriba, además de las tarjetas de cada sección.
+- **Los videos se ven en YouTube** (subtítulos en el idioma de la página, sin cookies hasta que se
+  reproducen). La página no pide nada a YouTube hasta que se aprieta play; sin conexión, o cuando se
+  elige, se ve la copia que trae la plataforma.
+- **El README** enlaza los cuatro videos en YouTube (con la copia MP4 al lado) y lleva arriba a la
+  instalación en Windows, macOS y Linux.
+
 ## 0.28.3 — 2026-12-21
 
 Videos de los labs de Universidad y piezas propias.
