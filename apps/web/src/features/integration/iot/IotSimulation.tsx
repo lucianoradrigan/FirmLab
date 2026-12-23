@@ -203,6 +203,7 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
                 seq: e.seq ?? "",
                 bytes: e.bytes ?? 0,
                 version: e.version ?? "",
+                behind: e.behind ?? "",
               })}
             </li>
           ))}

@@ -109,7 +109,8 @@
   color: var(--danger);
 }
 .log li[data-kind="retry"],
-.log li[data-kind="queued"] {
+.log li[data-kind="queued"],
+.log li[data-kind="waiting"] {
   color: var(--muted);
 }
 .logT {

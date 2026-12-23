@@ -11,8 +11,9 @@ import { encode, decode, jsonSize } from "./telemetry-codec";
 // - MQTT goes through a broker with subscriptions (`+` and `#`), QoS 0 and 1 and retained
 //   messages: QoS 0 is lost with the link's loss rate or while it is down; QoS 1 is retried until
 //   it arrives, and queued by the broker while the subscriber's link is down.
-// - UDP loses what the link loses; TCP retransmits a lost segment (later, in order) but loses
-//   what is sent while the connection is down; BLE carries configuration writes and their acks.
+// - UDP loses what the link loses. TCP retransmits a lost segment, and the ones that arrive before it
+//   wait at the receiver, so the program always reads them in order (head-of-line blocking); what is
+//   sent while the connection is down is lost, with whatever was waiting behind a gap. BLE carries configuration writes and their acks.
 // - ESP-NOW (Etapa 23.5) goes from radio to radio with no router: lost if the two are on different
 //   Wi-Fi channels or the frame carries more than 250 bytes; a broadcast reaches every ESP32 on the
 //   channel. The sender's send callback ("sendCb") reports the MAC-layer acknowledgement of a
@@ -27,7 +28,7 @@ export interface LinkCondition {
 }
 export const GOOD_LINK: LinkCondition = { loss: 0, latencyMs: 20, down: false };
 
-export type LogKind = "publish" | "deliver" | "lost" | "retry" | "queued" | "retained" | "down" | "up" | "config" | "ack" | "sendCb";
+export type LogKind = "publish" | "deliver" | "lost" | "retry" | "queued" | "waiting" | "retained" | "down" | "up" | "config" | "ack" | "sendCb";
 export interface LogEntry {
   readonly t: number;
   readonly kind: LogKind;
@@ -42,6 +43,8 @@ export interface LogEntry {
   /** ESP-NOW: what the send callback reports (true: ESP_NOW_SEND_SUCCESS); why a frame was dropped. */
   readonly ok?: boolean;
   readonly reason?: "channel" | "size";
+  /** TCP: the missing segment this one waits for at the receiver ("waiting"). */
+  readonly behind?: number;
 }
 export interface Sample {
   readonly t: number;
@@ -63,6 +66,12 @@ export interface NetworkView {
   readonly series: ReadonlyMap<string, readonly Sample[]>;
   readonly conditions: ReadonlyMap<string, LinkCondition>;
   readonly acks: ReadonlyMap<string, number>;
+}
+
+/** A TCP connection's receiving side: the segments on their way, and those that wait for one of them. */
+interface TcpStream {
+  readonly missing: Set<number>;
+  readonly waiting: Map<number, () => void>;
 }
 
 interface Pending {
@@ -109,6 +118,7 @@ export class IotNetwork {
   private readonly retained = new Map<string, { link: IotLink; payload: Uint8Array; seq: number }>();
   /** QoS 1 messages the broker holds for a subscriber whose link is down. */
   private readonly held = new Map<string, (() => void)[]>();
+  private readonly tcp = new Map<string, TcpStream>();
   private queue: Pending[] = [];
   private readonly rand: () => number;
   private readonly state: IotState;
@@ -238,6 +248,7 @@ export class IotNetwork {
     const payload = this.payload(l, seq);
     this.stat(l.id).sent++;
     this.push(this.entry(l, "publish", { seq, bytes: payload.length }));
+    if (l.protocol === "tcp") this.stream(l.id).missing.add(seq);
     this.attempt(l, payload, seq);
   }
 
@@ -251,7 +262,8 @@ export class IotNetwork {
         // The node's MQTT client keeps it in its outbox and sends it again on reconnect.
         this.push(this.entry(l, "queued", { seq }));
         this.hold(l.id, () => this.attempt(l, payload, seq));
-      } else this.lose(l, seq);
+      } else if (l.protocol === "tcp") this.broken(l, seq);
+      else this.lose(l, seq);
       return;
     }
     if (this.rand() < c.loss) {
@@ -262,7 +274,42 @@ export class IotNetwork {
       } else this.lose(l, seq);
       return;
     }
-    this.at(c.latencyMs, () => (l.protocol === "mqtt" ? this.broker(l, payload, seq) : this.arrive(l, payload, seq, "deliver")));
+    this.at(c.latencyMs, () => {
+      if (l.protocol === "mqtt") this.broker(l, payload, seq);
+      else if (l.protocol === "tcp") this.segment(l, payload, seq);
+      else this.arrive(l, payload, seq, "deliver");
+    });
+  }
+
+  private stream(link: string): TcpStream {
+    const s = this.tcp.get(link) ?? { missing: new Set<number>(), waiting: new Map<number, () => void>() };
+    this.tcp.set(link, s);
+    return s;
+  }
+
+  /** TCP: a segment reaches the receiver. It is read once every earlier one is; until then it waits. */
+  private segment(l: IotLink, payload: Uint8Array, seq: number): void {
+    const s = this.stream(l.id);
+    s.missing.delete(seq);
+    s.waiting.set(seq, () => this.arrive(l, payload, seq, "deliver"));
+    const gap = Math.min(...s.missing);
+    if (gap < seq) this.push(this.entry(l, "waiting", { seq, behind: gap }));
+    for (const [n, read] of [...s.waiting].sort(([a], [b]) => a - b)) {
+      if (n > gap) break;
+      s.waiting.delete(n);
+      read();
+    }
+  }
+
+  /** TCP: the connection is down for this segment. What waited behind the gap is lost with it. */
+  private broken(l: IotLink, seq: number): void {
+    const s = this.stream(l.id);
+    s.missing.delete(seq);
+    const behind = [...s.waiting.keys()].filter((n) => n > seq).sort((a, b) => a - b);
+    for (const n of [seq, ...behind]) {
+      s.waiting.delete(n);
+      this.lose(l, n);
+    }
   }
 
   /**

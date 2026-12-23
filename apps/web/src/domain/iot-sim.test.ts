@@ -100,4 +100,43 @@ describe("the simulated network", () => {
     n.tick(1_000);
     expect(n.series.get("nodo-1")?.at(-1)?.celsius).toBeLessThan(26);
   });
+
+  // Línea T, T0.2 (D1): TCP is a stream. A segment that arrives early waits for the missing one.
+  it("TCP delivers in order at any loss: a lost segment holds back the ones behind it", () => {
+    let held = 0;
+    for (const loss of [0.1, 0.2, 0.3, 0.4, 0.5])
+      for (let seed = 1; seed <= 50; seed++) {
+        const n = new IotNetwork(net([{ ...newLink("t", s1, gw, "tcp"), intervalMs: 250 }]), seed);
+        n.setCondition("t", { loss });
+        n.tick(20_000);
+        const seqs = n.series.get("nodo-1")?.map((x) => x.seq) ?? [];
+        // Every one, from the first: nothing out of order and nothing skipped.
+        expect(seqs, `loss ${loss}, seed ${seed}`).toEqual(seqs.map((_, i) => i));
+        expect(seqs.length).toBeGreaterThan(0);
+        held += n.log.filter((e) => e.kind === "waiting").length;
+        for (const e of n.log) if (e.kind === "waiting") expect(e.behind).toBeLessThan(e.seq ?? -1);
+      }
+    expect(held).toBeGreaterThan(0);
+  });
+
+  it("TCP stays in order when the latency drops or the connection breaks midway", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const n = new IotNetwork(net([{ ...newLink("t", s1, gw, "tcp"), intervalMs: 250 }]), seed);
+      n.setCondition("t", { loss: 0.3, latencyMs: 2000 });
+      n.tick(5000);
+      n.setCondition("t", { latencyMs: 20 });
+      n.tick(5000);
+      n.setCondition("t", { down: true });
+      n.tick(3000);
+      n.setCondition("t", { down: false, loss: 0 });
+      n.tick(10_100);
+      const seqs = n.series.get("nodo-1")?.map((x) => x.seq) ?? [];
+      expect(seqs, `seed ${seed}`).toEqual([...new Set(seqs)].sort((a, b) => a - b));
+      // It recovers, and each segment ends in one place: delivered or lost.
+      const { sent = 0, delivered = 0, lost = 0 } = n.stats.get("t") ?? {};
+      expect(lost).toBeGreaterThan(0);
+      expect(delivered + lost, `seed ${seed}`).toBe(sent);
+      expect(seqs.at(-1)).toBe(sent - 1);
+    }
+  });
 });

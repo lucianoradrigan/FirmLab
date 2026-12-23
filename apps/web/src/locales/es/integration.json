@@ -607,6 +607,7 @@
         "lost": "#{{seq}} de {{from}} perdido",
         "retry": "#{{seq}} de {{from}} sin acuse: se envía otra vez",
         "queued": "#{{seq}} retenido hasta que vuelva el enlace",
+        "waiting": "#{{seq}} de {{from}} llegó, pero espera al #{{behind}}: TCP entrega en orden",
         "retained": "{{to}} recibe el #{{seq}} retenido de {{from}}",
         "down": "Enlace {{from}} → {{to}} caído",
         "up": "Enlace {{from}} → {{to}} arriba",

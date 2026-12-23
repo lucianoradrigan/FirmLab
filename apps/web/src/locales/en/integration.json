@@ -603,6 +603,7 @@
         "lost": "#{{seq}} from {{from}} lost",
         "retry": "#{{seq}} from {{from}} not acknowledged: sent again",
         "queued": "#{{seq}} held until the link is back",
+        "waiting": "#{{seq}} from {{from}} arrived, but waits for #{{behind}}: TCP delivers in order",
         "retained": "{{to}} gets the retained #{{seq}} from {{from}}",
         "down": "Link {{from}} → {{to}} down",
         "up": "Link {{from}} → {{to}} up",
