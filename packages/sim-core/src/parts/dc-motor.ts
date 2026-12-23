@@ -47,13 +47,16 @@ export interface MotorPins {
   readonly in1?: PinState;
   readonly in2?: PinState;
   readonly pwm?: PinState;
-  /** Unwired STBY counts as high (the student tied it to VCC). */
-  readonly stby?: PinState;
+  /**
+   * Unwired STBY counts as high (the student tied it to VCC). Línea T, T2: wired to a pin the
+   * program never drives, "floating", it is low: the driver has a 200 kΩ pull-down (page 2).
+   */
+  readonly stby?: PinState | "floating";
 }
 
 export function motorFromPins(p: MotorPins, spec: MotorSpec = SMALL_GEAR_MOTOR): MotorState {
   const still = (mode: MotorMode, basis: MotorBasis = "table"): MotorState => ({ mode, basis, speed: 0, rpm: 0, currentMa: spec.idleMa });
-  const stby = p.stby === undefined ? 1 : levelOf(p.stby);
+  const stby = p.stby === undefined ? 1 : p.stby === "floating" ? 0 : levelOf(p.stby);
   if (stby === 0) return still("standby");
   if (!isDrive(p.in1) || !isDrive(p.in2) || stby === null) return still("unknown");
   const in1 = levelOf(p.in1);

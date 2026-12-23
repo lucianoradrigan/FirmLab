@@ -71,7 +71,7 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
     case "servo":
       return { kind: "servo", state: servoFromPin(pin("SIGNAL"), lastAngle) };
     case "dc-motor":
-      return { kind: "motor", state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") } : {}) }) };
+      return { kind: "motor", state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") ?? "floating" } : {}) }) };
     case "relay":
       return { kind: "relay", closed: relayFromPin(pin("IN")).closed };
     case "buzzer-active":

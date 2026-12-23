@@ -1,6 +1,7 @@
 // Etapa 23.2: behaviour models of the parts (packs/components, simulation.part).
 export * from "./buzzer.ts";
 export * from "./dc-motor.ts";
+export * from "./dc-motor-dynamics.ts";
 export * from "./devices.ts";
 export * from "./hc-sr04.ts";
 export * from "./keypad.ts";
