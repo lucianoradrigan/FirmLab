@@ -54,7 +54,9 @@ describe("the shared air", () => {
   it("two stations that hear each other hardly collide; two hidden from each other do", () => {
     const near = twoSenders(NEAR, 1);
     const hidden = twoSenders(HIDDEN, 1);
-    expect(near.rate).toBeLessThan(0.06);
+    // Only when both pick the same slot.
+    expect(near.rate).toBeGreaterThan(0);
+    expect(near.rate).toBeLessThan(0.1);
     expect(hidden.rate).toBeGreaterThan(0.3);
     // The radio's retries save them all the same, at a cost in frames.
     expect(near.outcomes.every((o) => o === "delivered")).toBe(true);

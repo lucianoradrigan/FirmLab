@@ -20,6 +20,7 @@ import {
   removeNode,
   VIRTUAL_BROKER,
 } from "@/domain/iot";
+import { DEFAULT_RADIO } from "@/domain/iot-radio";
 import { newId } from "@/domain/integration";
 import { protocolPath } from "@/features/protocols/paths";
 import { blocksFor } from "@/platform/block-registry";
@@ -62,6 +63,12 @@ export function IotSection(props: {
 
   const setNode = (id: string, change: Partial<IotNode>) => onChange({ ...iot, nodes: iot.nodes.map((n) => (n.id === id ? { ...n, ...change } : n)) });
   const setLink = (id: string, change: Partial<IotLink>) => onChange({ ...iot, links: iot.links.map((l) => (l.id === id ? { ...l, ...change } : l)) });
+  const setReach = (id: string, distance: boolean) =>
+    onChange({
+      ...iot,
+      ...(distance && !iot.radio ? { radio: DEFAULT_RADIO } : {}),
+      links: iot.links.map((l) => (l.id === id ? { ...l, reach: distance ? ("distance" as const) : undefined } : l)),
+    });
   const addNode = (board: string) => {
     const b = boards.find((x) => x.id === board);
     const role = board === VIRTUAL_BROKER ? "broker" : b && runsLinux(b) ? "gateway" : "sensor";
@@ -79,7 +86,7 @@ export function IotSection(props: {
     const to = iot.nodes.find((n) => n.id === l.to);
     if (!from || !to) return;
     const fresh = newLink(l.id, from, to, protocol, iot.nodes.find((n) => n.role === "broker"), fakeMac(iot, to.id));
-    onChange({ ...iot, links: iot.links.map((x) => (x.id === l.id ? { ...fresh, format: l.format } : x)) });
+    onChange({ ...iot, links: iot.links.map((x) => (x.id === l.id ? { ...fresh, format: l.format, ...(l.reach ? { reach: l.reach } : {}) } : x)) });
   };
   const warnings = checkIot(iot);
   const nodeName = (id: string) => iot.nodes.find((n) => n.id === id)?.name ?? id;
@@ -230,6 +237,13 @@ export function IotSection(props: {
               <label className={shared.field}>
                 <span>{t("iot.interval")}</span>
                 <input type="number" min={100} step={100} value={l.intervalMs} onChange={(e) => setLink(l.id, { intervalMs: Number(e.target.value) })} />
+              </label>
+              <label className={shared.field}>
+                <span>{t("iot.reach.label")}</span>
+                <select value={l.reach ?? "manual"} onChange={(e) => setReach(l.id, e.target.value === "distance")}>
+                  <option value="manual">{t("iot.reach.manual")}</option>
+                  <option value="distance">{t("iot.reach.distance")}</option>
+                </select>
               </label>
               <button type="button" className={shared.quiet} onClick={() => onChange({ ...iot, links: iot.links.filter((x) => x.id !== l.id) })} aria-label={t("iot.removeLink", { n: linkN(l.id) })}>
                 <Icon name="close" size={16} />

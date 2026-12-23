@@ -618,9 +618,18 @@
         "sendCbOk": "{{from}}'s send callback #{{seq}}: ESP_NOW_SEND_SUCCESS",
         "sendCbFail": "{{from}}'s send callback #{{seq}}: ESP_NOW_SEND_FAIL (nobody acknowledged the frame)",
         "lostChannel": "#{{seq}} from {{from}} does not reach {{to}}: they are on different channels",
-        "lostSize": "#{{seq}} from {{from}} is not sent: {{bytes}} B do not fit in a frame (250 at most)"
+        "lostSize": "#{{seq}} from {{from}} is not sent: {{bytes}} B do not fit in a frame (250 at most)",
+        "radioRetry": "{{from}}'s radio repeats #{{seq}} to {{to}} (try {{attempt}}): {{why}}",
+        "radioRetryConfig": "{{from}}'s radio repeats config v{{version}} to {{to}} (try {{attempt}}): {{why}}",
+        "lostSignal": "#{{seq}} from {{from}} lost: the signal did not reach",
+        "lostCollision": "#{{seq}} from {{from}} lost: it collided with another frame",
+        "lostQueue": "#{{seq}} from {{from}} lost: its radio already had too many frames waiting for the air",
+        "lostDown": "#{{seq}} from {{from}} lost: the link is down"
       },
-      "at": "{{s}} s"
+      "at": "{{s}} s",
+      "ap": "the access point",
+      "radioStats": "radio retries {{radio}} · mean latency {{ms}} ms",
+      "byDistance": "This link takes its losses and its latency from the radio map."
     },
     "chart": {
       "title": "Temperature received by the gateway, last minute ({{lo}}–{{hi}} °C)",
@@ -634,7 +643,23 @@
     "peer": "Destination",
     "peerUnicast": "The receiver ({{mac}})",
     "peerBroadcast": "Broadcast (FF:FF:FF:FF:FF:FF)",
-    "espnowNote": "Radio to radio, with no broker or router: up to 250 bytes per frame, both boards on the same channel. The send callback reports the other radio's acknowledgement; nobody acknowledges a broadcast."
+    "espnowNote": "Radio to radio, with no broker or router: up to 250 bytes per frame, both boards on the same channel. The send callback reports the other radio's acknowledgement; nobody acknowledges a broadcast.",
+    "reach": {
+      "label": "Link's losses",
+      "manual": "By hand",
+      "distance": "By distance"
+    },
+    "radio": {
+      "why": {
+        "delivered": "delivered",
+        "signal": "no signal",
+        "collision": "collision",
+        "queue": "queue full",
+        "channel": "another channel",
+        "size": "too big",
+        "down": "link down"
+      }
+    }
   },
   "views": {
     "title": "Project views",

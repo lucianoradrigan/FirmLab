@@ -202,7 +202,7 @@ export const stateOf = (p: ProjectState): ProjectState => ({
   ...(p.parts ? { parts: p.parts.map((x) => ({ ...x, pins: { ...x.pins } })) } : {}),
   ...(p.code ? { code: { ...p.code } } : {}),
   ...(p.iot
-    ? { iot: { nodes: p.iot.nodes.map((n) => ({ ...n, blocks: [...n.blocks] })), links: p.iot.links.map((l) => ({ ...l })) } }
+    ? { iot: { ...p.iot, nodes: p.iot.nodes.map((n) => ({ ...n, blocks: [...n.blocks] })), links: p.iot.links.map((l) => ({ ...l })) } }
     : {}),
   ...(p.pullups ? { pullups: { ...p.pullups } } : {}),
   ...(p.bench ? { bench: structuredClone(p.bench) } : {}),

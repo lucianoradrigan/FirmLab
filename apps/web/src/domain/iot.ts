@@ -30,6 +30,9 @@ const Node = z.object({
   blocks: z.array(z.string()),
   /** Etapa 23.5: the Wi-Fi channel its radio is on (ESP-NOW only reaches a peer on the same one). */
   channel: z.optional(z.number()),
+  /** Línea T, T4.5: its place on the radio map, in metres. Without one, a default by its order. */
+  x: z.optional(z.number()),
+  y: z.optional(z.number()),
 });
 
 const Link = z.object({
@@ -55,12 +58,29 @@ const Link = z.object({
   format: z.enum(FORMATS),
   /** How often the sender sends, in ms. */
   intervalMs: z.number(),
+  /** Línea T, T4.5: "distance" takes its losses from the radio map; without it, by hand, as always. */
+  reach: z.optional(z.literal("distance")),
 });
 
-export const IotStateSchema = z.object({ nodes: z.array(Node), links: z.array(Link) });
+/** Línea T, T4.5: where the network is. Every field but the environment has a default (iot-radio.ts). */
+const Radio = z.object({
+  env: z.string(),
+  /** The environment's numbers, when they are not its usual ones. */
+  n: z.optional(z.number()),
+  sigmaDb: z.optional(z.number()),
+  extraLossDb: z.optional(z.number()),
+  /** The access point: its place and its Wi-Fi channel. */
+  ap: z.optional(z.object({ x: z.number(), y: z.number(), channel: z.optional(z.number()) })),
+  wifi: z.optional(z.enum(["wifi-b-1m", "wifi-n-mcs7"])),
+  ble: z.optional(z.enum(["ble-1m", "ble-coded-125k"])),
+  seed: z.optional(z.number()),
+});
+
+export const IotStateSchema = z.object({ nodes: z.array(Node), links: z.array(Link), radio: z.optional(Radio) });
 
 export type IotNode = z.infer<typeof Node>;
 export type IotLink = z.infer<typeof Link>;
+export type IotRadio = z.infer<typeof Radio>;
 export type IotState = z.infer<typeof IotStateSchema>;
 
 /** The firmlab-ble-config block's service and its config characteristic (packs/blocks). */
@@ -239,6 +259,7 @@ export const addBlock = (s: IotState, node: string, block: string): IotState => 
 
 /** Remove a node and every link that touches it or goes through it. */
 export const removeNode = (s: IotState, node: string): IotState => ({
+  ...s,
   nodes: s.nodes.filter((n) => n.id !== node),
   links: s.links.filter((l) => l.from !== node && l.to !== node && l.broker !== node),
 });

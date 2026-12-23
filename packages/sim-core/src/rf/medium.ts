@@ -9,6 +9,8 @@
 import { packetErrorRate, type RadioProfile } from "./channel.ts";
 
 export const SLOT_US = 20;
+/** A frame that began less than this ago is not noticed yet: two radios that pick the same slot collide. */
+export const CCA_US = 15;
 export const DIFS_US = 50;
 export const CW_MIN = 31;
 export const CW_MAX = 1023;
@@ -36,8 +38,10 @@ export interface FrameRecord {
 }
 export interface FrameRequest {
   readonly from: string;
-  /** One: acknowledged and sent again. Several: a broadcast, once. */
+  /** One: acknowledged and sent again. */
   readonly to: readonly string[];
+  /** Sent once to everyone, and never acknowledged (as with several receivers). */
+  readonly broadcast?: boolean;
   readonly channel: number;
   readonly profile: RadioProfile;
   readonly bytes: number;
@@ -106,14 +110,17 @@ export class Medium {
     });
   }
 
-  /** The latest end of what this station hears on its channel now, or null if it is quiet. */
-  private busyUntil(r: FrameRequest): number | null {
+  /** The frames this station notices on its channel now, from others. */
+  private heard(r: FrameRequest): OnAir[] {
     const now = this.deps.now();
-    let until: number | null = null;
-    for (const x of this.air)
-      if (x.channel === r.channel && x.from !== r.from && x.free > now && this.deps.rssi(x.from, r.from, x.profile) >= x.profile.sensitivityDbm)
-        until = Math.max(until ?? 0, x.free);
-    return until;
+    return this.air.filter(
+      (x) =>
+        x.channel === r.channel &&
+        x.from !== r.from &&
+        x.free > now &&
+        (now - x.start) * 1000 >= CCA_US &&
+        this.deps.rssi(x.from, r.from, x.profile) >= x.profile.sensitivityDbm,
+    );
   }
 
   private attempt(r: FrameRequest, n: number): void {
@@ -129,21 +136,21 @@ export class Medium {
   /** DIFS and the backoff on a quiet channel; if someone talks meanwhile, again after they end. */
   private wait(r: FrameRequest, n: number, slots: number): void {
     const { now, at } = this.deps;
-    const busy = this.busyUntil(r);
-    if (busy !== null) {
-      at(busy - now(), () => this.wait(r, n, slots));
+    const busy = this.heard(r);
+    if (busy.length) {
+      at(Math.max(...busy.map((x) => x.free)) - now(), () => this.wait(r, n, slots));
       return;
     }
     const from = now();
     at((DIFS_US + slots * SLOT_US) / 1000, () => {
-      if (this.busyUntil(r) === null) {
+      const others = this.heard(r);
+      if (!others.length) {
         this.transmit(r, n);
         return;
       }
       // The slots counted before the other began are not counted twice.
-      const began = Math.min(...this.air.filter((x) => x.channel === r.channel && x.free > now()).map((x) => x.start), now());
-      const used = Math.max(0, Math.floor(((began - from) * 1000 - DIFS_US) / SLOT_US));
-      this.wait(r, n, Math.max(0, slots - used));
+      const quietUs = (Math.min(...others.map((x) => x.start)) - from) * 1000 - DIFS_US;
+      this.wait(r, n, Math.max(0, slots - Math.max(0, Math.floor(quietUs / SLOT_US))));
     });
   }
 
@@ -151,7 +158,8 @@ export class Medium {
     const { now, at } = this.deps;
     const start = now();
     const end = start + r.profile.airtimeUs(r.bytes) / 1000;
-    const acked = r.to.length === 1 && r.profile.listens;
+    const unicast = r.to.length === 1 && !r.broadcast;
+    const acked = unicast && r.profile.listens;
     const mine: OnAir = { from: r.from, channel: r.channel, profile: r.profile, start, end, free: end + (acked ? ACK_US / 1000 : 0) };
     // A frame that ended can still have overlapped one on the air now.
     const oldest = Math.min(start, ...this.air.filter((x) => x.free > start).map((x) => x.start));
@@ -161,7 +169,7 @@ export class Medium {
       const outcomes = new Map(r.to.map((to) => [to, this.judge(r, mine, to)] as const));
       for (const [to, outcome] of outcomes) this.record(r, to, n, outcome, start);
       const [only] = [...outcomes.values()];
-      if (r.to.length === 1 && only !== undefined && only !== "delivered" && n <= (r.retries ?? MAC_RETRIES)) {
+      if (unicast && only !== undefined && only !== "delivered" && n <= (r.retries ?? MAC_RETRIES)) {
         r.onRetry?.(n + 1, only);
         this.attempt(r, n + 1);
         return;

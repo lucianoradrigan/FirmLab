@@ -622,9 +622,18 @@
         "sendCbOk": "Callback de envío de {{from}} #{{seq}}: ESP_NOW_SEND_SUCCESS",
         "sendCbFail": "Callback de envío de {{from}} #{{seq}}: ESP_NOW_SEND_FAIL (nadie acusó la trama)",
         "lostChannel": "#{{seq}} de {{from}} no llega a {{to}}: están en canales distintos",
-        "lostSize": "#{{seq}} de {{from}} no sale: {{bytes}} B no caben en una trama (máximo 250)"
+        "lostSize": "#{{seq}} de {{from}} no sale: {{bytes}} B no caben en una trama (máximo 250)",
+        "radioRetry": "La radio de {{from}} repite #{{seq}} hacia {{to}} (intento {{attempt}}): {{why}}",
+        "radioRetryConfig": "La radio de {{from}} repite la config v{{version}} hacia {{to}} (intento {{attempt}}): {{why}}",
+        "lostSignal": "#{{seq}} de {{from}} perdido: la señal no alcanzó",
+        "lostCollision": "#{{seq}} de {{from}} perdido: chocó con otra trama",
+        "lostQueue": "#{{seq}} de {{from}} perdido: su radio ya tenía demasiadas tramas esperando el aire",
+        "lostDown": "#{{seq}} de {{from}} perdido: el enlace está caído"
       },
-      "at": "{{s}} s"
+      "at": "{{s}} s",
+      "ap": "el punto de acceso",
+      "radioStats": "reintentos de la radio {{radio}} · latencia media {{ms}} ms",
+      "byDistance": "Este enlace saca sus pérdidas y su latencia del mapa de radio."
     },
     "chart": {
       "title": "Temperatura que recibe el gateway, último minuto ({{lo}}–{{hi}} °C)",
@@ -638,7 +647,23 @@
     "peer": "Destino",
     "peerUnicast": "El receptor ({{mac}})",
     "peerBroadcast": "Difusión (FF:FF:FF:FF:FF:FF)",
-    "espnowNote": "De radio a radio, sin broker ni router: hasta 250 bytes por trama, las dos placas en el mismo canal. El callback de envío informa el acuse de la otra radio; una difusión nadie la acusa."
+    "espnowNote": "De radio a radio, sin broker ni router: hasta 250 bytes por trama, las dos placas en el mismo canal. El callback de envío informa el acuse de la otra radio; una difusión nadie la acusa.",
+    "reach": {
+      "label": "Pérdidas del enlace",
+      "manual": "Manual",
+      "distance": "Por distancia"
+    },
+    "radio": {
+      "why": {
+        "delivered": "entregada",
+        "signal": "sin señal",
+        "collision": "colisión",
+        "queue": "cola llena",
+        "channel": "otro canal",
+        "size": "no cabe",
+        "down": "enlace caído"
+      }
+    }
   },
   "views": {
     "title": "Vistas del proyecto",

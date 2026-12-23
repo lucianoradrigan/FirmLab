@@ -2,6 +2,7 @@ import type { SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IotState } from "@/domain/iot";
+import { AP, byDistance } from "@/domain/iot-radio";
 import { BLE_CONN_INTERVAL_MS, GOOD_LINK, IotNetwork, type LogEntry } from "@/domain/iot-sim";
 import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
 import { Icon } from "@/ui/Icon";
@@ -22,11 +23,14 @@ const SHOWN = 40;
  * state, a configuration change for each sensor, the message log and the telemetry chart. The
  * ESP32s are behaviour models (iot-sim.ts), as the note says.
  */
-/** The log line's text key: a configuration (or its acknowledgement) lost or sent again, an ESP-NOW frame lost for a reason, a send callback. */
-function logKey(e: LogEntry): Exclude<LogEntry["kind"], "sendCb"> | "configLost" | "configRetry" | "ackLost" | "ackRetry" | "lostChannel" | "lostSize" | "sendCbOk" | "sendCbFail" {
-  if (e.kind === "lost" && e.version !== undefined) return e.ack ? "ackLost" : "configLost";
-  if (e.kind === "retry" && e.version !== undefined) return e.ack ? "ackRetry" : "configRetry";
-  if (e.kind === "lost" && e.reason) return e.reason === "channel" ? "lostChannel" : "lostSize";
+/** The log line's text key: a configuration (or its acknowledgement) lost or sent again, a frame lost for a reason, a send callback. */
+const LOST = { channel: "lostChannel", size: "lostSize", signal: "lostSignal", collision: "lostCollision", queue: "lostQueue", down: "lostDown" } as const;
+function logKey(e: LogEntry) {
+  const config = e.version !== undefined;
+  if (e.kind === "lost" && config) return e.ack ? "ackLost" : "configLost";
+  if (e.kind === "retry" && config) return e.ack ? "ackRetry" : "configRetry";
+  if (e.kind === "radioRetry") return config ? "radioRetryConfig" : "radioRetry";
+  if (e.kind === "lost" && e.reason) return LOST[e.reason];
   if (e.kind === "sendCb") return e.ok ? "sendCbOk" : "sendCbFail";
   return e.kind;
 }
@@ -42,6 +46,9 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
   // Etapa 17.4: the nodes that publish from a sensor model, with its running engine.
   const [sources, setSources] = useState<Readonly<Record<string, { model: LoadedSensorModel; engine: SensorModelEngine }>>>({});
   const redraw = () => setView(net.view());
+
+  // Línea T, T4.7: a station that moves goes on with the same run.
+  useEffect(() => net.move(iot), [net, iot]);
 
   useEffect(() => {
     if (!running) return;
@@ -107,9 +114,15 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
             <li key={l.id} className={styles.card}>
               <p className={styles.linkHead}>
                 <strong>{t("iot.sim.link", { n: i + 1, from: name(l.from), to: name(l.to), protocol: t(`iot.protocols.${l.protocol}`) })}</strong>
-                <span className={shared.meta}>{t("iot.sim.stats", { sent: s?.sent ?? 0, delivered: s?.delivered ?? 0, lost: s?.lost ?? 0, retries: s?.retries ?? 0 })}</span>
+                <span className={shared.meta}>{t("iot.sim.stats", { sent: s?.sent ?? 0, delivered: s?.delivered ?? 0, lost: s?.lost ?? 0, retries: s?.retries ?? 0 })}
+                  {byDistance(l) ? ` · ${t("iot.sim.radioStats", { radio: s?.radioRetries ?? 0, ms: s?.delivered ? (s.tookMs / s.delivered).toFixed(1) : "—" })}` : ""}
+                </span>
               </p>
               <div className={styles.row}>
+                {byDistance(l) ? (
+                  <p className={styles.note}>{t("iot.sim.byDistance")}</p>
+                ) : (
+                  <>
                 <label className={shared.field}>
                   <span>{t("iot.sim.loss", { value: Math.round(c.loss * 100) })}</span>
                   <input type="range" min={0} max={0.5} step={0.05} value={c.loss} onChange={(e) => {
@@ -124,6 +137,8 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
                       redraw();
                     }} />
                 </label>
+                  </>
+                )}
                 <label className={styles.check}>
                   <input type="checkbox" checked={c.down} onChange={(e) => {
                       net.setCondition(l.id, { down: e.target.checked });
@@ -132,7 +147,7 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
                   {t("iot.sim.down")}
                 </label>
               </div>
-              {l.protocol === "ble" ? <p className={shared.meta}>{t("iot.sim.lossBle", { ms: BLE_CONN_INTERVAL_MS })}</p> : null}
+              {l.protocol === "ble" && !byDistance(l) ? <p className={shared.meta}>{t("iot.sim.lossBle", { ms: BLE_CONN_INTERVAL_MS })}</p> : null}
             </li>
           );
         })}
@@ -199,8 +214,10 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
             <li key={`${e.t}-${i}`} data-kind={e.kind}>
               <span className={styles.logT}>{t("iot.sim.at", { s: (e.t / 1000).toFixed(2) })}</span>
               {t(`iot.sim.kinds.${logKey(e)}`, {
-                from: e.from,
-                to: e.to,
+                from: e.from === AP ? t("iot.sim.ap") : e.from,
+                to: e.to === AP ? t("iot.sim.ap") : e.to,
+                attempt: e.attempt ?? "",
+                why: t(`iot.radio.why.${e.reason ?? "signal"}`),
                 topic: e.topic ?? t(`iot.protocols.${e.protocol}`),
                 seq: e.seq ?? "",
                 bytes: e.bytes ?? 0,
