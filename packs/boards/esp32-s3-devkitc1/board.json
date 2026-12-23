@@ -251,14 +251,14 @@
         "ledc": "ok",
         "gpio": "ok",
         "psram-octal": "missing",
-        "spi": "missing",
-        "i2c": "missing",
+        "spi": "ok",
+        "i2c": "ok",
         "i2s": "missing",
         "adc": "missing",
         "wifi": "missing",
         "ble": "missing"
       },
-      "notes": "qemu-esp32s3-edu (Etapa 6, docs/emulacion.md): QEMU de Espressif con GPIO, LEDC y RMT observables. rmt: transmite y decodifica tramas WS2812; no recibe. Spike de la Etapa 1 en docs/spikes/etapa-1-emulacion.md."
+      "notes": "qemu-esp32s3-edu (Etapa 6, docs/emulacion.md): QEMU de Espressif con GPIO, LEDC y RMT observables. rmt: transmite y decodifica tramas WS2812; no recibe. i2c y spi (Etapa 27): con los modelos de sim-core, sin DMA. Spike de la Etapa 1 en docs/spikes/etapa-1-emulacion.md."
     }
   },
   "toolchains": [

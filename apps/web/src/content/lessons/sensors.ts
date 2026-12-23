@@ -4,8 +4,8 @@ import { GUIDED } from "@/content/guided";
 // The Sensors track (Etapa 16.4), on the ESP32-S3 DevKitC-1: one lab per sensor block of the
 // library (packs/blocks, docs/bloques.md). The code tab shows the block itself (BLK-<id>, collected
 // by tools/firmware/handbook.ts). Every block builds for the ESP32-S3 (make blocks-build); none has
-// run on a board in FirmLab yet: so says `status`. QEMU has no I²C, so the checks are the
-// student's; the drivers' maths are checked against sim-core's models (gold test, docs/emulacion.md).
+// run on a board in FirmLab yet: so says `status`. SEN-01…05 also run whole in QEMU (Etapa 27);
+// the drivers' maths are checked against sim-core's models (gold test, docs/emulacion.md).
 // Pins are the examples' (example/board_pins.h).
 
 const STATUS = "block library · builds for the ESP32-S3, not yet run on a board";

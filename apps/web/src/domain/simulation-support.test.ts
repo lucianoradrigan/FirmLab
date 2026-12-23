@@ -17,7 +17,9 @@ describe("where a board runs", () => {
     expect(uno.ok).toContain("twi");
     expect(uno.missing).toContain("spi");
     expect(of("esp32-s3-devkitc1")).toMatchObject({ source: "board", engine: "qemu-esp32s3", runs: "server" });
-    expect(of("esp32-s3-devkitc1").missing).toContain("i2c");
+    // Since Etapa 27 QEMU and Renode have both buses (T0.6: the packs still said they did not).
+    for (const id of ["esp32-s3-devkitc1", "nucleo-g474re"]) expect(of(id).ok, id).toEqual(expect.arrayContaining(["i2c", "spi"]));
+    expect(of("esp32-s3-devkitc1").missing).toContain("adc");
     expect(of("nucleo-g474re")).toMatchObject({ source: "board", name: "Renode" });
   });
 

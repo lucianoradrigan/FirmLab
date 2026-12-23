@@ -403,8 +403,8 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | — | ✅ GPIO | ✅ cualquier GPIO (gpiozero) |
 | LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | — | ✅ TIM2/3/4 (registros) · servo no probado | ⚠️ duty y frecuencia que fija gpiozero, sin forma de onda (`PWMLED` probado; servo no probado) |
 | Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | — | ✅ A0/A1 (ST‑22) | ⚠️ solo por el MCP3008 en SPI0 (RPI‑22); la Pi no tiene ADC |
-| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | ⚠️ solo si falta el servidor de dispositivos: el puente vuelve al modelo propio de Renode (ID 0x60) | ⚠️ solo el ID, por smbus2 |
-| MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | ❌ sin I²C | ❌ sin modelo en el bus de WebAssembly | no verificado | ✅ smbus2 con el deslizador del eje X |
+| BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin control en la interfaz (el bus sí está, Etapa 27) | ❌ sin modelo en el bus de WebAssembly | ⚠️ solo si falta el servidor de dispositivos: el puente vuelve al modelo propio de Renode (ID 0x60) | ⚠️ solo el ID, por smbus2 |
+| MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | no verificado: el bus está (Etapa 27), pero ningún lab lo usa | ❌ sin modelo en el bus de WebAssembly | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
 | BMI270 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el driver del bloque `bmi270` sube el archivo de configuración y lee `init_ok` | ✅ SEN‑03 con el firmware entero (Etapa 27) | ✅ SEN‑03: el driver del bloque sube el archivo de configuración y lee `BMI270 status 1` | ❌ (estimado abajo) | ✅ por smbus2 (el modelo es el mismo; sin lab propio aún) |
 | BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ✅ SEN‑02 y ESPA‑04 con el firmware entero (Etapa 27) | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ✅ ST‑25 y STA‑04 por `FirmLabI2C.cs` y el servidor de dispositivos (Etapa 27B); STA‑04 con deslizador | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
@@ -601,13 +601,14 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   IOMUX, LEDC, RMT, I2S, Wi‑Fi, Bluetooth y USB. Marca ✅ para UART, Timer Groups, SysTimer, eFuse,
   NOR flash, PSRAM QPI/OPI, GDMA, TWAI/CAN y las de cifrado. No tiene fila para el ADC. Nuestro
   parche `edu` agrega GPIO, LEDC y RMT. Un sensor I²C en el S3 exige modelar el controlador
-  I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. Está
-  pendiente. La página aclara que Espressif no da soporte para
+  I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. **Hecho en la
+  Etapa 27**, con SPI. La página aclara que Espressif no da soporte para
   QEMU.
 - **Renode (STM32G474).** I2C1 ya está (modelo del F7) con el BME280 de Renode. Renode trae
   otros sensores I²C de serie, pero **no está verificado** cuáles corren con la HAL del G4 en esta
   plataforma. Cada uno se agrega en el `.repl` y se prueba con un lab, como ST‑25.
-- **Etapa 16.3: los sensores de los bloques en NUCLEO y en el ESP32‑S3 (estimación, no hecho).**
+- **Etapa 16.3: los sensores de los bloques en NUCLEO y en el ESP32‑S3 (estimación de entonces).** **Hecho
+  en la Etapa 27** por otro camino: los dos emuladores hablan con el mismo servidor de dispositivos.
   - *NUCLEO (Renode).* Renode acepta periféricos en C# que se compilan al cargar el `.repl`
     (`include @archivo.cs`) con la interfaz `II2CPeripheral` (`Write(byte[])`, `Read(int)`).
     Portar `RegisterDevice` y los cuatro modelos a C# son unas 4–6 h, más 1–2 h para que el
@@ -618,9 +619,7 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   - *ESP32‑S3 (QEMU).* Hace falta primero el controlador I²C del S3 en QEMU (registros, la lista
     de comandos `COMD0..7`, FIFO e interrupciones), que Espressif no modela: un parche en C de
     2–4 días, más el puente por socket hacia los modelos de sim-core (1 día). Supera con creces
-    la hora que la Etapa 16 permitía: no se implementó. Queda pendiente (una etapa
-    aparte). Mientras tanto los bloques ESP32 se verifican compilando (`make blocks-build`) y sus
-    drivers de sensores con la prueba de oro en el Uno.
+    la hora que la Etapa 16 permitía: se hizo en una etapa aparte, la 27.
 - **Raspberry Pi: mock de Python.** gpiozero trae `MockFactory`, que se elige con
   `GPIOZERO_PIN_FACTORY=mock` o `Device.pin_factory = MockFactory()`. Tiene estas clases:
   - `MockPin`: entradas con `drive_low()`/`drive_high()` y salidas por `state`;

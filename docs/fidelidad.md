@@ -36,7 +36,7 @@ Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirv
 - **Los huecos del controlador entre transacciones, fuera de la ESP32.** En la ESP32 (motor
   WebAssembly) cada transacción cuesta 108 µs de driver desde la Etapa 21.5, sacados de la subida del
   archivo del BMI270: 256 transacciones, 228,9 ms en la placa y 201,3 ms con solo el cable. avr8js,
-  Pyodide y los Pi no lo cobran.
+  Pyodide y los Pi no lo cobran. En QEMU y Renode corre el driver de verdad.
 - **La variación entre chips y entre temperaturas.** Por defecto se usa la mediana. Con una semilla,
   cada paso dura un valor entre p10 y p90 (`timingContext({ seed })` en sim-core), pero la interfaz no
   la usa todavía.
@@ -44,7 +44,10 @@ Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirv
   modelos sin medir (MPU-6050, TMP102, MCP3008) no tienen tiempos.
 - **avr8js:** el bus no cobra ciclos, porque el TWI de avr8js completa cada byte al instante; el reloj
   sí son los ciclos de la CPU.
-- **QEMU y Renode:** no usan estos modelos (la ESP32 en QEMU no tiene I²C).
+- **QEMU y Renode:** usan estos mismos modelos y tiempos desde la Etapa 27, por el servidor de
+  dispositivos de sim-core y con el tiempo virtual del emulador. No se simulan el DMA de I²C y SPI ni
+  la IRQ del RC522 en la NUCLEO; en Renode, el BMI270, el BMM350 y el FXL6408 no se han probado con
+  un lab. Ver la [comparativa de tres vías](#comparativa-de-tres-vías-placa-webassembly-qemu-y-renode-etapa-27).
 
 ## Cómo se midió
 

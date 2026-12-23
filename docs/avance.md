@@ -61,7 +61,7 @@ tutor con un LLM local (PhD Radrigan).
 | Piezas del catálogo | 25, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo»; ST7789, RC522 y MCP3008 emuladas en QEMU y en Renode |
 | Protocolos | 11 fichas (con ESP‑NOW) |
 | Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 307, sim-core 168, content-tools 11, web 1221 (2 omitidas); API 238; runner 80 con Docker (78 en un worktree nuevo: 2 piden librerías o un build previo); `make variants` 56; bloques 2 en C + 34 pytest; CI en GitHub con las mismas pruebas web, sin Docker |
+| Pruebas | `make check`: pack-schema 307, sim-core 178, content-tools 11, web 1229 (2 omitidas); API 238 (232 sin KiCad); runner 81 con Docker (79 en un worktree nuevo: 2 piden librerías o un build previo; 64 sin Docker); `make variants` 56; bloques 2 en C + 34 pytest; CI en GitHub con las mismas pruebas web y las de Python que no piden Docker ni KiCad |
 | Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
 | Idiomas | Inglés y español |
 
@@ -79,9 +79,10 @@ tutor con un LLM local (PhD Radrigan).
   bloques Python pasan pytest con paho y bleak falsos.
 - Los `CMakeLists.txt` de los bloques con `idf.py` (se compilaron con la toolchain de PlatformIO).
 - El suscriptor con paho real contra Mosquitto (el broker sí se probó con `mosquitto_pub`/`sub`).
-- QEMU de la ESP32‑S3 no tiene I²C: los labs de sensores de la ESP32 corren en el navegador
-  (WebAssembly), no en QEMU.
-- Los labs SEN‑01…05 no se compararon todavía con la placa real con los tiempos medidos.
+- I²C y SPI en QEMU y Renode corren desde la Etapa 27 con los modelos de sim-core. Faltan el DMA de
+  los dos buses, la IRQ del RC522 en la NUCLEO y la microSD, que no tiene modelo.
+- Los labs SEN‑01…05 se compararon con la IM‑V2 en la Etapa 21, y con QEMU en la 27
+  ([fidelidad.md](fidelidad.md)). Las correcciones de la 21.5 no se volvieron a grabar en la placa.
 - El medidor de consumo solo cubre el Uno y los labs SEN en el navegador; QEMU, Renode y las Pi no
   le mandan datos.
 - La «Calidad 3D» se midió solo con render por software; en una GPU real no se midió el FPS.
@@ -91,9 +92,9 @@ tutor con un LLM local (PhD Radrigan).
 - El montaje en 3D con el modelo liviano de la IM‑V2 dibuja a 5–8 cuadros por segundo por software
   (la meta era 10; la Pi 5 llega a 13–15). Las placas dibujadas en código (ESP32‑S3, NUCLEO)
   aparecen en el montaje como una placa simple con sus conectores.
-- **Variantes de la Etapa 22 (➕):** ESPA‑01…05 y STA‑01…04 compilan y, salvo STA‑04, ESPA‑04 y
-  ESPA‑05, corren en el emulador; ninguna se probó en una placa real. STA‑04 (BME688 por Wire) no
-  escribe nada en Renode. ESP‑25 (handbook) no compila con ESP‑IDF 5.5.5.
+- **Variantes de la Etapa 22 (➕):** ESPA‑01…05 y STA‑01…04 compilan y, salvo ESPA‑05 (Wi‑Fi y
+  MQTT: QEMU no tiene la radio), corren en el emulador; STA‑04 y ESPA‑04 (BME688 por Wire), desde la
+  Etapa 27. Ninguna se probó en una placa real. ESP‑25 (handbook) no compila con ESP‑IDF 5.5.5.
 - **Piezas y labs‑proyecto (Etapa 23):** las nueve piezas y OBJ‑01…06 corren en el emulador del Uno;
   en la ESP32, la IM‑V2 y la NUCLEO solo se compilaron. Nada se probó con piezas reales. ESP‑NOW se
   simula en la red de la página y compila (pioarduino e `idf.py`), pero ningún emulador del curso
@@ -117,19 +118,18 @@ tutor con un LLM local (PhD Radrigan).
 
 ## Decisiones del dueño pendientes
 
-Resueltas: la IM‑V2 entró como placa de FirmLab (PR #2); los modelos 3D de las seis placas se
+Resueltas: QEMU con I²C (y SPI) se hizo en la Etapa 27; la IM‑V2 entró como placa de FirmLab (PR #2); los modelos 3D de las seis placas se
 renovaron (Etapa 19); la ESP32 y la NUCLEO siguen dibujadas en código; la luz nueva del visor se usa
 solo donde el equipo la soporta.
 
-1. QEMU con I²C como etapa propia (estimado: 2 a 4 días).
-2. Nivel 2 de la Pi (QEMU raspi3b).
-3. Licencia del dibujo del avatar de PhD Radrigan.
-4. Canal, numeración y notas para publicar una versión.
-5. Los 6 modelos de sensor medidos tienen veredicto «pobre» con D2. En reposo, el error medio
+1. Nivel 2 de la Pi (QEMU raspi3b).
+2. Licencia del dibujo del avatar de PhD Radrigan.
+3. Canal, numeración y notas para publicar una versión.
+4. Los 6 modelos de sensor medidos tienen veredicto «pobre» con D2. En reposo, el error medio
    compara el cambio del ambiente entre dos sesiones con el ruido de corto plazo; el ruido del
    BMI270 y del BMM350 coincide con el real. Hay una propuesta para decidir cómo validar el error
    medio en capturas en reposo, sin cambiar D2 por ahora.
-6. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
+5. Si el autor de Nebula Edge elige una licencia para su código, anotarla en `THIRD_PARTY_NOTICES.md`.
 
 ## Ramas
 
