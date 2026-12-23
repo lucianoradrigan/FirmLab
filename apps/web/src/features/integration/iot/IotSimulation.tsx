@@ -2,7 +2,7 @@ import type { SensorModelEngine } from "@firmlab/sim-core/sensors";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { IotState } from "@/domain/iot";
-import { GOOD_LINK, IotNetwork, type LogEntry } from "@/domain/iot-sim";
+import { BLE_CONN_INTERVAL_MS, GOOD_LINK, IotNetwork, type LogEntry } from "@/domain/iot-sim";
 import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
@@ -22,9 +22,10 @@ const SHOWN = 40;
  * state, a configuration change for each sensor, the message log and the telemetry chart. The
  * ESP32s are behaviour models (iot-sim.ts), as the note says.
  */
-/** The log line's text key: a lost configuration, an ESP-NOW frame lost for a reason, a send callback. */
-function logKey(e: LogEntry): Exclude<LogEntry["kind"], "sendCb"> | "configLost" | "lostChannel" | "lostSize" | "sendCbOk" | "sendCbFail" {
-  if (e.kind === "lost" && e.version !== undefined) return "configLost";
+/** The log line's text key: a configuration (or its acknowledgement) lost or sent again, an ESP-NOW frame lost for a reason, a send callback. */
+function logKey(e: LogEntry): Exclude<LogEntry["kind"], "sendCb"> | "configLost" | "configRetry" | "ackLost" | "ackRetry" | "lostChannel" | "lostSize" | "sendCbOk" | "sendCbFail" {
+  if (e.kind === "lost" && e.version !== undefined) return e.ack ? "ackLost" : "configLost";
+  if (e.kind === "retry" && e.version !== undefined) return e.ack ? "ackRetry" : "configRetry";
   if (e.kind === "lost" && e.reason) return e.reason === "channel" ? "lostChannel" : "lostSize";
   if (e.kind === "sendCb") return e.ok ? "sendCbOk" : "sendCbFail";
   return e.kind;
@@ -131,6 +132,7 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
                   {t("iot.sim.down")}
                 </label>
               </div>
+              {l.protocol === "ble" ? <p className={shared.meta}>{t("iot.sim.lossBle", { ms: BLE_CONN_INTERVAL_MS })}</p> : null}
             </li>
           );
         })}

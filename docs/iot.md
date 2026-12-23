@@ -29,6 +29,7 @@ Corre en la página, con un reloj virtual que la página avanza (×1, ×5 o ×20
 | QoS 1 | Se reenvía tras 1 s sin acuse hasta que llega; con el enlace caído queda retenido y llega en orden al volver |
 | UDP | Pierde lo que pierde el enlace |
 | TCP | Retransmite un segmento perdido; los que llegan antes que él esperan en el receptor, así que el programa siempre lee en orden (el registro dice a cuál esperan). Lo enviado con la conexión caída se pierde, y con ello lo que esperaba detrás |
+| BLE | La pérdida **atrasa**: la capa de enlace envía otra vez el paquete en el siguiente evento de conexión (50 ms, valor ilustrativo) y el registro lo muestra. Solo el enlace caído pierde la configuración o su acuse |
 | Configuración | Gateway → sensor con versión e intervalo: el nodo la aplica, cambia su intervalo y responde un `ConfigAck` con la misma versión |
 | Controles | Por enlace: pérdida (0–50 %), latencia (0–2000 ms) y caído |
 | Salida | Registro de mensajes (enviado, entregado, perdido, reintento, retenido, en espera, caída, configuración, acuse), contadores por enlace y el gráfico de temperatura por nodo del último minuto (un hueco = mensajes perdidos) |

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type IotLink, type IotNode, type IotState, newLink, VIRTUAL_BROKER } from "./iot";
-import { IotNetwork, RETRY_MS } from "./iot-sim";
+import { BLE_CONN_INTERVAL_MS, IotNetwork, RETRY_MS } from "./iot-sim";
 
 const node = (id: string, role: IotNode["role"], board = "esp32-s3-devkitc1"): IotNode => ({ id, board, role, name: id, blocks: [] });
 const s1 = node("nodo-1", "sensor");
@@ -138,5 +138,62 @@ describe("the simulated network", () => {
       expect(delivered + lost, `seed ${seed}`).toBe(sent);
       expect(seqs.at(-1)).toBe(sent - 1);
     }
+  });
+
+  // Línea T, T0.3 (D2): the BLE link layer sends a lost packet again, so loss is delay.
+  it("BLE: loss delays the configuration, only a link that is down loses it", () => {
+    const run = (loss: number) => {
+      const latencies: number[] = [];
+      let retries = 0;
+      let lost = 0;
+      for (let seed = 1; seed <= 50; seed++) {
+        const n = new IotNetwork(net([newLink("b", s1, gw, "ble")]), seed);
+        n.setCondition("b", { loss });
+        n.sendConfig("nodo-1", 2, 500);
+        n.tick(60_000);
+        expect(n.acks.get("nodo-1"), `loss ${loss}, seed ${seed}`).toBe(2);
+        latencies.push(n.log.find((e) => e.kind === "ack")?.t ?? Infinity);
+        retries += n.stats.get("b")?.retries ?? 0;
+        lost += n.log.filter((e) => e.kind === "lost").length;
+      }
+      return { mean: latencies.reduce((a, b) => a + b, 0) / latencies.length, retries, lost };
+    };
+    const good = run(0);
+    const bad = run(0.5);
+    // Without loss, as always: 20 ms there and 20 ms back.
+    expect(good).toEqual({ mean: 40, retries: 0, lost: 0 });
+    // At 50 % each of the two packets needs one more connection event on average.
+    expect(bad.mean).toBeGreaterThan(good.mean + BLE_CONN_INTERVAL_MS);
+    expect(bad.retries).toBeGreaterThan(50);
+    expect(bad.lost).toBe(0);
+
+    const down = new IotNetwork(net([newLink("b", s1, gw, "ble")]));
+    down.setCondition("b", { down: true });
+    down.sendConfig("nodo-1", 2, 500);
+    down.tick(60_000);
+    expect(down.acks.has("nodo-1")).toBe(false);
+    expect(down.log.some((e) => e.kind === "lost" && e.version === 2)).toBe(true);
+  });
+
+  it("BLE: two configurations in a row arrive in order, whatever the loss and the latency", () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const n = new IotNetwork(net([newLink("b", s1, gw, "ble")]), seed);
+      n.setCondition("b", { loss: 0.5, latencyMs: 500 });
+      n.sendConfig("nodo-1", 2, 500);
+      n.tick(10);
+      n.setCondition("b", { latencyMs: 20 });
+      n.sendConfig("nodo-1", 3, 700);
+      n.tick(60_000);
+      expect(n.log.filter((e) => e.kind === "ack").map((e) => e.version), `seed ${seed}`).toEqual([2, 3]);
+      expect(n.configVersion.get("nodo-1")).toBe(3);
+    }
+  });
+
+  it("over MQTT a configuration takes the link's latency, as before", () => {
+    const n = new IotNetwork(net([mqtt(1)]));
+    n.setCondition("l1", { loss: 0.5 });
+    n.sendConfig("nodo-1", 2, 500);
+    n.tick(100);
+    expect(n.log.find((e) => e.kind === "ack")?.t).toBe(40);
   });
 });

@@ -13,7 +13,9 @@ import { encode, decode, jsonSize } from "./telemetry-codec";
 //   it arrives, and queued by the broker while the subscriber's link is down.
 // - UDP loses what the link loses. TCP retransmits a lost segment, and the ones that arrive before it
 //   wait at the receiver, so the program always reads them in order (head-of-line blocking); what is
-//   sent while the connection is down is lost, with whatever was waiting behind a gap. BLE carries configuration writes and their acks.
+//   sent while the connection is down is lost, with whatever was waiting behind a gap.
+// - BLE carries configuration writes and their acks. Its link layer sends a lost packet again at the
+//   next connection event, so loss is delay: only a link that is down loses a configuration.
 // - ESP-NOW (Etapa 23.5) goes from radio to radio with no router: lost if the two are on different
 //   Wi-Fi channels or the frame carries more than 250 bytes; a broadcast reaches every ESP32 on the
 //   channel. The sender's send callback ("sendCb") reports the MAC-layer acknowledgement of a
@@ -43,6 +45,8 @@ export interface LogEntry {
   /** ESP-NOW: what the send callback reports (true: ESP_NOW_SEND_SUCCESS); why a frame was dropped. */
   readonly ok?: boolean;
   readonly reason?: "channel" | "size";
+  /** BLE: the lost packet carried the acknowledgement, not the configuration. */
+  readonly ack?: boolean;
   /** TCP: the missing segment this one waits for at the receiver ("waiting"). */
   readonly behind?: number;
 }
@@ -74,6 +78,13 @@ interface TcpStream {
   readonly waiting: Map<number, () => void>;
 }
 
+/** One direction of a BLE link: the packets not sent yet, in order, and when the last one arrives. */
+interface BleRadio {
+  readonly waiting: { readonly what: Partial<LogEntry>; readonly arrive: () => void }[];
+  busy: boolean;
+  lastAt: number;
+}
+
 interface Pending {
   at: number;
   run: () => void;
@@ -94,6 +105,11 @@ function random(seed: number): () => number {
 const LOG_SIZE = 300;
 /** QoS 1 and TCP: how long the sender waits before it sends again (PUBACK / ACK timeout). */
 export const RETRY_MS = 1000;
+/**
+ * BLE: the time to the next connection event, when the link layer sends a lost packet again.
+ * Illustrative: the two devices agree on theirs when they connect.
+ */
+export const BLE_CONN_INTERVAL_MS = 50;
 
 /** The temperature a behaviour node reports: a slow wave per node, so the chart has something to show. */
 export const modelCelsius = (index: number, t: number): number =>
@@ -119,6 +135,7 @@ export class IotNetwork {
   /** QoS 1 messages the broker holds for a subscriber whose link is down. */
   private readonly held = new Map<string, (() => void)[]>();
   private readonly tcp = new Map<string, TcpStream>();
+  private readonly ble = new Map<string, BleRadio>();
   private queue: Pending[] = [];
   private readonly rand: () => number;
   private readonly state: IotState;
@@ -400,30 +417,74 @@ export class IotNetwork {
   /**
    * A gateway sends a sensor a new configuration (version and interval) over the first link
    * between them: the sensor applies it, every link it sends on takes the new interval, and an
-   * acknowledgement with the same version comes back. While the link is down it is lost.
+   * acknowledgement with the same version comes back. While the link is down it is lost; over BLE,
+   * loss only delays it.
    */
   sendConfig(sensor: string, version: number, intervalMs: number): boolean {
     const l = this.state.links.find((x) => x.from === sensor || x.to === sensor);
     if (!l) return false;
     const c = this.condition(l.id);
-    this.push(this.entry(l, "config", { version, from: this.name(l.to === sensor ? l.from : l.to), to: this.name(sensor) }));
+    const there = { version, from: this.name(l.to === sensor ? l.from : l.to), to: this.name(sensor) };
+    this.push(this.entry(l, "config", there));
     if (c.down) {
       this.push(this.entry(l, "lost", { version, to: this.name(sensor) }));
       return true;
     }
-    this.at(c.latencyMs, () => {
+    const back = { version, from: there.to, to: there.from };
+    this.packet(l, there, () => {
       this.configVersion.set(sensor, version);
       for (const x of this.state.links)
         if (x.from === sensor) {
           this.interval.set(x.id, intervalMs);
           if (x.protocol !== "ble") this.nextSend.set(x.id, this.now + intervalMs);
         }
-      this.at(c.latencyMs, () => {
+      this.packet(l, { ...back, ack: true }, () => {
         const ack = encode("configAck", { node: this.name(sensor), version, applied: true });
         this.acks.set(this.name(sensor), version);
-        this.push(this.entry(l, "ack", { version, bytes: ack.length, from: this.name(sensor), to: this.name(l.to === sensor ? l.from : l.to) }));
+        this.push(this.entry(l, "ack", { ...back, bytes: ack.length }));
       });
     });
     return true;
+  }
+
+  /**
+   * A configuration or its acknowledgement on its way: over BLE through its radio (`radio`), over the
+   * other protocols it takes the link's latency.
+   */
+  private packet(l: IotLink, what: Partial<LogEntry>, arrive: () => void): void {
+    if (l.protocol !== "ble") {
+      this.at(this.condition(l.id).latencyMs, arrive);
+      return;
+    }
+    const key = `${l.id}|${what.ack ? "ack" : "config"}`;
+    const r = this.ble.get(key) ?? { waiting: [], busy: false, lastAt: 0 };
+    this.ble.set(key, r);
+    r.waiting.push({ what, arrive });
+    if (!r.busy) this.radio(l, r);
+  }
+
+  /**
+   * BLE: the first packet of one direction, tried at each connection event until it gets through or
+   * the link is down. The next one waits for it: a link layer never swaps two packets, so an older
+   * configuration cannot arrive last.
+   */
+  private radio(l: IotLink, r: BleRadio): void {
+    const first = r.waiting[0];
+    r.busy = first !== undefined;
+    if (!first) return;
+    const c = this.condition(l.id);
+    if (!c.down && this.rand() < c.loss) {
+      this.stat(l.id).retries++;
+      this.push(this.entry(l, "retry", first.what));
+      this.at(BLE_CONN_INTERVAL_MS, () => this.radio(l, r));
+      return;
+    }
+    r.waiting.shift();
+    if (c.down) this.push(this.entry(l, "lost", first.what));
+    else {
+      r.lastAt = Math.max(r.lastAt, this.now + c.latencyMs);
+      this.at(r.lastAt - this.now, first.arrive);
+    }
+    this.radio(l, r);
   }
 }
