@@ -252,6 +252,11 @@
       "ignored": "Pulso fuera de lo que acepta: lo ignora."
     },
     "motor": {
+      "basis": {
+        "in-pwm-coast": "Un PWM en un pin de sentido alterna entre girar y quedar libre (tabla de verdad del TB6612FNG): velocidad proporcional al duty, aproximada.",
+        "in-pwm-brake": "Con el otro pin de sentido en alto, el PWM alterna entre girar y frenar (tabla de verdad del TB6612FNG): a más duty, más lento; velocidad aproximada.",
+        "in-pwm-both": "Con PWM en los dos pines de sentido queda la diferencia de los duty (tabla de verdad del TB6612FNG); velocidad aproximada."
+      },
       "cw": "Gira a {{rpm}} rpm",
       "ccw": "Gira al revés a {{rpm}} rpm",
       "brake": "Frenado",

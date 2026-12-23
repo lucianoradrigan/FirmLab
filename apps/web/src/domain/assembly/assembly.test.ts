@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "@/platform/module-registry";
 import { kitOf } from "@/platform/board-registry";
+import type { PinState } from "@firmlab/sim-core";
 import { EXAMPLES } from "../codegen/examples";
+import type { Part, ProjectState } from "../integration";
+import { partsLive } from "../parts/live";
+import { liveNets } from "../schematic/live";
 import { buildNetlist } from "../schematic/netlist";
 import { along, assemblyLive, type BoardFacts, layoutAssembly, pinSpot, wirePoints } from "./assembly";
 import { PI_HEADERS } from "@/platform/board-mechanics";
@@ -80,13 +84,59 @@ describe("the 3D assembly (Etapa 20.6)", () => {
       ["ANODE", { level: 1 as const }],
       ["SDA", { activity: { text: "0x77 R 0x1F" } }],
     ]);
-    const s = assemblyLive(a, live);
-    const led = (ex.state.parts ?? []).find((p) => p.module === "led")?.id ?? "";
-    expect(s.on.has(led)).toBe(true);
+    const led = (ex.state.parts ?? []).find((p) => p.module === "led");
+    if (!led) throw new Error("led");
+    const parts = partsLive(ex.state.parts ?? [], catalog.module, new Map([[led.board, new Map([[led.pins["ANODE"] ?? "", { kind: "digital" as const, level: 1 as const }]])]]));
+    const s = assemblyLive(a, live, parts);
+    expect(s.on.has(led.id)).toBe(true);
     expect([...s.busy].some((k) => k.endsWith(":SDA"))).toBe(true);
-    expect(s.lines).toContainEqual({ part: led, state: "on", detail: "" });
+    expect(s.lines).toContainEqual({ part: led.id, state: "on", detail: "" });
     expect(s.lines.find((l) => l.state === "busy")?.detail).toBe("0x77 R 0x1F");
-    expect(assemblyLive(a, new Map()).on.size).toBe(0);
+    expect(assemblyLive(a, new Map(), new Map()).on.size).toBe(0);
+  });
+
+  // Línea T, T0.5 (D4): what a part does comes from its model, not from «some wire is high».
+  describe("a motor and a relay on the Uno", () => {
+    const parts: Part[] = [
+      { id: "m", module: "dc-motor", board: "arduino-uno-r3", pins: { AIN1: "PD4", AIN2: "PD3", PWMA: "PD5", STBY: "PD2" } },
+      { id: "r", module: "relay", board: "arduino-uno-r3", pins: { IN: "PD7" } },
+      { id: "l", module: "led", board: "arduino-uno-r3", pins: { ANODE: "PB1" } },
+    ];
+    const state: ProjectState = { boards: ["arduino-uno-r3"], links: [], increments: [], parts };
+    const n = buildNetlist(state, catalog, { boardName: (b) => b, partName: (m) => m });
+    const a = layoutAssembly(state, facts, (b, pin) => {
+      const net = n.pinNets.get(`${b}|${pin}`);
+      const bus = n.nets.find((x) => x.name === net)?.bus;
+      return net && bus ? { net, bus } : undefined;
+    }, (m) => catalog.module(m)?.signals.map((x) => x.name) ?? []);
+    const lvl = (level: 0 | 1): PinState => ({ kind: "digital", level });
+    const pwm = (duty: number): PinState => ({ kind: "pwm", hz: 490, duty });
+    const see = (pins: Record<string, PinState>) => {
+      const boards = new Map([["arduino-uno-r3", new Map(Object.entries(pins))]]);
+      return assemblyLive(a, liveNets(n, { pins: boards, i2c: new Map(), traffic: new Map(), now: 0 }), partsLive(parts, catalog.module, boards));
+    };
+    const line = (s: ReturnType<typeof see>, part: string) => s.lines.find((x) => x.part === part);
+
+    it("STBY high alone does not turn it on, nor any pin without a drive", () => {
+      const still = see({ PD2: lvl(1) });
+      expect(still.on.has("m")).toBe(false);
+      expect(line(still, "m")?.state).toBe("off");
+      expect(see({ PD2: lvl(1), PD4: lvl(1), PD3: lvl(0), PD5: lvl(0) }).on.has("m")).toBe(false);
+      expect(see({ PD2: lvl(0), PD4: lvl(1), PD3: lvl(0), PD5: lvl(1) }).on.has("m")).toBe(false);
+    });
+
+    it("turns with the direction and speed of the truth table, a PWM on AIN1 included", () => {
+      const s = see({ PD2: lvl(1), PD4: pwm(0.5), PD3: lvl(0), PD5: lvl(1) });
+      expect(s.on.has("m")).toBe(true);
+      expect(line(s, "m")).toMatchObject({ state: "on", motor: { mode: "cw", speed: 0.5, basis: "in-pwm-coast" } });
+    });
+
+    it("the relay and the LED follow theirs, and a part whose pins say nothing has no line", () => {
+      const s = see({ PD7: lvl(1), PB1: pwm(0.1) });
+      expect([...s.on].sort()).toEqual(["l", "r"]);
+      expect(line(s, "m")).toBeUndefined();
+      expect(line(see({ PD7: lvl(0), PB1: pwm(0) }), "l")?.state).toBe("off");
+    });
   });
 
   it("finds a point along a wire by length", () => {

@@ -54,7 +54,7 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
       );
     }
     case "motor": {
-      const { mode, rpm, currentMa } = live.state;
+      const { mode, basis, rpm, currentMa } = live.state;
       const seconds = rpm === 0 ? 0 : 60 / Math.abs(rpm);
       return (
         <>
@@ -71,6 +71,7 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
           </svg>
           <p className={styles.reading}>{t(`sim.motor.${mode}`, { rpm: Math.abs(rpm) })}</p>
           <p className={styles.meta}>{t("sim.motor.current", { ma: currentMa })}</p>
+          {basis !== "table" && <p className={styles.meta}>{t(`sim.motor.basis.${basis}`)}</p>}
         </>
       );
     }
@@ -141,6 +142,7 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
     }
     case "keypad":
       return <Keypad pressed={live.pressed} scanning={live.scanning} onKey={controls.onKey} />;
+    case "led":
     case "none":
       return <p className={styles.meta}>{t("sim.none")}</p>;
   }

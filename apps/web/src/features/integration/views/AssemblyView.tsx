@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { type Assembly, type AssemblyLive, assemblyLive, type BoardFacts, layoutAssembly, MODULE } from "@/domain/assembly/assembly";
 import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
+import { partsLive } from "@/domain/parts/live";
 import { BUS_COLOR } from "@/domain/schematic/colors";
 import { liveNets } from "@/domain/schematic/live";
 import { buildNetlist } from "@/domain/schematic/netlist";
@@ -264,6 +265,7 @@ export function AssemblyView(props: {
   readonly onSelect: (part: string | null) => void;
 }) {
   const { t } = useTranslation("integration");
+  const { t: tp } = useTranslation("parts");
   const moduleText = useModuleText();
   const choice = useQualityChoice();
   const { state, boardOf } = props;
@@ -289,7 +291,8 @@ export function AssemblyView(props: {
     );
   }, [state, boardOf, netlist]);
   const boards = useMemo(() => new Map(state.boards.flatMap((id) => (boardOf(id) ? [[id, boardOf(id) as Board] as const] : []))), [state.boards, boardOf]);
-  const live = assemblyLive(a, liveNets(netlist, useProjectLive()));
+  const input = useProjectLive();
+  const live = assemblyLive(a, liveNets(netlist, input), partsLive(state.parts ?? [], catalog.module, input.pins));
   // The scene is built once: a change in the project builds it again.
   const sceneKey = JSON.stringify([a.boards, a.wires.map((w) => [w.key, w.bus, w.points])]);
   const light = chooseLight(choice, { renderer: webglRenderer(), cores: navigator.hardwareConcurrency }, sessionLight.downgraded());
@@ -319,6 +322,8 @@ export function AssemblyView(props: {
         {live.lines.map((l) => (
           <li key={l.part}>
             <strong>{props.partLabel(l.part)}</strong> {t(`assembly.state.${l.state}`, { detail: l.detail })}
+            {l.motor ? ` · ${tp(`sim.motor.${l.motor.mode}`, { rpm: Math.abs(l.motor.rpm) })}` : null}
+            {l.motor && l.motor.basis !== "table" ? ` · ${tp(`sim.motor.basis.${l.motor.basis}`)}` : null}
           </li>
         ))}
       </ul>

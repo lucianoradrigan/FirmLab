@@ -43,6 +43,26 @@ describe("part models (Etapa 23.2)", () => {
     expect(motorFromPins({ in1: lvl(1), in2: lvl(0), pwm: pwm(1000, 1) }).currentMa).toBe(150);
   });
 
+  // Línea T, T0.5 (D5): the PWM on a direction pin, as many sketches do with an H-bridge.
+  it("motor: a PWM on IN1 or IN2 alternates between two rows of the truth table", () => {
+    // IN1 between H/L (CW) and L/L (stop): it drives half the time.
+    expect(motorFromPins({ in1: pwm(490, 0.5), in2: lvl(0), pwm: lvl(1) })).toMatchObject({ mode: "cw", speed: 0.5, rpm: 100, basis: "in-pwm-coast" });
+    expect(motorFromPins({ in1: lvl(0), in2: pwm(490, 0.25), pwm: lvl(1) })).toMatchObject({ mode: "ccw", speed: 0.25, rpm: -50, basis: "in-pwm-coast" });
+    // IN2 high: IN1's PWM alternates H/H (brake) with L/H (CCW), so more duty is slower.
+    expect(motorFromPins({ in1: pwm(490, 0.75), in2: lvl(1), pwm: lvl(1) })).toMatchObject({ mode: "ccw", speed: 0.25, basis: "in-pwm-brake" });
+    expect(motorFromPins({ in1: lvl(1), in2: pwm(490, 0.25), pwm: lvl(1) })).toMatchObject({ mode: "cw", speed: 0.75, basis: "in-pwm-brake" });
+    // PWMA still scales it, and standby or PWMA low still win.
+    expect(motorFromPins({ in1: pwm(490, 0.5), in2: lvl(0), pwm: pwm(490, 0.5) }).speed).toBeCloseTo(0.25);
+    expect(motorFromPins({ in1: pwm(490, 0.5), in2: lvl(0), pwm: lvl(1), stby: lvl(0) }).mode).toBe("standby");
+    expect(motorFromPins({ in1: pwm(490, 0.5), in2: lvl(0), pwm: lvl(0) }).mode).toBe("brake");
+    // Both at once: the drive left over is the difference of the duties.
+    expect(motorFromPins({ in1: pwm(490, 0.75), in2: pwm(490, 0.25), pwm: lvl(1) })).toMatchObject({ mode: "cw", speed: 0.5, basis: "in-pwm-both" });
+    expect(motorFromPins({ in1: pwm(490, 0.5), in2: pwm(490, 0.5), pwm: lvl(1) })).toMatchObject({ mode: "stop", speed: 0, basis: "in-pwm-both" });
+    // Steady direction pins: the plain truth table; an unconnected pin is still unknown.
+    expect(motorFromPins({ in1: lvl(1), in2: lvl(0), pwm: lvl(1) }).basis).toBe("table");
+    expect(motorFromPins({ in2: lvl(0), pwm: lvl(1) }).mode).toBe("unknown");
+  });
+
   it("relay and buzzers", () => {
     expect(relayFromPin(lvl(1)).closed).toBe(true);
     expect(relayFromPin(lvl(1), true).closed).toBe(false);

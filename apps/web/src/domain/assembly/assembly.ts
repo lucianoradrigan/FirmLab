@@ -1,6 +1,8 @@
 import type { BoardKit, KitPin } from "@firmlab/pack-schema/kit";
+import type { MotorState } from "@firmlab/sim-core/parts";
 import type { Board } from "../board";
 import type { ProjectState } from "../integration";
+import type { PartLive } from "../parts/live";
 import { mcuPinOf } from "../project-wiring";
 import type { NetBus } from "../schematic/netlist";
 
@@ -255,26 +257,56 @@ export interface AssemblyLive {
   readonly on: ReadonlySet<string>;
   readonly busy: ReadonlySet<string>;
   /** One line per part with a state, for the text under the view (always there: the only signal with reduced motion). */
-  readonly lines: readonly { readonly part: string; readonly state: "on" | "off" | "busy"; readonly detail: string }[];
+  readonly lines: readonly AssemblyLine[];
+}
+export interface AssemblyLine {
+  readonly part: string;
+  readonly state: "on" | "off" | "busy";
+  readonly detail: string;
+  /** A motor's model says more than on or off: its direction, its speed and what they come from. */
+  readonly motor?: MotorState;
 }
 
-const SWITCHED: ReadonlySet<string> = new Set(["led", "led-rgb", "relay", "servo", "buzzer-active", "dc-motor"]);
+/** Whether a part is doing its job, from its model (domain/parts/live.ts); null when it has no such state. */
+function isOn(live: PartLive | undefined): boolean | null {
+  switch (live?.kind) {
+    case "led":
+      return live.duty === null ? null : live.duty > 0;
+    case "motor":
+      return live.state.speed > 0;
+    case "relay":
+      return live.closed;
+    case "servo":
+      return live.state.angle !== null;
+    case "buzzer":
+      return live.state.sounding;
+    default:
+      return null;
+  }
+}
 
-export function assemblyLive(a: Assembly, live: ReadonlyMap<string, { level?: 0 | 1; duty?: number; activity?: { text: string } }>): AssemblyLive {
+/**
+ * Each part's state comes from its behaviour model (`parts`, partsLive), never from «some wire is
+ * high» (Línea T, T0.5: a motor with only STBY high is still). `live` is the nets', for the busy buses.
+ */
+export function assemblyLive(a: Assembly, live: ReadonlyMap<string, { activity?: { text: string } }>, parts: ReadonlyMap<string, PartLive>): AssemblyLive {
   const on = new Set<string>();
   const busy = new Set<string>();
-  const lines: { part: string; state: "on" | "off" | "busy"; detail: string }[] = [];
+  const lines: AssemblyLine[] = [];
   for (const part of a.parts) {
-    const wires = a.wires.filter((w) => w.part === part.id);
-    const states = wires.map((w) => ({ w, l: live.get(w.net) }));
-    for (const { w, l } of states) if (l?.activity) busy.add(w.key);
-    const lit = states.some(({ l }) => (l?.duty ?? 0) > 0 || l?.level === 1);
-    const known = states.some(({ l }) => l?.level !== undefined || l?.duty !== undefined);
-    const activity = states.find(({ l }) => l?.activity)?.l?.activity?.text;
-    if (SWITCHED.has(part.module) && known) {
+    let activity: string | undefined;
+    for (const w of a.wires) {
+      const text = w.part === part.id ? live.get(w.net)?.activity?.text : undefined;
+      if (text === undefined) continue;
+      busy.add(w.key);
+      activity ??= text;
+    }
+    const model = parts.get(part.id);
+    const lit = isOn(model);
+    if (lit !== null) {
       if (lit) on.add(part.id);
-      lines.push({ part: part.id, state: lit ? "on" : "off", detail: "" });
-    } else if (activity) lines.push({ part: part.id, state: "busy", detail: activity });
+      lines.push({ part: part.id, state: lit ? "on" : "off", detail: "", ...(model?.kind === "motor" ? { motor: model.state } : {}) });
+    } else if (activity !== undefined) lines.push({ part: part.id, state: "busy", detail: activity });
   }
   return { on, busy, lines };
 }

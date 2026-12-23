@@ -284,6 +284,11 @@
       "ignored": "A pulse beyond what it accepts: ignored."
     },
     "motor": {
+      "basis": {
+        "in-pwm-coast": "A PWM on a direction pin alternates between turning and coasting (TB6612FNG truth table): speed proportional to the duty, approximate.",
+        "in-pwm-brake": "With the other direction pin high, the PWM alternates between turning and braking (TB6612FNG truth table): more duty is slower; approximate speed.",
+        "in-pwm-both": "With a PWM on both direction pins, the difference of the duties is what drives (TB6612FNG truth table); approximate speed."
+      },
       "cw": "Turning at {{rpm}} rpm",
       "ccw": "Turning backwards at {{rpm}} rpm",
       "brake": "Braked",

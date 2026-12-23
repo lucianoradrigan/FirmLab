@@ -6,6 +6,7 @@ import type { ModulePack } from "@firmlab/pack-schema/module";
 import type { PinState } from "@firmlab/sim-core";
 import {
   activeBuzzerFromPin,
+  dutyOf,
   type BuzzerState,
   type DeviceModel,
   type DeviceState,
@@ -19,6 +20,9 @@ import {
   servoFromPin,
 } from "@firmlab/sim-core/parts";
 
+import type { Part } from "../integration";
+import { mcuPinOf } from "../project-wiring";
+
 /** A part on a board: its module and, for each of its signals, the engine's pin name. */
 export interface WiredPart {
   readonly id: string;
@@ -27,6 +31,8 @@ export interface WiredPart {
 }
 
 export type PartLive =
+  /** Línea T, T0.5: an LED (an RGB one, its brightest channel): the fraction of time lit, null without a signal. */
+  | { readonly kind: "led"; readonly duty: number | null }
   | { readonly kind: "servo"; readonly state: ServoState }
   | { readonly kind: "motor"; readonly state: MotorState }
   | { readonly kind: "relay"; readonly closed: boolean | null }
@@ -57,6 +63,10 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
     const name = part.pins[signal];
     return name ? pins.get(name) : undefined;
   };
+  if (part.module.id === "led" || part.module.id === "led-rgb") {
+    const channels = part.module.signals.flatMap((s) => pin(s.name) ?? []);
+    return { kind: "led", duty: channels.length ? Math.max(...channels.map(dutyOf)) : null };
+  }
   switch (part.module.simulation.part) {
     case "servo":
       return { kind: "servo", state: servoFromPin(pin("SIGNAL"), lastAngle) };
@@ -95,6 +105,27 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
     default:
       return { kind: "none" };
   }
+}
+
+/**
+ * Línea T, T0.5: what each part of a project does now, by its id, from the pins its board's engine
+ * reported (board → pin → state). A part none of whose pins said anything yet is left out.
+ */
+export function partsLive(
+  parts: readonly Part[],
+  moduleOf: (id: string) => ModulePack | undefined,
+  boards: ReadonlyMap<string, ReadonlyMap<string, PinState>>,
+): Map<string, PartLive> {
+  const out = new Map<string, PartLive>();
+  for (const p of parts) {
+    const module = moduleOf(p.module);
+    const pins = boards.get(p.board);
+    if (!module || !pins) continue;
+    // The engine names a pin as the MCU does ("GPIO4"), the project as the board prints it ("4").
+    const wired = Object.fromEntries(Object.entries(p.pins).map(([signal, pin]) => [signal, pins.has(pin) ? pin : mcuPinOf(pin)]));
+    if (Object.values(wired).some((pin) => pins.has(pin))) out.set(p.id, liveOf({ id: p.id, module, pins: wired }, pins, null, null));
+  }
+  return out;
 }
 
 /** The LDR divider's voltage for a light, on a board of `vcc` volts. */
