@@ -8,6 +8,7 @@ de la entrada de Labs, debajo de los sensores del catálogo, y desde cada enlace
 | Capa | Protocolos | Bloques |
 |---|---|---|
 | Bus hacia los sensores | I²C, SPI | `firmlab-i2c`, los drivers de sensores, `bme688-smbus`, `firmlab-sdcard` |
+| Bus entre placas | UART | ninguno todavía: la ficha cita el capítulo USART0 del ATmega328P |
 | Radio | Wi‑Fi (estación), BLE GATT | `firmlab-wifi`, `firmlab-ble-config`, `ble-config-client` |
 | Transporte | UDP, TCP | `firmlab-udp`, `firmlab-tcp`, `udp-tcp-receiver` |
 | Aplicación | MQTT 3.1.1 | `firmlab-mqtt`, `mqtt-telemetry-sub`, `mosquitto-broker` |

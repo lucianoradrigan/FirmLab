@@ -1,0 +1,146 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "uart",
+  "name": {
+    "en": "UART (serial)",
+    "es": "UART (serie)"
+  },
+  "summary": {
+    "en": "Two wires between two devices, one per direction, and no clock: both sides must agree on the speed.",
+    "es": "Dos hilos entre dos equipos, uno por sentido, y sin reloj: los dos lados deben acordar la velocidad."
+  },
+  "layer": "bus",
+  "standard": {
+    "title": "ATmega48A/PA/88A/PA/168A/PA/328/P data sheet (Microchip, DS40002061B), chapter 20, USART0. A UART has no standard of its own: the frame is the same in every chip, and each data sheet describes it",
+    "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+    "cite": [
+      {
+        "what": "idle high, a low start bit, the data from the least significant bit, optional parity and one or two high stop bits",
+        "where": "Section 20.4 (Frame Formats), Figure 20-4"
+      },
+      {
+        "what": "the receiver votes among the three samples in the middle of each bit",
+        "where": "Section 20.8.2 (Asynchronous Data Recovery), Figure 20-6"
+      },
+      {
+        "what": "the clock error it stands with 8 data bits: +4.58/-4.54 % in all in normal speed, +3.90/-4.00 % in double speed",
+        "where": "Section 20.8.3, Tables 20-2 and 20-3"
+      },
+      {
+        "what": "frame error, data overrun (two characters held and one more arriving) and parity error",
+        "where": "Section 20.7.4 (Receiver Error Flags)"
+      },
+      {
+        "what": "at 16 MHz and 115.2 kbaud the real speed is 2.1 % off in double speed",
+        "where": "Section 20.10, Table 20-7"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Lines",
+        "es": "Líneas"
+      },
+      "value": {
+        "en": "TX to the other's RX, RX to the other's TX, and a common GND",
+        "es": "TX al RX del otro, RX al TX del otro, y GND común"
+      }
+    },
+    {
+      "label": {
+        "en": "Usual format",
+        "es": "Formato usual"
+      },
+      "value": {
+        "en": "8N1: 8 data bits, no parity, 1 stop bit; 10 bits on the line per byte",
+        "es": "8N1: 8 bits de datos, sin paridad, 1 de parada; 10 bits en la línea por byte"
+      }
+    },
+    {
+      "label": {
+        "en": "Real speed at 115200 baud, 8N1",
+        "es": "Velocidad real a 115200 baudios, 8N1"
+      },
+      "value": {
+        "en": "11,520 bytes per second; each byte takes 86.8 µs",
+        "es": "11 520 bytes por segundo; cada byte tarda 86,8 µs"
+      }
+    },
+    {
+      "label": {
+        "en": "The Uno at Serial.begin(115200)",
+        "es": "La Uno con Serial.begin(115200)"
+      },
+      "value": {
+        "en": "117,647 baud (+2.1 %): the nearest its 16 MHz clock gives",
+        "es": "117 647 baudios (+2,1 %): lo más cercano que da su reloj de 16 MHz"
+      }
+    },
+    {
+      "label": {
+        "en": "Bytes held unread",
+        "es": "Bytes que guarda sin leer"
+      },
+      "value": {
+        "en": "ATmega328P: 2, and one more arriving · STM32G4: 8 with its FIFO on · ESP32-S3: 128 by default",
+        "es": "ATmega328P: 2, y uno más llegando · STM32G4: 8 con su FIFO encendida · ESP32-S3: 128 por omisión"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "There is no clock wire: the receiver starts counting at the falling edge of the start bit and looks at the middle of each bit with its own clock.",
+      "The start bit is always 0 and the stop bit always 1: a 0 where the stop bit should be is a framing error.",
+      "The parity bit catches one changed bit, not two; to be sure of a message, add a CRC.",
+      "A byte has no message: end each one with a line break, or send its length first."
+    ],
+    "es": [
+      "No hay hilo de reloj: quien recibe empieza a contar en la bajada del bit de inicio y mira el centro de cada bit con su propio reloj.",
+      "El bit de inicio siempre es 0 y el de parada siempre es 1: un 0 donde va la parada es un error de trama.",
+      "La paridad descubre un bit cambiado, no dos; para estar seguro de un mensaje, agrega un CRC.",
+      "Un byte no es un mensaje: termina cada uno con un salto de línea, o manda antes su largo."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "Strange characters in the monitor: the speeds are not the same.",
+      "TX wired to TX: nobody hears anything. The wires go crossed.",
+      "No common GND: garbage, or nothing at all.",
+      "Bytes missing in long messages: the program does not read in time and the memory overflows.",
+      "A 5 V TX into a 3.3 V RX (an Uno into a Raspberry Pi or an ESP32): use a divider or a level shifter.",
+      "On the Uno, D0 and D1 are the USB's too: with something wired there, uploading fails.",
+      "Changing the speed changes nothing: the console goes by the chip's own USB (the IM-V2), which is not a UART."
+    ],
+    "es": [
+      "Caracteres raros en el monitor: las velocidades no son iguales.",
+      "TX conectado a TX: nadie escucha nada. Los cables van cruzados.",
+      "Sin GND común: sale basura, o nada.",
+      "Faltan bytes en los mensajes largos: el programa no lee a tiempo y la memoria se desborda.",
+      "Un TX de 5 V a un RX de 3,3 V (una Uno a una Raspberry Pi o una ESP32): usa un divisor o un adaptador de nivel.",
+      "En la Uno, D0 y D1 son también los del USB: con algo conectado ahí, falla la carga del programa.",
+      "Cambiar la velocidad no cambia nada: la consola va por el USB propio del chip (la IM-V2), que no es un UART."
+    ]
+  },
+  "blocks": [],
+  "labs": [
+    "UNO-01",
+    "ESP-25",
+    "ST-26"
+  ],
+  "related": [
+    "i2c",
+    "spi"
+  ],
+  "chipBlock": "uart",
+  "simulation": {
+    "engines": [
+      "avr8js",
+      "pyodide"
+    ],
+    "note": {
+      "en": "The line is computed sample by sample: two speeds give garbage by themselves. In Projects, a running Uno and a running Raspberry Pi talk through their wires. The Uno's emulator and the NUCLEO's tell the speed the program set; QEMU for the ESP32-S3 cannot.",
+      "es": "La línea se calcula muestra a muestra: dos velocidades distintas dan basura solas. En Proyectos, una Uno y una Raspberry Pi en marcha se hablan por sus cables. El emulador de la Uno y el de la NUCLEO dicen qué velocidad puso el programa; QEMU, para la ESP32-S3, no puede."
+    }
+  }
+}
