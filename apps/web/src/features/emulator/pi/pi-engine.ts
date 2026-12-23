@@ -1,5 +1,5 @@
 import { Pacer } from "@firmlab/sim-core";
-import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
+import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, type ServerMessage, UART_BATCH } from "@firmlab/sim-core/protocol";
 import type { PyodideAPI } from "pyodide";
 import * as z from "zod/mini";
 import { hasJspi } from "./jspi";
@@ -19,7 +19,7 @@ export const PI_PERIPHERALS = {
   pwm: "partial",
   i2c: "partial",
   spi: "partial",
-  uart: "missing",
+  uart: "partial",
   "1-wire": "missing",
   network: "missing",
 } as const;
@@ -44,7 +44,7 @@ export interface PiDeps {
   loadRuntime(index: string): Promise<PyodideAPI>;
   fetchBytes(url: string): Promise<ArrayBuffer>;
   fetchText(url: string): Promise<string>;
-  /** The Python files of ./python, by path (firmlab_pi.py, smbus2.py, spidev.py, paho/mqtt/client.py). */
+  /** The Python files of ./python, by path (firmlab_pi.py, smbus2.py, spidev.py, serial.py, paho/mqtt/client.py). */
   python: Readonly<Record<string, string>>;
   now(): number;
 }
@@ -52,6 +52,9 @@ export interface PiDeps {
 // Output is sent at most this often while a loop runs without pausing, so a busy print loop
 // cannot flood the page.
 const FLUSH_MS = 40;
+
+/** What Linux holds of a serial port nobody reads (N_TTY_BUF_SIZE, 4096, of the kernel's n_tty.c). */
+const TTY_BYTES = 4096;
 
 /** A Python list handed to JS arrives as a proxy: its numbers. */
 function numbers(value: unknown): number[] {
@@ -117,6 +120,10 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
     log = [];
     dropped = 0;
   };
+  // Línea T, T3.5 and T3.6: the serial ports of serial.py, and what reached them.
+  const heard = new Map<string, number[]>();
+  const wired = new Set<string>();
+  let uartEvents = false;
   let out = "";
   let flushedAt = deps.now();
   let started = false;
@@ -159,11 +166,23 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
       board.i2c(address, numbers(write), readLength) ?? undefined,
     spi: (bus: number, device: number, outBytes: unknown) => board.spi(bus, device, numbers(outBytes)),
     read_line: () => board.readLine() ?? undefined,
+    // The header's UART is always there; a USB one, when the page linked a board to it.
+    uart_exists: (port: string) => port === "serial0" || wired.has(port),
+    uart_config: (port: string, baud: number, dataBits: number, parity: "none" | "even" | "odd", stopBits: 1 | 2) => {
+      if (uartEvents) post({ v: PROTOCOL_VERSION, type: "uart-config", port, baud, dataBits, parity, stopBits, at: at() });
+    },
+    uart_waiting: (port: string) => heard.get(port)?.length ?? 0,
+    uart_read: (port: string, size: number) => heard.get(port)?.splice(0, size) ?? [],
+    uart_write: (port: string, bytes: unknown) => {
+      const sent = numbers(bytes);
+      if (wired.has(port)) for (let i = 0; i < sent.length; i += UART_BATCH) post({ v: PROTOCOL_VERSION, type: "uart-tx", port, bytes: sent.slice(i, i + UART_BATCH), at: at() });
+    },
     stopping: () => stopping,
   };
 
   async function run(program: PiProgram, features: readonly string[] | undefined): Promise<void> {
     running = true;
+    uartEvents = features?.includes("uart") === true;
     const py = await deps.loadRuntime(program.index);
     py.setStdout({ batched: write });
     py.setStderr({ batched: write });
@@ -189,7 +208,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
     );
     post({ v: PROTOCOL_VERSION, type: "ready", engine: "Pyodide", peripherals: { ...PI_PERIPHERALS } });
     // Without JSPI the browser cannot pause Python (jspi.ts).
-    const caps = capabilitiesMessage(features, { pause: hasJspi(), rate: hasJspi() ? { min: PACE_MIN, max: PACE_MAX } : null, uartConfig: false });
+    const caps = capabilitiesMessage(features, { pause: hasJspi(), rate: hasJspi() ? { min: PACE_MIN, max: PACE_MAX } : null, uartConfig: true });
     if (caps) post(caps);
     const status: unknown = await py.runPythonAsync(RUN(program.entry));
     running = false;
@@ -235,6 +254,17 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
       case "serial":
         for (const line of m.data.split(/(?<=\n)/)) if (line) board.typed(line);
         return;
+      case "uart-open":
+        if (m.on) wired.add(m.port);
+        else wired.delete(m.port);
+        return;
+      case "uart-rx": {
+        const buffer = heard.get(m.port) ?? [];
+        // Full: what does not fit is lost, as in the kernel's.
+        buffer.push(...m.bytes.slice(0, Math.max(0, TTY_BYTES - buffer.length)));
+        heard.set(m.port, buffer);
+        return;
+      }
       case "input":
         board.setInput(m.pin, m.value);
         return;

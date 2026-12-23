@@ -6,6 +6,7 @@ import firmlabPi from "./python/firmlab_pi.py?raw";
 import paho from "./python/paho/__init__.py?raw";
 import pahoClient from "./python/paho/mqtt/client.py?raw";
 import pahoMqtt from "./python/paho/mqtt/__init__.py?raw";
+import serial from "./python/serial.py?raw";
 import smbus2 from "./python/smbus2.py?raw";
 import spidev from "./python/spidev.py?raw";
 import { servePi } from "./pi-engine";
@@ -30,6 +31,7 @@ servePi(self, {
   python: {
     "firmlab_pi.py": firmlabPi,
     "smbus2.py": smbus2,
+    "serial.py": serial,
     "spidev.py": spidev,
     "paho/__init__.py": paho,
     "paho/mqtt/__init__.py": pahoMqtt,

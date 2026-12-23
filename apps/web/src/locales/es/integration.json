@@ -301,7 +301,8 @@
     "add": "Agregar un cable",
     "from": "Pin en {{board}}",
     "to": "Pin en {{board}}",
-    "none": "Sin cables todavía: agrega uno por señal (y una GND común)."
+    "none": "Sin cables todavía: agrega uno por señal (y una GND común).",
+    "ground": "GND común"
   },
   "checks": {
     "title": "Comprobaciones",
@@ -708,7 +709,8 @@
       "running": "Corriendo",
       "stopped": "Detenida",
       "failed": "Sin servidor de compilación"
-    }
+    },
+    "monitor": "Lo que dice {{board}}"
   },
   "assembly": {
     "label": "Montaje en 3D: {{parts}} piezas y {{wires}} cables",
@@ -759,5 +761,22 @@
     "open": "Abrir como proyecto",
     "readOnly": "Solo lectura: ábrelo como proyecto para cambiar las piezas, los pines o la disposición.",
     "connection": "Conexión: diagrama, esquemático y piezas"
+  },
+  "uartLink": {
+    "title": "Enlaces serie entre placas",
+    "name": "UART: {{a}} ↔ {{b}}",
+    "usb": "USB serie: {{a}} ↔ {{b}}",
+    "waiting": "Los cables están bien. Pon a correr las dos placas para que se hablen.",
+    "way": "{{from}} → {{to}}: {{sent}} bytes enviados, {{received}} recibidos, {{errors}} errores, {{lost}} perdidos",
+    "skew": "Desfase entre los dos relojes: {{ms}} ms (va adelante {{ahead}}). Cada placa se simula aparte: el orden y los bytes son los reales, el instante exacto no.",
+    "speeds": "Hablan distinto: {{a}} a {{fa}} y {{b}} a {{fb}}. Usa la misma velocidad y el mismo formato en los dos programas.",
+    "unoUsb": "En la Uno real, D0 y D1 son también los del USB: desconéctalos mientras subes el programa.",
+    "problem": {
+      "noEngine": "Estas dos placas todavía no se pueden hablar por UART en el simulador: hoy lo hacen la Arduino Uno y las Raspberry Pi. En las placas reales, los cables valen igual.",
+      "noGround": "Falta el GND común. Sin él, {{b}} no tiene contra qué medir el voltaje de {{a}} y no entiende nada: une los GND.",
+      "straight": "Los cables están derechos: TX va con TX. Los dos hablan por el mismo hilo y nadie escucha. Cruza: el TX de cada placa va al RX de la otra.",
+      "noWires": "Ningún cable une el TX de una placa con el RX de la otra.",
+      "oneWay": "Hay un solo cable: una placa habla y la otra escucha, pero no puede contestar. Falta el otro TX a RX."
+    }
   }
 }

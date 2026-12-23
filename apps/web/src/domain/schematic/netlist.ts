@@ -221,7 +221,7 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
     }
   }
   // Boards wired together share their ground, or no signal between them has a reference.
-  for (const l of p.links) if (l.wires?.length) join(gnd(l.from), gnd(l.to));
+  for (const l of p.links) if (l.wires?.length && l.ground !== false) join(gnd(l.from), gnd(l.to));
 
   // A signal's net name: unique in the project, or with the part's name after it.
   const signalCount = new Map<string, number>();

@@ -11,6 +11,7 @@ import {
   type SpiLogEntry,
   type UartConfig,
   FEATURES,
+  UART_BATCH,
   isUnknownServerType,
   PROTOCOL_VERSION,
   type ServerMessage,
@@ -36,6 +37,13 @@ export interface SocketLike {
 }
 
 const OPEN = 1;
+
+/** Línea T, T3.5: bytes a program sent by a wired port. */
+export interface UartSent {
+  readonly port: string;
+  readonly bytes: readonly number[];
+  readonly at: number;
+}
 
 export interface EmulatorAdapter extends SimAdapter {
   readonly kind: "emulator";
@@ -73,6 +81,13 @@ export interface EmulatorAdapter extends SimAdapter {
   /** Línea T, T3.2: how the program set each serial port, by its name; empty until it does. */
   uarts(): ReadonlyMap<string, UartConfig>;
   onUart(listener: (config: UartConfig) => void): Unsubscribe;
+  /**
+   * Línea T, T3.5: wires a port to another board. From then on onUartTx hears its bytes and
+   * uartReceive puts bytes on its RX. Kept across loads.
+   */
+  openUart(port: string, on: boolean): void;
+  onUartTx(listener: (sent: UartSent) => void): Unsubscribe;
+  uartReceive(port: string, bytes: readonly number[]): void;
   /** Línea T, T0.1: messages skipped since the load because this page does not know their type. */
   skipped(): number;
 }
@@ -129,6 +144,8 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
   let capabilities: Capabilities | null = null;
   const uartEvents = new Emitter<UartConfig>();
   const uarts = new Map<string, UartConfig>();
+  const uartTxEvents = new Emitter<UartSent>();
+  const openUarts = new Set<string>();
   /** Etapa 27.4: the inputs of the emulator's own parts (an RC522's card), sent again on each load. */
   const partInputs = new Map<string, Record<string, number>>();
   const devices = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
@@ -207,6 +224,9 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
         uartEvents.emit(config);
         return;
       }
+      case "uart-tx":
+        uartTxEvents.emit({ port: message.port, bytes: message.bytes, at: message.at });
+        return;
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -264,6 +284,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
       for (const id of devices.keys()) sendDevice(id);
       for (const [id, values] of partInputs) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
+      for (const port of openUarts) send({ v: PROTOCOL_VERSION, type: "uart-open", port, on: true });
       send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url, ...(features.length ? { features: [...features] } : {}) });
       return done;
     },
@@ -323,6 +344,15 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     },
     uarts: () => uarts,
     onUart: (listener) => uartEvents.on(listener),
+    openUart(port, on) {
+      if (on) openUarts.add(port);
+      else openUarts.delete(port);
+      if (socket) send({ v: PROTOCOL_VERSION, type: "uart-open", port, on });
+    },
+    onUartTx: (listener) => uartTxEvents.on(listener),
+    uartReceive(port, bytes) {
+      for (let i = 0; i < bytes.length; i += UART_BATCH) send({ v: PROTOCOL_VERSION, type: "uart-rx", port, bytes: bytes.slice(i, i + UART_BATCH) });
+    },
     skipped: () => skipped,
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
@@ -338,7 +368,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       socket?.close();
       socket = null;
       queue = [];
-      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents, capabilityEvents, uartEvents]) events.clear();
+      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents, capabilityEvents, uartEvents, uartTxEvents]) events.clear();
       status = { state: "idle" };
     },
   };

@@ -252,11 +252,11 @@
         "pwm": "partial",
         "i2c": "partial",
         "spi": "partial",
-        "uart": "missing",
+        "uart": "partial",
         "1-wire": "missing",
         "network": "missing"
       },
-      "notes": "Python in the browser (Pyodide 314.0.8, gpiozero 2.0.1.post3 MockFactory). gpio: outputs and inputs through gpiozero. pwm: duty and frequency as set, no waveform. i2c: bus 1 through an smbus2 stand-in, with the TMP102, MPU-6050 and BME280 (identity) models. spi: SPI0 through a spidev stand-in, an MCP3008 on CE0. No threads (blink, source, when_held), no sockets, no UART, no 1-Wire."
+      "notes": "Python in the browser (Pyodide 314.0.8, gpiozero 2.0.1.post3 MockFactory). gpio: outputs and inputs through gpiozero. pwm: duty and frequency as set, no waveform. i2c: bus 1 through an smbus2 stand-in, with the TMP102, MPU-6050 and BME280 (identity) models. spi: SPI0 through a spidev stand-in, an MCP3008 on CE0. uart: /dev/serial0 and a linked board's USB port through a pyserial stand-in, to another board running in the project; no console on it. No threads (blink, source, when_held), no sockets, no 1-Wire."
     }
   },
   "toolchains": [

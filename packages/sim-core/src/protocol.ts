@@ -29,6 +29,10 @@ export const PinStateSchema = z.discriminatedUnion("kind", [
 ]);
 
 /** Web → servidor. */
+/** Línea T, T3.5: at most this many bytes in one `uart-tx` or `uart-rx`. */
+export const UART_BATCH = 4096;
+const Bytes = z.array(z.int().check(z.gte(0), z.lte(255))).check(z.maxLength(UART_BATCH));
+
 export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({
     v: z.literal(PROTOCOL_VERSION),
@@ -46,6 +50,10 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   // with Ctrl+C and answers with a status). A server emulator, or avr8js, needs no notice.
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("stop") }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("serial"), data: z.string() }),
+  // Línea T, T3.5: a serial port wired to another board (or no longer): what it sends comes back as
+  // `uart-tx`, byte by byte, and `uart-rx` is what reached its RX. The engines in the browser.
+  z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("uart-open"), port: z.string(), on: z.boolean() }),
+  z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("uart-rx"), port: z.string(), bytes: Bytes }),
   z.strictObject({
     v: z.literal(PROTOCOL_VERSION),
     type: z.literal("input"),
@@ -221,6 +229,14 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     rate: z.nullable(z.strictObject({ min: z.number(), max: z.number() })),
     uartConfig: z.boolean(),
   }),
+  /** Línea T, T3.5: what the program sent by a port the page opened with `uart-open`. */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("uart-tx"),
+    port: z.string(),
+    bytes: Bytes,
+    at: z.number(),
+  }),
   /**
    * Línea T, T3.2: how the program set a serial port, when it did and each time it changes. The real
    * speed, from the divisor: an Uno at Serial.begin(115200) runs at 117 647.
@@ -253,7 +269,7 @@ export const SERVER_TYPES: ReadonlySet<string> = typesOf(ServerMessageSchema._zo
  * (`features`). Every server type added after 0.28 goes here, type → feature, and in FEATURE_OF of
  * apps/runner/firmlab_runner/emulate.py (protocol.test.ts compares them).
  */
-export const FEATURE_OF: Readonly<Record<string, string>> = { capabilities: "caps", "uart-config": "uart" };
+export const FEATURE_OF: Readonly<Record<string, string>> = { capabilities: "caps", "uart-config": "uart", "uart-tx": "uart" };
 
 /** What this page announces: every feature it knows. */
 export const FEATURES: readonly string[] = [...new Set(Object.values(FEATURE_OF))];

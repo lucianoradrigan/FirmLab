@@ -28,8 +28,8 @@ describe("where a board runs", () => {
       const pi = of(id);
       expect(pi).toMatchObject({ source: "board", engine: "python-mock", name: "Python (Pyodide)", runs: "browser", mismatch: false });
       expect(pi.ok).toContain("gpio");
-      expect(pi.partial).toEqual(expect.arrayContaining(["i2c", "spi", "pwm"]));
-      expect(pi.missing).toContain("uart");
+      expect(pi.partial).toEqual(expect.arrayContaining(["i2c", "spi", "pwm", "uart"]));
+      expect(pi.missing).toContain("1-wire");
       // What the worker announces is what the pack declares.
       expect(getBoard(id)?.simulation.emulator?.peripherals).toEqual(PI_PERIPHERALS);
     }

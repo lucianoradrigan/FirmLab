@@ -364,3 +364,35 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Línea T, T3.5: the serial links between running boards, and each board's monitor. */
+.runMonitor {
+  flex-basis: 100%;
+  min-inline-size: 0;
+}
+.runMonitor summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+.uartLinks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uartLinks > li {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.uartLinks p,
+.uartLinks ul {
+  margin: 0;
+}
+.uartLinks li li {
+  font-variant-numeric: tabular-nums;
+}

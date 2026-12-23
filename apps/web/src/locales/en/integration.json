@@ -300,7 +300,8 @@
     "add": "Add a wire",
     "from": "Pin on {{board}}",
     "to": "Pin on {{board}}",
-    "none": "No wires yet: add one per signal (and a common GND)."
+    "none": "No wires yet: add one per signal (and a common GND).",
+    "ground": "Common GND"
   },
   "checks": {
     "title": "Checks",
@@ -702,7 +703,8 @@
       "running": "Running",
       "stopped": "Stopped",
       "failed": "No build server"
-    }
+    },
+    "monitor": "What {{board}} says"
   },
   "assembly": {
     "label": "3D assembly: {{parts}} parts and {{wires}} wires",
@@ -752,5 +754,22 @@
     "open": "Open as a project",
     "readOnly": "Read-only: open it as a project to change the parts, the pins or the layout.",
     "connection": "Connection: diagram, schematic and parts"
+  },
+  "uartLink": {
+    "title": "Serial links between boards",
+    "name": "UART: {{a}} ↔ {{b}}",
+    "usb": "USB serial: {{a}} ↔ {{b}}",
+    "waiting": "The wires are right. Run both boards so they can talk.",
+    "way": "{{from}} → {{to}}: {{sent}} bytes sent, {{received}} received, {{errors}} errors, {{lost}} lost",
+    "skew": "Skew between both clocks: {{ms}} ms ({{ahead}} is ahead). Each board is simulated on its own: the order and the bytes are the real ones, the exact instant is not.",
+    "speeds": "They talk differently: {{a}} at {{fa}} and {{b}} at {{fb}}. Use the same speed and format in both programs.",
+    "unoUsb": "On the real Uno, D0 and D1 are the USB's too: unplug them while you upload the program.",
+    "problem": {
+      "noEngine": "These two boards cannot talk by UART in the simulator yet: today the Arduino Uno and the Raspberry Pis can. On the real boards the wires are just as good.",
+      "noGround": "The common GND is missing. Without it, {{b}} has nothing to measure {{a}}'s voltage against and understands nothing: join the GNDs.",
+      "straight": "The wires are straight: TX goes to TX. Both talk on the same wire and nobody listens. Cross them: each board's TX goes to the other's RX.",
+      "noWires": "No wire joins one board's TX to the other's RX.",
+      "oneWay": "There is only one wire: one board talks and the other listens, but cannot answer. The other TX to RX is missing."
+    }
   }
 }

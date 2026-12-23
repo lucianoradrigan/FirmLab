@@ -5,7 +5,7 @@
 // or busy device falls behind instead of freezing; the measured ratio is sent once a second
 // (`speed`, the "×1.0" indicator). Línea T, T1: `pace` multiplies the wall-clock time each slice
 // runs; at 0 the chip stands still, and the time spent paused is never made up.
-import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
+import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, powerMessage, type ServerMessage, UART_BATCH } from "../protocol.ts";
 import type { TimingMode } from "../sensors/timing.ts";
 import { parseIntelHex } from "./hex.ts";
 import type { RegisterDevice } from "../sensors/i2c.ts";
@@ -67,9 +67,12 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
     }
   };
   let features: readonly string[] = [];
+  let wired = false;
   const flushSerial = () => {
     if (out.length === 0 || !machine) return;
     post({ v: PROTOCOL_VERSION, type: "serial", data: decoder.decode(Uint8Array.from(out), { stream: true }), at: machine.ms });
+    // Línea T, T3.5: D1 is the USB's TX too: what it sends goes to both.
+    if (wired) for (let i = 0; i < out.length; i += UART_BATCH) post({ v: PROTOCOL_VERSION, type: "uart-tx", port: "usart0", bytes: out.slice(i, i + UART_BATCH), at: machine.ms });
     out = [];
   };
   // Línea T, T1: simulated per wall-clock time; it outlives a reset, as a button of the page does.
@@ -173,6 +176,12 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         return;
       case "serial":
         machine?.writeSerial(new TextEncoder().encode(m.data));
+        return;
+      case "uart-open":
+        if (m.port === "usart0") wired = m.on;
+        return;
+      case "uart-rx":
+        if (m.port === "usart0") machine?.writeSerial(m.bytes);
         return;
       case "input":
         try {

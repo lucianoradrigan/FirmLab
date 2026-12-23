@@ -277,7 +277,7 @@ export function ProjectEditor({ projectId }: { projectId: string }) {
                   {t("editor.remove")}
                 </button>
                 {["wifi-mqtt", "ble", "espnow", "ethernet", "usb-serial"].includes(l.bus) ? null : (
-                  <LinkWires from={boardOf(l.from)} to={boardOf(l.to)} wires={l.wires ?? []} onChange={(wires) => set({ wires })} />
+                  <LinkWires from={boardOf(l.from)} to={boardOf(l.to)} wires={l.wires ?? []} onChange={(wires) => set({ wires })} ground={l.ground !== false} onGround={(ground) => set({ ground })} />
                 )}
               </li>
             );

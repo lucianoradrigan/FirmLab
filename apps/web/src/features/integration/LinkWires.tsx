@@ -9,6 +9,9 @@ export function LinkWires(props: {
   readonly to: Board | undefined;
   readonly wires: readonly Wire[];
   readonly onChange: (wires: Wire[]) => void;
+  /** Línea T, T3.5: whether the two boards share their ground (FirmLab joins them unless told not to). */
+  readonly ground: boolean;
+  readonly onGround: (ground: boolean) => void;
 }) {
   const { t } = useTranslation("integration");
   const { from, to, wires, onChange } = props;
@@ -35,6 +38,12 @@ export function LinkWires(props: {
       <button type="button" className={styles.quiet} onClick={() => onChange([...wires, { from: "", to: "" }])}>
         {t("wires.add")}
       </button>
+      {wires.length ? (
+        <label className={styles.ground}>
+          <input type="checkbox" checked={props.ground} onChange={(e) => props.onGround(e.target.checked)} />
+          <span>{t("wires.ground")}</span>
+        </label>
+      ) : null}
     </div>
   );
 }

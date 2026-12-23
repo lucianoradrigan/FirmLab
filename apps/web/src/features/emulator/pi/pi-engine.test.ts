@@ -19,7 +19,7 @@ import { catalog } from "@/platform/module-registry";
 const web = resolve(__dirname, "../../../..");
 const index = `${resolve(web, "node_modules/pyodide")}/`;
 const python = Object.fromEntries(
-  ["firmlab_pi.py", "smbus2.py", "spidev.py", "paho/__init__.py", "paho/mqtt/__init__.py", "paho/mqtt/client.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
+  ["firmlab_pi.py", "smbus2.py", "spidev.py", "serial.py", "paho/__init__.py", "paho/mqtt/__init__.py", "paho/mqtt/client.py"].map((f) => [f, readFileSync(resolve(__dirname, "python", f), "utf8")]),
 );
 
 function start(code: string, extra: Record<string, string> = {}) {
@@ -54,13 +54,13 @@ function start(code: string, extra: Record<string, string> = {}) {
     },
   );
   const send = (m: object) => toWorker.forEach((l) => l({ data: JSON.stringify({ v: PROTOCOL_VERSION, ...m }) }));
-  send({ type: "load", board: "raspberry-pi-5", format: "py", url: "program.json", features: ["caps"] });
+  send({ type: "load", board: "raspberry-pi-5", format: "py", url: "program.json", features: ["caps", "uart"] });
   const serial = () => messages.flatMap((m) => (m.type === "serial" ? [m.data] : [])).join("");
   const pins = (pin: string) => messages.flatMap((m) => (m.type === "pin" && m.pin === pin ? [m.state] : []));
   const status = () => messages.find((m) => m.type === "status");
   const ready = () => messages.some((m) => m.type === "ready");
   const caps = () => messages.find((m) => m.type === "capabilities");
-  return { send, finished, serial, pins, status, ready, caps };
+  return { messages, send, finished, serial, pins, status, ready, caps };
 }
 
 // Etapa 18.1: these tests send the program a message while it runs (a button, a console line,
@@ -119,6 +119,40 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.serial()).toContain("temp 30.5");
     expect(pi.serial()).toContain("nack 121");
     expect(pi.serial()).toContain("code 256");
+  });
+
+  // Línea T, T3.6: pyserial's calls, with a board (here, the test) at the other end of the wire.
+  itWithJspi("pyserial talks to what is wired to /dev/serial0", async () => {
+    const pi = start(
+      [
+        "import serial, time",
+        "port = serial.Serial('/dev/serial0', 115200, timeout=0.05)",
+        "t = time.monotonic(); print('empty', port.readline(), 0.04 < time.monotonic() - t < 0.2)",
+        "try:\n    serial.Serial('/dev/ttyACM0')\nexcept serial.SerialException as e:\n    print('usb', e.errno)",
+        "try:\n    port.write('text')\nexcept TypeError:\n    print('bytes only')",
+        "port.timeout = 5",
+        "print('sent', port.write(b'ping 1\\n')); port.flush()",
+        "print('line', port.readline())",
+        "while port.in_waiting < 4: pass",
+        "print('two', port.read(2), 'left', port.in_waiting)",
+        "print('until', port.read_until(b'\\xff'))",
+        "with serial.Serial('/dev/ttyAMA0', 9600, parity=serial.PARITY_EVEN) as p: print(p.is_open)",
+        "print('end')",
+      ].join("\n"),
+    );
+    pi.send({ type: "uart-open", port: "serial0", on: true });
+    const sent = () => pi.messages.flatMap((m) => (m.type === "uart-tx" ? m.bytes : []));
+    await expect.poll(() => String.fromCharCode(...sent()), { timeout: 30_000 }).toBe("ping 1\n");
+    pi.send({ type: "uart-rx", port: "serial0", bytes: [...new TextEncoder().encode("pong 1\n"), 1, 2] });
+    await expect.poll(pi.serial).toContain("line");
+    pi.send({ type: "uart-rx", port: "serial0", bytes: [3, 0, 255] });
+    await pi.finished;
+    const text = pi.serial();
+    for (const line of ["empty b'' True", "usb 2", "bytes only", "sent 7", "line b'pong 1\\n'", "two b'\\x01\\x02' left 3", "until b'\\x03\\x00\\xff'", "True", "end"]) expect(text).toContain(line);
+    expect(pi.messages.filter((m) => m.type === "uart-config")).toMatchObject([
+      { port: "serial0", baud: 115200, dataBits: 8, parity: "none", stopBits: 1 },
+      { port: "serial0", baud: 9600, parity: "even" },
+    ]);
   });
 
   // Etapa 16.3, the gold test on the Pi: the block's driver (packs/blocks/bme688-smbus), as the

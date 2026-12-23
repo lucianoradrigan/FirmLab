@@ -16,7 +16,14 @@ export type Status = (typeof STATUSES)[number];
 
 /** A wire of a link: a pin on the `from` board to a pin on the `to` board (Etapa 13.6). */
 const Wire = z.object({ from: z.string(), to: z.string() });
-const Link = z.object({ from: z.string(), to: z.string(), bus: z.enum(BUSES), wires: z.optional(z.array(Wire)) });
+const Link = z.object({
+  from: z.string(),
+  to: z.string(),
+  bus: z.enum(BUSES),
+  wires: z.optional(z.array(Wire)),
+  /** Línea T, T3.5: false: the student left the common GND out. Absent, FirmLab joins them. */
+  ground: z.optional(z.boolean()),
+});
 /**
  * A part of the catalogue (packs/components/<module>/module.json) on one of the project's boards:
  * which board pin each of its signals goes to, and the I²C address it answers on.

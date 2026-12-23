@@ -1,5 +1,6 @@
 import { I2C_MODELS, type I2cModelName } from "@firmlab/sim-core/sensors";
-import { useEffect, useMemo, useState } from "react";
+import type { Playback } from "@firmlab/sim-core";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import { generateProject } from "@/domain/codegen/generate";
@@ -14,7 +15,15 @@ import { DEFAULT_LEDS } from "@/domain/project-wiring";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "../module-text";
+import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { openedBaud } from "@/domain/emulator/serial-monitor";
+import { uartPlans } from "@/domain/connections/uart-links";
+import { SerialTerminal } from "@/features/emulator/uart/SerialTerminal";
+import { attachMonitor, useSerialMonitor } from "@/features/emulator/uart/use-serial-monitor";
+import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
 import { projectLive } from "./project-live";
+import { UartHub } from "./uart-hub";
+import { UartLinks } from "./UartLinks";
 import styles from "./Views.module.css";
 
 // Etapa 20.5/20.6: a board of the project runs here, in its emulator, with the project's program:
@@ -33,10 +42,10 @@ const STARTING: Readonly<Record<string, Record<string, number>>> = {
 export const runsHere = (board: Board | undefined): boolean =>
   !!board && (board.toolchains.includes("raspberry-pi-os") || board.id === "arduino-uno-r3" || board.id === "nucleo-g474re");
 
-function BoardRun(props: { readonly name: string; readonly state: ProjectState; readonly board: Board }) {
+function BoardRun(props: { readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
   const { t } = useTranslation("integration");
   const moduleText = useModuleText();
-  const { board, state } = props;
+  const { board, state, hub } = props;
   const python = board.toolchains.includes("raspberry-pi-os");
   const [error, setError] = useState<string | null>(null);
   // Etapa 23.4: the parts with a behaviour model, drawn live under the board while it runs; on the
@@ -51,8 +60,21 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
   const [lux, setLux] = useState<Readonly<Record<string, number>>>({});
   const vcc = board.logicVolts ?? 5;
+  // Línea T, T3.5: what the board says, and the boards wired to its serial port.
+  const term = useTerminalLog();
+  const monitor = useSerialMonitor(115200);
+  const session = useRef<Playback | null>(null);
   const emulator = useEmulator(board.id, (adapter) => {
     projectLive.clear(board.id);
+    term.clear();
+    attachMonitor(monitor, adapter);
+    if (session.current) hub.start(board.id, { adapter, playback: session.current });
+    let pending = "";
+    adapter.onSerial(({ text }) => {
+      const { lines, pending: rest } = splitSerial(pending, python ? text : monitor.hear(text));
+      pending = rest;
+      for (const line of lines) term.line(line, toneOf(line));
+    });
     for (const w of wired) {
       const part = state.parts?.find((p) => p.id === w.id);
       const dev = devices ? deviceOf(w, part?.options?.leds ?? DEFAULT_LEDS) : null;
@@ -91,6 +113,17 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
     };
   }, [board.id, playback]);
   const phase = emulator.phase.kind;
+  useEffect(() => {
+    session.current = playback;
+  }, [playback]);
+  useEffect(() => {
+    if (phase !== "running" && phase !== "starting") hub.stop(board.id);
+  }, [phase, hub, board.id]);
+  useEffect(() => () => hub.stop(board.id), [hub, board.id]);
+  const type = (line: string) => {
+    term.line(line, "you");
+    emulator.writeSerial(python ? `${line}\n` : monitor.say(`${line}\n`));
+  };
   const running = phase === "running" || phase === "starting" || phase === "building";
 
   const start = async () => {
@@ -112,6 +145,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
     const files = runnerFiles(gen);
     if (!files) return;
     const main = board.id === "arduino-uno-r3" ? "main.cpp" : "project.c";
+    monitor.preset(openedBaud([own ?? "", ...Object.values(files)]) ?? 115200);
     void emulator.run(PROJECT_LAB, own ? { ...files, [main]: own } : files);
   };
 
@@ -126,6 +160,16 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
         {phase === "build-failed" ? ` · ${t("run.buildFailed")}` : ""}
       </span>
       <RunTime emulator={emulator} />
+      {phase === "running" || phase === "stopped" ? (
+        <details className={styles.runMonitor}>
+          <summary>{t("run.monitor", { board: board.display.short })}</summary>
+          {python ? (
+            <Terminal log={term} title={board.display.short} baud={null} height={160} onCommand={type} />
+          ) : (
+            <SerialTerminal simple log={term} title={board.display.short} monitor={monitor} capabilities={emulator.time.capabilities} onCommand={type} />
+          )}
+        </details>
+      ) : null}
       {running && wired.length ? (
         <div className={styles.runParts}>
           {wired.map((w) => (
@@ -159,13 +203,18 @@ export function ProjectRun(props: { readonly name: string; readonly state: Proje
   const { t } = useTranslation("integration");
   const here = props.boards.filter(runsHere);
   const elsewhere = props.boards.filter((b) => !runsHere(b));
+  const [hub] = useState(() => new UartHub());
+  const { state } = props;
+  const plans = useMemo(() => uartPlans(state, catalog), [state]);
+  const nameOf = (id: string) => props.boards.find((b) => b.id === id)?.display.short ?? id;
   return (
     <div className={styles.runPanel}>
       <ul className={styles.runs}>
         {here.map((b) => (
-          <BoardRun key={b.id} name={props.name} state={props.state} board={b} />
+          <BoardRun key={b.id} name={props.name} state={props.state} board={b} hub={hub} />
         ))}
       </ul>
+      <UartLinks hub={hub} plans={plans} nameOf={nameOf} />
       {elsewhere.length ? <p className={styles.muted}>{t("run.elsewhere", { boards: elsewhere.map((b) => b.display.short).join(", ") })}</p> : null}
     </div>
   );
