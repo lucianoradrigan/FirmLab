@@ -316,6 +316,40 @@ def test_espa04_reads_the_bme688_inside_qemu():
 
 
 @docker
+def test_a_generated_esp32_project_runs_its_led_and_motor_in_qemu():
+    """Línea T, T2.7: a project's Arduino-ESP32 sketch builds as PROYECTO and drives its pins."""
+    board = "esp32-s3-devkitc1"
+    sketch = """#include <Arduino.h>
+static uint32_t seq;
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, OUTPUT);
+  pinMode(10, OUTPUT); pinMode(11, OUTPUT); pinMode(12, OUTPUT); pinMode(13, OUTPUT);
+  digitalWrite(13, HIGH);
+}
+void loop() {
+  digitalWrite(4, (seq & 1) ? HIGH : LOW);
+  digitalWrite(10, HIGH);
+  digitalWrite(11, LOW);
+  analogWrite(12, 180);
+  Serial.printf("vuelta %u\\r\\n", (unsigned)seq++);
+  delay(100);
+}
+"""
+    build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": {"main.cpp": sketch}}).json()
+    assert build["ok"], build["log"][-2000:]
+    assert build["format"] == "bin"
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        seen = _collect(ws, lambda seen: "vuelta 4" in _serial(seen), limit=4000)
+        assert "vuelta 4" in _serial(seen)
+        assert {1, 0} <= {p.get("level") for p in _pins(seen, "4")}
+        assert any(p["kind"] == "pwm" and abs(p["duty"] - 180 / 255) < 0.02 for p in _pins(seen, "12"))
+        assert any(p.get("level") == 1 for p in _pins(seen, "13"))
+
+
+@docker
 def test_sen03_runs_its_whole_firmware_in_qemu():
     """Etapa 27A.2: the BMI270 lab compiled for the chip (format "bin") boots in QEMU, uploads the
     8 KB configuration file through the I2C controller (END-chunked commands) and reads data."""

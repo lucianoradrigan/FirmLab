@@ -220,6 +220,20 @@ def test_generated_projects_use_the_board_templates(tmp_path: Path):
     assert "LAB_ENTRY=project_main" in cmd and "--network" in cmd
 
 
+def test_generated_projects_of_the_esp32_build_for_qemu(tmp_path: Path):
+    """Línea T, T2.7: el sketch de Arduino-ESP32, con el proyecto de framework-labs."""
+    for board, env in (("esp32-s3-devkitc1", "devkitc1"), ("im-v2", "im_v2")):
+        lab = labs.find(board, labs.PROJECT_LAB)
+        assert lab.family == "projects" and lab.format == "bin" and lab.files == {}
+        job = tmp_path / board
+        project = labs.prepare(lab, labs.check_files(lab, {"main.cpp": "// sketch", "bme688.c": "", "bme688.h": ""}), job)
+        assert (project / "src" / "bme688.c").is_file() and "pioarduino" in (project / "platformio.ini").read_text()
+        assert labs.build_command(lab, job, project, "p")[-2:] == ["-e", env]
+        assert labs.artifact(lab, project) == project / ".pio" / "build" / env / "firmware.factory.bin"
+        with pytest.raises(labs.LabError, match="bad_file_name"):
+            labs.prepare(lab, {"other.cpp": ""}, tmp_path / f"{board}-x")
+
+
 def test_generated_projects_need_their_main_file(tmp_path: Path):
     with pytest.raises(labs.LabError, match="bad_file_name"):
         labs.prepare(labs.find("arduino-uno-r3", labs.PROJECT_LAB), {"other.cpp": ""}, tmp_path / "a")

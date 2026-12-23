@@ -166,7 +166,7 @@ const howto = (plan: BoardPlan): readonly string[] =>
 
 function simulate(plan: BoardPlan): string {
   if (plan.family === "arduino" && plan.board.mcu === "esp32s3")
-    return "Compila con el runner de FirmLab como las variantes Arduino-ESP32 (ESPA-0x); la DevKitC corre en QEMU. Los drivers de los sensores son los mismos que en ESP-IDF.";
+    return "Compila con el runner de FirmLab como las variantes Arduino-ESP32 (ESPA-0x); la placa corre en QEMU (sin ADC, Wi-Fi ni BLE), también desde el proyecto, con «Simular». Los drivers de los sensores son los mismos que en ESP-IDF.";
   if (plan.family === "arduino" && plan.board.mcu === "stm32g474")
     return "La NUCLEO con STM32duino corre en el mismo Renode que la HAL (salvo el I²C de Wire: ver docs/paridad-frameworks.md).";
   return SIMULATE[plan.family];

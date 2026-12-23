@@ -9,7 +9,7 @@ import { diffLines, diffSize } from "./diff";
 import { EXAMPLES } from "./examples";
 import { generateProject, projectFiles } from "./generate";
 import { pinRef } from "./plan";
-import { runnerFiles } from "./runner";
+import { qemuLimits, runnerFiles } from "./runner";
 
 const BLOCKS = import.meta.glob<string>(
   ["../../../../../packs/blocks/*/*.{c,h,py,proto,conf,yaml}", "../../../../../packs/blocks/*/CMakeLists.txt", "../../../../../packs/blocks/*/include/*.h"],
@@ -181,7 +181,8 @@ describe("the code generator (Etapa 20.4)", () => {
     expect(ino).toContain("delay(ms + 1);");
     expect(b?.files["platformio.ini"]).toContain("src_dir = e");
     expect(b?.files["LEEME.md"]).toContain("Arduino-ESP32");
-    expect(b && runnerFiles(b)).toBeNull();
+    // Línea T, T2.7: the runner builds it, and it runs in QEMU.
+    expect(Object.keys((b && runnerFiles(b)) ?? {})).toContain("main.cpp");
 
     const st = gen("s", EXAMPLES["nucleo-arduino"]?.state ?? { boards: [], links: [], increments: [], parts: [] }, { "nucleo-g474re": "stm32-arduino" });
     if (!st.ok) throw new Error(st.errors.join());
@@ -189,6 +190,20 @@ describe("the code generator (Etapa 20.4)", () => {
     expect(n?.files[n.main]).toContain("#define LED_ANODE PA5");
     expect(n?.files[n.main]).toContain("Wire.setSDA(I2C_SDA);");
     expect(n?.files["platformio.ini"]).toContain("-DSERIAL_UART_INSTANCE=2");
+  });
+
+  it("says what an ESP32 project uses that QEMU does not have, before compiling (Línea T, T2.7)", () => {
+    const b = "esp32-s3-devkitc1";
+    const part = (id: string, module: string, pins: Record<string, string>) => ({ id, module, board: b, pins });
+    const state = {
+      boards: [b],
+      links: [],
+      increments: [],
+      parts: [part("l", "led", { ANODE: "4" }), part("p", "potentiometer", { WIPER: "1" }), part("m", "dc-motor", { AIN1: "10", AIN2: "11", PWMA: "12", STBY: "13" })],
+      code: { [b]: '#include <WiFi.h>\nvoid setup() {}\nvoid loop() { analogRead(1); }' },
+    };
+    expect(qemuLimits(state, b, catalog.module)).toEqual([{ kind: "adc", part: "p" }, { kind: "code", uses: "adc" }, { kind: "code", uses: "wifi" }]);
+    expect(qemuLimits({ ...state, parts: state.parts.slice(0, 1), code: {} }, b, catalog.module)).toEqual([]);
   });
 
   it("keeps each board's own framework when none is picked (the Uno's sketch has no platformio.ini)", () => {

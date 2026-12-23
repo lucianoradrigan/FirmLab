@@ -67,6 +67,8 @@ FRAMEWORK_PACKS = {
     "esp32-arduino": {"esp32-s3-devkitc1": "devkitc1", "im-v2": "im_v2"},
     "nucleo-g474re-arduino": {"nucleo-g474re": "nucleo_g474re"},
 }
+#: Línea T, T2.7: las placas ESP32-S3 que corren su proyecto generado, con su entorno.
+PROJECT_ESP32 = FRAMEWORK_PACKS["esp32-arduino"]
 
 
 class LabError(ValueError):
@@ -89,7 +91,7 @@ class Lab:
     @property
     def format(self) -> str:
         if self.family == "projects":
-            return "hex" if self.board == "arduino-uno-r3" else "elf"
+            return "hex" if self.board == "arduino-uno-r3" else "bin" if self.pack else "elf"
         if self.family == "framework-labs":
             return "elf" if self.board == "nucleo-g474re" else "bin"
         return {"esp-labs": "bin", "uno-labs": "hex", "wasm-labs": "wasm", "sensor-labs": "bin"}.get(self.family, "elf")
@@ -286,6 +288,9 @@ def catalogue() -> list[Lab]:
     # los labs de cada placa. No traen archivos: el alumno manda los suyos (los generados).
     labs.append(Lab("arduino-uno-r3", PROJECT_LAB, "Proyecto generado", "projects", {}, "uno"))
     labs.append(Lab("nucleo-g474re", PROJECT_LAB, "Proyecto generado", "projects", {}, "project_main"))
+    # Línea T, T2.7: y los de la ESP32-S3 en Arduino-ESP32, con el proyecto de framework-labs (QEMU).
+    for board, env in PROJECT_ESP32.items():
+        labs.append(Lab(board, PROJECT_LAB, "Proyecto generado", "projects", {}, env, pack="esp32-arduino"))
     return labs
 
 
@@ -385,7 +390,7 @@ def prepare(lab: Lab, files: dict[str, str], job: Path) -> Path:
 
 def _prepare_project(lab: Lab, files: dict[str, str], job: Path) -> Path:
     """Un proyecto generado: la plantilla de la placa y los archivos del alumno en src/ (Uno, el
-    sketch como main.cpp) o en src/lab/ (NUCLEO, junto a project.c). Uno sin main.cpp, o NUCLEO
+    sketch como main.cpp; ESP32, igual) o en src/lab/ (NUCLEO, junto a project.c). Uno sin main.cpp, o NUCLEO
     sin project.c, no compila: se rechaza antes."""
     project = job / "project"
     if lab.board == "arduino-uno-r3":
@@ -394,6 +399,12 @@ def _prepare_project(lab: Lab, files: dict[str, str], job: Path) -> Path:
         project.mkdir()
         shutil.copy2(_uno_project() / "platformio.ini", project / "platformio.ini")
         _uno_libraries(project)
+        dest = project / "src"
+    elif lab.board in PROJECT_ESP32:
+        if "main.cpp" not in files:
+            raise LabError("bad_file_name")
+        project.mkdir()
+        shutil.copy2(settings.REPO / "packs" / "firmware" / lab.pack / "platformio.ini", project / "platformio.ini")
         dest = project / "src"
     else:
         if "project.c" not in files:
@@ -449,7 +460,7 @@ def artifact(lab: Lab, project: Path) -> Path:
         if not factory.is_file() and (build_dir / "firmware.bin").is_file():
             factory.write_bytes(factory_image(build_dir, settings.REPO / ".cache" / "platformio" / BOOT_APP0))
         return factory
-    if lab.family == "framework-labs":
+    if lab.family == "framework-labs" or (lab.family == "projects" and lab.board in PROJECT_ESP32):
         build_dir = project / ".pio" / "build" / lab.target
         if lab.format == "elf":
             return build_dir / "firmware.elf"
@@ -524,7 +535,7 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
             "-w", "/job",
         ]
     # Sin --silent: con él pioarduino no arma firmware.factory.bin.
-    if lab.family == "framework-labs":
+    if lab.family == "framework-labs" or (lab.family == "projects" and lab.board in PROJECT_ESP32):
         return [*cmd, settings.BUILD_IMAGE, "pio", "run", "-e", lab.target]
     return [*cmd, settings.BUILD_IMAGE, "pio", "run"]
 
