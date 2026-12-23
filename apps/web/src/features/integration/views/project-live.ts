@@ -1,4 +1,5 @@
 import type { I2cLogEntry } from "@firmlab/sim-core/protocol";
+import type { Playback } from "@firmlab/sim-core";
 import type { PinState } from "@firmlab/sim-core/types";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { LiveInput } from "@/domain/schematic/live";
@@ -13,6 +14,8 @@ class ProjectLive {
   private pins = new Map<string, ReadonlyMap<string, PinState>>();
   private i2c = new Map<string, { entry: I2cLogEntry; at: number }>();
   private traffic = new Map<string, { text: string; at: number }>();
+  /** Línea T, T1.5: board → its run's recording, which the 3D view reads frame by frame. */
+  readonly playbacks = new Map<string, Playback>();
   private listeners = new Set<Listener>();
   private version = 0;
   private emit() {

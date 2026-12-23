@@ -5,6 +5,7 @@ import { type Assembly, type AssemblyLive, assemblyLive, type BoardFacts, layout
 import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
 import { partsLive } from "@/domain/parts/live";
+import { mcuPinOf } from "@/domain/project-wiring";
 import { BUS_COLOR } from "@/domain/schematic/colors";
 import { liveNets } from "@/domain/schematic/live";
 import { buildNetlist } from "@/domain/schematic/netlist";
@@ -20,7 +21,7 @@ import { useStage3d } from "@/ui/stage3d/use-stage";
 import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
 import { ProjectDiagram } from "../ProjectDiagram";
 import { useModuleText } from "../module-text";
-import { useProjectLive } from "./project-live";
+import { projectLive, useProjectLive } from "./project-live";
 import styles from "./Views.module.css";
 
 // Etapa 20.6: the project assembled in 3D. The boards with their models (the light version in
@@ -196,8 +197,11 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
   return built;
 }
 
-function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: string | null, t: number, reduce: boolean) {
-  for (const [part, mat] of built.leds) mat.emissive.setHex(live.on.has(part) ? 0xff2a1a : 0x000000);
+function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: string | null, t: number, reduce: boolean, level: (part: string) => number | null) {
+  for (const mat of built.leds.values()) mat.emissive.setHex(0xff2a1a);
+  // Línea T, T1.5: an LED is as bright as the fraction of this frame it was on; a pulse shorter than
+  // a frame shows in the frame it falls in.
+  for (const [part, mat] of built.leds) mat.emissiveIntensity = level(part) ?? (live.on.has(part) ? 1 : 0);
   for (const [part, lever] of built.relays) lever.rotation.z = live.on.has(part) ? -0.5 : 0.3;
   for (const [part, mat] of built.pcbs) mat.emissive = new T.Color(part === selected ? 0x1f6feb : 0x000000);
   for (const [key, { curve, dot }] of built.pulses) {
@@ -207,13 +211,37 @@ function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: s
   }
 }
 
-function Scene(props: { readonly a: Assembly; readonly boards: ReadonlyMap<string, Board>; readonly lite: boolean; readonly partName: (id: string) => string; readonly live: AssemblyLive; readonly selected: string | null; readonly onSelect: (part: string | null) => void }) {
+/** Each LED's light in a frame, from the recording of its board's run; null when it has none. */
+function ledLevels(partsOf: () => NonNullable<ProjectState["parts"]>) {
+  const cursors = new Map<unknown, (wall: number) => { from: number; to: number }>();
+  return (wall: number) => {
+    const frames = new Map<string, { from: number; to: number }>();
+    return (part: string): number | null => {
+      const p = partsOf().find((x) => x.id === part);
+      const playback = p ? projectLive.playbacks.get(p.board) : undefined;
+      if (!p || !playback || (p.module !== "led" && p.module !== "led-rgb")) return null;
+      let frame = frames.get(p.board);
+      if (!frame) {
+        let next = cursors.get(playback);
+        if (!next) cursors.set(playback, (next = playback.frames()));
+        frame = next(wall);
+        frames.set(p.board, frame);
+      }
+      const { from, to } = frame;
+      const known = new Set(playback.pins.pins());
+      const pins = Object.values(p.pins).map((pin) => (known.has(pin) ? pin : mcuPinOf(pin))).filter((pin) => known.has(pin));
+      return pins.length ? Math.max(...pins.map((pin) => playback.pins.meanDuty(pin, from, to))) : null;
+    };
+  };
+}
+
+function Scene(props: { readonly a: Assembly; readonly parts: NonNullable<ProjectState["parts"]>; readonly boards: ReadonlyMap<string, Board>; readonly lite: boolean; readonly partName: (id: string) => string; readonly live: AssemblyLive; readonly selected: string | null; readonly onSelect: (part: string | null) => void }) {
   const { t } = useTranslation("integration");
   const { a } = props;
-  const latest = useRef({ live: props.live, selected: props.selected });
+  const latest = useRef({ live: props.live, selected: props.selected, parts: props.parts });
   // The frame loop reads the newest state through a ref, written after each render.
   useEffect(() => {
-    latest.current = { live: props.live, selected: props.selected };
+    latest.current = { live: props.live, selected: props.selected, parts: props.parts };
   });
   const [fps, setFps] = useState<number | null>(null);
   const cx = ((a.extent.min[0] + a.extent.max[0]) / 2) * MM;
@@ -224,12 +252,13 @@ function Scene(props: { readonly a: Assembly; readonly boards: ReadonlyMap<strin
     (T, S) => {
       const built = buildAssembly(T, S, a, props.boards, props.lite, props.partName);
       // FPS, counted by the stage's own frames: shown under the view and read by the checks.
+      const levelNow = ledLevels(() => latest.current.parts);
       let frames = 0;
       let since = performance.now();
       // The stage's frame hook gets seconds.
       S.onFrame((seconds) => {
         const now = seconds * 1000;
-        applyLive(T, built, latest.current.live, latest.current.selected, now, S.reduce);
+        applyLive(T, built, latest.current.live, latest.current.selected, now, S.reduce, levelNow(performance.now()));
         frames++;
         if (now - since >= 1000) {
           setFps(Math.round((frames * 1000) / (now - since)));
@@ -303,7 +332,7 @@ export function AssemblyView(props: {
   return (
     <div className={styles.view}>
       {show3d ? (
-        <Scene key={sceneKey} a={a} boards={boards} lite={light === "basic" || lowEnd} partName={props.partLabel} live={live} selected={props.selected} onSelect={props.onSelect} />
+        <Scene key={sceneKey} a={a} parts={state.parts ?? []} boards={boards} lite={light === "basic" || lowEnd} partName={props.partLabel} live={live} selected={props.selected} onSelect={props.onSelect} />
       ) : (
         <>
           <p className={styles.muted}>{webglAvailable() ? t("assembly.basic") : t("assembly.noWebgl")}</p>

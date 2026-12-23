@@ -1,19 +1,19 @@
-import type { PinState } from "@firmlab/sim-core";
-import { type DeviceState, servoFromPin } from "@firmlab/sim-core/parts";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BenchLive } from "@/features/bench/BenchEditor";
 import { useTranslation } from "react-i18next";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { runnerHealthQuery } from "@/domain/emulator/runner-api";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
+import { RunTime } from "@/features/emulator/RunTime";
 import { useEmulator } from "@/features/emulator/use-emulator";
+import { type LiveView, useLiveView, viewAt } from "@/features/emulator/use-live-view";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Button, ButtonRow } from "@/ui/Button";
 import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
-import { type BenchPart, type BenchSnapshot, brightnessOf, kindOf, knobVolts, UNO } from "./bench-logic";
+import { type BenchPart, type BenchSnapshot, kindOf, knobVolts, UNO } from "./bench-logic";
 import styles from "./Bench.module.css";
 import { ButtonView, KnobView, LedView } from "./SimpleParts";
 
@@ -50,10 +50,7 @@ export function ColegioBench(props: {
   const health = useQuery(runnerHealthQuery);
   const canCompile = (props.compiles ?? true) && health.data?.ok === true && health.data.docker != null;
   const [edit, setEdit] = useState<string | null>(null);
-  const [pins, setPins] = useState<ReadonlyMap<string, PinState>>(new Map());
-  const [devices, setDevices] = useState<ReadonlyMap<string, DeviceState>>(new Map());
   const [lines, setLines] = useState<readonly string[]>([]);
-  const [angle, setAngle] = useState<number | null>(null);
   const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
   const [knobs, setKnobs] = useState<Readonly<Record<string, number>>>({});
   const [cm, setCm] = useState(100);
@@ -61,7 +58,6 @@ export function ColegioBench(props: {
   const [ranEdited, setRanEdited] = useState(false);
   // Read by the engine's callbacks, which outlive a render.
   const inputs = useRef({ knobs: {} as Record<string, number>, lux: 300, cm: 100 });
-  const frame = useRef(0);
 
   const wired = props.parts.flatMap((p): (BenchPart & { wired?: WiredPart })[] => {
     if (kindOf(p.module) !== "part") return [p];
@@ -81,10 +77,7 @@ export function ColegioBench(props: {
 
   const emulator = useEmulator(UNO, (adapter) => {
     term.clear();
-    setPins(new Map());
-    setDevices(new Map());
     setLines([]);
-    setAngle(null);
     setHeld(new Set());
     for (const p of wired) {
       const dev = p.wired ? deviceOf(p.wired) : null;
@@ -92,7 +85,6 @@ export function ColegioBench(props: {
       adapter.addDevice(p.id, dev.model, dev.pins, dev.options);
       if (dev.model === "hc-sr04") adapter.deviceInput(p.id, { cm: inputs.current.cm });
     }
-    adapter.onDevice((e) => setDevices((m) => new Map(m).set(e.id, e.state)));
     adapter.onStatus((s) => {
       if (s.state === "running") applyInputs((pin, v) => adapter.setInput(pin, v));
     });
@@ -103,18 +95,14 @@ export function ColegioBench(props: {
       for (const line of got) term.line(line, toneOf(line));
       if (got.length) setLines((l) => [...l, ...got].slice(-MAX_LINES));
     });
-    adapter.onPin(() => {
-      if (frame.current) return;
-      frame.current = requestAnimationFrame(() => {
-        frame.current = 0;
-        const next = new Map(adapter.pins());
-        setPins(next);
-        if (servoPin) setAngle((prev) => servoFromPin(next.get(servoPin), prev).angle ?? prev);
-      });
-    });
   });
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  // Línea T, T1.5: the panel and the 2D view read the recording ten times a second; the 3D bench,
+  // frame by frame (frameOf). No pin event renders anything by itself.
+  const { playback } = emulator.time;
+  const servoPins = useMemo(() => (servoPin ? [servoPin] : []), [servoPin]);
+  const view = useLiveView(playback, servoPins);
+  const { pins, light: lightOf, devices } = view;
+  const angle = servoPin ? (view.angles.get(servoPin) ?? null) : null;
 
   const press = (id: string, down: boolean) => {
     const p = props.parts.find((x) => x.id === id);
@@ -148,26 +136,32 @@ export function ColegioBench(props: {
   };
 
   // What the bench shows of the simulation (Etapa 28B.4): the part ids are the bench's item ids.
-  const benchLive = useMemo((): BenchLive => {
+  const partsScene = (at: LiveView, level: (pin: string) => number) => {
     const leds = new Map<string, { level: number; color: string }>();
     const servos = new Map<string, number>();
     const buzzing = new Set<string>();
+    const servo = servoPin ? at.angles.get(servoPin) : undefined;
+    for (const p of wired) {
+      if (p.module === "led") leds.set(p.id, { level: level(p.pins["ANODE"] ?? ""), color: LED_HEX[p.color ?? "red"] ?? "#ff3030" });
+      if (p.module === "servo" && servo !== undefined) servos.set(p.id, servo);
+      if (p.wired && (p.module === "buzzer-active" || p.module === "buzzer-passive")) {
+        const live = liveOf(p.wired, at.pins, null, null);
+        if (live.kind === "buzzer" && live.state.sounding) buzzing.add(p.id);
+      }
+    }
+    return { leds, servos, buzzing };
+  };
+  const benchLive = useMemo((): BenchLive => {
     const cms = new Map<string, number>();
     const luxes = new Map<string, number>();
     const knobMap = new Map<string, number>();
     for (const p of wired) {
-      if (p.module === "led") leds.set(p.id, { level: brightnessOf(pins.get(p.pins["ANODE"] ?? "")), color: LED_HEX[p.color ?? "red"] ?? "#ff3030" });
-      if (p.module === "servo" && angle !== null) servos.set(p.id, angle);
       if (p.module === "potentiometer") knobMap.set(p.id, (knobs[p.id] ?? 512) / 1023);
       if (p.module === "hc-sr04") cms.set(p.id, cm);
       if (p.module === "ldr") luxes.set(p.id, lux);
-      if (p.wired && (p.module === "buzzer-active" || p.module === "buzzer-passive")) {
-        const live = liveOf(p.wired, pins, null, null);
-        if (live.kind === "buzzer" && live.state.sounding) buzzing.add(p.id);
-      }
     }
     return {
-      scene: { leds, servos, buzzing, lcd: new Map(), pressed: held, knobs: knobMap, cm: cms, lux: luxes },
+      scene: { ...partsScene(view, (pin) => lightOf.get(pin) ?? 0), lcd: new Map(), pressed: held, knobs: knobMap, cm: cms, lux: luxes },
       running: emulator.phase.kind === "running",
       onPress: press,
       onKnob: (id, v) => turn(id, Math.round(v * 1023)),
@@ -176,11 +170,31 @@ export function ColegioBench(props: {
     };
     // the handlers read refs and the engine; the scene's state is what changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pins, angle, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
-  const { onSnapshot } = props;
+  }, [view, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
+  // The 3D bench's own frames: what the simulation does, over the rest of the scene as React left it.
+  const latest = useRef({ partsScene, scene: benchLive.scene });
   useEffect(() => {
-    onSnapshot?.({ lines, pins });
-  }, [lines, pins, onSnapshot]);
+    latest.current = { partsScene, scene: benchLive.scene };
+  });
+  const active = emulator.phase.kind === "running" || emulator.phase.kind === "stopped";
+  const cursor = useRef<{ next: ReturnType<typeof playback.frames>; view: LiveView; key: string } | null>(null);
+  const frameOf = useCallback(() => {
+    const c = (cursor.current ??= { next: playback.frames(), view: { pins: new Map(), light: new Map(), devices: new Map(), angles: new Map(), live: true }, key: "" });
+    const f = c.next(performance.now());
+    c.view = viewAt(playback, f, c.view, servoPins);
+    const { partsScene: at, scene } = latest.current;
+    const now = at(c.view, (pin) => playback.pins.meanDuty(pin, f.from, f.to));
+    const key = JSON.stringify([[...now.leds].map(([id, l]) => [id, Math.round(l.level * 200)]), [...now.servos], [...now.buzzing]]);
+    // What React changed (a button, the knob) goes in with its own render.
+    if (key === c.key) return null;
+    c.key = key;
+    return { ...scene, ...now };
+  }, [playback, servoPins]);
+  const { onSnapshot } = props;
+  // A guided step looks at what the program does, not at the past the student is going over.
+  useEffect(() => {
+    if (view.live) onSnapshot?.({ lines, pins });
+  }, [lines, pins, view.live, onSnapshot]);
 
   const own = props.onCodeChange !== undefined;
   const code = own ? (props.code ?? "") : (edit ?? props.code ?? "");
@@ -226,14 +240,15 @@ export function ColegioBench(props: {
           </ul>
         </div>
       )}
-      {props.renderBench ? props.renderBench(benchLive) : null}
+      <RunTime emulator={emulator} />
+      {props.renderBench ? props.renderBench(active ? { ...benchLive, frame: frameOf } : benchLive) : null}
       <div className={styles.grid}>
         <div className={styles.parts} aria-label={props.renderBench ? t("bench.panelControls") : undefined}>
           {wired.map((p) => {
             const name = moduleText.name(p.module);
             const kind = kindOf(p.module);
             if (kind === "led")
-              return <LedView key={p.id} name={`${name}${p.color ? ` (${t(`bench.color.${p.color}`)})` : ""}`} color={p.color ?? "red"} brightness={brightnessOf(pins.get(p.pins["ANODE"] ?? ""))} />;
+              return <LedView key={p.id} name={`${name}${p.color ? ` (${t(`bench.color.${p.color}`)})` : ""}`} color={p.color ?? "red"} brightness={lightOf.get(p.pins["ANODE"] ?? "") ?? 0} />;
             if (kind === "button")
               return (
                 <ButtonView

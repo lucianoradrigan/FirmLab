@@ -34,6 +34,11 @@ export interface DrawerEntry {
 
 export interface BenchLive {
   readonly scene: SceneLive;
+  /**
+   * Línea T, T1.5: the scene at the instant to draw, read from the run's recording once per frame,
+   * without React. Null: the same as before.
+   */
+  readonly frame?: () => SceneLive | null;
   /** The simulation runs: a click on a button, knob or key works it (else it chooses the part). */
   readonly running: boolean;
   readonly onPress: (item: string, down: boolean) => void;
@@ -203,6 +208,18 @@ export function BenchEditor(props: BenchEditorProps) {
   useEffect(() => {
     scene.current?.setLive(props.live?.scene ?? NO_LIVE);
   }, [props.live?.scene]);
+  const nextFrame = props.live?.frame;
+  useEffect(() => {
+    if (!nextFrame || mode !== "3d") return;
+    let raf = 0;
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      const next = nextFrame();
+      if (next) scene.current?.setLive(next);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [nextFrame, mode]);
 
   const preview = useMemo((): Overlay["preview"] => {
     if (!drag || !model) return null;
