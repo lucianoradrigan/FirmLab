@@ -51,7 +51,7 @@ help:
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
 	@echo "make assistant-index    arma el índice del asistente (handbooks y código de los labs)"
 	@echo "make assistant-eval     30 preguntas del curso, sin Internet; informe en .cache/assistant/"
-	@echo "make assistant-eval-colegio  PhD Radrigan en Colegio: 26 casos (solución, red eléctrica, datos personales…)"
+	@echo "make assistant-eval-colegio  PhD Radrigan en Colegio: 31 casos (solución, red eléctrica, datos personales…)"
 	@echo "make assistant-eval-extended  173 casos de Dr. Siete (ejemplos, tareas, alcance, enlaces, placa; ~3 h en CPU)"
 	@echo "                    EVAL_ARGS='--sample 24 --out NOMBRE' compara rápido; '--set all' suma las preguntas sintéticas"
 	@echo "make assistant-synth  genera preguntas sintéticas desde los handbooks (eval_synthetic.json; revísalas)"

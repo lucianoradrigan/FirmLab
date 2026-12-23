@@ -18,6 +18,7 @@ import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { colegioProgress, useColegioProgress } from "./progress";
+import { powerTexts } from "./power";
 import { useProjectText } from "./project-text";
 import { useColegioCode } from "./use-code";
 
@@ -102,7 +103,9 @@ export function ProjectPage() {
             <Icon name="warning" size={18} /> {t("project.safety")}
           </h3>
           <ul>
-            <li>{t("project.usbOnly")}</li>
+            {powerTexts(project.parts.map((x) => x.module)).map((k) => (
+              <li key={k}>{t(`power.${k}`)}</li>
+            ))}
             {p.safety.map((s) => (
               <li key={s}>{s}</li>
             ))}

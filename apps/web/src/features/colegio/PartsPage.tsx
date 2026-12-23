@@ -12,6 +12,7 @@ import { ColegioBench } from "./bench/ColegioBench";
 import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
+import { powerTexts } from "./power";
 import { useProjectText } from "./project-text";
 import { useColegioCode } from "./use-code";
 
@@ -124,7 +125,9 @@ export function ColegioPartPage() {
           <Icon name="warning" size={18} /> {t("project.safety")}
         </h3>
         <ul>
-          <li>{t("project.usbOnly")}</li>
+          {powerTexts([id]).map((k) => (
+            <li key={k}>{t(`power.${k}`)}</li>
+          ))}
           {p.care.map((c) => (
             <li key={c}>{c}</li>
           ))}

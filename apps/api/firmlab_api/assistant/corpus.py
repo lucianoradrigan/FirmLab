@@ -247,6 +247,9 @@ def colegio_chunks(repo: Path) -> Iterator[Chunk]:
         glossary = "\n".join(f"{t['term']}: {t['text']}" for t in terms)
         for i, piece in enumerate(split(glossary)):
             yield Chunk(f"{COLEGIO}glossary/{lang}/{i}", "colegio", f"{label} › {data['glossary'].get('title', 'Glossary')}", "/colegio/glosario", piece)
+        if power := data.get("power"):
+            title = {"es": "Alimentación: USB y portapilas", "en": "Power: USB and the battery holder"}[lang]
+            yield Chunk(f"{COLEGIO}power/{lang}", "colegio", f"{label} › {title}", "/colegio/piezas", "\n".join([title, *power.values()]))
         for part, info in data.get("parts", {}).items():
             text = "\n".join([info.get("what", ""), info.get("how", ""), *[f"- {c}" for c in info.get("care", [])]])
             yield Chunk(f"{COLEGIO}part/{lang}/{part}", "colegio", f"{label} › {part}", f"/colegio/piezas/{part}", text.strip()[:MAX_CHARS])

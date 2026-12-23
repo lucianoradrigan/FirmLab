@@ -99,11 +99,22 @@ El modo docente muestra la solución del desafío extra de cada proyecto, en su 
 Están en el repositorio público (`packs/firmware/arduino-uno-r3/labs/COL-xx/solucion/main.cpp`) y
 dentro de los archivos de la guía que descarga el navegador. Quien sepa buscarlas las encuentra.
 
+## Alimentación en Colegio
+
+El Arduino va siempre con el cable USB. Los **motores CC y paso a paso**, y solo ellos, van con un
+**portapilas de 3 pilas AA (4,5 V) con interruptor**, y su GND se une al del Arduino. Nada de litio,
+9 V, cargadores ni enchufes. **Solo el GND** se comparte: el positivo del portapilas nunca toca el
+Arduino, ni en 5V, ni en VIN, ni en un pin. El servo pequeño sigue con el USB, sin carga.
+
+La regla está escrita en un solo lugar de cada lado: los textos en `locales/*/colegio.json` (`power`,
+con `features/colegio/power.ts`), y lo que dice, responde y bloquea el tutor en
+`apps/api/firmlab_api/assistant/colegio_power.py`.
+
 ## PhD Radrigan en Colegio
 
 En Colegio el tutor habla simple y cálido, nunca da la solución, solo trata temas del curso, no
 pide ni guarda datos personales, sugiere hablar con un docente o un adulto de confianza ante temas
-sensibles y nunca da instrucciones de red eléctrica, baterías LiPo ni tensiones sobre el USB. Ver
+sensibles y nunca da instrucciones de red eléctrica, cargadores, litio, pilas de 9 V ni más de 5 V. Ver
 [asistente.md](asistente.md).
 
 ## Para cambiar o agregar un proyecto

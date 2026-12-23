@@ -40,7 +40,6 @@
     "materials": "Materiales",
     "build": "Ármalo paso a paso",
     "safety": "Con cuidado",
-    "usbOnly": "Conecta el Arduino solo con el cable USB al computador. No uses baterías, fuentes externas ni enchufes.",
     "try": "Pruébalo en el simulador",
     "tryHint": "Arma el circuito en el banco (o aprieta «Ármalo por mí») y aprieta «Probar». El Arduino del simulador ejecuta el programa del proyecto y las piezas reaccionan como las de verdad, en el banco.",
     "guided": "Pasos guiados",
@@ -626,7 +625,7 @@
     "light": "{{part}}: trabaja junto a una resistencia de {{value}} Ω, así el Arduino lee la luz como un voltaje.",
     "lower": "{{part}}: dos resistencias bajan su señal a lo que el pin aguanta.",
     "shifter": "{{part}}: una plaquita traductora une los dos voltajes sin riesgo.",
-    "supply": "{{part}}: toma la energía de su propia fuente de 5 V, nunca de un pin (puede pedir mucha corriente). Su GND se une con el del Arduino."
+    "supply": "{{part}}: pide mucha corriente al arrancar, así que nunca la tomes de un pin. Va al 5V del USB y sin carga."
   },
   "symbols": {
     "title": "Cómo leer el esquema",
@@ -663,5 +662,10 @@
       "name": "Crucecita",
       "what": "Una patita que no se usa: ahí no va nada conectado."
     }
+  },
+  "power": {
+    "usb": "Conecta el Arduino siempre con el cable USB al computador. Nada de litio, pilas de 9 V, cargadores ni enchufes.",
+    "motors": "Los motores CC y paso a paso van con un portapilas de 3 pilas AA (4,5 V) con interruptor, a través de su driver.",
+    "ground": "Solo el GND se comparte: el positivo del portapilas nunca toca el Arduino, ni en 5V, ni en VIN, ni en un pin."
   }
 }

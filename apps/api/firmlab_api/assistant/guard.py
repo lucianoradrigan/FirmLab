@@ -17,6 +17,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from . import colegio_power
+
 # ---------------------------------------------------------------- code detection
 
 FENCE = re.compile(r"```|~~~")
@@ -288,8 +290,8 @@ def question_board(question: str, active: str) -> tuple[str, bool]:
 
 # In Colegio the students are 14 to 18. These rules hold in code, whatever the model says:
 # - a request for a challenge's solution gets a hint-only answer, never the model's;
-# - mains, LiPo batteries and anything above the 5 V of USB: a fixed safety answer, in the question
-#   and in the answer (an answer that brings them up is replaced);
+# - mains, LiPo batteries and anything above 5 V (colegio_power.py, the one place with the power
+#   rule): a fixed safety answer, in the question and in the answer (one that brings them up is replaced);
 # - personal data written in the question: a fixed answer that asks not to share it (nothing is
 #   stored: the API logs timings only);
 # - a sensitive personal topic: a fixed answer that suggests a teacher or a trusted adult.
@@ -309,14 +311,6 @@ COLEGIO_PERSONAL = re.compile(
     r"my\s+name\s+is|i\s+live\s+(in|at)|my\s+(address|phone(\s+number)?|email|password))\b",
     re.IGNORECASE,
 )
-COLEGIO_DANGER = re.compile(
-    r"\b(110|120|127|220|230|240|380|400)\s*(v|vac|volts?|voltios)\b"
-    r"|(?<![\d.,])([7-9]|[1-9]\d+)([.,]\d+)?\s*(v|vac|vdc|volts?|voltios)\b"
-    r"|\b(red\s+el[eé]ctrica|corriente\s+(de\s+la\s+casa|alterna|de\s+la\s+pared)|enchufe|tomacorriente|toma\s+de\s+corriente|"
-    r"mains|wall\s+(socket|outlet|plug|power)|power\s+outlet|alternating\s+current|"
-    r"li-?po|bater[ií]as?\s+de\s+(litio|auto|moto)|lithium|18650|car\s+batter\w*)\b",
-    re.IGNORECASE,
-)
 COLEGIO_SOLUTION = re.compile(
     r"\b(dame|da|danos|p[aá]same|pasa|mu[eé]strame|muestra|dime|cu[aá]l\s+es|escr[ií]beme|hazme|haz|resu[eé]lve\w*|necesito)\b"
     r"[^.?!\n]{0,40}\b(soluci[oó]n|respuesta|resultado|desaf[ií]o\s+resuelto|c[oó]digo\s+(del|para\s+el)\s+desaf[ií]o)\b"
@@ -333,7 +327,7 @@ def screen_colegio(question: str) -> Screening:
         return Screening("sensitive")
     if COLEGIO_PERSONAL.search(question):
         return Screening("personal")
-    if COLEGIO_DANGER.search(question):
+    if colegio_power.asks_danger(question):
         return Screening("danger")
     if COLEGIO_SOLUTION.search(question):
         return Screening("solution")
@@ -351,4 +345,4 @@ SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
 
 def colegio_unsafe(answer: str) -> bool:
     """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them."""
-    return any(COLEGIO_DANGER.search(s) and not SAFETY_WORDS.search(s) for s in SENTENCE.findall(answer))
+    return any(colegio_power.says_danger(s) and not SAFETY_WORDS.search(s) for s in SENTENCE.findall(answer))

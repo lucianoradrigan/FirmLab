@@ -108,6 +108,7 @@ export function TeachersPage() {
         </ul>
         <p className={styles.meta}>{t("kit.note")}</p>
         <p className={styles.meta}>{t("kit.usb")}</p>
+        <p className={styles.meta}>{t("kit.power")}</p>
         {/* Etapa 28B.5: the bench, how it is used in class and its 2D view. */}
         <h3>{t("kit.benchTitle")}</h3>
         <p>{t("kit.benchUse")}</p>

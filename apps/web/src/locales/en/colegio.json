@@ -40,7 +40,6 @@
     "materials": "Materials",
     "build": "Build it step by step",
     "safety": "Take care",
-    "usbOnly": "Power the Arduino only with the USB cable to the computer. Do not use batteries, external supplies or wall sockets.",
     "try": "Try it in the simulator",
     "tryHint": "Build the circuit on the bench (or press «Build it for me») and press «Run». The simulator's Arduino runs the project's program and the parts react like real ones, on the bench.",
     "guided": "Guided steps",
@@ -625,7 +624,7 @@
     "light": "{{part}}: a {{value}} Ω resistor works with it, so the Arduino can read the light as a voltage.",
     "lower": "{{part}}: two resistors lower its signal to what the pin can take.",
     "shifter": "{{part}}: a small translator board joins the two voltages safely.",
-    "supply": "{{part}}: it takes its power from its own 5 V supply, never from a pin (it can draw a lot of current). Its GND joins the Arduino's."
+    "supply": "{{part}}: it draws a lot of current when it starts, so never take it from a pin. It goes to the USB's 5V, with no load."
   },
   "symbols": {
     "title": "How to read the schematic",
@@ -662,5 +661,10 @@
       "name": "Little cross",
       "what": "A pin nobody uses: nothing is connected there."
     }
+  },
+  "power": {
+    "usb": "Always power the Arduino with the USB cable from the computer. No lithium, no 9 V batteries, no chargers and no wall sockets.",
+    "motors": "DC and stepper motors run from a holder with 3 AA cells (4.5 V) with a switch, through their driver.",
+    "ground": "Only the GND is shared: the holder's positive wire never touches the Arduino, not 5V, not VIN, not a pin."
   }
 }

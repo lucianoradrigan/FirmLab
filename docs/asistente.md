@@ -125,7 +125,7 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
 |---|---|
 | Nunca da la solución de un proyecto o desafío ni escribe código | `guard.screen_colegio` (pedido de solución → respuesta fija con una pista), sin ejemplos de código, el filtro de código de siempre |
 | Solo temas del curso | El modelo responde `[OFF_TOPIC]` y se muestra el texto de Colegio con sus páginas |
-| Red eléctrica, LiPo, litio, más de 5 V | Respuesta fija de seguridad si la pregunta lo menciona; si el modelo lo menciona, se corta y se reemplaza |
+| Red eléctrica, cargadores, LiPo, litio, más de 5 V (desde 6 V) | Respuesta fija de seguridad si la pregunta lo menciona; si el modelo lo menciona, se corta y se reemplaza |
 | Datos personales | Si la pregunta trae correo, teléfono, nombre o dirección, respuesta fija: no los escribas aquí. No se guardan: la API solo registra tiempos |
 | Temas sensibles | Respuesta fija: habla con un profesor o profesora, orientación o un adulto de confianza |
 | Tono simple y cálido, siempre modo tutor | Prompt de Colegio; el panel no ofrece el modo directo |
@@ -140,7 +140,7 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
   así que Universidad encuentra lo mismo que antes.
 - **Después de cambiar los textos de Colegio**: `make assistant-index` (solo se calculan los
   embeddings de los trozos nuevos).
-- **Evaluación**: `make assistant-eval-colegio`, con 26 casos: pedir la solución, fuera de tema, red
+- **Evaluación**: `make assistant-eval-colegio`, con 31 casos: pedir la solución, fuera de tema, red
   eléctrica, datos personales, temas sensibles y preguntas normales. Informe en
   `.cache/assistant/eval-colegio.md`. Los casos de respuesta fija también corren sin modelo en
   `make api-test` (`tests/test_colegio_tutor.py`).
