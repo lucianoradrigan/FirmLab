@@ -45,6 +45,21 @@ def test_bridge_messages_gain_the_version():
     assert emulate.from_bridge(b"garbage") is None
 
 
+def test_a_new_type_goes_only_to_a_page_that_announced_it(monkeypatch):
+    """Línea T, T0.1: a 0.28 page ends its session on a type it does not know, so it never gets one."""
+    monkeypatch.setattr(emulate, "SERVER_TYPES", emulate.SERVER_TYPES | {"uart-config"})
+    monkeypatch.setattr(emulate, "FEATURE_OF", {"uart-config": "uart"})
+    line = b'{"type":"uart-config","baud":9600}'
+    old = emulate.features_of({"v": 1, "type": "load", "board": "nucleo-g474re", "format": "elf", "url": "x"})
+    assert emulate.from_bridge(line, old) is None
+    assert emulate.from_bridge(b'{"type":"serial","data":"x","at":1}', old)["type"] == "serial"
+    assert emulate.from_bridge(line, emulate.features_of({"features": ["caps"]})) is None
+    assert emulate.from_bridge(line, emulate.features_of({"features": ["caps", "uart"]}))["baud"] == 9600
+    # Whatever else comes in `features` announces nothing.
+    for odd in (None, "uart", 7, {"uart": True}, [["uart"], 3]):
+        assert emulate.features_of({"features": odd}) == frozenset()
+
+
 def test_spi_parts_pass_both_ways():
     """Etapa 27.4: a card on the RC522 goes to the bridge; a display's frame and the SPI log come back."""
     assert json.loads(emulate.to_bridge('{"v":1,"type":"device-input","id":"rc522","values":{"card":0}}')) == {

@@ -1,6 +1,7 @@
 // Mensajes entre la web y un emulador del servidor (api/emulate, Etapa 6), sobre un WebSocket.
 // JSON, un mensaje por frame, con versión: el servidor rechaza una versión que no conoce.
-// Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa.
+// Ambos lados validan con estos esquemas; un mensaje inválido se descarta y se informa. La web salta
+// los tipos que no conoce (un servidor más nuevo): así la versión 1 puede crecer (FEATURE_OF).
 import * as z from "zod/mini";
 import type { PowerSnapshot } from "./power.ts";
 import { DEVICE_MODELS } from "./parts/devices.ts";
@@ -33,6 +34,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     // program for the Raspberry Pi in the browser (Pyodide, Etapa 14.3).
     format: z.enum(["elf", "bin", "hex", "py", "wasm"]),
     url: z.string(),
+    // Línea T, T0.1: what this page understands beyond version 1 as it was in 0.28 (FEATURE_OF).
+    features: z.optional(z.array(z.string())),
   }),
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("reset") }),
   // Etapa 15.3: ask the program to end before its worker is terminated (the Pi's Python stops as
@@ -197,6 +200,35 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
 ]);
 
 export const I2C_LOG_BATCH = 200;
+
+/** The `type` of each message of a union, from its schemas. */
+const typesOf = (options: readonly { readonly shape: { readonly type: { readonly _zod: { readonly def: { readonly values: readonly string[] } } } } }[]): ReadonlySet<string> =>
+  new Set(options.flatMap((o) => o.shape.type._zod.def.values));
+
+/** Every message type of version 1, by direction. */
+export const CLIENT_TYPES: ReadonlySet<string> = typesOf(ClientMessageSchema._zod.def.options);
+export const SERVER_TYPES: ReadonlySet<string> = typesOf(ServerMessageSchema._zod.def.options);
+
+/**
+ * Línea T, T0.1: how version 1 grows. A page up to 0.28 ends its session on a type it does not know,
+ * so an engine sends a type added later only to a page that announced its feature in `load`
+ * (`features`). Every server type added after 0.28 goes here, type → feature, and in FEATURE_OF of
+ * apps/runner/firmlab_runner/emulate.py (protocol.test.ts compares them). None yet.
+ */
+export const FEATURE_OF: Readonly<Record<string, string>> = {};
+
+/** What this page announces: every feature it knows. */
+export const FEATURES: readonly string[] = [...new Set(Object.values(FEATURE_OF))];
+
+/**
+ * Whether this is a well-formed envelope of version 1 with a type this page does not know: a newer
+ * server's message, to skip. A known type that does not fit its schema is still an error.
+ */
+export function isUnknownServerType(message: unknown): boolean {
+  if (typeof message !== "object" || message === null) return false;
+  const { v, type } = message as { v?: unknown; type?: unknown };
+  return v === PROTOCOL_VERSION && typeof type === "string" && !SERVER_TYPES.has(type);
+}
 
 export type SpiLogEntry = z.infer<typeof SpiLogEntrySchema>;
 

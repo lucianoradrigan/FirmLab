@@ -117,4 +117,93 @@ describe("WebSocket adapter", () => {
     sim.dispose();
     expect(socket.closed).toBe(true);
   });
+
+  // Línea T, T0.1 (D11): version 1 grows by types, and a page must outlive a newer server.
+  it("skips and counts a message of a type it does not know; a known one badly formed still ends the session", async () => {
+    const socket = new FakeSocket();
+    const sim = createWebSocketAdapter(() => socket);
+    const loading = sim.load(program);
+    socket.fire("open");
+    socket.server({ type: "capabilities", pause: true });
+    socket.server({ type: "ready", engine: "renode-stm32g474", peripherals: {} });
+    await loading;
+    socket.server({ type: "uart-config", port: "usart2", baud: 115200 });
+    expect(sim.status()).toEqual({ state: "running" });
+    expect(sim.skipped()).toBe(2);
+    socket.server({ type: "pin", pin: "PA5", state: { kind: "digital", level: 1 }, at: 8 });
+    expect(sim.pins().get("PA5")).toEqual({ kind: "digital", level: 1 });
+    socket.server({ type: "pin", pin: "PA5", state: { kind: "digital", level: 2 }, at: 9 });
+    expect(sim.status()).toMatchObject({ state: "error", reason: expect.stringMatching(/does not understand/) as string });
+    expect(sim.skipped()).toBe(2);
+  });
+
+  it("an unknown type in another version, or with no type at all, is not skipped", async () => {
+    for (const bad of ['{"v":2,"type":"new"}', '{"v":1}', '{"v":1,"type":7}', "[]", "null", "{"]) {
+      const socket = new FakeSocket();
+      const sim = createWebSocketAdapter(() => socket);
+      const loading = sim.load(program);
+      socket.fire("open");
+      socket.fire("message", bad);
+      await expect(loading, bad).rejects.toThrow(/does not understand/);
+      expect(sim.skipped(), bad).toBe(0);
+    }
+  });
+
+  it("announces its features in the load, and sends none when it has none (as 0.28 did)", () => {
+    const sent = (features?: readonly string[]) => {
+      const socket = new FakeSocket();
+      void createWebSocketAdapter(() => socket, features).load(program);
+      socket.fire("open");
+      for (const m of socket.sent) expect(ClientMessageSchema.safeParse(m).success).toBe(true);
+      return socket.sent.find((m) => (m as { type: string }).type === "load");
+    };
+    expect(sent(["caps", "uart"])).toMatchObject({ features: ["caps", "uart"] });
+    expect(sent([])).toEqual({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
+  });
+
+  // Línea T, T0.1 (D12).
+  it("after dispose() no listener hears anything, of any kind", async () => {
+    const socket = new FakeSocket();
+    const sim = createWebSocketAdapter(() => socket);
+    const loading = sim.load(program);
+    socket.fire("open");
+    socket.server({ type: "ready", engine: "qemu-esp32s3-edu", peripherals: {} });
+    await loading;
+    const heard: string[] = [];
+    const listen = () => {
+      sim.onSerial(() => heard.push("serial"));
+      sim.onPin(() => heard.push("pin"));
+      sim.onStatus(() => heard.push("status"));
+      sim.onSpeed(() => heard.push("speed"));
+      sim.onI2cLog(() => heard.push("i2c-log"));
+      sim.onPower(() => heard.push("power"));
+      sim.onDevice(() => heard.push("device"));
+      sim.onSpiLog(() => heard.push("spi-log"));
+      sim.onDisplay(() => heard.push("display"));
+    };
+    const everything = () => {
+      socket.server({ type: "serial", data: "x", at: 1 });
+      socket.server({ type: "pin", pin: "48", state: { kind: "digital", level: 1 }, at: 1 });
+      socket.server({ type: "speed", ratio: 1 });
+      socket.server({ type: "i2c-log", entries: [] });
+      socket.server({ type: "power", at: 1, parts: [] });
+      socket.server({ type: "device", id: "k", state: {} });
+      socket.server({ type: "spi-log", entries: [] });
+      socket.server({ type: "display", id: "d", width: 1, height: 1, x: 0, y: 0, w: 1, h: 1, rgb565: btoa("\0\0") });
+      socket.server({ type: "status", state: "halted" });
+    };
+    listen();
+    everything();
+    expect([...heard].sort()).toEqual(["device", "display", "i2c-log", "pin", "power", "serial", "speed", "spi-log", "status"]);
+    heard.length = 0;
+    sim.dispose();
+    everything();
+    expect(heard).toEqual([]);
+    // Nor one added afterwards: the old socket has nothing to say to this session.
+    listen();
+    everything();
+    socket.fire("close");
+    expect(heard).toEqual([]);
+    expect(sim.status()).toEqual({ state: "idle" });
+  });
 });

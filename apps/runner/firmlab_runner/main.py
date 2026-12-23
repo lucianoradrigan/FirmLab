@@ -189,6 +189,7 @@ async def emulate_ws(ws: WebSocket) -> None:
         await _error(ws, str(e))
         return
 
+    features = emulate.features_of(first)
     _sessions += 1
     name = f"eia-emu-{secrets.token_hex(6)}"
     proc = await asyncio.create_subprocess_exec(
@@ -208,7 +209,7 @@ async def emulate_ws(ws: WebSocket) -> None:
     async def bridge_to_web() -> None:
         assert proc.stdout
         while line := await proc.stdout.readline():
-            message = emulate.from_bridge(line)
+            message = emulate.from_bridge(line, features)
             if message is not None:
                 for out in throttle.offer(message, now()):
                     await ws.send_text(json.dumps(out, separators=(",", ":")))

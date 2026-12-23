@@ -8,6 +8,8 @@ import {
   type ClientMessage,
   type I2cLogEntry,
   type SpiLogEntry,
+  FEATURES,
+  isUnknownServerType,
   PROTOCOL_VERSION,
   type ServerMessage,
   ServerMessageSchema,
@@ -61,6 +63,8 @@ export interface EmulatorAdapter extends SimAdapter {
   onSpiLog(listener: (batch: SpiLogBatch) => void): Unsubscribe;
   /** Etapa 27.4: a display's changed rectangle (RGB565, decoded). */
   onDisplay(listener: (update: DisplayUpdate) => void): Unsubscribe;
+  /** Línea T, T0.1: messages skipped since the load because this page does not know their type. */
+  skipped(): number;
 }
 
 export interface SpiLogBatch {
@@ -95,9 +99,10 @@ export interface I2cLogBatch {
 
 /**
  * Un SimAdapter que habla con un emulador del servidor. Los mensajes salientes esperan a que el
- * socket abra; los entrantes se validan y uno inválido detiene la sesión con un error claro.
+ * socket abra; los entrantes se validan y uno inválido detiene la sesión con un error claro. Uno de
+ * un tipo que esta web no conoce (un servidor más nuevo) se salta y se cuenta (Línea T, T0.1).
  */
-export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapter {
+export function createWebSocketAdapter(connect: () => SocketLike, features: readonly string[] = FEATURES): EmulatorAdapter {
   const serial = new Emitter<SerialChunk>();
   const pinEvents = new Emitter<PinEvent>();
   const statusEvents = new Emitter<SimStatus>();
@@ -121,6 +126,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
   };
   let timing: TimingMode | null = null;
   let speed: number | null = null;
+  let skipped = 0;
   let status: SimStatus = { state: "idle" };
   let socket: SocketLike | null = null;
   let queue: string[] = [];
@@ -187,11 +193,15 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
     socket?.close();
     const s = connect();
     socket = s;
+    // A socket that a new load or dispose() left behind says nothing more to this session.
+    const current = () => socket === s;
     s.addEventListener("open", () => {
+      if (!current()) return;
       for (const text of queue) s.send(text);
       queue = [];
     });
     s.addEventListener("message", ({ data }) => {
+      if (!current()) return;
       let parsed: unknown;
       try {
         parsed = typeof data === "string" ? JSON.parse(data) : undefined;
@@ -200,11 +210,14 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       }
       const message = ServerMessageSchema.safeParse(parsed);
       if (message.success) receive(message.data);
+      else if (isUnknownServerType(parsed)) skipped++;
       else setStatus({ state: "error", reason: "The emulator sent a message this guide does not understand" });
     });
-    s.addEventListener("error", () => setStatus({ state: "error", reason: "Connection to the emulator failed" }));
+    s.addEventListener("error", () => {
+      if (current()) setStatus({ state: "error", reason: "Connection to the emulator failed" });
+    });
     s.addEventListener("close", () => {
-      if (status.state === "running") setStatus({ state: "error", reason: "The emulator closed the connection" });
+      if (current() && status.state === "running") setStatus({ state: "error", reason: "The emulator closed the connection" });
     });
   };
 
@@ -215,6 +228,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
         return Promise.reject(new Error("An emulator runs a compiled firmware image"));
       pinMap.clear();
       power = null;
+      skipped = 0;
       open();
       const done = new Promise<void>((resolve, reject) => {
         ready = resolve;
@@ -223,7 +237,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
       for (const id of devices.keys()) sendDevice(id);
       for (const [id, values] of partInputs) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
-      send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url });
+      send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url, ...(features.length ? { features: [...features] } : {}) });
       return done;
     },
     reset() {
@@ -274,6 +288,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
     onDevice: (listener) => deviceEvents.on(listener),
     onSpiLog: (listener) => spiEvents.on(listener),
     onDisplay: (listener) => displayEvents.on(listener),
+    skipped: () => skipped,
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
     pins: () => pinMap,
@@ -288,10 +303,7 @@ export function createWebSocketAdapter(connect: () => SocketLike): EmulatorAdapt
       socket?.close();
       socket = null;
       queue = [];
-      serial.clear();
-      pinEvents.clear();
-      statusEvents.clear();
-      i2cEvents.clear();
+      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents]) events.clear();
       status = { state: "idle" };
     },
   };

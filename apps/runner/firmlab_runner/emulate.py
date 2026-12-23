@@ -20,6 +20,10 @@ SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log
 # Etapa 27: `timing` y `i2c` llegan al servidor de dispositivos del emulador (sim-core).
 # Etapa 27.4: `device-input` llega a las piezas SPI (la tarjeta del RC522, los voltios del MCP3008).
 CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input"}
+# Línea T, T0.1: los tipos de servidor agregados después de la 0.28, tipo -> `feature`. Una web 0.28
+# corta la sesión con un tipo que no conoce: el runner solo se los pasa a la página que los anunció
+# en `load`. La misma tabla está en protocol.ts, y protocol.test.ts las compara.
+FEATURE_OF: dict[str, str] = {}
 MAX_CLIENT_MESSAGE = 8 * 1024
 # Etapa 27.4: messages the page may send before `load` (its timing, sensors and parts' inputs),
 # and how many. Anything else first is still a bad request.
@@ -95,13 +99,23 @@ def to_bridge(raw: str) -> bytes | None:
     return (json.dumps(message, separators=(",", ":")) + "\n").encode()
 
 
-def from_bridge(line: bytes) -> dict | None:
-    """Una línea del puente como mensaje del protocolo, o None si no tiene la forma esperada."""
+def features_of(load: dict) -> frozenset[str]:
+    """Lo que la página anunció en su `load`; una web 0.28 no manda nada."""
+    announced = load.get("features")
+    return frozenset(f for f in announced if isinstance(f, str)) if isinstance(announced, list) else frozenset()
+
+
+def from_bridge(line: bytes, features: frozenset[str] = frozenset()) -> dict | None:
+    """Una línea del puente como mensaje del protocolo, o None si no tiene la forma esperada o es de
+    un tipo que la página no anunció que entiende."""
     try:
         message = json.loads(line)
     except ValueError:
         return None
     if not isinstance(message, dict) or message.get("type") not in SERVER_TYPES:
+        return None
+    needs = FEATURE_OF.get(message["type"])
+    if needs is not None and needs not in features:
         return None
     return {"v": PROTOCOL_VERSION, **message}
 
