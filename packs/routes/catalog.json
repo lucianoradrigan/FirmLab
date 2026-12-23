@@ -7276,6 +7276,18 @@
    }
   },
   {
+   "route": "/lessons/protocols/uart",
+   "kind": "page",
+   "title": {
+    "en": "UART (serial)",
+    "es": "UART (serie)"
+   },
+   "text": {
+    "en": "Two wires between two devices, one per direction, and no clock: both sides must agree on the speed.",
+    "es": "Dos hilos entre dos equipos, uno por sentido, y sin reloj: los dos lados deben acordar la velocidad."
+   }
+  },
+  {
    "route": "/lessons/protocols/wifi",
    "kind": "page",
    "title": {
