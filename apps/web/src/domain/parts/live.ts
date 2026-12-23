@@ -115,6 +115,8 @@ export function partsLive(
   parts: readonly Part[],
   moduleOf: (id: string) => ModulePack | undefined,
   boards: ReadonlyMap<string, ReadonlyMap<string, PinState>>,
+  /** T2.5: what is known beyond the pins: a strip's colours, a servo's last angle. */
+  view?: (board: string) => { readonly devices: ReadonlyMap<string, DeviceState>; readonly angles: ReadonlyMap<string, number> } | undefined,
 ): Map<string, PartLive> {
   const out = new Map<string, PartLive>();
   for (const p of parts) {
@@ -123,7 +125,8 @@ export function partsLive(
     if (!module || !pins) continue;
     // The engine names a pin as the MCU does ("GPIO4"), the project as the board prints it ("4").
     const wired = Object.fromEntries(Object.entries(p.pins).map(([signal, pin]) => [signal, pins.has(pin) ? pin : mcuPinOf(pin)]));
-    if (Object.values(wired).some((pin) => pins.has(pin))) out.set(p.id, liveOf({ id: p.id, module, pins: wired }, pins, null, null));
+    if (Object.values(wired).some((pin) => pins.has(pin)) || view?.(p.board)?.devices.has(p.id))
+      out.set(p.id, liveOf({ id: p.id, module, pins: wired }, pins, view?.(p.board)?.devices.get(p.id) ?? null, view?.(p.board)?.angles.get(wired["SIGNAL"] ?? "") ?? null));
   }
   return out;
 }

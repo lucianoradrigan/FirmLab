@@ -295,7 +295,10 @@
       "stop": "Coasting (no direction)",
       "standby": "Driver in standby (STBY low)",
       "unknown": "No signal on the pins",
-      "current": "≈ {{ma}} mA (example motor)"
+      "current": "≈ {{ma}} mA (illustrative: an example motor's)",
+      "still": "still turning at {{rpm}} rpm",
+      "load": "Load on the shaft",
+      "stalled": "Shaft held: it does not turn and draws its highest current. On a real motor, let go soon: it heats up."
     },
     "relay": {
       "closed": "Closed (click)",

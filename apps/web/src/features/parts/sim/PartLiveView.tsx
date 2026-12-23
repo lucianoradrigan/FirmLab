@@ -1,4 +1,4 @@
-import { KEYPAD_KEYS, luxFromVolts, stripCurrentMa } from "@firmlab/sim-core/parts";
+import { KEYPAD_KEYS, luxFromVolts, type MotorShaft, stripCurrentMa } from "@firmlab/sim-core/parts";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PartLive } from "@/domain/parts/live";
@@ -19,19 +19,23 @@ export interface PartControls {
   readonly vcc?: number;
   /** Keypad: the key held (its index in KEYPAD_KEYS), −1 when none. */
   readonly onKey?: (index: number) => void;
+  /** Línea T, T2.6: how loaded a motor is, 0…1. */
+  readonly load?: number;
+  readonly onLoad?: (load: number) => void;
 }
 
-export function PartLiveView({ live, name, controls }: { readonly live: PartLive; readonly name: string; readonly controls?: PartControls }) {
+export function PartLiveView({ live, name, controls, shaft, readOnly }: { readonly live: PartLive; readonly name: string; readonly controls?: PartControls; readonly shaft?: MotorShaft | undefined; /** Its controls are elsewhere on the page (a project's panel): only what it does. */ readonly readOnly?: boolean }) {
   const { t } = useTranslation("parts");
+  if (readOnly && (live.kind === "distance" || live.kind === "light" || live.kind === "keypad" || live.kind === "none" || live.kind === "led")) return null;
   return (
     <figure className={styles.live} aria-label={t("sim.label", { name })}>
-      <Body live={live} controls={controls ?? {}} />
+      <Body live={live} controls={controls ?? {}} shaft={shaft} />
       <figcaption className={styles.name}>{name}</figcaption>
     </figure>
   );
 }
 
-function Body({ live, controls }: { readonly live: PartLive; readonly controls: PartControls }) {
+function Body({ live, controls, shaft }: { readonly live: PartLive; readonly controls: PartControls; readonly shaft?: MotorShaft | undefined }) {
   const { t } = useTranslation("parts");
   switch (live.kind) {
     case "servo": {
@@ -54,7 +58,11 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
       );
     }
     case "motor": {
-      const { mode, basis, rpm, currentMa } = live.state;
+      // With a followed shaft, what it does now (it speeds up, coasts, brakes); else, what is asked.
+      const { basis } = live.state;
+      const { mode, currentMa } = shaft ?? live.state;
+      const rpm = Math.round((shaft ?? live.state).rpm);
+      const { onLoad } = controls;
       const seconds = rpm === 0 ? 0 : 60 / Math.abs(rpm);
       return (
         <>
@@ -69,8 +77,12 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
               ))}
             </g>
           </svg>
-          <p className={styles.reading}>{t(`sim.motor.${mode}`, { rpm: Math.abs(rpm) })}</p>
-          <p className={styles.meta}>{t("sim.motor.current", { ma: currentMa })}</p>
+          <p className={styles.reading}>
+            {t(`sim.motor.${mode}`, { rpm: Math.abs(rpm) })}
+            {rpm !== 0 && mode !== "cw" && mode !== "ccw" ? ` · ${t("sim.motor.still", { rpm: Math.abs(rpm) })}` : ""}
+          </p>
+          <p className={styles.meta}>{t("sim.motor.current", { ma: Math.round(currentMa) })}</p>
+          {onLoad ? <Load value={controls.load ?? 0} onChange={onLoad} /> : null}
           {basis !== "table" && <p className={styles.meta}>{t(`sim.motor.basis.${basis}`)}</p>}
         </>
       );
@@ -146,6 +158,28 @@ function Body({ live, controls }: { readonly live: PartLive; readonly controls: 
     case "none":
       return <p className={styles.meta}>{t("sim.none")}</p>;
   }
+}
+
+/** The load on a motor's shaft; it is kept with the run (Shafts), so two views of a motor share it. */
+function Load({ value, onChange }: { readonly value: number; readonly onChange: (v: number) => void }) {
+  const { t } = useTranslation("parts");
+  const pct = Math.round(value * 100);
+  return (
+    <>
+      <Slider
+        label={t("sim.motor.load")}
+        min={0}
+        max={100}
+        step={5}
+        value={pct}
+        unit="%"
+        onChange={(v) => {
+          onChange(v / 100);
+        }}
+      />
+      {pct === 100 ? <p className={styles.warn}>{t("sim.motor.stalled")}</p> : null}
+    </>
+  );
 }
 
 /** Colours of a strip are often dim (brightness limited): stretch them so they show on screen. */

@@ -819,7 +819,7 @@
     "stop": "Detener",
     "blocked": "Corrige los errores del proyecto para simular.",
     "buildFailed": "mira el código generado",
-    "elsewhere": "{{boards}}: su programa necesita ESP-IDF, que el servidor todavía no compila; su actividad en el esquemático viene de la simulación de la red (sección IoT).",
+    "elsewhere": "{{boards}}: su programa no corre aquí; su actividad en el esquemático viene de la simulación de la red (sección IoT).",
     "phase": {
       "idle": "Detenida",
       "building": "Compilando…",
@@ -829,7 +829,21 @@
       "stopped": "Detenida",
       "failed": "Sin servidor de compilación"
     },
-    "monitor": "Lo que dice {{board}}"
+    "monitor": "Lo que dice {{board}}",
+    "idf": "Está en ESP-IDF, que el servidor no compila todavía: aquí corre en Arduino-ESP32.",
+    "toArduino": "Cambiar a Arduino-ESP32",
+    "limits": {
+      "title": "Corre en QEMU, que no tiene todo lo que trae la placa. En este proyecto:",
+      "adc": "{{part}}: es una entrada analógica y QEMU no tiene ADC. El programa generado corre aquí sin esa pieza.",
+      "part": "{{part}}: no tiene modelo en este motor y se queda quieta.",
+      "radio": "Los enlaces de red: QEMU no tiene Wi-Fi ni BLE. Míralos en la simulación de la red (sección IoT).",
+      "code": {
+        "adc": "Tu código usa analogRead: QEMU no tiene ADC y el programa se queda en el arranque, antes de setup().",
+        "wifi": "Tu código usa el Wi-Fi: QEMU no tiene radio.",
+        "ble": "Tu código usa BLE: QEMU no tiene radio.",
+        "idf": "Tu código tiene app_main: parece de ESP-IDF y aquí no compila. Reescríbelo con setup() y loop()."
+      }
+    }
   },
   "assembly": {
     "label": "Montaje en 3D: {{parts}} piezas y {{wires}} cables",
@@ -851,6 +865,13 @@
     "approx": {
       "estimated": "{{board}} {{pin}}: la placa no trae la posición de sus pines; el cable sale de una posición estimada en su conector.",
       "nearest": "{{board}} {{pin}}: el pin no está en un conector con posición; el cable sale del conector más cercano."
+    },
+    "amount": {
+      "duty": "{{value}} % del brillo",
+      "angle": "a {{value}}°",
+      "lit_one": "{{count}} LED con color",
+      "lit_many": "{{count}} LED con color",
+      "lit_other": "{{count}} LED con color"
     }
   },
   "bom": {
@@ -897,5 +918,10 @@
       "noWires": "Ningún cable une el TX de una placa con el RX de la otra.",
       "oneWay": "Hay un solo cable: una placa habla y la otra escucha, pero no puede contestar. Falta el otro TX a RX."
     }
+  },
+  "part": {
+    "label": "Pieza elegida: {{part}}",
+    "signals": "Sus señales, en el último segundo",
+    "still": "Simula su placa, arriba, para ver sus señales y lo que hace."
   }
 }

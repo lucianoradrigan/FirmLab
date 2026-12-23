@@ -1,8 +1,10 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { BAND_HEX, bandsOf } from "@/domain/bench/bands";
 import type { BenchCtx } from "@/domain/bench/connect";
 import { legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd } from "@/domain/bench/model";
+import type { ShaftLive } from "@/domain/parts/scene-live";
 import { type Overlay, type Pick, type SceneLive, WIRE_HEX } from "./scene";
 import styles from "./Bench.module.css";
 
@@ -33,6 +35,7 @@ export const Bench2d = forwardRef<
     readonly title: string;
   }
 >(function Bench2d(p, ref) {
+  const { t } = useTranslation("bench");
   const svg = useRef<SVGSVGElement>(null);
   const g = p.ctx.grid;
   const holes = useMemo(() => [...g.holes], [g]);
@@ -237,8 +240,14 @@ export const Bench2d = forwardRef<
               {p.label(item.id)}
               {p.live.servos.has(item.id) ? ` ${Math.round(p.live.servos.get(item.id)!)}°` : ""}
               {p.live.buzzing.has(item.id) ? " ♪" : ""}
+              {shaftText(p.live.motors.get(item.id))}
+              {p.live.relays.get(item.id) ? ` · ${t("relayClosed")}` : ""}
               {p.live.cm.has(item.id) ? ` · ${Math.round(p.live.cm.get(item.id)!)} cm` : ""}
             </text>
+            {p.live.strips.get(item.id)?.map((c, i, all) => (
+              <circle key={i} cx={x0 + ((i + 0.5) / all.length) * (x1 - x0)} cy={(z0 + z1) / 2} r={1.6} fill={`rgb(${c.r} ${c.g} ${c.b})`} stroke="#475569" strokeWidth={0.2} />
+            ))}
+            {p.live.motors.has(item.id) ? <Turning x={x1 - 6} z={(z0 + z1) / 2} rpm={Math.round(p.live.motors.get(item.id)!.rpm)} /> : null}
             {p.live.lcd.get(item.id)?.map((line, i) => (
               <text key={i} x={(x0 + x1) / 2} y={(z0 + z1) / 2 + (i - 0.5) * 4} fontSize={3} textAnchor="middle" fontFamily="monospace" fill="#16260a">
                 {line}
@@ -263,6 +272,21 @@ export const Bench2d = forwardRef<
     </svg>
   );
 });
+
+const shaftText = (m: ShaftLive | undefined): string => {
+  const rpm = Math.round(m?.rpm ?? 0);
+  return rpm === 0 ? "" : ` ${rpm > 0 ? "↻" : "↺"} ${Math.abs(rpm)} rpm`;
+};
+
+/** The shaft from above: a mark that goes round at its speed (T2.4), still with reduced motion. */
+function Turning({ x, z, rpm }: { x: number; z: number; rpm: number }) {
+  return (
+    <g transform={`translate(${x} ${z})`}>
+      <circle r={5} fill="#1d1d1f" />
+      <line x2={4.4} y2={0} stroke="#ef4444" strokeWidth={1.2} strokeLinecap="round" className={rpm ? styles.turning : undefined} style={rpm ? { animationDuration: `${60 / Math.abs(rpm)}s`, animationDirection: rpm < 0 ? "reverse" : "normal" } : undefined} />
+    </g>
+  );
+}
 
 function keyIndex(it: { x0: number; x1: number; z0: number; z1: number }, px: number, pz: number): number {
   // the keypad from above: 4 × 4 keys in its upper part

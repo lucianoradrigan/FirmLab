@@ -1,3 +1,4 @@
+import type { Playback } from "@firmlab/sim-core";
 import type * as Three from "three";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,7 +6,8 @@ import { type Assembly, type AssemblyLive, assemblyLive, type BoardFacts, layout
 import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
 import { partsLive } from "@/domain/parts/live";
-import { mcuPinOf } from "@/domain/project-wiring";
+import { type PartsScene, sceneFrom, type ScenePart, sceneParts } from "@/domain/parts/scene-live";
+import { DEFAULT_LEDS } from "@/domain/project-wiring";
 import { BUS_COLOR } from "@/domain/schematic/colors";
 import { liveNets } from "@/domain/schematic/live";
 import { buildNetlist } from "@/domain/schematic/netlist";
@@ -21,7 +23,7 @@ import { useStage3d } from "@/ui/stage3d/use-stage";
 import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
 import { ProjectDiagram } from "../ProjectDiagram";
 import { useModuleText } from "../module-text";
-import { projectLive, useProjectLive } from "./project-live";
+import { projectLive, useProjectLive, useProjectLoads, useProjectViews } from "./project-live";
 import styles from "./Views.module.css";
 
 // Etapa 20.6: the project assembled in 3D. The boards with their models (the light version in
@@ -42,25 +44,24 @@ interface Shape {
   readonly color: number;
   /** A cylinder on its side (a wheel). */
   readonly turn?: boolean;
+  /** T2.5: it moves with the part's axle, which stands here; `at` is then from it. */
+  readonly on?: readonly [number, number, number];
 }
 const PART_SHAPES: Readonly<Record<string, readonly Shape[]>> = {
   servo: [
     { kind: "box", size: [1.6, 1.0, 0.8], at: [0, 0.66, 0.2], color: 0x1e3a8a },
     { kind: "cyl", size: [0.16, 0.2], at: [-0.4, 1.26, 0.2], color: 0xf5f5f5 },
-    { kind: "box", size: [0.2, 0.06, 1.0], at: [-0.4, 1.38, 0.5], color: 0xf5f5f5 },
+    { kind: "box", size: [0.2, 0.06, 1.0], at: [0, 0.12, 0.4], color: 0xf5f5f5, on: [-0.4, 1.26, 0.2] },
   ],
   "dc-motor": [
     { kind: "box", size: [1.2, 0.7, 0.7], at: [-0.2, 0.51, 0.2], color: 0xf2c94c },
-    { kind: "cyl", size: [0.55, 0.25], at: [0.6, 0.6, 0.2], color: 0x222222, turn: true },
+    { kind: "cyl", size: [0.55, 0.25], at: [0, 0, 0], color: 0x222222, turn: true, on: [0.6, 0.6, 0.2] },
+    { kind: "cyl", size: [0.38, 0.04], at: [0.14, 0, 0], color: 0xf5f5f5, turn: true, on: [0.6, 0.6, 0.2] },
+    { kind: "box", size: [0.04, 0.42, 0.14], at: [0.17, 0.21, 0], color: 0xd22a20, on: [0.6, 0.6, 0.2] },
   ],
   "buzzer-active": [{ kind: "cyl", size: [0.45, 0.5], at: [0, 0.41, 0.2], color: 0x111111 }],
   "buzzer-passive": [{ kind: "cyl", size: [0.45, 0.45], at: [0, 0.39, 0.2], color: 0x2e7d32 }],
-  "ws2812b-strip": [
-    { kind: "box", size: [2.2, 0.06, 0.5], at: [0, 0.2, 0.2], color: 0xeeeeee },
-    { kind: "box", size: [0.25, 0.08, 0.25], at: [-0.7, 0.27, 0.2], color: 0xfff3c4 },
-    { kind: "box", size: [0.25, 0.08, 0.25], at: [0, 0.27, 0.2], color: 0xfff3c4 },
-    { kind: "box", size: [0.25, 0.08, 0.25], at: [0.7, 0.27, 0.2], color: 0xfff3c4 },
-  ],
+  "ws2812b-strip": [{ kind: "box", size: [2.2, 0.06, 0.5], at: [0, 0.2, 0.2], color: 0xeeeeee }],
   "hc-sr04": [
     { kind: "cyl", size: [0.4, 0.5], at: [-0.5, 0.41, 0.2], color: 0xc0c0c0 },
     { kind: "cyl", size: [0.4, 0.5], at: [0.5, 0.41, 0.2], color: 0xc0c0c0 },
@@ -76,15 +77,19 @@ const MODULE_COLOR: Readonly<Record<string, number>> = { sensor: 0x6a1b9a, actua
 
 interface Built {
   leds: Map<string, Three.MeshStandardMaterial>;
+  glows: Map<string, Three.Mesh<Three.SphereGeometry, Three.MeshBasicMaterial>>;
   relays: Map<string, Three.Object3D>;
+  /** T2.5: what turns (a servo's arm, a motor's wheel) and a strip's LEDs. */
+  axles: Map<string, Three.Group>;
+  strips: Map<string, Three.MeshStandardMaterial[]>;
   pulses: Map<string, { curve: Three.CatmullRomCurve3; dot: Three.Mesh }>;
   pcbs: Map<string, Three.MeshStandardMaterial>;
 }
 
-function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: ReadonlyMap<string, Board>, lite: boolean, partName: (id: string) => string): Built {
+function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: ReadonlyMap<string, Board>, lite: boolean, partName: (id: string) => string, ledsOf: (id: string) => number): Built {
   const root = new T.Group();
   S.scene.add(root);
-  const built: Built = { leds: new Map(), relays: new Map(), pulses: new Map(), pcbs: new Map() };
+  const built: Built = { leds: new Map(), glows: new Map(), relays: new Map(), axles: new Map(), strips: new Map(), pulses: new Map(), pcbs: new Map() };
   for (const b of a.boards) {
     const board = boards.get(b.id);
     const holder = new T.Group();
@@ -138,12 +143,16 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
       g.add(post);
     }
     if (p.module === "led" || p.module === "led-rgb") {
-      const mat = new T.MeshStandardMaterial({ color: 0xff3b30, emissive: 0x000000, transparent: true, opacity: 0.9 });
+      const mat = new T.MeshStandardMaterial({ color: 0x5c1814, emissive: 0x000000, transparent: true, opacity: 0.9 });
       const dome = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.5, 20), mat);
       dome.position.set(0, 0.42, 0.2);
       const cap = new T.Mesh(new T.SphereGeometry(0.25, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat);
       cap.position.set(0, 0.67, 0.2);
-      g.add(dome, cap);
+      // Off it is dark; its light grows with the duty, and so does the glow around it.
+      const glow = new T.Mesh(new T.SphereGeometry(0.55, 20, 14), new T.MeshBasicMaterial({ color: 0xff2a1a, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }));
+      glow.position.set(0, 0.6, 0.2);
+      built.glows.set(p.id, glow);
+      g.add(dome, cap, glow);
       built.leds.set(p.id, mat);
     } else if (p.module === "relay") {
       const box = new T.Mesh(new T.BoxGeometry(1.5, 1.2, 1.0), new T.MeshStandardMaterial({ color: 0x1565c0 }));
@@ -174,7 +183,32 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
         const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: m.color, roughness: 0.6 }));
         mesh.position.set(m.at[0], m.at[1], m.at[2]);
         if (m.turn) mesh.rotation.z = Math.PI / 2;
-        g.add(mesh);
+        if (!m.on) {
+          g.add(mesh);
+          continue;
+        }
+        let axle = built.axles.get(p.id);
+        if (!axle) {
+          axle = new T.Group();
+          axle.position.set(...m.on);
+          g.add(axle);
+          built.axles.set(p.id, axle);
+        }
+        axle.add(mesh);
+      }
+      if (p.module === "ws2812b-strip") {
+        const n = Math.min(30, ledsOf(p.id));
+        const w = 2.1 / n;
+        built.strips.set(
+          p.id,
+          Array.from({ length: n }, (_, i) => {
+            const mat = new T.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0x000000 });
+            const led = new T.Mesh(new T.BoxGeometry(Math.min(0.22, w * 0.8), 0.08, 0.24), mat);
+            led.position.set(-1.05 + (i + 0.5) * w, 0.27, 0.2);
+            g.add(led);
+            return mat;
+          }),
+        );
       }
     } else {
       const chip = new T.Mesh(new T.BoxGeometry(0.6, 0.12, 0.6), new T.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
@@ -197,12 +231,46 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
   return built;
 }
 
-function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: string | null, t: number, reduce: boolean, level: (part: string) => number | null) {
-  for (const mat of built.leds.values()) mat.emissive.setHex(0xff2a1a);
+function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: string | null, t: number, reduce: boolean, now: ReadonlyMap<string, PartsScene>) {
+  const seen = <K extends "leds" | "servos" | "motors" | "relays" | "strips">(kind: K, part: string) => {
+    for (const s of now.values()) {
+      const v = (s[kind] as ReadonlyMap<string, unknown>).get(part);
+      if (v !== undefined) return v as PartsScene[K] extends ReadonlyMap<string, infer V> ? V : never;
+    }
+    return undefined;
+  };
   // Línea T, T1.5: an LED is as bright as the fraction of this frame it was on; a pulse shorter than
   // a frame shows in the frame it falls in.
-  for (const [part, mat] of built.leds) mat.emissiveIntensity = level(part) ?? (live.on.has(part) ? 1 : 0);
-  for (const [part, lever] of built.relays) lever.rotation.z = live.on.has(part) ? -0.5 : 0.3;
+  for (const [part, mat] of built.leds) {
+    const led = seen("leds", part);
+    if (led && led.level > 0) mat.emissive.set(led.color);
+    else mat.emissive.setHex(0xff2a1a);
+    const level = led?.level ?? (live.on.has(part) ? 1 : 0);
+    mat.emissiveIntensity = level * 1.4;
+    const glow = built.glows.get(part);
+    if (glow) {
+      glow.material.opacity = level * 0.55;
+      glow.material.color.copy(mat.emissive);
+      glow.scale.setScalar(0.6 + level * 0.6);
+    }
+  }
+  for (const [part, lever] of built.relays) lever.rotation.z = (seen("relays", part) ?? live.on.has(part)) ? -0.5 : 0.3;
+  // T2.5: the servo goes to its angle and the wheel turns, CW seen from its tip.
+  for (const [part, axle] of built.axles) {
+    const angle = seen("servos", part);
+    if (angle !== undefined) axle.rotation.y = ((angle - 90) * Math.PI) / 180;
+    const shaft = seen("motors", part);
+    if (shaft && !reduce) axle.rotation.x = -(shaft.angleRad % (2 * Math.PI));
+  }
+  for (const [part, mats] of built.strips) {
+    const colors = seen("strips", part) ?? [];
+    mats.forEach((mat, i) => {
+      const c = colors[i];
+      const peak = c ? Math.max(c.r, c.g, c.b) : 0;
+      if (c && peak) mat.emissive.setRGB(c.r / peak, c.g / peak, c.b / peak);
+      mat.emissiveIntensity = peak ? 0.3 + (peak / 255) * 0.9 : 0;
+    });
+  }
   for (const [part, mat] of built.pcbs) mat.emissive = new T.Color(part === selected ? 0x1f6feb : 0x000000);
   for (const [key, { curve, dot }] of built.pulses) {
     const busy = live.busy.has(key) && !reduce;
@@ -211,37 +279,30 @@ function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: s
   }
 }
 
-/** Each LED's light in a frame, from the recording of its board's run; null when it has none. */
-function ledLevels(partsOf: () => NonNullable<ProjectState["parts"]>) {
-  const cursors = new Map<unknown, (wall: number) => { from: number; to: number }>();
-  return (wall: number) => {
-    const frames = new Map<string, { from: number; to: number }>();
-    return (part: string): number | null => {
-      const p = partsOf().find((x) => x.id === part);
-      const playback = p ? projectLive.playbacks.get(p.board) : undefined;
-      if (!p || !playback || (p.module !== "led" && p.module !== "led-rgb")) return null;
-      let frame = frames.get(p.board);
-      if (!frame) {
-        let next = cursors.get(playback);
-        if (!next) cursors.set(playback, (next = playback.frames()));
-        frame = next(wall);
-        frames.set(p.board, frame);
-      }
-      const { from, to } = frame;
-      const known = new Set(playback.pins.pins());
-      const pins = Object.values(p.pins).map((pin) => (known.has(pin) ? pin : mcuPinOf(pin))).filter((pin) => known.has(pin));
-      return pins.length ? Math.max(...pins.map((pin) => playback.pins.meanDuty(pin, from, to))) : null;
-    };
+/** T2.3: each running board's parts, frame by frame, from the recording of its run. */
+function boardScenes(partsOf: () => readonly { board: string; parts: readonly ScenePart[] }[]) {
+  const cursors = new WeakMap<Playback, { next: ReturnType<Playback["frames"]>; angles: Map<string, number> }>();
+  return (wall: number): Map<string, PartsScene> => {
+    const out = new Map<string, PartsScene>();
+    for (const { board, parts } of partsOf()) {
+      const run = projectLive.allRuns().get(board);
+      if (!run || !projectLive.allViews().has(board)) continue;
+      let c = cursors.get(run.playback);
+      if (!c) cursors.set(run.playback, (c = { next: run.playback.frames(), angles: new Map() }));
+      out.set(board, sceneFrom(run.playback, run.shafts, parts, c.next(wall), c.angles));
+    }
+    return out;
   };
 }
 
 function Scene(props: { readonly a: Assembly; readonly parts: NonNullable<ProjectState["parts"]>; readonly boards: ReadonlyMap<string, Board>; readonly lite: boolean; readonly partName: (id: string) => string; readonly live: AssemblyLive; readonly selected: string | null; readonly onSelect: (part: string | null) => void }) {
   const { t } = useTranslation("integration");
   const { a } = props;
-  const latest = useRef({ live: props.live, selected: props.selected, parts: props.parts });
+  const byBoard = useMemo(() => [...props.boards.keys()].map((board) => ({ board, parts: sceneParts(props.parts, board, catalog.module) })), [props.boards, props.parts]);
+  const latest = useRef({ live: props.live, selected: props.selected, parts: byBoard });
   // The frame loop reads the newest state through a ref, written after each render.
   useEffect(() => {
-    latest.current = { live: props.live, selected: props.selected, parts: props.parts };
+    latest.current = { live: props.live, selected: props.selected, parts: byBoard };
   });
   const [fps, setFps] = useState<number | null>(null);
   const cx = ((a.extent.min[0] + a.extent.max[0]) / 2) * MM;
@@ -250,15 +311,15 @@ function Scene(props: { readonly a: Assembly; readonly parts: NonNullable<Projec
   const stage = useStage3d(
     { target: { x: cx, y: 0.5, z: cz }, radius: span * 1.3 + 4, az: 0.35, el: 0.85, fov: 32, fitWidth: span * 1.7 + 4, zoom: [0.3, 2.2], dragOn: "canvas" },
     (T, S) => {
-      const built = buildAssembly(T, S, a, props.boards, props.lite, props.partName);
+      const built = buildAssembly(T, S, a, props.boards, props.lite, props.partName, (id) => props.parts.find((p) => p.id === id)?.options?.leds ?? DEFAULT_LEDS);
       // FPS, counted by the stage's own frames: shown under the view and read by the checks.
-      const levelNow = ledLevels(() => latest.current.parts);
+      const scenesNow = boardScenes(() => latest.current.parts);
       let frames = 0;
       let since = performance.now();
       // The stage's frame hook gets seconds.
       S.onFrame((seconds) => {
         const now = seconds * 1000;
-        applyLive(T, built, latest.current.live, latest.current.selected, now, S.reduce, levelNow(performance.now()));
+        applyLive(T, built, latest.current.live, latest.current.selected, now, S.reduce, scenesNow(performance.now()));
         frames++;
         if (now - since >= 1000) {
           setFps(Math.round((frames * 1000) / (now - since)));
@@ -321,7 +382,9 @@ export function AssemblyView(props: {
   }, [state, boardOf, netlist]);
   const boards = useMemo(() => new Map(state.boards.flatMap((id) => (boardOf(id) ? [[id, boardOf(id) as Board] as const] : []))), [state.boards, boardOf]);
   const input = useProjectLive();
-  const live = assemblyLive(a, liveNets(netlist, input), partsLive(state.parts ?? [], catalog.module, input.pins));
+  const views = useProjectViews();
+  const loads = useProjectLoads();
+  const live = assemblyLive(a, liveNets(netlist, input), partsLive(state.parts ?? [], catalog.module, input.pins, (b) => views.get(b)));
   // The scene is built once: a change in the project builds it again.
   const sceneKey = JSON.stringify([a.boards, a.wires.map((w) => [w.key, w.bus, w.points])]);
   const light = chooseLight(choice, { renderer: webglRenderer(), cores: navigator.hardwareConcurrency }, sessionLight.downgraded());
@@ -351,7 +414,8 @@ export function AssemblyView(props: {
         {live.lines.map((l) => (
           <li key={l.part}>
             <strong>{props.partLabel(l.part)}</strong> {t(`assembly.state.${l.state}`, { detail: l.detail })}
-            {l.motor ? ` · ${tp(`sim.motor.${l.motor.mode}`, { rpm: Math.abs(l.motor.rpm) })}` : null}
+            {l.amount ? ` · ${t(`assembly.amount.${l.amount.kind}`, { count: l.amount.value, value: l.amount.value })}` : null}
+            {l.motor ? ` · ${tp(`sim.motor.${l.motor.mode}`, { rpm: Math.round(Math.abs(l.motor.rpm) * (1 - (loads.get(l.part) ?? 0))) })}` : null}
             {l.motor && l.motor.basis !== "table" ? ` · ${tp(`sim.motor.basis.${l.motor.basis}`)}` : null}
           </li>
         ))}

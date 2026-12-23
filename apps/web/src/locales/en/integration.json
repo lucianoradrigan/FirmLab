@@ -813,7 +813,7 @@
     "stop": "Stop",
     "blocked": "Fix the project's errors to simulate.",
     "buildFailed": "see the generated code",
-    "elsewhere": "{{boards}}: its program needs ESP-IDF, which the server does not build yet; its activity on the schematic comes from the network simulation (IoT section).",
+    "elsewhere": "{{boards}}: their program does not run here; their activity in the schematic comes from the network simulation (IoT section).",
     "phase": {
       "idle": "Stopped",
       "building": "Building…",
@@ -823,7 +823,21 @@
       "stopped": "Stopped",
       "failed": "No build server"
     },
-    "monitor": "What {{board}} says"
+    "monitor": "What {{board}} says",
+    "idf": "It is in ESP-IDF, which the server does not build yet: here it runs in Arduino-ESP32.",
+    "toArduino": "Switch to Arduino-ESP32",
+    "limits": {
+      "title": "It runs in QEMU, which lacks some of what the board has. In this project:",
+      "adc": "{{part}}: it is an analog input and QEMU has no ADC. The generated program runs here without that part.",
+      "part": "{{part}}: it has no model in this engine and stays still.",
+      "radio": "The network links: QEMU has no Wi-Fi or BLE. See them in the network simulation (IoT section).",
+      "code": {
+        "adc": "Your code uses analogRead: QEMU has no ADC and the program hangs while starting, before setup().",
+        "wifi": "Your code uses Wi-Fi: QEMU has no radio.",
+        "ble": "Your code uses BLE: QEMU has no radio.",
+        "idf": "Your code has app_main: it looks like ESP-IDF and does not compile here. Rewrite it with setup() and loop()."
+      }
+    }
   },
   "assembly": {
     "label": "3D assembly: {{parts}} parts and {{wires}} wires",
@@ -844,6 +858,12 @@
     "approx": {
       "estimated": "{{board}} {{pin}}: the board does not give its pins' positions; the wire leaves from an estimated place on its connector.",
       "nearest": "{{board}} {{pin}}: the pin is on no connector with a position; the wire leaves from the nearest connector."
+    },
+    "amount": {
+      "duty": "{{value}}% brightness",
+      "angle": "at {{value}}°",
+      "lit_one": "{{count}} LED lit",
+      "lit_other": "{{count}} LEDs lit"
     }
   },
   "bom": {
@@ -890,5 +910,10 @@
       "noWires": "No wire joins one board's TX to the other's RX.",
       "oneWay": "There is only one wire: one board talks and the other listens, but cannot answer. The other TX to RX is missing."
     }
+  },
+  "part": {
+    "label": "Chosen part: {{part}}",
+    "signals": "Its signals, over the last second",
+    "still": "Run its board, above, to see its signals and what it does."
   }
 }

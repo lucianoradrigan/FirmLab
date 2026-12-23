@@ -10,7 +10,9 @@ import { RunTime } from "@/features/emulator/RunTime";
 import { SerialTerminal } from "@/features/emulator/uart/SerialTerminal";
 import { attachMonitor, useSerialMonitor } from "@/features/emulator/uart/use-serial-monitor";
 import { useEmulator } from "@/features/emulator/use-emulator";
-import { type LiveView, useLiveView, viewAt } from "@/features/emulator/use-live-view";
+import { useLiveView } from "@/features/emulator/use-live-view";
+import { sceneFrom, sceneKey, sceneOf, type ScenePart, Shafts } from "@/domain/parts/scene-live";
+import { useLoads, useShafts } from "@/features/parts/sim/use-shafts";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
@@ -21,7 +23,6 @@ import styles from "./Bench.module.css";
 import { ButtonView, KnobView, LedView } from "./SimpleParts";
 
 const VCC = 5;
-const LED_HEX: Readonly<Record<string, string>> = { red: "#ff2a1f", yellow: "#ffd21f", green: "#2bff5a", blue: "#3a7bff", white: "#ffffff" };
 const MAX_LINES = 400;
 
 /**
@@ -147,21 +148,13 @@ export function ColegioBench(props: {
   };
 
   // What the bench shows of the simulation (Etapa 28B.4): the part ids are the bench's item ids.
-  const partsScene = (at: LiveView, level: (pin: string) => number) => {
-    const leds = new Map<string, { level: number; color: string }>();
-    const servos = new Map<string, number>();
-    const buzzing = new Set<string>();
-    const servo = servoPin ? at.angles.get(servoPin) : undefined;
-    for (const p of wired) {
-      if (p.module === "led") leds.set(p.id, { level: level(p.pins["ANODE"] ?? ""), color: LED_HEX[p.color ?? "red"] ?? "#ff3030" });
-      if (p.module === "servo" && servo !== undefined) servos.set(p.id, servo);
-      if (p.wired && (p.module === "buzzer-active" || p.module === "buzzer-passive")) {
-        const live = liveOf(p.wired, at.pins, null, null);
-        if (live.kind === "buzzer" && live.state.sounding) buzzing.add(p.id);
-      }
-    }
-    return { leds, servos, buzzing };
-  };
+  const shafts = useMemo(() => new Shafts(playback), [playback]);
+  const loads = useLoads(shafts);
+  const shaftNow = useShafts(playback, shafts, wired.flatMap((p) => p.wired ?? []));
+  const parts3d = props.parts.flatMap((p): ScenePart[] => {
+    const module = catalog.module(p.module);
+    return module ? [{ id: p.id, module, pins: p.pins, color: p.color }] : [];
+  });
   const benchLive = useMemo((): BenchLive => {
     const cms = new Map<string, number>();
     const luxes = new Map<string, number>();
@@ -172,7 +165,20 @@ export function ColegioBench(props: {
       if (p.module === "ldr") luxes.set(p.id, lux);
     }
     return {
-      scene: { ...partsScene(view, (pin) => lightOf.get(pin) ?? 0), lcd: new Map(), pressed: held, knobs: knobMap, cm: cms, lux: luxes },
+      scene: {
+        ...sceneOf(parts3d, {
+          pins,
+          light: (pin) => lightOf.get(pin) ?? 0,
+          angle: (pin) => view.angles.get(pin) ?? null,
+          device: (id) => devices.get(id) ?? null,
+          shaft: (id) => shaftNow.get(id) ?? null,
+        }),
+        lcd: new Map(),
+        pressed: held,
+        knobs: knobMap,
+        cm: cms,
+        lux: luxes,
+      },
       running: emulator.phase.kind === "running",
       onPress: press,
       onKnob: (id, v) => turn(id, Math.round(v * 1023)),
@@ -181,26 +187,24 @@ export function ColegioBench(props: {
     };
     // the handlers read refs and the engine; the scene's state is what changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
+  }, [view, shaftNow, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
   // The 3D bench's own frames: what the simulation does, over the rest of the scene as React left it.
-  const latest = useRef({ partsScene, scene: benchLive.scene });
+  const latest = useRef({ parts: parts3d, scene: benchLive.scene });
   useEffect(() => {
-    latest.current = { partsScene, scene: benchLive.scene };
+    latest.current = { parts: parts3d, scene: benchLive.scene };
   });
   const active = emulator.phase.kind === "running" || emulator.phase.kind === "stopped";
-  const cursor = useRef<{ next: ReturnType<typeof playback.frames>; view: LiveView; key: string } | null>(null);
+  const cursor = useRef<{ next: ReturnType<typeof playback.frames>; angles: Map<string, number>; key: string } | null>(null);
   const frameOf = useCallback(() => {
-    const c = (cursor.current ??= { next: playback.frames(), view: { pins: new Map(), light: new Map(), devices: new Map(), angles: new Map(), live: true }, key: "" });
-    const f = c.next(performance.now());
-    c.view = viewAt(playback, f, c.view, servoPins);
-    const { partsScene: at, scene } = latest.current;
-    const now = at(c.view, (pin) => playback.pins.meanDuty(pin, f.from, f.to));
-    const key = JSON.stringify([[...now.leds].map(([id, l]) => [id, Math.round(l.level * 200)]), [...now.servos], [...now.buzzing]]);
+    const c = (cursor.current ??= { next: playback.frames(), angles: new Map(), key: "" });
+    const { parts, scene } = latest.current;
+    const now = sceneFrom(playback, shafts, parts, c.next(performance.now()), c.angles);
+    const key = sceneKey(now);
     // What React changed (a button, the knob) goes in with its own render.
     if (key === c.key) return null;
     c.key = key;
     return { ...scene, ...now };
-  }, [playback, servoPins]);
+  }, [playback, shafts]);
   const { onSnapshot } = props;
   // A guided step looks at what the program does, not at the past the student is going over.
   useEffect(() => {
@@ -285,7 +289,10 @@ export function ColegioBench(props: {
                 key={p.id}
                 name={name}
                 live={liveOf(p.wired, pins, devices.get(p.id) ?? null, p.module === "servo" ? angle : null)}
+                shaft={shaftNow.get(p.id)}
                 controls={{
+                  load: loads.get(p.id) ?? 0,
+                  onLoad: (v) => shafts.setLoad(p.id, v),
                   cm,
                   onCm: (v) => distance(p.id, v),
                   lux,

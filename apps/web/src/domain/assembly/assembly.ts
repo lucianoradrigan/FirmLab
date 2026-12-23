@@ -265,6 +265,15 @@ export interface AssemblyLine {
   readonly detail: string;
   /** A motor's model says more than on or off: its direction, its speed and what they come from. */
   readonly motor?: MotorState;
+  /** T2.5: an LED's light, a servo's angle, a strip's lit LEDs: what tells 10 % from 100 %. */
+  readonly amount?: { readonly kind: "duty" | "angle" | "lit"; readonly value: number };
+}
+
+function amountOf(live: PartLive | undefined): AssemblyLine["amount"] {
+  if (live?.kind === "led" && live.duty !== null && live.duty > 0 && live.duty < 1) return { kind: "duty", value: Math.round(live.duty * 100) };
+  if (live?.kind === "servo" && live.state.angle !== null) return { kind: "angle", value: Math.round(live.state.angle) };
+  if (live?.kind === "strip") return { kind: "lit", value: live.leds.filter((c) => c.r || c.g || c.b).length };
+  return undefined;
 }
 
 /** Whether a part is doing its job, from its model (domain/parts/live.ts); null when it has no such state. */
@@ -280,6 +289,8 @@ function isOn(live: PartLive | undefined): boolean | null {
       return live.state.angle !== null;
     case "buzzer":
       return live.state.sounding;
+    case "strip":
+      return live.frames === 0 ? null : live.leds.some((c) => c.r || c.g || c.b);
     default:
       return null;
   }
@@ -305,7 +316,8 @@ export function assemblyLive(a: Assembly, live: ReadonlyMap<string, { activity?:
     const lit = isOn(model);
     if (lit !== null) {
       if (lit) on.add(part.id);
-      lines.push({ part: part.id, state: lit ? "on" : "off", detail: "", ...(model?.kind === "motor" ? { motor: model.state } : {}) });
+      const amount = amountOf(model);
+      lines.push({ part: part.id, state: lit ? "on" : "off", detail: "", ...(amount ? { amount } : {}), ...(model?.kind === "motor" ? { motor: model.state } : {}) });
     } else if (activity !== undefined) lines.push({ part: part.id, state: "busy", detail: activity });
   }
   return { on, busy, lines };

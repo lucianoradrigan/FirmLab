@@ -171,5 +171,6 @@
     "railMinus": "the − rail (GND)",
     "row": "column {{col}}",
     "stuck": "I cannot place what comes next: something is in the way. Move that part or use «Undo»."
-  }
+  },
+  "relayClosed": "contact closed"
 }

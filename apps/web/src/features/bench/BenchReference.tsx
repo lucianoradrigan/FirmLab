@@ -4,7 +4,7 @@ import { autoBench, syncBench } from "@/domain/bench/layout";
 import type { ProjectState } from "@/domain/integration";
 import { benchContext, signalsOf } from "@/platform/bench-registry";
 import { MODULES } from "@/platform/module-registry";
-import { BenchEditor } from "./BenchEditor";
+import { BenchEditor, type BenchLive } from "./BenchEditor";
 import styles from "./Bench.module.css";
 
 // Etapa 28B.6: the University's «This is how it will look»: next to the schematic, smaller, the
@@ -14,7 +14,7 @@ import styles from "./Bench.module.css";
 
 const supplyMin = (m: string) => MODULES.get(m)?.supply?.min;
 
-export function BenchReference(props: { readonly state: ProjectState; readonly selected: string | null; readonly onSelect: (part: string | null) => void; readonly title: string }) {
+export function BenchReference(props: { readonly state: ProjectState; readonly selected: string | null; readonly onSelect: (part: string | null) => void; readonly title: string; /** Línea T, T2.5: what the board running on the page does. */ readonly live?: BenchLive | undefined }) {
   const { t } = useTranslation("bench");
   const dialog = useRef<HTMLDialogElement>(null);
   const [big, setBig] = useState(false);
@@ -31,7 +31,7 @@ export function BenchReference(props: { readonly state: ProjectState; readonly s
     <details className={styles.reference} open={open}>
       <summary>{t("reference.title")}</summary>
       <p className={styles.hint}>{t("reference.note")}</p>
-      {big ? null : <BenchEditor state={state} bench={bench} onBench={() => {}} readOnly compact selected={props.selected} onSelect={props.onSelect} title={props.title} />}
+      {big ? null : <BenchEditor state={state} bench={bench} onBench={() => {}} readOnly compact selected={props.selected} onSelect={props.onSelect} title={props.title} {...(props.live ? { live: props.live } : {})} />}
       <button
         type="button"
         className={styles.enlarge}
@@ -45,7 +45,7 @@ export function BenchReference(props: { readonly state: ProjectState; readonly s
       <dialog ref={dialog} className={styles.dialog} aria-label={props.title} onClose={() => setBig(false)}>
         {big ? (
           <>
-            <BenchEditor state={state} bench={bench} onBench={() => {}} readOnly selected={props.selected} onSelect={props.onSelect} title={props.title} />
+            <BenchEditor state={state} bench={bench} onBench={() => {}} readOnly selected={props.selected} onSelect={props.onSelect} title={props.title} {...(props.live ? { live: props.live } : {})} />
             <form method="dialog">
               <button type="submit" className={styles.enlarge}>
                 {t("reference.close")}

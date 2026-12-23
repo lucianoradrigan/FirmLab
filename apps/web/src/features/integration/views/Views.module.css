@@ -396,3 +396,69 @@
 .uartLinks li li {
   font-variant-numeric: tabular-nums;
 }
+
+/* Línea T, T2.6: the chosen part, with its signals. */
+.partPanel {
+  margin-block-start: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.partPanel h4 {
+  margin: 0 0 8px;
+}
+.partGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-start;
+}
+.signals {
+  flex: 1 1 260px;
+  min-inline-size: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.signals caption {
+  text-align: start;
+  color: var(--muted);
+}
+.signals th {
+  text-align: start;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.signals th small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.signals td:nth-child(2) {
+  inline-size: 60%;
+}
+.signalNow {
+  font-variant-numeric: tabular-nums;
+}
+.wave {
+  display: block;
+  inline-size: 100%;
+  block-size: 24px;
+}
+.wave path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.wave rect {
+  fill: var(--accent);
+}
+
+/* Línea T, T2.7: what QEMU does not have, before compiling. */
+.runLimits {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.runLimits p,
+.runLimits ul {
+  margin: 0;
+}

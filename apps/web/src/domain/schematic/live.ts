@@ -65,7 +65,8 @@ export function liveNets(n: Netlist, input: LiveInput): Map<string, NetLive> {
 
 /** board → its last message in the network simulation's log: a node's publish is a sensor reading. */
 export function trafficOf(iot: IotState, log: readonly LogEntry[], now: (t: number) => number): Map<string, { text: string; at: number }> {
-  const boardOf = new Map(iot.nodes.map((node) => [node.id, node.board]));
+  // The log names a station (Línea T, T2: by its name when it has one, not by its id).
+  const boardOf = new Map(iot.nodes.flatMap((node) => [[node.id, node.board] as const, [node.name, node.board] as const]));
   const out = new Map<string, { text: string; at: number }>();
   for (const e of log) {
     if (e.kind !== "publish") continue;

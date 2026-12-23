@@ -3,6 +3,7 @@ import type { BenchCtx } from "@/domain/bench/connect";
 import { type Footprint, itemOrigin, legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd, BenchItem, WireColor } from "@/domain/bench/model";
 import { BAND_HEX, bandsOf } from "@/domain/bench/bands";
+import { NO_LIVE, type SceneLive, type ShaftLive } from "@/domain/parts/scene-live";
 import { fileName, loadGlb } from "@/features/home/board3d/glb-scene";
 
 // Etapa 28B.3–28B.4: the bench in 3D, without React. The board and a breadboard on a table, the
@@ -38,22 +39,7 @@ export interface SceneData {
   label(item: BenchItem): string;
 }
 
-export interface SceneLive {
-  /** LED item → brightness 0…1 and its colour. */
-  readonly leds: ReadonlyMap<string, { readonly level: number; readonly color: string }>;
-  readonly servos: ReadonlyMap<string, number>;
-  readonly buzzing: ReadonlySet<string>;
-  readonly lcd: ReadonlyMap<string, readonly string[]>;
-  readonly pressed: ReadonlySet<string>;
-  /** Knob item → 0…1. */
-  readonly knobs: ReadonlyMap<string, number>;
-  /** HC-SR04 item → distance (cm). */
-  readonly cm: ReadonlyMap<string, number>;
-  /** LDR item → light (lux). */
-  readonly lux: ReadonlyMap<string, number>;
-}
-
-export const NO_LIVE: SceneLive = { leds: new Map(), servos: new Map(), buzzing: new Set(), lcd: new Map(), pressed: new Set(), knobs: new Map(), cm: new Map(), lux: new Map() };
+export { NO_LIVE, type SceneLive } from "@/domain/parts/scene-live";
 
 export interface Overlay {
   readonly holes: readonly string[];
@@ -93,6 +79,10 @@ interface Built {
   readonly key: string;
   readonly group: Three.Group;
   emit: Three.MeshStandardMaterial[];
+  /** The same, by its name: a strip's LEDs, a driver's lights. */
+  emitBy: Map<string, Three.MeshStandardMaterial[]>;
+  /** Línea T, T2.4: a shaft that turns, its blur when it turns too fast to be seen, and its speed. */
+  shaft: { angle: number; blur: Three.Mesh; tag: Three.Sprite } | null;
   halo: Three.Sprite | null;
   anim: Map<string, { node: Three.Object3D; base: Three.Vector3 | Three.Euler; axis: "x" | "y" | "z"; min: number; max: number; unit: string }>;
   screen: { tex: Three.CanvasTexture; ctx: CanvasRenderingContext2D; text: string } | null;
@@ -562,7 +552,7 @@ export class BenchScene {
     group.userData["pick"] = "item";
     group.userData["item"] = item.id;
     this.#itemsRoot.add(group);
-    const built: Built = { key, group, emit: [], halo: null, anim: new Map(), screen: null, horn: null, object: null, lamp: null };
+    const built: Built = { key, group, emit: [], emitBy: new Map(), shaft: null, halo: null, anim: new Map(), screen: null, horn: null, object: null, lamp: null };
     this.#items.set(item.id, built);
     const url = d.modelUrl(item);
     if (!url) {
@@ -592,6 +582,7 @@ export class BenchScene {
             }
           }
           if (name.startsWith("emit:")) {
+            const first = built.emit.length;
             const mesh = o as Three.Mesh;
             if (mesh.isMesh) {
               const m = (mesh.material as Three.MeshStandardMaterial).clone();
@@ -606,6 +597,7 @@ export class BenchScene {
                 built.emit.push(m);
               }
             });
+            built.emitBy.set(name.slice(5), built.emit.slice(first));
           }
           if (name.startsWith("anim:")) {
             const ex = o.userData as { eje?: string; min?: number; max?: number; unidad?: string };
@@ -631,7 +623,9 @@ export class BenchScene {
           }
         });
         if (built.anim.has("horn")) built.horn = { now: 90, target: 90 };
-        if (built.emit.length) {
+        if (built.anim.has("shaft")) built.shaft = this.#shaftOf(group, built.anim.get("shaft")!.node);
+        // One light, one halo: a strip's or a driver's many would hide the part.
+        if (built.emitBy.size === 1 && fp.breadboard) {
           const halo = new T.Sprite(new T.SpriteMaterial({ map: this.#glow, transparent: true, depthWrite: false, opacity: 0, blending: T.AdditiveBlending }));
           halo.scale.set(16, 16, 1);
           const box = new T.Box3().setFromObject(c);
@@ -647,6 +641,26 @@ export class BenchScene {
       .catch(() => {
         if (!this.#disposed && this.#items.get(item.id) === built) this.#standIn(group, fp, d.label(item));
       });
+  }
+
+  /** What a turning shaft needs beside its model: a disc for when it is a blur, and its speed. */
+  #shaftOf(group: Three.Group, node: Three.Object3D): NonNullable<Built["shaft"]> {
+    const T = this.#T;
+    group.updateMatrixWorld(true);
+    const box = new T.Box3().setFromObject(node);
+    const at = group.worldToLocal(node.getWorldPosition(new T.Vector3()));
+    const r = Math.max(6, (box.max.x - box.min.x) / 2, (box.max.z - box.min.z) / 2);
+    const top = box.max.y - group.position.y;
+    const blur = new T.Mesh(new T.RingGeometry(r * 0.25, r * 0.7, 36), new T.MeshBasicMaterial({ color: 0xd22a20, transparent: true, opacity: 0.35, side: T.DoubleSide, depthWrite: false }));
+    blur.rotation.x = -Math.PI / 2;
+    blur.position.set(at.x, top + 0.4, at.z);
+    blur.visible = false;
+    blur.raycast = () => {};
+    const tag = this.#textSprite("0 rpm");
+    tag.position.set(at.x, top + 16, at.z);
+    tag.visible = false;
+    group.add(blur, tag);
+    return { angle: 0, blur, tag };
   }
 
   /** The things that stand by a part: the object in front of an ultrasonic sensor, a lamp over a light sensor. */
@@ -905,12 +919,43 @@ export class BenchScene {
     }
   }
 
+  /**
+   * A shaft at its angle. From a quarter turn per frame on, the mark no longer says which way it
+   * goes: a blurred disc stands in, with the speed and its sense written over it. With reduced
+   * motion, always so.
+   */
+  #turn(b: Built, shaft: NonNullable<Built["shaft"]>, live: ShaftLive | undefined): void {
+    const a = b.anim.get("shaft")!;
+    const angle = live?.angleRad ?? shaft.angle;
+    const rpm = Math.round(live?.rpm ?? 0);
+    const fast = Math.abs(angle - shaft.angle) > Math.PI / 2;
+    shaft.angle = angle;
+    a.node.rotation.copy(a.base as Three.Euler);
+    // CW seen from the tip of the shaft: against the axis' own sense.
+    if (!this.#reduce) a.node.rotation[a.axis] -= angle % (2 * Math.PI);
+    shaft.blur.visible = rpm !== 0 && (fast || this.#reduce);
+    shaft.tag.visible = rpm !== 0;
+    const text = `${rpm > 0 ? "↻" : "↺"} ${Math.abs(rpm)} rpm`;
+    if (rpm !== 0 && shaft.tag.userData["text"] !== text) this.#setText(shaft.tag, text);
+  }
+
   #applyLive(): void {
     const live = this.#live;
     const T = this.#T;
     for (const [id, b] of this.#items) {
       const led = live.leds.get(id);
-      if (b.emit.length) {
+      const strip = live.strips.get(id);
+      if (strip) {
+        for (const [name, mats] of b.emitBy) {
+          const c = strip[Number(name)];
+          const peak = c ? Math.max(c.r, c.g, c.b) : 0;
+          for (const m of mats) {
+            if (c && peak) m.emissive = new T.Color(c.r / peak, c.g / peak, c.b / peak);
+            // A strip is often dimmed by its program: a low level still shows.
+            m.emissiveIntensity = peak ? 0.5 + (peak / 255) * 1.9 : 0;
+          }
+        }
+      } else if (b.emit.length) {
         const level = led?.level ?? 0;
         for (const m of b.emit) {
           if (!this.#ledMat.has(m.uuid)) this.#ledMat.set(m.uuid, m);
@@ -930,6 +975,9 @@ export class BenchScene {
         if (Math.abs(b.horn.target - b.horn.now) > 0.05) this.invalidate();
         else this.#setAnim(b, "horn", b.horn.now);
       }
+      if (b.shaft) this.#turn(b, b.shaft, live.motors.get(id));
+      const lever = b.anim.get("lever");
+      if (lever) this.#setAnim(b, "lever", live.relays.get(id) ? lever.min : lever.max);
       if (b.anim.has("cap")) {
         const a = b.anim.get("cap")!;
         this.#setAnim(b, "cap", live.pressed.has(id) ? a.min : a.max);

@@ -4,15 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import { generateProject } from "@/domain/codegen/generate";
-import { PROJECT_LAB, runnerFiles } from "@/domain/codegen/runner";
+import { ESP32_RUNS, PROJECT_LAB, qemuLimits, runnerFiles } from "@/domain/codegen/runner";
 import type { ProjectState } from "@/domain/integration";
 import { loadSources } from "@/platform/codegen-sources";
 import { catalog } from "@/platform/module-registry";
+import { settingsStore, useSettings } from "@/features/settings/settings-store";
 import { RunTime } from "@/features/emulator/RunTime";
 import { useEmulator } from "@/features/emulator/use-emulator";
 import { useLiveView } from "@/features/emulator/use-live-view";
 import { DEFAULT_LEDS } from "@/domain/project-wiring";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
+import { Shafts } from "@/domain/parts/scene-live";
+import { useLoads, useShafts } from "@/features/parts/sim/use-shafts";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "../module-text";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
@@ -30,8 +33,9 @@ import styles from "./Views.module.css";
 // the student's code for that board if there is some, else the generated one (Etapa 20.4). Its
 // pins and I²C transactions go to the project's live state, which the schematic and the 3D view
 // draw. The Pi runs in Pyodide; the Uno (avr8js) and the NUCLEO (Renode) are built by the runner
-// first. The ESP32 boards' programs need ESP-IDF, which the course server does not build yet: their
-// activity comes from the network simulation of the IoT section.
+// first. Línea T, T2.7: the ESP32-S3's sketch of Arduino-ESP32 too, and it runs in QEMU, which has no
+// ADC, Wi-Fi or BLE: what the project uses of those is said before compiling. A project in ESP-IDF
+// does not run here (the course server does not build it): the page offers the change of framework.
 
 const STARTING: Readonly<Record<string, Record<string, number>>> = {
   bme688: { celsius: 22.5, hpa: 1013.25, rh: 45 },
@@ -40,7 +44,7 @@ const STARTING: Readonly<Record<string, Record<string, number>>> = {
 };
 
 export const runsHere = (board: Board | undefined): boolean =>
-  !!board && (board.toolchains.includes("raspberry-pi-os") || board.id === "arduino-uno-r3" || board.id === "nucleo-g474re");
+  !!board && (board.toolchains.includes("raspberry-pi-os") || board.id === "arduino-uno-r3" || board.id === "nucleo-g474re" || ESP32_RUNS.has(board.id));
 
 function BoardRun(props: { readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
   const { t } = useTranslation("integration");
@@ -102,16 +106,20 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const servoPins = useMemo(() => servoKey.split(" ").filter(Boolean), [servoKey]);
   const view = useLiveView(playback, servoPins);
   const { pins, devices: deviceStates, angles } = view;
+  const shafts = useMemo(() => new Shafts(playback), [playback]);
+  const loads = useLoads(shafts);
+  useEffect(() => projectLive.setLoads(loads), [loads]);
+  const shaftNow = useShafts(playback, shafts, wired);
   useEffect(() => {
-    if (pins.size) projectLive.setPins(board.id, pins);
-  }, [board.id, pins]);
+    if (pins.size) projectLive.setView(board.id, view);
+  }, [board.id, pins, view]);
   useEffect(() => {
-    projectLive.playbacks.set(board.id, playback);
+    projectLive.setRun(board.id, { playback, shafts });
     return () => {
-      projectLive.playbacks.delete(board.id);
+      projectLive.setRun(board.id, null);
       projectLive.clear(board.id);
     };
-  }, [board.id, playback]);
+  }, [board.id, playback, shafts]);
   const phase = emulator.phase.kind;
   useEffect(() => {
     session.current = playback;
@@ -126,10 +134,19 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   };
   const running = phase === "running" || phase === "starting" || phase === "building";
 
+  const esp32 = ESP32_RUNS.has(board.id);
+  const { projectFrameworks } = useSettings();
+  const idf = esp32 && projectFrameworks[board.id] !== "esp32-arduino";
+  const limits = useMemo(() => (esp32 && !idf ? qemuLimits(state, board.id, catalog.module) : []), [esp32, idf, state, board.id]);
+
   const start = async () => {
     setError(null);
     const sources = await loadSources();
-    const result = generateProject(state, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id) });
+    // T2.7: a sketch with an analog input does not even start in QEMU (the ADC's calibration, before
+    // setup(), waits for an ADC that is not there): here it goes without those parts, as said above.
+    const analog = new Set(limits.flatMap((l) => (l.kind === "adc" ? [l.part] : [])));
+    const runs = analog.size ? { ...state, parts: (state.parts ?? []).filter((x) => !analog.has(x.id)) } : state;
+    const result = generateProject(runs, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id), ...(esp32 ? { frameworks: { [board.id]: "esp32-arduino" as const } } : {}) });
     if (!result.ok) {
       setError(t("run.blocked"));
       return;
@@ -144,11 +161,21 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
     }
     const files = runnerFiles(gen);
     if (!files) return;
-    const main = board.id === "arduino-uno-r3" ? "main.cpp" : "project.c";
+    const main = board.id === "nucleo-g474re" ? "project.c" : "main.cpp";
     monitor.preset(openedBaud([own ?? "", ...Object.values(files)]) ?? 115200);
     void emulator.run(PROJECT_LAB, own ? { ...files, [main]: own } : files);
   };
 
+  if (idf)
+    return (
+      <li className={styles.run}>
+        <span>{board.display.short}</span>
+        <span className={styles.muted}>{t("run.idf")}</span>
+        <button type="button" onClick={() => settingsStore.change("projectFrameworks", { ...settingsStore.get().projectFrameworks, [board.id]: "esp32-arduino" })}>
+          {t("run.toArduino")}
+        </button>
+      </li>
+    );
   return (
     <li className={styles.run}>
       <span>{board.display.short}</span>
@@ -159,6 +186,18 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
         {error ?? t(`run.phase.${phase}`, { defaultValue: phase })}
         {phase === "build-failed" ? ` · ${t("run.buildFailed")}` : ""}
       </span>
+      {limits.length ? (
+        <div className={styles.runLimits}>
+          <p>{t("run.limits.title")}</p>
+          <ul>
+            {limits.map((l) => (
+              <li key={JSON.stringify(l)}>
+                {l.kind === "code" ? t(`run.limits.code.${l.uses}`) : l.kind === "radio" ? t("run.limits.radio") : t(`run.limits.${l.kind}`, { part: moduleText.name(state.parts?.find((p) => p.id === l.part)?.module ?? l.part) })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <RunTime emulator={emulator} />
       {phase === "running" || phase === "stopped" ? (
         <details className={styles.runMonitor}>
@@ -177,7 +216,10 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
               key={w.id}
               live={liveOf(w, pins, deviceStates.get(w.id) ?? null, angles.get(w.pins["SIGNAL"] ?? "") ?? null)}
               name={moduleText.name(w.module.id)}
+              shaft={shaftNow.get(w.id)}
               controls={{
+                load: loads.get(w.id) ?? 0,
+                onLoad: (v) => shafts.setLoad(w.id, v),
                 cm: cm[w.id] ?? 100,
                 onCm: (v) => {
                   setCm((c) => ({ ...c, [w.id]: v }));

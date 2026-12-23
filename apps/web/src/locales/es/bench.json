@@ -171,5 +171,6 @@
     "railMinus": "el riel − (GND)",
     "row": "la columna {{col}}",
     "stuck": "No puedo poner lo que sigue: hay algo en ese lugar. Mueve esa pieza o usa «Deshacer»."
-  }
+  },
+  "relayClosed": "contacto cerrado"
 }

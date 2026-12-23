@@ -11,6 +11,8 @@ import { BenchReference } from "@/features/bench/BenchReference";
 import benchStyles from "@/features/bench/Bench.module.css";
 import { AssemblyView } from "./AssemblyView";
 import { BomView } from "./BomView";
+import { PartPanel } from "./PartPanel";
+import { useBenchLive } from "./use-bench-live";
 import { ProjectRun } from "./ProjectRun";
 import { SchematicView } from "./SchematicView";
 import styles from "./Views.module.css";
@@ -79,6 +81,8 @@ export function ProjectViews(props: {
     return { board, words: pinWords(state, catalog, board, new Set(boardPins.filter((x) => x.board === board).map((x) => x.pin))), what: n.name };
   }, [parts, selected, net, netlist, state, partLabel]);
   const layout = props.state.layout ?? {};
+  const benchLive = useBenchLive(props.state);
+  const chosen = parts.find((p) => p.id === selected);
   const panel = (which: ViewTab) => {
     switch (which) {
       case "diagram":
@@ -108,7 +112,7 @@ export function ProjectViews(props: {
                   }
                 : {})}
             />
-            <BenchReference state={props.state} selected={selected} onSelect={setSelected} title={t("views.benchTitle", { name: props.name })} />
+            <BenchReference state={props.state} selected={selected} onSelect={setSelected} title={t("views.benchTitle", { name: props.name })} live={benchLive} />
           </div>
         );
       case "assembly":
@@ -168,6 +172,7 @@ export function ProjectViews(props: {
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className={styles.panel}>
         {panel(tab)}
       </div>
+      {chosen ? <PartPanel key={chosen.id} part={chosen} label={props.partLabel(chosen.id)} /> : null}
     </section>
   );
 }

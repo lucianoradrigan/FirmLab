@@ -391,3 +391,19 @@
   background: color-mix(in srgb, var(--accent, #1d4ed8) 8%, transparent);
   border-radius: 4px;
 }
+
+/* Línea T, T2.4: a motor's shaft in the 2D view. */
+@keyframes turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.turning {
+  animation: turning 1s linear infinite;
+  transform-origin: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .turning {
+    animation: none;
+  }
+}

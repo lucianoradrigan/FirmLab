@@ -261,9 +261,12 @@
       "ccw": "Gira al revés a {{rpm}} rpm",
       "brake": "Frenado",
       "standby": "Driver en espera (STBY bajo)",
-      "current": "≈ {{ma}} mA (motor de ejemplo)",
+      "current": "≈ {{ma}} mA (ilustrativa: la de un motor de ejemplo)",
       "stop": "Libre (sin sentido)",
-      "unknown": "Sin señal en los pines"
+      "unknown": "Sin señal en los pines",
+      "still": "todavía gira a {{rpm}} rpm",
+      "load": "Carga en el eje",
+      "stalled": "Eje trabado: no gira y pide su mayor corriente. En un motor real, suéltalo pronto: se calienta."
     },
     "relay": {
       "closed": "Cerrado (clic)",
