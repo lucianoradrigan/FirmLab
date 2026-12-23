@@ -4,6 +4,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from firmlab_api.main import app
@@ -19,6 +20,7 @@ def test_search_ranks_by_name_and_needs_every_word():
     assert index.score(entry, ["resistor", "capacitor"]) == 0
 
 
+@pytest.mark.kicad
 def test_bmi270_from_search_to_project(tmp_path: Path):
     # 1. Search: the curated pack first, KiCad's Bosch LGA-14 footprint among the footprints.
     found = client.get("/api/parts/search", params={"q": "BMI270"}).json()
@@ -72,6 +74,7 @@ def test_bmi270_from_search_to_project(tmp_path: Path):
     assert glb.status_code == 200 and glb.content[:4] == b"glTF"
 
 
+@pytest.mark.kicad
 def test_official_symbols_and_their_footprints():
     r = client.get("/api/parts/symbol/Device/R").json()
     assert [p["number"] for p in r["pinList"]] == ["1", "2"]

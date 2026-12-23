@@ -25,6 +25,7 @@ def make_zip(files: dict[str, bytes]) -> bytes:
     return buf.getvalue()
 
 
+@pytest.mark.kicad
 def test_the_reference_shield_passes_erc_and_drc():
     r = client.post("/api/kicad/check", files={"file": ("shield.zip", project_zip("devkitc-shield"), "application/zip")})
     assert r.status_code == 200, r.text
@@ -36,6 +37,7 @@ def test_the_reference_shield_passes_erc_and_drc():
     assert report["drc"]["errors"] == 0 and report["drc"]["warnings"] == 0
 
 
+@pytest.mark.kicad
 def test_drc_finds_the_known_clearance_error():
     r = client.post("/api/kicad/check", files={"file": ("bad.zip", project_zip("devkitc-shield-drc-error"), "application/zip")})
     report = r.json()
@@ -47,6 +49,7 @@ def test_drc_finds_the_known_clearance_error():
     assert "0.1000 mm" in errors[0]["description"]
 
 
+@pytest.mark.kicad
 def test_a_board_alone_gets_drc_without_parity():
     data = make_zip({"b/x.kicad_pcb": (KICAD / "devkitc-shield" / "devkitc-shield.kicad_pcb").read_bytes()})
     report = kicad_check.check_archive(data)

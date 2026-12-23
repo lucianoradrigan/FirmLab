@@ -92,6 +92,7 @@ Estado: inventario actualizado en la Etapa 5 (2026-12-03), con la confirmación 
 | KiCad 10.0.8 / `kicad-cli`, `pcbnew` (imagen `kicad/kicad:10.0.8-full`) | GPL‑3.0 | Imagen `firmlab/kicad-worker`: el API la llama como proceso aparte (y `pcbnew` desde Python dentro de esa imagen); el código MIT de la web nunca se enlaza con KiCad | 5 ✅ |
 | FastAPI 0.165.1, uvicorn 0.55.0, python-multipart 0.0.34 | MIT / BSD‑3‑Clause / Apache‑2.0 | `apps/api` | 5 ✅ |
 | pytest 9.2.0, httpx2 2.17.1 | MIT / BSD‑3‑Clause | Tests del API (no se distribuyen) | 5 ✅ |
+| pillow 11.1.0 | MIT‑CMU | Tests del API sin la imagen de KiCad, que ya lo trae (no se distribuye) | T0 ✅ |
 | Librerías oficiales de KiCad (símbolos, footprints, modelos 3D) | CC‑BY‑SA 4.0 con excepción de uso en diseños | Búsqueda de componentes, índice local (ver §2) | 5 ✅ |
 | KiCanvas | MIT | Visor de esquemáticos y PCB. **Pendiente**: no está en npm; hoy se muestran las SVG de `kicad-cli` | 5 → pendiente |
 | SnapEDA | Términos propios del servicio | Solo enlace a la búsqueda; nada se descarga ni se cachea | 5 ✅ |

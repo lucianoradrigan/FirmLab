@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
 httpx2==2.17.1
+# En la imagen viene con KiCad (Debian, python3-pil 11.1.0); fijado aquí para las pruebas sin ella.
+pillow==11.1.0

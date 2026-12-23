@@ -87,7 +87,8 @@ web:
 api:
 	$(COMPOSE) --profile api up api
 
-API_RUN := $(COMPOSE) run --rm --no-deps -T api
+# KICAD_REQUIRED: en la imagen de KiCad no se omite ninguna prueba (apps/api/tests/conftest.py).
+API_RUN := $(COMPOSE) run --rm --no-deps -T -e KICAD_REQUIRED=1 api
 api-test:
 	$(API_RUN) python3 -m pytest
 

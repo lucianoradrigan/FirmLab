@@ -1,6 +1,7 @@
 # Etapa 28.1.6: what every push to main and every pull request must pass. The same checks as
-# `make check` plus the web build, without Docker, QEMU or Renode (those stay local: make
-# runner-test, make variants). Node matches the web image (infra/docker/web.Dockerfile); pnpm comes
+# `make check` plus the web build, and the Python tests of the runner and the API that need neither
+# Docker, QEMU, Renode nor KiCad (those stay local: make runner-test RUNNER_DOCKER_TESTS=1, make
+# api-test, make variants). Node matches the web image (infra/docker/web.Dockerfile); pnpm comes
 # from package.json (packageManager).
 name: CI
 
@@ -45,3 +46,23 @@ jobs:
         run: pnpm --filter web run test
       - name: Web build
         run: pnpm --filter web exec vite build
+
+  # Línea T, T0.7. The tests that need KiCad or Docker are skipped, each with its reason (-rs).
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: apps/*/requirements*.txt
+      - name: Install
+        run: pip install -r apps/runner/requirements-dev.txt -r apps/api/requirements-dev.txt
+      - name: Runner tests
+        working-directory: apps/runner
+        run: python -m pytest -rs
+      - name: API tests
+        working-directory: apps/api
+        run: python -m pytest -rs
