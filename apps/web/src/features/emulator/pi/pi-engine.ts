@@ -1,6 +1,8 @@
-import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
+import { Pacer } from "@firmlab/sim-core";
+import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, type ServerMessage } from "@firmlab/sim-core/protocol";
 import type { PyodideAPI } from "pyodide";
 import * as z from "zod/mini";
+import { hasJspi } from "./jspi";
 import { PiBoard } from "./pi-board";
 
 // Etapa 14.3: the Raspberry Pi behind the emulator protocol, run inside a Web Worker. The page
@@ -92,7 +94,11 @@ export const usesNumpy = (files: Readonly<Record<string, string>>): boolean =>
 export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   const post = (message: ServerMessage) => scope.postMessage(JSON.stringify(message));
   const t0 = deps.now();
-  const at = () => Math.round((deps.now() - t0) * 1000) / 1000;
+  // Línea T, T1.3: the program's sleeps follow the page's pace (it is paused at its next one). Out of
+  // that, `at` is the wall clock's: `slack` is what the pace took from it or gave it.
+  const pacer = new Pacer({ now: deps.now, timer: (ms) => new Promise((resolve) => setTimeout(resolve, ms)) });
+  let slack = 0;
+  const at = () => Math.round((deps.now() - t0 - slack) * 1000) / 1000;
   let log: I2cLogEntry[] = [];
   let dropped = 0;
   const board = new PiBoard(
@@ -138,11 +144,13 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   const bridge = {
     pin: (name: string, kind: string, value: number, hz: number) => board.pin(name, kind, value, hz),
     inputs: () => board.inputs(),
-    sleep: (ms: number) =>
-      new Promise<void>((resolve) => {
-        flush();
-        setTimeout(resolve, Math.max(0, ms));
-      }),
+    sleep: async (ms: number) => {
+      flush();
+      const from = deps.now();
+      const paced = pacer.rate !== 1;
+      await pacer.wait(ms);
+      if (paced || pacer.rate !== 1) slack += deps.now() - from - Math.max(0, ms);
+    },
     // Etapa 18.5: the simulated clock (seconds) for time.monotonic(), and the end of a sleep.
     now: () => board.clock.seconds(),
     slept: (seconds: number) => board.clock.slept(seconds),
@@ -154,7 +162,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
     stopping: () => stopping,
   };
 
-  async function run(program: PiProgram): Promise<void> {
+  async function run(program: PiProgram, features: readonly string[] | undefined): Promise<void> {
     running = true;
     const py = await deps.loadRuntime(program.index);
     py.setStdout({ batched: write });
@@ -180,6 +188,9 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
       `import sys\nsys.path[:0] = ["/firmlab", "/firmlab/site"]\nimport firmlab_pi\nfirmlab_pi.setup(${JSON.stringify(program.revision)})`,
     );
     post({ v: PROTOCOL_VERSION, type: "ready", engine: "Pyodide", peripherals: { ...PI_PERIPHERALS } });
+    // Without JSPI the browser cannot pause Python (jspi.ts).
+    const caps = capabilitiesMessage(features, { pause: hasJspi(), rate: hasJspi() ? { min: PACE_MIN, max: PACE_MAX } : null, uartConfig: false });
+    if (caps) post(caps);
     const status: unknown = await py.runPythonAsync(RUN(program.entry));
     running = false;
     flush();
@@ -209,7 +220,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         started = true;
         deps
           .fetchText(m.url)
-          .then((text) => run(PiProgramSchema.parse(JSON.parse(text))))
+          .then((text) => run(PiProgramSchema.parse(JSON.parse(text)), m.features))
           .catch((error: unknown) => fail(error instanceof Error ? error.message : String(error)));
         return;
       }
@@ -217,6 +228,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         return;
       case "stop":
         stopping = true;
+        pacer.release();
         // Still loading Pyodide, or already ended: nothing to wait for.
         if (!running) post({ v: PROTOCOL_VERSION, type: "status", state: "halted", reason: "stopped" });
         return;
@@ -228,6 +240,9 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         return;
       case "i2c":
         board.setI2c(m.model, m.address, m.values, { raw: m.raw, calibration: m.calibration });
+        return;
+      case "pace":
+        pacer.set(m.rate);
         return;
       case "timing":
         board.setTimingMode(m.mode);

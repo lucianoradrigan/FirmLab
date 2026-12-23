@@ -54,12 +54,13 @@ function start(code: string, extra: Record<string, string> = {}) {
     },
   );
   const send = (m: object) => toWorker.forEach((l) => l({ data: JSON.stringify({ v: PROTOCOL_VERSION, ...m }) }));
-  send({ type: "load", board: "raspberry-pi-5", format: "py", url: "program.json" });
+  send({ type: "load", board: "raspberry-pi-5", format: "py", url: "program.json", features: ["caps"] });
   const serial = () => messages.flatMap((m) => (m.type === "serial" ? [m.data] : [])).join("");
   const pins = (pin: string) => messages.flatMap((m) => (m.type === "pin" && m.pin === pin ? [m.state] : []));
   const status = () => messages.find((m) => m.type === "status");
   const ready = () => messages.some((m) => m.type === "ready");
-  return { send, finished, serial, pins, status, ready };
+  const caps = () => messages.find((m) => m.type === "capabilities");
+  return { send, finished, serial, pins, status, ready, caps };
 }
 
 // Etapa 18.1: these tests send the program a message while it runs (a button, a console line,
@@ -405,4 +406,30 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
     expect(pi.serial()).toContain("pressed");
     expect(pi.status()).toMatchObject({ state: "halted", reason: "program_ended" });
   });
+});
+
+describe("the Pi follows the page's pace (Línea T, T1.3)", () => {
+  it.skipIf(!JSPI)("a sleep lasts ms / rate on the wall clock and ms for the program; paused, it waits", async () => {
+    const run = start(`import time
+print("go", flush=True)
+a = time.monotonic()
+time.sleep(0.4)
+print(f"slept {time.monotonic() - a:.1f}", flush=True)
+time.sleep(0.3)
+print("end", flush=True)
+`);
+    while (!run.serial().includes("go")) await new Promise((r) => setTimeout(r, 10));
+    expect(run.caps()).toMatchObject({ pause: true, rate: { min: 0.1, max: 4 } });
+    const from = performance.now();
+    run.send({ type: "pace", rate: 0.25 });
+    while (!run.serial().includes("slept")) await new Promise((r) => setTimeout(r, 10));
+    expect(performance.now() - from).toBeGreaterThan(1300);
+    expect(run.serial()).toContain("slept 0.4");
+    run.send({ type: "pace", rate: 0 });
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(run.serial()).not.toContain("end");
+    run.send({ type: "pace", rate: 4 });
+    await run.finished;
+    expect(run.serial()).toContain("end");
+  }, 60_000);
 });

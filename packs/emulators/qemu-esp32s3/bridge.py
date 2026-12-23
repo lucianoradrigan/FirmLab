@@ -178,6 +178,12 @@ def devices_available() -> bool:
     return shutil.which("node") is not None and os.path.isfile(DEVICE_SERVER)
 
 
+def capabilities(devices: bool) -> dict[str, object]:
+    """Línea T, T1.3: qué puede hacer la página con el tiempo. El servidor de dispositivos retiene sus
+    respuestas y con ellas a QEMU: sin él, QEMU corre libre y no hay pausa ni ritmo."""
+    return {"type": "capabilities", "pause": devices, "rate": {"min": 0.1, "max": 4} if devices else None, "uartConfig": False}
+
+
 def emit(message: dict[str, object]) -> None:
     sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -317,6 +323,7 @@ def main() -> int:
     if session.devices is None:
         peripherals["i2c"] = peripherals["spi"] = "missing"
     emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": peripherals})
+    emit(capabilities(session.devices is not None))
 
     sel = selectors.DefaultSelector()
 
@@ -376,6 +383,10 @@ def main() -> int:
                             session.edu.sendall(command)
                     elif kind == "timing" and message.get("mode") in ("real", "ideal"):
                         session.mode = str(message["mode"])
+                        session.to_devices(line + b"\n")
+                    elif kind == "pace":
+                        # Línea T, T1.3: queda para un reinicio, como los valores de los sensores.
+                        session.sensor_values[("pace", 0)] = line + b"\n"
                         session.to_devices(line + b"\n")
                     elif kind == "i2c":
                         key = (str(message.get("model")), int(message.get("address", 0)))

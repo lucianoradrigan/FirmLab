@@ -12,7 +12,8 @@
 // The emulator connects to the Unix socket and speaks frames.ts. The bridge talks to this
 // process by stdin and stdout, one JSON object per line, in the shape of the emulator protocol
 // (protocol.ts) without `v`:
-//   in:  {"type":"timing","mode":"ideal"} | {"type":"i2c","model":"bme688","address":118,"values":{…}}
+//   in:  {"type":"pace","rate":0.1} (Línea T: simulated per wall-clock time with --pace, 0 paused) |
+//        {"type":"timing","mode":"ideal"} | {"type":"i2c","model":"bme688","address":118,"values":{…}}
 //        | {"type":"device-input","id":"rc522","values":{"card":0}}   (Etapa 27.4: SPI parts)
 //   out: {"type":"i2c-log","entries":[…]} | {"type":"speed","ratio":1} | {"type":"devices","ready":true}
 //        | {"type":"spi-log","entries":[…]} | {"type":"display","id":"tft",…} | {"type":"device","id":…,"state":{…}}
@@ -22,6 +23,7 @@
 import { createServer, type Socket } from "node:net";
 import { unlinkSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { Pacer } from "../pace.ts";
 import { I2C_MODELS, type I2cModelName } from "../sensors/catalog.ts";
 import type { TimingMode } from "../sensors/timing.ts";
 import { emulatedBoard } from "./boards.ts";
@@ -98,6 +100,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
     return;
   }
   if (m["type"] === "timing" && (m["mode"] === "real" || m["mode"] === "ideal")) host.setMode(m["mode"]);
+  else if (m["type"] === "pace" && typeof m["rate"] === "number" && m["rate"] >= 0) setPace(m["rate"]);
   else if (m["type"] === "i2c" && I2C_MODELS.includes(m["model"] as I2cModelName) && typeof m["address"] === "number" && typeof m["values"] === "object" && m["values"]) {
     host.setValues(host.defaultI2cPort(), m["model"] as I2cModelName, m["address"], m["values"] as Record<string, number>, {
       ...(m["raw"] === undefined ? {} : { raw: m["raw"] as Record<string, number> | null }),
@@ -112,24 +115,40 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 });
 process.stdin.on("end", () => process.exit(0));
 
-/** Wall-clock ms when virtual time 0 would have been, set by the first frame. */
-let wallZero: number | null = null;
+/** Where virtual and wall time were last in step: the first frame, a change of pace, or a run that fell behind. */
+let step: { wall: number; virtualUs: number } | null = null;
 let speedFrom: { wall: number; virtualUs: number } | null = null;
+let lastUs = 0;
+const pacer = new Pacer({ now: () => performance.now(), timer: (ms) => new Promise((done) => setTimeout(done, ms)) });
 
-/** How long to hold a reply so that virtual time does not run ahead of the wall clock. */
-function holdMs(atUs: number): number {
+/** Línea T, T1.3: simulated per wall-clock time; 0 holds the next reply, and with it the emulator. */
+function setPace(rate: number): void {
+  step = null;
+  speedFrom = null;
+  pacer.set(rate);
+}
+
+/** Holds a reply so that virtual time does not run ahead of the wall clock (times the pace). */
+async function hold(atUs: number): Promise<void> {
   const now = performance.now();
-  if (wallZero === null) wallZero = now - atUs / 1000;
   if (speedFrom === null) speedFrom = { wall: now, virtualUs: atUs };
   else if (now - speedFrom.wall >= 1000) {
     send({ type: "speed", ratio: Math.round(((atUs - speedFrom.virtualUs) / 1000 / (now - speedFrom.wall)) * 100) / 100 });
     speedFrom = { wall: now, virtualUs: atUs };
   }
-  if (!pace) return 0;
-  const ahead = wallZero + atUs / 1000 - now;
+  const since = lastUs;
+  lastUs = atUs;
+  if (!pace) return;
+  if (pacer.rate === 0) {
+    // Paused: what is left of this step waits for the page, then for its own time.
+    await pacer.wait((atUs - since) / 1000);
+    step = null;
+  }
+  if (step === null) step = { wall: performance.now(), virtualUs: atUs };
+  const ahead = (atUs - step.virtualUs) / 1000 - (performance.now() - step.wall) * pacer.rate;
   // A run that fell behind (a slow host) does not sprint to catch up: it starts again from here.
-  if (ahead < -100) wallZero = now - atUs / 1000;
-  return ahead > 1 ? ahead : 0;
+  if (ahead < -100) step = { wall: performance.now(), virtualUs: atUs };
+  if (ahead > 1) await pacer.wait(ahead);
 }
 
 function serve(socket: Socket): void {
@@ -147,8 +166,7 @@ function serve(socket: Socket): void {
         const answer = host.handle(r);
         if (r.op === DEV_OP.spiPost) continue; // posted: the emulator does not wait for a reply
         const reply = encodeReply(answer);
-        const wait = holdMs(r.atUs);
-        if (wait > 0) await new Promise((done) => setTimeout(done, wait));
+        await hold(r.atUs);
         socket.write(reply);
       }
     });

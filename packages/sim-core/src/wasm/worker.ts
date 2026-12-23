@@ -2,7 +2,8 @@
 // Web Worker (apps/web: wasm.worker.ts). The page talks to it as to avr8js or Pyodide: `load`
 // with the .wasm's URL, `i2c` with the sensor values (the data source of Etapa 17.4), `stop`.
 
-import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
+import { Pacer } from "../pace.ts";
+import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type RegisterDevice } from "../sensors/i2c.ts";
 import { applyI2cExtras } from "../sensors/model-binding.ts";
@@ -102,14 +103,19 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
 
   let started = false;
   let stopping = false;
+  // Línea T, T1.3: the program's delays follow the page's pace; it is paused at its next delay.
+  const pacer = new Pacer({ now: deps.now, timer: deps.sleep });
   const simulatedMs = () => clock.now() / 1000;
   const t0 = deps.now();
   let measuredFrom = t0;
   let simulatedFrom = 0;
 
-  async function run(url: string): Promise<void> {
+  async function run(url: string, features: readonly string[] | undefined): Promise<void> {
     const bytes = await deps.fetchBytes(url);
     post({ v: PROTOCOL_VERSION, type: "ready", engine: "WebAssembly", peripherals: { ...WASM_PERIPHERALS } });
+    // Without JSPI the program runs flat out and hears nothing: neither pause nor pace.
+    const caps = capabilitiesMessage(features, { pause: canSuspend(), rate: canSuspend() ? { min: PACE_MIN, max: PACE_MAX } : null, uartConfig: false });
+    if (caps) post(caps);
     const end = await runWasm(bytes, bus, {
       output: (data) => {
         flushLog();
@@ -118,7 +124,7 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
       wait: async (ms) => {
         flushLog();
         const simulated = simulatedMs();
-        await deps.sleep(ms);
+        await pacer.wait(ms);
         const now = deps.now();
         if (now - measuredFrom >= 1000) {
           const ratio = Math.round(((simulated - simulatedFrom) / (now - measuredFrom)) * 100) / 100;
@@ -153,17 +159,21 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
         }
         if (started) return;
         started = true;
-        run(m.url).catch((error: unknown) =>
+        run(m.url, m.features).catch((error: unknown) =>
           post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: error instanceof Error ? error.message : String(error) }),
         );
         return;
       case "stop":
         stopping = true;
+        pacer.release();
         if (!started) post({ v: PROTOCOL_VERSION, type: "status", state: "halted", reason: "stopped" });
         return;
       case "reset":
       case "serial":
       case "input":
+        return;
+      case "pace":
+        pacer.set(m.rate);
         return;
       case "timing":
         bus.setMode(m.mode);

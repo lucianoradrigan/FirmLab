@@ -351,3 +351,66 @@ def test_rfid_lab_reads_a_virtual_card_and_draws_on_the_display_in_qemu():
         assert "VersionReg 0x92" in _serial(seen)
         assert any(m["type"] == "display" and m["id"] == "st7789" for m in seen)
         assert any(m["type"] == "spi-log" and any(e["id"] == "rc522" for e in m["entries"]) for m in seen)
+
+
+PACE_SKETCH = """#include <Arduino.h>
+void setup() { Serial.begin(115200); }
+void loop() {
+  Serial.printf("t=%lu\\n", (unsigned long)millis());
+  delay(50);
+}
+"""
+
+
+@docker
+@pytest.mark.parametrize(("board", "lab", "format"), [("esp32-s3-devkitc1", "ESPA-04", "bin"), ("nucleo-g474re", "STA-03", "elf")])
+def test_the_emulator_follows_the_pace_the_page_asks_for(board, lab, format):
+    """Línea T, T1.3: QEMU y Renode anuncian que pueden, y el `millis()` del programa lo muestra: a
+    0,25 avanza un cuarto del reloj de pared, en pausa nada, y al seguir no salta."""
+    import threading
+
+    source = client.get(f"/api/build/labs/{board}/{lab}").json()["files"]
+    files = {name: PACE_SKETCH if name == "main.cpp" else text for name, text in source.items()}
+    build = client.post("/api/build", json={"board": board, "lab": lab, "files": files}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": format, "url": build["firmware"], "features": ["caps"]}))
+        assert ws.receive_json()["type"] == "ready"
+        assert ws.receive_json() == {"v": 1, "type": "capabilities", "pause": True, "rate": {"min": 0.1, "max": 4}, "uartConfig": False}
+        text = ""
+
+        def stamps_until(more):
+            """Los `millis()` impresos hasta avanzar `more` ms desde el primero que llega ahora."""
+            nonlocal text
+            first = None
+            out = []
+            for _ in range(4000):
+                message = ws.receive_json()
+                if message["type"] != "serial":
+                    continue
+                text += message["data"]
+                *lines, text = text.split("\n")
+                for line in lines:
+                    match = re.fullmatch(r"t=(\d+)\r?", line)
+                    if match:
+                        out.append(int(match.group(1)))
+                        first = out[0] if first is None else first
+                if out and out[-1] - first >= more:
+                    return out
+            raise AssertionError(out[-5:])
+
+        stamps_until(500)  # arrancó
+        ws.send_text(json.dumps({"v": 1, "type": "pace", "rate": 0.25}))
+        stamps_until(100)  # lo que venía en camino
+        start = time.monotonic()
+        seen = stamps_until(500)
+        ratio = (seen[-1] - seen[0]) / 1000 / (time.monotonic() - start)
+        assert 0.15 < ratio < 0.32, ratio
+        ws.send_text(json.dumps({"v": 1, "type": "pace", "rate": 0}))
+        resume = threading.Timer(2.0, lambda: ws.send_text(json.dumps({"v": 1, "type": "pace", "rate": 1})))
+        start = time.monotonic()
+        resume.start()
+        after = stamps_until(200)
+        assert time.monotonic() - start > 1.9
+        steps = [b - a for a, b in zip([seen[-1], *after], after)]
+        assert max(steps) < 120, steps

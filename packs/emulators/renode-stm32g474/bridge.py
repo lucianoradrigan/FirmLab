@@ -225,6 +225,18 @@ def button_command(message: dict[str, object]) -> str | None:
     return f"{target} {'Press' if value >= 0.5 else 'Release'}\n"
 
 
+# Línea T, T1.3: Renode no tiene un factor de velocidad, pero sí `pause`, `start` y `RunFor`. Fuera de
+# 1×, la emulación está en pausa y avanza de a STEP ms de tiempo virtual, uno cada STEP / ritmo.
+PACE = {"min": 0.1, "max": 4}
+STEP_MS = 10.0
+STEP_DONE = re.compile(r"^\s*firmlab-step\s*$")
+
+
+def step_command(ms: float = STEP_MS) -> str:
+    """Avanza `ms` y avisa: el monitor atiende los comandos en orden, así que el eco sale al final."""
+    return f'emulation RunFor "{ms / 1000:.6f}"\necho "firmlab-step"\n'
+
+
 def emit(message: dict[str, object]) -> None:
     sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -257,6 +269,13 @@ class Session:
         self.asked_at = 0.0
         self.monitor_buffer = b""
         self.next_watch = 0.0
+        # Línea T, T1.3: el tiempo de la emulación, por tramos de ritmo constante.
+        self.rate = 1.0
+        self.sim_base = 0.0
+        self.stepping = False
+        self.next_step = 0.0
+        self.steps = 0
+        self.steps_from = 0.0
         self.devices: subprocess.Popen[bytes] | None = None
         self.mode = "real"
         self.sensor_values: dict[tuple[str, int], bytes] = {}
@@ -313,7 +332,43 @@ class Session:
         self.sent = {}
         self.values, self.asked, self.monitor_buffer = {}, [], b""
         self.started = time.monotonic()
+        self.sim_base = 0.0
+        self.stepping = False
         self.next_watch = time.monotonic() + 1.0
+        if self.rate != 1:
+            rate, self.rate = self.rate, 1.0
+            self.set_pace(rate)
+
+    def set_pace(self, rate: float) -> None:
+        """El ritmo que pide la página: 0 pausa, 1 el normal, y otro avanza por pasos."""
+        if self.monitor is None or rate == self.rate or not (rate == 0 or PACE["min"] <= rate <= PACE["max"]):
+            return
+        self.sim_base, self.started = self.at(), time.monotonic()
+        before, self.rate = self.rate, rate
+        if rate > 0:
+            # Antes de seguir: una respuesta retenida con el ritmo viejo detendría a Renode.
+            self.to_devices((json.dumps({"type": "pace", "rate": rate}) + "\n").encode())
+        if before == 1:
+            self.monitor.sendall(b"pause\nemulation SetGlobalAdvanceImmediately true\n")
+        elif rate == 1:
+            self.monitor.sendall(b"emulation SetGlobalAdvanceImmediately false\nstart\n")
+        self.next_step = self.steps_from = time.monotonic()
+        self.steps = 0
+
+    def poll_pace(self) -> None:
+        """Pide el próximo paso cuando toca y el anterior terminó; una vez por segundo, la velocidad."""
+        if self.rate in (0, 1) or self.monitor is None:
+            return
+        now = time.monotonic()
+        if now - self.steps_from >= 1:
+            emit({"type": "speed", "ratio": round(self.steps * STEP_MS / 1000 / (now - self.steps_from), 2)})
+            self.steps, self.steps_from = 0, now
+        if self.stepping or now < self.next_step:
+            return
+        self.stepping = True
+        # Un equipo que no alcanza no acumula pasos atrasados: sigue desde aquí.
+        self.next_step = max(self.next_step + STEP_MS / 1000 / self.rate, now - 0.1)
+        self.monitor.sendall(step_command().encode())
 
     def poll_watch(self) -> None:
         """Pide al monitor el valor de cada variable vigilada (una lectura por variable)."""
@@ -336,7 +391,12 @@ class Session:
         *lines, self.monitor_buffer = self.monitor_buffer.split(b"\n")
         out = []
         for raw in lines:
-            match = HEX_LINE.match(re.sub(r"\x1b\[[0-9;]*m", "", raw.decode(errors="replace")))
+            text = re.sub(r"\x1b\[[0-9;]*m", "", raw.decode(errors="replace"))
+            if STEP_DONE.match(text):
+                self.stepping = False
+                self.steps += 1
+                continue
+            match = HEX_LINE.match(text)
             if not match or not self.asked:
                 continue
             name = self.asked.pop(0)
@@ -361,7 +421,7 @@ class Session:
             self.devices = None
 
     def at(self) -> float:
-        return round((time.monotonic() - self.started) * 1000, 3)
+        return round(self.sim_base + (time.monotonic() - self.started) * 1000 * self.rate, 3)
 
 
 def main() -> int:
@@ -374,6 +434,7 @@ def main() -> int:
     if session.devices is not None:
         peripherals["i2c"] = peripherals["spi"] = "ok"
     emit({"type": "ready", "engine": "renode-stm32g474", "peripherals": peripherals})
+    emit({"type": "capabilities", "pause": True, "rate": PACE, "uartConfig": False})
 
     sel = selectors.DefaultSelector()
 
@@ -404,15 +465,17 @@ def main() -> int:
     # La salida serie llega de a pocos bytes: se junta hasta 20 ms (o 2 KB) en un mensaje.
     pending: list[str] = []
     pending_at: float | None = None
+    pending_from = 0.0  # reloj de pared: en pausa el de la emulación no avanza
     while True:
         if session.proc is not None and session.proc.poll() is not None:
             emit({"type": "status", "state": "halted", "reason": "renode exited"})
             return 0
-        if pending and (sum(map(len, pending)) >= 2048 or session.at() - (pending_at or 0) >= 20):
+        if pending and (sum(map(len, pending)) >= 2048 or time.monotonic() - pending_from >= 0.02):
             emit({"type": "serial", "data": "".join(pending), "at": pending_at})
             pending, pending_at = [], None
         session.poll_watch()
-        for key, _ in sel.select(timeout=0.01 if pending else 0.25):
+        session.poll_pace()
+        for key, _ in sel.select(timeout=0.002 if session.rate not in (0, 1) else 0.01 if pending else 0.25):
             if key.data == "stdin":
                 chunk = os.read(sys.stdin.fileno(), 65536)
                 if not chunk:
@@ -435,6 +498,8 @@ def main() -> int:
                     elif kind == "timing" and message.get("mode") in ("real", "ideal"):
                         session.mode = str(message["mode"])
                         session.to_devices(line + b"\n")
+                    elif kind == "pace" and isinstance(message.get("rate"), (int, float)):
+                        session.set_pace(float(message["rate"]))
                     elif kind == "i2c":
                         key = (str(message.get("model")), int(message.get("address", 0)))
                         session.sensor_values[key] = line + b"\n"
@@ -496,13 +561,13 @@ def main() -> int:
                 if text:
                     pending.append(text)
                     if pending_at is None:
-                        pending_at = session.at()
+                        pending_at, pending_from = session.at(), time.monotonic()
             elif key.data == "monitor" and data:
                 # Del monitor solo interesan las respuestas a las variables vigiladas.
                 for text in session.monitor_lines(data):
                     pending.append(text)
                     if pending_at is None:
-                        pending_at = session.at()
+                        pending_at, pending_from = session.at(), time.monotonic()
 
 
 if __name__ == "__main__":

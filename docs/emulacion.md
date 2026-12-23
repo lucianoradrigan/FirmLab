@@ -75,6 +75,27 @@ WS /api/emulate  load{url}        ──►  docker run -i emulator-<motor>     
   - Limita los eventos de pin a uno cada 16 ms por pin y retiene siempre el último. Un blinky sin retardo genera miles por segundo.
   - Mata el contenedor al cerrarse el WebSocket o a los 15 minutos.
 
+### Pausa, ritmo y línea de tiempo (Línea T, T1)
+
+Cada motor dice al cargar qué deja hacer con su tiempo (`capabilities`), y solo a la página que
+anunció que lo entiende (`features: ["caps"]` en `load`): una web 0.28 no recibe el mensaje. La
+página pide un ritmo con `pace`: tiempo simulado por tiempo de reloj, 0 (pausa) o de 0,1 a 4.
+
+| Motor | Pausa | Ritmo | Cómo |
+|---|---|---|---|
+| avr8js (Uno) | ✅ | ✅ | cada tajada corre `reloj × ritmo`; lo que dura la pausa no se recupera |
+| QEMU (ESP32‑S3) | ✅ | ✅ | el servidor de dispositivos retiene sus respuestas, y con ellas a QEMU, que lo consulta al menos cada 10 ms virtuales. Sin ese servidor no hay pausa ni ritmo, y se declara |
+| Renode (NUCLEO) | ✅ | ✅ | no tiene un factor de velocidad: en pausa, avanza de a 10 ms con `emulation RunFor`, uno cada `10 / ritmo` |
+| Pyodide (Pi) y WebAssembly (sensores) | ✅ en la próxima espera | ✅ en las esperas | el ritmo estira o acorta `time.sleep` y los `delay`; el cálculo entre ellos corre siempre a toda velocidad. Sin JSPI (Safari) no hay ninguno de los dos |
+
+Un ritmo pedido no es un ritmo logrado: 4× depende del equipo, y la página muestra los dos.
+
+**La línea de tiempo** (`packages/sim-core/src/timeline.ts`) guarda los cambios de cada pin (4096 por
+pin, 60 s) y lo que se dibuja sale de ahí, 80 ms de tiempo simulado detrás del programa, porque avr8js
+informa por ventanas de 50 ms. El brillo de un LED es la fracción del cuadro que estuvo encendido:
+un pulso de 16 ms se ve. **Retroceder muestra lo registrado; no deshace el programa**, que sigue o
+está en pausa, según diga la barra. Lo que no cabe en el búfer se cuenta (`dropped`).
+
 ### Aislamiento y cuotas
 
 | | Compilación | Emulación |
