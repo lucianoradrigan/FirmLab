@@ -227,6 +227,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 10px;
+  max-block-size: 340px;
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -286,4 +288,10 @@
   color: var(--muted);
   font-size: 13.5px;
   overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  /* The drawing shrinks to half: its text does not. */
+  .map text {
+    font-size: 21px;
+  }
 }

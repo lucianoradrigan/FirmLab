@@ -33,7 +33,7 @@ function walls(): IotState {
 function hidden(): IotState {
   const a = node("a", "sensor", "oeste", -500);
   const c = node("c", "sensor", "este", 500);
-  const gw = node("gw", "gateway", "gateway", 0, 20);
+  const gw = node("gw", "gateway", "gateway", 0, 200);
   return {
     nodes: [a, c, gw],
     links: [a, c].map((n) => far(newLink(`l-${n.id}`, n, gw, "udp"), { format: "json", intervalMs: 200 })),

@@ -62,6 +62,9 @@ export function RadioMap({ iot, onChange }: { readonly iot: IotState; readonly o
     const k = e.shiftKey ? step * 10 : step;
     move(id, { x: round(p.x + (by[0] ?? 0) * k, 0.01), y: round(p.y + (by[1] ?? 0) * k, 0.01) });
   };
+  // With many stations their texts would cover the drawing: the names stay in the list below.
+  const crowded = stations.length > 10;
+  const labelled = (id: string) => !crowded || id === AP || iot.nodes.some((n) => n.id === id && n.role !== "sensor");
   const name = (id: string) => stations.find((s) => s.id === id)?.name ?? id;
   const rows = links.map((l) => ({ l, n: iot.links.indexOf(l) + 1, hops: linkBudgets(iot, l) }));
   const ruler = WIDTHS.findLast((w) => w <= width / 4) ?? 1;
@@ -125,9 +128,9 @@ export function RadioMap({ iot, onChange }: { readonly iot: IotState; readonly o
             return (
               <g key={`${r.l.id}-${h.from}`} data-quality={q} aria-hidden="true">
                 <line x1={X(a.x)} y1={Y(a.y)} x2={X(b.x)} y2={Y(b.y)} className={styles.hop} />
-                <text x={(X(a.x) + X(b.x)) / 2} y={(Y(a.y) + Y(b.y)) / 2 - 6} textAnchor="middle" className={styles.hopText}>
+                {crowded ? null : <text x={(X(a.x) + X(b.x)) / 2} y={(Y(a.y) + Y(b.y)) / 2 - 6} textAnchor="middle" className={styles.hopText}>
                   {t("iot.radio.dbm", { v: h.budget.rssiDbm.toFixed(0) })}
-                </text>
+                </text>}
               </g>
             );
           }),
@@ -157,9 +160,11 @@ export function RadioMap({ iot, onChange }: { readonly iot: IotState; readonly o
             >
               <circle r={22} className={styles.grab} />
               {s.id === AP ? <rect x={-10} y={-10} width={20} height={20} rx={4} /> : <circle r={10} />}
-              <text y={28} textAnchor="middle">
-                {s.name}
-              </text>
+              {labelled(s.id) ? (
+                <text y={28} textAnchor="middle">
+                  {s.name}
+                </text>
+              ) : null}
             </g>
           );
         })}
