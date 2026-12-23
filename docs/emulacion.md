@@ -96,6 +96,24 @@ informa por ventanas de 50 ms. El brillo de un LED es la fracción del cuadro qu
 un pulso de 16 ms se ve. **Retroceder muestra lo registrado; no deshace el programa**, que sigue o
 está en pausa, según diga la barra. Lo que no cabe en el búfer se cuenta (`dropped`).
 
+### El puerto serie y los enlaces entre placas (Línea T, T3)
+
+Con `features: ["uart"]`, el motor que lo sabe manda `uart-config` (velocidad real, bits, paridad y
+paradas) antes del primer byte a esa velocidad; el que no, lo declara con `uartConfig: false`.
+
+| Motor | `uart-config` | Enlace con otra placa |
+|---|---|---|
+| avr8js (Uno) | ✅ `usart0`, de UBRR0, UCSR0A y UCSR0C | ✅ D0/D1, el mismo puerto del USB |
+| Renode (NUCLEO) | ✅ `usart2`, de su `BaudRate` y de CR1 y CR2 | ❌ el puerto de los pines (USART1) no está conectado al puente |
+| QEMU (ESP32‑S3) | ❌ no guarda el divisor previo del reloj | ❌ |
+| Pyodide (Pi) | ✅ `serial0`, lo que pide `pyserial` | ✅ GPIO14/15 (`/dev/serial0`) o el USB de la otra placa (`/dev/ttyACM0`) |
+| WebAssembly (sensores) | ❌ la consola no es un UART | ❌ |
+
+La página une dos placas en marcha con `uart-open`, `uart-tx` y `uart-rx` (bytes, no texto), que solo
+usan los motores del navegador; el runner no los retransmite. Lo que cruza pasa por `uart-line.ts`
+([fidelidad](fidelidad.md#la-línea-uart)). Quién se une con quién sale del netlist del proyecto
+(`domain/connections/uart-links.ts`): cada TX en la red del RX del otro, y los GND unidos.
+
 ### Aislamiento y cuotas
 
 | | Compilación | Emulación |
@@ -582,6 +600,8 @@ comprobaciones automáticas de los labs guiados funcionan igual.
   decir cabeceras COOP/COEP en todo el sitio. Reiniciar vuelve a ejecutar el programa en un
   worker nuevo.
 - **Sensores:** los modelos de `packages/sim-core/src/sensors`, los mismos que lee avr8js:
+  - `serial` (T3.6) reemplaza a `pyserial`: `read`, `readline`, `read_until`, `write`, `in_waiting` y
+    `timeout`, en el tiempo simulado del programa; al otro lado está la placa que el proyecto conecte;
   - el `smbus2` falso (`i2c_rdwr`, `read_byte_data`, `read_i2c_block_data`…) usa el `I2cBus`, con
     el TMP102, el MPU‑6050 y el ID del BME280;
   - el `spidev` falso (`xfer2`) usa el `Mcp3008`;
