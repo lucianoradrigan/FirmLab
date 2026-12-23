@@ -174,7 +174,7 @@ describe("EmulatorPanel", () => {
       board: "esp32-s3-devkitc1",
       format: "bin",
       url: "api/build/0123456789abcdef/firmware",
-      features: ["caps"],
+      features: ["caps", "uart"],
     });
     await userEvent.type(screen.getByRole("textbox", { name: /command/i }), "level 30{Enter}");
     expect(FakeSocket.sent).toContain(JSON.stringify({ v: 1, type: "serial", data: "level 30\n" }));

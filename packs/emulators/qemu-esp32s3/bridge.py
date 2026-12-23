@@ -180,7 +180,10 @@ def devices_available() -> bool:
 
 def capabilities(devices: bool) -> dict[str, object]:
     """Línea T, T1.3: qué puede hacer la página con el tiempo. El servidor de dispositivos retiene sus
-    respuestas y con ellas a QEMU: sin él, QEMU corre libre y no hay pausa ni ritmo."""
+    respuestas y con ellas a QEMU: sin él, QEMU corre libre y no hay pausa ni ritmo.
+
+    T3.2: la velocidad de UART0 no se informa. QEMU guarda UART_CLKDIV, pero no el divisor previo de
+    UART_CLK_CONF, que Arduino usa bajo 9768 baudios: 9600 y 19200 se leen iguales."""
     return {"type": "capabilities", "pause": devices, "rate": {"min": 0.1, "max": 4} if devices else None, "uartConfig": False}
 
 

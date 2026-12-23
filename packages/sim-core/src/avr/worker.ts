@@ -66,6 +66,12 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       // A pin the ATmega328P does not have: the part is left off, like a wire to nowhere.
     }
   };
+  let features: readonly string[] = [];
+  const flushSerial = () => {
+    if (out.length === 0 || !machine) return;
+    post({ v: PROTOCOL_VERSION, type: "serial", data: decoder.decode(Uint8Array.from(out), { stream: true }), at: machine.ms });
+    out = [];
+  };
   // Línea T, T1: simulated per wall-clock time; it outlives a reset, as a button of the page does.
   let rate = 1;
   let log: I2cLogEntry[] = [];
@@ -84,6 +90,12 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
     machine = new AvrMachine(program, {
       serial: (byte) => out.push(byte),
       pin: (pin, state, at) => post({ v: PROTOCOL_VERSION, type: "pin", pin, state, at }),
+      uart: (config, at) => {
+        if (!features.includes("uart")) return;
+        // What was sent at the old speed goes first.
+        flushSerial();
+        post({ v: PROTOCOL_VERSION, type: "uart-config", port: "usart0", ...config, at });
+      },
     });
     machine.setTimingMode(timingMode);
     machine.onI2c((t) => {
@@ -114,10 +126,7 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         const state = device.poll();
         if (state) post({ v: PROTOCOL_VERSION, type: "device", id, state: { ...state } as Record<string, number | string | boolean | number[]> });
       }
-      if (out.length > 0) {
-        post({ v: PROTOCOL_VERSION, type: "serial", data: decoder.decode(Uint8Array.from(out), { stream: true }), at: m.ms });
-        out = [];
-      }
+      flushSerial();
       const done = clock.now();
       if (done - measuredFrom >= 1000) {
         post({ v: PROTOCOL_VERSION, type: "speed", ratio: Math.round(((m.ms - simulatedFrom) / (done - measuredFrom)) * 100) / 100 });
@@ -145,12 +154,13 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
           post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: "avr8js runs Intel HEX firmware" });
           return;
         }
+        features = m.features ?? [];
         fetchText(m.url)
           .then((text) => {
             program = parseIntelHex(text);
             start();
             post({ v: PROTOCOL_VERSION, type: "ready", engine: "avr8js", peripherals: { ...AVR8JS_PERIPHERALS } });
-            const caps = capabilitiesMessage(m.features, { pause: true, rate: { min: PACE_MIN, max: PACE_MAX }, uartConfig: false });
+            const caps = capabilitiesMessage(m.features, { pause: true, rate: { min: PACE_MIN, max: PACE_MAX }, uartConfig: true });
             if (caps) post(caps);
           })
           .catch((error: unknown) => post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: String(error) }));

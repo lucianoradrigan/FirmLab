@@ -103,3 +103,12 @@ def test_renode_watch_reads_lab_globals(renode_bridge, tmp_path):
     ]
     session.asked = ["lab_adc_raw"]
     assert session.monitor_lines(b"0x00000800\n") == []  # unchanged: not shown again
+
+
+def test_renode_reads_the_usart_format(renode_bridge):
+    """Línea T, T3.2: palabra, paridad y paradas de CR1/CR2; la palabra cuenta la paridad."""
+    config = renode_bridge.uart_config
+    assert config(115176, 0x2D, 0) == {"baud": 115176, "dataBits": 8, "parity": "none", "stopBits": 1}
+    assert config(9600, 0x2D | 1 << 12 | 1 << 10, 2 << 12) == {"baud": 9600, "dataBits": 8, "parity": "even", "stopBits": 2}
+    assert config(9600, 0x2D | 1 << 10 | 1 << 9, 0) == {"baud": 9600, "dataBits": 7, "parity": "odd", "stopBits": 1}
+    assert config(115200, 0, 0) is None  # todavía apagado

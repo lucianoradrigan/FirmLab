@@ -221,6 +221,20 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     rate: z.nullable(z.strictObject({ min: z.number(), max: z.number() })),
     uartConfig: z.boolean(),
   }),
+  /**
+   * Línea T, T3.2: how the program set a serial port, when it did and each time it changes. The real
+   * speed, from the divisor: an Uno at Serial.begin(115200) runs at 117 647.
+   */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("uart-config"),
+    port: z.string(),
+    baud: z.number().check(z.positive()),
+    dataBits: z.int().check(z.gte(5), z.lte(9)),
+    parity: z.enum(["none", "even", "odd"]),
+    stopBits: z.union([z.literal(1), z.literal(2)]),
+    at: z.number(),
+  }),
 ]);
 
 export const I2C_LOG_BATCH = 200;
@@ -239,7 +253,7 @@ export const SERVER_TYPES: ReadonlySet<string> = typesOf(ServerMessageSchema._zo
  * (`features`). Every server type added after 0.28 goes here, type → feature, and in FEATURE_OF of
  * apps/runner/firmlab_runner/emulate.py (protocol.test.ts compares them).
  */
-export const FEATURE_OF: Readonly<Record<string, string>> = { capabilities: "caps" };
+export const FEATURE_OF: Readonly<Record<string, string>> = { capabilities: "caps", "uart-config": "uart" };
 
 /** What this page announces: every feature it knows. */
 export const FEATURES: readonly string[] = [...new Set(Object.values(FEATURE_OF))];
@@ -260,6 +274,7 @@ export type SpiLogEntry = z.infer<typeof SpiLogEntrySchema>;
 export const powerMessage = (s: PowerSnapshot): ServerMessage => ({ v: PROTOCOL_VERSION, type: "power", at: s.at, parts: [...s.parts] });
 export type I2cLogEntry = z.infer<typeof I2cLogEntrySchema>;
 
+export type UartConfig = Omit<Extract<ServerMessage, { type: "uart-config" }>, "v" | "type">;
 export type Capabilities = Pick<Extract<ServerMessage, { type: "capabilities" }>, "pause" | "rate" | "uartConfig">;
 /** The `capabilities` message, for a page that announced it understands it. */
 export const capabilitiesMessage = (features: readonly string[] | undefined, c: Capabilities): ServerMessage | null =>

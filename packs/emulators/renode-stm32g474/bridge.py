@@ -75,6 +75,30 @@ ANALOG = {"PA0": 1, "PA1": 2}
 WATCH = ("lab_b1_presses", "lab_adc_raw", "lab_adc_errors", "lab_dma_mean", "lab_dma_overruns", "lab_bme_id", "lab_bme_errors")
 WATCH_EVERY = 0.5
 HEX_LINE = re.compile(r"^\s*(0x[0-9A-Fa-f]+)\s*$")
+# Línea T, T3.2: la configuración de USART2 se lee de Renode: su BaudRate (calculado de BRR y el reloj)
+# y, de CR1 y CR2, los bits de datos (M0 bit 12, M1 bit 28), la paridad (PCE bit 10, PS bit 9), las
+# paradas (STOP bits 13:12) y si está encendido (UE bit 0) (RM0440, registros USART_CR1 y USART_CR2).
+UART_READS = {
+    "@baud": "sysbus.usart2 BaudRate",
+    "@cr1": "sysbus ReadDoubleWord 0x40004400",
+    "@cr2": "sysbus ReadDoubleWord 0x40004404",
+}
+
+
+def uart_config(baud: int, cr1: int, cr2: int) -> dict[str, object] | None:
+    """La configuración del puerto, o None si el firmware todavía no lo encendió."""
+    if not cr1 & 1 or not 0 < baud < 100_000_000:
+        return None
+    parity = bool(cr1 >> 10 & 1)
+    word = 7 if cr1 >> 28 & 1 else 9 if cr1 >> 12 & 1 else 8  # la palabra cuenta la paridad
+    return {
+        "baud": baud,
+        "dataBits": word - (1 if parity else 0),
+        "parity": ("odd" if cr1 >> 9 & 1 else "even") if parity else "none",
+        "stopBits": 2 if cr2 >> 12 & 3 in (2, 3) else 1,
+    }
+
+
 FATAL = re.compile(r"CPU abort|Unhandled exception|HardFault", re.IGNORECASE)
 
 
@@ -269,6 +293,8 @@ class Session:
         self.asked_at = 0.0
         self.monitor_buffer = b""
         self.next_watch = 0.0
+        self.uart_read: dict[str, int] = {}
+        self.uart_sent: dict[str, object] | None = None
         # Línea T, T1.3: el tiempo de la emulación, por tramos de ritmo constante.
         self.rate = 1.0
         self.sim_base = 0.0
@@ -331,6 +357,7 @@ class Session:
         self.monitor = connect(MONITOR_PORT)
         self.sent = {}
         self.values, self.asked, self.monitor_buffer = {}, [], b""
+        self.uart_read, self.uart_sent = {}, None
         self.started = time.monotonic()
         self.sim_base = 0.0
         self.stepping = False
@@ -383,6 +410,9 @@ class Session:
             verb = {1: "ReadByte", 2: "ReadWord", 4: "ReadDoubleWord"}[size]
             self.monitor.sendall(f"sysbus {verb} 0x{address:08X}\n".encode())
             self.asked.append(name)
+        for name, command in UART_READS.items():
+            self.monitor.sendall(f"{command}\n".encode())
+            self.asked.append(name)
 
     def monitor_lines(self, data: bytes) -> list[str]:
         """Las respuestas del monitor a las lecturas pedidas, como líneas `[watch] nombre = valor`
@@ -401,10 +431,21 @@ class Session:
                 continue
             name = self.asked.pop(0)
             value = int(match.group(1), 16)
+            if name in UART_READS:
+                self.uart_read[name] = value
+                if name == "@cr2":
+                    self.report_uart()
+                continue
             if self.values.get(name) != value:
                 self.values[name] = value
                 out.append(f"[watch] {name} = {value} (0x{value:X})\r\n")
         return out
+
+    def report_uart(self) -> None:
+        config = uart_config(self.uart_read.get("@baud", 0), self.uart_read.get("@cr1", 0), self.uart_read["@cr2"])
+        if config is not None and config != self.uart_sent:
+            self.uart_sent = config
+            emit({"type": "uart-config", "port": "usart2", **config, "at": self.at()})
 
     def stop(self) -> None:
         for s in (self.uart, self.monitor):
@@ -434,7 +475,7 @@ def main() -> int:
     if session.devices is not None:
         peripherals["i2c"] = peripherals["spi"] = "ok"
     emit({"type": "ready", "engine": "renode-stm32g474", "peripherals": peripherals})
-    emit({"type": "capabilities", "pause": True, "rate": PACE, "uartConfig": False})
+    emit({"type": "capabilities", "pause": True, "rate": PACE, "uartConfig": True})
 
     sel = selectors.DefaultSelector()
 

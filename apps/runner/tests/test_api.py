@@ -374,10 +374,11 @@ def test_the_emulator_follows_the_pace_the_page_asks_for(board, lab, format):
     build = client.post("/api/build", json={"board": board, "lab": lab, "files": files}).json()
     assert build["ok"], build["log"][-2000:]
     with _emulate() as ws:
-        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": format, "url": build["firmware"], "features": ["caps"]}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": format, "url": build["firmware"], "features": ["caps", "uart"]}))
         assert ws.receive_json()["type"] == "ready"
-        assert ws.receive_json() == {"v": 1, "type": "capabilities", "pause": True, "rate": {"min": 0.1, "max": 4}, "uartConfig": False}
+        assert ws.receive_json() == {"v": 1, "type": "capabilities", "pause": True, "rate": {"min": 0.1, "max": 4}, "uartConfig": board.startswith("nucleo")}
         text = ""
+        uarts = []
 
         def stamps_until(more):
             """Los `millis()` impresos hasta avanzar `more` ms desde el primero que llega ahora."""
@@ -386,6 +387,8 @@ def test_the_emulator_follows_the_pace_the_page_asks_for(board, lab, format):
             out = []
             for _ in range(4000):
                 message = ws.receive_json()
+                if message["type"] == "uart-config":
+                    uarts.append(message)
                 if message["type"] != "serial":
                     continue
                 text += message["data"]
@@ -414,3 +417,7 @@ def test_the_emulator_follows_the_pace_the_page_asks_for(board, lab, format):
         assert time.monotonic() - start > 1.9
         steps = [b - a for a, b in zip([seen[-1], *after], after)]
         assert max(steps) < 120, steps
+        # T3.2: Renode lee el puerto (115 176 baudios reales); QEMU no puede y no lo inventa.
+        real = [(u["port"], u["dataBits"], u["parity"], u["stopBits"]) for u in uarts]
+        assert real == ([("usart2", 8, "none", 1)] if board.startswith("nucleo") else [])
+        assert all(abs(u["baud"] / 115200 - 1) < 0.01 for u in uarts)

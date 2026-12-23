@@ -9,6 +9,7 @@ import {
   type ClientMessage,
   type I2cLogEntry,
   type SpiLogEntry,
+  type UartConfig,
   FEATURES,
   isUnknownServerType,
   PROTOCOL_VERSION,
@@ -69,6 +70,9 @@ export interface EmulatorAdapter extends SimAdapter {
   onCapabilities(listener: (c: Capabilities) => void): Unsubscribe;
   /** Línea T, T1: simulated per wall-clock time (0: paused). For an engine that announced it. */
   setPace(rate: number): void;
+  /** Línea T, T3.2: how the program set each serial port, by its name; empty until it does. */
+  uarts(): ReadonlyMap<string, UartConfig>;
+  onUart(listener: (config: UartConfig) => void): Unsubscribe;
   /** Línea T, T0.1: messages skipped since the load because this page does not know their type. */
   skipped(): number;
 }
@@ -123,6 +127,8 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
   const displayEvents = new Emitter<DisplayUpdate>();
   const capabilityEvents = new Emitter<Capabilities>();
   let capabilities: Capabilities | null = null;
+  const uartEvents = new Emitter<UartConfig>();
+  const uarts = new Map<string, UartConfig>();
   /** Etapa 27.4: the inputs of the emulator's own parts (an RC522's card), sent again on each load. */
   const partInputs = new Map<string, Record<string, number>>();
   const devices = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
@@ -194,6 +200,13 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
         capabilities = { pause: message.pause, rate: message.rate, uartConfig: message.uartConfig };
         capabilityEvents.emit(capabilities);
         return;
+      case "uart-config": {
+        const { port, baud, dataBits, parity, stopBits, at } = message;
+        const config = { port, baud, dataBits, parity, stopBits, at };
+        uarts.set(port, config);
+        uartEvents.emit(config);
+        return;
+      }
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -241,6 +254,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       pinMap.clear();
       power = null;
       capabilities = null;
+      uarts.clear();
       skipped = 0;
       open();
       const done = new Promise<void>((resolve, reject) => {
@@ -255,6 +269,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     },
     reset() {
       pinMap.clear();
+      uarts.clear();
       send({ v: PROTOCOL_VERSION, type: "reset" });
     },
     step() {},
@@ -306,6 +321,8 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     setPace(rate) {
       if (capabilities) send({ v: PROTOCOL_VERSION, type: "pace", rate });
     },
+    uarts: () => uarts,
+    onUart: (listener) => uartEvents.on(listener),
     skipped: () => skipped,
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
@@ -321,7 +338,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       socket?.close();
       socket = null;
       queue = [];
-      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents, capabilityEvents]) events.clear();
+      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents, capabilityEvents, uartEvents]) events.clear();
       status = { state: "idle" };
     },
   };

@@ -135,7 +135,7 @@ describe("the protocol's i2c message (Etapa 14.6)", () => {
     const speeds: number[] = [];
     adapter.onSpeed((r) => speeds.push(r));
     await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "UNO-01.hex" });
-    expect(adapter.capabilities()).toEqual({ pause: true, rate: { min: 0.1, max: 4 }, uartConfig: false });
+    expect(adapter.capabilities()).toEqual({ pause: true, rate: { min: 0.1, max: 4 }, uartConfig: true });
     advance(1000);
     const start = at;
     expect(start).toBeCloseTo(1000, -2);
@@ -153,6 +153,22 @@ describe("the protocol's i2c message (Etapa 14.6)", () => {
     advance(1000);
     expect(at - paused).toBeLessThan(1010);
     expect(at - paused).toBeGreaterThan(900);
+    adapter.dispose();
+  });
+
+  // Línea T, T3.2.
+  it("tells how the program set the port, at its real speed, before its first byte", async () => {
+    const { worker, advance } = fakeWorker();
+    const adapter = createWebSocketAdapter(() => workerSocket(worker));
+    const seen: string[] = [];
+    adapter.onUart((c) => seen.push(`${c.port} ${c.baud} ${c.dataBits}${c.parity[0]}${c.stopBits}`));
+    adapter.onSerial(() => seen.push("text"));
+    await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "UNO-01.hex" });
+    advance(300);
+    // Serial.begin(115200): U2X0 = 1, UBRR0 = 16, so 16 MHz / (8 × 17) = 117 647 (+2.1 %).
+    expect(seen.slice(0, 2)).toEqual(["usart0 117647 8n1", "text"]);
+    expect(seen.filter((s) => s !== "text")).toHaveLength(1);
+    expect(adapter.uarts().get("usart0")?.baud).toBe(117_647);
     adapter.dispose();
   });
 

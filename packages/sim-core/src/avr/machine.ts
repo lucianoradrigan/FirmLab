@@ -114,6 +114,16 @@ const MAX_EDGES = 3;
 export interface MachineEvents {
   serial(byte: number): void;
   pin(name: string, state: PinState, atMs: number): void;
+  /** Línea T, T3.2: the program set USART0, or set it otherwise. Before the first byte at that speed. */
+  uart?(config: UsartConfig, atMs: number): void;
+}
+
+export interface UsartConfig {
+  /** The real one, from UBRR0 and U2X0. */
+  readonly baud: number;
+  readonly dataBits: number;
+  readonly parity: "none" | "even" | "odd";
+  readonly stopBits: 1 | 2;
 }
 
 export class AvrMachine {
@@ -126,6 +136,8 @@ export class AvrMachine {
   private readonly usart: AVRUSART;
   private readonly adc: AVRADC;
   private readonly rx: number[] = [];
+  private uartChanged = false;
+  private uartSent = "";
   // Etapa 18.5: the sensors' clock is the CPU's (cycles at 16 MHz); "real" timing by default (D6).
   private readonly i2c = new I2cBus({
     timing: timingContext({ mode: "real", clock: new ExternalClock(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ) }),
@@ -147,7 +159,13 @@ export class AvrMachine {
     for (const config of [timer0Config, timer1Config, timer2Config]) this.timers.push(new AVRTimer(this.cpu, config));
     this.watchdog = new AVRWatchdog(this.cpu, watchdogConfig, clock);
     this.usart = new AVRUSART(this.cpu, usart0Config, CLOCK_HZ);
-    this.usart.onByteTransmit = (byte) => this.events.serial(byte);
+    this.usart.onByteTransmit = (byte) => {
+      this.reportUart();
+      this.events.serial(byte);
+    };
+    this.usart.onConfigurationChange = () => {
+      this.uartChanged = true;
+    };
     this.adc = new AVRADC(this.cpu, adcConfig);
     const twi = new AVRTWI(this.cpu, twiConfig, CLOCK_HZ);
     twi.eventHandler = twiHandler(twi, this.i2c);
@@ -191,6 +209,23 @@ export class AvrMachine {
       }
       if (this.cpu.cycles >= this.windowStart + WINDOW_CYCLES) this.closeWindow();
     }
+    this.reportUart();
+  }
+
+  /** The registers are written one by one: it is told when the port is on and used, or a slice ends. */
+  private reportUart(): void {
+    if (!this.uartChanged || !(this.usart.txEnable || this.usart.rxEnable)) return;
+    this.uartChanged = false;
+    const config: UsartConfig = {
+      baud: this.usart.baudRate,
+      dataBits: this.usart.bitsPerChar,
+      parity: this.usart.parityEnabled ? (this.usart.parityOdd ? "odd" : "even") : "none",
+      stopBits: this.usart.stopBits === 2 ? 2 : 1,
+    };
+    const key = JSON.stringify(config);
+    if (key === this.uartSent) return;
+    this.uartSent = key;
+    this.events.uart?.(config, this.ms);
   }
 
   /** After a SLEEP with SE set: the CPU stops where it is, in the mode SMCR says. */
