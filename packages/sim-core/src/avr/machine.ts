@@ -168,7 +168,11 @@ export class AvrMachine {
     };
     this.adc = new AVRADC(this.cpu, adcConfig);
     const twi = new AVRTWI(this.cpu, twiConfig, CLOCK_HZ);
-    twi.eventHandler = twiHandler(twi, this.i2c);
+    twi.eventHandler = twiHandler(twi, this.i2c, (bits, done) => {
+      // Ideal times: at once, as every sensor answers then.
+      if (this.timingMode === "ideal") done();
+      else this.cpu.addClockEvent(done, Math.round((bits * CLOCK_HZ) / twi.sclFrequency));
+    });
     for (const { letter, config, pins } of PORTS) {
       const port = new AVRIOPort(this.cpu, config);
       for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
@@ -403,17 +407,26 @@ export class AvrMachine {
   }
 }
 
-/** avr8js's TWI asks; the bus answers at once (an ideal bus: no clock stretching, no arbitration). */
-function twiHandler(twi: AVRTWI, bus: I2cBus): TWIEventHandler {
+/**
+ * avr8js's TWI asks and the bus answers after the bits it takes, at the SCL TWBR and the prescaler
+ * give (Línea T, T3.8; DS40002061B, 22.5.2): 1 for a start or a stop, 9 for an address or a byte,
+ * with its ACK. No clock stretching, no arbitration.
+ */
+function twiHandler(twi: AVRTWI, bus: I2cBus, after: (bits: number, done: () => void) => void): TWIEventHandler {
   return {
-    start: () => twi.completeStart(),
-    stop: () => {
-      bus.stop();
-      twi.completeStop();
+    start: () => after(1, () => twi.completeStart()),
+    stop: () =>
+      after(1, () => {
+        bus.stop();
+        twi.completeStop();
+      }),
+    connectToSlave: (addr, write) => {
+      // The message is logged from here, where it starts.
+      const ack = bus.connect(addr, write);
+      after(9, () => twi.completeConnect(ack));
     },
-    connectToSlave: (addr, write) => twi.completeConnect(bus.connect(addr, write)),
-    writeByte: (value) => twi.completeWrite(bus.write(value)),
-    readByte: () => twi.completeRead(bus.read()),
+    writeByte: (value) => after(9, () => twi.completeWrite(bus.write(value))),
+    readByte: () => after(9, () => twi.completeRead(bus.read())),
   };
 }
 

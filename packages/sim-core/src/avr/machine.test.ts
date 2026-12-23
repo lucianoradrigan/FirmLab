@@ -109,6 +109,36 @@ describe("the ATmega328P on avr8js", () => {
     expect(text()).toContain("accel 0 0 -16384");
   });
 
+  // Línea T, T3.8: Wire leaves SCL at 100 kHz (TWBR 72, prescaler 1: 160 cycles a bit); 12 is 400 kHz.
+  it("twi: a byte costs its 9 bits at the speed TWBR gives; in ideal times, nothing", () => {
+    const TWBR = 0xb8;
+    const byte = (twbr: number, mode: "real" | "ideal" = "real") => {
+      const { machine, run } = boot("TWI-MPU6050");
+      machine.setTimingMode(mode);
+      let at: number[] = [];
+      class Timed extends Mpu6050 {
+        override read(): number {
+          at.push(Math.round(machine.ms * 16_000));
+          return super.read();
+        }
+      }
+      machine.attachI2c(new Timed());
+      run(50);
+      const { data } = (machine as unknown as { cpu: { data: Uint8Array } }).cpu;
+      expect(data[TWBR]).toBe(72);
+      data[TWBR] = twbr;
+      at = [];
+      run(400);
+      // From one byte to the next in a message; the shortest is the one no other interrupt cut.
+      return Math.min(...at.slice(1).map((t, i) => t - (at[i] ?? 0)));
+    };
+    // What Wire's interrupt takes is in both, so the difference is only the wire's: 9 × (160 − 40).
+    expect((byte(72) - byte(12)) / (9 * 120)).toBeCloseTo(1, 2);
+    expect(byte(72)).toBeGreaterThan(9 * 160);
+    expect(byte(72)).toBeLessThan(9 * 160 * 1.08);
+    expect(byte(72, "ideal")).toBeLessThan(150);
+  });
+
   it("twi: with no device on the bus the sketch reads no answer", () => {
     const { text, run } = boot("TWI-MPU6050");
     run(50);

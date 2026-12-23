@@ -42,12 +42,34 @@ Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirv
   la usa todavía.
 - **Otros chips.** El FXL6408 responde al instante: no tiene esperas propias, solo las del bus. Los
   modelos sin medir (MPU-6050, TMP102, MCP3008) no tienen tiempos.
-- **avr8js:** el bus no cobra ciclos, porque el TWI de avr8js completa cada byte al instante; el reloj
-  sí son los ciclos de la CPU.
+- **avr8js:** desde la línea T cada byte del I²C cuesta sus 9 bits en ciclos de la CPU, al SCL que dan
+  TWBR y el prescaler (hoja de datos DS40002061B, 22.5.2): 1440 ciclos a 100 kHz, más los 82 que
+  tarda la interrupción de Wire. Inicio y parada cuestan 1 bit cada uno. Con «Tiempos ideales», nada.
 - **QEMU y Renode:** usan estos mismos modelos y tiempos desde la Etapa 27, por el servidor de
   dispositivos de sim-core y con el tiempo virtual del emulador. No se simulan el DMA de I²C y SPI ni
   la IRQ del RC522 en la NUCLEO; en Renode, el BMI270, el BMM350 y el FXL6408 no se han probado con
   un lab. Ver la [comparativa de tres vías](#comparativa-de-tres-vías-placa-webassembly-qemu-y-renode-etapa-27).
+
+## La línea UART
+
+Dos lados sin reloj común (`packages/sim-core/src/serial/uart-line.ts`). Quien envía dibuja la onda con
+su tiempo de bit; quien recibe la muestrea con el suyo como el USART del ATmega328P (DS40002061B, 20.8):
+16 u 8 muestras por bit y gana la mayoría de las tres del centro. **Ningún error se sortea.**
+
+| Qué | Valor en el simulador | De dónde sale |
+|---|---|---|
+| Desvío que aguanta, 8N1, 16 muestras, tramas seguidas | De −5,2 % a +4,5 %; falla en −5,3 % y +4,6 % | La hoja tabula +4,58 / −4,54 % (tabla 20-2). Del lado lento aguanta algo más: el límite de la tabla supone el peor caso de cada redondeo |
+| `Serial.begin(115200)` en la Uno | 117 647 baudios (+2,1 %) | Registros UBRR0 y U2X0; tabla 20-7 |
+| Bytes sin leer | ATmega328P 3, STM32G474 8, ESP32-S3 128 | DS40002061B 20.7.4; STM32CubeG4 `RX_FIFO_DEPTH`; ESP-IDF `SOC_UART_FIFO_LEN` |
+
+- **Quién dice su velocidad:** la Uno (avr8js), la NUCLEO (Renode, USART2) y el `pyserial` de la Pi.
+  QEMU no: guarda `UART_CLKDIV` pero no el divisor previo de `UART_CLK_CONF`, y 9600 se lee igual que
+  19200. Ahí el monitor lee siempre bien y lo dice.
+- **Entre placas** (Proyectos: la Uno y las Raspberry Pi) los bytes, su orden y los errores de formato
+  son los de la línea. El instante no: cada motor tiene su reloj, y el desfase se muestra.
+- **No se simula:** el desborde dentro del chip (avr8js entrega el byte siguiente cuando hay lugar; solo
+  el panel lo muestra), el control de flujo RTS/CTS, el auto-reset de la Uno al abrir el puerto USB, ni
+  los niveles de 5 V contra 3,3 V (los avisa la revisión del cableado).
 
 ## Cómo se midió
 
