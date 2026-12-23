@@ -118,8 +118,8 @@ def test_st21_pwm_reaches_the_pin_and_b1_runs_its_isr():
         assert {round(s["duty"], 2) for s in _pins(seen, "PA6") if s["kind"] == "pwm"} & {0.25, 0.5, 0.75}
         ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "PC13", "value": 1}))
         ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "PC13", "value": 0}))
-        seen = _collect(ws, lambda seen: "lab_b1_presses = 1" in _serial(seen))
-        assert {"kind": "digital", "level": 1} in _pins(seen, "PA5")
+        # The count (read by the monitor) and the LED (from the log) come in either order.
+        _collect(ws, lambda seen: "lab_b1_presses = 1" in _serial(seen) and {"kind": "digital", "level": 1} in _pins(seen, "PA5"))
 
 
 @docker
