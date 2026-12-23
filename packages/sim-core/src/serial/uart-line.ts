@@ -9,7 +9,8 @@
 
 export interface UartFormat {
   readonly baud: number;
-  readonly dataBits: 7 | 8;
+  /** 5 to 9; the courses use 7 and 8. */
+  readonly dataBits: number;
   readonly parity: "none" | "even" | "odd";
   readonly stopBits: 1 | 2;
 }
@@ -33,6 +34,8 @@ export interface TransmitOptions {
   /** Each edge moves by up to this much, either way. */
   readonly jitterNs?: number;
   readonly seed?: number;
+  /** After the bytes, the line held low this many of the transmitter's bits (a break). */
+  readonly breakBits?: number;
 }
 
 /** One sample the receiver took, for the panel that draws them. */
@@ -113,21 +116,29 @@ function waveform(bytes: Uint8Array, tx: UartEnd, opts: TransmitOptions): UartEd
   let level: 0 | 1 = 1;
   let n = 0;
   let last = -Infinity;
-  for (const value of bytes)
-    for (const l of frameLevels(value, tx.format)) {
-      if (l !== level) {
-        const jitter = rnd ? ((rnd() * 2 - 1) * (opts.jitterNs ?? 0)) / 1000 : 0;
-        last = Math.max(last, opts.startUs + n * bit + jitter);
-        edges.push({ atUs: last, level: l });
-        level = l;
-      }
-      n++;
+  const put = (l: 0 | 1, bits: number) => {
+    if (l !== level) {
+      const jitter = rnd ? ((rnd() * 2 - 1) * (opts.jitterNs ?? 0)) / 1000 : 0;
+      last = Math.max(last, opts.startUs + n * bit + jitter);
+      edges.push({ atUs: last, level: l });
+      level = l;
     }
+    n += bits;
+  };
+  for (const value of bytes) for (const l of frameLevels(value, tx.format)) put(l, 1);
+  if (opts.breakBits) {
+    put(0, opts.breakBits);
+    put(1, 1);
+  }
   return edges;
 }
 
 /** What a receiver with its own clock makes of a line, with every sample it voted with. */
 export function trace(bytes: Uint8Array, tx: UartEnd, rx: UartEnd, opts: TransmitOptions): UartTrace {
+  return receive(bytes, tx, rx, opts, true);
+}
+
+function receive(bytes: Uint8Array, tx: UartEnd, rx: UartEnd, opts: TransmitOptions, keep: boolean): UartTrace {
   const edges = waveform(bytes, tx, opts);
   const out: UartRxByte[] = [];
   const samples: UartSample[] = [];
@@ -166,14 +177,14 @@ export function trace(bytes: Uint8Array, tx: UartEnd, rx: UartEnd, opts: Transmi
       for (let i = 0; i < 3; i++) {
         const at = (start + bit * rx.oversampling + first - 1 + i) * tick;
         const l = levelAt(at);
-        samples.push({ atUs: at, level: l, bit });
+        if (keep) samples.push({ atUs: at, level: l, bit });
         high += l;
       }
       return high >= 2 ? 1 : 0;
     };
     if (vote(0) === 1) {
       // A spike, not a start bit.
-      samples.length -= 3;
+      if (keep) samples.length -= 3;
       k = start + first + 2;
       continue;
     }
@@ -205,7 +216,7 @@ export function trace(bytes: Uint8Array, tx: UartEnd, rx: UartEnd, opts: Transmi
 
 /** The bytes a receiver gets, each with what went wrong. It reads every one in time (see UartFifo). */
 export function transmit(bytes: Uint8Array, tx: UartEnd, rx: UartEnd, opts: TransmitOptions): readonly UartRxByte[] {
-  return trace(bytes, tx, rx, opts).bytes;
+  return receive(bytes, tx, rx, opts, false).bytes;
 }
 
 /** What waits to be read. A byte that arrives when it is full is lost, and counted. */

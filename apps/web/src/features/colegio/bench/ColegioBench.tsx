@@ -3,16 +3,19 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { BenchLive } from "@/features/bench/BenchEditor";
 import { useTranslation } from "react-i18next";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { openedBaud } from "@/domain/emulator/serial-monitor";
 import { runnerHealthQuery } from "@/domain/emulator/runner-api";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
 import { RunTime } from "@/features/emulator/RunTime";
+import { SerialTerminal } from "@/features/emulator/uart/SerialTerminal";
+import { attachMonitor, useSerialMonitor } from "@/features/emulator/uart/use-serial-monitor";
 import { useEmulator } from "@/features/emulator/use-emulator";
 import { type LiveView, useLiveView, viewAt } from "@/features/emulator/use-live-view";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Button, ButtonRow } from "@/ui/Button";
-import { Terminal, useTerminalLog } from "@/ui/terminal/Terminal";
+import { useTerminalLog } from "@/ui/terminal/Terminal";
 import { type BenchPart, type BenchSnapshot, kindOf, knobVolts, UNO } from "./bench-logic";
 import styles from "./Bench.module.css";
 import { ButtonView, KnobView, LedView } from "./SimpleParts";
@@ -75,8 +78,12 @@ export function ColegioBench(props: {
     }
   };
 
+  // Línea T, T3.3: a project's monitor opens at its own program's speed, whatever the student edits.
+  const own = props.onCodeChange !== undefined;
+  const monitor = useSerialMonitor(props.baud ?? (own ? null : openedBaud([props.code ?? ""])) ?? 9600);
   const emulator = useEmulator(UNO, (adapter) => {
     term.clear();
+    attachMonitor(monitor, adapter);
     setLines([]);
     setHeld(new Set());
     for (const p of wired) {
@@ -89,10 +96,14 @@ export function ColegioBench(props: {
       if (s.state === "running") applyInputs((pin, v) => adapter.setInput(pin, v));
     });
     let pending = "";
+    let shown = "";
     adapter.onSerial(({ text }) => {
+      const seen = splitSerial(shown, monitor.hear(text));
+      shown = seen.pending;
+      for (const line of seen.lines) term.line(line, toneOf(line));
+      // The steps judge what the program says, not whether the monitor's speed lets it be read.
       const { lines: got, pending: rest } = splitSerial(pending, text);
       pending = rest;
-      for (const line of got) term.line(line, toneOf(line));
       if (got.length) setLines((l) => [...l, ...got].slice(-MAX_LINES));
     });
   });
@@ -196,10 +207,11 @@ export function ColegioBench(props: {
     if (view.live) onSnapshot?.({ lines, pins });
   }, [lines, pins, view.live, onSnapshot]);
 
-  const own = props.onCodeChange !== undefined;
   const code = own ? (props.code ?? "") : (edit ?? props.code ?? "");
   const edited = own || (edit !== null && edit !== props.code);
   const start = () => {
+    // The student's own program has no lab speed: the monitor opens at the one it starts with.
+    if (own) monitor.preset(openedBaud([code]) ?? 9600);
     if ((edited || !props.hex) && canCompile) {
       setRanEdited(true);
       void emulator.run(props.lab, { "main.cpp": code }, true);
@@ -285,7 +297,14 @@ export function ColegioBench(props: {
             );
           })}
         </div>
-        <Terminal log={term} title={t("bench.monitor")} baud={props.baud ?? 9600} onCommand={(line) => emulator.writeSerial(`${line}\n`)} />
+        <SerialTerminal
+          simple
+          log={term}
+          title={t("bench.monitor")}
+          monitor={monitor}
+          capabilities={emulator.time.capabilities}
+          onCommand={(line) => emulator.writeSerial(monitor.say(`${line}\n`))}
+        />
       </div>
       <details className={styles.codeBox} open={own || undefined}>
         <summary>{t("bench.code.title")}</summary>

@@ -22,8 +22,8 @@ interface TerminalProps {
   title: string;
   /** When set, the monitor has an input line; each submitted line is passed here. */
   onCommand?: (line: string) => void;
-  /** Etapa 24: the speed the program opened the port at (the Colegio sketches use 9600). */
-  baud?: number;
+  /** Etapa 24: the monitor's speed; null where there is none (a Pi's console is not a serial line). */
+  baud?: number | null;
   /** Visible height in lines (default 230 px worth). */
   height?: number;
 }
@@ -53,7 +53,7 @@ export function Terminal({ log, title, onCommand, height, baud }: TerminalProps)
     <div className={styles.term} dir="ltr">
       <div className={styles.bar}>
         <span>{title}</span>
-        <span>{baud ?? 115200} baud</span>
+        {baud === null ? null : <span>{baud ?? 115200} baud</span>}
       </div>
       {/* Scrollable region: focusable so keyboard users can scroll it. */}
       <div

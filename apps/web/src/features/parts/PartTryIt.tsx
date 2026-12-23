@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { deviceOf, EXAMPLE_PINS, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
 import { useEmulator } from "@/features/emulator/use-emulator";
+import { SerialTerminal } from "@/features/emulator/uart/SerialTerminal";
+import { attachMonitor, useSerialMonitor } from "@/features/emulator/uart/use-serial-monitor";
 import { getBoard } from "@/platform/board-registry";
 import { exampleHex, loadExample } from "@/platform/part-examples";
 import { useActiveBoard } from "@/platform/board-store";
@@ -67,8 +69,11 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
   const python = board.startsWith("raspberry-pi");
   const lightPin = module.simulation.part === "ldr" ? wired.pins["DIVIDER"] : undefined;
 
+  // The parts' examples open the port at 115200 (Línea T, T3.3).
+  const monitor = useSerialMonitor(115200);
   const emulator = useEmulator(board, (adapter) => {
     term.clear();
+    attachMonitor(monitor, adapter);
     setPins(new Map());
     setDevice(null);
     setLastAngle(null);
@@ -84,7 +89,7 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
     if (python && lightPin) adapter.setInput(lightPin, lightVolts(lux, vcc));
     let pending = "";
     adapter.onSerial(({ text }) => {
-      const { lines, pending: rest } = splitSerial(pending, text);
+      const { lines, pending: rest } = splitSerial(pending, python ? text : monitor.hear(text));
       pending = rest;
       for (const line of lines) term.line(line, toneOf(line));
     });
@@ -143,7 +148,17 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
             onKey: (i) => emulator.deviceInput(DEVICE_ID, { key: i }),
           }}
         />
-        <Terminal log={term} title={t(python ? "try.terminalPython" : "try.terminal")} onCommand={(line) => emulator.writeSerial(`${line}\n`)} />
+        {python ? (
+          <Terminal log={term} title={t("try.terminalPython")} baud={null} onCommand={(line) => emulator.writeSerial(`${line}\n`)} />
+        ) : (
+          <SerialTerminal
+            log={term}
+            title={t("try.terminal")}
+            monitor={monitor}
+            capabilities={emulator.time.capabilities}
+            onCommand={(line) => emulator.writeSerial(monitor.say(`${line}\n`))}
+          />
+        )}
       </div>
     </div>
   );

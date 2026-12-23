@@ -229,5 +229,65 @@
     "log": "Registro SPI ({{count}} tramas)",
     "nobody": "nadie",
     "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}"
+  },
+  "uart": {
+    "monitorSpeed": "Velocidad del monitor",
+    "more": "Más opciones",
+    "unknown": "Este emulador no informa a qué velocidad abrió el puerto el programa, así que el monitor lee siempre bien. En la placa real, las dos velocidades deben ser iguales.",
+    "simpleHelp": "El monitor y el programa deben usar la misma velocidad: la de Serial.begin. Pruébalo: cámbiala y mira qué pasa.",
+    "mismatch": "¿La misma velocidad en los dos lados?",
+    "mismatchWhy": "La placa habla a {{board}} y el monitor escucha a {{monitor}}. Cada lado mide los bits con su propio reloj: si no coinciden, lee en el momento equivocado y salen letras sin sentido. Por el USB propio de algunas placas (como la IM-V2) la velocidad no influye.",
+    "panel": {
+      "title": "La línea UART por dentro",
+      "intro": "Un experimento aparte del programa: empieza con el formato de tu placa y el del monitor. Cambia un lado, retrasa su reloj o deja de leer, y mira qué error sale.",
+      "sender": "Quien envía",
+      "receiver": "Quien recibe",
+      "text": "Texto",
+      "baud": "Baudios",
+      "format": "Formato",
+      "drift": "Error de su reloj: {{percent}} %",
+      "sendBreak": "Terminar con la línea en 0 (break)",
+      "chip": "Memoria de recepción",
+      "chips": {
+        "atmega328p": "ATmega328P: {{fifo}} bytes",
+        "stm32g474": "STM32G474: {{fifo}} bytes",
+        "esp32s3": "ESP32-S3: {{fifo}} bytes"
+      },
+      "reads": "El programa lee cada byte a tiempo",
+      "frame": "La primera trama, bit a bit",
+      "frameText": "Primer byte, {{value}}; cada bit dura {{us}} µs: {{bits}}. Los puntos son las muestras de quien recibe: tres en el centro de cada bit, y gana la mayoría.",
+      "bit": {
+        "start": "inicio",
+        "parity": "par.",
+        "stop": "parada"
+      },
+      "error": {
+        "framing": "trama",
+        "parity": "paridad",
+        "overrun": "desborde",
+        "break": "break"
+      },
+      "clean": "Sin errores: los dos lados se entienden.",
+      "silent": "Ninguna trama marcó error, pero lo recibido no es lo enviado. Un receptor lento puede ver una trama buena donde pasaron varias: que no haya errores no prueba que las velocidades sean iguales.",
+      "why": {
+        "framing": "Trama: donde debía estar el bit de parada (1) había un 0; las velocidades no coinciden.",
+        "parity": "Paridad: la cantidad de unos no es la que promete el bit de paridad; un bit cambió o cada lado usa otra paridad.",
+        "overrun": "Desborde: llegaron más bytes de los que caben sin que nadie los leyera, y se perdieron.",
+        "break": "Break: la línea estuvo en 0 más que una trama entera; un cable suelto a GND se ve igual."
+      },
+      "received": "Lo que recibió",
+      "column": {
+        "n": "N.º",
+        "at": "µs",
+        "value": "Valor",
+        "char": "Letra",
+        "errors": "Errores"
+      },
+      "lost": "perdido",
+      "more": "Se muestran {{shown}} de {{total}}; el archivo los trae todos.",
+      "csv": "Descargar CSV",
+      "json": "Descargar JSON",
+      "restore": "Volver a mi placa y mi monitor"
+    }
   }
 }

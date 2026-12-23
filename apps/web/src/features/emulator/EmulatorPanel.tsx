@@ -8,6 +8,7 @@ import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SER
 import { type Diagnostic, firmwareDownloadUrl, labSourceQuery, runnerHealthQuery } from "@/domain/emulator/runner-api";
 import { wasmEnvOf, wasmLabFiles, wasmLabOf } from "@/domain/emulator/wasm-labs";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
+import { openedBaud } from "@/domain/emulator/serial-monitor";
 import { appendI2cLog, describeI2cLog, EMPTY_I2C_LOG, type I2cLogState } from "@/domain/emulator/i2c-log";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
 import { firmwareEnvQuery } from "@/features/code/queries";
@@ -27,6 +28,8 @@ import { TimingToggle } from "./TimingToggle";
 import { SourceEditor } from "./SourceEditor";
 import { useEmulator } from "./use-emulator";
 import { SpiParts, useSpiParts } from "./SpiParts";
+import { SerialTerminal } from "./uart/SerialTerminal";
+import { attachMonitor, useSerialMonitor } from "./uart/use-serial-monitor";
 import { SensorSource } from "@/features/sensors/SensorSource";
 import { manualBase } from "@/features/sensors/manual-base";
 import { getBoard } from "@/platform/board-registry";
@@ -116,10 +119,14 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const frame = useRef(0);
   const eol = SERIAL_EOL[board] ?? "\n";
 
+  // Línea T, T3.3: the monitor opens at the speed of the lab's own program, not of the edited one.
+  const monitor = useSerialMonitor(openedBaud(Object.values(source.data?.files ?? {})) ?? 115200);
+
   // Etapa 27.4: the display, the RC522 and the MCP3008 of the emulated ESP32-S3.
   const spiParts = useSpiParts(lab);
   const emulator = useEmulator(board, (adapter) => {
     term.clear();
+    attachMonitor(monitor, adapter);
     spiParts.attach(adapter);
     setPins(new Map());
     setHeld(new Set());
@@ -152,7 +159,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     const tail: string[] = [];
     screenContext.publish("serial", "");
     adapter.onSerial(({ text }) => {
-      const { lines, pending: rest } = splitSerial(pending, text);
+      const { lines, pending: rest } = splitSerial(pending, monitor.hear(text));
       pending = rest;
       for (const line of lines) term.line(line, toneOf(line));
       if (lines.length > 0) {
@@ -221,6 +228,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
       el.setSelectionRange(start, start + (lines[d.line - 1]?.length ?? 0));
     });
   }
+
+  const type = (line: string) => {
+    term.line(line, "you");
+    emulator.writeSerial(python ? `${line}${eol}` : monitor.say(`${line}${eol}`));
+  };
 
   function toggle(pin: string, pressed: number, released: number) {
     const next = new Set(held);
@@ -318,14 +330,17 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
       )}
       {build && (build.diagnostics.length > 0 || !build.ok) && <BuildReport build={build} onGo={go} />}
 
-      <Terminal
-        log={term}
-        title={inBrowser ? t("terminalWasm") : t(python ? "terminalPython" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
-        onCommand={(line) => {
-          term.line(line, "you");
-          emulator.writeSerial(`${line}${eol}`);
-        }}
-      />
+      {python ? (
+        <Terminal log={term} title={t("terminalPython", { engine: BOARD_ENGINE[board] ?? board })} baud={null} onCommand={type} />
+      ) : (
+        <SerialTerminal
+          log={term}
+          title={t(inBrowser ? "terminalWasm" : "terminal", { engine: BOARD_ENGINE[board] ?? board })}
+          monitor={monitor}
+          capabilities={emulator.time.capabilities}
+          onCommand={type}
+        />
+      )}
 
       <SpiParts parts={spiParts} running={phase.kind === "running"} board={board} />
 

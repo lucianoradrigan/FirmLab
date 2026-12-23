@@ -80,6 +80,11 @@ describe("the UART line", () => {
     expect(got[0]?.errors).toEqual(["framing", "break"]);
   });
 
+  it("a break after the bytes comes once, and leaves them alone", () => {
+    const got = transmit(Uint8Array.of(0x41, 0x42), end(9600), end(9600), { startUs: 0, breakBits: 20 });
+    expect(got.map((b) => [b.value, ...b.errors])).toEqual([[0x41], [0x42], [0, "framing", "break"]]);
+  });
+
   it("a burst longer than the FIFO, unread, loses exactly what does not fit", () => {
     for (const [chip, size] of Object.entries(UART_FIFO)) {
       const fifo = new UartFifo(size);

@@ -1,0 +1,121 @@
+.monitor {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.monitor summary {
+  cursor: pointer;
+  padding-block: 6px;
+  font-weight: 600;
+}
+.speed,
+.field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.speed select,
+.field select,
+.field input[type="text"] {
+  font: 600 13px var(--font-mono);
+  min-height: 36px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-inline: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.warning {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--warn) 8%, var(--surface));
+}
+.warning p {
+  margin: 0;
+}
+.panel {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.ends {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.ends fieldset {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.scroll {
+  overflow-x: auto;
+  min-inline-size: 0;
+}
+.scroll:focus-visible {
+  outline-offset: -2px;
+}
+.wave {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 620px;
+  color: var(--ink);
+}
+.wave text {
+  font: 11px var(--font-mono);
+  fill: currentColor;
+}
+.wave .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.wave .cell {
+  stroke: var(--line);
+}
+.wave .high {
+  fill: var(--ink);
+}
+.wave .low {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.table {
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.table :is(th, td) {
+  padding: 4px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+.table td {
+  font-family: var(--font-mono);
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}

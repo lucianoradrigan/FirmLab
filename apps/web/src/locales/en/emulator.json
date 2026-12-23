@@ -225,5 +225,65 @@
     "log": "SPI log ({{count}} frames)",
     "nobody": "nobody",
     "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}"
+  },
+  "uart": {
+    "monitorSpeed": "Monitor speed",
+    "more": "More options",
+    "unknown": "This emulator does not say at which speed the program opened the port, so the monitor always reads well. On the real board, both speeds must be the same.",
+    "simpleHelp": "The monitor and the program must use the same speed: the one in Serial.begin. Try it: change it and see what happens.",
+    "mismatch": "The same speed on both sides?",
+    "mismatchWhy": "The board talks at {{board}} and the monitor listens at {{monitor}}. Each side times the bits with its own clock: if they differ, it reads at the wrong moment and nonsense comes out. Over some boards' own USB (such as the IM-V2) the speed does not matter.",
+    "panel": {
+      "title": "Inside the UART line",
+      "intro": "An experiment apart from the program: it starts with your board's format and the monitor's. Change one side, make its clock drift or stop reading, and see which error comes out.",
+      "sender": "The sender",
+      "receiver": "The receiver",
+      "text": "Text",
+      "baud": "Baud",
+      "format": "Format",
+      "drift": "Its clock error: {{percent}} %",
+      "sendBreak": "End with the line held at 0 (break)",
+      "chip": "Receive memory",
+      "chips": {
+        "atmega328p": "ATmega328P: {{fifo}} bytes",
+        "stm32g474": "STM32G474: {{fifo}} bytes",
+        "esp32s3": "ESP32-S3: {{fifo}} bytes"
+      },
+      "reads": "The program reads each byte in time",
+      "frame": "The first frame, bit by bit",
+      "frameText": "First byte, {{value}}; each bit lasts {{us}} µs: {{bits}}. The dots are the receiver's samples: three in the middle of each bit, and the majority wins.",
+      "bit": {
+        "start": "start",
+        "parity": "par.",
+        "stop": "stop"
+      },
+      "error": {
+        "framing": "framing",
+        "parity": "parity",
+        "overrun": "overrun",
+        "break": "break"
+      },
+      "clean": "No errors: both sides understand each other.",
+      "silent": "No frame was marked wrong, but what arrived is not what was sent. A slow receiver can see one good frame where several went by: no errors does not prove the speeds are the same.",
+      "why": {
+        "framing": "Framing: where the stop bit (1) should be there was a 0; the speeds do not match.",
+        "parity": "Parity: the number of ones is not what the parity bit promises; a bit changed or each side uses another parity.",
+        "overrun": "Overrun: more bytes came than fit while nobody read them, and they were lost.",
+        "break": "Break: the line stayed at 0 for longer than a whole frame; a wire loose on GND looks the same."
+      },
+      "received": "What it received",
+      "column": {
+        "n": "No.",
+        "at": "µs",
+        "value": "Value",
+        "char": "Letter",
+        "errors": "Errors"
+      },
+      "lost": "lost",
+      "more": "Showing {{shown}} of {{total}}; the file has them all.",
+      "csv": "Download CSV",
+      "json": "Download JSON",
+      "restore": "Back to my board and my monitor"
+    }
   }
 }
