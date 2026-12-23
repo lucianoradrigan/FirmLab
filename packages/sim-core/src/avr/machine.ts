@@ -16,6 +16,10 @@
 // between rising edges); otherwise it is its digital level. So PWM is reported the same whether
 // a timer or the code toggles the pin.
 //
+// Línea T, T0.4: a level is reported with the time of its edge, and a pulse shorter than the window
+// (which starts and ends it at the same level) as its two edges: at most two events more per pin and
+// window. The edges of a PWM are not reported one by one.
+//
 // Etapa 23.2: the duty is measured over whole periods (from the first rise of the window to the
 // last), so a 50 Hz servo pulse reads the same in every 50 ms window. And the parts that must
 // answer inside a few cycles (an HC-SR04, a keypad, a WS2812 strip: ../parts/devices.ts) see the
@@ -102,7 +106,10 @@ interface Trace {
   rises: number[];
   /** `high` at each rise: the time high between two rises is the difference. */
   riseHigh: number[];
+  /** The window's edges while it may still be levels: with fewer than two rises, three at most. */
+  edges: { readonly level: 0 | 1; readonly cycle: number }[];
 }
+const MAX_EDGES = 3;
 
 export interface MachineEvents {
   serial(byte: number): void;
@@ -149,7 +156,7 @@ export class AvrMachine {
       for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
       port.addListener(() => this.sample(letter));
     }
-    for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [], riseHigh: [] });
+    for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [], riseHigh: [], edges: [] });
     this.power = new PowerLedger(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ);
     this.power.setState("cpu", "avr8js", "active");
     this.i2c.meter(this.power);
@@ -316,6 +323,7 @@ export class AvrMachine {
         trace.rises.push(now);
         trace.riseHigh.push(trace.high);
       }
+      if (trace.edges.length < MAX_EDGES) trace.edges.push({ level, cycle: now });
       trace.level = level;
       trace.since = now;
     }
@@ -339,17 +347,24 @@ export class AvrMachine {
         const duty = last > first ? highBetween / (last - first) : trace.high / WINDOW_CYCLES;
         state = { kind: "pwm", hz: Math.round(hz * 10) / 10, duty: Math.round(Math.min(1, duty) * 100_000) / 100_000 };
       } else if (driven) {
+        // After a PWM, its last pulse is still the PWM's: only the level it stays at.
+        if (this.reported.get(name)?.kind !== "pwm")
+          for (const e of trace.edges) this.report(name, { kind: "digital", level: e.level }, e.cycle);
         state = { kind: "digital", level: trace.level };
       }
       trace.high = 0;
       trace.rises = [];
       trace.riseHigh = [];
-      if (state && changed(this.reported.get(name), state)) {
-        this.reported.set(name, state);
-        this.events.pin(name, state, end / (CLOCK_HZ / 1000));
-      }
+      trace.edges = [];
+      if (state) this.report(name, state, end);
     }
     this.windowStart = end;
+  }
+
+  private report(name: string, state: PinState, cycle: number): void {
+    if (!changed(this.reported.get(name), state)) return;
+    this.reported.set(name, state);
+    this.events.pin(name, state, cycle / (CLOCK_HZ / 1000));
   }
 }
 

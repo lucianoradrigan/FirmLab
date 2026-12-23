@@ -46,7 +46,8 @@ servidor.
   congelarse. Una vez por segundo informa la razón (`speed`), que el panel muestra como "×1.0".
 - **Pines:** se miden como un analizador lógico, en ventanas de 50 ms: un pin que subió dos veces
   o más es PWM (frecuencia por la mediana de los periodos, duty por el tiempo en alto); si no, su
-  nivel digital.
+  nivel digital, con la hora de su flanco. Un pulso más corto que la ventana sale como sus dos
+  flancos. Los avisos llegan a la página al cerrar la ventana.
 - **Periféricos:** `ok` solo lo que probó un firmware real
   (`packages/sim-core/src/avr/machine.test.ts`, con los `.hex` de los cinco labs en
   `packages/sim-core/fixtures/uno`): gpio, usart0, timer‑pwm, adc y, desde la Etapa 13.7, twi

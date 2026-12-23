@@ -143,3 +143,70 @@ describe("the ATmega328P on avr8js", () => {
     expect(mpu?.states["sleep"]?.entries).toBe(2);
   });
 });
+
+// Línea T, T0.4 (D3): the smallest program with a pulse shorter than the 50 ms window. PB5 high,
+// a 65 536-turn loop of 4 cycles (16.384 ms) and PB5 low, then it stays there.
+const PULSE = [0x9a25, 0x9a2d, 0xe080, 0xe090, 0x9601, 0xf7f1, 0x982d, 0xcfff];
+
+function bootWords(words: readonly number[]) {
+  const program = new Uint16Array(0x4000);
+  program.set(words);
+  const pins: { name: string; state: PinState; at: number }[] = [];
+  const machine = new AvrMachine(program, { serial: () => {}, pin: (name, state, at) => pins.push({ name, state, at }) });
+  return { machine, pins, run: (ms: number) => machine.run(ms * MS) };
+}
+
+describe("pulses shorter than the report window (T0.4)", () => {
+  it("a single 16.384 ms pulse arrives as its two edges, each with its own time", () => {
+    const { pins, run } = bootWords(PULSE);
+    run(200);
+    const led = pins.filter((p) => p.name === "PB5");
+    expect(led.map((p) => p.state)).toEqual([
+      { kind: "digital", level: 1 },
+      { kind: "digital", level: 0 },
+    ]);
+    const width = (led[1]?.at ?? 0) - (led[0]?.at ?? 0);
+    expect(Math.abs(width - 16.384)).toBeLessThan(0.1);
+    expect(led[0]?.at).toBeLessThan(0.1);
+  });
+
+  it("the pulse keeps its width wherever it falls, even across two windows", () => {
+    // `n` 16.384 ms waits before the pulse: at 3 it starts at 49.2 ms and ends in the next window.
+    for (const n of [0, 1, 2, 3, 4]) {
+      const wait = [0x9601, 0xf7f1];
+      const { pins, run } = bootWords([0x9a25, 0xe080, 0xe090, ...Array.from({ length: n }, () => wait).flat(), 0x9a2d, ...wait, 0x982d, 0xcfff]);
+      run(300);
+      const led = pins.filter((p) => p.name === "PB5");
+      const up = led.findIndex((p) => p.state.kind === "digital" && p.state.level === 1);
+      expect(up, `${n} waits`).toBeGreaterThanOrEqual(0);
+      expect(led[up + 1]?.state).toEqual({ kind: "digital", level: 0 });
+      expect(Math.abs((led[up + 1]?.at ?? 0) - (led[up]?.at ?? 0) - 16.384), `${n} waits`).toBeLessThan(0.1);
+      expect(Math.abs((led[up]?.at ?? 0) - n * 16.384), `${n} waits`).toBeLessThan(0.1);
+    }
+  });
+
+  it("at most two more events per pin and window, and a PWM is still reported once", () => {
+    for (const lab of ["UNO-01", "UNO-03", "COL-07"]) {
+      const { pins, run } = boot(lab);
+      run(1500);
+      const perWindow = new Map<string, { pwm: number; digital: number }>();
+      for (const p of pins) {
+        const key = `${p.name}|${Math.ceil(p.at / 50 - 1e-9)}`;
+        const c = perWindow.get(key) ?? { pwm: 0, digital: 0 };
+        if (p.state.kind === "pwm") c.pwm++;
+        else c.digital++;
+        perWindow.set(key, c);
+      }
+      for (const [key, c] of perWindow) {
+        expect(c.pwm + c.digital, `${lab} ${key}`).toBeLessThanOrEqual(3);
+        if (c.pwm) expect(c, `${lab} ${key}`).toEqual({ pwm: 1, digital: 0 });
+      }
+      // Each pin's events in order of time.
+      const last = new Map<string, number>();
+      for (const p of pins) {
+        expect(p.at, `${lab} ${p.name}`).toBeGreaterThanOrEqual(last.get(p.name) ?? 0);
+        last.set(p.name, p.at);
+      }
+    }
+  });
+});
