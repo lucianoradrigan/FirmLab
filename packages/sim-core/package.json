@@ -16,7 +16,8 @@
     "./types": "./src/types.ts",
     "./parts": "./src/parts/index.ts",
     "./spi": "./src/spi/index.ts",
-    "./serial": "./src/serial/index.ts"
+    "./serial": "./src/serial/index.ts",
+    "./rf": "./src/rf/index.ts"
   },
   "scripts": {
     "test": "vitest run",
