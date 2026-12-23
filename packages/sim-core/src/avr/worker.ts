@@ -3,8 +3,9 @@
 // over workerSocket), so the lab screens need nothing new. Real-time pacing: every slice runs as
 // many cycles as wall-clock time went by (16 000 per ms), at most MAX_SLICE_MS at once, so a slow
 // or busy device falls behind instead of freezing; the measured ratio is sent once a second
-// (`speed`, the "×1.0" indicator).
-import { ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
+// (`speed`, the "×1.0" indicator). Línea T, T1: `pace` multiplies the wall-clock time each slice
+// runs; at 0 the chip stands still, and the time spent paused is never made up.
+import { capabilitiesMessage, ClientMessageSchema, I2C_LOG_BATCH, type I2cLogEntry, PACE_MAX, PACE_MIN, PROTOCOL_VERSION, powerMessage, type ServerMessage } from "../protocol.ts";
 import type { TimingMode } from "../sensors/timing.ts";
 import { parseIntelHex } from "./hex.ts";
 import type { RegisterDevice } from "../sensors/i2c.ts";
@@ -65,6 +66,8 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       // A pin the ATmega328P does not have: the part is left off, like a wire to nowhere.
     }
   };
+  // Línea T, T1: simulated per wall-clock time; it outlives a reset, as a button of the page does.
+  let rate = 1;
   let log: I2cLogEntry[] = [];
   let dropped = 0;
   const flushLog = () => {
@@ -100,7 +103,7 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
       const wall = Math.min(MAX_SLICE_MS, now - last);
       last = now;
       try {
-        m.run(Math.round(wall * (CLOCK_HZ / 1000)));
+        m.run(Math.round(wall * rate * (CLOCK_HZ / 1000)));
       } catch (error) {
         stop?.();
         post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: String(error) });
@@ -147,6 +150,8 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
             program = parseIntelHex(text);
             start();
             post({ v: PROTOCOL_VERSION, type: "ready", engine: "avr8js", peripherals: { ...AVR8JS_PERIPHERALS } });
+            const caps = capabilitiesMessage(m.features, { pause: true, rate: { min: PACE_MIN, max: PACE_MAX }, uartConfig: false });
+            if (caps) post(caps);
           })
           .catch((error: unknown) => post({ v: PROTOCOL_VERSION, type: "status", state: "error", reason: String(error) }));
         return;
@@ -176,6 +181,9 @@ export function serveAvr(scope: WorkerScopeLike, clock: Clock = realClock, fetch
         devices.get(m.id)?.input(m.values);
         return;
       }
+      case "pace":
+        rate = m.rate;
+        return;
       case "timing":
         timingMode = m.mode;
         machine?.setTimingMode(m.mode);

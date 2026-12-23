@@ -16,14 +16,15 @@ from . import builds, labs, settings
 
 PROTOCOL_VERSION = 1
 FIRMWARE_URL = re.compile(r"(?:^|/)api/build/(?P<id>[a-f0-9]{16})/firmware$")
-SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log", "display", "device"}
+SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log", "display", "device", "capabilities"}
 # Etapa 27: `timing` y `i2c` llegan al servidor de dispositivos del emulador (sim-core).
 # Etapa 27.4: `device-input` llega a las piezas SPI (la tarjeta del RC522, los voltios del MCP3008).
-CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input"}
+# Línea T, T1: `pace` cambia el ritmo del emulador (0: pausa).
+CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input", "pace"}
 # Línea T, T0.1: los tipos de servidor agregados después de la 0.28, tipo -> `feature`. Una web 0.28
 # corta la sesión con un tipo que no conoce: el runner solo se los pasa a la página que los anunció
 # en `load`. La misma tabla está en protocol.ts, y protocol.test.ts las compara.
-FEATURE_OF: dict[str, str] = {}
+FEATURE_OF: dict[str, str] = {"capabilities": "caps"}
 MAX_CLIENT_MESSAGE = 8 * 1024
 # Etapa 27.4: messages the page may send before `load` (its timing, sensors and parts' inputs),
 # and how many. Anything else first is still a bad request.

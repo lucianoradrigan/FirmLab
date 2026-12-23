@@ -124,10 +124,10 @@ describe("WebSocket adapter", () => {
     const sim = createWebSocketAdapter(() => socket);
     const loading = sim.load(program);
     socket.fire("open");
-    socket.server({ type: "capabilities", pause: true });
+    socket.server({ type: "from-the-future", pause: true });
     socket.server({ type: "ready", engine: "renode-stm32g474", peripherals: {} });
     await loading;
-    socket.server({ type: "uart-config", port: "usart2", baud: 115200 });
+    socket.server({ type: "also-new", port: "usart2" });
     expect(sim.status()).toEqual({ state: "running" });
     expect(sim.skipped()).toBe(2);
     socket.server({ type: "pin", pin: "PA5", state: { kind: "digital", level: 1 }, at: 8 });

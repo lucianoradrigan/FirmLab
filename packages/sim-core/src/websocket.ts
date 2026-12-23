@@ -5,6 +5,7 @@ import type { I2cModelName } from "./sensors/catalog.ts";
 import type { I2cExtras } from "./sensors/model-binding.ts";
 import type { TimingMode } from "./sensors/timing.ts";
 import {
+  type Capabilities,
   type ClientMessage,
   type I2cLogEntry,
   type SpiLogEntry,
@@ -63,6 +64,11 @@ export interface EmulatorAdapter extends SimAdapter {
   onSpiLog(listener: (batch: SpiLogBatch) => void): Unsubscribe;
   /** Etapa 27.4: a display's changed rectangle (RGB565, decoded). */
   onDisplay(listener: (update: DisplayUpdate) => void): Unsubscribe;
+  /** Línea T, T1: what the engine lets the page do with its time; null until it says (an old one never does). */
+  capabilities(): Capabilities | null;
+  onCapabilities(listener: (c: Capabilities) => void): Unsubscribe;
+  /** Línea T, T1: simulated per wall-clock time (0: paused). For an engine that announced it. */
+  setPace(rate: number): void;
   /** Línea T, T0.1: messages skipped since the load because this page does not know their type. */
   skipped(): number;
 }
@@ -115,6 +121,8 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
   const deviceEvents = new Emitter<{ readonly id: string; readonly state: DeviceState }>();
   const spiEvents = new Emitter<SpiLogBatch>();
   const displayEvents = new Emitter<DisplayUpdate>();
+  const capabilityEvents = new Emitter<Capabilities>();
+  let capabilities: Capabilities | null = null;
   /** Etapa 27.4: the inputs of the emulator's own parts (an RC522's card), sent again on each load. */
   const partInputs = new Map<string, Record<string, number>>();
   const devices = new Map<string, { model: DeviceModel; pins: Record<string, string>; options: Record<string, number>; input: Record<string, number> }>();
@@ -182,6 +190,10 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
         displayEvents.emit({ id, width, height, x, y, w, h, pixels: decodeRgb565(message.rgb565) });
         return;
       }
+      case "capabilities":
+        capabilities = { pause: message.pause, rate: message.rate, uartConfig: message.uartConfig };
+        capabilityEvents.emit(capabilities);
+        return;
       case "status":
         if (message.state === "running") setStatus({ state: "running" });
         else setStatus({ state: message.state, reason: message.reason ?? message.state });
@@ -228,6 +240,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
         return Promise.reject(new Error("An emulator runs a compiled firmware image"));
       pinMap.clear();
       power = null;
+      capabilities = null;
       skipped = 0;
       open();
       const done = new Promise<void>((resolve, reject) => {
@@ -288,6 +301,11 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     onDevice: (listener) => deviceEvents.on(listener),
     onSpiLog: (listener) => spiEvents.on(listener),
     onDisplay: (listener) => displayEvents.on(listener),
+    capabilities: () => capabilities,
+    onCapabilities: (listener) => capabilityEvents.on(listener),
+    setPace(rate) {
+      if (capabilities) send({ v: PROTOCOL_VERSION, type: "pace", rate });
+    },
     skipped: () => skipped,
     power: () => power,
     onPower: (listener) => powerEvents.on(listener),
@@ -303,7 +321,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       socket?.close();
       socket = null;
       queue = [];
-      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents]) events.clear();
+      for (const events of [serial, pinEvents, statusEvents, speedEvents, i2cEvents, powerEvents, deviceEvents, spiEvents, displayEvents, capabilityEvents]) events.clear();
       status = { state: "idle" };
     },
   };

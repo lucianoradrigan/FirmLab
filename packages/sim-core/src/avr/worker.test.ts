@@ -123,4 +123,45 @@ describe("the protocol's i2c message (Etapa 14.6)", () => {
     expect(text).toContain("tecla: #");
     expect(states.some((s) => s["pressed"] === "#" && s["scanning"] === true)).toBe(true);
   });
+
+  // Línea T, T1.2.
+  it("follows the page's pace: 0.1× runs a tenth, and a pause of 5 s leaves no jump", async () => {
+    const { worker, advance } = fakeWorker();
+    const adapter = createWebSocketAdapter(() => workerSocket(worker));
+    let at = 0;
+    adapter.onPower((p) => {
+      at = p.at;
+    });
+    const speeds: number[] = [];
+    adapter.onSpeed((r) => speeds.push(r));
+    await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "UNO-01.hex" });
+    expect(adapter.capabilities()).toEqual({ pause: true, rate: { min: 0.1, max: 4 }, uartConfig: false });
+    advance(1000);
+    const start = at;
+    expect(start).toBeCloseTo(1000, -2);
+    adapter.setPace(0.1);
+    advance(5000);
+    expect((at - start) / 5000).toBeGreaterThan(0.09);
+    expect((at - start) / 5000).toBeLessThan(0.11);
+    expect(speeds.at(-1)).toBeCloseTo(0.1, 2);
+    adapter.setPace(0);
+    advance(10);
+    const paused = at;
+    advance(5000);
+    expect(at - paused).toBeLessThan(5);
+    adapter.setPace(1);
+    advance(1000);
+    expect(at - paused).toBeLessThan(1010);
+    expect(at - paused).toBeGreaterThan(900);
+    adapter.dispose();
+  });
+
+  it("says what it can only to a page that announced it understands it", async () => {
+    const { worker } = fakeWorker();
+    const adapter = createWebSocketAdapter(() => workerSocket(worker), []);
+    await adapter.load({ kind: "firmware", board: "arduino-uno-r3", format: "hex", url: "UNO-01.hex" });
+    expect(adapter.capabilities()).toBeNull();
+    expect(adapter.skipped()).toBe(0);
+    adapter.dispose();
+  });
 });

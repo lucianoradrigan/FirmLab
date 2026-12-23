@@ -10,6 +10,10 @@ import { TIMING_MODES } from "./sensors/timing.ts";
 
 export const PROTOCOL_VERSION = 1;
 
+/** Línea T, T1: the slowest and the fastest a page may ask for. */
+export const PACE_MIN = 0.1;
+export const PACE_MAX = 4;
+
 const Pin = z.string().check(z.minLength(1));
 const Byte = z.int().check(z.gte(0), z.lte(255));
 
@@ -90,6 +94,15 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("device-input"),
     id: z.string().check(z.minLength(1), z.maxLength(40)),
     values: z.record(z.string(), z.number()),
+  }),
+  /**
+   * Línea T, T1: simulated time per wall-clock time, 0 (paused) or 0.1 to 4. Only for an engine
+   * whose `capabilities` said it can.
+   */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("pace"),
+    rate: z.union([z.literal(0), z.number().check(z.gte(PACE_MIN), z.lte(PACE_MAX))]),
   }),
 ]);
 
@@ -197,6 +210,17 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     id: z.string(),
     state: z.record(z.string(), z.union([z.number(), z.string(), z.boolean(), z.array(z.number())])),
   }),
+  /**
+   * Línea T, T1: what the engine lets the page do with its time (pause it; run it at a rate between
+   * min and max, null: it cannot), and whether it reports the UART's format. Sent with `ready`.
+   */
+  z.strictObject({
+    v: z.literal(PROTOCOL_VERSION),
+    type: z.literal("capabilities"),
+    pause: z.boolean(),
+    rate: z.nullable(z.strictObject({ min: z.number(), max: z.number() })),
+    uartConfig: z.boolean(),
+  }),
 ]);
 
 export const I2C_LOG_BATCH = 200;
@@ -213,9 +237,9 @@ export const SERVER_TYPES: ReadonlySet<string> = typesOf(ServerMessageSchema._zo
  * Línea T, T0.1: how version 1 grows. A page up to 0.28 ends its session on a type it does not know,
  * so an engine sends a type added later only to a page that announced its feature in `load`
  * (`features`). Every server type added after 0.28 goes here, type → feature, and in FEATURE_OF of
- * apps/runner/firmlab_runner/emulate.py (protocol.test.ts compares them). None yet.
+ * apps/runner/firmlab_runner/emulate.py (protocol.test.ts compares them).
  */
-export const FEATURE_OF: Readonly<Record<string, string>> = {};
+export const FEATURE_OF: Readonly<Record<string, string>> = { capabilities: "caps" };
 
 /** What this page announces: every feature it knows. */
 export const FEATURES: readonly string[] = [...new Set(Object.values(FEATURE_OF))];
@@ -235,6 +259,11 @@ export type SpiLogEntry = z.infer<typeof SpiLogEntrySchema>;
 /** Etapa 18.9: the `power` message for a snapshot of the meter. */
 export const powerMessage = (s: PowerSnapshot): ServerMessage => ({ v: PROTOCOL_VERSION, type: "power", at: s.at, parts: [...s.parts] });
 export type I2cLogEntry = z.infer<typeof I2cLogEntrySchema>;
+
+export type Capabilities = Pick<Extract<ServerMessage, { type: "capabilities" }>, "pause" | "rate" | "uartConfig">;
+/** The `capabilities` message, for a page that announced it understands it. */
+export const capabilitiesMessage = (features: readonly string[] | undefined, c: Capabilities): ServerMessage | null =>
+  features?.includes("caps") ? { v: PROTOCOL_VERSION, type: "capabilities", ...c } : null;
 
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 export type ServerMessage = z.infer<typeof ServerMessageSchema>;
