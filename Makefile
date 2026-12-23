@@ -197,12 +197,13 @@ parts-fixtures:
 handbook-idf:
 	tools/variants/handbook-idf.sh
 
+# GOLD-BLOCKS lleva los drivers de packs/blocks: lo compila make uno-gold.
 uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\
 	  set -e; mkdir -p src; for lab in labs/UNO-* labs/OBJ-* labs/COL-*; do id=$$(basename $$lab); \
 	  cp $$lab/src/main.cpp src/main.cpp; pio run -s; \
 	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done; \
-	  for fx in fixtures/*; do id=$$(basename $$fx); \
+	  for fx in fixtures/*; do id=$$(basename $$fx); [ $$id = GOLD-BLOCKS ] && continue; \
 	  cp $$fx/src/main.cpp src/main.cpp; pio run -s; \
 	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done'
 

@@ -8,5 +8,8 @@ export * from "./keypad.ts";
 export * from "./ldr.ts";
 export * from "./pins.ts";
 export * from "./relay.ts";
+export * from "./rgb-led.ts";
 export * from "./servo.ts";
+export * from "./servo-continuous.ts";
+export * from "./stepper.ts";
 export * from "./ws2812.ts";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseIntelHex } from "../avr/hex.ts";
 import { AvrMachine, CLOCK_HZ } from "../avr/machine.ts";
 import type { PinState } from "../types.ts";
-import { createDevice, KEYPAD_KEYS, ldrVolts, passiveBuzzerFromPin, servoFromPin } from "./index.ts";
+import { createDevice, KEYPAD_KEYS, ldrVolts, motorFromPins, passiveBuzzerFromPin, servoFromPin, stripCurrentMa } from "./index.ts";
 
 // Etapa 24.3: the ten Colegio projects COL-01…10 on the Uno (packs/firmware/arduino-uno-r3/labs,
 // `make uno-fixtures`), driven as the Colegio bench drives them: every line and every part state a
@@ -123,6 +123,87 @@ describe("the Colegio projects on the Uno (Etapa 24.3)", { timeout: 60_000 }, ()
     sonar?.input({ cm: 6 });
     lab.run(800);
     expect(lab.text()).toMatch(/distancia: [5-7] cm {2}MUY CERCA!/);
+  });
+
+  // Línea T, T2b.10: the extra projects.
+  it("COL-11 lamp: the knob goes from red through green to blue", () => {
+    const lab = boot("COL-11");
+    const duty = (pin: string) => {
+      const s = lab.last.get(pin);
+      return s?.kind === "pwm" ? s.duty : s?.kind === "digital" ? s.level : 0;
+    };
+    lab.machine.setInput("PC0", 0.001);
+    lab.run(400);
+    expect(lab.text()).toContain("Lampara lista");
+    expect([duty("PB1"), duty("PB2"), duty("PB3")].map((d) => Math.round(d))).toEqual([1, 0, 0]);
+    lab.machine.setInput("PC0", 2.499);
+    lab.run(400);
+    expect([duty("PB1"), duty("PB2"), duty("PB3")].map((d) => Math.round(d))).toEqual([0, 1, 0]);
+    lab.machine.setInput("PC0", 4.999);
+    lab.run(400);
+    expect([duty("PB1"), duty("PB2"), duty("PB3")].map((d) => Math.round(d))).toEqual([0, 0, 1]);
+  });
+
+  it("COL-12 rainbow strip: eight colours, dim enough for the USB, and the button changes the drawing", () => {
+    const lab = boot("COL-12");
+    lab.machine.setInput("PD2", 1);
+    const strip = createDevice("ws2812", { DIN: "PD6" }, lab.machine.pinIo(), { leds: 8 })!;
+    lab.run(300);
+    const rainbow = strip.poll()!;
+    expect(rainbow["problem"]).toBe("");
+    const colors = rainbow["colors"] as readonly number[];
+    const leds = Array.from({ length: 8 }, (_, i) => ({ r: colors[i * 3]!, g: colors[i * 3 + 1]!, b: colors[i * 3 + 2]! }));
+    expect(new Set(leds.map((c) => `${c.r},${c.g},${c.b}`)).size).toBe(8);
+    expect(stripCurrentMa(leds)).toBeLessThan(80);
+    const press = () => {
+      lab.machine.setInput("PD2", 0);
+      lab.run(120);
+      lab.machine.setInput("PD2", 1);
+      lab.run(120);
+    };
+    press();
+    expect(lab.text()).toContain("dibujo: punto");
+    press();
+    expect(lab.text()).toContain("dibujo: apagada");
+    expect((strip.poll()!["colors"] as readonly number[]).every((v) => v === 0)).toBe(true);
+  });
+
+  it("COL-13 fan: the knob sets the speed, and near zero it is off", () => {
+    const lab = boot("COL-13");
+    const motor = () => motorFromPins({ in1: lab.last.get("PD4"), in2: lab.last.get("PD3"), pwm: lab.last.get("PD5"), stby: lab.last.get("PD2") });
+    lab.machine.setInput("PC0", 4.999);
+    lab.run(600);
+    expect(lab.text()).toContain("ventilador: 100 %");
+    expect(motor()).toMatchObject({ mode: "cw", speed: 1 });
+    lab.machine.setInput("PC0", 2.5);
+    lab.run(600);
+    expect(motor().speed).toBeCloseTo(0.5, 1);
+    lab.machine.setInput("PC0", 0.3);
+    lab.run(600);
+    expect(lab.text()).toContain("ventilador: apagado");
+    expect(motor().speed).toBe(0);
+  });
+
+  it("COL-14 sliding door: opens when something comes, closes the next time, and loses no step", () => {
+    const lab = boot("COL-14");
+    const io = lab.machine.pinIo();
+    const sonar = createDevice("hc-sr04", { TRIG: "PB4", ECHO: "PD7" }, io)!;
+    const door = createDevice("stepper", { IN1: "PB0", IN2: "PB1", IN3: "PB2", IN4: "PB3" }, io)!;
+    sonar.input({ cm: 100 });
+    lab.run(500);
+    expect(lab.text()).toContain("puerta: CERRADA");
+    sonar.input({ cm: 8 });
+    lab.run(3200);
+    expect(lab.text()).toContain("puerta: ABIERTA");
+    const open = door.poll()!;
+    // Two coils at a time: each step of the library is two half steps.
+    expect(Math.abs(Number(open["half"]) - 2048)).toBeLessThanOrEqual(2);
+    expect(open).toMatchObject({ lost: 0, problem: "", coils: 0 });
+    sonar.input({ cm: 100 });
+    lab.run(500);
+    sonar.input({ cm: 8 });
+    lab.run(3200);
+    expect(Math.abs(Number(door.poll()!["half"]))).toBeLessThanOrEqual(2);
   });
 
   it("COL-09 alarm: the right code switches it off, a wrong one sounds low", () => {

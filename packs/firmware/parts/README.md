@@ -30,3 +30,6 @@ pasar por el runner, y las pruebas de sim-core lo corren contra el modelo de la 
 | Motor DC (TB6612FNG) | AIN1 D4, AIN2 D3, PWMA D5, STBY D2 |
 | LDR | A0 (PC0); la segunda, A1 (PC1) |
 | Teclado 4×4 | filas D2–D5 (PD2–PD5), columnas A0–A3 (PC0–PC3) |
+| Paso a paso 28BYJ-48 (ULN2003) | IN1 D8, IN2 D9, IN3 D10, IN4 D11 |
+| LED RGB | R D9, G D10, B D11 |
+| Servo de rotación continua | SIGNAL D9 (PB1) |

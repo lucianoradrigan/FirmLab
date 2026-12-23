@@ -4,6 +4,7 @@
 // emulator protocol (device, device-input) and gets their state back (device).
 import { echoFor } from "./hc-sr04.ts";
 import { type Key, KEYPAD_KEYS, keypadColumns } from "./keypad.ts";
+import { StepperRotor } from "./stepper.ts";
 import { applyFrame, type Rgb, type Ws2812Problem, Ws2812Decoder } from "./ws2812.ts";
 
 export interface PinIo {
@@ -19,7 +20,7 @@ export interface PinIo {
   at(cycle: number, fn: () => void): void;
 }
 
-export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812"] as const;
+export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper"] as const;
 export type DeviceModel = (typeof DEVICE_MODELS)[number];
 
 /** What a device reports to the page: numbers, words, flags, or a list of numbers (colours). */
@@ -39,6 +40,10 @@ export function createDevice(model: DeviceModel, pins: Readonly<Record<string, s
     const rows = [1, 2, 3, 4].map((i) => pins[`R${i}`]);
     const cols = [1, 2, 3, 4].map((i) => pins[`C${i}`]);
     return rows.every(Boolean) && cols.every(Boolean) ? keypad(rows as string[], cols as string[], io) : null;
+  }
+  if (model === "stepper") {
+    const coils = [1, 2, 3, 4].map((i) => pins[`IN${i}`]);
+    return coils.every(Boolean) ? stepper(coils as string[], io) : null;
   }
   return pins["DIN"] ? ws2812(pins["DIN"], io, Math.max(1, Math.min(144, Math.round(options["leds"] ?? 8)))) : null;
 }
@@ -117,6 +122,45 @@ function keypad(rows: readonly string[], cols: readonly string[], io: PinIo): Pi
       changed = false;
       scans = 0;
       return out;
+    },
+  };
+}
+
+/**
+ * Línea T, T2b.4: the program writes the four pins one after another, a few microseconds apart; the
+ * rotor only follows what stays. A change counts from the moment the four have been still this long.
+ */
+const SETTLE_US = 100;
+
+function stepper(coils: readonly string[], io: PinIo): PinDevice {
+  const rotor = new StepperRotor();
+  const ms = (cycle: number) => (cycle / io.hz) * 1000;
+  let powered = true;
+  let token = 0;
+  let last = "";
+  const now = () => (powered ? coils.reduce((bits, pin, i) => bits | (io.level(pin) === 1 ? 1 << i : 0), 0) : 0);
+  const changed = (cycle: number) => {
+    const mine = ++token;
+    io.at(cycle + Math.round((SETTLE_US / 1e6) * io.hz), () => {
+      if (mine === token) rotor.set(now(), ms(cycle));
+    });
+  };
+  for (const pin of coils) io.watch(pin, (_level, cycle) => changed(cycle));
+  return {
+    input(values) {
+      // Its supply: without it the coils pull nowhere, whatever the pins say.
+      if (typeof values["power"] !== "number") return;
+      const on = values["power"] !== 0;
+      if (on === powered) return;
+      powered = on;
+      changed(io.now());
+    },
+    poll() {
+      const s = rotor.at(ms(io.now()));
+      const key = JSON.stringify(s);
+      if (key === last) return null;
+      last = key;
+      return { half: s.half, lost: s.lost, coils: s.coils, problem: s.problem, rate: s.rate };
     },
   };
 }
