@@ -22,6 +22,8 @@ export const NO_LEG: Readonly<Record<string, readonly string[]>> = {
 /** Legs a part really has beyond the netlist's pins. */
 export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   button: ["OUT_B", "2_B"],
+  // Línea T, T2.2: the driver's motor supply.
+  "dc-motor": ["VM"],
 };
 
 /** Models that are not catalogue parts, and their pins. */

@@ -127,6 +127,53 @@
    "protoboard": true,
    "nota_netlist": "IN es la señal (module.json) y GND el netlist; el VCC que agrega netlist.ts no existe en la pieza."
   },
+  "dc-motor": {
+   "id": "dc-motor",
+   "variante_de": "dc-motor",
+   "modulo": "dc-motor",
+   "variante": null,
+   "nombre": "Motor CC con reductora y driver TB6612FNG",
+   "version": 1,
+   "archivo": "dc-motor.glb",
+   "imagen": "dc-motor.png",
+   "bytes": 42436,
+   "sha256": "c812eb80492e8678e4f198e6c6dddfe32caae2009637107c1e9845b24e558901",
+   "tamano_mm": [
+    83.1,
+    29.8,
+    32.0
+   ],
+   "triangulos": 780,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "motor de 37 × 22,5 × 18,8 mm con rueda de 32 mm; placa del driver de 24 × 20 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "AIN1",
+    "AIN2",
+    "GND",
+    "PWMA",
+    "STBY",
+    "VCC",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:shaft"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "VM es la fuente del motor; VCC es la lógica del driver."
+  },
   "hc-sr04": {
    "id": "hc-sr04",
    "variante_de": "hc-sr04",
@@ -846,6 +893,51 @@
    "protoboard": false,
    "nota_netlist": null
   },
+  "relay": {
+   "id": "relay",
+   "variante_de": "relay",
+   "modulo": "relay",
+   "variante": null,
+   "nombre": "Módulo de relé de un canal",
+   "version": 1,
+   "archivo": "relay.glb",
+   "imagen": "relay.png",
+   "bytes": 29876,
+   "sha256": "552c9f3c8334fe6ae5f40daefa776ab3b93c7a3759692a57ce70cf5bf2127198",
+   "tamano_mm": [
+    50.0,
+    18.6,
+    26.0
+   ],
+   "triangulos": 460,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "placa de 50 × 26 mm y relé de 19 × 15 × 15 mm; la tapa se dibuja transparente para ver la palanca"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "IN",
+    "VCC"
+   ],
+   "emit": [
+    "emit:estado"
+   ],
+   "anim": [
+    "anim:lever"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
   "resistor": {
    "id": "resistor",
    "variante_de": "resistor",
@@ -1024,9 +1116,59 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
+  },
+  "ws2812b-strip": {
+   "id": "ws2812b-strip",
+   "variante_de": "ws2812b-strip",
+   "modulo": "ws2812b-strip",
+   "variante": null,
+   "nombre": "Tira de 8 LED WS2812B",
+   "version": 1,
+   "archivo": "ws2812b-strip.glb",
+   "imagen": "ws2812b-strip.png",
+   "bytes": 46392,
+   "sha256": "25b1586a0ae391b40ec5ddea12c6b0789c285000849067adc06efbd1a2f5d078",
+   "tamano_mm": [
+    143.02,
+    2.6,
+    10.0
+   ],
+   "triangulos": 948,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "8 LED de 5 × 5 mm a 60 por metro (16,67 mm entre centros) en una cinta de 10 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "DIN",
+    "GND",
+    "VCC"
+   ],
+   "emit": [
+    "emit:0",
+    "emit:1",
+    "emit:2",
+    "emit:3",
+    "emit:4",
+    "emit:5",
+    "emit:6",
+    "emit:7"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
   }
  },
  "contrato": "FirmLab Etapa 28A/28B §2: glTF 2.0 binario, metros, Y arriba, frente +Z; origen en el centro de la base; nodos pin:/emit:/anim:/screen:; la rejilla de la protoboard en los extras del nodo raíz.",
  "licencia": "MIT (modelos propios de FirmLab contributors, hechos en Blender con scripts del taller)",
- "actualizado": "2026-12-19"
+ "actualizado": "2026-12-23"
 }

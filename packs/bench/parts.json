@@ -166,6 +166,86 @@
     }
    ]
   },
+  "dc-motor": {
+   "base": "dc-motor",
+   "module": "dc-motor",
+   "name": "Motor CC con reductora y driver TB6612FNG",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    83.1,
+    29.8,
+    32
+   ],
+   "triangles": 780,
+   "bytes": 42436,
+   "pins": {
+    "AIN1": [
+     -41.02,
+     9,
+     7.62
+    ],
+    "AIN2": [
+     -43.56,
+     9,
+     7.62
+    ],
+    "GND": [
+     -48.64,
+     9,
+     7.62
+    ],
+    "PWMA": [
+     -38.48,
+     9,
+     7.62
+    ],
+    "STBY": [
+     -46.1,
+     9,
+     7.62
+    ],
+    "VCC": [
+     -51.18,
+     9,
+     7.62
+    ],
+    "VM": [
+     -53.72,
+     9,
+     7.62
+    ]
+   },
+   "emit": {},
+   "anim": {
+    "shaft": {
+     "axis": "y",
+     "min": 0,
+     "max": 360,
+     "unit": "grados",
+     "at": [
+      9,
+      24,
+      0
+     ]
+    }
+   },
+   "screen": [],
+   "extras": {
+    "nota": "Va suelto en la mesa: el motor con su driver ya cableado. La rueda va hacia arriba para ver el giro.",
+    "pieza": "dc-motor",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "por verificar",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "motor de 37 × 22,5 × 18,8 mm con rueda de 32 mm; placa del driver de 24 × 20 mm"
+    }
+   ]
+  },
   "hc-sr04": {
    "base": "hc-sr04",
    "module": "hc-sr04",
@@ -1234,6 +1314,68 @@
     }
    ]
   },
+  "relay": {
+   "base": "relay",
+   "module": "relay",
+   "name": "Módulo de relé de un canal",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    50,
+    18.6,
+    26
+   ],
+   "triangles": 460,
+   "bytes": 29876,
+   "pins": {
+    "GND": [
+     -20.32,
+     9,
+     0
+    ],
+    "IN": [
+     -20.32,
+     9,
+     2.54
+    ],
+    "VCC": [
+     -20.32,
+     9,
+     -2.54
+    ]
+   },
+   "emit": {
+    "estado": "#ff3020"
+   },
+   "anim": {
+    "lever": {
+     "axis": "z",
+     "min": -6,
+     "max": 4,
+     "unit": "grados",
+     "at": [
+      -6.2,
+      15.5,
+      0
+     ]
+    }
+   },
+   "screen": [],
+   "extras": {
+    "nota": "Va suelto en la mesa.",
+    "pieza": "relay",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "por verificar",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "placa de 50 × 26 mm y relé de 19 × 15 × 15 mm; la tapa se dibuja transparente para ver la palanca"
+    }
+   ]
+  },
   "resistor": {
    "base": "resistor",
    "module": null,
@@ -1458,6 +1600,63 @@
      "doc": "Medidas habituales de la clase de servos micro de 9 g (hoja del fabricante original no leída: module.json dice lo mismo)",
      "pagina": "-",
      "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+   ]
+  },
+  "ws2812b-strip": {
+   "base": "ws2812b-strip",
+   "module": "ws2812b-strip",
+   "name": "Tira de 8 LED WS2812B",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    143.02,
+    2.6,
+    10
+   ],
+   "triangles": 948,
+   "bytes": 46392,
+   "pins": {
+    "DIN": [
+     -72.35,
+     2.6,
+     0
+    ],
+    "GND": [
+     -72.35,
+     2.6,
+     2.54
+    ],
+    "VCC": [
+     -72.35,
+     2.6,
+     -2.54
+    ]
+   },
+   "emit": {
+    "0": "#ffffff",
+    "1": "#ffffff",
+    "2": "#ffffff",
+    "3": "#ffffff",
+    "4": "#ffffff",
+    "5": "#ffffff",
+    "6": "#ffffff",
+    "7": "#ffffff"
+   },
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "nota": "Va suelta en la mesa. emit:0 es el primero desde DIN.",
+    "pieza": "ws2812b-strip",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "por verificar",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "8 LED de 5 × 5 mm a 60 por metro (16,67 mm entre centros) en una cinta de 10 mm"
     }
    ]
   }

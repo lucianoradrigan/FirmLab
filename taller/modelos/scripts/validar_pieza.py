@@ -1,6 +1,6 @@
 """FirmLab Etapa 28A: checks a part's GLB against the contract with the 28B (python3 -I).
 
-  validar_pieza.py <part.glb> <piezas/<id>.json> [--variante <v>] [--firmlab <path to FirmLab>]
+  validar_pieza.py <part.glb> <piezas/<id>.json> [--variante <v>] [--firmlab <path to FirmLab, this repository by default>]
 
 A part that fails is not delivered. Checks (§2 and §28A.5 of the stage document):
   - units and axes: metres (a plausible size), the root node not turned or scaled;
@@ -34,7 +34,7 @@ TOL = 0.00003  # 0.03 mm
 
 def args():
     a = sys.argv[1:]
-    out = {"glb": a[0], "sheet": a[1], "variant": None, "firmlab": str(Path(__file__).resolve().parents[2] / "FirmLab")}
+    out = {"glb": a[0], "sheet": a[1], "variant": None, "firmlab": str(Path(__file__).resolve().parents[3])}
     if "--variante" in a:
         out["variant"] = a[a.index("--variante") + 1]
     if "--firmlab" in a:
