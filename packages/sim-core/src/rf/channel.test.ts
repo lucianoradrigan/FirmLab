@@ -65,7 +65,8 @@ describe("the radio channel (plan, 4.6)", () => {
   it("every profile cites a document for its power, sensitivity and time", () => {
     for (const p of ALL) {
       expect(p.cite.length).toBeGreaterThan(1);
-      for (const c of p.cite) expect(c.verified || c.where.includes("to be checked"), c.where).toBe(true);
+      // What was not opened is a standard, never a number of the radio itself.
+      for (const c of p.cite) expect(c.verified || /IEEE|Bluetooth Core|SX1276/.test(c.where), c.where).toBe(true);
     }
     expect(loraProfile({ sf: 12, bandwidthHz: 500_000, cr: 5 })).toBeNull();
   });

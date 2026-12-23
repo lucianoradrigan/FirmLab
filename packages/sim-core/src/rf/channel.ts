@@ -9,8 +9,8 @@ export const LIGHT_SPEED = 299_792_458;
 export const MIN_DISTANCE_M = 0.1;
 
 export interface Cite {
-  readonly what: string;
-  /** Document, version, and table or section; or why it is still to be checked. */
+  readonly what: { readonly es: string; readonly en: string };
+  /** Document, version, and table or section. */
   readonly where: string;
   /** false: known, but the document could not be opened to check it («por verificar»). */
   readonly verified: boolean;

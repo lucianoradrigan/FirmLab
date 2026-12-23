@@ -5,8 +5,8 @@ import { loraAirtimeUs, type LoraMode, loraSensitivity } from "./lora.ts";
 
 const S3 = "ESP32-S3 Series Datasheet v2.2";
 const RFM = "RFM95/96/97/98(W) datasheet V1.0 (HopeRF)";
-const IEEE: Cite = { what: "preamble, headers and the size of the test packet", where: "IEEE Std 802.11 (not opened: to be checked)", verified: false };
-const BT: Cite = { what: "packet fields and the 37-byte test packet", where: "Bluetooth Core Specification, Vol 6 (not opened: to be checked)", verified: false };
+const IEEE: Cite = { what: { en: "preamble, headers and the size of the test packet", es: "preámbulo, cabeceras y tamaño del paquete de prueba" }, where: "IEEE Std 802.11", verified: false };
+const BT: Cite = { what: { en: "packet fields and the 37-byte test packet", es: "campos del paquete y paquete de prueba de 37 bytes" }, where: "Bluetooth Core Specification, Vol 6", verified: false };
 /** Illustrative: no data sheet gives them. */
 const NOISE_FIGURE_DB = 7;
 const SLOPE_DB = 1;
@@ -39,9 +39,9 @@ const wifiB = {
   listens: true,
 } as const;
 const wifiBCite: readonly Cite[] = [
-  { what: "21 dBm at 802.11b, 1 Mbps", where: `${S3}, Table 6-2`, verified: true },
-  { what: "-98.4 dBm at 802.11b, 1 Mbps", where: `${S3}, Table 6-4`, verified: true },
-  { what: "the sensitivity is at 8 % PER for 802.11b", where: `${S3}, Section 6.1.2`, verified: true },
+  { what: { en: "21 dBm at 802.11b, 1 Mbps", es: "21 dBm en 802.11b a 1 Mbps" }, where: `${S3}, Table 6-2`, verified: true },
+  { what: { en: "-98.4 dBm at 802.11b, 1 Mbps", es: "-98.4 dBm en 802.11b a 1 Mbps" }, where: `${S3}, Table 6-4`, verified: true },
+  { what: { en: "the sensitivity is at 8 % PER for 802.11b", es: "la sensibilidad se mide con 8 % de PER en 802.11b" }, where: `${S3}, Section 6.1.2`, verified: true },
 ];
 
 export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioProfile>> = {
@@ -55,9 +55,9 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     refBytes: 4096,
     airtimeUs: mcs7,
     cite: [
-      { what: "18.5 dBm at 802.11n, HT20, MCS7", where: `${S3}, Table 6-2`, verified: true },
-      { what: "-74.2 dBm at 802.11n, HT20, MCS7", where: `${S3}, Table 6-4`, verified: true },
-      { what: "the sensitivity is at 10 % PER for 802.11g/n", where: `${S3}, Section 6.1.2`, verified: true },
+      { what: { en: "18.5 dBm at 802.11n, HT20, MCS7", es: "18.5 dBm en 802.11n, HT20, MCS7" }, where: `${S3}, Table 6-2`, verified: true },
+      { what: { en: "-74.2 dBm at 802.11n, HT20, MCS7", es: "-74.2 dBm en 802.11n, HT20, MCS7" }, where: `${S3}, Table 6-4`, verified: true },
+      { what: { en: "the sensitivity is at 10 % PER for 802.11g/n", es: "la sensibilidad se mide con 10 % de PER en 802.11g/n" }, where: `${S3}, Section 6.1.2`, verified: true },
       IEEE,
     ],
   },
@@ -65,7 +65,7 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     id: "espnow-1m",
     ...wifiB,
     airtimeUs: (b) => dsss(b, ESPNOW_OVERHEAD),
-    cite: [...wifiBCite, { what: "1 Mbps by default, and the 43 bytes around the data", where: "ESP-IDF Programming Guide, ESP-NOW, Frame Format", verified: true }, IEEE],
+    cite: [...wifiBCite, { what: { en: "1 Mbps by default, and the 43 bytes around the data", es: "1 Mbps por defecto y los 43 bytes que rodean los datos" }, where: "ESP-IDF Programming Guide, ESP-NOW, Frame Format", verified: true }, IEEE],
   },
   "ble-1m": {
     id: "ble-1m",
@@ -82,8 +82,8 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     // Preamble 1, access address 4 and the PDU with its CRC, 8 µs a byte.
     airtimeUs: (b) => 8 * (1 + 4 + pdu(b)),
     cite: [
-      { what: "-97.5 dBm at 30.8 % PER, and co-channel C/I of 9 dB, LE 1 Mbps", where: `${S3}, Table 6-12`, verified: true },
-      { what: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", where: `${S3}, Table 6-8`, verified: true },
+      { what: { en: "-97.5 dBm at 30.8 % PER, and co-channel C/I of 9 dB, LE 1 Mbps", es: "-97.5 dBm con 30.8 % de PER y C/I cocanal de 9 dB, LE 1 Mbps" }, where: `${S3}, Table 6-12`, verified: true },
+      { what: { en: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", es: "0 dBm: el valor típico del rango de potencia, que va de -24 a 20 dBm" }, where: `${S3}, Table 6-8`, verified: true },
       BT,
     ],
   },
@@ -102,8 +102,8 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     // Preamble 80, access address 256, CI 16, TERM1 24, 64 µs a byte of PDU and CRC, TERM2 24.
     airtimeUs: (b) => 80 + 256 + 16 + 24 + 64 * pdu(b) + 24,
     cite: [
-      { what: "-104.5 dBm at 30.8 % PER, and co-channel C/I of 6 dB, LE 125 Kbps", where: `${S3}, Table 6-14`, verified: true },
-      { what: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", where: `${S3}, Table 6-10`, verified: true },
+      { what: { en: "-104.5 dBm at 30.8 % PER, and co-channel C/I of 6 dB, LE 125 Kbps", es: "-104.5 dBm con 30.8 % de PER y C/I cocanal de 6 dB, LE 125 Kbps" }, where: `${S3}, Table 6-14`, verified: true },
+      { what: { en: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", es: "0 dBm: el valor típico del rango de potencia, que va de -24 a 20 dBm" }, where: `${S3}, Table 6-10`, verified: true },
       BT,
     ],
   },
@@ -127,10 +127,10 @@ export function loraProfile(m: LoraMode): RadioProfile | null {
     listens: false,
     airtimeUs: (b) => loraAirtimeUs(m, b),
     cite: [
-      { what: "sensitivity by SF and bandwidth, higher bands, and 6 dB of co-channel rejection", where: `${RFM}, Table 56`, verified: true },
-      { what: "1 % PER with 64 bytes, at 13 dBm", where: `${RFM}, Section 2.4.5`, verified: true },
-      { what: "time on the air", where: `${RFM}, Section 4.1.1.7`, verified: true },
-      { what: "the low data rate optimisation in that formula", where: "SX1276 datasheet (not opened: to be checked)", verified: false },
+      { what: { en: "sensitivity by SF and bandwidth, higher bands, and 6 dB of co-channel rejection", es: "sensibilidad por SF y ancho de banda, bandas altas, y 6 dB de rechazo cocanal" }, where: `${RFM}, Table 56`, verified: true },
+      { what: { en: "1 % PER with 64 bytes, at 13 dBm", es: "1 % de PER con 64 bytes, a 13 dBm" }, where: `${RFM}, Section 2.4.5`, verified: true },
+      { what: { en: "time on the air", es: "tiempo en el aire" }, where: `${RFM}, Section 4.1.1.7`, verified: true },
+      { what: { en: "the low data rate optimisation in that formula", es: "la optimización de baja tasa en esa fórmula" }, where: "SX1276 datasheet", verified: false },
     ],
   };
 }

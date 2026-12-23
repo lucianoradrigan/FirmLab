@@ -20,13 +20,15 @@ import {
   removeNode,
   VIRTUAL_BROKER,
 } from "@/domain/iot";
-import { DEFAULT_RADIO } from "@/domain/iot-radio";
+import { byDistance, DEFAULT_RADIO } from "@/domain/iot-radio";
 import { newId } from "@/domain/integration";
 import { protocolPath } from "@/features/protocols/paths";
 import { blocksFor } from "@/platform/block-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
 import { IotSimulation } from "./IotSimulation";
+import { RadioLab } from "./RadioLab";
+import { RadioMap } from "./RadioMap";
 import styles from "./Iot.module.css";
 
 const pick = <T extends string>(list: readonly T[], v: string): T | undefined => list.find((x) => x === v);
@@ -338,7 +340,9 @@ export function IotSection(props: {
         <p className={shared.meta}>{t("iot.ok")}</p>
       )}
 
+      {iot.links.some(byDistance) ? <RadioMap iot={iot} onChange={onChange} /> : null}
       {iot.links.length ? <IotSimulation key={JSON.stringify(iot.links) + iot.nodes.map((n) => n.name).join()} iot={iot} /> : null}
+      <RadioLab />
     </section>
   );
 }

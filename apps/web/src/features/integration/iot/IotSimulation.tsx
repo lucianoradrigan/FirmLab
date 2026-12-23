@@ -7,6 +7,7 @@ import { BLE_CONN_INTERVAL_MS, GOOD_LINK, IotNetwork, type LogEntry } from "@/do
 import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
+import { FrameInspector } from "./FrameInspector";
 import styles from "./Iot.module.css";
 import { NodeSource, nodeSource } from "./NodeSource";
 import { TelemetryChart } from "./TelemetryChart";
@@ -35,7 +36,7 @@ function logKey(e: LogEntry) {
   return e.kind;
 }
 
-export function IotSimulation({ iot }: { readonly iot: IotState }) {
+export function IotSimulation({ iot, live = true }: { readonly iot: IotState; /** Whether the project's schematic shows its messages. */ readonly live?: boolean }) {
   const { t } = useTranslation("integration");
   const [net, setNet] = useState(() => new IotNetwork(iot));
   const [view, setView] = useState(() => net.view());
@@ -58,10 +59,10 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
       setView(v);
       // Etapa 20.5/20.6: each node's message is a reading of its sensor, for the schematic and 3D.
       const wall = performance.now();
-      projectLive.setTraffic(trafficOf(iot, v.log, (t) => wall - (v.now - t) / speed));
+      if (live) projectLive.setTraffic(trafficOf(iot, v.log, (t) => wall - (v.now - t) / speed));
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [running, speed, net, iot]);
+  }, [running, speed, net, iot, live]);
 
   const name = (id: string) => iot.nodes.find((n) => n.id === id)?.name ?? id;
   const sensors = iot.nodes.filter((n) => n.role === "sensor");
@@ -206,6 +207,8 @@ export function IotSimulation({ iot }: { readonly iot: IotState }) {
       ) : null}
 
       <TelemetryChart series={view.series} now={view.now} />
+
+      {iot.links.some(byDistance) ? <FrameInspector frames={view.frames} name={name} /> : null}
 
       <h4 className={styles.sub}>{t("iot.sim.log")}</h4>
       {log.length ? (

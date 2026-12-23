@@ -658,6 +658,100 @@
         "channel": "another channel",
         "size": "too big",
         "down": "link down"
+      },
+      "title": "Radio map",
+      "note": "Where each station is and what signal arrives. The environment values are typical and can be changed; the loss curve and the capture threshold are illustrative. These are teaching numbers, not measurements.",
+      "env": "Environment",
+      "envs": {
+        "free": "Free space",
+        "outdoor": "Outdoors",
+        "indoor": "Open indoors",
+        "walls": "Indoors with walls"
+      },
+      "n": "Exponent n",
+      "sigmaDb": "Shadowing σ (dB)",
+      "extraLossDb": "Extra loss (dB)",
+      "wifi": "Wi‑Fi mode",
+      "ble": "BLE mode",
+      "apChannel": "Access point's channel",
+      "ap": "AP",
+      "profiles": {
+        "wifi-b-1m": "Wi‑Fi 802.11b, 1 Mbps",
+        "wifi-n-mcs7": "Wi‑Fi 802.11n, MCS7",
+        "espnow-1m": "ESP‑NOW, 1 Mbps",
+        "ble-1m": "BLE 1M",
+        "ble-coded-125k": "BLE coded, 125 kbps",
+        "lora": "LoRa (RFM95W), 915 MHz"
+      },
+      "map": "Map {{width}} wide with the stations and their links",
+      "mapHint": "Drag a station, or pick it and move it with the arrows (with Shift, ten times as far). Its coordinates in metres are below. MQTT, UDP and TCP go through the access point, AP; the browser broker hangs from it by cable.",
+      "station": "{{name}}, at x {{x}} m, y {{y}} m. Move it with the arrows.",
+      "place": "{{axis}} (m)",
+      "placeOf": "{{axis}} of {{name}} (m)",
+      "links": "Quality of the links by distance",
+      "link": "Link {{n}}: {{quality}}",
+      "quality": {
+        "good": "good signal",
+        "fair": "fair signal",
+        "poor": "at the limit",
+        "none": "out of reach"
+      },
+      "hop": "{{from}} → {{to}}: {{d}} · RSSI {{rssi}} dBm · margin {{margin}} dB · {{per}} % of the frames are lost",
+      "chart": {
+        "of": "Curves of the hop",
+        "rssi": "RSSI (dBm) against distance",
+        "per": "Lost frames (%) against distance",
+        "rssiLabel": "RSSI against distance: at {{d}}, {{rssi}} dBm; the sensitivity is {{sens}} dBm, reached at {{range}}.",
+        "perLabel": "Lost frames against distance: at {{d}}, {{per}} %.",
+        "caption": "Now: {{d}}, {{rssi}} dBm and {{per}} % of the frames lost. The red line is the sensitivity ({{sens}} dBm), reached at {{range}} without shadowing. The shadowing of the environment can leave the point off the curve."
+      },
+      "dbm": "{{v}} dBm",
+      "seconds": "{{v}} s",
+      "frames": {
+        "title": "Frames on the air",
+        "last": "Last {{n}} frames.",
+        "empty": "Start the simulation to see each frame and how it ended.",
+        "row": "{{from}} → {{to}} · {{bytes}} B, {{air}} · {{rssi}} dBm, PER {{per}} % · try {{attempt}} · {{outcome}}"
+      },
+      "lab": "Radio explorer and scenarios",
+      "labHint": "To try things without touching this project: nothing here is saved.",
+      "scenario": "What to open",
+      "explorer": {
+        "name": "Explorer: LoRa, Wi‑Fi, ESP‑NOW and BLE at any distance",
+        "note": "A calculation, not an emulation: nothing is transmitted here, and LoRa is not a link of the projects. The IM‑V2 has the RFM95W radio; before turning it on, check the band and the rules of your country.",
+        "radio": "Radio",
+        "sf": "Spreading factor",
+        "bw": "Bandwidth",
+        "cr": "Coding rate",
+        "bytes": "Data (bytes)",
+        "distance": "Distance: {{d}}",
+        "result": "On the air {{air}} · RSSI {{rssi}} dBm · margin {{margin}} dB · SNR {{snr}} dB · {{per}} % lost · range without shadowing {{range}}",
+        "sources": "Where the numbers come from",
+        "unverified": "to be checked",
+        "illustrative": "Illustrative: the slope of the curve ({{slope}} dB), the 3 dB a short packet gains and the noise figure ({{nf}} dB).",
+        "noData": "The data sheet gives no sensitivity for this mode: choose another bandwidth or factor."
+      },
+      "scenarios": {
+        "line": {
+          "name": "Short line of sight",
+          "text": "Two ESP32‑S3 10 m apart in free space, over ESP‑NOW: margin to spare, and everything arrives the first time. Move one away and see when it starts to repeat."
+        },
+        "walls": {
+          "name": "Indoors with walls",
+          "text": "One node 8 m from the access point and another at 75 m, behind several walls. The far one loses frames; with QoS 0, some messages never arrive."
+        },
+        "hidden": {
+          "name": "Hidden node",
+          "text": "Two nodes on either side of the access point: it hears both, but they do not hear each other and talk at once. Put both on the same side and the collisions almost disappear."
+        },
+        "busy": {
+          "name": "Busy channel",
+          "text": "Twenty-four nodes send a JSON every 100 ms on a single channel. All have a good signal, and messages are lost all the same: that much does not fit on the air."
+        },
+        "lora": {
+          "name": "LoRa, long range",
+          "text": "24 bytes over 16 km outdoors. With SF12 they arrive, and take almost a second and a half on the air; with SF7 they take 25 times less and do not arrive. Wi‑Fi falls far short."
+        }
       }
     }
   },
