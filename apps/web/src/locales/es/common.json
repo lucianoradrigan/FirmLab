@@ -403,7 +403,26 @@
         "callTimed": "Paso {{step}} de {{total}} · {{from}} → {{to}} · unos {{duration}}"
       }
     },
-    "whereYouAre": "Dónde estás"
+    "whereYouAre": "Dónde estás",
+    "time": {
+      "label": "El tiempo de la simulación",
+      "pause": "Pausar",
+      "resume": "Seguir",
+      "goLive": "En vivo",
+      "speed": "Velocidad",
+      "achieved": "pedido {{asked}} · logrado {{got}}",
+      "scrub": "Volver atrás",
+      "live": "En vivo",
+      "past": "Hace {{seconds}} s",
+      "pastShort": "Mirando el pasado,",
+      "ago": "hace {{seconds}} s",
+      "running": "El programa sigue corriendo.",
+      "paused": "El programa está en pausa.",
+      "ended": "El programa terminó.",
+      "recorded": "Ves lo que quedó registrado: volver atrás no deshace el programa.",
+      "cannot": "Aquí no se puede pausar ni cambiar la velocidad: este navegador no puede detener el programa mientras corre.",
+      "unknown": "Este servidor no dice si puede pausar o cambiar la velocidad."
+    }
   },
   "offline": {
     "ready": "La guía está guardada en este dispositivo: ya funciona sin conexión.",

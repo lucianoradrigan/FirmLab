@@ -30,6 +30,7 @@ export class Playback {
   private pacedAt = -Infinity;
   private past: number | null = null;
   private runs = 0;
+  private halted = true;
 
   /** A new run, or a reset: time starts again at 0. */
   restart(wall: number): void {
@@ -38,11 +39,19 @@ export class Playback {
     this.anchor = { sim: 0, wall };
     this.past = null;
     this.runs++;
+    this.halted = false;
     this.achieved = this.requested;
   }
 
+  /** The run ended: everything is known, up to its last instant. What it left can still be gone over. */
+  halt(wall: number): void {
+    if (this.halted) return;
+    this.anchor = { sim: this.now(wall), wall };
+    this.halted = true;
+  }
+
   private get lag(): number {
-    return lagOf(this.requested);
+    return this.halted ? 0 : lagOf(this.requested);
   }
 
   get rate(): number {
@@ -89,6 +98,7 @@ export class Playback {
 
   /** The program's simulated time, estimated between its messages. */
   now(wall: number): number {
+    if (this.halted) return this.anchor.sim;
     return this.anchor.sim + Math.max(0, wall - this.anchor.wall) * Math.min(this.requested, this.achieved);
   }
 

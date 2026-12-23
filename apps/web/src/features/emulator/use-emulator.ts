@@ -1,5 +1,5 @@
-import { createWebSocketAdapter, type EmulatorAdapter, type SocketLike } from "@firmlab/sim-core";
-import { PROTOCOL_VERSION } from "@firmlab/sim-core/protocol";
+import { createWebSocketAdapter, type EmulatorAdapter, Playback, type SocketLike } from "@firmlab/sim-core";
+import { type Capabilities, PROTOCOL_VERSION } from "@firmlab/sim-core/protocol";
 import type { I2cExtras, I2cModelName, TimingMode } from "@firmlab/sim-core/sensors";
 import { workerSocket } from "@firmlab/sim-core/avr";
 import { useEffect, useRef, useState } from "react";
@@ -113,10 +113,16 @@ function pythonBuild(board: string, lab: string, files: Readonly<Record<string, 
  * new session before it starts, so it sees the boot output. One session at a time per widget:
  * running again, or leaving the page, closes the previous one (and the server kills its container).
  */
+export type EmulatorTime = ReturnType<typeof useEmulator>["time"];
+
 export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) => void) {
   const [phase, setPhase] = useState<EmulatorPhase>({ kind: "idle" });
   // Simulated time against the wall clock (1 = real time), when the emulator reports it.
   const [speed, setSpeed] = useState<number | null>(null);
+  // Línea T, T1: the run's recording and where the views are in it (not state: they read it by frame).
+  const [playback] = useState(() => new Playback());
+  const [caps, setCaps] = useState<Capabilities | null>(null);
+  const [rate, setRateState] = useState(1);
   const adapter = useRef<EmulatorAdapter | null>(null);
   const pending = useRef<AbortController | null>(null);
   // The last program run, so a Pi's reset runs it again in a fresh interpreter.
@@ -183,12 +189,25 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     const session = createWebSocketAdapter(connectionFor(build));
     adapter.current = session;
     setSpeed(null);
+    setCaps(null);
+    setRateState(1);
+    playback.setRate(1, performance.now());
+    playback.restart(performance.now());
     session.onSpeed((ratio) => {
-      if (adapter.current === session) setSpeed(ratio);
+      if (adapter.current !== session) return;
+      setSpeed(ratio);
+      playback.speed(ratio, performance.now());
     });
+    session.onCapabilities((c) => {
+      if (adapter.current === session) setCaps(c);
+    });
+    session.onPin((e) => playback.pin(e, performance.now()));
+    session.onDevice((e) => playback.device(e.id, e.state, performance.now()));
+    session.onPower((p) => playback.sync(p.at, performance.now()));
     latestConnect.current(session);
     session.onStatus((status) => {
       if (adapter.current !== session) return;
+      if (status.state === "halted" || status.state === "error") playback.halt(performance.now());
       if (status.state === "halted" || status.state === "error")
         setPhase({ kind: "stopped", build, reason: status.reason });
       else if (status.state === "running")
@@ -207,6 +226,7 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
 
   function stop() {
     const current = phase;
+    playback.halt(performance.now());
     close();
     if ("build" in current) setPhase({ kind: "stopped", build: current.build, reason: "stopped" });
     else setPhase({ kind: "idle" });
@@ -222,7 +242,22 @@ export function useEmulator(board: string, connect: (adapter: EmulatorAdapter) =
     reset: () => {
       if ((PYTHON_BOARDS.has(board) || (last.current && wasmLabOf(last.current.lab) && !last.current.qemu)) && last.current)
         void run(last.current.lab, last.current.files, last.current.edited);
-      else adapter.current?.reset();
+      else {
+        adapter.current?.reset();
+        playback.restart(performance.now());
+      }
+    },
+    /** Línea T, T1: the run in time: what is recorded, where the view is, and the engine's pace. */
+    time: {
+      playback,
+      capabilities: caps,
+      rate,
+      setRate: (next: number) => {
+        adapter.current?.setPace(next);
+        playback.setRate(next, performance.now());
+        setSpeed(null);
+        setRateState(next);
+      },
     },
     setI2c: (model: I2cModelName, address: number, values: Readonly<Record<string, number>>, extras?: I2cExtras) =>
       adapter.current?.setI2c(model, address, values, extras),

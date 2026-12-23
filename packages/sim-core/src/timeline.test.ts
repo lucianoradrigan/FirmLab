@@ -204,6 +204,19 @@ describe("where the view is in a run", () => {
     expect(p.now(7000)).toBeCloseTo(at + 100, 6);
   });
 
+  it("a run that ended shows its last instant, and can still be gone over", () => {
+    const p = new Playback();
+    p.restart(0);
+    p.pin({ pin: "PB5", state: hi, at: 990 }, 1000);
+    p.halt(1000);
+    expect(p.position(9000)).toBe(1000);
+    p.seek(500, 9000);
+    expect(p.position(9000)).toBe(500);
+    p.restart(9000);
+    expect(p.live).toBe(true);
+    expect(p.position(9000)).toBe(0);
+  });
+
   it("goes back a minute at most, and shows a device as it was", () => {
     const p = new Playback();
     p.restart(0);

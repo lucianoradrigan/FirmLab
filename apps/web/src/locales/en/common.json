@@ -400,7 +400,26 @@
         "callTimed": "Step {{step}} of {{total}} · {{from}} → {{to}} · about {{duration}}"
       }
     },
-    "whereYouAre": "Where you are"
+    "whereYouAre": "Where you are",
+    "time": {
+      "label": "The simulation's time",
+      "pause": "Pause",
+      "resume": "Resume",
+      "goLive": "Live",
+      "speed": "Speed",
+      "achieved": "asked {{asked}} · reached {{got}}",
+      "scrub": "Go back",
+      "live": "Live",
+      "past": "{{seconds}} s ago",
+      "pastShort": "Looking at the past,",
+      "ago": "{{seconds}} s ago",
+      "running": "The program keeps running.",
+      "paused": "The program is paused.",
+      "ended": "The program ended.",
+      "recorded": "You see what was recorded: going back does not undo the program.",
+      "cannot": "The program cannot be paused or slowed down here: this browser cannot stop it while it runs.",
+      "unknown": "This server does not say whether it can pause or change speed."
+    }
   },
   "charts": {
     "showTable": "Show as table",
