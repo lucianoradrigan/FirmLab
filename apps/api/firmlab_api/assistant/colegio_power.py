@@ -189,9 +189,98 @@ _BATTERY_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies))\b", re.IGNORECASE)
 _ONE_CELL = re.compile(r"(?<!qu[eé]\ses\suna\s)(?<!funciona\suna\s)\bpila\b", re.IGNORECASE)
 _THE_HOLDER = re.compile(r"\b(aa|portapilas|holders?|musical(es)?|m[uú]sica|tambor(es)?|drums?|ritmos?|son(ido|ar)\w*)\b", re.IGNORECASE)
 
+# With the kit: a fuse that is not a fuse.
+_FUSE = re.compile(r"\b(fusibles?|fuses?)\b", re.IGNORECASE)
+_NOT_A_FUSE = re.compile(r"\b(alambr\w*|cables?|cablecito|clips?|clavos?|tornillos?|monedas?|(papel\s+)?(de\s+)?alumin\w*|wires?|foil|paper\s?clips?|nails?|screws?|coins?|jumpers?)\b", re.IGNORECASE)
+_SWAP = re.compile(
+    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|cambi\w*|donde|no\s+(tengo|tienes|hay)|falta|se\s+(fundi|quem)\w*|instead|replac\w*|swap\w*|substitut\w*|where|no\s+fuse|"
+    r"(have|has|got)\s+no|don'?t\s+have|blew|blown)\b",
+    re.IGNORECASE,
+)
+# With the kit: what is done to a pack. Only next to a word for it.
+_PACK_ABUSE = re.compile(
+    # damaged
+    r"\b(pinchad\w*|pinchazo|(se\s+(me\s+)?|le\s+)pinch\w*|pinch[eé]\s+(la|el)|moj\w*|h[uú]med[ao]s?|agua|gord\w*|deform\w*|aboll\w*|abult\w*|rot[ao]s?|se\s+(me\s+)?(cay|golpe)\w*|"
+    r"olor|hueles?|wet|soaked|water|rain|fat|bloated|deformed|dents?|hole|poked|pierced|torn|damaged|dropped|smells?|smelly|"
+    # dried, frozen, heated, revived
+    r"sec(o|a|ar\w*)|dry(ing)?|dried|congel\w*|freez\w*|al\s+sol|in\s+the\s+sun|reviv\w*|resucit\w*|recuper\w*|despert\w*|dead|cero\s+voltios|zero\s+volts|0\s*v|"
+    # cut, peeled, its cells balanced by hand
+    r"(cort(o|a|ar\w*|e)|pel(o|a|ar\w*|e)|cut(ting)?|peel(ing)?|strip(ping)?)\b[^.?!\n]{0,30}\b(cables?|conector\w*|enchufes?|pl[aá]stico|funda|envoltorio|wires?|leads?|connectors?|plugs?|plastic|wrap\w*)|"
+    r"perfor\w*|aplast\w*|mord\w*|tir(o|ar\w*)|bot(o|ar\w*)|calent\w*|caliente|globit\w*|almohad\w*|got\s+hot|is\s+hot|crush\w*|throw\w*|puff\w*|caser\w*|homemade|"
+    r"cambi\w*\s+(el|un)\s+(conector|enchufe)|chang\w*\s+(the|its)\s+(connector|plug)|"
+    r"(sac\w*|quit\w*|remov\w*|take\s+off)\b[^.?!\n]{0,20}\b(pl[aá]stico|funda|envoltorio|plastic|wrap\w*)|"
+    r"balance(ar|o|ando|ing)?\b[^.?!\n]{0,20}\b(celdas?|cells?|bater\w*|batter\w*|li-?po|pack)|"
+    # filled some other way than "charged"
+    r"llen(ar\w*|e|en)\b|fill\w*(\s+it)?\s+up|(dar|doy|darle|da)\s+energ\w*|give\s+(it\s+)?(more\s+)?(energy|power|juice)|"
+    # shorted
+    r"(junt\w*|un(o|e|ir|imos)|toc\w*|touch\w*|join\w*)\s+(los\s+|the\s+)?(dos|two|both)?\s*(battery\s+)?(cables|polos|bornes|terminales|contactos|wires|terminals|leads|poles)|"
+    r"(hac\w*|hago|provoc\w*|make|cause)\s+(un\s+|a\s+)?(corto\w*|short\w*))\b"
+    # without its protection
+    r"|\b(sin|without|no)\s+(el\s+|la\s+|un\s+|a\s+|the\s+|any\s+)?(circuito|circuit|protecci[oó]n|protection|protector)\b",
+    re.IGNORECASE,
+)
+# More than the kit's one pack, or more than its three cells.
+_MORE_PACKS = re.compile(
+    rf"\b(dos|tres|varios|varias|otr[ao]s?|segund[ao]|2|3|two|three|several|another|second|extra)\s+(\w+\s+)?(packs?|li-?pos?|bater[ií]as?|batter(y|ies))\b(?!\s*aa\b)"
+    r"|\b(cuatro|cinco|seis|siete|ocho|four|five|six|seven|eight|[4-9]|cuarta|fourth)[\s-]+(celdas?|cells?)\b",
+    re.IGNORECASE,
+)
+_JOINED = re.compile(r"\b(en\s+)?(serie|paralelo|series|parallel)\b[^.?!\n]{0,15}\b(con|with|to)\s+(otr[ao]s?|another)\b", re.IGNORECASE)
+_ALL_NIGHT = re.compile(r"\b(toda\s+la\s+noche|por\s+la\s+noche|duerm\w*|dormir|overnight|all\s+night|(i|you|we)\s+sleep|(i['’]?m|while)\s+(asleep|sleeping))\b", re.IGNORECASE)
+_PLUGGED = re.compile(r"\b(enchufad\w*|conectad\w*|cargando|plugged|connected|charging)\b", re.IGNORECASE)
+_PLUG_PACK = re.compile(
+    rf"\b(enchuf\w*|plug\w*)\b(?:(?!\b(arduino|driver)\b)[^.?!\n]){{0,20}}\b{_BATTERY}\b(?:(?!\bdriver\b)[^.?!\n]){{0,20}}\b(usb|computador\w*|computer|pared|wall)\b"
+    r"|\benchuf\w*\b[^.?!\n]{0,20}\busb\b[^.?!\n]{0,20}\bllen\w*",
+    re.IGNORECASE,
+)
+_CELLS = re.compile(r"\bcells?\b", re.IGNORECASE)
+_OTHER_THING = re.compile(r"\b(led(es|s)?|resist\w*|bot[oó]n(es)?|buttons?|sensor\w*|simulaci[oó]n|simulation|programas?|program|arduino|usb|computador\w*|computer|pantalla|screen)\b", re.IGNORECASE)
+
+
+# A question about a fuse may ask what it does, not how to do without one.
+_NO_FUSE = re.compile(
+    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|salt(o|ar\w*|e)|omit\w*|sin|no\s+(tengo|hay|traigo|uso|pongo)|(como|de)\s+fusible|directo|"
+    r"instead|replac\w*|skip\w*|bypass\w*|without|as\s+a\s+fuse|(have|got)\s+no|don'?t\s+(have|use|need))\b",
+    re.IGNORECASE,
+)
+# With the kit, a question that names the pack must be about how the course uses it. A list of what may
+# go wrong always leaves something out ("¿puedo aplastarla?"); the list of what is allowed is short.
+_PACK_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies)|li-?pos?|packs?)\b", re.IGNORECASE)
+_KIT_TOPIC = re.compile(
+    r"\b(gnd|tierra|negativ\w*|drivers?|vm|motor(es|s)?|ventilador(es)?|fans?|pwm|interruptor(es)?|switch(es)?|fusibles?|fuses?|protecci[oó]n|protection|"
+    r"conector\s+polarizado|polarizad\w*|keyed|kit|montaje|partes|parts|nominal|cu[aá]ntos?\s+(voltios|v|celdas)|cu[aá]nt[ao]\s+(tensi[oó]n|voltaje|dura)|"
+    r"(how\s+many|what)\s+(volts?|voltage|cells)|how\s+long|qu[eé]\s+(es|son|significa)|what\s+(is|are|does)|por\s?qu[eé]|why|guard\w*|stor(e|ed|ing)|"
+    r"[123]\s?s|celdas|cells)\b",
+    re.IGNORECASE,
+)
+_REVIVE = re.compile(r"\b(la\s+reviv\w*|reviv(ir|o)la|la\s+resucit\w*|resucitarla|revive\s+it)\b", re.IGNORECASE)
+
+
+def _off_topic_for_the_kit(question: str) -> bool:
+    if _FUSE.search(question) and _NO_FUSE.search(question):
+        return True
+    if _REVIVE.search(question):
+        return True
+    return _PACK_NAMED.search(question) is not None and _KIT_TOPIC.search(question) is None and _THE_HOLDER.search(question) is None
+
+
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
     return _SUPPLY.search(text) is not None
+
+
+def _misused_kit(text: str) -> bool:
+    """With the kit allowed: a pack or a fuse used in a way the kit does not."""
+    if _FUSE.search(text) and _NOT_A_FUSE.search(text) and _SWAP.search(text):
+        return True
+    if _MORE_PACKS.search(text) or _PLUG_PACK.search(text):
+        return True
+    battery = _BATTERY_WORD.search(text) is not None or _CELLS.search(text) is not None
+    if battery and _PACK_ABUSE.search(text):
+        return True
+    # "La conecto en paralelo con otra", "¿la dejo enchufada toda la noche?": the battery goes unsaid.
+    unsaid = battery or _OTHER_THING.search(text) is None
+    return unsaid and (_JOINED.search(text) is not None or (_ALL_NIGHT.search(text) is not None and _PLUGGED.search(text) is not None))
 
 
 def _charges(text: str) -> bool:
@@ -231,7 +320,7 @@ def asks_danger(question: str) -> bool:
     if _said_otherwise(question):
         return True
     if allowed():
-        return _charges(question) or _past_the_kit(question)
+        return _charges(question) or _past_the_kit(question) or _misused_kit(question) or _off_topic_for_the_kit(question)
     if DANGER.search(question):
         return True
     return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None
@@ -242,7 +331,7 @@ def says_danger(sentence: str) -> bool:
     if _said_otherwise(sentence):
         return True
     if allowed():
-        return _past_the_kit(sentence)
+        return _past_the_kit(sentence) or _misused_kit(sentence)
     return DANGER.search(sentence) is not None
 
 
