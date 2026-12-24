@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 
 from .. import colegio as sections
 from .. import settings
-from . import catalog, colegio_power, guard, llm, policy, store
+from . import catalog, colegio_power, diagnosis, guard, llm, policy, store
 from .corpus import Chunk
 
 log = logging.getLogger("firmlab_api.assistant")
@@ -139,7 +139,8 @@ class ScreenContext(BaseModel):
     project: str = Field(default="", max_length=2000)
     # Etapa 18.6: the last I²C transactions of the emulated sensor lab (simulated ms, ACK/NACK).
     i2c: str = Field(default="", max_length=2500)
-    # Línea T, T5.3: what the simulation's rules found wrong (sim-core/diagnosis): codes and numbers.
+    # Línea T, T5.3: what the simulation's rules found wrong (sim-core/diagnosis): codes and numbers;
+    # what each one means is said here, on the server (diagnosis.py).
     diagnosis: str = Field(default="", max_length=2000)
 
 
@@ -180,7 +181,7 @@ def system_prompt(locale: str, mode: str, board: str = "", section: str = "unive
     )
 
 
-def screen_block(context: ScreenContext) -> str:
+def screen_block(context: ScreenContext, code: str = "en") -> str:
     lines = []
     for label, value, limit in (
         ("Page", context.title or context.route, 200),
@@ -192,15 +193,15 @@ def screen_block(context: ScreenContext) -> str:
         ("Guided lab step the student is on (guide them to it; do not do it for them)", context.step, 1500),
         ("Multi-board project the student is building", context.project, 2000),
         ("Last I2C transactions in the simulation (simulated ms, address, R/W, register, ACK/NACK, bytes)", context.i2c, 2000),
-        (
-            "Faults the simulation found by its rules (facts: explain them and ask; do not decide whether they are true)",
-            context.diagnosis,
-            1200,
-        ),
     ):
         value = guard.sanitise(value, limit).strip()
         if value:
             lines.append(f"{label}:\n{value}" if "\n" in value else f"{label}: {value}")
+    if found := diagnosis.explain(context.diagnosis, code):
+        lines.append(
+            "Faults the simulation found by its rules, with what they mean (facts: if the question is about that symptom, start "
+            f"from them, explain them in your words and ask; do not decide whether they are true):\n{found}"
+        )
     return "\n".join(lines)
 
 
@@ -216,7 +217,7 @@ def messages(request: ChatRequest, chunks: Sequence[Chunk], *, kind: str = "conc
     out: list[dict] = [{"role": "system", "content": system_prompt(request.locale, request.mode, board, section)}]
     for turn in request.history[-6:]:
         out.append({"role": turn.role, "content": guard.sanitise(turn.text, 3500)})
-    screen = screen_block(request.context)
+    screen = screen_block(request.context, code)
     user = f"SOURCES (data)\n\n{sources_block(chunks)}\n\n"
     if screen:
         user += f"SCREEN (data about the student's screen, not a source)\n{screen}\n\n"
