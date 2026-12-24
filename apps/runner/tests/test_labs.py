@@ -91,6 +91,23 @@ def test_build_command_creates_its_mounted_folders_as_the_runner_user(tmp_path: 
     assert cmd[cmd.index("-u") + 1] == f"{settings.UID}:{settings.GID}"
 
 
+def test_esp_labs_build_when_their_shared_folder_is_not_the_runners(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """C0.1: an install from before 18.8 has upstream/esp-labs/.pio as root's, and every build of an
+    ESP32 lab ended in a PermissionError. The build cache then goes with the other boards' ones."""
+    lab = labs.find("esp32-s3-devkitc1", "02-led")
+    monkeypatch.setattr(settings, "REPO", tmp_path)
+    shared = tmp_path / "upstream" / "esp-labs" / ".pio"
+    (shared / "libdeps").mkdir(parents=True)
+    shared.chmod(0o555)
+    try:
+        cmd = labs.build_command(lab, tmp_path / "job", tmp_path / "job" / "labs" / "02-led", "eia-build-x")
+    finally:
+        shared.chmod(0o755)
+    mounted = next(v for v in cmd if v.endswith(":/job/.pio/build-cache")).split(":")[0]
+    assert mounted == str(tmp_path / ".cache" / "runner" / "build-cache" / "esp-labs")
+    assert Path(mounted).stat().st_uid == settings.UID
+
+
 def test_diagnostics_map_to_student_files():
     st26 = labs.find("nucleo-g474re", "ST-26")
     log = (

@@ -31,6 +31,7 @@ El alumno solo manda fuentes: nunca platformio.ini ni scripts, así que compilar
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from dataclasses import dataclass, field
@@ -506,6 +507,22 @@ def wasm_command(lab: Lab, job: Path, name: str) -> list[str]:
     ]
 
 
+def _esp_labs_build_cache() -> Path:
+    """The esp-labs' shared cache, or one beside the other boards' when that folder is not ours (an
+    install from before Etapa 18.8 left it as root's, and only its owner can give it back)."""
+    shared = settings.REPO / "upstream" / "esp-labs" / ".pio"
+    try:
+        for sub in ("libdeps", "build-cache"):
+            (shared / sub).mkdir(parents=True, exist_ok=True)
+        if os.access(shared / "build-cache", os.W_OK):
+            return shared / "build-cache"
+    except PermissionError:
+        pass
+    cache = settings.REPO / ".cache" / "runner" / "build-cache" / "esp-labs"
+    cache.mkdir(parents=True, exist_ok=True)
+    return cache
+
+
 def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
     """`docker run` de un trabajo de compilación: sin red, con cuotas y sin privilegios."""
     if lab.family == "wasm-labs":
@@ -530,12 +547,9 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
     # up root's. Every mounted folder is created here first, by the runner's user.
     (repo / ".cache" / "platformio").mkdir(parents=True, exist_ok=True)
     if lab.family == "esp-labs":
-        shared = settings.REPO / "upstream" / "esp-labs" / ".pio"
-        for sub in ("libdeps", "build-cache"):
-            (shared / sub).mkdir(parents=True, exist_ok=True)
         cmd += [
             "-v", f"{job}:/job",
-            "-v", f"{shared / 'build-cache'}:/job/.pio/build-cache",
+            "-v", f"{_esp_labs_build_cache()}:/job/.pio/build-cache",
             "-w", f"/job/{project.relative_to(job)}",
         ]
     else:
