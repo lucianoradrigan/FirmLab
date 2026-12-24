@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router";
 import { PCB_COURSE } from "@/domain/pcb/tutorials";
 import { unitHref } from "@/features/theory/data";
 import { TexMath } from "@/features/theory/TexMath";
@@ -114,17 +115,31 @@ function CalculatorCard({ calc }: { calc: Calculator }) {
   const { t: typed, i18n } = useTranslation("pcb");
   const t = dynamicT(typed);
   const [params, setParams] = useSearchParams();
+  // The URL lands after the keystroke, later still on a busy computer: a box that showed only the URL
+  // put the old number back meanwhile, and clearing 2.5 to type 5 gave 2.55 (C2.1). What was typed
+  // counts until the URL says the same, or until the reader goes to another address.
+  const [typedIn, setTypedIn] = useState<Readonly<Record<string, string>>>({});
+  const { key } = useLocation();
+  const byTyping = useNavigationType() === "REPLACE";
+  const [landed, setLanded] = useState(key);
+  if (key !== landed) {
+    setLanded(key);
+    if (!byTyping || Object.entries(typedIn).every(([field, value]) => params.get(field) === value)) setTypedIn({});
+  }
   const raw: Record<string, string> = Object.fromEntries(
-    calc.fields.map((f) => [f.id, params.get(f.id) ?? String(f.value)]),
+    calc.fields.map((f) => [f.id, typedIn[f.id] ?? params.get(f.id) ?? String(f.value)]),
   );
-  const setField = (field: string, value: string) =>
+  const setField = (field: string, value: string) => {
+    const next = { ...typedIn, [field]: value };
+    setTypedIn(next);
     setParams(
       (p) => {
-        p.set(field, value);
+        for (const [name, text] of Object.entries(next)) p.set(name, text);
         return p;
       },
       { replace: true, preventScrollReset: true },
     );
+  };
   const result = safeCompute(calc, raw);
   const format = (v: number, digits: number) =>
     v === Number.POSITIVE_INFINITY ? "∞" : v.toLocaleString(i18n.language, { maximumFractionDigits: digits, minimumFractionDigits: digits });
