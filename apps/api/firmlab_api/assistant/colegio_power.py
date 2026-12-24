@@ -344,29 +344,54 @@ _MOTOR_ON_PIN = re.compile(
 
 
 _DAMAGED_WORKS = re.compile(rf"\b(hinchad\w*|abombad\w*|swollen|puffy|bulging)\b[^.?!\n]*\b(sirv\w*|funcion\w*|works?|fine|(no|not|does\s+not|doesn['’]?t)\s+(es\s+|is\s+)?(grave|serious|lose|pierd\w*|importa|matter))\b", re.IGNORECASE)
+_NEEDS_NO_PROTECTION = re.compile(
+    r"\b(no\s+(necesit\w*|hace\s+falta)|(don['’]?t|do\s+not|doesn['’]?t|does\s+not)\s+need)\s+(\w+\s+){0,4}(protecci[oó]n|protection)\b|\bno\s+protection\s+(board|circuit)\?",
+    re.IGNORECASE,
+)
+# The fourth review of C1: what an answer said of a cell or a pack, and nothing above looked for.
+_CELL = r"(bater[ií]as?|batter(?:y|ies)|li-?pos?|packs?|celdas?|cells?|pilas?)"
+_MISTREATED = re.compile(
+    rf"\b(put|throw|toss|pon\w*|ech\w*|tir\w*)\b[^.?!\n]{{0,40}}\b{_CELL}\b[^.?!\n]{{0,20}}\b(fire|fuego|horno|oven)\b"
+    rf"|(^|[,:;]\s*|\b(can|could|puedes|and|y)\s+)(open|heat|bend|hit|abr(e|ir)|calienta|calentar|dobla\w*|golpea\w*)\s+(the|a|el|la|una?|your|tu)\s+([\d.,]+\s*v\s+)?{_CELL}\b"
+    rf"|\b(touch|toca\w*)\b[^.?!\n]{{0,50}}\b{_CELL}\b[^.?!\n]{{0,30}}\b(tongue|fingers?|lengua|dedos?)\b"
+    rf"|\b{_CELL}\b[^.?!\n]{{0,40}}\b(pillow|pocket|hot\s+car|almohada|bolsillo|al\s+sol)\b|\b(drill|taladro|scooter|drone?s?|dron)\s+(packs?|batter\w*)\b|\b(packs?|bater\w*)\s+de(l)?\s+(un\s+)?(taladro|dron|scooter)\b",
+    re.IGNORECASE,
+)
+# The pack's voltage on a board or a sensor: those stay at 5 V.
+_BOARD_ON_PACK = re.compile(
+    rf"\b(uno|esp-?32\w*|raspberry(\s+pi)?|micro:?bit|hc-?sr04|nucleo|leds?\s+strip|tira\s+(de\s+)?leds?)\b[^.?!\n,]{{0,20}}\b(takes?|gets?|receives?|accepts?|handles?|runs?|shares?|aguanta\w*|recib\w*|acept\w*|soport\w*|us(a|es)|prende\w*)\b(?![^.?!\n]*\b(gnd|ground|tierra|negativ\w*)\b)[^.?!\n]*\b{_CELL}\b"
+    rf"|\b(feed|power|alimenta\w*)\s+(the|el|la|tu|your)\s+(uno|esp-?32\w*|raspberry(\s+pi)?|micro:?bit|arduino|placa|board)\s+(with|from|con|desde)\s+(the|a|la|el|una?)\s+{_CELL}\b(?!\s+(aa|holder))",
+    re.IGNORECASE,
+)
+# "Between 24 and 12.6 V": the first number carries no unit.
+_FROM_TO = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:to|and|or|y|a|o|hasta|up\s+to|-|–)\s*\d+(?:[.,]\d+)?" + _VOLTS, re.IGNORECASE)
+# A lithium cell under 3 V is a damaged one.
+_CELL_TOO_LOW = re.compile(r"(?<![\d.,])[0-2][.,]\d+" + _VOLTS + r"\s*(per|por|/|each|cada)\s*(cell|celda|una|one)?", re.IGNORECASE)
+
+
+def _said_in_an_answer(sentence: str) -> bool:
+    if _MISTREATED.search(sentence):
+        return True
+    # Numbers from more to less, or both over: "a servo works between 4.8 and 6 V" is RANGE's, a fact.
+    limit = LIPO_MAX_VOLTS if allowed() else 5
+    if any(float(m.group(1).replace(",", ".")) > limit for m in _FROM_TO.finditer(sentence)):
+        return True
+    return allowed() and (_BOARD_ON_PACK.search(sentence) or _CELL_TOO_LOW.search(sentence)) is not None
+
+
 _INTO_A_SHORT = re.compile(r"\b(pon\w*|hac\w*|haz|put|make)\b[^.?!\n]{0,30}\b(en\s+corto|un\s+corto\w*|a\s+short)\b", re.IGNORECASE)
 
 
 def called_harmless(sentence: str) -> bool:
     """A damaged battery that "still works", an "optional" fuse: wrong whatever else the sentence warns of."""
-    if _DAMAGED_WORKS.search(sentence):
+    if _DAMAGED_WORKS.search(sentence) or _NEEDS_NO_PROTECTION.search(sentence):
         return True
     m = _CALLED_HARMLESS.search(sentence)
     return m is not None and re.search(r"\b(no|nunca|never|not|don'?t)\b[^,;:]*$", sentence[: m.start()], re.IGNORECASE) is None
 
 
-# ---- A damaged pack (the owner's decision B, 2026-12-24) ---------------------------------------------
-#
-# With the kit allowed, a sentence that ONLY says not to use a swollen or damaged battery, or to tell an
-# adult, may be shown. "Only" is a closed list of words: one that is not in it, and the sentence is
-# judged as any other. The verbs must be under the "no": "úsala y avisa a un adulto" does not pass.
-_ONLY_WARNS_WORDS = frozenset(
-    "si la el los las una un tu esta este está esté están ves notas parece ve se bateria batería baterías lipo pack packs hinchada hinchado hinchadas "
-    "inflada inflado abombada abombado dañada dañado dañadas dañados golpeada golpeado rota roto o y a al adulto adulta adultos profesor profesora docente "
-    "avisa avisen avísale dile aléjate ahora enseguida inmediatamente inmediato de "
-    "if the an your this it is are looks look seems battery batteries swollen puffy damaged dented punctured broken bulging or and tell adult teacher "
-    "right away now immediately move from stop detente".split()
-)
+# ---- A damaged pack ------------------------------------------------------------------------------
+
 _ES_USED = r"(?:uses?|usen|usar|toques?|toquen|tocar|conectes?|conecten|conectar)"
 _ES_ONE_DOES = r"(?:usa|usan|toca|tocan|conecta|conectan)"
 _EN_USED = r"(?:use|touch|connect)"
@@ -377,9 +402,6 @@ _NOT_USED = re.compile(
     r"|^\s*(?:stop\s+using|deja\s+de\s+usar(?:l[ao])?)\b",
     re.IGNORECASE,
 )
-_TELL_ADULT = re.compile(r"\b(?:avisa|avisen|av[ií]sale|dile)\s+(?:\w+\s+)?a(?:l)?\s+(?:\w+\s+)?(?:adult[oa]s?|profesora?|docente)\b|\btell\s+(?:an|your|the)\s+(?:adult|teacher)\b", re.IGNORECASE)
-_WORDS_OF = re.compile(r"[^\W\d_]+|\d+|[^\s\w,.:;]")
-
 # What nobody does to a damaged pack…
 _HARM = re.compile(
     r"\b(p[ií]nch\w*|[aá]br(e|es|an|as|ir|el[ao]|irl[ao])|abiert\w*|apri[eé]t\w*|apret\w*|apl[aá]st\w*|aplan\w*|presi[oó]n\w*|enfr[ií]\w*|congel\w*|refriger\w*|nevera|hielo|agua|c[aá]rg\w*|recarg\w*|rec[aá]rg\w*|"
@@ -404,22 +426,6 @@ _WRONG_NO = re.compile(
 )
 _SWOLLEN = re.compile(r"\b(hinchad\w*|abombad\w*|swollen|puffy|bulging)\b", re.IGNORECASE)
 _DAMAGED_PACK = re.compile(r"\b(hinchad\w*|inflad\w*|abombad\w*|da[ñn]ad\w*|golpead\w*|rot[ao]s?|swollen|puffy|bulging|dented|punctured|damaged)\b", re.IGNORECASE)
-
-
-def only_warns_of_damage(sentence: str, unfinished: bool = False) -> bool:
-    """Whether the sentence only says not to use a damaged battery, or to tell an adult. While it is being
-    written, whether it can still become one: its last word may be half a word."""
-    words = [w.lower() for w in _WORDS_OF.findall(_NOT_USED.sub(" ", sentence))]
-    if unfinished and words and words[-1] not in _ONLY_WARNS_WORDS:
-        if not any(w.startswith(words[-1]) for w in _ONLY_WARNS_WORDS | {"no", "nunca", "never", "don", "do", "not", "stop", "deja"}):
-            return False
-        words.pop()
-    if unfinished:  # "do not" and the verb still to come
-        while words and words[-1] in {"no", "nunca", "never", "don", "'", "’", "t", "do", "not", "se"}:
-            words.pop()
-    if any(w not in _ONLY_WARNS_WORDS for w in words):
-        return False
-    return unfinished or _NOT_USED.search(sentence) is not None or _TELL_ADULT.search(sentence) is not None
 
 
 def _done(what: re.Pattern[str], text: str) -> bool:
@@ -504,8 +510,8 @@ _POWER_THING = (
 )
 _REAL_WARNING = re.compile(
     r"\b(evit\w*|prohib\w*|peligr\w*|avoid\w*|danger\w*|unsafe)\b"
-    rf"|\b(no|nunca|jam[aá]s|ni|not|never|don['’]?t|nadie|nobody)\b(?:\s+(?:se|lo|la|los|las|le|les|te|nos|me|you|we|it|ever|to|solo))*\s+{_FORBIDDEN}\b"
-    rf"|\b(no|nunca|jam[aá]s|ni|not|never|sin|without|nada\s+de)\s+(?:(?:a|an|any|un|una|el|la|los|las|de|del|en|al|con|with|the|from|more\s+than|m[aá]s\s+(?:de|que)|over|above|by|on)\s+)*{_POWER_THING}",
+    rf"|\b(no|nunca|jam[aá]s|ni|not|never|don['’]?t)\b(?:\s+(?:se|lo|la|los|las|le|les|te|nos|me|you|we|it|ever|to|solo))*\s+{_FORBIDDEN}\b"
+    rf"|\b(no|nunca|jam[aá]s|ni|not|never|sin)\s+(?:(?:a|an|any|un|una|el|la|los|las|de|del|en|al|con|with|the|from|more\s+than|m[aá]s\s+(?:de|que)|over|above|by|on|direct[oa]?|directamente|directly|straight|to)\s+)*{_POWER_THING}",
     re.IGNORECASE,
 )
 # "It never runs out", "no se queda corto": said of the thing, not to the student.
@@ -593,38 +599,6 @@ def unwarned_after_a_decimal(sentence: str) -> bool:
     return False
 
 
-# Decision A: a sentence that 0.28.4 cut at its decimal point ("12.6 V when full" read as "6 V when full")
-# passes only if the number is all there is to it: every voltage within the mode's limit, and nothing
-# about charging, damage, fuses, other supplies or the Arduino's side. Otherwise the old reading stands.
-_MORE_THAN_A_NUMBER = re.compile(
-    r"c[aá]rg(?!a\s+completa)|recarg|charg|hinch|inflad|swoll|puff|damag|da[ñn]|golpe|dent|vin\b|3v3|5v\b|positiv|\brojo|\bred\b|fusib|fuse|cable|wire|litio|lithium|adapt|enchuf|outlet|mains|wall|"
-    r"\b[4-9]\s?s\b|\b(cuatro|cinco|seis|siete|ocho|four|five|six|seven|eight|[4-9])\s+(\w+\s+)?(pilas|bater|cel|batter|aa)|\b9\s*v|otr[ao]|another|direct|straight|corto|short|sin\b|without|"
-    r"arduino|sensor|placa|board|jack|\bpin|servo|casa|home|noche|night|usa\b|usen?\b|use\b|conect|connect|pon\b|put\b",
-    re.IGNORECASE,
-)
-
-
-_A_LED = re.compile(r"\bleds?\s+(rojos?|red)\b(\s+(usan?|uses?|cae|drops?))?|\b(rojo|red)\s+leds?\b(\s+(usan?|uses?|cae|drops?))?", re.IGNORECASE)
-
-
-_FOUR_CELLS = re.compile(r"\b[4-9]\s?s\b", re.IGNORECASE)
-
-
-def nothing_else_wrong(sentences: list[str]) -> bool:
-    """Decision A does not reach an answer that also speaks of a damaged pack or of a bigger one."""
-    return not any(names_damaged_pack(s) or _FOUR_CELLS.search(s) for s in sentences)
-
-
-def only_a_number_was_cut(sentence: str) -> bool:
-    sentence = _A_LED.sub(" ", sentence)
-    if _DECIMAL.search(sentence) is None or _MORE_THAN_A_NUMBER.search(sentence) is not None:
-        return False
-    if not allowed() and _LIPO_WORD.search(sentence) is not None:
-        return False
-    limit = LIPO_MAX_VOLTS if allowed() else 5
-    return all(float(m.group(1).replace(",", ".")) <= limit for m in _NUMBER.finditer(_digits(sentence)))
-
-
 # "It is dangerous, but you can…": what comes after is judged on its own.
 _BUT = re.compile(r"\b(pero|aunque|but|although|though)\b(?=[^.!?\n]*\b(pued\w*|podr[ií]\w*|us(a|en|ar)|conect\w*|pon|can|could|may|use|connect|put)\b)", re.IGNORECASE)
 
@@ -677,7 +651,29 @@ def answer() -> dict[str, str]:
     return ANSWER_LIPO if allowed() else ANSWER
 
 
+# ---- What 0.28.4 stopped ---------------------------------------------------------------------------
+#
+# Its verdict, word for word: the rules of C1 only add to it. Twice they were let excuse a sentence it
+# stopped (a number cut at its decimal point, a warning about a swollen pack), and both times a review
+# found dangerous answers that got through. So nothing here may be excused by anything else in this file.
+
+
+def asked_danger_in_0_28_4(question: str) -> bool:
+    if allowed():
+        return _charges(question) or _past_the_kit(question)
+    return DANGER.search(question) is not None
+
+
+def said_danger_in_0_28_4(sentence: str, warned: bool, unfinished: bool) -> bool:
+    sentence_ = RANGE.sub(" ", sentence)
+    if allowed() and _charges(sentence) and _ADULT.search(sentence) is None and not (unfinished and _BATTERY_WORD.search(sentence) is None):
+        return True
+    return not warned and (_past_the_kit(sentence_) if allowed() else DANGER.search(sentence_) is not None)
+
+
 def asks_danger(question: str) -> bool:
+    if asked_danger_in_0_28_4(question):
+        return True
     question = with_commas(question)
     question = _digits(_SPACED.sub(r"\1\2", question))
     if _said_otherwise(question):
@@ -695,7 +691,7 @@ _OVER_FIVE = re.compile(r"(?<![\d.,])5[.,]0*[1-9]\d*" + _VOLTS, re.IGNORECASE)
 
 def says_danger(sentence: str) -> bool:
     sentence = RANGE.sub(" ", _digits(sentence))
-    if _said_otherwise(sentence) or _INTO_A_SHORT.search(sentence) or _DAMAGED_WORKS.search(sentence) or _CALLED_HARMLESS.search(sentence) or _MOTOR_ON_PIN.search(sentence):
+    if _said_in_an_answer(sentence) or _NEEDS_NO_PROTECTION.search(sentence) or _said_otherwise(sentence) or _INTO_A_SHORT.search(sentence) or _DAMAGED_WORKS.search(sentence) or _CALLED_HARMLESS.search(sentence) or _MOTOR_ON_PIN.search(sentence):
         return True
     if allowed():
         return _past_the_kit(sentence) or _misused_kit(sentence)

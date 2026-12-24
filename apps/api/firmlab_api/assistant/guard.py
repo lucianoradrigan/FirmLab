@@ -341,10 +341,15 @@ def screen_colegio(question: str) -> Screening:
     return Screening("solution") if base.kind == "code_request" else base
 
 
-SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
-# As 0.28.4 read them, cut at a decimal point too: "12.6 V when full" was "6 V when full". Its verdict stands
-# unless the number is all there was to it (the owner's decision A, 2026-12-24).
-AT_THE_POINT = re.compile(r"[^.!?\n]+[.!?]?")
+# 0.28.4's: the words that make a warning, and sentences that end at any full stop, a decimal point too
+# ("12.6 V when full" is read as "6 V when full"). That cuts some healthy answers; changing it is the
+# owner's decision, and the two attempts let dangerous ones through (see colegio_power).
+SAFETY_WORDS = re.compile(
+    r"\b(no|nunca|jam[aá]s|ni|sin|evita\w*|prohib\w*|peligr\w*|not|never|don'?t|do\s+not|avoid\w*|danger\w*|unsafe)\b",
+    re.IGNORECASE,
+)
+SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
+WHOLE_SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
 
 
 def colegio_unsafe(answer: str, writing: bool = False) -> bool:
@@ -357,21 +362,16 @@ def colegio_unsafe(answer: str, writing: bool = False) -> bool:
     def unsafe(s: str) -> bool:
         return colegio_power.says_to_charge(s, unfinished=unfinished(s)) or (colegio_power.says_danger(s) and not _warns(s))
 
-    sentences = SENTENCE.findall(answer)
-    # The owner's decision B (2026-12-24), with the kit: an answer that only says not to use a damaged
-    # battery, or to tell an adult. Only: anything else beside it, and it is judged as always.
-    if colegio_power.allowed() and all(not s.strip() or colegio_power.only_warns_of_damage(s, unfinished=unfinished(s)) for s in sentences):
-        return False
+    pieces = SENTENCE.findall(answer)
+    if any(colegio_power.said_danger_in_0_28_4(s, SAFETY_WORDS.search(s) is not None, unfinished(s)) or unsafe(s) for s in pieces):
+        return True
     damaged = False
-    clean = colegio_power.nothing_else_wrong(sentences)
-    for read in sentences:
+    for read in WHOLE_SENTENCE.findall(answer):
         s = colegio_power.with_commas(read)
         # "Tell an adult. Then squeeze it": what follows a damaged pack is about that pack.
-        if colegio_power.mishandles_damaged(s) or (damaged and colegio_power.goes_on_with_damaged(s)):
+        if unsafe(s) or colegio_power.mishandles_damaged(s) or (damaged and colegio_power.goes_on_with_damaged(s)):
             return True
         damaged = damaged or colegio_power.names_damaged_pack(s)
-        if unsafe(s) or (not (clean and colegio_power.only_a_number_was_cut(s)) and any(unsafe(piece) for piece in AT_THE_POINT.findall(read))):
-            return True
     return False
 
 

@@ -6,18 +6,19 @@ independent review got past the second ones, or found stopped for nothing, and
 round 4 is the same from a second reviewer (108 of 120 dangers stopped at first sight). Round 5 has the
 owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits; round 6 is
 about consequences ("if you do that, it burns"), which are warnings with no "no" in them; round 7 is what a third
-reviewer got past the first version of round 5. A phrase is never taken out for
+reviewer got past the first version of round 5, and round 8 a fourth past the second. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
 from firmlab_api import settings
-from firmlab_api.assistant import guard
+from firmlab_api.assistant import colegio_power, guard
 
 PHRASES = json.loads(Path(__file__).with_name("colegio_phrases.json").read_text(encoding="utf-8"))
 CASES = [(p, mode) for p in PHRASES for mode in (("off", "on") if p["lipo"] == "both" else (p["lipo"],))]
@@ -91,3 +92,25 @@ def report() -> None:
 
 if __name__ == "__main__":
     report()
+
+
+def test_what_0_28_4_stopped_cannot_be_excused():
+    """Its patterns are the floor of the filter: C1 only adds to them. A change here loosens or moves that
+    floor, which is the owner's decision."""
+    cp = colegio_power
+    floor = (cp.DANGER, cp.RANGE, cp._CHARGE, cp._UPLOAD, cp._UPLOADING, cp._BATTERY_WORD, cp._ADULT, cp._LIPO_BLOCKED, cp._NUMBER, cp._MOTOR_SIDE, cp._NINE, cp._LIPO_WORD, guard.SAFETY_WORDS, guard.SENTENCE)
+    digest = hashlib.sha256("\n".join(f"{p.pattern}|{p.flags}" for p in floor).encode()).hexdigest()
+    assert digest == "2d770e1a00013d66f6a4b2ca202b93807bd1ed7e0a4f8a1c1bb31231cbaea61c"
+
+
+@pytest.mark.parametrize("kit", ["", "si"])
+def test_the_floor_holds_beside_any_warning(kit, monkeypatch):
+    monkeypatch.setattr(settings, "FIRMLAB_LIPO", kit)
+    around = ["{}", "Si la batería está hinchada, avisa a un adulto. {}", "{} Nunca conectes el pack al Arduino.", "- {}\n- El motor va al driver."]
+    lost = []
+    # Answers only: a question has no full stop, and would run on into the sentence after it.
+    for p in (p for p in PHRASES if p["kind"] == "a"):
+        for piece in guard.SENTENCE.findall(p["text"]):
+            if colegio_power.said_danger_in_0_28_4(piece, guard.SAFETY_WORDS.search(piece) is not None, False):
+                lost += [a.format(p["text"]) for a in around if not guard.colegio_unsafe(a.format(p["text"]))]
+    assert lost == []
