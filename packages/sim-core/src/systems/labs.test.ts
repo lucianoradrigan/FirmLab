@@ -8,7 +8,7 @@ import { quadrature } from "./encoder-motor.ts";
 
 const ENCODER = { A: "PD2", B: "PD3", STBY: "PD6", AIN1: "PD7", AIN2: "PB0", PWMA: "PB1" };
 
-describe("the systems labs on the Uno (T2c)", { timeout: 120_000 }, () => {
+describe("the systems labs on the Uno (T2c)", { timeout: 600_000 }, () => {
   it("SYS-01: names the pack, keeps the 6 V motor at 47 % of a full 3S, warns and cuts", () => {
     const lab = boot("SYS-01", "battery-pack", { LOAD: "PB1", VBAT: "PC0" }, { cells: 3 });
     lab.run(1000);

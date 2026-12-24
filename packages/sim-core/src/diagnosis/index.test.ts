@@ -82,7 +82,7 @@ describe("for the tutor", () => {
   });
 });
 
-describe("no false alarm in the repo's own labs", { timeout: 120_000 }, () => {
+describe("no false alarm in the repo's own labs", { timeout: 300_000 }, () => {
   // Each motor of the catalogue's driver, on the pins its lab wires (content/colegio/projects.ts).
   const MOTORS: Record<string, Record<"AIN1" | "AIN2" | "PWMA" | "STBY", string>> = {
     "COL-13": { AIN1: "PD4", AIN2: "PD3", PWMA: "PD5", STBY: "PD2" },

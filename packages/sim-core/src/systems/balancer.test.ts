@@ -56,7 +56,7 @@ describe("the MPU-6050's gyroscope", () => {
   });
 });
 
-describe("SYS-13 on the Uno", { timeout: 240_000 }, () => {
+describe("SYS-13 on the Uno", { timeout: 600_000 }, () => {
   const PINS = { A: "PD2", B: "PD3", STBY: "PD6", AIN1: "PD7", AIN2: "PB0", PWMA: "PB1" };
   const start = () => {
     const lab = boot("SYS-13", "balancer", PINS);

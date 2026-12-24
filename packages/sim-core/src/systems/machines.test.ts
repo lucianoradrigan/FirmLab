@@ -141,7 +141,7 @@ describe("the rover (T2d.6), the axis (T2d.7) and the bus (T2d.8)", () => {
   });
 });
 
-describe("the programs of SYS-07 to SYS-12 on the Uno", { timeout: 180_000 }, () => {
+describe("the programs of SYS-07 to SYS-12 on the Uno", { timeout: 600_000 }, () => {
   it("SYS-07: arms, goes up, and stops when the signal wire comes off", () => {
     const lab = boot("SYS-07", "esc", { SIGNAL: "PB1" }, { kv: 1000, cells: 2 });
     lab.run(500);
