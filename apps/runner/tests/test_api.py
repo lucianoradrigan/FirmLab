@@ -79,6 +79,12 @@ def _serial(seen):
     return "".join(m["data"] for m in seen if m["type"] == "serial")
 
 
+def _log(seen, kind):
+    """The entries of a bus log (i2c-log, spi-log). They come in batches of their own, before or after
+    the serial text of the same moment: a test that checks both waits for both (C2.2)."""
+    return [e for m in seen if m["type"] == kind for e in m["entries"]]
+
+
 @docker
 def test_st26_compiles_and_echoes_in_renode():
     source = client.get("/api/build/labs/nucleo-g474re/ST-26").json()["files"]
@@ -141,8 +147,8 @@ def test_st25_reads_the_virtual_sensor_id_over_i2c():
     build = _build_st("ST-25")
     with _emulate() as ws:
         _load(ws, build)
-        seen = _collect(ws, lambda seen: "lab_bme_id = 97 (0x61)" in _serial(seen))
-        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        seen = _collect(ws, lambda seen: "lab_bme_id = 97 (0x61)" in _serial(seen) and any(e["op"] == "read" for e in _log(seen, "i2c-log")))
+        log = _log(seen, "i2c-log")
         assert any(e["address"] == 0x76 and e["op"] == "read" and e["bytes"] == [0x61] for e in log)
 
 
@@ -252,9 +258,9 @@ def test_sta04_reads_the_bme688_through_the_device_server_in_renode():
     with _emulate() as ws:
         _load(ws, build)
         ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bme688", "address": 0x76, "values": {"celsius": 30.5}}))
-        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen), limit=4000)
+        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen) and any(e["op"] == "read" for e in _log(seen, "i2c-log")), limit=4000)
         assert "STA-04: BME688 en 0x76 por PB9/PB8: ok" in _serial(seen)
-        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        log = _log(seen, "i2c-log")
         assert log and all(e["ack"] for e in log)
 
 
@@ -267,8 +273,8 @@ def test_sta05_reads_the_mcp3008_sliders_over_spi_in_renode():
     with _emulate() as ws:
         _load(ws, build)
         ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "mcp3008", "values": {"ch0": 1.65, "ch3": 3.3}}))
-        seen = _collect(ws, lambda seen: "MCP3008: 512 0 0 1023 0 0 0 0" in _serial(seen), limit=4000)
-        frames = [e for m in seen if m["type"] == "spi-log" for e in m["entries"]]
+        seen = _collect(ws, lambda seen: "MCP3008: 512 0 0 1023 0 0 0 0" in _serial(seen) and _log(seen, "spi-log"), limit=4000)
+        frames = _log(seen, "spi-log")
         # One chip-select per reading: the CS pulses between them reach the part.
         assert frames and all(e["id"] == "mcp3008" and e["count"] == 3 for e in frames)
 
@@ -309,9 +315,9 @@ def test_espa04_reads_the_bme688_inside_qemu():
         assert (first := ws.receive_json())["type"] == "ready", first
         assert first["peripherals"]["i2c"] == "ok"
         ws.send_text(json.dumps({"v": 1, "type": "i2c", "model": "bme688", "address": 0x76, "values": {"celsius": 30.5}}))
-        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen), limit=4000)
+        seen = _collect(ws, lambda seen: "T=30.50 C" in _serial(seen) and any(e["op"] == "read" for e in _log(seen, "i2c-log")), limit=4000)
         assert "BME688 en 0x76 por SDA GPIO8, SCL GPIO9: ok" in _serial(seen)
-        log = [e for m in seen if m["type"] == "i2c-log" for e in m["entries"]]
+        log = _log(seen, "i2c-log")
         assert any(e["address"] == 0x76 and e["op"] == "read" and e["reg"] == 0xD0 and e["bytes"] == [0x61] for e in log)
 
 
@@ -381,7 +387,7 @@ def test_rfid_lab_reads_a_virtual_card_and_draws_on_the_display_in_qemu():
         ready = ws.receive_json()
         assert ready["type"] == "ready" and ready["peripherals"]["spi"] == "ok"
         ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "rc522", "values": {"card": 0}}))
-        seen = _collect(ws, lambda seen: "card F0:1A:27:01" in _serial(seen), limit=20000)
+        seen = _collect(ws, lambda seen: "card F0:1A:27:01" in _serial(seen) and any(e["id"] == "rc522" for e in _log(seen, "spi-log")), limit=20000)
         assert "VersionReg 0x92" in _serial(seen)
         assert any(m["type"] == "display" and m["id"] == "st7789" for m in seen)
         assert any(m["type"] == "spi-log" and any(e["id"] == "rc522" for e in m["entries"]) for m in seen)
