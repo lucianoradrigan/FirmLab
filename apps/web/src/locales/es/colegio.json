@@ -839,5 +839,51 @@
     "usb": "Conecta el Arduino siempre con el cable USB al computador. Nada de litio, pilas de 9 V, cargadores ni enchufes.",
     "motors": "Los motores CC y paso a paso van con un portapilas de 3 pilas AA (4,5 V) con interruptor, a través de su driver.",
     "ground": "Solo el GND se comparte: el positivo del portapilas nunca toca el Arduino, ni en 5V, ni en VIN, ni en un pin."
+  },
+  "lipo": {
+    "rule": {
+      "usb": "El Arduino va siempre con el cable USB del computador. Él, sus señales y sus sensores trabajan con 5 V como máximo.",
+      "motors": "Los motores CC pueden ir con el portapilas de 3 pilas AA o con el kit LiPo del curso (1S, 2S o 3S: hasta 12,6 V llena), solo a través de su driver.",
+      "kit": "El kit LiPo lleva cuatro cosas, siempre: protección, fusible, interruptor y conector polarizado. Si falta una, no se usa.",
+      "ground": "Solo el GND se comparte. El positivo del pack nunca toca 5V, VIN ni un pin del Arduino.",
+      "adult": "Hay un adulto presente al conectar y al usar. El pack lo carga solo ese adulto.",
+      "damaged": "Un pack hinchado, golpeado o caliente no se toca ni se conecta: aléjate y avisa a tu profesor o profesora."
+    },
+    "title": "Con batería LiPo",
+    "use": "Usar el kit LiPo en vez del portapilas",
+    "lead": "El curso habilitó esta variante. El circuito es el mismo: cambia la fuente del motor.",
+    "pack": "Pack del kit",
+    "cells": "{{n}}S: {{nominal}} V, llena {{full}} V",
+    "kitTitle": "Antes de probar, revisen el kit juntos",
+    "kit": {
+      "protection": "El pack tiene su placa de protección",
+      "fuse": "Hay un fusible en el positivo",
+      "switch": "Hay un interruptor en el positivo, y está apagado",
+      "connector": "El conector es polarizado: entra de una sola manera",
+      "adult": "Hay un adulto con nosotros"
+    },
+    "blocked": "«Probar» espera. Falta: {{list}}.",
+    "blockedBench": "«Probar» espera: el positivo del pack toca el Arduino o el GND. Quita ese cable.",
+    "limit": "El motor es de {{rated}} V y el pack lleno da {{full}} V. El PWM llega como máximo a {{duty}} %: el programa ya lo limita con MAXIMO.",
+    "noLimit": "El motor es de {{rated}} V y el pack lleno da {{full}} V: no hay que limitar el PWM.",
+    "over": "El PWM está en {{now}} % y el máximo para este motor es {{duty}} %. Un motor real se calentaría y podría quemarse. Vuelve a limitar MAXIMO.",
+    "charge": "La carga la hace solo el adulto. Aquí no se enseña a cargar, abrir ni reparar un pack.",
+    "build": [
+      "Con el interruptor del kit apagado, conecta su cable negro (−) a GND.",
+      "Conecta el rojo (+) del kit a VM del driver. A ninguna otra parte.",
+      "Conecta el driver al Arduino: VCC a 5V y GND a GND.",
+      "Conecta AIN1 al pin 4, AIN2 al 3, PWMA al 5 y STBY al 2.",
+      "Conecta el potenciómetro: una punta a 5V, la otra a GND y la pata del medio a A0."
+    ],
+    "safety": [
+      "Usa una hélice de papel o cartón liviano, y no la toques mientras gira.",
+      "Apaga el interruptor del kit antes de cambiar un cable. Al terminar, el adulto guarda el pack."
+    ],
+    "guided": [
+      "Aprieta «Probar»: el monitor dice que el ventilador está listo.",
+      "Gira la perilla al mínimo: el ventilador se apaga.",
+      "Gírala al máximo: el monitor dice 100 %, que es el 100 % de lo que admite el motor.",
+      "Apaga el interruptor del kit: el motor se detiene aunque el programa sigue. ¿Por qué?"
+    ]
   }
 }

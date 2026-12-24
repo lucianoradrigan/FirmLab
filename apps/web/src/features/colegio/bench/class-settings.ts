@@ -1,7 +1,7 @@
 import * as z from "zod/mini";
 import { ARMADOS, type Armado, type ColegioProject } from "@/content/colegio/projects";
 import { createPersistentStore, useStore } from "@/lib/storage";
-import { courseBuildForMe } from "@/platform/course-options";
+import { courseBuildForMe, courseLipo } from "@/platform/course-options";
 
 // Etapa 28.1.2: what a teacher sets for the bench in this browser: how each project's bench starts
 // (built, parts only, empty) and whether «Build it for me» shows. The course's local-config.json can
@@ -10,6 +10,7 @@ import { courseBuildForMe } from "@/platform/course-options";
 const Settings = z.object({
   armado: z.optional(z.record(z.string(), z.enum(ARMADOS))),
   sinArmalo: z.optional(z.boolean()),
+  lipo: z.optional(z.boolean()),
 });
 type Settings = z.infer<typeof Settings>;
 
@@ -31,6 +32,12 @@ export function useBenchSettings() {
     /** The course fixed it: the switch here does nothing. */
     courseFixed: course !== null,
     hidden: s.sinArmalo ?? false,
+    /** T2c.3: the LiPo kit for motors: off unless the course, or else the teacher here, allows it. */
+    lipo: courseLipo() ?? s.lipo ?? false,
+    lipoFixed: courseLipo() !== null,
+    setLipo(on: boolean) {
+      store.set((raw: unknown) => ({ ...read(raw), lipo: on }));
+    },
     setArmado(id: string, level: Armado | null) {
       store.set((raw: unknown) => {
         const cur = read(raw);

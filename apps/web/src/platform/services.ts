@@ -3,7 +3,7 @@ import { env } from "@/config/env";
 import { createLogger } from "@/lib/logger";
 import { createPersistentStore } from "@/lib/storage";
 import { parseSeccion, setFixedSection } from "./section";
-import { parseSwitch, setCourseBuildForMe } from "./course-options";
+import { parseSwitch, setCourseBuildForMe, setCourseLipo } from "./course-options";
 
 // Where the heavy services live (Etapa 12.1): the API, the runner and PhD Radrigan. By default, the
 // same place that served the guide (env.apiBase: the laptop's own install, or the course server
@@ -47,7 +47,8 @@ let launcherServer: string | null = null;
 
 // Etapa 24.1: `section` fixes Universidad or Colegio for everybody (a school's server or launcher).
 // Etapa 28.1.2: `buildForMe` ("no") hides Colegio's «Build it for me» for the whole course.
-const LocalConfig = z.object({ server: z.optional(z.string()), section: z.optional(z.string()), buildForMe: z.optional(z.string()) });
+// Línea T, T2c.3: `lipo` ("si") allows Colegio's LiPo kit for motors.
+const LocalConfig = z.object({ server: z.optional(z.string()), section: z.optional(z.string()), buildForMe: z.optional(z.string()), lipo: z.optional(z.string()) });
 
 /**
  * Reads local-config.json once at start-up (a missing file is the normal case). Bounded so a slow
@@ -57,6 +58,7 @@ export async function loadLocalConfig(fetcher: typeof fetch = fetch): Promise<vo
   launcherServer = null;
   setFixedSection(null);
   setCourseBuildForMe(null);
+  setCourseLipo(null);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 800);
   try {
@@ -66,6 +68,7 @@ export async function loadLocalConfig(fetcher: typeof fetch = fetch): Promise<vo
     if (!config.success) return;
     setFixedSection(parseSeccion(config.data.section));
     setCourseBuildForMe(parseSwitch(config.data.buildForMe));
+    setCourseLipo(parseSwitch(config.data.lipo));
     if (config.data.server === undefined) return;
     launcherServer = normalizeServer(config.data.server);
     if (launcherServer === null && config.data.server.trim() !== "") {

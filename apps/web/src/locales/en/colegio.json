@@ -838,5 +838,51 @@
     "usb": "Always power the Arduino with the USB cable from the computer. No lithium, no 9 V batteries, no chargers and no wall sockets.",
     "motors": "DC and stepper motors run from a holder with 3 AA cells (4.5 V) with a switch, through their driver.",
     "ground": "Only the GND is shared: the holder's positive wire never touches the Arduino, not 5V, not VIN, not a pin."
+  },
+  "lipo": {
+    "rule": {
+      "usb": "The Arduino always runs from the computer's USB cable. It, its signals and its sensors work with 5 V at most.",
+      "motors": "DC motors can run from the holder with 3 AA cells or from the course's LiPo kit (1S, 2S or 3S: up to 12.6 V full), only through their driver.",
+      "kit": "The LiPo kit always has four things: protection, a fuse, a switch and a keyed connector. If one is missing, it is not used.",
+      "ground": "Only the GND is shared. The pack's positive never touches 5V, VIN or a pin of the Arduino.",
+      "adult": "An adult is present to connect it and to use it. Only that adult charges the pack.",
+      "damaged": "A swollen, dented or hot pack is not touched or connected: move away and tell your teacher."
+    },
+    "title": "With a LiPo battery",
+    "use": "Use the LiPo kit instead of the battery holder",
+    "lead": "The course allowed this variant. The circuit is the same: the motor's supply changes.",
+    "pack": "The kit's pack",
+    "cells": "{{n}}S: {{nominal}} V, {{full}} V full",
+    "kitTitle": "Before you try it, check the kit together",
+    "kit": {
+      "protection": "The pack has its protection circuit",
+      "fuse": "There is a fuse on the positive",
+      "switch": "There is a switch on the positive, and it is off",
+      "connector": "The connector is keyed: it goes in one way only",
+      "adult": "There is an adult with us"
+    },
+    "blocked": "“Try it” is waiting. Missing: {{list}}.",
+    "blockedBench": "“Try it” is waiting: the pack's positive touches the Arduino or GND. Take that wire out.",
+    "limit": "The motor is made for {{rated}} V and the full pack gives {{full}} V. The PWM goes up to {{duty}}% at most: the program already limits it with MAXIMO.",
+    "noLimit": "The motor is made for {{rated}} V and the full pack gives {{full}} V: the PWM needs no limit.",
+    "over": "The PWM is at {{now}}% and the most for this motor is {{duty}}%. A real motor would get hot and could burn. Limit MAXIMO again.",
+    "charge": "Only the adult charges it. Charging, opening or repairing a pack is not taught here.",
+    "build": [
+      "With the kit's switch off, connect its black wire (−) to GND.",
+      "Connect the kit's red wire (+) to VM on the driver. Nowhere else.",
+      "Connect the driver to the Arduino: VCC to 5V and GND to GND.",
+      "Connect AIN1 to pin 4, AIN2 to 3, PWMA to 5 and STBY to 2.",
+      "Connect the potentiometer: one end to 5V, the other to GND and the middle leg to A0."
+    ],
+    "safety": [
+      "Use a propeller made of paper or light cardboard, and do not touch it while it turns.",
+      "Turn the kit's switch off before you change a wire. When you finish, the adult puts the pack away."
+    ],
+    "guided": [
+      "Press “Try it”: the monitor says the fan is ready.",
+      "Turn the knob to its minimum: the fan goes off.",
+      "Turn it to its maximum: the monitor says 100%, which is 100% of what the motor takes.",
+      "Turn the kit's switch off: the motor stops although the program goes on. Why?"
+    ]
   }
 }

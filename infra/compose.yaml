@@ -65,6 +65,8 @@ services:
       # Colegio teachers' solutions (open, or login groups), see .env.deploy.example.
       FIRMLAB_SECCION: ${FIRMLAB_SECCION:-}
       FIRMLAB_DOCENTES: ${FIRMLAB_DOCENTES:-open}
+      # Línea T, T2c.3: si lets Colegio use the LiPo kit for motors (off by default).
+      FIRMLAB_LIPO: ${FIRMLAB_LIPO:-}
     working_dir: /repo/apps/api
     volumes: ["..:/repo"]
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
@@ -125,6 +127,8 @@ services:
       # Colegio teachers' solutions (open, or login groups), see .env.deploy.example.
       FIRMLAB_SECCION: ${FIRMLAB_SECCION:-}
       FIRMLAB_DOCENTES: ${FIRMLAB_DOCENTES:-open}
+      # Línea T, T2c.3: si lets Colegio use the LiPo kit for motors (off by default).
+      FIRMLAB_LIPO: ${FIRMLAB_LIPO:-}
     working_dir: /repo/apps/api
     volumes: ["..:/repo"]
     networks: [llm]
@@ -184,6 +188,8 @@ services:
       FIRMLAB_SECCION: ${FIRMLAB_SECCION:-}
       # Etapa 28.1.2: no hides Colegio's «Build it for me» for the whole course.
       FIRMLAB_ARMALO: ${FIRMLAB_ARMALO:-}
+      # Línea T, T2c.3: si lets Colegio use the LiPo kit for motors.
+      FIRMLAB_LIPO: ${FIRMLAB_LIPO:-}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
       HTTP_PORT: ${HTTP_PORT:-80}
       HTTPS_PORT: ${HTTPS_PORT:-443}

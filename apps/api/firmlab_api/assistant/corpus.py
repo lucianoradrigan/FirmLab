@@ -250,6 +250,10 @@ def colegio_chunks(repo: Path) -> Iterator[Chunk]:
         if power := data.get("power"):
             title = {"es": "Alimentación: USB y portapilas", "en": "Power: USB and the battery holder"}[lang]
             yield Chunk(f"{COLEGIO}power/{lang}", "colegio", f"{label} › {title}", "/colegio/piezas", "\n".join([title, *power.values()]))
+        # T2c.3: the same with the LiPo kit; the search gives it only where the course allows it.
+        if lipo := data.get("lipo", {}).get("rule"):
+            title = {"es": "Alimentación con el kit LiPo del curso", "en": "Power with the course's LiPo kit"}[lang]
+            yield Chunk(f"{COLEGIO}lipo/{lang}", "colegio", f"{label} › {title}", "/colegio/proyectos/COL-13", "\n".join([title, *lipo.values()]))
         for part, info in data.get("parts", {}).items():
             text = "\n".join([info.get("what", ""), info.get("how", ""), *[f"- {c}" for c in info.get("care", [])]])
             yield Chunk(f"{COLEGIO}part/{lang}/{part}", "colegio", f"{label} › {part}", f"/colegio/piezas/{part}", text.strip()[:MAX_CHARS])

@@ -929,6 +929,9 @@
     },
     "hide": "Ocultar «Ármalo por mí» a los alumnos",
     "hideNote": "«Siguiente paso» sigue disponible: pone una sola pieza o un cable, con su explicación. Esto se guarda en este navegador; para todo el curso, use FIRMLAB_ARMALO=no en el servidor.",
-    "courseFixed": "El servidor del curso ya decide si se muestra «Ármalo por mí» (FIRMLAB_ARMALO)."
+    "courseFixed": "El servidor del curso ya decide si se muestra «Ármalo por mí» (FIRMLAB_ARMALO).",
+    "lipo": "Permitir el kit LiPo para motores (1S a 3S)",
+    "lipoNote": "Agrega una variante con batería LiPo al ventilador (COL-13). Pide un adulto presente, y un kit con protección, fusible, interruptor y conector polarizado. La carga la hace solo el adulto. Se guarda en este navegador. PhD Radrigan solo cambia sus respuestas con FIRMLAB_LIPO=si en el servidor.",
+    "lipoFixed": "El servidor del curso ya decide si se permite el kit LiPo (FIRMLAB_LIPO)."
   }
 }

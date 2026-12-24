@@ -62,6 +62,9 @@ USER_PARTS_DIR = Path(setting("USER_PARTS", str(BOARDS_DIR / "_parts")))
 # Etapa 24: the section fixed for the whole course ("colegio", "universidad" or empty: each student
 # chooses). With "colegio", PhD Radrigan always answers with the Colegio rules.
 FIRMLAB_SECCION = os.environ.get("FIRMLAB_SECCION", "").strip().lower()
+# Línea T, T2c.3: "si" lets Colegio use a LiPo kit for motors, prepared by an adult; anything else, no.
+# Only the server decides it for the tutor: nothing in a student's request can turn it on.
+FIRMLAB_LIPO = os.environ.get("FIRMLAB_LIPO", "").strip().lower()
 # Who sees the Colegio challenges' solutions: "open" (anyone, with the teacher-mode switch and its
 # warning) or login groups ("docentes,admins") from X-Auth-Request-Groups (AUTH=oidc).
 FIRMLAB_DOCENTES = os.environ.get("FIRMLAB_DOCENTES", "open")

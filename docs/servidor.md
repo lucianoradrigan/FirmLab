@@ -112,7 +112,22 @@ FIRMLAB_ARMALO=no            # vacío = cada docente decide en «Para docentes»
 Caddy lo agrega a `local-config.json` (`"buildForMe":"no"`). Sin servidor (Lite en cada equipo), el
 docente lo oculta en ese navegador desde «Para docentes» → «El banco en clase», con el modo docente.
 
-Es una ayuda de presentación, no un control de acceso: quien sabe la dirección de una página de
+### Permitir el kit LiPo en Colegio (línea T, T2c.3)
+
+Apagado de fábrica. Con esta línea, el ventilador (COL-13) ofrece una variante con batería LiPo de 1 a
+3 celdas y PhD Radrigan explica su montaje; sigue sin explicar cómo cargarla, abrirla o repararla:
+
+```
+FIRMLAB_LIPO=si              # vacío o no = solo el portapilas de 3 pilas AA
+```
+
+Caddy lo agrega a `local-config.json` (`"lipo":"si"`) y la API lee la misma variable: es lo único que
+cambia las reglas del tutor. Después, corre `make assistant-index` para sumar el texto del kit al índice.
+Lee antes las condiciones en [colegio.md](colegio.md).
+
+### Qué no hacen estas opciones
+
+«Ármalo por mí» es una ayuda de presentación, no un control de acceso: quien sabe la dirección de una página de
 Universidad en una guía sin la sección fija puede abrirla. Lo que sí se aplica en el servidor son las
 reglas del tutor (arriba) y quién ve las soluciones de Colegio (`FIRMLAB_DOCENTES`, en
 [colegio.md](colegio.md)).

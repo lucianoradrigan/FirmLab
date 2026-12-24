@@ -14,6 +14,11 @@ def fixed_section() -> str | None:
     return settings.FIRMLAB_SECCION if settings.FIRMLAB_SECCION in SECTIONS else None
 
 
+def lipo() -> bool:
+    """T2c.3: whether the course allows the LiPo kit in Colegio (FIRMLAB_LIPO), from the server only."""
+    return settings.FIRMLAB_LIPO in ("si", "sí", "yes", "true", "1", "on")
+
+
 def teachers_rule() -> str:
     """"open": anyone may turn on teacher mode; "login": only the teacher groups of the login."""
     rule = settings.FIRMLAB_DOCENTES.strip()

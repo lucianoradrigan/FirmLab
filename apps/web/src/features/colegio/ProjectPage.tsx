@@ -1,12 +1,13 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { colegioProject, COLEGIO_PROJECTS, projectHex } from "@/content/colegio/projects";
+import { colegioProject, COLEGIO_PROJECTS, LIPO_PROJECT, lipoCode, type LipoCells, lipoHex, projectHex } from "@/content/colegio/projects";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
 import { Icon } from "@/ui/Icon";
-import { type BenchSnapshot, passes, projectStateOf } from "./bench/bench-logic";
+import { type BenchSnapshot, brightnessOf, passes, projectStateOf } from "./bench/bench-logic";
 import { ColegioBench } from "./bench/ColegioBench";
+import { benchChecks } from "@/domain/bench/connect";
 import { startBench } from "@/domain/bench/guide";
 import { benchContext, signalsOf } from "@/platform/bench-registry";
 import { MODULES } from "@/platform/module-registry";
@@ -18,7 +19,9 @@ import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { colegioProgress, useColegioProgress } from "./progress";
-import { powerTexts } from "./power";
+import { LipoPanel } from "./LipoPanel";
+import { type KitItem, missing, motorLimit, packMiswired, withPack } from "./lipo";
+import { HOLDER, powerTexts } from "./power";
 import { useProjectNumber, useProjectText } from "./project-text";
 import { useColegioCode } from "./use-code";
 
@@ -33,28 +36,46 @@ export function ProjectPage() {
   const progress = useColegioProgress();
   const done = useMemo(() => new Set(project ? (progress[project.id] ?? []) : []), [progress, project]);
 
-  const code = useColegioCode("project", project?.id);
-  // Etapa 28B.5: the project is built on the bench; the simulation runs what the bench connects.
-  const state = useMemo(() => (project ? (labAssembly(project.id) ?? projectStateOf(project.parts)) : null), [project]);
-  // Etapa 28.1.2: the bench starts as the project's level says (built, parts only, empty)
   const settings = useBenchSettings();
+  // Línea T, T2c.3: the LiPo variant, only where the course or the teacher allows it.
+  const offered = settings.lipo && project?.id === LIPO_PROJECT;
+  const [picked, setCells] = useState<LipoCells | null>(null);
+  const cells = offered ? picked : null;
+  const [have, setHave] = useState<ReadonlySet<KitItem>>(new Set());
+  const [over, setOver] = useState<number | null>(null);
+  const own = useColegioCode("project", project?.id);
+  const variant = useColegioCode("lipo", offered ? project?.id : undefined);
+  const code = cells === null ? own : variant === null ? null : lipoCode(variant, cells);
+  // Etapa 28B.5: the project is built on the bench; the simulation runs what the bench connects.
+  const state = useMemo(() => (project ? ((s) => (cells === null ? s : withPack(s, cells)))(labAssembly(project.id) ?? projectStateOf(project.parts)) : null), [project, cells]);
+  // Etapa 28.1.2: the bench starts as the project's level says (built, parts only, empty)
   const level = project ? settings.armado(project) : "nada";
   const start = useMemo(() => {
     const ctx = state ? benchContext(state, EMPTY_BENCH) : null;
     return state && ctx ? startBench(level, state, ctx, signalsOf, (m) => MODULES.get(m)?.supply?.min) : EMPTY_BENCH;
   }, [state, level]);
-  const [bench, setBench] = useColegioBench(project?.id ?? "", start);
+  const [bench, setBench] = useColegioBench(`${project?.id ?? ""}${cells === null ? "" : "-lipo"}`, start);
   const colors = useMemo(() => new Map((project?.parts ?? []).map((p) => [p.id, p.color])), [project]);
   const running = useMemo(() => (state ? simParts(state, bench, colors) : []), [state, bench, colors]);
+
+  const miswired = useMemo(() => {
+    const ctx = state && cells !== null ? benchContext(state, bench) : null;
+    return state && ctx ? packMiswired(benchChecks(state, bench, ctx, signalsOf)) : false;
+  }, [state, bench, cells]);
+  const pwmPin = running.find((x) => x.module === "dc-motor")?.pins["PWMA"];
 
   const onSnapshot = useCallback(
     (snap: BenchSnapshot) => {
       if (!project) return;
+      if (cells !== null) {
+        const duty = pwmPin ? brightnessOf(snap.pins.get(pwmPin)) : 0;
+        setOver(duty > motorLimit(cells).duty + 0.005 ? Math.round(duty * 100) / 100 : null);
+      }
       project.checks.forEach((check, i) => {
         if (check && !done.has(i) && passes(check, snap)) colegioProgress.markStep(project.id, i);
       });
     },
-    [project, done],
+    [project, done, cells, pwmPin],
   );
 
   if (!project || !state) {
@@ -67,7 +88,11 @@ export function ProjectPage() {
   }
   const index = COLEGIO_PROJECTS.indexOf(project);
   const next = COLEGIO_PROJECTS[index + 1];
-  const p = text(project.id);
+  const base = text(project.id);
+  const list = (key: "build" | "safety" | "guided") => t(`lipo.${key}`, { returnObjects: true }) as readonly string[];
+  const p = cells === null ? base : { ...base, build: list("build"), safety: list("safety"), guided: list("guided") };
+  const lacks = cells === null ? [] : missing(have);
+  const blocked = lacks.length ? t("lipo.blocked", { list: lacks.map((k) => t(`lipo.kit.${k}`)).join("; ") }) : miswired ? t("lipo.blockedBench") : null;
   const material = (item: string) => (catalog.module(item) ? moduleText.name(item) : t(`materials.${item}` as "materials.uno"));
 
   return (
@@ -91,7 +116,7 @@ export function ProjectPage() {
         <ul className={styles.materials}>
           {project.materials.map((m) => (
             <li key={m.item}>
-              <span className={styles.qty}>{m.qty}×</span> {material(m.item)}
+              <span className={styles.qty}>{m.qty}×</span> {material(cells !== null && m.item === HOLDER ? `lipo-${cells}s` : m.item)}
             </li>
           ))}
         </ul>
@@ -99,14 +124,27 @@ export function ProjectPage() {
 
       <section aria-labelledby="build" className={styles.block}>
         <h2 id="build">{t("project.build")}</h2>
+        {offered ? (
+          <LipoPanel
+            cells={cells}
+            onCells={(c) => {
+              setCells(c);
+              setHave(new Set());
+              setOver(null);
+            }}
+            have={have}
+            onHave={(k, on) => setHave((h) => new Set(on ? [...h, k] : [...h].filter((x) => x !== k)))}
+            over={over}
+          />
+        ) : null}
         <aside className={styles.safety} aria-label={t("project.safety")}>
           <h3>
             <Icon name="warning" size={18} /> {t("project.safety")}
           </h3>
           <ul>
-            {powerTexts(project.parts.map((x) => x.module)).map((k) => (
-              <li key={k}>{t(`power.${k}`)}</li>
-            ))}
+            {cells === null
+              ? powerTexts(project.parts.map((x) => x.module)).map((k) => <li key={k}>{t(`power.${k}`)}</li>)
+              : (["usb", "motors", "kit", "ground", "adult", "damaged"] as const).map((k) => <li key={k}>{t(`lipo.rule.${k}`)}</li>)}
             {p.safety.map((s) => (
               <li key={s}>{s}</li>
             ))}
@@ -123,11 +161,12 @@ export function ProjectPage() {
         <h2 id="try">{t("project.try")}</h2>
         <p>{t("project.tryHint")}</p>
         <ColegioBench
-          key={project.id}
+          key={`${project.id}-${cells ?? "aa"}`}
           lab={project.id}
           parts={running}
           code={code}
-          hex={projectHex(project.id)}
+          hex={cells === null ? projectHex(project.id) : lipoHex(cells)}
+          blocked={blocked}
           onSnapshot={onSnapshot}
           renderBench={(live) => <ColegioBuild state={state} bench={bench} onBench={setBench} live={live} guided buildForMe={settings.buildForMe} title={t("project.benchTitle", { title: p.title })} />}
         />

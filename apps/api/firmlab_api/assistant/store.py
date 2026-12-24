@@ -17,6 +17,7 @@ from pathlib import Path
 
 import sqlite_vec
 
+from .. import colegio as sections
 from .corpus import Chunk
 
 RRF_K = 60
@@ -185,9 +186,12 @@ def search(
     distances: dict[int, float] = {}
     colegio = {r for (r,) in db.execute("SELECT rowid FROM chunks WHERE id LIKE 'colegio/%'")}
     want_colegio = section == "colegio"
+    # T2c.3: one of the two texts about power, by what the course allows (colegio.lipo).
+    skip = "colegio/power/%" if sections.lipo() else "colegio/lipo/%"
+    hidden = {r for (r,) in db.execute("SELECT rowid FROM chunks WHERE id LIKE ?", (skip,))}
 
     def keep(rowid: int) -> bool:
-        return (rowid in colegio) == want_colegio
+        return (rowid in colegio) == want_colegio and rowid not in hidden
 
     query = fts_query(question)
     if query:
@@ -196,8 +200,9 @@ def search(
             [r for (r,) in db.execute(
                 "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? "
                 f"AND rowid {side} (SELECT rowid FROM chunks WHERE id LIKE 'colegio/%') "
+                "AND rowid NOT IN (SELECT rowid FROM chunks WHERE id LIKE ?) "
                 "ORDER BY bm25(chunks_fts, 2.0, 1.0) LIMIT ?",
-                (query, CANDIDATES),
+                (query, skip, CANDIDATES),
             )]
         )
     else:

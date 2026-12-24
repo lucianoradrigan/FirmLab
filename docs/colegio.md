@@ -117,6 +117,27 @@ La regla está escrita en un solo lugar de cada lado: los textos en `locales/*/c
 con `features/colegio/power.ts`), y lo que dice, responde y bloquea el tutor en
 `apps/api/firmlab_api/assistant/colegio_power.py`.
 
+### El kit LiPo, solo si el docente lo permite
+
+Apagado de fábrica: sin permiso, todo queda como arriba. Lo permite el servidor (`FIRMLAB_LIPO=si`,
+[servidor.md](servidor.md)) o el docente en su navegador («Para docentes» → «El banco en clase»). El
+ventilador (COL-13) ofrece entonces una variante con un pack de 1, 2 o 3 celdas. Las condiciones:
+
+1. **La habilita el docente** o el servidor del curso.
+2. **Dos límites:** el Arduino, sus señales y sus sensores, 5 V. El lado del motor, hasta 12,6 V (3S
+   llena) y solo a través del driver. Si el positivo del pack toca el Arduino o el GND, «Probar» no parte.
+3. **Montaje completo:** protección, fusible, interruptor y conector polarizado. Si falta uno, «Probar»
+   no parte y dice cuál.
+4. **El motor manda:** el PWM se limita a `V del motor / V del pack lleno`. Un motor de 6 V: 47 % con
+   3S, 71 % con 2S. El programa de la variante lo hace, y el banco avisa si alguien quita el límite.
+5. **Un adulto presente**, y solo ese adulto carga el pack. Colegio no enseña a cargar, abrir, soldar ni
+   reparar.
+6. **El tutor** cambia solo con la configuración del servidor, nunca por lo que diga un alumno. Aun
+   encendido bloquea la carga, la reparación, un pack dañado o sin protección, más de 12,6 V y los enchufes.
+
+Los textos están en `colegio.json` (`lipo`), la lógica en `features/colegio/lipo.ts` y el programa en
+`labs/COL-13/lipo/main.cpp`, compilado para cada pack en `fixtures/uno/lipo/`.
+
 ## PhD Radrigan en Colegio
 
 En Colegio el tutor habla simple y cálido, nunca da la solución, solo trata temas del curso, no

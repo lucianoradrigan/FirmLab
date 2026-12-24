@@ -46,6 +46,8 @@ export function ColegioBench(props: {
   readonly onCodeChange?: (code: string) => void;
   /** The serial speed the code opens (the Colegio projects: 9600; the parts' examples: 115200). */
   readonly baud?: number;
+  /** T2c.3: why «Try it» must not run yet; a run in progress stops. */
+  readonly blocked?: string | null;
   /** Etapa 28B: the bench, drawn with what the simulation does and the parts the student touches. */
   readonly renderBench?: (live: BenchLive) => ReactNode;
 }) {
@@ -243,12 +245,17 @@ export function ColegioBench(props: {
   };
   const phase = emulator.phase;
   const running = phase.kind === "running" || phase.kind === "starting" || phase.kind === "building";
+  const { stop } = emulator;
+  const mustStop = Boolean(props.blocked) && running;
+  useEffect(() => {
+    if (mustStop) stop();
+  }, [mustStop, stop]);
   const failed = phase.kind === "build-failed" ? phase.build : null;
 
   return (
     <div className={styles.bench}>
       <ButtonRow aria-label={t("bench.controls")}>
-        <Button disabled={!running && !props.hex && !canCompile} onClick={() => (running ? emulator.stop() : start())}>
+        <Button disabled={!running && ((!props.hex && !canCompile) || Boolean(props.blocked))} onClick={() => (running ? emulator.stop() : start())}>
           {running ? t("bench.stop") : t("bench.run")}
         </Button>
         <Button disabled={phase.kind !== "running"} onClick={() => emulator.reset()}>
@@ -259,6 +266,11 @@ export function ColegioBench(props: {
         {t(`bench.phase.${phase.kind === "build-failed" ? "buildFailed" : phase.kind}`)}
         {phase.kind === "running" && !ranEdited && edited ? ` ${t("bench.originalRunning")}` : ""}
       </p>
+      {props.blocked ? (
+        <p className={styles.note} role="status">
+          {props.blocked}
+        </p>
+      ) : null}
       {!props.hex && !canCompile && <p className={styles.note}>{t("bench.needsCompiler")}</p>}
       {failed && (
         <div role="alert">

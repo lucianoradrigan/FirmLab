@@ -18,3 +18,14 @@ export function setCourseBuildForMe(v: boolean | null): void {
 
 /** What the course fixed for «Build it for me», or null. */
 export const courseBuildForMe = (): boolean | null => buildForMe;
+
+// Línea T, T2c.3: whether Colegio may use the LiPo kit for motors (FIRMLAB_LIPO). Off unless the
+// course or the teacher turns it on.
+let lipo: boolean | null = null;
+
+export function setCourseLipo(v: boolean | null): void {
+  lipo = v;
+}
+
+/** What the course fixed for the LiPo kit, or null. */
+export const courseLipo = (): boolean | null => lipo;

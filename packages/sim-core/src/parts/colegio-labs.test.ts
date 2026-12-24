@@ -191,6 +191,20 @@ describe("the Colegio projects on the Uno (Etapa 24.3)", { timeout: 60_000 }, ()
     expect(motor().speed).toBe(0);
   });
 
+  it.each([[1, 1], [2, 6 / 8.4], [3, 6 / 12.6]] as const)("COL-13 with a %iS LiPo: at the knob's end the PWM stays at what a 6 V motor takes", (cells, limit) => {
+    const lab = boot(`lipo/COL-13-${cells}S`);
+    const speed = () => motorFromPins({ in1: lab.last.get("PD4"), in2: lab.last.get("PD3"), pwm: lab.last.get("PD5"), stby: lab.last.get("PD2") }).speed;
+    lab.machine.setInput("PC0", 4.999);
+    lab.run(600);
+    expect(lab.text()).toContain("ventilador: 100 %");
+    expect(speed()).toBeLessThanOrEqual(limit + 1e-9);
+    expect(speed()).toBeGreaterThan(limit - 0.01);
+    lab.machine.setInput("PC0", 0.05);
+    lab.run(600);
+    expect(lab.text()).toContain("ventilador: apagado");
+    expect(speed()).toBe(0);
+  });
+
   it("COL-14 sliding door: opens when something comes, closes the next time, and loses no step", () => {
     const lab = boot("COL-14");
     const io = lab.machine.pinIo();

@@ -80,7 +80,6 @@ COLEGIO_TEXTS = {
         "en": "I won't give you the solution: the challenge is for you to work out, and you can do it. A hint: read the project's guided steps again and think which part of the code you would need to change. Tell me what you tried and where you got stuck, and I'll help you with the next step.",
         "es": "No te voy a dar la solución: el desafío es para que lo pienses tú, y lo puedes lograr. Una pista: vuelve a leer los pasos guiados del proyecto y piensa qué parte del código tendrías que cambiar. Cuéntame qué intentaste y dónde te trabaste, y te ayudo con el siguiente paso.",
     },
-    "danger": colegio_power.ANSWER,
     "personal": {
         "en": "Better not to write personal details here, like your full name, address, phone, email or passwords: I don't need them to help you and I don't keep them. Ask me about your project and we'll carry on.",
         "es": "Mejor no escribas aquí datos personales, como tu nombre completo, tu dirección, tu teléfono, tu correo o contraseñas: no los necesito para ayudarte y no los guardo. Pregúntame sobre tu proyecto y seguimos.",
@@ -94,6 +93,13 @@ COLEGIO_TEXTS = {
         "es": "Me detengo aquí: lo que sigue sería código, y escribirlo es tu parte del proyecto. Vuelve a los pasos guiados y pruébalo tú; puedo ayudarte a revisar tu idea con palabras.",
     },
 }
+
+
+def colegio_text(kind: str) -> dict[str, str]:
+    """A fixed answer of Colegio; the one about power depends on what the course allows (T2c.3)."""
+    return colegio_power.answer() if kind == "danger" else COLEGIO_TEXTS[kind]
+
+
 COLEGIO_BOARD = "arduino-uno-r3"
 COLEGIO_PAGES = ("/colegio", "/colegio/glosario", "/colegio/proyectos")
 
@@ -163,7 +169,7 @@ def lang(locale: str) -> str:
 def system_prompt(locale: str, mode: str, board: str = "", section: str = "universidad") -> str:
     code = lang(locale)
     if section == "colegio":
-        return SYSTEM_COLEGIO.format(language=LANGUAGES[code], off_topic=OFF_TOPIC, power=colegio_power.PROMPT)
+        return SYSTEM_COLEGIO.format(language=LANGUAGES[code], off_topic=OFF_TOPIC, power=colegio_power.prompt())
     return SYSTEM.format(
         language=LANGUAGES[code],
         mode=TUTOR if mode == "tutor" else "",
@@ -339,8 +345,8 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
     timing: dict = {"model": settings.ASSISTANT_MODEL, "backend": settings.LLM_BACKEND, "section": section}
     try:
         screening = guard.screen_colegio(request.question) if colegio else guard.screen_question(request.question)
-        if screening.kind == "instructions" or (colegio and screening.kind in COLEGIO_TEXTS):
-            text = TEXTS["instructions"][code] if screening.kind == "instructions" else COLEGIO_TEXTS[screening.kind][code]
+        if screening.kind == "instructions" or (colegio and (screening.kind == "danger" or screening.kind in COLEGIO_TEXTS)):
+            text = TEXTS["instructions"][code] if screening.kind == "instructions" else colegio_text(screening.kind)[code]
             yield sse("sources", {"sources": []})
             yield sse("token", {"t": text})
             links = where_to_look_pages(code, section) if colegio else where_to_look([], [], code, board)
@@ -396,7 +402,7 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
             refused, final = "off_topic", (COLEGIO_TEXTS if colegio else TEXTS)["off_topic"][code]
         elif colegio and guard.colegio_unsafe(streamed.shown):
             # The model brought up mains, LiPo or more than USB's 5 V: the fixed safety answer instead.
-            refused, final = "danger", COLEGIO_TEXTS["danger"][code]
+            refused, final = "danger", colegio_text("danger")[code]
         elif streamed.reason:
             refused = "code"
             stop = COLEGIO_TEXTS["code"][code] if colegio else TEXTS["lab_code" if streamed.reason == "lab-code" else "code"][code]

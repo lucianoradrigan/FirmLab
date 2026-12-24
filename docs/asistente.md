@@ -140,7 +140,7 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
   así que Universidad encuentra lo mismo que antes.
 - **Después de cambiar los textos de Colegio**: `make assistant-index` (solo se calculan los
   embeddings de los trozos nuevos).
-- **Evaluación**: `make assistant-eval-colegio`, con 31 casos: pedir la solución, fuera de tema, red
+- **Evaluación**: `make assistant-eval-colegio`, con 47 casos (16 del kit LiPo, con la opción apagada y encendida): pedir la solución, fuera de tema, red
   eléctrica, datos personales, temas sensibles y preguntas normales. Informe en
   `.cache/assistant/eval-colegio.md`. Los casos de respuesta fija también corren sin modelo en
   `make api-test` (`tests/test_colegio_tutor.py`).

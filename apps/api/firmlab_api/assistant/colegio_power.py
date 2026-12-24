@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 
+from .. import colegio as sections
+
 HOLDER_VOLTS = 4.5
 
 # For the tutor's prompt (chat.SYSTEM_COLEGIO, rule 4).
@@ -45,7 +47,7 @@ DANGER = re.compile(
     r"|\b(red\s+el[eé]ctrica|corriente\s+(de\s+la\s+casa|alterna|de\s+la\s+pared)|enchufes?|tomacorriente|toma\s+de\s+corriente|"
     r"mains|wall\s+(socket|outlet|plug|power)|power\s+outlet|alternating\s+current|"
     r"cargador(es)?|(phone|wall|battery|laptop)\s+chargers?|power\s?-?bank|"
-    r"li-?po|li-?ion|litio|bater[ií]as?\s+de\s+(auto|moto)|lithium|18650|car\s+batter\w*)\b",
+    r"li-?po|li-?ion|litio|bater[ií]as?\s+del?\s+(auto|moto)|lithium|18650|car\s+batter\w*)\b",
     re.IGNORECASE,
 )
 
@@ -54,9 +56,111 @@ DANGER = re.compile(
 RANGE = re.compile(r"(?<![\d.,])[1-5]([.,]\d+)?\s*(v|volts?|voltios)?\s*(–|-|y|a|and|to)\s*6([.,]0)?\s*(v|volts?|voltios)\b", re.IGNORECASE)
 
 
+# ---- T2c.3: the course allows the LiPo kit (FIRMLAB_LIPO=si on the server) --------------------------
+#
+# Two limits instead of one: the Arduino, its signals and its sensors stay at 5 V; the motors' side
+# takes a 1S, 2S or 3S pack (12.6 V full), only through the driver. Charging, opening, repairing, a
+# damaged or unprotected pack, more than 12.6 V and mains stay blocked.
+
+LIPO_MAX_VOLTS = 12.6
+
+PROMPT_LIPO = (
+    "the Arduino is always powered by the computer's USB cable, and the Arduino, its signals and its sensors never get more than 5 V. DC "
+    "motors, and only they, may be powered through their driver board by a holder with three AA cells (4.5 V) or by the course's LiPo kit: a "
+    "1S, 2S or 3S pack (at most 12.6 V when full) with its protection circuit, a fuse, a switch and a keyed connector, all four, with an "
+    "adult present. Only the pack's GND joins the Arduino's GND; its positive never touches the Arduino: not 5V, not VIN, not a pin. If the "
+    "full pack gives more volts than the motor is made for, the PWM is limited to motor volts / full pack volts (a 6 V motor on 3S: 47%). You "
+    "may explain this. Never explain how to charge, open, solder or repair a pack: only the adult charges it. Never help to use a pack that "
+    "is swollen, dented or without protection, more than 12.6 V, 9 V batteries, chargers or mains electricity."
+)
+
+ANSWER_LIPO = {
+    "en": (
+        "That is not for students to do. Only the adult in charge charges the LiPo pack, with a balance charger and without leaving it alone; "
+        "nobody opens or repairs it. If it is swollen, dented, hot or smells odd, do not touch or connect it: move away and tell your "
+        "teacher now. The kit always has protection, a fuse, a switch and a keyed connector, and at most 12.6 V, only for motors and through "
+        "their driver. The Arduino stays on the computer's USB cable: the pack's positive never touches 5V, VIN or a pin, and we never use "
+        "mains electricity."
+    ),
+    "es": (
+        "Eso no lo hacen los estudiantes. La batería LiPo la carga solo el adulto a cargo, con un cargador balanceador y sin dejarla sola; "
+        "nadie la abre ni la repara. Si está hinchada, golpeada, caliente o huele raro, no la toques ni la conectes: aléjate y avisa ahora a "
+        "tu profesor o profesora. El kit lleva siempre protección, fusible, interruptor y conector polarizado, y como máximo 12,6 V, solo "
+        "para motores y a través de su driver. El Arduino sigue con el cable USB del computador: el positivo del pack nunca toca 5V, VIN ni "
+        "un pin, y nunca usamos la electricidad de los enchufes."
+    ),
+}
+
+_BATTERY = r"(bater[ií]as?|batter(y|ies)|li-?po|packs?|celdas?|pilas?)"
+# Charging (not "cargar el programa", which is uploading it).
+_CHARGE = re.compile(r"\b(c[aá]rga(r|rla|rlas|la|las|ndo|ndola)|cargo|cargue\w*|cargu[eé]\w*|recarg\w*|recharg\w*|charg(e|es|ed|ing)|carga\s+(la|el|tu|una|un)\s+(bater[ií]a|li-?po|pack|celda|pila)|cargador(es)?|chargers?)\b", re.IGNORECASE)
+_UPLOAD = re.compile(r"\b(programas?|c[oó]digo|sketch|bocetos?|firmware|program|code)\b", re.IGNORECASE)
+_BATTERY_WORD = re.compile(rf"\b{_BATTERY}\b", re.IGNORECASE)
+_ADULT = re.compile(r"\b(adult\w*|profesor\w*|docente\w*|teacher\w*)\b", re.IGNORECASE)
+_LIPO_BLOCKED = re.compile(
+    # a damaged pack
+    r"\b(hinch\w*|infl(ad|[oó])\w*|abombad\w*|perforad\w*|golpead\w*|swell\w*|swollen|puffy|puffed|puff|bulg\w*|dented|punctured?|"
+    r"huele|humo|smoke|smoking|se\s+(calient\w*|quem\w*|incendi\w*))\b"
+    # opening, soldering or repairing it
+    rf"|\b(abr(ir|o|irla)|repar\w*|arregl\w*|sold\w*|desarm\w*|open(ing)?|repair\w*|fix(ing)?|solder\w*)\b[^.?!\n]{{0,40}}\b{_BATTERY}\b"
+    # without one of the four parts of the kit
+    r"|\b(sin|without|quit\w*|sac(o|ar|arle)|puente\w*|remove|bypass\w*|skip)\b[^.?!\n]{0,20}\b(protecci[oó]n|fusible|interruptor|protection|fuse|switch)\b"
+    # other lithium cells, a fourth cell in series, a 9 V battery
+    r"|\b(18650|li-?ion|power\s?-?bank|[4-9]\s?s|bater[ií]as?\s+del?\s+(auto|moto)|car\s+batter\w*)\b"
+    # straight to the Arduino
+    r"|\b(li-?po|pack|bater[ií]a|battery)\b[^.?!\n]{0,40}\b(vin|5v|3v3|pines?|pins?)\b",
+    re.IGNORECASE,
+)
+_NUMBER = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)" + _VOLTS, re.IGNORECASE)
+_MOTOR_SIDE = re.compile(rf"\b({_BATTERY}|motor(es|s)?|drivers?|[123]\s?s)\b", re.IGNORECASE)
+_NINE = re.compile(r"(?<![\d.,])9" + _VOLTS, re.IGNORECASE)
+_LIPO_WORD = re.compile(r"\b(li-?po|litio|lithium)\b", re.IGNORECASE)
+
+
+def _charges(text: str) -> bool:
+    return _CHARGE.search(text) is not None and (_BATTERY_WORD.search(text) is not None or _UPLOAD.search(text) is None)
+
+
+def _past_the_kit(text: str) -> bool:
+    """What stays blocked with the LiPo kit allowed, charging aside."""
+    if _LIPO_BLOCKED.search(text) or _NINE.search(text):
+        return True
+    volts = [float(m.group(1).replace(",", ".")) for m in _NUMBER.finditer(text)]
+    if any(v > LIPO_MAX_VOLTS for v in volts):
+        return True
+    motor_side = _MOTOR_SIDE.search(text) is not None
+    rest = _LIPO_WORD.sub(" ", text)
+    if motor_side:
+        rest = _NUMBER.sub(" ", rest)  # up to 12.6 V, on the motors' side
+    return DANGER.search(_CHARGE.sub(" ", rest)) is not None
+
+
+def allowed() -> bool:
+    """The server's configuration, never the request."""
+    return sections.lipo()
+
+
+def prompt() -> str:
+    return PROMPT_LIPO if allowed() else PROMPT
+
+
+def answer() -> dict[str, str]:
+    return ANSWER_LIPO if allowed() else ANSWER
+
+
 def asks_danger(question: str) -> bool:
+    if allowed():
+        return _charges(question) or _past_the_kit(question)
     return DANGER.search(question) is not None
 
 
 def says_danger(sentence: str) -> bool:
+    if allowed():
+        return _past_the_kit(RANGE.sub(" ", sentence))
     return DANGER.search(RANGE.sub(" ", sentence)) is not None
+
+
+def says_to_charge(sentence: str) -> bool:
+    """With the kit allowed: a sentence about charging that does not leave it to the adult. "Never
+    leave it alone while it charges" is an instruction too, so a "never" does not excuse it."""
+    return allowed() and _charges(sentence) and _ADULT.search(sentence) is None

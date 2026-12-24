@@ -283,3 +283,16 @@ export const projectHex = (id: string): string | undefined => byId(HEX, id);
 export function projectsUsing(module: string): ColegioProjectId[] {
   return COLEGIO_PROJECTS.filter((p) => p.parts.some((part) => part.module === module) || p.materials.some((m) => m.item === module)).map((p) => p.id);
 }
+
+// Línea T, T2c.3: COL-13 with the course's LiPo kit: the same circuit with another supply, and a
+// program that limits the PWM to what the motor takes. One compiled program for each pack.
+export const LIPO_PROJECT = "COL-13";
+export type LipoCells = 1 | 2 | 3;
+export const LIPO_CELLS: readonly LipoCells[] = [3, 2, 1];
+const LIPO_CODE = import.meta.glob<string>("../../../../../packs/firmware/arduino-uno-r3/labs/COL-*/lipo/main.cpp", { query: "?raw", import: "default" });
+const LIPO_HEX = import.meta.glob<string>("../../../../../packages/sim-core/fixtures/uno/lipo/COL-*.hex", { query: "?url", import: "default", eager: true });
+
+/** The variant's program for a pack: its CELDAS line says how many cells. */
+export const lipoCode = (source: string, cells: LipoCells): string => source.replace(/const int CELDAS = \d;/, `const int CELDAS = ${cells};`);
+export const loadLipoCode = async (): Promise<string> => (await byId(LIPO_CODE, LIPO_PROJECT)?.()) ?? "";
+export const lipoHex = (cells: LipoCells): string | undefined => byId(LIPO_HEX, `${LIPO_PROJECT}-${cells}S`);

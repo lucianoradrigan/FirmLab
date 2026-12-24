@@ -28,6 +28,9 @@ Todo el curso es texto en el repo: los handbooks en LaTeX, las lecciones en Type
   armados, 3 y 4 con piezas, del 5 en adelante vacío; el valor de fábrica está en
   `content/colegio/projects.ts` → `armado`. Ahí mismo se puede **ocultar «Ármalo por mí»** en ese
   navegador; para todo el curso, `FIRMLAB_ARMALO=no` en el servidor ([servidor.md](servidor.md)).
+  Ahí también se permite el **kit LiPo para motores** (apagado de fábrica; `FIRMLAB_LIPO` manda si el
+  servidor lo fija). «Probar» espera hasta marcar protección, fusible, interruptor, conector
+  polarizado y un adulto presente. El interruptor de este navegador no cambia a PhD Radrigan: solo el servidor.
   «Siguiente paso» queda siempre: pone solo la próxima pieza o el próximo cable, con su explicación.
 - La prueba `features/colegio/teachers.test.tsx` revisa que cada proyecto tenga su planificación
   completa en los dos idiomas y que el currículo no traiga códigos inventados.

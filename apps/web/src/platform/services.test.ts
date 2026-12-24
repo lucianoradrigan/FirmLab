@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { courseBuildForMe, parseSwitch } from "./course-options";
+import { courseBuildForMe, courseLipo, parseSwitch } from "./course-options";
 import {
   apiBase,
   courseServer,
@@ -56,6 +56,10 @@ describe("course server", () => {
   it("reads whether the course hides «Build it for me» (28.1.2)", async () => {
     await loadLocalConfig(config({ buildForMe: "no" }));
     expect(courseBuildForMe()).toBe(false);
+    await loadLocalConfig(config({ lipo: "si" }));
+    expect(courseLipo()).toBe(true);
+    await loadLocalConfig(config({ lipo: "" }));
+    expect(courseLipo()).toBeNull();
     await loadLocalConfig(config({ buildForMe: "" }));
     expect(courseBuildForMe()).toBeNull();
     await loadLocalConfig(config({ section: "colegio" }));

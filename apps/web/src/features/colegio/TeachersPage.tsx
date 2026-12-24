@@ -181,6 +181,8 @@ function BenchClass() {
       </table>
       {settings.courseFixed ? null : <Switch checked={settings.hidden} onChange={(on) => settings.setHidden(on)} label={t("benchClass.hide")} />}
       <p className={styles.meta}>{settings.courseFixed ? t("benchClass.courseFixed") : t("benchClass.hideNote")}</p>
+      {settings.lipoFixed ? null : <Switch checked={settings.lipo} onChange={(on) => settings.setLipo(on)} label={t("benchClass.lipo")} />}
+      <p className={styles.meta}>{settings.lipoFixed ? t("benchClass.lipoFixed") : t("benchClass.lipoNote")}</p>
     </section>
   );
 }

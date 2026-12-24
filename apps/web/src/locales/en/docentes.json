@@ -929,6 +929,9 @@
     },
     "hide": "Hide «Build it for me» from the students",
     "hideNote": "«Next step» stays: it places one part or one wire, with its explanation. Kept in this browser; for the whole course, set FIRMLAB_ARMALO=no on the server.",
-    "courseFixed": "The course server already decides whether «Build it for me» shows (FIRMLAB_ARMALO)."
+    "courseFixed": "The course server already decides whether «Build it for me» shows (FIRMLAB_ARMALO).",
+    "lipo": "Allow the LiPo kit for motors (1S to 3S)",
+    "lipoNote": "Adds a variant with a LiPo battery to the fan (COL-13). It asks for an adult present and a kit with protection, a fuse, a switch and a keyed connector. Only the adult charges it. This is saved in this browser. PhD Radrigan changes its answers only with FIRMLAB_LIPO=si on the server.",
+    "lipoFixed": "The course server already decides whether the LiPo kit is allowed (FIRMLAB_LIPO)."
   }
 }
