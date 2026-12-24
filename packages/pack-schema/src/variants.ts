@@ -64,6 +64,8 @@ export const TOPICS = [
   "obj-lock",
   "obj-light",
   "obj-door",
+  "obj-motor",
+  "uart-buffer",
 ] as const;
 export type Topic = (typeof TOPICS)[number];
 

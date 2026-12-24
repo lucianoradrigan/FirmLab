@@ -1,4 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
+import { LINE_LESSONS } from "./line-labs";
 import { GUIDED } from "@/content/guided";
 
 // The IoT track (Etapa 16.5), on the ESP32-S3 DevKitC-1 with a Raspberry Pi as gateway: one lab per
@@ -222,4 +223,6 @@ export const iotLessons: readonly LessonEntry[] = [
     ],
     note: "From Espressif's ESP-NOW guide (ESP-IDF v5.5.5, API Reference ▸ Networking ▸ ESP-NOW): up to 250 bytes of data per frame in v1.0 (1470 in v2.0, which a v1.0 receiver drops); a peer's channel must be the board's own; a broadcast peer must be added before sending; the send callback reports reception on the MAC layer, not by the application. The MACs are made up and locally administered, never a board's own.",
   },
+  // Línea T, T6.
+  ...LINE_LESSONS.filter((l) => l.track === "iot"),
 ];

@@ -5,6 +5,7 @@ import { introWidgets } from "@/labs/intro/widgets";
 import { rfidWidgets } from "@/labs/rfid/widgets";
 import { rpiWidgets } from "@/labs/rpi/widgets";
 import { sensorsWidgets } from "@/labs/sensors/widgets";
+import { sharedWidgets } from "@/labs/shared/widgets";
 import { soundWidgets } from "@/labs/sound/widgets";
 import { stm32Widgets } from "@/labs/stm32/widgets";
 import { wifiWidgets } from "@/labs/wifi/widgets";
@@ -23,6 +24,7 @@ export const WIDGETS = {
   ...arduinoWidgets,
   ...rpiWidgets,
   ...sensorsWidgets,
+  ...sharedWidgets,
 } as const;
 
 export type WidgetId = keyof typeof WIDGETS;

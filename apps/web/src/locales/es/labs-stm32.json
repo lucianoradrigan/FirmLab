@@ -38,5 +38,10 @@
   },
   "emulated": {
     "note": "Emulado: tu código C compilado con la HAL de ST y ejecutado en Renode, en el servidor. El lab guarda sus resultados en variables; el monitor las muestra como líneas [watch] cuando cambian, como un watch del depurador."
+  },
+  "uartRx": {
+    "line": "1 · La línea y la FIFO del chip",
+    "program": "2 · El programa, en el emulador",
+    "note": "STA‑06 corre en Renode. Quien envía es el tick de 1 ms: un byte por milisegundo, como a 9600 baudios."
   }
 }

@@ -4,6 +4,8 @@ import type { UartConfig } from "@firmlab/sim-core/protocol";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UartLinkPlan } from "@/domain/connections/uart-links";
+import { linkFacts } from "@/domain/facts";
+import { usePublishFacts } from "@/features/assistant/screen-context";
 import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import type { UartHub } from "./uart-hub";
 import styles from "./Views.module.css";
@@ -37,6 +39,7 @@ export function UartLinks(props: { readonly hub: UartHub; readonly plans: readon
       }),
     [plans, looks, nameOf],
   );
+  usePublishFacts(plans.map((p) => linkFacts(p.problem, looks.get(p.key)?.state ?? null)).filter(Boolean).join("\n"));
   if (plans.length === 0) return null;
   const number = (n: number) => n.toLocaleString(i18n.language, { maximumFractionDigits: 0 });
   return (

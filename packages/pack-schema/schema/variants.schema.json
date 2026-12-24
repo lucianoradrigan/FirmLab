@@ -31,7 +31,9 @@
               "obj-lamp",
               "obj-lock",
               "obj-light",
-              "obj-door"
+              "obj-door",
+              "obj-motor",
+              "uart-buffer"
             ]
           },
           "title": {

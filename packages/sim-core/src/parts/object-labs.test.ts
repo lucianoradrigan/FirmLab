@@ -134,3 +134,23 @@ describe("the project labs on the Uno (Etapa 23.6)", { timeout: 60_000 }, () => 
     expect(lab.last.get("PD7")).toEqual({ kind: "digital", level: 0 });
   });
 });
+
+describe("the motor lab (Línea T, T6)", { timeout: 60_000 }, () => {
+  it("OBJ-07 ramps, brakes, and stops before it turns the other way", () => {
+    const lab = boot("OBJ-07");
+    const levels = () => ["PD4", "PD3"].map((p) => { const s = lab.last.get(p); return s?.kind === "digital" ? s.level : null; }).join("");
+    lab.run(200);
+    lab.machine.writeSerial(new TextEncoder().encode("rampa 100\n"));
+    lab.run(300);
+    expect(lab.text()).not.toContain("rampa: lista en 100"); // it takes about a second
+    lab.run(1200);
+    expect(lab.text()).toContain("rampa: lista en 100");
+    expect(levels()).toBe("10");
+    lab.machine.writeSerial(new TextEncoder().encode("invertir\n"));
+    lab.run(1300);
+    expect(levels()).toBe("11"); // slowed down, now braking
+    lab.run(500);
+    expect(lab.text()).toContain("invertir: ahora al otro lado");
+    expect(levels()).toBe("01");
+  });
+});

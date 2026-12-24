@@ -1565,6 +1565,183 @@
           }
         }
       ]
+    },
+    {
+      "topic": "obj-motor",
+      "title": {
+        "en": "Project: a motor with inertia",
+        "es": "Proyecto: motor con inercia"
+      },
+      "lessons": [
+        "OBJ-07"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "lab": "OBJ-07",
+          "files": [
+            "packs/firmware/arduino-uno-r3/labs/OBJ-07/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "avr8js",
+          "notes": {
+            "en": "Runs in the browser with a model of the shaft; 5 V logic.",
+            "es": "Corre en el navegador con un modelo del eje; lógica de 5 V."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "lab": "OBJ-07",
+          "files": [
+            "packs/firmware/esp32-arduino/labs/OBJ-07/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "qemu",
+          "notes": {
+            "en": "Same main.cpp, ESP32 pins; runs in QEMU with the same model of the shaft.",
+            "es": "El mismo main.cpp, pines de la ESP32; corre en QEMU con el mismo modelo del eje."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in ESP-IDF (Etapa 23.4); this lab has no ESP-IDF version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en ESP-IDF (Etapa 23.4); este lab no tiene versión propia en ESP-IDF."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes this part; this lab has no STM32duino version of its own.",
+            "es": "El generador de Proyectos escribe esta pieza; este lab no tiene versión propia en STM32duino."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The Projects code generator writes these parts in the ST HAL (Etapa 23.4); this lab has no the ST HAL version of its own.",
+            "es": "El generador de Proyectos escribe estas piezas en la HAL de ST (Etapa 23.4); este lab no tiene versión propia en la HAL de ST."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "Each part has a gpiozero example (packs/firmware/parts); this lab has no Pi version.",
+            "es": "Cada pieza tiene un ejemplo con gpiozero (packs/firmware/parts); este lab no tiene versión Pi."
+          }
+        }
+      ]
+    },
+    {
+      "topic": "uart-buffer",
+      "title": {
+        "en": "UART: do not lose bytes",
+        "es": "UART: no perder bytes"
+      },
+      "lessons": [
+        "ST-27"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The idea is the same; this lab counts bytes on the NUCLEO only.",
+            "es": "La idea es la misma; este lab cuenta los bytes solo en la NUCLEO."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The idea is the same; this lab counts bytes on the NUCLEO only.",
+            "es": "La idea es la misma; este lab cuenta los bytes solo en la NUCLEO."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The idea is the same; this lab counts bytes on the NUCLEO only.",
+            "es": "La idea es la misma; este lab cuenta los bytes solo en la NUCLEO."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-06",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-06/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
+          "notes": {
+            "en": "Runs in Renode; the 1 ms tick plays the sender.",
+            "es": "Corre en Renode; el tick de 1 ms hace de emisor."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The idea is the same; this lab counts bytes on the NUCLEO only.",
+            "es": "La idea es la misma; este lab cuenta los bytes solo en la NUCLEO."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The idea is the same; this lab counts bytes on the NUCLEO only.",
+            "es": "La idea es la misma; este lab cuenta los bytes solo en la NUCLEO."
+          }
+        }
+      ]
     }
   ]
 }

@@ -184,7 +184,48 @@
       "En el emulador: compila y ejecuta, y mueve el control de A0. El monitor muestra <code>lab_adc_raw</code> cada vez que cambia, como lo haría un watch del depurador.",
       "Pon el control en 1,65 V: la lectura cruda queda cerca de 2048 con una referencia de 3,3 V."
     ],
-    "note": "Calibra con el ADC deshabilitado, antes de la primera conversión. Nunca pongas más de 3,3 V en PA0: las entradas analógicas no toleran 5 V."
+    "note": "Calibra con el ADC deshabilitado, antes de la primera conversión. Nunca pongas más de 3,3 V en PA0: las entradas analógicas no toleran 5 V.",
+    "guided": {
+      "run": {
+        "goal": "Ver al ADC convertir.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mueve el control de A0.",
+        "expect": "<code>[watch] lab_adc_raw = …</code> cambia con él.",
+        "hints": [
+          "El lab no imprime nada: el monitor lee su variable global, como lo hace un depurador."
+        ],
+        "why": "La función inicia una conversión, la espera y guarda el resultado, cada 100 ms.",
+        "link": {
+          "label": "El ADC y las señales analógicas"
+        }
+      },
+      "middle": {
+        "goal": "Predecir una lectura.",
+        "do": "Pon A0 en 1,65 V. Antes de mirar, calcula el número: 12 bits, referencia de 3,3 V.",
+        "expect": "Cerca de 2048.",
+        "hints": [
+          "1,65 V es la mitad de la referencia. ¿Cuánto es la mitad de 4096?"
+        ],
+        "why": "Dos bits más que el Uno: cada paso vale 0,8 mV y no 4,9 mV."
+      },
+      "order": {
+        "goal": "Saber por qué la calibración va primero.",
+        "do": "Busca <code>HAL_ADCEx_Calibration_Start</code> y di por qué está fuera del ciclo.",
+        "expect": "Corre una vez, con el ADC deshabilitado, antes de la primera conversión.",
+        "hints": [
+          "¿Qué interrumpiría la calibración si estuviera dentro del ciclo?"
+        ],
+        "why": "Mide el desvío propio del conversor, y el chip después se lo resta a cada resultado."
+      },
+      "timeout": {
+        "goal": "Entender el tiempo límite.",
+        "do": "Mira el 20 de <code>HAL_ADC_PollForConversion</code> y quién cuenta los errores.",
+        "expect": "Sin resultado en 20 ms, sube <code>lab_adc_errors</code> y el programa sigue.",
+        "hints": [
+          "¿Qué pasaría con un periférico que nunca termina y sin límite?"
+        ],
+        "why": "El sondeo detiene el programa mientras espera. Un límite convierte un cuelgue en un número que puedes leer."
+      }
+    }
   },
   "ST-23": {
     "title": "ADC con DMA",
@@ -315,7 +356,45 @@
       "En el emulador: compila y ejecuta; el monitor muestra <code>lab_bme_id</code>. El sensor virtual es el BME688 del curso (el mismo modelo que en la ESP32 y en el navegador), así que responde 0x61.",
       "En la placa, un BME688 responde 0x61: compara, y lee el contador de errores con el sensor desconectado."
     ],
-    "note": "¿Sin respuesta (NACK)? Revisa la dirección (SDO), los pull-ups y la tierra común antes que el código. 0x60 es un BME280 y 0x61 un BME68x: el ID solo no distingue todas las variantes."
+    "note": "¿Sin respuesta (NACK)? Revisa la dirección (SDO), los pull-ups y la tierra común antes que el código. 0x60 es un BME280 y 0x61 un BME68x: el ID solo no distingue todas las variantes.",
+    "guided": {
+      "id": {
+        "goal": "Leer la identidad del sensor.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Espera la primera lectura.",
+        "expect": "<code>[watch] lab_bme_id = 97 (0x61)</code>.",
+        "hints": [
+          "0x61 es de la familia BME68x; un BME280 contesta 0x60."
+        ],
+        "why": "Leer primero el ID prueba dirección, cableado y bus antes de creerle a una medición."
+      },
+      "bus": {
+        "goal": "Seguir la transacción en el bus.",
+        "do": "Abre el registro I²C y busca la escritura y la lectura en 0x76.",
+        "expect": "Primero se escribe 0xD0, el número del registro; luego se lee un byte, 0x61.",
+        "hints": [
+          "¿Por qué se escribe algo si solo quieres leer?"
+        ],
+        "why": "El sensor debe saber qué registro quieres: la escritura mueve su puntero y la lectura trae el contenido."
+      },
+      "address": {
+        "goal": "Provocar un NACK.",
+        "do": "Cambia 0x76 por 0x75 en el código, córrelo y mira <code>lab_bme_errors</code>. Después déjalo como estaba.",
+        "expect": "<code>lab_bme_errors</code> sube de a uno cada medio segundo.",
+        "hints": [
+          "¿Quién baja SDA para decir «aquí estoy»?"
+        ],
+        "why": "Nadie tiene esa dirección, así que nadie contesta. En una placa real, mira SDO, las pull-up y el GND antes que el código."
+      },
+      "shift": {
+        "goal": "Entender el <code><<1</code>.",
+        "do": "Di por qué el código escribe <code>0x76U<<1</code>.",
+        "expect": "La HAL de ST quiere la dirección en los siete bits altos del byte.",
+        "hints": [
+          "¿Qué dice el bit más bajo del byte de dirección en I²C?"
+        ],
+        "why": "El primer byte lleva siete bits de dirección y uno de sentido. Wire de Arduino hace el corrimiento por ti; la HAL, no."
+      }
+    }
   },
   "ST-26": {
     "title": "Buffer circular UART",
@@ -347,6 +426,119 @@
       "Abre un terminal serie a 115200 y escribe: cada byte vuelve (eco).",
       "Pega una línea larga y observa <code>lab_uart_dropped</code> y <code>lab_uart_errors</code> en el depurador."
     ],
-    "note": "En la NUCLEO-G474RE el puerto COM virtual del ST-LINK va cableado a <b>PA2/PA3</b> (UM2505 §7.6.5, tabla 11, puentes de soldadura SB17 y SB23 de fábrica). UM2505 nombra LPUART1, pero PA2/PA3 también llevan USART2_TX/RX (DS12288, tabla 12), así que el USART2 de este lab en PA2/PA3 llega al mismo puerto; <code>hlpuart1</code> también sirve. D0/D1 del conector Arduino son USART1 (PC5/PC4), no el VCP. Si la recepción se detiene tras un overrun, atiende las banderas de error de la HAL en el contexto de la tarea."
+    "note": "En la NUCLEO-G474RE el puerto COM virtual del ST-LINK va cableado a <b>PA2/PA3</b> (UM2505 §7.6.5, tabla 11, puentes de soldadura SB17 y SB23 de fábrica). UM2505 nombra LPUART1, pero PA2/PA3 también llevan USART2_TX/RX (DS12288, tabla 12), así que el USART2 de este lab en PA2/PA3 llega al mismo puerto; <code>hlpuart1</code> también sirve. D0/D1 del conector Arduino son USART1 (PC5/PC4), no el VCP. Si la recepción se detiene tras un overrun, atiende las banderas de error de la HAL en el contexto de la tarea.",
+    "guided": {
+      "echo": {
+        "goal": "Recibir tus letras de vuelta.",
+        "do": "En <b>Vista previa</b>, elige el emulador, compila y corre el lab. Escribe <code>hola</code>.",
+        "expect": "La placa devuelve <code>hola</code>.",
+        "hints": [
+          "¿Quién mete cada byte en el anillo y quién lo saca?"
+        ],
+        "why": "La interrupción guarda el byte y el ciclo principal lo devuelve: recibir y trabajar ya no dependen uno del otro."
+      },
+      "rearm": {
+        "goal": "Encontrar la línea que mantiene viva la recepción.",
+        "do": "Mira el final de <code>HAL_UART_RxCpltCallback</code>.",
+        "expect": "Pide un byte más cada vez.",
+        "hints": [
+          "¿Qué verías si borraras esa llamada?"
+        ],
+        "why": "<code>HAL_UART_Receive_IT</code> pide una cantidad de bytes y termina. Sin volver a pedir, solo volvería la primera letra."
+      },
+      "full": {
+        "goal": "Llenar el anillo.",
+        "do": "En el modo simulado, haz lento al consumidor y manda un texto largo.",
+        "expect": "<code>dropped</code> sube cuando head alcanza a tail.",
+        "hints": [
+          "Con 128 lugares, ¿cuántos bytes caben?"
+        ],
+        "why": "Un lugar queda vacío a propósito: si head igualara a tail al llenarse, lleno y vacío se verían iguales."
+      },
+      "barrier": {
+        "goal": "Decir por qué importa el orden.",
+        "do": "Busca <code>__DMB()</code> entre escribir el byte y mover <code>head</code>.",
+        "expect": "Primero el byte, después el índice que lo anuncia.",
+        "hints": [
+          "¿Qué leería el ciclo si viera el índice nuevo antes que el byte?"
+        ],
+        "why": "El índice es la señal de «hay dato». El compilador y el procesador pueden reordenar escrituras; la barrera lo prohíbe aquí."
+      }
+    }
+  },
+  "ST-27": {
+    "title": "No pierdas bytes",
+    "heading": "Sondeo contra interrupción con búfer circular",
+    "goal": "Mide cuántos bytes pierde un programa ocupado y lleva el overrun a cero con una interrupción y un búfer del tamaño justo.",
+    "goalLine": "lugares > bytes por ms × ms de otro trabajo",
+    "learn": [
+      "overrun (desborde)",
+      "sondeo",
+      "interrupciones",
+      "dimensionar un búfer circular"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "ST-LINK USB",
+          "tu computador",
+          "puerto COM virtual, 115200 8N1"
+        ]
+      ]
+    },
+    "steps": [
+      "Mira cómo se desborda la FIFO del chip.",
+      "Mide el programa por sondeo.",
+      "Activa la interrupción y el búfer.",
+      "Encuentra el búfer más chico que no pierde nada."
+    ],
+    "note": "Quien envía en el programa es el tick de 1 ms: así la cuenta es exacta y la interrupción es una real del chip emulado. El desborde del registro de recepción está solo en el panel de la línea: la UART de Renode no lo modela.",
+    "guided": {
+      "fifo": {
+        "goal": "Desbordar la FIFO del chip.",
+        "do": "En el panel de la línea, mira la cuenta con <b>El programa lee cada byte a tiempo</b> apagado.",
+        "expect": "El STM32G474 guarda 8 bytes con su FIFO encendida; cada byte siguiente es un desborde.",
+        "hints": [
+          "Cuenta los bytes enviados y los guardados."
+        ],
+        "why": "Quien envía no sabe que estás ocupado. El hardware tiene unos pocos lugares y después bota."
+      },
+      "reads": {
+        "goal": "Llevarlo a cero.",
+        "do": "Enciende <b>El programa lee cada byte a tiempo</b>.",
+        "expect": "Desborde 0, con los mismos bytes.",
+        "hints": [
+          "¿Qué cambió: la línea o el programa?"
+        ],
+        "why": "No se pierde nada si cada byte sale antes de que los siguientes llenen los lugares."
+      },
+      "polling": {
+        "goal": "Medir un programa ocupado.",
+        "do": "Compila y corre STA-06 como está: sondeo, con 20 ms de otro trabajo en cada vuelta.",
+        "expect": "<code>overrun</code> crece casi 1000 por segundo.",
+        "hints": [
+          "¿Cuántos bytes llegan en 20 ms, a uno por milisegundo, y cuántos puedes guardar?"
+        ],
+        "why": "Con un solo lugar, cada vuelta del ciclo salva un byte y los otros diecinueve se pisan."
+      },
+      "ring": {
+        "goal": "No perder ninguno.",
+        "do": "Pon <code>USE_BUFFER</code> en <code>true</code> y córrelo de nuevo.",
+        "expect": "<code>overrun 0</code>, con los mismos 20 ms de trabajo.",
+        "hints": [
+          "¿Quién escribe <code>head</code> y quién escribe <code>tail</code>? ¿Alguien escribe los dos?"
+        ],
+        "why": "La interrupción detiene el ciclo un instante, guarda el byte y vuelve. Cada índice tiene un solo dueño, y así no se pisan."
+      },
+      "size": {
+        "goal": "Dimensionar el búfer.",
+        "do": "Con el búfer encendido, prueba <code>SIZE</code> 16 y luego busca la menor potencia de dos que no pierda nada.",
+        "expect": "Con 16 se pierden algunos en cada vuelta; hay un tamaño que alcanza sin desperdiciar.",
+        "hints": [
+          "Multiplica los bytes por milisegundo por el mayor tiempo sin leer, y deja un margen."
+        ],
+        "why": "Un búfer no hace más rápido al programa: cubre la espera más larga. Si en promedio llega más de lo que lees, ningún tamaño alcanza."
+      }
+    }
   }
 }

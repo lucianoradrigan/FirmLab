@@ -16,7 +16,15 @@ export type StepCheck =
        */
       readonly timing?: "real";
     }
+  | {
+      readonly kind: "state";
+      /** Línea T, T6: a regular expression over what the simulation says of itself (domain/facts.ts). */
+      readonly pattern: string;
+    }
   | { readonly kind: "manual" };
+
+/** A check the page does by itself. */
+export const isAutomatic = (check: StepCheck): check is Exclude<StepCheck, { readonly kind: "manual" }> => check.kind !== "manual";
 
 export interface GuidedStep {
   /** Stable within its lesson: names the step in translations. */
@@ -70,14 +78,16 @@ export interface Observed {
   readonly serial: string;
   /** Etapa 18.6: "real" or "ideal" while a sensor lab is on screen; "" otherwise. */
   readonly timing?: string;
+  /** Línea T, T6: the simulation's facts, one line per view (domain/facts.ts). */
+  readonly facts?: string;
 }
 
 /** Whether an automatic check passes on what is on screen now. Manual checks never pass alone. */
 export function checkPasses(check: StepCheck, seen: Observed): boolean {
-  if (check.kind !== "serial") return false;
-  if (check.timing && seen.timing !== check.timing) return false;
+  if (check.kind === "manual") return false;
+  if (check.kind === "serial" && check.timing && seen.timing !== check.timing) return false;
   try {
-    return new RegExp(check.pattern).test(seen.serial);
+    return new RegExp(check.pattern).test(check.kind === "state" ? (seen.facts ?? "") : seen.serial);
   } catch {
     return false;
   }

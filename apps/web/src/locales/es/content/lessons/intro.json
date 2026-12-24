@@ -139,6 +139,53 @@
       "Vuelve a conectar y ejecuta el comando. El LED empieza a «respirar».",
       "Escribe <code>blink 200</code>, <code>sos</code>, <code>level 30</code>, <code>on</code>, <code>off</code>."
     ],
-    "note": "¿Aún no tienes resistencia? El código usa la corriente de pin más baja (unos 5 mA) como red de seguridad. Aun así, pon una pronto."
+    "note": "¿Aún no tienes resistencia? El código usa la corriente de pin más baja (unos 5 mA) como red de seguridad. Aun así, pon una pronto.",
+    "guided": {
+      "fade": {
+        "goal": "Ver respirar al LED.",
+        "do": "En <b>Vista previa</b>, elige el emulador, compila y corre el lab.",
+        "expect": "La lista de comandos, <code>mode=fade</code>, y GPIO 4 con un ciclo que cambia.",
+        "hints": [
+          "¿Cuánto dura el triángulo de <code>Mode::Fade</code>?"
+        ],
+        "why": "El PWM conmuta el pin 5000 veces por segundo; el ojo ve solo el promedio."
+      },
+      "commands": {
+        "goal": "Controlarlo escribiendo.",
+        "do": "Manda <code>blink 200</code> y luego <code>help</code>.",
+        "expect": "<code>Now: mode=blink … blink=200ms</code>.",
+        "hints": [
+          "¿Qué parte de la línea es el comando y cuál el argumento?"
+        ],
+        "why": "El LED sigue parpadeando mientras la placa escucha: <code>loop()</code> nunca se detiene a esperarte."
+      },
+      "limits": {
+        "goal": "Ver cómo se niega.",
+        "do": "Manda <code>level 300</code>.",
+        "expect": "Un aviso: el nivel va de 0 a 255.",
+        "hints": [
+          "Con 8 bits, ¿cuál es el mayor ciclo?"
+        ],
+        "why": "La placa revisa lo que le piden antes de tocar el pin."
+      },
+      "state": {
+        "goal": "Encontrar la máquina de estados.",
+        "do": "Busca <code>dutyFor</code> y di qué decide cada <code>case</code>.",
+        "expect": "Una función del modo y del tiempo que devuelve el ciclo: no espera a nadie.",
+        "hints": [
+          "¿Hay algún <code>delay()</code> largo en <code>loop()</code>?"
+        ],
+        "why": "Preguntar «¿cuánto tiempo pasó?» en vez de esperar permite que un solo programa haga dos cosas a la vez."
+      },
+      "wire": {
+        "goal": "Armarlo, si tienes la placa.",
+        "do": "Con el USB desconectado, une GPIO 4 → 220–330 Ω → pata larga; pata corta → GND.",
+        "expect": "El LED hace lo que viste en el emulador.",
+        "hints": [
+          "Si no enciende, da vuelta el LED antes de dudar del código."
+        ],
+        "why": "La resistencia limita la corriente: un LED solo pediría más de lo que el pin puede dar."
+      }
+    }
   }
 }

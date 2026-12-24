@@ -70,6 +70,10 @@ export const LESSON_PART: Readonly<Record<string, PartName>> = {
   "ST-24": "meter",
   "ST-25": "sensor",
   "ST-26": "chat",
+  "ST-27": "chat",
+  "UNO-06": "chat",
+  "UNO-07": "chat",
+  "OBJ-07": "meter",
   "RPI-21": "meter",
   "RPI-22": "knob",
   "RPI-23": "sensor",
@@ -117,6 +121,8 @@ export const LESSON_PART: Readonly<Record<string, PartName>> = {
   "IOT-07": "meter",
   "IOT-08": "tower",
   "IOT-09": "range",
+  "IOT-10": "range",
+  "IOT-11": "range",
   "RPI-BME": "sensor",
 };
 

@@ -123,7 +123,54 @@
       "Pega una línea de más de 31 caracteres: el programa la descarta y lo dice, en vez de escribir fuera del buffer.",
       "Agrega un comando propio, por ejemplo <code>toggle</code>."
     ],
-    "note": "D0 y D1 son la misma USART que usa el puente USB: conectar algo a ellos con el monitor abierto estropea ambos. El buffer de recepción de 64 bytes del núcleo Arduino se llena si <code>loop()</code> se bloquea mucho (como hace <code>blink</code>)."
+    "note": "D0 y D1 son la misma USART que usa el puente USB: conectar algo a ellos con el monitor abierto estropea ambos. El buffer de recepción de 64 bytes del núcleo Arduino se llena si <code>loop()</code> se bloquea mucho (como hace <code>blink</code>).",
+    "guided": {
+      "hello": {
+        "goal": "Obtener una respuesta de la placa.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Escribe <code>status</code> en el monitor y presiona Enter.",
+        "expect": "<code>LED off, uptime N s</code>.",
+        "hints": [
+          "¿Qué carácter le dice al programa que el comando terminó?"
+        ],
+        "why": "El programa guarda letras hasta que llega <code>\\n</code>, y solo entonces compara la línea completa."
+      },
+      "led": {
+        "goal": "Encender el LED por su nombre.",
+        "do": "Manda <code>on</code> y después <code>off</code>.",
+        "expect": "<code>ok: LED on</code>, <code>ok: LED off</code>, y el LED L obedece.",
+        "hints": [
+          "¿Por qué el programa usa <code>strcmp</code> y no <code>==</code>?"
+        ],
+        "why": "Cada comando contesta qué hizo. Sin esa respuesta no distinguirías un comando ignorado de uno perdido."
+      },
+      "limits": {
+        "goal": "Ver cómo rechaza un número malo.",
+        "do": "Manda <code>blink 3</code> y luego <code>blink 99</code>.",
+        "expect": "<code>ok: blinked 3</code>, y <code>error: blink 1..20</code>.",
+        "hints": [
+          "¿Qué devuelve <code>atoi</code> con un texto que no es un número?"
+        ],
+        "why": "Lo que viene de afuera se revisa antes de usarlo: aquí un número grande dejaría la placa parpadeando por minutos."
+      },
+      "long": {
+        "goal": "Intentar romper el búfer.",
+        "do": "Pega una línea de más de 31 caracteres.",
+        "expect": "<code>error: line too long</code>, y el comando siguiente funciona.",
+        "hints": [
+          "¿Qué variable recuerda que la línea no cupo?"
+        ],
+        "why": "Escribir más allá del final de un arreglo dañaría otras variables. El programa bota la línea entera y lo dice."
+      },
+      "own": {
+        "goal": "Agregar un comando tuyo.",
+        "do": "Agrega <code>toggle</code>, que cambia el estado del LED y contesta.",
+        "expect": "Tu respuesta, y el LED cambia cada vez.",
+        "hints": [
+          "Lee el estado actual del pin antes de escribir el nuevo."
+        ],
+        "why": "La forma de <code>handle</code> crece con un <code>else if</code> más; la lectura de líneas no cambia."
+      }
+    }
   },
   "UNO-03": {
     "title": "PWM gradual",
@@ -164,7 +211,48 @@
       "Cambia <code>STEP</code> y <code>STEP_MS</code> y mira cómo cambia la velocidad.",
       "Pasa el LED a D10 (OC1B) y cambia <code>PWM_PIN</code>: el mismo timer, su otra salida."
     ],
-    "note": "En el Uno solo D3, D5, D6, D9, D10 y D11 tienen PWM. D5 y D6 van cerca de 980 Hz (Timer0, que además lleva <code>millis()</code>); los demás cerca de 490 Hz."
+    "note": "En el Uno solo D3, D5, D6, D9, D10 y D11 tienen PWM. D5 y D6 van cerca de 980 Hz (Timer0, que además lleva <code>millis()</code>); los demás cerca de 490 Hz.",
+    "guided": {
+      "fade": {
+        "goal": "Ver subir y bajar el ciclo de trabajo.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mira D9.",
+        "expect": "<code>duty 0 %</code> y <code>duty 100 %</code>, y el ciclo del pin entre los dos.",
+        "hints": [
+          "¿Cuántos pasos de 5 hay entre 0 y 255, a 20 ms cada uno?"
+        ],
+        "why": "El pin siempre está en 0 o en 5 V. Lo que cambia es la parte del tiempo en 5 V, y el ojo la promedia.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "slow": {
+        "goal": "Cambiar el ritmo.",
+        "do": "Pon <code>STEP_MS</code> en 60 y córrelo de nuevo. Predice antes el tiempo.",
+        "expect": "El camino de 0 a 100 % tarda el triple.",
+        "hints": [
+          "No cambió la cantidad de pasos, sino lo que dura cada uno."
+        ],
+        "why": "La velocidad del cambio la decide el programa; la frecuencia del PWM, el temporizador. Son dos relojes distintos."
+      },
+      "pin": {
+        "goal": "Moverlo a otro pin con PWM.",
+        "do": "Pon <code>PWM_PIN</code> en 10. Después prueba 8.",
+        "expect": "D10 hace lo mismo. D8 solo salta entre apagado y encendido.",
+        "hints": [
+          "¿Qué pines tienen un ~ impreso al lado?"
+        ],
+        "why": "Solo hacen PWM los pines conectados a la salida de un temporizador. En los demás, <code>analogWrite</code> escribe LOW bajo 128 y HIGH desde ahí."
+      },
+      "eye": {
+        "goal": "Lograr que el cambio se vea parejo.",
+        "do": "En un LED real, compara 50 % con 100 %. Luego escribe el ciclo al cuadrado, dividido por 255.",
+        "expect": "50 % se veía casi al máximo; ahora el cambio se ve gradual.",
+        "hints": [
+          "¿Cabe 200 × 200 en un <code>int</code> de 16 bits?"
+        ],
+        "why": "El ojo no ve la luz en proporción al ciclo: distingue mucho mejor los pasos oscuros que los claros."
+      }
+    }
   },
   "UNO-04": {
     "title": "Botón",
@@ -207,7 +295,48 @@
       "Pon <code>DEBOUNCE_MS</code> en 0 y pulsa rápido un botón real: algunas pulsaciones cuentan doble.",
       "Cambia el código para que el LED quede encendido solo mientras mantienes el botón."
     ],
-    "note": "Suelto se lee HIGH (el pull-up), pulsado se lee LOW. Nunca conectes un botón de un pin directo a 5 V sin resistencia si el pin puede quedar como salida."
+    "note": "Suelto se lee HIGH (el pull-up), pulsado se lee LOW. Nunca conectes un botón de un pin directo a 5 V sin resistencia si el pin puede quedar como salida.",
+    "guided": {
+      "press": {
+        "goal": "Contar una pulsación.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Presiona el botón de D2 en el panel.",
+        "expect": "<code>press 1</code>, y el LED L cambia.",
+        "hints": [
+          "¿Qué nivel lee el pin mientras presionas?"
+        ],
+        "why": "La resistencia interna mantiene el pin en HIGH; el botón lo une a GND. Por eso presionado se lee LOW.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "edge": {
+        "goal": "Distinguir apretar de mantener.",
+        "do": "Mantén el botón tres segundos, suéltalo y presiona otra vez.",
+        "expect": "Mantener cuenta una sola vez; el número siguiente sale con la nueva pulsación.",
+        "hints": [
+          "El programa compara <code>now</code> con <code>stable</code>. ¿Cuándo son distintos?"
+        ],
+        "why": "Actúa con el cambio y no con el nivel: un programa que mira miles de veces por segundo contaría miles de pulsaciones."
+      },
+      "bounce": {
+        "goal": "Saber por qué espera 30 ms.",
+        "do": "Pon <code>DEBOUNCE_MS</code> en 0. En un botón real, presiona muchas veces rápido.",
+        "expect": "Aquí no cambia nada: el botón emulado no rebota. Uno real a veces cuenta dos.",
+        "hints": [
+          "¿Qué hace un contacto metálico en los primeros milisegundos después de tocar?"
+        ],
+        "why": "Los contactos rebotan por unos milisegundos. El programa espera a que el nivel lleve un rato quieto."
+      },
+      "hold": {
+        "goal": "Cambiar lo que hace el botón.",
+        "do": "Haz que el LED quede encendido solo mientras se mantiene el botón.",
+        "expect": "Encendido al presionar, apagado al soltar.",
+        "hints": [
+          "Presionado es LOW y LED encendido es HIGH."
+        ],
+        "why": "Ahora importa el nivel y no el flanco: la misma entrada sirve para las dos maneras de leerla."
+      }
+    }
   },
   "UNO-05": {
     "title": "ADC en A0",
@@ -256,7 +385,48 @@
       "Revisa la conversión: en el centro la cuenta queda cerca de 512 y el voltaje cerca de 2,5 V.",
       "Promedia ocho lecturas antes de imprimir y compara qué tan estable queda el valor."
     ],
-    "note": "El ADC mide contra su referencia: si los 5 V bajan (un puerto USB débil), todas las lecturas se corren con ellos. Entradas sobre 5 V o bajo 0 V dañan el pin."
+    "note": "El ADC mide contra su referencia: si los 5 V bajan (un puerto USB débil), todas las lecturas se corren con ellos. Entradas sobre 5 V o bajo 0 V dañan el pin.",
+    "guided": {
+      "read": {
+        "goal": "Leer una tensión.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mueve el control de A0.",
+        "expect": "Líneas como <code>A0 = 512 -> 2.50 V</code> que lo siguen.",
+        "hints": [
+          "¿Cuántos números distintos caben en 10 bits?"
+        ],
+        "why": "El ADC compara el pin con su referencia y contesta con un número de 0 a 1023.",
+        "link": {
+          "label": "El ADC y las señales analógicas"
+        }
+      },
+      "middle": {
+        "goal": "Comprobar la conversión.",
+        "do": "Pon el control en 2,5 V y haz la cuenta a mano.",
+        "expect": "Una cuenta entre 505 y 519, y 2,5 V.",
+        "hints": [
+          "Voltios = cuenta × 5 ÷ 1023."
+        ],
+        "why": "Los voltios no se miden: se calculan, y valen tanto como la referencia en la que confías."
+      },
+      "ends": {
+        "goal": "Tocar los dos extremos.",
+        "do": "Lleva el control a 0 V y luego a 5 V.",
+        "expect": "0 y 1023, nunca 1024.",
+        "hints": [
+          "¿Cuál es el mayor número que se escribe con diez unos?"
+        ],
+        "why": "Más allá de la referencia el número ya no crece: solo se daña el pin. Una tensión que pueda pasarse necesita un divisor."
+      },
+      "average": {
+        "goal": "Lograr una lectura más firme.",
+        "do": "Imprime el promedio de ocho lecturas.",
+        "expect": "En un potenciómetro real el último dígito se mueve menos. Aquí la tensión no trae ruido.",
+        "hints": [
+          "Ocho cuentas de hasta 1023: ¿caben en un <code>int</code>?"
+        ],
+        "why": "El ruido al azar sube y baja, así que en parte se cancela al sumar. Una referencia equivocada no se cancela."
+      }
+    }
   },
   "OBJ-01": {
     "title": "Barrera de estacionamiento",
@@ -1863,6 +2033,256 @@
           "¿Cuánto espera este servo antes de contestar?"
         ],
         "why": "Medio milisegundo de fábrica (su registro 5, 250 × 2 µs). El programa tiene que dar vuelta el buffer en menos que eso."
+      }
+    }
+  },
+  "UNO-06": {
+    "title": "¿Por qué sale basura?",
+    "heading": "Basura en el monitor: baudios, reloj y trama",
+    "goal": "Provoca la basura a propósito, lee qué te dice y arréglala: las dos puntas de una línea serie deben coincidir en velocidad y trama.",
+    "goalLine": "1 byte en 8N1 = 10 bits",
+    "learn": [
+      "baudios",
+      "la trama 8N1",
+      "error de reloj",
+      "errores de trama y de paridad"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-B",
+          "tu computador",
+          "la velocidad del monitor se elige del lado del computador"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y mira la basura.",
+      "Pon el monitor a la velocidad del programa.",
+      "Fuerza la línea en el panel UART."
+    ],
+    "note": "Los bytes cruzan un modelo de la línea: la basura sale porque quien recibe muestrea los bits equivocados, no por azar. Un cable real suma ruido, que no se modela.",
+    "guided": {
+      "garbage": {
+        "goal": "Ver la basura.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. El monitor abre a 115200, como casi siempre.",
+        "expect": "Caracteres raros, y un aviso con las dos velocidades.",
+        "hints": [
+          "A 115200 el monitor mira la línea doce veces durante un solo bit de la placa."
+        ],
+        "why": "Una UART no lleva cable de reloj: cada punta mide el tiempo por su cuenta. Los bits de la placa están bien; el monitor los corta donde no debe."
+      },
+      "fix": {
+        "goal": "Lograr texto limpio.",
+        "do": "Busca en el código la velocidad del programa y elígela en <b>Velocidad del monitor</b>.",
+        "expect": "El aviso se va y sale <code>linea 5: texto limpio</code>. La basura ya recibida no se arregla sola.",
+        "hints": [
+          "¿Qué número recibe <code>Serial.begin</code>?"
+        ],
+        "why": "Este tipo de basura no es un cable roto: es un desacuerdo. Compara las dos velocidades antes de cambiar cualquier otra cosa."
+      },
+      "clock": {
+        "goal": "Ver que 115200 no es 115200.",
+        "do": "Cambia <code>BAUD</code> a 115200, corre de nuevo con el monitor también a 115200, y abre <b>La línea UART por dentro</b> y lee la velocidad de quien envía.",
+        "expect": "Unos 117 647 baudios: 2,1 % más rápido, y el texto igual llega.",
+        "hints": [
+          "El Uno divide 16 MHz por un número entero. ¿Hay uno que dé 115200 justo?"
+        ],
+        "why": "El divisor es un número entero, así que no toda velocidad sale exacta. Quien recibe parte de nuevo en cada bit de inicio: un error pequeño solo alcanza a acumularse durante diez bits."
+      },
+      "limit": {
+        "goal": "Encontrar cuánto error es demasiado.",
+        "do": "Abre <b>La línea UART por dentro</b>, bajo el monitor, y mueve el error de reloj de quien envía hasta que aparezcan errores de trama.",
+        "expect": "Con unos pocos por ciento todo va bien; más allá, el bit de parada se lee donde no es.",
+        "hints": [
+          "¿Qué bit de la trama se lee al final?",
+          "Medio bit de desfase en unos diez bits: ¿cuánto por ciento es?"
+        ],
+        "why": "El error crece bit a bit. Cuando llega a medio bit al final de la trama, quien recibe lee el bit vecino."
+      }
+    }
+  },
+  "UNO-07": {
+    "title": "Dos placas conversan",
+    "heading": "Un Uno y una Raspberry Pi 5 que se contestan",
+    "goal": "Cruza TX y RX, acuerda un protocolo de un mensaje por línea y nunca esperes una respuesta para siempre.",
+    "goalLine": "ping 7 → pong 7",
+    "learn": [
+      "TX con RX, en los dos sentidos",
+      "GND común",
+      "un protocolo por líneas",
+      "tiempos de espera"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "TX del Uno, D1 (PD1)",
+          "divisor 1 kΩ / 2 kΩ → RX de la Pi, GPIO15",
+          "el Uno entrega 5 V y los pines de la Pi aguantan 3,3 V"
+        ],
+        [
+          "RX del Uno, D0 (PD0)",
+          "TX de la Pi, GPIO14",
+          "3,3 V ya es un HIGH para el Uno"
+        ],
+        [
+          "GND",
+          "GND",
+          "sin él los niveles no significan nada"
+        ]
+      ]
+    },
+    "steps": [
+      "Une TX con TX y mira que no llega nada.",
+      "Crúzalos.",
+      "Cambia la velocidad de una placa.",
+      "Detén el Uno y mira que la Pi sigue."
+    ],
+    "note": "En un Uno real, D0 y D1 son también los del puente USB: desconéctalos para subir el programa. Nunca unas el TX del Uno directo a la Pi: sus 5 V pueden dañar el pin.",
+    "guided": {
+      "straight": {
+        "goal": "Ver el error más común.",
+        "do": "En <b>Vista previa</b>, elige el cableado <b>TX con TX</b> y corre las dos placas.",
+        "expect": "La página dice que las dos placas hablan por el mismo cable. La Pi imprime <code>sin respuesta</code>.",
+        "hints": [
+          "¿Quién escucha en un cable donde las dos puntas hablan?"
+        ],
+        "why": "TX es una boca y RX un oído. Dos salidas unidas además pelean: una empuja hacia arriba mientras la otra tira hacia abajo."
+      },
+      "cross": {
+        "goal": "Lograr que conversen.",
+        "do": "Elige <b>TX con RX</b> y corre las dos otra vez.",
+        "expect": "La Pi imprime <code>ida y vuelta bien</code>, y cruzan bytes en los dos sentidos sin errores.",
+        "hints": [
+          "Sigue un mensaje: ¿de qué pin sale y a cuál llega?"
+        ],
+        "why": "Cada TX va al RX de la otra, y el GND común les da a las dos el mismo cero."
+      },
+      "protocol": {
+        "goal": "Entender qué acordaron.",
+        "do": "Lee los dos programas. Busca cómo sabe cada uno que un mensaje terminó.",
+        "expect": "El salto de línea <code>\\n</code>: hasta que llega, el Uno solo guarda letras.",
+        "hints": [
+          "¿Qué contestaría el Uno a <code>ping 1ping 2</code>?"
+        ],
+        "why": "Una UART lleva bytes, no mensajes: dónde termina cada uno es un acuerdo entre los programas. El número de cada ping permite distinguir una respuesta de otra atrasada."
+      },
+      "speed": {
+        "goal": "Romperlo con la velocidad.",
+        "do": "En el programa del Uno deja <code>BAUD</code> en 57600, detenlo y córrelo de nuevo.",
+        "expect": "Errores en las tramas, y el aviso con las dos velocidades. Después déjalo como estaba.",
+        "hints": [
+          "Los cables están bien. ¿Qué más deben compartir las dos puntas?"
+        ],
+        "why": "Los bytes llegan, pero mal cortados: los programas ven letras que nadie mandó y el protocolo las rechaza."
+      },
+      "timeout": {
+        "goal": "Sobrevivir al silencio de la otra.",
+        "do": "Con todo andando, detén solo el Uno y lee el monitor de la Pi.",
+        "expect": "<code>sin respuesta en 1.0 s</code>, y la Pi pasa al número siguiente.",
+        "hints": [
+          "Busca <code>timeout</code> en el programa de la Pi. ¿Qué pasaría sin él?"
+        ],
+        "why": "La otra placa puede estar apagada, reiniciando o desconectada. Un programa que espera sin límite se cae junto con ella."
+      }
+    }
+  },
+  "OBJ-07": {
+    "title": "Motor con inercia",
+    "heading": "Rampas, giro libre, freno e inversión segura",
+    "goal": "Mueve un motor DC como lo necesita una máquina: pártelo con rampa, déjalo girar libre, frénalo y cambia de sentido sin golpes.",
+    "goalLine": "baja → frena → gira al otro lado",
+    "learn": [
+      "inercia y constantes de tiempo",
+      "rampas de PWM",
+      "giro libre contra freno",
+      "estados de un puente H"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "TB6612FNG AIN1 / AIN2",
+          "D4 (PD4) / D3 (PD3)",
+          "el sentido"
+        ],
+        [
+          "PWMA",
+          "D5 (PD5)",
+          "la velocidad"
+        ],
+        [
+          "STBY",
+          "D2 (PD2)",
+          "en HIGH despierta el driver"
+        ],
+        [
+          "VM",
+          "la fuente propia del motor (+)",
+          "nunca un pin ni los 5 V de la placa"
+        ],
+        [
+          "GND",
+          "común a fuente, driver y placa",
+          "una sola referencia"
+        ]
+      ]
+    },
+    "steps": [
+      "Acelera con rampa.",
+      "Compara giro libre con freno.",
+      "Compara rampa con salto.",
+      "Cambia de sentido con cuidado."
+    ],
+    "note": "El eje es un modelo de un motor de ejemplo: sus velocidades, tiempos y corrientes son ilustrativos. Mide los del tuyo. Dedos, pelo y cables, lejos del eje.",
+    "guided": {
+      "ramp": {
+        "goal": "Llevar el motor a toda velocidad con suavidad.",
+        "do": "En <b>Vista previa</b>, corre el lab, abre su monitor y manda <code>rampa 100</code>.",
+        "expect": "La velocidad sube por cerca de un segundo y se queda.",
+        "hints": [
+          "¿Cuántos pasos de 5 hay entre 0 y 255, uno cada 20 ms?"
+        ],
+        "why": "El programa sube el ciclo de trabajo de a poco, y el eje lo sigue con atraso: tiene masa. Ese atraso es del motor, no del programa.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "coast": {
+        "goal": "Soltarlo.",
+        "do": "A toda velocidad, manda <code>libre</code> y cuenta hasta que se detenga.",
+        "expect": "Sigue girando un rato, cada vez más lento.",
+        "hints": [
+          "En este estado ningún interruptor del puente está cerrado. ¿Qué detiene al eje?"
+        ],
+        "why": "Con AIN1 y AIN2 en LOW los terminales del motor quedan al aire: solo el roce le quita energía."
+      },
+      "brake": {
+        "goal": "Detenerlo rápido.",
+        "do": "Manda <code>rampa 100</code>, espera, y manda <code>freno</code>.",
+        "expect": "Se detiene mucho antes que recién.",
+        "hints": [
+          "Un motor que gira también es un generador. ¿Qué pasa si unes sus dos cables?"
+        ],
+        "why": "Con las dos entradas en HIGH el puente pone el motor en corto. La corriente que genera se opone a su propio giro."
+      },
+      "jump": {
+        "goal": "Ver qué ahorra una rampa.",
+        "do": "Desde detenido, manda <code>salto 100</code> y mira la corriente. Frena y repite con <code>rampa 100</code>.",
+        "expect": "El salto pide un pico mucho mayor al partir.",
+        "hints": [
+          "¿Qué limita la corriente de un motor cuando todavía no gira?"
+        ],
+        "why": "Un motor quieto no genera tensión en contra: solo la resistencia de su bobinado limita la corriente. La rampa le da tiempo de tomar velocidad."
+      },
+      "reverse": {
+        "goal": "Cambiar de sentido sin golpe.",
+        "do": "Con el motor girando, manda <code>invertir</code>.",
+        "expect": "Baja, frena y solo entonces sube hacia el otro lado.",
+        "hints": [
+          "Busca <code>afterStop</code>: ¿qué guarda mientras el motor baja?",
+          "¿Qué condición debe cumplirse antes de que cambie <code>forward</code>?"
+        ],
+        "why": "Invertir a toda velocidad suma la tensión del motor a la de la fuente: cerca del doble de la corriente de partida, y un golpe para los engranajes."
       }
     }
   }

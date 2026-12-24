@@ -4,6 +4,8 @@ import { formatName } from "@firmlab/sim-core/serial";
 import { lazy, Suspense, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { MONITOR_BAUDS, type SerialMonitor } from "@/domain/emulator/serial-monitor";
+import { monitorFacts } from "@/domain/facts";
+import { usePublishFacts } from "@/features/assistant/screen-context";
 import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import { Terminal } from "@/ui/terminal/Terminal";
 import type { TerminalLog } from "@/ui/terminal/terminal-log";
@@ -37,6 +39,7 @@ export function SerialTerminal(props: {
     () => diagnoseUart({ names: [common("diagnosis.board"), common("diagnosis.monitor")], a: state.board, b: state.board ? state.monitor : null }),
     [state.board, state.monitor, common],
   );
+  usePublishFacts(monitorFacts(state.board, state.monitor, state.mismatch));
   const unknown = capabilities !== null && !capabilities.uartConfig;
   const speed = (
     <label className={styles.speed} htmlFor={id}>

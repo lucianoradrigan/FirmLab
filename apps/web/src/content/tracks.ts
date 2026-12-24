@@ -46,7 +46,7 @@ export const TRACKS: readonly Track[] = [
     title: "IoT",
     blurb: "Wi-Fi, MQTT, protobuf, UDP and TCP, BLE setup, live config and deep sleep, and a sensor network",
     color: "--w-sda",
-    lessonIds: ["IOT-01",  "IOT-02",  "IOT-03",  "IOT-04",  "IOT-05",  "IOT-06",  "IOT-07",  "IOT-08",  "IOT-09"],
+    lessonIds: ["IOT-01",  "IOT-02",  "IOT-03",  "IOT-04",  "IOT-05",  "IOT-06",  "IOT-07",  "IOT-08",  "IOT-09",  "IOT-10",  "IOT-11"],
   },
   {
     id: "ble",
@@ -67,7 +67,7 @@ export const TRACKS: readonly Track[] = [
     title: "STM32 timers & UART",
     blurb: "HAL labs from the course handbook, on the NUCLEO-G474RE",
     color: "--copper",
-    lessonIds: ["ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26"],
+    lessonIds: ["ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26", "ST-27"],
   },
   {
     id: "idf",
@@ -88,7 +88,7 @@ export const TRACKS: readonly Track[] = [
     title: "Arduino Uno",
     blurb: "Blink, serial commands, PWM, a button and the ADC on the ATmega328P",
     color: "--ok",
-    lessonIds: ["UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05", "OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06", "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12"],
+    lessonIds: ["UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05", "UNO-06", "UNO-07", "OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06", "OBJ-07", "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12"],
   },
 ];
 

@@ -1,6 +1,7 @@
 import type { LessonEntry } from "@/domain/lesson";
 import { GUIDED } from "@/content/guided";
 import { OBJECT_LESSONS } from "./objects";
+import { LINE_LESSONS } from "./line-labs";
 import { SYSTEM_LESSONS } from "./systems";
 
 // The Arduino track, on the Arduino Uno R3 (packs/boards/arduino-uno-r3, a board kit): five first
@@ -15,6 +16,8 @@ const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
 const GND_L = { pin: "GND", idx: 3, role: "GND", side: "L", kind: "gnd" } as const; // next to AREF
 const GND_R = { pin: "GND", idx: 5, role: "GND", side: "R", kind: "gnd" } as const; // power header
 const FIVE_V = { pin: "5V", idx: 4, role: "5 V", side: "R", kind: "power" } as const;
+
+const line = (...ids: string[]) => LINE_LESSONS.filter((l) => ids.includes(l.id));
 
 export const arduinoLessons: readonly LessonEntry[] = [
   {
@@ -71,6 +74,7 @@ export const arduinoLessons: readonly LessonEntry[] = [
         ["D0 / D1 (PD0 / PD1)", "ATmega16U2 bridge", "keep them free while the USB serial is in use"],
       ],
     },
+    guided: GUIDED["UNO-02"],
     steps: [
       "Run the lab and type <code>status</code> and Enter in the monitor: it reports the LED and the uptime.",
       "Try <code>on</code>, <code>off</code> and <code>blink 3</code>; then an unknown command.",
@@ -100,6 +104,7 @@ export const arduinoLessons: readonly LessonEntry[] = [
         ["LED (−)", "GND", "next to AREF"],
       ],
     },
+    guided: GUIDED["UNO-03"],
     steps: [
       "Wire the LED and its resistor to D9 (in the emulator, watch the pin's duty).",
       "Run the lab: the duty goes 0 → 100 % → 0 in about 2 seconds, and the monitor prints the ends.",
@@ -128,6 +133,7 @@ export const arduinoLessons: readonly LessonEntry[] = [
         ["push button, other side", "GND", "pressed pulls D2 to 0 V"],
       ],
     },
+    guided: GUIDED["UNO-04"],
     steps: [
       "Wire the button between D2 and GND; no resistor is needed.",
       "Run the lab and press the button: the LED L toggles and the monitor counts the presses.",
@@ -158,6 +164,7 @@ export const arduinoLessons: readonly LessonEntry[] = [
         ["potentiometer, other end", "GND", "the bottom of the divider"],
       ],
     },
+    guided: GUIDED["UNO-05"],
     steps: [
       "Wire the potentiometer as a divider between 5V and GND, with the wiper on A0.",
       "Run the lab and turn the knob (in the emulator, move the A0 slider): the count goes 0 … 1023.",
@@ -166,9 +173,12 @@ export const arduinoLessons: readonly LessonEntry[] = [
     ],
     note: "The ADC measures against its reference: if the 5 V rail sags (a weak USB port), every reading shifts with it. Inputs above 5 V or below 0 V damage the pin.",
   },
+  // Línea T, T6: the serial line, and the motor after the project labs.
+  ...line("UNO-06", "UNO-07"),
   // Etapa 23.6: project labs, one recognisable object each, with the parts of Etapa 23. The same
   // main.cpp builds for Arduino-ESP32 and STM32duino (packs/firmware/{esp32-arduino,
   // nucleo-g474re-arduino}/labs/OBJ-0x); the Uno version runs here with its parts live.
   ...OBJECT_LESSONS,
+  ...line("OBJ-07"),
   ...SYSTEM_LESSONS,
 ];

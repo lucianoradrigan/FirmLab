@@ -576,5 +576,127 @@
         "why": "El bloque pone la MAC inventada antes de arrancar la radio (esp_wifi_set_mac con la interfaz apagada), así el programa nunca necesita la dirección real de una placa."
       }
     }
+  },
+  "IOT-10": {
+    "title": "¿Hasta dónde llega?",
+    "heading": "Distancia, muros y margen de un enlace de radio",
+    "goal": "Aleja un nodo hasta que se pierdan tramas, lee el porqué en el margen y vuelve a dejar las pérdidas bajo 10 %.",
+    "goalLine": "margen = potencia recibida − sensibilidad",
+    "learn": [
+      "RSSI y sensibilidad",
+      "margen del enlace",
+      "tasa de error de paquetes",
+      "reintentos de la radio"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "energía de cada placa",
+          "la radio no necesita cables"
+        ]
+      ]
+    },
+    "steps": [
+      "Parte la red de cerca.",
+      "Aleja la pantalla.",
+      "Encuentra el borde.",
+      "Vuelve con margen."
+    ],
+    "note": "Los números salen de fórmulas de pérdida con valores típicos de cada lugar, no de una medición tuya: personas, antenas y muebles los cambian. Úsalos para comparar, y mide en el lugar.",
+    "guided": {
+      "near": {
+        "goal": "Ver un enlace sano.",
+        "do": "En <b>Vista previa</b>, arranca la red con los nodos donde están.",
+        "expect": "Llegan todas las tramas, con 15 dB de margen o más.",
+        "hints": [
+          "El margen está en la lista de enlaces del mapa."
+        ],
+        "why": "El margen es cuánto más fuerte llega la señal que lo más débil que la radio puede oír. Es tu reserva para personas, puertas y lluvia."
+      },
+      "far": {
+        "goal": "Romperlo con distancia.",
+        "do": "Mientras corre, aleja <b>pantalla</b>, con el ratón, las flechas o los números, hasta perder al menos un tercio de las tramas.",
+        "expect": "El margen baja de cero, la radio repite tramas y el diagnóstico dice por qué.",
+        "hints": [
+          "Avanza de 5 en 5 m y espera unos segundos: la cuenta mira las últimas 40 tramas."
+        ],
+        "why": "Las pérdidas no crecen de a poco: cerca de la sensibilidad, unos pocos decibeles separan todo de nada."
+      },
+      "retries": {
+        "goal": "Ver qué esconden los reintentos.",
+        "do": "Compara las tramas que la radio repitió con los mensajes perdidos.",
+        "expect": "Muchas más repeticiones que mensajes perdidos: el programa puede no notar que el enlace se muere.",
+        "hints": [
+          "Si cada intento falla la mitad de las veces, ¿cada cuánto fallan varios seguidos?"
+        ],
+        "why": "Los reintentos compran confiabilidad con tiempo en el aire y batería. Vigila los reintentos: avisan antes que las pérdidas."
+      },
+      "back": {
+        "goal": "Dejar las pérdidas bajo 10 %.",
+        "do": "Acerca el nodo hasta que el enlace tenga al menos 10 dB de margen.",
+        "expect": "Las pérdidas vuelven a 0 en unos segundos.",
+        "hints": [
+          "La mitad de la distancia da más de 6 dB. ¿Por qué más, con muros?"
+        ],
+        "why": "El límite de un enlace no es donde funciona hoy, sino donde sigue funcionando en un mal día: por eso se diseña con margen."
+      }
+    }
+  },
+  "IOT-11": {
+    "title": "Nodo oculto",
+    "heading": "Dos nodos que no se oyen",
+    "goal": "Mira cómo chocan dos nodos que sí llegan al gateway, y baja las colisiones con menos tráfico y con un mejor lugar.",
+    "goalLine": "escuchar antes de hablar solo sirve si se oye",
+    "learn": [
+      "escuchar el canal",
+      "colisiones",
+      "tiempo en el aire",
+      "repartir los envíos"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "energía de cada placa",
+          "la radio no necesita cables"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrela como está.",
+      "Haz que hablen menos seguido.",
+      "Ponlos donde se oigan."
+    ],
+    "note": "Los dos nodos parten juntos y sus relojes no se corren: aquí se topan siempre, es el peor caso. Las placas reales se desfasan, y las colisiones van y vienen.",
+    "guided": {
+      "collide": {
+        "goal": "Ver buena señal y tramas perdidas.",
+        "do": "En <b>Vista previa</b>, arranca la red y espera 40 tramas.",
+        "expect": "Margen positivo, ninguna pérdida por señal, y más de la mitad de las tramas en colisión.",
+        "hints": [
+          "Cada nodo escucha antes de hablar. ¿Qué oye <b>oeste</b> mientras habla <b>este</b>?"
+        ],
+        "why": "El gateway oye a los dos, pero ellos están demasiado lejos para oírse: cada uno cree que el canal está libre."
+      },
+      "less": {
+        "goal": "Hablar menos seguido y no a la vez.",
+        "do": "Pon el intervalo en 1000 ms y manda la configuración a cada nodo, uno después del otro.",
+        "expect": "Las colisiones bajan del 10 %.",
+        "hints": [
+          "Cambiaste dos cosas: cada cuánto hablan y el instante en que parte cada uno."
+        ],
+        "why": "Menos tramas se topan menos, y partir en instantes distintos evita el encuentro. En un programa, suma una espera al azar a cada intervalo: así los nodos que reiniciaron juntos no hablan juntos para siempre."
+      },
+      "place": {
+        "goal": "Arreglarlo con el lugar.",
+        "do": "Reinicia la red, para que vuelvan a mandar cada 200 ms, y mueve <b>oeste</b> al lado de <b>este</b>, a menos de 100 m.",
+        "expect": "Pocas colisiones o ninguna, con el tráfico original.",
+        "hints": [
+          "Ahora cada uno oye al otro. ¿Qué hace antes de hablar?"
+        ],
+        "why": "Cuando se oyen, se turnan: uno espera a que el otro termine. Dos que parten en el mismo instante todavía pueden chocar."
+      }
+    }
   }
 }

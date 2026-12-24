@@ -576,5 +576,127 @@
       "Build the block's example (or ESPA-06) with NODE_ID 1 and 2 on two boards."
     ],
     "note": "From Espressif's ESP-NOW guide (ESP-IDF v5.5.5, API Reference ▸ Networking ▸ ESP-NOW): up to 250 bytes of data per frame in v1.0 (1470 in v2.0, which a v1.0 receiver drops); a peer's channel must be the board's own; a broadcast peer must be added before sending; the send callback reports reception on the MAC layer, not by the application. The MACs are made up and locally administered, never a board's own."
+  },
+  "IOT-10": {
+    "title": "How far does it reach?",
+    "heading": "Distance, walls and margin of a radio link",
+    "goal": "Move one node away until frames are lost, read why in the margin, and bring the losses back under 10 %.",
+    "goalLine": "margin = received power − sensitivity",
+    "learn": [
+      "RSSI and sensitivity",
+      "link margin",
+      "packet error rate",
+      "radio retries"
+    ],
+    "guided": {
+      "near": {
+        "goal": "See a healthy link.",
+        "do": "In <b>Preview</b>, start the network with the nodes where they are.",
+        "expect": "All frames arrive, with 15 dB of margin or more.",
+        "hints": [
+          "The margin is on the map's list of links."
+        ],
+        "why": "Margin is how much stronger the signal is than the weakest the radio can hear. It is your reserve for people, doors and rain."
+      },
+      "far": {
+        "goal": "Break it with distance.",
+        "do": "While it runs, move <b>pantalla</b> away, with the mouse, the arrow keys or the numbers, until at least a third of the frames is lost.",
+        "expect": "The margin goes below zero, the radio repeats frames, and the diagnosis says why.",
+        "hints": [
+          "Move in steps of 5 m and wait a few seconds: the count looks at the last 40 frames."
+        ],
+        "why": "Losses do not grow little by little: near the sensitivity, a few decibels go from all to nothing."
+      },
+      "retries": {
+        "goal": "See what the retries hide.",
+        "do": "Compare the frames sent again by the radio with the messages lost.",
+        "expect": "Many more repetitions than lost messages: the program may not notice that the link is dying.",
+        "hints": [
+          "If each try fails half the time, how often do several in a row fail?"
+        ],
+        "why": "Retries buy reliability with time on the air and battery. Watch the retries: they warn before the losses do."
+      },
+      "back": {
+        "goal": "Bring the losses under 10 %.",
+        "do": "Move the node back until the link has at least 10 dB of margin.",
+        "expect": "Losses at 0 again in a few seconds.",
+        "hints": [
+          "Halving the distance gives more than 6 dB. Why more, with walls?"
+        ],
+        "why": "The limit of a link is not where it works today but where it still works on a bad day: that is why one designs with margin."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "power for each board",
+          "the radio needs no wiring"
+        ]
+      ]
+    },
+    "steps": [
+      "Start the network close.",
+      "Move the display away.",
+      "Find the edge.",
+      "Come back with margin."
+    ],
+    "note": "The numbers come from path-loss formulas with typical values per place, not from a measurement of yours: people, antennas and furniture change them. Use them to compare, and measure on site."
+  },
+  "IOT-11": {
+    "title": "The hidden node",
+    "heading": "Two nodes that do not hear each other",
+    "goal": "See collisions between two nodes that both reach the gateway, and bring them down with less traffic and with a better place.",
+    "goalLine": "listen before talking only works if you can hear",
+    "learn": [
+      "carrier sense",
+      "collisions",
+      "time on the air",
+      "spreading transmissions"
+    ],
+    "guided": {
+      "collide": {
+        "goal": "See good signal and lost frames.",
+        "do": "In <b>Preview</b>, start the network and wait for 40 frames.",
+        "expect": "Positive margin, no loss by signal, and more than half of the frames in a collision.",
+        "hints": [
+          "Each node listens before it talks. What does <b>oeste</b> hear while <b>este</b> talks?"
+        ],
+        "why": "The gateway hears both, but they are too far to hear each other: each one believes that the channel is free."
+      },
+      "less": {
+        "goal": "Talk less often and not together.",
+        "do": "Set the interval at 1000 ms and send the configuration to each node, one after the other.",
+        "expect": "Collisions fall under 10 %.",
+        "hints": [
+          "You changed two things: how often they talk, and the instant at which each one begins."
+        ],
+        "why": "Fewer frames meet less often, and starting at different instants avoids the meeting. In a program, add a random wait to each interval: it keeps nodes that restarted together from talking together forever."
+      },
+      "place": {
+        "goal": "Fix it with the place.",
+        "do": "Restart the network, so that they send every 200 ms again, and move <b>oeste</b> to the side of <b>este</b>, less than 100 m from it.",
+        "expect": "Few or no collisions, with the original traffic.",
+        "hints": [
+          "Now each one hears the other. What does it do before it talks?"
+        ],
+        "why": "When they hear each other they take turns: one waits for the other to finish. Two that begin at the same instant can still collide."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "power for each board",
+          "the radio needs no wiring"
+        ]
+      ]
+    },
+    "steps": [
+      "Run it as it is.",
+      "Make them talk less often.",
+      "Put them where they hear each other."
+    ],
+    "note": "Both nodes start together and their clocks do not drift, so here they meet every time: it is the worst case. Real boards drift, and collisions come and go."
   }
 }

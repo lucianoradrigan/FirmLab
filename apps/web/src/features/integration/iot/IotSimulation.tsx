@@ -6,6 +6,8 @@ import type { IotState } from "@/domain/iot";
 import { AP, byDistance } from "@/domain/iot-radio";
 import { BLE_CONN_INTERVAL_MS, GOOD_LINK, IotNetwork, type LogEntry } from "@/domain/iot-sim";
 import type { LoadedSensorModel } from "@/platform/sensor-model-registry";
+import { radioFacts } from "@/domain/facts";
+import { usePublishFacts } from "@/features/assistant/screen-context";
 import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import { Icon } from "@/ui/Icon";
 import shared from "../Integration.module.css";
@@ -67,6 +69,7 @@ export function IotSimulation({ iot, live = true }: { readonly iot: IotState; /*
   }, [running, speed, net, iot, live]);
 
   const found = useMemo(() => networkDiagnoses(iot, view), [iot, view]);
+  usePublishFacts(useMemo(() => radioFacts(iot, view), [iot, view]));
   const name = (id: string) => iot.nodes.find((n) => n.id === id)?.name ?? id;
   const sensors = iot.nodes.filter((n) => n.role === "sensor");
   const log = view.log.slice(-SHOWN).reverse();

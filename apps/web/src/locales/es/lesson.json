@@ -151,6 +151,8 @@
     "next": "Siguiente paso",
     "gate": "«Siguiente» se habilita cuando el paso pasa su comprobación o lo marcas como hecho.",
     "adapted": "Los pasos de este laboratorio son su lista, de a uno: todavía no tiene objetivo, pistas ni explicación para cada paso.",
+    "statePassed": "Comprobado: la simulación llegó a este estado.",
+    "stateWaiting": "Se comprueba solo cuando la simulación llega a este estado.",
     "autoWaitingReal": "Se comprueba solo cuando el emulador imprime la salida esperada con «Tiempos reales» activado (el selector bajo el código)."
   },
   "framework": {

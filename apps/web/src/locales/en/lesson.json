@@ -146,6 +146,8 @@
     "next": "Next step",
     "gate": "Next opens when the step's check passes or you mark it done.",
     "adapted": "This lab's steps are its checklist, one at a time: it does not have goals, hints and explanations for each step yet.",
+    "statePassed": "Checked: the simulation got to this state.",
+    "stateWaiting": "Checks itself when the simulation gets to this state.",
     "autoWaitingReal": "Checked automatically when the emulator prints the expected output with “Real times” on (the switch under the code)."
   },
   "framework": {

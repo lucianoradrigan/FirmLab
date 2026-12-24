@@ -12,7 +12,9 @@ export function describeStep(lesson: string, step: GuidedStep, index: number, to
     step.expect ? `Expected: ${plain(step.expect)}` : "",
     step.check.kind === "serial"
       ? `Checked automatically from the serial monitor${step.check.timing ? ", with the real sensor times on" : ""}.`
-      : "Checked by the student.",
+      : step.check.kind === "state"
+        ? "Checked automatically from the state of the simulation."
+        : "Checked by the student.",
   ];
   return parts.filter(Boolean).join("\n");
 }

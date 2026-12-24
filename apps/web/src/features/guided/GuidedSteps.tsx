@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { canGoNext, checkPasses, guidedSteps, hintsShown, isFullyGuided, resumeAt } from "@/domain/guided";
+import { canGoNext, checkPasses, guidedSteps, hintsShown, isAutomatic, isFullyGuided, resumeAt } from "@/domain/guided";
 import { type ResolvedLesson, stepKey } from "@/domain/lesson";
 import { stepsTicked } from "@/domain/progress";
 import { avatarMoments } from "@/features/assistant/avatar-moments";
@@ -131,20 +131,24 @@ export function GuidedSteps({ lesson }: { lesson: ResolvedLesson }) {
         ) : null}
 
         <div className={styles.check} role="status">
-          {step.check.kind === "serial" ? (
+          {isAutomatic(step.check) ? (
             passed || ticked ? (
               <p data-state="pass">
-                <Icon name="check" size={16} /> {t("guided.autoPassed")}
+                <Icon name="check" size={16} /> {t(step.check.kind === "state" ? "guided.statePassed" : "guided.autoPassed")}
               </p>
             ) : (
               <p data-state="wait">
-                {step.check.timing && screen.timing !== step.check.timing ? t("guided.autoWaitingReal") : t("guided.autoWaiting")}
+                {step.check.kind === "state"
+                  ? t("guided.stateWaiting")
+                  : step.check.timing && screen.timing !== step.check.timing
+                    ? t("guided.autoWaitingReal")
+                    : t("guided.autoWaiting")}
               </p>
             )
           ) : null}
           <label className={styles.tick}>
             <input type="checkbox" checked={ticked} onChange={(e) => progress.setTick(key, e.target.checked)} />
-            <span>{step.check.kind === "serial" ? t("guided.markAnyway") : t("guided.mark")}</span>
+            <span>{isAutomatic(step.check) ? t("guided.markAnyway") : t("guided.mark")}</span>
           </label>
         </div>
         <RadriganReaction />

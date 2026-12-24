@@ -961,5 +961,17 @@
     "label": "Chosen part: {{part}}",
     "signals": "Its signals, over the last second",
     "still": "Run its board, above, to see its signals and what it does."
+  },
+  "labRun": {
+    "board": "Board",
+    "wiring": "Wiring",
+    "ways": {
+      "uno": "Arduino Uno",
+      "esp32": "ESP32‑S3 (QEMU)",
+      "crossed": "TX with RX",
+      "straight": "TX with TX"
+    },
+    "program": "Program: {{board}}",
+    "programHint": "Changes count from the next time you run the board. They are not saved when you leave the lab."
   }
 }

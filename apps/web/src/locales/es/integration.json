@@ -969,5 +969,17 @@
     "label": "Pieza elegida: {{part}}",
     "signals": "Sus señales, en el último segundo",
     "still": "Simula su placa, arriba, para ver sus señales y lo que hace."
+  },
+  "labRun": {
+    "board": "Placa",
+    "wiring": "Cableado",
+    "ways": {
+      "uno": "Arduino Uno",
+      "esp32": "ESP32‑S3 (QEMU)",
+      "crossed": "TX con RX",
+      "straight": "TX con TX"
+    },
+    "program": "Programa: {{board}}",
+    "programHint": "Los cambios valen desde la próxima vez que corras la placa. No se guardan al salir del lab."
   }
 }

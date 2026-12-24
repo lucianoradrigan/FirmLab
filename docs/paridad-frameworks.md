@@ -30,6 +30,10 @@ variante en la placa elegida, aparece un **selector de framework** junto a la le
 | Proyecto: cerradura con clave | ➕ OBJ-04 | ➕ OBJ-04 | ⚠️ Proyectos (generador) | ➕ OBJ-04 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
 | Proyecto: seguidor de luz | ➕ OBJ-05 | ➕ OBJ-05 | ⚠️ Proyectos (generador) | ➕ OBJ-05 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
 | Proyecto: alarma de puerta | ➕ OBJ-06 | ➕ OBJ-06 (DevKitC‑1, IM‑V2) | ⚠️ Proyectos (generador) | ➕ OBJ-06 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| Proyecto: motor con inercia | ➕ OBJ-07 | ➕ OBJ-07 (QEMU) | ⚠️ Proyectos (generador) | ⚠️ Proyectos (generador) | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
+| UART: no perder bytes | ⚠️ | ⚠️ | ⚠️ | ➕ STA-06 (Renode) | ⚠️ | ⚠️ |
+
+OBJ‑07 y STA‑06 son de la línea T (T6): el primero comparte su `main.cpp` entre el Uno y la DevKitC‑1.
 
 Las filas de ESP‑NOW y de los labs‑proyecto OBJ‑01…06 son de la Etapa 23: su ➕ es de esa etapa. Un
 mismo `main.cpp` por lab compila en el Uno, la DevKitC‑1, la IM‑V2 y la NUCLEO (`make variants`); en

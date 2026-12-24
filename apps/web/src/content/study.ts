@@ -17,7 +17,7 @@ export const STUDY_MODULES: readonly StudyModule[] = [
   { id: "espStart", level: "beginner", lessons: lessonsOf("intro") },
   { id: "unoStart", level: "beginner", lessons: lessonsOf("arduino") },
   { id: "display", level: "intermediate", lessons: lessonsOf("display") },
-  { id: "stm32", level: "intermediate", lessons: ["ST-22", "ST-21", "ST-25", "ST-26", "ST-23", "ST-24"] },
+  { id: "stm32", level: "intermediate", lessons: ["ST-22", "ST-21", "ST-25", "ST-26", "ST-27", "ST-23", "ST-24"] },
   { id: "idf", level: "intermediate", lessons: lessonsOf("idf") },
   { id: "sensors", level: "intermediate", lessons: lessonsOf("sensors") },
   { id: "sound", level: "intermediate", lessons: lessonsOf("sound") },
@@ -44,6 +44,12 @@ export const DURATIONS: Readonly<Record<string, readonly [number, number]>> = {
   "UNO-03": [25, 40],
   "UNO-04": [25, 40],
   "UNO-05": [25, 40],
+  "UNO-06": [25, 40],
+  "UNO-07": [30, 45],
+  "OBJ-07": [30, 45],
+  "ST-27": [30, 45],
+  "IOT-10": [20, 35],
+  "IOT-11": [20, 35],
 };
 
 export const PRIOR_LABS: Readonly<Record<string, readonly string[]>> = {
@@ -53,6 +59,10 @@ export const PRIOR_LABS: Readonly<Record<string, readonly string[]>> = {
   "UNO-03": ["UNO-01"],
   "UNO-04": ["UNO-01"],
   "UNO-05": ["UNO-01"],
+  "UNO-06": ["UNO-02"],
+  "UNO-07": ["UNO-06"],
+  "ST-27": ["ST-26"],
+  "IOT-11": ["IOT-10"],
   "ST-23": ["ST-22", "ST-21"],
   "ST-24": ["ST-21"],
   "SEN-02": ["SEN-01"],

@@ -107,6 +107,7 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   // A BME688 breakout is not a kit part: the emulator's virtual sensor stands in for it.
   "ST-25": { need: [] },
   "ST-26": { need: [] },
+  "ST-27": { need: [] },
   // The ESP-IDF track: a DMM, scope or logic analyser is lab equipment, not a kit part.
   "ESP-21": { need: [["button"], ["led"]] },
   "ESP-22": { need: [], optional: ["pot"] },
@@ -132,6 +133,9 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "UNO-03": { need: [["led"]] },
   "UNO-04": { need: [["button"]] },
   "UNO-05": { need: [["pot"]] },
+  "UNO-06": { need: [] },
+  "UNO-07": { need: [] },
+  "OBJ-07": { need: [["motordriver"], ["motorsupply"]] },
   "OBJ-01": { need: [["hcsr04"], ["servo"], ["supply5v"]] },
   "OBJ-02": { need: [["hcsr04"], ["servo"], ["supply5v"]] },
   "OBJ-03": { need: [["ws2812"], ["ldr"], ["supply5v"]] },
@@ -165,6 +169,8 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "IOT-07": { need: [["wifi"]] },
   "IOT-08": { need: [["wifi"],  ["pi"],  ["esp32"]] },
   "IOT-09": { need: [["esp32"]] },
+  "IOT-10": { need: [["esp32"]] },
+  "IOT-11": { need: [["esp32"]] },
   "RPI-BME": { need: [["bme688"]] },
 };
 

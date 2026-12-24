@@ -90,6 +90,7 @@ export const introLessons = [
         ["LED short leg (−)", "GND", "blue rail or GND pin"],
       ],
     },
+    guided: GUIDED["02"],
     steps: [
       "Unplug USB before wiring. Seat the board across the breadboard's centre gap.",
       "Wire GPIO 4 → resistor → LED long leg. LED short leg → GND.",

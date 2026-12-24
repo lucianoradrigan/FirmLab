@@ -133,6 +133,53 @@
         ]
       ]
     },
+    "guided": {
+      "fade": {
+        "goal": "See the LED breathe.",
+        "do": "In <b>Preview</b>, choose the emulator, build and run the lab.",
+        "expect": "The list of commands, <code>mode=fade</code>, and GPIO 4 with a changing duty.",
+        "hints": [
+          "How long does the triangle in <code>Mode::Fade</code> last?"
+        ],
+        "why": "PWM switches the pin 5000 times per second; the eye sees only the average."
+      },
+      "commands": {
+        "goal": "Control it by typing.",
+        "do": "Send <code>blink 200</code> and then <code>help</code>.",
+        "expect": "<code>Now: mode=blink … blink=200ms</code>.",
+        "hints": [
+          "Which part of the line is the command and which the argument?"
+        ],
+        "why": "The LED goes on blinking while the board listens: <code>loop()</code> never stops to wait for you."
+      },
+      "limits": {
+        "goal": "See it refuse.",
+        "do": "Send <code>level 300</code>.",
+        "expect": "A warning: the level goes from 0 to 255.",
+        "hints": [
+          "With 8 bits, which is the largest duty?"
+        ],
+        "why": "The board checks what it is asked before it touches the pin."
+      },
+      "state": {
+        "goal": "Find the state machine.",
+        "do": "Find <code>dutyFor</code> and say what each <code>case</code> decides.",
+        "expect": "A function of the mode and the time that returns the duty: it waits for nothing.",
+        "hints": [
+          "Is there any long <code>delay()</code> in <code>loop()</code>?"
+        ],
+        "why": "Asking «how much time has passed?» instead of waiting lets a single program do two things at once."
+      },
+      "wire": {
+        "goal": "Build it, if you have the board.",
+        "do": "With the USB unplugged, wire GPIO 4 → 220–330 Ω → long leg; short leg → GND.",
+        "expect": "The LED does what you saw in the emulator.",
+        "hints": [
+          "If it does not light, turn the LED around before you doubt the code."
+        ],
+        "why": "The resistor limits the current: a LED alone would take more than the pin can give."
+      }
+    },
     "steps": [
       "Unplug USB before wiring. Seat the board across the breadboard's centre gap.",
       "Wire GPIO 4 → resistor → LED long leg. LED short leg → GND.",

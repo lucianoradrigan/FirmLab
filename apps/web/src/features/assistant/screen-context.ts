@@ -18,9 +18,11 @@ export interface PublishedScreen {
   readonly timing: string;
   /** Línea T, T5.3: what the simulation found wrong, by its rules (sim-core/diagnosis). */
   readonly diagnosis: string;
+  /** Línea T, T6: what the simulations on screen say of themselves (domain/facts.ts), for the guided checks. */
+  readonly facts: string;
 }
 
-const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "", i2c: "", timing: "", diagnosis: "" };
+const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "", i2c: "", timing: "", diagnosis: "", facts: "" };
 let state: PublishedScreen = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -40,6 +42,7 @@ export const screenContext = {
   reset: () => {
     state = EMPTY;
     found.clear();
+    facts.clear();
     for (const l of listeners) l();
   },
 };
@@ -68,4 +71,19 @@ export function usePublishDiagnoses(list: readonly Diagnosis[]): void {
   const source = useId();
   useEffect(() => publishDiagnoses(source, list), [source, list]);
   useEffect(() => () => publishDiagnoses(source, []), [source]);
+}
+
+const facts = new Map<string, string>();
+
+function publishFacts(source: string, text: string): void {
+  if (text) facts.set(source, text);
+  else if (!facts.delete(source)) return;
+  screenContext.publish("facts", [...facts.values()].join("\n"));
+}
+
+/** Línea T, T6: the facts of one view (domain/facts.ts), while it is on screen. Several views add up. */
+export function usePublishFacts(text: string): void {
+  const source = useId();
+  useEffect(() => publishFacts(source, text), [source, text]);
+  useEffect(() => () => publishFacts(source, ""), [source]);
 }

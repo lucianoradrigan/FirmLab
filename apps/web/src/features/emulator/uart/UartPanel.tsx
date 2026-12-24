@@ -3,6 +3,8 @@ import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { MONITOR_BAUDS, type SerialMonitor } from "@/domain/emulator/serial-monitor";
 import { MAX_BYTES, runExperiment, toCsv, toJson, type UartChip, type UartExperiment, type UartResult } from "@/domain/emulator/uart-lab";
+import { lineFacts } from "@/domain/facts";
+import { usePublishFacts } from "@/features/assistant/screen-context";
 import { download } from "@/features/integration/views/download";
 import { Button, ButtonRow } from "@/ui/Button";
 import styles from "./Uart.module.css";
@@ -98,15 +100,16 @@ function Wave({ result, label }: { readonly result: UartResult; readonly label: 
  * Línea T, T3.4: the line under a magnifier. The two ends start as the program and the monitor have
  * them; the student changes one, or stops reading, and sees which error comes out and why.
  */
-export function UartPanel({ monitor }: { readonly monitor: SerialMonitor }) {
+export function UartPanel({ monitor, start }: { readonly monitor: SerialMonitor; /** Línea T, T6: how a lab opens it. */ readonly start?: Partial<UartExperiment> }) {
   const { t, i18n } = useTranslation("emulator");
   const live = useSyncExternalStore(monitor.subscribe, monitor.snapshot, monitor.snapshot);
   const [own, setOwn] = useState<{ readonly tx?: UartFormat; readonly rx?: UartFormat }>({});
-  const [rest, setRest] = useState<Omit<UartExperiment, "tx" | "rx">>({ text: "Hola", drift: 0, chip: "atmega328p", reads: true, sendBreak: false });
+  const [rest, setRest] = useState<Omit<UartExperiment, "tx" | "rx">>({ text: "Hola", drift: 0, chip: "atmega328p", reads: true, sendBreak: false, ...start });
   const tx = own.tx ?? live.board ?? EIGHT_N_ONE(live.monitor.baud);
   const rx = own.rx ?? live.monitor;
   const experiment = useMemo((): UartExperiment => ({ ...rest, tx, rx }), [rest, tx, rx]);
   const result = useMemo(() => runExperiment(experiment), [experiment]);
+  usePublishFacts(lineFacts(experiment, result));
   const total = ERRORS.reduce((n, e) => n + result.counts[e], 0);
   const set = (over: Partial<typeof rest>) => setRest((r) => ({ ...r, ...over }));
   const number = (n: number, digits = 0) => n.toLocaleString(i18n.language, { maximumFractionDigits: digits });

@@ -179,6 +179,47 @@
         ]
       ]
     },
+    "guided": {
+      "run": {
+        "goal": "See the ADC convert.",
+        "do": "In <b>Preview</b>, build and run the lab. Move the A0 slider.",
+        "expect": "<code>[watch] lab_adc_raw = …</code> changes with it.",
+        "hints": [
+          "The lab prints nothing: the monitor reads its global variable, as a debugger does."
+        ],
+        "why": "The function starts one conversion, waits for it and keeps the result, every 100 ms.",
+        "link": {
+          "label": "The ADC and analog signals"
+        }
+      },
+      "middle": {
+        "goal": "Predict a reading.",
+        "do": "Put A0 at 1.65 V. Before you look, work out the number: 12 bits, 3.3 V reference.",
+        "expect": "Near 2048.",
+        "hints": [
+          "1.65 V is half the reference. What is half of 4096?"
+        ],
+        "why": "Two more bits than the Uno: each step is worth 0.8 mV and not 4.9 mV."
+      },
+      "order": {
+        "goal": "Know why the calibration goes first.",
+        "do": "Find <code>HAL_ADCEx_Calibration_Start</code> and say why it is outside the loop.",
+        "expect": "It runs once, with the ADC disabled, before the first conversion.",
+        "hints": [
+          "What would the calibration interrupt if it were inside the loop?"
+        ],
+        "why": "It measures the converter's own offset, and the chip then takes it off each result."
+      },
+      "timeout": {
+        "goal": "Understand the time limit.",
+        "do": "Look at the 20 in <code>HAL_ADC_PollForConversion</code> and at who counts the errors.",
+        "expect": "Without a result in 20 ms, <code>lab_adc_errors</code> goes up and the program goes on.",
+        "hints": [
+          "What would happen with a peripheral that never finishes and no limit?"
+        ],
+        "why": "Polling stops the program while it waits. A limit turns a hang into a number that you can read."
+      }
+    },
     "steps": [
       "In CubeMX: ADC1 ▸ IN1 single-ended, 12-bit, software trigger, single conversion, no DMA; a sampling time that suits the source impedance.",
       "Generate code and call <code>adc_demo()</code> after <code>MX_ADC1_Init()</code>.",
@@ -311,6 +352,44 @@
         ]
       ]
     },
+    "guided": {
+      "id": {
+        "goal": "Read the sensor's identity.",
+        "do": "In <b>Preview</b>, build and run the lab. Wait for the first reading.",
+        "expect": "<code>[watch] lab_bme_id = 97 (0x61)</code>.",
+        "hints": [
+          "0x61 belongs to the BME68x family; a BME280 answers 0x60."
+        ],
+        "why": "Reading the ID first proves address, wiring and bus before you believe any measurement."
+      },
+      "bus": {
+        "goal": "Follow the transaction on the bus.",
+        "do": "Open the I²C log and find the write and the read at 0x76.",
+        "expect": "First 0xD0 is written, the register's number; then one byte, 0x61, is read.",
+        "hints": [
+          "Why is something written if you only want to read?"
+        ],
+        "why": "The sensor must know which register you want: the write moves its pointer and the read brings the content."
+      },
+      "address": {
+        "goal": "Provoke a NACK.",
+        "do": "Change 0x76 to 0x75 in the code, run it and watch <code>lab_bme_errors</code>. Then put it back.",
+        "expect": "<code>lab_bme_errors</code> goes up by one every half second.",
+        "hints": [
+          "Who pulls SDA down to say «here I am»?"
+        ],
+        "why": "Nobody has that address, so nobody answers. On a real board, look at SDO, the pull-ups and the GND before the code."
+      },
+      "shift": {
+        "goal": "Understand the <code><<1</code>.",
+        "do": "Say why the code writes <code>0x76U<<1</code>.",
+        "expect": "ST's HAL wants the address in the top seven bits of the byte.",
+        "hints": [
+          "What does the lowest bit of an I²C address byte say?"
+        ],
+        "why": "The first byte carries seven bits of address and one of direction. Arduino's Wire does the shift for you; the HAL does not."
+      }
+    },
     "steps": [
       "In CubeMX: I2C1 at 100 kHz with the timing for the real peripheral clock; check that PB8/PB9 take AF4.",
       "Generate code and call <code>bme_id_demo()</code> after <code>MX_I2C1_Init()</code>.",
@@ -343,6 +422,44 @@
         ]
       ]
     },
+    "guided": {
+      "echo": {
+        "goal": "Get your letters back.",
+        "do": "In <b>Preview</b>, choose the emulator, build and run the lab. Type <code>hola</code>.",
+        "expect": "The board returns <code>hola</code>.",
+        "hints": [
+          "Who puts each byte in the ring, and who takes it out?"
+        ],
+        "why": "The interrupt keeps the byte and the main loop returns it: receiving and working no longer depend on each other."
+      },
+      "rearm": {
+        "goal": "Find the line that keeps reception alive.",
+        "do": "Look at the end of <code>HAL_UART_RxCpltCallback</code>.",
+        "expect": "It asks for one more byte each time.",
+        "hints": [
+          "What would you see if you erased that call?"
+        ],
+        "why": "<code>HAL_UART_Receive_IT</code> asks for a number of bytes and ends. Without asking again, only the first letter would come back."
+      },
+      "full": {
+        "goal": "Fill the ring.",
+        "do": "In the simulated mode, make the consumer slow and send a long text.",
+        "expect": "<code>dropped</code> goes up when head catches up with tail.",
+        "hints": [
+          "With 128 slots, how many bytes fit?"
+        ],
+        "why": "One slot stays empty on purpose: if head equalled tail when full, full and empty would look the same."
+      },
+      "barrier": {
+        "goal": "Say why the order matters.",
+        "do": "Find <code>__DMB()</code> between writing the byte and moving <code>head</code>.",
+        "expect": "First the byte, then the index that announces it.",
+        "hints": [
+          "What would the loop read if it saw the new index before the byte?"
+        ],
+        "why": "The index is the signal «there is data». Compiler and processor may reorder writes; the barrier forbids it here."
+      }
+    },
     "steps": [
       "Enable the UART that reaches the ST-LINK virtual COM port in asynchronous mode at 115200 8N1, with its NVIC interrupt on.",
       "Check that the IRQ handler calls <code>HAL_UART_IRQHandler</code>; add the callback and <code>uart_demo()</code> in USER CODE, after the UART init.",
@@ -350,5 +467,80 @@
       "Paste a long line and watch <code>lab_uart_dropped</code> and <code>lab_uart_errors</code> in the debugger."
     ],
     "note": "On the NUCLEO-G474RE the ST-LINK virtual COM port is wired to <b>PA2/PA3</b> (UM2505 §7.6.5, table 11, default solder bridges SB17 and SB23). UM2505 names LPUART1, but PA2/PA3 also carry USART2_TX/RX (DS12288, table 12), so this lab's USART2 on PA2/PA3 reaches the same port; <code>hlpuart1</code> works too. D0/D1 on the Arduino header are USART1 (PC5/PC4), not the VCP. If reception stops after an overrun, handle the HAL error flags in task context."
+  },
+  "ST-27": {
+    "title": "Do not lose bytes",
+    "heading": "Polling against an interrupt with a circular buffer",
+    "goal": "Measure how many bytes a busy program loses, and bring the overrun to zero with an interrupt and a buffer of the right size.",
+    "goalLine": "places > bytes per ms × ms of other work",
+    "learn": [
+      "overrun",
+      "polling",
+      "interrupts",
+      "sizing a circular buffer"
+    ],
+    "guided": {
+      "fifo": {
+        "goal": "Overflow the chip's FIFO.",
+        "do": "In the line's panel, look at the count with <b>The program reads each byte in time</b> off.",
+        "expect": "The STM32G474 keeps 8 bytes with its FIFO on; every byte after that is an overrun.",
+        "hints": [
+          "Count the bytes sent and the ones kept."
+        ],
+        "why": "The sender does not know that you are busy. The hardware has a few places, and then it throws away."
+      },
+      "reads": {
+        "goal": "Bring it to zero.",
+        "do": "Turn <b>The program reads each byte in time</b> on.",
+        "expect": "Overrun 0, with the same bytes.",
+        "hints": [
+          "What changed: the line or the program?"
+        ],
+        "why": "Nothing is lost if every byte is taken out before the next ones fill the places."
+      },
+      "polling": {
+        "goal": "Measure a busy program.",
+        "do": "Build and run STA-06 as it is: polling, with 20 ms of other work in each turn.",
+        "expect": "<code>overrun</code> grows by almost 1000 every second.",
+        "hints": [
+          "How many bytes arrive in 20 ms at one per millisecond, and how many can you keep?"
+        ],
+        "why": "With one place, each turn of the loop saves one byte and the other nineteen step on each other."
+      },
+      "ring": {
+        "goal": "Lose none.",
+        "do": "Put <code>USE_BUFFER</code> in <code>true</code> and run it again.",
+        "expect": "<code>overrun 0</code>, with the same 20 ms of work.",
+        "hints": [
+          "Who writes <code>head</code> and who writes <code>tail</code>? Does anyone write both?"
+        ],
+        "why": "The interrupt stops the loop for an instant, keeps the byte and goes back. Each index has one single owner, so they do not step on each other."
+      },
+      "size": {
+        "goal": "Size the buffer.",
+        "do": "With the buffer on, try <code>SIZE</code> 16 and then find the smallest power of two that loses nothing.",
+        "expect": "16 loses some bytes in every turn; there is one size that is enough and does not waste.",
+        "hints": [
+          "Multiply the bytes per millisecond by the longest time without reading, and leave a margin."
+        ],
+        "why": "A buffer does not make the program faster: it covers the longest wait. If on average more arrives than you read, no size is enough."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "ST-LINK USB",
+          "your computer",
+          "virtual COM port, 115200 8N1"
+        ]
+      ]
+    },
+    "steps": [
+      "See the chip's own FIFO overflow.",
+      "Measure the polling program.",
+      "Turn on the interrupt and the buffer.",
+      "Find the smallest buffer that loses nothing."
+    ],
+    "note": "The program's sender is the 1 ms tick, so the count is exact and the interrupt is a real one of the emulated chip. The chip's receive register overflow is only in the line's panel: Renode's UART does not model it."
   }
 }

@@ -1172,6 +1172,66 @@
    ]
   },
   {
+   "route": "/lessons/IOT-10",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-10 Distance, walls and margin of a radio link",
+    "es": "IOT-10 Distancia, muros y margen de un enlace de radio"
+   },
+   "text": {
+    "en": "IoT. Move one node away until frames are lost, read why in the margin, and bring the losses back under 10 %.",
+    "es": "IoT. Aleja un nodo hasta que se pierdan tramas, lee el porqué en el margen y vuelve a dejar las pérdidas bajo 10 %."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-10/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-10 Distance, walls and margin of a radio link: the code",
+    "es": "IOT-10 Distancia, muros y margen de un enlace de radio: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-11",
+   "kind": "lesson",
+   "title": {
+    "en": "IOT-11 Two nodes that do not hear each other",
+    "es": "IOT-11 Dos nodos que no se oyen"
+   },
+   "text": {
+    "en": "IoT. See collisions between two nodes that both reach the gateway, and bring them down with less traffic and with a better place.",
+    "es": "IoT. Mira cómo chocan dos nodos que sí llegan al gateway, y baja las colisiones con menos tráfico y con un mejor lugar."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/IOT-11/code",
+   "kind": "code",
+   "title": {
+    "en": "IOT-11 Two nodes that do not hear each other: the code",
+    "es": "IOT-11 Dos nodos que no se oyen: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/B1",
    "kind": "lesson",
    "title": {
@@ -1822,6 +1882,36 @@
    "title": {
     "en": "ST-26 Interrupt-driven UART receive with a bounded ring buffer: the code",
     "es": "ST-26 Recepción UART por interrupción con un buffer circular acotado: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "nucleo-g474re"
+   ]
+  },
+  {
+   "route": "/lessons/ST-27",
+   "kind": "lesson",
+   "title": {
+    "en": "ST-27 Polling against an interrupt with a circular buffer",
+    "es": "ST-27 Sondeo contra interrupción con búfer circular"
+   },
+   "text": {
+    "en": "STM32 timers & UART. Measure how many bytes a busy program loses, and bring the overrun to zero with an interrupt and a buffer of the right size.",
+    "es": "Timers y UART en STM32. Mide cuántos bytes pierde un programa ocupado y lleva el overrun a cero con una interrupción y un búfer del tamaño justo."
+   },
+   "boards": [
+    "nucleo-g474re"
+   ]
+  },
+  {
+   "route": "/lessons/ST-27/code",
+   "kind": "code",
+   "title": {
+    "en": "ST-27 Polling against an interrupt with a circular buffer: the code",
+    "es": "ST-27 Sondeo contra interrupción con búfer circular: el código"
    },
    "text": {
     "en": "The lab's source code with a guided reader.",
@@ -2512,6 +2602,66 @@
    ]
   },
   {
+   "route": "/lessons/UNO-06",
+   "kind": "lesson",
+   "title": {
+    "en": "UNO-06 Garbage on the monitor: baud, clock and frame",
+    "es": "UNO-06 Basura en el monitor: baudios, reloj y trama"
+   },
+   "text": {
+    "en": "Arduino Uno. Make garbage on purpose, read what it says, and fix it: two ends of a serial line must agree on speed and frame.",
+    "es": "Arduino Uno. Provoca la basura a propósito, lee qué te dice y arréglala: las dos puntas de una línea serie deben coincidir en velocidad y trama."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/UNO-06/code",
+   "kind": "code",
+   "title": {
+    "en": "UNO-06 Garbage on the monitor: baud, clock and frame: the code",
+    "es": "UNO-06 Basura en el monitor: baudios, reloj y trama: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/UNO-07",
+   "kind": "lesson",
+   "title": {
+    "en": "UNO-07 An Uno and a Raspberry Pi 5 that answer each other",
+    "es": "UNO-07 Un Uno y una Raspberry Pi 5 que se contestan"
+   },
+   "text": {
+    "en": "Arduino Uno. Cross TX and RX, agree on a protocol of one message per line, and never wait forever for an answer.",
+    "es": "Arduino Uno. Cruza TX y RX, acuerda un protocolo de un mensaje por línea y nunca esperes una respuesta para siempre."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/UNO-07/code",
+   "kind": "code",
+   "title": {
+    "en": "UNO-07 An Uno and a Raspberry Pi 5 that answer each other: the code",
+    "es": "UNO-07 Un Uno y una Raspberry Pi 5 que se contestan: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
    "route": "/lessons/OBJ-01",
    "kind": "lesson",
    "title": {
@@ -2682,6 +2832,36 @@
    "title": {
     "en": "OBJ-06 An alarm that sounds, switches a relay and tells the network: the code",
     "es": "OBJ-06 Una alarma que suena, activa un relé y avisa a la red: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-07",
+   "kind": "lesson",
+   "title": {
+    "en": "OBJ-07 Ramps, coasting, braking and a safe change of direction",
+    "es": "OBJ-07 Rampas, giro libre, freno e inversión segura"
+   },
+   "text": {
+    "en": "Arduino Uno. Move a DC motor the way a machine needs: start it with a ramp, let it coast, brake it, and change direction without a blow.",
+    "es": "Arduino Uno. Mueve un motor DC como lo necesita una máquina: pártelo con rampa, déjalo girar libre, frénalo y cambia de sentido sin golpes."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/OBJ-07/code",
+   "kind": "code",
+   "title": {
+    "en": "OBJ-07 Ramps, coasting, braking and a safe change of direction: the code",
+    "es": "OBJ-07 Rampas, giro libre, freno e inversión segura: el código"
    },
    "text": {
     "en": "The lab's source code with a guided reader.",

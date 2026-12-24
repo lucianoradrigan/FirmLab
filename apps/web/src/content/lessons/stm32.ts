@@ -1,4 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
+import { LINE_LESSONS } from "./line-labs";
 import { GUIDED } from "@/content/guided";
 
 // The STM32 track, on the NUCLEO-G474RE: labs ST-21…26 of the course's firmware handbook
@@ -89,6 +90,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
         ["potentiometer, other end", "GND (CN6)", "common ground"],
       ],
     },
+    guided: GUIDED["ST-22"],
     steps: [
       "In CubeMX: ADC1 ▸ IN1 single-ended, 12-bit, software trigger, single conversion, no DMA; a sampling time that suits the source impedance.",
       "Generate code and call <code>adc_demo()</code> after <code>MX_ADC1_Init()</code>.",
@@ -184,6 +186,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
         ["3V3 / GND", "sensor VCC / GND", "SDO to GND for address 0x76; CSB high for I2C"],
       ],
     },
+    guided: GUIDED["ST-25"],
     steps: [
       "In CubeMX: I2C1 at 100 kHz with the timing for the real peripheral clock; check that PB8/PB9 take AF4.",
       "Generate code and call <code>bme_id_demo()</code> after <code>MX_I2C1_Init()</code>.",
@@ -212,6 +215,7 @@ export const stm32Lessons: readonly LessonEntry[] = [
         ["PA2 / PA3 (USART2 here; UM2505 names LPUART1)", "ST-LINK VCP (default solder bridges SB17, SB23)", "no wires to add"],
       ],
     },
+    guided: GUIDED["ST-26"],
     steps: [
       "Enable the UART that reaches the ST-LINK virtual COM port in asynchronous mode at 115200 8N1, with its NVIC interrupt on.",
       "Check that the IRQ handler calls <code>HAL_UART_IRQHandler</code>; add the callback and <code>uart_demo()</code> in USER CODE, after the UART init.",
@@ -222,4 +226,6 @@ export const stm32Lessons: readonly LessonEntry[] = [
     preview: { widget: "st-uart" },
     panels: [],
   },
+  // Línea T, T6.
+  ...LINE_LESSONS.filter((l) => l.track === "stm32"),
 ];

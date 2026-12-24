@@ -17,6 +17,8 @@ import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/liv
 import { sceneParts, Shafts } from "@/domain/parts/scene-live";
 import { useLoads, useOff, useShafts } from "@/features/parts/sim/use-shafts";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
+import { motorFacts } from "@/domain/facts";
+import { usePublishFacts } from "@/features/assistant/screen-context";
 import { useModuleText } from "../module-text";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { openedBaud } from "@/domain/emulator/serial-monitor";
@@ -118,6 +120,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
     for (const w of wired) if (w.holder === holder && w.module.simulation.part === "stepper") emulator.deviceInput(w.id, { power: on ? 1 : 0 });
   };
   const shaftNow = useShafts(playback, shafts, wired);
+  usePublishFacts([...shaftNow.values()].map(motorFacts).join("\n"));
   useEffect(() => {
     if (pins.size) projectLive.setView(board.id, view);
   }, [board.id, pins, view]);

@@ -455,3 +455,45 @@ def test_the_emulator_follows_the_pace_the_page_asks_for(board, lab, format):
         real = [(u["port"], u["dataBits"], u["parity"], u["stopBits"]) for u in uarts]
         assert real == ([("usart2", 8, "none", 1)] if board.startswith("nucleo") else [])
         assert all(abs(u["baud"] / 115200 - 1) < 0.01 for u in uarts)
+
+
+def _sta06(**changes: str) -> tuple[int, int, int]:
+    """What STA-06 reports after a few seconds: sent, read and lost."""
+    source = client.get("/api/build/labs/nucleo-g474re/STA-06").json()["files"]["main.cpp"]
+    for name, value in changes.items():
+        source, n = re.subn(rf"(\b{name} = )[^;]+;", rf"\g<1>{value};", source, count=1)
+        assert n == 1
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-06", "files": {"main.cpp": source}}).json()
+    assert build["ok"], build["log"][-2000:]
+    line = re.compile(r"enviados (\d+) leidos (\d+) overrun (\d+)\r?\n")
+    with _emulate() as ws:
+        _load(ws, build)
+        seen = _collect(ws, lambda seen: len(line.findall(_serial(seen))) >= 3, limit=4000)
+    sent, read, lost = map(int, line.findall(_serial(seen))[-1])
+    print("STA-06", changes, sent, read, lost)
+    return sent, read, lost
+
+
+# Línea T, T6 (ST-27): 20 ms of other work are 20 bytes at one per ms: one place loses most of them, 16
+# places some, 64 none.
+@docker
+def test_sta06_polling_loses_bytes_and_a_big_enough_ring_does_not():
+    sent, read, lost = _sta06()
+    assert lost > sent * 0.8 and read + lost in range(sent - 2, sent + 3)
+    assert _sta06(USE_BUFFER="true")[2] == 0
+    assert _sta06(USE_BUFFER="true", SIZE="16")[2] > 0
+
+
+@docker
+def test_obj07_ramps_and_reverses_inside_qemu():
+    source = client.get("/api/build/labs/esp32-s3-devkitc1/OBJ-07").json()["files"]
+    build = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "OBJ-07", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "esp32-s3-devkitc1", "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        _collect(ws, lambda seen: "OBJ-07 listo" in _serial(seen), limit=4000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "rampa 60\n"}))
+        _collect(ws, lambda seen: "rampa: lista en 60" in _serial(seen), limit=4000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "invertir\n"}))
+        _collect(ws, lambda seen: "invertir: ahora al otro lado" in _serial(seen), limit=4000)
