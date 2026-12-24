@@ -57,7 +57,8 @@ export function PartPage({ module }: { readonly module: ModulePack }) {
           <p>{text.description(module.id)}</p>
           <ul className={styles.facts}>
             <li>{t(`kind.${module.kind}`)}</li>
-            <li>{t(`bus.${module.bus}`)}</li>
+            {module.source ? null : <li>{t(`bus.${module.bus}`)}</li>}
+            {module.source && <li>{`${num(module.source.volts, lang)} V`}</li>}
             {module.supply && <li>{t("specs.supplyShort", { min: num(module.supply.min, lang), max: num(module.supply.max, lang) })}</li>}
           </ul>
         </div>
@@ -167,9 +168,12 @@ function About({ module, name, lang }: { readonly module: ModulePack; readonly n
 
 function Connect({ module, name, lang }: { readonly module: ModulePack; readonly name: string; readonly lang: Lang }) {
   const { t } = useTranslation("parts");
+  // Línea T, T2b.3: a battery holder goes to no pin.
+  const source = module.source !== undefined;
   const boards = PAGE_BOARDS.map((b) => getBoard(b)).filter((b): b is Board => b !== undefined);
   const [boardId, setBoardId] = useState<string>(boards[0]?.id ?? "");
   const board = boards.find((b) => b.id === boardId) ?? boards[0];
+  if (source) return <p className={styles.note}>{t("connect.source")}</p>;
   if (!board) return null;
   const conn = connectionOf(module, board, catalog.mcu(board.mcu));
   const logic = board.logicVolts ?? 5;
@@ -192,6 +196,7 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
         </p>
       )}
       {module.load?.supply === "separate" && <p className={styles.alert}>{module.load.why[lang]}</p>}
+      {module.load?.motor && board.id === "arduino-uno-r3" && <p className={styles.note}>{t("connect.holder")}</p>}
       {conn.pins ? (
         <>
           <table className={styles.table}>
@@ -254,7 +259,7 @@ function Code({ module }: { readonly module: ModulePack }) {
     enabled: fw !== undefined,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  if (!fw) return <p className={styles.note}>{t("code.none")}</p>;
+  if (!fw) return <p className={styles.note}>{t(module.source ? "code.source" : "code.none")}</p>;
   const where = EXAMPLE_BOARD[fw];
   return (
     <div className={styles.code}>
@@ -279,9 +284,11 @@ function Code({ module }: { readonly module: ModulePack }) {
 function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: Lang }) {
   const { t } = useTranslation("parts");
   const rows: [string, string][] = [];
-  rows.push([t("specs.bus"), t(`bus.${module.bus}`)]);
-  rows.push([t("specs.signals"), module.signals.map((s) => `${s.name} (${t(`needs.${s.needs}`)})`).join(", ")]);
+  if (module.source) rows.push([t("specs.source"), t("specs.sourceValue", { volts: num(module.source.volts, lang), max: num(module.source.max, lang) })]);
+  else rows.push([t("specs.bus"), t(`bus.${module.bus}`)]);
+  rows.push([t("specs.signals"), module.source ? t("specs.noSignals") : module.signals.map((s) => `${s.name} (${t(`needs.${s.needs}`)})`).join(", ")]);
   if (module.supply) rows.push([t("specs.supply"), `${num(module.supply.min, lang)}–${num(module.supply.max, lang)} V${module.supply.note ? ` · ${module.supply.note}` : ""}`]);
+  if (module.load?.motor) rows.push([t("specs.motor", { pin: module.load.motor.pin }), `${num(module.load.motor.min, lang)}–${num(module.load.motor.max, lang)} V`]);
   if (module.drives !== undefined) rows.push([t("specs.drives"), `${num(module.drives, lang)} V`]);
   if (module.inputHigh)
     rows.push([t("specs.inputHigh"), t("specs.inputHighValue", { ratio: num(module.inputHigh.ratio, lang), supply: num(module.inputHigh.supply, lang), where: module.inputHigh.where })]);

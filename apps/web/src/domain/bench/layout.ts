@@ -3,7 +3,7 @@ import { mcuPinOf } from "../project-wiring";
 import { type BenchCtx, type BoardPin, benchPins } from "./connect";
 import { holeRowCol, itemOrigin, legSpots, TABLE_Z } from "./geometry";
 import type { Bench, BenchEnd, BenchItem, BenchWire, BreadboardId, WireColor } from "./model";
-import { NO_LEG, supplyPins } from "./pins";
+import { MOTOR_PIN, NO_LEG, SOURCE_PINS, supplyPins } from "./pins";
 
 // Etapa 28B.2: the bench laid out from the parts' pins, deterministically (the same project gives the
 // same bench). The parts go along the breadboard in the project's order, each in its own block of
@@ -14,12 +14,18 @@ import { NO_LEG, supplyPins } from "./pins";
 // bench yet, for «Tidy up», and for the University's reference 3D.
 
 /** Parts that lie on the table even when their model could plug in. */
-const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi"]);
+const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "stepper-28byj48", "servo-continuous", "battery-3aa", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi"]);
+const WIDE: ReadonlySet<string> = new Set(["stepper-28byj48", "servo-continuous", "battery-3aa"]);
 const SIGNAL_COLORS: readonly WireColor[] = ["yellow", "green", "blue", "orange", "purple", "white"];
 const FIRST_COLUMN = 4;
 
+/** Línea T, T2b.3: the sources of energy go on the bench first: a motor's wire ends at one of them. */
+export const sourcesFirst = (parts: readonly Part[]): Part[] => [...parts.filter((p) => SOURCE_PINS[p.module]), ...parts.filter((p) => !SOURCE_PINS[p.module])];
+
 interface Ctx {
   readonly ctx: BenchCtx;
+  /** The project's battery holder, that feeds its motors. */
+  readonly holder?: Part | undefined;
   readonly signalsOf: (module: string) => readonly string[];
   readonly supplyMin: (module: string) => number | undefined;
 }
@@ -175,7 +181,28 @@ function placePart(b: Builder, part: Part): void {
         return;
       }
     }
-    if (m === "led" || m === "led-rgb") {
+    if (m === "led-rgb") {
+      // Línea T, T2b.5: the LED across four columns; each colour's resistor from its column, in a row
+      // of its own, to a free one, and the board's wire there. Legs from the left: R, common, G, B.
+      if (!b.fits(12)) return placeOnTable(b, part);
+      const ohms = part.options?.resistor ?? 220;
+      const anode = part.options?.common === "anode";
+      b.plug(part.id, h("d", c + 4), { part: part.id });
+      b.mark(part.id);
+      for (const [s, row, from, end] of [
+        ["R", "b", c, c],
+        ["G", "b", c + 6, c + 10],
+        ["B", "c", c + 7, c + 11],
+      ] as const) {
+        b.plug(`${part.id}~r${s}`, h(row, from), { ohms });
+        b.mark(`${part.id}~r${s}`);
+        b.toBoard(part, s, h("a", end));
+      }
+      b.toRail(part, h("e", c + 5), "top", anode ? "+" : "-", c + 5);
+      b.col = c + 13;
+      return;
+    }
+    if (m === "led") {
       if (!b.fits(7)) return placeOnTable(b, part);
       const ohms = part.options?.resistor ?? 220;
       b.plug(`${part.id}~r`, h("b", c), { ohms });
@@ -259,7 +286,9 @@ function placeOnTable(b: Builder, part: Part): void {
   const pinsZ = fp.pins.map((p) => p.at[2]);
   // The pins face the breadboard: the item's back edge (its pins) sits just in front of it.
   const back = Math.min(...pinsZ, -fp.size[2] / 2);
-  const x = b.tableX + fp.size[0] / 2;
+  // A model whose legs are past its middle (a motor plugged into its driver board) takes that much more.
+  const left = WIDE.has(part.module) ? Math.max(fp.size[0] / 2, 6 - Math.min(...fp.pins.map((p) => p.at[0]))) : fp.size[0] / 2;
+  const x = b.tableX + left;
   const z = TABLE_Z + 4 - back;
   const item: BenchItem = { id: part.id, part: part.id, at: { table: [Math.round(x * 10) / 10, Math.round(z * 10) / 10] }, rot: 0 };
   b.items.push(item);
@@ -270,6 +299,14 @@ function placeOnTable(b: Builder, part: Part): void {
   for (const p of fp.pins) {
     const col = Math.max(1, Math.min(b.c.ctx.grid.columns, Math.round((origin[0] + p.at[0]) / 2.54 + (b.c.ctx.grid.columns + 1) / 2)));
     const end: BenchEnd = { item: part.id, pin: p.name };
+    // T2b.3: a motor's supply is the battery holder's +, straight, never the board's; without a
+    // holder it is an external one that the bench does not have.
+    if (p.name === MOTOR_PIN[part.module]) {
+      const holder = b.c.holder;
+      if (holder && b.items.some((i) => i.part === holder.id)) b.wire(part, end, { item: b.items.find((i) => i.part === holder.id)!.id, pin: SOURCE_PINS[holder.module]!.plus }, "red");
+      continue;
+    }
+    if (p.name === SOURCE_PINS[part.module]?.plus) continue;
     if (supplies.has(p.name)) {
       const ground = p.name === "GND" || p.name === "K" || p.name === "2" || p.name === "3";
       if (!ground && (b.c.supplyMin(part.module) ?? 0) > 3.6 && b.logic !== "5V" && b.pin("5V")) b.wire(part, end, { board: b.pin("5V")!.id }, "red");
@@ -287,13 +324,16 @@ function placeOnTable(b: Builder, part: Part): void {
 /** The parts placed on a bench (new parts after what is there), deterministically. */
 export function placeParts(start: Bench, parts: readonly Part[], c: Ctx): Bench {
   const b = new Builder(c, start);
-  for (const part of parts) placePart(b, part);
+  for (const part of sourcesFirst(parts)) placePart(b, part);
   return { breadboard: start.breadboard, items: b.items, wires: b.wires };
 }
 
 export function autoBench(state: ProjectState, ctx: BenchCtx, signalsOf: (m: string) => readonly string[], supplyMin: (m: string) => number | undefined = () => undefined, breadboard: BreadboardId = "protoboard-830"): Bench {
-  return placeParts({ breadboard, items: [], wires: [] }, state.parts ?? [], { ctx, signalsOf, supplyMin });
+  return placeParts({ breadboard, items: [], wires: [] }, state.parts ?? [], { ctx, signalsOf, supplyMin, holder: holderOf(state) });
 }
+
+/** The battery holder of a project, if it has one. */
+export const holderOf = (state: ProjectState): Part | undefined => (state.parts ?? []).find((p) => SOURCE_PINS[p.module]);
 
 const same = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>, signals: readonly string[]) =>
   signals.every((s) => (a[s] ? mcuPinOf(a[s]) : "") === (b[s] ? mcuPinOf(b[s]) : ""));
@@ -308,7 +348,10 @@ export function syncBench(state: ProjectState, bench: Bench, ctx: BenchCtx, sign
   const parts = state.parts ?? [];
   const ids = new Set(parts.map((p) => p.id));
   const now = benchPins(state, bench, ctx, signalsOf);
-  const dirty = parts.filter((p) => !bench.items.some((i) => i.part === p.id) || !same(p.pins, now.pins.get(p.id) ?? {}, signalsOf(p.module)));
+  const moved = parts.filter((p) => !bench.items.some((i) => i.part === p.id) || !same(p.pins, now.pins.get(p.id) ?? {}, signalsOf(p.module)));
+  // T2b.3: a battery holder that comes or goes takes the motors' supply wire with it.
+  const holderChanged = moved.some((p) => SOURCE_PINS[p.module]) || (!holderOf(state) && bench.wires.some((w) => [w.a, w.b].some((e) => "item" in e && !ids.has(e.item) && e.pin === "PLUS")));
+  const dirty = holderChanged ? parts.filter((p) => moved.includes(p) || MOTOR_PIN[p.module]) : moved;
   const gone = bench.items.filter((i) => i.part !== undefined && !ids.has(i.part)).map((i) => i.part!);
   if (!dirty.length && !gone.length) return bench;
   const drop = new Set([...dirty.map((p) => p.id), ...gone]);
@@ -318,5 +361,5 @@ export function syncBench(state: ProjectState, bench: Bench, ctx: BenchCtx, sign
     items: bench.items.filter((i) => !drop.has(i.part ?? owner(i.id))),
     wires: bench.wires.filter((w) => !drop.has(owner(w.id)) && ![w.a, w.b].some((e) => "item" in e && drop.has(e.item))),
   };
-  return placeParts(kept, dirty, { ctx, signalsOf, supplyMin });
+  return placeParts(kept, dirty, { ctx, signalsOf, supplyMin, holder: holderOf(state) });
 }

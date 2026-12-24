@@ -1,0 +1,202 @@
+{
+  "id": "led-rgb",
+  "nombre": "LED RGB de 5 mm",
+  "version": 1,
+  "modulo": "led-rgb",
+  "netlist": [
+    "K"
+  ],
+  "fisicos": [],
+  "protoboard": true,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+      "pagina": "-",
+      "que": "LED de 5 mm de cuatro patas; la más larga es la común. Las patas se abren a 2,54 mm para la protoboard"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+  ],
+  "cuerpo": [
+    "emit:lente"
+  ],
+  "base_y_cuerpo": 3.0,
+  "extras": {
+    "nota": "Va en la protoboard. K es la pata común: cátodo o ánodo, según el LED."
+  },
+  "materiales": {
+    "lente": {
+      "base": "#eef0ee",
+      "metalico": 0,
+      "rugosidad": 0.35,
+      "alfa": 0.9
+    }
+  },
+  "formas": [
+    {
+      "tipo": "grupo",
+      "nombre": "emit:lente",
+      "material": "lente",
+      "extras": {
+        "color": "#ffffff",
+        "nota": "el color lo dan los tres canales"
+      },
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "r": 2.9,
+          "h": 1.0,
+          "en": [
+            0,
+            3.0,
+            0
+          ],
+          "seg": 20
+        },
+        {
+          "tipo": "capsula",
+          "r": 2.5,
+          "h": 5.1,
+          "en": [
+            0,
+            4.0,
+            0
+          ],
+          "seg": 20
+        }
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "R",
+      "x": -3.81,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -1.27,
+            3.0,
+            0
+          ],
+          [
+            -1.27,
+            2.2,
+            0
+          ],
+          [
+            -3.81,
+            0.8,
+            0
+          ],
+          [
+            -3.81,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "K",
+      "x": -1.27,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            -0.42,
+            3.0,
+            0
+          ],
+          [
+            -0.42,
+            2.2,
+            0
+          ],
+          [
+            -1.27,
+            0.8,
+            0
+          ],
+          [
+            -1.27,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "G",
+      "x": 1.27,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            0.42,
+            3.0,
+            0
+          ],
+          [
+            0.42,
+            2.2,
+            0
+          ],
+          [
+            1.27,
+            0.8,
+            0
+          ],
+          [
+            1.27,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "B",
+      "x": 3.81,
+      "z": 0,
+      "y": -6.0,
+      "patita": {
+        "r": 0.25,
+        "seccion": "cuadrada",
+        "puntos": [
+          [
+            1.27,
+            3.0,
+            0
+          ],
+          [
+            1.27,
+            2.2,
+            0
+          ],
+          [
+            3.81,
+            0.8,
+            0
+          ],
+          [
+            3.81,
+            -6.0,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

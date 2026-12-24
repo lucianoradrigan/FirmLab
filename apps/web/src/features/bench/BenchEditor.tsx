@@ -45,6 +45,8 @@ export interface BenchLive {
   readonly onKnob: (item: string, value: number) => void;
   readonly onCm: (item: string, cm: number) => void;
   readonly onKey: (item: string, key: number) => void;
+  /** Línea T, T2b.3: a battery holder's switch. */
+  readonly onSwitch: (item: string) => void;
 }
 
 export interface BenchEditorProps {
@@ -446,6 +448,7 @@ export function BenchEditor(props: BenchEditorProps) {
         return;
       }
       if (live && p.control === "key" && p.key !== undefined) return live.onKey(p.item, p.key);
+      if (live && p.control === "switch") return live.onSwitch(p.item);
       if (live && p.control === "object") {
         gesture.current = { kind: "object", item: p.item, pointer: e.pointerId };
         return;
@@ -704,10 +707,37 @@ export function BenchEditor(props: BenchEditorProps) {
         return t("warn.noGround", { part, pin: pinName(w.pin) });
       case "boardPinFree":
         return t("warn.boardPinFree", { pin: w.pin });
+      case "batteryToBoard":
+        return t("warn.batteryToBoard", { pin: w.pin });
+      case "motorFromBoard":
+        return t("warn.motorFromBoard", { part, pin: w.pin });
+      case "batteryShort":
+      case "noCommonGround":
+      case "motorFromPin":
+      case "noMotorSupply":
+        return t(`warn.${w.kind}`, { part });
     }
   };
-  const reality = (w: BenchWarning): string | null =>
-    w.kind === "noResistor" ? t("reality.noResistor") : w.kind === "ledReversed" ? t("reality.ledReversed") : w.kind === "short" ? t("reality.short") : w.kind === "noGround" || w.kind === "noSupply" ? t("reality.noPower") : w.kind === "buttonSameRow" ? t("reality.buttonSameRow") : null;
+  const reality = (w: BenchWarning): string | null => {
+    switch (w.kind) {
+      case "noResistor":
+      case "ledReversed":
+      case "short":
+      case "buttonSameRow":
+      case "batteryToBoard":
+      case "batteryShort":
+      case "noCommonGround":
+      case "motorFromPin":
+      case "motorFromBoard":
+      case "noMotorSupply":
+        return t(`reality.${w.kind}`);
+      case "noGround":
+      case "noSupply":
+        return t("reality.noPower");
+      default:
+        return null;
+    }
+  };
   function holeText(hole: string): string {
     const rail = model?.ctx.grid.rails.find((r) => hole.startsWith(r.id));
     if (rail) return t(`rail.${rail.sign === "+" ? "plus" : "minus"}`, { side: rail.side === "top" ? t("rail.top") : t("rail.bottom") });

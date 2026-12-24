@@ -166,7 +166,7 @@ export function planBoard(
   const parts: PartPlan[] = [];
   for (const part of mine) {
     const module = cat.module(part.module);
-    if (!module) continue;
+    if (!module || module.source) continue; // a battery holder is not programmed
     const pins: Record<string, PinRef> = {};
     for (const s of module.signals) {
       const pin = part.pins[s.name];

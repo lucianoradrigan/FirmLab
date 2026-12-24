@@ -8,6 +8,8 @@ import {
   activeBuzzerFromPin,
   dutyOf,
   type BuzzerState,
+  type ContinuousServoState,
+  continuousServoFromPin,
   type DeviceModel,
   type DeviceState,
   ldrVolts,
@@ -16,8 +18,11 @@ import {
   passiveBuzzerFromPin,
   relayFromPin,
   type Rgb,
+  type RgbCommon,
+  rgbFromPins,
   type ServoState,
   servoFromPin,
+  type StepperGear,
 } from "@firmlab/sim-core/parts";
 
 import type { Part } from "../integration";
@@ -28,13 +33,35 @@ export interface WiredPart {
   readonly id: string;
   readonly module: ModulePack;
   readonly pins: Readonly<Record<string, string>>;
+  /** Línea T, T2b.3: the battery holder that feeds this motor (its part id). */
+  readonly holder?: string | undefined;
+  /** T2b.5: the leg an RGB LED's colours share. */
+  readonly common?: RgbCommon | undefined;
+  /** T2b.4: a stepper's gearbox. */
+  readonly gear?: StepperGear | undefined;
 }
 
+/** T2b.3: the options of a project's part that change how it behaves, and what feeds it. */
+export function wiringOf(part: Part, parts: readonly Part[], moduleOf: (id: string) => ModulePack | undefined): Pick<WiredPart, "holder" | "common" | "gear"> {
+  const holder = moduleOf(part.module)?.load?.motor && part.options?.power !== "board" ? parts.find((x) => x.board === part.board && moduleOf(x.module)?.source !== undefined)?.id : undefined;
+  return { ...(holder ? { holder } : {}), ...(part.options?.common ? { common: part.options.common } : {}), ...(part.options?.gear ? { gear: part.options.gear } : {}) };
+}
+
+/** Whether a motor has its supply: always, unless its battery holder is switched off. */
+export const powered = (part: WiredPart, off: ReadonlySet<string>): boolean => part.holder === undefined || !off.has(part.holder);
+const NONE_OFF: ReadonlySet<string> = new Set();
+
 export type PartLive =
-  /** Línea T, T0.5: an LED (an RGB one, its brightest channel): the fraction of time lit, null without a signal. */
+  /** Línea T, T0.5: an LED: the fraction of time lit, null without a signal. */
   | { readonly kind: "led"; readonly duty: number | null }
   | { readonly kind: "servo"; readonly state: ServoState }
-  | { readonly kind: "motor"; readonly state: MotorState }
+  /** `powered` false: its battery holder is switched off. */
+  | { readonly kind: "motor"; readonly state: MotorState; readonly powered?: boolean }
+  | { readonly kind: "rgb"; readonly color: Rgb; readonly driven: boolean; readonly common: RgbCommon }
+  | { readonly kind: "continuous"; readonly state: ContinuousServoState }
+  /** `half` null: no device reported it (an engine that does not simulate it). */
+  | { readonly kind: "stepper"; readonly half: number | null; readonly lost: number; readonly coils: number; readonly problem: string; readonly rate: number; readonly gear: StepperGear; readonly powered: boolean }
+  | { readonly kind: "battery"; readonly volts: number; readonly on: boolean }
   | { readonly kind: "relay"; readonly closed: boolean | null }
   | { readonly kind: "buzzer"; readonly active: boolean; readonly state: BuzzerState }
   | { readonly kind: "strip"; readonly leds: readonly Rgb[]; readonly frames: number; readonly problem: string; readonly problemNs: number }
@@ -46,7 +73,7 @@ export type PartLive =
 /** The device the engine must run next to the CPU for this part, if any. */
 export function deviceOf(part: WiredPart, leds = 8): { model: DeviceModel; pins: Record<string, string>; options: Record<string, number> } | null {
   const model = part.module.simulation.part;
-  const device: DeviceModel | null = model === "hc-sr04" ? "hc-sr04" : model === "keypad" ? "keypad" : model === "ws2812" ? "ws2812" : null;
+  const device: DeviceModel | null = model === "hc-sr04" ? "hc-sr04" : model === "keypad" ? "keypad" : model === "ws2812" ? "ws2812" : model === "stepper" ? "stepper" : null;
   if (!device) return null;
   return { model: device, pins: { ...part.pins }, options: device === "ws2812" ? { leds } : {} };
 }
@@ -58,20 +85,39 @@ export const needsDevice = (part: WiredPart): boolean => deviceOf(part) !== null
  * What the part shows now: from the pins the engine reported, its device's last state, and the
  * servo's last angle (a servo holds it without a signal).
  */
-export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, device: DeviceState | null, lastAngle: number | null): PartLive {
+export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, device: DeviceState | null, lastAngle: number | null, off: ReadonlySet<string> = NONE_OFF): PartLive {
   const pin = (signal: string) => {
     const name = part.pins[signal];
     return name ? pins.get(name) : undefined;
   };
-  if (part.module.id === "led" || part.module.id === "led-rgb") {
+  if (part.module.source) return { kind: "battery", volts: part.module.source.volts, on: !off.has(part.id) };
+  if (part.module.id === "led") {
     const channels = part.module.signals.flatMap((s) => pin(s.name) ?? []);
     return { kind: "led", duty: channels.length ? Math.max(...channels.map(dutyOf)) : null };
   }
   switch (part.module.simulation.part) {
     case "servo":
       return { kind: "servo", state: servoFromPin(pin("SIGNAL"), lastAngle) };
+    case "servo-continuous":
+      return { kind: "continuous", state: continuousServoFromPin(pin("SIGNAL")) };
+    case "led-rgb": {
+      const [r, g, b] = [pin("R"), pin("G"), pin("B")];
+      const common = part.common ?? "cathode";
+      return { kind: "rgb", color: rgbFromPins({ ...(r ? { R: r } : {}), ...(g ? { G: g } : {}), ...(b ? { B: b } : {}) }, common), driven: Boolean(r ?? g ?? b), common };
+    }
+    case "stepper":
+      return {
+        kind: "stepper",
+        half: typeof device?.["half"] === "number" ? device["half"] : null,
+        lost: Number(device?.["lost"] ?? 0),
+        coils: Number(device?.["coils"] ?? 0),
+        problem: String(device?.["problem"] ?? ""),
+        rate: Number(device?.["rate"] ?? 0),
+        gear: part.gear ?? "real",
+        powered: powered(part, off),
+      };
     case "dc-motor":
-      return { kind: "motor", state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") ?? "floating" } : {}) }) };
+      return { kind: "motor", powered: powered(part, off), state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") ?? "floating" } : {}) }) };
     case "relay":
       return { kind: "relay", closed: relayFromPin(pin("IN")).closed };
     case "buzzer-active":
@@ -117,6 +163,8 @@ export function partsLive(
   boards: ReadonlyMap<string, ReadonlyMap<string, PinState>>,
   /** T2.5: what is known beyond the pins: a strip's colours, a servo's last angle. */
   view?: (board: string) => { readonly devices: ReadonlyMap<string, DeviceState>; readonly angles: ReadonlyMap<string, number> } | undefined,
+  /** T2b.3: the battery holders switched off. */
+  off: ReadonlySet<string> = NONE_OFF,
 ): Map<string, PartLive> {
   const out = new Map<string, PartLive>();
   for (const p of parts) {
@@ -126,7 +174,7 @@ export function partsLive(
     // The engine names a pin as the MCU does ("GPIO4"), the project as the board prints it ("4").
     const wired = Object.fromEntries(Object.entries(p.pins).map(([signal, pin]) => [signal, pins.has(pin) ? pin : mcuPinOf(pin)]));
     if (Object.values(wired).some((pin) => pins.has(pin)) || view?.(p.board)?.devices.has(p.id))
-      out.set(p.id, liveOf({ id: p.id, module, pins: wired }, pins, view?.(p.board)?.devices.get(p.id) ?? null, view?.(p.board)?.angles.get(wired["SIGNAL"] ?? "") ?? null));
+      out.set(p.id, liveOf({ id: p.id, module, pins: wired, ...wiringOf(p, parts, moduleOf) }, pins, view?.(p.board)?.devices.get(p.id) ?? null, view?.(p.board)?.angles.get(wired["SIGNAL"] ?? "") ?? null, off));
   }
   return out;
 }

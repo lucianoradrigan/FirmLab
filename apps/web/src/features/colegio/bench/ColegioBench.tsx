@@ -5,16 +5,17 @@ import { useTranslation } from "react-i18next";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { openedBaud } from "@/domain/emulator/serial-monitor";
 import { runnerHealthQuery } from "@/domain/emulator/runner-api";
-import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
+import { deviceOf, lightVolts, liveOf, type WiredPart, wiringOf } from "@/domain/parts/live";
 import { RunTime } from "@/features/emulator/RunTime";
 import { SerialTerminal } from "@/features/emulator/uart/SerialTerminal";
 import { attachMonitor, useSerialMonitor } from "@/features/emulator/uart/use-serial-monitor";
 import { useEmulator } from "@/features/emulator/use-emulator";
 import { useLiveView } from "@/features/emulator/use-live-view";
 import { sceneFrom, sceneKey, sceneOf, type ScenePart, Shafts } from "@/domain/parts/scene-live";
-import { useLoads, useShafts } from "@/features/parts/sim/use-shafts";
+import { useLoads, useOff, useShafts } from "@/features/parts/sim/use-shafts";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "@/features/integration/module-text";
+import type { Part } from "@/domain/integration";
 import { catalog } from "@/platform/module-registry";
 import { Button, ButtonRow } from "@/ui/Button";
 import { useTerminalLog } from "@/ui/terminal/Terminal";
@@ -61,12 +62,16 @@ export function ColegioBench(props: {
   const [lux, setLux] = useState(300);
   const [ranEdited, setRanEdited] = useState(false);
   // Read by the engine's callbacks, which outlive a render.
+  const offNow = useRef<ReadonlySet<string>>(new Set());
   const inputs = useRef({ knobs: {} as Record<string, number>, lux: 300, cm: 100 });
 
+  // The same parts as a project has them, to know what feeds a motor (T2b.3).
+  const asParts = props.parts.map((p): Part => ({ id: p.id, module: p.module, board: UNO, pins: { ...p.pins } }));
+  const wiringFor = (id: string) => wiringOf(asParts.find((p) => p.id === id)!, asParts, catalog.module);
   const wired = props.parts.flatMap((p): (BenchPart & { wired?: WiredPart })[] => {
     if (kindOf(p.module) !== "part") return [p];
     const module = catalog.module(p.module);
-    return module ? [{ ...p, wired: { id: p.id, module, pins: p.pins } }] : [];
+    return module ? [{ ...p, wired: { id: p.id, module, pins: p.pins, ...wiringFor(p.id) } }] : [];
   });
   const servoPin = props.parts.find((p) => p.module === "servo")?.pins["SIGNAL"];
 
@@ -91,6 +96,7 @@ export function ColegioBench(props: {
       const dev = p.wired ? deviceOf(p.wired) : null;
       if (!dev) continue;
       adapter.addDevice(p.id, dev.model, dev.pins, dev.options);
+      if (dev.model === "stepper" && p.wired?.holder) adapter.deviceInput(p.id, { power: offNow.current.has(p.wired.holder) ? 0 : 1 });
       if (dev.model === "hc-sr04") adapter.deviceInput(p.id, { cm: inputs.current.cm });
     }
     adapter.onStatus((s) => {
@@ -150,10 +156,19 @@ export function ColegioBench(props: {
   // What the bench shows of the simulation (Etapa 28B.4): the part ids are the bench's item ids.
   const shafts = useMemo(() => new Shafts(playback), [playback]);
   const loads = useLoads(shafts);
+  const off = useOff(shafts);
+  useEffect(() => {
+    offNow.current = off;
+  }, [off]);
+  const flip = (holder: string) => {
+    const on = off.has(holder);
+    shafts.setPower(holder, on);
+    for (const p of wired) if (p.wired?.holder === holder && p.wired.module.simulation.part === "stepper") emulator.deviceInput(p.id, { power: on ? 1 : 0 });
+  };
   const shaftNow = useShafts(playback, shafts, wired.flatMap((p) => p.wired ?? []));
   const parts3d = props.parts.flatMap((p): ScenePart[] => {
     const module = catalog.module(p.module);
-    return module ? [{ id: p.id, module, pins: p.pins, color: p.color }] : [];
+    return module ? [{ id: p.id, module, pins: p.pins, color: p.color, ...wiringFor(p.id) }] : [];
   });
   const benchLive = useMemo((): BenchLive => {
     const cms = new Map<string, number>();
@@ -178,16 +193,18 @@ export function ColegioBench(props: {
         knobs: knobMap,
         cm: cms,
         lux: luxes,
+        off,
       },
       running: emulator.phase.kind === "running",
       onPress: press,
       onKnob: (id, v) => turn(id, Math.round(v * 1023)),
       onCm: distance,
       onKey: (id, i) => emulator.deviceInput(id, { key: i }),
+      onSwitch: flip,
     };
     // the handlers read refs and the engine; the scene's state is what changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, shaftNow, held, knobs, cm, lux, props.parts, emulator.phase.kind]);
+  }, [view, shaftNow, held, knobs, cm, lux, off, props.parts, emulator.phase.kind]);
   // The 3D bench's own frames: what the simulation does, over the rest of the scene as React left it.
   const latest = useRef({ parts: parts3d, scene: benchLive.scene });
   useEffect(() => {
@@ -288,9 +305,10 @@ export function ColegioBench(props: {
               <PartLiveView
                 key={p.id}
                 name={name}
-                live={liveOf(p.wired, pins, devices.get(p.id) ?? null, p.module === "servo" ? angle : null)}
+                live={liveOf(p.wired, pins, devices.get(p.id) ?? null, p.module === "servo" ? angle : null, off)}
                 shaft={shaftNow.get(p.id)}
                 controls={{
+                  onSwitch: () => flip(p.id),
                   load: loads.get(p.id) ?? 0,
                   onLoad: (v) => shafts.setLoad(p.id, v),
                   cm,

@@ -273,14 +273,22 @@
       "unsure": "el pack no dice que pueda",
       "taken": "lo usa {{parts}}",
       "cannot": "no puede"
-    }
+    },
+    "common": "Pata común",
+    "commonCathode": "Cátodo común (la pata larga a GND)",
+    "commonAnode": "Ánodo común (la pata larga a la alimentación; los colores salen al revés)",
+    "gear": "Caja de engranajes",
+    "gearReal": "Como es de verdad: 1:63,68, 4076 medios pasos por vuelta",
+    "gearIdeal": "Ideal: 1:64, 4096 medios pasos por vuelta",
+    "source": "Su + va solo a los motores; su − se une al GND de {{board}}."
   },
   "kinds": {
     "input": "Entrada",
     "sensor": "Sensor",
     "actuator": "Actuador",
     "display": "Pantalla",
-    "peripheral": "Otro periférico"
+    "peripheral": "Otro periférico",
+    "power": "Energía"
   },
   "needs": {
     "gpio-in": "entrada digital",
@@ -453,8 +461,8 @@
       "description": "Un LED con su resistencia en serie (220–470 Ω) de un pin a GND."
     },
     "led-rgb": {
-      "name": "LED RGB (cátodo común)",
-      "description": "Tres LED en un encapsulado, cada uno con su resistencia; el PWM de cada uno fija el color."
+      "name": "LED RGB",
+      "description": "Tres LED en una cápsula, cada uno con su resistencia; el PWM de cada uno mezcla el color. Con cátodo común la pata larga va a GND; con ánodo común, a la alimentación."
     },
     "microsd-spi": {
       "name": "Tarjeta microSD (modo SPI)",
@@ -511,6 +519,18 @@
     "mcp3008": {
       "name": "ADC MCP3008 de 8 canales y 10 bits (SPI)",
       "description": "Ocho entradas analógicas que se leen por SPI, tres bytes cada una: la Pi no tiene ADC, y a un microcontrolador le da más canales."
+    },
+    "battery-3aa": {
+      "name": "Portapilas de 3 AA con interruptor",
+      "description": "Tres pilas AA en serie, 4,5 V, con interruptor: la energía propia de un motor pequeño. Solo su GND se une al de la placa."
+    },
+    "stepper-28byj48": {
+      "name": "Motor paso a paso 28BYJ-48 con ULN2003",
+      "description": "Un motor pequeño con caja de engranajes que gira paso a paso: cuatro bobinas que se encienden en orden, unos 4076 medios pasos por vuelta. La plaquita ULN2003 les da la corriente."
+    },
+    "servo-continuous": {
+      "name": "Servo de rotación continua (tipo FS90R)",
+      "description": "Un servo sin topes: el mismo pulso de 50 Hz fija su velocidad y su sentido, no su ángulo. Con 1,5 ms está quieto."
     }
   },
   "iot": {

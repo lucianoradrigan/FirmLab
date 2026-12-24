@@ -66,7 +66,8 @@
     "sensor": "Sensores",
     "input": "Entradas",
     "display": "Pantallas y luces",
-    "peripheral": "Periféricos"
+    "peripheral": "Periféricos",
+    "power": "Energía"
   },
   "bus": {
     "gpio": "GPIO",
@@ -168,7 +169,28 @@
       "El programa lo barre: pone una fila en bajo, lee las cuatro columnas (con pull-up) y la que lea bajo dice qué tecla está apretada. Fila por fila, muchas veces por segundo.",
       "Las teclas rebotan al cerrarse: durante unos milisegundos el contacto se abre y se cierra. Hay que esperar unos 20 ms y volver a leer antes de aceptar la tecla."
     ],
-    "usedIn": "Labs que la usan:"
+    "usedIn": "Labs que la usan:",
+    "battery-3aa": [
+      "Un portapilas junta pilas en serie: cada AA alcalina da cerca de 1,5 V, y tres dan 4,5 V. Es la energía propia de un motor pequeño: así, cuando el motor arranca, no le quita corriente a la placa.",
+      "Los GND se unen y nada más. El driver del motor compara las señales de la placa con GND: si los dos GND no están unidos, no las entiende. El positivo de las pilas, en cambio, va solo al motor: unido al 5V de la placa, dos fuentes empujarían corriente una contra la otra.",
+      "Las pilas bajan de tensión a medida que se gastan, y con ellas la velocidad del motor. Las recargables NiMH dan 1,2 V cada una: tres son 3,6 V, y un motor de 5 V puede no arrancar."
+    ],
+    "stepper-28byj48": [
+      "Un motor paso a paso no gira libremente: tiene bobinas alrededor de un imán, y el imán se alinea con la que está encendida. Si se encienden en orden, el eje las sigue de a un paso; si se dejan de cambiar, se queda donde está.",
+      "La forma más suave son los medios pasos: una bobina, dos, una, dos… Son ocho combinaciones. En orden inverso gira al revés; desordenadas, el motor vibra y no avanza. El programa no pregunta dónde está el eje: cuenta los pasos que pidió, y si va demasiado rápido el motor pierde algunos y la cuenta queda mal.",
+      "Dentro hay una caja de engranajes. La hoja dice 1:64, que serían 4096 medios pasos por vuelta; los dientes que se han contado dan 1:63,68, unos 4076. Pedir 4096 se pasa casi 2 grados en cada vuelta: poco en una, mucho en cien.",
+      "La plaquita ULN2003 pone la corriente de las bobinas (cerca de 100 mA cada una) y los diodos que absorben el pico al apagarlas. Sus cuatro LED muestran qué bobina está encendida."
+    ],
+    "servo-continuous": [
+      "Por fuera es un servo, pero sin topes y sin el sensor de posición: gira sin parar. Es un motor con caja de engranajes y driver en una sola pieza, con un solo cable de señal.",
+      "El pulso es el de siempre, uno cada 20 ms, pero manda la velocidad: 1,5 ms es quieto, más corto gira hacia un lado, más largo hacia el otro, y mientras más lejos de 1,5 ms, más rápido.",
+      "No puede ir a un ángulo ni decir dónde está: pedirle «90 grados» con la librería Servo lo detiene. Si en 1,5 ms gira despacio, muchos traen un tornillo para ajustar el punto quieto."
+    ],
+    "led-rgb": [
+      "Un LED RGB son tres LED muy juntos, rojo, verde y azul, que comparten una pata. A cierta distancia el ojo no ve tres luces: ve la mezcla. Rojo y verde dan amarillo; los tres, blanco.",
+      "Con PWM, cada color tiene 256 niveles: en total, más de 16 millones de combinaciones. Una pantalla mezcla sus colores igual, con tres luces por punto.",
+      "Hay dos tipos. En el de cátodo común la pata larga va a GND y un nivel alto enciende. En el de ánodo común va a la alimentación y enciende el nivel bajo: el mismo programa muestra el color contrario, y se arregla escribiendo 255 menos el valor."
+    ]
   },
   "connect": {
     "board": "Placa",
@@ -186,13 +208,16 @@
       "onboard": "La {{board}} ya trae esta pieza en la placa: mira la pestaña «Qué es».",
       "pins": "La {{board}} no tiene pines libres suficientes para esta pieza en sus conectores.",
       "none": "Esta pieza no se maneja desde la {{board}} en el curso."
-    }
+    },
+    "source": "No tiene señales: su − se une al GND de la placa y su + va solo a la entrada de energía de un motor.",
+    "holder": "En Colegio, el motor va con un portapilas de 3 AA (4,5 V) y su GND unido al del Arduino."
   },
   "code": {
     "framework": "Framework",
     "none": "Esta pieza todavía no tiene un ejemplo propio: el generador de código de los proyectos arma uno con sus pines.",
     "where": "Para la {{board}}; está en {{path}}.",
-    "label": "Ejemplo en {{framework}}"
+    "label": "Ejemplo en {{framework}}",
+    "source": "Un portapilas no se programa: su interruptor se mueve con la mano."
   },
   "specs": {
     "caption": "Datos de la pieza",
@@ -218,7 +243,11 @@
     "noEngine": "ningún motor todavía",
     "sources": "Fuente",
     "generic": "Pieza genérica: sin una hoja de datos única; los datos son los habituales.",
-    "verify": "Por verificar:"
+    "verify": "Por verificar:",
+    "source": "Entrega",
+    "sourceValue": "{{volts}} V (hasta {{max}} V con pilas nuevas)",
+    "motor": "Energía del motor ({{pin}})",
+    "noSignals": "ninguna: no va a un pin de la placa"
   },
   "try": {
     "none": "Esta pieza no corre todavía en el navegador: su código se compila y se prueba en la placa.",
@@ -238,7 +267,8 @@
       "stopped": "Detenido.",
       "error": "Error: {{reason}}",
       "buildFailed": "No compiló."
-    }
+    },
+    "source": "Se prueba junto con un motor: en un proyecto, su interruptor le corta la energía."
   },
   "sim": {
     "label": "{{name}} en la simulación",
@@ -266,7 +296,8 @@
       "unknown": "Sin señal en los pines",
       "still": "todavía gira a {{rpm}} rpm",
       "load": "Carga en el eje",
-      "stalled": "Eje trabado: no gira y pide su mayor corriente. En un motor real, suéltalo pronto: se calienta."
+      "stalled": "Eje trabado: no gira y pide su mayor corriente. En un motor real, suéltalo pronto: se calienta.",
+      "noPower": "Sin energía: el portapilas está apagado."
     },
     "relay": {
       "closed": "Cerrado (clic)",
@@ -305,6 +336,40 @@
       "label": "Teclado 4×4",
       "scanning": "El programa está barriendo las filas.",
       "idle": "Nadie barre las filas todavía."
+    },
+    "rgb": {
+      "label": "Color del LED RGB",
+      "mix": "Rojo {{r}}, verde {{g}}, azul {{b}} (de 0 a 255)",
+      "waiting": "Sin señal en los pines",
+      "anode": "Ánodo común: enciende el nivel bajo, así que el mismo programa muestra el color contrario."
+    },
+    "continuous": {
+      "still": "Quieto (pulso de {{us}} µs)",
+      "turn": "Gira {{side}} a {{rpm}} rpm (pulso de {{us}} µs)",
+      "cw": "a la derecha",
+      "ccw": "a la izquierda",
+      "waiting": "Esperando el pulso…",
+      "noAngle": "No tiene posición: el pulso manda la velocidad."
+    },
+    "stepper": {
+      "angle": "{{deg}}° · {{half}} medios pasos",
+      "turning": "gira a {{rpm}} rpm",
+      "still": "quieto",
+      "coils": "Bobinas encendidas: {{list}}",
+      "none": "ninguna",
+      "lost": "Perdió {{n}} medios pasos: ya no está donde el programa cree.",
+      "fast": "Los pasos van más rápido de lo que el motor sigue. En la simulación el límite es ilustrativo (1100 medios pasos por segundo).",
+      "order": "Las bobinas no se encienden en orden: el motor vibra y no avanza. Revisa el orden de los pines; con Stepper.h es IN1, IN3, IN2, IN4.",
+      "notHere": "Este motor no se simula en esta placa: aquí los pines llegan cada 50 ms y se perderían pasos. Pruébalo en el Uno.",
+      "noPower": "Sin energía: el portapilas está apagado.",
+      "gearReal": "Caja real de 1:63,68: una vuelta son 4076 medios pasos.",
+      "gearIdeal": "Caja ideal de 1:64: una vuelta son 4096 medios pasos."
+    },
+    "battery": {
+      "on": "Encendido: {{volts}} V para el motor",
+      "off": "Apagado",
+      "toOff": "Apagar el portapilas",
+      "toOn": "Encender el portapilas"
     }
   },
   "objects": {

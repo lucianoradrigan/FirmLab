@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "servo-continuous",
+  "name": "Continuous rotation servo (FS90R class)",
+  "kind": "actuator",
+  "description": "A servo with no stops: the same 50 Hz pulse sets its speed and direction, not its angle. 1.5 ms is still.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "SIGNAL",
+      "needs": "pwm",
+      "note": "a 50 Hz pulse train; its own 5 V supply, common GND"
+    }
+  ],
+  "supply": {
+    "min": 4.8,
+    "max": 6,
+    "note": "the motor's supply, not the board's 3.3 V"
+  },
+  "power": [
+    {
+      "mode": "turning without a load, 6 V",
+      "currentMa": {
+        "typ": 120
+      },
+      "where": "FS90R V2.0, Electrical Specification"
+    },
+    {
+      "mode": "stall, 6 V",
+      "currentMa": {
+        "typ": 650
+      },
+      "where": "FS90R V2.0, Electrical Specification"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "peakMa": 650,
+    "why": {
+      "en": "Stalled it draws up to 650 mA at 6 V: from the board's 5 V it can reset the board.",
+      "es": "Trabado pide hasta 650 mA a 6 V: desde el 5 V de la placa puede reiniciarla."
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "FS90R 360° continuous rotation servo, V2.0 (FEETECH, copy hosted by Adafruit)",
+    "url": "https://cdn-shop.adafruit.com/product-files/2442/FS90R-V2.0_specs.pdf",
+    "cite": [
+      {
+        "what": "4.8 to 6 V; 110 rpm at 4.8 V and 130 rpm at 6 V without a load",
+        "where": "Electrical Specification"
+      },
+      {
+        "what": "100 mA (4.8 V) and 120 mA (6 V) without a load; stall 550 and 650 mA",
+        "where": "Electrical Specification"
+      },
+      {
+        "what": "pulses of 700 to 2300 µs, stop at 1500 ± 45 µs, dead band 90 µs, clockwise from 1500 down to 700",
+        "where": "Control Specification"
+      }
+    ]
+  },
+  "verify": {
+    "en": "The time its shaft takes to reach its speed is illustrative: the sheet does not give it.",
+    "es": "El tiempo que tarda el eje en llegar a su velocidad es ilustrativo: la hoja no lo da."
+  },
+  "safety": [
+    {
+      "en": "Power it from its own 5 V supply and join the grounds.",
+      "es": "Aliméntalo con su propia fuente de 5 V y une los GND."
+    },
+    {
+      "en": "It has no position: it cannot tell the program where it is, and it never stops by itself.",
+      "es": "No tiene posición: no puede decirle al programa dónde está, y nunca se detiene solo."
+    }
+  ],
+  "simulation": {
+    "model": "digital-out",
+    "part": "servo-continuous",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3",
+      "renode-stm32g474",
+      "python-mock"
+    ],
+    "note": "the speed from the pulse width the pin reports"
+  }
+}

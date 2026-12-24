@@ -16,6 +16,9 @@ export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly
   "arduino-uno-r3": {
     servo: { SIGNAL: "PB1" },
     "dc-motor": { AIN1: "PD4", AIN2: "PD3", PWMA: "PD5", STBY: "PD2" },
+    "stepper-28byj48": { IN1: "PB0", IN2: "PB1", IN3: "PB2", IN4: "PB3" },
+    "servo-continuous": { SIGNAL: "PB1" },
+    "led-rgb": { R: "PB1", G: "PB2", B: "PB3" },
     relay: { IN: "PD7" },
     "buzzer-active": { IN: "PB0" },
     "buzzer-passive": { IN: "PB0" },
@@ -27,6 +30,9 @@ export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly
   "esp32-s3-devkitc1": {
     servo: { SIGNAL: "18" },
     "dc-motor": { AIN1: "10", AIN2: "11", PWMA: "12", STBY: "13" },
+    "stepper-28byj48": { IN1: "4", IN2: "5", IN3: "6", IN4: "7" },
+    "servo-continuous": { SIGNAL: "18" },
+    "led-rgb": { R: "4", G: "5", B: "6" },
     relay: { IN: "16" },
     "buzzer-active": { IN: "7" },
     "buzzer-passive": { IN: "7" },
@@ -38,6 +44,9 @@ export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly
   "nucleo-g474re": {
     servo: { SIGNAL: "PC7" },
     "dc-motor": { AIN1: "PB5", AIN2: "PB3", PWMA: "PB4", STBY: "PA10" },
+    "stepper-28byj48": { IN1: "PA9", IN2: "PC7", IN3: "PB6", IN4: "PA7" },
+    "servo-continuous": { SIGNAL: "PC7" },
+    "led-rgb": { R: "PC7", G: "PB6", B: "PB4" },
     relay: { IN: "PA8" },
     "buzzer-active": { IN: "PA9" },
     "buzzer-passive": { IN: "PA9" },
@@ -49,6 +58,9 @@ export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly
   "raspberry-pi-5": {
     servo: { SIGNAL: "GPIO18" },
     "dc-motor": { AIN1: "GPIO23", AIN2: "GPIO24", PWMA: "GPIO12", STBY: "GPIO25" },
+    "stepper-28byj48": { IN1: "GPIO17", IN2: "GPIO18", IN3: "GPIO27", IN4: "GPIO22" },
+    "servo-continuous": { SIGNAL: "GPIO18" },
+    "led-rgb": { R: "GPIO17", G: "GPIO27", B: "GPIO22" },
     relay: { IN: "GPIO27" },
     "buzzer-active": { IN: "GPIO17" },
     "buzzer-passive": { IN: "GPIO17" },

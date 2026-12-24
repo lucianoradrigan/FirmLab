@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "ws2812b-strip",
   "name": "Addressable LED strip (WS2812B)",
+  "nivel": "ambos",
   "kind": "display",
   "description": "A chain of WS2812B LEDs on one data wire: 24 bits per LED (green, red, blue), each LED keeps the first 24 and passes the rest on.",
   "bus": "gpio",

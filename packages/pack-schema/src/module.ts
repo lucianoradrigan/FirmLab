@@ -39,7 +39,7 @@ export const SENSOR_MODELS = ["analog", "digital-in", "digital-out", "pulse", "i
  * Etapa 23.2: the behaviour model of sim-core (src/parts) that turns the part's pins into what the
  * interface shows (an angle, a turning wheel, a tone, the colours of a strip) or the other way round.
  */
-export const PART_MODELS = ["servo", "dc-motor", "relay", "buzzer-active", "buzzer-passive", "ws2812", "hc-sr04", "ldr", "keypad"] as const;
+export const PART_MODELS = ["servo", "dc-motor", "relay", "buzzer-active", "buzzer-passive", "ws2812", "hc-sr04", "ldr", "keypad", "stepper", "led-rgb", "servo-continuous"] as const;
 
 const Text = z.string().check(z.minLength(1));
 const Volts = z.number().check(z.positive());
@@ -64,19 +64,19 @@ export const RestToleranceSchema = z.strictObject({
 });
 export type RestTolerance = z.infer<typeof RestToleranceSchema>;
 
-export const ModulePackSchema = z.strictObject({
+const ModuleShape = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
   name: Text,
   /** Etapa 24.1: the section that shows it (absent: Universidad). Colegio shows colegio and ambos. */
   nivel: z.optional(NivelSchema),
   /** peripheral (Etapa 16.3): a part that is none of the others, as an I/O expander or a memory card. */
-  kind: z.enum(["input", "sensor", "actuator", "display", "peripheral"]),
+  // Línea T, T2b.3: "power", a source of energy with no signal of its own (a battery holder).
+  kind: z.enum(["input", "sensor", "actuator", "display", "peripheral", "power"]),
   description: Text,
   bus: z.enum(MODULE_BUSES),
-  signals: z
-    .array(z.strictObject({ name: Text, needs: z.enum(SIGNAL_NEEDS), note: z.optional(Text) }))
-    .check(z.minLength(1)),
+  /** What goes to a board pin: at least one, except for a source of energy. */
+  signals: z.array(z.strictObject({ name: Text, needs: z.enum(SIGNAL_NEEDS), note: z.optional(Text) })),
   /** 7-bit addresses it can answer on; `default` is the usual strap, `select` says how to change it. */
   i2c: z.optional(
     z.strictObject({
@@ -133,8 +133,15 @@ export const ModulePackSchema = z.strictObject({
       peakMa: z.optional(z.number().check(z.positive())),
       perUnitMa: z.optional(z.number().check(z.positive())),
       why: Bilingual,
+      /** Línea T, T2b.3: the leg the load's own supply goes to, and the volts it takes there. */
+      motor: z.optional(z.strictObject({ pin: Text, min: Volts, max: Volts })),
     }),
   ),
+  /**
+   * Línea T, T2b.3: a source of energy: its nominal voltage, and the highest it gives (fresh cells, or
+   * a cell just charged), with the names of its two legs. `switch`: it has one.
+   */
+  source: z.optional(z.strictObject({ volts: Volts, max: Volts, plus: Text, minus: Text, switch: z.boolean() })),
   /**
    * Etapa 23.1: an input whose high threshold is a fraction of the part's own supply (VIH = 0.7·VDD
    * on a WS2812B at 5 V is 3.5 V: a 3.3 V board's high is below it).
@@ -162,4 +169,9 @@ export const ModulePackSchema = z.strictObject({
   ),
 });
 
+/** Only a source has no signals, and every source is of the kind "power". */
+export const ModulePackSchema = ModuleShape.check(
+  z.refine((m) => m.signals.length > 0 || m.source !== undefined, { path: ["signals"], message: "a part with no source needs a signal" }),
+  z.refine((m) => (m.kind === "power") === (m.source !== undefined), { path: ["kind"], message: "a source is of the kind power" }),
+);
 export type ModulePack = z.infer<typeof ModulePackSchema>;

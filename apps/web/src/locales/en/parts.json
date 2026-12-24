@@ -98,7 +98,8 @@
     "sensor": "Sensors",
     "input": "Inputs",
     "display": "Displays and lights",
-    "peripheral": "Peripherals"
+    "peripheral": "Peripherals",
+    "power": "Energy"
   },
   "bus": {
     "gpio": "GPIO",
@@ -200,7 +201,28 @@
       "The program scans it: it pulls one row low, reads the four columns (with pull-ups), and the one that reads low says which key is pressed. Row by row, many times a second.",
       "Keys bounce when they close: for a few milliseconds the contact opens and closes. Wait about 20 ms and read again before taking the key."
     ],
-    "usedIn": "Labs that use it:"
+    "usedIn": "Labs that use it:",
+    "battery-3aa": [
+      "A battery holder joins cells in series: each alkaline AA gives about 1.5 V, and three give 4.5 V. It is a small motor's own energy: when the motor starts, it does not take current from the board.",
+      "The grounds are joined, and nothing else. The motor's driver compares the board's signals with GND: if the two grounds are not joined, it does not understand them. The cells' positive goes only to the motor: joined to the board's 5V, two sources would push current into each other.",
+      "Cells give less voltage as they are used up, and the motor slows down with them. Rechargeable NiMH cells give 1.2 V each: three are 3.6 V, and a 5 V motor may not start."
+    ],
+    "stepper-28byj48": [
+      "A stepper motor does not turn freely: it has coils around a magnet, and the magnet lines up with the one that is on. Switched on in order, the shaft follows them one step at a time; left as they are, it stays where it is.",
+      "The smoothest way is in half steps: one coil, two, one, two… Eight combinations. In reverse order it turns the other way; out of order, the motor shakes and does not advance. The program does not ask where the shaft is: it counts the steps it asked for, and if it goes too fast the motor misses some and the count is wrong.",
+      "There is a gearbox inside. The sheet says 1:64, which would be 4096 half steps per turn; the tooth counts people have measured give 1:63.68, about 4076. Asking for 4096 overshoots by almost 2 degrees each turn: little in one, a lot in a hundred.",
+      "The ULN2003 board gives the coils their current (about 100 mA each) and the diodes that take the spike when they are switched off. Its four LEDs show which coil is on."
+    ],
+    "servo-continuous": [
+      "From outside it is a servo, but without stops and without the position sensor: it turns on and on. It is a motor with its gearbox and driver in one piece, with a single signal wire.",
+      "The pulse is the usual one, every 20 ms, but it sets the speed: 1.5 ms is still, shorter turns one way, longer the other, and the further from 1.5 ms the faster.",
+      "It cannot go to an angle or say where it is: asking it for “90 degrees” with the Servo library stops it. If it creeps at 1.5 ms, many have a screw to adjust the still point."
+    ],
+    "led-rgb": [
+      "An RGB LED is three LEDs very close together, red, green and blue, that share a leg. From a distance the eye does not see three lights: it sees the mix. Red and green give yellow; all three, white.",
+      "With PWM each colour has 256 levels: more than 16 million combinations in all. A screen mixes its colours the same way, with three lights per dot.",
+      "There are two kinds. With a common cathode the long leg goes to GND and a high level lights. With a common anode it goes to the supply and the low level lights: the same program shows the opposite colour, and writing 255 minus the value puts it right."
+    ]
   },
   "connect": {
     "board": "Board",
@@ -218,13 +240,16 @@
       "onboard": "The {{board}} already carries this part: see the «What it is» tab.",
       "pins": "The {{board}} has too few free pins on its headers for this part.",
       "none": "This part is not driven from the {{board}} in the course."
-    }
+    },
+    "source": "It has no signals: its − joins the board's GND and its + goes only to a motor's supply input.",
+    "holder": "In School, the motor goes with a 3 × AA battery holder (4.5 V) and its GND joined to the Arduino's."
   },
   "code": {
     "framework": "Framework",
     "none": "This part has no example of its own yet: the projects' code generator makes one with its pins.",
     "where": "For the {{board}}; it is in {{path}}.",
-    "label": "Example in {{framework}}"
+    "label": "Example in {{framework}}",
+    "source": "A battery holder is not programmed: its switch is moved by hand."
   },
   "specs": {
     "caption": "The part's facts",
@@ -250,7 +275,11 @@
     "noEngine": "no engine yet",
     "sources": "Source",
     "generic": "A generic part: no single datasheet; the facts are the usual ones.",
-    "verify": "To verify:"
+    "verify": "To verify:",
+    "source": "Gives",
+    "sourceValue": "{{volts}} V (up to {{max}} V with fresh cells)",
+    "motor": "Motor supply ({{pin}})",
+    "noSignals": "none: nothing goes to a board pin"
   },
   "try": {
     "none": "This part does not run in the browser yet: its code is compiled and tried on the board.",
@@ -270,7 +299,8 @@
       "stopped": "Stopped.",
       "buildFailed": "It did not compile.",
       "error": "Error: {{reason}}"
-    }
+    },
+    "source": "It is tried together with a motor: in a project, its switch cuts the motor's energy."
   },
   "sim": {
     "label": "{{name}} in the simulation",
@@ -298,7 +328,8 @@
       "current": "≈ {{ma}} mA (illustrative: an example motor's)",
       "still": "still turning at {{rpm}} rpm",
       "load": "Load on the shaft",
-      "stalled": "Shaft held: it does not turn and draws its highest current. On a real motor, let go soon: it heats up."
+      "stalled": "Shaft held: it does not turn and draws its highest current. On a real motor, let go soon: it heats up.",
+      "noPower": "No energy: the battery holder is off."
     },
     "relay": {
       "closed": "Closed (click)",
@@ -337,6 +368,40 @@
       "label": "4×4 keypad",
       "scanning": "The program is scanning the rows.",
       "idle": "Nothing is scanning the rows yet."
+    },
+    "rgb": {
+      "label": "Colour of the RGB LED",
+      "mix": "Red {{r}}, green {{g}}, blue {{b}} (0 to 255)",
+      "waiting": "No signal on its pins",
+      "anode": "Common anode: the low level lights it, so the same program shows the opposite colour."
+    },
+    "continuous": {
+      "still": "Still ({{us}} µs pulse)",
+      "turn": "Turns {{side}} at {{rpm}} rpm ({{us}} µs pulse)",
+      "cw": "clockwise",
+      "ccw": "anticlockwise",
+      "waiting": "Waiting for the pulse…",
+      "noAngle": "It has no position: the pulse sets its speed."
+    },
+    "stepper": {
+      "angle": "{{deg}}° · {{half}} half steps",
+      "turning": "turning at {{rpm}} rpm",
+      "still": "still",
+      "coils": "Coils on: {{list}}",
+      "none": "none",
+      "lost": "It lost {{n}} half steps: it is no longer where the program thinks.",
+      "fast": "The steps come faster than the motor can follow. The limit in the simulation is illustrative (1100 half steps per second).",
+      "order": "The coils are not switched on in order: the motor shakes and does not advance. Check the order of the pins; with Stepper.h it is IN1, IN3, IN2, IN4.",
+      "notHere": "This motor is not simulated on this board: here the pins arrive every 50 ms and steps would be lost. Try it on the Uno.",
+      "noPower": "No energy: the battery holder is off.",
+      "gearReal": "Real gearbox, 1:63.68: a turn is 4076 half steps.",
+      "gearIdeal": "Ideal gearbox, 1:64: a turn is 4096 half steps."
+    },
+    "battery": {
+      "on": "On: {{volts}} V for the motor",
+      "off": "Off",
+      "toOff": "Switch the battery holder off",
+      "toOn": "Switch the battery holder on"
     }
   },
   "objects": {

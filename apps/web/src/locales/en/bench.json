@@ -75,7 +75,13 @@
     "noSupply": "{{part}}: {{pin}} needs 5 V (or 3.3 V) and does not get it.",
     "noGround": "{{part}}: {{pin}} needs to go to GND.",
     "boardPinFree": "Pin {{pin}} of the board is not connected to anything.",
-    "ledReversed": "This LED is the wrong way round: the long leg (+) goes toward the pin, the short one (−) toward GND."
+    "ledReversed": "This LED is the wrong way round: the long leg (+) goes toward the pin, the short one (−) toward GND.",
+    "batteryToBoard": "The holder's + touches the Arduino's {{pin}}: it may only go to the motor.",
+    "batteryShort": "The holder's + is joined to its −: that is a short circuit.",
+    "noCommonGround": "The holder's − does not reach the Arduino's GND: the grounds still have to be joined.",
+    "motorFromPin": "{{part}}: the motor takes its energy from an Arduino pin. It goes to the holder's +.",
+    "motorFromBoard": "{{part}}: the motor takes its energy from the Arduino's {{pin}}. It goes to the holder's +.",
+    "noMotorSupply": "{{part}}: the motor gets no energy. Connect it to the holder's +."
   },
   "reality": {
     "title": "What would happen in real life?",
@@ -83,7 +89,13 @@
     "short": "In real life a short circuit lets a lot of current through: the wires heat up, the board can switch off or be damaged, and the USB port can cut the power. Unplug it at once.",
     "noPower": "Without its supply or ground, a real part does not work, or works strangely: the circuit is not closed.",
     "buttonSameRow": "The breadboard joins the five holes of a row. With both sides of the button in one row, they are always joined: pressing it changes nothing.",
-    "ledReversed": "An LED the wrong way round lets no current through: it does not light, but it is not damaged. Turn it round and it works."
+    "ledReversed": "An LED the wrong way round lets no current through: it does not light, but it is not damaged. Turn it round and it works.",
+    "batteryToBoard": "The Arduino already gets its energy from the USB cable. With two sources joined by the positive, one pushes current into the other: the board, the computer or the cells may be damaged. Only the GND is shared between the cells and the Arduino.",
+    "batteryShort": "The cells give all the current they can: the wire and the cells get very hot and can burn you. Switch it off and separate the wires before you go on.",
+    "noCommonGround": "The driver measures the Arduino's signals against GND. If the grounds are not joined there is nothing to compare with: the motor does not move, or moves when it likes.",
+    "motorFromPin": "A pin gives about 20 mA and a motor asks for hundreds: it would not turn, and the pin, or the whole board, could be damaged.",
+    "motorFromBoard": "When it starts or stalls a motor asks for a lot of current: the Arduino restarts, or the computer cuts the USB port off. That is why the motor has its own cells.",
+    "noMotorSupply": "The driver gets its orders but has no energy to give the motor: it does not turn, and nothing is damaged."
   },
   "props": {
     "title": "Properties",
@@ -115,7 +127,9 @@
     "GND": "GND",
     "SIGNAL": "signal",
     "DIVIDER": "signal",
-    "IN": "signal"
+    "IN": "signal",
+    "PLUS": "+ (4.5 V)",
+    "VM": "VM (the motor's supply)"
   },
   "guide": {
     "title": "Build it step by step",
@@ -140,7 +154,8 @@
     "cap": "Press (hold the click to keep it pressed)",
     "knob": "Drag up or down to turn",
     "key": "Click a key to press it",
-    "object": "Drag to move it: {{cm}} cm from the sensor"
+    "object": "Drag to move it: {{cm}} cm from the sensor",
+    "switch": "Click to switch it on or off"
   },
   "resistorTip": "{{value}}: {{bands}}",
   "band": {
@@ -172,5 +187,7 @@
     "row": "column {{col}}",
     "stuck": "I cannot place what comes next: something is in the way. Move that part or use «Undo»."
   },
-  "relayClosed": "contact closed"
+  "relayClosed": "contact closed",
+  "switchOn": "on",
+  "switchOff": "off"
 }

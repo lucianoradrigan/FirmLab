@@ -47,6 +47,40 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <circle cx="94" cy="47" r="5" className={styles.accent} />
     </>
   ),
+  "stepper-28byj48": (
+    <>
+      <rect x="6" y="26" width="42" height="42" rx="3" className={styles.fill} />
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} cx={13 + i * 9} cy="34" r="3" className={styles.accent} />
+      ))}
+      <path d="M48 40 h14 M48 46 h14 M48 52 h14" className={styles.zig} />
+      <circle cx="88" cy="46" r="26" className={styles.soft} />
+      <circle cx="88" cy="36" r="6" className={styles.ink} />
+      <rect x="86" y="14" width="4" height="22" rx="2" className={styles.accent} />
+    </>
+  ),
+  "servo-continuous": (
+    <>
+      <rect x="22" y="38" width="76" height="38" rx="5" className={styles.fill} />
+      <circle cx="44" cy="34" r="20" className={styles.soft} />
+      <circle cx="44" cy="34" r="4" className={styles.ink} />
+      <path d="M28 12 A26 26 0 0 1 66 20" className={styles.zig} />
+      <path d="M60 12 l7 9 l-11 1 z" className={styles.accent} />
+    </>
+  ),
+  "battery-3aa": (
+    <>
+      <rect x="10" y="12" width="92" height="66" rx="4" className={styles.fill} />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x="18" y={18 + i * 19} width="66" height="15" rx="4" className={styles.soft} />
+          <rect x="18" y={18 + i * 19} width="16" height="15" rx="4" className={styles.accent} />
+        </g>
+      ))}
+      <rect x="90" y="34" width="8" height="20" rx="2" className={styles.ink} />
+      <path d="M102 40 h14 M102 50 h14" className={styles.zig} />
+    </>
+  ),
   relay: (
     <>
       <rect x="14" y="14" width="92" height="62" rx="4" className={styles.fill} />

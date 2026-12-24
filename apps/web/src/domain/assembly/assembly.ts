@@ -282,7 +282,13 @@ function isOn(live: PartLive | undefined): boolean | null {
     case "led":
       return live.duty === null ? null : live.duty > 0;
     case "motor":
-      return live.state.speed > 0;
+      return live.state.speed > 0 && live.powered !== false;
+    case "continuous":
+      return live.state.motor.speed > 0;
+    case "stepper":
+      return live.half === null ? null : live.rate !== 0;
+    case "rgb":
+      return live.driven ? live.color.r + live.color.g + live.color.b > 0 : null;
     case "relay":
       return live.closed;
     case "servo":

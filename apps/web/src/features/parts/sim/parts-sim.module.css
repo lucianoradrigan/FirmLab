@@ -34,6 +34,10 @@
   fill: var(--accent);
   transition: transform 0.25s ease-out;
 }
+.lens {
+  stroke: currentColor;
+  stroke-width: 1;
+}
 .wheel {
   transform-origin: 40px 40px;
   animation: spin 1s linear infinite;

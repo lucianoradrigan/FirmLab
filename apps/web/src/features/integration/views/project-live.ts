@@ -30,6 +30,8 @@ class ProjectLive {
   private runs: ReadonlyMap<string, ProjectBoardRun> = new Map();
   private views: ReadonlyMap<string, LiveView> = new Map();
   private loads: ReadonlyMap<string, number> = new Map();
+  /** T2b.3: the battery holders switched off. */
+  private off: ReadonlySet<string> = new Set();
   private listeners = new Set<Listener>();
   private version = 0;
   private emit() {
@@ -52,6 +54,12 @@ class ProjectLive {
   setLoads(loads: ReadonlyMap<string, number>) {
     if (!loads.size) return;
     this.loads = new Map([...this.loads, ...loads]);
+    this.emit();
+  }
+  readonly allOff = () => this.off;
+  setOff(off: ReadonlySet<string>) {
+    if (off.size === this.off.size && [...off].every((id) => this.off.has(id))) return;
+    this.off = off;
     this.emit();
   }
   readonly allRuns = () => this.runs;
@@ -110,3 +118,4 @@ export function useProjectLive(): LiveInput {
 export const useProjectRuns = (): ReadonlyMap<string, ProjectBoardRun> => useSyncExternalStore(projectLive.subscribe, projectLive.allRuns);
 export const useProjectLoads = (): ReadonlyMap<string, number> => useSyncExternalStore(projectLive.subscribe, projectLive.allLoads);
 export const useProjectViews = (): ReadonlyMap<string, LiveView> => useSyncExternalStore(projectLive.subscribe, projectLive.allViews);
+export const useProjectOff = (): ReadonlySet<string> => useSyncExternalStore(projectLive.subscribe, projectLive.allOff);

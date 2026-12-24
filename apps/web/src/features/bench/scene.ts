@@ -18,7 +18,7 @@ export type Pick =
   | { readonly kind: "hole"; readonly hole: string; readonly at: V3 }
   | { readonly kind: "board"; readonly pin: string; readonly at: V3 }
   | { readonly kind: "leg"; readonly item: string; readonly pin: string; readonly at: V3 }
-  | { readonly kind: "item"; readonly item: string; readonly at: V3; readonly control?: "cap" | "knob" | "key" | "object"; readonly key?: number }
+  | { readonly kind: "item"; readonly item: string; readonly at: V3; readonly control?: "cap" | "knob" | "key" | "object" | "switch"; readonly key?: number }
   | { readonly kind: "wire"; readonly wire: string; readonly at: V3 }
   | { readonly kind: "table"; readonly at: V3 };
 
@@ -382,6 +382,7 @@ export class BenchScene {
         while (c && c !== o) {
           const n = fileName(c);
           if (n === "anim:cap") return { kind: "item", item, at, control: "cap" };
+          if (n === "anim:switch") return { kind: "item", item, at, control: "switch" };
           if (n === "anim:knob") return { kind: "item", item, at, control: "knob" };
           c = c.parent;
         }
@@ -955,6 +956,10 @@ export class BenchScene {
             m.emissiveIntensity = peak ? 0.5 + (peak / 255) * 1.9 : 0;
           }
         }
+      } else if (b.emitBy.size > 1 || live.marks.has(id)) {
+        // T2b.8: lights that are not one colour: a stepper's driver shows each coil
+        const on = live.marks.get(id);
+        for (const [name, mats] of b.emitBy) for (const m of mats) m.emissiveIntensity = (on?.[name] ?? 0) * 2.4;
       } else if (b.emit.length) {
         const level = led?.level ?? 0;
         for (const m of b.emit) {
@@ -981,6 +986,10 @@ export class BenchScene {
       if (b.anim.has("cap")) {
         const a = b.anim.get("cap")!;
         this.#setAnim(b, "cap", live.pressed.has(id) ? a.min : a.max);
+      }
+      if (b.anim.has("switch")) {
+        const a = b.anim.get("switch")!;
+        this.#setAnim(b, "switch", live.off.has(id) ? a.min : a.max);
       }
       if (b.anim.has("knob")) {
         const a = b.anim.get("knob")!;

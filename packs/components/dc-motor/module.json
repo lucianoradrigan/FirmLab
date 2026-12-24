@@ -2,6 +2,7 @@
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "dc-motor",
   "name": "DC motor with a TB6612FNG driver",
+  "nivel": "ambos",
   "kind": "actuator",
   "description": "A small DC motor behind one channel of a TB6612FNG H-bridge: two pins choose the direction, a PWM pin the speed, STBY wakes the driver.",
   "bus": "pwm",
@@ -52,6 +53,11 @@
     "why": {
       "en": "The motor runs from VM, its own supply; the TB6612FNG gives up to 1.0 A per channel with VM ≥ 4.5 V (3.2 A peak absolute).",
       "es": "El motor va en VM, con su propia fuente; el TB6612FNG da hasta 1,0 A por canal con VM ≥ 4,5 V (3,2 A de pico absoluto)."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 2.5,
+      "max": 13.5
     }
   },
   "generic": false,

@@ -272,14 +272,22 @@
       "unsure": "the pack does not say it can",
       "taken": "used by {{parts}}",
       "cannot": "cannot do it"
-    }
+    },
+    "common": "Common leg",
+    "commonCathode": "Common cathode (the long leg to GND)",
+    "commonAnode": "Common anode (the long leg to the supply; the colours come out inverted)",
+    "gear": "Gearbox",
+    "gearReal": "As it really is: 1:63.68, 4076 half steps per turn",
+    "gearIdeal": "Ideal: 1:64, 4096 half steps per turn",
+    "source": "Its + goes only to the motors; its − joins the GND of {{board}}."
   },
   "kinds": {
     "input": "Input",
     "sensor": "Sensor",
     "actuator": "Actuator",
     "display": "Display",
-    "peripheral": "Other peripheral"
+    "peripheral": "Other peripheral",
+    "power": "Energy"
   },
   "needs": {
     "gpio-in": "digital input",
@@ -449,8 +457,8 @@
       "description": "An LED with its series resistor (220–470 Ω) from a pin to GND."
     },
     "led-rgb": {
-      "name": "RGB LED (common cathode)",
-      "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour."
+      "name": "RGB LED",
+      "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour. With a common cathode the long leg goes to GND; with a common anode, to the supply."
     },
     "microsd-spi": {
       "name": "microSD card (SPI mode)",
@@ -507,6 +515,18 @@
     "mcp3008": {
       "name": "8-channel 10-bit ADC MCP3008 (SPI)",
       "description": "Microchip MCP3008: eight single-ended (or four differential) analog inputs, 10 bits, successive approximation, on SPI. A Raspberry Pi has no ADC of its own; on a microcontroller it adds channels."
+    },
+    "battery-3aa": {
+      "name": "3 × AA battery holder with a switch",
+      "description": "Three AA cells in series, 4.5 V, with a switch: the separate supply of a small motor. Only its GND joins the board's."
+    },
+    "stepper-28byj48": {
+      "name": "28BYJ-48 stepper motor with a ULN2003 driver",
+      "description": "A small geared stepper: four coils switched in order turn it step by step, about 4076 half steps per turn. The ULN2003 board gives the coils their current."
+    },
+    "servo-continuous": {
+      "name": "Continuous rotation servo (FS90R class)",
+      "description": "A servo with no stops: the same 50 Hz pulse sets its speed and direction, not its angle. 1.5 ms is still."
     }
   },
   "iot": {

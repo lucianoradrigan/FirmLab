@@ -75,13 +75,16 @@ const PREFIX: Readonly<Record<string, string>> = {
   relay: "K",
   servo: "M",
   "dc-motor": "U",
+  "stepper-28byj48": "M",
+  "servo-continuous": "M",
+  "battery-3aa": "BT",
   "microsd-spi": "J",
   st7789: "DS",
   rc522: "U",
   mcp3008: "U",
   "ws2812b-strip": "J",
 };
-const SYMBOL: Readonly<Record<string, SymbolKind>> = { led: "led", button: "button", potentiometer: "pot", ldr: "ldr", relay: "relay", servo: "servo" };
+const SYMBOL: Readonly<Record<string, SymbolKind>> = { led: "led", button: "button", potentiometer: "pot", ldr: "ldr", relay: "relay", servo: "servo", "servo-continuous": "servo" };
 
 const BUS_OF_NEED: Readonly<Record<string, NetBus>> = {
   "i2c-sda": "i2c",
@@ -230,6 +233,10 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
 
   const partComps: Component[] = [];
   const extra: Component[] = [];
+  // Línea T, T2b.3: a board's battery holder. Its + feeds the motors of that board and nothing else;
+  // its − is the board's ground. The first one feeds them when there are several.
+  const holderNet = (id: string) => `BAT_${clean(id)}:VBAT`;
+  const holderOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && cat.module(x.module)?.source !== undefined);
   const i2cBoards = new Map<string, { sda?: string; scl?: string }>();
   for (const board of p.boards) {
     const logic = cat.board(board)?.logicVolts;
@@ -344,7 +351,15 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         }
       }
       // Supply and ground: every part takes them from its board (an LED and a button only ground).
-      if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
+      if (mod.source) {
+        const plus = holderNet(part.id);
+        busOf.set(plus, "power");
+        voltsOf.set(plus, mod.source.volts);
+        const same = (p.parts ?? []).filter((x) => cat.module(x.module)?.source !== undefined).length > 1;
+        alias.set(plus, `${pre(board)}VBAT${same ? `_${short(part.id, part.module)}` : ""}`);
+        pins.push({ num: mod.source.plus, name: mod.source.plus, net: plus, type: "passive", fn: "VCC" }, { num: mod.source.minus, name: mod.source.minus, net: gnd(board), type: "passive", fn: "GND" });
+      } else if (part.module === "led-rgb" && part.options?.common === "anode") pins.push({ num: "K", name: "A", net: logicRail(board), type: "passive", fn: "VCC" });
+      else if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
       else if (part.module === "button") pins.push({ num: "2", name: "2", net: gnd(board), type: "passive", fn: "GND" });
       else if (part.module === "potentiometer") {
         pins.push({ num: "1", name: "1", net: logicRail(board), type: "passive", fn: "VCC" }, { num: "3", name: "3", net: gnd(board), type: "passive", fn: "GND" });
@@ -354,9 +369,13 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         // shares the ground; a 5 V part (HC-SR04, relay module) from the board's 5 V pin.
         const ownSupply = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
         const needsFive = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
-        const supply = ownSupply ? `${r}:EXT_5V` : needsFive ? five(board) : logicRail(board);
+        const holder = mod.load?.motor && ownSupply ? holderOf(board) : undefined;
+        // A driver with a leg of its own for the motor (TB6612FNG): its logic stays on the board.
+        const motorLeg = holder && mod.load?.motor && mod.load.motor.pin !== "VCC" ? mod.load.motor.pin : undefined;
+        if (motorLeg && holder) pins.push({ num: motorLeg, name: motorLeg, net: holderNet(holder.id), type: "passive", fn: "VCC" });
+        const supply = holder ? (motorLeg ? logicRail(board) : holderNet(holder.id)) : ownSupply ? `${r}:EXT_5V` : needsFive ? five(board) : logicRail(board);
         if (supply !== logicRail(board)) busOf.set(supply, "power");
-        if (supply !== logicRail(board)) voltsOf.set(supply, 5);
+        if (supply !== logicRail(board) && !holder) voltsOf.set(supply, 5);
         pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive", fn: "VCC" }, { num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
       }
       // Etapa 26.3: the address it answers on, its usual one included.

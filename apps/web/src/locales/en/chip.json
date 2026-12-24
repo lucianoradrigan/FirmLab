@@ -501,6 +501,10 @@
       "hc-sr04": [
         "working"
       ],
+      "servo-continuous": [
+        "turning without a load, 6 V",
+        "stall, 6 V"
+      ],
       "dc-motor": [
         "logic, driving (VCC = 3 V)",
         "logic, standby"

@@ -5,12 +5,20 @@
 
 /** The supply and ground pins netlist.ts adds to a part of this module. */
 export function supplyPins(module: string): readonly string[] {
+  if (module === "battery-3aa") return ["PLUS", "GND"];
   if (module === "led" || module === "led-rgb") return ["K"];
   if (module === "button") return ["2"];
   if (module === "potentiometer") return ["1", "3"];
   if (module === "ldr") return ["1"];
   return ["VCC", "GND"];
 }
+
+/**
+ * Línea T, T2b.3: the leg that takes a motor's own supply (its module's `load.motor.pin`), and a
+ * source's two legs. In a project with a battery holder the motor goes to it, not to the board.
+ */
+export const MOTOR_PIN: Readonly<Record<string, string>> = { "dc-motor": "VM", "stepper-28byj48": "VCC" };
+export const SOURCE_PINS: Readonly<Record<string, { readonly plus: string; readonly minus: string }>> = { "battery-3aa": { plus: "PLUS", minus: "GND" } };
 
 /** Netlist pins the real part has no leg for (the netlist gives every other part VCC and GND). */
 export const NO_LEG: Readonly<Record<string, readonly string[]>> = {

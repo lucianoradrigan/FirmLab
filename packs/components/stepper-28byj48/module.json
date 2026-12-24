@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "stepper-28byj48",
+  "name": "28BYJ-48 stepper motor with a ULN2003 driver",
+  "nivel": "ambos",
+  "kind": "actuator",
+  "description": "A small geared stepper: four coils switched in order turn it step by step, about 4076 half steps per turn. The ULN2003 board gives the coils their current.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "IN1",
+      "needs": "gpio-out",
+      "note": "coil A"
+    },
+    {
+      "name": "IN2",
+      "needs": "gpio-out",
+      "note": "coil B"
+    },
+    {
+      "name": "IN3",
+      "needs": "gpio-out",
+      "note": "coil C"
+    },
+    {
+      "name": "IN4",
+      "needs": "gpio-out",
+      "note": "coil D"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "Each coil draws about 100 mA (5 V over 50 Ω) and two are on at once: more than a board pin or its regulator should give.",
+      "es": "Cada bobina pide unos 100 mA (5 V sobre 50 Ω) y hay dos encendidas a la vez: más de lo que conviene pedirle a un pin o al regulador de la placa."
+    },
+    "motor": {
+      "pin": "VCC",
+      "min": 4.5,
+      "max": 5.5
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "28BYJ-48 5V Stepper Motor (Kiatronics)",
+    "url": "https://cdn.shopify.com/s/files/1/0015/7571/4865/files/datasheet_28BYJ-48.pdf",
+    "cite": [
+      {
+        "what": "5 V DC, 4 phases, gear ratio 1/64, stride angle 5.625°/64",
+        "where": "Specification table"
+      },
+      {
+        "what": "DC resistance 50 Ω ± 7 % at 25 °C",
+        "where": "Specification table"
+      },
+      {
+        "what": "idle in-traction frequency above 600 Hz, idle out-traction frequency above 1000 Hz, in-traction torque above 34.3 mN·m",
+        "where": "Specification table"
+      },
+      {
+        "what": "ULN2003A driver: 500 mA per output, 50 V, clamp diodes, inputs for 5 V TTL and CMOS",
+        "where": "TI SLRS027 (ti.com/lit/ds/symlink/uln2003a.pdf), Features and Absolute Maximum Ratings"
+      }
+    ]
+  },
+  "verify": {
+    "en": "The sheet rounds the gearbox to 1/64; the tooth counts people have measured give 63.68, so a turn is about 4076 half steps, not 4096: count them on yours. That it turns well from 3 AA cells (4.5 V, below its 5 V) without a load is still to be checked with the real part. The speed at which the simulation loses steps is illustrative.",
+    "es": "La hoja redondea la caja a 1/64; los dientes que se han contado dan 63,68, así que una vuelta son unos 4076 medios pasos y no 4096: cuéntalos en el tuyo. Que gire bien con 3 pilas AA (4,5 V, bajo sus 5 V) y sin carga está por verificar con la pieza real. La velocidad a la que la simulación pierde pasos es ilustrativa."
+  },
+  "safety": [
+    {
+      "en": "Never connect its coils to the board's pins: use the ULN2003 board, which also has the diodes.",
+      "es": "Nunca conectes sus bobinas a los pines de la placa: usa la plaquita ULN2003, que además trae los diodos."
+    },
+    {
+      "en": "Feed it from its own supply and join only the grounds.",
+      "es": "Aliméntalo con su propia fuente y une solo los GND."
+    },
+    {
+      "en": "Switch the four coils off when it stops: held on, the motor and the driver get warm for nothing.",
+      "es": "Apaga las cuatro bobinas cuando se detenga: encendidas, el motor y el driver se calientan sin hacer nada."
+    }
+  ],
+  "simulation": {
+    "model": "digital-out",
+    "part": "stepper",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, step by step; not simulated in QEMU, Renode or the Pi"
+  }
+}

@@ -28,7 +28,8 @@
         "sensor",
         "actuator",
         "display",
-        "peripheral"
+        "peripheral",
+        "power"
       ]
     },
     "description": {
@@ -48,7 +49,6 @@
       ]
     },
     "signals": {
-      "minItems": 1,
       "type": "array",
       "items": {
         "type": "object",
@@ -304,11 +304,66 @@
             "es"
           ],
           "additionalProperties": false
+        },
+        "motor": {
+          "type": "object",
+          "properties": {
+            "pin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "pin",
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "supply",
         "why"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "volts": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "plus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "switch": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "volts",
+        "max",
+        "plus",
+        "minus",
+        "switch"
       ],
       "additionalProperties": false
     },
@@ -403,7 +458,10 @@
             "ws2812",
             "hc-sr04",
             "ldr",
-            "keypad"
+            "keypad",
+            "stepper",
+            "led-rgb",
+            "servo-continuous"
           ]
         },
         "engines": {

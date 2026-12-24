@@ -22,7 +22,7 @@ describe("the section a pack is shown in", () => {
     expect(ModulePackSchema.safeParse({ ...servo, nivel: "escuela" }).success).toBe(false);
   });
 
-  it("marks for Colegio only parts that run on the Uno's USB power", () => {
+  it("marks for Colegio only parts that run on the Uno's USB power, or motors that go on the battery holder (T2b.1)", () => {
     const dir = new URL("packs/components/", repo);
     const colegio = readdirSync(dir)
       .filter((id) => existsSync(new URL(`${id}/module.json`, dir)))
@@ -30,7 +30,22 @@ describe("the section a pack is shown in", () => {
       .filter((m) => visibleIn("colegio", m.nivel))
       .map((m) => m.id)
       .sort();
-    expect(colegio).toEqual(["button", "buzzer-active", "buzzer-passive", "hc-sr04", "keypad-4x4", "ldr", "led", "potentiometer", "servo"]);
+    expect(colegio).toEqual([
+      "battery-3aa",
+      "button",
+      "buzzer-active",
+      "buzzer-passive",
+      "dc-motor",
+      "hc-sr04",
+      "keypad-4x4",
+      "ldr",
+      "led",
+      "led-rgb",
+      "potentiometer",
+      "servo",
+      "stepper-28byj48",
+      "ws2812b-strip",
+    ]);
   });
 
   it("every lab.json and the route catalog follow their schema", () => {

@@ -46,6 +46,10 @@ const PartOptions = z.object({
   pullup: z.optional(z.enum(["internal", "external"])),
   /** Etapa 28B: an LED's colour on the bench (its model); absent: red. */
   color: z.optional(z.enum(["red", "green", "yellow", "blue", "white"])),
+  /** Línea T, T2b.5: which leg an RGB LED's colours share; absent: the cathode. */
+  common: z.optional(z.enum(["cathode", "anode"])),
+  /** T2b.4: a 28BYJ-48's gearbox: as it really is (1:63.68, the default) or 1:64. */
+  gear: z.optional(z.enum(["real", "ideal"])),
 });
 const Part = z.object({
   id: z.string(),

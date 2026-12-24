@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "battery-3aa",
+  "name": "3 × AA battery holder with a switch",
+  "nivel": "ambos",
+  "kind": "power",
+  "description": "Three AA cells in series, 4.5 V, with a switch: the separate supply of a small motor. Only its GND joins the board's.",
+  "bus": "gpio",
+  "signals": [],
+  "source": {
+    "volts": 4.5,
+    "max": 4.8,
+    "plus": "PLUS",
+    "minus": "GND",
+    "switch": true
+  },
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "4.5 V is three cells of 1.5 V nominal. A fresh alkaline cell gives a little more (about 1.6 V, 4.8 V in all) and falls as it is used; rechargeable NiMH cells give 1.2 V each, 3.6 V in all. These are usual figures, not from a sheet that was read.",
+    "es": "4,5 V son tres pilas de 1,5 V nominales. Una pila alcalina nueva da un poco más (cerca de 1,6 V, 4,8 V en total) y baja con el uso; las recargables NiMH dan 1,2 V cada una, 3,6 V en total. Son cifras habituales, no de una hoja leída."
+  },
+  "safety": [
+    {
+      "en": "Join only the grounds: the holder's + goes to the motor's driver, never to 5V, VIN or a pin of the board.",
+      "es": "Une solo los GND: el + del portapilas va al driver del motor, nunca a 5V, a VIN ni a un pin de la placa."
+    },
+    {
+      "en": "Never touch + and − together, with a wire or a tool: the cells and the wire get hot.",
+      "es": "Nunca juntes el + y el −, con un cable ni con una herramienta: las pilas y el cable se calientan."
+    },
+    {
+      "en": "Switch it off before you change a wire, and take the cells out when you finish.",
+      "es": "Apágalo antes de cambiar un cable y saca las pilas al terminar."
+    }
+  ],
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its switch cuts the motor's supply in the simulation"
+  }
+}

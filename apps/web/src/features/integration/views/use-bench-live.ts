@@ -4,7 +4,7 @@ import { NO_LIVE, sceneFrom, sceneKey, sceneOf, sceneParts } from "@/domain/part
 import type { BenchLive } from "@/features/bench/BenchEditor";
 import { useShafts } from "@/features/parts/sim/use-shafts";
 import { catalog } from "@/platform/module-registry";
-import { useProjectRuns, useProjectViews } from "./project-live";
+import { useProjectOff, useProjectRuns, useProjectViews } from "./project-live";
 
 // Línea T, T2.5: the project's bench («This is how it will look») acts too while its board runs
 // here: the same scene, from the same recording, as the 3D assembly. Its parts are moved from the
@@ -29,9 +29,10 @@ export function useBenchLive(state: ProjectState): BenchLive | undefined {
       const key = sceneKey(now);
       if (key === before) return null;
       before = key;
-      return { ...NO_LIVE, ...now };
+      return { ...NO_LIVE, ...now, off: run.shafts.allOff() };
     };
   }, [run, parts]);
+  const off = useProjectOff();
   const shaftNow = useShafts(run?.playback, run?.shafts, parts);
   return useMemo(() => {
     if (!run || !view || !frame) return undefined;
@@ -42,6 +43,6 @@ export function useBenchLive(state: ProjectState): BenchLive | undefined {
       device: (id) => view.devices.get(id) ?? null,
       shaft: (id) => shaftNow.get(id) ?? null,
     });
-    return { scene: { ...NO_LIVE, ...scene }, frame, running: false, onPress: nothing, onKnob: nothing, onCm: nothing, onKey: nothing };
-  }, [run, view, frame, parts, shaftNow]);
+    return { scene: { ...NO_LIVE, ...scene, off }, frame, running: false, onPress: nothing, onKnob: nothing, onCm: nothing, onKey: nothing, onSwitch: nothing };
+  }, [run, view, frame, parts, shaftNow, off]);
 }

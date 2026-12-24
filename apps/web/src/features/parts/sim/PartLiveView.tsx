@@ -1,4 +1,4 @@
-import { KEYPAD_KEYS, luxFromVolts, type MotorShaft, stripCurrentMa } from "@firmlab/sim-core/parts";
+import { KEYPAD_KEYS, luxFromVolts, type MotorShaft, stepperDegrees, stepperRpm, stripCurrentMa } from "@firmlab/sim-core/parts";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PartLive } from "@/domain/parts/live";
@@ -22,6 +22,8 @@ export interface PartControls {
   /** Línea T, T2.6: how loaded a motor is, 0…1. */
   readonly load?: number;
   readonly onLoad?: (load: number) => void;
+  /** T2b.3: a battery holder's switch. */
+  readonly onSwitch?: () => void;
 }
 
 export function PartLiveView({ live, name, controls, shaft, readOnly }: { readonly live: PartLive; readonly name: string; readonly controls?: PartControls; readonly shaft?: MotorShaft | undefined; /** Its controls are elsewhere on the page (a project's panel): only what it does. */ readonly readOnly?: boolean }) {
@@ -35,8 +37,24 @@ export function PartLiveView({ live, name, controls, shaft, readOnly }: { readon
   );
 }
 
+/** A shaft seen from its tip: at an angle, or going round at a speed. */
+function Dial({ deg, rpm = 0 }: { readonly deg?: number; readonly rpm?: number }) {
+  const spin = rpm === 0 ? { animation: "none" } : { animationDuration: `${60 / Math.abs(rpm)}s`, animationDirection: rpm < 0 ? "reverse" : "normal" };
+  return (
+    <svg viewBox="0 0 80 80" className={styles.drawing} aria-hidden="true">
+      <circle cx="40" cy="40" r="34" className={styles.body} />
+      <g className={deg === undefined ? styles.wheel : undefined} style={deg === undefined ? spin : undefined}>
+        <g transform={`rotate(${deg ?? 0} 40 40)`} className={styles.arm}>
+          <rect x="37" y="10" width="6" height="32" rx="3" />
+          <circle cx="40" cy="40" r="6" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 function Body({ live, controls, shaft }: { readonly live: PartLive; readonly controls: PartControls; readonly shaft?: MotorShaft | undefined }) {
-  const { t } = useTranslation("parts");
+  const { t, i18n } = useTranslation("parts");
   switch (live.kind) {
     case "servo": {
       const { angle, pulseUs, warning } = live.state;
@@ -63,6 +81,7 @@ function Body({ live, controls, shaft }: { readonly live: PartLive; readonly con
       const { mode, currentMa } = shaft ?? live.state;
       const rpm = Math.round((shaft ?? live.state).rpm);
       const { onLoad } = controls;
+      const off = live.powered === false;
       const seconds = rpm === 0 ? 0 : 60 / Math.abs(rpm);
       return (
         <>
@@ -78,7 +97,7 @@ function Body({ live, controls, shaft }: { readonly live: PartLive; readonly con
             </g>
           </svg>
           <p className={styles.reading}>
-            {t(`sim.motor.${mode}`, { rpm: Math.abs(rpm) })}
+            {off ? t("sim.motor.noPower") : t(`sim.motor.${mode}`, { rpm: Math.abs(rpm) })}
             {rpm !== 0 && mode !== "cw" && mode !== "ccw" ? ` · ${t("sim.motor.still", { rpm: Math.abs(rpm) })}` : ""}
           </p>
           <p className={styles.meta}>{t("sim.motor.current", { ma: Math.round(currentMa) })}</p>
@@ -87,6 +106,69 @@ function Body({ live, controls, shaft }: { readonly live: PartLive; readonly con
         </>
       );
     }
+    case "rgb": {
+      const { r, g, b } = live.color;
+      return (
+        <>
+          <svg viewBox="0 0 80 50" className={styles.drawing} role="img" aria-label={t("sim.rgb.label")}>
+            <circle cx="40" cy="25" r="20" fill={`rgb(${r} ${g} ${b})`} className={styles.lens} />
+          </svg>
+          <p className={styles.reading}>{live.driven ? t("sim.rgb.mix", { r, g, b }) : t("sim.rgb.waiting")}</p>
+          {live.common === "anode" ? <p className={styles.meta}>{t("sim.rgb.anode")}</p> : null}
+        </>
+      );
+    }
+    case "continuous": {
+      const { pulseUs, warning, motor } = live.state;
+      const rpm = Math.round((shaft ?? motor).rpm);
+      return (
+        <>
+          <Dial rpm={rpm} />
+          <p className={styles.reading}>
+            {pulseUs === null
+              ? t("sim.continuous.waiting")
+              : rpm === 0
+                ? t("sim.continuous.still", { us: pulseUs })
+                : t("sim.continuous.turn", { side: t(rpm > 0 ? "sim.continuous.cw" : "sim.continuous.ccw"), rpm: Math.abs(rpm), us: pulseUs })}
+          </p>
+          {warning && warning !== "no-signal" && <p className={styles.warn}>{t(`sim.servo.${warning}`)}</p>}
+          <p className={styles.meta}>{t("sim.continuous.noAngle")}</p>
+        </>
+      );
+    }
+    case "stepper": {
+      if (live.half === null) return <p className={styles.meta}>{t("sim.stepper.notHere")}</p>;
+      const deg = stepperDegrees(live.half, live.gear);
+      const rpm = Math.round(Math.abs(stepperRpm(live.rate, live.gear)) * 10) / 10;
+      const coils = ["A", "B", "C", "D"].filter((_, i) => (live.coils >> i) & 1);
+      return (
+        <>
+          <Dial deg={deg} />
+          <p className={styles.reading}>
+            {t("sim.stepper.angle", { deg: Math.round(deg * 10) / 10, half: live.half })}
+            {` · ${rpm ? t("sim.stepper.turning", { rpm }) : t("sim.stepper.still")}`}
+          </p>
+          <p className={styles.meta}>{t("sim.stepper.coils", { list: coils.join(", ") || t("sim.stepper.none") })}</p>
+          {live.powered ? null : <p className={styles.warn}>{t("sim.stepper.noPower")}</p>}
+          {live.problem === "fast" || live.problem === "order" ? <p className={styles.warn}>{t(`sim.stepper.${live.problem}`)}</p> : null}
+          {live.lost > 0 ? <p className={styles.warn}>{t("sim.stepper.lost", { n: live.lost })}</p> : null}
+          <p className={styles.meta}>{t(live.gear === "real" ? "sim.stepper.gearReal" : "sim.stepper.gearIdeal")}</p>
+        </>
+      );
+    }
+    case "battery":
+      return (
+        <>
+          <p className={styles.reading} data-on={live.on || undefined}>
+            {live.on ? t("sim.battery.on", { volts: live.volts.toLocaleString(i18n.language) }) : t("sim.battery.off")}
+          </p>
+          {controls.onSwitch ? (
+            <button type="button" className={styles.sound} aria-pressed={live.on} onClick={controls.onSwitch}>
+              {t(live.on ? "sim.battery.toOff" : "sim.battery.toOn")}
+            </button>
+          ) : null}
+        </>
+      );
     case "relay":
       return (
         <>

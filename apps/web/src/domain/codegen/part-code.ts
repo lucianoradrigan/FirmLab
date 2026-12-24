@@ -7,7 +7,7 @@ import type { PartPlan, PinRef } from "./plan";
 // instead of code.
 
 /** The models with code of their own (relay and active buzzer are plain outputs, the LDR an ADC). */
-export const CODE_MODELS = ["servo", "dc-motor", "buzzer-passive", "ws2812", "hc-sr04", "keypad"] as const;
+export const CODE_MODELS = ["servo", "dc-motor", "buzzer-passive", "ws2812", "hc-sr04", "keypad", "stepper", "servo-continuous"] as const;
 export type CodeModel = (typeof CODE_MODELS)[number];
 
 export interface PartCode {
@@ -28,10 +28,19 @@ const SIGNALS: Readonly<Record<CodeModel, readonly string[]>> = {
   "buzzer-passive": ["IN"],
   ws2812: ["DIN"],
   "hc-sr04": ["TRIG", "ECHO"],
+  stepper: ["IN1", "IN2", "IN3", "IN4"],
+  "servo-continuous": ["SIGNAL"],
   keypad: ["R1", "R2", "R3", "R4", "C1", "C2", "C3", "C4"],
 };
 /** LEDs of a generated strip: few, and dim (see the strip's safety notes). */
 export const STRIP_LEDS = 8;
+
+/** Línea T, T2b.9: the half steps of a 28BYJ-48, bit 0 on IN1 (one coil, two, one…). */
+const HALF_STEPS = "{0x1, 0x3, 0x2, 0x6, 0x4, 0xC, 0x8, 0x9}";
+/** Half steps of each move: an eighth of a turn (the real gearbox gives 4076 in a turn). */
+const EIGHTH = 510;
+/** A continuous servo: still, one way, still, the other. */
+const SPIN_US = "{1500, 1300, 1500, 1700}";
 
 class Builder {
   readonly helpers = new Map<string, readonly string[]>();
@@ -58,6 +67,45 @@ function wired(p: PartPlan, model: CodeModel, b: Builder): boolean {
 export type ArduinoCore = "avr" | "esp32" | "stm32";
 
 /** Arduino (the Uno, Arduino-ESP32 and STM32duino): `p` is the part, `seq` the loop's counter. */
+const SERVO_ARDUINO: readonly string[] = [
+ "// Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz), hecho a mano para que sirva en cualquier pin",
+ "// y en cualquier núcleo. Mantiene el pulso `ms` milisegundos (el servo llega y se queda).",
+ "static void servo_hold(uint32_t pin, uint16_t us, uint16_t ms) {",
+ "  for (uint16_t t = 0; t < ms; t += 20) {",
+ "    digitalWrite(pin, HIGH);",
+ "    delayMicroseconds(us);",
+ "    digitalWrite(pin, LOW);",
+ "    delay((20000u - us) / 1000u);",
+ "    delayMicroseconds((20000u - us) % 1000u);",
+ "  }",
+ "}",
+ "",
+];
+const SERVO_IDF: readonly string[] = [
+ "/* Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz), con esperas en µs. Mantiene el pulso `ms` ms. */",
+ "static void servo_hold(int pin, uint32_t us, uint32_t ms) {",
+ "    for (uint32_t t = 0; t < ms; t += 20) {",
+ "        gpio_set_level(pin, 1);",
+ "        esp_rom_delay_us(us);",
+ "        gpio_set_level(pin, 0);",
+ "        esp_rom_delay_us(20000 - us);",
+ "    }",
+ "}",
+ "",
+];
+const SERVO_STM32: readonly string[] = [
+ "/* Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz). Mantiene el pulso `ms` ms. */",
+ "static void servo_hold(GPIO_TypeDef *port, uint16_t pin, uint32_t us, uint32_t ms) {",
+ "    for (uint32_t t = 0; t < ms; t += 20) {",
+ "        HAL_GPIO_WritePin(port, pin, GPIO_PIN_SET);",
+ "        delay_us(us);",
+ "        HAL_GPIO_WritePin(port, pin, GPIO_PIN_RESET);",
+ "        delay_us(20000 - us);",
+ "    }",
+ "}",
+ "",
+];
+
 export function arduinoParts(parts: readonly PartPlan[], core: ArduinoCore): PartCode {
   const b = new Builder();
   for (const p of parts) {
@@ -67,20 +115,7 @@ export function arduinoParts(parts: readonly PartPlan[], core: ArduinoCore): Par
     const n = p.name;
     switch (model) {
       case "servo":
-        b.helper("servo", [
-          "// Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz), hecho a mano para que sirva en cualquier pin",
-          "// y en cualquier núcleo. Mantiene el pulso `ms` milisegundos (el servo llega y se queda).",
-          "static void servo_hold(uint32_t pin, uint16_t us, uint16_t ms) {",
-          "  for (uint16_t t = 0; t < ms; t += 20) {",
-          "    digitalWrite(pin, HIGH);",
-          "    delayMicroseconds(us);",
-          "    digitalWrite(pin, LOW);",
-          "    delay((20000u - us) / 1000u);",
-          "    delayMicroseconds((20000u - us) % 1000u);",
-          "  }",
-          "}",
-          "",
-        ]);
+        b.helper("servo", SERVO_ARDUINO);
         b.setup.push(`  pinMode(${M("SIGNAL")}, OUTPUT);   // ${p.title}: su propia fuente de 5 V, GND común`);
         b.loop.push(
           `  {   // ${p.title}: 0, 45, 90, 135 y 180 grados`,
@@ -88,6 +123,38 @@ export function arduinoParts(parts: readonly PartPlan[], core: ArduinoCore): Par
           `    servo_hold(${M("SIGNAL")}, 1000u + deg * 1000u / 180u, 400);`,
           `    say("${n}: %u grados\\r\\n", deg);`,
           "  }",
+        );
+        break;
+      case "servo-continuous":
+        b.helper("servo", SERVO_ARDUINO);
+        b.setup.push(`  pinMode(${M("SIGNAL")}, OUTPUT);   // ${p.title}: su propia fuente de 5 V, GND común`);
+        b.loop.push(
+          `  {   // ${p.title}: quieto, a un lado, quieto, al otro (el pulso manda la velocidad)`,
+          `    static const uint16_t pulses[4] = ${SPIN_US};`,
+          `    servo_hold(${M("SIGNAL")}, pulses[seq % 4u], 400);`,
+          `    say("${n}: pulso de %u us\\r\\n", pulses[seq % 4u]);`,
+          "  }",
+        );
+        break;
+      case "stepper":
+        b.helper("stepper", [
+          "// Paso a paso 28BYJ-48 con ULN2003: medios pasos, unos 830 por segundo. Una vuelta real son 4076.",
+          "static void stepper_turn(const uint8_t pins[4], uint8_t *phase, int half_steps) {",
+          `  static const uint8_t seq8[8] = ${HALF_STEPS};`,
+          "  for (int i = abs(half_steps); i > 0; i--) {",
+          "    *phase = (*phase + (half_steps > 0 ? 1 : 7)) % 8;",
+          "    for (uint8_t c = 0; c < 4; c++) digitalWrite(pins[c], (seq8[*phase] >> c) & 1);",
+          "    delayMicroseconds(1200);",
+          "  }",
+          "  for (uint8_t c = 0; c < 4; c++) digitalWrite(pins[c], LOW);   // quieto y sin corriente",
+          "}",
+          "",
+        ]);
+        b.globals.push(`static const uint8_t ${n}_in[4] = {${["IN1", "IN2", "IN3", "IN4"].map(M).join(", ")}};`, `static uint8_t ${n}_phase = 0;`);
+        b.setup.push(`  for (uint8_t c = 0; c < 4; c++) pinMode(${n}_in[c], OUTPUT);   // ${p.title}: motor con su propia fuente, GND común`);
+        b.loop.push(
+          `  stepper_turn(${n}_in, &${n}_phase, (seq & 1u) == 0 ? ${EIGHTH} : -${EIGHTH});   // ${p.title}: un octavo de vuelta y vuelta`,
+          `  say("${n}: %s\\r\\n", (seq & 1u) == 0 ? "adelante" : "atras");`,
         );
         break;
       case "dc-motor":
@@ -306,6 +373,37 @@ export function pythonParts(parts: readonly PartPlan[]): PartCode {
         b.setup.push(`    ${n} = AngularServo(${M("SIGNAL")}, min_angle=0, max_angle=180, min_pulse_width=0.001, max_pulse_width=0.002)  # ${p.title}`);
         b.loop.push(`        ${n}.angle = (seq % 5) * 45`, `        print("${n}:", ${n}.angle, "grados")`);
         break;
+      case "servo-continuous":
+        b.imports.add("Servo");
+        b.setup.push(`    ${n} = Servo(${M("SIGNAL")}, initial_value=0, min_pulse_width=0.001, max_pulse_width=0.002)  # ${p.title}: 0 es quieto`);
+        b.loop.push(`        ${n}.value = (0, -0.4, 0, 0.4)[seq % 4]`, `        print("${n}:", ("quieto", "a un lado", "quieto", "al otro")[seq % 4])`);
+        break;
+      case "stepper":
+        b.imports.add("DigitalOutputDevice");
+        b.helper("stepper", [
+          "STEPPER_SEQ = [0x1, 0x3, 0x2, 0x6, 0x4, 0xC, 0x8, 0x9]",
+          "",
+          "",
+          "def stepper_turn(coils, phase, half_steps):",
+          '    """Medios pasos de un 28BYJ-48 (una vuelta real son 4076); devuelve la fase en la que queda."""',
+          "    for _ in range(abs(half_steps)):",
+          "        phase = (phase + (1 if half_steps > 0 else 7)) % 8",
+          "        for i, coil in enumerate(coils):",
+          "            coil.value = (STEPPER_SEQ[phase] >> i) & 1",
+          "        time.sleep(0.002)",
+          "    for coil in coils:",
+          "        coil.off()",
+          "    return phase",
+          "",
+          "",
+        ]);
+        b.setup.push(
+          `    ${n}_coils = [DigitalOutputDevice(p) for p in (${["IN1", "IN2", "IN3", "IN4"].map(M).join(", ")})]  # ${p.title}`,
+          `    ${n}_phase = 0`,
+        );
+        b.loop.push(`        ${n}_phase = stepper_turn(${n}_coils, ${n}_phase, ${EIGHTH} if seq % 2 == 0 else -${EIGHTH})`, `        print("${n}:", "adelante" if seq % 2 == 0 else "atras")`);
+        b.notes.push(`${p.title} (${n}): la Pi del navegador no simula el giro; este código corre en la Pi real.`);
+        break;
       case "dc-motor":
         b.imports.add("DigitalOutputDevice").add("PWMOutputDevice");
         b.setup.push(
@@ -379,20 +477,43 @@ export function espIdfParts(parts: readonly PartPlan[]): PartCode {
     switch (model) {
       case "servo":
         b.imports.add("esp_rom_sys.h");
-        b.helper("servo", [
-          "/* Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz), con esperas en µs. Mantiene el pulso `ms` ms. */",
-          "static void servo_hold(int pin, uint32_t us, uint32_t ms) {",
-          "    for (uint32_t t = 0; t < ms; t += 20) {",
-          "        gpio_set_level(pin, 1);",
-          "        esp_rom_delay_us(us);",
-          "        gpio_set_level(pin, 0);",
-          "        esp_rom_delay_us(20000 - us);",
+        b.helper("servo", SERVO_IDF);
+        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
+        b.loop.push(`        {   /* ${p.title}: 0, 45, 90, 135 y 180 grados */`, "            const uint32_t deg = (seq % 5u) * 45u;", `            servo_hold(${M("SIGNAL")}, 1000u + deg * 1000u / 180u, 400);`, `            say("${n}: %lu grados\\n", (unsigned long)deg);`, "        }");
+        break;
+      case "servo-continuous":
+        b.imports.add("esp_rom_sys.h");
+        b.helper("servo", SERVO_IDF);
+        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
+        b.loop.push(
+          `        {   /* ${p.title}: quieto, a un lado, quieto, al otro */`,
+          `            static const uint32_t pulses[4] = ${SPIN_US};`,
+          `            servo_hold(${M("SIGNAL")}, pulses[seq % 4u], 400);`,
+          `            say("${n}: pulso de %lu us\\n", (unsigned long)pulses[seq % 4u]);`,
+          "        }",
+        );
+        break;
+      case "stepper":
+        b.imports.add("esp_rom_sys.h");
+        b.helper("stepper", [
+          "/* Paso a paso 28BYJ-48 con ULN2003: medios pasos, unos 830 por segundo. Una vuelta real son 4076. */",
+          "static void stepper_turn(const int pins[4], uint8_t *phase, int half_steps) {",
+          `    static const uint8_t seq8[8] = ${HALF_STEPS};`,
+          "    for (int i = half_steps > 0 ? half_steps : -half_steps; i > 0; i--) {",
+          "        *phase = (*phase + (half_steps > 0 ? 1 : 7)) % 8;",
+          "        for (int c = 0; c < 4; c++) gpio_set_level(pins[c], (seq8[*phase] >> c) & 1);",
+          "        esp_rom_delay_us(1200);",
           "    }",
+          "    for (int c = 0; c < 4; c++) gpio_set_level(pins[c], 0);   /* quieto y sin corriente */",
           "}",
           "",
         ]);
-        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
-        b.loop.push(`        {   /* ${p.title}: 0, 45, 90, 135 y 180 grados */`, "            const uint32_t deg = (seq % 5u) * 45u;", `            servo_hold(${M("SIGNAL")}, 1000u + deg * 1000u / 180u, 400);`, `            say("${n}: %lu grados\\n", (unsigned long)deg);`, "        }");
+        b.globals.push(`static const int ${n}_in[4] = {${["IN1", "IN2", "IN3", "IN4"].map(M).join(", ")}};`, `static uint8_t ${n}_phase = 0;`);
+        for (const s of ["IN1", "IN2", "IN3", "IN4"]) b.setup.push(...out(s, `${p.title}: ${s}`));
+        b.loop.push(
+          `        stepper_turn(${n}_in, &${n}_phase, (seq & 1u) == 0 ? ${EIGHTH} : -${EIGHTH});   /* ${p.title}: un octavo de vuelta y vuelta */`,
+          `        say("${n}: %s\\n", (seq & 1u) == 0 ? "adelante" : "atras");`,
+        );
         break;
       case "dc-motor": {
         const ch = pwmChannel--;
@@ -530,20 +651,44 @@ export function stm32Parts(parts: readonly PartPlan[], gpio: (r: PinRef, mode: s
     switch (model) {
       case "servo":
         dwt();
-        b.helper("servo", [
-          "/* Servo: un pulso de 1 a 2 ms cada 20 ms (50 Hz). Mantiene el pulso `ms` ms. */",
-          "static void servo_hold(GPIO_TypeDef *port, uint16_t pin, uint32_t us, uint32_t ms) {",
-          "    for (uint32_t t = 0; t < ms; t += 20) {",
-          "        HAL_GPIO_WritePin(port, pin, GPIO_PIN_SET);",
-          "        delay_us(us);",
-          "        HAL_GPIO_WritePin(port, pin, GPIO_PIN_RESET);",
-          "        delay_us(20000 - us);",
+        b.helper("servo", SERVO_STM32);
+        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
+        b.loop.push(`        {   /* ${p.title}: 0, 45, 90, 135 y 180 grados */`, "            const uint32_t deg = (seq % 5u) * 45u;", `            servo_hold(${P(p, "SIGNAL")}, 1000u + deg * 1000u / 180u, 400);`, `            say("${n}: %lu grados\\r\\n", (unsigned long)deg);`, "        }");
+        break;
+      case "servo-continuous":
+        dwt();
+        b.helper("servo", SERVO_STM32);
+        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
+        b.loop.push(
+          `        {   /* ${p.title}: quieto, a un lado, quieto, al otro */`,
+          `            static const uint32_t pulses[4] = ${SPIN_US};`,
+          `            servo_hold(${P(p, "SIGNAL")}, pulses[seq % 4u], 400);`,
+          `            say("${n}: pulso de %lu us\\r\\n", (unsigned long)pulses[seq % 4u]);`,
+          "        }",
+        );
+        break;
+      case "stepper":
+        dwt();
+        b.helper("stepper", [
+          "/* Paso a paso 28BYJ-48 con ULN2003: medios pasos, unos 830 por segundo. Una vuelta real son 4076. */",
+          "static void stepper_turn(const pin_t pins[4], uint8_t *phase, int half_steps) {",
+          `    static const uint8_t seq8[8] = ${HALF_STEPS};`,
+          "    for (int i = half_steps > 0 ? half_steps : -half_steps; i > 0; i--) {",
+          "        *phase = (*phase + (half_steps > 0 ? 1 : 7)) % 8;",
+          "        for (int c = 0; c < 4; c++) HAL_GPIO_WritePin(pins[c].port, pins[c].pin, ((seq8[*phase] >> c) & 1) ? GPIO_PIN_SET : GPIO_PIN_RESET);",
+          "        delay_us(1200);",
           "    }",
+          "    for (int c = 0; c < 4; c++) HAL_GPIO_WritePin(pins[c].port, pins[c].pin, GPIO_PIN_RESET);   /* quieto y sin corriente */",
           "}",
           "",
         ]);
-        b.setup.push(...out("SIGNAL", `${p.title}: su propia fuente de 5 V, GND común`));
-        b.loop.push(`        {   /* ${p.title}: 0, 45, 90, 135 y 180 grados */`, "            const uint32_t deg = (seq % 5u) * 45u;", `            servo_hold(${P(p, "SIGNAL")}, 1000u + deg * 1000u / 180u, 400);`, `            say("${n}: %lu grados\\r\\n", (unsigned long)deg);`, "        }");
+        if (!b.globals.includes(PIN_T)) b.globals.unshift(PIN_T);
+        b.globals.push(`static const pin_t ${n}_in[4] = {${["IN1", "IN2", "IN3", "IN4"].map((s) => `{${P(p, s)}}`).join(", ")}};`, `static uint8_t ${n}_phase = 0;`);
+        for (const s of ["IN1", "IN2", "IN3", "IN4"]) b.setup.push(...out(s, `${p.title}: ${s}`));
+        b.loop.push(
+          `        stepper_turn(${n}_in, &${n}_phase, (seq & 1u) == 0 ? ${EIGHTH} : -${EIGHTH});   /* ${p.title}: un octavo de vuelta y vuelta */`,
+          `        say("${n}: %s\\r\\n", (seq & 1u) == 0 ? "adelante" : "atras");`,
+        );
         break;
       case "dc-motor": {
         const pa6 = ref("PWMA").id === "PA6";

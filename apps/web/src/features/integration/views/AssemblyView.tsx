@@ -23,7 +23,7 @@ import { useStage3d } from "@/ui/stage3d/use-stage";
 import { webglAvailable, webglRenderer } from "@/ui/stage3d/webgl";
 import { ProjectDiagram } from "../ProjectDiagram";
 import { useModuleText } from "../module-text";
-import { projectLive, useProjectLive, useProjectLoads, useProjectViews } from "./project-live";
+import { projectLive, useProjectLive, useProjectLoads, useProjectOff, useProjectViews } from "./project-live";
 import styles from "./Views.module.css";
 
 // Etapa 20.6: the project assembled in 3D. The boards with their models (the light version in
@@ -59,6 +59,24 @@ const PART_SHAPES: Readonly<Record<string, readonly Shape[]>> = {
     { kind: "cyl", size: [0.38, 0.04], at: [0.14, 0, 0], color: 0xf5f5f5, turn: true, on: [0.6, 0.6, 0.2] },
     { kind: "box", size: [0.04, 0.42, 0.14], at: [0.17, 0.21, 0], color: 0xd22a20, on: [0.6, 0.6, 0.2] },
   ],
+  // Línea T, T2b.8
+  "stepper-28byj48": [
+    { kind: "box", size: [1.0, 0.16, 1.0], at: [-0.75, 0.24, 0.2], color: 0x1f7a4a },
+    { kind: "cyl", size: [0.6, 0.6], at: [0.5, 0.46, 0.2], color: 0xb8bcc2 },
+    { kind: "box", size: [0.08, 0.5, 0.12], at: [0, 0, 0], color: 0xc9a227, on: [0.5, 0.95, 0.2] },
+    { kind: "box", size: [0.5, 0.06, 0.14], at: [0, 0.22, 0.2], color: 0xd22a20, on: [0.5, 0.95, 0.2] },
+  ],
+  "servo-continuous": [
+    { kind: "box", size: [1.6, 1.0, 0.8], at: [0, 0.66, 0.2], color: 0x263238 },
+    { kind: "cyl", size: [0.45, 0.1], at: [0, 0, 0], color: 0xf5f5f5, on: [-0.3, 1.25, 0.2] },
+    { kind: "box", size: [0.12, 0.05, 0.42], at: [0, 0.07, 0.2], color: 0xd22a20, on: [-0.3, 1.25, 0.2] },
+  ],
+  "battery-3aa": [
+    { kind: "box", size: [2.2, 0.5, 1.4], at: [0, 0.41, 0.1], color: 0x2b2b2e },
+    { kind: "cyl", size: [0.2, 1.9], at: [0, 0.62, -0.3], color: 0xb87322, turn: true },
+    { kind: "cyl", size: [0.2, 1.9], at: [0, 0.62, 0.1], color: 0xb87322, turn: true },
+    { kind: "cyl", size: [0.2, 1.9], at: [0, 0.62, 0.5], color: 0xb87322, turn: true },
+  ],
   "buzzer-active": [{ kind: "cyl", size: [0.45, 0.5], at: [0, 0.41, 0.2], color: 0x111111 }],
   "buzzer-passive": [{ kind: "cyl", size: [0.45, 0.45], at: [0, 0.39, 0.2], color: 0x2e7d32 }],
   "ws2812b-strip": [{ kind: "box", size: [2.2, 0.06, 0.5], at: [0, 0.2, 0.2], color: 0xeeeeee }],
@@ -73,7 +91,7 @@ const PART_SHAPES: Readonly<Record<string, readonly Shape[]>> = {
   ],
 };
 
-const MODULE_COLOR: Readonly<Record<string, number>> = { sensor: 0x6a1b9a, actuator: 0x0d47a1, input: 0x1b5e20, display: 0x263238, peripheral: 0x37474f };
+const MODULE_COLOR: Readonly<Record<string, number>> = { sensor: 0x6a1b9a, actuator: 0x0d47a1, input: 0x1b5e20, display: 0x263238, peripheral: 0x37474f, power: 0x2b2b2e };
 
 interface Built {
   leds: Map<string, Three.MeshStandardMaterial>;
@@ -191,6 +209,7 @@ function buildAssembly(T: ThreeModule, S: Stage3d, a: Assembly, boards: Readonly
         if (!axle) {
           axle = new T.Group();
           axle.position.set(...m.on);
+          axle.userData["upright"] = p.module !== "dc-motor";
           g.add(axle);
           built.axles.set(p.id, axle);
         }
@@ -260,7 +279,11 @@ function applyLive(T: ThreeModule, built: Built, live: AssemblyLive, selected: s
     const angle = seen("servos", part);
     if (angle !== undefined) axle.rotation.y = ((angle - 90) * Math.PI) / 180;
     const shaft = seen("motors", part);
-    if (shaft && !reduce) axle.rotation.x = -(shaft.angleRad % (2 * Math.PI));
+    if (shaft && !reduce) {
+      // a wheel on its side, or a shaft that points up (a stepper, a continuous servo)
+      if (axle.userData["upright"]) axle.rotation.y = -(shaft.angleRad % (2 * Math.PI));
+      else axle.rotation.x = -(shaft.angleRad % (2 * Math.PI));
+    }
   }
   for (const [part, mats] of built.strips) {
     const colors = seen("strips", part) ?? [];
@@ -384,7 +407,8 @@ export function AssemblyView(props: {
   const input = useProjectLive();
   const views = useProjectViews();
   const loads = useProjectLoads();
-  const live = assemblyLive(a, liveNets(netlist, input), partsLive(state.parts ?? [], catalog.module, input.pins, (b) => views.get(b)));
+  const off = useProjectOff();
+  const live = assemblyLive(a, liveNets(netlist, input), partsLive(state.parts ?? [], catalog.module, input.pins, (b) => views.get(b), off));
   // The scene is built once: a change in the project builds it again.
   const sceneKey = JSON.stringify([a.boards, a.wires.map((w) => [w.key, w.bus, w.points])]);
   const light = chooseLight(choice, { renderer: webglRenderer(), cores: navigator.hardwareConcurrency }, sessionLight.downgraded());

@@ -137,7 +137,7 @@ export const Bench2d = forwardRef<
       // its body covers: a tap or a drag on it reaches the control, not a free hole underneath
       const controlOf = (it: (typeof items)[number]) => {
         const model = p.ctx.footprint(it.item)?.model;
-        return model === "button" ? "cap" : model === "potentiometer" ? "knob" : model && /keypad/.test(model) ? "key" : undefined;
+        return model === "button" ? "cap" : model === "potentiometer" ? "knob" : model && /keypad/.test(model) ? "key" : model === "battery-3aa" ? "switch" : undefined;
       };
       const onControl = [...items].reverse().find((it) => controlOf(it) && px >= it.x0 && px <= it.x1 && pz >= it.z0 && pz <= it.z1);
       if (onControl) {
@@ -172,7 +172,7 @@ export const Bench2d = forwardRef<
       if (onItem) {
         const id = onItem.item.id;
         const fp = p.ctx.footprint(onItem.item);
-        const control = fp?.model === "button" ? "cap" : fp?.model === "potentiometer" ? "knob" : fp && /keypad/.test(fp.model) ? "key" : undefined;
+        const control = fp?.model === "button" ? "cap" : fp?.model === "potentiometer" ? "knob" : fp && /keypad/.test(fp.model) ? "key" : fp?.model === "battery-3aa" ? "switch" : undefined;
         return control ? { kind: "item", item: id, at, control, ...(control === "key" ? { key: keyIndex(onItem, px, pz) } : {}) } : { kind: "item", item: id, at };
       }
       if (bestHole) {
@@ -241,11 +241,15 @@ export const Bench2d = forwardRef<
               {p.live.servos.has(item.id) ? ` ${Math.round(p.live.servos.get(item.id)!)}°` : ""}
               {p.live.buzzing.has(item.id) ? " ♪" : ""}
               {shaftText(p.live.motors.get(item.id))}
+              {p.ctx.footprint(item)?.model === "battery-3aa" ? ` · ${t(p.live.off.has(item.id) ? "switchOff" : "switchOn")}` : ""}
               {p.live.relays.get(item.id) ? ` · ${t("relayClosed")}` : ""}
               {p.live.cm.has(item.id) ? ` · ${Math.round(p.live.cm.get(item.id)!)} cm` : ""}
             </text>
             {p.live.strips.get(item.id)?.map((c, i, all) => (
               <circle key={i} cx={x0 + ((i + 0.5) / all.length) * (x1 - x0)} cy={(z0 + z1) / 2} r={1.6} fill={`rgb(${c.r} ${c.g} ${c.b})`} stroke="#475569" strokeWidth={0.2} />
+            ))}
+            {Object.entries(p.live.marks.get(item.id) ?? {}).map(([name, level], i) => (
+              <circle key={name} cx={x0 + 6 + i * 4} cy={z0 + 4} r={1.4} fill={level ? "#ff3020" : "#5c1814"} />
             ))}
             {p.live.motors.has(item.id) ? <Turning x={x1 - 6} z={(z0 + z1) / 2} rpm={Math.round(p.live.motors.get(item.id)!.rpm)} /> : null}
             {p.live.lcd.get(item.id)?.map((line, i) => (

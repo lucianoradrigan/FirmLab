@@ -2,7 +2,7 @@ import type { ProjectState } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 import { type BenchCtx, benchChecks, benchGraph, benchPins, endNode } from "./connect";
 import { legSpots } from "./geometry";
-import { autoBench } from "./layout";
+import { autoBench, sourcesFirst } from "./layout";
 import type { Bench, BenchEnd, BenchItem } from "./model";
 
 // Etapa 28B.5: the guided build of a Colegio project on the bench. The automatic bench, cut in
@@ -21,7 +21,7 @@ export function guideSteps(state: ProjectState, ctx: BenchCtx, signalsOf: (m: st
   const power = full.wires.filter((w) => w.id.startsWith("feed~"));
   const steps: GuideStep[] = [];
   if (power.length) steps.push({ kind: "power", ghost: { breadboard: full.breadboard, items: [], wires: power } });
-  for (const part of state.parts ?? []) {
+  for (const part of sourcesFirst(state.parts ?? [])) {
     const items = full.items.filter((i) => (i.part ?? owner(i.id)) === part.id);
     const wires = full.wires.filter((w) => owner(w.id) === part.id);
     if (items.length || wires.length) steps.push({ kind: "part", part: part.id, module: part.module, ghost: { breadboard: full.breadboard, items, wires } });

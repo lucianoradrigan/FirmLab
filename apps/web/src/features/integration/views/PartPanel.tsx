@@ -8,7 +8,7 @@ import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useLoads } from "@/features/parts/sim/use-shafts";
 import { VIEW_MS } from "@/features/emulator/use-live-view";
 import { catalog } from "@/platform/module-registry";
-import { type ProjectBoardRun, useProjectRuns, useProjectViews } from "./project-live";
+import { type ProjectBoardRun, useProjectOff, useProjectRuns, useProjectViews } from "./project-live";
 import styles from "./Views.module.css";
 
 // Línea T, T2.6: the part chosen (in the 3D, the schematic, the diagram or the list): what it does,
@@ -24,19 +24,20 @@ interface Signal {
   readonly wave: readonly WaveColumn[] | null;
 }
 
-export function PartPanel(props: { readonly part: Part; readonly label: string }) {
+export function PartPanel(props: { readonly part: Part; /** The project's, to know what feeds it. */ readonly parts?: readonly Part[] | undefined; readonly label: string }) {
   const { t } = useTranslation("integration");
-  const { part } = props;
+  const { part, parts: all } = props;
   const run = useProjectRuns().get(part.board);
   const view = useProjectViews().get(part.board);
-  const [scene] = sceneParts([part], part.board, catalog.module);
+  const off = useProjectOff();
+  const [scene] = sceneParts(all ?? [part], part.board, catalog.module).filter((p) => p.id === part.id);
   const [signals, setSignals] = useState<readonly Signal[]>([]);
   const [shaft, setShaft] = useState<MotorShaft | null>(null);
   const wiring = JSON.stringify(scene?.pins ?? {});
   useEffect(() => {
     if (!run) return;
     const pins = Object.entries(JSON.parse(wiring) as Record<string, string>);
-    const [wired] = sceneParts([part], part.board, catalog.module);
+    const [wired] = sceneParts(all ?? [part], part.board, catalog.module).filter((p) => p.id === part.id);
     let before = "";
     const look = () => {
       const to = run.playback.position(performance.now());
@@ -50,7 +51,7 @@ export function PartPanel(props: { readonly part: Part; readonly label: string }
     };
     const id = window.setInterval(look, VIEW_MS);
     return () => window.clearInterval(id);
-  }, [run, wiring, part]);
+  }, [run, wiring, part, all]);
 
   return (
     <section className={styles.partPanel} aria-label={t("part.label", { part: props.label })}>
@@ -63,7 +64,7 @@ export function PartPanel(props: { readonly part: Part; readonly label: string }
             run={run}
             shaft={shaft ?? undefined}
             name={props.label}
-            live={liveOf(scene, view.pins, view.devices.get(part.id) ?? null, view.angles.get(scene.pins["SIGNAL"] ?? "") ?? null)}
+            live={liveOf(scene, view.pins, view.devices.get(part.id) ?? null, view.angles.get(scene.pins["SIGNAL"] ?? "") ?? null, off)}
           />
           <table className={styles.signals}>
             <caption>{t("part.signals")}</caption>

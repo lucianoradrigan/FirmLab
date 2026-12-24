@@ -3,10 +3,10 @@
 // same thing with their own shapes: an LED's light, a servo's angle, a motor's shaft, a relay's
 // lever, a strip's colours.
 import type { PinState, Playback } from "@firmlab/sim-core";
-import { type DeviceState, dutyOf, type MotorMode, type MotorShaft, MotorTrack, motorFromPins, type Rgb, STILL_SHAFT } from "@firmlab/sim-core/parts";
+import { channelLight, CONTINUOUS_SERVO, continuousServoFromPin, type DeviceState, dutyOf, halfStepsPerTurn, type MotorMode, type MotorShaft, MotorTrack, motorFromPins, type Rgb, STILL_SHAFT, stepperRpm } from "@firmlab/sim-core/parts";
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import type { Part } from "../integration";
-import { liveOf, type WiredPart } from "./live";
+import { liveOf, powered, type WiredPart, wiringOf } from "./live";
 
 /** A shaft that turns: a motor's, positive CW seen from its tip. */
 export interface ShaftLive {
@@ -25,6 +25,10 @@ export interface SceneLive {
   readonly relays: ReadonlyMap<string, boolean>;
   /** Strip item → the colour of each of its LEDs, from DIN on. */
   readonly strips: ReadonlyMap<string, readonly Rgb[]>;
+  /** T2b.8: item → the small lights of its model by name (a stepper's driver: A, B, C, D), 0…1. */
+  readonly marks: ReadonlyMap<string, Readonly<Record<string, number>>>;
+  /** T2b.3: battery holders switched off. */
+  readonly off: ReadonlySet<string>;
   readonly lcd: ReadonlyMap<string, readonly string[]>;
   readonly pressed: ReadonlySet<string>;
   /** Knob item → 0…1. */
@@ -42,6 +46,8 @@ export const NO_LIVE: SceneLive = {
   motors: new Map(),
   relays: new Map(),
   strips: new Map(),
+  marks: new Map(),
+  off: new Set(),
   lcd: new Map(),
   pressed: new Set(),
   knobs: new Map(),
@@ -50,7 +56,7 @@ export const NO_LIVE: SceneLive = {
 };
 
 /** What comes from the program (the rest of a scene is what the student moves). */
-export type PartsScene = Pick<SceneLive, "leds" | "servos" | "buzzing" | "motors" | "relays" | "strips">;
+export type PartsScene = Pick<SceneLive, "leds" | "servos" | "buzzing" | "motors" | "relays" | "strips" | "marks">;
 
 const LED_HEX: Readonly<Record<string, string>> = { red: "#ff2a1f", yellow: "#ffd21f", green: "#2bff5a", blue: "#3a7bff", white: "#ffffff" };
 
@@ -80,6 +86,8 @@ export function rgbLight(r: number, g: number, b: number): { level: number; colo
   return level <= 0 ? { level: 0, color: "#ffffff" } : { level, color: `#${hex2(r / level)}${hex2(g / level)}${hex2(b / level)}` };
 }
 
+const COILS = ["A", "B", "C", "D"] as const;
+
 export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsScene {
   const leds = new Map<string, { level: number; color: string }>();
   const servos = new Map<string, number>();
@@ -87,10 +95,12 @@ export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsSce
   const motors = new Map<string, ShaftLive>();
   const relays = new Map<string, boolean>();
   const strips = new Map<string, readonly Rgb[]>();
+  const marks = new Map<string, Record<string, number>>();
   for (const p of parts) {
     const light = (signal: string) => (p.pins[signal] ? src.light(p.pins[signal]) : 0);
     if (p.module.id === "led-rgb") {
-      leds.set(p.id, rgbLight(light("R"), light("G"), light("B")));
+      const channel = (signal: string) => channelLight(p.pins[signal] && src.pins.has(p.pins[signal]) ? light(signal) : null, p.common ?? "cathode");
+      leds.set(p.id, rgbLight(channel("R"), channel("G"), channel("B")));
       continue;
     }
     if (p.module.id === "led") {
@@ -104,12 +114,13 @@ export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsSce
       relays.set(p.id, live.closed === true);
       leds.set(p.id, { level: live.closed ? 1 : 0, color: "#ff3020" });
     } else if (live.kind === "strip") strips.set(p.id, live.leds);
-    else if (live.kind === "motor") {
+    else if (live.kind === "motor" || live.kind === "continuous" || live.kind === "stepper") {
+      if (live.kind === "stepper") marks.set(p.id, Object.fromEntries(COILS.map((name, i) => [name, (live.coils >> i) & 1])));
       const { angleRad, rpm, mode } = src.shaft(p.id) ?? STILL_SHAFT;
       motors.set(p.id, { angleRad, rpm, mode });
     }
   }
-  return { leds, servos, buzzing, motors, relays, strips };
+  return { leds, servos, buzzing, motors, relays, strips, marks };
 }
 
 /** What tells one drawn frame from the next: the same key, nothing to draw again. */
@@ -121,14 +132,27 @@ export const sceneKey = (s: PartsScene): string =>
     [...s.motors].map(([id, m]) => [id, Math.round(m.angleRad * 100), m.mode]),
     [...s.relays],
     [...s.strips],
+    [...s.marks],
   ]);
 
 /** A project's parts on a board. Every engine names the pins as the board's headers do. */
 export function sceneParts(parts: readonly Part[], board: string, moduleOf: (id: string) => ModulePack | undefined): ScenePart[] {
   return parts.flatMap((p) => {
     const module = p.board === board ? moduleOf(p.module) : undefined;
-    return module ? [{ id: p.id, module, pins: p.pins, color: p.options?.color }] : [];
+    return module ? [{ id: p.id, module, pins: p.pins, color: p.options?.color, ...wiringOf(p, parts, moduleOf) }] : [];
   });
+}
+
+/** A driver without the motor's supply: it lets go, whatever its pins say. */
+const UNPOWERED = { mode: "stop", basis: "table", speed: 0, rpm: 0, currentMa: 0 } as const;
+
+/** T2b.4: a stepper's shaft is where its rotor is: it does not coast. */
+function stepperShaft(part: WiredPart, device: DeviceState | undefined): MotorShaft {
+  const half = Number(device?.["half"] ?? 0);
+  const rate = Number(device?.["rate"] ?? 0);
+  const gear = part.gear ?? "real";
+  // Coil A before B turns its shaft as this scene counts positive (CW seen from its tip).
+  return { ...STILL_SHAFT, angleRad: (half / halfStepsPerTurn(gear)) * 2 * Math.PI, rpm: stepperRpm(rate, gear), mode: rate > 0 ? "cw" : rate < 0 ? "ccw" : "stop" };
 }
 
 /**
@@ -138,6 +162,7 @@ export function sceneParts(parts: readonly Part[], board: string, moduleOf: (id:
 export class Shafts {
   private readonly tracks = new Map<string, MotorTrack>();
   private loads: ReadonlyMap<string, number> = new Map();
+  private off: ReadonlySet<string> = new Set();
   private readonly listeners = new Set<() => void>();
   private readonly playback: Playback;
 
@@ -157,15 +182,27 @@ export class Shafts {
     for (const l of this.listeners) l();
   }
 
+  /** T2b.3: the battery holders switched off; the same for every view of the run. */
+  readonly allOff = (): ReadonlySet<string> => this.off;
+  setPower(holder: string, on: boolean): void {
+    const next = new Set(this.off);
+    if (on) next.delete(holder);
+    else next.add(holder);
+    this.off = next;
+    for (const l of this.listeners) l();
+  }
+
   /** The shaft of a motor at an instant of the run; null for a part that has none. */
   at(part: WiredPart, t: number): MotorShaft | null {
-    if (part.module.simulation.part !== "dc-motor") return null;
+    const kind = part.module.simulation.part;
+    if (kind === "stepper") return stepperShaft(part, this.playback.deviceAt(part.id, t));
+    if (kind !== "dc-motor" && kind !== "servo-continuous") return null;
     const key = `${part.id}|${Object.values(part.pins).join("|")}`;
     let track = this.tracks.get(key);
     if (!track) {
       const state = (signal: string, at: number) => (part.pins[signal] ? this.playback.pins.stateAt(part.pins[signal], at) : undefined);
-      track = new MotorTrack((at) =>
-        motorFromPins({ in1: state("AIN1", at), in2: state("AIN2", at), pwm: state("PWMA", at), ...(part.pins["STBY"] ? { stby: state("STBY", at) ?? ("floating" as const) } : {}) }),
+      track = kind === "servo-continuous" ? new MotorTrack((at) => continuousServoFromPin(state("SIGNAL", at)).motor, CONTINUOUS_SERVO) : new MotorTrack((at) =>
+        !powered(part, this.off) ? UNPOWERED : motorFromPins({ in1: state("AIN1", at), in2: state("AIN2", at), pwm: state("PWMA", at), ...(part.pins["STBY"] ? { stby: state("STBY", at) ?? ("floating" as const) } : {}) }),
       );
       this.tracks.set(key, track);
     }

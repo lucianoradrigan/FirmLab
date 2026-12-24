@@ -75,7 +75,13 @@
     "noSupply": "{{part}}: {{pin}} necesita 5 V (o 3,3 V) y no le llega.",
     "noGround": "{{part}}: {{pin}} tiene que ir a GND.",
     "boardPinFree": "El pin {{pin}} de la placa no está conectado a nada.",
-    "ledReversed": "Este LED está al revés: la patita larga (+) va hacia el pin, la corta (−) hacia GND."
+    "ledReversed": "Este LED está al revés: la patita larga (+) va hacia el pin, la corta (−) hacia GND.",
+    "batteryToBoard": "El + del portapilas toca {{pin}} del Arduino: solo puede ir al motor.",
+    "batteryShort": "El + del portapilas está unido a su −: es un cortocircuito.",
+    "noCommonGround": "El − del portapilas no llega a GND del Arduino: falta unir los GND.",
+    "motorFromPin": "{{part}}: el motor toma su energía de un pin del Arduino. Va al + del portapilas.",
+    "motorFromBoard": "{{part}}: el motor toma su energía de {{pin}} del Arduino. Va al + del portapilas.",
+    "noMotorSupply": "{{part}}: al motor no le llega energía. Conéctalo al + del portapilas."
   },
   "reality": {
     "title": "¿Qué pasaría en la realidad?",
@@ -83,7 +89,13 @@
     "short": "En la realidad, un cortocircuito deja pasar mucha corriente: los cables se calientan, la placa se puede apagar o dañar y el puerto USB puede cortar la energía. Desconéctala de inmediato.",
     "noPower": "Sin su alimentación o su tierra, una pieza real no funciona, o funciona raro: el circuito no se cierra.",
     "buttonSameRow": "La protoboard une los cinco agujeros de una fila. Con los dos lados del botón en la misma fila, quedan siempre unidos: apretarlo no cambia nada.",
-    "ledReversed": "Un LED al revés no deja pasar la corriente: no enciende, pero no se daña. Dalo vuelta y funciona."
+    "ledReversed": "Un LED al revés no deja pasar la corriente: no enciende, pero no se daña. Dalo vuelta y funciona.",
+    "batteryToBoard": "El Arduino ya recibe energía del cable USB. Con dos fuentes unidas por el positivo, una empuja corriente hacia la otra: se pueden dañar la placa, el computador o las pilas. Entre las pilas y el Arduino se une solo el GND.",
+    "batteryShort": "Las pilas entregan toda la corriente que pueden: el cable y las pilas se calientan mucho y pueden quemarte. Apaga el interruptor y separa los cables antes de seguir.",
+    "noCommonGround": "El driver mide las señales del Arduino contra GND. Si los GND no están unidos, no hay con qué comparar: el motor no se mueve, o se mueve cuando quiere.",
+    "motorFromPin": "Un pin da unos 20 mA y un motor pide cientos: no giraría y el pin, o la placa entera, se podría dañar.",
+    "motorFromBoard": "Al arrancar o trabarse, un motor pide mucha corriente: el Arduino se reinicia o el computador corta el puerto USB. Por eso el motor tiene sus propias pilas.",
+    "noMotorSupply": "El driver recibe las órdenes, pero no tiene energía que darle al motor: no gira y nada se daña."
   },
   "props": {
     "title": "Propiedades",
@@ -115,7 +127,9 @@
     "GND": "GND",
     "SIGNAL": "señal",
     "DIVIDER": "señal",
-    "IN": "señal"
+    "IN": "señal",
+    "PLUS": "+ (4,5 V)",
+    "VM": "VM (energía del motor)"
   },
   "guide": {
     "title": "Ármalo paso a paso",
@@ -140,7 +154,8 @@
     "cap": "Aprieta (mantén el clic para dejarlo apretado)",
     "knob": "Arrastra hacia arriba o abajo para girar",
     "key": "Haz clic en una tecla para pulsarla",
-    "object": "Arrástralo para moverlo: a {{cm}} cm del sensor"
+    "object": "Arrástralo para moverlo: a {{cm}} cm del sensor",
+    "switch": "Haz clic para encenderlo o apagarlo"
   },
   "resistorTip": "{{value}}: {{bands}}",
   "band": {
@@ -172,5 +187,7 @@
     "row": "la columna {{col}}",
     "stuck": "No puedo poner lo que sigue: hay algo en ese lugar. Mueve esa pieza o usa «Deshacer»."
   },
-  "relayClosed": "contacto cerrado"
+  "relayClosed": "contacto cerrado",
+  "switchOn": "encendido",
+  "switchOff": "apagado"
 }

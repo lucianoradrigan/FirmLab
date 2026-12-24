@@ -1,0 +1,403 @@
+{
+  "id": "battery-3aa",
+  "nombre": "Portapilas de 3 pilas AA con interruptor",
+  "version": 1,
+  "modulo": "battery-3aa",
+  "netlist": [
+    "PLUS",
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+      "pagina": "-",
+      "que": "tres pilas AA de 14,5 × 50,5 mm en una caja de 62 × 50 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+  ],
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "nota": "Va suelto en la mesa. PLUS es el positivo de 4,5 V; nunca toca la placa."
+  },
+  "nodos": [
+    {
+      "tipo": "vacio",
+      "nombre": "anim:switch",
+      "en": [
+        20,
+        15,
+        24
+      ],
+      "extras": {
+        "eje": "x",
+        "min": 0,
+        "max": 0.004,
+        "unidad": "m",
+        "nota": "min = apagado, max = encendido"
+      }
+    }
+  ],
+  "materiales": {
+    "pila": {
+      "base": "#26282c",
+      "metalico": 0,
+      "rugosidad": 0.35
+    },
+    "dorado": {
+      "base": "#c98a2b",
+      "metalico": 0.3,
+      "rugosidad": 0.35
+    },
+    "rojo": {
+      "base": "#d22a20",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "plastico_negro2": {
+      "base": "#202124",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_rojo": {
+      "base": "#c8231d",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_negro": {
+      "base": "#1c1c1e",
+      "metalico": 0,
+      "rugosidad": 0.5
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "plastico_negro",
+      "tam": [
+        62,
+        3,
+        50
+      ],
+      "en": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "paredes",
+      "material": "plastico_negro",
+      "partes": [
+        {
+          "tipo": "caja",
+          "tam": [
+            2,
+            10,
+            50
+          ],
+          "en": [
+            -30,
+            3,
+            0
+          ]
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            2,
+            10,
+            50
+          ],
+          "en": [
+            30,
+            3,
+            0
+          ]
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            62,
+            10,
+            2
+          ],
+          "en": [
+            0,
+            3,
+            -24
+          ]
+        },
+        {
+          "tipo": "caja",
+          "tam": [
+            62,
+            10,
+            2
+          ],
+          "en": [
+            0,
+            3,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "pilas",
+      "material": "pila",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.1,
+          "h": 38,
+          "en": [
+            -25,
+            10.2,
+            -15.3
+          ],
+          "seg": 22
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.1,
+          "h": 38,
+          "en": [
+            -13,
+            10.2,
+            0.0
+          ],
+          "seg": 22
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.1,
+          "h": 38,
+          "en": [
+            -25,
+            10.2,
+            15.3
+          ],
+          "seg": 22
+        }
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "pilas:polo",
+      "material": "dorado",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.12,
+          "h": 12,
+          "en": [
+            13,
+            10.2,
+            -15.3
+          ],
+          "seg": 22
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.12,
+          "h": 12,
+          "en": [
+            -25,
+            10.2,
+            0.0
+          ],
+          "seg": 22
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 7.12,
+          "h": 12,
+          "en": [
+            13,
+            10.2,
+            15.3
+          ],
+          "seg": 22
+        }
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "nombre": "pilas:bornes",
+      "material": "metal",
+      "partes": [
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 2.6,
+          "h": 1.6,
+          "en": [
+            25,
+            10.2,
+            -15.3
+          ],
+          "seg": 12
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 2.6,
+          "h": 1.6,
+          "en": [
+            -26.6,
+            10.2,
+            0.0
+          ],
+          "seg": 12
+        },
+        {
+          "tipo": "cilindro",
+          "eje": "x",
+          "r": 2.6,
+          "h": 1.6,
+          "en": [
+            25,
+            10.2,
+            15.3
+          ],
+          "seg": 12
+        }
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "interruptor",
+      "material": "plastico_blanco",
+      "tam": [
+        12,
+        2.0,
+        6
+      ],
+      "en": [
+        22,
+        13,
+        24
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "interruptor:perilla",
+      "material": "rojo",
+      "tam": [
+        4,
+        2.4,
+        4
+      ],
+      "en": [
+        20,
+        15,
+        24
+      ],
+      "padre": "anim:switch"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector",
+      "material": "plastico_negro2",
+      "tam": [
+        8,
+        2.6,
+        5.4
+      ],
+      "en": [
+        -49.0,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:PLUS",
+      "material": "hilo_rojo",
+      "r": 0.6,
+      "seg": 6,
+      "puntos": [
+        [
+          -31,
+          2,
+          -6
+        ],
+        [
+          -35,
+          1.4,
+          -5
+        ],
+        [
+          -40,
+          1.3,
+          -1.27
+        ],
+        [
+          -45,
+          1.3,
+          -1.27
+        ]
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:GND",
+      "material": "hilo_negro",
+      "r": 0.6,
+      "seg": 6,
+      "puntos": [
+        [
+          -31,
+          2,
+          6
+        ],
+        [
+          -35,
+          1.4,
+          5
+        ],
+        [
+          -40,
+          1.3,
+          1.27
+        ],
+        [
+          -45,
+          1.3,
+          1.27
+        ]
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "PLUS",
+      "x": -49.0,
+      "z": -1.27,
+      "y": 2.6
+    },
+    {
+      "nombre": "GND",
+      "x": -49.0,
+      "z": 1.27,
+      "y": 2.6
+    }
+  ]
+}

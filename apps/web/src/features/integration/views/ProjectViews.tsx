@@ -172,7 +172,7 @@ export function ProjectViews(props: {
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`} className={styles.panel}>
         {panel(tab)}
       </div>
-      {chosen ? <PartPanel key={chosen.id} part={chosen} label={props.partLabel(chosen.id)} /> : null}
+      {chosen ? <PartPanel key={chosen.id} part={chosen} parts={props.state.parts} label={props.partLabel(chosen.id)} /> : null}
     </section>
   );
 }

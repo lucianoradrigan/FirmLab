@@ -1,5 +1,47 @@
 {
  "piezas": {
+  "battery-3aa": {
+   "id": "battery-3aa",
+   "variante_de": "battery-3aa",
+   "modulo": "battery-3aa",
+   "variante": null,
+   "nombre": "Portapilas de 3 pilas AA con interruptor",
+   "version": 1,
+   "archivo": "battery-3aa.glb",
+   "imagen": "battery-3aa.png",
+   "bytes": 34268,
+   "sha256": "3a67993304bdc8d3158dd85b62663e5b126423398584849a93469d8c7baf6493",
+   "tamano_mm": [
+    84.0,
+    17.4,
+    52.0
+   ],
+   "triangulos": 820,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "tres pilas AA de 14,5 × 50,5 mm en una caja de 62 × 50 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "PLUS"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:switch"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
   "button": {
    "id": "button",
    "variante_de": "button",
@@ -672,6 +714,50 @@
    "protoboard": true,
    "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
   },
+  "led-rgb": {
+   "id": "led-rgb",
+   "variante_de": "led-rgb",
+   "modulo": "led-rgb",
+   "variante": null,
+   "nombre": "LED RGB de 5 mm",
+   "version": 1,
+   "archivo": "led-rgb.glb",
+   "imagen": "led-rgb.png",
+   "bytes": 17220,
+   "sha256": "f107d3a475a78091a130116c1e6c94dd17aba755686def1520c3dbad5fc9148b",
+   "tamano_mm": [
+    8.12,
+    17.6,
+    5.8
+   ],
+   "triangulos": 426,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "LED de 5 mm de cuatro patas; la más larga es la común. Las patas se abren a 2,54 mm para la protoboard"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "B",
+    "G",
+    "K",
+    "R"
+   ],
+   "emit": [
+    "emit:lente"
+   ],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": null
+  },
   "led-white": {
    "id": "led-white",
    "variante_de": "led",
@@ -1116,6 +1202,101 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
+  },
+  "servo-continuous": {
+   "id": "servo-continuous",
+   "variante_de": "servo-continuous",
+   "modulo": "servo-continuous",
+   "variante": null,
+   "nombre": "Servo de rotación continua",
+   "version": 1,
+   "archivo": "servo-continuous.glb",
+   "imagen": "servo-continuous.png",
+   "bytes": 37036,
+   "sha256": "cf57deecf583b0d39a6fd1da89a9d354ffaa44f8d74dac08180f9f641e8be362",
+   "tamano_mm": [
+    75.49,
+    32.5,
+    28.0
+   ],
+   "triangulos": 852,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de la clase de servos micro de 9 g (hoja del fabricante original no leída: module.json dice lo mismo)",
+     "pagina": "-",
+     "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: no hay hoja de fabricante leída (lo mismo anota servo/module.json).",
+    "El cable se acorta a unos 45 mm para el banco (el real mide unos 250 mm)."
+   ],
+   "pin": [
+    "GND",
+    "SIGNAL",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:shaft"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
+  },
+  "stepper-28byj48": {
+   "id": "stepper-28byj48",
+   "variante_de": "stepper-28byj48",
+   "modulo": "stepper-28byj48",
+   "variante": null,
+   "nombre": "Motor paso a paso 28BYJ-48 con driver ULN2003",
+   "version": 1,
+   "archivo": "stepper-28byj48.glb",
+   "imagen": "stepper-28byj48.png",
+   "bytes": 45064,
+   "sha256": "7070a285b218694760ac204d783300996e9a56104d8692a24a4504e49b7ce7e0",
+   "tamano_mm": [
+    94.56,
+    30.5,
+    31.5
+   ],
+   "triangulos": 804,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "motor de 28 mm de diámetro y 19 mm de alto, eje corrido 8 mm; placa del driver de 32 × 30 mm con cuatro LED"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "IN1",
+    "IN2",
+    "IN3",
+    "IN4",
+    "VCC"
+   ],
+   "emit": [
+    "emit:A",
+    "emit:B",
+    "emit:C",
+    "emit:D"
+   ],
+   "anim": [
+    "anim:shaft"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
   },
   "ws2812b-strip": {
    "id": "ws2812b-strip",

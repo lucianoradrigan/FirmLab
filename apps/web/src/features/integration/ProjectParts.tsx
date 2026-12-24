@@ -176,7 +176,7 @@ export function ProjectParts(props: {
             <label className={styles.field}>
               <span>{t("parts.part")}</span>
               <select value={pick} onChange={(e) => setPick(e.target.value)}>
-                {(["input", "sensor", "actuator", "display", "peripheral"] as const).map((kind) => (
+                {(["input", "sensor", "actuator", "display", "peripheral", "power"] as const).map((kind) => (
                   <optgroup key={kind} label={t(`kinds.${kind}`)}>
                     {modules
                       .filter((m) => m.kind === kind)
@@ -246,7 +246,7 @@ function PartLine({ part, module, board }: { readonly part: Part; readonly modul
   const address = addressOf(part, module);
   return (
     <p className={styles.partLine} data-bus={bus}>
-      <b>{t(`parts.on.${bus}`, { board: board.display.short })}</b> {pins}
+      {module.source ? t("parts.source", { board: board.display.short }) : <><b>{t(`parts.on.${bus}`, { board: board.display.short })}</b> {pins}</>}
       {address !== undefined ? ` · ${hex(address)}` : ""}
     </p>
   );
@@ -283,7 +283,9 @@ function PartSetup({ module, board, part, onChange }: { readonly module: ModuleP
   const divider = module.drives !== undefined && logic !== undefined && module.drives > logic;
   const shifter = module.inputHigh !== undefined && logic !== undefined && module.inputHigh.ratio * module.inputHigh.supply > logic;
   const load = module.load?.supply === "separate";
-  if (!divider && !shifter && !load && !module.safety) return null;
+  const rgb = module.simulation.part === "led-rgb";
+  const stepper = module.simulation.part === "stepper";
+  if (!divider && !shifter && !load && !rgb && !module.safety) return null;
   return (
     <div className={styles.partSetup}>
       {module.safety ? (
@@ -293,7 +295,7 @@ function PartSetup({ module, board, part, onChange }: { readonly module: ModuleP
           ))}
         </ul>
       ) : null}
-      {divider || shifter || load ? (
+      {divider || shifter || load || rgb ? (
         <fieldset className={styles.options}>
           <legend>{t("parts.options")}</legend>
           {divider ? (
@@ -306,6 +308,24 @@ function PartSetup({ module, board, part, onChange }: { readonly module: ModuleP
             <label className={styles.check}>
               <input type="checkbox" checked={opts.levelShifter ?? false} onChange={(e) => onChange({ ...opts, levelShifter: e.target.checked })} />
               {t("parts.levelShifter")}
+            </label>
+          ) : null}
+          {rgb ? (
+            <label className={styles.field}>
+              <span>{t("parts.common")}</span>
+              <select value={opts.common ?? "cathode"} onChange={(e) => onChange({ ...opts, common: e.target.value === "anode" ? "anode" : "cathode" })}>
+                <option value="cathode">{t("parts.commonCathode")}</option>
+                <option value="anode">{t("parts.commonAnode")}</option>
+              </select>
+            </label>
+          ) : null}
+          {stepper ? (
+            <label className={styles.field}>
+              <span>{t("parts.gear")}</span>
+              <select value={opts.gear ?? "real"} onChange={(e) => onChange({ ...opts, gear: e.target.value === "ideal" ? "ideal" : "real" })}>
+                <option value="real">{t("parts.gearReal")}</option>
+                <option value="ideal">{t("parts.gearIdeal")}</option>
+              </select>
             </label>
           ) : null}
           {load ? (

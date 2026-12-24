@@ -3,7 +3,7 @@ import type { Part, ProjectState } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 import { type Footprint, type Grid, legSpots } from "./geometry";
 import type { Bench, BenchEnd, BenchItem } from "./model";
-import { NO_LEG, supplyPins } from "./pins";
+import { MOTOR_PIN, NO_LEG, SOURCE_PINS, supplyPins } from "./pins";
 
 // Etapa 28B.1: what the bench connects. Every hole group of the breadboard, every board header pin and
 // every leg of a part is a node; a leg in a hole joins its group, a wire joins its two ends, a
@@ -179,11 +179,13 @@ const SWAPS: Readonly<Record<string, readonly [string, string]>> = {
 type Want = "io" | "supply" | "ground" | "rail";
 
 /** What each leg of a part wants to reach: a signal a board I/O pin, a supply pin its rail. */
-function wantsOf(module: string, signals: readonly string[]): Map<string, Want> {
+function wantsOf(module: string, signals: readonly string[], anode = false): Map<string, Want> {
   const out = new Map<string, Want>();
   for (const s of signals) out.set(s, "io");
   for (const s of supplyPins(module)) {
-    if (module === "ldr") out.set(s, "rail"); // a divider works from 5 V or from GND
+    if (s === MOTOR_PIN[module]) continue; // its own supply: motorChecks
+    if (module === "led-rgb") out.set(s, anode ? "supply" : "ground");
+    else if (module === "ldr") out.set(s, "rail"); // a divider works from 5 V or from GND
     else out.set(s, s === "GND" || s === "K" || s === "2" || s === "3" ? "ground" : "supply");
   }
   return out;
@@ -286,7 +288,14 @@ export type BenchWarning =
   | { readonly kind: "noBoardPin"; readonly item: string; readonly pin: string }
   | { readonly kind: "noSupply"; readonly item: string; readonly pin: string }
   | { readonly kind: "noGround"; readonly item: string; readonly pin: string }
-  | { readonly kind: "boardPinFree"; readonly pin: string };
+  | { readonly kind: "boardPinFree"; readonly pin: string }
+  // Línea T, T2b.3: the battery holder and the motors it feeds
+  | { readonly kind: "batteryToBoard"; readonly item: string; readonly pin: string }
+  | { readonly kind: "batteryShort"; readonly item: string }
+  | { readonly kind: "noCommonGround"; readonly item: string }
+  | { readonly kind: "motorFromPin"; readonly item: string }
+  | { readonly kind: "motorFromBoard"; readonly item: string; readonly pin: string }
+  | { readonly kind: "noMotorSupply"; readonly item: string };
 
 /** The bench's own checks, in the order a student meets them. `expected`: board pins a guided project uses. */
 export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, signalsOf: (module: string) => readonly string[], expected: readonly string[] = []): BenchWarning[] {
@@ -305,6 +314,11 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
       out.push({ kind: "short", wires: wires.map((w) => w.id) });
     }
   const parts = new Map((state.parts ?? []).map((p) => [p.id, p]));
+  const holders = bench.items.flatMap((i) => {
+    const pins = SOURCE_PINS[(i.part ? parts.get(i.part)?.module : undefined) ?? ""];
+    return pins ? [{ item: i.id, plus: legKey(i.id, pins.plus), minus: legKey(i.id, pins.minus) }] : [];
+  });
+  const hasHolder = [...parts.values()].some((p) => SOURCE_PINS[p.module]);
   for (const item of bench.items) {
     const fp = g.footprints.get(item.id);
     if (!fp) continue;
@@ -322,9 +336,17 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
       out.push(...ledChecks(g, bench, item, rails, lonely));
       continue;
     }
+    const holder = holders.find((h) => h.item === item.id);
+    if (holder) {
+      out.push(...holderChecks(g, holder, rails));
+      continue;
+    }
+    const motorPin = MOTOR_PIN[part.module];
+    if (motorPin && fp.pins.some((p) => p.name === motorPin)) out.push(...motorChecks(g, item.id, motorPin, holders, hasHolder, rails));
+    if (part.module === "led-rgb" && signals.some((s) => reachOf(g, bench, legKey(item.id, s)).direct.some((n) => rails.io.has(n)))) out.push({ kind: "noResistor", item: item.id });
     const leg = orientation(g, bench, item, part.module, signals, rails);
     const noLeg = new Set(NO_LEG[part.module] ?? []);
-    const wants = wantsOf(part.module, signals);
+    const wants = wantsOf(part.module, signals, part.options?.common === "anode");
     for (const [name, want] of wants) {
       if (noLeg.has(name) || !fp.pins.some((p) => p.name === name)) continue;
       const l = leg(name);
@@ -334,14 +356,39 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
       }
       const r = reachOf(g, bench, legKey(item.id, l));
       // a signal may reach its pin through a resistor; a supply leg needs its rail directly
-      const nodes = want === "io" ? [...r.direct, ...r.across.map((a) => a.node)] : r.direct;
+      const nodes = want === "io" || part.module === "led-rgb" ? [...r.direct, ...r.across.map((a) => a.node)] : r.direct;
       if (meets(want, nodes, rails)) continue;
+      // its ground goes to the holder's −: what is missing is the holder's wire to the board
+      if (want === "ground" && holders.some((h) => g.joins.find(h.minus) === g.joins.find(legKey(item.id, l)))) continue;
       out.push({ kind: want === "io" ? "noBoardPin" : want === "ground" ? "noGround" : "noSupply", item: item.id, pin: l });
     }
   }
   const reached = new Set([...g.nets.values()].filter((n) => n.some((k) => k.startsWith("p:"))).flatMap(boardNodesIn));
   for (const pin of expected) if (!reached.has(mcuPinOf(pin))) out.push({ kind: "boardPinFree", pin });
   return out;
+}
+
+/** T2b.3: a holder shares its − with the board's GND, and nothing else: its + only reaches motors. */
+function holderChecks(g: BenchGraph, h: { readonly item: string; readonly plus: string; readonly minus: string }, rails: Rails): BenchWarning[] {
+  const plus = g.net(h.plus);
+  const touched = boardNodesIn(plus).find((n) => n !== "GND" && (rails.supply.has(n) || rails.io.has(n)));
+  const out: BenchWarning[] = [];
+  if (touched) out.push({ kind: "batteryToBoard", item: h.item, pin: touched });
+  if (plus.includes(h.minus) || plus.includes("b:GND")) out.push({ kind: "batteryShort", item: h.item });
+  else if (!boardNodesIn(g.net(h.minus)).includes("GND")) out.push({ kind: "noCommonGround", item: h.item });
+  return out;
+}
+
+/** T2b.3: a motor's supply comes from the holder: never from a pin, nor from the board's 5 V. */
+function motorChecks(g: BenchGraph, item: string, pin: string, holders: readonly { readonly plus: string }[], hasHolder: boolean, rails: Rails): BenchWarning[] {
+  const net = g.net(legKey(item, pin));
+  if (holders.some((h) => net.includes(h.plus))) return []; // and if the + also touches the board, the holder says it
+  const nodes = boardNodesIn(net);
+  if (nodes.some((n) => rails.io.has(n))) return [{ kind: "motorFromPin", item }];
+  const rail = nodes.find((n) => rails.supply.has(n));
+  if (rail) return [{ kind: "motorFromBoard", item, pin: rail }];
+  // without a holder in the project its supply is outside the bench: nothing to say
+  return hasHolder ? [{ kind: "noMotorSupply", item }] : [];
 }
 
 /**

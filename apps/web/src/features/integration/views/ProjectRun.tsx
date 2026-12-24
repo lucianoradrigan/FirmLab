@@ -14,8 +14,8 @@ import { useEmulator } from "@/features/emulator/use-emulator";
 import { useLiveView } from "@/features/emulator/use-live-view";
 import { DEFAULT_LEDS } from "@/domain/project-wiring";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
-import { Shafts } from "@/domain/parts/scene-live";
-import { useLoads, useShafts } from "@/features/parts/sim/use-shafts";
+import { sceneParts, Shafts } from "@/domain/parts/scene-live";
+import { useLoads, useOff, useShafts } from "@/features/parts/sim/use-shafts";
 import { PartLiveView } from "@/features/parts/sim/PartLiveView";
 import { useModuleText } from "../module-text";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
@@ -54,12 +54,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const [error, setError] = useState<string | null>(null);
   // Etapa 23.4: the parts with a behaviour model, drawn live under the board while it runs; on the
   // Uno the HC-SR04, the keypad and the strip run next to the CPU (avr8js), with their controls.
-  const wired: WiredPart[] = (state.parts ?? [])
-    .filter((p) => p.board === board.id)
-    .flatMap((p) => {
-      const module = catalog.module(p.module);
-      return module?.simulation.part ? [{ id: p.id, module, pins: p.pins }] : [];
-    });
+  const wired: WiredPart[] = sceneParts(state.parts ?? [], board.id, catalog.module).filter((p) => p.module.simulation.part !== undefined || p.module.source !== undefined);
   const devices = board.id === "arduino-uno-r3";
   const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
   const [lux, setLux] = useState<Readonly<Record<string, number>>>({});
@@ -68,6 +63,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const term = useTerminalLog();
   const monitor = useSerialMonitor(115200);
   const session = useRef<Playback | null>(null);
+  const offNow = useRef<ReadonlySet<string>>(new Set());
   const emulator = useEmulator(board.id, (adapter) => {
     projectLive.clear(board.id);
     term.clear();
@@ -84,6 +80,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
       const dev = devices ? deviceOf(w, part?.options?.leds ?? DEFAULT_LEDS) : null;
       if (dev) {
         adapter.addDevice(w.id, dev.model, dev.pins, dev.options);
+        if (dev.model === "stepper" && w.holder) adapter.deviceInput(w.id, { power: offNow.current.has(w.holder) ? 0 : 1 });
         if (dev.model === "hc-sr04") adapter.deviceInput(w.id, { cm: cm[w.id] ?? 100 });
       }
     }
@@ -109,6 +106,17 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   const shafts = useMemo(() => new Shafts(playback), [playback]);
   const loads = useLoads(shafts);
   useEffect(() => projectLive.setLoads(loads), [loads]);
+  const off = useOff(shafts);
+  useEffect(() => {
+    offNow.current = off;
+    projectLive.setOff(off);
+  }, [off]);
+  /** T2b.3: a battery holder's switch: the motors it feeds gain or lose their supply. */
+  const flip = (holder: string) => {
+    const on = off.has(holder);
+    shafts.setPower(holder, on);
+    for (const w of wired) if (w.holder === holder && w.module.simulation.part === "stepper") emulator.deviceInput(w.id, { power: on ? 1 : 0 });
+  };
   const shaftNow = useShafts(playback, shafts, wired);
   useEffect(() => {
     if (pins.size) projectLive.setView(board.id, view);
@@ -214,10 +222,11 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
           {wired.map((w) => (
             <PartLiveView
               key={w.id}
-              live={liveOf(w, pins, deviceStates.get(w.id) ?? null, angles.get(w.pins["SIGNAL"] ?? "") ?? null)}
+              live={liveOf(w, pins, deviceStates.get(w.id) ?? null, angles.get(w.pins["SIGNAL"] ?? "") ?? null, off)}
               name={moduleText.name(w.module.id)}
               shaft={shaftNow.get(w.id)}
               controls={{
+                onSwitch: () => flip(w.id),
                 load: loads.get(w.id) ?? 0,
                 onLoad: (v) => shafts.setLoad(w.id, v),
                 cm: cm[w.id] ?? 100,

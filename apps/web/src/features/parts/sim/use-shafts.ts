@@ -34,5 +34,8 @@ export function useShafts(playback: Playback | undefined, shafts: Shafts | undef
   return now;
 }
 
+/** T2b.3: the battery holders switched off, in every view of the run. */
+export const useOff = (shafts: Shafts): ReadonlySet<string> => useSyncExternalStore(shafts.onLoads, shafts.allOff);
+
 /** The student's load on each motor, 0…1: the same in every view of the run. */
 export const useLoads = (shafts: Shafts): ReadonlyMap<string, number> => useSyncExternalStore(shafts.onLoads, shafts.allLoads);

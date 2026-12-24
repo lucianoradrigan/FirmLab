@@ -1,9 +1,10 @@
 {
   "$schema": "../../../packages/pack-schema/schema/module.schema.json",
   "id": "led-rgb",
-  "name": "RGB LED (common cathode)",
+  "name": "RGB LED",
+  "nivel": "ambos",
   "kind": "actuator",
-  "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour.",
+  "description": "Three LEDs in one package, each through its own resistor; PWM on each sets the colour. With a common cathode the long leg goes to GND; with a common anode, to the supply.",
   "bus": "pwm",
   "signals": [
     {
@@ -21,11 +22,27 @@
   ],
   "generic": true,
   "datasheet": null,
+  "verify": {
+    "en": "A generic part: the order of its legs changes from one maker to another. Find the common one (the longest) and try each colour through its resistor.",
+    "es": "Pieza genérica: el orden de sus patitas cambia de un fabricante a otro. Busca la común (la más larga) y prueba cada color a través de su resistencia."
+  },
+  "safety": [
+    {
+      "en": "Each colour needs its own resistor: one on the common leg makes the colours change each other.",
+      "es": "Cada color necesita su propia resistencia: con una sola en la patita común, los colores se estorban."
+    },
+    {
+      "en": "Never connect it straight to a supply or a pin without a resistor.",
+      "es": "Nunca lo conectes directo a una fuente o a un pin sin resistencia."
+    }
+  ],
   "simulation": {
     "model": "digital-out",
+    "part": "led-rgb",
     "engines": [
       "avr8js",
       "qemu-esp32s3",
+      "renode-stm32g474",
       "python-mock"
     ],
     "note": "the duty of each channel"

@@ -29,7 +29,7 @@ export const getModule = (id: string): ModulePack | undefined => MODULES.get(id)
 /** Whether a part was added from the platform (not one of the course's packs). */
 export const isUserPart = (id: string): boolean => !MODULES.has(id) && userParts.get().parts.has(id);
 
-const ORDER = ["input", "sensor", "actuator", "display", "peripheral"];
+const ORDER = ["input", "sensor", "actuator", "display", "peripheral", "power"];
 let listed: { readonly from: object; readonly list: readonly ModulePack[] } = { from: {}, list: [] };
 
 /**

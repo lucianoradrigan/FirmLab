@@ -511,6 +511,10 @@
       "hc-sr04": [
         "funcionando"
       ],
+      "servo-continuous": [
+        "girando sin carga, 6 V",
+        "trabado, 6 V"
+      ],
       "dc-motor": [
         "lógica, moviendo (VCC = 3 V)",
         "lógica, en reposo"

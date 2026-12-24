@@ -7,7 +7,7 @@ import { useUserParts } from "@/platform/user-parts";
 import { PartArt } from "./PartArt";
 import styles from "./PartPage.module.css";
 
-const KINDS: readonly ModulePack["kind"][] = ["actuator", "sensor", "input", "display", "peripheral"];
+const KINDS: readonly ModulePack["kind"][] = ["actuator", "sensor", "input", "display", "peripheral", "power"];
 
 /** Etapa 23.3: the catalogue's parts, by kind, each a card that opens its page (#/parts/:id). */
 export function PartCatalog() {

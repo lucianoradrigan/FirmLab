@@ -16,6 +16,13 @@ const part = (id: string, module: string, board: string, pins: Record<string, st
 
 const single = (board: string, parts: Part[]): ProjectState => ({ boards: [board], links: [], increments: [], parts });
 
+const actuators = (board: string, stepper: Record<string, string>, servo: string, rgb: Record<string, string>): Part[] => [
+  part("p1", "stepper-28byj48", board, stepper),
+  part("p2", "servo-continuous", board, { SIGNAL: servo }),
+  part("p3", "led-rgb", board, rgb),
+  part("p4", "battery-3aa", board, {}),
+];
+
 const PIEZAS_ESP32: Part[] = [
   part("p1", "servo", "esp32-s3-devkitc1", { SIGNAL: "18" }),
   part("p2", "dc-motor", "esp32-s3-devkitc1", { AIN1: "10", AIN2: "11", PWMA: "12", STBY: "13" }),
@@ -114,6 +121,33 @@ export const EXAMPLES: Readonly<
       part("p5", "buzzer-passive", "arduino-uno-r3", { IN: "PB0" }),
       part("p6", "relay", "arduino-uno-r3", { IN: "PD7" }),
     ]),
+  },
+  // Línea T, T2b.9: the stepper, the continuous servo and the RGB LED, on each family.
+  "actuadores-uno": {
+    name: "Actuadores en el Uno",
+    state: single("arduino-uno-r3", actuators("arduino-uno-r3", { IN1: "PB0", IN2: "PB4", IN3: "PD7", IN4: "PB5" }, "PD3", { R: "PB1", G: "PB2", B: "PB3" })),
+  },
+  "actuadores-esp32": {
+    name: "Actuadores en la ESP32",
+    state: single("esp32-s3-devkitc1", actuators("esp32-s3-devkitc1", { IN1: "10", IN2: "11", IN3: "12", IN4: "13" }, "18", { R: "4", G: "5", B: "6" })),
+  },
+  "actuadores-esp32-arduino": {
+    name: "Actuadores en la ESP32 con Arduino",
+    frameworks: { "esp32-s3-devkitc1": "esp32-arduino" },
+    state: single("esp32-s3-devkitc1", actuators("esp32-s3-devkitc1", { IN1: "10", IN2: "11", IN3: "12", IN4: "13" }, "18", { R: "4", G: "5", B: "6" })),
+  },
+  "actuadores-nucleo": {
+    name: "Actuadores en la NUCLEO",
+    state: single("nucleo-g474re", actuators("nucleo-g474re", { IN1: "PA9", IN2: "PC4", IN3: "PC5", IN4: "PA7" }, "PA8", { R: "PC7", G: "PB6", B: "PB4" })),
+  },
+  "actuadores-nucleo-arduino": {
+    name: "Actuadores en la NUCLEO con STM32duino",
+    frameworks: { "nucleo-g474re": "stm32-arduino" },
+    state: single("nucleo-g474re", actuators("nucleo-g474re", { IN1: "PA9", IN2: "PC4", IN3: "PC5", IN4: "PA7" }, "PA8", { R: "PC7", G: "PB6", B: "PB4" })),
+  },
+  "actuadores-pi": {
+    name: "Actuadores en la Pi",
+    state: single("raspberry-pi-5", actuators("raspberry-pi-5", { IN1: "GPIO17", IN2: "GPIO27", IN3: "GPIO22", IN4: "GPIO23" }, "GPIO18", { R: "GPIO5", G: "GPIO6", B: "GPIO13" })),
   },
   "teclado-uno": {
     name: "Teclado en el Uno",

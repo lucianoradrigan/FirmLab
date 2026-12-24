@@ -36,7 +36,7 @@ export function PartTryIt({ module, name }: { readonly module: ModulePack; reado
   const boards = tryBoards(module);
   const activeRuns = boards.includes(active.id) || (active.id.startsWith("raspberry-pi") && boards.includes("raspberry-pi-5"));
   const [board, setBoard] = useState(() => (activeRuns ? (active.id.startsWith("raspberry-pi") ? "raspberry-pi-5" : active.id) : (boards[0] ?? "")));
-  if (boards.length === 0) return <p className={styles.note}>{t("try.none")}</p>;
+  if (boards.length === 0) return <p className={styles.note}>{t(module.source ? "try.source" : "try.none")}</p>;
   return (
     <div className={styles.try}>
       {!activeRuns && <p className={styles.note}>{t("try.other", { board: active.display.short, run: getBoard(board)?.display.short ?? board })}</p>}
