@@ -3,7 +3,7 @@
 // most of an hour, and the page says how much faster this one runs.
 import type { DeviceState, PinDevice, PinIo } from "../parts/devices.ts";
 import { type BatterySpec, freshBattery, LIPO_1500, stepBattery } from "../power/battery.ts";
-import { clamp, follow, Level } from "./plant.ts";
+import { clamp, follow, Level, stamp } from "./plant.ts";
 
 export const DIVIDER = 3;
 
@@ -43,7 +43,7 @@ export function batteryPack(pins: Readonly<Record<string, string>>, io: PinIo, o
     },
     poll(): DeviceState | null {
       sync();
-      const out = { cells: spec.cells, soc: Math.round(s.soc * 1000) / 10, volts: Math.round(s.volts * 100) / 100, perCell: Math.round(s.perCell * 100) / 100, amps: Math.round(s.amps * 100) / 100, flags: s.flags.join(" "), fast };
+      const out = { t: stamp(io), cells: spec.cells, soc: Math.round(s.soc * 1000) / 10, volts: Math.round(s.volts * 100) / 100, perCell: Math.round(s.perCell * 100) / 100, amps: Math.round(s.amps * 100) / 100, flags: s.flags.join(" "), fast };
       const key = JSON.stringify(out);
       if (key === last) return null;
       last = key;

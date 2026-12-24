@@ -23,7 +23,7 @@ Las imágenes que usa se crean con `make images`: `firmlab/runner`, `build-worke
 | ESP32‑S3 DevKitC‑1 (drivers de sensores, Etapa 17.5) | **SEN‑01…05**: escaneo I²C, BME688, BMI270, brújula BMM350 y CS por el FXL6408 | wasi‑sdk 34.0 (clang 23.1, `wasm32-wasip1`) con una capa de compatibilidad de ESP‑IDF (`tools/wasm/compat`) | **WebAssembly en el navegador** (Web Worker), contra los modelos de registros de sim-core | El monitor serie (`printf`/`ESP_LOGI`), el bus I²C con sus cuatro sensores y sus deslizadores, o un modelo de sensor (Etapa 17.3) |
 | ESP32‑S3 DevKitC‑1 e IM‑V2 (firmware entero con sensores, Etapa 27) | **SEN‑01…05** (eligiendo «QEMU» en el panel) y **ESPA‑04** (BME688 con Wire) | pioarduino 55.03.312‑1 (Arduino‑ESP32 3.3.12 sobre ESP‑IDF 5.5.5); los SEN con un `shim.cpp` que llama a su `app_main` | `qemu-esp32s3-edu` con el controlador I²C del parche `0002` y el **servidor de dispositivos** de sim-core | Lo mismo que en QEMU, más el bus I²C con los sensores de la placa, sus deslizadores, el registro de transacciones y el interruptor de tiempos |
 | ESP32‑S3 DevKitC‑1 (piezas SPI, Etapa 27.4) | **03‑display**, **03b‑showcase**, **pin‑check** y el track RFID **R1…R8** (`rfid-lab-r1…r8`) | pioarduino, con las librerías del lab preinstaladas (`make esp-labs-deps`) | `qemu-esp32s3-edu` con GPSPI2/GPSPI3 del parche `0002` y el servidor de dispositivos | La pantalla ST7789 en un lienzo, el lector RC522 con tres tarjetas virtuales, el MCP3008 con ocho deslizadores y el registro SPI |
-| Arduino Uno R3 | **UNO‑01…05** y los labs‑proyecto **OBJ‑01…06** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
+| Arduino Uno R3 | **UNO‑01…05** y los labs‑proyecto **OBJ‑01…06** y de sistemas **SYS‑01…06** (`packs/firmware/arduino-uno-r3/labs`) | núcleo Arduino AVR sobre PlatformIO (`atmelavr@5.1.0`) → Intel HEX | **avr8js 0.21.1 en el navegador** (Web Worker), no en el servidor | USART0, GPIO, PWM de Timer0/1/2 (frecuencia y duty medidos en los flancos), ADC (control de A0), botón en D2 y TWI (I²C) con el MPU‑6050 de `sim-core` y su deslizador (eje X, Etapa 14.6) |
 | Raspberry Pi 5 y Zero 2 W | **RPI‑21, 22, 23, 25 y 28** del handbook de firmware (Python) | ninguno: el Python corre tal cual | **Python en el navegador**: Pyodide 314.0.8 en un Web Worker, con gpiozero 2.0.1.post3 (`MockFactory`) y sustitutos de `smbus2` y `spidev` (Etapa 14.3) | GPIO por gpiozero (LED, relé, servo, botón en GPIO2), PWM (duty y frecuencia, sin forma de onda), I²C bus 1 (TMP102, MPU‑6050 y el ID del BME280), SPI0 con un MCP3008 en CE0 y su deslizador, la consola (`print` y `sys.stdin`) y SQLite en memoria |
 
 Desde la Etapa 22 el runner también compila las variantes por framework (familia `framework-labs`):
@@ -466,6 +466,19 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | Servo de rotación continua (`servo-continuous`), LED RGB (`led-rgb`) | ✅ desde el pulso y los tres PWM del Uno | ⚠️ como el servo y el motor: LEDC informado; ejemplo solo compilado | — | ⚠️ igual que el servo y el motor; ejemplo solo compilado | ⚠️ PWM de gpiozero; ejemplo no corrido en el navegador |
 | LDR GL5528 (`ldr`) | ✅ A0 con el deslizador de luz (curva del modelo) | ❌ ADC sin modelo | — | ✅ A0/A1 como el potenciómetro | ✅ por el MCP3008 en SPI0 (`spidev`), con el deslizador |
 | Teclado 4×4 (`keypad`) | ✅ dispositivo junto a la CPU: la columna sigue a la fila barrida en el mismo ciclo | ❌ el barrido necesita que la columna responda al instante | — | ❌ igual | ❌ las columnas de `MockFactory` no siguen a las filas |
+
+**Sistemas (línea T, T2c).** Los labs SYS‑01…06 corren **solo en el Uno**: su planta
+(`packages/sim-core/src/systems`) es un dispositivo junto a la CPU, sigue cada flanco con su ciclo y
+responde en los pines y en el ADC. Es un modelo con cifras ilustrativas, no una emulación.
+
+| Sistema | Uno (avr8js) | ESP32‑S3 (QEMU) | NUCLEO (Renode) |
+|---|---|---|---|
+| Motor con encoder en cuadratura | ✅ A y B a 90°. El programa de SYS‑02 cuenta **80 000 flancos por segundo sin perder ninguno**; a 100 000 pierde 52 de 50 000 (medido, `labs.test.ts`) | ❌ los flancos de vuelta solo viajan en respuestas a QEMU, y no hay modelo de PCNT | ❌ sin modo encoder en esta plataforma |
+| NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ❌ no conectado: los pines llegan a la página cada 50 ms | ❌ igual |
+| Bobina con MOSFET y diodo | ✅ | ❌ | ❌ |
+| Actuador lineal con finales de carrera | ✅ | ❌ | ❌ |
+| Placa térmica con retardo | ✅ | ❌ | ❌ |
+| Batería LiPo y su divisor | ✅ (se descarga 60 veces más rápido) | ❌ | ❌ |
 
 La red de un proyecto IoT no corre en ningún emulador de placa: es una **simulación propia en la página** (`domain/iot-sim.ts`) con broker MQTT (`+`, `#`, QoS 0/1, retenidos), UDP, TCP y BLE, pérdida, latencia y caída por enlace, y nodos ESP32 que son modelos de comportamiento, no firmware. En la Pi del navegador, un `paho.mqtt.client` falso con el broker dentro del proceso de Python deja correr los bloques suscriptores tal cual. Detalle en [iot.md](iot.md).
 

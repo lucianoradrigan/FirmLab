@@ -858,5 +858,504 @@
         }
       }
     }
+  },
+  "SYS-01": {
+    "title": "Elige tu batería",
+    "heading": "La LiPo correcta para cada carga",
+    "goal": "Mide un pack LiPo de 1, 2 o 3 celdas con un divisor, mantén un motor de 6 V dentro de su tensión con el PWM, avisa cuando la batería está baja y detente antes de dañarla.",
+    "goalLine": "3S llena = 12,6 V → 47 % de duty · 3,3 V por celda avisa · 3,0 V corta",
+    "learn": [
+      "celdas, tensión nominal y llena",
+      "un divisor hacia el ADC",
+      "el PWM como límite de tensión",
+      "fusible, autonomía y corte"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "+ del pack",
+          "fusible → interruptor → VM del driver",
+          "nunca a 5V, 3V3 ni a un pin"
+        ],
+        [
+          "Divisor",
+          "A0 (PC0)",
+          "20 kΩ desde el + del pack, 10 kΩ a GND: 12,6 V se leen como 4,2 V"
+        ],
+        [
+          "PWM del driver",
+          "D9 (PB1)",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo con el pack 3S y lee el duty.",
+      "Cambia de pack y mira qué puede alimentar.",
+      "Sube la corriente y mira caer la tensión.",
+      "Déjala descargarse hasta que el programa corte."
+    ],
+    "note": "Seguridad LiPo: fusible e interruptor en el positivo, conector polarizado, nunca en corto, nunca bajo 3,0 V por celda, cargador balanceador y nunca cargando sola, y nunca un pack hinchado o golpeado.",
+    "guided": {
+      "limit": {
+        "goal": "Cuidar un motor de 6 V con un pack de 12,6 V.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Deja el pack 3S.",
+        "expect": "<code>pack: 3S</code> y líneas con <code>duty 47 %</code>.",
+        "hints": [
+          "¿Cuánto es 6 dividido por 12,6?"
+        ],
+        "why": "El PWM conecta y corta toda la tensión del pack, y la inductancia del motor la promedia. Limitar el duty a 6 / 12,6 deja el promedio en 6 V aun con el pack lleno.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "fit": {
+        "goal": "Descubrir qué puede alimentar cada pack.",
+        "do": "Elige 1S, 2S y 3S y lee la tabla bajo el gráfico.",
+        "expect": "2S sirve para el driver, pero al vaciarse baja de los 7 V que pide VIN en el Uno; ningún pack va a 5V ni a un pin.",
+        "hints": [
+          "Mira los dos extremos, llena y casi vacía, no los 7,4 V de la etiqueta."
+        ],
+        "why": "Una celda LiPo va de 4,2 V a 3,0 V: una fuente sirve para una carga solo si los dos extremos caben.",
+        "link": {
+          "label": "El motor y su driver"
+        }
+      },
+      "sag": {
+        "goal": "Hacer caer la tensión.",
+        "do": "Lleva la corriente de 3 A a 40 A.",
+        "expect": "La tensión cae un poco al instante, y sobre 30 A la página avisa: 1500 mAh × 20C = 30 A.",
+        "hints": [
+          "El pack tiene resistencia interna: V = I × R."
+        ],
+        "why": "La caída ocurre dentro del pack, así que es calor dentro del pack: por eso importa su valor C."
+      },
+      "cut": {
+        "goal": "Detenerse antes de dañar la batería.",
+        "do": "Baja la carga a 2 % y espera.",
+        "expect": "<code>bateria baja</code> y después <code>CORTE: 3.0 V por celda</code>, con el motor detenido.",
+        "hints": [
+          "¿Qué constante fija el aviso y cuál el corte?"
+        ],
+        "why": "Tras el corte, el programa queda apagado: sin carga la tensión vuelve a subir, y partiría y pararía para siempre.",
+        "link": {
+          "label": "ADC y cadenas de señal analógica"
+        }
+      }
+    }
+  },
+  "SYS-02": {
+    "title": "Velocidad constante",
+    "heading": "Un motor que mantiene su velocidad aunque lo frenes",
+    "goal": "Cuenta un encoder en cuadratura con interrupciones, calcula la velocidad cincuenta veces por segundo y cierra el lazo con un PID que sostiene lo pedido bajo carga, sin acumulación excesiva de la integral.",
+    "goalLine": "cuenta → rpm → PID → PWM, cada 20 ms",
+    "learn": [
+      "cuadratura: el sentido a partir de dos señales",
+      "interrupciones y variables compartidas",
+      "P, I y D",
+      "saturación de la integral (windup)"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "Encoder A / B",
+          "D2 (PD2) / D3 (PD3)",
+          "las dos interrupciones externas del Uno"
+        ],
+        [
+          "AIN1 / AIN2 / PWMA del TB6612FNG",
+          "D7 (PD7) / D8 (PB0) / D9 (PB1)",
+          "20 kHz (Timer1)"
+        ],
+        [
+          "STBY",
+          "D6 (PD6)",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y lee el sobrepaso y el asentamiento.",
+      "Frena el eje.",
+      "Cambia las ganancias en vivo.",
+      "Provoca el windup y corrígelo."
+    ],
+    "note": "Mantén dedos y pelo lejos del eje, y dale al motor su propia fuente. Las cifras del motor (374 pulsos por vuelta, 200 rpm) son ilustrativas: pon las de tu motor en el programa.",
+    "guided": {
+      "loop": {
+        "goal": "Cerrar el lazo.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mira el gráfico.",
+        "expect": "Diez líneas por segundo, <code>pid: pedido rpm salida</code>, y la velocidad en 100 rpm en menos de un segundo.",
+        "hints": [
+          "¿Cuántas cuentas son una vuelta, con cuatro flancos por pulso?"
+        ],
+        "why": "La velocidad son cuentas divididas por tiempo. Un período corto reacciona antes, pero cuenta menos flancos: a 20 ms, una cuenta son 2 rpm.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "load": {
+        "goal": "Frenarlo y ver cómo se recupera.",
+        "do": "Sube el freno en el eje a 35 %.",
+        "expect": "La velocidad baja y vuelve a lo pedido, con más salida que antes.",
+        "hints": [
+          "Manda <code>ki 0</code> y frena otra vez: ¿qué error queda?"
+        ],
+        "why": "La parte proporcional necesita un error para empujar; la integral sigue sumando hasta que el error es cero.",
+        "link": {
+          "label": "El motor y su driver"
+        }
+      },
+      "gains": {
+        "goal": "Sentir cada ganancia.",
+        "do": "Manda <code>kp 3</code> y luego <code>sp 60</code> y <code>sp 150</code>. Vuelve con <code>kp 0.6</code>.",
+        "expect": "<code>ok kp 3.000</code>: llega antes, pero la salida salta de una línea a otra y la velocidad tarda mucho más en descansar.",
+        "hints": [
+          "Compara el tiempo de asentamiento, no solo el dibujo."
+        ],
+        "why": "Demasiada ganancia amplifica los escalones de la propia cuenta y el retardo del lazo: deja de corregir y empieza a temblar."
+      },
+      "windup": {
+        "goal": "Provocar el windup y corregirlo.",
+        "do": "Manda <code>windup 1</code>, <code>sp 260</code>, espera tres segundos y manda <code>sp 60</code>. Repite con <code>windup 0</code>.",
+        "expect": "Con windup el motor sigue a tope un buen rato después de pedir 60; sin él, baja de inmediato.",
+        "hints": [
+          "Este motor no llega a 260 rpm: ¿qué hace la integral mientras tanto?",
+          "Busca <code>pushing</code> en <code>pid()</code>."
+        ],
+        "why": "Con la salida en su límite, más integral no mueve nada; solo habrá que deshacerla después. La cura es dejar de sumar mientras la salida está saturada en ese sentido."
+      }
+    }
+  },
+  "SYS-03": {
+    "title": "Mover sin perder pasos",
+    "heading": "Un NEMA 17 que llega adonde le pediste",
+    "goal": "Manda STEP y DIR a un driver de paso a paso con 1/16 de paso, mira cómo el rotor pierde pasos si parte demasiado rápido y evítalo con una rampa de aceleración.",
+    "goalLine": "200 × 16 = 3200 pulsos por vuelta · 60 rpm = uno cada 312,5 µs",
+    "learn": [
+      "STEP, DIR y ENABLE",
+      "micropasos",
+      "una rampa de aceleración",
+      "lazo abierto: nadie comprueba"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "STEP / DIR",
+          "D3 (PD3) / D8 (PB0)",
+          "STEP en alto y en bajo al menos 1 µs cada uno (A4988)"
+        ],
+        [
+          "ENABLE",
+          "D7 (PD7)",
+          "activo en bajo"
+        ],
+        [
+          "VMOT",
+          "fuente de 8 a 35 V (A4988), 100 µF al lado",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo: una vuelta con rampa.",
+      "Quita la rampa.",
+      "Baja la corriente del driver.",
+      "Vuelve y compara las dos agujas."
+    ],
+    "note": "Ajusta el límite de corriente del driver antes del primer giro y nunca desconectes el motor con el driver encendido: el golpe de la bobina lo mata. Las velocidades que sigue el rotor son ilustrativas; las reales dependen de tu motor, la fuente y la carga.",
+    "guided": {
+      "turn": {
+        "goal": "Dar una vuelta exacta.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Da una vuelta solo.",
+        "expect": "<code>listo: 3200 pulsos</code>, ningún micropaso perdido y las dos agujas juntas.",
+        "hints": [
+          "1,8° por paso: ¿cuántos pasos por vuelta y cuántos micropasos?"
+        ],
+        "why": "Cada pulso mueve las corrientes de las bobinas un dieciseisavo de paso: la posición es una cuenta, sin sensor.",
+        "link": {
+          "label": "Un motor paso a paso pequeño"
+        }
+      },
+      "noramp": {
+        "goal": "Perder pasos a propósito.",
+        "do": "Manda <code>rampa 0</code> y luego <code>va 0.25</code>: un cuarto de vuelta.",
+        "expect": "El programa dice <code>listo</code> igual, pero las agujas se separan: el rotor quedó atrás.",
+        "hints": [
+          "¿Tiene el programa alguna forma de saberlo?"
+        ],
+        "why": "El rotor tiene inercia: si le piden 900 pasos/s desde quieto no alcanza al campo, y cada paso perdido se va. El programa cuenta lo que pidió, no lo que ocurrió."
+      },
+      "slow": {
+        "goal": "Encontrar la velocidad que no necesita rampa.",
+        "do": "Con <code>rampa 0</code>, manda <code>vel 250</code> y <code>va 1</code>.",
+        "expect": "<code>velocidad: 75 rpm</code> y ningún micropaso perdido nuevo.",
+        "hints": [
+          "Divide los pasos por segundo por 200 y multiplica por 60."
+        ],
+        "why": "Bajo su velocidad de arranque, el motor pasa de quieto a esa velocidad en un solo paso.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "current": {
+        "goal": "Ver qué hace el límite de corriente.",
+        "do": "Baja la corriente del driver a 30 %, manda <code>rampa 1</code>, <code>vel 900</code> y <code>va 1</code>.",
+        "expect": "Pierde pasos incluso con la rampa.",
+        "hints": [
+          "El par viene de la corriente."
+        ],
+        "why": "Menos corriente es menos par, así que acelera menos. En un A4988 el límite es VREF / (8 × resistencia de medida): muy bajo pierde pasos, muy alto quema el motor."
+      }
+    }
+  },
+  "SYS-04": {
+    "title": "La bobina devuelve el golpe",
+    "heading": "Un solenoide, un MOSFET y el diodo que lo salva",
+    "goal": "Conmuta un solenoide de 12 V desde un pin de 5 V con un MOSFET de nivel lógico, sostenlo con menos corriente usando PWM y mira qué hace la bobina cuando nadie le da salida a su corriente.",
+    "goalLine": "40 ms a plena corriente · sostener con PWM",
+    "learn": [
+      "un MOSFET como interruptor",
+      "el diodo de libre circulación",
+      "golpe y sostén",
+      "tensión de compuerta"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "Compuerta del MOSFET",
+          "D6 (PD6)",
+          "por 100 Ω, y 10 kΩ de la compuerta a GND"
+        ],
+        [
+          "Solenoide",
+          "fuente de 12 V y el drenador",
+          "diodo en paralelo, su banda hacia los 12 V"
+        ],
+        [
+          "Fuente del MOSFET",
+          "GND",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo con el diodo.",
+      "Mira la corriente cuando sostiene.",
+      "Quita el diodo.",
+      "Cambia el MOSFET."
+    ],
+    "note": "Pon siempre el diodo antes de dar energía, usa la fuente propia de la bobina y nunca la manejes desde un pin. Los 24 Ω y 50 mH de la bobina son ilustrativos.",
+    "guided": {
+      "open": {
+        "goal": "Abrir y sostener la válvula.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Deja el diodo puesto.",
+        "expect": "<code>valvula: abre a plena corriente</code> y, 40 ms después, <code>valvula: sostiene con PWM</code>.",
+        "hints": [
+          "¿Cuánta corriente pasa a pleno: 12 V sobre 24 Ω?"
+        ],
+        "why": "Mover el émbolo pide más fuerza que mantenerlo. Sostener con menos duty calienta mucho menos la bobina, porque el calor va con el cuadrado de la corriente.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "nodiode": {
+        "goal": "Quitar el diodo y ver el golpe.",
+        "do": "Apaga el diodo de libre circulación y espera un ciclo.",
+        "expect": "El pico pasa de 12,7 V a 55 V, y los golpes suben de a cientos mientras sostiene con PWM.",
+        "hints": [
+          "La corriente de una bobina no puede parar de golpe: ¿por dónde sigue?"
+        ],
+        "why": "La bobina sube su tensión lo que haga falta para mantener la corriente. Con el diodo circula por él a 0,7 V sobre la fuente; sin él, atraviesa el MOSFET (55 V en un IRFZ44N).",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "heater": {
+        "goal": "Comparar con una carga sin bobina.",
+        "do": "Elige el calefactor, con el diodo aún apagado.",
+        "expect": "Ningún golpe nuevo.",
+        "hints": [
+          "¿Qué le falta a una resistencia que una bobina sí tiene?"
+        ],
+        "why": "Una resistencia no guarda nada. Motores, relés, bombas y solenoides son bobinas: todos necesitan el diodo.",
+        "link": {
+          "label": "El relé, otra bobina"
+        }
+      },
+      "gate": {
+        "goal": "Elegir un MOSFET que un pin pueda manejar.",
+        "do": "Devuelve el diodo y apaga «MOSFET de nivel lógico».",
+        "expect": "Con los 5 V del Uno este aún enciende, aunque su hoja solo lo promete a 10 V. Con una placa de 3,3 V la compuerta ni siquiera pasaría su umbral de 4 V.",
+        "hints": [
+          "Busca a qué tensión de compuerta da la hoja su RDS(on)."
+        ],
+        "why": "El umbral es donde empieza a conducir, no donde está del todo encendido. Uno de nivel lógico da su resistencia a 4,5 V o menos."
+      }
+    }
+  },
+  "SYS-05": {
+    "title": "El actuador que sabe dónde parar",
+    "heading": "Un actuador lineal con finales de carrera y una segunda defensa",
+    "goal": "Mueve un actuador lineal de ida y vuelta, detenlo en cada final de carrera y corta el motor por su corriente cuando un interruptor falla o algo le estorba.",
+    "goalLine": "interruptor → parar · más de 350 mA por 100 ms → cortar",
+    "learn": [
+      "finales de carrera con pull-up",
+      "leer la corriente de un motor",
+      "dos defensas independientes",
+      "recuperarse de un atasco"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "IN1 / IN2 del driver",
+          "D5 (PD5) / D6 (PD6)",
+          "un GND común para la fuente, el driver y el Uno"
+        ],
+        [
+          "Finales de carrera",
+          "D2 (PD2) / D3 (PD3)",
+          "a GND, con los pull-up internos"
+        ],
+        [
+          "Salida de corriente",
+          "A0 (PC0)",
+          "5 V por amperio en este driver"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y mira cómo para en los dos extremos.",
+      "Pon algo en el camino.",
+      "Desconecta los interruptores.",
+      "Tráelo de vuelta."
+    ],
+    "note": "Empuja fuerte y lento: deja los dedos fuera de su recorrido y corta la energía, no solo la señal, para trabajar en él. Recorrido, velocidad y corrientes son ilustrativos.",
+    "guided": {
+      "ends": {
+        "goal": "Parar en los dos extremos.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Espera una ida y vuelta.",
+        "expect": "<code>final de afuera: detenido</code>, medio segundo quieto, y después el de adentro.",
+        "hints": [
+          "El pin lee LOW cuando el interruptor se cierra: ¿por qué?"
+        ],
+        "why": "Con el pull-up, un interruptor cerrado lee LOW. El programa mira solo el de adelante: el de atrás sigue apretado cuando sale.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "block": {
+        "goal": "Detectar un atasco por la corriente.",
+        "do": "Pon el obstáculo en 30 mm y espera.",
+        "expect": "La corriente sube a unos 650 mA y <code>ATASCO</code> aparece un instante después.",
+        "hints": [
+          "¿Por qué el programa espera 100 ms en vez de cortar enseguida?"
+        ],
+        "why": "Un motor que no gira no genera tensión contraria, y solo su resistencia limita la corriente. El arranque también la pide, pero por poco tiempo: la espera los distingue.",
+        "link": {
+          "label": "ADC y cadenas de señal analógica"
+        }
+      },
+      "resume": {
+        "goal": "Salir del atasco.",
+        "do": "Quita el obstáculo y manda <code>sigue</code>.",
+        "expect": "<code>sigue, al reves</code>: primero retrocede.",
+        "hints": [
+          "¿Por qué no volver a intentar en el mismo sentido?"
+        ],
+        "why": "Tras un atasco decide una persona: una máquina que reintenta sola puede herir a quien la está destrabando."
+      },
+      "noswitch": {
+        "goal": "Perder los interruptores y seguir a salvo.",
+        "do": "Desconecta los finales de carrera y espera un extremo.",
+        "expect": "Pasa de largo donde estaba el interruptor, llega al tope mecánico y la corriente lo corta.",
+        "hints": [
+          "¿Qué pasaría con una sola defensa?"
+        ],
+        "why": "Con un interruptor normalmente abierto a GND, un cable cortado parece «aún no llega». Por eso las máquinas reales usan normalmente cerrados y una segunda defensa."
+      }
+    }
+  },
+  "SYS-06": {
+    "title": "El PID lento",
+    "heading": "Una placa caliente a la temperatura que pides",
+    "goal": "Mantén una placa en 60 °C con un sensor que responde tarde, repartiendo cada segundo entre encendido y apagado, y compárala con un termostato de todo o nada.",
+    "goalLine": "una vez por segundo: °C → PI → % del segundo encendido",
+    "learn": [
+      "constante de tiempo y retardo",
+      "PWM lento por ventanas",
+      "todo o nada contra PI",
+      "un corte independiente"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "Calefactor",
+          "D8 (PB0)",
+          "por un MOSFET de nivel lógico, baja tensión, con un fusible térmico"
+        ],
+        [
+          "Sensor con su amplificador",
+          "A0 (PC0)",
+          "0 a 5 V = 0 a 100 °C"
+        ],
+        [
+          "GND",
+          "GND",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y espera medio minuto.",
+      "Abre una ventana.",
+      "Convierte el PID en un termostato.",
+      "Usa la ganancia de un motor."
+    ],
+    "note": "Nunca red eléctrica en este lab, nunca dejes un calefactor solo y pon un fusible térmico en serie: debe cortar aunque el programa se cuelgue con la salida encendida. Las cifras de la placa son ilustrativas.",
+    "guided": {
+      "reach": {
+        "goal": "Llegar a 60 °C y quedarse.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Espera cerca de medio minuto; el control de tiempo puede acelerarlo.",
+        "expect": "Una línea por segundo y la medida apoyada sobre lo pedido.",
+        "hints": [
+          "¿Por qué la salida parte en 100 % y después baja?"
+        ],
+        "why": "La parte proporcional hace la subida; la integral termina sosteniendo la potencia que compensa el calor que la placa pierde.",
+        "link": {
+          "label": "ADC y cadenas de señal analógica"
+        }
+      },
+      "draught": {
+        "goal": "Perturbarla.",
+        "do": "Sube la corriente de aire a 20 %.",
+        "expect": "Baja y vuelve sola, con más salida.",
+        "hints": [
+          "Compara la salida antes y después."
+        ],
+        "why": "Nadie le avisó al programa de la ventana: el lazo la vio en el error."
+      },
+      "onoff": {
+        "goal": "Comparar con un termostato.",
+        "do": "Manda <code>todo 1</code> y espera unas oscilaciones.",
+        "expect": "<code>ok todo 1.000</code> y una temperatura que nunca descansa: se pasa por los dos lados.",
+        "hints": [
+          "Cuando el sensor dice 60, ¿qué tan caliente está ya la placa?"
+        ],
+        "why": "El sensor responde dos segundos tarde: el calefactor sigue calentando cuando la placa ya llegó. El retardo fija el tamaño de la oscilación."
+      },
+      "gain": {
+        "goal": "Usar aquí una ganancia de motor.",
+        "do": "Manda <code>todo 0</code> y <code>kp 20</code>; después vuelve con <code>kp 4</code>.",
+        "expect": "Con 20 el lazo oscila; con 4 vuelve a descansar.",
+        "hints": [
+          "¿Cuánto puede cambiar la placa en una ventana, frente al retardo del sensor?"
+        ],
+        "why": "Las ganancias son de la planta: mientras más largo el retardo frente a la constante de tiempo, menos ganancia aguanta.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      }
+    }
   }
 }

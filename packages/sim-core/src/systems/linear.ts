@@ -3,7 +3,7 @@
 // goes up, which the program can read as volts on an analog pin. Stroke, speed and currents are
 // ILLUSTRATIVE (a small 6 V actuator).
 import type { DeviceState, PinDevice, PinIo } from "../parts/devices.ts";
-import { clamp, follow, Level } from "./plant.ts";
+import { clamp, follow, Level, stamp } from "./plant.ts";
 
 export interface LinearSpec {
   readonly strokeMm: number;
@@ -16,6 +16,8 @@ export interface LinearSpec {
 export const ACTUATOR: LinearSpec = { strokeMm: 50, mmPerS: 15, runMa: 120, stallMa: 650, voltsPerAmp: 5 };
 /** The switches are this far from the mechanical ends. */
 export const SWITCH_MM = 2;
+/** How thick the thing in the way is: each side of it stops the rod. */
+export const BLOCK_MM = 2;
 /** Held against the stop longer than this, it is a jam. */
 export const JAM_S = 0.25;
 
@@ -30,9 +32,11 @@ export const LINEAR_START: LinearState = { mm: 20, ma: 0, pushingS: 0 };
 /** `drive` −1…1: out is positive. `block`: something in the way at this position, mm. */
 export function stepLinear(s: LinearState, drive: number, dt: number, spec: LinearSpec = ACTUATOR, block: number | null = null): LinearState {
   if (drive === 0) return { mm: s.mm, ma: 0, pushingS: 0 };
+  // it stops the rod from whichever side it comes
   const top = block !== null && s.mm <= block ? Math.min(block, spec.strokeMm) : spec.strokeMm;
+  const bottom = block !== null && s.mm >= block + BLOCK_MM ? block + BLOCK_MM : 0;
   const want = s.mm + drive * spec.mmPerS * dt;
-  const mm = clamp(want, 0, top);
+  const mm = clamp(want, bottom, top);
   const against = mm !== want;
   return { mm, ma: Math.abs(drive) * (against ? spec.stallMa : spec.runMa), pushingS: against ? s.pushingS + dt : 0 };
 }
@@ -79,7 +83,7 @@ export function linearActuator(pins: Readonly<Record<string, string>>, io: PinIo
     poll(): DeviceState | null {
       sync();
       const at = switchesAt(s.mm);
-      const out = { mm: Math.round(s.mm * 10) / 10, ma: Math.round(sensed), home: fitted && at.home, end: fitted && at.end, jammed: s.pushingS >= JAM_S, jams, switches: fitted, block: block ?? 0 };
+      const out = { t: stamp(io), mm: Math.round(s.mm * 10) / 10, ma: Math.round(sensed), home: fitted && at.home, end: fitted && at.end, jammed: s.pushingS >= JAM_S, jams, switches: fitted, block: block ?? 0 };
       const key = JSON.stringify(out);
       if (key === last) return null;
       last = key;

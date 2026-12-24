@@ -59,3 +59,6 @@ export function seeded(seed: number): () => number {
 }
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+/** Simulated seconds in steps of 50 ms: a state with it is told 20 times a second, for a chart. */
+export const stamp = (io: PinIo): number => Math.round((io.now() / io.hz) * 20) / 20;

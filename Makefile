@@ -46,7 +46,7 @@ help:
 	@echo "make variants          compila las variantes de framework (Arduino-ESP32, STM32duino) en Docker"
 	@echo "make handbook-idf      compila los labs ESP-2x del handbook con ESP-IDF 5.5.5 en Docker"
 	@echo "make parts             compila los ejemplos por pieza y los labs-proyecto (Etapa 23)"
-	@echo "make uno-fixtures      los .hex de UNO-01…05 y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
+	@echo "make uno-fixtures      los .hex de UNO, OBJ, COL, SYS y de fixtures/ (TWI) para los tests de avr8js (packages/sim-core)"
 	@echo "make web-ai      como make web, más el asistente (Ollama local); baja los modelos la primera vez"
 	@echo "make assistant-models   baja los modelos del asistente a .cache/ollama (única vez, con Internet)"
 	@echo "make assistant-index    arma el índice del asistente (handbooks y código de los labs)"
@@ -200,7 +200,7 @@ handbook-idf:
 # GOLD-BLOCKS lleva los drivers de packs/blocks: lo compila make uno-gold.
 uno-fixtures:
 	$(COMPOSE) run --rm -T -w /repo/packs/firmware/arduino-uno-r3 build-worker sh -c '\
-	  set -e; mkdir -p src; for lab in labs/UNO-* labs/OBJ-* labs/COL-*; do id=$$(basename $$lab); \
+	  set -e; mkdir -p src; for lab in labs/UNO-* labs/OBJ-* labs/COL-* labs/SYS-*; do id=$$(basename $$lab); \
 	  cp $$lab/src/main.cpp src/main.cpp; pio run -s; \
 	  cp .pio/build/uno/firmware.hex /repo/packages/sim-core/fixtures/uno/$$id.hex; done; \
 	  for fx in fixtures/*; do id=$$(basename $$fx); [ $$id = GOLD-BLOCKS ] && continue; \

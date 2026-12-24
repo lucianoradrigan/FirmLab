@@ -2662,6 +2662,186 @@
    ]
   },
   {
+   "route": "/lessons/SYS-01",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-01 The right LiPo for each load",
+    "es": "SYS-01 La LiPo correcta para cada carga"
+   },
+   "text": {
+    "en": "Arduino Uno. Measure a LiPo pack of 1, 2 or 3 cells through a divider, keep a 6 V motor within its voltage with the PWM, warn when the battery is low and stop before it is damaged.",
+    "es": "Arduino Uno. Mide un pack LiPo de 1, 2 o 3 celdas con un divisor, mantén un motor de 6 V dentro de su tensión con el PWM, avisa cuando la batería está baja y detente antes de dañarla."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-01/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-01 The right LiPo for each load: the code",
+    "es": "SYS-01 La LiPo correcta para cada carga: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-02",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-02 A motor that keeps its speed when you brake it",
+    "es": "SYS-02 Un motor que mantiene su velocidad aunque lo frenes"
+   },
+   "text": {
+    "en": "Arduino Uno. Count a quadrature encoder with interrupts, compute the speed fifty times a second and close the loop with a PID that holds the target under a load, without wind-up.",
+    "es": "Arduino Uno. Cuenta un encoder en cuadratura con interrupciones, calcula la velocidad cincuenta veces por segundo y cierra el lazo con un PID que sostiene lo pedido bajo carga, sin acumulación excesiva de la integral."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-02/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-02 A motor that keeps its speed when you brake it: the code",
+    "es": "SYS-02 Un motor que mantiene su velocidad aunque lo frenes: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-03",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-03 A NEMA 17 that arrives where you asked",
+    "es": "SYS-03 Un NEMA 17 que llega adonde le pediste"
+   },
+   "text": {
+    "en": "Arduino Uno. Send STEP and DIR to a stepper driver with 1/16 microsteps, see a rotor lose its steps when it starts too fast, and avoid it with an acceleration ramp.",
+    "es": "Arduino Uno. Manda STEP y DIR a un driver de paso a paso con 1/16 de paso, mira cómo el rotor pierde pasos si parte demasiado rápido y evítalo con una rampa de aceleración."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-03/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-03 A NEMA 17 that arrives where you asked: the code",
+    "es": "SYS-03 Un NEMA 17 que llega adonde le pediste: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-04",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-04 A solenoid, a MOSFET and the diode that saves it",
+    "es": "SYS-04 Un solenoide, un MOSFET y el diodo que lo salva"
+   },
+   "text": {
+    "en": "Arduino Uno. Switch a 12 V solenoid from a 5 V pin with a logic-level MOSFET, hold it with less current using PWM, and see what the coil does when nobody gives its current a way out.",
+    "es": "Arduino Uno. Conmuta un solenoide de 12 V desde un pin de 5 V con un MOSFET de nivel lógico, sostenlo con menos corriente usando PWM y mira qué hace la bobina cuando nadie le da salida a su corriente."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-04/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-04 A solenoid, a MOSFET and the diode that saves it: the code",
+    "es": "SYS-04 Un solenoide, un MOSFET y el diodo que lo salva: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-05",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-05 A linear actuator with limit switches and a second guard",
+    "es": "SYS-05 Un actuador lineal con finales de carrera y una segunda defensa"
+   },
+   "text": {
+    "en": "Arduino Uno. Move a linear actuator back and forth, stop it at each limit switch, and cut the motor by its current when a switch fails or something is in the way.",
+    "es": "Arduino Uno. Mueve un actuador lineal de ida y vuelta, detenlo en cada final de carrera y corta el motor por su corriente cuando un interruptor falla o algo le estorba."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-05/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-05 A linear actuator with limit switches and a second guard: the code",
+    "es": "SYS-05 Un actuador lineal con finales de carrera y una segunda defensa: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-06",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-06 A hot plate at the temperature you ask for",
+    "es": "SYS-06 Una placa caliente a la temperatura que pides"
+   },
+   "text": {
+    "en": "Arduino Uno. Hold a plate at 60 °C with a sensor that answers late, sharing each second between on and off, and compare it with a thermostat that is all or nothing.",
+    "es": "Arduino Uno. Mantén una placa en 60 °C con un sensor que responde tarde, repartiendo cada segundo entre encendido y apagado, y compárala con un termostato de todo o nada."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-06/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-06 A hot plate at the temperature you ask for: the code",
+    "es": "SYS-06 Una placa caliente a la temperatura que pides: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
    "route": "/theory/firmware-v9/how-to-use-this-handbook",
    "kind": "theory",
    "title": {

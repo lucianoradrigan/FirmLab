@@ -75,7 +75,16 @@
       "relay": "5 V relay module",
       "ldr": "LDR and 10 kΩ resistor",
       "reed": "Magnetic door contact",
-      "supply5v": "Separate 5 V supply (servo or strip)"
+      "supply5v": "Separate 5 V supply (servo or strip)",
+      "lipo": "LiPo pack with its fuse, switch and keyed connector",
+      "motordriver": "TB6612FNG motor driver",
+      "encodermotor": "Gear motor with a quadrature encoder",
+      "nema17": "NEMA 17 stepper with an A4988 or DRV8825",
+      "mosfet": "Logic-level MOSFET, flyback diode and resistors",
+      "solenoid": "12 V solenoid",
+      "linear": "Small linear actuator with two limit switches",
+      "heater": "Low-voltage heater, thermal fuse and temperature sensor",
+      "motorsupply": "Supply for the motor or the load (see the lab)"
     }
   },
   "board": {

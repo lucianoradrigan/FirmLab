@@ -39,6 +39,16 @@ export const KIT_ITEMS = [
   { id: "ldr", part: "sensor" },
   { id: "reed", part: "button" },
   { id: "supply5v", part: "cable" },
+  // Línea T, T2c: the systems labs.
+  { id: "lipo", part: "module" },
+  { id: "motordriver", part: "module" },
+  { id: "encodermotor", part: "knob" },
+  { id: "nema17", part: "module" },
+  { id: "mosfet", part: "module" },
+  { id: "solenoid", part: "module" },
+  { id: "linear", part: "module" },
+  { id: "heater", part: "sensor" },
+  { id: "motorsupply", part: "cable" },
 ] as const satisfies readonly { id: string; part: PartName }[];
 
 export type KitItemId = (typeof KIT_ITEMS)[number]["id"];
@@ -119,6 +129,12 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "OBJ-04": { need: [["keypad"], ["buzzer"], ["servo"], ["supply5v"]] },
   "OBJ-05": { need: [["ldr"], ["servo"], ["supply5v"]] },
   "OBJ-06": { need: [["reed", "button"], ["buzzer"], ["relay"]] },
+  "SYS-01": { need: [["lipo"], ["motordriver"]] },
+  "SYS-02": { need: [["encodermotor"], ["motordriver"], ["motorsupply"]] },
+  "SYS-03": { need: [["nema17"], ["motorsupply"]] },
+  "SYS-04": { need: [["mosfet"], ["solenoid"], ["motorsupply"]] },
+  "SYS-05": { need: [["linear"], ["motordriver"], ["motorsupply"]] },
+  "SYS-06": { need: [["heater"], ["mosfet"], ["motorsupply"]] },
   "SEN-01": { need: [] },
   "SEN-02": { need: [["bme688"]] },
   "SEN-03": { need: [["bmi270"]] },

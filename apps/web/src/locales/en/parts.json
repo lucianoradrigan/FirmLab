@@ -426,5 +426,101 @@
       "OBJ-05": "OBJ-05 Light follower",
       "OBJ-06": "OBJ-06 Door alarm"
     }
+  },
+  "systems": {
+    "plant": "The system your program controls",
+    "orders": "Orders for the program",
+    "chart": "Last {{seconds}} s ({{unit}})",
+    "time": "Time",
+    "overshoot": "Overshoot",
+    "settle": "Settling time (±5%)",
+    "notYet": "not yet",
+    "finalError": "Final error",
+    "note": "The program runs emulated; the system is a model with illustrative figures, not a measurement.",
+    "words": {
+      "cells": "Cells",
+      "soc": "Battery charge",
+      "amps": "Current",
+      "volts": "Pack voltage",
+      "perCell": "Per cell",
+      "motorVolts": "Motor voltage",
+      "load": "Brake on the shaft",
+      "rpm": "Speed",
+      "target": "Target",
+      "measured": "Measured",
+      "output": "Output",
+      "turns": "Turns",
+      "microsteps": "Microsteps",
+      "current": "Driver current",
+      "asked": "Pulses asked",
+      "position": "Real position",
+      "lost": "Microsteps lost",
+      "rate": "Steps per second",
+      "kind": "Connected load",
+      "diode": "Flyback diode",
+      "logicLevel": "Logic-level MOSFET",
+      "ma": "Current",
+      "peakVolts": "Peak at the drain",
+      "energyMj": "Energy of the worst kick",
+      "spikes": "Kicks",
+      "switches": "Limit switches connected",
+      "block": "Obstacle (0 = none)",
+      "mm": "Position",
+      "jams": "Jams",
+      "draught": "Draught",
+      "plate": "Plate",
+      "sensed": "What the sensor reads"
+    },
+    "kinds": {
+      "0": "Solenoid",
+      "1": "Pump",
+      "2": "Heater"
+    },
+    "alerts": {
+      "low": "Battery low: 3.3 V per cell. Finish and charge it.",
+      "cutoff": "Cut-off: 3.0 V per cell. Using it further damages it and makes it dangerous.",
+      "overCurrent": "You ask for more current than the pack can give: it heats up and may catch fire. The fuse acts here.",
+      "lost": "The rotor lost steps: it is no longer where the program believes. Go slower or use the ramp.",
+      "spike": "Without the diode, the coil raised the drain to 55 V, this MOSFET's limit. A few kicks like that destroy it.",
+      "weakGate": "This MOSFET needs about 10 V at its gate: with a pin's level it may not turn on, or heat up. Use a logic-level one.",
+      "jammed": "The motor pushes against a stop: its current went up and it heats. Cut it now.",
+      "shortPulse": "Some STEP pulses were shorter than the driver's minimum: they do not count."
+    },
+    "drawings": {
+      "battery": "Battery pack with its charge",
+      "wheel": "Motor shaft with its mark",
+      "stepper": "Stepper shaft: the green hand is where it is; the dashed one, where the program believes it is",
+      "coil": "Solenoid with its plunger, the diode and the MOSFET",
+      "linear": "Linear actuator with its two limit switches",
+      "plate": "Hot plate and its thermometer"
+    },
+    "fit": {
+      "title": "What a {{cells}}S pack can feed ({{low}} to {{full}} V)",
+      "loads": {
+        "vin": "Arduino Uno VIN (7 to 12 V)",
+        "tb6612": "TB6612FNG driver, VM (2.5 to 13.5 V)",
+        "a4988": "A4988 driver, VMOT (8 to 35 V)",
+        "servo": "Servo directly (4.8 to 6 V)",
+        "pin5v": "5V, 3V3 or a pin of the board"
+      },
+      "levels": {
+        "ok": "Yes.",
+        "tight": "Yes, just.",
+        "warn": "With care.",
+        "no": "No."
+      },
+      "why": {
+        "forbidden": "A battery never goes there: it damages the board.",
+        "too-low": "It does not reach the minimum voltage.",
+        "too-high": "It is above the maximum voltage.",
+        "low-when-empty": "It falls below the minimum as it discharges.",
+        "high-when-full": "Freshly charged it is above the maximum.",
+        "little-margin": "Little margin is left with the pack full."
+      },
+      "duty": "For a 6 V motor, the PWM must stay at or below {{duty}}%.",
+      "fuse": "For {{amps}} A, a {{fuse}} A fuse on the positive.",
+      "noFuse": "No fuse suits {{amps}} A: the pack cannot give that current with a margin.",
+      "minutes": "At that current, 1500 mAh last about {{minutes}} minutes. Here the battery discharges 60 times faster."
+    }
   }
 }

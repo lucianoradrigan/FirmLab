@@ -170,7 +170,7 @@ describe("a coil on a MOSFET (T2c.7)", () => {
     expect(dev.poll()).toMatchObject({ pulled: true, ma: 500 });
     io.set("g", 0);
     io.run(0.05);
-    expect(dev.poll()).toMatchObject({ spikes: 3, peakVolts: 12.7 });
+    expect(dev.poll()).toMatchObject({ spikes: 0, peakVolts: 12.7 });
   });
 });
 
@@ -181,6 +181,16 @@ describe("a linear actuator (T2c.8)", () => {
     expect(s.mm).toBe(50);
     expect(s.ma).toBe(650);
     expect(s.pushingS).toBeGreaterThan(1.9);
+  });
+  it("something in the way stops it from either side", () => {
+    const go = (mm: number, drive: number) => {
+      let s = { ...LINEAR_START, mm };
+      for (let i = 0; i < 3000; i++) s = stepLinear(s, drive, 0.001, undefined, 30);
+      return s;
+    };
+    expect(go(20, 1)).toMatchObject({ mm: 30, ma: 650 });
+    expect(go(45, -1)).toMatchObject({ mm: 32, ma: 650 });
+    expect(go(32, 1)).toMatchObject({ mm: 50 });
   });
   it("in the engine: closes a switch at each end, and says it is jammed when nobody stops it", () => {
     const io = new FakeIo();

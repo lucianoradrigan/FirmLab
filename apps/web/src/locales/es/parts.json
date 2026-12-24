@@ -394,5 +394,101 @@
       "OBJ-05": "OBJ-05 Seguidor de luz",
       "OBJ-06": "OBJ-06 Alarma de puerta"
     }
+  },
+  "systems": {
+    "plant": "El sistema que controla tu programa",
+    "orders": "Órdenes para el programa",
+    "chart": "Últimos {{seconds}} s ({{unit}})",
+    "time": "Tiempo",
+    "overshoot": "Sobrepaso",
+    "settle": "Tiempo de asentamiento (±5 %)",
+    "notYet": "todavía no",
+    "finalError": "Error final",
+    "note": "El programa corre emulado; el sistema es un modelo con cifras ilustrativas, no una medición.",
+    "words": {
+      "cells": "Celdas",
+      "soc": "Carga de la batería",
+      "amps": "Corriente",
+      "volts": "Tensión del pack",
+      "perCell": "Por celda",
+      "motorVolts": "Tensión del motor",
+      "load": "Freno en el eje",
+      "rpm": "Velocidad",
+      "target": "Pedido",
+      "measured": "Medido",
+      "output": "Salida",
+      "turns": "Vueltas",
+      "microsteps": "Micropasos",
+      "current": "Corriente del driver",
+      "asked": "Pulsos pedidos",
+      "position": "Posición real",
+      "lost": "Micropasos perdidos",
+      "rate": "Pasos por segundo",
+      "kind": "Carga conectada",
+      "diode": "Diodo de libre circulación",
+      "logicLevel": "MOSFET de nivel lógico",
+      "ma": "Corriente",
+      "peakVolts": "Pico en el drenador",
+      "energyMj": "Energía del golpe mayor",
+      "spikes": "Golpes",
+      "switches": "Finales de carrera conectados",
+      "block": "Obstáculo (0 = ninguno)",
+      "mm": "Posición",
+      "jams": "Atascos",
+      "draught": "Corriente de aire",
+      "plate": "Placa",
+      "sensed": "Lo que lee el sensor"
+    },
+    "kinds": {
+      "0": "Solenoide",
+      "1": "Bomba",
+      "2": "Calefactor"
+    },
+    "alerts": {
+      "low": "Batería baja: 3,3 V por celda. Termina y cárgala.",
+      "cutoff": "Corte: 3,0 V por celda. Seguir usándola la daña y la vuelve peligrosa.",
+      "overCurrent": "Pides más corriente de la que el pack puede dar: se calienta y puede incendiarse. Aquí actúa el fusible.",
+      "lost": "El rotor perdió pasos: ya no está donde el programa cree. Baja la velocidad o usa la rampa.",
+      "spike": "Sin el diodo, la bobina levantó el drenador hasta 55 V, el límite de este MOSFET. Unos pocos golpes así lo destruyen.",
+      "weakGate": "Este MOSFET necesita unos 10 V en la compuerta: con el nivel de un pin puede no encender o calentarse. Usa uno de nivel lógico.",
+      "jammed": "El motor empuja contra un tope: su corriente subió y se calienta. Corta ya.",
+      "shortPulse": "Hubo pulsos de STEP más cortos que el mínimo del driver: no cuentan."
+    },
+    "drawings": {
+      "battery": "Pack de batería con su carga",
+      "wheel": "Eje del motor con su marca",
+      "stepper": "Eje del motor paso a paso: la aguja verde es dónde está; la punteada, dónde cree el programa que está",
+      "coil": "Solenoide con su émbolo, el diodo y el MOSFET",
+      "linear": "Actuador lineal con sus dos finales de carrera",
+      "plate": "Placa caliente y su termómetro"
+    },
+    "fit": {
+      "title": "Qué puede alimentar un pack de {{cells}}S (de {{low}} a {{full}} V)",
+      "loads": {
+        "vin": "VIN del Arduino Uno (7 a 12 V)",
+        "tb6612": "Driver TB6612FNG, VM (2,5 a 13,5 V)",
+        "a4988": "Driver A4988, VMOT (8 a 35 V)",
+        "servo": "Servo directo (4,8 a 6 V)",
+        "pin5v": "5V, 3V3 o un pin de la placa"
+      },
+      "levels": {
+        "ok": "Sí.",
+        "tight": "Sí, justo.",
+        "warn": "Con cuidado.",
+        "no": "No."
+      },
+      "why": {
+        "forbidden": "Una batería nunca va ahí: daña la placa.",
+        "too-low": "No alcanza la tensión mínima.",
+        "too-high": "Pasa de la tensión máxima.",
+        "low-when-empty": "Al descargarse baja del mínimo.",
+        "high-when-full": "Recién cargada pasa del máximo.",
+        "little-margin": "Queda poco margen con el pack lleno."
+      },
+      "duty": "Para un motor de 6 V, el PWM no debe pasar de {{duty}} %.",
+      "fuse": "Para {{amps}} A, un fusible de {{fuse}} A en el positivo.",
+      "noFuse": "Para {{amps}} A no hay fusible que sirva: el pack no da esa corriente con margen.",
+      "minutes": "A esa corriente, 1500 mAh duran unos {{minutes}} minutos. Aquí la batería se descarga 60 veces más rápido."
+    }
   }
 }

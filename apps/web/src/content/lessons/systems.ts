@@ -1,0 +1,193 @@
+import type { LessonEntry } from "@/domain/lesson";
+import { GUIDED } from "@/content/guided";
+
+// Línea T, T2c and T2d: the systems labs SYS-01… of the Arduino track. Code: packs/firmware/arduino-uno-r3/
+// labs/SYS-0x/src/main.cpp, on the Uno in avr8js; the plant each one controls is a model in
+// packages/sim-core/src/systems, wired in src/content/system-labs.ts.
+
+const STATUS = "emulated in the browser (avr8js) with a model of the system · not yet run on a board";
+const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
+const PREVIEW = { widget: "system-run" } as const;
+
+export const SYSTEM_LESSONS: readonly LessonEntry[] = [
+  {
+    kind: "lesson",
+    id: "SYS-01",
+    track: "arduino",
+    title: "Choose your battery",
+    status: STATUS,
+    heading: "The right LiPo for each load",
+    goal: "Measure a LiPo pack of 1, 2 or 3 cells through a divider, keep a 6 V motor within its voltage with the PWM, warn when the battery is low and stop before it is damaged.",
+    goalLine: "3S full = 12.6 V → 47% duty · 3.3 V per cell warns · 3.0 V cuts",
+    learn: ["cells, nominal and full voltage", "a divider into the ADC", "PWM as a voltage limit", "fuse, run time and cut-off"],
+    usb: true,
+    pins: [
+      { pin: "PC0", role: "VBAT ÷ 3", side: "R" },
+      { pin: "PB1", role: "PWM", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-01",
+    guided: GUIDED["SYS-01"],
+    wiring: {
+      rows: [
+        ["Pack +", "fuse → switch → driver VM", "never to 5V, 3V3 or a pin"],
+        ["Divider", "A0 (PC0)", "20 kΩ from pack +, 10 kΩ to GND: 12.6 V reads 4.2 V"],
+        ["Driver PWM", "D9 (PB1)", "one common GND for the supply, the driver and the Uno"],
+      ],
+    },
+    steps: ["Run it with the 3S pack and read the duty.", "Change the pack and see what it can feed.", "Raise the current and watch the voltage fall.", "Let it discharge until the program cuts."],
+    note: "LiPo safety: a fuse and a switch on the positive, a keyed connector, never a short, never below 3.0 V per cell, a balance charger and never charging alone, and never a swollen or dented pack.",
+  },
+  {
+    kind: "lesson",
+    id: "SYS-02",
+    track: "arduino",
+    title: "Constant speed",
+    status: STATUS,
+    heading: "A motor that keeps its speed when you brake it",
+    goal: "Count a quadrature encoder with interrupts, compute the speed fifty times a second and close the loop with a PID that holds the target under a load, without wind-up.",
+    goalLine: "count → rpm → PID → PWM, every 20 ms",
+    learn: ["quadrature: direction from two signals", "interrupts and shared variables", "P, I and D", "integral wind-up"],
+    usb: true,
+    pins: [
+      { pin: "PD2", role: "enc. A", side: "L" },
+      { pin: "PD3", role: "enc. B", side: "L" },
+      { pin: "PB1", role: "PWMA", side: "L" },
+      { pin: "PD7", role: "AIN1", side: "L" },
+      { pin: "PB0", role: "AIN2", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-02",
+    guided: GUIDED["SYS-02"],
+    wiring: {
+      rows: [
+        ["Encoder A / B", "D2 (PD2) / D3 (PD3)", "the Uno's two external interrupts"],
+        ["TB6612FNG AIN1 / AIN2 / PWMA", "D7 (PD7) / D8 (PB0) / D9 (PB1)", "20 kHz (Timer1)"],
+        ["STBY", "D6 (PD6)", "one common GND for the supply, the driver and the Uno"],
+      ],
+    },
+    steps: ["Run it and read overshoot and settling.", "Brake the shaft.", "Change the gains live.", "Provoke wind-up and cure it."],
+    note: "Keep fingers and hair away from the shaft, and give the motor its own supply. The motor's figures (374 pulses per turn, 200 rpm) are illustrative: put your motor's in the program.",
+  },
+  {
+    kind: "lesson",
+    id: "SYS-03",
+    track: "arduino",
+    title: "Move without losing steps",
+    status: STATUS,
+    heading: "A NEMA 17 that arrives where you asked",
+    goal: "Send STEP and DIR to a stepper driver with 1/16 microsteps, see a rotor lose its steps when it starts too fast, and avoid it with an acceleration ramp.",
+    goalLine: "200 × 16 = 3200 pulses per turn · 60 rpm = one every 312.5 µs",
+    learn: ["STEP, DIR and ENABLE", "microsteps", "an acceleration ramp", "open loop: nobody checks"],
+    usb: true,
+    pins: [
+      { pin: "PD3", role: "STEP", side: "L" },
+      { pin: "PB0", role: "DIR", side: "L" },
+      { pin: "PD7", role: "ENABLE", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-03",
+    guided: GUIDED["SYS-03"],
+    wiring: {
+      rows: [
+        ["STEP / DIR", "D3 (PD3) / D8 (PB0)", "STEP high and low at least 1 µs each (A4988)"],
+        ["ENABLE", "D7 (PD7)", "active low"],
+        ["VMOT", "8 to 35 V supply (A4988), 100 µF beside it", "one common GND for the supply, the driver and the Uno"],
+      ],
+    },
+    steps: ["Run it: one turn with the ramp.", "Take the ramp away.", "Lower the driver's current.", "Go back and compare the two hands."],
+    note: "Set the driver's current limit before the first turn, and never disconnect the motor with the driver powered: the coil's kick kills it. The rates the rotor follows are illustrative; your motor, supply and load set the real ones.",
+  },
+  {
+    kind: "lesson",
+    id: "SYS-04",
+    track: "arduino",
+    title: "The coil hits back",
+    status: STATUS,
+    heading: "A solenoid, a MOSFET and the diode that saves it",
+    goal: "Switch a 12 V solenoid from a 5 V pin with a logic-level MOSFET, hold it with less current using PWM, and see what the coil does when nobody gives its current a way out.",
+    goalLine: "pull 40 ms at full current · hold with PWM",
+    learn: ["a MOSFET as a switch", "the flyback diode", "peak and hold", "gate voltage"],
+    usb: true,
+    pins: [
+      { pin: "PD6", role: "GATE", side: "L" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-04",
+    guided: GUIDED["SYS-04"],
+    wiring: {
+      rows: [
+        ["MOSFET gate", "D6 (PD6)", "through 100 Ω, and 10 kΩ from the gate to GND"],
+        ["Solenoid", "12 V supply and the drain", "diode across it, its band to 12 V"],
+        ["MOSFET source", "GND", "one common GND for the supply, the driver and the Uno"],
+      ],
+    },
+    steps: ["Run it with the diode.", "Watch the current when it holds.", "Take the diode away.", "Change the MOSFET."],
+    note: "Always fit the diode before you power it, use the coil's own supply, and never drive a coil from a pin. The coil's 24 Ω and 50 mH are illustrative.",
+  },
+  {
+    kind: "lesson",
+    id: "SYS-05",
+    track: "arduino",
+    title: "The actuator that knows where to stop",
+    status: STATUS,
+    heading: "A linear actuator with limit switches and a second guard",
+    goal: "Move a linear actuator back and forth, stop it at each limit switch, and cut the motor by its current when a switch fails or something is in the way.",
+    goalLine: "switch → stop · current above 350 mA for 100 ms → cut",
+    learn: ["limit switches with a pull-up", "reading a motor's current", "two independent guards", "recovering from a jam"],
+    usb: true,
+    pins: [
+      { pin: "PD5", role: "IN1", side: "L" },
+      { pin: "PD6", role: "IN2", side: "L" },
+      { pin: "PD2", role: "HOME", side: "L" },
+      { pin: "PD3", role: "END", side: "L" },
+      { pin: "PC0", role: "SENSE", side: "R" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-05",
+    guided: GUIDED["SYS-05"],
+    wiring: {
+      rows: [
+        ["Driver IN1 / IN2", "D5 (PD5) / D6 (PD6)", "one common GND for the supply, the driver and the Uno"],
+        ["Limit switches", "D2 (PD2) / D3 (PD3)", "to GND, with the internal pull-ups"],
+        ["Current output", "A0 (PC0)", "5 V per amp in this driver"],
+      ],
+    },
+    steps: ["Run it and watch it stop at both ends.", "Put something in the way.", "Disconnect the switches.", "Bring it back."],
+    note: "It pushes hard and slowly: keep fingers out of its stroke, and cut the power, not only the signal, to work on it. Stroke, speed and currents are illustrative.",
+  },
+  {
+    kind: "lesson",
+    id: "SYS-06",
+    track: "arduino",
+    title: "The slow PID",
+    status: STATUS,
+    heading: "A hot plate at the temperature you ask for",
+    goal: "Hold a plate at 60 °C with a sensor that answers late, sharing each second between on and off, and compare it with a thermostat that is all or nothing.",
+    goalLine: "once a second: °C → PI → % of the second on",
+    learn: ["time constant and delay", "slow PWM by windows", "on-off against PI", "an independent cut-off"],
+    usb: true,
+    pins: [
+      { pin: "PB0", role: "HEAT", side: "L" },
+      { pin: "PC0", role: "TEMP", side: "R" },
+    ],
+    cmd: UPLOAD,
+    preview: PREVIEW,
+    code: "SYS-06",
+    guided: GUIDED["SYS-06"],
+    wiring: {
+      rows: [
+        ["Heater", "D8 (PB0)", "through a logic-level MOSFET, low voltage, with a thermal fuse"],
+        ["Sensor with its amplifier", "A0 (PC0)", "0 to 5 V = 0 to 100 °C"],
+        ["GND", "GND", "one common GND for the supply, the driver and the Uno"],
+      ],
+    },
+    steps: ["Run it and wait half a minute.", "Open a window.", "Turn the PID into a thermostat.", "Use a motor's gain."],
+    note: "Never mains in this lab, never leave a heater alone, and fit a thermal fuse in series: it must cut even if the program hangs with the output on. The plate's figures are illustrative.",
+  },
+];

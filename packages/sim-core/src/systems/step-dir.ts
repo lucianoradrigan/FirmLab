@@ -38,27 +38,29 @@ export interface RotorState {
   readonly lost: number;
   /** The rate the rotor keeps up with, full steps/s. */
   readonly rate: number;
-  readonly lastS: number | null;
   readonly dir: 1 | -1;
+  /** Pulses since the last full step, and when that one was. */
+  readonly part: number;
+  readonly lastFullS: number | null;
 }
-export const ROTOR_START: RotorState = { position: 0, asked: 0, lost: 0, rate: 0, lastS: null, dir: 1 };
+export const ROTOR_START: RotorState = { position: 0, asked: 0, lost: 0, rate: 0, dir: 1, part: 0, lastFullS: null };
 
-/** One pulse of STEP at `t` seconds. A lost step is one the rotor does not make: it stays behind. */
+/**
+ * One pulse of STEP at `t` seconds. The rotor's own inertia does not see one late microstep: whether it
+ * keeps up is judged over each full step. A lost full step is one it does not make: it stays behind.
+ */
 export function pulse(s: RotorState, t: number, dir: 1 | -1, microsteps: number, lim: RotorLimits = NEMA17): RotorState {
-  const gap = s.lastS === null ? Number.POSITIVE_INFINITY : t - s.lastS;
-  const rate = 1 / (gap * microsteps);
+  const turned = dir !== s.dir;
+  const part = turned ? 1 : s.part + 1;
+  const next = { ...s, position: s.position + dir, asked: s.asked + dir, dir, part };
+  if (part < microsteps) return turned ? { ...next, rate: 0 } : next;
+  const gap = s.lastFullS === null ? Number.POSITIVE_INFINITY : t - s.lastFullS;
+  const rate = 1 / gap;
   // turned round, or stopped for a while: it starts again
-  const from = dir !== s.dir && s.rate > lim.start ? -1 : gap > 0.1 ? 0 : s.rate;
-  const can = from < 0 ? 0 : Math.min(lim.max, Math.max(lim.start, from + lim.accel * gap));
-  const follows = rate <= can * 1.02;
-  return {
-    asked: s.asked + dir,
-    position: s.position + (follows ? dir : 0),
-    lost: s.lost + (follows ? 0 : 1),
-    rate: follows ? rate : 0,
-    lastS: t,
-    dir,
-  };
+  const from = turned || gap > 0.1 ? 0 : s.rate;
+  const follows = rate <= Math.min(lim.max, Math.max(lim.start, from + lim.accel * gap)) * 1.02;
+  const slip = follows ? 0 : microsteps;
+  return { ...next, part: 0, lastFullS: t, rate: follows ? rate : 0, position: next.position - dir * slip, lost: s.lost + slip };
 }
 
 /** Step times of a trapezoidal move, seconds: rises, cruises and falls at `accel`. */
@@ -103,7 +105,7 @@ export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
     rotor = pulse(rotor, t, dir.high ? 1 : -1, micro, lim);
     if (stop.min !== null && rotor.position < stop.min) {
       hit = true;
-      rotor = { ...rotor, position: stop.min, lost: rotor.lost + 1, rate: 0 };
+      rotor = { ...rotor, position: stop.min, lost: rotor.lost + 1, rate: 0, part: 0 };
     }
   });
   let last = "";

@@ -5,7 +5,7 @@
 // on-resistance is given at 10 V only, so 3.3 V does not turn it fully on: a "logic-level" one is
 // needed. The loads' ohms and henries are ILLUSTRATIVE.
 import type { DeviceState, PinDevice, PinIo } from "../parts/devices.ts";
-import { follow, Level } from "./plant.ts";
+import { follow, Level, stamp } from "./plant.ts";
 
 export interface CoilLoad {
   readonly ohms: number;
@@ -59,7 +59,9 @@ export function mosfetLoad(pins: Readonly<Record<string, string>>, io: PinIo, op
   const gateVolts = options["gateVolts"] ?? 5;
   let amps = 0;
   let spikes = 0;
-  let last: OpenEvent = { peakVolts: 0, energyMj: 0, harm: false };
+  // the worst since the circuit last changed
+  const calm: OpenEvent = { peakVolts: 0, energyMj: 0, harm: false };
+  let worst = calm;
   let was = false;
   const conducts = () => gate.high && gateTurnsOn(gateVolts, logicLevel);
   const gate = new Level(io, pins["GATE"], () => plant.sync());
@@ -67,8 +69,9 @@ export function mosfetLoad(pins: Readonly<Record<string, string>>, io: PinIo, op
     const on = conducts();
     const load = LOADS[kind];
     if (was && !on && amps > 0) {
-      last = openCoil(amps, load, diode);
-      if (last.harm) {
+      const now = openCoil(amps, load, diode);
+      if (now.peakVolts > worst.peakVolts || now.energyMj > worst.energyMj) worst = now;
+      if (now.harm) {
         spikes++;
         amps = 0;
       }
@@ -80,21 +83,26 @@ export function mosfetLoad(pins: Readonly<Record<string, string>>, io: PinIo, op
   return {
     input(v) {
       plant.sync();
+      const [wasKind, hadDiode] = [kind, diode];
       if (typeof v["load"] === "number") kind = LOAD_KINDS[v["load"]] ?? kind;
       if (typeof v["diode"] === "number") diode = v["diode"] !== 0;
+      if (kind !== wasKind || diode !== hadDiode) {
+        worst = calm;
+        spikes = 0;
+      }
       if (typeof v["logicLevel"] === "number") logicLevel = v["logicLevel"] !== 0;
     },
     poll(): DeviceState | null {
       plant.sync();
       const load = LOADS[kind];
-      const out = {
+      const out = { t: stamp(io),
         load: kind,
         ma: Math.round(amps * 1000),
         // a solenoid pulls its plunger at about half of its final current (illustrative)
         pulled: amps > (0.5 * load.volts) / load.ohms,
         weakGate: gate.high && !gateTurnsOn(gateVolts, logicLevel),
-        peakVolts: Math.round(last.peakVolts * 10) / 10,
-        energyMj: Math.round(last.energyMj * 100) / 100,
+        peakVolts: Math.round(worst.peakVolts * 10) / 10,
+        energyMj: Math.round(worst.energyMj * 100) / 100,
         spikes,
         diode,
       };

@@ -79,7 +79,16 @@
       "relay": "Módulo de relé de 5 V",
       "ldr": "LDR y resistencia de 10 kΩ",
       "reed": "Contacto magnético de puerta",
-      "supply5v": "Fuente de 5 V aparte (servo o tira)"
+      "supply5v": "Fuente de 5 V aparte (servo o tira)",
+      "lipo": "Pack LiPo con fusible, interruptor y conector polarizado",
+      "motordriver": "Driver de motor TB6612FNG",
+      "encodermotor": "Motorreductor con encoder en cuadratura",
+      "nema17": "NEMA 17 con un A4988 o DRV8825",
+      "mosfet": "MOSFET de nivel lógico, diodo de libre circulación y resistencias",
+      "solenoid": "Solenoide de 12 V",
+      "linear": "Actuador lineal pequeño con dos finales de carrera",
+      "heater": "Calefactor de baja tensión, fusible térmico y sensor de temperatura",
+      "motorsupply": "Fuente para el motor o la carga (mira el lab)"
     }
   },
   "board": {
