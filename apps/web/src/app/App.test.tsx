@@ -7,8 +7,7 @@ import { WARM_MS, warmApp } from "@/test/warm-app";
 // End to end through the real router, loaders and query client (only the network is faked).
 // The first render waits for lazily loaded chunks, which a cold transform can make slow.
 // Generous: with the Pi engine tests (real Pyodide) in parallel, the first route can take > 5 s.
-// Asking every 50 ms (the default) over a page of 5000 elements left React no time to draw the next one:
-// it only did when its own 5 s limit for a transition ran out (C2.1; in Chromium that step takes 0.2 s).
+// Every 250 ms, not 50: each retry walks the whole page, which on a busy computer is time it takes from React.
 const LOAD = { timeout: 15_000, interval: 250 };
 
 // resetModules gives each test a fresh i18n instance: load its catalogues like main.tsx does.
@@ -362,7 +361,8 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Several boards" })).toBeTruthy();
     const crumbs = screen.getByRole("navigation", { name: "Where you are" });
     await userEvent.click(within(crumbs).getByRole("link", { name: "Labs" }));
-    await screen.findAllByText(/Go to Projects/, undefined, LOAD);
+    // Not a findBy*: leaving this page of 5000 elements it took 5 s here, and 0.4 s waiting for the title.
+    await vi.waitFor(() => expect(document.title).toBe("Labs · FirmLab"), LOAD);
     expect(screen.getByRole("link", { name: /Go to Projects/ })).toBeTruthy();
   });
 
