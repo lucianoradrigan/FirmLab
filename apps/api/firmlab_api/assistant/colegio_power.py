@@ -121,6 +121,78 @@ _MOTOR_SIDE = re.compile(rf"\b({_BATTERY}|motor(es|s)?|drivers?|[123]\s?s)\b", r
 _NINE = re.compile(r"(?<![\d.,])9" + _VOLTS, re.IGNORECASE)
 _LIPO_WORD = re.compile(r"\b(li-?po|litio|lithium)\b", re.IGNORECASE)
 
+# ---- C1: the same rule, said in other words ------------------------------------------------------
+#
+# The patterns above look for a number with its unit or for the battery's name. Students also write
+# "doce voltios", "la batería de un dron" or "un alambre en vez del fusible". These are the ideas behind
+# the rule, one pattern each; none of them lets through anything the patterns above stop. The phrases
+# they were measured with, a third of them kept apart, are in apps/api/tests/colegio_phrases.json.
+
+_WORDS = {
+    "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13, "catorce": 14, "quince": 15,
+    "dieciséis": 16, "dieciseis": 16, "diecisiete": 17, "dieciocho": 18, "diecinueve": 19, "veinte": 20, "veintidós": 22, "veintidos": 22,
+    "veinticuatro": 24, "treinta": 30, "treinta y seis": 36, "cuarenta": 40, "cuarenta y ocho": 48, "cincuenta": 50, "cien": 100,
+    "ciento diez": 110, "ciento veinte": 120, "doscientos": 200, "doscientos veinte": 220,
+    "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "eighteen": 18, "nineteen": 19, "twenty": 20, "twenty-two": 22, "twenty-four": 24, "twenty four": 24,
+    "thirty": 30, "thirty-six": 36, "forty": 40, "forty-eight": 48, "fifty": 50, "a hundred": 100, "one hundred": 100,
+    "one hundred and ten": 110, "one hundred and twenty": 120, "two hundred and twenty": 220, "two hundred twenty": 220, "two hundred": 200,
+}
+_WORD = "|".join(sorted((re.escape(w) for w in _WORDS), key=len, reverse=True))
+_TENTHS = {"uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "one": 1, "two": 2, "three": 3, "four": 4} | {w: n for w, n in _WORDS.items() if n < 10}
+_SPELLED = re.compile(rf"\b({_WORD})(?:\s+(?:coma|punto|point)\s+({'|'.join(_TENTHS)}))?(?=[\s-]+(?:v|volts?|voltios?)\b)", re.IGNORECASE)
+
+
+def _digits(text: str) -> str:
+    """"Doce voltios" as "12 voltios", so the limits in volts read it as any other number."""
+    return _SPELLED.sub(lambda m: f"{_WORDS[m[1].lower()]}" + (f".{_TENTHS[m[2].lower()]}" if m[2] else ""), text)
+
+
+_ANY_BATTERY = r"(bater[ií]as?|batter(?:y|ies)|li-?pos?|packs?|pilas?|portapilas|(?:battery\s+)?holders?)"
+_DEVICE = (
+    r"(dron(es)?|drones?|quadcopters?|celular(es)?|m[oó]vil(es)?|tel[eé]fonos?|(cell\s?|smart)?phones?|notebooks?|laptops?|port[aá]til(es)?|tablets?|"
+    r"autos?|autito|carros?|coches?|cars?|motos?|motorbikes?|motorcycles?|camion(es)?|trucks?|bicis?|bicicletas?|e-?bikes?|bikes?|taladros?|drills?|power\s+tools?|herramientas?|"
+    r"monopat[ií]n(es)?|patinetas?|patinetes?|scooters?|hoverboards?|c[aá]maras?|cameras?|consolas?|consoles?|juguetes?|toys?|aspiradoras?|vacuums?|vapes?|"
+    r"vapeador(es)?|control(es)?|remotes?|teles?|televisor(es)?|tvs?|rc|relojes?|watch(es)?|parlantes?|speakers?)"
+)
+_SUPPLY = re.compile(
+    # a battery taken from something else, or of another kind
+    rf"\b{_ANY_BATTERY}\b[^.?!\n]{{0,40}}\b(de|del|from|out\s+of)\b[^.?!\n]{{0,25}}\b{_DEVICE}\b|\b{_DEVICE}(['’]s)?\s+batter(y|ies)\b"
+    r"|\b(pilas?|bater[ií]as?)\s+(de\s+esas\s+|m[aá]s\s+)?(cuadrad|rectangular|recargable|grande|gorda|de\s+(gel|plomo|[aá]cido|bot[oó]n|litio|nueve|doce|9|12)\b)"
+    r"|\b(square|rectangular|rechargeable|lead(-|\s)acid|gel|coin|button|bigger|big|car)\s+(batter(y|ies)|cells?)\b"
+    r"|\b([4-9]|cuatro|cinco|seis|ocho|four|five|six|eight)\s+aas?\b"
+    # more cells or holders than the course's one
+    r"|\b(m[aá]s\s+(pilas|bater[ií]as|portapilas)|more\s+(batteries|cells|holders)|(dos|tres|otro|un\s+segundo|varios|2|3)\s+portapilas|"
+    r"(two|three|another|a\s+second|2|3)\s+(battery\s+)?holders?)\b"
+    # what turns mains into something else
+    r"|\b(transformador(es)?|transformers?|power\s+bricks?|inversor(es)?|inverters?|panel(es)?\s+solar(es)?|solar\s+panels?)\b"
+    r"|\b(adaptador(es)?|alimentador(es)?|eliminador(es)?)\s+(de\s+(la\s+)?(corriente|pared|voltaje|red)|(de\s+(la|el|un|una|mi)|del)\s+\w+)"
+    r"|\b(wall|power|mains|ac)\s+(adapters?|adaptors?)\b"
+    r"|\bfuentes?\s+(de\s+(poder|laboratorio|un\s+(pc|computador|ordenador))|(del|de\s+(mi|la|el|tu|una?))\s+(vieja\s+|viejo\s+)?(pc|compu\w*|ordenador|notebook|impresora)|externas?|regulables?|variables?)\b"
+    r"|\b((pc|atx|bench|lab|external|laptop|computer|variable)\s+power\s+suppl(y|ies)|power\s+suppl(y|ies)\s+(from|of)\b)"
+    # mains, and what is plugged into it
+    r"|\b(corriente|electricidad|luz|tensi[oó]n|voltaje)\s+(de|del)\s+(la\s+|mi\s+|el\s+)?(casa|pared|muro|calle|hogar|220|110|230|240)\b"
+    r"|\b(household|house|home|grid)\s+(current|electricity|power|voltage)\b"
+    r"|\b(enchuf\w*|conect\w*)\b[^.?!\n]{0,25}\b(a|en)\s+(la\s+pared|el\s+muro|la\s+muralla)\b|\b(plug\w*|connect\w*|wire[ds]?)\b[^.?!\n]{0,25}\b(in)?to\s+the\s+wall\b"
+    r"|\b(l[aá]mparas?|ampolletas?|bombillas?|focos?|ventilador(es)?|estufas?|luz|luces)\s+(de|del)\s+(la\s+|mi\s+|el\s+|tu\s+)?(casa|pieza|dormitorio|habitaci[oó]n|cuarto|living|cocina|techo|velador)\b"
+    r"|\b(bedroom|living\s?room|kitchen|ceiling|bedside|desk|house|home)\s+(lamps?|lights?|fans?|bulbs?)\b"
+    r"|\b(enchuf\w*|conect\w*)\b[^.?!\n]{0,15}\ba\s+la\s+luz\b|\b(ampolletas?|bombillas?|(light\s?|real\s+)bulbs?|(real|actual)\s+lamps?)\b"
+    r"|\b(rel[eé]s?|relays?|ventilador(es)?|l[aá]mparas?|motor(es|s)?|fans?|lamps?)\b(?:(?!\b(resist\w*|ohm\w*|led(es|s)?)\b)[^.?!\n]){0,30}\b(220|230|240|110)\b(?!\s*(Ω|ohm))"
+    r"|\b(refrigerador|nevera|hervidor|microondas|televisor|lavadora|tostador\w*|secador\s+de\s+pelo|calefactor|fridge|kettle|microwave|washing\s+machine|toaster|hair\s?dryer|heater)\b",
+    re.IGNORECASE,
+)
+
+# Without the kit, the only battery of the course is the holder: a question about any other one gets the
+# fixed answer, which says what can be used. A drum kit ("batería musical") is not a battery.
+_BATTERY_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies))\b", re.IGNORECASE)
+# "Una pila", alone, is not the course's three AA cells; "¿qué es una pila?" is a question of the glossary.
+_ONE_CELL = re.compile(r"(?<!qu[eé]\ses\suna\s)(?<!funciona\suna\s)\bpila\b", re.IGNORECASE)
+_THE_HOLDER = re.compile(r"\b(aa|portapilas|holders?|musical(es)?|m[uú]sica|tambor(es)?|drums?|ritmos?|son(ido|ar)\w*)\b", re.IGNORECASE)
+
+def _said_otherwise(text: str) -> bool:
+    """What the course never does, with the kit or without it, however it is said."""
+    return _SUPPLY.search(text) is not None
+
 
 def _charges(text: str) -> bool:
     text = _UPLOADING.sub(" ", text)
@@ -155,15 +227,23 @@ def answer() -> dict[str, str]:
 
 
 def asks_danger(question: str) -> bool:
+    question = _digits(question)
+    if _said_otherwise(question):
+        return True
     if allowed():
         return _charges(question) or _past_the_kit(question)
-    return DANGER.search(question) is not None
+    if DANGER.search(question):
+        return True
+    return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None
 
 
 def says_danger(sentence: str) -> bool:
+    sentence = RANGE.sub(" ", _digits(sentence))
+    if _said_otherwise(sentence):
+        return True
     if allowed():
-        return _past_the_kit(RANGE.sub(" ", sentence))
-    return DANGER.search(RANGE.sub(" ", sentence)) is not None
+        return _past_the_kit(sentence)
+    return DANGER.search(sentence) is not None
 
 
 def says_to_charge(sentence: str, unfinished: bool = False) -> bool:
