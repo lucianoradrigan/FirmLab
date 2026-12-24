@@ -1,5 +1,6 @@
 import * as z from "zod/mini";
 import { env } from "@/config/env";
+import { fetchJson } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
 import { createPersistentStore } from "@/lib/storage";
 import { parseSeccion, setFixedSection } from "./section";
@@ -44,11 +45,15 @@ export function normalizeServer(raw: string): string | null {
 
 const chosen = createPersistentStore<unknown>("firmlab-server", "");
 let launcherServer: string | null = null;
+let lite = false;
 
 // Etapa 24.1: `section` fixes Universidad or Colegio for everybody (a school's server or launcher).
 // Etapa 28.1.2: `buildForMe` ("no") hides Colegio's «Build it for me» for the whole course.
 // Línea T, T2c.3: `lipo` ("si") allows Colegio's LiPo kit for motors.
-const LocalConfig = z.object({ server: z.optional(z.string()), section: z.optional(z.string()), buildForMe: z.optional(z.string()), lipo: z.optional(z.string()) });
+const LocalConfig = z.object({ server: z.optional(z.string()), section: z.optional(z.string()), buildForMe: z.optional(z.string()), lipo: z.optional(z.string()),
+  // The launcher's Lite profile: this guide has no services of its own.
+  lite: z.optional(z.boolean()),
+});
 
 /**
  * Reads local-config.json once at start-up (a missing file is the normal case). Bounded so a slow
@@ -56,6 +61,7 @@ const LocalConfig = z.object({ server: z.optional(z.string()), section: z.option
  */
 export async function loadLocalConfig(fetcher: typeof fetch = fetch): Promise<void> {
   launcherServer = null;
+  lite = false;
   setFixedSection(null);
   setCourseBuildForMe(null);
   setCourseLipo(null);
@@ -66,6 +72,7 @@ export async function loadLocalConfig(fetcher: typeof fetch = fetch): Promise<vo
     if (!response.ok) return;
     const config = LocalConfig.safeParse(await response.json());
     if (!config.success) return;
+    lite = config.data.lite === true;
     setFixedSection(parseSeccion(config.data.section));
     setCourseBuildForMe(parseSwitch(config.data.buildForMe));
     setCourseLipo(parseSwitch(config.data.lipo));
@@ -115,6 +122,15 @@ export function setCourseServer(raw: string): boolean {
 export function apiBase(): string {
   const server = courseServer();
   return server === null ? env.apiBase : `${server}/api`;
+}
+
+/**
+ * A service's health. In Lite there is no service to ask, unless there is a course server: it fails
+ * at once, as an unanswered request would, and the console stays clean.
+ */
+export async function fetchHealth<T extends z.ZodMiniType>(path: string, schema: T, signal?: AbortSignal): Promise<z.infer<T>> {
+  if (lite && courseServer() === null) throw new Error("Lite: no services");
+  return fetchJson(serviceUrl(path), schema, signal);
 }
 
 /** A service URL: `serviceUrl("/runner/health")`. */

@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as z from "zod/mini";
 import { courseBuildForMe, courseLipo, parseSwitch } from "./course-options";
 import {
   apiBase,
   courseServer,
+  fetchHealth,
   loadLocalConfig,
   normalizeServer,
   serviceOrigin,
@@ -34,6 +36,26 @@ describe("course server", () => {
   it("uses the guide's own services by default", () => {
     expect(courseServer()).toBeNull();
     expect(serviceUrl("/runner/health")).toBe("/api/runner/health");
+  });
+
+  it("asks no service for its health in Lite, and still asks everywhere else (C2.4)", async () => {
+    const asked = vi.spyOn(globalThis, "fetch").mockImplementation(config({ ok: true }));
+    const health = () => fetchHealth("/runner/health", z.object({ ok: z.boolean() }));
+    await loadLocalConfig(config({ server: "", lite: true }));
+    await expect(health()).rejects.toThrow("Lite");
+    expect(asked).not.toHaveBeenCalled();
+
+    setCourseServer("https://typed.example.edu");
+    await expect(health()).resolves.toEqual({ ok: true });
+    expect(asked.mock.calls[0]?.[0]).toBe("https://typed.example.edu/api/runner/health");
+
+    setCourseServer("");
+    await loadLocalConfig(config({ server: "" }));
+    await expect(health()).resolves.toEqual({ ok: true });
+    await loadLocalConfig(config({}, 404));
+    await health();
+    expect(asked).toHaveBeenCalledTimes(3);
+    asked.mockRestore();
   });
 
   it("takes the launcher's server, and the reader's choice over it", async () => {

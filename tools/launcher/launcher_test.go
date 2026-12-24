@@ -78,7 +78,7 @@ func TestLiteServesTheGuideAndItsConfig(t *testing.T) {
 	if rec := get("/"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "guide") || rec.Header().Get("Cache-Control") != "no-cache" {
 		t.Errorf("index: %d %q %q", rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
 	}
-	if rec := get("/local-config.json"); rec.Body.String() != `{"server":"https://course.example.edu"}` {
+	if rec := get("/local-config.json"); rec.Body.String() != `{"server":"https://course.example.edu","lite":true}` {
 		t.Errorf("local-config.json = %q", rec.Body.String())
 	}
 	if rec := get("/api/runner/health"); rec.Code != http.StatusServiceUnavailable {
@@ -88,7 +88,7 @@ func TestLiteServesTheGuideAndItsConfig(t *testing.T) {
 	school := guideHandler(web, "", "colegio", 0, 0)
 	rec := httptest.NewRecorder()
 	school.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/local-config.json", nil))
-	if rec.Body.String() != `{"server":"","section":"colegio"}` {
+	if rec.Body.String() != `{"server":"","section":"colegio","lite":true}` {
 		t.Errorf("local-config.json with a section = %q", rec.Body.String())
 	}
 }
@@ -99,7 +99,8 @@ func TestStandardProxiesEachPathToItsService(t *testing.T) {
 	runner := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "runner "+r.URL.Path) }))
 	defer runner.Close()
 	h := guideHandler(t.TempDir(), "", "", port(t, api.URL), port(t, runner.URL))
-	for path, want := range map[string]string{"/api/health": "api /api/health", "/api/build": "runner /api/build"} {
+	// "lite" only without services: the guide keeps asking for the ones that are there.
+	for path, want := range map[string]string{"/api/health": "api /api/health", "/api/build": "runner /api/build", "/local-config.json": `{"server":""}`} {
 		rec := httptest.NewRecorder()
 		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		if rec.Body.String() != want {

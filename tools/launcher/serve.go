@@ -25,7 +25,10 @@ func guideHandler(webDir, server, section string, apiPort, runnerPort int) http.
 	config, _ := json.Marshal(struct {
 		Server  string `json:"server"`
 		Section string `json:"section,omitempty"`
-	}{server, section})
+		// Lite has no services: the guide does not ask for their health, which would only fill the
+		// console with errors.
+		Lite bool `json:"lite,omitempty"`
+	}{server, section, apiPort <= 0 || runnerPort <= 0})
 	mux.HandleFunc("/local-config.json", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

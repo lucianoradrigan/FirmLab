@@ -30,7 +30,10 @@
   un pulso muy corto se ve y una entrada con pull‑up al aire lee 1.
 - **El tutor de Colegio reconoce muchas más preguntas y respuestas peligrosas** sobre baterías, cargadores,
   red eléctrica y fusibles, dichas de cualquier forma. A cambio, puede cortar algunas respuestas correctas sobre el kit LiPo.
-- **Las calculadoras de PCB conservan lo que escribes** con el computador ocupado: borrar 2,5 y escribir 5 podía dejar 2,55.
+- **Las casillas conservan lo que escribes** con el computador ocupado, en las calculadoras de PCB y al buscar
+  en Recursos, el atlas y los tutoriales: borrar 2,5 y escribir 5 podía dejar 2,55.
+- **La cámara lenta de la NUCLEO mantiene su ritmo** aunque el computador esté ocupado.
+- **En Lite, la guía ya no pregunta por servicios que no están:** la consola del navegador queda sin errores.
 
 ## 0.28.4 — 2026-12-23
 

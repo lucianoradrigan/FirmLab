@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import * as z from "zod/mini";
-import { serviceUrl } from "@/platform/services";
-import { fetchJson } from "@/lib/http";
+import { fetchHealth, serviceUrl } from "@/platform/services";
 import { createLogger } from "@/lib/logger";
 import { createSseParser } from "./sse";
 
@@ -26,7 +25,7 @@ export type AssistantHealth = z.infer<typeof Health>;
 
 export const assistantHealthQuery = queryOptions({
   queryKey: ["assistant", "health"],
-  queryFn: ({ signal }) => fetchJson(url("/assistant/health"), Health, signal),
+  queryFn: ({ signal }) => fetchHealth("/assistant/health", Health, signal),
   retry: false,
   staleTime: 60_000,
 });

@@ -29,7 +29,10 @@
   short pulse is seen, and an unconnected input with a pull‑up reads 1.
 - **School's tutor recognises many more dangerous requests and answers** about batteries, chargers, mains
   electricity and fuses, however they are worded. It may now also stop a few correct answers about the LiPo kit.
-- **The PCB calculators keep what you type** on a busy computer: clearing 2.5 and typing 5 could give 2.55.
+- **Boxes keep what you type** on a busy computer, in the PCB calculators and when searching the resources,
+  the atlas and the tutorials: clearing 2.5 and typing 5 could give 2.55.
+- **The NUCLEO's slow motion keeps its pace** even when the computer is busy.
+- **In Lite, the guide no longer asks for services that are not there:** the browser's console stays clean.
 
 ## 0.28.4 — 2026-12-23
 

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import * as z from "zod/mini";
-import { serviceUrl } from "@/platform/services";
+import { fetchHealth, serviceUrl } from "@/platform/services";
 import { fetchJson } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
 
@@ -141,7 +141,7 @@ export type FootprintDetails = z.infer<typeof FootprintDetails>;
 // ---------------------------------------------------------------- queries
 export const healthQuery = queryOptions({
   queryKey: ["api", "health"],
-  queryFn: ({ signal }) => fetchJson(url("/health"), Health, signal),
+  queryFn: ({ signal }) => fetchHealth("/health", Health, signal),
   retry: false,
   staleTime: 30_000,
 });

@@ -131,8 +131,8 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   nada se probó con piezas reales ni con estudiantes. La planificación, las rúbricas y los tiempos de
   45 y 90 minutos son una propuesta que debe revisar el equipo docente. El espacio de alineación
   curricular está vacío a propósito. El modo docente esconde las soluciones, no las protege.
-- Sin API (Lite), la consola del navegador muestra errores de las consultas de salud del tutor y del
-  runner (404); es así desde antes de la Etapa 24 y no afecta a Colegio.
+- En Lite, la guía no pregunta por la salud de los servicios porque el lanzador le dice que no hay. Si
+  `apps/web/dist` se sirve con otro servidor de archivos sin API, la consola sí muestra esos errores.
 - Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».
 
 ## Decisiones del dueño pendientes

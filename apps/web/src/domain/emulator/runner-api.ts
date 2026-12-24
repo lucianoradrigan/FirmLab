@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import * as z from "zod/mini";
-import { serviceUrl } from "@/platform/services";
+import { fetchHealth, serviceUrl } from "@/platform/services";
 import { fetchJson } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
 
@@ -74,7 +74,7 @@ export class RunnerError extends Error {
 
 export const runnerHealthQuery = queryOptions({
   queryKey: ["runner", "health"],
-  queryFn: ({ signal }) => fetchJson(url("/runner/health"), Health, signal),
+  queryFn: ({ signal }) => fetchHealth("/runner/health", Health, signal),
   retry: false,
   staleTime: 30_000,
 });
