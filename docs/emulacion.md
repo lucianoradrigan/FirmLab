@@ -114,6 +114,13 @@ usan los motores del navegador; el runner no los retransmite. Lo que cruza pasa 
 ([fidelidad](fidelidad.md#la-línea-uart)). Quién se une con quién sale del netlist del proyecto
 (`domain/connections/uart-links.ts`): cada TX en la red del RX del otro, y los GND unidos.
 
+### Los labs del Uno sin servidor de compilación (Línea T, T6)
+
+La guía trae el `.hex` de cada lab del Uno (`packages/sim-core/fixtures/uno`, `make uno-gold`). Sin runner
+(perfil Lite), el lab corre ese programa en el navegador y su código queda de solo lectura; con runner,
+nada cambia. Los pasos que piden editar el código necesitan el servidor. En ST‑27 la UART de Renode no
+sirve para mostrar pérdidas (su cola no tiene límite): el lab reproduce la llegada de bytes con SysTick.
+
 ### Aislamiento y cuotas
 
 | | Compilación | Emulación |

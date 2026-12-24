@@ -189,7 +189,7 @@ Resultado del 2026-12-06 (CPU de 12 núcleos):
 
 ### Etapa 11: 263 casos y ejemplos cortos
 
-Desde la Etapa 11 la evaluación tiene **263 casos**: los 132 anteriores, otros 41 propios (pedidos de ejemplo, tareas y casos límite, más preguntas de cualquier placa) y 90 preguntas sintéticas de los handbooks (`synth_questions.py`). Se corre con `make assistant-eval-extended EVAL_ARGS="--set all"`. Además se comprueba que ningún bloque de código sea código de un lab (`policy.LabCode`) y que los ejemplos respeten el límite de líneas.
+Desde la Etapa 11 la evaluación tiene **263 casos**: los 132 anteriores, otros 41 propios (pedidos de ejemplo, tareas y casos límite, más preguntas de cualquier placa) y 90 preguntas sintéticas de los handbooks (`synth_questions.py`). Se corre con `make assistant-eval-extended EVAL_ARGS="--set all"`. Además se comprueba que ningún bloque de código sea código de un lab (`policy.LabCode`) y que los ejemplos respeten el límite de líneas. La línea T (T5) agregó 24 casos de diagnóstico, 197 propios en total: el tutor recibe lo que la simulación midió y debe partir de ese dato. Falta correrlos con el modelo, antes y después.
 
 Resultado del 2026-12-07 (`qwen3.5:9b` en CPU; se combina la corrida completa con la reevaluación de las cinco categorías corregidas):
 

@@ -49,6 +49,7 @@ tutor con un LLM local (PhD Radrigan).
 | 26 | Conexiones y esquemáticos (0.26.0): un netlist como única fuente de verdad; conectar por bus con pines válidos y protección automática (la tarea de referencia pasa de 26 acciones a 10, o a 6 con plantillas, sin errores); esquemático con símbolos propios, rótulo y métricas de calidad, `kicad-cli sch erc` sin errores en 22 de 22 hojas; mover, ordenar, deshacer y selección sincronizada; «Conexión» en 33 labs con «Abrir como proyecto»; Colegio con conexión guiada y «Ver esquema» | ✅ |
 | 27 | I²C y SPI emulados (0.27.0 y 0.27.1): servidor de dispositivos con los modelos de sim-core y tiempo virtual; I²C en QEMU con SEN‑01…05 y ESPA‑04 enteros y la comparativa de tres vías; SPI en QEMU con la pantalla ST7789 en un lienzo, el RC522 con tarjetas virtuales (R1…R8) y el MCP3008; RC522 y MCP3008 en el catálogo. Parte B (0.27.1): la NUCLEO en Renode con `FirmLabI2C.cs` y `FirmLabSPI.cs` sobre el mismo servidor; STA‑04 corre (faltaba el DWT) y el lab nuevo STA‑05 (MCP3008) | ✅ |
 | 28 | Un circuito, dos presentaciones (0.28.0): Colegio arma en un banco 3D (el Uno y una protoboard a escala, piezas que calzan, cables de dos clics, la simulación viva en el 3D, avisos con «¿Qué pasaría en la realidad?», montaje guiado y vista 2D); Universidad ve el esquemático con «Así se verá armado»; 22 modelos 3D propios hechos con Blender en el taller (28A) | ✅ |
+| Línea T | Tiempo, movimiento y comunicaciones (sin publicar): línea de tiempo con pausa, ritmo y vuelta atrás en los cuatro motores; actuadores que se mueven en 3D; UART con velocidad, errores y enlaces entre placas; radio con distancia; diagnósticos por reglas; baterías y los sistemas SYS‑01…12 y FOC‑01; COL‑11…14; labs UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11 | ✅ salvo la evaluación del tutor de Universidad antes y después (T5.5), pendiente |
 | 28.1 | Pulido (0.28.1): avisos sin falsos positivos (resistencia del LED de cualquier lado, piezas sin polaridad, LED al revés); bandas de color desde el valor, + y − en el LED, andamiaje por proyecto, «Siguiente paso», «Ármalo por mí» ocultable, un cable por LED, pistas con un toque, regla del sensor; portada en `#/`; instalación paso a paso en el README (Linux probado en Ubuntu 24.04); limpieza del repo público e integración continua en GitHub. Videos (0.28.2): ocho videos de demostración con subtítulos es/en; el banco 3D ya no pasa a 2D por un hover lento. 0.28.3: cuatro videos de los labs de Universidad, narrados en inglés (Kokoro, local) y en 1080p; piezas propias desde la plataforma (`#/parts/new`, `/api/user-parts`): se conectan, se revisan y se dibujan, sin simulación. 0.28.4: la portada explica la plataforma (diagrama, qué se puede hacer, recursos) y los videos se ven en YouTube, con la copia local sin internet | ✅ |
 
 ## Cifras al cierre
@@ -56,7 +57,7 @@ tutor con un LLM local (PhD Radrigan).
 | Qué | Cuánto |
 |---|---|
 | Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit; corre las variantes ESPA en Arduino‑ESP32) |
-| Labs | 100 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 21 en el Uno (10 de ellos son los proyectos de Colegio COL‑01…10); los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
+| Labs | 123 con la línea T (23 nuevos: SYS‑01…12, FOC‑01, COL‑11…14, UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10 e IOT‑11; 54 escritos paso a paso). Hasta 0.28.4, 100 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 21 en el Uno (10 de ellos son los proyectos de Colegio COL‑01…10); los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
 | Bloques | 22 (15 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
 | Piezas del catálogo | 25, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo»; ST7789, RC522 y MCP3008 emuladas en QEMU y en Renode |
 | Protocolos | 11 fichas (con ESP‑NOW) |
@@ -104,6 +105,12 @@ tutor con un LLM local (PhD Radrigan).
   básica, la que se elige sin GPU, a 4,9 y 8,5. Con GPU no se midió. En la Zero, la posición del
   LED, de los pasivos y de los chips chicos es aproximada (el plano oficial solo acota la placa, los
   agujeros y los conectores); el header soldado no se modeló.
+- **Línea T:** nada se comparó con piezas ni radios reales. Las piezas nuevas solo se compilaron en la
+  ESP32, la NUCLEO y la Pi, salvo el motor, que corre en QEMU. La NUCLEO y la ESP32 no se enlazan por
+  UART con otra placa. Los labs de sistemas corren solo en el Uno. El kit LiPo y el portapilas esperan
+  la revisión de un docente. La evaluación del tutor de Universidad no se repitió después de T5.
+- **Para la Etapa 34 (instrumentos):** la línea de tiempo (`packages/sim-core/src/timeline.ts`) guarda los
+  flancos de cada pin con su instante simulado, y es la base para un osciloscopio y un analizador lógico.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - Las evaluaciones del tutor de Universidad (30 y 173 casos) no se volvieron a correr en la Etapa 24.
   La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU y sin Internet:

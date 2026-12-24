@@ -3,6 +3,28 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## Sin publicar — línea T: tiempo, movimiento y comunicaciones
+
+- **El tiempo de la simulación se controla:** pausa, de 0,1× a 4×, y volver atrás por lo registrado del
+  último minuto, en el Uno, la ESP32‑S3 (QEMU), la NUCLEO (Renode) y la Raspberry Pi. Volver atrás
+  muestra lo que pasó; no deshace el programa.
+- **Los actuadores se mueven en 3D** según lo que hace el programa: motor CC con inercia, servo, relé,
+  tira de LED, paso a paso y servo de giro continuo. Los proyectos de la ESP32 en Arduino‑ESP32 corren.
+- **El monitor serie tiene velocidad.** Si no es la del programa sale basura, como en la mesa, y un
+  aviso dice las dos velocidades. «La línea UART por dentro» muestra bits, muestras y errores.
+- **Dos placas se hablan por UART** en Proyectos (Uno y Raspberry Pi), con los cables cruzados de verdad.
+- **Radio con distancia** en los proyectos IoT: mapa, señal, pérdidas, colisiones, nodo oculto y un
+  explorador con LoRa. Los enlaces de siempre no cambian.
+- **La simulación dice qué falló** y con qué dato lo sabe: motor con STBY dormido, línea serie, señal
+  débil, colisiones. El tutor parte de ese dato.
+- **Colegio:** cuatro proyectos extra (COL‑11 a COL‑14) con portapilas de 3 AA para los motores, y un
+  kit LiPo apagado de fábrica que solo el docente permite.
+- **19 labs nuevos en Universidad:** los sistemas SYS‑01 a SYS‑12, FOC‑01 (control de campo orientado),
+  UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10 e IOT‑11. Otros ocho labs quedan escritos paso a paso.
+- **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.
+- **Correcciones:** TCP entrega en orden y en BLE la pérdida atrasa; en el Uno, el I²C cuesta su tiempo,
+  un pulso muy corto se ve y una entrada con pull‑up al aire lee 1.
+
 ## 0.28.4 — 2026-12-23
 
 Una portada que explica la plataforma, y los videos en YouTube.

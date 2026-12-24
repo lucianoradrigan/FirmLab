@@ -71,6 +71,28 @@ su tiempo de bit; quien recibe la muestrea con el suyo como el USART del ATmega3
   el panel lo muestra), el control de flujo RTS/CTS, el auto-reset de la Uno al abrir el puerto USB, ni
   los niveles de 5 V contra 3,3 V (los avisa la revisión del cableado).
 
+## El motor y los sistemas (Línea T, T2 a T2d)
+
+El eje es un sistema de primer orden con roce y carga (`packages/sim-core/src/parts/dc-motor-dynamics.ts`,
+y las plantas de `systems/`). Sirve para ver rampas, inercia, freno y control; **no para dimensionar**.
+
+- **Ilustrativo:** la velocidad en vacío, las constantes de tiempo, las corrientes y las masas. Cada lab
+  lo dice. De la hoja de datos salen la tabla de verdad del TB6612FNG y los límites de tensión.
+- **No se simula:** el par resistente real de una reductora, la temperatura, el ruido eléctrico, la
+  caída de la alimentación al arrancar un motor (salvo en los labs que la tratan) ni el juego mecánico,
+  salvo donde el lab lo nombra.
+- **Límite medido:** el lector de encoder del Uno sigue 80 000 flancos por segundo sin perder ninguno;
+  a 100 000 perdió 58 de 50 000.
+
+## La radio (Línea T, T4)
+
+El modelo está en [iot.md](iot.md#enlaces-por-distancia-y-mapa-de-radio-línea-t-etapa-t4). Potencia y
+sensibilidad son de la hoja de datos; la pendiente de la curva de pérdidas, la ganancia de los paquetes
+cortos y el umbral de captura son **ilustrativos**, y las normas que no se abrieron dicen «por
+verificar». Los exponentes de cada entorno son típicos: ningún número se midió con radios. En los
+escenarios, los relojes de los nodos no se corren entre sí: dos que parten juntos chocan siempre, que
+es el peor caso; en la mesa las colisiones van y vienen.
+
 ## Cómo se midió
 
 El banco de pruebas del proyecto (privado) repitió cada paso 10 veces en

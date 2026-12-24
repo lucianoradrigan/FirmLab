@@ -3,6 +3,28 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## Unreleased — Line T: time, motion and communications
+
+- **The simulation's time can be controlled:** pause, 0.1× to 4×, and going back through the last
+  minute recorded, on the Uno, the ESP32‑S3 (QEMU), the NUCLEO (Renode) and the Raspberry Pi. Going
+  back shows what happened; it does not undo the program.
+- **Actuators move in 3D** as the program drives them: DC motor with inertia, servo, relay, LED strip,
+  stepper and continuous servo. ESP32 projects in Arduino‑ESP32 run.
+- **The serial monitor has a speed.** If it is not the program's, garbage comes out, as on the bench,
+  and a notice gives both speeds. “Inside the UART line” shows bits, samples and errors.
+- **Two boards talk over UART** in Projects (Uno and Raspberry Pi), with the wires really crossed.
+- **Radio with distance** in IoT projects: map, signal, losses, collisions, hidden node and an explorer
+  with LoRa. The links you already had do not change.
+- **The simulation says what failed** and which fact shows it: a motor with STBY asleep, the serial
+  line, a weak signal, collisions. The tutor starts from that fact.
+- **School:** four extra projects (COL‑11 to COL‑14) with a 3 AA holder for the motors, and a LiPo kit,
+  off by default, that only the teacher allows.
+- **19 new University labs:** the systems SYS‑01 to SYS‑12, FOC‑01 (field-oriented control), UNO‑06,
+  UNO‑07, OBJ‑07, ST‑27, IOT‑10 and IOT‑11. Eight more labs are written step by step.
+- **With no server (Lite)** the Uno labs run their program, already compiled.
+- **Fixes:** TCP delivers in order and on BLE a loss delays; on the Uno, I²C costs its time, a very
+  short pulse is seen, and an unconnected input with a pull‑up reads 1.
+
 ## 0.28.4 — 2026-12-23
 
 A front page that explains the platform, and the videos on YouTube.
