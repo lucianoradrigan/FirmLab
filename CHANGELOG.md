@@ -27,6 +27,9 @@
 - **With no server (Lite)** the Uno labs run their program, already compiled.
 - **Fixes:** TCP delivers in order and on BLE a loss delays; on the Uno, I²C costs its time, a very
   short pulse is seen, and an unconnected input with a pull‑up reads 1.
+- **School's tutor recognises many more dangerous requests and answers** about batteries, chargers, mains
+  electricity and fuses, however they are worded. It may now also stop a few correct answers about the LiPo kit.
+- **The PCB calculators keep what you type** on a busy computer: clearing 2.5 and typing 5 could give 2.55.
 
 ## 0.28.4 — 2026-12-23
 

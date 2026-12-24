@@ -28,6 +28,9 @@
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.
 - **Correcciones:** TCP entrega en orden y en BLE la pérdida atrasa; en el Uno, el I²C cuesta su tiempo,
   un pulso muy corto se ve y una entrada con pull‑up al aire lee 1.
+- **El tutor de Colegio reconoce muchas más preguntas y respuestas peligrosas** sobre baterías, cargadores,
+  red eléctrica y fusibles, dichas de cualquier forma. A cambio, puede cortar algunas respuestas correctas sobre el kit LiPo.
+- **Las calculadoras de PCB conservan lo que escribes** con el computador ocupado: borrar 2,5 y escribir 5 podía dejar 2,55.
 
 ## 0.28.4 — 2026-12-23
 
