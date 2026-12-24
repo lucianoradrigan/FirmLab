@@ -5,6 +5,7 @@ import { FamilyGroup } from "../atlas/FamilyGroup";
 import { useChipContent } from "../hooks/use-chip-content";
 import { useChipCoverage } from "../hooks/use-chip-coverage";
 import { type AtlasFilter, filterBlocks, groupByFamily, parseAtlasFilter, withAtlasFilter } from "../logic/atlas-filter";
+import { useTypedAhead } from "@/lib/use-typed-ahead";
 import { DieFloorplan } from "../scenes/DieFloorplan";
 import { PageTitle } from "../ui/PageTitle";
 import styles from "./page.module.css";
@@ -16,12 +17,16 @@ export function AtlasPage() {
   const { coverage } = useChipCoverage(chip.blocks);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const filter = parseAtlasFilter(params);
+  const [typed, note] = useTypedAhead();
+  // The box shows the text as it was typed, spaces and all; the filter trims it.
+  const text = typed.q ?? params.get("q") ?? "";
+  const filter = { ...parseAtlasFilter(params), query: text.trim() };
   const shown = filterBlocks(chip.blocks, coverage, filter);
   const gotchaBlocks = new Set(chip.gotchas.flatMap((g) => g.blocks ?? []));
 
   function change(next: Partial<AtlasFilter>) {
-    setParams((p) => withAtlasFilter(p, next), { replace: true, preventScrollReset: true });
+    if (next.query !== undefined) note("q", next.query);
+    setParams((p) => withAtlasFilter(p, { query: text, ...next }), { replace: true, preventScrollReset: true });
   }
 
   return (
@@ -38,7 +43,7 @@ export function AtlasPage() {
         onBlockPick={(id) => void navigate(`/datasheet/blocks/${id}`, { viewTransition: true })}
       />
       <div className={styles.tight}>
-        <AtlasFilters filter={filter} onChange={change} />
+        <AtlasFilters filter={{ ...filter, query: text }} onChange={change} />
         <p className={styles.note} role="status">
           {t("atlas.results", { count: shown.length })}
         </p>

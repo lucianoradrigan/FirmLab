@@ -5,6 +5,7 @@ import { MODES, modesOfEntry, STUDY_PATH } from "@/content/study";
 import { kitParts } from "@/domain/kit";
 import { lessonKit } from "@/content/kit";
 import { useBoardList } from "@/platform/board-store";
+import { useTypedAhead } from "@/lib/use-typed-ahead";
 import { useBoard } from "@/platform/use-board";
 import { pickLang } from "@/features/protocols/pick";
 import catalog from "../../../../../packs/routes/catalog.json";
@@ -25,7 +26,8 @@ export function ResourcesPage() {
   const active = useBoard();
   const lessons = useStudyLessons();
   const [params, setParams] = useSearchParams();
-  const query = params.get("q") ?? "";
+  const [typed, note] = useTypedAhead();
+  const query = typed.q ?? params.get("q") ?? "";
   const tokens = fold(query).trim().split(/\s+/).filter(Boolean);
   const kind = KINDS.find((item) => item === params.get("kind"));
   const boardFilter = boards.find((board) => board.id === params.get("for"));
@@ -46,6 +48,7 @@ export function ResourcesPage() {
   const shown = PAGE_SIZE * Math.max(1, Math.min(Math.ceil(matches.length / PAGE_SIZE), parseInt(params.get("page") ?? "1", 10) || 1));
   const update = (key: string, value: string, replace = false) => {
     const next = new URLSearchParams(params);
+    if (query) next.set("q", query); // still on its way to the URL
     if (key !== "page") next.delete("page");
     if (value) next.set(key, value);
     else next.delete(key);
@@ -63,7 +66,7 @@ export function ResourcesPage() {
       <form role="search" className={styles.filters} onSubmit={(event) => event.preventDefault()}>
         <label>
           {t("study.search")}
-          <input type="search" value={query} onChange={(event) => update("q", event.target.value, true)} />
+          <input type="search" value={query} onChange={(event) => update("q", note("q", event.target.value).q ?? "", true)} />
         </label>
         <label>
           {t("study.resourceType")}

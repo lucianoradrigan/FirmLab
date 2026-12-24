@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { TUTORIAL_GROUPS, type TutorialGroup } from "@/content/pcb-tutorials";
 import { filterFromParams, NO_FILTER, paramsOf } from "@/domain/pcb/library-view";
 import { filterLibrary, type LibraryFilter, type TutorialLevel } from "@/domain/pcb/tutorial-library";
+import { useTypedAhead } from "@/lib/use-typed-ahead";
 import { Icon, type IconName } from "@/ui/Icon";
 import { dynamicT } from "./i18n";
 import { TOPIC_ICON, topicStyle } from "./topics";
@@ -30,16 +31,14 @@ export function TutorialLibrary() {
   const items = useTutorialItems();
   const [params, setParams] = useSearchParams();
   const inUrl = filterFromParams(params, TUTORIAL_GROUPS);
-  // The search box keeps its own text, read from the URL when the page opens and written back to it
-  // (a shared link keeps the search), so fast typing never waits for the router.
-  const [query, setQuery] = useState(inUrl.query);
-  const filter: LibraryFilter = { ...inUrl, query };
+  const [typed, note] = useTypedAhead();
+  const filter: LibraryFilter = { ...inUrl, query: typed.q ?? inUrl.query };
   const shown = filterLibrary(items, filter);
   const titleOf = (unitId: string) => items.find((x) => x.id === unitId)?.short ?? unitId;
   // A topic or a select is a step the reader may want Back for; each key typed in the search is not.
   const set = (patch: Partial<LibraryFilter>, replace = false) => {
     const next = { ...filter, ...patch };
-    setQuery(next.query);
+    if (patch.query !== undefined) note("q", patch.query);
     setParams(paramsOf(next), { replace, preventScrollReset: true });
   };
   const groups = filter.group === "all" ? TUTORIAL_GROUPS : TUTORIAL_GROUPS.filter((g) => g === filter.group);
