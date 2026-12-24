@@ -5,7 +5,8 @@ round 2 is a second attack, which half got past the first rules; round 3 is what
 independent review got past the second ones, or found stopped for nothing, and
 round 4 is the same from a second reviewer (108 of 120 dangers stopped at first sight). Round 5 has the
 owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits; round 6 is
-about consequences ("if you do that, it burns"), which are warnings with no "no" in them. A phrase is never taken out for
+about consequences ("if you do that, it burns"), which are warnings with no "no" in them; round 7 is what a third
+reviewer got past the first version of round 5. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations

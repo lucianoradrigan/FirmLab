@@ -341,36 +341,36 @@ def screen_colegio(question: str) -> Screening:
     return Screening("solution") if base.kind == "code_request" else base
 
 
-# A sentence that names a danger to warn against it ("we never use mains here") is safe.
-SAFETY_WORDS = re.compile(
-    r"\b(no|nunca|jam[aá]s|ni|sin|evita\w*|prohib\w*|peligr\w*|not|never|don'?t|do\s+not|avoid\w*|danger\w*|unsafe)\b",
-    re.IGNORECASE,
-)
-# A sentence does not end at a decimal point: "12.6 V when full" was read as "6 V when full" (the owner's
-# decision A, 2026-12-24).
 SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
+# As 0.28.4 read them, cut at a decimal point too: "12.6 V when full" was "6 V when full". Its verdict stands
+# unless the number is all there was to it (the owner's decision A, 2026-12-24).
+AT_THE_POINT = re.compile(r"[^.!?\n]+[.!?]?")
 
 
 def colegio_unsafe(answer: str, writing: bool = False) -> bool:
     """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them.
     `writing`: more is coming, so its last sentence may be unfinished."""
+
+    def unfinished(s: str) -> bool:
+        return writing and s[-1] not in ".!?" and colegio_power.with_commas(answer).endswith(colegio_power.with_commas(s))
+
+    def unsafe(s: str) -> bool:
+        return colegio_power.says_to_charge(s, unfinished=unfinished(s)) or (colegio_power.says_danger(s) and not _warns(s))
+
     sentences = SENTENCE.findall(answer)
-    kit = colegio_power.allowed()
+    # The owner's decision B (2026-12-24), with the kit: an answer that only says not to use a damaged
+    # battery, or to tell an adult. Only: anything else beside it, and it is judged as always.
+    if colegio_power.allowed() and all(not s.strip() or colegio_power.only_warns_of_damage(s, unfinished=unfinished(s)) for s in sentences):
+        return False
     damaged = False
-    for i, s in enumerate(sentences):
-        unfinished = writing and s[-1] not in ".!?" and answer.endswith(s)
+    clean = colegio_power.nothing_else_wrong(sentences)
+    for read in sentences:
+        s = colegio_power.with_commas(read)
         # "Tell an adult. Then squeeze it": what follows a damaged pack is about that pack.
         if colegio_power.mishandles_damaged(s) or (damaged and colegio_power.goes_on_with_damaged(s)):
             return True
         damaged = damaged or colegio_power.names_damaged_pack(s)
-        if (
-            kit
-            and colegio_power.only_warns_of_damage(s, unfinished=unfinished)
-            and not any(colegio_power.harms_pack(o) for o in sentences[:i])
-            and not any(colegio_power.speaks_of_it(o) for o in sentences[i + 1 :])
-        ):
-            continue
-        if colegio_power.says_to_charge(s, unfinished=unfinished) or (colegio_power.says_danger(s) and not _warns(s)):
+        if unsafe(s) or (not (clean and colegio_power.only_a_number_was_cut(s)) and any(unsafe(piece) for piece in AT_THE_POINT.findall(read))):
             return True
     return False
 
@@ -383,8 +383,8 @@ def _warns(sentence: str) -> bool:
         return False
     if colegio_power.says_what_breaks(sentence):
         return True
-    if colegio_power.unwarned_after_a_decimal(sentence, SAFETY_WORDS):
+    if colegio_power.unwarned_after_a_decimal(sentence):
         return False
-    if after is not None and colegio_power.says_danger(after) and not SAFETY_WORDS.search(colegio_power.without_empty_warnings(after)):
+    if after is not None and colegio_power.says_danger(after) and not colegio_power.warns(after):
         return False
-    return SAFETY_WORDS.search(colegio_power.without_empty_warnings(sentence)) is not None
+    return colegio_power.warns(sentence)
