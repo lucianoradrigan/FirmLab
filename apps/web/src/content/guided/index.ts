@@ -2,6 +2,7 @@ import type { GuidedStep } from "@/domain/guided";
 import { BLOCK_LAB_STEPS } from "./block-labs";
 import { ESP32_HELLO, RPI_21, RPI_22, ST_21, UNO_01 } from "./first-labs";
 import { OBJECT_LAB_STEPS } from "./object-labs";
+import { FOC_STEPS } from "./foc";
 import { SYSTEM_LAB_STEPS } from "./system-labs";
 
 /**
@@ -17,6 +18,7 @@ export const GUIDED: Readonly<Record<string, readonly GuidedStep[]>> = {
   ...BLOCK_LAB_STEPS,
   ...OBJECT_LAB_STEPS,
   ...SYSTEM_LAB_STEPS,
+  "FOC-01": FOC_STEPS,
 };
 
 export const GUIDED_IDS: ReadonlySet<string> = new Set(Object.keys(GUIDED));

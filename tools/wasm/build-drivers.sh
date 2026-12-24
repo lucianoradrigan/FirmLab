@@ -9,7 +9,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 out="$root/packages/sim-core/fixtures/wasm"
 image="${WASM_IMAGE:-firmlab/wasm-worker:dev}"
 mkdir -p "$out"
-blocks="firmlab-i2c bme688 bmi270 bmm350 fxl6408"
+blocks="firmlab-i2c bme688 bmi270 bmm350 fxl6408 foc"
 for b in $blocks; do
   docker run --rm --network none -u "$(id -u):$(id -g)" -v "$root:/repo:ro" -v "$out:/out" "$image" \
     sh /repo/tools/wasm/compile.sh /repo "/out/$b.wasm" "$b" /nonexistent
@@ -50,7 +50,10 @@ common = sorted([*root.glob("tools/wasm/compat/**/*.[ch]"), root / "tools/wasm/c
 manifest = {"wasiSdk": version, "drivers": {}}
 for b in blocks:
     d = root / "packs/blocks" / b
-    files = sorted(set(common + [d / "example/main.c", d / "example/board_pins.h"]
+    if b == "foc":
+        files = sorted(set(common + [*root.glob("packs/wasm-labs/foc/*.[ch]")]))
+    else:
+        files = sorted(set(common + [d / "example/main.c", d / "example/board_pins.h"]
                        + ([] if b == "firmlab-i2c" else [*d.glob("*.c"), *d.glob("include/*.h")])))
     manifest["drivers"][b] = {
         "wasm": sha(pathlib.Path(out) / f"{b}.wasm"),

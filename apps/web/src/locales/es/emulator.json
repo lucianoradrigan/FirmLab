@@ -130,7 +130,9 @@
     "note": "Corre el driver en el navegador (sin emular la ESP32)",
     "explain": "El driver en C del bloque y este ejemplo, compilados a WebAssembly, hablan con los modelos de registros de sim-core a través del mismo sensor_bus_t. vTaskDelay avanza un reloj simulado, y con tiempos reales también cada transacción I²C; los GPIO, el Wi-Fi y el resto de la ESP32 no están.",
     "lite": "Esta guía no tiene compilador (perfil Lite): aquí puedes leer el código; al correrlo se usa el driver de referencia. Para compilar tus cambios, levanta el runner (make web, o el perfil Standard).",
-    "noJspi": "Este navegador no puede pausar el programa (sin JSPI, como Safari): el driver corre de una vez sus primeros 30 segundos simulados, y los valores del sensor no pueden cambiar a mitad de camino."
+    "noJspi": "Este navegador no puede pausar el programa (sin JSPI, como Safari): el driver corre de una vez sus primeros 30 segundos simulados, y los valores del sensor no pueden cambiar a mitad de camino.",
+    "algorithmNote": "Tu algoritmo, hardware modelado",
+    "algorithmExplain": "Este código en C corre compilado a WebAssembly, y el motor, el puente de tres fases y el AS5600 son un modelo a 10 kHz en esta página. No se emula ninguna placa: el Uno no alcanza esta velocidad, y Renode no modela aquí el timer que haría falta."
   },
   "timing": {
     "title": "Tiempos de los sensores",

@@ -73,6 +73,8 @@ export function SystemPreview({ lesson }: WidgetProps) {
   };
 
   const num = (v: unknown, digits = 2) => (typeof v === "number" ? v.toLocaleString(i18n.language, { maximumFractionDigits: digits }) : "–");
+  /** A number with its unit, or a state in words. */
+  const reading = (v: unknown, unit: string) => (typeof v === "string" ? t(`systems.states.${v as "ready"}`) : `${num(v)}${unit ? ` ${unit}` : ""}`);
   const word = (id: SystemControl["id"]) => t(`systems.words.${id}`);
   const live = Object.keys(state).length > 0;
   const alerts = alertsOf(state);
@@ -81,7 +83,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
 
   return (
     <div className={styles.wrap}>
-      <LazyEmulatorPanel board={BOARD} lab={lesson.id} onSession={onSession} />
+      <LazyEmulatorPanel board={lab.board ?? BOARD} lab={lesson.id} onSession={onSession} />
       <section className={styles.plant} aria-label={t("systems.plant")}>
         <div className={styles.view}>
           <SystemDrawing kind={lab.drawing} state={running} values={values} />
@@ -89,7 +91,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
             {lab.readouts.map((r) => (
               <div key={r.id}>
                 <dt>{word(r.id)}</dt>
-                <dd>{running ? `${num(running[r.id])}${r.unit ? ` ${r.unit}` : ""}` : "–"}</dd>
+                <dd>{running ? reading(running[r.id], r.unit) : "–"}</dd>
               </div>
             ))}
           </dl>
@@ -104,7 +106,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
                 label={word(c.id)}
                 value={values[c.id] ?? c.initial}
                 onChange={(v) => set(c, v)}
-                choices={c.values.map((v) => ({ key: v, label: c.id === "kind" ? t(`systems.kinds.${v as 0 | 1 | 2}`) : `${v}S` }))}
+                choices={c.values.map((v) => ({ key: v, label: c.id === "kind" ? t(`systems.kinds.${v as 0 | 1 | 2}`) : c.id === "magnet" ? t(`systems.states.${(["none", "weak", "good", "strong"] as const)[v as 0 | 1 | 2 | 3]}`) : `${v}S` }))}
               />
             ) : (
               <label key={c.id} className={styles.slider}>

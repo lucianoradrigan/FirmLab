@@ -88,7 +88,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   // Etapa 27: with the runner and its images, the same sensor lab can run as the whole firmware
   // in QEMU (ESP-IDF's i2c_master on the emulated controller) instead of WebAssembly.
   const [engine, setEngine] = useState<"wasm" | "qemu">("wasm");
-  const canQemu = wasm !== undefined && health.data?.ok === true;
+  const canQemu = wasm !== undefined && !wasm.algorithm && health.data?.ok === true;
   const qemu = canQemu && engine === "qemu";
   const inBrowser = wasm !== undefined && !qemu;
   const source = python ? bundledSource : wasm ? blockSource : runnerSource;
@@ -268,9 +268,9 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
       ) : wasm ? (
         <div className={styles.notice} role="note">
           <p>
-            <strong>{t("wasm.note")}</strong>
+            <strong>{t(wasm.algorithm ? "wasm.algorithmNote" : "wasm.note")}</strong>
           </p>
-          <p>{t("wasm.explain")}</p>
+          <p>{t(wasm.algorithm ? "wasm.algorithmExplain" : "wasm.explain")}</p>
           {health.isPending ? null : canCompile ? null : <p>{t("wasm.lite")}</p>}
           {hasJspi() ? null : <p>{t("wasm.noJspi")}</p>}
         </div>

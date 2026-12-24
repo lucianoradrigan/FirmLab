@@ -2012,6 +2012,36 @@
    ]
   },
   {
+   "route": "/lessons/FOC-01",
+   "kind": "lesson",
+   "title": {
+    "en": "FOC-01 Field-oriented control of a gimbal motor",
+    "es": "FOC-01 Control vectorial de un motor de gimbal"
+   },
+   "text": {
+    "en": "ESP-IDF in C. Turn three phase currents into two numbers with Clarke and Park, close the current loop at 10 kHz, and make a brushless motor go to an angle and stay there.",
+    "es": "ESP-IDF en C. Convierte tres corrientes de fase en dos números con Clarke y Park, cierra el lazo de corriente a 10 kHz y haz que un motor brushless vaya a un ángulo y se quede ahí."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/FOC-01/code",
+   "kind": "code",
+   "title": {
+    "en": "FOC-01 Field-oriented control of a gimbal motor: the code",
+    "es": "FOC-01 Control vectorial de un motor de gimbal: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/RPI-21",
    "kind": "lesson",
    "title": {
@@ -2832,6 +2862,186 @@
    "title": {
     "en": "SYS-06 A hot plate at the temperature you ask for: the code",
     "es": "SYS-06 Una placa caliente a la temperatura que pides: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-07",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-07 A brushless motor that only starts when it is safe",
+    "es": "SYS-07 Un motor brushless que solo parte cuando es seguro"
+   },
+   "text": {
+    "en": "Arduino Uno. Arm a brushless motor's controller with a pulse at minimum, raise the throttle with a ramp, and see what happens when the program starts wrong or the signal wire comes off.",
+    "es": "Arduino Uno. Arma el controlador de un motor brushless con un pulso en el mínimo, sube el acelerador con una rampa y mira qué pasa cuando el programa parte mal o se suelta el cable de señal."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-07/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-07 A brushless motor that only starts when it is safe: the code",
+    "es": "SYS-07 Un motor brushless que solo parte cuando es seguro: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-08",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-08 Four servos, one I²C chip and inverse kinematics",
+    "es": "SYS-08 Cuatro servos, un chip I²C y cinemática inversa"
+   },
+   "text": {
+    "en": "Arduino Uno. Set a PCA9685 to 50 Hz, turn a place in millimetres into four angles, move in a straight line without jerks, and refuse what the arm cannot reach.",
+    "es": "Arduino Uno. Configura un PCA9685 a 50 Hz, convierte un punto en milímetros en cuatro ángulos, muévete en línea recta sin tirones y niégate a lo que el brazo no alcanza."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-08/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-08 Four servos, one I²C chip and inverse kinematics: the code",
+    "es": "SYS-08 Cuatro servos, un chip I²C y cinemática inversa: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-09",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-09 Odometry: where the robot thinks it is, and where it is",
+    "es": "SYS-09 Odometría: dónde cree estar el robot, y dónde está"
+   },
+   "text": {
+    "en": "Arduino Uno. Drive a two-wheeled robot around a 1 m square with its encoders, work out its position from them, and measure how far the real robot ends from where the program believes.",
+    "es": "Arduino Uno. Haz que un robot de dos ruedas recorra un cuadrado de 1 m con sus encoders, calcula su posición con ellos y mide a qué distancia queda el robot real de donde cree el programa."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-09/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-09 Odometry: where the robot thinks it is, and where it is: the code",
+    "es": "SYS-09 Odometría: dónde cree estar el robot, y dónde está: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-10",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-10 Homing a CNC axis",
+    "es": "SYS-10 Homing de un eje CNC"
+   },
+   "text": {
+    "en": "Arduino Uno. Find the zero of a lead screw axis with its limit switch, then go to any millimetre with a ramp, and see why an axis that has not been homed crashes.",
+    "es": "Arduino Uno. Encuentra el cero de un eje con husillo usando su final de carrera, ve después a cualquier milímetro con una rampa y mira por qué choca un eje sin homing."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-10/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-10 Homing a CNC axis: the code",
+    "es": "SYS-10 Homing de un eje CNC: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-11",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-11 An AS5600 magnetic sensor on a shaft",
+    "es": "SYS-11 Un sensor magnético AS5600 en un eje"
+   },
+   "text": {
+    "en": "Arduino Uno. Read a shaft's angle in 12 bits over I²C, count its turns when it passes zero, and check the magnet before trusting the number.",
+    "es": "Arduino Uno. Lee el ángulo de un eje en 12 bits por I²C, cuenta sus vueltas cuando pasa por cero y revisa el imán antes de confiar en el número."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-11/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-11 An AS5600 magnetic sensor on a shaft: the code",
+    "es": "SYS-11 Un sensor magnético AS5600 en un eje: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-12",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-12 Two smart servos on one half-duplex wire",
+    "es": "SYS-12 Dos servos inteligentes en un solo cable semidúplex"
+   },
+   "text": {
+    "en": "Arduino Uno. Talk to two servos over one data wire with the DYNAMIXEL 1.0 protocol: address them by ID, check every packet, read their position, and let go of the wire in time.",
+    "es": "Arduino Uno. Habla con dos servos por un solo cable de datos con el protocolo DYNAMIXEL 1.0: dirígete a cada uno por su ID, revisa cada paquete, lee su posición y suelta el cable a tiempo."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-12/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-12 Two smart servos on one half-duplex wire: the code",
+    "es": "SYS-12 Dos servos inteligentes en un solo cable semidúplex: el código"
    },
    "text": {
     "en": "The lab's source code with a guided reader.",

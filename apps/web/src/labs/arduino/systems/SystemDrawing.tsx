@@ -10,16 +10,23 @@ interface Props {
 }
 const n = (s: DeviceState | null, key: string, or = 0) => (typeof s?.[key] === "number" ? s[key] : or);
 
+const list = (s: DeviceState | null, key: string): readonly number[] => (Array.isArray(s?.[key]) ? (s[key] as readonly number[]) : []);
+
 /** The plant, drawn from its state; its name says the same for who does not see it. */
 export function SystemDrawing({ kind, state, values }: Props) {
   const { t } = useTranslation("parts");
   return (
     <svg viewBox="0 0 200 120" role="img" aria-label={t(`systems.drawings.${kind}`)} className={styles.drawing}>
       {kind === "battery" ? <Battery cells={n(state, "cells", values["cells"] ?? 3)} soc={n(state, "soc", values["soc"] ?? 100)} /> : null}
-      {kind === "wheel" ? <Dial turns={n(state, "turns")} /> : null}
+      {kind === "wheel" ? <Dial turns={n(state, "turns", n(state, "degrees") / 360)} {...(values["target"] === undefined ? {} : { asked: values["target"] / 360 })} /> : null}
       {kind === "stepper" ? <Dial turns={n(state, "position") / (200 * n(state, "microsteps", 16))} asked={n(state, "asked") / (200 * n(state, "microsteps", 16))} /> : null}
       {kind === "coil" ? <Coil on={state?.["pulled"] === true} diode={values["diode"] === 1} spike={n(state, "spikes") > 0} /> : null}
       {kind === "linear" ? <Linear mm={n(state, "mm", 20)} home={state?.["home"] === true} end={state?.["end"] === true} fitted={values["switches"] === 1} block={values["block"] ?? 0} /> : null}
+      {kind === "motor" ? <Motor rpm={n(state, "rpm")} propeller={values["propeller"] === 1} power={values["power"] !== 0} wire={values["wire"] !== 0} /> : null}
+      {kind === "arm" ? <Arm points={list(state, "points")} base={list(state, "joints")[0] ?? 0} /> : null}
+      {kind === "rover" ? <Rover path={list(state, "path")} x={n(state, "x")} y={n(state, "y")} heading={n(state, "heading")} /> : null}
+      {kind === "axis" ? <Axis mm={n(state, "mm", 37)} home={state?.["home"] === true} against={state?.["against"] === true} /> : null}
+      {kind === "bus" ? <Bus one={n(state, "servo1", 150)} two={n(state, "servo2", 150)} led={[state?.["led1"] === true, state?.["led2"] === true]} /> : null}
       {kind === "plate" ? <Plate c={n(state, "plate", 20)} heating={state?.["heating"] === true} /> : null}
     </svg>
   );
@@ -108,6 +115,91 @@ function Plate({ c, heating }: { readonly c: number; readonly heating: boolean }
       ))}
       <rect x="155" y="14" width="14" height="88" rx="7" className={styles.body} />
       <rect x="158" y={98 - h} width="8" height={h} rx="4" className={styles.bad} />
+    </>
+  );
+}
+
+/** A turning rotor cannot be shown turn by turn: the ring fills with its speed. */
+function Motor({ rpm, propeller, power, wire }: { readonly rpm: number; readonly propeller: boolean; readonly power: boolean; readonly wire: boolean }) {
+  const ring = 2 * Math.PI * 44;
+  return (
+    <>
+      <g transform="translate(120 60)">
+        <circle r="44" className={styles.body} />
+        <circle r="44" transform="rotate(-90)" fill="none" strokeWidth="6" className={styles.gauge} strokeDasharray={`${Math.min(1, rpm / 13000) * ring} ${ring}`} />
+        <circle r="18" className={styles.metal} />
+        {propeller ? <path d="M-38 -5 Q0 6 38 5 L38 9 Q0 0 -38 -1 Z" className={styles.hotFill} /> : null}
+      </g>
+      <rect x="14" y="44" width="38" height="32" rx="4" className={power ? styles.good : styles.body} />
+      <line x1="52" x2="76" y1="54" y2="54" className={power ? styles.hot : styles.missing} />
+      <line x1="52" x2="76" y1="66" y2="66" className={wire ? styles.tick : styles.missing} />
+    </>
+  );
+}
+
+/** From the side (left) and from above (right). */
+function Arm({ points, base }: { readonly points: readonly number[]; readonly base: number }) {
+  if (points.length < 10) return <line x1="50" x2="50" y1="108" y2="80" className={styles.arm} />;
+  const at = (i: number) => [40 + points[i * 2]! * 0.42, 108 - points[i * 2 + 1]! * 0.42] as const;
+  const reach = points[8]! * 0.2;
+  const a = (base * Math.PI) / 180;
+  return (
+    <>
+      <line x1="8" x2="130" y1="108" y2="108" className={styles.tick} />
+      <polyline points={[0, 1, 2, 3, 4].map((i) => at(i).join(",")).join(" ")} className={styles.arm} />
+      {[1, 2, 3].map((i) => (
+        <circle key={i} cx={at(i)[0]} cy={at(i)[1]} r="4" className={styles.metal} />
+      ))}
+      <circle cx={at(4)[0]} cy={at(4)[1]} r="4" className={styles.hotFill} />
+      <circle cx="152" cy="60" r="6" className={styles.metal} />
+      <line x1="152" y1="60" x2={152 + reach * Math.cos(a)} y2={60 - reach * Math.sin(a)} className={styles.arm} />
+    </>
+  );
+}
+
+/** From above: the 1 m square, the path it really followed and the robot. */
+function Rover({ path, x, y, heading }: { readonly path: readonly number[]; readonly x: number; readonly y: number; readonly heading: number }) {
+  const sx = (v: number) => 56 + v * 0.088;
+  const sy = (v: number) => 106 - v * 0.088;
+  const pairs = Array.from({ length: path.length / 2 }, (_, i) => `${sx(path[i * 2]!)},${sy(path[i * 2 + 1]!)}`);
+  return (
+    <>
+      <rect x={sx(0)} y={sy(1000)} width="88" height="88" className={styles.guide} />
+      <polyline points={[...pairs, `${sx(x)},${sy(y)}`].join(" ")} className={styles.trail} />
+      <circle cx={sx(0)} cy={sy(0)} r="3" className={styles.metal} />
+      <g transform={`translate(${sx(x)} ${sy(y)}) rotate(${-heading})`}>
+        <rect x="-7" y="-5" width="14" height="10" rx="2" className={styles.good} />
+        <path d="M7 -4 L13 0 L7 4 Z" className={styles.hotFill} />
+      </g>
+    </>
+  );
+}
+
+function Axis({ mm, home, against }: { readonly mm: number; readonly home: boolean; readonly against: boolean }) {
+  const x = 30 + mm * 1.4;
+  return (
+    <>
+      <line x1="20" x2="182" y1="62" y2="62" className={styles.arm} />
+      <rect x="18" y="40" width="5" height="44" className={against && mm < 0 ? styles.bad : styles.metal} />
+      <rect x="181" y="40" width="5" height="44" className={against && mm > 0 ? styles.bad : styles.metal} />
+      <rect x={x - 6} y="46" width="14" height="32" rx="3" className={styles.good} />
+      <rect x="26" y="90" width="12" height="10" rx="2" className={home ? styles.hotFill : styles.body} />
+    </>
+  );
+}
+
+function Bus({ one, two, led }: { readonly one: number; readonly two: number; readonly led: readonly boolean[] }) {
+  return (
+    <>
+      <path d="M10 106 H190 M60 106 V94 M140 106 V94" className={styles.tick} />
+      {[one, two].map((deg, i) => (
+        <g key={i} transform={`translate(${60 + i * 80} 56)`}>
+          <rect x="-28" y="-36" width="56" height="74" rx="5" className={styles.body} />
+          <circle r="22" className={styles.metal} />
+          <line x1="0" y1="0" x2="0" y2="-20" transform={`rotate(${deg - 150})`} className={styles.arm} />
+          <circle cx="20" cy="-28" r="4" className={led[i] ? styles.hotFill : styles.tick} />
+        </g>
+      ))}
     </>
   );
 }

@@ -37,7 +37,7 @@ const autoStep = (lab: string): GuidedStep => {
 };
 
 describe("the ESP32 sensor labs' automatic checks (Etapa 17.5)", () => {
-  it.each(Object.entries(WASM_LABS))("%s: the reference driver passes its step", async (lab, wasm) => {
+  it.each(Object.entries(WASM_LABS).filter(([, w]) => !w.algorithm))("%s: the reference driver passes its step", async (lab, wasm) => {
     const step = autoStep(lab);
     const serial = await console_(wasm.block);
     expect(checkPasses(step.check, { serial }), serial).toBe(true);
@@ -60,7 +60,7 @@ describe("the SEN labs' steps about waiting (Etapa 18.6)", () => {
     return step;
   };
 
-  it.each(Object.entries(WASM_LABS))("%s: the reference driver passes it in real times, not in ideal", async (lab, wasm) => {
+  it.each(Object.entries(WASM_LABS).filter(([, w]) => !w.algorithm))("%s: the reference driver passes it in real times, not in ideal", async (lab, wasm) => {
     const step = timedStep(lab);
     const serial = await console_(wasm.block, "real");
     expect(checkPasses(step.check, { serial, timing: "real" }), serial).toBe(true);

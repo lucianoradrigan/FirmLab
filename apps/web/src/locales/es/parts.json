@@ -457,7 +457,33 @@
       "jams": "Atascos",
       "draught": "Corriente de aire",
       "plate": "Placa",
-      "sensed": "Lo que lee el sensor"
+      "sensed": "Lo que lee el sensor",
+      "phase": "Estado del ESC",
+      "us": "Pulso de señal",
+      "power": "Batería conectada (parada de emergencia)",
+      "wire": "Cable de señal conectado",
+      "propeller": "Hélice puesta (solo en la simulación)",
+      "x": "x real",
+      "y": "y real",
+      "z": "z real",
+      "hz": "Frecuencia del PCA9685",
+      "prescale": "Preescalador",
+      "heading": "Rumbo real",
+      "gap": "Distancia real a casa",
+      "real": "Robot real (con sus defectos)",
+      "place": "Poner el carro a mano en",
+      "crashes": "Choques",
+      "degrees": "Ángulo real",
+      "magnet": "Imán",
+      "servo1": "Servo 1",
+      "servo2": "Servo 2",
+      "packets": "Paquetes que oyeron",
+      "bad": "Con checksum malo",
+      "sameId": "Mismo ID en los dos",
+      "error": "Error de alineación (eléctrico)",
+      "push": "Empujar el eje",
+      "id": "Corriente d (no da fuerza)",
+      "iq": "Corriente q (da fuerza)"
     },
     "kinds": {
       "0": "Solenoide",
@@ -472,7 +498,18 @@
       "spike": "Sin el diodo, la bobina levantó el drenador hasta 55 V, el límite de este MOSFET. Unos pocos golpes así lo destruyen.",
       "weakGate": "Este MOSFET necesita unos 10 V en la compuerta: con el nivel de un pin puede no encender o calentarse. Usa uno de nivel lógico.",
       "jammed": "El motor empuja contra un tope: su corriente subió y se calienta. Corta ya.",
-      "shortPulse": "Hubo pulsos de STEP más cortos que el mínimo del driver: no cuentan."
+      "shortPulse": "Hubo pulsos de STEP más cortos que el mínimo del driver: no cuentan.",
+      "noMinimum": "El ESC no arma: la señal parte por sobre el mínimo. Mándale 1000 µs por un rato.",
+      "signalLost": "El ESC perdió la señal y detuvo el motor. Para volver a girar pide un mínimo.",
+      "slowPwm": "Un servo espera unos 50 pulsos por segundo: con esta frecuencia no obedece. Revisa el preescalador, que solo se escribe con el chip dormido.",
+      "jointLimit": "Un servo recibe un ángulo fuera del límite de su eje: en uno real, empujaría contra su tope y se quemaría.",
+      "crashed": "El carro chocó contra el tope y el motor perdió pasos: la posición del programa ya no es la real. Haz el homing.",
+      "noMagnet": "No hay imán: el chip contesta igual, pero su ángulo no significa nada.",
+      "badMagnet": "El imán está muy lejos o muy cerca: el ángulo tiembla. Ajusta la distancia.",
+      "collision": "Dos servos con el mismo ID contestaron a la vez y sus bytes se mezclaron.",
+      "deaf": "El servo contestó mientras el Uno todavía tenía tomado el cable: esa respuesta se perdió.",
+      "runaway": "El motor se arrancó: el campo empuja al revés y el lazo, al corregir, acelera más. En uno real, corta la energía. Pon el error de alineación en 0 y corre de nuevo.",
+      "wasted": "La mayor parte de la corriente va al eje d: calienta el motor y no da fuerza. El ángulo eléctrico está mal alineado."
     },
     "drawings": {
       "battery": "Pack de batería con su carga",
@@ -480,7 +517,12 @@
       "stepper": "Eje del motor paso a paso: la aguja verde es dónde está; la punteada, dónde cree el programa que está",
       "coil": "Solenoide con su émbolo, el diodo y el MOSFET",
       "linear": "Actuador lineal con sus dos finales de carrera",
-      "plate": "Placa caliente y su termómetro"
+      "plate": "Placa caliente y su termómetro",
+      "motor": "Motor con su ESC: el anillo se llena con la velocidad; a la izquierda, la batería y el cable de señal",
+      "arm": "Brazo de lado, y a la derecha visto desde arriba",
+      "rover": "Robot visto desde arriba, el cuadrado de 1 m y el camino que siguió de verdad",
+      "axis": "Carro sobre su husillo, con el interruptor a la izquierda y un tope en cada extremo",
+      "bus": "Dos servos en el mismo cable de datos"
     },
     "fit": {
       "title": "Qué puede alimentar un pack de {{cells}}S (de {{low}} a {{full}} V)",
@@ -509,6 +551,18 @@
       "fuse": "Para {{amps}} A, un fusible de {{fuse}} A en el positivo.",
       "noFuse": "Para {{amps}} A no hay fusible que sirva: el pack no da esa corriente con margen.",
       "minutes": "A esa corriente, 1500 mAh duran unos {{minutes}} minutos. Aquí la batería se descarga 60 veces más rápido."
+    },
+    "states": {
+      "off": "Sin señal",
+      "noMinimum": "No ha visto un mínimo",
+      "arming": "Armando",
+      "ready": "Listo",
+      "spinning": "Girando",
+      "lost": "Señal perdida",
+      "none": "Ninguno",
+      "weak": "Débil",
+      "good": "Bien",
+      "strong": "Muy cerca"
     }
   }
 }

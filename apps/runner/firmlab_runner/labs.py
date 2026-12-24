@@ -60,6 +60,9 @@ WASM_LABS = {
     "SEN-04": "bmm350",
     "SEN-05": "fxl6408",
 }
+#: Línea T, T2d.2: un algoritmo en C contra un motor modelado en la página; no es un bloque de la
+#: ESP32 ni corre en QEMU.
+ALGORITHM_LABS = {"FOC-01": ("foc", "Field-oriented control in C")}
 
 
 # Etapa 22: los packs de variantes de framework -> la placa y su entorno de PlatformIO.
@@ -179,6 +182,16 @@ def _wasm_labs() -> list[Lab]:
     return out
 
 
+def _algorithm_labs() -> list[Lab]:
+    out = []
+    for lab_id, (folder, title) in ALGORITHM_LABS.items():
+        sources = sorted((settings.REPO / "packs" / "wasm-labs" / folder).glob("*.[ch]"))
+        if sources:
+            files = {p.name: p.read_text(encoding="utf-8") for p in sources}
+            out.append(Lab("esp32-s3-devkitc1", lab_id, title, "wasm-labs", files, folder))
+    return out
+
+
 # Etapa 27: la misma plataforma y placa que tools/blocks/esp32_project.py (make blocks-build).
 SENSOR_PLATFORM = "https://github.com/pioarduino/platform-espressif32/releases/download/55.03.312-1/platform-espressif32.zip"
 SENSOR_SHIM = """// Arduino-ESP32 define app_main() y llama a setup(): el ejemplo del bloque, escrito para
@@ -282,6 +295,7 @@ def catalogue() -> list[Lab]:
             labs.append(Lab("nucleo-g474re", lab_id, info["title"], "handbook-fw", files, info["entry"]))
     labs.extend(_uno_labs())
     labs.extend(_wasm_labs())
+    labs.extend(_algorithm_labs())
     labs.extend(_sensor_labs())
     labs.extend(_framework_labs())
     # Etapa 20.4: los proyectos que genera FirmLab (domain/codegen), con la misma plantilla que

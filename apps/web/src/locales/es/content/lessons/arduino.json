@@ -1357,5 +1357,513 @@
         }
       }
     }
+  },
+  "SYS-07": {
+    "title": "Arma el ESC",
+    "heading": "Un motor brushless que solo parte cuando es seguro",
+    "goal": "Arma el controlador de un motor brushless con un pulso en el mínimo, sube el acelerador con una rampa y mira qué pasa cuando el programa parte mal o se suelta el cable de señal.",
+    "goalLine": "1000 µs = detenido · 2000 µs = todo · 1000 KV × 7,4 V = 7400 rpm",
+    "learn": [
+      "la secuencia de armado de un ESC",
+      "KV, tensión y acelerador",
+      "qué le pide una hélice a la batería",
+      "perder la señal"
+    ],
+    "pins": {
+      "0": {
+        "role": "Señal del ESC"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Señal del ESC",
+          "D9 (PB1)",
+          "su GND al GND del Uno; su cable rojo no, con el USB conectado"
+        ],
+        [
+          "Batería",
+          "fusible → interruptor → ESC",
+          "la parada de emergencia corta esta, la energía"
+        ],
+        [
+          "Motor",
+          "los tres cables del ESC",
+          "fijo a la mesa, sin hélice"
+        ]
+      ]
+    },
+    "steps": [
+      "Ármalo y dale algo de gas.",
+      "Pártelo mal y mira cómo se niega.",
+      "Suelta el cable de señal mientras gira.",
+      "Compáralo con hélice y sin ella."
+    ],
+    "note": "Seguridad primero: nunca pongas la hélice en la mesa, fija el motor, manos lejos al armar y un interruptor que corte la batería, no solo la señal. Resistencia, hélice y tiempo de armado son ilustrativos: el manual de tu ESC trae los suyos.",
+    "guided": {
+      "arm": {
+        "goal": "Armar el ESC.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mira el estado del ESC por dos segundos.",
+        "expect": "<code>listo para girar</code>, y el ESC pasa de armando a listo.",
+        "hints": [
+          "¿Por qué el programa espera con el acelerador al mínimo?"
+        ],
+        "why": "El ESC quiere ver un mínimo antes de obedecer: prueba que alguien controla el acelerador. Sin eso, una palanca suelta o un programa colgado harían partir el motor solo.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "gas": {
+        "goal": "Girar a medio gas.",
+        "do": "Manda <code>gas 50</code>.",
+        "expect": "Unas 4200 rpm: la mitad de 1000 KV × 8,4 V, con el pack lleno.",
+        "hints": [
+          "¿Qué tensión cuenta: la nominal o la que tiene ahora?"
+        ],
+        "why": "KV son vueltas por minuto por voltio, sin carga. El ESC recorta la tensión de la batería según el acelerador: si la batería baja, la velocidad también."
+      },
+      "wrong": {
+        "goal": "Ver cómo se niega a armar.",
+        "do": "Manda <code>mal</code>: el programa parte con gas. Después, <code>bien</code>.",
+        "expect": "El motor no se mueve y el ESC dice que no ha visto un mínimo. Con <code>bien</code>, arma.",
+        "hints": [
+          "¿Y si esto pasara con la hélice puesta y tu mano cerca?"
+        ],
+        "why": "Un programa que no parte en el mínimo deja al ESC pitando. No es una falla: es su defensa."
+      },
+      "lost": {
+        "goal": "Perder la señal.",
+        "do": "Manda <code>gas 40</code> y, cuando gire, desconecta el cable de señal. Vuelve a conectarlo.",
+        "expect": "El motor se detiene. Al volver el cable no parte solo: pide un mínimo.",
+        "hints": [
+          "¿Qué tendría que hacer el programa de un dron antes de volver a dar gas?"
+        ],
+        "why": "Sin pulsos nadie tiene el control. El ESC se detiene y olvida que estaba armado."
+      },
+      "prop": {
+        "goal": "Sentir la hélice.",
+        "do": "Manda <code>bien</code> y <code>gas 80</code>, y activa la hélice: solo aquí, en la simulación.",
+        "expect": "La velocidad baja y la corriente pasa de 0 a varios amperios.",
+        "hints": [
+          "Si la velocidad se duplica, ¿cuánto crece la corriente?"
+        ],
+        "why": "El aire empuja con el cuadrado de la velocidad. Esa corriente además hace caer la tensión de la batería."
+      }
+    }
+  },
+  "SYS-08": {
+    "title": "Brazo que dibuja",
+    "heading": "Cuatro servos, un chip I²C y cinemática inversa",
+    "goal": "Configura un PCA9685 a 50 Hz, convierte un punto en milímetros en cuatro ángulos, muévete en línea recta sin tirones y niégate a lo que el brazo no alcanza.",
+    "goalLine": "preescalador = 25 MHz ÷ (4096 × 50 Hz) − 1 = 121 → 50,03 Hz",
+    "learn": [
+      "los registros de un chip PWM",
+      "cinemática directa e inversa",
+      "límites de cada eje",
+      "trayectorias suaves"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "PCA9685 SDA / SCL",
+          "A4 (PC4) / A5 (PC5)",
+          "pull-up en el módulo"
+        ],
+        [
+          "VCC del PCA9685",
+          "5V",
+          "solo su lógica"
+        ],
+        [
+          "V+ del PCA9685",
+          "una fuente de 5 V aparte, con interruptor",
+          "cuatro servos piden varios amperios; un GND común"
+        ]
+      ]
+    },
+    "steps": [
+      "Córrelo y lee la frecuencia del chip.",
+      "Pide un punto.",
+      "Pide uno demasiado lejos.",
+      "Dibuja el cuadrado."
+    ],
+    "note": "Antes de energizar los servos: despeja el alcance del brazo (21 cm), manos lejos, y ten un interruptor que corte su fuente. Largos, límites y velocidades son ilustrativos.",
+    "guided": {
+      "pca": {
+        "goal": "Fijar la frecuencia del chip.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee sus primeras líneas.",
+        "expect": "<code>preescalador 121, 50.03 Hz</code>.",
+        "hints": [
+          "¿Por qué no da 50 Hz justos?"
+        ],
+        "why": "El preescalador es un entero: 121 es el más cercano. Y el chip solo lo acepta dormido: un programa que olvida dormirlo se queda en la frecuencia anterior.",
+        "link": {
+          "label": "Timers, contadores y PWM"
+        }
+      },
+      "point": {
+        "goal": "Ir a un punto.",
+        "do": "Manda <code>punto 120 40 60</code> y compara la posición real.",
+        "expect": "Cuatro ángulos, y la herramienta a menos de 2 mm del punto.",
+        "hints": [
+          "La base solo mira x e y. ¿Qué ejes deciden la altura?"
+        ],
+        "why": "El ángulo de la base es atan2(y, x). El resto es un triángulo con dos lados conocidos, 80 y 80 mm: el teorema del coseno da el codo."
+      },
+      "far": {
+        "goal": "Negarse a lo imposible.",
+        "do": "Manda <code>punto 300 0 60</code> y después <code>punto 130 0 100</code>.",
+        "expect": "El primero está muy lejos. El segundo está cerca, pero un eje pasaría su límite.",
+        "hints": [
+          "¿Qué les mandaría el programa a los servos sin esta revisión?"
+        ],
+        "why": "Sin la revisión, el arcocoseno de un número mayor que 1 no da ningún número, y un servo que empuja contra su tope se quema."
+      },
+      "draw": {
+        "goal": "Dibujar un cuadrado.",
+        "do": "Manda <code>dibuja</code> y mira la herramienta de lado.",
+        "expect": "La altura sigue en 40 mm mientras x e y cambian, y termina con <code>cuadro listo</code>.",
+        "hints": [
+          "¿Qué línea dibujaría si solo interpolara los ángulos?"
+        ],
+        "why": "El programa resuelve la cinemática cada 20 ms, en cada punto de la recta. Interpolar los ángulos dibuja un arco. El perfil de coseno parte y llega con velocidad cero."
+      }
+    }
+  },
+  "SYS-09": {
+    "title": "Vuelve a casa",
+    "heading": "Odometría: dónde cree estar el robot, y dónde está",
+    "goal": "Haz que un robot de dos ruedas recorra un cuadrado de 1 m con sus encoders, calcula su posición con ellos y mide a qué distancia queda el robot real de donde cree el programa.",
+    "goalLine": "avance = (izq + der) ÷ 2 · giro = (der − izq) ÷ 130 mm",
+    "learn": [
+      "tracción diferencial",
+      "odometría",
+      "anticipar y corregir",
+      "error que se acumula"
+    ],
+    "pins": {
+      "0": {
+        "role": "encoder izq. A"
+      },
+      "1": {
+        "role": "encoder izq. B"
+      },
+      "2": {
+        "role": "encoder der. A"
+      },
+      "3": {
+        "role": "encoder der. B"
+      },
+      "4": {
+        "role": "PWM izq."
+      },
+      "5": {
+        "role": "sentido izq."
+      },
+      "6": {
+        "role": "PWM der."
+      },
+      "7": {
+        "role": "sentido der."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Encoder izquierdo A / B",
+          "D2 (PD2) / D4 (PD4)",
+          "una interrupción en cada flanco de A"
+        ],
+        [
+          "Encoder derecho A / B",
+          "D3 (PD3) / D5 (PD5)",
+          "lo mismo"
+        ],
+        [
+          "Driver: PWM / sentido",
+          "D9, D10 / D7, D8",
+          "un GND común para la fuente, el driver y el Uno"
+        ]
+      ]
+    },
+    "steps": [
+      "Recorre el cuadrado ideal.",
+      "Haz real el robot y repite.",
+      "Busca el error más grande.",
+      "Corrige una constante del programa."
+    ],
+    "note": "Primero con las ruedas en el aire; después en el suelo, lejos de una escalera y con un interruptor que corte la energía de los motores. Manos lejos de las ruedas. Medidas y errores son ilustrativos.",
+    "guided": {
+      "ideal": {
+        "goal": "Cerrar el cuadrado ideal.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Manda <code>cuadrado</code> y espera unos 20 s.",
+        "expect": "Cuatro esquinas, y <code>cierre segun la odometria</code> de pocos mm. La distancia real a casa coincide.",
+        "hints": [
+          "¿Por qué cuenta flancos en vez de medir el tiempo de los motores?"
+        ],
+        "why": "Cada flanco son 0,27 mm de rueda, haga lo que haga la batería. El programa suma arcos pequeños cien veces por segundo.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "real": {
+        "goal": "Conocer al robot real.",
+        "do": "Activa <b>Robot real</b>: vuelve a su partida. Manda <code>cuadrado</code>.",
+        "expect": "El programa dice los mismos pocos milímetros, y el robot termina a varios centímetros.",
+        "hints": [
+          "¿Qué números del programa no son verdad para este robot?"
+        ],
+        "why": "Los encoders no ven una rueda 1 % más chica, una distancia entre ruedas 2 % mayor ni un resbalón. El programa está seguro, y equivocado."
+      },
+      "straight": {
+        "goal": "Separar las causas.",
+        "do": "Manda <code>gira 360</code> y después <code>recto 1000</code>. Lee el rumbo y la posición reales.",
+        "expect": "La vuelta completa queda corta de 360°, y la recta se curva.",
+        "hints": [
+          "¿Cuál de los dos errores viene de la distancia entre ruedas, y cuál de las ruedas?"
+        ],
+        "why": "Girar en el lugar muestra la distancia entre ruedas; ir recto, la diferencia entre ruedas. Una prueba para cada constante."
+      },
+      "fix": {
+        "goal": "Corregirlo en el código.",
+        "do": "Cambia <code>TRACK</code> a 132.6, compila, activa <b>Robot real</b> y manda <code>gira 360</code>.",
+        "expect": "El giro termina mucho más cerca de 360°. Lo que queda es la diferencia de ruedas y el resbalón.",
+        "hints": [
+          "¿Puede alguna constante corregir el resbalón?"
+        ],
+        "why": "Calibrar quita los errores que se repiten. Los que no, se siguen sumando: por eso los robots miran además hacia afuera, una línea, un muro o una baliza."
+      }
+    }
+  },
+  "SYS-10": {
+    "title": "El eje que busca su cero",
+    "heading": "Homing de un eje CNC",
+    "goal": "Encuentra el cero de un eje con husillo usando su final de carrera, ve después a cualquier milímetro con una rampa y mira por qué choca un eje sin homing.",
+    "goalLine": "200 × 16 pulsos ÷ 8 mm = 400 pulsos por mm → 2,5 µm cada uno",
+    "learn": [
+      "pulsos por milímetro",
+      "homing en dos pasadas",
+      "un interruptor normalmente cerrado",
+      "límites por programa"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "A4988 STEP / DIR / ENABLE",
+          "D3 (PD3) / D8 (PB0) / D7 (PD7)",
+          "VMOT de su propia fuente, 8 a 35 V"
+        ],
+        [
+          "Final de carrera",
+          "D2 (PD2)",
+          "normalmente cerrado, a GND: un cable cortado se lee como apretado"
+        ],
+        [
+          "Parada de emergencia",
+          "en serie con VMOT",
+          "corta la energía, no la señal"
+        ]
+      ]
+    },
+    "steps": [
+      "Pide una posición antes del homing.",
+      "Haz el homing.",
+      "Ve a 40 mm.",
+      "Sáltate el homing y choca."
+    ],
+    "note": "Ajusta primero la corriente del driver, manos lejos del husillo, y ten una parada de emergencia que corte VMOT. Nunca conectes ni desconectes el motor con el driver encendido. Recorrido y velocidades son ilustrativos.",
+    "guided": {
+      "refuse": {
+        "goal": "Recibir un no.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Manda <code>ir 40</code>.",
+        "expect": "<code>primero home: no se donde estoy</code>.",
+        "hints": [
+          "¿Dónde estaba el carro al encender?"
+        ],
+        "why": "Un motor paso a paso no tiene memoria: el programa solo cuenta pulsos desde donde partió. Hasta encontrar un lugar conocido, sus milímetros no significan nada."
+      },
+      "home": {
+        "goal": "Encontrar el cero.",
+        "do": "Manda <code>home</code>.",
+        "expect": "Va rápido al interruptor, retrocede 2 mm y lo vuelve a tocar lento.",
+        "hints": [
+          "¿Por qué vale el segundo toque y no el primero?"
+        ],
+        "why": "A velocidad, el recorrido del interruptor y la lectura del programa ponen el cero en cualquier parte dentro de unas centésimas de mm. Lento, se repite.",
+        "link": {
+          "label": "Entradas y salidas digitales"
+        }
+      },
+      "go": {
+        "goal": "Ir a 40 mm.",
+        "do": "Manda <code>ir 40</code> y compara la posición real.",
+        "expect": "40.0000 mm en el programa, y el mismo lugar en el eje dentro de un micropaso.",
+        "hints": [
+          "¿Cuántos pulsos son 40 mm?"
+        ],
+        "why": "40 × 400 = 16 000 pulsos. La rampa sigue v² = 2·a·x en los dos extremos, y así no pierde ninguno."
+      },
+      "crash": {
+        "goal": "Chocar a propósito.",
+        "do": "Pon el carro a mano en 60 mm, aprieta <b>Reiniciar</b>, manda <code>forzar 1</code> e <code>ir 90</code>.",
+        "expect": "El programa dice 90 mm. El carro está contra el tope, a 103 mm, y el motor perdió pasos.",
+        "hints": [
+          "¿Se dio cuenta de algo el programa?"
+        ],
+        "why": "Nadie le avisó. Los límites escritos en el programa solo protegen si su cero es verdadero."
+      }
+    }
+  },
+  "SYS-11": {
+    "title": "El ángulo sin contacto",
+    "heading": "Un sensor magnético AS5600 en un eje",
+    "goal": "Lee el ángulo de un eje en 12 bits por I²C, cuenta sus vueltas cuando pasa por cero y revisa el imán antes de confiar en el número.",
+    "goalLine": "360° ÷ 4096 = 0,0879° por cuenta",
+    "learn": [
+      "una lectura de 12 bits en dos bytes",
+      "el paso por cero",
+      "el estado propio de un sensor",
+      "cada cuánto leer"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "AS5600 SDA / SCL",
+          "A4 (PC4) / A5 (PC5)",
+          "dirección 0x36, fija"
+        ],
+        [
+          "Alimentación del AS5600",
+          "5V",
+          "según diga tu módulo"
+        ],
+        [
+          "Imán",
+          "en la punta del eje, centrado sobre el chip",
+          "magnetizado a lo largo del diámetro"
+        ]
+      ]
+    },
+    "steps": [
+      "Lee el ángulo.",
+      "Cuenta vueltas.",
+      "Fija un cero.",
+      "Estropea el imán."
+    ],
+    "note": "Mangas, pelo y cables lejos del eje mientras gira. El ruido que se muestra con un imán malo es ilustrativo.",
+    "guided": {
+      "read": {
+        "goal": "Leer el ángulo.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Compara el ángulo impreso con el real.",
+        "expect": "<code>iman: bien</code>, y el valor crudo va de 0 a 4095.",
+        "hints": [
+          "El byte alto solo tiene 4 bits útiles. ¿Qué hace el programa con los demás?"
+        ],
+        "why": "12 bits no caben en un byte: el alto trae los bits 11 a 8. El programa lee los dos en una sola transacción, y así son del mismo instante."
+      },
+      "turns": {
+        "goal": "Contar vueltas.",
+        "do": "Pon el eje a 60 rpm y espera unas vueltas. Después ponlo a −60.",
+        "expect": "<code>vueltas</code> sube, y vuelve a bajar.",
+        "hints": [
+          "De 4095 a 3: ¿retrocedió casi una vuelta, o avanzó un poco?"
+        ],
+        "why": "El camino más corto es el probable: un salto de más de media vuelta es un paso por cero. Eso vale solo si lee al menos dos veces por vuelta."
+      },
+      "zero": {
+        "goal": "Elegir el cero.",
+        "do": "Deja el eje en 0 rpm y manda <code>cero</code>.",
+        "expect": "El ángulo pasa a 0, o a una cuenta de él.",
+        "hints": [
+          "¿Por qué a veces lee 359.91?"
+        ],
+        "why": "Una cuenta bajo cero es 4095, y 4095 × 0,0879° son 359,91°. Cerca del cero, compara diferencias, no ángulos."
+      },
+      "magnet": {
+        "goal": "No confiar en un imán malo.",
+        "do": "Pon el imán en <b>Débil</b> y después en <b>Ninguno</b>.",
+        "expect": "<code>iman: debil</code>, luego <code>iman: ausente</code>, y el programa deja de informar ángulos.",
+        "hints": [
+          "¿El chip deja de contestar cuando no hay imán?"
+        ],
+        "why": "Contesta igual, con un número que no significa nada. STATUS es la única forma de saberlo."
+      }
+    }
+  },
+  "SYS-12": {
+    "title": "Servos que contestan",
+    "heading": "Dos servos inteligentes en un solo cable semidúplex",
+    "goal": "Habla con dos servos por un solo cable de datos con el protocolo DYNAMIXEL 1.0: dirígete a cada uno por su ID, revisa cada paquete, lee su posición y suelta el cable a tiempo.",
+    "goalLine": "FF FF · ID · largo · instrucción · datos · checksum = ~(suma)",
+    "learn": [
+      "un paquete con ID y checksum",
+      "semidúplex: quién habla",
+      "un servo que informa",
+      "una colisión en el bus"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "TX / RX",
+          "D11 (PB3) / D10 (PB2)",
+          "por un buffer de tres estados (74LS241) al cable de datos"
+        ],
+        [
+          "DIR",
+          "D2 (PD2)",
+          "en alto, el Uno habla; en bajo, escucha"
+        ],
+        [
+          "Fuente de los servos",
+          "9 a 12 V, con interruptor",
+          "nunca desde el Uno; un GND común"
+        ]
+      ]
+    },
+    "steps": [
+      "Encuentra los dos servos.",
+      "Mueve uno y lee dónde está.",
+      "Ponles el mismo ID.",
+      "Suelta el cable demasiado tarde."
+    ],
+    "note": "Fija los servos antes de energizarlos, y manos lejos: empujan fuerte. Usa una fuente con un interruptor que la corte. El modelo sigue la tabla y los paquetes de un AX-12A (e-Manual de ROBOTIS); su movimiento es ilustrativo.",
+    "guided": {
+      "ping": {
+        "goal": "Encontrarlos.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee quién contesta.",
+        "expect": "<code>servo 1: presente</code> y <code>servo 2: presente</code>.",
+        "hints": [
+          "Los dos oyen los mismos bytes. ¿Cómo sabe cada uno cuáles son suyos?"
+        ],
+        "why": "Cada paquete lleva un ID, y solo ese servo contesta. Un ping es el más corto: FF FF 01 02 01 FB."
+      },
+      "move": {
+        "goal": "Mover y leer de vuelta.",
+        "do": "Manda <code>mueve 1 200</code>, espera y manda <code>lee 1</code>.",
+        "expect": "Unos 200 grados, leídos del propio servo.",
+        "hints": [
+          "¿Qué te cuenta un servo común después de moverlo?"
+        ],
+        "why": "La posición viene del sensor del propio servo, en pasos de 300° ÷ 1023. Si algo lo traba, te enteras."
+      },
+      "clash": {
+        "goal": "Hacerlos chocar.",
+        "do": "Activa <b>Mismo ID</b> y manda <code>ping 1</code>.",
+        "expect": "Los dos contestan a la vez, y el checksum no calza.",
+        "hints": [
+          "¿Por qué los servos nuevos se numeran de a uno?"
+        ],
+        "why": "Salen de fábrica con el mismo ID. Dos respuestas en un cable mezclan sus bits, y solo el checksum lo delata."
+      },
+      "late": {
+        "goal": "Soltar tarde.",
+        "do": "Desactiva <b>Mismo ID</b>, manda <code>tarde 1</code> y <code>ping 2</code>. Después, <code>tarde 0</code>.",
+        "expect": "La respuesta se pierde o llega rota: el Uno todavía tenía tomado el cable.",
+        "hints": [
+          "¿Cuánto espera este servo antes de contestar?"
+        ],
+        "why": "Medio milisegundo de fábrica (su registro 5, 250 × 2 µs). El programa tiene que dar vuelta el buffer en menos que eso."
+      }
+    }
   }
 }

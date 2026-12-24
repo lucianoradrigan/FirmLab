@@ -136,7 +136,7 @@ def test_uno_labs_are_in_the_catalogue():
     found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
     objects = {f"OBJ-0{i}" for i in range(1, 7)}   # Etapa 23.6: the project labs
     colegio = {f"COL-{i:02d}" for i in range(1, 15)}   # Etapa 24.3 y T2b.10: the Colegio projects
-    systems = {f"SYS-0{i}" for i in range(1, 7)}   # Línea T, T2c: the systems labs
+    systems = {f"SYS-{i:02}" for i in range(1, 13)}   # Línea T, T2c and T2d: the systems labs
     assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"} | objects | colegio | systems
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
@@ -166,7 +166,11 @@ def test_prepare_uno_lab_brings_the_servo_and_keypad_libraries(tmp_path: Path):
 # Etapa 17.5: los labs de sensores de la ESP32 que corren como WebAssembly.
 def test_wasm_labs_are_in_the_catalogue():
     found = {lab.id: lab for lab in labs.catalogue() if lab.family == "wasm-labs"}
-    assert sorted(found) == ["SEN-01", "SEN-02", "SEN-03", "SEN-04", "SEN-05"]
+    assert sorted(found) == ["FOC-01", "SEN-01", "SEN-02", "SEN-03", "SEN-04", "SEN-05"]
+    # Línea T, T2d.2: an algorithm has its own files, and no firmware for QEMU.
+    assert sorted(found["FOC-01"].files) == ["foc.c", "foc.h", "main.c"]
+    with pytest.raises(labs.LabError):
+        labs.find("esp32-s3-devkitc1", "FOC-01", "bin")
     bme = labs.find("esp32-s3-devkitc1", "SEN-02")
     assert bme.format == "wasm" and bme.target == "bme688"
     assert sorted(bme.files) == ["bme688.c", "bme688.h", "main.c"]

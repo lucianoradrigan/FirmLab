@@ -49,6 +49,14 @@ export const KIT_ITEMS = [
   { id: "linear", part: "module" },
   { id: "heater", part: "sensor" },
   { id: "motorsupply", part: "cable" },
+  // T2d
+  { id: "brushless", part: "module" },
+  { id: "pca9685", part: "module" },
+  { id: "servos4", part: "module" },
+  { id: "chassis", part: "module" },
+  { id: "leadscrew", part: "module" },
+  { id: "as5600", part: "sensor" },
+  { id: "smartservo", part: "module" },
 ] as const satisfies readonly { id: string; part: PartName }[];
 
 export type KitItemId = (typeof KIT_ITEMS)[number]["id"];
@@ -106,6 +114,7 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "ESP-24": { need: [] },
   "ESP-25": { need: [["uart"]] },
   "ESP-26": { need: [] },
+  "FOC-01": { need: [] },
   // The Raspberry Pi track: the Pi itself is the board; analysers, displays and the AI HAT are
   // lab equipment, not kit parts.
   "RPI-21": { need: [["led"]] },
@@ -135,6 +144,12 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "SYS-04": { need: [["mosfet"], ["solenoid"], ["motorsupply"]] },
   "SYS-05": { need: [["linear"], ["motordriver"], ["motorsupply"]] },
   "SYS-06": { need: [["heater"], ["mosfet"], ["motorsupply"]] },
+  "SYS-07": { need: [["brushless"], ["lipo"]] },
+  "SYS-08": { need: [["pca9685"], ["servos4"], ["supply5v"]] },
+  "SYS-09": { need: [["chassis"], ["motordriver"], ["motorsupply"]] },
+  "SYS-10": { need: [["leadscrew"], ["nema17"], ["motorsupply"]] },
+  "SYS-11": { need: [["as5600"]] },
+  "SYS-12": { need: [["smartservo"], ["motorsupply"]] },
   "SEN-01": { need: [] },
   "SEN-02": { need: [["bme688"]] },
   "SEN-03": { need: [["bmi270"]] },

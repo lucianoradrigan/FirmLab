@@ -2,6 +2,7 @@ import { createDevice } from "@firmlab/sim-core/parts";
 import { describe, expect, it } from "vitest";
 import { catalog } from "@/platform/module-registry";
 import { GUIDED } from "./guided";
+import { FOC_LESSON } from "./lessons/foc";
 import { SYSTEM_LESSONS } from "./lessons/systems";
 import { alertsOf, PACK_LOADS, packAdvice, packFits, pidLine, SYSTEM_LABS } from "./system-labs";
 
@@ -11,16 +12,17 @@ const io = { hz: 16e6, now: () => 0, level: () => null, watch: () => {}, drive: 
 
 describe("the systems labs", () => {
   it("each lesson has a plant that starts, its pins once, and its controls inside their range", () => {
-    expect(SYSTEM_LESSONS.map((l) => l.id)).toEqual(Object.keys(SYSTEM_LABS));
+    expect([...SYSTEM_LESSONS, FOC_LESSON].map((l) => l.id)).toEqual(Object.keys(SYSTEM_LABS));
     for (const [id, lab] of Object.entries(SYSTEM_LABS)) {
       const pins = Object.values(lab.device.pins);
       expect(new Set(pins).size, id).toBe(pins.length);
-      expect(createDevice(lab.device.model, lab.device.pins, io, lab.device.options), id).not.toBeNull();
+      // FOC-01's motor is not next to a CPU: its program runs as WebAssembly.
+      if (lab.device.model !== "foc-motor") expect(createDevice(lab.device.model, lab.device.pins, io, lab.device.options), id).not.toBeNull();
       for (const c of lab.controls) if (c.kind === "slider") expect(c.initial >= c.min && c.initial <= c.max, `${id} ${c.id}`).toBe(true);
     }
   });
   it("are guided, with automatic checks and a safety note", () => {
-    for (const l of SYSTEM_LESSONS) {
+    for (const l of [...SYSTEM_LESSONS, FOC_LESSON]) {
       const steps = GUIDED[l.id] ?? [];
       expect(steps.length, l.id).toBeGreaterThanOrEqual(4);
       expect(steps.filter((s) => s.check.kind === "serial").length, l.id).toBeGreaterThanOrEqual(1);
@@ -33,6 +35,8 @@ describe("the systems labs", () => {
     expect(pidLine("ok sp 100")).toBeNull();
     expect(alertsOf({ flags: "over-current low", spikes: 0, lost: 0 })).toEqual(["overCurrent", "low"]);
     expect(alertsOf({ spikes: 3, jammed: true, lost: 16 })).toEqual(["spike", "jammed", "lost"]);
+    expect(alertsOf({ phase: "lost", magnet: "weak", hz: 197 })).toEqual(["signalLost", "slowPwm", "badMagnet"]);
+    expect(alertsOf({ crashes: 1, lost: 40 })).toEqual(["crashed"]);
     expect(alertsOf({})).toEqual([]);
   });
   it("the pack's table comes from the loads' ranges, and the servo's is the catalogue's", () => {

@@ -129,7 +129,9 @@
     "note": "Runs the driver in the browser (without emulating the ESP32)",
     "explain": "The block's real C driver and this example, compiled to WebAssembly, talk to sim-core's register models through the same sensor_bus_t. vTaskDelay advances a simulated clock, and so does each I²C transaction with real timing; GPIO, Wi-Fi and the rest of the ESP32 are not there.",
     "lite": "This guide has no compiler (the Lite profile): read the code here; the run uses the reference driver. To compile your changes, start the runner (make web, or the Standard profile).",
-    "noJspi": "This browser cannot pause the program (no JSPI, as in Safari): the driver runs its first 30 simulated seconds at once, and the sensor values cannot change mid-run."
+    "noJspi": "This browser cannot pause the program (no JSPI, as in Safari): the driver runs its first 30 simulated seconds at once, and the sensor values cannot change mid-run.",
+    "algorithmNote": "Your algorithm, modelled hardware",
+    "algorithmExplain": "This C code runs compiled to WebAssembly, and the motor, the three-phase bridge and the AS5600 are a 10 kHz model in this page. No board is emulated: the Uno is not fast enough, and Renode does not model here the timer it would need."
   },
   "timing": {
     "title": "Sensor timing",

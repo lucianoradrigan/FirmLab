@@ -84,7 +84,14 @@
       "solenoid": "12 V solenoid",
       "linear": "Small linear actuator with two limit switches",
       "heater": "Low-voltage heater, thermal fuse and temperature sensor",
-      "motorsupply": "Supply for the motor or the load (see the lab)"
+      "motorsupply": "Supply for the motor or the load (see the lab)",
+      "brushless": "Brushless motor with its ESC (no propeller)",
+      "pca9685": "PCA9685 module (16 PWM outputs over I²C)",
+      "servos4": "Arm with 4 servos",
+      "chassis": "Two-wheel chassis with encoders",
+      "leadscrew": "Axis with an 8 mm lead screw and a limit switch",
+      "as5600": "AS5600 module with its diametric magnet",
+      "smartservo": "Two DYNAMIXEL AX servos and a 74LS241 buffer"
     }
   },
   "board": {

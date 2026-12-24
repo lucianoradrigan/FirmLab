@@ -489,7 +489,33 @@
       "jams": "Jams",
       "draught": "Draught",
       "plate": "Plate",
-      "sensed": "What the sensor reads"
+      "sensed": "What the sensor reads",
+      "phase": "ESC state",
+      "us": "Signal pulse",
+      "power": "Battery connected (emergency stop)",
+      "wire": "Signal wire connected",
+      "propeller": "Propeller fitted (only in the simulation)",
+      "x": "Real x",
+      "y": "Real y",
+      "z": "Real z",
+      "hz": "PCA9685 frequency",
+      "prescale": "Prescaler",
+      "heading": "Real heading",
+      "gap": "Real distance to home",
+      "real": "Real robot (with its flaws)",
+      "place": "Put the carriage by hand at",
+      "crashes": "Crashes",
+      "degrees": "Real angle",
+      "magnet": "Magnet",
+      "servo1": "Servo 1",
+      "servo2": "Servo 2",
+      "packets": "Packets they heard",
+      "bad": "With a bad checksum",
+      "sameId": "Same ID in both",
+      "error": "Alignment error (electrical)",
+      "push": "Push the shaft",
+      "id": "d current (gives no force)",
+      "iq": "q current (gives the force)"
     },
     "kinds": {
       "0": "Solenoid",
@@ -504,7 +530,18 @@
       "spike": "Without the diode, the coil raised the drain to 55 V, this MOSFET's limit. A few kicks like that destroy it.",
       "weakGate": "This MOSFET needs about 10 V at its gate: with a pin's level it may not turn on, or heat up. Use a logic-level one.",
       "jammed": "The motor pushes against a stop: its current went up and it heats. Cut it now.",
-      "shortPulse": "Some STEP pulses were shorter than the driver's minimum: they do not count."
+      "shortPulse": "Some STEP pulses were shorter than the driver's minimum: they do not count.",
+      "noMinimum": "The ESC does not arm: the signal starts above the minimum. Send it 1000 µs for a while.",
+      "signalLost": "The ESC lost the signal and stopped the motor. To turn again it wants a minimum.",
+      "slowPwm": "A servo expects about 50 pulses a second: at this frequency it does not obey. Check the prescaler, that is only written while the chip sleeps.",
+      "jointLimit": "A servo gets an angle outside its joint's limit: a real one would push against its stop and burn.",
+      "crashed": "The carriage hit the end and the motor lost steps: the program's position is no longer the real one. Home it.",
+      "noMagnet": "There is no magnet: the chip answers all the same, but its angle means nothing.",
+      "badMagnet": "The magnet is too far or too close: the angle shakes. Adjust the distance.",
+      "collision": "Two servos with the same ID answered at once and their bytes got mixed.",
+      "deaf": "The servo answered while the Uno still held the wire: that answer was lost.",
+      "runaway": "The motor ran away: the field pushes backwards and the loop, correcting, speeds it up more. On a real one, cut the power. Set the alignment error to 0 and run it again.",
+      "wasted": "Most of the current goes to the d axis: it heats the motor and gives no force. The electrical angle is misaligned."
     },
     "drawings": {
       "battery": "Battery pack with its charge",
@@ -512,7 +549,12 @@
       "stepper": "Stepper shaft: the green hand is where it is; the dashed one, where the program believes it is",
       "coil": "Solenoid with its plunger, the diode and the MOSFET",
       "linear": "Linear actuator with its two limit switches",
-      "plate": "Hot plate and its thermometer"
+      "plate": "Hot plate and its thermometer",
+      "motor": "Motor with its ESC: the ring fills with the speed; on the left, the battery and the signal wire",
+      "arm": "The arm from the side, and on the right from above",
+      "rover": "The robot from above, the 1 m square and the path it really followed",
+      "axis": "A carriage on its lead screw, with the switch on the left and a stop at each end",
+      "bus": "Two servos on the same data wire"
     },
     "fit": {
       "title": "What a {{cells}}S pack can feed ({{low}} to {{full}} V)",
@@ -541,6 +583,18 @@
       "fuse": "For {{amps}} A, a {{fuse}} A fuse on the positive.",
       "noFuse": "No fuse suits {{amps}} A: the pack cannot give that current with a margin.",
       "minutes": "At that current, 1500 mAh last about {{minutes}} minutes. Here the battery discharges 60 times faster."
+    },
+    "states": {
+      "off": "No signal",
+      "noMinimum": "Has not seen a minimum",
+      "arming": "Arming",
+      "ready": "Ready",
+      "spinning": "Spinning",
+      "lost": "Signal lost",
+      "none": "None",
+      "weak": "Weak",
+      "good": "Good",
+      "strong": "Too close"
     }
   }
 }

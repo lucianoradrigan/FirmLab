@@ -12,8 +12,15 @@ export type SystemWord =
   | "microsteps" | "current" | "asked" | "position" | "lost" | "rate"
   | "kind" | "diode" | "logicLevel" | "ma" | "peakVolts" | "energyMj" | "spikes"
   | "switches" | "block" | "mm" | "jams"
-  | "draught" | "plate" | "sensed";
-export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s";
+  | "draught" | "plate" | "sensed"
+  | "phase" | "us" | "power" | "wire" | "propeller"
+  | "x" | "y" | "z" | "hz" | "prescale"
+  | "heading" | "gap" | "real"
+  | "place" | "crashes"
+  | "degrees" | "magnet"
+  | "servo1" | "servo2" | "packets" | "bad" | "sameId"
+  | "error" | "push" | "id" | "iq";
+export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m";
 
 export type SystemControl =
   | { readonly kind: "slider"; readonly id: SystemWord; readonly min: number; readonly max: number; readonly step: number; readonly initial: number; readonly unit: SystemUnit; readonly scale?: number }
@@ -34,10 +41,12 @@ export interface SystemChart {
   readonly min: number;
   readonly max: number;
 }
-export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate";
-export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse";
+export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus";
+export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse" | "noMinimum" | "signalLost" | "slowPwm" | "jointLimit" | "crashed" | "noMagnet" | "badMagnet" | "collision" | "deaf" | "wasted" | "runaway";
 
 export interface SystemLab {
+  /** Whose emulator panel runs it; the Uno when left out. */
+  readonly board?: string;
   readonly device: { readonly model: DeviceModel; readonly pins: Readonly<Record<string, string>>; readonly options: Readonly<Record<string, number>> };
   readonly controls: readonly SystemControl[];
   /** Lines sent to the program's monitor, as buttons. */
@@ -113,6 +122,76 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
     step: true,
     drawing: "plate",
   },
+  "SYS-07": {
+    device: { model: "esc", pins: { SIGNAL: "PB1" }, options: { kv: 1000, cells: 2, fast: 10 } },
+    controls: [
+      { kind: "choice", id: "cells", values: [2, 3], initial: 2 },
+      { kind: "switch", id: "power", initial: 1 },
+      { kind: "switch", id: "wire", initial: 1 },
+      { kind: "switch", id: "propeller", initial: 0 },
+    ],
+    orders: ["gas 20", "gas 50", "gas 80", "corta", "mal", "bien"],
+    readouts: [{ id: "phase", unit: "" }, { id: "us", unit: "µs" }, { id: "rpm", unit: "rpm" }, { id: "amps", unit: "A" }, { id: "volts", unit: "V" }],
+    chart: { from: "device", series: [{ id: "rpm" }], unit: "rpm", seconds: 15, min: 0, max: 13000 },
+    drawing: "motor",
+  },
+  "SYS-08": {
+    device: { model: "pca-arm", pins: { SDA: "PC4", SCL: "PC5" }, options: {} },
+    controls: [],
+    orders: ["punto 120 40 60", "punto 130 -60 30", "punto 300 0 60", "punto 130 0 100", "dibuja", "casa"],
+    readouts: [{ id: "x", unit: "mm" }, { id: "y", unit: "mm" }, { id: "z", unit: "mm" }, { id: "hz", unit: "Hz" }, { id: "prescale", unit: "" }],
+    chart: null,
+    drawing: "arm",
+  },
+  "SYS-09": {
+    device: { model: "rover", pins: { LA: "PD2", LB: "PD4", RA: "PD3", RB: "PD5", LPWM: "PB1", LDIR: "PD7", RPWM: "PB2", RDIR: "PB0" }, options: { seed: 1 } },
+    controls: [{ kind: "switch", id: "real", initial: 0 }],
+    orders: ["cuadrado", "gira 360", "recto 1000", "recto -1000"],
+    readouts: [{ id: "x", unit: "mm" }, { id: "y", unit: "mm" }, { id: "heading", unit: "°" }, { id: "gap", unit: "mm" }],
+    chart: null,
+    drawing: "rover",
+  },
+  "SYS-10": {
+    device: { model: "cnc-axis", pins: { STEP: "PD3", DIR: "PB0", ENABLE: "PD7", HOME: "PD2" }, options: {} },
+    controls: [{ kind: "slider", id: "place", min: 0, max: 100, step: 5, initial: 35, unit: "mm" }],
+    orders: ["home", "ir 40", "ir 90", "ir 0", "forzar 1", "forzar 0"],
+    readouts: [{ id: "mm", unit: "mm" }, { id: "crashes", unit: "" }, { id: "lost", unit: "" }],
+    chart: { from: "device", series: [{ id: "mm" }], unit: "mm", seconds: 20, min: -5, max: 105 },
+    drawing: "axis",
+  },
+  "SYS-11": {
+    device: { model: "as5600", pins: { SDA: "PC4", SCL: "PC5" }, options: { rpm: 20 } },
+    controls: [
+      { kind: "slider", id: "rpm", min: -120, max: 120, step: 5, initial: 20, unit: "rpm" },
+      { kind: "choice", id: "magnet", values: [0, 1, 2, 3], initial: 2 },
+    ],
+    orders: ["cero"],
+    readouts: [{ id: "degrees", unit: "°" }, { id: "turns", unit: "" }, { id: "magnet", unit: "" }],
+    chart: { from: "device", series: [{ id: "degrees" }], unit: "°", seconds: 10, min: 0, max: 360 },
+    drawing: "wheel",
+  },
+  "SYS-12": {
+    device: { model: "bus-servos", pins: { TX: "PB3", RX: "PB2", DIR: "PD2" }, options: {} },
+    controls: [{ kind: "switch", id: "sameId", initial: 0 }],
+    orders: ["ping 1", "ping 2", "mueve 1 200", "mueve 2 60", "lee 1", "lee 2", "led 1 1", "tarde 1", "tarde 0"],
+    readouts: [{ id: "servo1", unit: "°" }, { id: "servo2", unit: "°" }, { id: "packets", unit: "" }, { id: "bad", unit: "" }],
+    chart: null,
+    drawing: "bus",
+  },
+  // T2d.2: C in WebAssembly, on no board at all (packs/wasm-labs/foc).
+  "FOC-01": {
+    board: "esp32-s3-devkitc1",
+    device: { model: "foc-motor", pins: {}, options: {} },
+    controls: [
+      { kind: "slider", id: "target", min: -360, max: 360, step: 10, initial: 90, unit: "°" },
+      { kind: "slider", id: "error", min: 0, max: 180, step: 10, initial: 0, unit: "°" },
+      { kind: "slider", id: "push", min: -40, max: 40, step: 5, initial: 0, unit: "mN·m" },
+    ],
+    orders: [],
+    readouts: [{ id: "degrees", unit: "°" }, { id: "rpm", unit: "rpm" }, { id: "iq", unit: "A" }, { id: "id", unit: "A" }],
+    chart: { from: "device", series: [{ id: "target" }, { id: "degrees" }], unit: "°", seconds: 8, min: -400, max: 400 },
+    drawing: "wheel",
+  },
 };
 
 /** «pid: 100 98.5 42.0 …»: target, measured and output of the lab's own loop. */
@@ -132,8 +211,19 @@ export function alertsOf(s: Readonly<Record<string, unknown>>): readonly SystemA
   if (truthy(s["spikes"])) out.push("spike");
   if (truthy(s["weakGate"])) out.push("weakGate");
   if (truthy(s["jammed"])) out.push("jammed");
-  if (truthy(s["lost"])) out.push("lost");
+  if (truthy(s["lost"]) && !truthy(s["crashes"])) out.push("lost");
   if (truthy(s["short"])) out.push("shortPulse");
+  if (s["phase"] === "noMinimum") out.push("noMinimum");
+  if (s["phase"] === "lost") out.push("signalLost");
+  if (typeof s["hz"] === "number" && (s["hz"] < 40 || s["hz"] > 60)) out.push("slowPwm");
+  if (truthy(s["limit"])) out.push("jointLimit");
+  if (truthy(s["crashes"])) out.push("crashed");
+  if (s["magnet"] === "none") out.push("noMagnet");
+  if (s["magnet"] === "weak" || s["magnet"] === "strong") out.push("badMagnet");
+  if (truthy(s["collisions"])) out.push("collision");
+  if (truthy(s["deaf"])) out.push("deaf");
+  if (truthy(s["runaway"])) out.push("runaway");
+  else if (truthy(s["wasted"])) out.push("wasted");
   return out;
 }
 

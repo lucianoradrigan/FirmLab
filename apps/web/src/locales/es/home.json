@@ -88,7 +88,14 @@
       "solenoid": "Solenoide de 12 V",
       "linear": "Actuador lineal pequeño con dos finales de carrera",
       "heater": "Calefactor de baja tensión, fusible térmico y sensor de temperatura",
-      "motorsupply": "Fuente para el motor o la carga (mira el lab)"
+      "motorsupply": "Fuente para el motor o la carga (mira el lab)",
+      "brushless": "Motor brushless con su ESC (sin hélice)",
+      "pca9685": "Módulo PCA9685 (16 salidas PWM por I²C)",
+      "servos4": "Brazo de 4 servos",
+      "chassis": "Chasis de dos ruedas con encoders",
+      "leadscrew": "Eje con husillo de 8 mm y final de carrera",
+      "as5600": "Módulo AS5600 con su imán diametral",
+      "smartservo": "Dos servos DYNAMIXEL AX y un buffer 74LS241"
     }
   },
   "board": {

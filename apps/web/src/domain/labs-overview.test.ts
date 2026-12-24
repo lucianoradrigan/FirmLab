@@ -11,8 +11,8 @@ const of = (id: string) => labs.find((l) => l.board.id === id);
 
 describe("Labs at a glance, from the packs (Etapa 14.2)", () => {
   it("counts each board's labs and the ones written step by step", () => {
-    expect(of("esp32-s3-devkitc1")).toMatchObject({ labs: 53, planned: 2 });
-    expect(of("arduino-uno-r3")).toMatchObject({ labs: 17, guided: 13 });
+    expect(of("esp32-s3-devkitc1")).toMatchObject({ labs: 54, planned: 2 });
+    expect(of("arduino-uno-r3")).toMatchObject({ labs: 23, guided: 19 });
     expect(of("nucleo-g474re")).toMatchObject({ labs: 6, guided: 1 });
     // Both Raspberry Pis share the Pi track (RPI-21 … RPI-28, the gateway and RPI-BME).
     expect(of("raspberry-pi-5")).toMatchObject({ labs: 10, guided: 3 });

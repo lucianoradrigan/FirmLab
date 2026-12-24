@@ -31,6 +31,8 @@ export function firmwarePlugin(options: {
   handbook?: string;
   courseLabs?: string;
   blocks?: string;
+  /** Labs whose C runs as WebAssembly without a block (packs/wasm-labs, línea T): lab id → folder. */
+  extra?: Readonly<Record<string, string>>;
   required?: boolean;
 }): Plugin {
   const root = resolve(options.root);
@@ -44,7 +46,7 @@ export function firmwarePlugin(options: {
       ? Object.fromEntries(readdirSync(courseLabs).map((id) => [id, resolve(courseLabs, id)]))
       : {};
     const labs = [
-      ...(handbook ? collectHandbookLabs(handbook, { "RPI-GW": resolve(handbook, "../06_rpi_gateway"), ...own }) : []),
+      ...(handbook ? collectHandbookLabs(handbook, { "RPI-GW": resolve(handbook, "../06_rpi_gateway"), ...own, ...options.extra }) : []),
       ...(blocks ? collectBlocks(blocks) : []),
     ];
     if (!detectLayout(root)) {

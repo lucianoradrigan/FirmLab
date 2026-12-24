@@ -284,5 +284,62 @@
       "Pide un valor fuera de rango y confirma que se rechaza."
     ],
     "note": "¿Desaparecen los valores? Revisa la tabla de particiones y si tu comando de flasheo borra toda la flash. Un error de inicialización no autoriza a borrar los ajustes guardados: un firmware de producción necesita una vía de recuperación autorizada. En este lab no se guarda nada secreto."
+  },
+  "FOC-01": {
+    "title": "FOC paso a paso",
+    "heading": "Control vectorial de un motor de gimbal",
+    "goal": "Convierte tres corrientes de fase en dos números con Clarke y Park, cierra el lazo de corriente a 10 kHz y haz que un motor brushless vaya a un ángulo y se quede ahí.",
+    "goalLine": "torque = 1,5 × 7 pares de polos × 8 mWb × iq = 84 mN·m por amperio",
+    "learn": [
+      "Clarke y Park",
+      "un lazo de corriente dentro de uno de velocidad dentro de uno de posición",
+      "ángulo eléctrico y mecánico",
+      "alinear el sensor"
+    ],
+    "steps": [
+      "Lee foc.c: cuatro transformadas cortas y un PI.",
+      "Córrelo: se alinea y va a 90°.",
+      "Empuja el eje y mira iq.",
+      "Estropea la alineación de a poco."
+    ],
+    "note": "Tu algoritmo, hardware modelado: aquí no corre en ninguna placa. Con un motor real, fija el límite de corriente de la fuente antes del primer giro, sujeta el motor, manos y cables lejos de él, y ten un interruptor que corte la energía y no solo la señal. Las cifras del motor son ilustrativas.",
+    "guided": {
+      "transform": {
+        "goal": "Ver que las transformadas cierran.",
+        "do": "En <b>Vista previa</b>, corre el lab y lee su primera línea.",
+        "expect": "Un error cerca de 1e-16: ida y vuelta da las mismas corrientes.",
+        "hints": [
+          "¿Por qué bastan dos números para tres corrientes?"
+        ],
+        "why": "Las tres corrientes suman cero, así que una sobra: Clarke las hace un vector. Park lo mira desde el rotor, donde un vector que gira se queda quieto."
+      },
+      "align": {
+        "goal": "Encontrar el desfase del sensor.",
+        "do": "Espera un segundo y medio y lee la línea <code>alineado</code>.",
+        "expect": "Unos 125 grados eléctricos.",
+        "hints": [
+          "Una vuelta del eje son 360 grados mecánicos. ¿Cuántos eléctricos?"
+        ],
+        "why": "7 pares de polos: 7 × 360. El programa deja el campo quieto, el imán va hacia él, y lo que lee el AS5600 ahí es el desfase. Nadie pega el imán justo en el cero."
+      },
+      "hold": {
+        "goal": "Sostener un ángulo.",
+        "do": "Deja que llegue a 90° y después empuja el eje con 20 mN·m.",
+        "expect": "Cede un poco, vuelve, y iq queda cerca de −0,24 A mientras d sigue cerca de 0.",
+        "hints": [
+          "¿Cuánta iq piden 20 mN·m, a 84 mN·m por amperio?"
+        ],
+        "why": "Solo la corriente q da torque, y el torque es proporcional a ella. Ese es el sentido del FOC: un motor brushless que se controla como uno de corriente continua."
+      },
+      "wrong": {
+        "goal": "Estropear la alineación.",
+        "do": "Sigue empujando con 20 mN·m, pon el error de alineación en 60° y compara d y q. Después ponlo en 180°.",
+        "expect": "Con 60° sostiene, pero con el doble de corriente y casi toda en d. Con 180° se arranca.",
+        "hints": [
+          "El coseno de 60° es un medio. ¿Y el de 180°?"
+        ],
+        "why": "El torque útil cae con el coseno del error. Pasados los 90° cambia de signo: cada corrección empuja al revés, y el error crece."
+      }
+    }
   }
 }

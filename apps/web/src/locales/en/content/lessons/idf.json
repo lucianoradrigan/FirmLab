@@ -284,5 +284,62 @@
       "Request a value out of range and confirm it is rejected."
     ],
     "note": "Values vanish? Check the partition table and whether your flash command erases all of flash. An initialisation error is not permission to erase stored settings: production firmware needs an authorised recovery path. Nothing secret is stored in this lab."
+  },
+  "FOC-01": {
+    "title": "FOC step by step",
+    "heading": "Field-oriented control of a gimbal motor",
+    "goal": "Turn three phase currents into two numbers with Clarke and Park, close the current loop at 10 kHz, and make a brushless motor go to an angle and stay there.",
+    "goalLine": "torque = 1.5 × 7 pole pairs × 8 mWb × iq = 84 mN·m per ampere",
+    "learn": [
+      "Clarke and Park",
+      "a current loop inside a speed loop inside a position loop",
+      "electrical and mechanical angle",
+      "aligning the sensor"
+    ],
+    "guided": {
+      "transform": {
+        "goal": "See the transforms close.",
+        "do": "In <b>Preview</b>, run the lab and read its first line.",
+        "expect": "An error near 1e-16: going there and back gives the same currents.",
+        "hints": [
+          "Why are two numbers enough for three currents?"
+        ],
+        "why": "The three currents add up to zero, so one is redundant: Clarke makes them a vector. Park looks at it from the rotor, where a vector that turns stays still."
+      },
+      "align": {
+        "goal": "Find the sensor's offset.",
+        "do": "Wait a second and a half and read the <code>alineado</code> line.",
+        "expect": "About 125 electrical degrees.",
+        "hints": [
+          "One turn of the shaft is 360 mechanical degrees. How many electrical ones?"
+        ],
+        "why": "7 pole pairs: 7 × 360. The program holds the field still, the magnet goes to it, and what the AS5600 reads there is the offset. Nobody glues the magnet exactly at zero."
+      },
+      "hold": {
+        "goal": "Hold an angle.",
+        "do": "Let it reach 90° and then push the shaft with 20 mN·m.",
+        "expect": "It gives way a little, comes back, and iq stays near −0.24 A while d stays near 0.",
+        "hints": [
+          "How much iq do 20 mN·m ask for, at 84 mN·m per ampere?"
+        ],
+        "why": "Only the q current gives torque, and torque is proportional to it. That is the point of FOC: a brushless motor controlled like a plain DC one."
+      },
+      "wrong": {
+        "goal": "Spoil the alignment.",
+        "do": "Keep pushing with 20 mN·m, set the alignment error to 60° and compare d and q. Then set it to 180°.",
+        "expect": "At 60° it holds, but with twice the current and most of it in d. At 180° it runs away.",
+        "hints": [
+          "The cosine of 60° is a half. And of 180°?"
+        ],
+        "why": "Useful torque falls with the cosine of the error. Past 90° it changes sign: every correction pushes the wrong way, so the error grows."
+      }
+    },
+    "steps": [
+      "Read foc.c: four short transforms and a PI.",
+      "Run it: it aligns and goes to 90°.",
+      "Push the shaft and watch iq.",
+      "Spoil the alignment little by little."
+    ],
+    "note": "Your algorithm, modelled hardware: no board runs it here. On a real motor, set the supply's current limit before the first turn, fix the motor, keep hands and cables away from it, and have a switch that cuts the power and not only the signal. The motor's figures are illustrative."
   }
 }

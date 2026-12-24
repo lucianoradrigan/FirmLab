@@ -4,7 +4,8 @@
 # .wasm de referencia del perfil Lite): las dos vías compilan con las mismas opciones.
 #
 # Uso: compile.sh <repo> <salida.wasm> <bloque> <carpeta con los .c/.h del alumno>
-#   <bloque>: firmlab-i2c, bme688, bmi270, bmm350 o fxl6408 (packs/blocks/<bloque>).
+#   <bloque>: firmlab-i2c, bme688, bmi270, bmm350 o fxl6408 (packs/blocks/<bloque>), o foc
+#   (packs/wasm-labs/foc, línea T: un algoritmo en C contra un motor modelado, sin bloque).
 # Los archivos del alumno reemplazan a los del bloque con el mismo nombre (main.c, bme688.c…).
 set -eu
 repo="$1"; out="$2"; block="$3"; src="$4"
@@ -13,11 +14,13 @@ blocks="$repo/packs/blocks"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # Las fuentes del bloque (salvo firmlab_i2c.c, que reemplaza la capa) y su ejemplo como main.c.
-if [ "$block" != firmlab-i2c ]; then
+if [ -d "$repo/packs/wasm-labs/$block" ]; then
+  cp "$repo/packs/wasm-labs/$block"/*.c "$repo/packs/wasm-labs/$block"/*.h "$work/"
+elif [ "$block" != firmlab-i2c ]; then
   for f in "$blocks/$block"/*.c; do cp "$f" "$work/"; done
   cp "$blocks/$block"/include/*.h "$work/"
 fi
-cp "$blocks/$block/example/main.c" "$blocks/$block/example/board_pins.h" "$work/"
+if [ -d "$blocks/$block/example" ]; then cp "$blocks/$block/example/main.c" "$blocks/$block/example/board_pins.h" "$work/"; fi
 for f in "$src"/*; do
   [ -f "$f" ] || continue
   case "$f" in *.c|*.h) cp "$f" "$work/" ;; esac

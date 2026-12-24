@@ -189,3 +189,25 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* T2d: the machines */
+.arm {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gauge {
+  stroke: var(--copper);
+}
+.guide {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+.trail {
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 2;
+}

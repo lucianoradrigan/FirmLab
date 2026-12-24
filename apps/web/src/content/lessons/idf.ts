@@ -1,4 +1,5 @@
 import type { LessonEntry } from "@/domain/lesson";
+import { FOC_LESSON } from "./foc";
 
 // The ESP-IDF track, on the ESP32-S3 DevKitC-1: labs ESP-21…ESP-26 of the course's firmware
 // handbook (packs/courses/firmware-v9/source/expanded/04.tex). The code tab shows the handbook's
@@ -196,4 +197,5 @@ export const idfLessons: readonly LessonEntry[] = [
     ],
     note: "Values vanish? Check the partition table and whether your flash command erases all of flash. An initialisation error is not permission to erase stored settings: production firmware needs an authorised recovery path. Nothing secret is stored in this lab.",
   },
+  FOC_LESSON,
 ];
