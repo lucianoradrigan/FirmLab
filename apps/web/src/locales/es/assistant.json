@@ -27,7 +27,8 @@
     "noBoard": "Sin contexto de placa: la respuesta no supondrá tu placa",
     "removeBoard": "Enviar sin el contexto de la placa",
     "restoreBoard": "Volver a agregar el contexto de la placa",
-    "i2c": "las transacciones I²C"
+    "i2c": "las transacciones I²C",
+    "diagnosis": "lo que encontró la simulación"
   },
   "status": {
     "searching": "Buscando en el curso…",

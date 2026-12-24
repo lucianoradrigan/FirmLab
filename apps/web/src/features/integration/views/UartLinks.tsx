@@ -1,8 +1,10 @@
+import { diagnoseUart } from "@firmlab/sim-core/diagnosis";
 import { formatName, sameLine, type UartLinkState } from "@firmlab/sim-core/serial";
 import type { UartConfig } from "@firmlab/sim-core/protocol";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { UartLinkPlan } from "@/domain/connections/uart-links";
+import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import type { UartHub } from "./uart-hub";
 import styles from "./Views.module.css";
 
@@ -17,7 +19,7 @@ interface Look {
 /** Línea T, T3.5: each serial link of the project: whether it can work, what crossed it and how. */
 export function UartLinks(props: { readonly hub: UartHub; readonly plans: readonly UartLinkPlan[]; readonly nameOf: (board: string) => string }) {
   const { t, i18n } = useTranslation("integration");
-  const { hub, plans } = props;
+  const { hub, plans, nameOf } = props;
   const [looks, setLooks] = useState<ReadonlyMap<string, Look>>(new Map());
   useEffect(() => {
     hub.setPlans(plans);
@@ -25,9 +27,21 @@ export function UartLinks(props: { readonly hub: UartHub; readonly plans: readon
     const timer = window.setInterval(look, LOOK_MS);
     return () => window.clearInterval(timer);
   }, [hub, plans]);
+  // Línea T, T5: what the links' rules found; the list below says speeds and wires its own way.
+  const found = useMemo(
+    () =>
+      plans.flatMap((plan) => {
+        const look = looks.get(plan.key);
+        const lost = (look?.state?.a.errors.overrun ?? 0) + (look?.state?.b.errors.overrun ?? 0);
+        return diagnoseUart({ names: [nameOf(plan.a), nameOf(plan.b)], a: look?.formats.a ?? null, b: look?.formats.b ?? null, errors: { overrun: lost }, straight: plan.problem === "straight" });
+      }),
+    [plans, looks, nameOf],
+  );
   if (plans.length === 0) return null;
   const number = (n: number) => n.toLocaleString(i18n.language, { maximumFractionDigits: 0 });
   return (
+    <>
+    <Diagnoses quiet list={found} />
     <ul className={styles.uartLinks} aria-label={t("uartLink.title")}>
       {plans.map((plan) => {
         const names = { a: props.nameOf(plan.a), b: props.nameOf(plan.b) };
@@ -67,5 +81,6 @@ export function UartLinks(props: { readonly hub: UartHub; readonly plans: readon
         );
       })}
     </ul>
+    </>
   );
 }

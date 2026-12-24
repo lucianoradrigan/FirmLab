@@ -27,7 +27,8 @@
     "noBoard": "No board context: the answer will not assume your board",
     "removeBoard": "Send without the board context",
     "restoreBoard": "Add the board context back",
-    "i2c": "the I²C transactions"
+    "i2c": "the I²C transactions",
+    "diagnosis": "what the simulation found"
   },
   "status": {
     "searching": "Searching the course…",

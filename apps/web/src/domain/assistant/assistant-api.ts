@@ -77,6 +77,8 @@ export interface ScreenContext {
   readonly project: string;
   /** Etapa 18.6: the last I²C transactions (simulated ms, ACK/NACK). */
   readonly i2c: string;
+  /** Línea T, T5.3: the simulation's findings (sim-core/diagnosis), as codes and numbers. */
+  readonly diagnosis: string;
 }
 
 export interface ChatRequest {

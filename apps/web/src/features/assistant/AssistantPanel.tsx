@@ -132,6 +132,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
     screen.step ? t("context.step") : null,
     screen.project ? t("context.project") : null,
     screen.i2c ? t("context.i2c") : null,
+    screen.diagnosis ? t("context.diagnosis") : null,
   ].filter((s): s is string => s !== null);
 
   const ask = (q: string) => {
@@ -154,6 +155,7 @@ export default function AssistantPanel({ open, health, reachable, onClose }: Ass
         step: screen.step,
         project: screen.project,
         i2c: screen.i2c,
+        diagnosis: screen.diagnosis,
       },
     });
   };

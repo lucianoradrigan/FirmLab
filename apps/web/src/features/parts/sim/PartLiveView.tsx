@@ -2,6 +2,7 @@ import { KEYPAD_KEYS, luxFromVolts, type MotorShaft, stepperDegrees, stepperRpm,
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PartLive } from "@/domain/parts/live";
+import { MotorDiagnosis } from "@/features/diagnosis/MotorDiagnosis";
 import styles from "./parts-sim.module.css";
 import { useTone } from "./use-tone";
 
@@ -32,6 +33,7 @@ export function PartLiveView({ live, name, controls, shaft, readOnly }: { readon
   return (
     <figure className={styles.live} aria-label={t("sim.label", { name })}>
       <Body live={live} controls={controls ?? {}} shaft={shaft} />
+      {live.kind === "motor" && !readOnly ? <MotorDiagnosis name={name} blocked={live.powered === false ? null : (live.blocked ?? null)} driven={live.state.rpm !== 0} /> : null}
       <figcaption className={styles.name}>{name}</figcaption>
     </figure>
   );

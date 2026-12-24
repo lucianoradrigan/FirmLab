@@ -1,8 +1,10 @@
 import type { Capabilities } from "@firmlab/sim-core/protocol";
+import { diagnoseUart } from "@firmlab/sim-core/diagnosis";
 import { formatName } from "@firmlab/sim-core/serial";
-import { lazy, Suspense, useId, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { MONITOR_BAUDS, type SerialMonitor } from "@/domain/emulator/serial-monitor";
+import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import { Terminal } from "@/ui/terminal/Terminal";
 import type { TerminalLog } from "@/ui/terminal/terminal-log";
 import styles from "./Uart.module.css";
@@ -30,6 +32,10 @@ export function SerialTerminal(props: {
   const { baud } = state.monitor;
   const speeds = (MONITOR_BAUDS as readonly number[]).includes(baud) ? MONITOR_BAUDS : [...MONITOR_BAUDS, baud].sort((a, b) => a - b);
   // Before a run nobody has said it cannot tell.
+  const found = useMemo(
+    () => diagnoseUart({ names: [t("diagnosis.board"), t("diagnosis.monitor")], a: state.board, b: state.board ? state.monitor : null }),
+    [state.board, state.monitor, t],
+  );
   const unknown = capabilities !== null && !capabilities.uartConfig;
   const speed = (
     <label className={styles.speed} htmlFor={id}>
@@ -49,6 +55,7 @@ export function SerialTerminal(props: {
       <Terminal log={props.log} title={props.title} baud={baud} onCommand={props.onCommand} />
       {simple ? null : speed}
       {unknown ? <p className={styles.note}>{t("uart.unknown")}</p> : null}
+      <Diagnoses quiet list={found} />
       <div role="status">
         {state.mismatch && state.board ? (
           <div className={styles.warning}>

@@ -1,7 +1,8 @@
 import type { EmulatorAdapter, PinState, PowerSnapshot } from "@firmlab/sim-core";
 import { isModelledSensor, readingValues, type TimingMode } from "@firmlab/sim-core/sensors";
 import { useQuery } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { diagnoseI2c } from "@firmlab/sim-core/diagnosis";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { describeBuild, serialTail } from "@/domain/assistant/screen";
 import { BOARD_ANALOG, BOARD_ENGINE, BOARD_I2C, BOARD_INPUTS, PYTHON_BOARDS, SERIAL_EOL } from "@/domain/emulator/pins";
@@ -22,6 +23,7 @@ import styles from "./emulator.module.css";
 import { PinReadout } from "./PinReadout";
 import { PhaseLine } from "./PhaseLine";
 import { RunnerGate } from "./RunnerGate";
+import { Diagnoses } from "@/features/diagnosis/Diagnoses";
 import { I2cLog } from "./I2cLog";
 import { hasJspi } from "./pi/jspi";
 import { TimingToggle } from "./TimingToggle";
@@ -201,6 +203,9 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
     },
     [],
   );
+
+  // Línea T, T5: a chip the program spoke to while it was starting.
+  const slowChips = useMemo(() => diagnoseI2c(i2cLog.entries, (address) => sensors.find((s) => s.address === address)?.model.toUpperCase() ?? ""), [i2cLog, sensors]);
 
   if (source.isPending) return <p role="status">{t("editor.loading")}</p>;
   if (source.isError) return <p role="alert">{t("editor.loadFailed")}</p>;
@@ -426,6 +431,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
               emulator.setTiming(mode);
             }}
           />
+          <Diagnoses list={slowChips} />
           {phase.kind === "idle" ? null : (
             <I2cLog log={i2cLog} names={Object.fromEntries(sensors.map((s) => [s.address, s.model.toUpperCase()]))} />
           )}

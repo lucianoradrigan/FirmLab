@@ -1,0 +1,18 @@
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--copper);
+  background: var(--copper-soft, var(--panel));
+  overflow-wrap: anywhere;
+}
+.where {
+  display: block;
+  font-size: 0.85em;
+  opacity: 0.85;
+}

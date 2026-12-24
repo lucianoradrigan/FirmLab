@@ -25,6 +25,7 @@ import {
   type StepperGear,
 } from "@firmlab/sim-core/parts";
 
+import { motorBlocked } from "@firmlab/sim-core/diagnosis";
 import type { Part } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 
@@ -59,7 +60,7 @@ export type PartLive =
   | { readonly kind: "led"; readonly duty: number | null }
   | { readonly kind: "servo"; readonly state: ServoState }
   /** `powered` false: its battery holder is switched off. */
-  | { readonly kind: "motor"; readonly state: MotorState; readonly powered?: boolean }
+  | { readonly kind: "motor"; readonly state: MotorState; readonly powered?: boolean; /** Línea T, T5: why it stands still though asked to turn. */ readonly blocked?: "standby" | "no-pwm" | null }
   | { readonly kind: "rgb"; readonly color: Rgb; readonly driven: boolean; readonly common: RgbCommon }
   | { readonly kind: "continuous"; readonly state: ContinuousServoState }
   /** `half` null: no device reported it (an engine that does not simulate it). */
@@ -119,8 +120,10 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
         gear: part.gear ?? "real",
         powered: powered(part, off),
       };
-    case "dc-motor":
-      return { kind: "motor", powered: powered(part, off), state: motorFromPins({ in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") ?? "floating" } : {}) }) };
+    case "dc-motor": {
+      const driver = { in1: pin("AIN1"), in2: pin("AIN2"), pwm: pin("PWMA"), ...(part.pins["STBY"] ? { stby: pin("STBY") ?? ("floating" as const) } : {}) };
+      return { kind: "motor", powered: powered(part, off), state: motorFromPins(driver), blocked: motorBlocked(driver) };
+    }
     case "relay":
       return { kind: "relay", closed: relayFromPin(pin("IN")).closed };
     case "buzzer-active":

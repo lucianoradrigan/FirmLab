@@ -139,6 +139,8 @@ class ScreenContext(BaseModel):
     project: str = Field(default="", max_length=2000)
     # Etapa 18.6: the last I²C transactions of the emulated sensor lab (simulated ms, ACK/NACK).
     i2c: str = Field(default="", max_length=2500)
+    # Línea T, T5.3: what the simulation's rules found wrong (sim-core/diagnosis): codes and numbers.
+    diagnosis: str = Field(default="", max_length=2000)
 
 
 class Turn(BaseModel):
@@ -190,6 +192,11 @@ def screen_block(context: ScreenContext) -> str:
         ("Guided lab step the student is on (guide them to it; do not do it for them)", context.step, 1500),
         ("Multi-board project the student is building", context.project, 2000),
         ("Last I2C transactions in the simulation (simulated ms, address, R/W, register, ACK/NACK, bytes)", context.i2c, 2000),
+        (
+            "Faults the simulation found by its rules (facts: explain them and ask; do not decide whether they are true)",
+            context.diagnosis,
+            1200,
+        ),
     ):
         value = guard.sanitise(value, limit).strip()
         if value:

@@ -291,5 +291,52 @@
       "json": "Descargar JSON",
       "restore": "Volver a mi placa y mi monitor"
     }
+  },
+  "diagnosis": {
+    "title": "Qué está pasando",
+    "codes": {
+      "uart-baud-mismatch": {
+        "what": "Los dos lados no hablan a la misma velocidad.",
+        "fix": "{{a}} transmite a {{baudA}} ({{formatA}}) y {{b}} escucha a {{baudB}} ({{formatB}}): por eso sale basura. Pon la misma velocidad en los dos."
+      },
+      "uart-overrun": {
+        "what": "Llegaron bytes y nadie los leyó a tiempo.",
+        "fix": "Se perdieron {{bytesLost}}. Lee el puerto más seguido, sin delay() largos, o con una interrupción."
+      },
+      "uart-tx-tx": {
+        "what": "El cable une dos salidas.",
+        "fix": "TX va con RX, y RX con TX: así, los dos hablan y nadie escucha."
+      },
+      "i2c-nack-boot": {
+        "what": "El programa le habló a un chip que todavía estaba arrancando.",
+        "fix": "{{address}} contesta, pero no a los {{atMs}} ms ({{nacks}} intentos sin respuesta). Después de encenderlo o reiniciarlo, espera el tiempo que dice su hoja de datos."
+      },
+      "motor-standby": {
+        "what": "El motor no gira: su driver está dormido.",
+        "fix": "El programa pide un sentido, pero STBY está en bajo. En un TB6612FNG, STBY tiene que estar en alto."
+      },
+      "motor-no-pwm": {
+        "what": "El motor no gira: le falta el PWM.",
+        "fix": "El programa pide un sentido, pero nunca maneja PWMA. Configúralo como salida y dale un valor con analogWrite()."
+      },
+      "rf-below-sensitivity": {
+        "what": "La señal llega más débil de lo que la radio puede oír.",
+        "fix": "Margen: {{marginDb}} dB. Se perdieron {{lost}} de {{frames}} tramas. Acerca los nodos, quita obstáculos o usa un modo más lento."
+      },
+      "rf-collision": {
+        "what": "Dos nodos hablan al mismo tiempo y sus tramas chocan.",
+        "fix": "{{collisions}} de {{frames}} tramas ({{percent}} %). Manda menos seguido, o en momentos al azar."
+      },
+      "rf-channel-mismatch": {
+        "what": "Los dos nodos están en canales distintos.",
+        "fix": "Canal {{channelA}} y canal {{channelB}}: {{lost}} mensajes perdidos. Ponlos en el mismo."
+      },
+      "payload-too-big": {
+        "what": "El mensaje no cabe en una trama.",
+        "fix": "{{lost}} mensajes no salieron: el máximo es {{maxBytes}} bytes. Manda menos datos, o en un formato más corto."
+      }
+    },
+    "board": "la placa",
+    "monitor": "el monitor"
   }
 }

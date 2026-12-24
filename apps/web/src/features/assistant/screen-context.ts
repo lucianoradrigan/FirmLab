@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { describeDiagnoses, type Diagnosis } from "@firmlab/sim-core/diagnosis";
+import { useEffect, useId, useSyncExternalStore } from "react";
 
 // What the screens publish for the assistant: the emulator its serial tail and failed builds,
 // the KiCad check its report, a guided lab its current step, a project its summary. A screen clears its part when it goes away.
@@ -15,9 +16,11 @@ export interface PublishedScreen {
   readonly i2c: string;
   /** Etapa 18.6: the sensor times of the run ("real" or "ideal"), for the guided checks. */
   readonly timing: string;
+  /** Línea T, T5.3: what the simulation found wrong, by its rules (sim-core/diagnosis). */
+  readonly diagnosis: string;
 }
 
-const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "", i2c: "", timing: "" };
+const EMPTY: PublishedScreen = { serial: "", build: "", drc: "", step: "", project: "", i2c: "", timing: "", diagnosis: "" };
 let state: PublishedScreen = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -36,6 +39,7 @@ export const screenContext = {
   },
   reset: () => {
     state = EMPTY;
+    found.clear();
     for (const l of listeners) l();
   },
 };
@@ -49,4 +53,19 @@ export function usePublishScreen(part: keyof PublishedScreen, value: string): vo
     screenContext.publish(part, value);
   }, [part, value]);
   useEffect(() => () => screenContext.publish(part, ""), [part]);
+}
+
+const found = new Map<string, readonly Diagnosis[]>();
+
+/** What one view found wrong; an empty list takes its part back. Several views add up. */
+export function publishDiagnoses(source: string, list: readonly Diagnosis[]): void {
+  if (list.length) found.set(source, list);
+  else if (!found.delete(source)) return;
+  screenContext.publish("diagnosis", describeDiagnoses([...found.values()].flat()));
+}
+
+export function usePublishDiagnoses(list: readonly Diagnosis[]): void {
+  const source = useId();
+  useEffect(() => publishDiagnoses(source, list), [source, list]);
+  useEffect(() => () => publishDiagnoses(source, []), [source]);
 }
