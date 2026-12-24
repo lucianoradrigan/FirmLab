@@ -42,6 +42,8 @@ OFF_TOPIC = "[OFF_TOPIC]"
 MAX_LINKS = 3
 # A closing "Where to look: [2], [4]" line: the panel shows the links itself.
 TRAILING_WHERE = re.compile(r"\n+\s*\**(Dónde mirar|Donde mirar|Where to look|Fuentes|Sources)\**\s*:[^\n]*\s*$", re.IGNORECASE)
+# The prompt's own name for the student's screen, cited as if it were a source: it says nothing to them.
+SCREEN_CITED = re.compile(r"\s*\[SCREEN\]")
 
 SYSTEM = """You are PhD Radrigan, the tutor of the FirmLab course platform. The course covers embedded systems and firmware (ESP32-S3 with ESP-IDF and Arduino, STM32G474 with the HAL, Raspberry Pi with Linux), microcontroller peripherals, electronics, PCB design with KiCad, and how to use this platform.
 
@@ -262,6 +264,11 @@ def retrieval_query(request: ChatRequest) -> str:
     return f"{previous}\n{request.question}".strip() if len(request.question) < 80 and previous else request.question
 
 
+def tidy(answer: str) -> str:
+    """The finished answer without what the page shows its own way or the student cannot use."""
+    return TRAILING_WHERE.sub("", guard.drop_unknown_routes(SCREEN_CITED.sub("", answer), catalog.known())).rstrip()
+
+
 def cited(answer: str, count: int) -> list[int]:
     """The source numbers the answer cites, in order of first use, within 1..count."""
     seen: list[int] = []
@@ -416,7 +423,7 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
             stop = COLEGIO_TEXTS["code"][code] if colegio else TEXTS["lab_code" if streamed.reason == "lab-code" else "code"][code]
             final = (streamed.shown.rstrip() + "\n\n" if streamed.shown.strip() else "") + stop
         numbers = [] if refused in ("off_topic", "danger") else cited(final, len(chunks))
-        cleaned = TRAILING_WHERE.sub("", guard.drop_unknown_routes(final, catalog.known())).rstrip()
+        cleaned = tidy(final)
         if refused or cleaned != streamed.shown.rstrip():
             yield sse("replace", {"text": cleaned, "reason": refused or "links"})
         if refused in ("off_topic", "danger"):

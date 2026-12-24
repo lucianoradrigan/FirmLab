@@ -401,3 +401,8 @@ def test_the_held_out_cases_ask_in_other_words():
     assert {c["locale"] for c in new if ev.case_code(c) == "motor-standby"} == {"es", "en"}
     for c in new:
         ev.request_for(c)
+
+
+def test_the_prompts_name_for_the_screen_is_not_shown():
+    assert chat.tidy("El driver está en reposo [1][SCREEN].\n\nRevisa STBY [SCREEN].") == "El driver está en reposo [1].\n\nRevisa STBY."
+    assert chat.tidy("The SCREEN pin of [2].") == "The SCREEN pin of [2]."
