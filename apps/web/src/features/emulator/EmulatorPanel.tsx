@@ -35,6 +35,7 @@ import { attachMonitor, useSerialMonitor } from "./uart/use-serial-monitor";
 import { SensorSource } from "@/features/sensors/SensorSource";
 import { manualBase } from "@/features/sensors/manual-base";
 import { getBoard } from "@/platform/board-registry";
+import { labHex } from "@/platform/lab-hex";
 import { PowerMeter } from "./power/PowerMeter";
 
 export interface EmulatorPanelProps {
@@ -54,14 +55,16 @@ export function EmulatorPanel(props: EmulatorPanelProps) {
   // A Raspberry Pi's Python runs in this browser (Etapa 14.3): it needs no runner; nor an ESP32
   // sensor lab as WebAssembly (Etapa 17.5), whose reference driver ships with the guide.
   if (PYTHON_BOARDS.has(props.board) || wasmLabOf(props.lab)) return <Session {...props} />;
+  const hex = labHex(props.board, props.lab);
   return (
-    <RunnerGate>
+    <RunnerGate without={hex ? <Session {...props} hex={hex} /> : undefined}>
       <Session {...props} />
     </RunnerGate>
   );
 }
 
-function Session({ board, lab, onSession }: EmulatorPanelProps) {
+/** `hex`: there is no build server, so the lab's compiled program runs and its code is read only. */
+function Session({ board, lab, onSession, hex }: EmulatorPanelProps & { readonly hex?: string }) {
   const { t } = useTranslation("emulator");
   const python = PYTHON_BOARDS.has(board);
   const wasm = wasmLabOf(lab);
@@ -69,10 +72,10 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const noJspi = python && !hasJspi();
   // The code to edit: the runner's copy of the lab, or (a Pi) the handbook's, bundled with the
   // guide; an ESP32 sensor lab's block, bundled too (BLK-<block>).
-  const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python && !wasm });
+  const runnerSource = useQuery({ ...labSourceQuery(board, lab), enabled: !python && !wasm && !hex });
   const bundledSource = useQuery({
     ...firmwareEnvQuery(lab),
-    enabled: python,
+    enabled: python || hex !== undefined,
     select: (doc) => ({
       files: Object.fromEntries(
         doc.files.filter((f) => f.role === "lab").map((f) => [f.path.split("/").slice(1).join("/"), f.text]),
@@ -93,7 +96,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const canQemu = wasm !== undefined && !wasm.algorithm && health.data?.ok === true;
   const qemu = canQemu && engine === "qemu";
   const inBrowser = wasm !== undefined && !qemu;
-  const source = python ? bundledSource : wasm ? blockSource : runnerSource;
+  const source = python || hex ? bundledSource : wasm ? blockSource : runnerSource;
   const sensors = wasm ? wasm.sensors : (BOARD_I2C[board] ?? []);
   // The WebAssembly run has no GPIO: the board's buttons are not there.
   const inputs = wasm ? [] : (BOARD_INPUTS[board] ?? []);
@@ -219,7 +222,7 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
   const busy = phase.kind === "building" || phase.kind === "starting";
   const live = phase.kind === "running" || phase.kind === "starting";
   const build = "build" in phase ? phase.build : null;
-  const download = build ? firmwareDownloadUrl(build) : null;
+  const download = hex ?? (build ? firmwareDownloadUrl(build) : null);
 
   function go(d: Diagnostic) {
     setChosen(d.file);
@@ -285,6 +288,11 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
           {t("pi.noJspi")}
         </p>
       ) : null}
+      {hex ? (
+        <p className={styles.notice} role="note">
+          {t("run.lite")}
+        </p>
+      ) : null}
       <SourceEditor
         files={files}
         file={file}
@@ -293,20 +301,20 @@ function Session({ board, lab, onSession }: EmulatorPanelProps) {
         onText={(text) => setEdits({ ...edits, [file]: text })}
         edited={edited}
         area={area}
-        readOnly={inBrowser && !canCompile}
+        readOnly={hex !== undefined || (inBrowser && !canCompile)}
       />
       <ButtonRow>
         <Button
           className={styles.primary}
           disabled={busy || noJspi}
           onClick={() =>
-            void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])), edited.size > 0, undefined, { qemu })
+            void emulator.run(lab, Object.fromEntries(files.map((name) => [name, textOf(name)])), edited.size > 0, hex, { qemu })
           }
         >
-          {python || inBrowser
+          {python || inBrowser || hex
             ? phase.kind === "idle"
-              ? t(inBrowser ? "run.startWasm" : "run.startPython")
-              : t(inBrowser ? "run.againWasm" : "run.againPython")
+              ? t(python ? "run.startPython" : "run.startWasm")
+              : t(python ? "run.againPython" : "run.againWasm")
             : phase.kind === "idle"
               ? t("run.start")
               : t("run.again")}

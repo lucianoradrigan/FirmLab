@@ -50,7 +50,7 @@ export const runsHere = (board: Board | undefined): boolean =>
 
 // The terminal's and the parts' texts load here too: loading them once the program runs would suspend
 // this page in the middle of the run (and React's development mode then closes the session).
-function BoardRun(props: { readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
+function BoardRun(props: { readonly hex?: string; readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
   const { t } = useTranslation(["integration", "emulator", "parts"]);
   const moduleText = useModuleText();
   const { board, state, hub } = props;
@@ -176,7 +176,7 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
     if (!files) return;
     const main = board.id === "nucleo-g474re" ? "project.c" : "main.cpp";
     monitor.preset(openedBaud([own ?? "", ...Object.values(files)]) ?? 115200);
-    void emulator.run(PROJECT_LAB, own ? { ...files, [main]: own } : files);
+    void emulator.run(PROJECT_LAB, own ? { ...files, [main]: own } : files, true, props.hex);
   };
 
   if (idf)
@@ -255,7 +255,8 @@ function BoardRun(props: { readonly name: string; readonly state: ProjectState; 
   );
 }
 
-export function ProjectRun(props: { readonly name: string; readonly state: ProjectState; readonly boards: readonly Board[] }) {
+/** `hex`: the Uno's program already compiled, for a guide with no build server (the labs of T6). */
+export function ProjectRun(props: { readonly hex?: string; readonly name: string; readonly state: ProjectState; readonly boards: readonly Board[] }) {
   const { t } = useTranslation("integration");
   const here = props.boards.filter(runsHere);
   const elsewhere = props.boards.filter((b) => !runsHere(b));
@@ -267,7 +268,7 @@ export function ProjectRun(props: { readonly name: string; readonly state: Proje
     <div className={styles.runPanel}>
       <ul className={styles.runs}>
         {here.map((b) => (
-          <BoardRun key={b.id} name={props.name} state={props.state} board={b} hub={hub} />
+          <BoardRun key={b.id} hex={b.id === "arduino-uno-r3" ? props.hex : undefined} name={props.name} state={props.state} board={b} hub={hub} />
         ))}
       </ul>
       <UartLinks hub={hub} plans={plans} nameOf={nameOf} />

@@ -31,7 +31,8 @@
     "startPython": "Ejecutar",
     "againPython": "Ejecutar de nuevo",
     "startWasm": "Correr",
-    "againWasm": "Correr de nuevo"
+    "againWasm": "Correr de nuevo",
+    "lite": "Esta guía no tiene compilador (perfil Lite): aquí corre el programa del lab, ya compilado, y el código se puede leer. Los pasos que piden cambiarlo necesitan el servidor de compilación."
   },
   "phase": {
     "idle": "Cambia el código si quieres, y después compílalo y ejecútalo en el emulador.",

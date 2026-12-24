@@ -972,6 +972,7 @@
       "straight": "TX with TX"
     },
     "program": "Program: {{board}}",
-    "programHint": "Changes count from the next time you run the board. They are not saved when you leave the lab."
+    "programHint": "Changes count from the next time you run the board. They are not saved when you leave the lab.",
+    "lite": "This guide has no compiler (the Lite profile): the Uno runs the lab's own program, already compiled. Changing its code needs the build server."
   }
 }

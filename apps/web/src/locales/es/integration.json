@@ -980,6 +980,7 @@
       "straight": "TX con TX"
     },
     "program": "Programa: {{board}}",
-    "programHint": "Los cambios valen desde la próxima vez que corras la placa. No se guardan al salir del lab."
+    "programHint": "Los cambios valen desde la próxima vez que corras la placa. No se guardan al salir del lab.",
+    "lite": "Esta guía no tiene compilador (perfil Lite): el Uno corre el programa del lab, ya compilado. Para cambiar su código hace falta el servidor de compilación."
   }
 }

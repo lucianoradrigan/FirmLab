@@ -31,7 +31,8 @@
     "startPython": "Run",
     "againPython": "Run again",
     "startWasm": "Run",
-    "againWasm": "Run again"
+    "againWasm": "Run again",
+    "lite": "This guide has no compiler (the Lite profile): the lab's own program runs here, already compiled, and you can read its code. The steps that ask you to change it need the build server."
   },
   "phase": {
     "idle": "Edit the code if you like, then compile it and run it in the emulator.",

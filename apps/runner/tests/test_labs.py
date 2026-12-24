@@ -134,10 +134,10 @@ def test_factory_image_matches_pioarduino():
 def test_uno_labs_are_in_the_catalogue():
     """Etapa 11.1: the Arduino track's labs build to a .hex for avr8js."""
     found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
-    objects = {f"OBJ-0{i}" for i in range(1, 7)}   # Etapa 23.6: the project labs
+    objects = {f"OBJ-0{i}" for i in range(1, 8)}   # Etapa 23.6: the project labs; Línea T, T6: OBJ-07
     colegio = {f"COL-{i:02d}" for i in range(1, 15)}   # Etapa 24.3 y T2b.10: the Colegio projects
     systems = {f"SYS-{i:02}" for i in range(1, 13)}   # Línea T, T2c and T2d: the systems labs
-    assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"} | objects | colegio | systems
+    assert found == {f"UNO-0{i}" for i in range(1, 8)} | objects | colegio | systems
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
     assert "LED_BUILTIN" in blink.files["main.cpp"] and blink.title.startswith("UNO-01")
@@ -253,10 +253,11 @@ def test_framework_labs_are_in_the_catalogue_once_per_board():
     found = {(lab.board, lab.id) for lab in labs.catalogue() if lab.family == "framework-labs"}
     # Etapa 23: ESPA-06 (ESP-NOW) and the project labs OBJ-01…06, the same main.cpp in each pack.
     objects = {f"OBJ-0{i}" for i in range(1, 7)}
-    esp = {f"ESPA-0{i}" for i in range(1, 7)} | objects
+    motor = {"OBJ-07"}   # Línea T, T6: the ESP32 pack serves both boards
+    esp = {f"ESPA-0{i}" for i in range(1, 7)} | objects | motor
     assert {i for b, i in found if b == "esp32-s3-devkitc1"} == esp
     assert {i for b, i in found if b == "im-v2"} == esp
-    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04", "STA-05"} | objects
+    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04", "STA-05", "STA-06"} | objects
     assert labs.find("im-v2", "ESPA-01").target == "im_v2" and labs.find("im-v2", "ESPA-01").format == "bin"
     assert labs.find("nucleo-g474re", "STA-02").format == "elf"
     # Etapa 27: a SEN lab is there twice, as "wasm" and as "bin" (sensor-labs); (board, id, format) is unique.
