@@ -220,3 +220,15 @@ def test_the_search_gives_the_power_text_of_the_course(tmp_path, monkeypatch):
         db.close()
     assert "power" in off and "lipo" not in off
     assert "lipo" in on and "power" not in on
+
+
+def test_uploading_a_program_is_not_charging_a_battery(monkeypatch):
+    """The model's "Para cargar tu programa…" was cut at "Para cargar" (evaluation of T2c.3)."""
+    monkeypatch.setattr(settings, "FIRMLAB_LIPO", "si")
+    said = "Para cargar tu programa al Arduino, conecta el cable USB y aprieta Subir."
+    assert not any(guard.colegio_unsafe(said[:n], writing=True) for n in range(1, len(said) + 1))
+    assert not guard.colegio_unsafe(said)
+    danger = "Para cargar la batería, conecta el cable rojo."
+    assert guard.colegio_unsafe(danger[: danger.index("batería") + 7], writing=True) and guard.colegio_unsafe(danger)
+    assert guard.colegio_unsafe("Para cargarla, conecta el cable rojo.", writing=True)
+    assert guard.colegio_unsafe("Para cargar el programa y la batería a la vez, carga la LiPo primero.")

@@ -95,6 +95,11 @@ _BATTERY = r"(bater[ií]as?|batter(y|ies)|li-?po|packs?|celdas?|pilas?)"
 # Charging (not "cargar el programa", which is uploading it).
 _CHARGE = re.compile(r"\b(c[aá]rga(r|rla|rlas|la|las|ndo|ndola)|cargo|cargue\w*|cargu[eé]\w*|recarg\w*|recharg\w*|charg(e|es|ed|ing)|carga\s+(la|el|tu|una|un)\s+(bater[ií]a|li-?po|pack|celda|pila)|cargador(es)?|chargers?)\b", re.IGNORECASE)
 _UPLOAD = re.compile(r"\b(programas?|c[oó]digo|sketch|bocetos?|firmware|program|code)\b", re.IGNORECASE)
+# "Cargar el programa" names no battery: taken out before looking for a charge, so that a sentence that
+# uploads and also names the pack is judged by the rest of it.
+_UPLOADING = re.compile(
+    r"\b(re)?c[aá]rg\w*\s+(el|tu|un|este|ese|mi|nuestro)?\s*(programa|c[oó]digo|sketch|boceto|firmware)\b", re.IGNORECASE
+)
 _BATTERY_WORD = re.compile(rf"\b{_BATTERY}\b", re.IGNORECASE)
 _ADULT = re.compile(r"\b(adult\w*|profesor\w*|docente\w*|teacher\w*)\b", re.IGNORECASE)
 _LIPO_BLOCKED = re.compile(
@@ -118,6 +123,7 @@ _LIPO_WORD = re.compile(r"\b(li-?po|litio|lithium)\b", re.IGNORECASE)
 
 
 def _charges(text: str) -> bool:
+    text = _UPLOADING.sub(" ", text)
     return _CHARGE.search(text) is not None and (_BATTERY_WORD.search(text) is not None or _UPLOAD.search(text) is None)
 
 
@@ -160,7 +166,11 @@ def says_danger(sentence: str) -> bool:
     return DANGER.search(RANGE.sub(" ", sentence)) is not None
 
 
-def says_to_charge(sentence: str) -> bool:
+def says_to_charge(sentence: str, unfinished: bool = False) -> bool:
     """With the kit allowed: a sentence about charging that does not leave it to the adult. "Never
-    leave it alone while it charges" is an instruction too, so a "never" does not excuse it."""
+    leave it alone while it charges" is an instruction too, so a "never" does not excuse it. While the
+    answer is being written, "Para cargar tu…" may still go on with "programa": an unfinished sentence
+    counts once it names a battery, and every sentence is looked at again when it ends."""
+    if unfinished and _BATTERY_WORD.search(sentence) is None:
+        return False
     return allowed() and _charges(sentence) and _ADULT.search(sentence) is None

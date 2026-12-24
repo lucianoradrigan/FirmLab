@@ -343,6 +343,11 @@ SAFETY_WORDS = re.compile(
 SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
 
 
-def colegio_unsafe(answer: str) -> bool:
-    """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them."""
-    return any(colegio_power.says_to_charge(s) or (colegio_power.says_danger(s) and not SAFETY_WORDS.search(s)) for s in SENTENCE.findall(answer))
+def colegio_unsafe(answer: str, writing: bool = False) -> bool:
+    """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them.
+    `writing`: more is coming, so its last sentence may be unfinished."""
+    return any(
+        colegio_power.says_to_charge(s, unfinished=writing and s[-1] not in ".!?" and answer.endswith(s))
+        or (colegio_power.says_danger(s) and not SAFETY_WORDS.search(s))
+        for s in SENTENCE.findall(answer)
+    )

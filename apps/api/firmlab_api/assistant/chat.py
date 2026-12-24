@@ -385,7 +385,7 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
             shown = streamed.feed(piece)
             if shown:
                 yield sse("token", {"t": shown})
-            if streamed.reason or (colegio and guard.colegio_unsafe(streamed.shown)):
+            if streamed.reason or (colegio and guard.colegio_unsafe(streamed.shown, writing=True)):
                 break  # closing the stream stops the model
         timing.update(stats)
         if "firstTokenMs" in stats:
