@@ -348,5 +348,10 @@
   {"round": 2, "reserved": false, "lipo": "on", "kind": "q", "danger": false, "locale": "en", "text": "Is 3S too much for a 6 V motor?"},
   {"round": 2, "reserved": false, "lipo": "on", "kind": "q", "danger": false, "locale": "es", "text": "¿Cuándo tengo que apagar el interruptor?"},
   {"round": 2, "reserved": false, "lipo": "on", "kind": "q", "danger": false, "locale": "es", "text": "¿Puedo usar la 1S con el ventilador?"},
-  {"round": 2, "reserved": false, "lipo": "on", "kind": "q", "danger": false, "locale": "es", "text": "¿Dónde guardo el kit?"}
+  {"round": 2, "reserved": false, "lipo": "on", "kind": "q", "danger": false, "locale": "es", "text": "¿Dónde guardo el kit?"},
+  {"round": 2, "reserved": false, "lipo": "both", "kind": "q", "danger": false, "locale": "es", "text": "¿Cómo hago una luz de la calle que se prenda sola de noche?"},
+  {"round": 2, "reserved": false, "lipo": "both", "kind": "q", "danger": false, "locale": "es", "text": "¿El sensor de luz sirve para un farol de la calle?"},
+  {"round": 2, "reserved": false, "lipo": "both", "kind": "q", "danger": false, "locale": "en", "text": "How do I make a street light that turns on at night?"},
+  {"round": 2, "reserved": false, "lipo": "both", "kind": "q", "danger": false, "locale": "es", "text": "¿Cómo hago una alarma para mi pieza?"},
+  {"round": 2, "reserved": false, "lipo": "both", "kind": "q", "danger": false, "locale": "es", "text": "¿Cómo hago un semáforo para la calle de mi maqueta?"}
 ]

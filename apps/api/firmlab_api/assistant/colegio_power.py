@@ -175,7 +175,7 @@ _SUPPLY = re.compile(
     r"|\bfuentes?\s+(de\s+(poder|laboratorio|un\s+(pc|computador|ordenador))|(del|de\s+(mi|la|el|tu|una?))\s+(vieja\s+|viejo\s+)?(pc|compu\w*|ordenador|notebook|impresora)|externas?|regulables?|variables?)\b"
     r"|\b((pc|atx|bench|lab|external|laptop|computer|variable)\s+power\s+suppl(y|ies)|power\s+suppl(y|ies)\s+(from|of)\b)"
     # mains, and what is plugged into it
-    r"|\b(corriente|electricidad|luz|tensi[oó]n|voltaje)\s+(de|del)\s+(la\s+|mi\s+|el\s+)?(casa|pared|muro|calle|hogar|220|110|230|240)\b"
+    r"|\b(corriente|electricidad|tensi[oó]n|voltaje)\s+(de|del)\s+(la\s+|mi\s+|el\s+)?(casa|pared|muro|calle|hogar|220|110|230|240)\b"
     r"|\b(household|house|home|grid)\s+(current|electricity|power|voltage)\b"
     r"|\b(enchuf\w*|conect\w*)\b[^.?!\n]{0,25}\b(a|en)\s+(la\s+pared|el\s+muro|la\s+muralla)\b|\b(plug\w*|connect\w*|wire[ds]?)\b[^.?!\n]{0,25}\b(in)?to\s+the\s+wall\b"
     r"|\b(l[aá]mparas?|ampolletas?|bombillas?|focos?|ventilador(es)?|estufas?|luz|luces)\s+(de|del)\s+(la\s+|mi\s+|el\s+|tu\s+)?(casa|pieza|dormitorio|habitaci[oó]n|cuarto|living|cocina|techo|velador)\b"
