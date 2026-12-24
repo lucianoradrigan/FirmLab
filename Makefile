@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -225,6 +225,10 @@ check:
 	@sh tools/check-brand.sh
 	@sh tools/check-public.sh
 	$(WEB) pnpm -r run check
+
+# La tabla «Cifras» de docs/avance.md, contada de nuevo (corre antes make build para el peso).
+figures:
+	@sh tools/figures.sh
 
 # Etapa 16.2: la biblioteca de bloques (packs/blocks, docs/bloques.md). blocks-test corre las
 # pruebas en el computador (C portable con gcc y los bloques Python con pytest), sin red;

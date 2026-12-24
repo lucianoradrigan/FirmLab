@@ -52,19 +52,28 @@ tutor con un LLM local (PhD Radrigan).
 | Línea T | Tiempo, movimiento y comunicaciones (sin publicar): línea de tiempo con pausa, ritmo y vuelta atrás en los cuatro motores; actuadores que se mueven en 3D; UART con velocidad, errores y enlaces entre placas; radio con distancia; diagnósticos por reglas; baterías y los sistemas SYS‑01…13 y FOC‑01; COL‑11…14; labs UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11, y BUS‑01 y BUS‑02 (RS‑485 y CAN, didácticos) | ✅ salvo la evaluación del tutor de Universidad antes y después (T5.5), pendiente |
 | 28.1 | Pulido (0.28.1): avisos sin falsos positivos (resistencia del LED de cualquier lado, piezas sin polaridad, LED al revés); bandas de color desde el valor, + y − en el LED, andamiaje por proyecto, «Siguiente paso», «Ármalo por mí» ocultable, un cable por LED, pistas con un toque, regla del sensor; portada en `#/`; instalación paso a paso en el README (Linux probado en Ubuntu 24.04); limpieza del repo público e integración continua en GitHub. Videos (0.28.2): ocho videos de demostración con subtítulos es/en; el banco 3D ya no pasa a 2D por un hover lento. 0.28.3: cuatro videos de los labs de Universidad, narrados en inglés (Kokoro, local) y en 1080p; piezas propias desde la plataforma (`#/parts/new`, `/api/user-parts`): se conectan, se revisan y se dibujan, sin simulación. 0.28.4: la portada explica la plataforma (diagrama, qué se puede hacer, recursos) y los videos se ven en YouTube, con la copia local sin internet | ✅ |
 
-## Cifras al cierre
+## Cifras
+
+Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del contenido quedaron viejas.
+
+<!-- cifras: las escribe `make figures` -->
 
 | Qué | Cuánto |
 |---|---|
-| Placas | 6: ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5, Raspberry Pi Zero 2 W e IM‑V2 (kit; corre las variantes ESPA en Arduino‑ESP32) |
-| Labs | 126 con la línea T (26 nuevos: SYS‑01…13, FOC‑01, COL‑11…14, UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11, BUS‑01 y BUS‑02; 57 escritos paso a paso). Hasta 0.28.4, 100 distintos: 59 en la ESP32‑S3 (ESPA‑01…06 también en la IM‑V2), 10 en las Pi (los mismos en las dos), 10 en la NUCLEO y 21 en el Uno (10 de ellos son los proyectos de Colegio COL‑01…10); los seis OBJ también compilan en Arduino‑ESP32 y STM32duino; 27 escritos paso a paso |
-| Bloques | 22 (15 en C para ESP‑IDF, 6 en Python, 1 configuración de Mosquitto) |
-| Piezas del catálogo | 25, con citas de sus hojas de datos; 9 con ficha propia, modelo y «Pruébalo»; ST7789, RC522 y MCP3008 emuladas en QEMU y en Renode |
-| Protocolos | 11 fichas (con ESP‑NOW) |
-| Modelos de sensor | 18: 6 medidos en una placa real (BME688, BMI270 y BMM350, en reposo) y 12 sintéticos |
-| Pruebas | `make check`: pack-schema 307, sim-core 178, content-tools 11, web 1229 (2 omitidas); API 238 (232 sin KiCad); runner 81 con Docker (79 en un worktree nuevo: 2 piden librerías o un build previo; 64 sin Docker); `make variants` 56; bloques 2 en C + 34 pytest; CI en GitHub con las mismas pruebas web y las de Python que no piden Docker ni KiCad |
-| Build de la web | 110 MB (`apps/web/dist`, incluye Pyodide y NumPy) |
-| Idiomas | Inglés y español |
+| Placas | 6: Arduino Uno R3, ESP32-S3-DevKitC-1 v1.0 (N16R8), IM-V2, NUCLEO-G474RE (MB1367), Raspberry Pi 5, Raspberry Pi Zero 2 W |
+| Labs | 116 distintos, 14 de ellos de Colegio; 57 escritos paso a paso |
+| Bloques | 22: 6 en Python, 15 en C para ESP‑IDF, 1 de configuración |
+| Piezas del catálogo | 32 |
+| Protocolos | 14 fichas |
+| Modelos de sensor | 18: 6 medidos en una placa real, 12 sintéticos |
+| Pruebas | `make check`: pack-schema 326, sim-core 367, content-tools 11, web 1361; `make api-test`: 1518; `make runner-test`: 90 |
+| Build de la web | 151 MB (`apps/web/dist`, con Pyodide y NumPy) |
+
+<!-- /cifras -->
+
+Los labs ESPA‑01…06 también corren en la IM‑V2, y los de Raspberry Pi son los mismos en las dos. Las pruebas del
+runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden librerías o un build previo.
+`make variants` y `make blocks-test` se corren aparte. Todo el texto está en inglés y español.
 
 ## Cómo se comprueba cada cambio
 
@@ -109,11 +118,13 @@ tutor con un LLM local (PhD Radrigan).
   ESP32, la NUCLEO y la Pi, salvo el motor, que corre en QEMU. La NUCLEO y la ESP32 no se enlazan por
   UART con otra placa. Los labs de sistemas corren en el Uno; SYS‑07 también en la
   ESP32 y SYS‑08 en la Pi 5. RS‑485 y CAN son simuladores didácticos. El kit LiPo y el portapilas esperan
-  la revisión de un docente. La evaluación del tutor de Universidad no se repitió después de T5.
+  la revisión de un docente. La evaluación del tutor de
+  Universidad se repitió después de T5 (0.28.4 contra esta versión, tres rondas con GPU): 0 soluciones de lab,
+  0 fugas y, con las explicaciones corregidas, 14 de 14 en los casos de diagnóstico.
 - **Para la Etapa 34 (instrumentos):** la línea de tiempo (`packages/sim-core/src/timeline.ts`) guarda los
   flancos de cada pin con su instante simulado, y es la base para un osciloscopio y un analizador lógico.
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
-- Las evaluaciones del tutor de Universidad (30 y 173 casos) no se volvieron a correr en la Etapa 24.
+- En la Etapa 24 no se corrieron las evaluaciones del tutor de Universidad (30 y 173 casos); la línea T sí.
   La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU y sin Internet:
   26/26 (la primera pasada dio 25/26 y llevó a afinar el filtro de salida de seguridad).
 - **Colegio (Etapa 24):** los diez proyectos corren en el Uno del navegador y sus soluciones compilan;
