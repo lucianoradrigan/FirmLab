@@ -4,6 +4,7 @@
 // emulator protocol (device, device-input) and gets their state back (device).
 import type { I2cDevice } from "../sensors/i2c.ts";
 import { pcaArm } from "../systems/arm.ts";
+import { balancer } from "../systems/balancer.ts";
 import { batteryPack } from "../systems/battery-pack.ts";
 import { busServos } from "../systems/bus-servo.ts";
 import { cncAxis } from "../systems/cnc.ts";
@@ -37,7 +38,7 @@ export interface PinIo {
   at(cycle: number, fn: () => void): void;
 }
 
-export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor"] as const;
+export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor", "balancer"] as const;
 export type DeviceModel = (typeof DEVICE_MODELS)[number];
 
 /** What a device reports to the page: numbers, words, flags, or a list of numbers (colours). */
@@ -69,6 +70,7 @@ export function createDevice(model: DeviceModel, pins: Readonly<Record<string, s
   if (model === "rover") return rover(pins, io, options);
   if (model === "cnc-axis") return cncAxis(pins, io, options);
   if (model === "as5600") return magnetShaft(io, options);
+  if (model === "balancer") return balancer(pins, io, options);
   if (model === "bus-servos") return busServos(pins, io);
   if (model === "stepper") {
     const coils = [1, 2, 3, 4].map((i) => pins[`IN${i}`]);

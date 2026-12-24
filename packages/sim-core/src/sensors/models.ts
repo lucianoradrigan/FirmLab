@@ -40,12 +40,19 @@ export function applySensor(sink: SensorSink, model: SensorModel): boolean {
  * ACCEL_XOUT_H…ACCEL_ZOUT_L (0x3B–0x40) hold the acceleration, high byte first (4.18), at
  * 16384 LSB/g in the ±2 g range (AFS_SEL = 0, the reset value; product specification 6.2).
  * Asleep, it does not update its measurements: the model reads 0 until the firmware wakes it.
+ * Línea T, T2d.9: the gyroscope too, GYRO_XOUT_H…GYRO_ZOUT_L (0x43–0x48, 4.20), 131 LSB/(°/s) at ±250 °/s
+ * (specification 6.1), and the ranges of GYRO_CONFIG (0x1B) and ACCEL_CONFIG (0x1C), bits 4:3.
  */
 export class Mpu6050 extends RegisterDevice {
   static readonly WHO_AM_I = 0x75;
   static readonly PWR_MGMT_1 = 0x6b;
   static readonly ACCEL_XOUT_H = 0x3b;
+  static readonly GYRO_XOUT_H = 0x43;
+  static readonly GYRO_CONFIG = 0x1b;
+  static readonly ACCEL_CONFIG = 0x1c;
   static readonly LSB_PER_G = 16384;
+  static readonly LSB_PER_DPS = 131;
+  private gyro: readonly [number, number, number] = [0, 0, 0];
   private accel: readonly [number, number, number] = [0, 0, 1];
   readonly powerModel = "mpu6050";
 
@@ -56,6 +63,13 @@ export class Mpu6050 extends RegisterDevice {
   /** The acceleration on each axis, in g (lying flat: 0, 0, 1). */
   setAccel(x: number, y: number, z: number): void {
     this.accel = [x, y, z];
+    this.refresh();
+  }
+
+  /** Acceleration (g) and rotation (°/s) on each axis at once. */
+  setMotion(accel: readonly [number, number, number], gyro: readonly [number, number, number]): void {
+    this.accel = accel;
+    this.gyro = gyro;
     this.refresh();
   }
 
@@ -82,11 +96,18 @@ export class Mpu6050 extends RegisterDevice {
   }
 
   protected override onWrite(reg: number): void {
-    if (reg === Mpu6050.PWR_MGMT_1) this.refresh();
+    if (reg === Mpu6050.PWR_MGMT_1 || reg === Mpu6050.GYRO_CONFIG || reg === Mpu6050.ACCEL_CONFIG) this.refresh();
+  }
+
+  /** Each step of a range is half the counts per unit. */
+  private counts(config: number, full: number): number {
+    return this.asleep ? 0 : full / (1 << ((this.stored(config) >> 3) & 3));
   }
 
   private refresh(): void {
-    this.accel.forEach((g, axis) => this.poke16(Mpu6050.ACCEL_XOUT_H + axis * 2, this.asleep ? 0 : g * Mpu6050.LSB_PER_G));
+    const [g, dps] = [this.counts(Mpu6050.ACCEL_CONFIG, Mpu6050.LSB_PER_G), this.counts(Mpu6050.GYRO_CONFIG, Mpu6050.LSB_PER_DPS)];
+    this.accel.forEach((v, axis) => this.poke16(Mpu6050.ACCEL_XOUT_H + axis * 2, v * g));
+    this.gyro.forEach((v, axis) => this.poke16(Mpu6050.GYRO_XOUT_H + axis * 2, v * dps));
   }
 }
 

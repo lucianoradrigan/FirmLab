@@ -57,6 +57,7 @@ export const KIT_ITEMS = [
   { id: "leadscrew", part: "module" },
   { id: "as5600", part: "sensor" },
   { id: "smartservo", part: "module" },
+  { id: "balancer", part: "module" },
 ] as const satisfies readonly { id: string; part: PartName }[];
 
 export type KitItemId = (typeof KIT_ITEMS)[number]["id"];
@@ -154,6 +155,7 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "SYS-10": { need: [["leadscrew"], ["nema17"], ["motorsupply"]] },
   "SYS-11": { need: [["as5600"]] },
   "SYS-12": { need: [["smartservo"], ["motorsupply"]] },
+  "SYS-13": { need: [["balancer"], ["motordriver"], ["motorsupply"]] },
   "SEN-01": { need: [] },
   "SEN-02": { need: [["bme688"]] },
   "SEN-03": { need: [["bmi270"]] },

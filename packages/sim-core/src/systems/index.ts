@@ -1,6 +1,7 @@
 // Línea T, T2c and T2d: the plants of the systems labs, and the batteries that feed them.
 export * from "../power/battery.ts";
 export * from "./arm.ts";
+export * from "./balancer.ts";
 export * from "./battery-pack.ts";
 export * from "./bus-servo.ts";
 export * from "./cnc.ts";

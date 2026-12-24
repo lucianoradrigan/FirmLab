@@ -90,5 +90,5 @@ export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
   "RPI-23", "RPI-24", "RPI-25", "RPI-26", "RPI-27", "RPI-28", "RPI-GW",
   "UNO-01", "UNO-02", "UNO-06", "UNO-07",
   "OBJ-07",
-  "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12",
+  "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12", "SYS-13",
 ];

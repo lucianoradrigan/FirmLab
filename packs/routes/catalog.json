@@ -3232,6 +3232,36 @@
    ]
   },
   {
+   "route": "/lessons/SYS-13",
+   "kind": "lesson",
+   "title": {
+    "en": "SYS-13 Balancing on two wheels with an IMU and a PID",
+    "es": "SYS-13 Equilibrio en dos ruedas con una IMU y un PID"
+   },
+   "text": {
+    "en": "Arduino Uno. Know how far a body is leaning from a gyroscope and an accelerometer, move the wheels under it two hundred times a second so that it does not fall, and cut the motors when it does.",
+    "es": "Arduino Uno. Conoce cuánto se inclina un cuerpo con un giróscopo y un acelerómetro, mueve las ruedas debajo de él doscientas veces por segundo para que no se caiga, y corta los motores cuando se cae."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
+   "route": "/lessons/SYS-13/code",
+   "kind": "code",
+   "title": {
+    "en": "SYS-13 Balancing on two wheels with an IMU and a PID: the code",
+    "es": "SYS-13 Equilibrio en dos ruedas con una IMU y un PID: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ]
+  },
+  {
    "route": "/theory/firmware-v9/how-to-use-this-handbook",
    "kind": "theory",
    "title": {

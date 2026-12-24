@@ -2046,6 +2046,100 @@
       }
     }
   },
+  "SYS-13": {
+    "title": "El robot que se para solo",
+    "heading": "Equilibrio en dos ruedas con una IMU y un PID",
+    "goal": "Conoce cuánto se inclina un cuerpo con un giróscopo y un acelerómetro, mueve las ruedas debajo de él doscientas veces por segundo para que no se caiga, y corta los motores cuando se cae.",
+    "goalLine": "se inclina adelante → ruedas adelante, antes de que sea tarde: 200 veces por segundo",
+    "learn": [
+      "un péndulo invertido",
+      "un filtro complementario",
+      "qué hace aquí cada parte del PID",
+      "estados seguros: esperar, equilibrar, cortar"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "MPU-6050 SDA / SCL",
+          "A4 (PC4) / A5 (PC5)",
+          "dirección 0x68; atornillado al cuerpo, cerca del eje"
+        ],
+        [
+          "Encoder A / B",
+          "D2 (PD2) / D3 (PD3)",
+          "de una rueda: las dos hacen lo mismo"
+        ],
+        [
+          "TB6612 AIN1 + BIN1 / AIN2 + BIN2",
+          "D7 (PD7) / D8 (PB0)",
+          "PWMA + PWMB a D9 (PB1), STBY a D6 (PD6)"
+        ],
+        [
+          "VM",
+          "batería → fusible → interruptor",
+          "el interruptor, donde tu mano llegue con el robot de pie"
+        ]
+      ]
+    },
+    "steps": [
+      "Deja que mida su giróscopo mientras lo sujetas.",
+      "Apaga el control y suéltalo.",
+      "Enciéndelo y que esté de pie un minuto.",
+      "Estropea una ganancia a la vez.",
+      "Tómalo en la mano mientras se equilibra."
+    ],
+    "note": "En el suelo, nunca sobre una mesa: antes de caerse, corre. Dedos y pelo lejos de las ruedas, y un interruptor a mano que corte la batería. Peso, altura, motores y ruido son ilustrativos, y una caja reductora real tiene juego y no se mueve bajo un 10 % de ciclo: tus ganancias serán otras.",
+    "guided": {
+      "still": {
+        "goal": "Medir el giróscopo quieto.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab, con <b>Sujeto con la mano</b> activado.",
+        "expect": "Unos 1,2 grados por segundo, aunque nada se mueve. Después espera, con las ruedas quietas.",
+        "hints": [
+          "¿Cuántos grados sumarían 1,2 °/s en un minuto?"
+        ],
+        "why": "Un giróscopo mide qué tan rápido gira, y siempre trae un corrimiento. Sumado sin quitarlo, inventaría 72° en un minuto."
+      },
+      "fall": {
+        "goal": "Ver qué tan rápido se cae.",
+        "do": "Manda <code>control 0</code> y desactiva la mano.",
+        "expect": "En cerca de medio segundo está en el suelo, y el programa corta los motores.",
+        "hints": [
+          "¿Cuántas veces alcanza a mirarlo un programa en medio segundo, a 200 Hz? ¿Y a 5 Hz?"
+        ],
+        "why": "Estar derecho es un equilibrio, pero inestable: cada inclinación hace crecer la siguiente. El programa tiene que reaccionar mucho más rápido que la caída."
+      },
+      "stand": {
+        "goal": "Estar de pie un minuto.",
+        "do": "Activa la mano, manda <code>control 1</code>, espera <code>derecho otra vez</code> y suéltalo. Después prueba el empuje.",
+        "expect": "<code>de pie 60 s</code>, con menos de un grado de inclinación. Con un empuje se apoya contra él y aguanta.",
+        "hints": [
+          "¿Hacia dónde van las ruedas cuando se inclina adelante?"
+        ],
+        "why": "Las ruedas van hacia el lado al que se cae y vuelven a quedar bajo el cuerpo. Para lo rápido se le cree al giróscopo; el acelerómetro lo corrige de a poco, porque no distingue una partida de las ruedas de una inclinación."
+      },
+      "spoil": {
+        "goal": "Descubrir qué hace cada parte.",
+        "do": "Manda <code>ki 0</code> y suéltalo; levántalo, vuelve a <code>ki 100</code> y prueba <code>kp 4</code>, y después <code>vuelve 0</code>.",
+        "expect": "Se cae las tres veces, cada una a su manera.",
+        "hints": [
+          "Con <code>vuelve 0</code> el programa ya no mira el encoder. ¿Qué hace la velocidad antes de la caída?"
+        ],
+        "why": "Sin la integral, las ruedas dejan de empujar apenas alcanzan una velocidad. Con poco P llegan tarde. Sin el encoder, una IMU montada 0,8° chueca lo hace correr cada vez más, hasta que no queda velocidad."
+      },
+      "hand": {
+        "goal": "Tomarlo en la mano.",
+        "do": "Deja todo como estaba (<code>kp 15</code>, <code>ki 100</code>, <code>vuelve 1</code>), que quede de pie, y activa la mano sin avisarle al programa.",
+        "expect": "Las ruedas se disparan, y medio segundo después el programa las corta.",
+        "hints": [
+          "En la mano, ¿mover las ruedas cambia la inclinación?"
+        ],
+        "why": "Un lazo cuya salida no cambia nada empuja cada vez más. Es la misma saturación de la integral de SYS-02, y una máquina en las manos de una persona tiene que darse cuenta.",
+        "link": {
+          "label": "SYS-02: el PID"
+        }
+      }
+    }
+  },
   "UNO-06": {
     "title": "¿Por qué sale basura?",
     "heading": "Basura en el monitor: baudios, reloj y trama",

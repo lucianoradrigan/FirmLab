@@ -517,7 +517,13 @@
       "error": "Alignment error (electrical)",
       "push": "Push the shaft",
       "id": "d current (gives no force)",
-      "iq": "q current (gives the force)"
+      "iq": "q current (gives the force)",
+      "hold": "Held upright by hand",
+      "shove": "Steady push",
+      "tilt": "Real tilt",
+      "speed": "Speed of the wheels",
+      "stood": "Time standing",
+      "falls": "Falls"
     },
     "kinds": {
       "0": "Solenoid",
@@ -543,7 +549,8 @@
       "collision": "Two servos with the same ID answered at once and their bytes got mixed.",
       "deaf": "The servo answered while the Uno still held the wire: that answer was lost.",
       "runaway": "The motor ran away: the field pushes backwards and the loop, correcting, speeds it up more. On a real one, cut the power. Set the alignment error to 0 and run it again.",
-      "wasted": "Most of the current goes to the d axis: it heats the motor and gives no force. The electrical angle is misaligned."
+      "wasted": "Most of the current goes to the d axis: it heats the motor and gives no force. The electrical angle is misaligned.",
+      "fell": "It fell. Turn the hand on to pick it up."
     },
     "drawings": {
       "battery": "Battery pack with its charge",
@@ -556,7 +563,8 @@
       "arm": "The arm from the side, and on the right from above",
       "rover": "The robot from above, the 1 m square and the path it really followed",
       "axis": "A carriage on its lead screw, with the switch on the left and a stop at each end",
-      "bus": "Two servos on the same data wire"
+      "bus": "Two servos on the same data wire",
+      "balancer": "Two-wheeled robot from the side, with its tilt"
     },
     "fit": {
       "title": "What a {{cells}}S pack can feed ({{low}} to {{full}} V)",

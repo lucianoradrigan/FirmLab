@@ -136,7 +136,7 @@ def test_uno_labs_are_in_the_catalogue():
     found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
     objects = {f"OBJ-0{i}" for i in range(1, 8)}   # Etapa 23.6: the project labs; Línea T, T6: OBJ-07
     colegio = {f"COL-{i:02d}" for i in range(1, 15)}   # Etapa 24.3 y T2b.10: the Colegio projects
-    systems = {f"SYS-{i:02}" for i in range(1, 13)}   # Línea T, T2c and T2d: the systems labs
+    systems = {f"SYS-{i:02}" for i in range(1, 14)}   # Línea T, T2c and T2d: the systems labs
     assert found == {f"UNO-0{i}" for i in range(1, 8)} | objects | colegio | systems
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"

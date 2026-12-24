@@ -106,6 +106,7 @@ export const LESSON_PART: Readonly<Record<string, PartName>> = {
   "SYS-10": "module",
   "SYS-11": "sensor",
   "SYS-12": "module",
+  "SYS-13": "sensor",
   "SEN-01": "header",
   "SEN-02": "sensor",
   "SEN-03": "sensor",

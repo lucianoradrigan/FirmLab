@@ -95,7 +95,8 @@
       "chassis": "Chasis de dos ruedas con encoders",
       "leadscrew": "Eje con husillo de 8 mm y final de carrera",
       "as5600": "Módulo AS5600 con su imán diametral",
-      "smartservo": "Dos servos DYNAMIXEL AX y un buffer 74LS241"
+      "smartservo": "Dos servos DYNAMIXEL AX y un buffer 74LS241",
+      "balancer": "Robot de dos ruedas con encoder y MPU-6050"
     }
   },
   "board": {

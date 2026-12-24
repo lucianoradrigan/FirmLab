@@ -485,7 +485,13 @@
       "error": "Error de alineación (eléctrico)",
       "push": "Empujar el eje",
       "id": "Corriente d (no da fuerza)",
-      "iq": "Corriente q (da fuerza)"
+      "iq": "Corriente q (da fuerza)",
+      "hold": "Sujeto con la mano",
+      "shove": "Empuje constante",
+      "tilt": "Inclinación real",
+      "speed": "Velocidad de las ruedas",
+      "stood": "Tiempo de pie",
+      "falls": "Caídas"
     },
     "kinds": {
       "0": "Solenoide",
@@ -511,7 +517,8 @@
       "collision": "Dos servos con el mismo ID contestaron a la vez y sus bytes se mezclaron.",
       "deaf": "El servo contestó mientras el Uno todavía tenía tomado el cable: esa respuesta se perdió.",
       "runaway": "El motor se arrancó: el campo empuja al revés y el lazo, al corregir, acelera más. En uno real, corta la energía. Pon el error de alineación en 0 y corre de nuevo.",
-      "wasted": "La mayor parte de la corriente va al eje d: calienta el motor y no da fuerza. El ángulo eléctrico está mal alineado."
+      "wasted": "La mayor parte de la corriente va al eje d: calienta el motor y no da fuerza. El ángulo eléctrico está mal alineado.",
+      "fell": "Se cayó. Activa la mano para levantarlo."
     },
     "drawings": {
       "battery": "Pack de batería con su carga",
@@ -524,7 +531,8 @@
       "arm": "Brazo de lado, y a la derecha visto desde arriba",
       "rover": "Robot visto desde arriba, el cuadrado de 1 m y el camino que siguió de verdad",
       "axis": "Carro sobre su husillo, con el interruptor a la izquierda y un tope en cada extremo",
-      "bus": "Dos servos en el mismo cable de datos"
+      "bus": "Dos servos en el mismo cable de datos",
+      "balancer": "Robot de dos ruedas visto de lado, con su inclinación"
     },
     "fit": {
       "title": "Qué puede alimentar un pack de {{cells}}S (de {{low}} a {{full}} V)",

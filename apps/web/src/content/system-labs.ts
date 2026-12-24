@@ -19,8 +19,9 @@ export type SystemWord =
   | "place" | "crashes"
   | "degrees" | "magnet"
   | "servo1" | "servo2" | "packets" | "bad" | "sameId"
+  | "hold" | "shove" | "tilt" | "speed" | "stood" | "falls"
   | "error" | "push" | "id" | "iq";
-export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m";
+export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m" | "N" | "mm/s" | "s";
 
 export type SystemControl =
   | { readonly kind: "slider"; readonly id: SystemWord; readonly min: number; readonly max: number; readonly step: number; readonly initial: number; readonly unit: SystemUnit; readonly scale?: number }
@@ -41,8 +42,8 @@ export interface SystemChart {
   readonly min: number;
   readonly max: number;
 }
-export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus";
-export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse" | "noMinimum" | "signalLost" | "slowPwm" | "jointLimit" | "crashed" | "noMagnet" | "badMagnet" | "collision" | "deaf" | "wasted" | "runaway";
+export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus" | "balancer";
+export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse" | "noMinimum" | "signalLost" | "slowPwm" | "jointLimit" | "crashed" | "noMagnet" | "badMagnet" | "collision" | "deaf" | "wasted" | "runaway" | "fell";
 
 /** The same lab on another board: its own program, the same plant, orders and lines on the monitor. */
 export interface SystemLabOn {
@@ -190,6 +191,17 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
     chart: null,
     drawing: "bus",
   },
+  "SYS-13": {
+    device: { model: "balancer", pins: { A: "PD2", B: "PD3", STBY: "PD6", AIN1: "PD7", AIN2: "PB0", PWMA: "PB1", SDA: "PC4", SCL: "PC5" }, options: { seed: 1 } },
+    controls: [
+      { kind: "switch", id: "hold", initial: 1 },
+      { kind: "slider", id: "shove", min: -0.6, max: 0.6, step: 0.1, initial: 0, unit: "N" },
+    ],
+    orders: ["control 0", "control 1", "ki 0", "ki 100", "kp 4", "kp 15", "vuelve 0", "vuelve 1", "estado"],
+    readouts: [{ id: "tilt", unit: "°" }, { id: "speed", unit: "mm/s" }, { id: "x", unit: "mm" }, { id: "stood", unit: "s" }, { id: "falls", unit: "" }],
+    chart: { from: "device", series: [{ id: "tilt" }], unit: "°", seconds: 15, min: -20, max: 20 },
+    drawing: "balancer",
+  },
   // T2d.2: C in WebAssembly, on no board at all (packs/wasm-labs/foc).
   "FOC-01": {
     board: "esp32-s3-devkitc1",
@@ -232,6 +244,7 @@ export function alertsOf(s: Readonly<Record<string, unknown>>): readonly SystemA
   if (truthy(s["crashes"])) out.push("crashed");
   if (s["magnet"] === "none") out.push("noMagnet");
   if (s["magnet"] === "weak" || s["magnet"] === "strong") out.push("badMagnet");
+  if (truthy(s["fallen"])) out.push("fell");
   if (truthy(s["collisions"])) out.push("collision");
   if (truthy(s["deaf"])) out.push("deaf");
   if (truthy(s["runaway"])) out.push("runaway");

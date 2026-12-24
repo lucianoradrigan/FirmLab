@@ -27,6 +27,7 @@ export function SystemDrawing({ kind, state, values }: Props) {
       {kind === "rover" ? <Rover path={list(state, "path")} x={n(state, "x")} y={n(state, "y")} heading={n(state, "heading")} /> : null}
       {kind === "axis" ? <Axis mm={n(state, "mm", 37)} home={state?.["home"] === true} against={state?.["against"] === true} /> : null}
       {kind === "bus" ? <Bus one={n(state, "servo1", 150)} two={n(state, "servo2", 150)} led={[state?.["led1"] === true, state?.["led2"] === true]} /> : null}
+      {kind === "balancer" ? <Balancer tilt={n(state, "tilt")} x={n(state, "x")} held={values["hold"] === 1} /> : null}
       {kind === "plate" ? <Plate c={n(state, "plate", 20)} heating={state?.["heating"] === true} /> : null}
     </svg>
   );
@@ -62,6 +63,29 @@ function Dial({ turns, asked }: { readonly turns: number; readonly asked?: numbe
       </g>
       <circle r="5" className={styles.metal} />
     </g>
+  );
+}
+
+/** From the side, on a floor whose marks go by, 100 mm apart, as it moves. */
+function Balancer({ tilt, x, held }: { readonly tilt: number; readonly x: number; readonly held: boolean }) {
+  const shift = (((x * 0.3) % 30) + 30) % 30;
+  const turn = (x / (Math.PI * 65)) * 360;
+  return (
+    <>
+      <line x1="0" x2="200" y1="106" y2="106" className={styles.arm} />
+      {Array.from({ length: 8 }, (_, i) => (
+        <line key={i} x1={i * 30 - shift} x2={i * 30 - shift} y1="109" y2="115" className={styles.tick} />
+      ))}
+      <g transform={`rotate(${tilt} 100 92)`}>
+        <rect x="90" y="22" width="20" height="66" rx="4" className={styles.body} />
+        <rect x="93" y="28" width="14" height="16" rx="2" className={Math.abs(tilt) > 35 ? styles.bad : styles.good} />
+        {held ? <path d="M80 14 H120 M100 14 V22 M80 14 V24 M120 14 V24" fill="none" className={styles.hand} /> : null}
+      </g>
+      <g transform={`rotate(${turn} 100 92)`}>
+        <circle cx="100" cy="92" r="14" className={styles.metal} />
+        <line x1="100" y1="92" x2="100" y2="80" className={styles.tick} />
+      </g>
+    </>
   );
 }
 

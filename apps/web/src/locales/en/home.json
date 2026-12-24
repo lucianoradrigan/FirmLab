@@ -91,7 +91,8 @@
       "chassis": "Two-wheel chassis with encoders",
       "leadscrew": "Axis with an 8 mm lead screw and a limit switch",
       "as5600": "AS5600 module with its diametric magnet",
-      "smartservo": "Two DYNAMIXEL AX servos and a 74LS241 buffer"
+      "smartservo": "Two DYNAMIXEL AX servos and a 74LS241 buffer",
+      "balancer": "Two-wheeled robot with encoder and MPU-6050"
     }
   },
   "board": {

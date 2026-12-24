@@ -88,7 +88,7 @@ export const TRACKS: readonly Track[] = [
     title: "Arduino Uno",
     blurb: "Blink, serial commands, PWM, a button and the ADC on the ATmega328P",
     color: "--ok",
-    lessonIds: ["UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05", "UNO-06", "UNO-07", "OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06", "OBJ-07", "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12"],
+    lessonIds: ["UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05", "UNO-06", "UNO-07", "OBJ-01", "OBJ-02", "OBJ-03", "OBJ-04", "OBJ-05", "OBJ-06", "OBJ-07", "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12", "SYS-13"],
   },
 ];
 
