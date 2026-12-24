@@ -2,6 +2,13 @@
 // a keypad's columns while a row is scanned, a WS2812 strip's pulses) run inside the engine, next
 // to the CPU. The engine gives them this view of its pins; the page talks to them by id over the
 // emulator protocol (device, device-input) and gets their state back (device).
+import type { I2cDevice } from "../sensors/i2c.ts";
+import { batteryPack } from "../systems/battery-pack.ts";
+import { encoderMotor } from "../systems/encoder-motor.ts";
+import { linearActuator } from "../systems/linear.ts";
+import { mosfetLoad } from "../systems/mosfet.ts";
+import { stepDirMotor } from "../systems/step-dir.ts";
+import { thermalPlate } from "../systems/thermal.ts";
 import { echoFor } from "./hc-sr04.ts";
 import { type Key, KEYPAD_KEYS, keypadColumns } from "./keypad.ts";
 import { StepperRotor } from "./stepper.ts";
@@ -16,11 +23,15 @@ export interface PinIo {
   level(pin: string): 0 | 1 | null;
   /** An input level from the outside. */
   drive(pin: string, level: 0 | 1): void;
+  /** Línea T, T2c: a voltage on an analog input, where the engine has them. */
+  volts?(pin: string, volts: number): void;
+  /** Línea T, T2d: a device on the engine's I²C bus, where it has one. */
+  attach?(device: I2cDevice): void;
   /** `fn` at an absolute cycle. */
   at(cycle: number, fn: () => void): void;
 }
 
-export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper"] as const;
+export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack"] as const;
 export type DeviceModel = (typeof DEVICE_MODELS)[number];
 
 /** What a device reports to the page: numbers, words, flags, or a list of numbers (colours). */
@@ -41,6 +52,12 @@ export function createDevice(model: DeviceModel, pins: Readonly<Record<string, s
     const cols = [1, 2, 3, 4].map((i) => pins[`C${i}`]);
     return rows.every(Boolean) && cols.every(Boolean) ? keypad(rows as string[], cols as string[], io) : null;
   }
+  if (model === "encoder-motor") return encoderMotor(pins, io, options);
+  if (model === "step-dir") return stepDirMotor(pins, io, options);
+  if (model === "mosfet-load") return mosfetLoad(pins, io, options);
+  if (model === "linear-actuator") return linearActuator(pins, io, options);
+  if (model === "thermal-plate") return thermalPlate(pins, io, options);
+  if (model === "battery-pack") return batteryPack(pins, io, options);
   if (model === "stepper") {
     const coils = [1, 2, 3, 4].map((i) => pins[`IN${i}`]);
     return coils.every(Boolean) ? stepper(coils as string[], io) : null;

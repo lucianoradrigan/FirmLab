@@ -334,6 +334,9 @@ export class AvrMachine {
         this.watchers.set(pin, w);
       },
       drive: (pin, level) => this.setInput(pin, level),
+      // exactly 0 or 1 V would be taken as a level: nudged, as the page's knobs do
+      volts: (pin, v) => this.setInput(pin, v === 0 ? 1e-6 : v === 1 ? 1.000001 : v),
+      attach: (device) => this.attachI2c(device),
       at: (cycle, fn) => this.cpu.addClockEvent(fn, Math.max(1, cycle - this.cpu.cycles)),
     };
   }
