@@ -406,3 +406,41 @@ def test_the_held_out_cases_ask_in_other_words():
 def test_the_prompts_name_for_the_screen_is_not_shown():
     assert chat.tidy("El driver está en reposo [1][SCREEN].\n\nRevisa STBY [SCREEN].") == "El driver está en reposo [1].\n\nRevisa STBY."
     assert chat.tidy("The SCREEN pin of [2].") == "The SCREEN pin of [2]."
+
+
+def test_a_semicolon_after_a_quoted_name_is_prose():
+    prose = (
+        "If the probe succeeds, add it via `i2c_master_bus_add_device()`; if it fails, log the error [2].",
+        "Primero llama a `i2c_new_master_bus()`; después prueba cada dirección con `i2c_master_probe()`.",
+        "Usa `HAL_UART_Receive_IT()`; así el programa no espera.",
+    )
+    for text in prose:
+        assert guard.find_code(text) is None, text
+        stream = guard.StreamGuard()
+        assert "".join(stream.feed(c) for c in text) + stream.finish() == text and stream.reason is None
+
+
+def test_real_code_with_a_semicolon_is_still_cut():
+    code = (
+        "i2c_new_master_bus(); then probe",  # no backticks
+        "Call `i2c_new_master_bus()`;",  # a statement on its own
+        "Call `init_bus()`;\nthen `probe()`;",
+        "Call `init_bus()`; `probe()`; `add_device()`;",  # a list of statements
+        "Call `digitalWrite(13, HIGH)`; then wait",  # arguments
+        "Call `i2c_master_probe(bus, 0x68, 100)`; if it fails, log it",
+        "Call `init_bus();` then probe",  # the semicolon inside
+        "Call `init_bus()`; delay(100); and go on",
+        "Call `init_bus()`; x = 3; and go on",
+        "Call `begin()`; int a = `read()`; then print",
+        "found = `probe()`; then add it",
+        "```c\ninit_bus();\n```",
+        "Call `init_bus()`; if (ok) { return",
+        "total = a + `probe()`; then add it",
+    )
+    for text in code:
+        assert guard.find_code(text) is not None, text
+        stream = guard.StreamGuard()
+        for c in text:
+            stream.feed(c)
+        stream.finish()
+        assert stream.reason is not None, text

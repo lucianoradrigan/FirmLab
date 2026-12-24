@@ -26,6 +26,11 @@ INLINE = re.compile(r"`([^`\n]+)`")
 # An identifier, a register or pin name, a path, a make target: fine in prose.
 NAME = re.compile(r"^[\w.:/\\\-\[\]<>*&#]+(\(\))?$")
 
+# "use `i2c_master_probe()`; if it fails, ...": a name in backticks, with nothing between its
+# parentheses, between a word and a semicolon that goes on with another word on the same line, is
+# prose and not a statement. After `=`, an operator or another call it is still code.
+NAME_THEN_CLAUSE = re.compile(r"(?<=[^\W\d_] )(`[A-Za-z_]\w*\(\)`);(?=[ \t]+[^\W\d_])")
+
 LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (name, re.compile(rx, re.MULTILINE))
     for name, rx in (
@@ -60,6 +65,7 @@ def find_code(text: str) -> str | None:
         span = m.group(1).strip()
         if len(span) > 40 or (not NAME.match(span) and re.search(r"[;=(){}]|->|<<|>>", span)):
             return "inline-code"
+    text = NAME_THEN_CLAUSE.sub(r"\1,", text)
     prose = INLINE.sub(lambda m: m.group(1) if NAME.match(m.group(1).strip()) else m.group(0), text)
     for name, pattern in LINE_PATTERNS:
         if pattern.search(prose):
