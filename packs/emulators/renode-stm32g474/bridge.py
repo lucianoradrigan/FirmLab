@@ -253,7 +253,15 @@ def button_command(message: dict[str, object]) -> str | None:
 # 1×, la emulación está en pausa y avanza de a STEP ms de tiempo virtual, uno cada STEP / ritmo.
 PACE = {"min": 0.1, "max": 4}
 STEP_MS = 10.0
+# Con el equipo ocupado, la ida y vuelta de un paso tarda más de lo que separa a dos: el que sale tarde
+# avanza también lo que se debía, hasta este tope, y el ritmo pedido se mantiene.
+LATE_STEP_MS = 50.0
 STEP_DONE = re.compile(r"^\s*firmlab-step\s*$")
+
+
+def due_ms(late: float, rate: float) -> float:
+    """Cuánto avanza un paso que sale `late` segundos tarde. Nunca más de lo que pide el ritmo."""
+    return min(LATE_STEP_MS, STEP_MS + max(0.0, late) * 1000 * rate)
 
 
 def step_command(ms: float = STEP_MS) -> str:
@@ -300,8 +308,9 @@ class Session:
         self.sim_base = 0.0
         self.stepping = False
         self.next_step = 0.0
-        self.steps = 0
+        self.stepped_ms = 0.0
         self.steps_from = 0.0
+        self.step_ms = STEP_MS
         self.devices: subprocess.Popen[bytes] | None = None
         self.mode = "real"
         self.sensor_values: dict[tuple[str, int], bytes] = {}
@@ -380,7 +389,7 @@ class Session:
         elif rate == 1:
             self.monitor.sendall(b"emulation SetGlobalAdvanceImmediately false\nstart\n")
         self.next_step = self.steps_from = time.monotonic()
-        self.steps = 0
+        self.stepped_ms = 0.0
 
     def poll_pace(self) -> None:
         """Pide el próximo paso cuando toca y el anterior terminó; una vez por segundo, la velocidad."""
@@ -388,14 +397,15 @@ class Session:
             return
         now = time.monotonic()
         if now - self.steps_from >= 1:
-            emit({"type": "speed", "ratio": round(self.steps * STEP_MS / 1000 / (now - self.steps_from), 2)})
-            self.steps, self.steps_from = 0, now
+            emit({"type": "speed", "ratio": round(self.stepped_ms / 1000 / (now - self.steps_from), 2)})
+            self.stepped_ms, self.steps_from = 0.0, now
         if self.stepping or now < self.next_step:
             return
         self.stepping = True
+        self.step_ms = due_ms(now - self.next_step, self.rate)
         # Un equipo que no alcanza no acumula pasos atrasados: sigue desde aquí.
-        self.next_step = max(self.next_step + STEP_MS / 1000 / self.rate, now - 0.1)
-        self.monitor.sendall(step_command().encode())
+        self.next_step = max(self.next_step + self.step_ms / 1000 / self.rate, now - 0.1)
+        self.monitor.sendall(step_command(self.step_ms).encode())
 
     def poll_watch(self) -> None:
         """Pide al monitor el valor de cada variable vigilada (una lectura por variable)."""
@@ -424,7 +434,7 @@ class Session:
             text = re.sub(r"\x1b\[[0-9;]*m", "", raw.decode(errors="replace"))
             if STEP_DONE.match(text):
                 self.stepping = False
-                self.steps += 1
+                self.stepped_ms += self.step_ms
                 continue
             match = HEX_LINE.match(text)
             if not match or not self.asked:

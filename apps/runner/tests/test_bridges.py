@@ -56,6 +56,22 @@ def test_renode_i2c1_is_firmlabs_with_the_device_server(renode_bridge):
     assert "FirmLabI2C" not in plain and "spi1" not in plain and "i2c1: I2C.STM32F7_I2C" in plain and "bme280: I2C.BME280 @ i2c1 0x76" in plain
 
 
+def test_renode_a_late_step_keeps_the_pace(renode_bridge):
+    """Con 10 ms fijos y 90 ms de ida y vuelta, a 0,25 el programa iba a 0,11 (C2.2)."""
+    due = renode_bridge.due_ms
+    assert due(0, 0.25) == due(-0.01, 0.25) == renode_bridge.STEP_MS
+    assert due(0.05, 0.25) == 22.5
+    assert due(10, 4) == renode_bridge.LATE_STEP_MS
+    for rate in (0.1, 0.25, 0.5):
+        now = asked = done = 0.0
+        while now < 20:
+            ms = due(now - asked, rate)
+            asked = max(asked + ms / 1000 / rate, now - 0.1)
+            done += ms
+            now = max(now + 0.09, asked)
+        assert 0.9 * rate <= done / 1000 / now <= rate * 1.01, (rate, done / now)
+
+
 def test_renode_button(renode_bridge):
     assert renode_bridge.button_command({"pin": "PC13", "value": 1}) == "sysbus.gpioPortC.b1 Press\n"
     assert renode_bridge.button_command({"pin": "PC13", "value": 0}) == "sysbus.gpioPortC.b1 Release\n"
