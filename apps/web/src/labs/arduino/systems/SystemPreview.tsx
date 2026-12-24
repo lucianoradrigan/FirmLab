@@ -1,13 +1,15 @@
 import type { EmulatorAdapter } from "@firmlab/sim-core";
 import type { DeviceState } from "@firmlab/sim-core/parts";
 import { type Sample, stepMetrics } from "@firmlab/sim-core/systems";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { alertsOf, packAdvice, packFits, pidLine, SYSTEM_LABS, type SystemControl, type SystemLab } from "@/content/system-labs";
 import { LazyEmulatorPanel } from "@/features/emulator/RunMode";
+import { getBoard } from "@/platform/board-registry";
 import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { Switch } from "@/ui/Switch";
 import type { WidgetProps } from "@/widgets/types";
+import { type RunningPlant, runInPage } from "./run-in-page";
 import { SystemDrawing } from "./SystemDrawing";
 import { TimeChart, type TimeRow } from "./TimeChart";
 import styles from "./systems.module.css";
@@ -28,32 +30,54 @@ const toDevice = (c: SystemControl, v: number) => ({ [c.id === "kind" ? "load" :
 export function SystemPreview({ lesson }: WidgetProps) {
   const { t, i18n } = useTranslation("parts");
   const lab = SYSTEM_LABS[lesson.id];
+  const home = lab?.board ?? BOARD;
+  const [board, setBoard] = useState(home);
   const adapter = useRef<EmulatorAdapter | null>(null);
+  const plant = useRef<RunningPlant | null>(null);
   const [values, setValues] = useState(() => start(lab));
   // Read by the emulator's callbacks, which outlive a render.
   const latest = useRef(values);
   const [state, setState] = useState<DeviceState>({});
   const [rows, setRows] = useState<readonly TimeRow[]>([]);
+  const stopPlant = () => {
+    plant.current?.stop();
+    plant.current = null;
+  };
+  useEffect(() => stopPlant, []);
   if (!lab) return null;
   const chart = lab.chart;
+  const other = lab.also?.find((o) => o.board === board);
 
   const push = (row: TimeRow) => setRows((r) => [...r.filter((x) => x.t > row.t - (chart?.seconds ?? 0)), row]);
 
+  /** The plant's state, whoever runs it: the engine or the page. */
+  const listen = () => {
+    let charted = -1;
+    return (told: DeviceState) => {
+      setState(told);
+      const at = Number(told["t"] ?? 0);
+      if (chart?.from !== "device" || (at >= charted && at - charted < EVERY)) return;
+      charted = at;
+      push({ t: at, v: chart.series.map((s) => Number(told[s.key ?? s.id] ?? 0)) });
+    };
+  };
+
   const onSession = (a: EmulatorAdapter) => {
+    stopPlant();
     adapter.current = a;
     setState({});
     setRows([]);
-    a.addDevice(DEVICE, lab.device.model, { ...lab.device.pins }, { ...lab.device.options });
-    for (const c of lab.controls) a.deviceInput(DEVICE, toDevice(c, latest.current[c.id] ?? c.initial));
-    let charted = -1;
-    a.onDevice((e) => {
-      if (e.id !== DEVICE) return;
-      setState(e.state);
-      const at = Number(e.state["t"] ?? 0);
-      if (chart?.from !== "device" || (at >= charted && at - charted < EVERY)) return;
-      charted = at;
-      push({ t: at, v: chart.series.map((s) => Number(e.state[s.key ?? s.id] ?? 0)) });
-    });
+    const tell = listen();
+    if (other?.page) {
+      plant.current = runInPage(a, { ...lab.device, pins: other.pins }, tell);
+      for (const c of lab.controls) plant.current.input(toDevice(c, latest.current[c.id] ?? c.initial));
+    } else {
+      a.addDevice(DEVICE, lab.device.model, { ...(other?.pins ?? lab.device.pins) }, { ...lab.device.options });
+      for (const c of lab.controls) a.deviceInput(DEVICE, toDevice(c, latest.current[c.id] ?? c.initial));
+      a.onDevice((e) => {
+        if (e.id === DEVICE) tell(e.state);
+      });
+    }
     let pending = "";
     a.onSerial(({ text, at }) => {
       const lines = (pending + text).split(/\r?\n/);
@@ -69,7 +93,8 @@ export function SystemPreview({ lesson }: WidgetProps) {
   const set = (c: SystemControl, v: number) => {
     latest.current = { ...latest.current, [c.id]: v };
     setValues(latest.current);
-    adapter.current?.deviceInput(DEVICE, toDevice(c, v));
+    if (plant.current) plant.current.input(toDevice(c, v));
+    else adapter.current?.deviceInput(DEVICE, toDevice(c, v));
   };
 
   const num = (v: unknown, digits = 2) => (typeof v === "number" ? v.toLocaleString(i18n.language, { maximumFractionDigits: digits }) : "–");
@@ -83,7 +108,22 @@ export function SystemPreview({ lesson }: WidgetProps) {
 
   return (
     <div className={styles.wrap}>
-      <LazyEmulatorPanel board={lab.board ?? BOARD} lab={lesson.id} onSession={onSession} />
+      {lab.also ? (
+        <ChoiceGroup
+          label={t("systems.board")}
+          value={board}
+          onChange={(next) => {
+            stopPlant();
+            adapter.current = null;
+            setState({});
+            setRows([]);
+            setBoard(next);
+          }}
+          choices={[home, ...lab.also.map((o) => o.board)].map((id) => ({ key: id, label: getBoard(id)?.display.short ?? id }))}
+        />
+      ) : null}
+      <LazyEmulatorPanel key={board} board={board} lab={lesson.id} onSession={onSession} />
+      {other?.page ? <p className={styles.note}>{t("systems.inPage")}</p> : null}
       <section className={styles.plant} aria-label={t("systems.plant")}>
         <div className={styles.view}>
           <SystemDrawing kind={lab.drawing} state={running} values={values} />

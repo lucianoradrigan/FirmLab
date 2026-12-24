@@ -6,6 +6,9 @@ import { GUIDED } from "@/content/guided";
 // packages/sim-core/src/systems, wired in src/content/system-labs.ts.
 
 const STATUS = "emulated in the browser (avr8js) with a model of the system · not yet run on a board";
+/** SYS-07 has a program for the ESP32-S3 too, and SYS-08 one for the Pi 5. */
+const ALSO_ESP32 = "emulated: Uno in avr8js, ESP32-S3 in QEMU, with a model of the system · not yet run on a board";
+const ALSO_PI = "runs in the browser: Uno in avr8js, Raspberry Pi 5 in Pyodide, with a model of the system · not yet run on a board";
 const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
 const PREVIEW = { widget: "system-run" } as const;
 
@@ -195,7 +198,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-07",
     track: "arduino",
     title: "Arm the ESC",
-    status: STATUS,
+    status: ALSO_ESP32,
     heading: "A brushless motor that only starts when it is safe",
     goal: "Arm a brushless motor's controller with a pulse at minimum, raise the throttle with a ramp, and see what happens when the program starts wrong or the signal wire comes off.",
     goalLine: "1000 µs = stop · 2000 µs = full · 1000 KV × 7.4 V = 7400 rpm",
@@ -213,6 +216,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["ESC signal", "D9 (PB1)", "its GND to the Uno's GND; not its red wire while the USB is connected"],
         ["Battery", "fuse → switch → ESC", "the emergency stop cuts this one, the power"],
         ["Motor", "the ESC's three wires", "fixed to the bench, no propeller"],
+        ["On an ESP32-S3: ESC signal", "GPIO4", "3.3 V pulses: check your ESC's manual; its red wire never to 3V3"],
       ],
     },
     steps: ["Arm it and give it some throttle.", "Start it wrong and see it refuse.", "Take the signal wire off while it turns.", "Compare it with and without the propeller."],
@@ -223,7 +227,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-08",
     track: "arduino",
     title: "The arm that draws",
-    status: STATUS,
+    status: ALSO_PI,
     heading: "Four servos, one I²C chip and inverse kinematics",
     goal: "Set a PCA9685 to 50 Hz, turn a place in millimetres into four angles, move in a straight line without jerks, and refuse what the arm cannot reach.",
     goalLine: "prescale = 25 MHz ÷ (4096 × 50 Hz) − 1 = 121 → 50.03 Hz",
@@ -242,6 +246,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["PCA9685 SDA / SCL", "A4 (PC4) / A5 (PC5)", "pull-ups on the module"],
         ["PCA9685 VCC", "5V", "only its logic"],
         ["PCA9685 V+", "a separate 5 V supply, with a switch", "four servos ask for several amps; one common GND"],
+        ["On a Raspberry Pi 5: SDA / SCL", "GPIO2 (pin 3) / GPIO3 (pin 5)", "VCC to 3V3, never 5 V: the pull-ups go to the Pi's pins"],
       ],
     },
     steps: ["Run it and read the chip's frequency.", "Ask for a place.", "Ask for one that is too far.", "Draw the square."],

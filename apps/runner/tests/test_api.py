@@ -484,6 +484,30 @@ def test_sta06_polling_loses_bytes_and_a_big_enough_ring_does_not():
     assert _sta06(USE_BUFFER="true", SIZE="16")[2] > 0
 
 
+# Línea T, T2d: the ESC on the ESP32-S3. The page computes the motor from these reports, so the pulse has
+# to come as a 50 Hz PWM with its real width, and stop when the program lets go of the pin.
+@docker
+def test_sys07_arms_and_gives_throttle_inside_qemu():
+    source = client.get("/api/build/labs/esp32-s3-devkitc1/SYS-07").json()["files"]
+    build = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "SYS-07", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+
+    def pulses(seen):
+        return [round(m["state"]["duty"] / m["state"]["hz"] * 1e6) if m["state"]["kind"] == "pwm" else m["state"]["level"] for m in seen if m["type"] == "pin" and m["pin"] == "4"]
+
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "esp32-s3-devkitc1", "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        seen = _collect(ws, lambda seen: "listo para girar" in _serial(seen), limit=4000)
+        assert abs(pulses(seen)[-1] - 1000) <= 4, pulses(seen)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "gas 50\n"}))
+        seen = _collect(ws, lambda seen: any(abs(p - 1500) <= 4 for p in pulses(seen)), limit=4000)
+        assert "gas: 50 % = 1500 us" in _serial(seen)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "mal\n"}))
+        seen = _collect(ws, lambda seen: "el ESC no arma" in _serial(seen) and any(abs(p - 1300) <= 4 for p in pulses(seen)), limit=4000)
+        assert pulses(seen)[0] == 0, pulses(seen)   # with no signal first: the ESC forgets it was armed
+
+
 @docker
 def test_obj07_ramps_and_reverses_inside_qemu():
     source = client.get("/api/build/labs/esp32-s3-devkitc1/OBJ-07").json()["files"]

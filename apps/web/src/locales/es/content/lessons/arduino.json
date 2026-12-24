@@ -1560,6 +1560,11 @@
           "Motor",
           "los tres cables del ESC",
           "fijo a la mesa, sin hélice"
+        ],
+        [
+          "En una ESP32-S3: señal del ESC",
+          "GPIO4",
+          "pulsos de 3,3 V: revisa el manual de tu ESC; su cable rojo nunca a 3V3"
         ]
       ]
     },
@@ -1648,6 +1653,11 @@
           "V+ del PCA9685",
           "una fuente de 5 V aparte, con interruptor",
           "cuatro servos piden varios amperios; un GND común"
+        ],
+        [
+          "En una Raspberry Pi 5: SDA / SCL",
+          "GPIO2 (pin 3) / GPIO3 (pin 5)",
+          "VCC a 3V3, nunca a 5 V: los pull-up van a los pines de la Pi"
         ]
       ]
     },

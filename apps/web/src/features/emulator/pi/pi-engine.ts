@@ -49,6 +49,8 @@ export interface PiDeps {
   now(): number;
 }
 
+type DeviceMessage = Extract<ServerMessage, { type: "device" }>;
+
 // Output is sent at most this often while a loop runs without pausing, so a busy print loop
 // cannot flood the page.
 const FLUSH_MS = 40;
@@ -135,6 +137,7 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
   const flush = () => {
     flushedAt = deps.now();
     flushLog();
+    for (const { id, state } of board.devices()) post({ v: PROTOCOL_VERSION, type: "device", id, state: { ...state } as DeviceMessage["state"] });
     if (!out) return;
     post({ v: PROTOCOL_VERSION, type: "serial", data: out, at: at() });
     out = "";
@@ -270,6 +273,12 @@ export function servePi(scope: PiScopeLike, deps: PiDeps): void {
         return;
       case "i2c":
         board.setI2c(m.model, m.address, m.values, { raw: m.raw, calibration: m.calibration });
+        return;
+      case "device":
+        board.addDevice(m.id, m.model, m.pins, m.options);
+        return;
+      case "device-input":
+        board.deviceInput(m.id, m.values);
         return;
       case "pace":
         pacer.set(m.rate);

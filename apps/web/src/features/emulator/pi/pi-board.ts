@@ -12,6 +12,7 @@ import {
   timingContext,
   type TimingMode,
 } from "@firmlab/sim-core/sensors";
+import { ClockIo, createDevice, type DeviceModel, type DeviceState, type PinDevice } from "@firmlab/sim-core/parts";
 
 // Etapa 14.3: what the Python program on the Raspberry Pi touches, on the JS side. Pure: the
 // worker (pi-engine.ts) hands it to Pyodide as the `_firmlab` module; the tests call it directly.
@@ -24,6 +25,10 @@ export const PI_REVISION: Readonly<Record<string, string>> = {
   // gpiozero's own Zero 2 W entry (pins/pi.py, PiBoardInfo for revision 902120).
   "raspberry-pi-zero-2w": "902120",
 };
+
+/** Línea T, T2d: the systems whose only link with the program is the I²C bus. Python has no clock cycles
+ * to follow a pin's edges with, so the others stay with the Uno. */
+export const PI_DEVICES: ReadonlySet<DeviceModel> = new Set(["pca-arm", "as5600"]);
 
 export type PiPinReport =
   | { readonly kind: "digital"; readonly level: 0 | 1 }
@@ -80,6 +85,7 @@ export class PiBoard {
   private lines: string[] = [];
 
   private readonly events: PiBoardEvents;
+  private readonly systems = new Map<string, { io: ClockIo; device: PinDevice }>();
 
   constructor(events: PiBoardEvents, wallMs: () => number = () => performance.now()) {
     this.events = events;
@@ -134,6 +140,37 @@ export class PiBoard {
     applyI2cExtras(device, extras);
   }
 
+  /** From the page: a system on the bus (an arm behind its PCA9685). False: this engine does not run it. */
+  addDevice(id: string, model: DeviceModel, pins: Readonly<Record<string, string>>, options: Readonly<Record<string, number>> = {}): boolean {
+    if (!PI_DEVICES.has(model) || this.systems.has(id)) return false;
+    const io = new ClockIo();
+    io.attach = (device) => this.bus.attach(device);
+    const device = createDevice(model, pins, io, options);
+    if (!device) return false;
+    this.systems.set(id, { io, device });
+    return true;
+  }
+
+  deviceInput(id: string, values: Readonly<Record<string, number>>): void {
+    this.move();
+    this.systems.get(id)?.device.input(values);
+  }
+
+  /** The systems' states that changed since the last time. */
+  devices(): { readonly id: string; readonly state: DeviceState }[] {
+    this.clock.catchUp();
+    this.move();
+    return [...this.systems].flatMap(([id, { device }]) => {
+      const state = device.poll();
+      return state ? [{ id, state }] : [];
+    });
+  }
+
+  /** Brings the systems up to the simulated time. */
+  private move(): void {
+    for (const { io } of this.systems.values()) io.advance(Math.max(0, this.clock.now() / 1_000_000 - io.now() / io.hz));
+  }
+
   /**
    * From Python: one combined transaction (write, then a repeated start and a read). Null when
    * no device acknowledges the address (smbus2 raises OSError 121, as on the Pi): in "real"
@@ -141,6 +178,7 @@ export class PiBoard {
    */
   i2c(address: number, write: readonly number[], readLength: number): number[] | null {
     this.clock.catchUp();
+    this.move();
     if (write.length > 0 || readLength === 0) {
       if (!this.bus.connect(address, true)) {
         this.bus.stop();

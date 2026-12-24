@@ -416,6 +416,8 @@
     }
   },
   "systems": {
+    "board": "Placa",
+    "inPage": "El emulador de esta placa informa el pulso como frecuencia y ciclo, no flanco por flanco: el motor se calcula en esta página con esos datos.",
     "plant": "El sistema que controla tu programa",
     "orders": "Órdenes para el programa",
     "chart": "Últimos {{seconds}} s ({{unit}})",

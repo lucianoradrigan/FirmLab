@@ -64,7 +64,8 @@ export interface EmulatorAdapter extends SimAdapter {
   onPower(listener: (snapshot: PowerSnapshot) => void): Unsubscribe;
   /**
    * Etapa 23.2: a part next to the CPU (parts/devices.ts) on the board's pins; kept and sent again,
-   * with its last input, before each load. Only the Uno's in-browser engine runs them.
+   * with its last input, before each load. The Uno's in-browser engine runs them all; the Pi's, the
+   * ones on its I²C bus. For the other engines, PagePlant (parts/page-plant.ts).
    */
   addDevice(id: string, model: DeviceModel, pins: Readonly<Record<string, string>>, options?: Readonly<Record<string, number>>): void;
   deviceInput(id: string, values: Readonly<Record<string, number>>): void;
@@ -78,6 +79,8 @@ export interface EmulatorAdapter extends SimAdapter {
   onCapabilities(listener: (c: Capabilities) => void): Unsubscribe;
   /** Línea T, T1: simulated per wall-clock time (0: paused). For an engine that announced it. */
   setPace(rate: number): void;
+  /** How much simulated time goes by per wall-clock time now: 0 paused, the measured speed when it is known. */
+  flow(): number;
   /** Línea T, T3.2: how the program set each serial port, by its name; empty until it does. */
   uarts(): ReadonlyMap<string, UartConfig>;
   onUart(listener: (config: UartConfig) => void): Unsubscribe;
@@ -157,6 +160,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
   };
   let timing: TimingMode | null = null;
   let speed: number | null = null;
+  let pace = 1;
   let skipped = 0;
   let status: SimStatus = { state: "idle" };
   let socket: SocketLike | null = null;
@@ -275,6 +279,8 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       power = null;
       capabilities = null;
       uarts.clear();
+      pace = 1;
+      speed = null;
       skipped = 0;
       open();
       const done = new Promise<void>((resolve, reject) => {
@@ -340,8 +346,12 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     capabilities: () => capabilities,
     onCapabilities: (listener) => capabilityEvents.on(listener),
     setPace(rate) {
-      if (capabilities) send({ v: PROTOCOL_VERSION, type: "pace", rate });
+      if (!capabilities) return;
+      send({ v: PROTOCOL_VERSION, type: "pace", rate });
+      pace = rate;
+      speed = null; // what was measured was at the other pace
     },
+    flow: () => (pace === 0 ? 0 : (speed ?? pace)),
     uarts: () => uarts,
     onUart: (listener) => uartEvents.on(listener),
     openUart(port, on) {

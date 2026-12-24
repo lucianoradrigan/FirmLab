@@ -448,6 +448,8 @@
     }
   },
   "systems": {
+    "board": "Board",
+    "inPage": "This board's emulator reports the pulse as a frequency and a duty, not edge by edge: the motor is computed in this page from them.",
     "plant": "The system your program controls",
     "orders": "Orders for the program",
     "chart": "Last {{seconds}} s ({{unit}})",

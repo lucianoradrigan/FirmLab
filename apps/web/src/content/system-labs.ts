@@ -44,9 +44,19 @@ export interface SystemChart {
 export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus";
 export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse" | "noMinimum" | "signalLost" | "slowPwm" | "jointLimit" | "crashed" | "noMagnet" | "badMagnet" | "collision" | "deaf" | "wasted" | "runaway";
 
+/** The same lab on another board: its own program, the same plant, orders and lines on the monitor. */
+export interface SystemLabOn {
+  readonly board: string;
+  readonly pins: Readonly<Record<string, string>>;
+  /** Its emulator runs no plant: the page does, from what the pins report (sim-core PagePlant). */
+  readonly page?: true;
+}
+
 export interface SystemLab {
   /** Whose emulator panel runs it; the Uno when left out. */
   readonly board?: string;
+  /** Other boards with a program of their own, to choose from. */
+  readonly also?: readonly SystemLabOn[];
   readonly device: { readonly model: DeviceModel; readonly pins: Readonly<Record<string, string>>; readonly options: Readonly<Record<string, number>> };
   readonly controls: readonly SystemControl[];
   /** Lines sent to the program's monitor, as buttons. */
@@ -124,6 +134,7 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "SYS-07": {
     device: { model: "esc", pins: { SIGNAL: "PB1" }, options: { kv: 1000, cells: 2, fast: 10 } },
+    also: [{ board: "esp32-s3-devkitc1", pins: { SIGNAL: "4" }, page: true }],
     controls: [
       { kind: "choice", id: "cells", values: [2, 3], initial: 2 },
       { kind: "switch", id: "power", initial: 1 },
@@ -137,6 +148,7 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "SYS-08": {
     device: { model: "pca-arm", pins: { SDA: "PC4", SCL: "PC5" }, options: {} },
+    also: [{ board: "raspberry-pi-5", pins: { SDA: "GPIO2", SCL: "GPIO3" } }],
     controls: [],
     orders: ["punto 120 40 60", "punto 130 -60 30", "punto 300 0 60", "punto 130 0 100", "dibuja", "casa"],
     readouts: [{ id: "x", unit: "mm" }, { id: "y", unit: "mm" }, { id: "z", unit: "mm" }, { id: "hz", unit: "Hz" }, { id: "prescale", unit: "" }],

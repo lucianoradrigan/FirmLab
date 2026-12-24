@@ -1,5 +1,7 @@
-import { createDevice } from "@firmlab/sim-core/parts";
+import { createDevice, PagePlant } from "@firmlab/sim-core/parts";
 import { describe, expect, it } from "vitest";
+import { PI_DEVICES } from "@/features/emulator/pi/pi-board";
+import { getBoard } from "@/platform/board-registry";
 import { catalog } from "@/platform/module-registry";
 import { GUIDED } from "./guided";
 import { FOC_LESSON } from "./lessons/foc";
@@ -20,6 +22,15 @@ describe("the systems labs", () => {
       if (lab.device.model !== "foc-motor") expect(createDevice(lab.device.model, lab.device.pins, io, lab.device.options), id).not.toBeNull();
       for (const c of lab.controls) if (c.kind === "slider") expect(c.initial >= c.min && c.initial <= c.max, `${id} ${c.id}`).toBe(true);
     }
+  });
+  it("on another board, the same plant runs in its engine or in the page", () => {
+    for (const [id, lab] of Object.entries(SYSTEM_LABS))
+      for (const o of lab.also ?? []) {
+        expect(getBoard(o.board), id).toBeDefined();
+        expect(Object.keys(o.pins)).toEqual(Object.keys(lab.device.pins));
+        if (o.page) new PagePlant(lab.device.model, o.pins, lab.device.options);
+        else expect(PI_DEVICES.has(lab.device.model), id).toBe(true);
+      }
   });
   it("are guided, with automatic checks and a safety note", () => {
     for (const l of [...SYSTEM_LESSONS, FOC_LESSON]) {

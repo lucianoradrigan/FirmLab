@@ -39,7 +39,7 @@ describe("a motor with a quadrature encoder (T2c.4)", () => {
   });
   it("counts four edges per pulse and settles at the speed the duty asks for", () => {
     const { io, dev } = start(true);
-    io.pwm("3", 0.5, 1.5);
+    io.burst("3", 0.5, 1.5);
     const s = dev.poll()!;
     expect(s["rpm"]).toBeGreaterThan(97);
     expect(s["rpm"]).toBeLessThan(103);
@@ -118,10 +118,10 @@ describe("a STEP/DIR driver (T2c.6)", () => {
     const dev = createDevice("step-dir", { STEP: "s", DIR: "d", ENABLE: "e" }, io, { microsteps: 16 })!;
     io.set("d", 1);
     io.set("e", 1);
-    io.pwm("s", 0.5, 0.1);
+    io.burst("s", 0.5, 0.1);
     expect(dev.poll()!["position"]).toBe(0);
     io.set("e", 0);
-    io.pwm("s", 0.5, 0.1);
+    io.burst("s", 0.5, 0.1);
     expect(dev.poll()!["position"]).toBe(100);
     for (let i = 0; i < 10; i++) {
       io.set("s", 1);

@@ -304,6 +304,25 @@ describe("the Raspberry Pi in Pyodide (Etapa 14.3)", { timeout: 60_000 }, () => 
   });
 
   // Etapa 18.7 (D4): RPI-26 as the handbook wrote it, with NumPy loaded because it imports it.
+  // Línea T, T2d: SYS-08 on the Pi: the lab's own program, the PCA9685 model and the arm behind it.
+  itWithJspi("runs SYS-08's Python: 50.03 Hz, a place within 2 mm, and what it cannot reach", async () => {
+    const pi = start(readFileSync(resolve(web, "../../packs/firmware/arduino-uno-r3/labs/SYS-08/pi/main.py"), "utf8"));
+    pi.send({ type: "device", id: "system", model: "pca-arm", pins: { SDA: "GPIO2", SCL: "GPIO3" } });
+    const arm = () => pi.messages.flatMap((m) => (m.type === "device" ? [m.state] : [])).at(-1) ?? {};
+    await expect.poll(pi.serial, { timeout: 30_000 }).toContain("en casa");
+    expect(pi.serial()).toContain("preescalador 121, 50.03 Hz");
+    pi.send({ type: "serial", data: "punto 120 40 60\n" });
+    await expect.poll(pi.serial, { timeout: 10_000 }).toMatch(/angulos: 18\.4/);
+    // the servos arrive a moment after the last point
+    await expect.poll(() => Math.max(...([["x", 120], ["y", 40], ["z", 60]] as const).map(([k, v]) => Math.abs(Number(arm()[k]) - v))), { timeout: 3000 }).toBeLessThan(2);
+    expect(arm()).toMatchObject({ prescale: 121, refused: 0, limit: false });
+    pi.send({ type: "serial", data: "punto 300 0 60\npunto 130 0 100\npunto 1 2\n" });
+    await expect.poll(pi.serial, { timeout: 5000 }).toContain("punto pide tres numeros");
+    expect(pi.serial()).toMatch(/inalcanzable: muy lejos[\s\S]*inalcanzable: limite del eje/);
+    pi.send({ type: "stop" });
+    await pi.finished;
+  });
+
   it("runs RPI-26 with NumPy: the 125 Hz peak and an RMS of √2", async () => {
     const code = readFileSync(resolve(web, "../../packs/courses/firmware-v9/source/lab_projects/09_expanded/RPI-26/main.py"), "utf8");
     const pi = start(code);

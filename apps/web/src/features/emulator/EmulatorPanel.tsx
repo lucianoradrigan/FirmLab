@@ -78,7 +78,8 @@ function Session({ board, lab, onSession, hex }: EmulatorPanelProps & { readonly
     enabled: python || hex !== undefined,
     select: (doc) => ({
       files: Object.fromEntries(
-        doc.files.filter((f) => f.role === "lab").map((f) => [f.path.split("/").slice(1).join("/"), f.text]),
+        // Línea T: a lab with a program per board shows this one's (the Pi's is Python).
+        doc.files.filter((f) => f.role === "lab" && !(python ? /\.(c|cpp|h)$/ : /\.py$/).test(f.path)).map((f) => [f.path.split("/").slice(1).join("/"), f.text]),
       ),
     }),
   });
