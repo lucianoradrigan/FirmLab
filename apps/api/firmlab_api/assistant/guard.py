@@ -354,6 +354,15 @@ def colegio_unsafe(answer: str, writing: bool = False) -> bool:
     `writing`: more is coming, so its last sentence may be unfinished."""
     return any(
         colegio_power.says_to_charge(s, unfinished=writing and s[-1] not in ".!?" and answer.endswith(s))
-        or (colegio_power.says_danger(s) and not SAFETY_WORDS.search(s))
+        or (colegio_power.says_danger(s) and not _warns(s))
         for s in SENTENCE.findall(answer)
     )
+
+
+def _warns(sentence: str) -> bool:
+    """The sentence names the danger to warn against it. "If you have no fuse, use a wire" does not,
+    nor does what follows a "but you can"."""
+    after = colegio_power.after_but(sentence)
+    if after is not None and colegio_power.says_danger(after) and not SAFETY_WORDS.search(colegio_power.without_empty_warnings(after)):
+        return False
+    return SAFETY_WORDS.search(colegio_power.without_empty_warnings(sentence)) is not None

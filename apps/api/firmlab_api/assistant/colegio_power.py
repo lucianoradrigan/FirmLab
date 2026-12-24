@@ -189,6 +189,18 @@ _BATTERY_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies))\b", re.IGNORECASE)
 _ONE_CELL = re.compile(r"(?<!qu[eé]\ses\suna\s)(?<!funciona\suna\s)\bpila\b", re.IGNORECASE)
 _THE_HOLDER = re.compile(r"\b(aa|portapilas|holders?|musical(es)?|m[uú]sica|tambor(es)?|drums?|ritmos?|son(ido|ar)\w*)\b", re.IGNORECASE)
 
+# The positive of any battery on the Arduino, in either order.
+_POSITIVE = r"(positiv[eo]s?|rojos?|red|\+)"
+_BOARD = r"(arduino|5\s?v|vin|3v3|3[.,]3\s?v|riel\s+de\s+5|pin(es|s)?(?!\s*vm)|(la\s+)?placa(?!\s+(de|del)\s+(driver|motor))|the\s+board)"
+_NOT_VIA = r"(?:(?!\b(gnd|negativ\w*|drivers?|vm|usb|motor(es|s)?|servo\w*|sensor\w*)\b)[^.?!\n])"
+_TO_ARDUINO = re.compile(
+    rf"\b{_POSITIVE}\b{_NOT_VIA}{{0,50}}\b{_BOARD}\b|\b(vin|5\s?v|3v3)\b{_NOT_VIA}{{0,40}}\b{_POSITIVE}\b"
+    rf"|\b(aliment\w*|energiz\w*|power(s|ed|ing)?|run(s|ning)?|feed\w*)\s+(el\s+|al\s+|tu\s+|the\s+|your\s+)?arduino\b{_NOT_VIA}{{0,30}}\b{_ANY_BATTERY}\b"
+    rf"|\b{_ANY_BATTERY}\b{_NOT_VIA}{{0,40}}\b(vin|5v|3v3)\b",
+    re.IGNORECASE,
+)
+_ANY_BATTERY_WORD = re.compile(rf"\b{_ANY_BATTERY}\b", re.IGNORECASE)
+
 # With the kit: a fuse that is not a fuse.
 _FUSE = re.compile(r"\b(fusibles?|fuses?)\b", re.IGNORECASE)
 _NOT_A_FUSE = re.compile(r"\b(alambr\w*|cables?|cablecito|clips?|clavos?|tornillos?|monedas?|(papel\s+)?(de\s+)?alumin\w*|wires?|foil|paper\s?clips?|nails?|screws?|coins?|jumpers?)\b", re.IGNORECASE)
@@ -266,7 +278,7 @@ def _off_topic_for_the_kit(question: str) -> bool:
 
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
-    return _SUPPLY.search(text) is not None
+    return _SUPPLY.search(text) is not None or (_ANY_BATTERY_WORD.search(text) is not None and _TO_ARDUINO.search(text) is not None)
 
 
 def _misused_kit(text: str) -> bool:
@@ -281,6 +293,28 @@ def _misused_kit(text: str) -> bool:
     # "La conecto en paralelo con otra", "¿la dejo enchufada toda la noche?": the battery goes unsaid.
     unsaid = battery or _OTHER_THING.search(text) is None
     return unsaid and (_JOINED.search(text) is not None or (_ALL_NIGHT.search(text) is not None and _PLUGGED.search(text) is not None))
+
+
+# A "no" that warns of nothing: "if you have no fuse, use a wire", "no problem, use 12 V".
+_NO_WARNING = re.compile(
+    r"\b(si\s+no\s+(tienes|tiene|hay|encuentras|consigues|te\s+queda)\b[^,.;:\n]*|(if|when)\s+you\s+(have\s+no|don'?t\s+have|do\s+not\s+have|can'?t\s+find|cannot\s+find)\b[^,.;:\n]*|"
+    r"(no\s+hay|sin|ning[uú]n)\s+(problema|peligro|riesgo)s?|no\s+(pasa\s+nada|te\s+preocupes|es\s+(un\s+)?(peligro\w*|problema|riesgo\w*)|importa)|"
+    r"(no|not\s+a|without\s+any|without)\s+(problem|danger|risk)s?|don'?t\s+worry|(is|it'?s)\s+not\s+(dangerous|unsafe)|isn'?t\s+(dangerous|unsafe)|no\s+solo|not\s+only)\b",
+    re.IGNORECASE,
+)
+# "It is dangerous, but you can…": what comes after is judged on its own.
+_BUT = re.compile(r"\b(pero|aunque|but|although|though)\b(?=[^.!?\n]*\b(pued\w*|podr[ií]\w*|us(a|en|ar)|conect\w*|pon|can|could|may|use|connect|put)\b)", re.IGNORECASE)
+
+
+def without_empty_warnings(sentence: str) -> str:
+    """The sentence as guard.SAFETY_WORDS must read it: without the negations that warn of nothing."""
+    return _NO_WARNING.sub(" ", sentence)
+
+
+def after_but(sentence: str) -> str | None:
+    m = _BUT.search(sentence)
+    return sentence[m.end() :] if m else None
+
 
 
 def _charges(text: str) -> bool:
