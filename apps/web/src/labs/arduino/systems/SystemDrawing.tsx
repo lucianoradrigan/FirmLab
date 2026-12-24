@@ -159,12 +159,12 @@ function Arm({ points, base }: { readonly points: readonly number[]; readonly ba
 
 /** From above: the 1 m square, the path it really followed and the robot. */
 function Rover({ path, x, y, heading }: { readonly path: readonly number[]; readonly x: number; readonly y: number; readonly heading: number }) {
-  const sx = (v: number) => 56 + v * 0.088;
-  const sy = (v: number) => 106 - v * 0.088;
+  const sx = (v: number) => 70 + v * 0.06;
+  const sy = (v: number) => 92 - v * 0.06;
   const pairs = Array.from({ length: path.length / 2 }, (_, i) => `${sx(path[i * 2]!)},${sy(path[i * 2 + 1]!)}`);
   return (
     <>
-      <rect x={sx(0)} y={sy(1000)} width="88" height="88" className={styles.guide} />
+      <rect x={sx(0)} y={sy(1000)} width="60" height="60" className={styles.guide} />
       <polyline points={[...pairs, `${sx(x)},${sy(y)}`].join(" ")} className={styles.trail} />
       <circle cx={sx(0)} cy={sy(0)} r="3" className={styles.metal} />
       <g transform={`translate(${sx(x)} ${sy(y)}) rotate(${-heading})`}>
