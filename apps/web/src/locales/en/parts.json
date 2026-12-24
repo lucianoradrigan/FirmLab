@@ -222,6 +222,26 @@
       "An RGB LED is three LEDs very close together, red, green and blue, that share a leg. From a distance the eye does not see three lights: it sees the mix. Red and green give yellow; all three, white.",
       "With PWM each colour has 256 levels: more than 16 million combinations in all. A screen mixes its colours the same way, with three lights per dot.",
       "There are two kinds. With a common cathode the long leg goes to GND and a high level lights. With a common anode it goes to the supply and the low level lights: the same program shows the opposite colour, and writing 255 minus the value puts it right."
+    ],
+    "lipo-1s": [
+      "A LiPo cell gives 4.2 V full, 3.7 V nominal, and must not go below 3.0 V. Cells in series add up: that is why the battery is always compared full and nearly empty with what the load takes.",
+      "It gives a lot of current: 1500 mAh and 20C are 30 A. That is good for motors and dangerous in a short. The fuse goes on the positive, as close to the pack as possible, and the switch after it.",
+      "Its positive goes to the motor's driver or to a 5 V regulator. Charge it with a balance charger, never alone, and do not use it if it is swollen or dented."
+    ],
+    "lipo-2s": [
+      "A LiPo cell gives 4.2 V full, 3.7 V nominal, and must not go below 3.0 V. Cells in series add up: that is why the battery is always compared full and nearly empty with what the load takes.",
+      "It gives a lot of current: 1500 mAh and 20C are 30 A. That is good for motors and dangerous in a short. The fuse goes on the positive, as close to the pack as possible, and the switch after it.",
+      "Its positive goes to the motor's driver or to a 5 V regulator. Charge it with a balance charger, never alone, and do not use it if it is swollen or dented."
+    ],
+    "lipo-3s": [
+      "A LiPo cell gives 4.2 V full, 3.7 V nominal, and must not go below 3.0 V. Cells in series add up: that is why the battery is always compared full and nearly empty with what the load takes.",
+      "It gives a lot of current: 1500 mAh and 20C are 30 A. That is good for motors and dangerous in a short. The fuse goes on the positive, as close to the pack as possible, and the switch after it.",
+      "Its positive goes to the motor's driver or to a 5 V regulator. Charge it with a balance charger, never alone, and do not use it if it is swollen or dented."
+    ],
+    "buck-5v": [
+      "A step-down regulator switches the battery on and off thousands of times a second, and a coil averages it: it lowers the voltage with little heat.",
+      "A servo cannot go straight to a LiPo: 2S already gives 7.4 V and the servo takes 6 V. The regulator (sometimes called a BEC) gives it 5 V.",
+      "It needs more input than output: the 5 V LM2596 asks for at least 7 V. With a nearly empty 2S (6 V) it stops regulating."
     ]
   },
   "connect": {

@@ -348,7 +348,17 @@
     "fixed": "Arreglado: {{what}}",
     "csShared": "{{parts}} comparten el chip select {{pin}} de {{board}}: responderían a la vez. Cada pieza SPI necesita el suyo.",
     "uartSame": "Conexión {{n}}: un cable del UART va de {{role}} a {{role}}. El UART se cruza: TX al RX de la otra.",
-    "i2cNoPullups": "El I²C de {{board}} no tiene pull-ups: SDA y SCL nunca suben. Vuelve a ponerlas (4,7 kΩ)."
+    "i2cNoPullups": "El I²C de {{board}} no tiene pull-ups: SDA y SCL nunca suben. Vuelve a ponerlas (4,7 kΩ).",
+    "sourceVolts": {
+      "too-low": "{{source}} no alcanza para {{part}}: da de {{from}} a {{to}} V, y pide al menos {{min}} V.",
+      "too-high": "{{source}} daña {{part}}: da hasta {{to}} V, y admite {{max}} V.",
+      "low-when-empty": "Al descargarse, {{source}} baja a {{from}} V, y {{part}} pide al menos {{min}} V.",
+      "high-when-full": "Recién cargada, {{source}} da {{to}} V, y {{part}} admite {{max}} V."
+    },
+    "sourceAmps": "Lo que alimenta {{source}} puede pedir {{amps}} A, y da hasta {{max}} A.",
+    "fuse": "{{source}}: pon un fusible de {{fuse}} A en el positivo, junto al pack (sus cargas piden hasta {{amps}} A).",
+    "motorDuty": "{{part}}: su motor es de {{rated}} V y la batería llena da {{max}} V. Limita el PWM a {{duty}} %.",
+    "regulatorAlone": "{{part}} no tiene batería que lo alimente: agrega una de 7 V o más."
   },
   "diagram": {
     "title": "Diagrama",
@@ -531,6 +541,22 @@
     "servo-continuous": {
       "name": "Servo de rotación continua (tipo FS90R)",
       "description": "Un servo sin topes: el mismo pulso de 50 Hz fija su velocidad y su sentido, no su ángulo. Con 1,5 ms está quieto."
+    },
+    "lipo-1s": {
+      "name": "Pack LiPo 1S con fusible e interruptor",
+      "description": "1 celda LiPo: la energía de motores. Solo su GND se une al de la placa."
+    },
+    "lipo-2s": {
+      "name": "Pack LiPo 2S con fusible e interruptor",
+      "description": "2 celdas LiPo en serie: la energía de motores. Solo su GND se une al de la placa."
+    },
+    "lipo-3s": {
+      "name": "Pack LiPo 3S con fusible e interruptor",
+      "description": "3 celdas LiPo en serie: la energía de motores. Solo su GND se une al de la placa."
+    },
+    "buck-5v": {
+      "name": "Regulador reductor de 5 V (BEC)",
+      "description": "Convierte una batería de 7 V o más en 5 V para servos, tiras de LED y motores paso a paso pequeños."
     }
   },
   "iot": {

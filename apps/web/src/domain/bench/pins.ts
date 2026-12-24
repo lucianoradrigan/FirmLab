@@ -5,7 +5,8 @@
 
 /** The supply and ground pins netlist.ts adds to a part of this module. */
 export function supplyPins(module: string): readonly string[] {
-  if (module === "battery-3aa") return ["PLUS", "GND"];
+  if (SOURCE_PINS[module]) return ["PLUS", "GND"];
+  if (module === REGULATOR) return ["VIN", "VOUT", "GND"];
   if (module === "led" || module === "led-rgb") return ["K"];
   if (module === "button") return ["2"];
   if (module === "potentiometer") return ["1", "3"];
@@ -17,8 +18,17 @@ export function supplyPins(module: string): readonly string[] {
  * Línea T, T2b.3: the leg that takes a motor's own supply (its module's `load.motor.pin`), and a
  * source's two legs. In a project with a battery holder the motor goes to it, not to the board.
  */
-export const MOTOR_PIN: Readonly<Record<string, string>> = { "dc-motor": "VM", "stepper-28byj48": "VCC" };
-export const SOURCE_PINS: Readonly<Record<string, { readonly plus: string; readonly minus: string }>> = { "battery-3aa": { plus: "PLUS", minus: "GND" } };
+export const MOTOR_PIN: Readonly<Record<string, string>> = { "dc-motor": "VM", "stepper-28byj48": "VCC", "buck-5v": "VIN" };
+export const SOURCE_PINS: Readonly<Record<string, { readonly plus: string; readonly minus: string }>> = Object.fromEntries(
+  ["battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s"].map((m) => [m, { plus: "PLUS", minus: "GND" }]),
+);
+/**
+ * Línea T, T2c.1: the 5 V regulator takes a battery at VIN, as a motor does, and feeds from VOUT the
+ * loads of 5 V that have a supply of their own.
+ */
+export const REGULATOR = "buck-5v";
+export const REGULATOR_OUT = "VOUT";
+export const ON_REGULATOR: ReadonlySet<string> = new Set(["servo", "servo-continuous", "ws2812b-strip", "stepper-28byj48"]);
 
 /** Netlist pins the real part has no leg for (the netlist gives every other part VCC and GND). */
 export const NO_LEG: Readonly<Record<string, readonly string[]>> = {

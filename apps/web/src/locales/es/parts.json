@@ -190,6 +190,26 @@
       "Un LED RGB son tres LED muy juntos, rojo, verde y azul, que comparten una pata. A cierta distancia el ojo no ve tres luces: ve la mezcla. Rojo y verde dan amarillo; los tres, blanco.",
       "Con PWM, cada color tiene 256 niveles: en total, más de 16 millones de combinaciones. Una pantalla mezcla sus colores igual, con tres luces por punto.",
       "Hay dos tipos. En el de cátodo común la pata larga va a GND y un nivel alto enciende. En el de ánodo común va a la alimentación y enciende el nivel bajo: el mismo programa muestra el color contrario, y se arregla escribiendo 255 menos el valor."
+    ],
+    "lipo-1s": [
+      "Una celda LiPo da 4,2 V llena, 3,7 V nominal y no debe bajar de 3,0 V. Las celdas en serie suman: por eso se compara siempre la batería llena y casi vacía con lo que admite la carga.",
+      "Da mucha corriente: 1500 mAh y 20C son 30 A. Sirve para motores y es peligrosa en un corto. El fusible va en el positivo, lo más cerca posible del pack, y el interruptor después.",
+      "Su positivo va al driver del motor o a un regulador de 5 V. Se carga con un cargador balanceador, sin dejarla sola, y no se usa si está hinchada o golpeada."
+    ],
+    "lipo-2s": [
+      "Una celda LiPo da 4,2 V llena, 3,7 V nominal y no debe bajar de 3,0 V. Las celdas en serie suman: por eso se compara siempre la batería llena y casi vacía con lo que admite la carga.",
+      "Da mucha corriente: 1500 mAh y 20C son 30 A. Sirve para motores y es peligrosa en un corto. El fusible va en el positivo, lo más cerca posible del pack, y el interruptor después.",
+      "Su positivo va al driver del motor o a un regulador de 5 V. Se carga con un cargador balanceador, sin dejarla sola, y no se usa si está hinchada o golpeada."
+    ],
+    "lipo-3s": [
+      "Una celda LiPo da 4,2 V llena, 3,7 V nominal y no debe bajar de 3,0 V. Las celdas en serie suman: por eso se compara siempre la batería llena y casi vacía con lo que admite la carga.",
+      "Da mucha corriente: 1500 mAh y 20C son 30 A. Sirve para motores y es peligrosa en un corto. El fusible va en el positivo, lo más cerca posible del pack, y el interruptor después.",
+      "Su positivo va al driver del motor o a un regulador de 5 V. Se carga con un cargador balanceador, sin dejarla sola, y no se usa si está hinchada o golpeada."
+    ],
+    "buck-5v": [
+      "Un regulador reductor conecta y corta la batería miles de veces por segundo, y una bobina promedia: baja la tensión casi sin convertirla en calor.",
+      "Un servo no puede ir directo a una LiPo: 2S ya da 7,4 V y el servo admite 6 V. El regulador (a veces llamado BEC) le entrega 5 V.",
+      "Necesita más entrada que salida: el LM2596 de 5 V pide al menos 7 V. Con una 2S casi vacía (6 V) deja de regular."
     ]
   },
   "connect": {

@@ -1,0 +1,164 @@
+{
+  "id": "buck-5v",
+  "nombre": "Regulador reductor de 5 V",
+  "version": 1,
+  "modulo": "buck-5v",
+  "netlist": [
+    "VIN",
+    "VOUT",
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+      "pagina": "-",
+      "que": "módulo de 43 × 21 mm con un LM2596"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+  ],
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "nota": "Va suelto en la mesa. VIN viene de la batería; VOUT da 5 V."
+  },
+  "nodos": [],
+  "materiales": {
+    "placa": {
+      "base": "#1f5fbf",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "ferrita": {
+      "base": "#3a3a3e",
+      "metalico": 0.1,
+      "rugosidad": 0.6
+    },
+    "negro2": {
+      "base": "#202124",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "lata": {
+      "base": "#c9d1d4",
+      "metalico": 0.8,
+      "rugosidad": 0.35
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "placa",
+      "tam": [
+        43,
+        1.6,
+        21
+      ],
+      "en": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "bobina",
+      "material": "ferrita",
+      "tam": [
+        12,
+        7,
+        12
+      ],
+      "en": [
+        7,
+        1.6,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "regulador",
+      "material": "negro2",
+      "tam": [
+        10,
+        4.5,
+        9
+      ],
+      "en": [
+        -6,
+        1.6,
+        0
+      ]
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "condensador:entrada",
+      "material": "lata",
+      "eje": "y",
+      "r": 4,
+      "h": 10,
+      "en": [
+        -16,
+        1.6,
+        -4
+      ],
+      "seg": 20
+    },
+    {
+      "tipo": "cilindro",
+      "nombre": "condensador:salida",
+      "material": "lata",
+      "eje": "y",
+      "r": 4,
+      "h": 10,
+      "en": [
+        17,
+        1.6,
+        -4
+      ],
+      "seg": 20
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector",
+      "material": "negro2",
+      "tam": [
+        8,
+        2.6,
+        5.4
+      ],
+      "en": [
+        -17,
+        1.6,
+        7.4
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "VIN",
+      "x": -19.54,
+      "z": 7.4,
+      "y": 4.2
+    },
+    {
+      "nombre": "GND",
+      "x": -17.0,
+      "z": 7.4,
+      "y": 4.2
+    },
+    {
+      "nombre": "VOUT",
+      "x": -14.46,
+      "z": 7.4,
+      "y": 4.2
+    }
+  ]
+}

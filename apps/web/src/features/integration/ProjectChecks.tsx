@@ -62,6 +62,16 @@ export function ProjectChecks(props: {
         return t(`checks.${w.kind}`, { part: partName(w.part) });
       case "stripCurrent":
         return t(w.fromBoard ? "checks.stripCurrentBoard" : "checks.stripCurrent", { part: partName(w.part), ma: w.ma, leds: w.leds });
+      case "sourceVolts":
+        return t(`checks.sourceVolts.${w.why}`, { part: partName(w.part), source: partName(w.source), from: v(w.from), to: v(w.to), min: v(w.min), max: v(w.max) });
+      case "sourceAmps":
+        return t("checks.sourceAmps", { source: partName(w.source), amps: v(w.amps), max: v(w.max) });
+      case "fuse":
+        return t("checks.fuse", { source: partName(w.source), amps: v(w.amps), fuse: v(w.fuse) });
+      case "motorDuty":
+        return t("checks.motorDuty", { part: partName(w.part), rated: v(w.rated), max: v(w.max), duty: w.duty });
+      case "regulatorAlone":
+        return t("checks.regulatorAlone", { part: partName(w.part) });
       case "logicLow":
         return t("checks.logicLow", { part: partName(w.part), need: v(w.need), logic: v(w.logic) });
       case "logicUnknown":

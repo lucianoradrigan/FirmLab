@@ -134,14 +134,26 @@ const ModuleShape = z.strictObject({
       perUnitMa: z.optional(z.number().check(z.positive())),
       why: Bilingual,
       /** Línea T, T2b.3: the leg the load's own supply goes to, and the volts it takes there. */
-      motor: z.optional(z.strictObject({ pin: Text, min: Volts, max: Volts })),
+      motor: z.optional(z.strictObject({ pin: Text, min: Volts, max: Volts, /** T2c.2: the volts the motor itself is made for: above them, the PWM is limited. */ rated: z.optional(Volts) })),
     }),
   ),
   /**
    * Línea T, T2b.3: a source of energy: its nominal voltage, and the highest it gives (fresh cells, or
    * a cell just charged), with the names of its two legs. `switch`: it has one.
    */
-  source: z.optional(z.strictObject({ volts: Volts, max: Volts, plus: Text, minus: Text, switch: z.boolean() })),
+  source: z.optional(
+    z.strictObject({
+      volts: Volts,
+      /** Línea T, T2c.1: nearly empty (absent: the nominal one), the most current it gives, and a LiPo's cells. */
+      min: z.optional(Volts),
+      max: Volts,
+      maxAmps: z.optional(z.number().check(z.positive())),
+      cells: z.optional(z.number().check(z.int(), z.minimum(1), z.maximum(3))),
+      plus: Text,
+      minus: Text,
+      switch: z.boolean(),
+    }),
+  ),
   /**
    * Etapa 23.1: an input whose high threshold is a fraction of the part's own supply (VIH = 0.7·VDD
    * on a WS2812B at 5 V is 3.5 V: a 3.3 V board's high is below it).

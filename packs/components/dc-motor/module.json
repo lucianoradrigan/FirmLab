@@ -57,7 +57,8 @@
     "motor": {
       "pin": "VM",
       "min": 2.5,
-      "max": 13.5
+      "max": 13.5,
+      "rated": 6
     }
   },
   "generic": false,

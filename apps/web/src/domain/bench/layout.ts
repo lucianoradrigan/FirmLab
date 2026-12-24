@@ -3,7 +3,7 @@ import { mcuPinOf } from "../project-wiring";
 import { type BenchCtx, type BoardPin, benchPins } from "./connect";
 import { holeRowCol, itemOrigin, legSpots, TABLE_Z } from "./geometry";
 import type { Bench, BenchEnd, BenchItem, BenchWire, BreadboardId, WireColor } from "./model";
-import { MOTOR_PIN, NO_LEG, SOURCE_PINS, supplyPins } from "./pins";
+import { MOTOR_PIN, NO_LEG, ON_REGULATOR, REGULATOR, REGULATOR_OUT, SOURCE_PINS, supplyPins } from "./pins";
 
 // Etapa 28B.2: the bench laid out from the parts' pins, deterministically (the same project gives the
 // same bench). The parts go along the breadboard in the project's order, each in its own block of
@@ -14,18 +14,23 @@ import { MOTOR_PIN, NO_LEG, SOURCE_PINS, supplyPins } from "./pins";
 // bench yet, for «Tidy up», and for the University's reference 3D.
 
 /** Parts that lie on the table even when their model could plug in. */
-const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "stepper-28byj48", "servo-continuous", "battery-3aa", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi"]);
-const WIDE: ReadonlySet<string> = new Set(["stepper-28byj48", "servo-continuous", "battery-3aa"]);
+const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "stepper-28byj48", "servo-continuous", "battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s", "buck-5v", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi"]);
+const WIDE: ReadonlySet<string> = new Set(["stepper-28byj48", "servo-continuous", "battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s", "buck-5v"]);
 const SIGNAL_COLORS: readonly WireColor[] = ["yellow", "green", "blue", "orange", "purple", "white"];
 const FIRST_COLUMN = 4;
 
 /** Línea T, T2b.3: the sources of energy go on the bench first: a motor's wire ends at one of them. */
-export const sourcesFirst = (parts: readonly Part[]): Part[] => [...parts.filter((p) => SOURCE_PINS[p.module]), ...parts.filter((p) => !SOURCE_PINS[p.module])];
+export const sourcesFirst = (parts: readonly Part[]): Part[] => {
+  const rank = (p: Part) => (SOURCE_PINS[p.module] ? 0 : p.module === REGULATOR ? 1 : 2);
+  return [0, 1, 2].flatMap((r) => parts.filter((p) => rank(p) === r));
+};
 
 interface Ctx {
   readonly ctx: BenchCtx;
   /** The project's battery holder, that feeds its motors. */
   readonly holder?: Part | undefined;
+  /** T2c.1: its 5 V regulator, that feeds servos and strips. */
+  readonly regulator?: Part | undefined;
   readonly signalsOf: (module: string) => readonly string[];
   readonly supplyMin: (module: string) => number | undefined;
 }
@@ -301,6 +306,13 @@ function placeOnTable(b: Builder, part: Part): void {
     const end: BenchEnd = { item: part.id, pin: p.name };
     // T2b.3: a motor's supply is the battery holder's +, straight, never the board's; without a
     // holder it is an external one that the bench does not have.
+    // T2c.1: with a regulator, the 5 V loads take theirs from it.
+    const regulator = ON_REGULATOR.has(part.module) && p.name === "VCC" ? b.items.find((i) => i.part && b.c.regulator?.id === i.part) : undefined;
+    if (regulator) {
+      b.wire(part, end, { item: regulator.id, pin: REGULATOR_OUT }, "red");
+      continue;
+    }
+    if (part.module === REGULATOR && p.name === REGULATOR_OUT) continue;
     if (p.name === MOTOR_PIN[part.module]) {
       const holder = b.c.holder;
       if (holder && b.items.some((i) => i.part === holder.id)) b.wire(part, end, { item: b.items.find((i) => i.part === holder.id)!.id, pin: SOURCE_PINS[holder.module]!.plus }, "red");
@@ -329,10 +341,11 @@ export function placeParts(start: Bench, parts: readonly Part[], c: Ctx): Bench 
 }
 
 export function autoBench(state: ProjectState, ctx: BenchCtx, signalsOf: (m: string) => readonly string[], supplyMin: (m: string) => number | undefined = () => undefined, breadboard: BreadboardId = "protoboard-830"): Bench {
-  return placeParts({ breadboard, items: [], wires: [] }, state.parts ?? [], { ctx, signalsOf, supplyMin, holder: holderOf(state) });
+  return placeParts({ breadboard, items: [], wires: [] }, state.parts ?? [], { ctx, signalsOf, supplyMin, holder: holderOf(state), regulator: regulatorOf(state) });
 }
 
 /** The battery holder of a project, if it has one. */
+export const regulatorOf = (state: ProjectState): Part | undefined => (state.parts ?? []).find((p) => p.module === REGULATOR);
 export const holderOf = (state: ProjectState): Part | undefined => (state.parts ?? []).find((p) => SOURCE_PINS[p.module]);
 
 const same = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>, signals: readonly string[]) =>
@@ -350,8 +363,8 @@ export function syncBench(state: ProjectState, bench: Bench, ctx: BenchCtx, sign
   const now = benchPins(state, bench, ctx, signalsOf);
   const moved = parts.filter((p) => !bench.items.some((i) => i.part === p.id) || !same(p.pins, now.pins.get(p.id) ?? {}, signalsOf(p.module)));
   // T2b.3: a battery holder that comes or goes takes the motors' supply wire with it.
-  const holderChanged = moved.some((p) => SOURCE_PINS[p.module]) || (!holderOf(state) && bench.wires.some((w) => [w.a, w.b].some((e) => "item" in e && !ids.has(e.item) && e.pin === "PLUS")));
-  const dirty = holderChanged ? parts.filter((p) => moved.includes(p) || MOTOR_PIN[p.module]) : moved;
+  const holderChanged = moved.some((p) => SOURCE_PINS[p.module] || p.module === REGULATOR) || (!holderOf(state) && bench.wires.some((w) => [w.a, w.b].some((e) => "item" in e && !ids.has(e.item) && (e.pin === "PLUS" || e.pin === REGULATOR_OUT))));
+  const dirty = holderChanged ? parts.filter((p) => moved.includes(p) || MOTOR_PIN[p.module] || ON_REGULATOR.has(p.module)) : moved;
   const gone = bench.items.filter((i) => i.part !== undefined && !ids.has(i.part)).map((i) => i.part!);
   if (!dirty.length && !gone.length) return bench;
   const drop = new Set([...dirty.map((p) => p.id), ...gone]);
@@ -361,5 +374,5 @@ export function syncBench(state: ProjectState, bench: Bench, ctx: BenchCtx, sign
     items: bench.items.filter((i) => !drop.has(i.part ?? owner(i.id))),
     wires: bench.wires.filter((w) => !drop.has(owner(w.id)) && ![w.a, w.b].some((e) => "item" in e && drop.has(e.item))),
   };
-  return placeParts(kept, dirty, { ctx, signalsOf, supplyMin, holder: holderOf(state) });
+  return placeParts(kept, dirty, { ctx, signalsOf, supplyMin, holder: holderOf(state), regulator: regulatorOf(state) });
 }

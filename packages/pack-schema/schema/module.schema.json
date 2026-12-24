@@ -319,6 +319,10 @@
             "max": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "rated": {
+              "type": "number",
+              "exclusiveMinimum": 0
             }
           },
           "required": [
@@ -342,9 +346,22 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "max": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "maxAmps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
         },
         "plus": {
           "type": "string",

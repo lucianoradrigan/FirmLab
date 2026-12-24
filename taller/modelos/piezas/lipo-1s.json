@@ -1,0 +1,260 @@
+{
+  "id": "lipo-1s",
+  "nombre": "Pack LiPo 1S con fusible e interruptor",
+  "version": 1,
+  "modulo": "lipo-1s",
+  "netlist": [
+    "PLUS",
+    "GND"
+  ],
+  "fisicos": [],
+  "protoboard": false,
+  "fuentes": [
+    {
+      "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+      "pagina": "-",
+      "que": "pack de 1 celda de 58 × 30 × 10 mm"
+    }
+  ],
+  "estado": "por verificar",
+  "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+  ],
+  "cuerpo": [
+    "cuerpo"
+  ],
+  "base_y_cuerpo": 0.0,
+  "extras": {
+    "nota": "Va suelto en la mesa. PLUS es el positivo del pack (1S); nunca toca la placa."
+  },
+  "nodos": [
+    {
+      "tipo": "vacio",
+      "nombre": "anim:switch",
+      "en": [
+        -22,
+        12,
+        8
+      ],
+      "extras": {
+        "eje": "x",
+        "min": 0,
+        "max": 0.004,
+        "unidad": "m",
+        "nota": "min = apagado, max = encendido"
+      }
+    }
+  ],
+  "materiales": {
+    "rojo": {
+      "base": "#d22a20",
+      "metalico": 0,
+      "rugosidad": 0.45
+    },
+    "plastico_negro2": {
+      "base": "#202124",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_rojo": {
+      "base": "#c8231d",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "hilo_negro": {
+      "base": "#1c1c1e",
+      "metalico": 0,
+      "rugosidad": 0.5
+    },
+    "funda": {
+      "base": "#1f5fbf",
+      "metalico": 0,
+      "rugosidad": 0.3
+    },
+    "etiqueta": {
+      "base": "#f2bc2e",
+      "metalico": 0,
+      "rugosidad": 0.45
+    }
+  },
+  "formas": [
+    {
+      "tipo": "caja",
+      "nombre": "cuerpo",
+      "material": "funda",
+      "tam": [
+        58,
+        10,
+        30
+      ],
+      "en": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "etiqueta",
+      "material": "etiqueta",
+      "tam": [
+        8,
+        10.4,
+        30.4
+      ],
+      "en": [
+        20,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector:balance",
+      "material": "plastico_blanco",
+      "tam": [
+        6,
+        5,
+        5.0
+      ],
+      "en": [
+        32.0,
+        1,
+        0
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "portafusible",
+      "material": "rojo",
+      "tam": [
+        10,
+        4,
+        5
+      ],
+      "en": [
+        -36,
+        0.2,
+        -7
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "interruptor",
+      "material": "plastico_blanco",
+      "tam": [
+        12,
+        2.0,
+        6
+      ],
+      "en": [
+        -20,
+        10,
+        8
+      ]
+    },
+    {
+      "tipo": "caja",
+      "nombre": "interruptor:perilla",
+      "material": "rojo",
+      "tam": [
+        4,
+        2.4,
+        4
+      ],
+      "en": [
+        -22,
+        12,
+        8
+      ],
+      "padre": "anim:switch"
+    },
+    {
+      "tipo": "caja",
+      "nombre": "conector",
+      "material": "plastico_negro2",
+      "tam": [
+        8,
+        2.6,
+        5.4
+      ],
+      "en": [
+        -49.0,
+        0,
+        0
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:PLUS",
+      "material": "hilo_rojo",
+      "r": 0.6,
+      "seg": 6,
+      "puntos": [
+        [
+          -31,
+          2,
+          -6
+        ],
+        [
+          -35,
+          1.4,
+          -5
+        ],
+        [
+          -40,
+          1.3,
+          -1.27
+        ],
+        [
+          -45,
+          1.3,
+          -1.27
+        ]
+      ]
+    },
+    {
+      "tipo": "tubo",
+      "nombre": "cable:GND",
+      "material": "hilo_negro",
+      "r": 0.6,
+      "seg": 6,
+      "puntos": [
+        [
+          -31,
+          2,
+          6
+        ],
+        [
+          -35,
+          1.4,
+          5
+        ],
+        [
+          -40,
+          1.3,
+          1.27
+        ],
+        [
+          -45,
+          1.3,
+          1.27
+        ]
+      ]
+    }
+  ],
+  "pines": [
+    {
+      "nombre": "PLUS",
+      "x": -49.0,
+      "z": -1.27,
+      "y": 2.6
+    },
+    {
+      "nombre": "GND",
+      "x": -49.0,
+      "z": 1.27,
+      "y": 2.6
+    }
+  ]
+}

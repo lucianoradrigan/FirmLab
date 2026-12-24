@@ -346,7 +346,17 @@
     "fixed": "Fixed: {{what}}",
     "csShared": "{{parts}} share the chip select {{pin}} of {{board}}: both would answer at once. Each SPI part needs its own.",
     "uartSame": "Connection {{n}}: a UART wire goes from {{role}} to {{role}}. UART is crossed: TX to the other's RX.",
-    "i2cNoPullups": "The I²C of {{board}} has no pull-ups: SDA and SCL never go high. Put them back (4.7 kΩ)."
+    "i2cNoPullups": "The I²C of {{board}} has no pull-ups: SDA and SCL never go high. Put them back (4.7 kΩ).",
+    "sourceVolts": {
+      "too-low": "{{source}} is not enough for {{part}}: it gives {{from}} to {{to}} V, and it asks for at least {{min}} V.",
+      "too-high": "{{source}} damages {{part}}: it gives up to {{to}} V, and it takes {{max}} V.",
+      "low-when-empty": "As it discharges, {{source}} falls to {{from}} V, and {{part}} asks for at least {{min}} V.",
+      "high-when-full": "Freshly charged, {{source}} gives {{to}} V, and {{part}} takes {{max}} V."
+    },
+    "sourceAmps": "What {{source}} feeds can ask for {{amps}} A, and it gives up to {{max}} A.",
+    "fuse": "{{source}}: fit a {{fuse}} A fuse on the positive, next to the pack (its loads ask for up to {{amps}} A).",
+    "motorDuty": "{{part}}: its motor is made for {{rated}} V and the full battery gives {{max}} V. Limit the PWM to {{duty}}%.",
+    "regulatorAlone": "{{part}} has no battery to run from: add one of 7 V or more."
   },
   "diagram": {
     "title": "Diagram",
@@ -527,6 +537,22 @@
     "servo-continuous": {
       "name": "Continuous rotation servo (FS90R class)",
       "description": "A servo with no stops: the same 50 Hz pulse sets its speed and direction, not its angle. 1.5 ms is still."
+    },
+    "lipo-1s": {
+      "name": "1S LiPo pack with a fuse and a switch",
+      "description": "1 LiPo cell, 3.7 V nominal and 4.2 V full, with a fuse and a switch on the positive: the supply of motors. Only its GND joins the board's."
+    },
+    "lipo-2s": {
+      "name": "2S LiPo pack with a fuse and a switch",
+      "description": "2 LiPo cells in series, 7.4 V nominal and 8.4 V full, with a fuse and a switch on the positive: the supply of motors. Only its GND joins the board's."
+    },
+    "lipo-3s": {
+      "name": "3S LiPo pack with a fuse and a switch",
+      "description": "3 LiPo cells in series, 11.1 V nominal and 12.6 V full, with a fuse and a switch on the positive: the supply of motors. Only its GND joins the board's."
+    },
+    "buck-5v": {
+      "name": "5 V step-down regulator (BEC)",
+      "description": "A step-down regulator module with an LM2596-5.0: takes a battery of 7 V or more and gives 5 V to servos, LED strips and small steppers."
     }
   },
   "iot": {

@@ -1,4 +1,6 @@
 import type { ProjectState } from "../integration";
+import { ON_REGULATOR, REGULATOR } from "../bench/pins";
+import { isBattery } from "../parts/live";
 import { addressOf, type Catalog, mcuPinOf, partNames } from "../project-wiring";
 
 // Etapa 20.5, rehecho en la Etapa 26.1: the project's electrical netlist, the one source every view
@@ -78,6 +80,10 @@ const PREFIX: Readonly<Record<string, string>> = {
   "stepper-28byj48": "M",
   "servo-continuous": "M",
   "battery-3aa": "BT",
+  "lipo-1s": "BT",
+  "lipo-2s": "BT",
+  "lipo-3s": "BT",
+  "buck-5v": "U",
   "microsd-spi": "J",
   st7789: "DS",
   rc522: "U",
@@ -236,7 +242,9 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
   // Línea T, T2b.3: a board's battery holder. Its + feeds the motors of that board and nothing else;
   // its − is the board's ground. The first one feeds them when there are several.
   const holderNet = (id: string) => `BAT_${clean(id)}:VBAT`;
-  const holderOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && cat.module(x.module)?.source !== undefined);
+  const holderOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && isBattery(cat.module(x.module)));
+  // T2c.1: a 5 V regulator on that battery feeds the 5 V loads with a supply of their own.
+  const regulatorOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && x.module === REGULATOR);
   const i2cBoards = new Map<string, { sda?: string; scl?: string }>();
   for (const board of p.boards) {
     const logic = cat.board(board)?.logicVolts;
@@ -355,8 +363,14 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         const plus = holderNet(part.id);
         busOf.set(plus, "power");
         voltsOf.set(plus, mod.source.volts);
-        const same = (p.parts ?? []).filter((x) => cat.module(x.module)?.source !== undefined).length > 1;
-        alias.set(plus, `${pre(board)}VBAT${same ? `_${short(part.id, part.module)}` : ""}`);
+        const battery = isBattery(mod);
+        const same = (p.parts ?? []).filter((x) => cat.module(x.module)?.source !== undefined && isBattery(cat.module(x.module)) === battery).length > 1;
+        if (!battery && mod.load?.motor) {
+          const from = holderOf(board);
+          pins.push({ num: mod.load.motor.pin, name: mod.load.motor.pin, net: from ? holderNet(from.id) : own("EXT_IN"), type: "passive", fn: "VCC" });
+          if (!from) busOf.set(own("EXT_IN"), "power");
+        }
+        alias.set(plus, `${pre(board)}${battery ? "VBAT" : "BEC_5V"}${same ? `_${short(part.id, part.module)}` : ""}`);
         pins.push({ num: mod.source.plus, name: mod.source.plus, net: plus, type: "passive", fn: "VCC" }, { num: mod.source.minus, name: mod.source.minus, net: gnd(board), type: "passive", fn: "GND" });
       } else if (part.module === "led-rgb" && part.options?.common === "anode") pins.push({ num: "K", name: "A", net: logicRail(board), type: "passive", fn: "VCC" });
       else if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
@@ -369,7 +383,8 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         // shares the ground; a 5 V part (HC-SR04, relay module) from the board's 5 V pin.
         const ownSupply = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
         const needsFive = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
-        const holder = mod.load?.motor && ownSupply ? holderOf(board) : undefined;
+        const regulator = ownSupply && ON_REGULATOR.has(part.module) ? regulatorOf(board) : undefined;
+        const holder = regulator ?? (mod.load?.motor && ownSupply ? holderOf(board) : undefined);
         // A driver with a leg of its own for the motor (TB6612FNG): its logic stays on the board.
         const motorLeg = holder && mod.load?.motor && mod.load.motor.pin !== "VCC" ? mod.load.motor.pin : undefined;
         if (motorLeg && holder) pins.push({ num: motorLeg, name: motorLeg, net: holderNet(holder.id), type: "passive", fn: "VCC" });

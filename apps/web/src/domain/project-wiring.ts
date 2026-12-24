@@ -1,7 +1,9 @@
 import type { McuPack } from "@firmlab/pack-schema/mcu";
+import { dutyLimit, fuseFor, sourceFit } from "@firmlab/sim-core/systems";
 import { checkIot, describeIot } from "./iot";
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import { type Board, classifyPin, runsLinux } from "./board";
+import { ON_REGULATOR, REGULATOR } from "./bench/pins";
 import type { Part, ProjectState } from "./integration";
 
 // Etapa 13.6: the wiring of a multi-board project, checked against the data the packs already
@@ -121,6 +123,16 @@ export type WiringWarning =
   | { readonly kind: "stripCurrent"; readonly part: string; readonly ma: number; readonly leds: number; readonly fromBoard: boolean }
   /** An input whose high is a fraction of the part's own supply, above the board's logic (WS2812B data at 5 V). */
   | { readonly kind: "logicLow"; readonly part: string; readonly need: number; readonly logic: number }
+  /** Línea T, T2c.2: a battery against what it feeds, checked full and nearly empty. */
+  | { readonly kind: "sourceVolts"; readonly part: string; readonly source: string; readonly why: SourceWhy; readonly sure: boolean; readonly from: number; readonly to: number; readonly min: number; readonly max: number }
+  /** What the loads ask for against what the source gives, A. */
+  | { readonly kind: "sourceAmps"; readonly source: string; readonly amps: number; readonly max: number }
+  /** A LiPo's fuse for its loads, A. */
+  | { readonly kind: "fuse"; readonly source: string; readonly amps: number; readonly fuse: number }
+  /** A motor made for less than the battery gives: the PWM's limit, %. */
+  | { readonly kind: "motorDuty"; readonly part: string; readonly rated: number; readonly max: number; readonly duty: number }
+  /** A regulator with no battery to run from. */
+  | { readonly kind: "regulatorAlone"; readonly part: string }
   | { readonly kind: "levelShift"; readonly link: number; readonly from: number; readonly to: number }
   | { readonly kind: "logicUnknown"; readonly board: string }
   | { readonly kind: "wireNotAPin"; readonly link: number; readonly wire: number; readonly board: string; readonly pin: string }
@@ -130,6 +142,8 @@ export type WiringWarning =
   | { readonly kind: "uartSame"; readonly link: number; readonly wire: number; readonly role: "tx" | "rx" }
   /** I²C parts on a board without pull-ups, after the student took FirmLab's out. */
   | { readonly kind: "i2cNoPullups"; readonly board: string };
+
+export type SourceWhy = "too-low" | "too-high" | "low-when-empty" | "high-when-full";
 
 /** How much a warning matters: a mistake, a risk to look at, or something the data cannot settle. */
 export type Severity = "error" | "warn" | "check";
@@ -149,6 +163,15 @@ export function severityOf(w: WiringWarning): Severity {
     case "csShared":
     case "uartSame":
       return "error";
+    case "sourceAmps":
+      return "error";
+    case "sourceVolts":
+      return w.sure ? "error" : "warn";
+    case "motorDuty":
+    case "regulatorAlone":
+      return "warn";
+    case "fuse":
+      return "check";
     case "stripCurrent":
       return w.fromBoard ? "error" : "check";
     case "boardPower":
@@ -266,6 +289,8 @@ export function checkWiring(p: ProjectState, cat: Catalog, extra?: { readonly ua
     }
   }
 
+  for (const board of p.boards) out.push(...sourceChecks(parts.filter((x) => x.board === board), cat));
+
   p.links.forEach((link, index) => {
     (link.wires ?? []).forEach((wire, w) => {
       for (const [boardId, pin, end] of [
@@ -333,6 +358,51 @@ export function checkWiring(p: ProjectState, cat: Catalog, extra?: { readonly ua
   for (const board of needsLogic) out.push({ kind: "logicUnknown", board });
   const rank: Record<Severity, number> = { error: 0, warn: 1, check: 2 };
   return out.map((w, i) => ({ w, i })).sort((x, y) => rank[severityOf(x.w)] - rank[severityOf(y.w)] || x.i - y.i).map((x) => x.w);
+}
+
+/** The current a load asks for at its worst, A (0: its module does not say). */
+function ampsOf(part: Part, m: ModulePack): number {
+  if (m.load?.perUnitMa) return ((part.options?.leds ?? DEFAULT_LEDS) * m.load.perUnitMa) / 1000;
+  return (m.load?.peakMa ?? 0) / 1000;
+}
+
+/**
+ * Línea T, T2c.2: a board's battery (and its regulator) against the loads each feeds: the volts with
+ * the source full and nearly empty, the total current, the fuse and the motor's own rating. The common
+ * GND is the netlist's: every source shares it.
+ */
+function sourceChecks(parts: readonly Part[], cat: Catalog): WiringWarning[] {
+  const out: WiringWarning[] = [];
+  const own = parts.flatMap((part) => {
+    const m = cat.module(part.module);
+    return m?.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate" ? [{ part, m }] : [];
+  });
+  const battery = parts.find((x) => cat.module(x.module)?.source !== undefined && x.module !== REGULATOR);
+  const regulator = parts.find((x) => x.module === REGULATOR);
+  const onRegulator = regulator ? own.filter((l) => ON_REGULATOR.has(l.part.module)) : [];
+  // The regulator is one of the battery's loads; without it, the battery feeds the motors only.
+  const onBattery = own.filter((l) => l.m.load?.motor && !onRegulator.includes(l));
+  if (regulator && !battery) out.push({ kind: "regulatorAlone", part: regulator.id });
+  for (const [source, loads] of [[battery, onBattery], [regulator, onRegulator]] as const) {
+    const s = source && cat.module(source.module)?.source;
+    if (!source || !s) continue;
+    for (const { part, m } of loads) {
+      const range = m.load?.motor ?? m.supply;
+      if (!range) continue;
+      const fit = sourceFit({ min: s.min ?? s.volts, nominal: s.volts, max: s.max }, range);
+      if ((fit.level === "no" || fit.level === "warn") && fit.why !== "" && fit.why !== "forbidden" && fit.why !== "little-margin")
+        out.push({ kind: "sourceVolts", part: part.id, source: source.id, why: fit.why, sure: fit.level === "no", from: s.min ?? s.volts, to: s.max, min: range.min, max: range.max });
+      const rated = m.load?.motor?.rated;
+      if (rated !== undefined && s.max > rated) out.push({ kind: "motorDuty", part: part.id, rated, max: s.max, duty: Math.floor(dutyLimit(rated, s.max) * 100) });
+    }
+    // What the regulator gives, it takes from the battery at a higher voltage (losses aside).
+    const given = regulator && source === battery ? onRegulator.reduce((a, l) => a + ampsOf(l.part, l.m), 0) * ((cat.module(REGULATOR)?.source?.volts ?? 5) / s.volts) : 0;
+    const amps = Math.round((loads.reduce((a, l) => a + ampsOf(l.part, l.m), 0) + given) * 100) / 100;
+    if (s.maxAmps !== undefined && amps > s.maxAmps) out.push({ kind: "sourceAmps", source: source.id, amps, max: s.maxAmps });
+    const fuse = s.cells && s.maxAmps && amps > 0 ? fuseFor(amps, s.maxAmps) : null;
+    if (fuse !== null) out.push({ kind: "fuse", source: source.id, amps, fuse });
+  }
+  return out;
 }
 
 /** A name for a part in code and text: its module id, numbered when the board has two. */

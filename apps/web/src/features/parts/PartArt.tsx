@@ -68,6 +68,45 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <path d="M60 12 l7 9 l-11 1 z" className={styles.accent} />
     </>
   ),
+  "lipo-1s": (
+    <>
+      <rect x="12" y="27" width="84" height="36" rx="6" className={styles.fill} />
+      {[0].map((i) => (
+        <rect key={i} x="20" y={34+i * 14} width="60" height="10" rx="3" className={styles.soft} />
+      ))}
+      <rect x="84" y="27" width="6" height="36" className={styles.accent} />
+      <path d="M96 40 h20 M96 50 h20" className={styles.zig} />
+    </>
+  ),
+  "lipo-2s": (
+    <>
+      <rect x="12" y="20" width="84" height="50" rx="6" className={styles.fill} />
+      {[0, 1].map((i) => (
+        <rect key={i} x="20" y={27+i * 14} width="60" height="10" rx="3" className={styles.soft} />
+      ))}
+      <rect x="84" y="20" width="6" height="50" className={styles.accent} />
+      <path d="M96 40 h20 M96 50 h20" className={styles.zig} />
+    </>
+  ),
+  "lipo-3s": (
+    <>
+      <rect x="12" y="13" width="84" height="64" rx="6" className={styles.fill} />
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x="20" y={20+i * 14} width="60" height="10" rx="3" className={styles.soft} />
+      ))}
+      <rect x="84" y="13" width="6" height="64" className={styles.accent} />
+      <path d="M96 40 h20 M96 50 h20" className={styles.zig} />
+    </>
+  ),
+  "buck-5v": (
+    <>
+      <rect x="14" y="16" width="92" height="58" rx="4" className={styles.fill} />
+      <rect x="26" y="28" width="22" height="26" rx="2" className={styles.ink} />
+      <rect x="56" y="28" width="28" height="28" rx="4" className={styles.soft} />
+      <circle cx="70" cy="42" r="8" className={styles.accent} />
+      <path d="M2 30 h12 M2 60 h12 M106 30 h12 M106 60 h12" className={styles.zig} />
+    </>
+  ),
   "battery-3aa": (
     <>
       <rect x="10" y="12" width="92" height="66" rx="4" className={styles.fill} />

@@ -4,6 +4,7 @@ import { BAND_HEX, bandsOf } from "@/domain/bench/bands";
 import type { BenchCtx } from "@/domain/bench/connect";
 import { legSpots, type V3 } from "@/domain/bench/geometry";
 import type { Bench, BenchEnd } from "@/domain/bench/model";
+import { SOURCE_PINS } from "@/domain/bench/pins";
 import type { ShaftLive } from "@/domain/parts/scene-live";
 import { type Overlay, type Pick, type SceneLive, WIRE_HEX } from "./scene";
 import styles from "./Bench.module.css";
@@ -137,7 +138,7 @@ export const Bench2d = forwardRef<
       // its body covers: a tap or a drag on it reaches the control, not a free hole underneath
       const controlOf = (it: (typeof items)[number]) => {
         const model = p.ctx.footprint(it.item)?.model;
-        return model === "button" ? "cap" : model === "potentiometer" ? "knob" : model && /keypad/.test(model) ? "key" : model === "battery-3aa" ? "switch" : undefined;
+        return model === "button" ? "cap" : model === "potentiometer" ? "knob" : model && /keypad/.test(model) ? "key" : SOURCE_PINS[model ?? ""] ? "switch" : undefined;
       };
       const onControl = [...items].reverse().find((it) => controlOf(it) && px >= it.x0 && px <= it.x1 && pz >= it.z0 && pz <= it.z1);
       if (onControl) {
@@ -172,7 +173,7 @@ export const Bench2d = forwardRef<
       if (onItem) {
         const id = onItem.item.id;
         const fp = p.ctx.footprint(onItem.item);
-        const control = fp?.model === "button" ? "cap" : fp?.model === "potentiometer" ? "knob" : fp && /keypad/.test(fp.model) ? "key" : fp?.model === "battery-3aa" ? "switch" : undefined;
+        const control = fp?.model === "button" ? "cap" : fp?.model === "potentiometer" ? "knob" : fp && /keypad/.test(fp.model) ? "key" : SOURCE_PINS[fp?.model ?? ""] ? "switch" : undefined;
         return control ? { kind: "item", item: id, at, control, ...(control === "key" ? { key: keyIndex(onItem, px, pz) } : {}) } : { kind: "item", item: id, at };
       }
       if (bestHole) {
@@ -241,7 +242,7 @@ export const Bench2d = forwardRef<
               {p.live.servos.has(item.id) ? ` ${Math.round(p.live.servos.get(item.id)!)}°` : ""}
               {p.live.buzzing.has(item.id) ? " ♪" : ""}
               {shaftText(p.live.motors.get(item.id))}
-              {p.ctx.footprint(item)?.model === "battery-3aa" ? ` · ${t(p.live.off.has(item.id) ? "switchOff" : "switchOn")}` : ""}
+              {SOURCE_PINS[p.ctx.footprint(item)?.model ?? ""] ? ` · ${t(p.live.off.has(item.id) ? "switchOff" : "switchOn")}` : ""}
               {p.live.relays.get(item.id) ? ` · ${t("relayClosed")}` : ""}
               {p.live.cm.has(item.id) ? ` · ${Math.round(p.live.cm.get(item.id)!)} cm` : ""}
             </text>

@@ -42,6 +42,47 @@
    "protoboard": false,
    "nota_netlist": null
   },
+  "buck-5v": {
+   "id": "buck-5v",
+   "variante_de": "buck-5v",
+   "modulo": "buck-5v",
+   "variante": null,
+   "nombre": "Regulador reductor de 5 V",
+   "version": 1,
+   "archivo": "buck-5v.glb",
+   "imagen": "buck-5v.png",
+   "bytes": 11568,
+   "sha256": "f20e2e62936c9e7f4e54ecbf66591a681c2de32ebe18df761a66026da2a8089e",
+   "tamano_mm": [
+    43.0,
+    11.6,
+    21.0
+   ],
+   "triangulos": 200,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "módulo de 43 × 21 mm con un LM2596"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "VIN",
+    "VOUT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
   "button": {
    "id": "button",
    "variante_de": "button",
@@ -843,6 +884,132 @@
    "screen": [],
    "protoboard": true,
    "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
+  },
+  "lipo-1s": {
+   "id": "lipo-1s",
+   "variante_de": "lipo-1s",
+   "modulo": "lipo-1s",
+   "variante": null,
+   "nombre": "Pack LiPo 1S con fusible e interruptor",
+   "version": 1,
+   "archivo": "lipo-1s.glb",
+   "imagen": "lipo-1s.png",
+   "bytes": 13640,
+   "sha256": "166ca721486e05915e42baea92c6bf894e203c3a5c6c32d778e90d456e0eb288",
+   "tamano_mm": [
+    88.0,
+    14.4,
+    30.4
+   ],
+   "triangulos": 172,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "pack de 1 celda de 58 × 30 × 10 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "PLUS"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:switch"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
+  "lipo-2s": {
+   "id": "lipo-2s",
+   "variante_de": "lipo-2s",
+   "modulo": "lipo-2s",
+   "variante": null,
+   "nombre": "Pack LiPo 2S con fusible e interruptor",
+   "version": 1,
+   "archivo": "lipo-2s.glb",
+   "imagen": "lipo-2s.png",
+   "bytes": 13636,
+   "sha256": "df79d1d96ac5b8fe6d5b3482c84161dd04c4d5414c1763340e686c7ca6dc66b5",
+   "tamano_mm": [
+    88.0,
+    20.4,
+    30.4
+   ],
+   "triangulos": 172,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "pack de 2 celdas de 58 × 30 × 16 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "PLUS"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:switch"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
+  },
+  "lipo-3s": {
+   "id": "lipo-3s",
+   "variante_de": "lipo-3s",
+   "modulo": "lipo-3s",
+   "variante": null,
+   "nombre": "Pack LiPo 3S con fusible e interruptor",
+   "version": 1,
+   "archivo": "lipo-3s.glb",
+   "imagen": "lipo-3s.png",
+   "bytes": 13636,
+   "sha256": "bee3a09f375148fc66b10a2917ad69b0a772146aac812bac6985e2c37f58ad1b",
+   "tamano_mm": [
+    88.0,
+    26.4,
+    30.4
+   ],
+   "triangulos": 172,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Medidas habituales de esta clase de módulo (sin hoja del fabricante del módulo leída)",
+     "pagina": "-",
+     "que": "pack de 3 celdas de 58 × 30 × 22 mm"
+    }
+   ],
+   "estado": "por verificar",
+   "por_verificar": [
+    "Todas las medidas: son las habituales de la clase, no de una hoja leída."
+   ],
+   "pin": [
+    "GND",
+    "PLUS"
+   ],
+   "emit": [],
+   "anim": [
+    "anim:switch"
+   ],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": null
   },
   "potentiometer": {
    "id": "potentiometer",

@@ -41,9 +41,12 @@ export interface WiredPart {
   readonly gear?: StepperGear | undefined;
 }
 
+/** T2c.1: a battery: a source that does not itself run from another (a regulator). */
+export const isBattery = (m: ModulePack | undefined): boolean => m?.source !== undefined && m.load === undefined;
+
 /** T2b.3: the options of a project's part that change how it behaves, and what feeds it. */
 export function wiringOf(part: Part, parts: readonly Part[], moduleOf: (id: string) => ModulePack | undefined): Pick<WiredPart, "holder" | "common" | "gear"> {
-  const holder = moduleOf(part.module)?.load?.motor && part.options?.power !== "board" ? parts.find((x) => x.board === part.board && moduleOf(x.module)?.source !== undefined)?.id : undefined;
+  const holder = moduleOf(part.module)?.load?.motor && part.options?.power !== "board" ? parts.find((x) => x.board === part.board && isBattery(moduleOf(x.module)))?.id : undefined;
   return { ...(holder ? { holder } : {}), ...(part.options?.common ? { common: part.options.common } : {}), ...(part.options?.gear ? { gear: part.options.gear } : {}) };
 }
 
@@ -90,7 +93,7 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
     const name = part.pins[signal];
     return name ? pins.get(name) : undefined;
   };
-  if (part.module.source) return { kind: "battery", volts: part.module.source.volts, on: !off.has(part.id) };
+  if (part.module.source && isBattery(part.module)) return { kind: "battery", volts: part.module.source.volts, on: !off.has(part.id) };
   if (part.module.id === "led") {
     const channels = part.module.signals.flatMap((s) => pin(s.name) ?? []);
     return { kind: "led", duty: channels.length ? Math.max(...channels.map(dutyOf)) : null };

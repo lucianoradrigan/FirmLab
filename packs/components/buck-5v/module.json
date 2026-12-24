@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "buck-5v",
+  "name": "5 V step-down regulator (BEC)",
+  "nivel": "universidad",
+  "kind": "power",
+  "description": "A step-down regulator module with an LM2596-5.0: takes a battery of 7 V or more and gives 5 V to servos, LED strips and small steppers.",
+  "bus": "gpio",
+  "signals": [],
+  "source": {
+    "volts": 5,
+    "min": 4.8,
+    "max": 5.2,
+    "maxAmps": 3,
+    "plus": "VOUT",
+    "minus": "GND",
+    "switch": false
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "It runs from the battery, never from the board: it is what turns the battery's volts into 5 V.",
+      "es": "Se alimenta de la batería, nunca de la placa: es lo que convierte los voltios de la batería en 5 V."
+    },
+    "motor": {
+      "pin": "VIN",
+      "min": 7,
+      "max": 40
+    }
+  },
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "The figures are the LM2596-5.0's (Texas Instruments SNVS124G, electrical characteristics: 4.8 to 5.2 V out with 7 to 40 V in, up to 3 A). A module's coil and heat may allow less: check yours.",
+    "es": "Las cifras son del LM2596-5.0 (Texas Instruments SNVS124G, características eléctricas: 4,8 a 5,2 V con entrada de 7 a 40 V, hasta 3 A). La bobina y el calor de un módulo pueden permitir menos: revisa el tuyo."
+  },
+  "safety": [
+    {
+      "en": "If it is adjustable, set 5 V with a multimeter before you connect anything.",
+      "es": "Si es ajustable, déjalo en 5 V con un multímetro antes de conectar nada."
+    },
+    {
+      "en": "Its output feeds the servos and strips: do not join it to the board's 5V while the USB is connected.",
+      "es": "Su salida alimenta servos y tiras: no la unas al 5V de la placa con el USB conectado."
+    }
+  ],
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it"
+  }
+}

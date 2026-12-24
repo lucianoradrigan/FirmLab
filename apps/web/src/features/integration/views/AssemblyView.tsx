@@ -71,6 +71,23 @@ const PART_SHAPES: Readonly<Record<string, readonly Shape[]>> = {
     { kind: "cyl", size: [0.45, 0.1], at: [0, 0, 0], color: 0xf5f5f5, on: [-0.3, 1.25, 0.2] },
     { kind: "box", size: [0.12, 0.05, 0.42], at: [0, 0.07, 0.2], color: 0xd22a20, on: [-0.3, 1.25, 0.2] },
   ],
+  "lipo-1s": [
+    { kind: "box", size: [2.2, 0.5, 1.1], at: [0, 0.42, 0.1], color: 0x1f5fbf },
+    { kind: "box", size: [0.3, 0.52, 1.12], at: [0.8, 0.42, 0.1], color: 0xf2bc2e },
+  ],
+  "lipo-2s": [
+    { kind: "box", size: [2.2, 0.7, 1.1], at: [0, 0.52, 0.1], color: 0x1f5fbf },
+    { kind: "box", size: [0.3, 0.72, 1.12], at: [0.8, 0.52, 0.1], color: 0xf2bc2e },
+  ],
+  "lipo-3s": [
+    { kind: "box", size: [2.2, 0.9, 1.1], at: [0, 0.62, 0.1], color: 0x1f5fbf },
+    { kind: "box", size: [0.3, 0.92, 1.12], at: [0.8, 0.62, 0.1], color: 0xf2bc2e },
+  ],
+  "buck-5v": [
+    { kind: "box", size: [1.7, 0.08, 0.9], at: [0, 0.2, 0.1], color: 0x1f5fbf },
+    { kind: "box", size: [0.5, 0.3, 0.5], at: [0.3, 0.39, 0.1], color: 0x2b2b2e },
+    { kind: "box", size: [0.4, 0.2, 0.4], at: [-0.4, 0.34, 0.1], color: 0x111111 },
+  ],
   "battery-3aa": [
     { kind: "box", size: [2.2, 0.5, 1.4], at: [0, 0.41, 0.1], color: 0x2b2b2e },
     { kind: "cyl", size: [0.2, 1.9], at: [0, 0.62, -0.3], color: 0xb87322, turn: true },

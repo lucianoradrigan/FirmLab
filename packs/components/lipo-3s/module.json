@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "lipo-3s",
+  "name": "3S LiPo pack with a fuse and a switch",
+  "nivel": "universidad",
+  "kind": "power",
+  "description": "3 LiPo cells in series, 11.1 V nominal and 12.6 V full, with a fuse and a switch on the positive: the supply of motors. Only its GND joins the board's.",
+  "bus": "gpio",
+  "signals": [],
+  "source": {
+    "volts": 11.1,
+    "min": 9.0,
+    "max": 12.6,
+    "maxAmps": 30,
+    "cells": 3,
+    "plus": "PLUS",
+    "minus": "GND",
+    "switch": true
+  },
+  "generic": true,
+  "datasheet": null,
+  "verify": {
+    "en": "4.2 V full, 3.7 V nominal and 3.0 V empty per cell are the usual figures of a LiPo cell. 30 A is an example pack of 1500 mAh and 20C: read the label of yours.",
+    "es": "4,2 V llena, 3,7 V nominal y 3,0 V vacía por celda son las cifras habituales de una LiPo. 30 A es de un pack de ejemplo de 1500 mAh y 20C: lee la etiqueta del tuyo."
+  },
+  "safety": [
+    {
+      "en": "A fuse and a switch on the positive, and a keyed connector: a shorted LiPo gives tens of amps and catches fire.",
+      "es": "Fusible e interruptor en el positivo, y conector polarizado: una LiPo en corto da decenas de amperios y se incendia."
+    },
+    {
+      "en": "Its positive goes to the motor's driver or to a regulator: never to 5V, 3V3 or a pin of the board.",
+      "es": "Su positivo va al driver del motor o a un regulador: nunca a 5V, 3V3 ni a un pin de la placa."
+    },
+    {
+      "en": "Never below 3.0 V per cell. Charge it with a balance charger and never leave it alone.",
+      "es": "Nunca bajo 3,0 V por celda. Cárgala con un cargador balanceador y nunca la dejes sola."
+    },
+    {
+      "en": "Do not use a pack that is swollen, dented or punctured.",
+      "es": "No uses un pack hinchado, golpeado o perforado."
+    }
+  ],
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its switch cuts the motor's supply in the simulation. SYS-01 follows its charge"
+  }
+}
