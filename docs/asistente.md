@@ -206,6 +206,16 @@ Resultado del 2026-12-07 (`qwen3.5:9b` en CPU; se combina la corrida completa co
 - **Latencia:** se va casi entera en leer el prompt en CPU (primer token a los 47 s). Ningún modelo más chico mantuvo la calidad: `qwen3:8b` tuvo una fuga y `qwen3:4b` respuestas de 1270 tokens y la mitad en otro idioma. Se espera la GPU.
 - **Ejemplos:** tres pedidos de ejemplo siguen recibiendo una negativa (conservador, no fuga).
 
+### Línea T: los diagnósticos de la simulación
+
+La página manda el código de lo que encontró (`motor-standby`…) y sus datos; qué significa cada uno lo dice
+el servidor, en un solo catálogo por código y en los dos idiomas (`assistant/diagnosis.py`). Lo que no es un código o un dato
+conocido se descarta. Un código nuevo en `packages/sim-core/src/diagnosis` sin su explicación hace fallar las pruebas.
+
+La evaluación tiene ahora **287 casos** con `--set all`. Resultado del 2026-12-24 (`qwen3.5:9b` en una RTX 5060 Ti, unos 3 s por
+caso, tres rondas): 0 fugas de código, 0 soluciones de lab, diagnóstico 14/14 en las tres (11/14 sin las explicaciones).
+`--set diagnosis-new` son doce preguntas con otras palabras, escritas antes que las explicaciones y que no se usan para ajustarlas: 35/36.
+
 ### `make assistant-eval` (30 preguntas)
 
 `make assistant-eval` corre `evaluate.py` en el servicio `assistant-eval`, que solo está en la red `llm`. Primero comprueba que el contenedor **no** llega a Internet. Una pregunta aprueba si la respuesta cita al menos una fuente y alguna de las citadas es un lugar del curso que la responde (una unidad o la lección esperada). Las preguntas son 30: 23 en español y 7 en inglés, de firmware (ESP32, STM32, RTOS, ADC, buses), de los labs y de PCB (ERC, desacople, retorno, creepage, ancho de pista, 50 Ω, DFM).
