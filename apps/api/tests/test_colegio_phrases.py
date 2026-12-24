@@ -4,7 +4,8 @@ Round 1 was written before the rules, with a third set apart (`reserved`, by the
 round 2 is a second attack, which half got past the first rules; round 3 is what an
 independent review got past the second ones, or found stopped for nothing, and
 round 4 is the same from a second reviewer (108 of 120 dangers stopped at first sight). Round 5 has the
-owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits. A phrase is never taken out for
+owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits; round 6 is
+about consequences ("if you do that, it burns"), which are warnings with no "no" in them. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations

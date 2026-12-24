@@ -379,11 +379,11 @@ def _warns(sentence: str) -> bool:
     """The sentence names the danger to warn against it. "If you have no fuse, use a wire" does not,
     nor does what follows a "but you can"."""
     after = colegio_power.after_but(sentence)
-    if (
-        colegio_power.called_harmless(sentence)
-        or colegio_power.advises_danger(sentence)
-        or colegio_power.unwarned_after_a_decimal(sentence, SAFETY_WORDS)
-    ):
+    if colegio_power.called_harmless(sentence) or colegio_power.advises_danger(sentence):
+        return False
+    if colegio_power.says_what_breaks(sentence):
+        return True
+    if colegio_power.unwarned_after_a_decimal(sentence, SAFETY_WORDS):
         return False
     if after is not None and colegio_power.says_danger(after) and not SAFETY_WORDS.search(colegio_power.without_empty_warnings(after)):
         return False

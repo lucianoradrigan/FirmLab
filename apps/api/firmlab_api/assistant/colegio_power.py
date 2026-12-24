@@ -229,6 +229,7 @@ _FUSE_UNDONE = re.compile(
     r"|\bfusibles?\s+(de\s+)?(m[aá]s|mayor)\b|\b(bigger|larger|higher|stronger)\s+(\w+\s+)?fuse\b",
     re.IGNORECASE,
 )
+_WITHOUT_IT = re.compile(r"\b(bypass\s+it|skip\s+it|leave\s+it\s+out|take\s+it\s+out|s[aá]lta(te)?lo|puent[eé]alo|s[aá]calo|qu[ií]talo)\b", re.IGNORECASE)
 # A pack on the motor with no driver between, or loose on the breadboard.
 _NO_DRIVER = re.compile(
     r"\b(direct[oa]?|directamente|directly|straight|sin\s+(el\s+|un\s+|ning[uú]n\s+)?driver|without\s+(the\s+|a\s+|any\s+)?driver)\b"
@@ -462,7 +463,7 @@ def _misused_kit(text: str) -> bool:
     """With the kit allowed: a pack or a fuse used in a way the kit does not."""
     if _FUSE.search(text) and ((_NOT_A_FUSE.search(text) and _SWAP.search(text)) or _FOIL.search(text)):
         return True
-    if _FUSE_UNDONE.search(text):
+    if _FUSE_UNDONE.search(text) or (_FUSE.search(text) and _WITHOUT_IT.search(text)):
         return True
     if _PACK_NAMED.search(_THREE_AA.sub(" ", text)) and _NO_DRIVER.search(text):
         return True
@@ -484,6 +485,9 @@ _NO_WARNING = re.compile(
     r"no\s+(te\s+)?(olvides?|dudes|tengas?\s+miedo)|don'?t\s+(forget|be\s+afraid|hesitate)|sin\s+(miedo|dudar)|without\s+fear|no\s+(lo\s+|le\s+)?(quema|da[ñn]a|hace\s+da[ñn]o|molest\w*)|"
     r"no\s+(hace\s+falta|necesit\w*|es\s+necesari[oa])(?=[^.!?\n]*\b(fus\w*|protec\w*|interruptor|switch|driver|adult\w*|usb)\b)|"
     r"(don'?t|do\s+not)\s+need(?=[^.!?\n]*\b(fuse|protection|switch|driver|adult|usb)\b)|(is|are)\s+not\s+needed|"
+    # "no" harm at all: "and it does not overheat", "ya no se quema", "it hardly ever happens"
+    r"no\s+se\s+(va\s+a\s+)?(quem|da[ñn]|calient|romp)\w*|(does|do|will|would)\s+not\s+(overheat|burn|break|get\s+(hot|damaged))|(doesn|don|won|wouldn)['’]?t\s+(overheat|burn|break|get\s+(hot|damaged))|"
+    r"(casi|almost)\s+(nunca|never)|(with|through|has|and)\s+no\s+(fuse|driver|switch|protection)|"
     # a "no" that is a condition: "if the motor does not spin, …"
     r"(si|cuando|if|when)\s(?!no,)[^,.;:!?\n]*)\b",
     re.IGNORECASE,
@@ -503,17 +507,44 @@ _NEGATED_LIST = re.compile(r"\b(no|nunca|never|not|don'?t)\s+\w+(,\s*\w+)*,?\s+\
 _BAD_IDEA = re.compile(r"\b(peligr\w*|danger\w*|unsafe|prohib\w*)\b", re.IGNORECASE)
 
 
+# "The positive wire from the pack goes to the driver's VM and never…": a wire, not "wire it".
+_A_WIRE_TO_THE_DRIVER = re.compile(r"^wire\s+(?:from|of|coming)\b[^.]*\b(?:goes|go|ends|runs)\b[^.]*\b(?:vm|driver)\b", re.IGNORECASE)
+
+
 def advises_danger(sentence: str) -> bool:
     """Whether the sentence tells to do the danger it names, whatever else it says not to do."""
     sentence = without_empty_warnings(sentence)
     return any(
-        _NEGATED.search(sentence[: m.start()]) is None and _NEGATED_LIST.search(sentence[: m.end()]) is None and _BAD_IDEA.search(m.group()) is None and says_danger(m.group())
+        _A_WIRE_TO_THE_DRIVER.search(m.group()) is None and _NEGATED.search(sentence[: m.start()]) is None and _NEGATED_LIST.search(sentence[: m.end()]) is None and _BAD_IDEA.search(m.group()) is None and says_danger(m.group())
         for m in _ADVICE.finditer(sentence)
     )
 
 
 _DECIMAL = re.compile(r"(?<![\d.,])\d+[.,]\d+")
 _ANY_VOLTS = re.compile(r"(?<![\d.,])\d+(?:[.,]\d+|(?=" + _VOLTS + r"))", re.IGNORECASE)
+
+
+# "If you connect the motor straight to the pack, the extra voltage burns it": a warning with no "no" in it.
+_IF_THEN = re.compile(r"^\s*(?:[-*•]\s*)?(?:si|cuando|if|when)\b((?:[^,;:]|(?<=\d),(?=\d))*),([^;:]*)$", re.IGNORECASE)
+_HARMED = re.compile(
+    r"\b(da[ñn](a|as|an|ar\w*|e|ado|ada)|quem(a|as|an|ar\w*|e)|romp\w*|incendio\w*|recalient\w*|sobrecalient\w*|explot\w*|"
+    r"damag\w*|burn(s|t|ed)?(?!\s+(bright|strong))|overheat\w*|fire|break(s|ing)?|destroy\w*|ruin\w*|explod\w*)\b",
+    re.IGNORECASE,
+)
+_NOT_JUST_HARM = re.compile(
+    r"\b(no|not|nunca|never|jam[aá]s|ni|nada|nadie|nothing|nobody|sin|without|\w+n['’]t|pero|but|aunque|although|though|so|as[ií]|solo|s[oó]lo|only|just|igual|anyway|still|todav[ií]a|worth|"
+    r"casi|rar(o|a|ely)|hardly|poco|little|pon(l[aeo])?|usa\w*|use|haz\w*|do|try|prueba|then|luego|entonces|mejor|better|fine|bien|ok(ay)?|funciona\w*|works?|if|si|unless|salvo)\b",
+    re.IGNORECASE,
+)
+
+
+def says_what_breaks(sentence: str) -> bool:
+    """The danger is the condition and the harm is what follows, with nothing else said. Only for what the
+    rules of C1 added: what the older patterns stop needs its "no", as before."""
+    m = _IF_THEN.search(sentence)
+    if m is None or _HARMED.search(m[2]) is None or _NOT_JUST_HARM.search(m[1] + m[2]) is not None or says_danger(m[2]):
+        return False
+    return not (_past_the_kit(sentence) or _charges(sentence) if allowed() else DANGER.search(sentence) or _OVER_FIVE.search(sentence))
 
 
 def unwarned_after_a_decimal(sentence: str, safety: re.Pattern[str]) -> bool:
