@@ -8,6 +8,7 @@ import type { Board } from "@/domain/board";
 import { createLogger } from "@/lib/logger";
 import { createPersistentStore } from "@/lib/storage";
 import { MCUS } from "./mcu-registry";
+import { hasOwnServices } from "./services";
 
 const log = createLogger("user-boards");
 
@@ -68,6 +69,7 @@ export const userBoards = {
 
 /** Ask the API again; keeps the last list when it does not answer. */
 export async function refreshUserBoards(): Promise<void> {
+  if (!hasOwnServices()) return;
   try {
     const response = await fetch(`${env.apiBase}/boards`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`status ${response.status}`);

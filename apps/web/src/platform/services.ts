@@ -124,12 +124,23 @@ export function apiBase(): string {
   return server === null ? env.apiBase : `${server}/api`;
 }
 
+/** Lite: this guide came without services, so there is nothing to ask and nothing went wrong. */
+export class NoServices extends Error {
+  constructor() {
+    super("Lite: no services");
+    this.name = "NoServices";
+  }
+}
+
+/** Whether the place that served this guide has services: not in Lite. A course server may still have. */
+export const hasOwnServices = (): boolean => !lite;
+
 /**
  * A service's health. In Lite there is no service to ask, unless there is a course server: it fails
  * at once, as an unanswered request would, and the console stays clean.
  */
 export async function fetchHealth<T extends z.ZodMiniType>(path: string, schema: T, signal?: AbortSignal): Promise<z.infer<T>> {
-  if (lite && courseServer() === null) throw new Error("Lite: no services");
+  if (lite && courseServer() === null) throw new NoServices();
   return fetchJson(serviceUrl(path), schema, signal);
 }
 

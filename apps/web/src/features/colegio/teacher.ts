@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import * as z from "zod/mini";
 import { COLEGIO_EXTRA, COLEGIO_MAIN, type ColegioProject, type Material } from "@/content/colegio/projects";
-import { fetchJson } from "@/lib/http";
 import { createPersistentStore, useStore } from "@/lib/storage";
-import { serviceUrl } from "@/platform/services";
+import { fetchHealth } from "@/platform/services";
 
 // Etapa 24.4: teacher mode, which shows the challenges' solutions.
 // - Without a login (Lite, or a server with FIRMLAB_DOCENTES=open): a switch in this browser, with
@@ -26,7 +25,7 @@ export function useColegioServer(): ColegioInfo | null | undefined {
   const query = useQuery({
     queryKey: ["colegio", "info"],
     // Lite (no API) or a server older than 0.24: no answer is the normal case, not an error.
-    queryFn: ({ signal }) => fetchJson(serviceUrl("/colegio"), ColegioInfo, signal).catch((): ColegioInfo | null => null),
+    queryFn: ({ signal }) => fetchHealth("/colegio", ColegioInfo, signal).catch((): ColegioInfo | null => null),
     retry: false,
     staleTime: 60_000,
   });

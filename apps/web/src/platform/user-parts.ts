@@ -9,6 +9,7 @@ import * as z from "zod/mini";
 import { env } from "@/config/env";
 import { createLogger } from "@/lib/logger";
 import { createPersistentStore } from "@/lib/storage";
+import { hasOwnServices } from "./services";
 
 const log = createLogger("user-parts");
 
@@ -58,6 +59,7 @@ export function initUserParts(ids: ReadonlySet<string>): void {
 
 /** Ask the API again; keeps the last list when it does not answer. */
 export async function refreshUserParts(): Promise<void> {
+  if (!hasOwnServices()) return;
   try {
     const response = await fetch(`${env.apiBase}/user-parts`, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`status ${response.status}`);
