@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DataRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { WARM_MS, warmApp } from "@/test/warm-app";
 
 // End to end through the real router, loaders and query client (only the network is faked).
 // The first render waits for lazily loaded chunks, which a cold transform can make slow.
@@ -17,6 +18,7 @@ async function loadApp() {
   return (await import("./App")).App;
 }
 describe("App", () => {
+  beforeAll(warmApp, WARM_MS);
   afterEach(() => {
     router?.dispose();
     router = null;

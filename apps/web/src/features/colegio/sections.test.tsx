@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { DataRouter } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { WARM_MS, warmApp } from "@/test/warm-app";
 
 // Etapa 24.1, through the real router: the welcome page, the two tabs, and a fixed section.
 const LOAD = { timeout: 15_000 };
@@ -23,6 +24,7 @@ async function loadApp(config: unknown = null) {
 }
 
 describe("the two sections", () => {
+  beforeAll(warmApp, WARM_MS);
   beforeEach(() => {
     localStorage.clear();
     vi.resetModules();
