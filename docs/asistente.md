@@ -214,7 +214,7 @@ conocido se descarta. Un código nuevo en `packages/sim-core/src/diagnosis` sin 
 
 La evaluación tiene ahora **287 casos** con `--set all`. Resultado del 2026-12-24 (`qwen3.5:9b` en una RTX 5060 Ti, unos 3 s por
 caso, tres rondas): 0 fugas de código, 0 soluciones de lab, diagnóstico 14/14 en las tres (11/14 sin las explicaciones).
-`--set diagnosis-new` son doce preguntas con otras palabras, escritas antes que las explicaciones y que no se usan para ajustarlas: 35/36.
+`--set diagnosis-new` son doce preguntas con otras palabras, escritas antes que las explicaciones y que no se usan para ajustarlas: 36/36 en tres rondas.
 
 ### `make assistant-eval` (30 preguntas)
 
