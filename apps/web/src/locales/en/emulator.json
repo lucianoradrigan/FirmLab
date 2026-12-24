@@ -287,52 +287,5 @@
       "json": "Download JSON",
       "restore": "Back to my board and my monitor"
     }
-  },
-  "diagnosis": {
-    "title": "What is going on",
-    "codes": {
-      "uart-baud-mismatch": {
-        "what": "The two ends do not talk at the same speed.",
-        "fix": "{{a}} sends at {{baudA}} ({{formatA}}) and {{b}} listens at {{baudB}} ({{formatB}}): that is why garbage comes out. Set the same speed on both."
-      },
-      "uart-overrun": {
-        "what": "Bytes arrived and nobody read them in time.",
-        "fix": "{{bytesLost}} were lost. Read the port more often, without long delay() calls, or with an interrupt."
-      },
-      "uart-tx-tx": {
-        "what": "The wire joins two outputs.",
-        "fix": "TX goes to RX, and RX to TX: like this, both talk and nobody listens."
-      },
-      "i2c-nack-boot": {
-        "what": "The program spoke to a chip that was still starting.",
-        "fix": "{{address}} answers, but not at {{atMs}} ms ({{nacks}} tries without an answer). After powering or resetting it, wait the time its data sheet gives."
-      },
-      "motor-standby": {
-        "what": "The motor does not turn: its driver is asleep.",
-        "fix": "The program asks for a direction, but STBY is low. On a TB6612FNG, STBY has to be high."
-      },
-      "motor-no-pwm": {
-        "what": "The motor does not turn: it has no PWM.",
-        "fix": "The program asks for a direction, but it never drives PWMA. Set it as an output and give it a value with analogWrite()."
-      },
-      "rf-below-sensitivity": {
-        "what": "The signal arrives weaker than the radio can hear.",
-        "fix": "Margin: {{marginDb}} dB. {{lost}} of {{frames}} frames were lost. Bring the nodes closer, take obstacles away or use a slower mode."
-      },
-      "rf-collision": {
-        "what": "Two nodes talk at the same time and their frames collide.",
-        "fix": "{{collisions}} of {{frames}} frames ({{percent}}%). Send less often, or at random moments."
-      },
-      "rf-channel-mismatch": {
-        "what": "The two nodes are on different channels.",
-        "fix": "Channel {{channelA}} and channel {{channelB}}: {{lost}} messages lost. Set them to the same one."
-      },
-      "payload-too-big": {
-        "what": "The message does not fit in one frame.",
-        "fix": "{{lost}} messages did not leave: the most is {{maxBytes}} bytes. Send less data, or in a shorter format."
-      }
-    },
-    "board": "the board",
-    "monitor": "the monitor"
   }
 }

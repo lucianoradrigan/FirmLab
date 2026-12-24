@@ -8,7 +8,7 @@ import styles from "./Diagnoses.module.css";
  * no server; the tutor gets the same finding as a fact (screen-context).
  */
 export function Diagnoses({ list, quiet }: { readonly list: readonly Diagnosis[]; /** The page already says it its own way: only tell the tutor. */ readonly quiet?: boolean }) {
-  const { t, i18n } = useTranslation("emulator");
+  const { t, i18n } = useTranslation("common");
   usePublishDiagnoses(list);
   if (quiet) return null;
   return (
@@ -20,7 +20,7 @@ export function Diagnoses({ list, quiet }: { readonly list: readonly Diagnosis[]
             const facts = Object.fromEntries(Object.entries(d.evidence).map(([k, v]) => [k, typeof v === "number" ? v.toLocaleString(i18n.language) : v]));
             return (
               <li key={`${d.code} ${d.names.join(" ")} ${d.evidence["address"] ?? ""}`}>
-                {d.names.length ? <span className={styles.where}>{d.names.join(" → ")}</span> : null}
+                {d.names.length ? <span className={styles.where}>{d.names.join(d.code === "rf-collision" ? ", " : " → ")}</span> : null}
                 <strong>{t(`diagnosis.codes.${d.code}.what`)}</strong> {t(`diagnosis.codes.${d.code}.fix`, { ...facts, a, b })}
               </li>
             );

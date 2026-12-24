@@ -24,6 +24,7 @@ export function SerialTerminal(props: {
   readonly simple?: boolean;
 }) {
   const { t, i18n } = useTranslation("emulator");
+  const { t: common } = useTranslation("common");
   const { monitor, capabilities, simple } = props;
   const state = useSyncExternalStore(monitor.subscribe, monitor.snapshot, monitor.snapshot);
   const id = useId();
@@ -33,8 +34,8 @@ export function SerialTerminal(props: {
   const speeds = (MONITOR_BAUDS as readonly number[]).includes(baud) ? MONITOR_BAUDS : [...MONITOR_BAUDS, baud].sort((a, b) => a - b);
   // Before a run nobody has said it cannot tell.
   const found = useMemo(
-    () => diagnoseUart({ names: [t("diagnosis.board"), t("diagnosis.monitor")], a: state.board, b: state.board ? state.monitor : null }),
-    [state.board, state.monitor, t],
+    () => diagnoseUart({ names: [common("diagnosis.board"), common("diagnosis.monitor")], a: state.board, b: state.board ? state.monitor : null }),
+    [state.board, state.monitor, common],
   );
   const unknown = capabilities !== null && !capabilities.uartConfig;
   const speed = (
