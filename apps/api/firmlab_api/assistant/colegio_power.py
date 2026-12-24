@@ -143,6 +143,10 @@ _TENTHS = {"uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "one": 1, "two": 2, "thre
 _SPELLED = re.compile(rf"\b({_WORD})(?:\s+(?:coma|punto|point)\s+({'|'.join(_TENTHS)}))?(?=[\s-]+(?:v|volts?|voltios?)\b)", re.IGNORECASE)
 
 
+# "1 2 V", written so that the number is not seen.
+_SPACED = re.compile(r"(?<![\d.,])([1-9])\s(\d)(?=\s*(?:v|volts?|voltios?)\b)", re.IGNORECASE)
+
+
 def _digits(text: str) -> str:
     """"Doce voltios" as "12 voltios", so the limits in volts read it as any other number."""
     return _SPELLED.sub(lambda m: f"{_WORDS[m[1].lower()]}" + (f".{_TENTHS[m[2].lower()]}" if m[2] else ""), text)
@@ -350,7 +354,7 @@ def answer() -> dict[str, str]:
 
 
 def asks_danger(question: str) -> bool:
-    question = _digits(question)
+    question = _digits(_SPACED.sub(r"\1\2", question))
     if _said_otherwise(question):
         return True
     if allowed():
