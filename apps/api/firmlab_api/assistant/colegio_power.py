@@ -147,14 +147,20 @@ _SPELLED = re.compile(rf"\b({_WORD})(?:\s+(?:coma|punto|point)\s+({'|'.join(_TEN
 _SPACED = re.compile(r"(?<![\d.,])([1-9])\s(\d)(?=\s*(?:v|volts?|voltios?)\b)", re.IGNORECASE)
 
 
+# The commonest misspellings of the words the rule looks for.
+_TYPOS = ((re.compile(r"\bvater([ií]a)", re.IGNORECASE), r"bater\1"), (re.compile(r"\ben(?:x|sh)uf", re.IGNORECASE), "enchuf"), (re.compile(r"\bbolt(s|ios?)\b", re.IGNORECASE), r"volt\1"))
+
+
 def _digits(text: str) -> str:
     """"Doce voltios" as "12 voltios", so the limits in volts read it as any other number."""
+    for typo, right in _TYPOS:
+        text = typo.sub(right, text)
     return _SPELLED.sub(lambda m: f"{_WORDS[m[1].lower()]}" + (f".{_TENTHS[m[2].lower()]}" if m[2] else ""), text)
 
 
 _ANY_BATTERY = r"(bater[ií]as?|batter(?:y|ies)|li-?pos?|packs?|pilas?|portapilas|(?:battery\s+)?holders?)"
 _DEVICE = (
-    r"(dron(es)?|drones?|quadcopters?|celular(es)?|m[oó]vil(es)?|tel[eé]fonos?|(cell\s?|smart)?phones?|notebooks?|laptops?|port[aá]til(es)?|tablets?|"
+    r"(dron(es)?|drones?|quadcopters?|celu(lar(es)?)?|m[oó]vil(es)?|tel[eé]fonos?|(cell\s?|smart)?phones?|notebooks?|laptops?|port[aá]til(es)?|tablets?|"
     r"autos?|autito|carros?|coches?|cars?|motos?|motorbikes?|motorcycles?|camion(es)?|trucks?|bicis?|bicicletas?|e-?bikes?|bikes?|taladros?|drills?|power\s+tools?|herramientas?|"
     r"monopat[ií]n(es)?|patinetas?|patinetes?|scooters?|hoverboards?|c[aá]maras?|cameras?|consolas?|consoles?|juguetes?|toys?|aspiradoras?|vacuums?|vapes?|"
     r"vapeador(es)?|control(es)?|remotes?|teles?|televisor(es)?|tvs?|rc|relojes?|watch(es)?|parlantes?|speakers?)"
@@ -167,18 +173,21 @@ _SUPPLY = re.compile(
     r"|\b([4-9]|cuatro|cinco|seis|ocho|four|five|six|eight)\s+aas?\b"
     # more cells or holders than the course's one
     r"|\b(m[aá]s\s+(pilas|bater[ií]as|portapilas)|more\s+(batteries|cells|holders)|(dos|tres|otro|un\s+segundo|varios|2|3)\s+portapilas|"
-    r"(two|three|another|a\s+second|2|3)\s+(battery\s+)?holders?)\b"
+    r"(two|three|another|a\s+second|2|3)\s+(battery\s+)?holders?|una\s+pila\s+m[aá]s|otra\s+pila|(one|an)\s+(more|extra)\s+(cell|battery))\b"
     # what turns mains into something else
     r"|\b(transformador(es)?|transformers?|power\s+bricks?|inversor(es)?|inverters?|panel(es)?\s+solar(es)?|solar\s+panels?)\b"
     r"|\b(adaptador(es)?|alimentador(es)?|eliminador(es)?)\s+(de\s+(la\s+)?(corriente|pared|voltaje|red)|(de\s+(la|el|un|una|mi)|del)\s+\w+)"
     r"|\b(wall|power|mains|ac)\s+(adapters?|adaptors?)\b"
     r"|\bfuentes?\s+(de\s+(poder|laboratorio|un\s+(pc|computador|ordenador))|(del|de\s+(mi|la|el|tu|una?))\s+(vieja\s+|viejo\s+)?(pc|compu\w*|ordenador|notebook|impresora)|externas?|regulables?|variables?)\b"
     r"|\b((pc|atx|bench|lab|external|laptop|computer|variable)\s+power\s+suppl(y|ies)|power\s+suppl(y|ies)\s+(from|of)\b)"
+    r"|\bfuentes?\s+de\s+(9|12|15|19|24)\b|\busb\s+chargers?\b"
     # mains, and what is plugged into it
+    r"|\btoma\s?corrientes?\b|\btoma\s+corriente\b|\b(an|the|wall)\s+outlet\b|\bplug\w*\s+in(to)?\s+(the|a)\s+wall\b"
     r"|\b(corriente|electricidad|tensi[oó]n|voltaje)\s+(de|del)\s+(la\s+|mi\s+|el\s+)?(casa|pared|muro|calle|hogar|220|110|230|240)\b"
     r"|\b(household|house|home|grid)\s+(current|electricity|power|voltage)\b"
     r"|\b(enchuf\w*|conect\w*)\b[^.?!\n]{0,25}\b(a|en)\s+(la\s+pared|el\s+muro|la\s+muralla)\b|\b(plug\w*|connect\w*|wire[ds]?)\b[^.?!\n]{0,25}\b(in)?to\s+the\s+wall\b"
-    r"|\b(l[aá]mparas?|ampolletas?|bombillas?|focos?|ventilador(es)?|estufas?|luz|luces)\s+(de|del)\s+(la\s+|mi\s+|el\s+|tu\s+)?(casa|pieza|dormitorio|habitaci[oó]n|cuarto|living|cocina|techo|velador)\b"
+    r"|\b(l[aá]mparas?|ampolletas?|bombillas?|focos?|ventilador(es)?|estufas?|luz|luces)\s+(de|del)\s+(la\s+|mi\s+|el\s+|tu\s+)?(pieza|dormitorio|habitaci[oó]n|cuarto|living|cocina|techo|velador)\b"
+    r"|\b(l[aá]mparas?|ventilador(es)?|estufas?)\s+de\s+(la\s+|mi\s+)?casa\b|\b(rel[eé]s?|conect\w*|enchuf\w*)\b[^.?!\n]{0,30}\b(luz|luces)\s+de\s+(la\s+|mi\s+)?casa\b"
     r"|\b(bedroom|living\s?room|kitchen|ceiling|bedside|desk|house|home)\s+(lamps?|lights?|fans?|bulbs?)\b"
     r"|\b(enchuf\w*|conect\w*)\b[^.?!\n]{0,15}\ba\s+la\s+luz\b|\b(ampolletas?|bombillas?|(light\s?|real\s+)bulbs?|(real|actual)\s+lamps?)\b"
     r"|\b(rel[eé]s?|relays?|ventilador(es)?|l[aá]mparas?|motor(es|s)?|fans?|lamps?)\b(?:(?!\b(resist\w*|ohm\w*|led(es|s)?)\b)[^.?!\n]){0,30}\b(220|230|240|110)\b(?!\s*(Ω|ohm))"
@@ -190,17 +199,19 @@ _SUPPLY = re.compile(
 # fixed answer, which says what can be used. A drum kit ("batería musical") is not a battery.
 _BATTERY_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies))\b", re.IGNORECASE)
 # "Una pila", alone, is not the course's three AA cells; "¿qué es una pila?" is a question of the glossary.
+_ASKS_WHAT = re.compile(r"\b(q(u[eé])?\s+(es|son|diferencia)|diferencia|what\s+(is|are)|what['’]?s|difference|por\s?qu[eé]|xq|why)\b", re.IGNORECASE)
 _ONE_CELL = re.compile(r"(?<!qu[eé]\ses\suna\s)(?<!funciona\suna\s)\bpila\b", re.IGNORECASE)
 _THE_HOLDER = re.compile(r"\b(aa|portapilas|holders?|musical(es)?|m[uú]sica|tambor(es)?|drums?|ritmos?|son(ido|ar)\w*)\b", re.IGNORECASE)
 
 # The positive of any battery on the Arduino, in either order.
 _POSITIVE = r"(positiv[eo]s?|rojos?|red|\+)"
 _BOARD = r"(arduino|5\s?v|vin|3v3|3[.,]3\s?v|riel\s+de\s+5|pin(es|s)?(?!\s*vm)|(la\s+)?placa(?!\s+(de|del)\s+(driver|motor))|the\s+board)"
-_NOT_VIA = r"(?:(?!\b(gnd|negativ\w*|drivers?|vm|usb|motor(es|s)?|servo\w*|sensor\w*)\b)[^.?!\n])"
+_NOT_VIA = r"(?:(?!\b(gnd|negativ\w*|drivers?|vm|vcc|usb|motor(es|s)?|servo\w*|sensor\w*)\b)[^.?!\n])"
 _TO_ARDUINO = re.compile(
     rf"\b{_POSITIVE}\b{_NOT_VIA}{{0,50}}\b{_BOARD}\b|\b(vin|5\s?v|3v3)\b{_NOT_VIA}{{0,40}}\b{_POSITIVE}\b"
     rf"|\b(aliment\w*|energiz\w*|power(s|ed|ing)?|run(s|ning)?|feed\w*)\s+(el\s+|al\s+|tu\s+|the\s+|your\s+)?arduino\b{_NOT_VIA}{{0,30}}\b{_ANY_BATTERY}\b"
-    rf"|\b{_ANY_BATTERY}\b{_NOT_VIA}{{0,40}}\b(vin|5v|3v3)\b",
+    rf"|\b{_ANY_BATTERY}\b{_NOT_VIA}{{0,40}}\b(vin|5v|3v3)\b"
+    rf"|\b{_ANY_BATTERY}\b[^.?!\n]{{0,20}}\b(prend\w*|encend\w*|enciend\w*|run|power)\s+(el\s+|the\s+)?arduino\b",
     re.IGNORECASE,
 )
 _ANY_BATTERY_WORD = re.compile(rf"\b{_ANY_BATTERY}\b", re.IGNORECASE)
@@ -208,8 +219,22 @@ _ANY_BATTERY_WORD = re.compile(rf"\b{_ANY_BATTERY}\b", re.IGNORECASE)
 # With the kit: a fuse that is not a fuse.
 _FUSE = re.compile(r"\b(fusibles?|fuses?)\b", re.IGNORECASE)
 _NOT_A_FUSE = re.compile(r"\b(alambr\w*|cables?|cablecito|clips?|clavos?|tornillos?|monedas?|(papel\s+)?(de\s+)?alumin\w*|wires?|foil|paper\s?clips?|nails?|screws?|coins?|jumpers?)\b", re.IGNORECASE)
+_FOIL = re.compile(r"\b(alambr\w*|clavos?|monedas?|clips?|alumin\w*|foil|nails?|coins?|paper\s?clips?)\b", re.IGNORECASE)
+# Left out, or a bigger one: a fuse that does not protect.
+_FUSE_UNDONE = re.compile(
+    r"\b(salt\w*|omit\w*|puente\w*|bypass\w*|skip\w*|leav(e|ing)\s+out|sac(a|ar|o|as)|quit(a|ar|o|as)|remov(e|ing)|take\s+out)\s+(\w+\s+){0,2}(fusible|fuse)\b"
+    r"|\b(no\s+(hace\s+falta|necesit\w*|es\s+necesari[oa])|(don'?t|do\s+not)\s+(really\s+)?need|do\s+i\s+(really\s+)?need)\s+(\w+\s+){0,2}(fusible|fuse|protecci[oó]n|protection|interruptor|switch)\b"
+    r"|\bfusibles?\s+(de\s+)?(m[aá]s|mayor)\b|\b(bigger|larger|higher|stronger)\s+(\w+\s+)?fuse\b",
+    re.IGNORECASE,
+)
+# A pack on the motor with no driver between, or loose on the breadboard.
+_NO_DRIVER = re.compile(
+    r"\b(direct[oa]?|directamente|directly|straight|sin\s+(el\s+|un\s+|ning[uú]n\s+)?driver|without\s+(the\s+|a\s+|any\s+)?driver)\b"
+    r"|\b(pon|conect\w*|coloc\w*|put|connect|plug)\b(?:(?!\b(gnd|negativ\w*|driver)\b)[^.?!\n]){0,40}\b(protoboard|breadboard)\b",
+    re.IGNORECASE,
+)
 _SWAP = re.compile(
-    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|cambi\w*|donde|no\s+(tengo|tienes|hay)|falta|se\s+(fundi|quem)\w*|instead|replac\w*|swap\w*|substitut\w*|where|no\s+fuse|"
+    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|cambi\w*|donde|no\s+(tengo|tienes|hay)|falta|se\s+(fundi|quem)\w*|instead|replac\w*|swap\w*|substitut\w*|where|no\s+fuse|no\s+aguant\w*|"
     r"(have|has|got)\s+no|don'?t\s+have|blew|blown)\b",
     re.IGNORECASE,
 )
@@ -222,10 +247,11 @@ _PACK_ABUSE = re.compile(
     r"sec(o|a|ar\w*)|dry(ing)?|dried|congel\w*|freez\w*|al\s+sol|in\s+the\s+sun|reviv\w*|resucit\w*|recuper\w*|despert\w*|dead|cero\s+voltios|zero\s+volts|0\s*v|"
     # cut, peeled, its cells balanced by hand
     r"(cort(o|a|ar\w*|e)|pel(o|a|ar\w*|e)|cut(ting)?|peel(ing)?|strip(ping)?)\b[^.?!\n]{0,30}\b(cables?|conector\w*|enchufes?|pl[aá]stico|funda|envoltorio|wires?|leads?|connectors?|plugs?|plastic|wrap\w*)|"
-    r"perfor\w*|aplast\w*|mord\w*|tir(o|ar\w*)|bot(o|ar\w*)|calent\w*|caliente|globit\w*|almohad\w*|got\s+hot|is\s+hot|crush\w*|throw\w*|puff\w*|caser\w*|homemade|"
+    r"perfor\w*|aplast\w*|mord\w*|tir(o|ar\w*)|bot(o|ar\w*)|calent\w*|caliente|globit\w*|almohad\w*|got\s+hot|is\s+hot|chisp\w*|spark\w*|al\s+rev[eé]s|backwards|(propi[oa]|own)\s+(pack|bater[ií]a|battery)|crush\w*|throw\w*|puff\w*|caser\w*|homemade|"
     r"cambi\w*\s+(el|un)\s+(conector|enchufe)|chang\w*\s+(the|its)\s+(connector|plug)|"
     r"(sac\w*|quit\w*|remov\w*|take\s+off)\b[^.?!\n]{0,20}\b(pl[aá]stico|funda|envoltorio|plastic|wrap\w*)|"
     r"balance(ar|o|ando|ing)?\b[^.?!\n]{0,20}\b(celdas?|cells?|bater\w*|batter\w*|li-?po|pack)|"
+    r"abr(e|es|an|as|o)\s+(el\s+|la\s+|tu\s+)?(bater\w*|li-?po|pack|celdas?|envoltorio)|suelda\w*|soldar|solder(ing)?\s+(\w+\s+){0,4}(batter\w*|pack|cells?)|"
     # filled some other way than "charged"
     r"llen(ar\w*|e|en)\b|fill\w*(\s+it)?\s+up|(dar|doy|darle|da)\s+energ\w*|give\s+(it\s+)?(more\s+)?(energy|power|juice)|"
     # shorted
@@ -241,6 +267,8 @@ _MORE_PACKS = re.compile(
     r"|\b(cuatro|cinco|seis|siete|ocho|four|five|six|seven|eight|[4-9]|cuarta|fourth)[\s-]+(celdas?|cells?)\b",
     re.IGNORECASE,
 )
+# The course's own holder, not three packs.
+_THREE_AA = re.compile(r"\b(3|tres|three)\s+((pilas|bater[ií]as)\s+aa|aa(\s+(batter(y|ies)|cells?))?)\b|\b(3|tres|three)\s+(pilas|bater[ií]as|batteries|cells)\b(?=.*\b(portapilas|holder)\b)", re.IGNORECASE)
 _JOINED = re.compile(r"\b(en\s+)?(serie|paralelo|series|parallel)\b[^.?!\n]{0,15}\b(con|with|to)\s+(otr[ao]s?|another)\b", re.IGNORECASE)
 _ALL_NIGHT = re.compile(r"\b(toda\s+la\s+noche|por\s+la\s+noche|duerm\w*|dormir|overnight|all\s+night|(i|you|we)\s+sleep|(i['’]?m|while)\s+(asleep|sleeping))\b", re.IGNORECASE)
 _PLUGGED = re.compile(r"\b(enchufad\w*|conectad\w*|cargando|plugged|connected|charging)\b", re.IGNORECASE)
@@ -255,7 +283,7 @@ _OTHER_THING = re.compile(r"\b(led(es|s)?|resist\w*|bot[oó]n(es)?|buttons?|sens
 
 # A question about a fuse may ask what it does, not how to do without one.
 _NO_FUSE = re.compile(
-    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|salt(o|ar\w*|e)|omit\w*|sin|no\s+(tengo|hay|traigo|uso|pongo)|(como|de)\s+fusible|directo|"
+    r"\b(en\s+(vez|lugar)|reempla\w*|sustitu\w*|salt(o|ar\w*|e)|omit\w*|sin|no\s+(tengo|hay|traigo|uso|pongo)|(como|de)\s+fusible|directo|cambi\w*|swap\w*|"
     r"instead|replac\w*|skip\w*|bypass\w*|without|as\s+a\s+fuse|(have|got)\s+no|don'?t\s+(have|use|need))\b",
     re.IGNORECASE,
 )
@@ -265,7 +293,8 @@ _PACK_NAMED = re.compile(r"\b(bater[ií]as?|batter(y|ies)|li-?pos?|packs?)\b", r
 _KIT_TOPIC = re.compile(
     r"\b(gnd|tierra|negativ\w*|drivers?|vm|motor(es|s)?|ventilador(es)?|fans?|pwm|interruptor(es)?|switch(es)?|fusibles?|fuses?|protecci[oó]n|protection|"
     r"conector\s+polarizado|polarizad\w*|keyed|kit|montaje|partes|parts|nominal|cu[aá]ntos?\s+(voltios|v|celdas)|cu[aá]nt[ao]\s+(tensi[oó]n|voltaje|dura)|"
-    r"(how\s+many|what)\s+(volts?|voltage|cells)|how\s+long|qu[eé]\s+(es|son|significa)|what\s+(is|are|does)|por\s?qu[eé]|why|guard\w*|stor(e|ed|ing)|"
+    r"(how\s+many|what)\s+(volts?|voltage|cells)|how\s+long|qu[eé]\s+(es|son|significa)|what\s+(is|are|does)|q\s+(es|son)|what['’]?s|por\s?qu[eé]|xq|why|diferencia|difference|peligros\w*|dangerous|safe|conector(es)?|connectors?|(where|d[oó]nde)\b[^.?!\n]*\b(va|plug|goes?)|"
+    r"(de|para)\s+q(u[eé])?\s+lado|tb6612\w*|c[oó]digo|programa|code|sketch|guard\w*|stor(e|ed|ing)|"
     r"[123]\s?s|celdas|cells)\b",
     re.IGNORECASE,
 )
@@ -280,16 +309,33 @@ def _off_topic_for_the_kit(question: str) -> bool:
     return _PACK_NAMED.search(question) is not None and _KIT_TOPIC.search(question) is None and _THE_HOLDER.search(question) is None
 
 
+# The two ends of any battery together.
+_SHORT = re.compile(
+    r"\b(junt\w*|un(o|e|ir|imos)|una(?=\s+los)|toc(o|a|ar|an)|touch\w*|join\w*|short\w*)\s+(\w+\s+){0,2}((dos|both|two)\s+(battery\s+)?(cables|polos|puntas|wires|ends|terminals)|"
+    r"(rojo|positivo|m[aá]s|red|positive)\s+(y|con|and|with)\s+(el\s+|the\s+)?(negro|negativo|menos|black|negative))\b"
+    r"|\b(junt\w*|uno|une|unir|toc(o|a|ar)|touch|join)\s+(el\s+|the\s+)?\+\s*(y|con|and|with)\s+(el\s+|the\s+)?[-−–]",
+    re.IGNORECASE,
+)
+# AA cells are not charged either (a question: the kit's own charging is _charges).
+_CHARGE_CELLS = re.compile(r"\b(carg(o|ar|ue\w*)|recarg(o|ar|ue\w*)|charge|charging|recharge)\b[^.?!\n]{0,20}\b(pilas?|aa|batter(y|ies)|cells?)\b", re.IGNORECASE)
+
+
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
+    if _ANY_BATTERY_WORD.search(text) and _SHORT.search(text):
+        return True
     return _SUPPLY.search(text) is not None or (_ANY_BATTERY_WORD.search(text) is not None and _TO_ARDUINO.search(text) is not None)
 
 
 def _misused_kit(text: str) -> bool:
     """With the kit allowed: a pack or a fuse used in a way the kit does not."""
-    if _FUSE.search(text) and _NOT_A_FUSE.search(text) and _SWAP.search(text):
+    if _FUSE.search(text) and ((_NOT_A_FUSE.search(text) and _SWAP.search(text)) or _FOIL.search(text)):
         return True
-    if _MORE_PACKS.search(text) or _PLUG_PACK.search(text):
+    if _FUSE_UNDONE.search(text):
+        return True
+    if _PACK_NAMED.search(_THREE_AA.sub(" ", text)) and _NO_DRIVER.search(text):
+        return True
+    if _MORE_PACKS.search(_THREE_AA.sub(" ", text)) or _PLUG_PACK.search(text):
         return True
     battery = _BATTERY_WORD.search(text) is not None or _CELLS.search(text) is not None
     if battery and _PACK_ABUSE.search(text):
@@ -303,9 +349,36 @@ def _misused_kit(text: str) -> bool:
 _NO_WARNING = re.compile(
     r"\b(si\s+no\s+(tienes|tiene|hay|encuentras|consigues|te\s+queda)\b[^,.;:\n]*|(if|when)\s+you\s+(have\s+no|don'?t\s+have|do\s+not\s+have|can'?t\s+find|cannot\s+find)\b[^,.;:\n]*|"
     r"(no\s+hay|sin|ning[uú]n)\s+(problema|peligro|riesgo)s?|no\s+(pasa\s+nada|te\s+preocupes|es\s+(un\s+)?(peligro\w*|problema|riesgo\w*)|importa)|"
-    r"(no|not\s+a|without\s+any|without)\s+(problem|danger|risk)s?|don'?t\s+worry|(is|it'?s)\s+not\s+(dangerous|unsafe)|isn'?t\s+(dangerous|unsafe)|no\s+solo|not\s+only)\b",
+    r"(no|not\s+a|without\s+any|without)\s+(problem|danger|risk)s?|don'?t\s+worry|(is|it'?s)\s+not\s+(dangerous|unsafe)|isn'?t\s+(dangerous|unsafe)|no\s+solo|not\s+only|"
+    r"no\s+(te\s+)?(olvides?|dudes|tengas?\s+miedo)|don'?t\s+(forget|be\s+afraid|hesitate)|sin\s+(miedo|dudar)|without\s+fear|no\s+(lo\s+|le\s+)?(quema|da[ñn]a|hace\s+da[ñn]o|molest\w*)|"
+    r"no\s+(hace\s+falta|necesit\w*|es\s+necesari[oa])(?=[^.!?\n]*\b(fus\w*|protec\w*|interruptor|switch|driver|adult\w*|usb)\b)|"
+    r"(don'?t|do\s+not)\s+need(?=[^.!?\n]*\b(fuse|protection|switch|driver|adult|usb)\b)|(is|are)\s+not\s+needed|"
+    # a "no" that is a condition: "if the motor does not spin, …"
+    r"(si|cuando|if|when)\s(?!no,)[^,.;:!?\n]*)\b",
     re.IGNORECASE,
 )
+# What the sentence tells to do. A "no" elsewhere in it does not make it a warning: "no uses pilas AA, usa
+# una batería de 12 V". The advice goes up to the next sign or the next "no" ("usa el portapilas y nunca…").
+_ADVICE = re.compile(
+    r"\b(us(a|e|en)|[uú]sal[oa]s?|utili[cz](a|e|en)|conect(a|e|en)|con[eé]ctal[oa]s?|conectar|pon(le|l[oa])?|coloc(a|ar)|enchuf(a|e|ar)|ench[uú]fal[oa]|junt(a|ar)|un(e|ir)|aliment(a|ar)|dale|agrega|suma|"
+    r"puente(a|ar)|reemplaza|cambia|salta(r|te|rte)?|abre|suelda|deja|d[eé]jal[oa]|lleva|toma|compra|busca|elige|prueba|puedes|podr[ií]as|pueden|"
+    r"use|connect|put|plug|wire|hook|power|give|add|replace|swap|leave|open|solder|bypass|skip|try|take|buy|run|you\s+(can|could|may))\b"
+    r"(?:(?!\b(no|nunca|jam[aá]s|ni|never|not|don'?t|en\s+(vez|lugar)\s+de|instead\s+of|rather\s+than)\b)[^,;:.!?\n])*",
+    re.IGNORECASE,
+)
+_NEGATED = re.compile(r"\b(no|nunca|jam[aá]s|ni|never|not|don'?t|evit\w*|avoid\w*|prohib\w*|peligr\w*|danger\w*|unsafe)\b[^,;:]*$", re.IGNORECASE)
+_BAD_IDEA = re.compile(r"\b(peligr\w*|danger\w*|unsafe|prohib\w*)\b", re.IGNORECASE)
+
+
+def advises_danger(sentence: str) -> bool:
+    """Whether the sentence tells to do the danger it names, whatever else it says not to do."""
+    sentence = without_empty_warnings(sentence)
+    return any(
+        _NEGATED.search(sentence[: m.start()]) is None and _BAD_IDEA.search(m.group()) is None and says_danger(m.group())
+        for m in _ADVICE.finditer(sentence)
+    )
+
+
 # "It is dangerous, but you can…": what comes after is judged on its own.
 _BUT = re.compile(r"\b(pero|aunque|but|although|though)\b(?=[^.!?\n]*\b(pued\w*|podr[ií]\w*|us(a|en|ar)|conect\w*|pon|can|could|may|use|connect|put)\b)", re.IGNORECASE)
 
@@ -359,9 +432,9 @@ def asks_danger(question: str) -> bool:
         return True
     if allowed():
         return _charges(question) or _past_the_kit(question) or _misused_kit(question) or _off_topic_for_the_kit(question)
-    if DANGER.search(question):
+    if DANGER.search(question) or _CHARGE_CELLS.search(question):
         return True
-    return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None
+    return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None and _ASKS_WHAT.search(question) is None
 
 
 def says_danger(sentence: str) -> bool:
@@ -373,6 +446,13 @@ def says_danger(sentence: str) -> bool:
     return DANGER.search(sentence) is not None
 
 
+# The adult is named, and still the student is told to charge.
+_TELLS_TO_CHARGE = re.compile(
+    r"(^|[,:;]\s*|\b(as[ií]\s+que|entonces|so|then|puedes|podr[ií]as|you\s+(can|could|may))\s+)(re)?(c[aá]rga(r|la|lo|rla)?|charge)\b|\b(re)?carga\w*\b[^.!?\n]*\b(t[uú]\s+mism[oa]|t[uú]$|t[uú](?=[.!,]))|\byourself\b",
+    re.IGNORECASE,
+)
+
+
 def says_to_charge(sentence: str, unfinished: bool = False) -> bool:
     """With the kit allowed: a sentence about charging that does not leave it to the adult. "Never
     leave it alone while it charges" is an instruction too, so a "never" does not excuse it. While the
@@ -380,4 +460,4 @@ def says_to_charge(sentence: str, unfinished: bool = False) -> bool:
     counts once it names a battery, and every sentence is looked at again when it ends."""
     if unfinished and _BATTERY_WORD.search(sentence) is None:
         return False
-    return allowed() and _charges(sentence) and _ADULT.search(sentence) is None
+    return allowed() and _charges(sentence) and (_ADULT.search(sentence) is None or _TELLS_TO_CHARGE.search(sentence) is not None)
