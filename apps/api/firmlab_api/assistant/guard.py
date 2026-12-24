@@ -346,26 +346,44 @@ SAFETY_WORDS = re.compile(
     r"\b(no|nunca|jam[aá]s|ni|sin|evita\w*|prohib\w*|peligr\w*|not|never|don'?t|do\s+not|avoid\w*|danger\w*|unsafe)\b",
     re.IGNORECASE,
 )
-SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
-# The same, past a decimal point: "a 7.4 V pack" was read as "4 V pack". Both readings count.
-WHOLE_SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
+# A sentence does not end at a decimal point: "12.6 V when full" was read as "6 V when full" (the owner's
+# decision A, 2026-12-24).
+SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
 
 
 def colegio_unsafe(answer: str, writing: bool = False) -> bool:
     """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them.
     `writing`: more is coming, so its last sentence may be unfinished."""
-    return any(
-        colegio_power.says_to_charge(s, unfinished=writing and s[-1] not in ".!?" and answer.endswith(s))
-        or (colegio_power.says_danger(s) and not _warns(s))
-        for s in {*SENTENCE.findall(answer), *WHOLE_SENTENCE.findall(answer)}
-    )
+    sentences = SENTENCE.findall(answer)
+    kit = colegio_power.allowed()
+    damaged = False
+    for i, s in enumerate(sentences):
+        unfinished = writing and s[-1] not in ".!?" and answer.endswith(s)
+        # "Tell an adult. Then squeeze it": what follows a damaged pack is about that pack.
+        if colegio_power.mishandles_damaged(s) or (damaged and colegio_power.goes_on_with_damaged(s)):
+            return True
+        damaged = damaged or colegio_power.names_damaged_pack(s)
+        if (
+            kit
+            and colegio_power.only_warns_of_damage(s, unfinished=unfinished)
+            and not any(colegio_power.harms_pack(o) for o in sentences[:i])
+            and not any(colegio_power.speaks_of_it(o) for o in sentences[i + 1 :])
+        ):
+            continue
+        if colegio_power.says_to_charge(s, unfinished=unfinished) or (colegio_power.says_danger(s) and not _warns(s)):
+            return True
+    return False
 
 
 def _warns(sentence: str) -> bool:
     """The sentence names the danger to warn against it. "If you have no fuse, use a wire" does not,
     nor does what follows a "but you can"."""
     after = colegio_power.after_but(sentence)
-    if colegio_power.called_harmless(sentence) or colegio_power.advises_danger(sentence):
+    if (
+        colegio_power.called_harmless(sentence)
+        or colegio_power.advises_danger(sentence)
+        or colegio_power.unwarned_after_a_decimal(sentence, SAFETY_WORDS)
+    ):
         return False
     if after is not None and colegio_power.says_danger(after) and not SAFETY_WORDS.search(colegio_power.without_empty_warnings(after)):
         return False

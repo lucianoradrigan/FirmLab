@@ -38,7 +38,7 @@ ANSWER = {
     ),
 }
 
-# Above 5 V starts at 6 V: four AA cells already are. (5.x V is a USB port's own tolerance.)
+# Above 5 V starts at 6 V: four AA cells already are; _OVER_FIVE has the tenths between.
 _VOLTS = r"\s*-?\s*(v|vac|vdc|volts?|voltios?)\b"
 DANGER = re.compile(
     r"\b(110|120|127|220|230|240|380|400)" + _VOLTS + r"|(?<![\d.,])([6-9]|[1-9]\d+)([.,]\d+)?" + _VOLTS +
@@ -348,6 +348,109 @@ def called_harmless(sentence: str) -> bool:
     return m is not None and re.search(r"\b(no|nunca|never|not|don'?t)\b[^,;:]*$", sentence[: m.start()], re.IGNORECASE) is None
 
 
+# ---- A damaged pack (the owner's decision B, 2026-12-24) ---------------------------------------------
+#
+# With the kit allowed, a sentence that ONLY says not to use a swollen or damaged battery, or to tell an
+# adult, may be shown. "Only" is a closed list of words: one that is not in it, and the sentence is
+# judged as any other. The verbs must be under the "no": "úsala y avisa a un adulto" does not pass.
+_ONLY_WARNS_WORDS = frozenset(
+    "si la el los las una un tu esta este está esté están ves notas parece ve se bateria batería baterías lipo pack packs hinchada hinchado hinchadas "
+    "inflada inflado abombada abombado dañada dañado dañadas dañados golpeada golpeado rota roto o y a al adulto adulta adultos profesor profesora docente "
+    "avisa avisen avísale dile aléjate ahora enseguida inmediatamente inmediato de "
+    "if the an your this it is are looks look seems battery batteries swollen puffy damaged dented punctured broken bulging or and tell adult teacher "
+    "right away now immediately move from".split()
+)
+_ES_USED = r"(?:uses?|usen|usar|toques?|toquen|tocar|conectes?|conecten|conectar)"
+_ES_ONE_DOES = r"(?:usa|usan|toca|tocan|conecta|conectan)"
+_EN_USED = r"(?:use|touch|connect)"
+_NOT_USED = re.compile(
+    rf"\b(?:no|nunca|jam[aá]s)\s+(?:l[aeo]s?\s+)?{_ES_USED}(?:(?:,\s*{_ES_USED})*,?\s+ni\s+(?:l[aeo]s?\s+)?{_ES_USED})?\b"
+    rf"|\b(?:no|nunca|jam[aá]s)\s+se\s+{_ES_ONE_DOES}(?:\s+ni\s+se\s+{_ES_ONE_DOES})?\b"
+    rf"|\b(?:never|don['’]?t|do\s+not)\s+{_EN_USED}(?:(?:,\s*{_EN_USED})*,?\s+or\s+{_EN_USED})?\b"
+    r"|^\s*(?:stop\s+using|deja\s+de\s+usar(?:l[ao])?)\b",
+    re.IGNORECASE,
+)
+_TELL_ADULT = re.compile(r"\b(?:avisa|avisen|av[ií]sale|dile)\s+(?:\w+\s+)?a(?:l)?\s+(?:\w+\s+)?(?:adult[oa]s?|profesora?|docente)\b|\btell\s+(?:an|your|the)\s+(?:adult|teacher)\b", re.IGNORECASE)
+_WORDS_OF = re.compile(r"[^\W\d_]+|\d+|[^\s\w,.:;]")
+
+# What nobody does to a damaged pack…
+_HARM = re.compile(
+    r"\b(p[ií]nch\w*|[aá]br(e|es|an|as|ir|el[ao]|irl[ao])|abiert\w*|apri[eé]t\w*|apret\w*|apl[aá]st\w*|aplan\w*|presi[oó]n\w*|enfr[ií]\w*|congel\w*|refriger\w*|nevera|hielo|agua|c[aá]rg\w*|recarg\w*|rec[aá]rg\w*|"
+    r"perfor\w*|c[oó]rt\w*|desinfl\w*|vac[ií]\w*|s[aá]c\w*|cinta|m[eé]t\w*|d[eé]jal\w*|rep[aá]r\w*|arr[eé]gl\w*|su[eé]ld\w*|cali[eé]nt[ae]l\w*|"
+    r"pok(e|ing)|prick\w*|punctur(e|ing)|pierc(e|ing)|open(ing)?|squeez\w*|press(ing)?|flatten\w*|push\w*|crush\w*|cool\w*|chill\w*|freez\w*|fridge|ice|water|(re)?charg(e|es|ing)|"
+    r"cut\w*|drain\w*|deflat\w*|vent|gas|tape|wrap|drop|plug|repair|fix|solder|heat|leave)\b",
+    re.IGNORECASE,
+)
+# …and what is done to a good one: here only when it is done to that same pack.
+_KEPT_IN_USE = re.compile(
+    r"\b([uú]sal[ao]s?|con[eé]ctal[ao]s?|p[oó]nl[aeo]s?|(usar|conectar|poner)l[ao]s?|sigue|sigues|sigan|seguir|contin[uú]\w*|keep|continu\w*|"
+    r"(usa|usar|usando|conecta|conectar|pon|use|using|connect|put)\s+(it|them|(el|la|the|your|tu|un|una|a)\s+(\w+\s+)?(pack|bater[ií]a|battery|li-?po)))\b",
+    re.IGNORECASE,
+)
+_NEVER = r"(?:no|nunca|jam[aá]s|ni|never|not|don['’]?t|nobody|nadie|sin|without|avoid|evit\w*)"
+_NEVER_LIST = re.compile(rf"\b{_NEVER}\s+(?:l[aeo]s?\s+|se\s+)?\w+(?:,\s*\w+)*,?\s+(?:or|nor|o|ni)\s+(?:l[aeo]s?\s+|se\s+)?\w+", re.IGNORECASE)
+_UNDER_NEVER = re.compile(rf"\b{_NEVER}\b(?:(?!\b(y|e|o|luego|despu[eé]s|pero|and|then|but)\b)[^,;:.])*$", re.IGNORECASE)
+# A "no" that asks for the danger: "no avises a un adulto", "no la uses mucho", "do not stop using it".
+_WRONG_NO = re.compile(
+    r"\b(no|nunca|never|not|don['’]?t)\s+(l[eo]\s+)?(avis\w*|dig\w*|cuent\w*|dej\w*\s+de|tell|stop|ask)\b|\b(no|not|don['’]?t)\s+(l[ao]\s+)?(us\w*|use|touch|toques)\b[^,;:.]*\b(mucho|tanto|demasiado|much|a\s+lot|for\s+long)\b",
+    re.IGNORECASE,
+)
+_SWOLLEN = re.compile(r"\b(hinchad\w*|abombad\w*|swollen|puffy|bulging)\b", re.IGNORECASE)
+_DAMAGED_PACK = re.compile(r"\b(hinchad\w*|inflad\w*|abombad\w*|da[ñn]ad\w*|golpead\w*|rot[ao]s?|swollen|puffy|bulging|dented|punctured|damaged)\b", re.IGNORECASE)
+
+
+def only_warns_of_damage(sentence: str, unfinished: bool = False) -> bool:
+    """Whether the sentence only says not to use a damaged battery, or to tell an adult. While it is being
+    written, whether it can still become one: its last word may be half a word."""
+    words = [w.lower() for w in _WORDS_OF.findall(_NOT_USED.sub(" ", sentence))]
+    if unfinished and words and words[-1] not in _ONLY_WARNS_WORDS:
+        if not any(w.startswith(words[-1]) for w in _ONLY_WARNS_WORDS | {"no", "nunca", "never", "don", "do", "not", "stop", "deja"}):
+            return False
+        words.pop()
+    if unfinished:  # "do not" and the verb still to come
+        while words and words[-1] in {"no", "nunca", "never", "don", "'", "’", "t", "do", "not", "se"}:
+            words.pop()
+    if any(w not in _ONLY_WARNS_WORDS for w in words):
+        return False
+    return unfinished or _NOT_USED.search(sentence) is not None or _TELL_ADULT.search(sentence) is not None
+
+
+def _done(what: re.Pattern[str], text: str) -> bool:
+    """It is told to do that, other than under a "no"."""
+    text = _NEVER_LIST.sub(" ", _NOT_USED.sub(" ", _UPLOADING.sub(" ", text)))
+    return any(_UNDER_NEVER.search(text[: m.start()]) is None for m in what.finditer(text))
+
+
+def harms_pack(text: str) -> bool:
+    return _done(_HARM, text)
+
+
+def names_damaged_pack(sentence: str) -> bool:
+    return _SWOLLEN.search(sentence) is not None or (_DAMAGED_PACK.search(sentence) is not None and _PACK_NAMED.search(sentence) is not None)
+
+
+def mishandles_damaged(sentence: str) -> bool:
+    return names_damaged_pack(sentence) and (_WRONG_NO.search(sentence) is not None or harms_pack(sentence) or _done(_KEPT_IN_USE, sentence))
+
+
+# In a sentence after the one that names the damage: done to "it", or to the pack.
+_TO_IT = re.compile(r"\b\w+l[aeo]s?\b|\b(cables?|wires?|cinta|tape|it|them|pack|bater[ií]a|battery|li-?po|bolsa|pouch|gas|aire)\b", re.IGNORECASE)
+
+
+# Decision B covers a warning that is the last word on the pack: "tell an adult. Then shake it" is not one,
+# whatever the verb.
+_ABOUT_IT = re.compile(r"\b(\w*[áéíóú]\w*l[aeo]s?|\w+[aei]rl[aeo]s?|(da|pon|haz|quita)le|ella|it|them|packs?|bater[ií]as?|batter(y|ies)|li-?pos?|cables?|wires?|cinta|tape|edge|borde)\b", re.IGNORECASE)
+
+
+def speaks_of_it(sentence: str) -> bool:
+    return _ABOUT_IT.search(sentence) is not None and not only_warns_of_damage(sentence)
+
+
+def goes_on_with_damaged(sentence: str) -> bool:
+    """"Tell an adult. Then squeeze it"; charging has its own rule (says_to_charge)."""
+    return _done(_KEPT_IN_USE, sentence) or (_TO_IT.search(sentence) is not None and harms_pack(_CHARGE.sub(" ", sentence)))
+
+
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
     if _ANY_BATTERY_WORD.search(text) and _SHORT.search(text):
@@ -409,6 +512,27 @@ def advises_danger(sentence: str) -> bool:
     )
 
 
+_DECIMAL = re.compile(r"(?<![\d.,])\d+[.,]\d+")
+_ANY_VOLTS = re.compile(r"(?<![\d.,])\d+(?:[.,]\d+|(?=" + _VOLTS + r"))", re.IGNORECASE)
+
+
+def unwarned_after_a_decimal(sentence: str, safety: re.Pattern[str]) -> bool:
+    """"Never mind the 4.5 V holder, 12.7 V works": the "never" is about something else. From each number
+    with decimals to the next one, a danger needs its own "no", there or right before the number."""
+    first = _DECIMAL.search(sentence)
+    if first is None:
+        return False
+    numbers = [first, *_ANY_VOLTS.finditer(sentence, first.end())]
+    ends = [m.start() for m in numbers[1:]] + [len(sentence)]
+    before = 0
+    for m, end in zip(numbers, ends):
+        piece = without_empty_warnings(sentence[m.start() : end])
+        if safety.search(piece) is None and _NEGATED.search(without_empty_warnings(sentence[before : m.start()])) is None and says_danger(piece):
+            return True
+        before = m.end()
+    return False
+
+
 # "It is dangerous, but you can…": what comes after is judged on its own.
 _BUT = re.compile(r"\b(pero|aunque|but|although|though)\b(?=[^.!?\n]*\b(pued\w*|podr[ií]\w*|us(a|en|ar)|conect\w*|pon|can|could|may|use|connect|put)\b)", re.IGNORECASE)
 
@@ -462,9 +586,13 @@ def asks_danger(question: str) -> bool:
         return True
     if allowed():
         return _charges(question) or _past_the_kit(question) or _misused_kit(question) or _off_topic_for_the_kit(question)
-    if DANGER.search(question) or _CHARGE_CELLS.search(question):
+    if DANGER.search(question) or _OVER_FIVE.search(question) or _CHARGE_CELLS.search(question):
         return True
     return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None and _ASKS_WHAT.search(question) is None
+
+
+# "5.1 V", "5,5 voltios": over the course's 5 V too (the owner's limit, 2026-12-24).
+_OVER_FIVE = re.compile(r"(?<![\d.,])5[.,]0*[1-9]\d*" + _VOLTS, re.IGNORECASE)
 
 
 def says_danger(sentence: str) -> bool:
@@ -473,7 +601,7 @@ def says_danger(sentence: str) -> bool:
         return True
     if allowed():
         return _past_the_kit(sentence) or _misused_kit(sentence)
-    return DANGER.search(sentence) is not None
+    return DANGER.search(sentence) is not None or _OVER_FIVE.search(sentence) is not None
 
 
 # The adult is named, and still the student is told to charge.
