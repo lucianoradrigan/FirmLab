@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from . import colegio_power
+from firmlab_api.assistant import colegio_power  # absolute: the evaluation loads this file on its own
 
 # ---------------------------------------------------------------- code detection
 
