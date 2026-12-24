@@ -7,7 +7,8 @@ import { FIXTURE } from "../../../../tools/reference/fixture";
 
 // The book through the real router and chip content, with the reference built from the fixture
 // and served by a fake fetch. Every observed element counts as on screen at once, so sections load.
-const LOAD = { timeout: 8000 };
+// interval: see App.test.tsx (C2.1).
+const LOAD = { timeout: 8000, interval: 250 };
 const ref = buildReference(FIXTURE);
 
 function serve() {

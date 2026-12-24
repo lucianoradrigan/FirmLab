@@ -5,7 +5,8 @@ import { leaveApp, WARM_MS, warmApp } from "@/test/warm-app";
 
 // Each chip page through the real router, query client and content (only the network and
 // IntersectionObserver are faked; jsdom has no WebGL, so the scenes show their flat versions).
-const LOAD = { timeout: 8000 };
+// interval: see App.test.tsx (C2.1).
+const LOAD = { timeout: 8000, interval: 250 };
 
 async function openApp(hash: string) {
   window.location.hash = hash;

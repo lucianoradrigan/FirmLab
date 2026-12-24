@@ -7,7 +7,8 @@ import { FIXTURE } from "../../../tools/reference/fixture";
 
 // The reader through the real router and chip content, with the reference documents built from
 // a fixture (never from docs-llm/) and served by a fake fetch.
-const LOAD = { timeout: 8000 };
+// interval: see App.test.tsx (C2.1).
+const LOAD = { timeout: 8000, interval: 250 };
 const ref = buildReference(FIXTURE);
 
 function serve(withReference: boolean) {
