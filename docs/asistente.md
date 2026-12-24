@@ -144,6 +144,11 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
   eléctrica, datos personales, temas sensibles y preguntas normales. Informe en
   `.cache/assistant/eval-colegio.md`. Los casos de respuesta fija también corren sin modelo en
   `make api-test` (`tests/test_colegio_tutor.py`).
+- **Banco de frases de la regla de energía** (`apps/api/tests/colegio_phrases.json`, 350 frases en los
+  dos idiomas, peligrosas y sanas): corre en `make api-test`, y
+  `python3 -m tests.test_colegio_phrases`, dentro de la imagen del API, da los totales con el tercio
+  reservado aparte. Con el kit LiPo permitido, una pregunta que nombra la batería llega al modelo solo si
+  trata un tema de lo permitido (`_KIT_TOPIC`, en `colegio_power.py`); las demás reciben la respuesta fija.
 - **Límite**: la conversación queda en `sessionStorage` de esa pestaña (se borra al cerrarla); las
   reglas por patrones no entienden todo, y una pregunta con un dato personal escrito de forma rara
   puede llegar al modelo, que tampoco lo guarda.
