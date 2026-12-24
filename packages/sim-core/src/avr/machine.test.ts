@@ -215,28 +215,27 @@ describe("pulses shorter than the report window (T0.4)", () => {
     }
   });
 
-  it("at most two more events per pin and window, and a PWM is still reported once", () => {
-    for (const lab of ["UNO-01", "UNO-03", "COL-07"]) {
-      const { pins, run } = boot(lab);
-      run(1500);
-      const perWindow = new Map<string, { pwm: number; digital: number }>();
-      for (const p of pins) {
-        const key = `${p.name}|${Math.ceil(p.at / 50 - 1e-9)}`;
-        const c = perWindow.get(key) ?? { pwm: 0, digital: 0 };
-        if (p.state.kind === "pwm") c.pwm++;
-        else c.digital++;
-        perWindow.set(key, c);
-      }
-      for (const [key, c] of perWindow) {
-        expect(c.pwm + c.digital, `${lab} ${key}`).toBeLessThanOrEqual(3);
-        if (c.pwm) expect(c, `${lab} ${key}`).toEqual({ pwm: 1, digital: 0 });
-      }
-      // Each pin's events in order of time.
-      const last = new Map<string, number>();
-      for (const p of pins) {
-        expect(p.at, `${lab} ${p.name}`).toBeGreaterThanOrEqual(last.get(p.name) ?? 0);
-        last.set(p.name, p.at);
-      }
+  // One lab each: the three together ran out of one time limit on a busy computer (C2.2).
+  it.each(["UNO-01", "UNO-03", "COL-07"])("at most two more events per pin and window, and a PWM is still reported once: %s", (lab) => {
+    const { pins, run } = boot(lab);
+    run(1500);
+    const perWindow = new Map<string, { pwm: number; digital: number }>();
+    for (const p of pins) {
+      const key = `${p.name}|${Math.ceil(p.at / 50 - 1e-9)}`;
+      const c = perWindow.get(key) ?? { pwm: 0, digital: 0 };
+      if (p.state.kind === "pwm") c.pwm++;
+      else c.digital++;
+      perWindow.set(key, c);
+    }
+    for (const [key, c] of perWindow) {
+      expect(c.pwm + c.digital, `${lab} ${key}`).toBeLessThanOrEqual(3);
+      if (c.pwm) expect(c, `${lab} ${key}`).toEqual({ pwm: 1, digital: 0 });
+    }
+    // Each pin's events in order of time.
+    const last = new Map<string, number>();
+    for (const p of pins) {
+      expect(p.at, `${lab} ${p.name}`).toBeGreaterThanOrEqual(last.get(p.name) ?? 0);
+      last.set(p.name, p.at);
     }
   });
 });
