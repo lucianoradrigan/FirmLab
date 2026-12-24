@@ -14,9 +14,10 @@
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
         "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
-        "tools/wasm/compile.sh": "bd99f371899c6bb6f4f54bb92a6f1474b744d23dc3fe7133661cf22f02aaf6e9"
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
       }
     },
     "bme688": {
@@ -34,9 +35,10 @@
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
         "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
-        "tools/wasm/compile.sh": "bd99f371899c6bb6f4f54bb92a6f1474b744d23dc3fe7133661cf22f02aaf6e9"
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
       }
     },
     "bmi270": {
@@ -55,9 +57,10 @@
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
         "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
-        "tools/wasm/compile.sh": "bd99f371899c6bb6f4f54bb92a6f1474b744d23dc3fe7133661cf22f02aaf6e9"
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
       }
     },
     "bmm350": {
@@ -75,9 +78,10 @@
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
         "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
-        "tools/wasm/compile.sh": "bd99f371899c6bb6f4f54bb92a6f1474b744d23dc3fe7133661cf22f02aaf6e9"
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
       }
     },
     "fxl6408": {
@@ -95,9 +99,30 @@
         "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
         "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
         "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
         "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
         "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
-        "tools/wasm/compile.sh": "bd99f371899c6bb6f4f54bb92a6f1474b744d23dc3fe7133661cf22f02aaf6e9"
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
+      }
+    },
+    "foc": {
+      "wasm": "12a46f0d1b217178cfe93a3c526c890f9fe91063860c232d4946a18ee7f7c1f4",
+      "sources": {
+        "packs/blocks/firmlab-i2c/include/firmlab_i2c.h": "d60d920b2ef48840de19ddc06672261130263719ff3825a35ca351f1bcc50342",
+        "packs/blocks/firmlab-i2c/include/sensor_bus.h": "df08fc913e0805f0f6a96bba0904d312f38c41200e6ba6d1d2cb5cfd5862dd3b",
+        "packs/wasm-labs/foc/foc.c": "742eb4d858afa212947362010a5926283da4cddbb45524295cd47a6496d8581e",
+        "packs/wasm-labs/foc/foc.h": "de4c60098365a6a275597e27486fe9712aea1f30a8ec55f88fc1214c29457a29",
+        "packs/wasm-labs/foc/main.c": "454bc0fe51003e406826d1981c68ef3f109928c8d2b554262cc4375f2e602acc",
+        "tools/wasm/compat/firmlab_wasm.c": "d0d63007bcaabe26bb7b12281c2e8a4b6407c00169057bed5e589c4b91c438bb",
+        "tools/wasm/compat/include/driver/i2c_master.h": "5d9ff216685ef9fb7fe1c17c36563a4c869d6fd40557da412cc699f546dc494f",
+        "tools/wasm/compat/include/esp_err.h": "b3216382eb232e9e1e31d3998d1b9f9cf522722ba0f5697bb8fa85b8ddf361b8",
+        "tools/wasm/compat/include/esp_log.h": "654ec4b1624e42274e7c6dbc267cb63ca8557026827e227e45b11b0d7d3afd18",
+        "tools/wasm/compat/include/esp_rom_sys.h": "7dc1f7194ddb123e115c91a17654d6b2b1128df1c27a0338f44a737dbbfcf162",
+        "tools/wasm/compat/include/esp_timer.h": "99a484cf09f53dfd03bc4cd28967a669ae97bfda301770da13f80982ee451753",
+        "tools/wasm/compat/include/firmlab_motor.h": "58b76603ced84301ae58d32512714f0f93e7b5f01c34f09197daef9f5ff22eef",
+        "tools/wasm/compat/include/freertos/FreeRTOS.h": "ea2559391c0970febde20093fceac371b49b593a2c9f1a1054ded51030774bbd",
+        "tools/wasm/compat/include/freertos/task.h": "4f5f60813425f4dad4bac9631c5478cb8475622e6a85ae6e86782fd0313999de",
+        "tools/wasm/compile.sh": "d1eb50d11ef79efc334bc8bb5ec0932e94b5aaaa57e812575f4b8b143408cb93"
       }
     }
   },

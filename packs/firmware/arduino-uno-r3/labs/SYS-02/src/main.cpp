@@ -36,7 +36,7 @@ void motorBegin() {
   pinMode(AIN1, OUTPUT);
   pinMode(AIN2, OUTPUT);
   pinMode(STBY, OUTPUT);
-  TCCR1A = _BV(COM1A1) | _BV(WGM11);
+  TCCR1A = _BV(WGM11);
   TCCR1B = _BV(WGM13) | _BV(WGM12) | _BV(CS10);
   ICR1 = 799;
   digitalWrite(STBY, HIGH);
@@ -44,7 +44,11 @@ void motorBegin() {
 void motor(float out) {
   digitalWrite(AIN1, out >= 0);
   digitalWrite(AIN2, out < 0);
-  OCR1A = (uint16_t)(fabs(out) * 7.99);
+  const uint16_t v = (uint16_t)(fabs(out) * 7.99);
+  // Con el comparador en 0 el Timer1 igual da un pulso por periodo: para detener, se le quita el pin.
+  OCR1A = v;
+  if (v) TCCR1A |= _BV(COM1A1);
+  else TCCR1A &= ~_BV(COM1A1);
 }
 
 float pid(float target, float rpm) {

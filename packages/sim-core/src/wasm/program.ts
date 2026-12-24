@@ -10,6 +10,8 @@
 
 import type { PowerLedger } from "../power.ts";
 import { I2cBus } from "../sensors/i2c.ts";
+import type { FocMotor } from "../systems/foc-motor.ts";
+import { FOC_PERIOD_S } from "../systems/foc-motor.ts";
 import { WasiExit, wasiImports } from "./wasi.ts";
 
 /**
@@ -51,6 +53,8 @@ export interface WasmRunOptions {
    * busy wait or on the bus: the code's own instructions take no simulated time here).
    */
   readonly power?: PowerLedger;
+  /** Línea T, T2d.2: the modelled motor of a FOC lab (firmlab_motor.h); a program that asks for it needs it. */
+  readonly motor?: FocMotor;
 }
 
 class Stop extends Error {}
@@ -123,6 +127,7 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
       power?.setState("cpu", "wasm", "busy");
     }
   };
+  let sinceRest = 0;
   const imports = WebAssembly.Module.imports(module);
   const firmlab: Record<string, unknown> = {
     i2c(address: number, w: number, wlen: number, r: number, rlen: number): number {
@@ -136,6 +141,22 @@ export async function runWasm(bytes: BufferSource, bus: I2cBus, host: WasmHost, 
     now_ms: () => elapsedMs(),
     // Etapa 18.5: a busy wait in µs (esp_rom_delay_us): the clock moves, the program is not suspended.
     delay_us: (us: number) => advance(us / 1000),
+    motor(a: number, b: number, c: number, out: number): void {
+      const m = options.motor?.drive(a, b, c);
+      if (!m) throw new Error("this lab has no motor");
+      advance(FOC_PERIOD_S * 1000);
+      sinceRest += FOC_PERIOD_S * 1000;
+      new Float64Array(mem().buffer, out, 6).set([m.ia, m.ib, m.ic, m.count, m.targetDeg, m.errorDeg]);
+    },
+    // The time the motor ran since the last rest: the page follows it, as in a vTaskDelay.
+    motor_rest: suspending
+      ? new suspending.Suspending(async () => {
+          const ms = sinceRest;
+          sinceRest = 0;
+          await host.wait?.(ms);
+          if (host.stopping?.()) throw new Stop();
+        })
+      : () => {},
     i2c_speed: (hz: number) => bus.setSpeed(hz),
     delay: suspending
       ? new suspending.Suspending(async (ms: number) => {

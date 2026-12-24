@@ -10,6 +10,7 @@ import { applyI2cExtras } from "../sensors/model-binding.ts";
 import { SimClock, timingContext } from "../sensors/timing.ts";
 import { PowerLedger } from "../power.ts";
 import { canSuspend, runWasm, type WasmEnd } from "./program.ts";
+import { FocMotor } from "../systems/foc-motor.ts";
 import { SENSOR_BOARD } from "../devices/boards.ts";
 
 /**
@@ -101,6 +102,13 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
   };
   for (const s of WASM_SENSOR_BOARD) attach(s.model, s.address);
 
+  // Línea T, T2d.2: the motor of the FOC lab, the only device this engine has.
+  let motor: { id: string; plant: FocMotor } | null = null;
+  const postMotor = () => {
+    const state = motor?.plant.poll();
+    if (motor && state) post({ v: PROTOCOL_VERSION, type: "device", id: motor.id, state: { ...state } as Record<string, number | string | boolean | number[]> });
+  };
+
   let started = false;
   let stopping = false;
   // Línea T, T1.3: the program's delays follow the page's pace; it is paused at its next delay.
@@ -123,6 +131,7 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
       },
       wait: async (ms) => {
         flushLog();
+        postMotor();
         const simulated = simulatedMs();
         await pacer.wait(ms);
         const now = deps.now();
@@ -135,8 +144,9 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
         }
       },
       stopping: () => stopping,
-    }, { limitMs: canSuspend() ? WASM_LIMIT_MS.paced : WASM_LIMIT_MS.flat, power });
+    }, { limitMs: canSuspend() ? WASM_LIMIT_MS.paced : WASM_LIMIT_MS.flat, power, ...(motor ? { motor: motor.plant } : {}) });
     flushLog();
+    postMotor();
     postPower();
     post({ v: PROTOCOL_VERSION, type: "status", ...endStatus(end) });
   }
@@ -174,6 +184,12 @@ export function serveWasm(scope: WasmScopeLike, deps: WasmDeps = realDeps): void
         return;
       case "pace":
         pacer.set(m.rate);
+        return;
+      case "device":
+        if (m.model === "foc-motor") motor ??= { id: m.id, plant: new FocMotor() };
+        return;
+      case "device-input":
+        if (motor?.id === m.id) motor.plant.input(m.values);
         return;
       case "timing":
         bus.setMode(m.mode);

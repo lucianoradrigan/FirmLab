@@ -34,8 +34,41 @@ export function stepShaft(s: ShaftState, endRpm: number, tau: number, dt: number
   return { rpm: endRpm + (s.rpm - endRpm) * e, turns: s.turns + (endRpm * dt + (s.rpm - endRpm) * tau * (1 - e)) / 60 };
 }
 
-/** The encoder's edges come this much later than the shaft's own movement: they are told once per tick. */
-const TICK_US = 200;
+/** An encoder's A and B on two pins: the edges of a tick, spread over the next one. */
+export class QuadratureOut {
+  /** The edges come this much later than the shaft's own movement: they are told once per tick. */
+  static readonly TICK_US = 200;
+  private readonly io: PinIo;
+  private readonly put: (state: number) => void;
+  private readonly perTurn: number;
+  count = 0;
+  edges = 0;
+  constructor(io: PinIo, a: string, b: string, pulsesPerTurn: number) {
+    this.io = io;
+    this.perTurn = pulsesPerTurn * 4;
+    this.put = (state) => {
+      const [la, lb] = quadrature(state);
+      io.drive(a, la);
+      io.drive(b, lb);
+    };
+    this.put(0);
+  }
+  tell(turns: number): void {
+    const { io, count } = this;
+    const now = Math.floor(turns * this.perTurn);
+    const n = Math.abs(now - count);
+    const way = Math.sign(now - count);
+    const from = io.now();
+    const width = (QuadratureOut.TICK_US / 1e6) * io.hz;
+    for (let i = 0; i < n; i++) {
+      const state = count + way * (i + 1);
+      if (i === 0) this.put(state);
+      else io.at(from + Math.max(1, Math.round((width * i) / n)), () => this.put(state));
+    }
+    this.edges += n;
+    this.count = now;
+  }
+}
 
 export function encoderMotor(pins: Readonly<Record<string, string>>, io: PinIo, options: Readonly<Record<string, number>>): PinDevice | null {
   const [a, b] = [pins["A"], pins["B"]];
@@ -44,21 +77,15 @@ export function encoderMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
   let load = clamp(options["load"] ?? 0, 0, 1);
   let supply = 1;
   let s: ShaftState = { rpm: 0, turns: 0 };
-  let told = 0;
-  let edges = 0;
   const sync = () => plant.sync();
   const in1 = new Level(io, pins["AIN1"], sync);
   const in2 = new Level(io, pins["AIN2"], sync);
   const pwm = new Level(io, pins["PWMA"], sync);
   const stby = new Level(io, pins["STBY"], sync);
-  const put = (state: number) => {
-    const [la, lb] = quadrature(state);
-    io.drive(a, la);
-    io.drive(b, lb);
-  };
+  const out = new QuadratureOut(io, a, b, spec.pulsesPerTurn);
   const plant = follow(
     io,
-    TICK_US,
+    QuadratureOut.TICK_US,
     (dt) => {
       const awake = pins["STBY"] ? stby.high : true;
       const dir = in1.high === in2.high ? 0 : in1.high ? 1 : -1;
@@ -67,24 +94,8 @@ export function encoderMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
       const tau = !awake || (!in1.high && !in2.high) ? spec.tauCoastS : dir === 0 ? spec.tauBrakeS : spec.tauRunS;
       s = stepShaft(s, drive ? dir * spec.freeRpm * supply * (1 - load) : 0, tau, dt);
     },
-    () => {
-      // the edges of this tick, spread over the next one
-      const now = Math.floor(s.turns * spec.pulsesPerTurn * 4);
-      const n = Math.abs(now - told);
-      const way = Math.sign(now - told);
-      const from = io.now();
-      const width = (TICK_US / 1e6) * io.hz;
-      for (let i = 0; i < n; i++) {
-        const state = told + way * (i + 1);
-        const run = () => put(state);
-        if (i === 0) run();
-        else io.at(from + Math.max(1, Math.round((width * i) / n)), run);
-      }
-      edges += n;
-      told = now;
-    },
+    () => out.tell(s.turns),
   );
-  put(0);
   let last = "";
   return {
     input(v) {
@@ -94,11 +105,11 @@ export function encoderMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
     },
     poll(): DeviceState | null {
       sync();
-      const out = { rpm: Math.round(s.rpm * 10) / 10, turns: Math.round(s.turns * 1000) / 1000, count: told, edges, load };
-      const key = JSON.stringify(out);
+      const state = { rpm: Math.round(s.rpm * 10) / 10, turns: Math.round(s.turns * 1000) / 1000, count: out.count, edges: out.edges, load };
+      const key = JSON.stringify(state);
       if (key === last) return null;
       last = key;
-      return out;
+      return state;
     },
   };
 }

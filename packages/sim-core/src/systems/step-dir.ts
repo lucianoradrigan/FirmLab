@@ -90,8 +90,6 @@ export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
   const enable = new Level(io, pins["ENABLE"], () => {});
   // ENABLE works at a low level; unwired, both boards pull it low (enabled)
   const on = () => !pins["ENABLE"] || enable.now === 0;
-  const stop: { min: number | null } = { min: null };
-  let hit = false;
   io.watch(step, (level, cycle) => {
     const t = cycle / io.hz;
     const width = edge === null ? Number.POSITIVE_INFINITY : (t - edge) * 1e6;
@@ -103,10 +101,6 @@ export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
     if (level !== 1 || !on()) return;
     const lim: RotorLimits = { start: NEMA17.start * current, max: NEMA17.max * current, accel: NEMA17.accel * current };
     rotor = pulse(rotor, t, dir.high ? 1 : -1, micro, lim);
-    if (stop.min !== null && rotor.position < stop.min) {
-      hit = true;
-      rotor = { ...rotor, position: stop.min, lost: rotor.lost + 1, rate: 0, part: 0 };
-    }
   });
   let last = "";
   return {
@@ -117,7 +111,7 @@ export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
     },
     poll(): DeviceState | null {
       const idle = edge === null || io.now() / io.hz - edge > 0.1;
-      const out = { position: rotor.position, asked: rotor.asked, lost: rotor.lost, short, rate: idle ? 0 : Math.round(rotor.rate), microsteps: micro, enabled: on(), hit };
+      const out = { position: rotor.position, asked: rotor.asked, lost: rotor.lost, short, rate: idle ? 0 : Math.round(rotor.rate), microsteps: micro, enabled: on() };
       const key = JSON.stringify(out);
       if (key === last) return null;
       last = key;

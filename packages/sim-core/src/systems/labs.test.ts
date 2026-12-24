@@ -1,30 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseIntelHex } from "../avr/hex.ts";
-import { AvrMachine, CLOCK_HZ } from "../avr/machine.ts";
-import { createDevice, type DeviceModel, type DeviceState } from "../parts/devices.ts";
+import { boot } from "./boot.ts";
 import { type Sample, stepMetrics } from "./control.ts";
 import { quadrature } from "./encoder-motor.ts";
 
 // Línea T, T2c: the systems labs' real programs (packs/firmware/arduino-uno-r3/labs/SYS-0x, `make
 // uno-fixtures`) with their plants, driven as the page drives them.
-
-const MS = CLOCK_HZ / 1000;
-export function boot(lab: string, model: DeviceModel, pins: Record<string, string>, options: Record<string, number> = {}) {
-  const serial: number[] = [];
-  const hex = readFileSync(new URL(`../../fixtures/uno/${lab}.hex`, import.meta.url), "utf8");
-  const machine = new AvrMachine(parseIntelHex(hex), { serial: (b) => serial.push(b), pin: () => {} });
-  const dev = createDevice(model, pins, machine.pinIo(), options)!;
-  let state: DeviceState = dev.poll() ?? {};
-  return {
-    machine,
-    dev,
-    text: () => String.fromCharCode(...serial),
-    say: (line: string) => machine.writeSerial([...`${line}\n`].map((c) => c.charCodeAt(0))),
-    run: (ms: number) => machine.run(ms * MS),
-    state: () => (state = dev.poll() ?? state),
-  };
-}
 
 const ENCODER = { A: "PD2", B: "PD3", STBY: "PD6", AIN1: "PD7", AIN2: "PB0", PWMA: "PB1" };
 
@@ -66,6 +46,16 @@ describe("the systems labs on the Uno (T2c)", { timeout: 120_000 }, () => {
     lab.run(1500);
     expect(lab.text()).toContain("ok sp -60");
     expect(Math.abs((lab.state()["rpm"] as number) + 60)).toBeLessThan(3);
+  });
+
+  it("SYS-02: told to stop, it stays still", () => {
+    const lab = boot("SYS-02", "encoder-motor", ENCODER);
+    lab.run(1000);
+    lab.say("stop");
+    lab.run(3000);
+    const turns = lab.state()["turns"] as number;
+    lab.run(2000);
+    expect(lab.state()["turns"]).toBeCloseTo(turns, 2);
   });
 
   it("SYS-02: with wind-up the motor stays fast long after the order came down", () => {

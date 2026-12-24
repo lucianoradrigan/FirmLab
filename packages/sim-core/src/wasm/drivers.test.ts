@@ -51,7 +51,7 @@ async function run(name: string, bus: I2cBus, limitMs: number, suspend = false):
 describe("the prebuilt drivers (tools/wasm/build-drivers.sh)", () => {
   it("match their sources: rebuild them with `make wasm-drivers` after changing a block", () => {
     expect(manifest.wasiSdk).toBe("34.0");
-    expect(Object.keys(manifest.drivers).sort()).toEqual(["bme688", "bmi270", "bmm350", "firmlab-i2c", "fxl6408"]);
+    expect(Object.keys(manifest.drivers).sort()).toEqual(["bme688", "bmi270", "bmm350", "firmlab-i2c", "foc", "fxl6408"]);
     for (const [name, entry] of Object.entries(manifest.drivers)) {
       expect(sha(wasm(name)), name).toBe(entry.wasm);
       for (const [file, sum] of Object.entries(entry.sources)) expect(sha(readFileSync(join(root, file))), file).toBe(sum);
