@@ -211,7 +211,7 @@
       "A stepper motor does not turn freely: it has coils around a magnet, and the magnet lines up with the one that is on. Switched on in order, the shaft follows them one step at a time; left as they are, it stays where it is.",
       "The smoothest way is in half steps: one coil, two, one, two… Eight combinations. In reverse order it turns the other way; out of order, the motor shakes and does not advance. The program does not ask where the shaft is: it counts the steps it asked for, and if it goes too fast the motor misses some and the count is wrong.",
       "There is a gearbox inside. The sheet says 1:64, which would be 4096 half steps per turn; the tooth counts people have measured give 1:63.68, about 4076. Asking for 4096 overshoots by almost 2 degrees each turn: little in one, a lot in a hundred.",
-      "The ULN2003 board gives the coils their current (about 100 mA each) and the diodes that take the spike when they are switched off. Its four LEDs show which coil is on."
+      "The ULN2003 board gives the coils their current (about 100 mA each) and the diodes that take the spike when they are switched off. Its four LEDs show which coil is on. It is a 5 V motor: that it starts well at 4.5 V (three AA cells) is still to be checked with the real part."
     ],
     "servo-continuous": [
       "From outside it is a servo, but without stops and without the position sensor: it turns on and on. It is a motor with its gearbox and driver in one piece, with a single signal wire.",

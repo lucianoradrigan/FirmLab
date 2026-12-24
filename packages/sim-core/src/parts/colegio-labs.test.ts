@@ -168,6 +168,13 @@ describe("the Colegio projects on the Uno (Etapa 24.3)", { timeout: 60_000 }, ()
     expect((strip.poll()!["colors"] as readonly number[]).every((v) => v === 0)).toBe(true);
   });
 
+  it("a button without its wires is not a pressed button: the pin reads its pull-up", () => {
+    const lab = boot("COL-12");
+    lab.run(500);
+    expect(lab.text()).toContain("dibujo: arcoiris");
+    expect(lab.text()).not.toContain("punto");
+  });
+
   it("COL-13 fan: the knob sets the speed, and near zero it is off", () => {
     const lab = boot("COL-13");
     const motor = () => motorFromPins({ in1: lab.last.get("PD4"), in2: lab.last.get("PD3"), pwm: lab.last.get("PD5"), stby: lab.last.get("PD2") });

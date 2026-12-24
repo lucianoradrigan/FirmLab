@@ -129,6 +129,8 @@ export interface UsartConfig {
 export class AvrMachine {
   readonly cpu: CPU;
   private readonly ports = new Map<string, { port: AVRIOPort; bit: number }>();
+  /** The pins something outside drives, by port: a bit each. */
+  private readonly driven = new Map<string, number>();
   private readonly traces = new Map<string, Trace>();
   /** Etapa 23.2: who watches each pin (../parts/devices.ts), and the level they last saw. */
   private readonly watchers = new Map<string, { fns: ((level: 0 | 1 | null, cycle: number) => void)[]; last: 0 | 1 | null }>();
@@ -177,6 +179,9 @@ export class AvrMachine {
       const port = new AVRIOPort(this.cpu, config);
       for (const bit of pins) this.ports.set(`P${letter}${bit}`, { port, bit });
       port.addListener(() => this.sample(letter));
+      // Línea T, T2b: a pin nothing drives reads its pull-up when it has one (avr8js reads 0 there):
+      // a button still without its wires is not a pressed button.
+      this.cpu.readHooks[config.PIN] = (addr) => (this.cpu.data[addr] ?? 0) | ((this.cpu.data[config.PORT] ?? 0) & ~(this.cpu.data[config.DDR] ?? 0) & ~(this.driven.get(letter) ?? 0) & 0xff);
     }
     for (const name of this.ports.keys()) this.traces.set(name, { level: 0, since: 0, high: 0, rises: [], riseHigh: [], edges: [] });
     this.power = new PowerLedger(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ);
@@ -288,6 +293,7 @@ export class AvrMachine {
   setInput(pin: string, value: number): void {
     const where = this.ports.get(pin);
     if (!where) throw new Error(`no pin ${pin} on the ATmega328P`);
+    this.driven.set(pin[1] ?? "", (this.driven.get(pin[1] ?? "") ?? 0) | (1 << where.bit));
     if (pin.startsWith("PC") && !(value === 0 || value === 1)) {
       this.adc.channelValues[where.bit] = Math.max(0, Math.min(this.adc.avcc, value));
       return;

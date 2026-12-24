@@ -462,6 +462,7 @@ export class BenchScene {
         })
         .catch(() => {});
     const seen = new Set<string>();
+    let built = 0;
     for (const item of data.bench.items) {
       const fp = data.ctx.footprint(item);
       if (!fp) continue;
@@ -471,12 +472,14 @@ export class BenchScene {
       if (had?.key === key) continue;
       if (had) this.#drop(item.id);
       this.#build(item, fp, key, data);
+      built += 1;
     }
     for (const id of [...this.#items.keys()]) if (!seen.has(id)) this.#drop(id);
     this.#buildWires();
     this.#buildGhost();
     this.#applyLive();
     if (first) this.view("iso");
+    else if (built > 1) this.view("fit"); // «Build it for me»: everything it put in sight
     this.invalidate();
   }
 
@@ -952,6 +955,9 @@ export class BenchScene {
           const peak = c ? Math.max(c.r, c.g, c.b) : 0;
           for (const m of mats) {
             if (c && peak) m.emissive = new T.Color(c.r / peak, c.g / peak, c.b / peak);
+            // Its white body would wash a dim colour out: lit, it goes dark behind it.
+            m.userData["body"] ??= m.color.getHex();
+            m.color.setHex(peak ? 0x181818 : (m.userData["body"] as number));
             // A strip is often dimmed by its program: a low level still shows.
             m.emissiveIntensity = peak ? 0.5 + (peak / 255) * 1.9 : 0;
           }

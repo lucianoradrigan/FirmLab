@@ -179,7 +179,7 @@
       "Un motor paso a paso no gira libremente: tiene bobinas alrededor de un imán, y el imán se alinea con la que está encendida. Si se encienden en orden, el eje las sigue de a un paso; si se dejan de cambiar, se queda donde está.",
       "La forma más suave son los medios pasos: una bobina, dos, una, dos… Son ocho combinaciones. En orden inverso gira al revés; desordenadas, el motor vibra y no avanza. El programa no pregunta dónde está el eje: cuenta los pasos que pidió, y si va demasiado rápido el motor pierde algunos y la cuenta queda mal.",
       "Dentro hay una caja de engranajes. La hoja dice 1:64, que serían 4096 medios pasos por vuelta; los dientes que se han contado dan 1:63,68, unos 4076. Pedir 4096 se pasa casi 2 grados en cada vuelta: poco en una, mucho en cien.",
-      "La plaquita ULN2003 pone la corriente de las bobinas (cerca de 100 mA cada una) y los diodos que absorben el pico al apagarlas. Sus cuatro LED muestran qué bobina está encendida."
+      "La plaquita ULN2003 pone la corriente de las bobinas (cerca de 100 mA cada una) y los diodos que absorben el pico al apagarlas. Sus cuatro LED muestran qué bobina está encendida. Es de 5 V: que parta bien con 4,5 V (tres pilas AA) está por verificar con la pieza real."
     ],
     "servo-continuous": [
       "Por fuera es un servo, pero sin topes y sin el sensor de posición: gira sin parar. Es un motor con caja de engranajes y driver en una sola pieza, con un solo cable de señal.",

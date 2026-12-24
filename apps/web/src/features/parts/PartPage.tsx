@@ -301,7 +301,7 @@ function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: L
     rows.push([t("specs.loadTitle"), parts.join(" · ")]);
   }
   if (module.i2c) rows.push([t("specs.i2c"), module.i2c.addresses.map((a) => `0x${a.toString(16)}`).join(", ")]);
-  rows.push([t("specs.engines"), module.simulation.engines.length ? module.simulation.engines.map((e) => t(`engine.${e}`)).join(", ") : t("specs.noEngine")]);
+  if (!module.source) rows.push([t("specs.engines"), module.simulation.engines.length ? module.simulation.engines.map((e) => t(`engine.${e}`)).join(", ") : t("specs.noEngine")]);
   return (
     <div className={styles.specs}>
       <table className={styles.table}>
