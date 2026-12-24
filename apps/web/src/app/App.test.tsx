@@ -17,6 +17,8 @@ async function loadApp() {
   router = (await import("./router")).router;
   return (await import("./App")).App;
 }
+// Each test stays within a page or two: a journey of five shared one time limit, and a busy computer
+// (CI, or an emulator beside it) ran out of it with nothing wrong (C2.1).
 describe("App", () => {
   beforeAll(warmApp, WARM_MS);
   afterEach(() => {
@@ -99,7 +101,7 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Labs for this board" })).toBeTruthy();
   });
 
-  it("switching board switches the labs, the pinout, the documents and the sections", async () => {
+  it("switching board switches its labs and the datasheet section", async () => {
     window.location.hash = "#/boards";
     const App = await loadApp();
     render(<App />);
@@ -116,6 +118,14 @@ describe("App", () => {
     await userEvent.click(within(nav).getByRole("link", { name: /datasheet/i }));
     expect(await screen.findByRole("heading", { level: 1, name: "Inside the STM32G474RE" }, LOAD)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" })).toBeTruthy();
+  });
+
+  it("on the NUCLEO, the datasheet lists the boards and ST's documents, and the labs are its own", async () => {
+    localStorage.setItem("firmlab-board", '"nucleo-g474re"');
+    window.location.hash = "#/datasheet";
+    const App = await loadApp();
+    render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Inside the STM32G474RE" }, LOAD)).toBeTruthy();
     // The board menu lists the sensors after the microprocessors, each a link to its card.
     await userEvent.click(screen.getByRole("button", { name: "Active board: NUCLEO-G474RE. Change board" }));
     // The menu opens after the click's render: wait for it (Etapa 21.7, it raced under load).
@@ -127,12 +137,19 @@ describe("App", () => {
     expect(screen.queryByText(/ESP32-S3/)).toBeNull();
 
     // The labs map shows the board's own track.
+    const nav = screen.getByRole("navigation", { name: /section/i });
     await userEvent.click(within(nav).getByRole("link", { name: /labs/i }));
     expect((await screen.findAllByText("STM32 timers & UART", undefined, LOAD)).length).toBeGreaterThan(0);
     expect(screen.queryByText("RFID & NFC")).toBeNull();
 
+  });
+
+  it("on the NUCLEO, a lesson draws its pinout and the board page lists ST's documents", async () => {
+    localStorage.setItem("firmlab-board", '"nucleo-g474re"');
     // A lesson draws the Nucleo's pinout, with the pin it uses.
     window.location.hash = "#/lessons/ST-21";
+    const App = await loadApp();
+    render(<App />);
     expect(await screen.findByText("NUCLEO-G474RE pinout", undefined, LOAD)).toBeTruthy();
     expect(screen.getAllByText("D12 PA6").length).toBeGreaterThan(0);
 
@@ -156,7 +173,7 @@ describe("App", () => {
     expect(await screen.findByText(/cannot listen on a port/, undefined, LOAD)).toBeTruthy();
   });
 
-  it("reads the theory and goes from a section to its lab and back", async () => {
+  it("reads the theory and goes from a section to its lab", async () => {
     // The NUCLEO is active: an ESP-IDF lab is not drawn on it, nor silently on another board.
     localStorage.setItem("firmlab-board", '"nucleo-g474re"');
     window.location.hash = "#/theory";
@@ -186,8 +203,16 @@ describe("App", () => {
     expect(
       await screen.findByRole("heading", { name: "ESP-21 is written for the ESP32-S3 DevKitC" }, LOAD),
     ).toBeTruthy();
+    expect(window.location.hash).toMatch(/^#\/lessons\/ESP-21\b/);
     expect(screen.queryByText("ESP32-S3 DevKitC pinout")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: /Switch to the ESP32-S3 DevKitC/ }));
+  });
+
+  it("switches to the lab's board, and the lab leads back to its theory", async () => {
+    localStorage.setItem("firmlab-board", '"nucleo-g474re"');
+    window.location.hash = "#/lessons/ESP-21";
+    const App = await loadApp();
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: /Switch to the ESP32-S3 DevKitC/ }, LOAD));
 
     // The lab: honest about its state, on the ESP32-S3's pinout, with its theory linked back.
     expect(
@@ -324,11 +349,7 @@ describe("App", () => {
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("gives Guided and Projects their own pages, each with the way back, and old project links still open", async () => {
-    localStorage.setItem(
-      "firmlab-projects",
-      JSON.stringify([{ id: "p1", name: "Greenhouse", created: "2026-12-07T10:00:00.000Z", updated: "2026-12-07T10:00:00.000Z", boards: [], links: [], increments: [], snapshots: [] }]),
-    );
+  it("gives Guided its own page, with the way back to Labs", async () => {
     window.location.hash = "#/lessons/guided";
     const App = await loadApp();
     render(<App />);
@@ -336,13 +357,32 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Several boards" })).toBeTruthy();
     const crumbs = screen.getByRole("navigation", { name: "Where you are" });
     await userEvent.click(within(crumbs).getByRole("link", { name: "Labs" }));
+    expect(await screen.findByRole("link", { name: /Go to Projects/ }, LOAD)).toBeTruthy();
+  });
+
+  it("gives Projects its own page, with the way back", async () => {
+    localStorage.setItem(
+      "firmlab-projects",
+      JSON.stringify([{ id: "p1", name: "Greenhouse", created: "2026-12-07T10:00:00.000Z", updated: "2026-12-07T10:00:00.000Z", boards: [], links: [], increments: [], snapshots: [] }]),
+    );
+    window.location.hash = "#/lessons";
+    const App = await loadApp();
+    render(<App />);
     await userEvent.click(await screen.findByRole("link", { name: /Go to Projects/ }, LOAD));
     expect(await screen.findByRole("heading", { name: "Your projects" }, LOAD)).toBeTruthy();
     expect(window.location.hash.split("?")[0]).toBe("#/lessons/projects");
     expect(screen.getByRole("link", { name: "Greenhouse" })).toBeTruthy();
     expect(within(screen.getByRole("navigation", { name: "Where you are" })).getByText("Projects").getAttribute("aria-current")).toBe("page");
+  });
 
+  it("still opens an old project link", async () => {
+    localStorage.setItem(
+      "firmlab-projects",
+      JSON.stringify([{ id: "p1", name: "Greenhouse", created: "2026-12-07T10:00:00.000Z", updated: "2026-12-07T10:00:00.000Z", boards: [], links: [], increments: [], snapshots: [] }]),
+    );
     window.location.hash = "#/integration/p1";
+    const App = await loadApp();
+    render(<App />);
     expect(await screen.findByDisplayValue("Greenhouse", undefined, LOAD)).toBeTruthy();
     expect(window.location.hash.split("?")[0]).toBe("#/lessons/projects/p1");
   });
