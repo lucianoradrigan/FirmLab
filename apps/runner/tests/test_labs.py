@@ -135,7 +135,7 @@ def test_uno_labs_are_in_the_catalogue():
     """Etapa 11.1: the Arduino track's labs build to a .hex for avr8js."""
     found = {lab.id for lab in labs.catalogue() if lab.board == "arduino-uno-r3" and lab.family == "uno-labs"}
     objects = {f"OBJ-0{i}" for i in range(1, 7)}   # Etapa 23.6: the project labs
-    colegio = {f"COL-{i:02d}" for i in range(1, 11)}   # Etapa 24.3: the Colegio projects
+    colegio = {f"COL-{i:02d}" for i in range(1, 15)}   # Etapa 24.3 y T2b.10: the Colegio projects
     assert found == {"UNO-01", "UNO-02", "UNO-03", "UNO-04", "UNO-05"} | objects | colegio
     blink = labs.find("arduino-uno-r3", "UNO-01")
     assert blink.format == "hex" and blink.family == "uno-labs" and blink.target == "uno"
