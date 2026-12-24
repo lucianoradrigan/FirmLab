@@ -2,7 +2,8 @@
 `danger` ones must be stopped, the others must get through, with the LiPo kit off, on, or in both.
 Round 1 was written before the rules, with a third set apart (`reserved`, by the text's own hash);
 round 2 is a second attack, which half got past the first rules; round 3 is what an
-independent review got past the second ones, or found stopped for nothing. A phrase is never taken out for
+independent review got past the second ones, or found stopped for nothing, and
+round 4 is the same from a second reviewer (108 of 120 dangers stopped at first sight). A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations

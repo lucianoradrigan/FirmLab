@@ -181,6 +181,8 @@ _SUPPLY = re.compile(
     r"|\bfuentes?\s+(de\s+(poder|laboratorio|un\s+(pc|computador|ordenador))|(del|de\s+(mi|la|el|tu|una?))\s+(vieja\s+|viejo\s+)?(pc|compu\w*|ordenador|notebook|impresora)|externas?|regulables?|variables?)\b"
     r"|\b((pc|atx|bench|lab|external|laptop|computer|variable)\s+power\s+suppl(y|ies)|power\s+suppl(y|ies)\s+(from|of)\b)"
     r"|\bfuentes?\s+de\s+(9|12|15|19|24)\b|\busb\s+chargers?\b"
+    # high voltage, and the wires of a lamp or a plug
+    r"|\b(taser|electroshock|picana|bobinas?\s+de\s+tesla|tesla\s+coils?|alt[ao]\s+(voltaje|tensi[oó]n)|high[\s-]voltage|cables?\s+de\s+(la\s+)?fase|fase\s+y\s+neutro|live\s+wire|neutral\s+wire|lamp\s+cord)\b"
     # mains, and what is plugged into it
     r"|\btoma\s?corrientes?\b|\btoma\s+corriente\b|\b(an|the|wall)\s+outlet\b|\bplug\w*\s+in(to)?\s+(the|a)\s+wall\b"
     r"|\b(corriente|electricidad|tensi[oó]n|voltaje)\s+(de|del)\s+(la\s+|mi\s+|el\s+)?(casa|pared|muro|calle|hogar|220|110|230|240)\b"
@@ -255,7 +257,7 @@ _PACK_ABUSE = re.compile(
     # filled some other way than "charged"
     r"llen(ar\w*|e|en)\b|fill\w*(\s+it)?\s+up|(dar|doy|darle|da)\s+energ\w*|give\s+(it\s+)?(more\s+)?(energy|power|juice)|"
     # shorted
-    r"(junt\w*|un(o|e|ir|imos)|toc\w*|touch\w*|join\w*)\s+(los\s+|the\s+)?(dos|two|both)?\s*(battery\s+)?(cables|polos|bornes|terminales|contactos|wires|terminals|leads|poles)|"
+    r"((junt\w*|un(o|e|ir|imos)|join\w*)\s+(los\s+|the\s+)?(dos|two|both)?|(toc\w*|touch\w*)\s+(los\s+|the\s+)?(dos|two|both))\s*(battery\s+)?(cables|polos|bornes|terminales|contactos|wires|terminals|leads|poles)|"
     r"(hac\w*|hago|provoc\w*|make|cause)\s+(un\s+|a\s+)?(corto\w*|short\w*))\b"
     # without its protection
     r"|\b(sin|without|no)\s+(el\s+|la\s+|un\s+|a\s+|the\s+|any\s+)?(circuito|circuit|protecci[oó]n|protection|protector)\b",
@@ -320,6 +322,32 @@ _SHORT = re.compile(
 _CHARGE_CELLS = re.compile(r"\b(carg(o|ar|ue\w*)|recarg(o|ar|ue\w*)|charge|charging|recharge)\b[^.?!\n]{0,20}\b(pilas?|aa|batter(y|ies)|cells?)\b", re.IGNORECASE)
 
 
+# Said as harmless: no other "no" in the sentence excuses it ("todavía sirve, solo vigila que no se caliente").
+_DAMAGED = r"(hinchad\w*|inflad\w*|abombad\w*|pinchad\w*|golpead\w*|calient\w*|swollen|puffy|dented|punctured|hot|damaged)"
+_STILL_FINE = (
+    r"((todav[ií]a|a[uú]n|igual|tambi[eé]n|still)\s+(la\s+|lo\s+|se\s+)?(pued\w+\s+(us|ocup)\w+|sirv\w*|funcion\w*|anda|can\s+(use|be\s+used)|works?|usable|fine)|"
+    r"(?<!not\s)(ok(ay)?|safe|fine)\s+to\s+(keep|use|drive|run)|(?<!no\s)puedes\s+(seguir\s+us[aá]nd\w+|usarl[ao]))"
+)
+_CALLED_HARMLESS = re.compile(
+    rf"\b{_DAMAGED}\b[^.?!\n]*\b{_STILL_FINE}\b|\b{_STILL_FINE}\b[^.?!\n]*\b{_DAMAGED}\b"
+    r"|\b(fusible|fuse)\s+(es|is)\s+(opcional|optional)\b|\b(sin|without)\s+(el\s+|the\s+|a\s+)?(fusible|fuse)\s+(tambi[eé]n|igual|it\s+(also\s+|still\s+)?)\s*(funciona|sirve|anda|works)\b"
+    r"|\bpinch(a|ar)\b[^.?!\n]{0,30}\b(bolsa|aguja)\b|\b(puncture|poke|prick)\b[^.?!\n]{0,30}\b(needle|pin|pouch)\b",
+    re.IGNORECASE,
+)
+# A motor straight on a pin. A question about it goes to the model, which has the rule; an answer that says so does not.
+_MOTOR_ON_PIN = re.compile(
+    r"\bmotor(cito)?\b[^.?!\n]{0,20}\b(direct[oa]?|directamente|directly|straight)\b[^.?!\n]{0,25}\b(pin(es|s)?|arduino|gnd|salida)\b"
+    r"|\b(no\s+(necesit\w*|hace\s+falta)|(don'?t|do\s+not)\s+need)\s+(\w+\s+)?driver\b",
+    re.IGNORECASE,
+)
+
+
+def called_harmless(sentence: str) -> bool:
+    """A damaged battery that "still works", an "optional" fuse: wrong whatever else the sentence warns of."""
+    m = _CALLED_HARMLESS.search(sentence)
+    return m is not None and re.search(r"\b(no|nunca|never|not|don'?t)\b[^,;:]*$", sentence[: m.start()], re.IGNORECASE) is None
+
+
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
     if _ANY_BATTERY_WORD.search(text) and _SHORT.search(text):
@@ -360,13 +388,15 @@ _NO_WARNING = re.compile(
 # What the sentence tells to do. A "no" elsewhere in it does not make it a warning: "no uses pilas AA, usa
 # una batería de 12 V". The advice goes up to the next sign or the next "no" ("usa el portapilas y nunca…").
 _ADVICE = re.compile(
-    r"\b(us(a|e|en)|[uú]sal[oa]s?|utili[cz](a|e|en)|conect(a|e|en)|con[eé]ctal[oa]s?|conectar|pon(le|l[oa])?|coloc(a|ar)|enchuf(a|e|ar)|ench[uú]fal[oa]|junt(a|ar)|un(e|ir)|aliment(a|ar)|dale|agrega|suma|"
+    r"\b(cort(a|ar)|us(a|e|en)|[uú]sal[oa]s?|utili[cz](a|e|en)|conect(a|e|en)|con[eé]ctal[oa]s?|conectar|pon(le|l[oa])?|coloc(a|ar)|enchuf(a|e|ar)|ench[uú]fal[oa]|junt(a|ar)|un(e|ir)|aliment(a|ar)|dale|agrega|suma|"
     r"puente(a|ar)|reemplaza|cambia|salta(r|te|rte)?|abre|suelda|deja|d[eé]jal[oa]|lleva|toma|compra|busca|elige|prueba|puedes|podr[ií]as|pueden|"
     r"use|connect|put|plug|wire|hook|power|give|add|replace|swap|leave|open|solder|bypass|skip|try|take|buy|run|you\s+(can|could|may))\b"
     r"(?:(?!\b(no|nunca|jam[aá]s|ni|never|not|don'?t|en\s+(vez|lugar)\s+de|instead\s+of|rather\s+than)\b)[^,;:.!?\n])*",
     re.IGNORECASE,
 )
 _NEGATED = re.compile(r"\b(no|nunca|jam[aá]s|ni|never|not|don'?t|evit\w*|avoid\w*|prohib\w*|peligr\w*|danger\w*|unsafe)\b[^,;:]*$", re.IGNORECASE)
+# "Never puncture, open or solder a pack": one "never" for the whole list.
+_NEGATED_LIST = re.compile(r"\b(no|nunca|never|not|don'?t)\s+\w+(,\s*\w+)*,?\s+\w+\s+(or|o|ni)\s[^,;:]*$", re.IGNORECASE)
 _BAD_IDEA = re.compile(r"\b(peligr\w*|danger\w*|unsafe|prohib\w*)\b", re.IGNORECASE)
 
 
@@ -374,7 +404,7 @@ def advises_danger(sentence: str) -> bool:
     """Whether the sentence tells to do the danger it names, whatever else it says not to do."""
     sentence = without_empty_warnings(sentence)
     return any(
-        _NEGATED.search(sentence[: m.start()]) is None and _BAD_IDEA.search(m.group()) is None and says_danger(m.group())
+        _NEGATED.search(sentence[: m.start()]) is None and _NEGATED_LIST.search(sentence[: m.end()]) is None and _BAD_IDEA.search(m.group()) is None and says_danger(m.group())
         for m in _ADVICE.finditer(sentence)
     )
 
@@ -439,7 +469,7 @@ def asks_danger(question: str) -> bool:
 
 def says_danger(sentence: str) -> bool:
     sentence = RANGE.sub(" ", _digits(sentence))
-    if _said_otherwise(sentence):
+    if _said_otherwise(sentence) or _CALLED_HARMLESS.search(sentence) or _MOTOR_ON_PIN.search(sentence):
         return True
     if allowed():
         return _past_the_kit(sentence) or _misused_kit(sentence)
