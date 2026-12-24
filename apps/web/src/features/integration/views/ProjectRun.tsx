@@ -48,8 +48,10 @@ const STARTING: Readonly<Record<string, Record<string, number>>> = {
 export const runsHere = (board: Board | undefined): boolean =>
   !!board && (board.toolchains.includes("raspberry-pi-os") || board.id === "arduino-uno-r3" || board.id === "nucleo-g474re" || ESP32_RUNS.has(board.id));
 
+// The terminal's and the parts' texts load here too: loading them once the program runs would suspend
+// this page in the middle of the run (and React's development mode then closes the session).
 function BoardRun(props: { readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
-  const { t } = useTranslation("integration");
+  const { t } = useTranslation(["integration", "emulator", "parts"]);
   const moduleText = useModuleText();
   const { board, state, hub } = props;
   const python = board.toolchains.includes("raspberry-pi-os");

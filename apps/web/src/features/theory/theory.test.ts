@@ -47,7 +47,7 @@ describe("theory map", () => {
   });
 
   /** Línea T: labs in those tracks that the handbooks do not have, so there is no section to give. */
-  const NOT_IN_A_HANDBOOK = new Set(["FOC-01"]);
+  const NOT_IN_A_HANDBOOK = new Set(["FOC-01", "ST-27"]);
 
   it("gives every handbook lab its own section", () => {
     for (const id of [...(findTrack("idf")?.lessonIds ?? []), ...(findTrack("stm32")?.lessonIds ?? [])]) {
