@@ -7936,6 +7936,30 @@
    }
   },
   {
+   "route": "/lessons/protocols/can",
+   "kind": "page",
+   "title": {
+    "en": "CAN (classical)",
+    "es": "CAN (clásico)"
+   },
+   "text": {
+    "en": "A pair of wires where any node may start to talk: the most urgent message goes first without losing time, and errors are repeated by the hardware.",
+    "es": "Un par de cables donde cualquier nodo puede empezar a hablar: el mensaje más urgente pasa primero sin perder tiempo, y el hardware repite los que fallan."
+   }
+  },
+  {
+   "route": "/lessons/protocols/rs485",
+   "kind": "page",
+   "title": {
+    "en": "RS-485 (with Modbus RTU)",
+    "es": "RS‑485 (con Modbus RTU)"
+   },
+   "text": {
+    "en": "One pair of wires shared by many devices over long distances: only one may talk at a time, and the program decides until when.",
+    "es": "Un par de cables compartido por muchos equipos a gran distancia: solo uno puede hablar a la vez, y el programa decide hasta cuándo."
+   }
+  },
+  {
    "route": "/lessons/protocols/uart",
    "kind": "page",
    "title": {
