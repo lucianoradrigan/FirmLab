@@ -186,8 +186,9 @@ describe("App", () => {
     await userEvent.click(within(contents).getByRole("link", { name: /ESP-21 – GPIO interrupt/ }));
 
     // The section: its text from the LaTeX, a box, a code listing, and the lab that practises it.
+    await screen.findByText("Objective and scope", undefined, LOAD);
     expect(
-      await screen.findByRole("heading", { level: 2, name: /ESP-21 – GPIO interrupt to a bounded FreeRTOS queue/ }, LOAD),
+      screen.getByRole("heading", { level: 2, name: /ESP-21 – GPIO interrupt to a bounded FreeRTOS queue/ }),
     ).toBeTruthy();
     expect(screen.getByText("Objective and scope")).toBeTruthy();
     expect(screen.getByText(/xQueueSendFromISR copies a small value/)).toBeTruthy();
@@ -353,11 +354,14 @@ describe("App", () => {
     window.location.hash = "#/lessons/guided";
     const App = await loadApp();
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "All labs" }, LOAD)).toBeTruthy();
+    // Waiting by role walks this page's 5000 elements on every retry: wait by text, then ask by role.
+    await screen.findAllByText("All labs", undefined, LOAD);
+    expect(screen.getByRole("heading", { name: "All labs" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Several boards" })).toBeTruthy();
     const crumbs = screen.getByRole("navigation", { name: "Where you are" });
     await userEvent.click(within(crumbs).getByRole("link", { name: "Labs" }));
-    expect(await screen.findByRole("link", { name: /Go to Projects/ }, LOAD)).toBeTruthy();
+    await screen.findAllByText(/Go to Projects/, undefined, LOAD);
+    expect(screen.getByRole("link", { name: /Go to Projects/ })).toBeTruthy();
   });
 
   it("gives Projects its own page, with the way back", async () => {
