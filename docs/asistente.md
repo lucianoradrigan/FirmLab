@@ -70,7 +70,7 @@ web (AssistantPanel)  ── POST /api/assistant/chat (SSE) ──▶  api (Fast
 
 Otras variables: `ASSISTANT_NUM_CTX` (8192), `ASSISTANT_SOURCES` (6), `ASSISTANT_TIMEOUT` (300 s), `OLLAMA_IMAGE`.
 
-Docker de este equipo todavía no tiene el runtime de NVIDIA, así que Ollama corre en **CPU** (cifras en «Evaluación»). `think` va desactivado (`llm.py`), y el modelo queda cargado 30 min (`keep_alive`).
+El equipo de referencia tiene el runtime de NVIDIA en Docker desde el 2026-12-24; las cifras de «Evaluación» anteriores son en **CPU**. `think` va desactivado (`llm.py`), y el modelo queda cargado 30 min (`keep_alive`).
 
 **GPU:**
 - **Opción elegida para el equipo de referencia: A.** El Ollama del proyecto, en su contenedor, con la GPU NVIDIA. Quien administra el equipo instala `nvidia-container-toolkit` en el host (necesita `sudo` y reiniciar Docker); el Ollama del host no se usa ni se toca.

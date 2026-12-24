@@ -10,7 +10,7 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 [![FirmLab en dos minutos: los labs de Universidad](docs/media/videos/v1-clip.webp)](https://www.youtube.com/watch?v=sTPrFMqBXa0)
 
-**Instalar:** [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [desde el código](#desde-el-código-desarrollo-o-servidor) · *[how to install it (English)](#how-to-install-it)*
+**Instalar:** [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [GPU para el tutor (opcional)](#gpu-para-el-tutor-opcional) · [desde el código](#desde-el-código-desarrollo-o-servidor) · *[how to install it (English)](#how-to-install-it)*
 
 **Videos de los labs de Universidad**, en YouTube (1080p, narrados en inglés, con subtítulos en inglés y español). Las copias locales, con sus subtítulos `.vtt`, están en [docs/media/videos](docs/media/videos) y se ven en la portada de la plataforma sin Internet.
 
@@ -131,6 +131,48 @@ puedes usar el servidor del curso para lo pesado (**Ajustes → Servidor del cur
    Con el archivo completo es igual, sin el `-lite`. Para elegir el perfil: `sh install.sh lite` (o `standard`, `full`).
 3. La primera vez revisa tu equipo, instala el perfil y abre la plataforma en el navegador. Si no se abre sola, escribe la dirección que muestra la terminal.
 
+### GPU para el tutor (opcional)
+
+Todo funciona sin GPU. Con una, PhD Radrigan (perfil **Full**) responde en unos segundos en vez de
+cerca de un minuto. El modelo ocupa unos 7 GB de memoria de video. Lite y Standard no la usan.
+
+| Tu equipo | Qué instalar antes | Cómo se activa |
+|---|---|---|
+| **Windows**, NVIDIA | El [driver de NVIDIA](https://www.nvidia.com/drivers) para Windows y Docker Desktop con WSL2. Dentro de WSL no se instala ningún driver | Se detecta solo |
+| **Linux**, NVIDIA | El driver de NVIDIA y `nvidia-container-toolkit` (abajo) | Se detecta solo |
+| **macOS**, Apple Silicon | [Ollama](https://ollama.com/download) para macOS: Docker no llega a la GPU del Mac | [Desde el código](#desde-el-código-desarrollo-o-servidor), con `LLM_BACKEND=native` |
+| **Windows**, AMD o Intel | [Ollama](https://ollama.com/download) para Windows | [Desde el código](#desde-el-código-desarrollo-o-servidor), en WSL2, con `LLM_BACKEND=native` |
+| **Linux**, AMD o Intel | ROCm (AMD), o solo los drivers del sistema | [Desde el código](#desde-el-código-desarrollo-o-servidor), con `LLM_BACKEND=amd` o `vulkan` |
+
+**Linux con NVIDIA** (Ubuntu o Debian; para otras distribuciones, la [guía de NVIDIA](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)). El último paso reinicia Docker y detiene todos los contenedores del equipo:
+
+```sh
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+  | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -fsSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+  | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
+  | sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+**macOS, o Windows con AMD o Intel:** con Ollama abierto, baja los dos modelos y arranca FirmLab desde el código:
+
+```sh
+ollama pull qwen3.5:9b
+ollama pull qwen3-embedding:0.6b
+make web-ai LLM_BACKEND=native
+```
+
+**Comprobar:**
+- **NVIDIA:** `docker run --rm --gpus all ubuntu nvidia-smi` debe mostrar tu tarjeta.
+- **Todos:** después de una pregunta, el panel del tutor dice si el modelo corre en GPU o CPU.
+- **Si ya tenías Full instalado**, repite `bin/firmlab-<sistema>-<procesador> install --profile full` para que detecte la GPU.
+
+En Ubuntu 26.04 con una NVIDIA RTX 5060 Ti está probado que Docker llega a la GPU. Los demás casos aún no los recorrimos en un
+equipo real. Más detalle en [docs/asistente.md](docs/asistente.md) y [docs/portabilidad.md](docs/portabilidad.md).
+
 ### Abrir, cerrar y actualizar
 
 - **Abrir:** el mismo doble clic (o `sh install.sh`). La plataforma queda en **http://127.0.0.1:5180** (o el puerto libre siguiente, siempre el mismo en tu equipo). La ventana del lanzador debe quedar abierta.
@@ -161,6 +203,11 @@ adds compiling and emulating (Docker, about 10 GB) and Full adds the tutor (Dock
 - **Windows:** extract the archive, double-click **`start.bat`** (Docker Desktop with WSL2 first, for Standard or Full).
 - **macOS:** extract it, then right-click **`FirmLab.command`** → Open (Docker Desktop first, for Standard or Full).
 - **Linux:** `tar -xzf firmlab-<version>-lite.tar.gz && cd firmlab-<version>-lite && sh install.sh`.
+- **GPU for the tutor (optional, Full only):** it answers in seconds instead of about a minute. NVIDIA is
+  detected by itself, on Windows with the NVIDIA driver and Docker Desktop on WSL2, and on Linux with the driver and
+  [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+  On macOS (Apple Silicon), install [Ollama](https://ollama.com/download), pull `qwen3.5:9b` and
+  `qwen3-embedding:0.6b`, and run `make web-ai LLM_BACKEND=native` from the source code.
 
 The first run checks your computer, installs the profile and opens **http://127.0.0.1:5180**. Keep
 the launcher window open; close it or press Ctrl+C to stop. To update, extract the new version over

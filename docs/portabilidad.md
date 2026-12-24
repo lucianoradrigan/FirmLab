@@ -44,7 +44,7 @@ Cada modo es un override de compose en `infra/llm/<modo>.yaml`; nunca hay que ed
 | Modo | Dónde corre Ollama | Para | Estado |
 |---|---|---|---|
 | `cpu` | contenedor del proyecto | todo equipo sin GPU usable | ✅ verificado (tiempos en `docs/asistente.md`) |
-| `nvidia` | contenedor del proyecto | NVIDIA en Linux (nvidia-container-toolkit) y en Windows (Docker Desktop + WSL2 + driver NVIDIA) | ⏳ escrito; **pendiente de que el dueño instale el toolkit** en el equipo de referencia |
+| `nvidia` | contenedor del proyecto | NVIDIA en Linux (nvidia-container-toolkit) y en Windows (Docker Desktop + WSL2 + driver NVIDIA) | ⏳ Docker llega a la GPU en Linux (2026-12-24, RTX 5060 Ti); falta recorrer `make web-ai` entero. Windows, no verificado |
 | `amd` | contenedor, imagen `ollama/ollama:<versión>-rocm` | AMD Radeon/Instinct en Linux con ROCm | ⚠️ no verificado |
 | `vulkan` | contenedor, imagen normal, `/dev/dri` | Intel y AMD en Linux sin ROCm | ⚠️ no verificado (experimental en Ollama) |
 | `native` | el anfitrión, fuera de Docker | macOS Apple Silicon (Docker no llega a Metal), Windows con GPU AMD/Intel, o quien prefiera instalarlo | ⚠️ no verificado |
