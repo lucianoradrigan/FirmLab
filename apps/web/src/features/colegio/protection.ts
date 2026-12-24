@@ -1,7 +1,10 @@
 import { pinChoices } from "@/domain/connections/autowire";
 import type { Part, ProjectState } from "@/domain/integration";
 import type { Netlist } from "@/domain/schematic/netlist";
+import { DEFAULT_LEDS } from "@/domain/project-wiring";
 import { catalog } from "@/platform/module-registry";
+
+import { ON_HOLDER } from "./power";
 
 // Etapa 26.6: Colegio connects with the Projects engine. A part added is wired on its own (the
 // pins the engine prefers, only the Uno's simple ones), and what keeps it safe, which the netlist
@@ -30,13 +33,15 @@ export function autoPins(state: ProjectState, part: Part): Record<string, string
   return pins;
 }
 
-export type ProtectionKind = "led" | "button" | "light" | "lower" | "shifter" | "supply";
+export type ProtectionKind = "led" | "button" | "light" | "lower" | "shifter" | "supply" | "battery" | "strip";
 
 export interface Protection {
   readonly part: string;
   readonly kind: ProtectionKind;
   /** The resistor's value ("220", "10k"), when there is one. */
   readonly value?: string;
+  /** The strip: its current at full white, mA. */
+  readonly ma?: number;
 }
 
 const KIND: Readonly<Record<string, ProtectionKind>> = {
@@ -62,7 +67,10 @@ export function protectionsOf(n: Netlist, state: ProjectState): Protection[] {
   }
   for (const p of state.parts ?? []) {
     const mod = catalog.module(p.module);
-    if (mod?.load?.supply === "separate" && (p.options?.power ?? "separate") === "separate") out.push({ part: p.id, kind: "supply" });
+    // Línea T, T2b: a motor on the holder, and a strip with its sum, each with its own sentence.
+    if (mod && ON_HOLDER.has(mod.id)) out.push({ part: p.id, kind: "battery" });
+    else if (mod?.load?.perUnitMa) out.push({ part: p.id, kind: "strip", value: String(p.options?.leds ?? DEFAULT_LEDS), ma: (p.options?.leds ?? DEFAULT_LEDS) * mod.load.perUnitMa });
+    else if (mod?.load?.supply === "separate" && (p.options?.power ?? "separate") === "separate") out.push({ part: p.id, kind: "supply" });
   }
   return out;
 }

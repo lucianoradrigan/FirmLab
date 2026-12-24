@@ -234,3 +234,46 @@ describe("scaffolding and «Next step» (28.1.2)", () => {
     expect(kinds(s, b, ctx)).toEqual([]);
   });
 });
+
+// Línea T, T2b.3: the battery holder. Its − joins the board's GND, its + only reaches a motor.
+describe("the battery holder", () => {
+  const wiresOf = (b: Bench, item: string, pin: string) => b.wires.filter((w) => [w.a, w.b].some((e) => "item" in e && e.item === item && e.pin === pin));
+  const without = (b: Bench, gone: readonly { id: string }[]): Bench => ({ ...b, wires: b.wires.filter((w) => !gone.some((g) => g.id === w.id)) });
+  const wire = (b: Bench, a: Bench["wires"][number]["a"], z: Bench["wires"][number]["b"]): Bench => ({ ...b, wires: [...b.wires, { id: "extra", a, b: z, color: "red" }] });
+
+  for (const [id, motor, supply] of [
+    ["COL-13", "fan", "VM"],
+    ["COL-14", "door", "VCC"],
+  ] as const)
+    describe(id, () => {
+      const { s, ctx, bench } = setup(id);
+      const board = (node: string) => ({ board: ctx.boardPins.find((p) => p.node === node)!.id });
+      const plus = { item: bench.items.find((i) => i.part === "holder")!.id, pin: "PLUS" };
+      const minus = { ...plus, pin: "GND" };
+      const vm = { item: bench.items.find((i) => i.part === motor)!.id, pin: supply };
+
+      it("the automatic bench is right: no warning at all", () => {
+        expect(kinds(s, bench, ctx)).toEqual([]);
+        expect(wiresOf(bench, plus.item, "PLUS")).toHaveLength(1);
+      });
+
+      it("its + on 5V, on VIN or on a pin of the board", () => {
+        for (const node of ["5V", "VIN", "PC5"]) expect(kinds(s, wire(bench, plus, board(node)), ctx), node).toContain("batteryToBoard");
+      });
+
+      it("its two wires together", () => {
+        expect(kinds(s, wire(bench, plus, minus), ctx)).toContain("batteryShort");
+      });
+
+      it("its − not joined to the board's GND", () => {
+        expect(kinds(s, without(bench, wiresOf(bench, minus.item, "GND")), ctx)).toContain("noCommonGround");
+      });
+
+      it("the motor fed from a pin, from 5V, or from nothing", () => {
+        const cut = without(bench, wiresOf(bench, plus.item, "PLUS"));
+        expect(kinds(s, wire(cut, vm, board("PC5")), ctx)).toContain("motorFromPin");
+        expect(kinds(s, wire(cut, vm, board("5V")), ctx)).toContain("motorFromBoard");
+        expect(kinds(s, cut, ctx)).toContain("noMotorSupply");
+      });
+    });
+});

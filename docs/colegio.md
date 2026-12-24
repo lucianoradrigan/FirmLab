@@ -18,7 +18,7 @@ entra a Universidad sin pasar por ella. Con la sección fija (`FIRMLAB_SECCION`)
 | Página | Dirección | Qué tiene |
 |---|---|---|
 | Panel | `#/colegio` | Cuatro tarjetas: Proyectos (con avance), Crea el tuyo, Piezas, Para docentes |
-| Proyectos | `#/colegio/proyectos/COL-01…10` | Qué vas a construir (dibujo y esquema), materiales, armado con seguridad, el banco 3D con montaje guiado y el simulador, pasos de código que se marcan solos, qué aprendiste, desafío extra |
+| Proyectos | `#/colegio/proyectos/COL-01…14` | Qué vas a construir (dibujo y esquema), materiales, armado con seguridad, el banco 3D con montaje guiado y el simulador, pasos de código que se marcan solos, qué aprendiste, desafío extra |
 | Crea el tuyo | `#/colegio/crea` | Un banco vacío con el cajón del kit, y las listas de pines del editor de Proyectos (las dos editan el mismo circuito) |
 | Piezas | `#/colegio/piezas/<id>` | Las mismas piezas del catálogo (`nivel: "ambos"`) con textos de Colegio |
 | Para docentes | `#/colegio/docentes` | Uso en clase, ruta del docente, planificación por proyecto, compras, modo docente |
@@ -27,6 +27,12 @@ entra a Universidad sin pasar por ella. Con la sección fija (`FIRMLAB_SECCION`)
 Los diez proyectos: 1 Mi primer LED · 2 Semáforo · 3 Botón que manda · 4 Perilla de brillo ·
 5 Luz que se enciende sola · 6 Melodía · 7 Brazo que gira · 8 Medidor de distancia ·
 9 Alarma con clave · 10 Proyecto final: barrera (la idea de OBJ-01, en versión de Colegio).
+
+Los cuatro **proyectos extra** (línea T, T2b), después de los diez y en cualquier orden:
+COL-11 Lámpara de colores (LED RGB) · COL-12 Tira arcoíris (8 LED WS2812B) · COL-13 Ventilador con
+velocidades (motor CC, TB6612FNG y portapilas) · COL-14 Puerta corrediza (paso a paso 28BYJ-48,
+portapilas y HC-SR04). La lista de compras los muestra aparte. En un Uno real, COL-12 necesita la
+librería Adafruit NeoPixel del Gestor de librerías; COL-14 usa Stepper, que ya viene con el IDE.
 
 Colegio **no** muestra: la hoja de datos del chip (3D, registros), la teoría de los handbooks,
 PCB/KiCad, el selector de framework, placas que no sean el Uno, el registro I²C detallado ni el
@@ -48,7 +54,8 @@ escala real, las piezas de la 28A (`packs/bench`) y cables de punto a punto.
   del alumno conecta lo mismo, en cualquier fila o riel equivalente.
 - **Avisos** (`benchChecks`): LED sin resistencia, corto entre 5 V y GND, patita fuera de los
   agujeros, botón con sus dos lados en la misma fila (los pares internos vienen del modelo),
-  patita sin conectar, pin de la placa libre. Cada aviso eléctrico explica qué pasaría en la
+  patita sin conectar, pin de la placa libre; con el portapilas, su + unido a la placa, sus dos
+  cables juntos, GND sin unir, y un motor alimentado desde un pin, desde 5V o sin energía. Cada aviso eléctrico explica qué pasaría en la
   realidad.
 - **Vista 2D:** la misma protoboard desde arriba, en SVG, con las mismas acciones. Se activa sola
   sin WebGL o bajo 8 FPS durante unos segundos, y a mano con «Vista 2D».

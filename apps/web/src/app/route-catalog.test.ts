@@ -54,7 +54,7 @@ describe("the route catalog", () => {
 
   it("marks Colegio's pages, and leaves «Para docentes» out of the students' tutor", () => {
     const colegio = catalog.filter((e) => e.route.startsWith("/colegio"));
-    expect(colegio.length).toBe(5 + 10 + 9);
+    expect(colegio.length).toBe(5 + 14 + 14);
     expect(colegio.every((e) => e.nivel === "colegio")).toBe(true);
     expect(catalog.filter((e) => e.nivel === "colegio")).toHaveLength(colegio.length);
     expect(colegio.some((e) => e.route.startsWith("/colegio/docentes"))).toBe(false);

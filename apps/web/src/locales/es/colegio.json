@@ -6,7 +6,7 @@
     "cards": {
       "projects": {
         "title": "Proyectos",
-        "text": "Diez proyectos en orden, del primer LED a una barrera de estacionamiento.",
+        "text": "Diez proyectos en orden, del primer LED a una barrera de estacionamiento, y cuatro extra con motores y colores.",
         "progress": "{{done}} de {{total}} terminados"
       },
       "create": {
@@ -26,7 +26,9 @@
   "list": {
     "title": "Proyectos",
     "lead": "Hazlos en orden: cada uno usa algo que aprendiste en el anterior. Puedes volver a cualquiera cuando quieras.",
-    "finished": "Terminado"
+    "finished": "Terminado",
+    "extraTitle": "Proyectos extra",
+    "extraLead": "Para cuando termines los diez. Traen piezas nuevas, y puedes hacerlos en cualquier orden."
   },
   "project": {
     "notFound": "No encontramos ese proyecto",
@@ -55,7 +57,8 @@
     "toCreate": "Ahora, crea el tuyo",
     "glossary": "Glosario de palabras",
     "schematic": "Ver esquema",
-    "benchTitle": "El banco de «{{title}}»: la placa, la protoboard y las piezas"
+    "benchTitle": "El banco de «{{title}}»: la placa, la protoboard y las piezas",
+    "numberExtra": "Proyecto extra {{n}} de {{total}}"
   },
   "materials": {
     "uno": "Arduino Uno con su cable USB",
@@ -63,7 +66,7 @@
     "jumpers": "Cables de conexión (macho-macho)",
     "r220": "Resistencia de 220 Ω (rojo, rojo, café)",
     "r10k": "Resistencia de 10 kΩ (café, negro, naranjo)",
-    "cardboard": "Cartón y cinta para la barrera"
+    "cardboard": "Cartón liviano y cinta"
   },
   "bench": {
     "controls": "Controles del simulador",
@@ -141,12 +144,30 @@
       "C1": "Columna 1",
       "C2": "Columna 2",
       "C3": "Columna 3",
-      "C4": "Columna 4"
+      "C4": "Columna 4",
+      "R": "Pata roja, con su resistencia",
+      "G": "Pata verde, con su resistencia",
+      "B": "Pata azul, con su resistencia",
+      "DIN": "DIN (entrada de datos)",
+      "AIN1": "AIN1 (sentido)",
+      "AIN2": "AIN2 (sentido)",
+      "PWMA": "PWMA (velocidad)",
+      "STBY": "STBY (despierta el driver)",
+      "IN1": "IN1 (bobina 1)",
+      "IN2": "IN2 (bobina 2)",
+      "IN3": "IN3 (bobina 3)",
+      "IN4": "IN4 (bobina 4)"
     },
     "try": "Pruébala",
     "tryProject": "Aquí corre el proyecto «{{title}}», que usa esta pieza.",
     "tryExample": "Aquí corre un ejemplo corto de esta pieza, conectada al pin 8.",
-    "used": "Proyectos que la usan"
+    "used": "Proyectos que la usan",
+    "source": {
+      "plus": "Cable rojo (+)",
+      "plusTo": "solo al driver del motor (VM o +)",
+      "minus": "Cable negro (−)",
+      "minusTo": "GND del Arduino"
+    }
   },
   "parts": {
     "led": {
@@ -212,6 +233,46 @@
       "how": "Cada tecla une una fila con una columna. El Arduino activa una fila a la vez y mira qué columna responde: así sabe qué tecla apretaste. La librería Keypad lo hace por ti.",
       "care": [
         "Son 8 cables: conéctalos en orden, filas primero y columnas después."
+      ]
+    },
+    "led-rgb": {
+      "what": "Tres luces en una sola pieza: roja, verde y azul. Mezclándolas sale cualquier color.",
+      "how": "Cada color tiene su pata y se maneja como un LED más. La cuarta pata, la más larga, es la común: en los de cátodo común va a GND. Con analogWrite decides cuánto brilla cada color.",
+      "care": [
+        "Usa una resistencia de 220 Ω por color: son tres.",
+        "Si los colores salen al revés, tu LED es de ánodo común: su pata larga va a 5V."
+      ]
+    },
+    "ws2812b-strip": {
+      "what": "Una tira de LED de colores que se manejan todos con un solo cable de datos.",
+      "how": "El Arduino manda una lista con el color de cada LED. El primero toma el suyo y pasa el resto al que sigue. Una librería hace ese trabajo por ti.",
+      "care": [
+        "Usa una tira de 8 LED y deja el brillo bajo: en blanco al máximo pide 480 mA, casi todo lo que da el USB.",
+        "El dato entra por DIN, siguiendo la flecha. Conecta GND primero."
+      ]
+    },
+    "dc-motor": {
+      "what": "Un motor que gira rápido, con su driver: la plaquita que le da energía y le dice hacia dónde.",
+      "how": "Los pines del Arduino solo le avisan al driver. AIN1 y AIN2 eligen el sentido, PWMA la velocidad y STBY lo despierta. La energía del motor sale de las pilas.",
+      "care": [
+        "Nunca conectes el motor directo a un pin del Arduino.",
+        "No lo frenes con la mano: trabado pide mucha más corriente."
+      ]
+    },
+    "stepper-28byj48": {
+      "what": "Un motor que avanza de a pasitos contados: gira justo lo que le pidas.",
+      "how": "Tiene cuatro bobinas que se encienden en orden. La librería Stepper las ordena por ti: motor.step(1024) es media vuelta. La plaquita ULN2003 le da la corriente.",
+      "care": [
+        "Es un motor de 5 V: con 4,5 V tiene un poco menos de fuerza, así que mueve solo cosas livianas.",
+        "Apaga las bobinas al terminar: si no, se calienta y gasta las pilas."
+      ]
+    },
+    "battery-3aa": {
+      "what": "Tres pilas AA juntas, 4,5 V, con un interruptor. Es la energía de los motores.",
+      "how": "Las pilas en fila suman sus voltajes: 1,5 + 1,5 + 1,5 = 4,5 V. El cable negro (−) se une al GND del Arduino. El rojo (+) va solo al driver del motor.",
+      "care": [
+        "Nunca juntes el cable rojo con el negro: las pilas y el cable se calientan.",
+        "No mezcles pilas nuevas con usadas, y sácalas al terminar."
       ]
     }
   },
@@ -616,6 +677,115 @@
         "Pensar en la seguridad de las personas es parte del diseño."
       ],
       "challenge": "Cuenta cuántos autos pasaron y muéstralo en el monitor serie. Agrega luces: verde con la barrera abierta y roja con la barrera cerrada."
+    },
+    "COL-11": {
+      "title": "Lámpara de colores",
+      "goal": "Vas a hacer una lámpara que cambia de color con una perilla. Un LED RGB tiene tres luces adentro, roja, verde y azul, y vas a mezclarlas.",
+      "build": [
+        "Pon el LED RGB en la protoboard. Su pata más larga es la común: conéctala a GND.",
+        "Conecta la pata roja, con una resistencia de 220 Ω, al pin 9.",
+        "Conecta la verde al pin 10 y la azul al 11, cada una con su propia resistencia de 220 Ω.",
+        "Conecta el potenciómetro: una punta a 5V, la otra a GND y la pata del medio a A0."
+      ],
+      "safety": [
+        "Usa tres resistencias, una por color. Con una sola en la pata común, los colores se estorban.",
+        "No mires fijo el LED de cerca: ponle un papel blanco encima y verás mejor la mezcla."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el monitor dice que la lámpara está lista.",
+        "Gira la perilla al mínimo: la lámpara queda roja.",
+        "Gírala al máximo: la lámpara queda azul.",
+        "Busca el amarillo. ¿Qué dos luces están encendidas?"
+      ],
+      "learned": [
+        "Con tres luces, roja, verde y azul, se mezclan los demás colores.",
+        "Cada color tiene su propio analogWrite, de 0 a 255.",
+        "Las pantallas mezclan los colores igual, con tres luces por punto.",
+        "Una función con nombre, ponerColor(), hace el programa más fácil de leer."
+      ],
+      "challenge": "Haz que la lámpara cambie de color sola, y que la perilla diga qué tan rápido."
+    },
+    "COL-12": {
+      "title": "Tira arcoíris",
+      "goal": "Vas a controlar ocho LED de colores con un solo cable. Con un «for» los pintas uno por uno, y con un botón cambias el dibujo.",
+      "build": [
+        "Conecta la tira: 5V a 5V y GND a GND.",
+        "Mira la flecha de la tira: el dato entra por DIN. Conecta DIN al pin 6.",
+        "Pon el botón en la protoboard: una pata a GND y la del otro lado al pin 2."
+      ],
+      "safety": [
+        "No subas el brillo del programa: los ocho LED en blanco al máximo piden 480 mA, casi los 500 mA que da el USB.",
+        "Conecta GND antes que DIN, y desconecta el USB antes de cambiar un cable."
+      ],
+      "guided": [
+        "Aprieta «Probar»: la tira muestra un arcoíris que se mueve.",
+        "Aprieta el botón: un punto naranjo corre por la tira.",
+        "Apriétalo otra vez: la tira se apaga.",
+        "Busca el «for». ¿Por qué cuenta de 0 a 7 y no de 1 a 8?"
+      ],
+      "learned": [
+        "Una tira lleva todos sus LED con un solo cable de datos.",
+        "Cada LED tiene un número, y el primero es el 0.",
+        "Un «for» repite lo mismo para cada LED.",
+        "Más brillo pide más corriente: hay que sumar antes de encender."
+      ],
+      "challenge": "Convierte la tira en un medidor de nivel: con una perilla en A0, enciende de 0 a 8 LED, verdes al principio y rojos al final."
+    },
+    "COL-13": {
+      "title": "Ventilador con velocidades",
+      "goal": "Vas a mover un motor con una perilla que dice qué tan rápido gira. Vas a conocer el driver: la plaquita que le da al motor la energía de las pilas.",
+      "build": [
+        "Con el portapilas apagado, conecta su cable negro (−) a GND.",
+        "Conecta el rojo (+) del portapilas a VM del driver. A ninguna otra parte.",
+        "Conecta el driver al Arduino: VCC a 5V y GND a GND.",
+        "Conecta AIN1 al pin 4, AIN2 al 3, PWMA al 5 y STBY al 2.",
+        "Conecta el potenciómetro: una punta a 5V, la otra a GND y la pata del medio a A0."
+      ],
+      "safety": [
+        "Usa una hélice de papel o cartón liviano, y no la toques mientras gira.",
+        "Apaga el portapilas antes de cambiar un cable, y saca las pilas al terminar."
+      ],
+      "guided": [
+        "Aprieta «Probar»: el monitor dice que el ventilador está listo.",
+        "Gira la perilla al mínimo: el ventilador se apaga.",
+        "Gírala al máximo: el ventilador llega al 100 %.",
+        "Apaga el portapilas: el motor se detiene aunque el programa sigue. ¿Por qué?"
+      ],
+      "learned": [
+        "Un pin da muy poca corriente para un motor: el driver se la da desde las pilas.",
+        "Dos pines eligen el sentido y otro, con PWM, la velocidad.",
+        "Los GND se unen para que las dos partes hablen el mismo idioma.",
+        "Un motor no parte con muy poca fuerza, y tampoco se detiene de golpe."
+      ],
+      "challenge": "Haz que el ventilador parta de a poco, y que un botón en el pin 7 lo haga girar al revés. Tiene que frenar antes de cambiar."
+    },
+    "COL-14": {
+      "title": "Puerta corrediza",
+      "goal": "Vas a hacer una puerta que se abre cuando alguien se acerca. La mueve un motor paso a paso, que avanza de a pasitos contados y así sabe cuánto abrió.",
+      "build": [
+        "Con el portapilas apagado, conecta su cable negro (−) al − de la plaquita del motor y a GND.",
+        "Conecta el rojo (+) del portapilas al + de la plaquita. A ninguna otra parte.",
+        "Conecta IN1 al pin 8, IN2 al 9, IN3 al 10 e IN4 al 11.",
+        "Conecta el HC-SR04: VCC a 5V, GND a GND, TRIG al 12 y ECHO al 7.",
+        "Haz la puerta con cartón liviano y pégala al eje del motor."
+      ],
+      "safety": [
+        "La puerta debe ser de cartón liviano: el motor tiene fuerza y puede apretar un dedo.",
+        "Apaga el portapilas antes de cambiar un cable, y saca las pilas al terminar."
+      ],
+      "guided": [
+        "Aprieta «Probar»: la puerta empieza cerrada.",
+        "Acerca algo a menos de 15 cm: la puerta se abre.",
+        "Aléjalo y acércalo de nuevo: la puerta se cierra.",
+        "Mira PASOS_PUERTA. ¿Cuánto se abriría la puerta con 512?"
+      ],
+      "learned": [
+        "Un motor paso a paso avanza una cantidad exacta por cada paso.",
+        "El programa sabe dónde está la puerta porque cuenta los pasos: no la mira.",
+        "Si el motor va muy rápido, se salta pasos y la cuenta queda mal.",
+        "Guardar lo que pasaba antes (habiaAlgo) evita repetir la acción."
+      ],
+      "challenge": "Haz que la puerta se cierre sola cuando pasen 3 segundos sin nadie cerca."
     }
   },
   "protect": {
@@ -625,7 +795,9 @@
     "light": "{{part}}: trabaja junto a una resistencia de {{value}} Ω, así el Arduino lee la luz como un voltaje.",
     "lower": "{{part}}: dos resistencias bajan su señal a lo que el pin aguanta.",
     "shifter": "{{part}}: una plaquita traductora une los dos voltajes sin riesgo.",
-    "supply": "{{part}}: pide mucha corriente al arrancar, así que nunca la tomes de un pin. Va al 5V del USB y sin carga."
+    "supply": "{{part}}: pide mucha corriente al arrancar, así que nunca la tomes de un pin. Va al 5V del USB y sin carga.",
+    "battery": "{{part}}: su energía sale del portapilas de 3 pilas AA. Al Arduino solo se une el GND.",
+    "strip": "{{part}}: {{value}} LED en blanco al máximo piden {{value}} × 60 = {{ma}} mA, y el USB da 500. Por eso el programa limita el brillo."
   },
   "symbols": {
     "title": "Cómo leer el esquema",

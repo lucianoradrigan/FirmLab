@@ -152,7 +152,7 @@ ejemplos y en los 33 montajes de labs:
 ## 5. Labs y Colegio
 
 - Cada lab con montaje lo declara como un proyecto (`content/lab-assemblies.ts`):
-  - SEN-01…06, OBJ-01…06 y COL-01…10;
+  - SEN-01…06, OBJ-01…06 y COL-01…14;
   - 02, 03, UNO-03…05, RPI-21 y RPI-BME;
   - R1 (la pantalla y el lector RC522) y RPI-22 (el MCP3008), desde la Etapa 27;
   - las cuatro guías de varias placas (`features/integration/guides.ts`).

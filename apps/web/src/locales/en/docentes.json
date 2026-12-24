@@ -76,7 +76,9 @@
     "benchTitle": "The bench in class",
     "benchUse": "Each project is built on the bench: the Uno and a full-size breadboard. The steps show in blue where each part and wire goes, and they are done when the circuit connects the same, even if the student uses another row. Warnings appear next to the part (an LED without its resistor, a short circuit, a button in a single row) with «What would happen in real life?» to talk about in class without burning anything. «Build it for me» leaves the circuit ready when time is short and the class moves on to the code.",
     "bench2d": "On computers without 3D, or very slow ones, the bench is shown from above (2D view) and works the same; it can also be chosen by hand with the «2D view» button. Everything works without Internet, and each project's bench is kept in the student's browser.",
-    "power": "The DC and stepper motors (extra projects) run from a holder with 3 AA cells (4.5 V) with a switch, and its GND joins the Arduino's. No lithium, 9 V, chargers or wall sockets. Alkaline AA cells will do; do not mix used and new ones."
+    "power": "The DC and stepper motors (extra projects) run from a holder with 3 AA cells (4.5 V) with a switch, and its GND joins the Arduino's. No lithium, 9 V, chargers or wall sockets. Alkaline AA cells will do; do not mix used and new ones.",
+    "extraTitle": "For the extra projects, add",
+    "extraNote": "The parts of the list above are used too. The RGB LED must be a common-cathode one, and the strip, 8 LEDs long."
   },
   "curriculum": {
     "title": "Curriculum alignment",
@@ -683,6 +685,234 @@
         }
       ],
       "solutionNote": "A counter goes up each time the barrier opens; two LEDs (pins 6 and 7) show the state with a function luces()."
+    },
+    "COL-11": {
+      "objectives": [
+        "Mix colours with three PWM signals.",
+        "Move an analog reading to another scale with map().",
+        "Write a function of your own with parameters."
+      ],
+      "s45": "5 min: the colours of a screen. 25 min: building and guided steps. 15 min: find yellow, cyan and violet.",
+      "s90": "Add the challenge and a paper shade for the lamp; each group explains its favourite mix.",
+      "needs": "A common-cathode RGB LED, three 220 Ω resistors and a potentiometer per group.",
+      "start": "Show a screen through a magnifying glass: there are red, green and blue dots. Ask how it makes white.",
+      "questions": [
+        "Why does each colour need its own resistor?",
+        "Which numbers would you give for orange?",
+        "Why do red and green make yellow with light, but not with paint?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Building",
+          "levels": [
+            "All three colours light, each with its resistor.",
+            "One or two colours work.",
+            "None lights yet."
+          ]
+        },
+        {
+          "criterion": "Understanding",
+          "levels": [
+            "Predicts a mix's colour before trying it.",
+            "Explains the colour after seeing it.",
+            "Does not link the numbers to the colour."
+          ]
+        },
+        {
+          "criterion": "Program",
+          "levels": [
+            "Changes or adds a colour with ponerColor().",
+            "Changes it with help.",
+            "Does not change the program."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The colours are inverted: off looks white.",
+          "help": "It is a common-anode LED: its long leg goes to 5V and you write 255 minus the value. Or use a common-cathode one."
+        },
+        {
+          "problem": "One colour does not light.",
+          "help": "Check its resistor, and that the legs are in different rows."
+        },
+        {
+          "problem": "Red looks much stronger.",
+          "help": "That is normal: the three LEDs do not shine alike. Lower red's maximum."
+        }
+      ],
+      "solutionNote": "The program goes round the colour wheel by itself; the knob changes the wait between one colour and the next."
+    },
+    "COL-12": {
+      "objectives": [
+        "Go through a set with a «for».",
+        "Understand that an LED has a number that starts at 0.",
+        "Work out the current before switching on."
+      ],
+      "s45": "5 min: counting from 0. 25 min: building and guided steps. 15 min: change the dot's colours.",
+      "s90": "Add the level meter challenge and work out the current at other brightness values.",
+      "needs": "A WS2812B strip of 8 LEDs and a button per group. In the Arduino IDE, install the Adafruit NeoPixel library (Library Manager).",
+      "start": "Ask how many wires eight three-colour LEDs would need one by one. Then show that the strip uses one.",
+      "questions": [
+        "Why does the «for» end at 7 if there are eight LEDs?",
+        "If each white LED needs 60 mA, how many could a 500 mA USB run?",
+        "What would happen without tira.show()?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Building",
+          "levels": [
+            "The whole strip lights and the button changes the pattern.",
+            "The strip lights, but the button does nothing.",
+            "The strip does not light yet."
+          ]
+        },
+        {
+          "criterion": "Understanding",
+          "levels": [
+            "Explains what the «for» does with each LED.",
+            "Explains part of it.",
+            "Does not link it to the LEDs."
+          ]
+        },
+        {
+          "criterion": "Safety",
+          "levels": [
+            "Works out the current and leaves the brightness alone.",
+            "Knows there is a limit, without working it out.",
+            "Does not consider it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The strip does not light.",
+          "help": "The data went into DOUT: follow the arrow and connect DIN."
+        },
+        {
+          "problem": "The colours flicker or are wrong.",
+          "help": "The common GND is missing, or the data wire is too long."
+        },
+        {
+          "problem": "The Arduino resets.",
+          "help": "The brightness is too high for USB: go back to BRILLO = 40."
+        }
+      ],
+      "solutionNote": "map() turns the knob into a number from 0 to 8; the «for» lights the LEDs below that number and switches the rest off."
+    },
+    "COL-13": {
+      "objectives": [
+        "Explain why a motor needs a driver and its own energy.",
+        "Control the speed with PWM and the direction with two pins.",
+        "Join the GNDs without joining the positives."
+      ],
+      "s45": "10 min: the driver and the cells. 25 min: building with the holder off and guided steps. 10 min: check and close.",
+      "s90": "Add the paper propeller, the button challenge, and find the percentage at which the motor starts.",
+      "needs": "A small DC motor, a TB6612FNG board, a 3 × AA holder with a switch and three cells, a potentiometer and paper per group.",
+      "start": "Connect a small motor straight to the cells and ask how a program could change its speed.",
+      "questions": [
+        "Why is the motor not connected to a pin?",
+        "What happens if the cells' GND is not joined to the Arduino's?",
+        "Why does the program never send less than 60?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Building",
+          "levels": [
+            "The motor turns and the cells' positive goes only to VM.",
+            "It turns after correcting a wire.",
+            "It does not turn yet."
+          ]
+        },
+        {
+          "criterion": "Understanding",
+          "levels": [
+            "Explains what the driver does and why the GNDs are joined.",
+            "Explains one of the two.",
+            "Explains neither."
+          ]
+        },
+        {
+          "criterion": "Safety",
+          "levels": [
+            "Switches the holder off before changing wires.",
+            "Does it when reminded.",
+            "Does not do it."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The motor does not turn.",
+          "help": "Check in order: the switch, STBY at HIGH, the common GND and VM."
+        },
+        {
+          "problem": "The motor hums and does not start.",
+          "help": "Too little push: turn the knob up, or the cells are flat."
+        },
+        {
+          "problem": "The cells get hot.",
+          "help": "There is a short circuit: switch the holder off, take the cells out and check that red and black do not touch."
+        }
+      ],
+      "solutionNote": "The function acercar() changes the push little by little; the button goes down to 0, waits, swaps AIN1 and AIN2 and goes up again."
+    },
+    "COL-14": {
+      "objectives": [
+        "Use a motor that moves in counted steps.",
+        "Detect a change and not only a state.",
+        "Think about the safety of an automatic door."
+      ],
+      "s45": "10 min: what a step is. 25 min: building with the holder off and guided steps. 10 min: change PASOS_PUERTA.",
+      "s90": "Add the cardboard door, the automatic closing challenge, and check whether the door comes back to exactly the same place.",
+      "needs": "A 28BYJ-48 with its ULN2003 board, a 3 × AA holder with a switch and three cells, an HC-SR04 and light cardboard per group. The motor is a 5 V one: check beforehand that it starts well at 4.5 V.",
+      "start": "Ask them to walk ten steps with their eyes closed and come back. How did they know where they were?",
+      "questions": [
+        "How does the program know the door is open if it does not look at it?",
+        "What happens if someone moves the door by hand?",
+        "What does this door lack to be safe in a shop?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Integration",
+          "levels": [
+            "The sensor opens and closes the door.",
+            "The motor and the sensor work separately.",
+            "They do not work yet."
+          ]
+        },
+        {
+          "criterion": "Understanding",
+          "levels": [
+            "Explains that the position comes from counting steps.",
+            "Knows there are steps, without linking them to the position.",
+            "Does not explain it."
+          ]
+        },
+        {
+          "criterion": "Safety",
+          "levels": [
+            "Switches the holder off before changing wires and proposes a safety improvement.",
+            "Does one of the two.",
+            "Neither."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "The motor shakes and does not turn.",
+          "help": "The IN wires are in another order, or the library was not given 8, 10, 9, 11."
+        },
+        {
+          "problem": "The door ends a little off.",
+          "help": "It missed steps: lower setSpeed() or use lighter cardboard."
+        },
+        {
+          "problem": "The door opens and closes by itself.",
+          "help": "The sensor sees the door itself: move it or lower CERCA_CM."
+        }
+      ],
+      "solutionNote": "millis() keeps the last time someone was there; if 3 seconds have gone by and the door is open, it closes."
     }
   },
   "benchClass": {

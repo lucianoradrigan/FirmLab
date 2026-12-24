@@ -856,7 +856,7 @@
       },
       "projects": {
         "label": "Proyectos",
-        "hint": "Los diez proyectos, en orden"
+        "hint": "Los diez proyectos, en orden, y los extra"
       },
       "create": {
         "label": "Crea el tuyo",

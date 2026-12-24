@@ -6,7 +6,7 @@
     "cards": {
       "projects": {
         "title": "Projects",
-        "text": "Ten projects in order, from the first LED to a parking barrier.",
+        "text": "Ten projects in order, from the first LED to a parking barrier, and four extra ones with motors and colours.",
         "progress": "{{done}} of {{total}} finished"
       },
       "create": {
@@ -26,7 +26,9 @@
   "list": {
     "title": "Projects",
     "lead": "Do them in order: each one uses something you learned in the one before. You can go back to any of them whenever you like.",
-    "finished": "Finished"
+    "finished": "Finished",
+    "extraTitle": "Extra projects",
+    "extraLead": "For when you finish the ten. They bring new parts, and you can do them in any order."
   },
   "project": {
     "notFound": "We could not find that project",
@@ -55,7 +57,8 @@
     "toCreate": "Now, make your own",
     "glossary": "Glossary of words",
     "schematic": "See the schematic",
-    "benchTitle": "The bench of «{{title}}»: the board, the breadboard and the parts"
+    "benchTitle": "The bench of «{{title}}»: the board, the breadboard and the parts",
+    "numberExtra": "Extra project {{n}} of {{total}}"
   },
   "materials": {
     "uno": "Arduino Uno with its USB cable",
@@ -63,7 +66,7 @@
     "jumpers": "Jumper wires (male-male)",
     "r220": "220 Ω resistor (red, red, brown)",
     "r10k": "10 kΩ resistor (brown, black, orange)",
-    "cardboard": "Cardboard and tape for the barrier"
+    "cardboard": "Light cardboard and tape"
   },
   "bench": {
     "controls": "Simulator controls",
@@ -141,12 +144,30 @@
       "C1": "Column 1",
       "C2": "Column 2",
       "C3": "Column 3",
-      "C4": "Column 4"
+      "C4": "Column 4",
+      "R": "Red leg, with its resistor",
+      "G": "Green leg, with its resistor",
+      "B": "Blue leg, with its resistor",
+      "DIN": "DIN (data in)",
+      "AIN1": "AIN1 (direction)",
+      "AIN2": "AIN2 (direction)",
+      "PWMA": "PWMA (speed)",
+      "STBY": "STBY (wakes the driver)",
+      "IN1": "IN1 (coil 1)",
+      "IN2": "IN2 (coil 2)",
+      "IN3": "IN3 (coil 3)",
+      "IN4": "IN4 (coil 4)"
     },
     "try": "Try it",
     "tryProject": "This runs the project «{{title}}», which uses this part.",
     "tryExample": "This runs a short example of this part, on pin 8.",
-    "used": "Projects that use it"
+    "used": "Projects that use it",
+    "source": {
+      "plus": "Red wire (+)",
+      "plusTo": "only to the motor's driver (VM or +)",
+      "minus": "Black wire (−)",
+      "minusTo": "the Arduino's GND"
+    }
   },
   "parts": {
     "led": {
@@ -212,6 +233,46 @@
       "how": "Each key joins a row with a column. The Arduino drives one row at a time and looks at which column answers: that is how it knows which key you pressed. The Keypad library does it for you.",
       "care": [
         "There are 8 wires: connect them in order, rows first and then columns."
+      ]
+    },
+    "led-rgb": {
+      "what": "Three lights in one part: red, green and blue. Mixed, they make any colour.",
+      "how": "Each colour has its leg and works like one more LED. The fourth leg, the longest, is the common one: on common-cathode LEDs it goes to GND. analogWrite sets how much each colour shines.",
+      "care": [
+        "Use a 220 Ω resistor per colour: three of them.",
+        "If the colours are inverted, yours is a common-anode LED: its long leg goes to 5V."
+      ]
+    },
+    "ws2812b-strip": {
+      "what": "A strip of colour LEDs, all run with a single data wire.",
+      "how": "The Arduino sends a list with each LED's colour. The first one takes its own and passes the rest to the next. A library does that work for you.",
+      "care": [
+        "Use a strip of 8 LEDs and keep the brightness low: at full white it needs 480 mA, nearly all that USB gives.",
+        "The data goes in at DIN, following the arrow. Connect GND first."
+      ]
+    },
+    "dc-motor": {
+      "what": "A motor that turns fast, with its driver: the small board that gives it energy and tells it which way to go.",
+      "how": "The Arduino's pins only tell the driver what to do. AIN1 and AIN2 choose the direction, PWMA the speed and STBY wakes it up. The motor's energy comes from the cells.",
+      "care": [
+        "Never connect the motor straight to an Arduino pin.",
+        "Do not stop it with your hand: held still, it needs much more current."
+      ]
+    },
+    "stepper-28byj48": {
+      "what": "A motor that goes in counted steps: it turns exactly as much as you ask.",
+      "how": "It has four coils that are switched on in order. The Stepper library orders them for you: motor.step(1024) is half a turn. The ULN2003 board gives it its current.",
+      "care": [
+        "It is a 5 V motor: at 4.5 V it is a little weaker, so move only light things.",
+        "Switch the coils off when it finishes: otherwise it gets warm and drains the cells."
+      ]
+    },
+    "battery-3aa": {
+      "what": "Three AA cells together, 4.5 V, with a switch. It is the motors' energy.",
+      "how": "Cells in a row add up their voltages: 1.5 + 1.5 + 1.5 = 4.5 V. The black wire (−) joins the Arduino's GND. The red one (+) goes only to the motor's driver.",
+      "care": [
+        "Never join the red wire to the black one: the cells and the wire get hot.",
+        "Do not mix new cells with used ones, and take them out when you finish."
       ]
     }
   },
@@ -615,6 +676,115 @@
         "Thinking about people's safety is part of the design."
       ],
       "challenge": "Count how many cars went through and show it in the serial monitor. Add lights: green with the barrier open and red with it closed."
+    },
+    "COL-11": {
+      "title": "Colour lamp",
+      "goal": "You will make a lamp that changes colour with a knob. An RGB LED has three lights inside, red, green and blue, and you will mix them.",
+      "build": [
+        "Put the RGB LED on the breadboard. Its longest leg is the common one: connect it to GND.",
+        "Connect the red leg, through a 220 Ω resistor, to pin 9.",
+        "Connect green to pin 10 and blue to pin 11, each through its own 220 Ω resistor.",
+        "Connect the potentiometer: one end to 5V, the other to GND and the middle leg to A0."
+      ],
+      "safety": [
+        "Use three resistors, one per colour. With a single one on the common leg, the colours change each other.",
+        "Do not stare at the LED up close: put white paper over it and you will see the mix better."
+      ],
+      "guided": [
+        "Press «Try it»: the monitor says the lamp is ready.",
+        "Turn the knob to the minimum: the lamp is red.",
+        "Turn it to the maximum: the lamp is blue.",
+        "Look for yellow. Which two lights are on?"
+      ],
+      "learned": [
+        "Three lights, red, green and blue, mix into the other colours.",
+        "Each colour has its own analogWrite, from 0 to 255.",
+        "Screens mix colours the same way, with three lights per dot.",
+        "A function with a name, ponerColor(), makes the program easier to read."
+      ],
+      "challenge": "Make the lamp change colour by itself, and let the knob set how fast."
+    },
+    "COL-12": {
+      "title": "Rainbow strip",
+      "goal": "You will control eight colour LEDs with a single wire. A «for» paints them one by one, and a button changes the pattern.",
+      "build": [
+        "Connect the strip: 5V to 5V and GND to GND.",
+        "Look at the arrow on the strip: the data goes in at DIN. Connect DIN to pin 6.",
+        "Put the button on the breadboard: one leg to GND and the one on the other side to pin 2."
+      ],
+      "safety": [
+        "Do not raise the program's brightness: all eight LEDs at full white need 480 mA, nearly the 500 mA that USB gives.",
+        "Connect GND before DIN, and unplug the USB before you change a wire."
+      ],
+      "guided": [
+        "Press «Try it»: the strip shows a moving rainbow.",
+        "Press the button: an orange dot runs along the strip.",
+        "Press it again: the strip goes off.",
+        "Find the «for». Why does it count from 0 to 7 and not from 1 to 8?"
+      ],
+      "learned": [
+        "A strip runs all its LEDs with a single data wire.",
+        "Each LED has a number, and the first one is 0.",
+        "A «for» repeats the same thing for each LED.",
+        "More brightness needs more current: add it up before you switch it on."
+      ],
+      "challenge": "Turn the strip into a level meter: with a knob on A0, light from 0 to 8 LEDs, green at the start and red at the end."
+    },
+    "COL-13": {
+      "title": "Fan with speeds",
+      "goal": "You will run a motor with a knob that sets how fast it turns. You will meet the driver: the small board that gives the motor the energy of the cells.",
+      "build": [
+        "With the battery holder off, connect its black wire (−) to GND.",
+        "Connect the holder's red wire (+) to the driver's VM. Nowhere else.",
+        "Connect the driver to the Arduino: VCC to 5V and GND to GND.",
+        "Connect AIN1 to pin 4, AIN2 to 3, PWMA to 5 and STBY to 2.",
+        "Connect the potentiometer: one end to 5V, the other to GND and the middle leg to A0."
+      ],
+      "safety": [
+        "Use a propeller of paper or light cardboard, and do not touch it while it turns.",
+        "Switch the battery holder off before you change a wire, and take the cells out when you finish."
+      ],
+      "guided": [
+        "Press «Try it»: the monitor says the fan is ready.",
+        "Turn the knob to the minimum: the fan goes off.",
+        "Turn it to the maximum: the fan reaches 100 %.",
+        "Switch the battery holder off: the motor stops, but the program goes on. Why?"
+      ],
+      "learned": [
+        "A pin gives far too little current for a motor: the driver gives it from the cells.",
+        "Two pins choose the direction and another, with PWM, the speed.",
+        "The GNDs are joined so that both parts speak the same language.",
+        "A motor does not start with very little push, and it does not stop at once either."
+      ],
+      "challenge": "Make the fan start little by little, and let a button on pin 7 turn it the other way. It has to slow down before it changes."
+    },
+    "COL-14": {
+      "title": "Sliding door",
+      "goal": "You will make a door that opens when someone comes close. A stepper motor moves it: it goes in counted steps, so it knows how far it opened.",
+      "build": [
+        "With the battery holder off, connect its black wire (−) to the motor board's − and to GND.",
+        "Connect the holder's red wire (+) to the motor board's +. Nowhere else.",
+        "Connect IN1 to pin 8, IN2 to 9, IN3 to 10 and IN4 to 11.",
+        "Connect the HC-SR04: VCC to 5V, GND to GND, TRIG to 12 and ECHO to 7.",
+        "Make the door from light cardboard and stick it to the motor's shaft."
+      ],
+      "safety": [
+        "The door must be light cardboard: the motor is strong and can pinch a finger.",
+        "Switch the battery holder off before you change a wire, and take the cells out when you finish."
+      ],
+      "guided": [
+        "Press «Try it»: the door starts closed.",
+        "Bring something closer than 15 cm: the door opens.",
+        "Move it away and bring it close again: the door closes.",
+        "Look at PASOS_PUERTA. How far would the door open with 512?"
+      ],
+      "learned": [
+        "A stepper motor moves an exact amount with each step.",
+        "The program knows where the door is because it counts the steps: it does not look at it.",
+        "If the motor goes too fast it misses steps, and the count is wrong.",
+        "Keeping what was there before (habiaAlgo) avoids repeating the action."
+      ],
+      "challenge": "Make the door close by itself after 3 seconds with nobody close."
     }
   },
   "protect": {
@@ -624,7 +794,9 @@
     "light": "{{part}}: a {{value}} Ω resistor works with it, so the Arduino can read the light as a voltage.",
     "lower": "{{part}}: two resistors lower its signal to what the pin can take.",
     "shifter": "{{part}}: a small translator board joins the two voltages safely.",
-    "supply": "{{part}}: it draws a lot of current when it starts, so never take it from a pin. It goes to the USB's 5V, with no load."
+    "supply": "{{part}}: it draws a lot of current when it starts, so never take it from a pin. It goes to the USB's 5V, with no load.",
+    "battery": "{{part}}: its energy comes from the holder with 3 AA cells. Only the GND joins the Arduino.",
+    "strip": "{{part}}: {{value}} LEDs at full white need {{value}} × 60 = {{ma}} mA, and USB gives 500. That is why the program limits the brightness."
   },
   "symbols": {
     "title": "How to read the schematic",

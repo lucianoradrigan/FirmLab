@@ -7512,8 +7512,8 @@
     "es": "Proyectos"
    },
    "text": {
-    "en": "The ten projects, in order",
-    "es": "Los diez proyectos, en orden"
+    "en": "The ten projects, in order, and the extra ones",
+    "es": "Los diez proyectos, en orden, y los extra"
    },
    "nivel": "colegio"
   },
@@ -7717,6 +7717,70 @@
    "nivel": "colegio"
   },
   {
+   "route": "/colegio/proyectos/COL-11",
+   "kind": "lesson",
+   "title": {
+    "en": "Colour lamp",
+    "es": "Lámpara de colores"
+   },
+   "text": {
+    "en": "You will make a lamp that changes colour with a knob. An RGB LED has three lights inside, red, green and blue, and you will mix them.",
+    "es": "Vas a hacer una lámpara que cambia de color con una perilla. Un LED RGB tiene tres luces adentro, roja, verde y azul, y vas a mezclarlas."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-12",
+   "kind": "lesson",
+   "title": {
+    "en": "Rainbow strip",
+    "es": "Tira arcoíris"
+   },
+   "text": {
+    "en": "You will control eight colour LEDs with a single wire. A «for» paints them one by one, and a button changes the pattern.",
+    "es": "Vas a controlar ocho LED de colores con un solo cable. Con un «for» los pintas uno por uno, y con un botón cambias el dibujo."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-13",
+   "kind": "lesson",
+   "title": {
+    "en": "Fan with speeds",
+    "es": "Ventilador con velocidades"
+   },
+   "text": {
+    "en": "You will run a motor with a knob that sets how fast it turns. You will meet the driver: the small board that gives the motor the energy of the cells.",
+    "es": "Vas a mover un motor con una perilla que dice qué tan rápido gira. Vas a conocer el driver: la plaquita que le da al motor la energía de las pilas."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/proyectos/COL-14",
+   "kind": "lesson",
+   "title": {
+    "en": "Sliding door",
+    "es": "Puerta corrediza"
+   },
+   "text": {
+    "en": "You will make a door that opens when someone comes close. A stepper motor moves it: it goes in counted steps, so it knows how far it opened.",
+    "es": "Vas a hacer una puerta que se abre cuando alguien se acerca. La mueve un motor paso a paso, que avanza de a pasitos contados y así sabe cuánto abrió."
+   },
+   "boards": [
+    "arduino-uno-r3"
+   ],
+   "nivel": "colegio"
+  },
+  {
    "route": "/colegio/piezas/led",
    "kind": "page",
    "title": {
@@ -7830,6 +7894,71 @@
    "text": {
     "en": "A keypad with 16 keys, in 4 rows and 4 columns.",
     "es": "Un teclado de 16 teclas, ordenadas en 4 filas y 4 columnas."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/led-rgb",
+   "kind": "page",
+   "title": {
+    "en": "RGB LED",
+    "es": "LED RGB"
+   },
+   "text": {
+    "en": "Three lights in one part: red, green and blue. Mixed, they make any colour.",
+    "es": "Tres luces en una sola pieza: roja, verde y azul. Mezclándolas sale cualquier color."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/ws2812b-strip",
+   "kind": "page",
+   "title": {
+    "en": "Addressable LED strip (WS2812B)",
+    "es": "Tira de LED direccionables (WS2812B)"
+   },
+   "text": {
+    "en": "A strip of colour LEDs, all run with a single data wire.",
+    "es": "Una tira de LED de colores que se manejan todos con un solo cable de datos."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/dc-motor",
+   "kind": "page",
+   "title": {
+    "en": "DC motor with a TB6612FNG driver",
+    "es": "Motor DC con driver TB6612FNG"
+   },
+   "text": {
+    "en": "A motor that turns fast, with its driver: the small board that gives it energy and tells it which way to go.",
+    "es": "Un motor que gira rápido, con su driver: la plaquita que le da energía y le dice hacia dónde."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/stepper-28byj48",
+   "kind": "page",
+   "title": {
+    "en": "28BYJ-48 stepper motor with a ULN2003 driver",
+    "es": "Motor paso a paso 28BYJ-48 con ULN2003"
+   },
+   "text": {
+    "en": "A motor that goes in counted steps: it turns exactly as much as you ask.",
+    "es": "Un motor que avanza de a pasitos contados: gira justo lo que le pidas."
+   },
+   "nivel": "colegio"
+  },
+  {
+   "route": "/colegio/piezas/battery-3aa",
+   "kind": "page",
+   "title": {
+    "en": "3 × AA battery holder with a switch",
+    "es": "Portapilas de 3 AA con interruptor"
+   },
+   "text": {
+    "en": "Three AA cells together, 4.5 V, with a switch. It is the motors' energy.",
+    "es": "Tres pilas AA juntas, 4,5 V, con un interruptor. Es la energía de los motores."
    },
    "nivel": "colegio"
   }

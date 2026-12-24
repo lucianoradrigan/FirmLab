@@ -1,5 +1,5 @@
 import type { Nivel } from "@firmlab/pack-schema/nivel";
-import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS } from "@/content/colegio/ids";
+import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, placeOf } from "@/content/colegio/ids";
 import type { CourseIndex } from "@firmlab/pack-schema/theory";
 import { RESOURCES_PATH, STUDY_PATH } from "@/content/study";
 import { TRACKS } from "@/content/tracks";
@@ -176,11 +176,11 @@ export function buildRouteCatalog({ t, lessons, courses, boards }: CatalogInput)
     text: both((l) => t[l]("glossary.lead", { ns: "colegio" })),
     nivel: "colegio",
   });
-  COLEGIO_PROJECT_IDS.forEach((id, i) =>
+  COLEGIO_PROJECT_IDS.forEach((id) =>
     out.push({
       route: `/colegio/proyectos/${id}`,
       kind: "lesson",
-      title: both((l) => `${i + 1}. ${t[l](`projects.${id}.title`, { ns: "colegio" })}`),
+      title: both((l) => `${placeOf(id).extra ? "" : `${placeOf(id).n}. `}${t[l](`projects.${id}.title`, { ns: "colegio" })}`),
       text: both((l) => plain(t[l](`projects.${id}.goal`, { ns: "colegio" }))),
       boards: [UNO],
       nivel: "colegio",

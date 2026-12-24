@@ -19,7 +19,7 @@ import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { colegioProgress, useColegioProgress } from "./progress";
 import { powerTexts } from "./power";
-import { useProjectText } from "./project-text";
+import { useProjectNumber, useProjectText } from "./project-text";
 import { useColegioCode } from "./use-code";
 
 /** Etapa 24.3: one Colegio project, from what you will build to the extra challenge. */
@@ -27,6 +27,7 @@ export function ProjectPage() {
   const { projectId } = useParams();
   const { t } = useTranslation("colegio");
   const text = useProjectText();
+  const number = useProjectNumber();
   const moduleText = useModuleText();
   const project = colegioProject(projectId);
   const progress = useColegioProgress();
@@ -73,7 +74,7 @@ export function ProjectPage() {
     <article className={styles.page} aria-labelledby="project-title">
       <BackBar to={COLEGIO_PATHS.projects} back={t("project.back")} section={t("list.title")} current={p.title} />
       <header className={styles.projectHead}>
-        <p className={styles.kicker}>{t("project.number", { n: index + 1, total: COLEGIO_PROJECTS.length })}</p>
+        <p className={styles.kicker}>{number(project.id)}</p>
         <h1 id="project-title">{p.title}</h1>
         <p className={styles.meta}>{t("project.progress", { done: done.size, total: project.checks.length })}</p>
         <progress max={project.checks.length} value={done.size} aria-label={t("project.progress", { done: done.size, total: project.checks.length })} />

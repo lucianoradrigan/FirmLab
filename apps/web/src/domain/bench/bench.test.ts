@@ -130,7 +130,7 @@ function metrics(state: ProjectState, bench: Bench, ctx: BenchCtx) {
 }
 
 describe("the automatic bench (28B.2)", () => {
-  it("covers the 10 Colegio projects and the University's reference labs", () => {
+  it("covers the 14 Colegio projects and the University's reference labs", () => {
     for (const id of ["COL-01", "COL-02", "COL-03", "COL-04", "COL-05", "COL-06", "COL-07", "COL-08", "COL-09", "COL-10", "UNO-03", "UNO-04", "UNO-05", "OBJ-01", "OBJ-04"]) expect(BENCHABLE, id).toContain(id);
   });
 

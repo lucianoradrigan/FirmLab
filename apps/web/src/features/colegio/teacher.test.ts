@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupKit, teacherModeOf } from "./teacher";
+import { extraKit, groupKit, teacherModeOf } from "./teacher";
 
 describe("teacher mode", () => {
   it("is a switch without a login, and the login's teacher role with one", () => {
@@ -18,5 +18,10 @@ describe("teacher mode", () => {
     expect(kit.get("r220")).toBe(3);
     expect(kit.get("servo")).toBe(1);
     expect(kit.get("jumpers")).toBe(10);
+    expect(kit.has("battery-3aa")).toBe(false);
+  });
+
+  it("lists apart what the extra projects add (T2b.10)", () => {
+    expect(new Map(extraKit().map((m) => [m.item, m.qty]))).toEqual(new Map([["led-rgb", 1], ["ws2812b-strip", 1], ["dc-motor", 1], ["battery-3aa", 1], ["stepper-28byj48", 1]]));
   });
 });

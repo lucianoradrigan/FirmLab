@@ -9,8 +9,8 @@ import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { useBenchSettings } from "./bench/class-settings";
-import { useProjectText } from "./project-text";
-import { groupKit, type TeacherMode, useTeacherMode } from "./teacher";
+import { useProjectNumber, useProjectText } from "./project-text";
+import { extraKit, groupKit, type TeacherMode, useTeacherMode } from "./teacher";
 import { useColegioCode } from "./use-code";
 
 // Etapa 24.4: «Para docentes». How to use FirmLab in class, the teacher's own learning path, a plan
@@ -36,6 +36,7 @@ export function TeachersPage() {
   const { t } = useTranslation("docentes");
   const tc = useTranslation("colegio").t;
   const text = useProjectText();
+  const number = useProjectNumber();
   const moduleText = useModuleText();
   const mode = useTeacherMode();
   const items = list<{ title: string; text: string }>(t("class.items", { returnObjects: true }));
@@ -84,10 +85,10 @@ export function TeachersPage() {
         <h2 id="t-plans">{t("plans.title")}</h2>
         <p>{t("plans.lead")}</p>
         <ol className={styles.list}>
-          {COLEGIO_PROJECTS.map((p, i) => (
+          {COLEGIO_PROJECTS.map((p) => (
             <li key={p.id}>
               <Link to={`${COLEGIO_PATHS.teachers}/${p.id}`} className={styles.item}>
-                <span className={styles.kicker}>{tc("project.number", { n: i + 1, total: COLEGIO_PROJECTS.length })}</span>
+                <span className={styles.kicker}>{number(p.id)}</span>
                 <span className={styles.itemTitle}>{text(p.id).title}</span>
                 <span>{t("plans.open")}</span>
               </Link>
@@ -106,6 +107,15 @@ export function TeachersPage() {
             </li>
           ))}
         </ul>
+        <h3>{t("kit.extraTitle")}</h3>
+        <ul className={styles.materials}>
+          {extraKit().map((m) => (
+            <li key={m.item}>
+              <span className={styles.qty}>{m.qty}×</span> {name(m.item)}
+            </li>
+          ))}
+        </ul>
+        <p className={styles.meta}>{t("kit.extraNote")}</p>
         <p className={styles.meta}>{t("kit.note")}</p>
         <p className={styles.meta}>{t("kit.usb")}</p>
         <p className={styles.meta}>{t("kit.power")}</p>
@@ -191,8 +201,8 @@ function ModeControl({ mode }: { readonly mode: TeacherMode }) {
 export function PlanPage() {
   const { projectId } = useParams();
   const { t } = useTranslation("docentes");
-  const tc = useTranslation("colegio").t;
   const text = useProjectText();
+  const number = useProjectNumber();
   const mode = useTeacherMode();
   const project = colegioProject(projectId);
   const solution = useColegioCode("solution", mode.on ? project?.id : undefined);
@@ -207,12 +217,11 @@ export function PlanPage() {
   const plan = t(`projects.${project.id}` as "projects.COL-01", { returnObjects: true }) as unknown as Plan;
   const levels = list<string>(t("plan.levels", { returnObjects: true }));
   const p = text(project.id);
-  const index = COLEGIO_PROJECTS.indexOf(project);
   return (
     <article className={styles.page} aria-labelledby="plan-title">
       <BackBar to={COLEGIO_PATHS.teachers} back={t("plan.back")} section={t("title")} current={p.title} />
       <header className={styles.projectHead}>
-        <p className={styles.kicker}>{tc("project.number", { n: index + 1, total: COLEGIO_PROJECTS.length })}</p>
+        <p className={styles.kicker}>{number(project.id)}</p>
         <h1 id="plan-title">{p.title}</h1>
         <Link to={`${COLEGIO_PATHS.projects}/${project.id}`}>{t("plan.toProject")}</Link>
       </header>

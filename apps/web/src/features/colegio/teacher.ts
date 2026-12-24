@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import * as z from "zod/mini";
-import { COLEGIO_PROJECTS, type Material } from "@/content/colegio/projects";
+import { COLEGIO_EXTRA, COLEGIO_MAIN, type ColegioProject, type Material } from "@/content/colegio/projects";
 import { fetchJson } from "@/lib/http";
 import { createPersistentStore, useStore } from "@/lib/storage";
 import { serviceUrl } from "@/platform/services";
@@ -58,8 +58,18 @@ export function useTeacherMode(): TeacherMode {
  * A group's kit for the ten projects: each item as many times as the project that needs most of it
  * (the parts are used again from one project to the next).
  */
-export function groupKit(): Material[] {
+export const groupKit = (): Material[] => kitOf(COLEGIO_MAIN);
+
+/** Línea T, T2b.10: what the extra projects add to that kit. */
+export function extraKit(): Material[] {
+  const have = new Map(groupKit().map((m) => [m.item, m.qty]));
+  return kitOf(COLEGIO_EXTRA)
+    .map((m) => ({ item: m.item, qty: m.qty - (have.get(m.item) ?? 0) }))
+    .filter((m) => m.qty > 0);
+}
+
+function kitOf(projects: readonly ColegioProject[]): Material[] {
   const most = new Map<string, number>();
-  for (const p of COLEGIO_PROJECTS) for (const m of p.materials) most.set(m.item, Math.max(most.get(m.item) ?? 0, m.qty));
+  for (const p of projects) for (const m of p.materials) most.set(m.item, Math.max(most.get(m.item) ?? 0, m.qty));
   return [...most].map(([item, qty]) => ({ item, qty }));
 }

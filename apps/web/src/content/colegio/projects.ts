@@ -1,12 +1,12 @@
-// Etapa 24.3: the ten Colegio projects, with the Arduino Uno only. This file holds what is not
+// Etapa 24.3: the ten Colegio projects and (línea T, T2b.10) the four extra ones, with the Arduino Uno only. This file holds what is not
 // text: the parts and their pins (the same as each sketch's header, packs/firmware/arduino-uno-r3/
 // labs/COL-xx), the materials, and what each guided step checks. The texts are in
 // locales/<l>/colegio.json (projects.<id>); the teachers' material in docentes.json.
 import type { BenchPart, StepCheck } from "@/features/colegio/bench/bench-logic";
 
-import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId } from "./ids";
+import { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId, placeOf } from "./ids";
 
-export { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId };
+export { COLEGIO_PARTS, COLEGIO_PROJECT_IDS, type ColegioProjectId, placeOf };
 
 /** Things on the materials list that are not parts of the catalogue. */
 export const EXTRAS = ["uno", "breadboard", "jumpers", "r220", "r10k", "cardboard"] as const;
@@ -45,6 +45,9 @@ const BASE: readonly Material[] = [
 const SONAR: BenchPart = { id: "sonar", module: "hc-sr04", pins: { TRIG: "PB4", ECHO: "PB3" } };
 const SERVO: BenchPart = { id: "servo", module: "servo", pins: { SIGNAL: "PB1" } };
 const BUZZER: BenchPart = { id: "buzzer", module: "buzzer-passive", pins: { IN: "PB0" } };
+const KNOB: BenchPart = { id: "knob", module: "potentiometer", pins: { WIPER: "PC0" } };
+/** The motors' own energy (features/colegio/power.ts): it goes to no pin. */
+const HOLDER: BenchPart = { id: "holder", module: "battery-3aa", pins: {} };
 const KEYPAD: BenchPart = {
   id: "keypad",
   module: "keypad-4x4",
@@ -193,7 +196,70 @@ export const COLEGIO_PROJECTS: readonly ColegioProject[] = [
     builds: ["COL-07", "COL-08"],
     armado: "nada",
   },
+  {
+    id: "COL-11",
+    parts: [{ id: "lamp", module: "led-rgb", pins: { R: "PB1", G: "PB2", B: "PB3" } }, KNOB],
+    materials: [...BASE, { item: "led-rgb", qty: 1 }, { item: "r220", qty: 3 }, { item: "potentiometer", qty: 1 }, { item: "jumpers", qty: 8 }],
+    checks: [
+      { kind: "serial", text: "Lampara lista" },
+      { kind: "brightness", pin: "PB1", min: 0.95, max: 1 },
+      { kind: "brightness", pin: "PB3", min: 0.95, max: 1 },
+      null,
+    ],
+    builds: ["COL-04"],
+    armado: "piezas",
+  },
+  {
+    id: "COL-12",
+    parts: [
+      { id: "strip", module: "ws2812b-strip", pins: { DIN: "PD6" } },
+      { id: "button", module: "button", pins: { OUT: "PD2" } },
+    ],
+    materials: [...BASE, { item: "ws2812b-strip", qty: 1 }, { item: "button", qty: 1 }, { item: "jumpers", qty: 6 }],
+    checks: [
+      { kind: "serial", text: "dibujo: arcoiris" },
+      { kind: "serial", text: "dibujo: punto" },
+      { kind: "serial", text: "dibujo: apagada" },
+      null,
+    ],
+    builds: ["COL-03"],
+    armado: "piezas",
+  },
+  {
+    id: "COL-13",
+    parts: [HOLDER, { id: "fan", module: "dc-motor", pins: { AIN1: "PD4", AIN2: "PD3", PWMA: "PD5", STBY: "PD2" } }, KNOB],
+    materials: [...BASE, { item: "dc-motor", qty: 1 }, { item: "battery-3aa", qty: 1 }, { item: "potentiometer", qty: 1 }, { item: "jumpers", qty: 10 }, { item: "cardboard", qty: 1 }],
+    checks: [
+      { kind: "serial", text: "Ventilador listo" },
+      { kind: "serial", text: "ventilador: apagado" },
+      { kind: "serial", text: "ventilador: 100 %" },
+      null,
+    ],
+    builds: ["COL-04"],
+    armado: "nada",
+  },
+  {
+    id: "COL-14",
+    parts: [
+      HOLDER,
+      { id: "door", module: "stepper-28byj48", pins: { IN1: "PB0", IN2: "PB1", IN3: "PB2", IN4: "PB3" } },
+      { id: "sonar", module: "hc-sr04", pins: { TRIG: "PB4", ECHO: "PD7" } },
+    ],
+    materials: [...BASE, { item: "stepper-28byj48", qty: 1 }, { item: "battery-3aa", qty: 1 }, { item: "hc-sr04", qty: 1 }, { item: "jumpers", qty: 10 }, { item: "cardboard", qty: 1 }],
+    checks: [
+      { kind: "serial", text: "puerta: CERRADA" },
+      { kind: "serial", text: "puerta: ABIERTA" },
+      { kind: "serial", text: "puerta: cerrando" },
+      null,
+    ],
+    builds: ["COL-08"],
+    armado: "nada",
+  },
 ];
+
+/** The ten, and the extra ones: the two lists of every page. */
+export const COLEGIO_MAIN: readonly ColegioProject[] = COLEGIO_PROJECTS.filter((p) => !placeOf(p.id).extra);
+export const COLEGIO_EXTRA: readonly ColegioProject[] = COLEGIO_PROJECTS.filter((p) => placeOf(p.id).extra);
 
 export const colegioProject = (id: string | undefined): ColegioProject | undefined => COLEGIO_PROJECTS.find((p) => p.id === id);
 

@@ -61,7 +61,7 @@ export function BuildViews({ state }: { readonly state: ProjectState }) {
           <h3>{t("protect.title")}</h3>
           <ul>
             {safe.map((p) => (
-              <li key={`${p.kind}-${p.part}`}>{t(`protect.${p.kind}`, { part: partLabel(p.part), value: p.value ?? "" })}</li>
+              <li key={`${p.kind}-${p.part}`}>{t(`protect.${p.kind}`, { part: partLabel(p.part), value: p.value ?? "", ma: p.ma ?? 0 })}</li>
             ))}
           </ul>
         </div>

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
-import { COLEGIO_PARTS, COLEGIO_PROJECTS, colegioProject, projectHex, projectsUsing } from "@/content/colegio/projects";
+import { COLEGIO_PARTS, colegioProject, projectHex, projectsUsing } from "@/content/colegio/projects";
 import { PartArt } from "@/features/parts/PartArt";
 import { useModuleText } from "@/features/integration/module-text";
 import { catalog } from "@/platform/module-registry";
@@ -13,7 +13,7 @@ import { BackBar } from "@/ui/BackBar";
 import styles from "./Colegio.module.css";
 import { COLEGIO_PATHS } from "./nav";
 import { powerTexts } from "./power";
-import { useProjectText } from "./project-text";
+import { useProjectNumber, useProjectText } from "./project-text";
 import { useColegioCode } from "./use-code";
 
 // Etapa 24.3: the parts in Colegio. The same parts as Universidad's pages (packs/components, marked
@@ -64,6 +64,7 @@ export function ColegioPartPage() {
   const moduleText = useModuleText();
   const text = usePartText();
   const projectText = useProjectText();
+  const number = useProjectNumber();
   const id = COLEGIO_PARTS.find((p) => p === partId);
   const module = id ? catalog.module(id) : undefined;
   const used = id ? projectsUsing(id) : [];
@@ -117,6 +118,18 @@ export function ColegioPartPage() {
                 <td>{pins[s.name] ? t("partsPage.pinName", { pin: arduinoPin(pins[s.name] ?? "") }) : "—"}</td>
               </tr>
             ))}
+            {module.source ? (
+              <>
+                <tr>
+                  <th scope="row">{t("partsPage.source.minus")}</th>
+                  <td>{t("partsPage.source.minusTo")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t("partsPage.source.plus")}</th>
+                  <td>{t("partsPage.source.plusTo")}</td>
+                </tr>
+              </>
+            ) : null}
           </tbody>
         </table>
       </section>
@@ -145,7 +158,7 @@ export function ColegioPartPage() {
             {used.map((u) => (
               <li key={u}>
                 <Link to={`${COLEGIO_PATHS.projects}/${u}`}>
-                  {t("project.number", { n: COLEGIO_PROJECTS.findIndex((x) => x.id === u) + 1, total: COLEGIO_PROJECTS.length })}: {projectText(u).title}
+                  {number(u)}: {projectText(u).title}
                 </Link>
               </li>
             ))}

@@ -76,7 +76,9 @@
     "benchTitle": "El banco en clase",
     "benchUse": "Cada proyecto se arma en el banco: el Uno y una protoboard a escala real. Los pasos muestran en azul dónde va cada pieza y cada cable, y se cumplen cuando el circuito conecta lo mismo, aunque el alumno use otra fila. Los avisos aparecen junto a la pieza (un LED sin resistencia, un cortocircuito, un botón en una sola fila) con «¿Qué pasaría en la realidad?» para conversar en clase sin quemar nada. «Ármalo por mí» deja el montaje listo cuando el tiempo es corto y la clase va al código.",
     "bench2d": "En computadores sin 3D, o muy lentos, el banco se muestra solo desde arriba (vista 2D) y se usa igual; también se puede elegir a mano con el botón «Vista 2D». Todo funciona sin internet, y el banco de cada proyecto queda guardado en el navegador del alumno.",
-    "power": "Los motores CC y paso a paso (proyectos extra) van con un portapilas de 3 pilas AA (4,5 V) con interruptor, y su GND se une al del Arduino. Nada de litio, 9 V, cargadores ni enchufes. Las pilas AA pueden ser alcalinas; no mezcles usadas y nuevas."
+    "power": "Los motores CC y paso a paso (proyectos extra) van con un portapilas de 3 pilas AA (4,5 V) con interruptor, y su GND se une al del Arduino. Nada de litio, 9 V, cargadores ni enchufes. Las pilas AA pueden ser alcalinas; no mezcles usadas y nuevas.",
+    "extraTitle": "Para los proyectos extra, suma",
+    "extraNote": "Las piezas de la lista de arriba también se usan. El LED RGB debe ser de cátodo común, y la tira, de 8 LED."
   },
   "curriculum": {
     "title": "Alineación curricular",
@@ -683,6 +685,234 @@
         }
       ],
       "solutionNote": "Un contador aumenta cada vez que la barrera se abre; dos LED (pines 6 y 7) muestran el estado con una función luces()."
+    },
+    "COL-11": {
+      "objectives": [
+        "Mezclar colores con tres señales PWM.",
+        "Pasar una lectura analógica a otra escala con map().",
+        "Escribir una función propia con parámetros."
+      ],
+      "s45": "5 min: qué colores forman una pantalla. 25 min: armado y pasos guiados. 15 min: buscar amarillo, celeste y violeta.",
+      "s90": "Agrega el desafío y una pantalla de papel para la lámpara; cada grupo explica su mezcla favorita.",
+      "needs": "Un LED RGB de cátodo común, tres resistencias de 220 Ω y un potenciómetro por grupo.",
+      "start": "Muestra una pantalla con una lupa: se ven puntos rojos, verdes y azules. Pregunta cómo hace el blanco.",
+      "questions": [
+        "¿Por qué cada color necesita su propia resistencia?",
+        "¿Qué números darías para el color naranjo?",
+        "¿Por qué rojo y verde dan amarillo con luz, pero no con témpera?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Armado",
+          "levels": [
+            "Los tres colores encienden, cada uno con su resistencia.",
+            "Funcionan uno o dos colores.",
+            "Ninguno enciende todavía."
+          ]
+        },
+        {
+          "criterion": "Comprensión",
+          "levels": [
+            "Predice el color de una mezcla antes de probarla.",
+            "Explica el color después de verlo.",
+            "No relaciona los números con el color."
+          ]
+        },
+        {
+          "criterion": "Programa",
+          "levels": [
+            "Cambia o agrega un color con ponerColor().",
+            "Lo cambia con ayuda.",
+            "No modifica el programa."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "Los colores salen al revés: apagado se ve blanco.",
+          "help": "El LED es de ánodo común: su pata larga va a 5V y se escribe 255 menos el valor. O usar uno de cátodo común."
+        },
+        {
+          "problem": "Un color no enciende.",
+          "help": "Revisar su resistencia y que las patas estén en filas distintas."
+        },
+        {
+          "problem": "El rojo se ve mucho más fuerte.",
+          "help": "Es normal: los tres LED no brillan igual. Se baja el máximo del rojo."
+        }
+      ],
+      "solutionNote": "El programa avanza por la rueda de colores solo; la perilla cambia el tiempo de espera entre un color y el siguiente."
+    },
+    "COL-12": {
+      "objectives": [
+        "Recorrer un conjunto con un «for».",
+        "Entender que un LED tiene un número que empieza en 0.",
+        "Calcular la corriente antes de encender."
+      ],
+      "s45": "5 min: contar desde 0. 25 min: armado y pasos guiados. 15 min: cambiar los colores del punto.",
+      "s90": "Agrega el desafío del medidor de nivel y el cálculo de corriente con otros brillos.",
+      "needs": "Una tira WS2812B de 8 LED y un botón por grupo. En el IDE de Arduino, instala la librería Adafruit NeoPixel (Gestor de librerías).",
+      "start": "Pregunta cuántos cables harían falta para ocho LED de tres colores conectados uno por uno. Después muestra que la tira usa uno.",
+      "questions": [
+        "¿Por qué el «for» termina en 7 si los LED son ocho?",
+        "Si cada LED en blanco pide 60 mA, ¿cuántos podría llevar el USB de 500 mA?",
+        "¿Qué pasaría si se olvida tira.show()?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Armado",
+          "levels": [
+            "La tira enciende completa y el botón cambia el dibujo.",
+            "La tira enciende, pero el botón no responde.",
+            "La tira no enciende todavía."
+          ]
+        },
+        {
+          "criterion": "Comprensión",
+          "levels": [
+            "Explica qué hace el «for» con cada LED.",
+            "Explica una parte.",
+            "No lo relaciona con los LED."
+          ]
+        },
+        {
+          "criterion": "Seguridad",
+          "levels": [
+            "Calcula la corriente y no sube el brillo.",
+            "Sabe que hay un límite, sin calcularlo.",
+            "No lo tiene en cuenta."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "La tira no enciende.",
+          "help": "El dato entró por DOUT: seguir la flecha y conectar DIN."
+        },
+        {
+          "problem": "Los colores parpadean o salen otros.",
+          "help": "Falta el GND común o el cable de datos es muy largo."
+        },
+        {
+          "problem": "El Arduino se reinicia.",
+          "help": "El brillo está muy alto para el USB: volver a BRILLO = 40."
+        }
+      ],
+      "solutionNote": "map() lleva la perilla a un número de 0 a 8; el «for» enciende los LED menores que ese número y apaga el resto."
+    },
+    "COL-13": {
+      "objectives": [
+        "Explicar por qué un motor necesita un driver y su propia energía.",
+        "Controlar la velocidad con PWM y el sentido con dos pines.",
+        "Unir los GND sin unir los positivos."
+      ],
+      "s45": "10 min: el driver y las pilas. 25 min: armado con el portapilas apagado y pasos guiados. 10 min: revisión y cierre.",
+      "s90": "Agrega la hélice de papel, el desafío del botón y medir desde qué porcentaje parte el motor.",
+      "needs": "Un motor CC pequeño, una plaquita TB6612FNG, un portapilas de 3 AA con interruptor y tres pilas, un potenciómetro y papel por grupo.",
+      "start": "Conecta un motor pequeño directo a las pilas y pregunta cómo harías para que un programa cambie su velocidad.",
+      "questions": [
+        "¿Por qué no se conecta el motor a un pin?",
+        "¿Qué pasa si el GND de las pilas no está unido al del Arduino?",
+        "¿Por qué el programa no manda menos de 60?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Armado",
+          "levels": [
+            "El motor gira y el positivo de las pilas va solo a VM.",
+            "Gira después de corregir un cable.",
+            "No gira todavía."
+          ]
+        },
+        {
+          "criterion": "Comprensión",
+          "levels": [
+            "Explica qué hace el driver y por qué se unen los GND.",
+            "Explica una de las dos cosas.",
+            "No las explica."
+          ]
+        },
+        {
+          "criterion": "Seguridad",
+          "levels": [
+            "Apaga el portapilas antes de cambiar cables.",
+            "Lo hace si se le recuerda.",
+            "No lo hace."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El motor no gira.",
+          "help": "Revisar en orden: interruptor, STBY en HIGH, GND común y VM."
+        },
+        {
+          "problem": "El motor zumba y no parte.",
+          "help": "Muy poca fuerza: subir la perilla o las pilas están gastadas."
+        },
+        {
+          "problem": "Las pilas se calientan.",
+          "help": "Hay un corto: apagar el portapilas, sacar las pilas y revisar que rojo y negro no se toquen."
+        }
+      ],
+      "solutionNote": "La función acercar() cambia la fuerza de a poco; el botón baja a 0, espera, invierte AIN1 y AIN2 y vuelve a subir."
+    },
+    "COL-14": {
+      "objectives": [
+        "Usar un motor que se mueve por pasos contados.",
+        "Detectar un cambio y no solo un estado.",
+        "Pensar en la seguridad de una puerta automática."
+      ],
+      "s45": "10 min: qué es un paso. 25 min: armado con el portapilas apagado y pasos guiados. 10 min: cambiar PASOS_PUERTA.",
+      "s90": "Agrega la puerta de cartón, el desafío del cierre automático y medir si la puerta vuelve justo al mismo lugar.",
+      "needs": "Un 28BYJ-48 con su plaquita ULN2003, un portapilas de 3 AA con interruptor y tres pilas, un HC-SR04 y cartón liviano por grupo. El motor es de 5 V: prueba antes que parta bien con 4,5 V.",
+      "start": "Pide que caminen diez pasos con los ojos cerrados y vuelvan. ¿Cómo supieron dónde estaban?",
+      "questions": [
+        "¿Cómo sabe el programa que la puerta está abierta si no la mira?",
+        "¿Qué pasa si alguien mueve la puerta con la mano?",
+        "¿Qué le falta a esta puerta para ser segura en una tienda?"
+      ],
+      "rubric": [
+        {
+          "criterion": "Integración",
+          "levels": [
+            "El sensor abre y cierra la puerta.",
+            "El motor y el sensor funcionan por separado.",
+            "No funcionan todavía."
+          ]
+        },
+        {
+          "criterion": "Comprensión",
+          "levels": [
+            "Explica que la posición sale de contar pasos.",
+            "Sabe que hay pasos, sin relacionarlos con la posición.",
+            "No lo explica."
+          ]
+        },
+        {
+          "criterion": "Seguridad",
+          "levels": [
+            "Apaga el portapilas antes de cambiar cables y propone una mejora de seguridad.",
+            "Hace una de las dos.",
+            "Ninguna."
+          ]
+        }
+      ],
+      "mistakes": [
+        {
+          "problem": "El motor vibra y no gira.",
+          "help": "Los cables IN están cambiados de orden, o la librería no recibió 8, 10, 9, 11."
+        },
+        {
+          "problem": "La puerta queda un poco corrida.",
+          "help": "Perdió pasos: bajar setSpeed() o usar un cartón más liviano."
+        },
+        {
+          "problem": "La puerta se abre y se cierra sola.",
+          "help": "El sensor ve la propia puerta: moverlo o bajar CERCA_CM."
+        }
+      ],
+      "solutionNote": "millis() guarda la última vez que hubo alguien; si pasaron 3 segundos y la puerta está abierta, se cierra."
     }
   },
   "benchClass": {

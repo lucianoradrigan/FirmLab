@@ -848,7 +848,7 @@
       },
       "projects": {
         "label": "Projects",
-        "hint": "The ten projects, in order"
+        "hint": "The ten projects, in order, and the extra ones"
       },
       "create": {
         "label": "Make your own",
