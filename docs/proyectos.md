@@ -160,7 +160,7 @@ ejemplos y en los 33 montajes de labs:
   y el botón «Abrir como proyecto».
 - Los labs con cableado pero sin montaje están en `LABS_WITHOUT_ASSEMBLY`, y una prueba mantiene
   la lista exacta. Son de Wi-Fi e IoT (la conexión es la red), o usan piezas que el catálogo aún no
-  tiene (INMP441, MAX98357A), o periféricos internos (STM32, ESP-IDF), o son los sistemas SYS-01…12
+  tiene (INMP441, MAX98357A), o periféricos internos (STM32, ESP-IDF), o son los sistemas SYS-01…13
   (su planta es un modelo, no una pieza del catálogo).
 - **Colegio** muestra el diagrama de cableado y el 3D.
   - En «Crea», cada pieza se conecta sola a un pin simple del Uno, y lo que la protege se explica

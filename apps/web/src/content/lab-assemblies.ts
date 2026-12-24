@@ -83,7 +83,7 @@ export const LAB_ASSEMBLY_IDS: readonly string[] = [...Object.keys(SENSOR_LABS),
  * two (only the board). The systems labs SYS-01… (T2c) are plants the catalogue has no modules for.
  */
 export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
-  "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09", "IOT-10", "IOT-11",
+  "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09", "IOT-10", "IOT-11", "BUS-01", "BUS-02",
   "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8",
   "ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26", "ST-27",
   "ESP-21", "ESP-22", "ESP-23", "ESP-24", "ESP-25",

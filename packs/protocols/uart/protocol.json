@@ -130,7 +130,8 @@
   ],
   "related": [
     "i2c",
-    "spi"
+    "spi",
+    "rs485"
   ],
   "chipBlock": "uart",
   "simulation": {

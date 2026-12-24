@@ -9,5 +9,88 @@
     "soon": "Coming with this lab.",
     "views": "Screen view",
     "example": "Example of the {{view}} view"
+  },
+  "notEmulated": "Teaching simulator · not emulated",
+  "rs485": {
+    "intro": "A master asks and a slave answers over the same pair of wires, with Modbus RTU frames. You decide when the master lets go of the pair.",
+    "master": "Master DE",
+    "slave": "Slave DE",
+    "release": "The master lowers DE",
+    "releases": {
+      "write": "Right after write()",
+      "empty": "Buffer empty",
+      "sent": "Last stop bit out",
+      "delay": "Fixed wait of 2 ms"
+    },
+    "baud": "Baud rate",
+    "bias": "Biased pair",
+    "biasHint": "Two resistors hold it at 1 while nobody drives it.",
+    "swapped": "A and B crossed at the slave",
+    "drawing": "The pair over time",
+    "outcomes": {
+      "ok": "Question and answer arrive whole.",
+      "request-cut": "The master let go too soon: the question arrived cut, and the slave does not answer.",
+      "fight": "The master let go late: both drive the pair at once, and the answer is damaged.",
+      "floating": "Nobody holds the idle pair: the master reads a false start and loses the answer.",
+      "swapped": "The slave reads everything upside down and does not answer."
+    },
+    "request": "Question: {{good}} of {{all}} characters right",
+    "answer": "Answer: {{good}} of {{all}} characters right",
+    "noAnswer": "No answer",
+    "fight": "Fight: {{us}} µs",
+    "silence": "Slave's silence before it answers: {{us}} µs",
+    "legend": "Above, who drives the pair. Below, the pair: the dashed line is the idle pair, and the filled block, two drivers at once. A ✕ marks a character that the other side read wrong."
+  },
+  "can": {
+    "intro": "Three nodes want to send a message at the same instant, at 500 kbit/s. Change their identifiers or choose a fault.",
+    "nodes": {
+      "sensor": "Sensor",
+      "brake": "Brake",
+      "panel": "Panel"
+    },
+    "idOf": "Identifier: {{node}}",
+    "fault": "Fault",
+    "faults": {
+      "none": "No fault",
+      "hit": "One disturbed bit",
+      "alone": "Only the sensor connected",
+      "broken": "The brake is broken"
+    },
+    "order": "They went through, in order: {{nodes}}.",
+    "nobody": "No message went through.",
+    "verdicts": {
+      "none": "The bus works without faults.",
+      "hit": "The damaged frame was repeated by itself.",
+      "alone": "Nobody puts the ACK; the drawing stops after 20 tries, the node would go on.",
+      "broken": "Its errors took it off the bus."
+    },
+    "drawing": "Try {{n}}, bit by bit",
+    "legend": "Above, what each node sends; below, what the bus carries: high is 1 (recessive) and low is 0 (dominant). Shaded bits are stuffing: they come after five equal ones.",
+    "gaveUp": "goes silent",
+    "bus": "Bus",
+    "fields": {
+      "sof": "S",
+      "id": "Identifier",
+      "control": "Control",
+      "data": "Data",
+      "crc": "CRC",
+      "ack": "ACK",
+      "end": "End"
+    },
+    "table": "Every try",
+    "try": "Try",
+    "see": "See try {{n}}",
+    "winner": "Won the arbitration",
+    "result": "Result",
+    "outcomes": {
+      "ok": "arrived",
+      "bit": "bit error",
+      "ack": "no ACK"
+    },
+    "states": {
+      "passive": "passive",
+      "off": "off the bus"
+    },
+    "time": "µs"
   }
 }

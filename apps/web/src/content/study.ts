@@ -50,6 +50,8 @@ export const DURATIONS: Readonly<Record<string, readonly [number, number]>> = {
   "ST-27": [30, 45],
   "IOT-10": [20, 35],
   "IOT-11": [20, 35],
+  "BUS-01": [20, 35],
+  "BUS-02": [20, 35],
 };
 
 export const PRIOR_LABS: Readonly<Record<string, readonly string[]>> = {
@@ -63,6 +65,8 @@ export const PRIOR_LABS: Readonly<Record<string, readonly string[]>> = {
   "UNO-07": ["UNO-06"],
   "ST-27": ["ST-26"],
   "IOT-11": ["IOT-10"],
+  "BUS-01": ["UNO-06"],
+  "BUS-02": ["BUS-01"],
   "ST-23": ["ST-22", "ST-21"],
   "ST-24": ["ST-21"],
   "SEN-02": ["SEN-01"],

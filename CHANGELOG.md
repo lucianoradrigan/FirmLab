@@ -19,8 +19,11 @@
   line, a weak signal, collisions. The tutor starts from that fact.
 - **School:** four extra projects (COL‑11 to COL‑14) with a 3 AA holder for the motors, and a LiPo kit,
   off by default, that only the teacher allows.
-- **19 new University labs:** the systems SYS‑01 to SYS‑12, FOC‑01 (field-oriented control), UNO‑06,
-  UNO‑07, OBJ‑07, ST‑27, IOT‑10 and IOT‑11. Eight more labs are written step by step.
+- **22 new University labs:** the systems SYS‑01 to SYS‑13 (the last one, a robot
+  that balances), FOC‑01 (field-oriented control), UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11, BUS‑01
+  and BUS‑02. The ESC (SYS‑07) also runs on the ESP32‑S3, and the arm (SYS‑08) on the Raspberry Pi 5. Eight more labs are written step by step.
+- **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until
+  when; arbitration, ACK, error frames and the node that is taken off the bus. Each has its protocol card.
 - **With no server (Lite)** the Uno labs run their program, already compiled.
 - **Fixes:** TCP delivers in order and on BLE a loss delays; on the Uno, I²C costs its time, a very
   short pulse is seen, and an unconnected input with a pull‑up reads 1.

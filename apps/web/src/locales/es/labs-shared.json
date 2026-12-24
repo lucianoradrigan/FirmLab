@@ -9,5 +9,88 @@
     "soon": "Llega con este laboratorio.",
     "views": "Vista de pantalla",
     "example": "Ejemplo de la vista {{view}}"
+  },
+  "notEmulated": "Simulador didáctico · no emulado",
+  "rs485": {
+    "intro": "Un maestro pregunta y un esclavo contesta por el mismo par de cables, con tramas Modbus RTU. Tú decides cuándo el maestro suelta el par.",
+    "master": "DE maestro",
+    "slave": "DE esclavo",
+    "release": "El maestro baja DE",
+    "releases": {
+      "write": "Justo después de write()",
+      "empty": "Búfer vacío",
+      "sent": "Último bit de parada afuera",
+      "delay": "Espera fija de 2 ms"
+    },
+    "baud": "Baudios",
+    "bias": "Par polarizado",
+    "biasHint": "Dos resistencias lo sostienen en 1 cuando nadie lo maneja.",
+    "swapped": "A y B cruzados en el esclavo",
+    "drawing": "El par en el tiempo",
+    "outcomes": {
+      "ok": "Pregunta y respuesta llegan enteras.",
+      "request-cut": "El maestro soltó el par antes de tiempo: la pregunta llegó cortada y el esclavo no contesta.",
+      "fight": "El maestro soltó tarde: los dos manejan el par a la vez y la respuesta se daña.",
+      "floating": "Nadie sostiene el par libre: el maestro lee un inicio falso y pierde la respuesta.",
+      "swapped": "El esclavo lee todo al revés y no contesta."
+    },
+    "request": "Pregunta: {{good}} de {{all}} caracteres bien",
+    "answer": "Respuesta: {{good}} de {{all}} caracteres bien",
+    "noAnswer": "Sin respuesta",
+    "fight": "Choque: {{us}} µs",
+    "silence": "Silencio del esclavo antes de contestar: {{us}} µs",
+    "legend": "Arriba, quién maneja el par. Abajo, el par: la línea punteada es el par libre y el bloque lleno, dos drivers a la vez. Una ✕ marca el carácter que el otro lado leyó mal."
+  },
+  "can": {
+    "intro": "Tres nodos quieren mandar un mensaje en el mismo instante, a 500 kbit/s. Cambia sus identificadores o elige una falla.",
+    "nodes": {
+      "sensor": "Sensor",
+      "brake": "Freno",
+      "panel": "Panel"
+    },
+    "idOf": "Identificador: {{node}}",
+    "fault": "Falla",
+    "faults": {
+      "none": "Sin falla",
+      "hit": "Un bit perturbado",
+      "alone": "Solo el sensor conectado",
+      "broken": "El freno está averiado"
+    },
+    "order": "Pasaron, en orden: {{nodes}}.",
+    "nobody": "No pasó ningún mensaje.",
+    "verdicts": {
+      "none": "El bus funciona sin averías.",
+      "hit": "La trama dañada se repitió sola.",
+      "alone": "Nadie pone el ACK; el dibujo se detiene a los 20 intentos, el nodo seguiría.",
+      "broken": "Sus errores lo sacaron del bus."
+    },
+    "drawing": "Intento {{n}}, bit a bit",
+    "legend": "Arriba, lo que manda cada nodo; abajo, lo que lleva el bus: alto es 1 (recesivo) y bajo es 0 (dominante). Los bits sombreados son de relleno: van tras cinco iguales.",
+    "gaveUp": "se calla",
+    "bus": "Bus",
+    "fields": {
+      "sof": "I",
+      "id": "Identificador",
+      "control": "Control",
+      "data": "Datos",
+      "crc": "CRC",
+      "ack": "ACK",
+      "end": "Fin"
+    },
+    "table": "Todos los intentos",
+    "try": "Intento",
+    "see": "Ver el intento {{n}}",
+    "winner": "Ganó el arbitraje",
+    "result": "Resultado",
+    "outcomes": {
+      "ok": "llegó",
+      "bit": "error de bit",
+      "ack": "sin ACK"
+    },
+    "states": {
+      "passive": "pasivo",
+      "off": "fuera del bus"
+    },
+    "time": "µs"
   }
 }

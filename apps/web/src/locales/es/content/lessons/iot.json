@@ -698,5 +698,208 @@
         "why": "Cuando se oyen, se turnan: uno espera a que el otro termine. Dos que parten en el mismo instante todavía pueden chocar."
       }
     }
+  },
+  "BUS-01": {
+    "title": "Un par para todos",
+    "heading": "RS‑485: quién habla, y hasta cuándo",
+    "goal": "Suelta un par de cables compartido en el instante justo: ni antes de que salga el último bit, ni cuando el otro ya está contestando.",
+    "goalLine": "sube DE → manda → espera el último bit de parada → baja DE",
+    "learn": [
+      "semidúplex",
+      "el pin DE",
+      "polarización del par libre",
+      "los silencios de Modbus RTU"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "A y B",
+          "un par trenzado, de nodo en nodo",
+          "A con A y B con B; algunos fabricantes los nombran al revés"
+        ],
+        [
+          "120 Ω",
+          "entre A y B, en cada uno de los dos extremos",
+          "nunca en un nodo del medio"
+        ],
+        [
+          "GND",
+          "referencia común",
+          "el par es diferencial, pero sus tensiones tienen un límite"
+        ],
+        [
+          "DE y /RE",
+          "un GPIO de la placa",
+          "ALTO habla, BAJO escucha"
+        ]
+      ]
+    },
+    "steps": [
+      "Baja DE justo después de write().",
+      "Espera el búfer vacío.",
+      "Espera el último bit de parada.",
+      "Prueba una espera fija.",
+      "Quita la polarización.",
+      "Cruza A y B."
+    ],
+    "note": "Es un modelo para entender los turnos, no una emulación: sin reflexiones, ruido ni largo de cable, y cuando nadie maneja el par, o lo manejan dos, muestra siempre el peor caso. En un bus real esas fallas van y vienen.",
+    "guided": {
+      "silence": {
+        "goal": "Ver a un maestro al que nadie contesta.",
+        "do": "En <b>Vista previa</b>, mira el par con <b>Justo después de write()</b> elegido.",
+        "expect": "El maestro suelta el par dentro del primer carácter. El esclavo no entiende nada y se queda callado.",
+        "hints": [
+          "<code>Serial.write()</code> vuelve enseguida. ¿Dónde están los bytes en ese instante?"
+        ],
+        "why": "<code>write()</code> solo llena un búfer: la UART tarda 9 ms en mandar estos 8 caracteres a 9600 baudios, y con DE en bajo nunca llegan al par.",
+        "link": {
+          "label": "CAN y buses serie industriales"
+        }
+      },
+      "last": {
+        "goal": "Perder solo el último carácter.",
+        "do": "Elige <b>Búfer vacío</b>.",
+        "expect": "Llegan 7 de 8 caracteres, y aun así nadie contesta.",
+        "hints": [
+          "El búfer está vacío, pero ¿ya salió el último carácter?"
+        ],
+        "why": "El último carácter todavía sale del registro de desplazamiento, bit a bit. Es la mitad del CRC, así que el esclavo descarta el mensaje completo."
+      },
+      "sent": {
+        "goal": "Conseguir una respuesta.",
+        "do": "Elige <b>Último bit de parada afuera</b>.",
+        "expect": "8 de 8 de ida, 7 de 7 de vuelta, y el par queda libre entre medio.",
+        "hints": [
+          "¿Qué aviso de una UART dice «ya salió todo», y no «hay espacio»?"
+        ],
+        "why": "En Arduino es <code>Serial.flush()</code>; en la STM32, el aviso TC; en la ESP32, <code>uart_wait_tx_done()</code>. Algunas UART mueven DE solas."
+      },
+      "fixed": {
+        "goal": "Ver fallar una espera fija.",
+        "do": "Elige <b>Espera fija de 2 ms</b>: funciona. Ahora sube a 115200 baudios.",
+        "expect": "A 115200 los dos manejan el par por un momento, y se pierden los primeros caracteres de la respuesta.",
+        "hints": [
+          "¿Cuánto calla el esclavo a 9600, y a 115200? Está bajo el dibujo."
+        ],
+        "why": "Un <code>delay()</code> que tapa el problema a una velocidad lo devuelve a otra. Además, dos drivers pelean con corriente: los transceptores la limitan, pero nadie puede leer el par."
+      },
+      "bias": {
+        "goal": "Dejar el par en el aire.",
+        "do": "Vuelve a <b>Último bit de parada afuera</b> y apaga la polarización.",
+        "expect": "La pregunta llega entera; la respuesta no.",
+        "hints": [
+          "Entre la pregunta y la respuesta nadie maneja el par. ¿Qué lee ahí un receptor?"
+        ],
+        "why": "Una UART en reposo es un 1. Si el par libre se lee como 0, el receptor cree que empezó un bit de inicio. Dos resistencias en un solo lugar, o un transceptor con «fail-safe», lo sostienen en 1."
+      },
+      "crossed": {
+        "goal": "Reconocer el par cruzado.",
+        "do": "Enciende otra vez la polarización y cruza A y B.",
+        "expect": "Ningún carácter llega bien.",
+        "hints": [
+          "¿Qué le pasa a cada bit si A y B cambian de lugar?"
+        ],
+        "why": "Todo llega al revés. No daña nada: si un nodo nuevo solo oye basura a la velocidad correcta, prueba primero a intercambiar sus dos cables."
+      }
+    }
+  },
+  "BUS-02": {
+    "title": "Gana el número más bajo",
+    "heading": "CAN: arbitraje, errores y el nodo que queda fuera",
+    "goal": "Tres nodos hablan en el mismo instante y no se pierde ningún mensaje. Después algo falla, y el bus se defiende.",
+    "goalLine": "0 le gana a 1: pasa primero el identificador más bajo",
+    "learn": [
+      "dominante y recesivo",
+      "arbitraje por identificador",
+      "ACK y trama de error",
+      "error pasivo y bus-off"
+    ],
+    "wiring": {
+      "rows": [
+        [
+          "CANH y CANL",
+          "un par trenzado, de nodo en nodo",
+          "con derivaciones cortas"
+        ],
+        [
+          "120 Ω",
+          "entre CANH y CANL, en cada uno de los dos extremos",
+          "sin energía, cerca de 60 Ω entre ambos"
+        ],
+        [
+          "TXD y RXD",
+          "los pines del controlador CAN",
+          "a través de un transceptor: un GPIO nunca va al par"
+        ]
+      ]
+    },
+    "steps": [
+      "Mira quién pasa primero.",
+      "Dale prioridad al panel.",
+      "Perturba un bit.",
+      "Deja un nodo solo.",
+      "Avería un nodo.",
+      "Dale a dos nodos el mismo identificador."
+    ],
+    "note": "Es un modelo para entender las reglas, no una emulación: CAN clásico con identificadores de 11 bits, sin tiempos de bit ni cable. La NUCLEO y la ESP32‑S3 tienen un controlador CAN, pero ningún emulador de aquí lo trae: un bus real necesita dos placas con transceptores.",
+    "guided": {
+      "turn": {
+        "goal": "Ver hablar a tres a la vez.",
+        "do": "En <b>Vista previa</b>, sigue las tres primeras filas hasta donde se detiene cada una.",
+        "expect": "El freno (0x080) pasa primero, entero y sin repetir. Los otros lo intentan de nuevo solos.",
+        "hints": [
+          "Busca el primer bit en que uno manda 1 y el bus dice 0."
+        ],
+        "why": "Un 0 es dominante: tapa al 1. Quien manda 1 y lee 0 sabe que habla alguien más urgente, y se calla. No se pierde tiempo, a diferencia de una colisión.",
+        "link": {
+          "label": "CAN y buses serie industriales"
+        }
+      },
+      "priority": {
+        "goal": "Decidir quién es urgente.",
+        "do": "Cambia el identificador del panel para que pase primero.",
+        "expect": "Gana el panel, y el freno espera.",
+        "hints": [
+          "Pierde el primer 1. ¿Qué números empiezan con más ceros?"
+        ],
+        "why": "El identificador nombra el mensaje, no un nodo, y también es su prioridad. Por eso se dan números bajos a lo que no puede esperar, y nunca a un panel."
+      },
+      "hit": {
+        "goal": "Perturbar un bit.",
+        "do": "Elige <b>Un bit perturbado</b> y compara los dos primeros intentos.",
+        "expect": "El primero se corta en los datos y el segundo sale bien. Ningún programa hizo nada.",
+        "hints": [
+          "¿Quién puede notar que un bit no es el que se mandó?"
+        ],
+        "why": "Quien manda lee el bus mientras habla. Responde con seis bits iguales, que ninguna trama buena tiene, y así todos la descartan juntos. TEC sube 8, y baja 1 con cada éxito."
+      },
+      "alone": {
+        "goal": "Probar una placa sola.",
+        "do": "Elige <b>Solo el sensor conectado</b>.",
+        "expect": "Repite sin fin: nadie pone el ACK. Se queda en 128 y no sale del bus.",
+        "hints": [
+          "¿Qué bit de la trama no lo escribe quien la manda?"
+        ],
+        "why": "La primera prueba de CAN casi siempre falla así: una placa sobre la mesa no basta. Hace falta otro nodo a la misma velocidad que conteste, o el modo «loopback» del controlador."
+      },
+      "broken": {
+        "goal": "Dejar que el bus se defienda.",
+        "do": "Elige <b>El freno está averiado</b> y baja por la tabla de intentos.",
+        "expect": "16 fallas hasta quedar pasivo; entonces pasan los otros; y en 256 sale del bus.",
+        "hints": [
+          "¿Cuántas veces cabe 8 en 128, y en 256?"
+        ],
+        "why": "Un nodo averiado con la mejor prioridad podría bloquear a todos. Los contadores lo callan por etapas: primero no puede interrumpir, y después no puede hablar. Tu programa debe vigilar el «bus-off» y decidir cuándo volver."
+      },
+      "same": {
+        "goal": "Repetir un identificador.",
+        "do": "Elige <b>Sin falla</b> y dale al sensor el mismo identificador que al freno.",
+        "expect": "Los dos ganan el arbitraje, y chocan en los datos una y otra vez.",
+        "hints": [
+          "Si sus identificadores son iguales, ¿cuándo se da cuenta uno del otro?"
+        ],
+        "why": "El arbitraje solo distingue identificadores distintos. Cada uno debe tener un solo emisor: anótalos en una tabla antes de programar."
+      }
+    }
   }
 }

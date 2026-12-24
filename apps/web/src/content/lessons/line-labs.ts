@@ -4,6 +4,7 @@ import { GUIDED } from "@/content/guided";
 // Línea T, T6: the labs of the serial line, the motor and the radio, each in the track of its board.
 // Their code: packs/firmware/arduino-uno-r3/labs/{UNO-06,UNO-07,OBJ-07}, esp32-arduino/labs/OBJ-07 and
 // nucleo-g474re-arduino/labs/STA-06. IOT-10 and IOT-11 have none: they are networks to move.
+// BUS-01 and BUS-02 (T3.9) have none either: teaching models of buses that no emulator here has.
 
 export const LINE_LESSONS: readonly LessonEntry[] = [
   {
@@ -113,7 +114,7 @@ export const LINE_LESSONS: readonly LessonEntry[] = [
     id: "IOT-10",
     track: "iot",
     title: "How far does it reach?",
-    status: "simulated (a model of the radio with cited formulas; typical figures of each place) · not measured with boards",
+    status: "simulated (a model of the radio with cited formulas; typical figures of each place) · not yet run on a board",
     heading: "Distance, walls and margin of a radio link",
     goal: "Move one node away until frames are lost, read why in the margin, and bring the losses back under 10 %.",
     goalLine: "margin = received power − sensitivity",
@@ -136,7 +137,7 @@ export const LINE_LESSONS: readonly LessonEntry[] = [
     id: "IOT-11",
     track: "iot",
     title: "The hidden node",
-    status: "simulated (a model of the radio and its turns) · not measured with boards",
+    status: "simulated (a model of the radio and its turns) · not yet run on a board",
     heading: "Two nodes that do not hear each other",
     goal: "See collisions between two nodes that both reach the gateway, and bring them down with less traffic and with a better place.",
     goalLine: "listen before talking only works if you can hear",
@@ -153,5 +154,56 @@ export const LINE_LESSONS: readonly LessonEntry[] = [
     },
     steps: ["Run it as it is.", "Make them talk less often.", "Put them where they hear each other."],
     note: "Both nodes start together and their clocks do not drift, so here they meet every time: it is the worst case. Real boards drift, and collisions come and go.",
+  },
+  {
+    kind: "lesson",
+    id: "BUS-01",
+    track: "iot",
+    title: "One pair for everyone",
+    status: "teaching model of the bus, not emulated · not yet run on a board",
+    heading: "RS-485: who talks, and until when",
+    goal: "Let go of a shared pair of wires at the right instant: not before the last bit has left, nor when the other one is already answering.",
+    goalLine: "raise DE → send → wait for the last stop bit → lower DE",
+    learn: ["half duplex", "the DE pin", "bias of an idle pair", "Modbus RTU's silences"],
+    usb: true,
+    pins: [],
+    cmd: "make web",
+    preview: { widget: "bus-lab" },
+    guided: GUIDED["BUS-01"],
+    wiring: {
+      rows: [
+        ["A and B", "a twisted pair, from node to node", "A with A and B with B; some makers name them the other way round"],
+        ["120 Ω", "between A and B, at each of the two ends", "never at a node in the middle"],
+        ["GND", "common reference", "the pair is differential, but its voltages have a limit"],
+        ["DE and /RE", "one GPIO of the board", "HIGH talks, LOW listens"],
+      ],
+    },
+    steps: ["Lower DE right after write().", "Wait for an empty buffer.", "Wait for the last stop bit.", "Try a fixed wait.", "Take the bias away.", "Cross A and B."],
+    note: "A model to understand turns, not an emulation: no reflections, noise or cable length, and when nobody drives the pair or two do, it always shows the worst case. On a real bus those faults come and go.",
+  },
+  {
+    kind: "lesson",
+    id: "BUS-02",
+    track: "iot",
+    title: "The lowest number wins",
+    status: "teaching model of the bus, not emulated · not yet run on a board",
+    heading: "CAN: arbitration, errors and the node that is taken off",
+    goal: "Three nodes talk at the same instant and no message is lost. Then something fails, and the bus defends itself.",
+    goalLine: "0 beats 1: the lowest identifier goes first",
+    learn: ["dominant and recessive", "arbitration by identifier", "ACK and error frame", "error-passive and bus-off"],
+    usb: true,
+    pins: [],
+    cmd: "make web",
+    preview: { widget: "bus-lab" },
+    guided: GUIDED["BUS-02"],
+    wiring: {
+      rows: [
+        ["CANH and CANL", "a twisted pair, from node to node", "with short stubs"],
+        ["120 Ω", "between CANH and CANL, at each of the two ends", "with the power off, about 60 Ω between both"],
+        ["TXD and RXD", "the CAN controller's pins", "through a transceiver: a GPIO never goes to the pair"],
+      ],
+    },
+    steps: ["See who goes first.", "Give the panel priority.", "Disturb one bit.", "Leave a node alone.", "Break a node.", "Give two nodes one identifier."],
+    note: "A model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. The NUCLEO and the ESP32-S3 have a CAN controller, but no emulator here has it: a real bus needs two boards with transceivers.",
   },
 ];

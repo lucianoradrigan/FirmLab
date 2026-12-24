@@ -698,5 +698,208 @@
       "Put them where they hear each other."
     ],
     "note": "Both nodes start together and their clocks do not drift, so here they meet every time: it is the worst case. Real boards drift, and collisions come and go."
+  },
+  "BUS-01": {
+    "title": "One pair for everyone",
+    "heading": "RS-485: who talks, and until when",
+    "goal": "Let go of a shared pair of wires at the right instant: not before the last bit has left, nor when the other one is already answering.",
+    "goalLine": "raise DE → send → wait for the last stop bit → lower DE",
+    "learn": [
+      "half duplex",
+      "the DE pin",
+      "bias of an idle pair",
+      "Modbus RTU's silences"
+    ],
+    "guided": {
+      "silence": {
+        "goal": "See a master that nobody answers.",
+        "do": "In <b>Preview</b>, look at the pair with <b>Right after write()</b> chosen.",
+        "expect": "The master lets go within the first character. The slave understands nothing and stays silent.",
+        "hints": [
+          "<code>Serial.write()</code> returns at once. Where are the bytes at that instant?"
+        ],
+        "why": "<code>write()</code> only fills a buffer: the UART takes 9 ms to send these 8 characters at 9600 baud, and with DE low they never reach the pair.",
+        "link": {
+          "label": "CAN and industrial serial buses"
+        }
+      },
+      "last": {
+        "goal": "Lose only the last character.",
+        "do": "Choose <b>Buffer empty</b>.",
+        "expect": "7 of 8 characters arrive, and still nobody answers.",
+        "hints": [
+          "The buffer is empty, but is the last character out?"
+        ],
+        "why": "The last character is still leaving the shift register, bit by bit. It is half of the CRC, so the slave throws the whole message away."
+      },
+      "sent": {
+        "goal": "Get an answer.",
+        "do": "Choose <b>Last stop bit out</b>.",
+        "expect": "8 of 8 there, 7 of 7 back, and the pair is free in between.",
+        "hints": [
+          "Which flag of a UART says «everything has left», and not «there is room»?"
+        ],
+        "why": "On Arduino it is <code>Serial.flush()</code>; on the STM32, the TC flag; on the ESP32, <code>uart_wait_tx_done()</code>. Some UARTs move DE by themselves."
+      },
+      "fixed": {
+        "goal": "See a fixed wait fail.",
+        "do": "Choose <b>Fixed wait of 2 ms</b>: it works. Now go up to 115200 baud.",
+        "expect": "At 115200 both drive the pair for a moment, and the answer's first characters are lost.",
+        "hints": [
+          "How long does the slave stay silent at 9600, and at 115200? It is under the drawing."
+        ],
+        "why": "A <code>delay()</code> that hides the problem at one speed brings it back at another. Two drivers also fight with current: transceivers limit it, but nobody can read the pair."
+      },
+      "bias": {
+        "goal": "Leave the pair floating.",
+        "do": "Go back to <b>Last stop bit out</b> and turn the bias off.",
+        "expect": "The request arrives whole; the answer does not.",
+        "hints": [
+          "Between question and answer nobody drives the pair. What does a receiver read there?"
+        ],
+        "why": "A UART at rest is a 1. If the idle pair reads as 0, the receiver believes that a start bit began. Two resistors in one single place, or a fail-safe transceiver, hold it at 1."
+      },
+      "crossed": {
+        "goal": "Recognize the crossed pair.",
+        "do": "Turn the bias on again and cross A and B.",
+        "expect": "Not one character is right.",
+        "hints": [
+          "What becomes of every bit if A and B change places?"
+        ],
+        "why": "Everything arrives upside down. It breaks nothing: if a new node hears only garbage at the right speed, swap its two wires first."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "A and B",
+          "a twisted pair, from node to node",
+          "A with A and B with B; some makers name them the other way round"
+        ],
+        [
+          "120 Ω",
+          "between A and B, at each of the two ends",
+          "never at a node in the middle"
+        ],
+        [
+          "GND",
+          "common reference",
+          "the pair is differential, but its voltages have a limit"
+        ],
+        [
+          "DE and /RE",
+          "one GPIO of the board",
+          "HIGH talks, LOW listens"
+        ]
+      ]
+    },
+    "steps": [
+      "Lower DE right after write().",
+      "Wait for an empty buffer.",
+      "Wait for the last stop bit.",
+      "Try a fixed wait.",
+      "Take the bias away.",
+      "Cross A and B."
+    ],
+    "note": "A model to understand turns, not an emulation: no reflections, noise or cable length, and when nobody drives the pair or two do, it always shows the worst case. On a real bus those faults come and go."
+  },
+  "BUS-02": {
+    "title": "The lowest number wins",
+    "heading": "CAN: arbitration, errors and the node that is taken off",
+    "goal": "Three nodes talk at the same instant and no message is lost. Then something fails, and the bus defends itself.",
+    "goalLine": "0 beats 1: the lowest identifier goes first",
+    "learn": [
+      "dominant and recessive",
+      "arbitration by identifier",
+      "ACK and error frame",
+      "error-passive and bus-off"
+    ],
+    "guided": {
+      "turn": {
+        "goal": "See three talk at once.",
+        "do": "In <b>Preview</b>, follow the three first rows until each one stops.",
+        "expect": "The brake (0x080) goes first, whole and without repeating. The others try again by themselves.",
+        "hints": [
+          "Look for the first bit in which one sends 1 and the bus says 0."
+        ],
+        "why": "A 0 is dominant: it covers the 1. Whoever sends 1 and reads 0 knows that somebody more urgent is talking, and is silent. No time is lost, unlike a collision.",
+        "link": {
+          "label": "CAN and industrial serial buses"
+        }
+      },
+      "priority": {
+        "goal": "Decide who is urgent.",
+        "do": "Change the panel's identifier so that it goes first.",
+        "expect": "The panel wins, and the brake waits.",
+        "hints": [
+          "The first 1 loses. Which numbers begin with more zeros?"
+        ],
+        "why": "The identifier names the message, not a node, and it is also its priority. That is why one gives low numbers to what cannot wait, and never to a panel."
+      },
+      "hit": {
+        "goal": "Disturb one bit.",
+        "do": "Choose <b>One disturbed bit</b> and compare the first two tries.",
+        "expect": "The first is cut in the data and the second is good. Nobody's program did anything.",
+        "hints": [
+          "Who can notice that a bit is not the one that was sent?"
+        ],
+        "why": "The sender reads the bus while it talks. It answers with six equal bits, which no good frame has, so all throw it away together. TEC goes up by 8, and down by 1 with each success."
+      },
+      "alone": {
+        "goal": "Test a board alone.",
+        "do": "Choose <b>Only the sensor connected</b>.",
+        "expect": "It repeats without end: nobody puts the ACK. It stays at 128 and does not leave the bus.",
+        "hints": [
+          "Which bit of the frame is not written by whoever sends it?"
+        ],
+        "why": "The first test of CAN almost always fails like this: one board on the table is not enough. You need another node at the same speed that answers, or the controller's loopback mode."
+      },
+      "broken": {
+        "goal": "Let the bus defend itself.",
+        "do": "Choose <b>The brake is broken</b> and go down the table of tries.",
+        "expect": "16 failures until it is error-passive; then the others go through; and at 256 it leaves the bus.",
+        "hints": [
+          "How many times does 8 fit in 128, and in 256?"
+        ],
+        "why": "A faulty node with the best priority could block everyone. The counters silence it step by step: first it cannot interrupt, and then it cannot talk. Your program must watch for bus-off and decide when to come back."
+      },
+      "same": {
+        "goal": "Repeat an identifier.",
+        "do": "Choose <b>No fault</b> and give the sensor the same identifier as the brake.",
+        "expect": "Both win the arbitration, and they collide in the data over and over.",
+        "hints": [
+          "If their identifiers are equal, when does one notice the other?"
+        ],
+        "why": "The arbitration only tells apart different identifiers. Each one must have a single sender: write them in a table before you program."
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "CANH and CANL",
+          "a twisted pair, from node to node",
+          "with short stubs"
+        ],
+        [
+          "120 Ω",
+          "between CANH and CANL, at each of the two ends",
+          "with the power off, about 60 Ω between both"
+        ],
+        [
+          "TXD and RXD",
+          "the CAN controller's pins",
+          "through a transceiver: a GPIO never goes to the pair"
+        ]
+      ]
+    },
+    "steps": [
+      "See who goes first.",
+      "Give the panel priority.",
+      "Disturb one bit.",
+      "Leave a node alone.",
+      "Break a node.",
+      "Give two nodes one identifier."
+    ],
+    "note": "A model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. The NUCLEO and the ESP32-S3 have a CAN controller, but no emulator here has it: a real bus needs two boards with transceivers."
   }
 }

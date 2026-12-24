@@ -173,6 +173,8 @@ export const LESSON_KIT: Readonly<Record<string, LessonKit<KitItemId>>> = {
   "IOT-09": { need: [["esp32"]] },
   "IOT-10": { need: [["esp32"]] },
   "IOT-11": { need: [["esp32"]] },
+  "BUS-01": { need: [] },
+  "BUS-02": { need: [] },
   "RPI-BME": { need: [["bme688"]] },
 };
 

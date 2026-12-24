@@ -1,5 +1,5 @@
 import type { MotorShaft } from "@firmlab/sim-core/parts";
-import { formatName, type UartFormat, type UartLinkState } from "@firmlab/sim-core/serial";
+import { type CanResult, type CanSetup, formatName, type Rs485Result, type Rs485Setup, type UartFormat, type UartLinkState } from "@firmlab/sim-core/serial";
 import type { UartResult, UartExperiment } from "./emulator/uart-lab";
 import { byDistance, linkBudgets } from "./iot-radio";
 import type { IotState } from "./iot";
@@ -42,3 +42,21 @@ export function radioFacts(iot: IotState, view: Pick<NetworkView, "frames">): st
   const margin = Math.min(...links.flatMap((l) => linkBudgets(iot, l).map((h) => h.budget.marginDb)));
   return line("radio", { frames: last.length, lost: share("signal"), collisions: share("collision"), margin: Math.round(margin) });
 }
+
+/** The RS-485 pair (BUS-01): when the driver was let go, and what each side read. */
+export function rs485Facts(x: Rs485Setup, r: Rs485Result): string {
+  const good = (list: Rs485Result["request"]) => `${list.filter((c) => c.ok).length}/${list.length}`;
+  return line("rs485", { baud: x.baud, release: x.release, bias: x.bias ? "yes" : "no", swapped: x.swapped ? "yes" : "no", outcome: r.outcome, request: good(r.request), answer: good(r.answer), fight: Math.round(r.fightUs) });
+}
+
+/** The CAN bus (BUS-02): whose message went first (the nodes count from 1), the errors and who went off. */
+export const canFacts = (x: CanSetup, r: CanResult): string =>
+  line("can", {
+    fault: x.fault,
+    first: r.delivered[0] === undefined ? "none" : r.delivered[0] + 1,
+    winners: r.attempts[0]?.winners.length ?? 0,
+    tries: r.attempts.length,
+    errors: r.attempts.filter((a) => a.outcome !== "ok").length,
+    sent: r.delivered.length,
+    off: r.counters.filter((c) => c.state === "off").length,
+  });

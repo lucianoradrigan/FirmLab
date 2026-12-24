@@ -19,8 +19,12 @@
   débil, colisiones. El tutor parte de ese dato.
 - **Colegio:** cuatro proyectos extra (COL‑11 a COL‑14) con portapilas de 3 AA para los motores, y un
   kit LiPo apagado de fábrica que solo el docente permite.
-- **19 labs nuevos en Universidad:** los sistemas SYS‑01 a SYS‑12, FOC‑01 (control de campo orientado),
-  UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10 e IOT‑11. Otros ocho labs quedan escritos paso a paso.
+- **22 labs nuevos en Universidad:** los sistemas SYS‑01 a SYS‑13 (el último, un robot
+  equilibrista), FOC‑01 (control de campo orientado), UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11,
+  BUS‑01 y BUS‑02. El ESC (SYS‑07) también corre en la ESP32‑S3, y el brazo (SYS‑08) en la Raspberry
+  Pi 5. Otros ocho labs quedan escritos paso a paso.
+- **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;
+  arbitraje, ACK, trama de error y el nodo que queda fuera del bus. Cada uno tiene su ficha de protocolo.
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.
 - **Correcciones:** TCP entrega en orden y en BLE la pérdida atrasa; en el Uno, el I²C cuesta su tiempo,
   un pulso muy corto se ve y una entrada con pull‑up al aire lee 1.

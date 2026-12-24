@@ -71,6 +71,23 @@ su tiempo de bit; quien recibe la muestrea con el suyo como el USART del ATmega3
   el panel lo muestra), el control de flujo RTS/CTS, el auto-reset de la Uno al abrir el puerto USB, ni
   los niveles de 5 V contra 3,3 V (los avisa la revisión del cableado).
 
+## RS‑485 y CAN
+
+Son **modelos didácticos, no emulaciones**: no corre ningún programa. Las reglas salen de las normas; los
+casos sin respuesta única muestran siempre el peor.
+
+| Qué | En el simulador | De dónde sale |
+|---|---|---|
+| Un driver, ninguno, dos de acuerdo o dos en choque | Cuatro estados del par, instante a instante | TI SLLA272D, secciones 3 y 7 |
+| Silencio antes de contestar | 3,5 caracteres de 11 bits; 1,75 ms sobre 19 200 baudios | Modbus over Serial Line V1.02, 2.5.1.1 |
+| Trama de CAN | 11 bits de identificador, relleno tras cinco bits iguales, CRC de 15 bits y ACK | CAN 2.0 (Bosch, 1991), parte A, 3.1.1 y 5 |
+| Contadores de errores | +8 por falla y −1 por éxito; pasivo desde 128 y fuera del bus desde 256; un nodo solo no pasa de 128 | Parte A, 7 (reglas 1, 3, 7 a 10 y su nota) |
+
+- **Peor caso fijo:** un par libre sin polarizar se lee como 0, y en un choque gana el driver que no
+  debía estar. En la mesa, eso cambia de un momento a otro.
+- **No se simula:** reflexiones, largo del cable, ruido, tiempos de bit y sincronización, tramas remotas o
+  de sobrecarga, identificadores de 29 bits, CAN FD ni la vuelta de un nodo que salió del bus.
+
 ## El motor y los sistemas (Línea T, T2 a T2d)
 
 El eje es un sistema de primer orden con roce y carga (`packages/sim-core/src/parts/dc-motor-dynamics.ts`,
@@ -81,6 +98,8 @@ y las plantas de `systems/`). Sirve para ver rampas, inercia, freno y control; *
 - **No se simula:** el par resistente real de una reductora, la temperatura, el ruido eléctrico, la
   caída de la alimentación al arrancar un motor (salvo en los labs que la tratan) ni el juego mecánico,
   salvo donde el lab lo nombra.
+- **El robot equilibrista (SYS‑13)** es un péndulo invertido en un plano: no gira, su reductora no tiene
+  juego y el motor responde a cualquier ciclo de PWM. Uno real necesita otras ganancias.
 - **Límite medido:** el lector de encoder del Uno sigue 80 000 flancos por segundo sin perder ninguno;
   a 100 000 perdió 58 de 50 000.
 

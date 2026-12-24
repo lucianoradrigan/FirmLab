@@ -1232,6 +1232,66 @@
    ]
   },
   {
+   "route": "/lessons/BUS-01",
+   "kind": "lesson",
+   "title": {
+    "en": "BUS-01 RS-485: who talks, and until when",
+    "es": "BUS-01 RS‑485: quién habla, y hasta cuándo"
+   },
+   "text": {
+    "en": "IoT. Let go of a shared pair of wires at the right instant: not before the last bit has left, nor when the other one is already answering.",
+    "es": "IoT. Suelta un par de cables compartido en el instante justo: ni antes de que salga el último bit, ni cuando el otro ya está contestando."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/BUS-01/code",
+   "kind": "code",
+   "title": {
+    "en": "BUS-01 RS-485: who talks, and until when: the code",
+    "es": "BUS-01 RS‑485: quién habla, y hasta cuándo: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/BUS-02",
+   "kind": "lesson",
+   "title": {
+    "en": "BUS-02 CAN: arbitration, errors and the node that is taken off",
+    "es": "BUS-02 CAN: arbitraje, errores y el nodo que queda fuera"
+   },
+   "text": {
+    "en": "IoT. Three nodes talk at the same instant and no message is lost. Then something fails, and the bus defends itself.",
+    "es": "IoT. Tres nodos hablan en el mismo instante y no se pierde ningún mensaje. Después algo falla, y el bus se defiende."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/BUS-02/code",
+   "kind": "code",
+   "title": {
+    "en": "BUS-02 CAN: arbitration, errors and the node that is taken off: the code",
+    "es": "BUS-02 CAN: arbitraje, errores y el nodo que queda fuera: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/B1",
    "kind": "lesson",
    "title": {

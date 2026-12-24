@@ -4,4 +4,5 @@ import { lazyWidget, type WidgetMap } from "@/widgets/lazy-widget";
 export const sharedWidgets = {
   "project-run": lazyWidget(() => import("./ProjectPreview"), "ProjectPreview"),
   "radio-lab": lazyWidget(() => import("./RadioPreview"), "RadioPreview"),
+  "bus-lab": lazyWidget(() => import("./BusPreview"), "BusPreview"),
 } as const satisfies WidgetMap;

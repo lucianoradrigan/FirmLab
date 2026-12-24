@@ -46,7 +46,7 @@ export const TRACKS: readonly Track[] = [
     title: "IoT",
     blurb: "Wi-Fi, MQTT, protobuf, UDP and TCP, BLE setup, live config and deep sleep, and a sensor network",
     color: "--w-sda",
-    lessonIds: ["IOT-01",  "IOT-02",  "IOT-03",  "IOT-04",  "IOT-05",  "IOT-06",  "IOT-07",  "IOT-08",  "IOT-09",  "IOT-10",  "IOT-11"],
+    lessonIds: ["IOT-01",  "IOT-02",  "IOT-03",  "IOT-04",  "IOT-05",  "IOT-06",  "IOT-07",  "IOT-08",  "IOT-09",  "IOT-10",  "IOT-11",  "BUS-01",  "BUS-02"],
   },
   {
     id: "ble",

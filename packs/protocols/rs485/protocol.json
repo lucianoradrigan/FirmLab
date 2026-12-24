@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "rs485",
+  "name": {
+    "en": "RS-485 (with Modbus RTU)",
+    "es": "RS‑485 (con Modbus RTU)"
+  },
+  "summary": {
+    "en": "One pair of wires shared by many devices over long distances: only one may talk at a time, and the program decides until when.",
+    "es": "Un par de cables compartido por muchos equipos a gran distancia: solo uno puede hablar a la vez, y el programa decide hasta cuándo."
+  },
+  "layer": "bus",
+  "standard": {
+    "title": "The RS-485 Design Guide (Texas Instruments, SLLA272D, rev. 2021). RS-485 itself is only electrical; the frames and silences here are those of MODBUS over Serial Line V1.02 (Modbus.org, 2006)",
+    "url": "https://www.ti.com/lit/an/slla272d/slla272d.pdf",
+    "cite": [
+      {
+        "what": "only one driver may be active at a time; two are a bus contention that software must avoid",
+        "where": "SLLA272D, section 3 and Figure 3-2"
+      },
+      {
+        "what": "a driver gives at least 1.5 V over 54 Ω, and a receiver detects down to 200 mV",
+        "where": "SLLA272D, section 4"
+      },
+      {
+        "what": "120 Ω at each cable end, and stubs as short as possible",
+        "where": "SLLA272D, section 6"
+      },
+      {
+        "what": "with an idle bus a conventional receiver may give any state, so it needs failsafe biasing",
+        "where": "SLLA272D, section 7"
+      },
+      {
+        "what": "RTU frames separated by at least 3.5 characters of silence, and 1.750 ms above 19 200 baud",
+        "where": "MODBUS over Serial Line V1.02, section 2.5.1.1"
+      },
+      {
+        "what": "one single place of the bus has the polarization resistors, of 450 to 650 Ω",
+        "where": "MODBUS over Serial Line V1.02, section 3.4.6"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Lines",
+        "es": "Líneas"
+      },
+      "value": {
+        "en": "A and B, one twisted pair, and a common reference",
+        "es": "A y B, un par trenzado, y una referencia común"
+      }
+    },
+    {
+      "label": {
+        "en": "Devices",
+        "es": "Equipos"
+      },
+      "value": {
+        "en": "32 unit loads; 256 devices of 1/8 load",
+        "es": "32 cargas unitarias; 256 equipos de 1/8 de carga"
+      }
+    },
+    {
+      "label": {
+        "en": "Termination",
+        "es": "Terminación"
+      },
+      "value": {
+        "en": "120 Ω at each of the two ends, nowhere else",
+        "es": "120 Ω en cada uno de los dos extremos, y en ningún otro lugar"
+      }
+    },
+    {
+      "label": {
+        "en": "Silence between Modbus RTU frames at 9600 baud",
+        "es": "Silencio entre tramas Modbus RTU a 9600 baudios"
+      },
+      "value": {
+        "en": "3.5 characters of 11 bits: 4.01 ms",
+        "es": "3,5 caracteres de 11 bits: 4,01 ms"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "RS-485 says how the wires carry a bit, not what the bits mean: the bytes are those of a UART, and the messages, those of a protocol such as Modbus.",
+      "It is half duplex with one pair: DE turns the driver on, and whoever has finished must turn it off so that another can answer.",
+      "«The buffer is empty» is not «it has left»: wait for the last stop bit before you lower DE.",
+      "Between two messages nobody drives the pair. Something must hold it at 1: bias resistors or a fail-safe transceiver."
+    ],
+    "es": [
+      "RS‑485 dice cómo llevan un bit los cables, no qué significan los bits: los bytes son los de una UART y los mensajes, los de un protocolo como Modbus.",
+      "Con un solo par es semidúplex: DE enciende el driver, y quien terminó debe apagarlo para que otro conteste.",
+      "«El búfer está vacío» no es «ya salió»: espera el último bit de parada antes de bajar DE.",
+      "Entre dos mensajes nadie maneja el par. Algo tiene que sostenerlo en 1: resistencias de polarización o un transceptor con «fail-safe»."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "DE lowered right after write(): the message never leaves, or loses its end.",
+      "DE lowered late: the answer's first character is lost.",
+      "A fixed delay() works at one speed and fails at another.",
+      "Two makers call A and B the opposite: if nothing is understood, swap the two wires.",
+      "A 120 Ω resistor in every node: the drivers cannot move the pair.",
+      "A GPIO straight to the pair: it needs a transceiver of the board's voltage."
+    ],
+    "es": [
+      "DE en bajo justo después de write(): el mensaje no sale nunca, o pierde el final.",
+      "DE en bajo demasiado tarde: se pierde el primer carácter de la respuesta.",
+      "Un delay() fijo sirve a una velocidad y falla a otra.",
+      "Hay fabricantes que llaman A y B al revés: si no se entiende nada, intercambia los dos cables.",
+      "Una resistencia de 120 Ω en cada nodo: los drivers no pueden mover el par.",
+      "Un GPIO directo al par: hace falta un transceptor del voltaje de la placa."
+    ]
+  },
+  "blocks": [],
+  "labs": [
+    "BUS-01"
+  ],
+  "related": [
+    "uart"
+  ],
+  "chipBlock": "uart",
+  "simulation": {
+    "engines": [],
+    "note": {
+      "en": "BUS-01 has a teaching model of the pair, not an emulation: who drives it, when, and what the other side reads.",
+      "es": "BUS‑01 tiene un modelo didáctico del par, no una emulación: quién lo maneja, cuándo y qué lee el otro lado."
+    }
+  }
+}

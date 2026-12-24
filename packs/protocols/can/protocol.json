@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/protocol.schema.json",
+  "id": "can",
+  "name": {
+    "en": "CAN (classical)",
+    "es": "CAN (clásico)"
+  },
+  "summary": {
+    "en": "A pair of wires where any node may start to talk: the most urgent message goes first without losing time, and errors are repeated by the hardware.",
+    "es": "Un par de cables donde cualquier nodo puede empezar a hablar: el mensaje más urgente pasa primero sin perder tiempo, y el hardware repite los que fallan."
+  },
+  "layer": "bus",
+  "standard": {
+    "title": "CAN Specification, Version 2.0 (Robert Bosch GmbH, September 1991), part A. Today's standard is ISO 11898-1, which is not free",
+    "url": "http://esd.cs.ucr.edu/webres/can20.pdf",
+    "cite": [
+      {
+        "what": "a data frame, its CRC of 15 bits and the ACK slot that receivers fill with a dominant bit",
+        "where": "Part A, section 3.1.1"
+      },
+      {
+        "what": "the error frame: six equal bits, up to six more from the others, and eight recessive bits",
+        "where": "Part A, section 3.1.3"
+      },
+      {
+        "what": "after five equal bits, one of the opposite is put in",
+        "where": "Part A, section 5"
+      },
+      {
+        "what": "error-passive from 128, bus-off from 256; +8 per failed transmission, -1 per good one",
+        "where": "Part A, section 7, rules 3, 7, 9 and 10"
+      },
+      {
+        "what": "a node alone may become error-passive, but not bus-off",
+        "where": "Part A, section 7, note on start-up"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "label": {
+        "en": "Lines",
+        "es": "Líneas"
+      },
+      "value": {
+        "en": "CANH and CANL, one twisted pair, through a transceiver in each node",
+        "es": "CANH y CANL, un par trenzado, con un transceptor en cada nodo"
+      }
+    },
+    {
+      "label": {
+        "en": "Data per frame",
+        "es": "Datos por trama"
+      },
+      "value": {
+        "en": "0 to 8 bytes (CAN FD: up to 64)",
+        "es": "0 a 8 bytes (CAN FD: hasta 64)"
+      }
+    },
+    {
+      "label": {
+        "en": "Identifier",
+        "es": "Identificador"
+      },
+      "value": {
+        "en": "11 bits (29 in the extended format); the lowest number has priority",
+        "es": "11 bits (29 en el formato extendido); el número más bajo tiene prioridad"
+      }
+    },
+    {
+      "label": {
+        "en": "Bits of a frame with 2 bytes",
+        "es": "Bits de una trama con 2 bytes"
+      },
+      "value": {
+        "en": "60, plus stuffing",
+        "es": "60, más los de relleno"
+      }
+    },
+    {
+      "label": {
+        "en": "Termination",
+        "es": "Terminación"
+      },
+      "value": {
+        "en": "120 Ω at each of the two ends: about 60 Ω with the power off",
+        "es": "120 Ω en cada uno de los dos extremos: cerca de 60 Ω sin energía"
+      }
+    }
+  ],
+  "concepts": {
+    "en": [
+      "A 0 is dominant and covers a 1. Whoever sends 1 and reads 0 has lost the arbitration and tries again later; the winner's message is not damaged.",
+      "The identifier names the message and gives its priority. It is not an address: everybody hears everything and filters.",
+      "ACK means «at least one node received it well», not «the one I wanted».",
+      "Two error counters separate a bad moment from a broken node, and take the broken one off the bus."
+    ],
+    "es": [
+      "Un 0 es dominante y tapa a un 1. Quien manda 1 y lee 0 perdió el arbitraje y lo intenta después; el mensaje que gana no se daña.",
+      "El identificador nombra el mensaje y da su prioridad. No es una dirección: todos oyen todo y filtran.",
+      "ACK significa «al menos un nodo lo recibió bien», no «lo recibió el que yo quería».",
+      "Dos contadores de errores distinguen un mal momento de un nodo averiado, y sacan al averiado del bus."
+    ]
+  },
+  "pitfalls": {
+    "en": [
+      "One board alone on the table: without another node there is no ACK, and it repeats for ever.",
+      "Two nodes that send the same identifier: they collide in the data.",
+      "Different bit rates: every node sees errors, and one bad node can disturb all.",
+      "No termination, or three: measure 60 Ω between CANH and CANL with the power off.",
+      "CAN controller pins straight to the pair: a transceiver is missing.",
+      "Classical-only nodes on a bus with CAN FD frames: they break them."
+    ],
+    "es": [
+      "Una sola placa sobre la mesa: sin otro nodo no hay ACK, y repite para siempre.",
+      "Dos nodos que mandan el mismo identificador: chocan en los datos.",
+      "Velocidades distintas: todos los nodos ven errores, y uno solo mal puesto puede molestar a todos.",
+      "Sin terminación, o con tres: mide 60 Ω entre CANH y CANL sin energía.",
+      "Los pines del controlador CAN directos al par: falta el transceptor.",
+      "Nodos solo clásicos en un bus con tramas CAN FD: las rompen."
+    ]
+  },
+  "blocks": [],
+  "labs": [
+    "BUS-02",
+    "RPI-GW"
+  ],
+  "related": [
+    "rs485"
+  ],
+  "simulation": {
+    "engines": [],
+    "note": {
+      "en": "BUS-02 has a teaching model of the bus, not an emulation: arbitration, stuffing, ACK, error frames and counters. RPI-GW reads a virtual CAN on a real Raspberry Pi.",
+      "es": "BUS‑02 tiene un modelo didáctico del bus, no una emulación: arbitraje, relleno, ACK, tramas de error y contadores. RPI‑GW lee un CAN virtual en una Raspberry Pi real."
+    }
+  }
+}

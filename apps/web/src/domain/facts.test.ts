@@ -1,9 +1,9 @@
-import { EIGHT_N_ONE } from "@firmlab/sim-core/serial";
+import { can, type CanSetup, EIGHT_N_ONE, rs485, type Rs485Setup } from "@firmlab/sim-core/serial";
 import { describe, expect, it } from "vitest";
 import { LINE_LAB_STEPS } from "@/content/guided/line-labs";
 import { NETWORK_LABS } from "@/content/project-labs";
 import { runExperiment } from "./emulator/uart-lab";
-import { lineFacts, linkFacts, monitorFacts, motorFacts, radioFacts } from "./facts";
+import { canFacts, lineFacts, linkFacts, monitorFacts, motorFacts, radioFacts, rs485Facts } from "./facts";
 import { checkPasses } from "./guided";
 import type { IotState } from "./iot";
 import { IotNetwork } from "./iot-sim";
@@ -81,5 +81,24 @@ describe("the facts the guided steps look at (Línea T, T6)", () => {
     expect(passes("IOT-11", "less", slower)).toBe(true);
     const close = after(at(iot, "a", 450), 60);
     expect(Number(/collisions=(\d+)/.exec(close)?.[1])).toBeLessThan(20);
+  });
+
+  it("BUS-01: each step asks for its own mistake, and only one setup answers", () => {
+    const at485 = (over: Partial<Rs485Setup>) => {
+      const x: Rs485Setup = { baud: 9600, release: "write", delayUs: 2000, bias: true, swapped: false, ...over };
+      return rs485Facts(x, rs485(x));
+    };
+    const setups = { silence: {}, last: { release: "empty" }, sent: { release: "sent" }, fixed: { release: "delay", baud: 115200 }, bias: { release: "sent", bias: false }, crossed: { release: "sent", swapped: true } } as const;
+    for (const step of Object.keys(setups)) expect(Object.entries(setups).filter(([, x]) => passes("BUS-01", step, at485(x))).map(([k]) => k), step).toEqual([step]);
+    expect(passes("BUS-01", "fixed", at485({ release: "delay" }))).toBe(false);
+  });
+
+  it("BUS-02: priority, a repeated frame, no ACK, a node off the bus and a shared identifier", () => {
+    const bus = (fault: CanSetup["fault"], ids = [0x120, 0x080, 0x300]) => {
+      const x: CanSetup = { nodes: ids.map((id, i) => ({ id, data: [i, 0x2c] })), bitrate: 500_000, fault };
+      return canFacts(x, can(x));
+    };
+    const setups = { turn: bus("none"), priority: bus("none", [0x120, 0x080, 0x050]), hit: bus("hit"), alone: bus("alone"), broken: bus("broken"), same: bus("none", [0x080, 0x080, 0x300]) };
+    for (const step of Object.keys(setups)) expect(Object.entries(setups).filter(([, f]) => passes("BUS-02", step, f)).map(([k]) => k), step).toEqual([step]);
   });
 });
