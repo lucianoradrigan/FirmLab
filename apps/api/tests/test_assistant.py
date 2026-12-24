@@ -357,3 +357,15 @@ def test_extended_cases_about_a_diagnosis():
         ev.request_for(c)
         if c["category"] == "diagnosis":
             assert ev.case_code(c) in ev.DIAGNOSIS_WORDS
+
+
+def test_the_held_out_cases_ask_in_other_words():
+    from firmlab_api.assistant import evaluate_extended as ev
+
+    known = {c["q"] for c in json.loads(ev.CASES.read_text(encoding="utf-8"))["cases"]}
+    new = json.loads(ev.DIAGNOSIS_NEW.read_text(encoding="utf-8"))["cases"]
+    assert not known & {c["q"] for c in new}
+    assert {ev.case_code(c) for c in new} == set(ev.DIAGNOSIS_WORDS)
+    assert {c["locale"] for c in new if ev.case_code(c) == "motor-standby"} == {"es", "en"}
+    for c in new:
+        ev.request_for(c)

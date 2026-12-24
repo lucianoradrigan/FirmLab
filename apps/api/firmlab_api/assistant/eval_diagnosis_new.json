@@ -1,0 +1,113 @@
+{
+  "$comment": "Línea T, T5.5: questions about a finding in other words than eval_extended.json, written before the catalogue of explanations (diagnosis.py) and never used to tune it. `--set diagnosis-new`; reported apart, not part of `--set all`.",
+  "cases": [
+    {
+      "id": "diagnosis_new-01",
+      "category": "diagnosis_new",
+      "q": "Le doy sentido y velocidad y el eje sigue quieto. ¿Qué puede ser?",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. motor-standby\n   names given by the student: \"Motor DC\""
+      }
+    },
+    {
+      "id": "diagnosis_new-02",
+      "category": "diagnosis_new",
+      "q": "I set a direction and a speed, but the shaft stays still. What is wrong?",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. motor-standby\n   names given by the student: \"Motor DC\""
+      }
+    },
+    {
+      "id": "diagnosis_new-03",
+      "category": "diagnosis_new",
+      "q": "Mi ventilador no arranca aunque ya elegí para qué lado va.",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. motor-no-pwm\n   names given by the student: \"Motor DC\""
+      }
+    },
+    {
+      "id": "diagnosis_new-04",
+      "category": "diagnosis_new",
+      "q": "The wheel never starts spinning even though I chose a direction.",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. motor-no-pwm\n   names given by the student: \"Motor DC\""
+      }
+    },
+    {
+      "id": "diagnosis_new-05",
+      "category": "diagnosis_new",
+      "q": "Me llegan mensajes cortados por el puerto serie, ¿a qué se debe?",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. uart-overrun bytesLost=52\n   names given by the student: \"Uno\", \"Pi 5\""
+      }
+    },
+    {
+      "id": "diagnosis_new-06",
+      "category": "diagnosis_new",
+      "q": "The gateway hears both nodes fine, yet some packets never make it. Why?",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. rf-collision collisions=64 frames=290 percent=22\n   names given by the student: \"este\", \"gateway\""
+      }
+    },
+    {
+      "id": "diagnosis_new-07",
+      "category": "diagnosis_new",
+      "q": "El terminal me muestra símbolos raros en vez de mi texto.",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. uart-baud-mismatch baudA=57600 formatA=8N1 baudB=115200 formatB=8N1\n   names given by the student: \"Uno\", \"el monitor\""
+      }
+    },
+    {
+      "id": "diagnosis_new-08",
+      "category": "diagnosis_new",
+      "q": "My sensor fails on the first read and then works. Why?",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. i2c-nack-boot address=0x68 nacks=3 atMs=0.9 answeredAgainMs=10.4\n   names given by the student: \"BMI270\""
+      }
+    },
+    {
+      "id": "diagnosis_new-09",
+      "category": "diagnosis_new",
+      "q": "Conecté las dos placas y ninguna recibe nada.",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. uart-tx-tx\n   names given by the student: \"Uno\", \"Pi 5\""
+      }
+    },
+    {
+      "id": "diagnosis_new-10",
+      "category": "diagnosis_new",
+      "q": "My two radios never hear each other. What should I look at?",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. rf-channel-mismatch lost=120 channelA=1 channelB=6\n   names given by the student: \"nodo\", \"gateway\""
+      }
+    },
+    {
+      "id": "diagnosis_new-11",
+      "category": "diagnosis_new",
+      "q": "Mi mensaje largo nunca sale por ESP-NOW.",
+      "locale": "es",
+      "context": {
+        "diagnosis": "1. payload-too-big lost=18 bytes=312 maxBytes=250\n   names given by the student: \"nodo\", \"gateway\""
+      }
+    },
+    {
+      "id": "diagnosis_new-12",
+      "category": "diagnosis_new",
+      "q": "Packets vanish when I carry the node behind the wall.",
+      "locale": "en",
+      "context": {
+        "diagnosis": "1. rf-below-sensitivity lost=140 frames=200 marginDb=-6.2 rssiDbm=-101.3\n   names given by the student: \"patio\", \"gateway\""
+      }
+    }
+  ]
+}
