@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { leaveApp, WARM_MS, warmApp } from "@/test/warm-app";
 
 // Each chip page through the real router, query client and content (only the network and
 // IntersectionObserver are faked; jsdom has no WebGL, so the scenes show their flat versions).
@@ -14,6 +15,8 @@ async function openApp(hash: string) {
 }
 
 describe("chip pages", () => {
+  beforeAll(warmApp, WARM_MS);
+  afterEach(leaveApp);
   beforeEach(() => {
     localStorage.clear();
     vi.resetModules();

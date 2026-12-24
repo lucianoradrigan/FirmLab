@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { leaveApp, WARM_MS, warmApp } from "@/test/warm-app";
 import { buildReference } from "../../../tools/reference/build";
 import { FIXTURE } from "../../../tools/reference/fixture";
 
@@ -34,6 +35,8 @@ async function openApp(hash: string) {
 }
 
 describe("reference reader", () => {
+  beforeAll(warmApp, WARM_MS);
+  afterEach(leaveApp);
   beforeEach(() => {
     localStorage.clear();
     vi.resetModules();

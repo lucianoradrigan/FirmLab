@@ -15,3 +15,8 @@ export async function warmApp(): Promise<void> {
 }
 
 export const WARM_MS = 120_000;
+
+/** For `afterEach(leaveApp)`: the router of the test that ends stops following the shared URL. */
+export async function leaveApp(): Promise<void> {
+  (await import("@/app/router")).router.dispose();
+}
