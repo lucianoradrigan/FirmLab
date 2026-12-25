@@ -75,7 +75,7 @@
       },
       {
         "what": "configuration file upload (INIT_CTRL 0x59, INIT_ADDR 0x5B/0x5C, INIT_DATA 0x5E) and INTERNAL_STATUS 0x21",
-        "where": "Quick start / initialization sequence and register map (section number to be checked)"
+        "where": "Section 3 (quick start guide), section 4.4 (device initialization) and section 5.2 (register map)"
       }
     ]
   },

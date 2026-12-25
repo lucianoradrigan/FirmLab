@@ -24,9 +24,9 @@
     "select": "ADSEL to GND: 0x14; ADSEL to VDDIO: 0x15"
   },
   "supply": {
-    "min": 1.7,
+    "min": 1.72,
     "max": 3.6,
-    "note": "VDD; VDDIO from 1.2 V (to be checked against the datasheet's table)"
+    "note": "a breakout with its regulator, and VDDIO. The chip's own VDD is 1.72 to 1.98 V, 2 V at most: never 3.3 V on a bare chip"
   },
   "power": [
     {
@@ -63,13 +63,17 @@
     "title": "BMM350 datasheet (Bosch Sensortec, BST-BMM350-DS001)",
     "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmm350-ds001.pdf",
     "cite": [
+        {
+          "what": "VDD 1.72 to 1.98 V and VDDIO 1.72 to 3.6 V; at most 2 V on VDD",
+          "where": "Section 2.1, Table 1, and the absolute maximum ratings (BST-BMM350-DS002, revision 29)"
+        },
       {
         "what": "CHIP_ID 0x33 at 0x00; two dummy bytes at the start of every I²C read",
-        "where": "Register map, and the I²C read protocol (digital interface section; number to be checked)"
+        "where": "Section 8 (register map) and section 9.2.3 (dummy bytes in I²C mode)"
       },
       {
         "what": "I²C address 0x14 / 0x15 by ADSEL",
-        "where": "I²C interface, device address (to be checked)"
+        "where": "Section 9.2, Table 9 (I²C address definition)"
       },
       {
         "what": "OTP read with OTP_CMD 0x50 and data in 0x52/0x53; X, Y, Z, T as 24-bit values from 0x31",

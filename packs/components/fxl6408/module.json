@@ -42,7 +42,7 @@
       },
       {
         "what": "address 0x43 / 0x44 by ADDR; supply 1.65–3.6 V; I²C up to 400 kHz",
-        "where": "Pin description and electrical characteristics (to be checked)"
+        "where": "ADDR pin in Table 1; supply in Table 3 (VCC); 400 kHz in the AC characteristics; address byte in the device address table"
       }
     ]
   },

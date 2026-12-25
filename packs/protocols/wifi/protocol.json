@@ -16,11 +16,11 @@
     "cite": [
       {
         "what": "station start, connect, got-IP and disconnect events",
-        "where": "'ESP32-S3 Wi-Fi Station General Scenario' (section name to be checked)"
+        "where": "'ESP32-S3 Wi-Fi Station General Scenario'"
       },
       {
         "what": "reconnecting from the disconnect event",
-        "where": "'Wi-Fi Reconnect' (section name to be checked)"
+        "where": "'Wi-Fi Reconnect'"
       },
       {
         "what": "the radio standard itself",

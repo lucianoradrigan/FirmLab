@@ -29,6 +29,8 @@
   display honours the blue-green-red colour order.
 - **ESP‑25 (UART with ESP‑IDF) builds:** the guide shows its program with the wrong call corrected.
 - **The NUCLEO runs in real time:** with one CPU for Renode, programs that wait ran at a little over half speed.
+- **Data sheets reopened and corrected:** among others, the BMM350 chip takes at most 1.98 V on VDD (it said 3.6 V),
+  and the relay, LDR and buzzer figures now come from a sheet.
 - **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until
   when; arbitration, ACK, error frames and the node that is taken off the bus. Each has its protocol card.
 - **With no server (Lite)** the Uno labs run their program, already compiled.

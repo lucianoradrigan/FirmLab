@@ -347,7 +347,7 @@
         [
           "3V3 and GND",
           "sensor VCC and GND",
-          "3.3 V parts only; breakouts usually bring their pull-ups"
+          "only through a breakout with its regulator: the bare chip takes at most 1.98 V on VDD"
         ]
       ]
     },

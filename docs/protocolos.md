@@ -19,7 +19,7 @@ de la entrada de Labs, debajo de los sensores del catálogo, y desde cada enlace
 - Nombre y resumen en inglés y español, y la capa.
 - **Datos** con su valor (cabecera, velocidades, puertos) y **de dónde salen**: la norma o
   documento (RFC, OASIS, Bluetooth SIG, NXP UM10204, SD Association, ESP‑IDF, protobuf.dev) y la
-  sección. Las secciones que no se pudieron confirmar sin bajar el documento dicen «to be checked».
+  sección. Se confirmaron contra el documento el 2026-12-25 (C3.10).
 - **Lo que hay que entender** y **errores típicos**.
 - **En el curso:** los labs que lo usan, los bloques que lo implementan y dónde se puede probar
   (red simulada del navegador, Pi en Pyodide, emulador del Uno, prueba en el computador, pytest).

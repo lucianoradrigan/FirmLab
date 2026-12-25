@@ -20,7 +20,7 @@
       },
       {
         "what": "Standard-mode 100 kbit/s, Fast-mode 400 kbit/s",
-        "where": "Section 3.1 and Table 'Characteristics of the SDA and SCL bus lines' (section number to be checked)"
+        "where": "Section 3.1, and in section 6.1 the table 'Characteristics of the SDA and SCL bus lines'"
       },
       {
         "what": "7-bit address and the R/W bit, ACK and NACK",

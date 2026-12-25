@@ -20,11 +20,11 @@
       },
       {
         "what": "default ATT_MTU of 23 bytes on LE",
-        "where": "Vol 3, Part F, section 3.2.8 (to be checked)"
+        "where": "Vol 3, Part G, section 5.2.1 (Table 5.1); the exchange is in Part F, section 3.2.8"
       },
       {
         "what": "128-bit UUIDs for services that are not assigned by the SIG",
-        "where": "Vol 3, Part B, section 2.5.1 (to be checked)"
+        "where": "Vol 3, Part B, section 2.5.1"
       }
     ]
   },

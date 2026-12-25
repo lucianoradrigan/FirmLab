@@ -136,7 +136,6 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   curricular está vacío a propósito. El modo docente esconde las soluciones, no las protege.
 - En Lite, la guía no pregunta por la salud de los servicios porque el lanzador le dice que no hay. Si
   `apps/web/dist` se sirve con otro servidor de archivos sin API, la consola sí muestra esos errores.
-- Algunas secciones de hojas de datos y normas quedaron marcadas «to be checked».
 
 ## Decisiones del dueño pendientes
 

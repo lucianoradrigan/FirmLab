@@ -16,11 +16,11 @@
     "cite": [
       {
         "what": "SPI mode of SD cards: CS, CLK, DI, DO, and commands with a CRC",
-        "where": "Chapter 7 'SPI Mode' (to be checked)"
+        "where": "Chapter 7, SPI Mode (version 6.00)"
       },
       {
         "what": "card identification at 400 kHz or less before raising the clock",
-        "where": "Section 4.2 / chapter 7 initialisation (to be checked)"
+        "where": "Section 4.2 (identification at fOD) and section 7.2.1 (mode selection and initialization)"
       }
     ]
   },

@@ -308,7 +308,7 @@
         [
           "3V3 y GND",
           "VCC y GND del sensor",
-          "solo piezas de 3,3 V; los módulos suelen traer sus pull-ups"
+          "solo por un módulo con regulador: el chip suelto admite como máximo 1,98 V en VDD"
         ]
       ]
     },

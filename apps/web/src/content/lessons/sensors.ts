@@ -110,7 +110,7 @@ export const sensorLessons: readonly LessonEntry[] = [
       rows: [
         ["GPIO 8", "sensor SDA", "board_pins.h: BOARD_I2C_SDA"],
         ["GPIO 9", "sensor SCL", "board_pins.h: BOARD_I2C_SCL"],
-        ["3V3 and GND", "sensor VCC and GND", "3.3 V parts only; breakouts usually bring their pull-ups"],
+        ["3V3 and GND", "sensor VCC and GND", "only through a breakout with its regulator: the bare chip takes at most 1.98 V on VDD"],
       ],
     },
     steps: ["Wire the BMM350 (0x14 with ADSEL low).", "Build the compass example.", "Turn the board on the table and compare with a phone compass."],
