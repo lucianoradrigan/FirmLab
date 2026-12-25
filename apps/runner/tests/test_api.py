@@ -1,5 +1,6 @@
 import base64
 import json
+import math
 import os
 import re
 import time
@@ -597,19 +598,20 @@ def test_sta06_polling_loses_bytes_and_a_big_enough_ring_does_not():
     assert _sta06(USE_BUFFER="true", SIZE="16")[2] > 0
 
 
-# Línea T, T2d: the ESC on the ESP32-S3. The page computes the motor from these reports, so the pulse has
+# Línea T, T2d: the ESC on the ESP32-S3 (LEDC) and, since C3.3, on the NUCLEO (TIM3). The page computes the motor from these reports, so the pulse has
 # to come as a 50 Hz PWM with its real width, and stop when the program lets go of the pin.
 @docker
-def test_sys07_arms_and_gives_throttle_inside_qemu():
-    source = client.get("/api/build/labs/esp32-s3-devkitc1/SYS-07").json()["files"]
-    build = client.post("/api/build", json={"board": "esp32-s3-devkitc1", "lab": "SYS-07", "files": source}).json()
+@pytest.mark.parametrize(("board", "fmt", "wire"), [("esp32-s3-devkitc1", "bin", "4"), ("nucleo-g474re", "elf", "PA6")])
+def test_sys07_arms_and_gives_throttle_in_the_emulators(board: str, fmt: str, wire: str):
+    source = client.get(f"/api/build/labs/{board}/SYS-07").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "SYS-07", "files": source}).json()
     assert build["ok"], build["log"][-2000:]
 
     def pulses(seen):
-        return [round(m["state"]["duty"] / m["state"]["hz"] * 1e6) if m["state"]["kind"] == "pwm" else m["state"]["level"] for m in seen if m["type"] == "pin" and m["pin"] == "4"]
+        return [round(m["state"]["duty"] / m["state"]["hz"] * 1e6) if m["state"]["kind"] == "pwm" else m["state"]["level"] for m in seen if m["type"] == "pin" and m["pin"] == wire]
 
     with _emulate() as ws:
-        ws.send_text(json.dumps({"v": 1, "type": "load", "board": "esp32-s3-devkitc1", "format": "bin", "url": build["firmware"]}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": fmt, "url": build["firmware"]}))
         assert ws.receive_json()["type"] == "ready"
         seen = _collect(ws, lambda seen: "listo para girar" in _serial(seen), limit=4000)
         assert abs(pulses(seen)[-1] - 1000) <= 4, pulses(seen)
@@ -634,3 +636,70 @@ def test_obj07_ramps_and_reverses_inside_qemu():
         _collect(ws, lambda seen: "rampa: lista en 60" in _serial(seen), limit=4000)
         ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "invertir\n"}))
         _collect(ws, lambda seen: "invertir: ahora al otro lado" in _serial(seen), limit=4000)
+
+
+def _states(seen) -> list[dict]:
+    return [m["state"] for m in seen if m["type"] == "device" and m["id"] == "system"]
+
+
+# C3.3: SYS-08 with the Uno's criteria (packages/sim-core/src/systems/machines.test.ts): the prescaler, a
+# place within 2 mm, what it cannot reach, and no joint pushed against its limit.
+@docker
+@pytest.mark.parametrize(("board", "fmt", "pins"), [("esp32-s3-devkitc1", "bin", {"SDA": "8", "SCL": "9"}), ("nucleo-g474re", "elf", {"SDA": "PB9", "SCL": "PB8"})])
+def test_sys08_draws_with_the_pca9685(board: str, fmt: str, pins: dict[str, str]):
+    source = client.get(f"/api/build/labs/{board}/SYS-08").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "SYS-08", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": "pca-arm", "pins": pins}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": fmt, "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        seen = _collect(ws, lambda seen: "en casa" in _serial(seen), limit=4000)
+        assert "preescalador 121, 50.03 Hz" in _serial(seen)
+
+        def say(order: str, until: str) -> list[dict]:
+            ws.send_text(json.dumps({"v": 1, "type": "serial", "data": f"{order}\n"}))
+            return _collect(ws, lambda seen: until in _serial(seen), limit=6000)
+
+        say("punto 120 40 60", "angulos: 18.4")
+        # the servos finish after the last order: the arm moves on with the emulator's clock
+        near = lambda s: math.dist((s["x"], s["y"], s["z"]), (120, 40, 60)) < 2
+        seen = _collect(ws, lambda seen: any(near(s) for s in _states(seen)), limit=4000)
+        last = _states(seen)[-1]
+        assert last["prescale"] == 121 and last["refused"] == 0 and last["limit"] is False
+        say("punto 400 0 60", "inalcanzable: muy lejos")
+        say("dibuja", "cuadro listo")
+
+
+# C3.3: SYS-03 with the Uno's criteria (packages/sim-core/src/systems/labs.test.ts): a turn is 3200 pulses,
+# with the ramp no microstep is lost, and without it the rotor stays behind though the program says "listo".
+@docker
+def test_sys03_loses_steps_only_without_the_ramp_inside_qemu():
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/SYS-03").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "SYS-03", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": "step-dir", "pins": {"STEP": "4", "DIR": "5", "ENABLE": "6"}, "options": {"microsteps": 16}}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+
+        def rest(asked: int, done: str) -> dict:
+            """The driver's state once it was asked for `asked` microsteps and the program said `done`."""
+            seen = _collect(ws, lambda seen: done in _serial(seen) and any(s["asked"] == asked for s in _states(seen)), limit=8000)
+            print(_serial(seen)[-80:], [s for s in _states(seen) if s["asked"] == asked][-1])
+            return [s for s in _states(seen) if s["asked"] == asked][-1]
+
+        def say(order: str) -> None:
+            ws.send_text(json.dumps({"v": 1, "type": "serial", "data": f"{order}\n"}))
+
+        first = rest(3200, "listo: 3200 pulsos en ")
+        assert (first["position"], first["lost"], first["short"]) == (3200, 0, 0)
+        say("rampa 0")
+        say("va 1")
+        without = rest(6400, "listo: 3200 pulsos en ")
+        assert without["lost"] > 1600
+        say("rampa 1")
+        say("va -1")
+        back = rest(3200, "listo: 3200 pulsos en ")
+        assert (back["position"], back["lost"]) == (without["position"] - 3200, without["lost"])

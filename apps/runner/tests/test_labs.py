@@ -271,10 +271,10 @@ def test_framework_labs_are_in_the_catalogue_once_per_board():
     # Etapa 23: ESPA-06 (ESP-NOW) and the project labs OBJ-01…06, the same main.cpp in each pack.
     objects = {f"OBJ-0{i}" for i in range(1, 7)}
     motor = {"OBJ-07"}   # Línea T, T6: the ESP32 pack serves both boards
-    esp = {f"ESPA-0{i}" for i in range(1, 7)} | objects | motor | {"SYS-07"}   # T2d: the ESC on the ESP32
+    esp = {f"ESPA-0{i}" for i in range(1, 7)} | objects | motor | {"SYS-03", "SYS-07", "SYS-08"}   # T2d: the ESC; C3.3: the stepper, the arm
     assert {i for b, i in found if b == "esp32-s3-devkitc1"} == esp
     assert {i for b, i in found if b == "im-v2"} == esp
-    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04", "STA-05", "STA-06"} | objects
+    assert {i for b, i in found if b == "nucleo-g474re"} == {"STA-01", "STA-02", "STA-03", "STA-04", "STA-05", "STA-06", "SYS-07", "SYS-08"} | objects
     assert labs.find("im-v2", "ESPA-01").target == "im_v2" and labs.find("im-v2", "ESPA-01").format == "bin"
     assert labs.find("nucleo-g474re", "STA-02").format == "elf"
     # Etapa 27: a SEN lab is there twice, as "wasm" and as "bin" (sensor-labs); (board, id, format) is unique.

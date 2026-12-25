@@ -57,6 +57,31 @@ namespace Antmicro.Renode.Peripherals.I2C
             }
         }
 
+        /// <summary>C3.3: from now on, the device server hears the time every `ms` of virtual time, bus or
+        /// no bus: a part beside the board (an arm's servos) keeps moving. Asked for once.</summary>
+        public void TellTime(int ms)
+        {
+            if(telling || ms < 1)
+            {
+                return;
+            }
+            telling = true;
+            Tick(TimeInterval.FromMilliseconds((ulong)ms));
+        }
+
+        private void Tick(TimeInterval every)
+        {
+            machine.ScheduleAction(every, _ =>
+            {
+                if(socket == null)
+                {
+                    return;
+                }
+                Call(OpTime, new byte[0]);
+                Tick(every);
+            });
+        }
+
         public void Reset()
         {
             cr1 = 0;
@@ -405,6 +430,8 @@ namespace Antmicro.Renode.Peripherals.I2C
             return buffer;
         }
 
+        private bool telling;
+
         private enum State { Idle, Address, WantByte, Shifting, WantRead, Reload, Waiting, Stopping }
 
         private readonly IMachine machine;
@@ -418,7 +445,7 @@ namespace Antmicro.Renode.Peripherals.I2C
         private State state;
         private int generation;
 
-        private const byte OpHello = 0, OpStart = 1, OpWrite = 2, OpRead = 3, OpStop = 4;
+        private const byte OpHello = 0, OpStart = 1, OpWrite = 2, OpRead = 3, OpStop = 4, OpTime = 7;
         private const int StatusOk = 0, StatusNone = 0xFF;
 
         private const uint Cr1Pe = 1u << 0, Cr1Txie = 1u << 1, Cr1Rxie = 1u << 2, Cr1Nackie = 1u << 4,

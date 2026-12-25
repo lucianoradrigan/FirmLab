@@ -15,6 +15,7 @@
 //   in:  {"type":"pace","rate":0.1} (Línea T: simulated per wall-clock time with --pace, 0 paused) |
 //        {"type":"timing","mode":"ideal"} | {"type":"i2c","model":"bme688","address":118,"values":{…}}
 //        | {"type":"device-input","id":"rc522","values":{"card":0}}   (Etapa 27.4: SPI parts)
+//        | {"type":"device","id":"system","model":"pca-arm","pins":{…},"options":{…}}   (C3.3: a part beside the board)
 //   out: {"type":"i2c-log","entries":[…]} | {"type":"speed","ratio":1} | {"type":"devices","ready":true}
 //        | {"type":"spi-log","entries":[…]} | {"type":"display","id":"tft",…} | {"type":"device","id":…,"state":{…}}
 // The logs go out at most every 50 ms of wall time, in batches of 200 entries (I2C_LOG_BATCH),
@@ -23,6 +24,7 @@
 import { createServer, type Socket } from "node:net";
 import { unlinkSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { DEVICE_MODELS, type DeviceModel } from "../parts/devices.ts";
 import { Pacer } from "../pace.ts";
 import { I2C_MODELS, type I2cModelName } from "../sensors/catalog.ts";
 import type { TimingMode } from "../sensors/timing.ts";
@@ -89,8 +91,11 @@ setInterval(() => {
   dropped = 0;
   spiLog = [];
   spiDropped = 0;
+  for (const p of host.partStates()) send({ type: "device", ...p });
   sendDisplays();
 }, 50).unref();
+
+const isRecord = (v: unknown, of: "string" | "number"): boolean => typeof v === "object" && v !== null && Object.values(v).every((x) => typeof x === of);
 
 createInterface({ input: process.stdin }).on("line", (line) => {
   let m: Record<string, unknown>;
@@ -106,6 +111,8 @@ createInterface({ input: process.stdin }).on("line", (line) => {
       ...(m["raw"] === undefined ? {} : { raw: m["raw"] as Record<string, number> | null }),
       ...(m["calibration"] === undefined ? {} : { calibration: m["calibration"] as never }),
     });
+  } else if (m["type"] === "device" && typeof m["id"] === "string" && DEVICE_MODELS.includes(m["model"] as DeviceModel) && isRecord(m["pins"], "string")) {
+    host.addPart(m["id"], m["model"] as DeviceModel, m["pins"] as Record<string, string>, isRecord(m["options"], "number") ? (m["options"] as Record<string, number>) : {});
   } else if (m["type"] === "device-input" && typeof m["id"] === "string" && typeof m["values"] === "object" && m["values"]) {
     const values = Object.fromEntries(Object.entries(m["values"] as Record<string, unknown>).filter(([, v]) => typeof v === "number")) as Record<string, number>;
     host.deviceInput(m["id"], values);

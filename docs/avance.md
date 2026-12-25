@@ -118,9 +118,9 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   LED, de los pasivos y de los chips chicos es aproximada (el plano oficial solo acota la placa, los
   agujeros y los conectores); el header soldado no se modeló.
 - **Línea T:** nada se comparó con piezas ni radios reales. Las piezas nuevas solo se compilaron en la
-  ESP32, la NUCLEO y la Pi, salvo el motor, que corre en QEMU. La NUCLEO y la ESP32 no se enlazan por
-  UART con otra placa. Los labs de sistemas corren en el Uno; SYS‑07 también en la
-  ESP32 y SYS‑08 en la Pi 5. RS‑485 y CAN son simuladores didácticos. El kit LiPo y el portapilas esperan
+  ESP32, la NUCLEO y la Pi, salvo el motor, que corre en QEMU. La NUCLEO y la ESP32 se
+  enlazan por UART con otra placa, pero no por I²C ni SPI. Los labs de sistemas corren en el Uno; SYS‑03, SYS‑07 y SYS‑08
+  también en la ESP32, SYS‑07 y SYS‑08 en la NUCLEO, y SYS‑08 en la Pi 5. RS‑485 y CAN son simuladores didácticos. El kit LiPo y el portapilas esperan
   la revisión de un docente. La evaluación del tutor de
   Universidad se repitió después de T5 (0.28.4 contra esta versión, tres rondas con GPU): 0 soluciones de lab,
   0 fugas y, con las explicaciones corregidas, 14 de 14 en los casos de diagnóstico.

@@ -1,3 +1,5 @@
+import { emulatedBoard } from "../../../../packages/sim-core/src/devices/boards.ts";
+import { DeviceHost } from "../../../../packages/sim-core/src/devices/host.ts";
 import { createDevice, PagePlant } from "@firmlab/sim-core/parts";
 import { describe, expect, it } from "vitest";
 import { PI_DEVICES } from "@/features/emulator/pi/pi-board";
@@ -29,7 +31,8 @@ describe("the systems labs", () => {
         expect(getBoard(o.board), id).toBeDefined();
         expect(Object.keys(o.pins)).toEqual(Object.keys(lab.device.pins));
         if (o.page) new PagePlant(lab.device.model, o.pins, lab.device.options);
-        else expect(PI_DEVICES.has(lab.device.model), id).toBe(true);
+        else if (o.board.startsWith("raspberry")) expect(PI_DEVICES.has(lab.device.model), id).toBe(true);
+        else expect(new DeviceHost(emulatedBoard(o.board)).addPart(id, lab.device.model, o.pins, lab.device.options), `${id} ${o.board}`).toBe(true);
       }
   });
   it("are guided, with automatic checks and a safety note", () => {

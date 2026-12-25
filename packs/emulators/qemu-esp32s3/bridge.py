@@ -553,6 +553,10 @@ def main() -> int:
                         key = (str(message.get("model")), int(message.get("address", 0)))
                         session.sensor_values[key] = line + b"\n"
                         session.to_devices(line + b"\n")
+                    elif kind == "device":
+                        # C3.3: una pieza de un sistema junto a la placa; el servidor dice si la tiene.
+                        session.sensor_values[("part", str(message.get("id")))] = line + b"\n"
+                        session.to_devices(line + b"\n")
                     elif kind == "device-input":
                         # Etapa 27.4: a card on the RC522, the MCP3008's volts; kept for a reset.
                         session.sensor_values[("device", str(message.get("id")))] = line + b"\n"

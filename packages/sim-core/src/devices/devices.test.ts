@@ -173,3 +173,59 @@ async function waitFor(ok: () => boolean, ms = 10_000): Promise<void> {
     await new Promise((r) => setTimeout(r, 20));
   }
 }
+
+// C3.3: the systems' parts beside an emulated board.
+describe("a part beside the board (C3.3)", () => {
+  const board = (id: string) => new DeviceHost(emulatedBoard(id));
+  const pcaWrite = (host: DeviceHost, at: number, bytes: number[], bus = 0) => {
+    const ok = host.handle(req(DEV_OP.i2cStart, at, [0x40, 0, 8, 9], bus)).status === DEV_STATUS.ok;
+    if (ok) host.handle(req(DEV_OP.i2cWrite, at + 0.03, bytes, bus));
+    host.handle(req(DEV_OP.i2cStop, at + 0.4, [], bus));
+    return ok;
+  };
+  it.each([["esp32-s3-devkitc1", 0], ["nucleo-g474re", 1]] as const)("%s: the PCA9685 answers once it is put there, and the arm follows its pulses in the emulator's time", (id, bus) => {
+    const host = board(id);
+    expect(pcaWrite(host, 1, [0x00, 0x10], bus)).toBe(false);
+    expect(host.addPart("system", "pca-arm", { SDA: "PB9", SCL: "PB8" })).toBe(id.startsWith("nucleo"));
+    if (bus === 0) expect(host.addPart("system", "pca-arm", { SDA: "8", SCL: "9" })).toBe(true);
+    for (const bytes of [[0x00, 0x10], [0xfe, 121], [0x00, 0x20]]) expect(pcaWrite(host, 2, bytes, bus)).toBe(true);
+    // the base at 45°: 135° of its servo, 2000 µs
+    pcaWrite(host, 5, [0x06, 0, 0, Math.round(2000 * 4096 * 50.03e-6) & 0xff, Math.round(2000 * 4096 * 50.03e-6) >> 8], bus);
+    host.handle(req(DEV_OP.time, 60, [], bus));
+    const soon = (host.partStates()[0]!.state["joints"] as number[])[0]!;
+    expect(soon).toBeGreaterThan(10);
+    expect(soon).toBeLessThan(30); // 60° in 0.16 s: it is on its way
+    host.handle(req(DEV_OP.time, 500, [], bus));
+    const [there] = host.partStates();
+    expect(there).toMatchObject({ id: "system", state: { prescale: 121, limit: false } });
+    expect((there!.state["joints"] as number[])[0]).toBeCloseTo(45, 0);
+    expect(host.partStates()).toEqual([]);
+  });
+  const gpio = (host: DeviceHost, at: number, out: bigint, en: bigint) => {
+    const bytes = (v: bigint) => Array.from({ length: 8 }, (_, i) => Number((v >> BigInt(8 * i)) & 0xffn));
+    host.handle(req(DEV_OP.gpio, at, [...bytes(out), ...bytes(en)]));
+  };
+  it("a stepper driver counts the edges with their times: too fast without a ramp, it loses steps", () => {
+    const [STEP, DIR, EN] = [4n, 5n, 6n].map((n) => 1n << n) as [bigint, bigint, bigint];
+    const turn = (rate: number) => {
+      const host = board("esp32-s3-devkitc1");
+      expect(host.addPart("system", "step-dir", { STEP: "4", DIR: "5", ENABLE: "6" }, { microsteps: 16 })).toBe(true);
+      const all = STEP | DIR | EN;
+      gpio(host, 0, DIR, all);
+      const every = 1000 / (rate * 16);
+      for (let i = 1; i <= 3200; i++) {
+        gpio(host, i * every, DIR | STEP, all);
+        gpio(host, i * every + 0.003, DIR, all);
+      }
+      return host.partStates()[0]!.state;
+    };
+    expect(turn(250)).toMatchObject({ asked: 3200, position: 3200, lost: 0, short: 0 });
+    expect(turn(900)["lost"]).toBeGreaterThan(0);
+  });
+  it("refuses a part the board cannot have, and a pin that is not its own", () => {
+    expect(board("nucleo-g474re").addPart("s", "step-dir", { STEP: "PA8", DIR: "PA9" })).toBe(false);
+    expect(board("esp32-s3-devkitc1").addPart("s", "encoder-motor", { A: "4", B: "5" })).toBe(false);
+    expect(board("esp32-s3-devkitc1").addPart("s", "step-dir", { STEP: "PD3", DIR: "5" })).toBe(false);
+    expect(board("im-v2").addPart("s", "pca-arm", {})).toBe(false);
+  });
+});

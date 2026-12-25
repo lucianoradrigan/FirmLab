@@ -21,7 +21,8 @@ SERVER_TYPES = {"ready", "serial", "pin", "status", "i2c-log", "speed", "spi-log
 # Etapa 27.4: `device-input` llega a las piezas SPI (la tarjeta del RC522, los voltios del MCP3008).
 # Línea T, T1: `pace` cambia el ritmo del emulador (0: pausa).
 # C3.2: `uart-open` une un puerto con otra placa del proyecto, y `uart-rx` es lo que le llega.
-CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device-input", "pace", "uart-open", "uart-rx"}
+# C3.3: `device` pone una pieza junto a la placa (el brazo de SYS-08, el driver de SYS-03).
+CLIENT_TYPES = {"serial", "input", "reset", "timing", "i2c", "device", "device-input", "pace", "uart-open", "uart-rx"}
 # Línea T, T0.1: los tipos de servidor agregados después de la 0.28, tipo -> `feature`. Una web 0.28
 # corta la sesión con un tipo que no conoce: el runner solo se los pasa a la página que los anunció
 # en `load`. La misma tabla está en protocol.ts, y protocol.test.ts las compara.
@@ -29,7 +30,7 @@ FEATURE_OF: dict[str, str] = {"capabilities": "caps", "uart-config": "uart", "ua
 MAX_CLIENT_MESSAGE = 8 * 1024
 # Etapa 27.4: messages the page may send before `load` (its timing, sensors and parts' inputs),
 # and how many. Anything else first is still a bad request.
-EARLY_TYPES = {"timing", "i2c", "device-input"}
+EARLY_TYPES = {"timing", "i2c", "device", "device-input"}
 MAX_EARLY_MESSAGES = 32
 
 

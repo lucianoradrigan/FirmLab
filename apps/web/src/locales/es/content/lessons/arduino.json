@@ -1224,6 +1224,11 @@
           "VMOT",
           "fuente de 8 a 35 V (A4988), 100 µF al lado",
           "un GND común para la fuente, el driver y el Uno"
+        ],
+        [
+          "En una ESP32-S3: STEP / DIR / ENABLE",
+          "GPIO4 / GPIO5 / GPIO6",
+          "VDD y MS1 a MS3 del driver a 3V3, nunca a 5 V"
         ]
       ]
     },
@@ -1565,6 +1570,11 @@
           "En una ESP32-S3: señal del ESC",
           "GPIO4",
           "pulsos de 3,3 V: revisa el manual de tu ESC; su cable rojo nunca a 3V3"
+        ],
+        [
+          "En una NUCLEO-G474RE: señal del ESC",
+          "D12 (PA6)",
+          "lo mismo: pulsos de 3,3 V"
         ]
       ]
     },
@@ -1653,6 +1663,16 @@
           "V+ del PCA9685",
           "una fuente de 5 V aparte, con interruptor",
           "cuatro servos piden varios amperios; un GND común"
+        ],
+        [
+          "En una ESP32-S3: SDA / SCL",
+          "GPIO8 / GPIO9",
+          "VCC a 3V3, nunca a 5 V: los pull-up van a sus pines"
+        ],
+        [
+          "En una NUCLEO-G474RE: SDA / SCL",
+          "D14 (PB9) / D15 (PB8)",
+          "VCC a 3V3: el bus es de 3,3 V"
         ],
         [
           "En una Raspberry Pi 5: SDA / SCL",

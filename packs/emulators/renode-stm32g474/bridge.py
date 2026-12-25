@@ -36,6 +36,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 UART_PORT = 3456
 MONITOR_PORT = 3457
+TIME_EVERY_MS = 10
 
 PERIPHERALS = {
     "usart2": "ok",
@@ -362,6 +363,11 @@ class Session:
             except OSError:
                 pass
 
+    def keep_time(self) -> None:
+        """C3.3: una pieza se mueve entre una transacción y la siguiente: I2C1 le dice la hora al servidor."""
+        if self.devices is not None and self.monitor is not None:
+            self.monitor.sendall(f"sysbus.i2c1 TellTime {TIME_EVERY_MS}\n".encode())
+
     def start(self) -> None:
         os.makedirs("/tmp/renode", exist_ok=True)
         dev_path = "/tmp/renode/dev.sock"
@@ -386,6 +392,8 @@ class Session:
         self.sent = {}
         self.values, self.asked, self.monitor_buffer = {}, [], b""
         self.uart_read, self.uart_sent = {}, None
+        if any(kind == "part" for kind, _ in self.sensor_values):
+            self.keep_time()
         self.started = time.monotonic()
         self.sim_base = 0.0
         self.stepping = False
@@ -607,6 +615,11 @@ def main() -> int:
                         key = (str(message.get("model")), int(message.get("address", 0)))
                         session.sensor_values[key] = line + b"\n"
                         session.to_devices(line + b"\n")
+                    elif kind == "device":
+                        # C3.3: una pieza de un sistema junto a la placa; el servidor dice si la tiene.
+                        session.sensor_values[("part", str(message.get("id")))] = line + b"\n"
+                        session.to_devices(line + b"\n")
+                        session.keep_time()
                     elif kind == "device-input":
                         # Etapa 27B.3: a card on the RC522, the MCP3008's volts; kept for a reset.
                         session.sensor_values[("device", str(message.get("id")))] = line + b"\n"

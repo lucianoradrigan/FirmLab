@@ -2,6 +2,8 @@
 // The same sim-core models as the WebAssembly engine and avr8js: each I²C operation reaches the
 // bus at the time the emulator says, and the bus's log is the panel's transaction log.
 
+import { ClockIo } from "../parts/clock-io.ts";
+import { createDevice, type DeviceModel, type DeviceState, type PinDevice } from "../parts/devices.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
 import { applyI2cExtras, type I2cExtras } from "../sensors/model-binding.ts";
@@ -54,6 +56,8 @@ export interface SpiWiring {
 export interface DeviceBoard {
   readonly i2c: readonly I2cBusWiring[];
   readonly spi?: readonly SpiWiring[];
+  /** C3.3: the parts a page may put beside this board (parts/devices.ts), and its pins' names as numbers. */
+  readonly parts?: { readonly models: ReadonlySet<DeviceModel>; readonly pin: (name: string) => number | null };
 }
 
 /** One chip-select frame as the bus saw it (the panel's SPI log): its first bytes and how many. */
@@ -106,11 +110,15 @@ export class DeviceHost {
   private i2cListener: ((t: I2cTransaction & { port: number }) => void) | null = null;
   private spiListener: ((t: SpiTransaction) => void) | null = null;
   private mode: TimingMode;
+  /** C3.3: the parts on the board's pins and bus, each on a clock that follows the emulator's. */
+  private readonly parts = new Map<string, { io: ClockIo; device: PinDevice; pins: readonly (readonly [name: string, pin: number])[] }>();
+  private readonly allowed: DeviceBoard["parts"];
 
   /** `board` may be built on the host's clock, for parts that keep their own time (the RC522). */
   constructor(boardOrFactory: DeviceBoard | ((clock: Clock) => DeviceBoard), options: DeviceHostOptions = {}) {
     const board = typeof boardOrFactory === "function" ? boardOrFactory(this.clock) : boardOrFactory;
     this.mode = options.mode ?? "real";
+    this.allowed = board.parts;
     for (const wiring of board.i2c) {
       const bus = new I2cBus({ timing: timingContext({ mode: this.mode, clock: this.clock, ...(options.seed === undefined ? {} : { seed: options.seed }) }) });
       const port: I2cPort = { wiring, bus, sensors: new Map() };
@@ -173,8 +181,50 @@ export class DeviceHost {
     return null;
   }
 
+  /**
+   * C3.3: a part beside the board, as the protocol's `device` message asks: a PCA9685 with its arm on the
+   * I²C bus, a stepper driver on three pins. It sees each edge at the time the emulator gives it. False:
+   * this board has no such part, or a pin that is not its own.
+   */
+  addPart(id: string, model: DeviceModel, names: Readonly<Record<string, string>>, options: Readonly<Record<string, number>> = {}): boolean {
+    if (!this.allowed?.models.has(model)) return false;
+    const pins: [string, number][] = [];
+    for (const name of new Set(Object.values(names))) {
+      const pin = this.allowed.pin(name);
+      if (pin === null) return false;
+      pins.push([name, pin]);
+    }
+    const io = new ClockIo();
+    const bus = this.ports.get(this.defaultI2cPort())?.bus;
+    if (bus) io.attach = (d) => bus.attach(d);
+    this.follow(io);
+    for (const [name, pin] of pins) if (this.driven(pin)) io.set(name, this.level(pin) ? 1 : 0);
+    const device = createDevice(model, names, io, options);
+    if (!device) return false;
+    this.parts.set(id, { io, device, pins });
+    return true;
+  }
+
+  /** The parts whose state changed since the last call. */
+  partStates(): { id: string; state: DeviceState }[] {
+    return [...this.parts].flatMap(([id, p]) => {
+      const state = p.device.poll();
+      return state ? [{ id, state }] : [];
+    });
+  }
+
+  private follow(io: ClockIo): void {
+    const ahead = this.clock.now() * (io.hz / 1e6) - io.now();
+    if (ahead > 0) io.advance(ahead / io.hz);
+  }
+
   /** The page's control of a part (protocol device-input): a card on the reader, a channel's volts. */
   deviceInput(id: string, values: Readonly<Record<string, number>>): boolean {
+    const part = this.parts.get(id);
+    if (part) {
+      part.device.input(values);
+      return true;
+    }
     const device = this.spiDevice(id);
     if (!device?.input) return false;
     device.input(values);
@@ -244,6 +294,7 @@ export class DeviceHost {
 
   private dispatch(req: DevRequest): DevReply {
     this.clock.set(req.atUs);
+    for (const { io } of this.parts.values()) this.follow(io);
     const p = req.payload;
     switch (req.op) {
       case DEV_OP.hello:
@@ -294,6 +345,7 @@ export class DeviceHost {
         }
         this.gpioOut = out;
         this.gpioEnable = en;
+        for (const { io, pins } of this.parts.values()) for (const [name, pin] of pins) io.set(name, this.driven(pin) ? (this.level(pin) ? 1 : 0) : null);
         this.updateSelection();
         return { status: DEV_STATUS.ok, payload: [this.postedMask()] };
       }

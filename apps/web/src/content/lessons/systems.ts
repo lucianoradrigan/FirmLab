@@ -6,9 +6,10 @@ import { GUIDED } from "@/content/guided";
 // packages/sim-core/src/systems, wired in src/content/system-labs.ts.
 
 const STATUS = "emulated in the browser (avr8js) with a model of the system · not yet run on a board";
-/** SYS-07 has a program for the ESP32-S3 too, and SYS-08 one for the Pi 5. */
+/** Some have programs for other boards too: SYS-03 (ESP32-S3), SYS-07 (ESP32-S3, NUCLEO) and SYS-08 (both and the Pi 5). */
 const ALSO_ESP32 = "emulated: Uno in avr8js, ESP32-S3 in QEMU, with a model of the system · not yet run on a board";
-const ALSO_PI = "runs in the browser: Uno in avr8js, Raspberry Pi 5 in Pyodide, with a model of the system · not yet run on a board";
+const THREE_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renode, with a model of the system · not yet run on a board";
+const FOUR_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renode, Raspberry Pi 5 in Pyodide, with a model of the system · not yet run on a board";
 const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
 const PREVIEW = { widget: "system-run" } as const;
 
@@ -79,7 +80,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-03",
     track: "arduino",
     title: "Move without losing steps",
-    status: STATUS,
+    status: ALSO_ESP32,
     heading: "A NEMA 17 that arrives where you asked",
     goal: "Send STEP and DIR to a stepper driver with 1/16 microsteps, see a rotor lose its steps when it starts too fast, and avoid it with an acceleration ramp.",
     goalLine: "200 × 16 = 3200 pulses per turn · 60 rpm = one every 312.5 µs",
@@ -99,6 +100,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["STEP / DIR", "D3 (PD3) / D8 (PB0)", "STEP high and low at least 1 µs each (A4988)"],
         ["ENABLE", "D7 (PD7)", "active low"],
         ["VMOT", "8 to 35 V supply (A4988), 100 µF beside it", "one common GND for the supply, the driver and the Uno"],
+        ["On an ESP32-S3: STEP / DIR / ENABLE", "GPIO4 / GPIO5 / GPIO6", "the driver's VDD and MS1 to MS3 to 3V3, never 5 V"],
       ],
     },
     steps: ["Run it: one turn with the ramp.", "Take the ramp away.", "Lower the driver's current.", "Go back and compare the two hands."],
@@ -198,7 +200,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-07",
     track: "arduino",
     title: "Arm the ESC",
-    status: ALSO_ESP32,
+    status: THREE_BOARDS,
     heading: "A brushless motor that only starts when it is safe",
     goal: "Arm a brushless motor's controller with a pulse at minimum, raise the throttle with a ramp, and see what happens when the program starts wrong or the signal wire comes off.",
     goalLine: "1000 µs = stop · 2000 µs = full · 1000 KV × 7.4 V = 7400 rpm",
@@ -217,6 +219,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["Battery", "fuse → switch → ESC", "the emergency stop cuts this one, the power"],
         ["Motor", "the ESC's three wires", "fixed to the bench, no propeller"],
         ["On an ESP32-S3: ESC signal", "GPIO4", "3.3 V pulses: check your ESC's manual; its red wire never to 3V3"],
+        ["On a NUCLEO-G474RE: ESC signal", "D12 (PA6)", "the same: 3.3 V pulses"],
       ],
     },
     steps: ["Arm it and give it some throttle.", "Start it wrong and see it refuse.", "Take the signal wire off while it turns.", "Compare it with and without the propeller."],
@@ -227,7 +230,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-08",
     track: "arduino",
     title: "The arm that draws",
-    status: ALSO_PI,
+    status: FOUR_BOARDS,
     heading: "Four servos, one I²C chip and inverse kinematics",
     goal: "Set a PCA9685 to 50 Hz, turn a place in millimetres into four angles, move in a straight line without jerks, and refuse what the arm cannot reach.",
     goalLine: "prescale = 25 MHz ÷ (4096 × 50 Hz) − 1 = 121 → 50.03 Hz",
@@ -246,6 +249,8 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["PCA9685 SDA / SCL", "A4 (PC4) / A5 (PC5)", "pull-ups on the module"],
         ["PCA9685 VCC", "5V", "only its logic"],
         ["PCA9685 V+", "a separate 5 V supply, with a switch", "four servos ask for several amps; one common GND"],
+        ["On an ESP32-S3: SDA / SCL", "GPIO8 / GPIO9", "VCC to 3V3, never 5 V: the pull-ups go to its pins"],
+        ["On a NUCLEO-G474RE: SDA / SCL", "D14 (PB9) / D15 (PB8)", "VCC to 3V3: the bus is a 3.3 V one"],
         ["On a Raspberry Pi 5: SDA / SCL", "GPIO2 (pin 3) / GPIO3 (pin 5)", "VCC to 3V3, never 5 V: the pull-ups go to the Pi's pins"],
       ],
     },

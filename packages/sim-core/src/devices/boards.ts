@@ -7,6 +7,7 @@ import { framed } from "../spi/bus-device.ts";
 import { Rc522 } from "../spi/rc522.ts";
 import { St7789 } from "../spi/st7789.ts";
 import type { Clock } from "../sensors/timing.ts";
+import type { DeviceModel } from "../parts/devices.ts";
 import type { DeviceBoard, SpiWiring } from "./host.ts";
 
 /**
@@ -73,6 +74,23 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
 }
 
 /**
+ * C3.3: the systems' parts each board can have beside it. QEMU tells this server every edge of a GPIO with
+ * its time, so a STEP/DIR driver works there; Renode's timers and GPIO do not come here (only the bus and
+ * the chip selects), so the NUCLEO has the parts that live on the I²C bus alone.
+ */
+const ESP32_PARTS: DeviceBoard["parts"] = {
+  models: new Set<DeviceModel>(["pca-arm", "step-dir"]),
+  pin: (name) => (/^\d{1,2}$/.test(name) && Number(name) < 49 ? Number(name) : null),
+};
+const NUCLEO_PARTS: DeviceBoard["parts"] = {
+  models: new Set<DeviceModel>(["pca-arm"]),
+  pin: (name) => {
+    const m = /^P([A-D])(\d{1,2})$/.exec(name);
+    return m && Number(m[2]) < 16 ? stm32Pin(m[1] as "A", Number(m[2])) : null;
+  },
+};
+
+/**
  * Per board, the I²C bus the sensor board hangs from: on the DevKitC-1 the SEN labs' GPIO 8 (SDA)
  * and 9 (SCL) (packs/blocks/<id>/example/board_pins.h); on the IM-V2 its own sensor bus, J15_I2C,
  * SDA GPIO42 and SCL GPIO2 (packs/firmware/esp32-arduino/include/board_pins.h). GPIO9 is also the
@@ -81,7 +99,7 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
 export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
   switch (id) {
     case "esp32-s3-devkitc1":
-      return { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }], spi: devkitSpi(clock) };
+      return { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }], spi: devkitSpi(clock), parts: ESP32_PARTS };
     case "im-v2":
       return { i2c: [{ port: 0, sda: 42, scl: 2, devices: SENSOR_BOARD }] };
     case "nucleo-g474re":
@@ -91,6 +109,7 @@ export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
       return {
         i2c: [{ port: 1, sda: null, scl: null, devices: [{ model: "bme688", address: 0x76 }] }],
         spi: nucleoSpi(clock),
+        parts: NUCLEO_PARTS,
       };
     default:
       return { i2c: [] };

@@ -499,20 +499,30 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 
 **Sistemas (línea T, T2c y T2d).** Los labs SYS‑01…13 corren en el Uno: su planta
 (`packages/sim-core/src/systems`) es un dispositivo junto a la CPU, sigue cada flanco con su ciclo y
-responde en los pines y en el ADC. Dos corren además en otra placa, con la planta **en la página**
-(`parts/page-plant.ts`): SYS‑07 en la ESP32‑S3 y SYS‑08 en la Pi 5. Ahí la planta solo escucha: recibe
-el ancho de pulso o los registros ya medidos, no cada flanco, y por eso no sirve para un encoder. Es un modelo con cifras ilustrativas, no una emulación.
+responde en los pines y en el ADC. Tres corren además en otras placas (C3.3), con el mismo programa y los
+mismos criterios que en el Uno, y la planta en otro lugar:
+
+- **En el servidor de dispositivos** (`devices/host.ts`, `addPart`), con el tiempo del emulador: SYS‑08 en la
+  ESP32‑S3 y la NUCLEO, y SYS‑03 en la ESP32‑S3. QEMU le informa cada flanco de un GPIO con su instante;
+  Renode no, y por eso la NUCLEO solo tiene ahí piezas del bus I²C. I2C1 le dice la hora cada 10 ms para que
+  el brazo siga moviéndose entre dos transacciones.
+- **En la página** (`parts/page-plant.ts`): SYS‑07 en la ESP32‑S3 y la NUCLEO. La planta recibe el ancho de
+  pulso ya medido, no cada flanco.
+- **Junto a Python**, en la Pi 5: SYS‑08.
+
+Ninguna de esas plantas le responde al programa por un pin: por eso no hay encoder fuera del Uno. Es un
+modelo con cifras ilustrativas, no una emulación.
 
 | Sistema | Uno (avr8js) | ESP32‑S3 (QEMU) | NUCLEO (Renode) |
 |---|---|---|---|
 | Motor con encoder en cuadratura | ✅ A y B a 90°. El programa de SYS‑02 cuenta **80 000 flancos por segundo sin perder ninguno**; a 100 000 pierde 58 de 50 000 (medido, `labs.test.ts`) | ❌ los flancos de vuelta solo viajan en respuestas a QEMU, y no hay modelo de PCNT | ❌ sin modo encoder en esta plataforma |
-| NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ❌ no conectado: los pines llegan a la página cada 50 ms | ❌ igual |
+| NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ✅ cada flanco llega al servidor de dispositivos: 3200 pulsos y 0 perdidos con rampa; sin ella, 3184 (`test_api.py`) | ❌ los flancos de TIM y GPIO no salen de Renode |
 | Bobina con MOSFET y diodo | ✅ | ❌ | ❌ |
 | Actuador lineal con finales de carrera | ✅ | ❌ | ❌ |
 | Placa térmica con retardo | ✅ | ❌ | ❌ |
 | Batería LiPo y su divisor | ✅ (se descarga 60 veces más rápido) | ❌ | ❌ |
-| Brushless con ESC (SYS‑07) | ✅ armado, rampa, pérdida de señal y hélice | ✅ por LEDC a 50 Hz, con la planta en la página; el pulso llega con la resolución del ciclo que informa QEMU | ❌ |
-| PCA9685 con un brazo de 4 ejes (SYS‑08) | ✅ registros por I²C; 50,03 Hz con preescalador 121. También en la **Pi 5** (Pyodide, `smbus2`) | ❌ | ❌ |
+| Brushless con ESC (SYS‑07) | ✅ armado, rampa, pérdida de señal y hélice | ✅ por LEDC a 50 Hz, con la planta en la página; el pulso llega con la resolución del ciclo que informa QEMU | ✅ por TIM3 (PA6), con la planta en la página |
+| PCA9685 con un brazo de 4 ejes (SYS‑08) | ✅ registros por I²C; 50,03 Hz con preescalador 121. También en la **Pi 5** (Pyodide, `smbus2`) | ✅ por `Wire` en GPIO8 y GPIO9 | ✅ por `Wire` en I2C1 (PB9, PB8) |
 | Robot de dos ruedas (SYS‑09) | ✅ ideal o real, con semilla | ❌ | ❌ |
 | Eje CNC con final de carrera (SYS‑10) | ✅ 400 pulsos por mm | ❌ | ❌ |
 | AS5600 en un eje (SYS‑11) | ✅ RAW ANGLE, ANGLE y STATUS | ❌ | ❌ |

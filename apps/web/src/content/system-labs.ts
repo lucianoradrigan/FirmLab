@@ -94,6 +94,7 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
     drawing: "wheel",
   },
   "SYS-03": {
+    also: [{ board: "esp32-s3-devkitc1", pins: { STEP: "4", DIR: "5", ENABLE: "6" } }],
     device: { model: "step-dir", pins: { STEP: "PD3", DIR: "PB0", ENABLE: "PD7" }, options: { microsteps: 16 } },
     controls: [{ kind: "slider", id: "current", min: 10, max: 100, step: 10, initial: 100, unit: "%", scale: 0.01 }],
     orders: ["va 1", "va -1", "va 0.25", "rampa 0", "rampa 1", "vel 250", "vel 900", "vel 1500"],
@@ -135,7 +136,10 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "SYS-07": {
     device: { model: "esc", pins: { SIGNAL: "PB1" }, options: { kv: 1000, cells: 2, fast: 10 } },
-    also: [{ board: "esp32-s3-devkitc1", pins: { SIGNAL: "4" }, page: true }],
+    also: [
+      { board: "esp32-s3-devkitc1", pins: { SIGNAL: "4" }, page: true },
+      { board: "nucleo-g474re", pins: { SIGNAL: "PA6" }, page: true },
+    ],
     controls: [
       { kind: "choice", id: "cells", values: [2, 3], initial: 2 },
       { kind: "switch", id: "power", initial: 1 },
@@ -149,7 +153,11 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "SYS-08": {
     device: { model: "pca-arm", pins: { SDA: "PC4", SCL: "PC5" }, options: {} },
-    also: [{ board: "raspberry-pi-5", pins: { SDA: "GPIO2", SCL: "GPIO3" } }],
+    also: [
+      { board: "esp32-s3-devkitc1", pins: { SDA: "8", SCL: "9" } },
+      { board: "nucleo-g474re", pins: { SDA: "PB9", SCL: "PB8" } },
+      { board: "raspberry-pi-5", pins: { SDA: "GPIO2", SCL: "GPIO3" } },
+    ],
     controls: [],
     orders: ["punto 120 40 60", "punto 130 -60 30", "punto 300 0 60", "punto 130 0 100", "dibuja", "casa"],
     readouts: [{ id: "x", unit: "mm" }, { id: "y", unit: "mm" }, { id: "z", unit: "mm" }, { id: "hz", unit: "Hz" }, { id: "prescale", unit: "" }],
