@@ -91,6 +91,7 @@ El servidor expone cada emulación por **WebSocket** (UART, eventos de pines y e
 contrato que los motores del navegador. El detalle de cada motor, sus límites y la matriz por placa
 y sensor está en [`emulacion.md`](emulacion.md); los tiempos reales de los sensores, en
 [`fidelidad.md`](fidelidad.md); los modelos de sensor, en [`modelos-de-sensor.md`](modelos-de-sensor.md).
+El diseño de los instrumentos (sin construir) está en [`instrumentos.md`](instrumentos.md).
 
 ### Un tema, varios frameworks (Etapa 22)
 

@@ -124,8 +124,8 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   la revisión de un docente. La evaluación del tutor de
   Universidad se repitió después de T5 (0.28.4 contra esta versión, tres rondas con GPU): 0 soluciones de lab,
   0 fugas y, con las explicaciones corregidas, 14 de 14 en los casos de diagnóstico.
-- **Para la Etapa 34 (instrumentos):** la línea de tiempo (`packages/sim-core/src/timeline.ts`) guarda los
-  flancos de cada pin con su instante simulado, y es la base para un osciloscopio y un analizador lógico.
+- **Para la Etapa 34 (instrumentos):** la línea de tiempo guarda estados resumidos, no todos los flancos (OBJ‑03 da
+  96 000 flancos en 5 s y ella guarda 2). Hace falta una captura aparte: [diseño](instrumentos.md).
 - Pyodide sin JSPI (Safari) solo se probó con el aviso; Safari, macOS y Windows no se probaron.
 - En la Etapa 24 no se corrieron las evaluaciones del tutor de Universidad (30 y 173 casos); la línea T sí.
   La de Colegio (`make assistant-eval-colegio`, 26 casos) sí, con qwen3.5:9b en CPU y sin Internet:
