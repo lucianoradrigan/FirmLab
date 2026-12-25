@@ -4,13 +4,15 @@ import { GUIDED } from "@/content/guided";
 // The Sensors track (Etapa 16.4), on the ESP32-S3 DevKitC-1: one lab per sensor block of the
 // library (packs/blocks, docs/bloques.md). The code tab shows the block itself (BLK-<id>, collected
 // by tools/firmware/handbook.ts). Every block builds for the ESP32-S3 (make blocks-build); none has
-// run on a board in FirmLab yet: so says `status`. SEN-01…05 also run whole in QEMU (Etapa 27);
+// run on a board in FirmLab yet: so says `status`. SEN-01…05 also run whole in QEMU (Etapa 27), and SEN-06 only there (C3.5);
 // the drivers' maths are checked against sim-core's models (gold test, docs/emulacion.md).
 // Pins are the examples' (example/board_pins.h).
 
-const STATUS = "block library · builds for the ESP32-S3, not yet run on a board";
 // Etapa 17.5: the driver and its example run in the browser as WebAssembly (not an ESP32 emulator).
 const WASM_STATUS = "block library · builds for the ESP32-S3; the driver runs in the browser (WebAssembly), not yet run on a board";
+// C3.5: ESP-IDF's own SPI driver, with its DMA, only runs whole: in QEMU, with a virtual card.
+const CARD_STATUS = "block library · emulated: ESP32-S3 in QEMU with a virtual card, not yet run on a board";
+const CARD_PREVIEW = { widget: "driver-qemu" } as const;
 const PREVIEW = { widget: "driver-wasm" } as const;
 
 export const sensorLessons: readonly LessonEntry[] = [
@@ -144,13 +146,14 @@ export const sensorLessons: readonly LessonEntry[] = [
     id: "SEN-06",
     track: "sensors",
     title: "microSD log",
-    status: STATUS,
+    status: CARD_STATUS,
     heading: "Log readings to a CSV file on a microSD card",
     goal: "Mount a microSD card over SPI with the firmlab-sdcard block, append CSV lines that survive a power cut, and unmount it cleanly.",
     learn: ["SD in SPI mode", "FAT and the VFS", "fflush and fsync", "clean unmount"],
     usb: true,
     pins: [{ pin: "11", role: "MOSI (DI)", side: "L" }, { pin: "13", role: "MISO (DO)", side: "L" }, { pin: "12", role: "SCK", side: "L" }, { pin: "10", role: "CS", side: "L" }, { pin: "3V3", idx: 0, role: "card VCC", side: "L", kind: "power" }, { pin: "GND", idx: 21, role: "GND", side: "L", kind: "gnd" }],
     cmd: "make blocks-build BLOCKS=firmlab-sdcard && pio run -d .cache/blocks-build/firmlab-sdcard -t upload -t monitor",
+    preview: CARD_PREVIEW,
     code: "BLK-firmlab-sdcard",
     guided: GUIDED["SEN-06"],
     wiring: {
@@ -161,6 +164,6 @@ export const sensorLessons: readonly LessonEntry[] = [
       ],
     },
     steps: ["Format a card as FAT32 on a computer and wire its socket.", "Build the example: it writes ten lines.", "Pull the power in the middle of a run and read the file on the computer."],
-    note: "The block never formats a card that fails to mount: a loose contact must not erase data. Not simulated: it is checked by building it for the ESP32-S3.",
+    note: "The block never formats a card that fails to mount: a loose contact must not erase data. In Preview the whole firmware runs in QEMU with a virtual card: it does not show how long a real card takes, nor a loose contact.",
   },
 ];

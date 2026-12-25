@@ -758,3 +758,30 @@ def test_sys02_edge_rate_the_esp32s3_follows():
         print(rate, still[0], still[1][-1])
     print("edges/s: lost", lost)
     assert (lost[49867], lost[99733]) == (0, 0)
+
+
+# C3.5: SEN-06, the block firmlab-sdcard as it is (ESP-IDF's sdspi with DMA, FatFs), on the virtual microSD:
+# it mounts it, writes ten lines, and after a reset appends ten more without a second header.
+@docker
+def test_sen06_logs_to_the_microsd_and_the_card_survives_a_reset():
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/SEN-06").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "SEN-06", "files": source, "format": "bin"}).json()
+    assert build["ok"], build["log"][-2000:]
+
+    def files(seen) -> dict[str, dict]:
+        told = [m["state"] for m in seen if m["type"] == "device" and m["id"] == "sd"]
+        return {f["name"]: f for f in json.loads(told[-1]["files"])} if told else {}
+
+    lines = [f"{seq},{21 + seq // 4}.{seq % 10}" for seq in range(10)]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "sd", "model": "sd-card", "pins": {"CS": "10"}}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        for runs in (1, 2):
+            want = "\n".join(["seq,temperatura_c", *lines * runs, ""])
+            seen = _collect(ws, lambda seen: files(seen).get("lecturas.csv", {}).get("text") == want, limit=4000)
+            print(_serial(seen)[-400:])
+            assert "Name: FLAB1" in _serial(seen) and "Type: SDHC" in _serial(seen)
+            assert files(seen)["lecturas.csv"]["size"] == len(want)
+            ws.send_text(json.dumps({"v": 1, "type": "reset"}))

@@ -3,6 +3,7 @@
 // bus at the time the emulator says, and the bus's log is the panel's transaction log.
 
 import { ClockIo } from "../parts/clock-io.ts";
+import { SdCard } from "../spi/sd-card.ts";
 import { createDevice, type DeviceModel, type DeviceState, type PinDevice } from "../parts/devices.ts";
 import { i2cModel, type I2cModelName, setI2cValues } from "../sensors/catalog.ts";
 import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c.ts";
@@ -89,6 +90,8 @@ export interface DeviceHostOptions {
   readonly mode?: TimingMode;
   /** With a seed, each measured step lasts a time drawn between its p10 and p90 (timing.ts). */
   readonly seed?: number;
+  /** C3.5: the microSD as the last run left it (`cardContents`). */
+  readonly card?: Uint8Array;
 }
 
 interface I2cPort {
@@ -121,12 +124,15 @@ export class DeviceHost {
   /** The edges the parts put on the board's pins since the last `time`, and those pins. */
   private edges: { atUs: number; pin: number; level: 0 | 1 }[] = [];
   private driving = false;
+  private card: { readonly id: string; readonly device: SdCard } | null = null;
+  private readonly kept: Uint8Array | undefined;
 
   /** `board` may be built on the host's clock, for parts that keep their own time (the RC522). */
   constructor(boardOrFactory: DeviceBoard | ((clock: Clock) => DeviceBoard), options: DeviceHostOptions = {}) {
     const board = typeof boardOrFactory === "function" ? boardOrFactory(this.clock) : boardOrFactory;
     this.mode = options.mode ?? "real";
     this.allowed = board.parts;
+    this.kept = options.card;
     for (const wiring of board.i2c) {
       const bus = new I2cBus({ timing: timingContext({ mode: this.mode, clock: this.clock, ...(options.seed === undefined ? {} : { seed: options.seed }) }) });
       const port: I2cPort = { wiring, bus, sensors: new Map() };
@@ -196,6 +202,7 @@ export class DeviceHost {
    */
   addPart(id: string, model: DeviceModel, names: Readonly<Record<string, string>>, options: Readonly<Record<string, number>> = {}): boolean {
     if (!this.allowed?.models.has(model)) return false;
+    if (model === "sd-card") return this.insertCard(id, this.allowed.pin(names["CS"] ?? ""), options["host"] ?? 2);
     const pins: [string, number][] = [];
     for (const name of new Set(Object.values(names))) {
       const pin = this.allowed.pin(name);
@@ -219,10 +226,30 @@ export class DeviceHost {
     return true;
   }
 
+  /** C3.5: a microSD's socket on an SPI host, in the place of what the board has on that chip-select. */
+  private insertCard(id: string, cs: number | null, host: number): boolean {
+    const wiring = this.spi.get(host);
+    if (cs === null || !wiring || this.card) return false;
+    this.card = { id, device: new SdCard(this.kept) };
+    this.spi.set(host, { host, devices: [...wiring.devices.filter((d) => d.cs !== cs), { cs, id, device: this.card.device }] });
+    this.updateSelection();
+    return true;
+  }
+
+  /** The card's blocks and how many times one was written, to keep them for the next run; null: no card. */
+  cardContents(): { readonly writes: number; readonly contents: () => Uint8Array } | null {
+    const card = this.card?.device;
+    return card ? { writes: card.writes, contents: () => card.contents() } : null;
+  }
+
   /** The parts whose state changed since the last call. */
   partStates(): { id: string; state: DeviceState }[] {
-    return [...this.parts].flatMap(([id, p]) => {
-      const state = p.device.poll();
+    const all: readonly (readonly [string, { poll(): DeviceState | null }])[] = [
+      ...[...this.parts].map(([id, p]) => [id, p.device] as const),
+      ...(this.card ? [[this.card.id, this.card.device] as const] : []),
+    ];
+    return all.flatMap(([id, device]) => {
+      const state = device.poll();
       return state ? [{ id, state }] : [];
     });
   }

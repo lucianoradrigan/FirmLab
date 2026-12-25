@@ -324,6 +324,15 @@ def test_sensor_labs_build_the_block_example_for_qemu(tmp_path):
         labs.find("esp32-s3-devkitc1", "SEN-02", "elf")
 
 
+def test_the_microsd_lab_only_runs_whole(tmp_path):
+    """C3.5: SEN-06 needs the SPI controller and its DMA: there is no WebAssembly of it."""
+    lab = labs.find("esp32-s3-devkitc1", "SEN-06")
+    assert (lab.family, lab.format) == ("sensor-labs", "bin")
+    assert sorted(lab.files) == ["firmlab_sdcard.c", "firmlab_sdcard.h", "main.c"]
+    project = labs.prepare(lab, {}, tmp_path / "work")
+    assert (project / "src" / "board_pins.h").is_file()
+
+
 def test_esp_lab_gets_its_own_copy_of_the_libraries(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Etapa 27: PlatformIO writes a lock in libdeps even with nothing to install, so the libraries
     (make esp-labs-deps) are copied into the job, writable and thrown away with it."""

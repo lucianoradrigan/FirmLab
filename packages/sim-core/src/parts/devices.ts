@@ -38,7 +38,7 @@ export interface PinIo {
   at(cycle: number, fn: () => void): void;
 }
 
-export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor", "balancer"] as const;
+export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor", "balancer", "sd-card"] as const;
 export type DeviceModel = (typeof DEVICE_MODELS)[number];
 
 /** What a device reports to the page: numbers, words, flags, or a list of numbers (colours). */
@@ -53,6 +53,7 @@ export interface PinDevice {
 
 /** A device for the model on `pins` (signal name → engine pin), or null if a pin is missing. */
 export function createDevice(model: DeviceModel, pins: Readonly<Record<string, string>>, io: PinIo, options: Readonly<Record<string, number>> = {}): PinDevice | null {
+  if (model === "sd-card") return null; // on the SPI bus: only the device server has one (devices/host.ts)
   if (model === "hc-sr04") return pins["TRIG"] && pins["ECHO"] ? hcsr04(pins["TRIG"], pins["ECHO"], io) : null;
   if (model === "keypad") {
     const rows = [1, 2, 3, 4].map((i) => pins[`R${i}`]);

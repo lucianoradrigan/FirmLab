@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Mcp3008 } from "../sensors/spi.ts";
 import { framed } from "../spi/bus-device.ts";
+import { crc7, crc16, SdCard } from "../spi/sd-card.ts";
 import { emulatedBoard, SENSOR_BOARD, stm32Pin } from "./boards.ts";
 import { DEV_OP, DEV_STATUS, decodeRequests, encodeReply, encodeRequest } from "./frames.ts";
 import { DeviceHost } from "./host.ts";
@@ -257,5 +258,82 @@ describe("a part beside the board (C3.3)", () => {
     expect(board("esp32-s3-devkitc1").addPart("s", "hc-sr04", { TRIG: "4", ECHO: "5" })).toBe(false);
     expect(board("esp32-s3-devkitc1").addPart("s", "step-dir", { STEP: "PD3", DIR: "5" })).toBe(false);
     expect(board("im-v2").addPart("s", "pca-arm", {})).toBe(false);
+  });
+});
+
+// C3.5: the microSD as sdspi_host.c talks to it.
+describe("a virtual microSD in SPI mode (C3.5)", () => {
+  const card = (kept?: Uint8Array) => {
+    const sd = new SdCard(kept);
+    const pad = (n: number) => new Array<number>(n).fill(0xff);
+    /** A command and the bytes after it, R1 found as the drivers do: the first one with bit 7 clear. */
+    const cmd = (n: number, arg = 0, more = 0) => {
+      const c = [0x40 | n, (arg >>> 24) & 0xff, (arg >>> 16) & 0xff, (arg >>> 8) & 0xff, arg & 0xff];
+      sd.exchange([...c, (crc7(c) << 1) | 1]);
+      const back = sd.exchange(pad(10 + more)).slice(n === 12 ? 1 : 0);
+      return back.slice(back.findIndex((b) => b < 0x80));
+    };
+    const block = (bytes: number[]) => {
+      const at = bytes.indexOf(0xfe);
+      const data = bytes.slice(at + 1, at + 513);
+      expect(crc16(data)).toBe(((bytes[at + 513] ?? 0) << 8) | (bytes[at + 514] ?? 0));
+      return data;
+    };
+    const start = () => {
+      sd.select();
+      const said = [cmd(0)[0], cmd(8, 0x1aa).slice(0, 5), cmd(59, 1)[0], cmd(55)[0], cmd(41, 0x40000000)[0], cmd(58).slice(0, 2)];
+      return said;
+    };
+    return { sd, cmd, block, start, pad };
+  };
+  it("the frame's CRCs are the specification's own examples", () => {
+    expect((crc7([0x40, 0, 0, 0, 0]) << 1) | 1).toBe(0x95);
+    expect((crc7([0x48, 0, 0, 1, 0xaa]) << 1) | 1).toBe(0x87);
+    expect(crc16(new Array(512).fill(0xff))).toBe(0x7fa1);
+  });
+  it("starts up as an SDHC card, and tells its size", () => {
+    const { cmd, start } = card();
+    expect(start()).toEqual([0x01, [0x01, 0, 0, 0x01, 0xaa], 0x01, 0x01, 0x00, [0x00, 0xc0]]);
+    const csd = cmd(9, 0, 20).slice(1);
+    const at = csd.indexOf(0xfe);
+    const size = (((csd[at + 8] ?? 0) & 0x3f) << 16) | ((csd[at + 9] ?? 0) << 8) | (csd[at + 10] ?? 0);
+    expect((size + 1) * 1024 * 512).toBe(3_974_103_040);
+    expect(cmd(5)[0]).toBe(0x04); // no SDIO
+  });
+  it("writes blocks, one and several, reads them back, and refuses a bad CRC", () => {
+    const { sd, cmd, block, start, pad } = card();
+    start();
+    const data = Array.from({ length: 512 }, (_, i) => (i * 7) & 0xff);
+    const c = crc16(data);
+    expect(cmd(24, 5000)[0]).toBe(0);
+    sd.exchange([0xfe, ...data, c >> 8, c & 0xff]);
+    expect(sd.exchange(pad(4))).toEqual([0x05, 0, 0, 0xff]);
+    expect(cmd(24, 5001)[0]).toBe(0);
+    sd.exchange([0xfe, ...data, 0, 0]);
+    expect(sd.exchange(pad(1))[0]).toBe(0x0b);
+    expect(cmd(25, 5001)[0]).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      sd.exchange([0xfc, ...data, c >> 8, c & 0xff]);
+      expect(sd.exchange(pad(3))[0]).toBe(0x05);
+    }
+    sd.exchange([0xfd, ...pad(4)]);
+    expect(block(cmd(17, 5000, 520).slice(1))).toEqual(data);
+    const many = cmd(18, 5001, 1040).slice(1);
+    expect(block(many)).toEqual(data);
+    expect(block(many.slice(many.indexOf(0xfe) + 515))).toEqual(data);
+    expect(cmd(12)[0]).toBe(0);
+    expect(cmd(17, 0x7fffffff)[0]).toBe(0x20);
+    expect(sd.writes).toBe(3);
+    // what was written is still there in the next run
+    const again = card(sd.contents());
+    again.start();
+    expect(again.block(again.cmd(17, 5002, 520).slice(1))).toEqual(data);
+  });
+  it("takes the socket of the display on its chip-select, and only once", () => {
+    const host = new DeviceHost(emulatedBoard("esp32-s3-devkitc1"));
+    expect(host.addPart("sd", "sd-card", { CS: "10" })).toBe(true);
+    expect(host.addPart("otra", "sd-card", { CS: "10" })).toBe(false);
+    expect(host.spiDevice("st7789")).toBeNull();
+    expect(host.partStates()).toEqual([{ id: "sd", state: { files: "[]", writes: 0, reads: 0 } }]);
   });
 });

@@ -33,11 +33,29 @@ function blit(rgba: Uint8ClampedArray, width: number, u: DisplayUpdate): void {
     }
 }
 
+/** C3.5: the labs with a microSD, and the pin of its chip-select. */
+const CARD_LABS: Readonly<Record<string, string>> = { "SEN-06": "10" };
+interface CardFile {
+  readonly name: string;
+  readonly size: number;
+  readonly text: string;
+}
+/** The card's files as the device server tells them (sim-core spi/sd-card.ts); null: not that shape. */
+export function cardFiles(json: unknown): readonly CardFile[] | null {
+  try {
+    const list: unknown = JSON.parse(String(json));
+    return Array.isArray(list) && list.every((f) => typeof f?.name === "string" && typeof f.size === "number" && typeof f.text === "string") ? (list as CardFile[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 const known = (lab: string): ReadonlySet<string> => new Set(lab.startsWith("rfid-lab") ? ["rc522"] : []);
 
 export function useSpiParts(lab: string) {
   const [display, setDisplay] = useState<DisplayState | null>(null);
   const [tft, setTft] = useState<{ on: boolean; sleeping: boolean } | null>(null);
+  const [files, setFiles] = useState<readonly CardFile[] | null>(null);
   const [heard, setHeard] = useState<ReadonlySet<string>>(() => known(lab));
   /** The controls' values (a card, the volts), kept across runs and sent to each new session. */
   const inputs = useRef(new Map<string, Record<string, number>>());
@@ -64,6 +82,9 @@ export function useSpiParts(lab: string) {
       buffer.current = null;
       setDisplay(null);
       setTft(null);
+      setFiles(null);
+      const cs = CARD_LABS[lab];
+      if (cs) adapter.addDevice("sd", "sd-card", { CS: cs }, {});
       setHeard(known(lab));
       setLog([]);
       for (const [id, values] of inputs.current) adapter.deviceInput(id, values);
@@ -79,6 +100,7 @@ export function useSpiParts(lab: string) {
       });
       adapter.onDevice(({ id, state }) => {
         if (id === "st7789") setTft({ on: state.on === true, sleeping: state.sleeping === true });
+        if (id === "sd") setFiles(cardFiles(state["files"]));
       });
       adapter.onSpiLog(({ entries }) => {
         setHeard((prev) => {
@@ -105,7 +127,7 @@ export function useSpiParts(lab: string) {
     [draw],
   );
 
-  return { attach, input, display, tft, heard, log, setCanvas };
+  return { attach, input, display, tft, files, heard, log, setCanvas };
 }
 
 /**
@@ -129,8 +151,8 @@ export function SpiParts({ parts, running, board = "esp32-s3-devkitc1" }: SpiPar
   const { t } = useTranslation("emulator");
   const [card, setCard] = useState(-1);
   const [volts, setVolts] = useState<readonly number[]>(() => new Array<number>(8).fill(0));
-  const { display, tft, heard, log, setCanvas, input: deviceInput } = parts;
-  if (!display && !heard.has("rc522") && !heard.has("mcp3008") && log.length === 0) return null;
+  const { display, tft, files, heard, log, setCanvas, input: deviceInput } = parts;
+  if (!display && !files && !heard.has("rc522") && !heard.has("mcp3008") && log.length === 0) return null;
 
   return (
     <section className={styles.spiParts} aria-label={t("spi.title")}>
@@ -147,6 +169,7 @@ export function SpiParts({ parts, running, board = "esp32-s3-devkitc1" }: SpiPar
           <figcaption>{t(tft && (!tft.on || tft.sleeping) ? "spi.displayOff" : "spi.displayCaption", { pins: pins.display })}</figcaption>
         </figure>
       ) : null}
+      {files ? <Card files={files} /> : null}
       {heard.has("rc522") ? (
         <div className={styles.cards}>
           <ChoiceGroup
@@ -210,5 +233,36 @@ export function SpiParts({ parts, running, board = "esp32-s3-devkitc1" }: SpiPar
         </details>
       ) : null}
     </section>
+  );
+}
+
+/** C3.5: what is on the microSD now, as a computer would see it, each file to read and to download. */
+function Card({ files }: { readonly files: readonly CardFile[] }) {
+  const { t } = useTranslation("emulator");
+  return (
+    <div className={styles.sdCard}>
+      <h4>{t("spi.sd.title")}</h4>
+      {files.length === 0 ? <p className={styles.modeHint}>{t("spi.sd.empty")}</p> : null}
+      {files.map((f) => {
+        const whole = f.text.length === f.size;
+        return (
+          <details key={f.name}>
+            <summary>
+              <code>{f.name}</code> {t("spi.sd.size", { count: f.size })}
+            </summary>
+            <pre>{f.text}</pre>
+            {whole ? (
+              // the text is latin1, a byte per letter: the file comes out byte by byte as it is on the card
+              <a download={f.name} href={`data:application/octet-stream;base64,${btoa(f.text)}`}>
+                {t("spi.sd.download", { name: f.name })}
+              </a>
+            ) : (
+              <p className={styles.modeHint}>{t("spi.sd.cut", { count: f.text.length })}</p>
+            )}
+          </details>
+        );
+      })}
+      <p className={styles.modeHint}>{t("spi.sd.note")}</p>
+    </div>
   );
 }

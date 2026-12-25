@@ -66,7 +66,7 @@ Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del 
 | Piezas del catálogo | 32 |
 | Protocolos | 14 fichas |
 | Modelos de sensor | 18: 6 medidos en una placa real, 12 sintéticos |
-| Pruebas | `make check`: pack-schema 330, sim-core 384, content-tools 11, web 1379; `make api-test`: 2459; `make runner-test`: 102 |
+| Pruebas | `make check`: pack-schema 330, sim-core 389, content-tools 11, web 1380; `make api-test`: 2459; `make runner-test`: 106 |
 | Build de la web | 151 MB (`apps/web/dist`, con Pyodide y NumPy) |
 
 <!-- /cifras -->
@@ -92,8 +92,8 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   bloques Python pasan pytest con paho y bleak falsos.
 - Los `CMakeLists.txt` de los bloques con `idf.py` (se compilaron con la toolchain de PlatformIO).
 - El suscriptor con paho real contra Mosquitto (el broker sí se probó con `mosquitto_pub`/`sub`).
-- I²C y SPI en QEMU y Renode corren desde la Etapa 27 con los modelos de sim-core. Faltan el DMA de
-  los dos buses, la IRQ del RC522 en la NUCLEO y la microSD, que no tiene modelo.
+- I²C y SPI en QEMU y Renode corren desde la Etapa 27 con los modelos de sim-core. La microSD
+  (SEN‑06) y el DMA de SPI, solo en QEMU. Faltan el DMA de I²C, el de SPI en Renode y la IRQ del RC522 en la NUCLEO.
 - Los labs SEN‑01…05 se compararon con la IM‑V2 en la Etapa 21, y con QEMU en la 27
   ([fidelidad.md](fidelidad.md)). Las correcciones de la 21.5 no se volvieron a grabar en la placa.
 - El medidor de consumo solo cubre el Uno y los labs SEN en el navegador; QEMU, Renode y las Pi no

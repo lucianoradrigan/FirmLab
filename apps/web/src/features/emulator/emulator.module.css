@@ -282,6 +282,23 @@
   padding: 0.5rem 0.75rem;
 }
 
+.sdCard {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+
+.sdCard h4 {
+  margin: 0;
+}
+
+.sdCard pre {
+  max-height: 14rem;
+  overflow: auto;
+}
+
 .spiLog {
   margin: 0;
   padding-left: 1.25rem;

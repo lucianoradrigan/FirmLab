@@ -233,7 +233,17 @@
     "channel": "CH{{ch}}: {{volts}} V",
     "log": "Registro SPI ({{count}} tramas)",
     "nobody": "nadie",
-    "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}"
+    "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}",
+    "sd": {
+      "title": "La tarjeta microSD",
+      "empty": "Todavía no tiene archivos.",
+      "size_one": "{{count}} byte",
+      "size_many": "{{count}} bytes",
+      "size_other": "{{count}} bytes",
+      "download": "Descargar {{name}}",
+      "cut": "Solo se muestran los primeros {{count}} bytes.",
+      "note": "Una tarjeta virtual de 4 GB en FAT32. «Reiniciar la placa» no la borra; una ejecución nueva parte con otra vacía."
+    }
   },
   "uart": {
     "monitorSpeed": "Velocidad del monitor",

@@ -188,6 +188,13 @@ El parche `0004-edu-uart-clock.patch` guarda `UART_CLK_CONF`: el reloj del UART 
 Arduino usa por debajo de 9768 baudios. Sin él, 9600 y 19200 se leían iguales. Con una imagen anterior, el
 proyecto dice que ese puerto no está conectado: se actualiza con `make images`.
 
+El parche `0005-edu-parts-edges.patch` informa el PWM del LEDC al servidor y pone los flancos de una pieza
+(el encoder de SYS‑02), cada uno a su hora. El parche `0006-edu-spi-dma.patch` hace pasar por los canales
+del GDMA la fase de datos de GPSPI2 y GPSPI3, hasta 32 KB por transacción: sin él, `sdspi` no monta la
+tarjeta. La tarjeta (`packages/sim-core/src/spi/sd-card.ts`) contesta los comandos del modo SPI, comprueba
+los CRC y guarda sus bloques entre un reinicio y otro. **No modela** cuánto tarda una tarjeta real (contesta
+al byte siguiente), el desgaste ni sacarla a mitad de una escritura.
+
 ### I²C en QEMU y el servidor de dispositivos (Etapa 27)
 
 El parche `0002-edu-i2c-spi-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
@@ -479,7 +486,7 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | BME688 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: °C, hPa, %HR y ohm compensados por el driver del bloque `bme688` | ✅ SEN‑02 y ESPA‑04 con el firmware entero (Etapa 27) | ✅ SEN‑02: °C y Pa compensados por el driver del bloque; deslizadores o un modelo de sensor | ✅ ST‑25 y STA‑04 por `FirmLabI2C.cs` y el servidor de dispositivos (Etapa 27B); STA‑04 con deslizador | ✅ prueba de oro: el bloque Python `bme688-smbus` en Pyodide; lab **RPI‑BME** con deslizador y comprobación automática |
 | BMM350 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: µT y °C con los 2 bytes de relleno y la OTP | ✅ SEN‑04 con el firmware entero (Etapa 27) | ✅ SEN‑04: µT y rumbo, con la OTP | ❌ | ✅ por smbus2 (sin lab propio aún) |
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
-| microSD por SPI (`none`) | ❌ | ❌ | ❌ sin SPI (solo I²C) | ❌ | ❌ (el bloque se comprueba compilando) |
+| microSD por SPI (C3.5) | ❌ | ✅ SEN‑06 con el firmware entero: `sdspi` de ESP‑IDF con DMA y FatFs sobre una tarjeta virtual FAT32 de 4 GB. Escribe, relee tras reiniciar y el panel muestra y descarga el archivo | ❌ sin SPI (solo I²C) | ❌ sin probar con una biblioteca de STM32 | ❌ (el bloque se comprueba compilando) |
 | ST7789 (`spi-device`, Etapa 27.4) | ❌ | ✅ 03‑display, 03b y R1…R8: el lienzo muestra lo que dibuja Adafruit_ST7789 | ❌ sin SPI | ✅ SPI1, CS D10 (PB6), D/C D9 (PC7), por `FirmLabSPI.cs` (Etapa 27B.3); probado con SPI.h a secas | ❌ |
 | RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ✅ SPI1, SS D8 (PA9), sin la línea IRQ (Etapa 27B.3); VersionReg 0x92 con SPI.h | ❌ |
 | MCP3008 (`spi-device`, Etapa 27.4) | ❌ | ✅ en SPI2 con CS GPIO21 y ocho deslizadores (sin lab propio en QEMU: ESP‑23 es de ESP‑IDF) | ❌ | ✅ SPI1, CS D7 (PA8): STA‑05 con los deslizadores (Etapa 27B.3) | ✅ RPI‑22 por `spidev` |
@@ -774,8 +781,8 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 
 - **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
 - **6c.** Hecho en la Etapa 27 para el ESP32‑S3 en QEMU: los sensores I²C (BMI270, BME688, BMM350,
-  FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos. Falta la
-  microSD (sin modelo) y el DMA de SPI. En la NUCLEO (Renode, Etapa 27B), I2C1 y SPI1 llevan al
+  FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos; desde
+  C3.5, también la microSD, y el SPI con DMA. En la NUCLEO (Renode, Etapa 27B), I2C1 y SPI1 llevan al
   mismo servidor: el BME688 (ST‑25, STA‑04) y las tres piezas SPI (STA‑05). Faltan el DMA de I²C y
   SPI y la IRQ del RC522.
 

@@ -24,6 +24,8 @@
   equilibrista), FOC‑01 (control de campo orientado), UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11,
   BUS‑01 y BUS‑02. El ESC (SYS‑07) y el brazo (SYS‑08) también corren en la ESP32‑S3 y la NUCLEO, el motor
   con encoder (SYS‑02) y el paso a paso (SYS‑03) en la ESP32‑S3, y el brazo además en la Raspberry Pi 5. Otros ocho labs quedan escritos paso a paso.
+- **El lab de la microSD (SEN‑06) corre** en QEMU con una tarjeta virtual: el archivo que escribe se lee y
+  se descarga, y sigue ahí al reiniciar la placa.
 - **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;
   arbitraje, ACK, trama de error y el nodo que queda fuera del bus. Cada uno tiene su ficha de protocolo.
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.

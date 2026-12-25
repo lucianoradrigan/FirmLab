@@ -500,11 +500,11 @@
       "Compila el ejemplo: escribe diez líneas.",
       "Corta la energía a mitad de una ejecución y lee el archivo en el computador."
     ],
-    "note": "El bloque nunca formatea una tarjeta que no monta: un contacto flojo no debe borrar datos. No se simula: se comprueba compilándolo para la ESP32-S3.",
+    "note": "El bloque nunca formatea una tarjeta que no monta: un contacto flojo no debe borrar datos. En Vista previa el firmware entero corre en QEMU con una tarjeta virtual: no muestra cuánto tarda una real ni un contacto flojo.",
     "guided": {
       "mount": {
         "goal": "Montar la tarjeta.",
-        "do": "Compila y graba el ejemplo con la tarjeta puesta.",
+        "do": "En <b>Vista previa</b>, compila y corre el ejemplo; o graba tu placa con la tarjeta puesta.",
         "expect": "El monitor imprime el nombre, tipo y tamaño de la tarjeta, y luego se escriben las diez líneas.",
         "hints": [
           "<code>ESP_ERR_TIMEOUT</code>: revisa MISO y que la tarjeta sea de 3,3 V.",
@@ -514,7 +514,7 @@
       },
       "csv": {
         "goal": "Leer el archivo en otro lado.",
-        "do": "Pasa la tarjeta a un computador y abre <code>lecturas.csv</code>.",
+        "do": "Abre <code>lecturas.csv</code> debajo del panel, o pasa tu tarjeta a un computador. Después reinicia la placa y mira de nuevo.",
         "expect": "Una línea de encabezado y una línea por lectura; al correr el ejemplo otra vez agrega, sin un segundo encabezado.",
         "hints": [
           "El encabezado se escribe solo cuando el archivo estaba vacío."

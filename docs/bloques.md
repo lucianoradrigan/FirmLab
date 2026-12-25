@@ -33,7 +33,7 @@ Lo que el manifiesto declara:
 | `bmi270` | C | Sube el archivo de configuración de Bosch, comprueba INTERNAL_STATUS, lee aceleración y giro | compilación ESP32‑S3 |
 | `bmm350` | C | Magnetómetro con calibración OTP; el ejemplo es una brújula | compilación ESP32‑S3 |
 | `fxl6408` | C | Expansor de 8 E/S por I²C (el chip select de la SD detrás de I²C) | compilación ESP32‑S3 |
-| `firmlab-sdcard` | C | microSD por SPI (CS por GPIO o por expansor) y registro CSV | compilación ESP32‑S3 |
+| `firmlab-sdcard` | C | microSD por SPI (CS por GPIO o por expansor) y registro CSV | compilación ESP32‑S3; SEN‑06 entero en QEMU con una tarjeta virtual |
 | `firmlab-nvs-config` | C | Configuración del nodo en la NVS, con versión y tamaño | compilación ESP32‑S3 |
 | `firmlab-wifi` | C | Estación Wi‑Fi WPA2 con reconexión y espera creciente | compilación ESP32‑S3 |
 | `firmlab-mqtt` | C | Cliente MQTT: QoS 0/1, retain, última voluntad, suscripciones que sobreviven a la reconexión | compilación + prueba en el computador (comodines) |

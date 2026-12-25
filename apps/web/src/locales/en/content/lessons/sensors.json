@@ -479,7 +479,7 @@
     "guided": {
       "mount": {
         "goal": "Mount the card.",
-        "do": "Build and flash the example with the card inserted.",
+        "do": "In <b>Preview</b>, build and run the example; or flash your board with the card inserted.",
         "expect": "The monitor prints the card's name, type and size, then the ten lines are written.",
         "hints": [
           "<code>ESP_ERR_TIMEOUT</code>: check MISO and that the card is 3.3 V.",
@@ -489,7 +489,7 @@
       },
       "csv": {
         "goal": "Read the file elsewhere.",
-        "do": "Move the card to a computer and open <code>lecturas.csv</code>.",
+        "do": "Open <code>lecturas.csv</code> under the panel, or move your card to a computer. Then reset the board and look again.",
         "expect": "A header line and one line per reading; running the example again appends, without a second header.",
         "hints": [
           "The header is written only when the file was empty."
@@ -530,6 +530,6 @@
       "Build the example: it writes ten lines.",
       "Pull the power in the middle of a run and read the file on the computer."
     ],
-    "note": "The block never formats a card that fails to mount: a loose contact must not erase data. Not simulated: it is checked by building it for the ESP32-S3."
+    "note": "The block never formats a card that fails to mount: a loose contact must not erase data. In Preview the whole firmware runs in QEMU with a virtual card: it does not show how long a real card takes, nor a loose contact."
   }
 }

@@ -89,6 +89,7 @@ export function lessonModes(lesson: Pick<ResolvedLesson, "preview" | "hardware">
     case "uno-run":
     case "uno-parts":
     case "system-run":
+    case "driver-qemu":
       return ["emulation", "physical"];
     case "pi-run":
       return ["browserPython", "physical"];

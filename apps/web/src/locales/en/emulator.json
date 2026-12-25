@@ -229,7 +229,16 @@
     "channel": "CH{{ch}}: {{volts}} V",
     "log": "SPI log ({{count}} frames)",
     "nobody": "nobody",
-    "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}"
+    "row": "{{at}} ms · SPI{{host}} · {{id}} · {{count}} B · ↑ {{out}} · ↓ {{in}}",
+    "sd": {
+      "title": "The microSD card",
+      "empty": "It has no files yet.",
+      "size_one": "{{count}} byte",
+      "size_other": "{{count}} bytes",
+      "download": "Download {{name}}",
+      "cut": "Only the first {{count}} bytes are shown.",
+      "note": "A virtual 4 GB card in FAT32. “Reset the board” does not erase it; a new run starts with another, empty one."
+    }
   },
   "uart": {
     "monitorSpeed": "Monitor speed",

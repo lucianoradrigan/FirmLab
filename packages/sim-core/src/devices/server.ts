@@ -22,7 +22,7 @@
 // like the WebAssembly engine's; a display's changed rectangle at most every 50 ms too.
 
 import { createServer, type Socket } from "node:net";
-import { unlinkSync } from "node:fs";
+import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { DEVICE_MODELS, type DeviceModel } from "../parts/devices.ts";
 import { Pacer } from "../pace.ts";
@@ -49,7 +49,26 @@ const boardId = arg("board") ?? "esp32-s3-devkitc1";
 const mode: TimingMode = arg("mode") === "ideal" ? "ideal" : "real";
 const seedArg = arg("seed");
 const pace = process.argv.includes("--pace");
-const host = new DeviceHost((clock) => emulatedBoard(boardId, clock), { mode, ...(seedArg === undefined ? {} : { seed: Number(seedArg) }) });
+// C3.5: what the microSD holds outlives a reset of the board, as on the bench: a file beside the socket,
+// which goes with the emulator's container.
+const cardPath = `${socketPath}.card`;
+let keptWrites = 0;
+function keptCard(): Uint8Array | undefined {
+  try {
+    return readFileSync(cardPath);
+  } catch {
+    return undefined; // the first run: a new card
+  }
+}
+function keepCard(): void {
+  const card = host.cardContents();
+  if (!card || card.writes === keptWrites) return;
+  keptWrites = card.writes;
+  writeFileSync(`${cardPath}.new`, card.contents());
+  renameSync(`${cardPath}.new`, cardPath);
+}
+const card = keptCard();
+const host = new DeviceHost((clock) => emulatedBoard(boardId, clock), { mode, ...(card ? { card } : {}), ...(seedArg === undefined ? {} : { seed: Number(seedArg) }) });
 
 let log: object[] = [];
 let dropped = 0;
@@ -92,6 +111,7 @@ setInterval(() => {
   spiLog = [];
   spiDropped = 0;
   for (const p of host.partStates()) send({ type: "device", ...p });
+  keepCard();
   sendDisplays();
 }, 50).unref();
 

@@ -61,6 +61,8 @@ WASM_LABS = {
     "SEN-04": "bmm350",
     "SEN-05": "fxl6408",
 }
+#: C3.5: los que solo corren en QEMU, por SPI con DMA: el motor de WebAssembly no tiene ese bus.
+QEMU_ONLY_LABS = {"SEN-06": "firmlab-sdcard"}
 #: Línea T, T2d.2: un algoritmo en C contra un motor modelado en la página; no es un bloque de la
 #: ESP32 ni corre en QEMU.
 ALGORITHM_LABS = {"FOC-01": ("foc", "Field-oriented control in C")}
@@ -168,8 +170,12 @@ def _framework_labs() -> list[Lab]:
 def _wasm_labs() -> list[Lab]:
     """Los labs SEN-0x: el ejemplo del bloque como main.c, y (salvo firmlab-i2c, cuya capa es
     tools/wasm/compat) las fuentes y cabeceras del driver."""
+    return _block_labs(WASM_LABS, "wasm-labs")
+
+
+def _block_labs(labs: dict[str, str], family: str) -> list[Lab]:
     out = []
-    for lab_id, block in WASM_LABS.items():
+    for lab_id, block in labs.items():
         root = settings.REPO / "packs" / "blocks" / block
         main = root / "example" / "main.c"
         if not main.is_file():
@@ -179,7 +185,7 @@ def _wasm_labs() -> list[Lab]:
             for p in sorted([*root.glob("*.c"), *(root / "include").glob("*.h")]):
                 files[p.name] = p.read_text(encoding="utf-8")
         meta = json.loads((root / "block.json").read_text(encoding="utf-8"))
-        out.append(Lab("esp32-s3-devkitc1", lab_id, meta["name"]["en"], "wasm-labs", files, block))
+        out.append(Lab("esp32-s3-devkitc1", lab_id, meta["name"]["en"], family, files, block))
     return out
 
 
@@ -206,7 +212,7 @@ void loop() { delay(1000); }
 
 def _sensor_labs() -> list[Lab]:
     """Etapa 27: los SEN-0x para QEMU, con los mismos archivos del alumno que en WebAssembly."""
-    return [Lab(lab.board, lab.id, lab.title, "sensor-labs", lab.files, lab.target) for lab in _wasm_labs()]
+    return _block_labs({**WASM_LABS, **QEMU_ONLY_LABS}, "sensor-labs")
 
 
 def _block_deps(block_id: str, seen: list[str]) -> list[str]:
