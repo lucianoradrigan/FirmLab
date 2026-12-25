@@ -2,7 +2,7 @@
 // familias con el mismo IP. Direcciones: RM0440. Alcanza para la HAL de ST generada por CubeMX
 // (relojes por PLL, SysTick, GPIO, USART2 con interrupciones) y, desde la Etapa 11.3, EXTI, el PWM
 // de TIM2/3/4 y ADC1 (con DMA1 y DMAMUX). I2C1 lo agrega el puente (bridge.py).
-// Pendiente: DAC, FDCAN, LPUART1.
+// Pendiente: DAC, LPUART1.
 
 cpu: CPU.CortexM @ sysbus
     cpuType: "cortex-m4f"
@@ -150,6 +150,27 @@ gpioPortA:
 // Botón azul B1 en PC13 (activo en alto en la Nucleo-64).
 b1: Miscellaneous.Button @ gpioPortC 13
     -> gpioPortC@13
+
+// FDCAN1 y FDCAN2 (C3.11): el modelo del L5, que es el mismo periférico. Cada uno tiene 0x350 bytes de la RAM de
+// mensajes (SRAMCAN_BASE del CMSIS de ST). El puente une los dos en un bus. El modelo no trata los bits del bus:
+// entrega tramas enteras y al instante, sin arbitraje, y un nodo solo no ve errores de ACK. Interrupciones: CMSIS, stm32g474xx.h.
+fdcan1Ram: Memory.ArrayMemory @ sysbus 0x4000A400
+    size: 0x350
+
+fdcan2Ram: Memory.ArrayMemory @ sysbus 0x4000A750
+    size: 0x350
+
+fdcan1: CAN.STM32_FDCAN @ sysbus 0x40006400
+    series: .L5
+    messageRam: fdcan1Ram
+    Int0 -> nvic@21
+    Int1 -> nvic@22
+
+fdcan2: CAN.STM32_FDCAN @ sysbus 0x40006800
+    series: .L5
+    messageRam: fdcan2Ram
+    Int0 -> nvic@86
+    Int1 -> nvic@87
 
 // TIM2/TIM3/TIM4 (Etapa 11.3) no están aquí: son un PythonPeripheral (pwm_timer.py) y Renode solo
 // encuentra su archivo por ruta absoluta, que cambia de un equipo a otro. Los agrega el puente con

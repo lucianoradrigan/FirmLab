@@ -73,7 +73,8 @@ su tiempo de bit; quien recibe la muestrea con el suyo como el USART del ATmega3
 
 ## RS‑485 y CAN
 
-Son **modelos didácticos, no emulaciones**: no corre ningún programa. Las reglas salen de las normas; los
+Son **modelos didácticos, no emulaciones**: no corre ningún programa. Aparte, BUS‑02 trae STA‑07, que sí corre en
+Renode con dos FDCAN: muestra los filtros y las interrupciones, no el arbitraje, los tiempos ni los errores. Las reglas salen de las normas; los
 casos sin respuesta única muestran siempre el peor.
 
 | Qué | En el simulador | De dónde sale |

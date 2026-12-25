@@ -33,6 +33,8 @@
   de media velocidad.
 - **Hojas de datos abiertas y corregidas:** entre otras, el chip BMM350 admite como máximo 1,98 V en VDD (decía
   3,6 V), y las cifras del relé, la LDR y el zumbador ya salen de una hoja.
+- **CAN en la NUCLEO:** STA‑07 corre en Renode con dos controladores FDCAN y un filtro, dentro de BUS‑02. El modelo
+  entrega tramas enteras, sin arbitraje ni errores.
 - **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;
   arbitraje, ACK, trama de error y el nodo que queda fuera del bus. Cada uno tiene su ficha de protocolo.
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.

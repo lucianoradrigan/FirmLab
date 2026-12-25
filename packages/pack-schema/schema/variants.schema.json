@@ -33,7 +33,8 @@
               "obj-light",
               "obj-door",
               "obj-motor",
-              "uart-buffer"
+              "uart-buffer",
+              "can-filter"
             ]
           },
           "title": {

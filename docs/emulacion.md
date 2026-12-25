@@ -329,7 +329,17 @@ Etapa 11.3, con modelos de otras familias del mismo IP:
 
 El proyecto «tipo CubeMX» (`packs/firmware/nucleo-g474re`) hace lo que generaría CubeMX: PLL a 170 MHz, GPIO, USART2 a 115200 8N1 con su IRQ y TIM3 en PWM a 1 kHz. Después llama a la función del lab, por ejemplo `uart_demo()`. El lab es el `main.c` del handbook sin cambios.
 
-Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 (USART1 sí, C3.2) y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
+**FDCAN (C3.11).** Renode 1.17.1 sí trae el FDCAN del STM32L5, el mismo periférico del G4: antes aquí decía que
+no. FDCAN1 y FDCAN2 están unidos en un bus y corren con la HAL de ST sin cambios: inicio, filtros, cola de
+envío e interrupción de recepción (STA‑07). El modelo entrega tramas enteras y al instante. No hay arbitraje, tiempos
+de bit, contadores de errores ni falta de ACK: un nodo solo cree que envió bien, y dos tramas seguidas dan una sola
+interrupción. Para eso está el simulador de BUS‑02. El `app_can.c` del handbook (ST‑20) no se compiló.
+
+**DAC: analizado y no hecho (C3.11).** ST‑24 pide tres piezas: un modelo del DAC1, TIM6 como disparo y el DMA
+circular que los une. Los timers de aquí no cuentan ni interrumpen, y la página necesitaría un osciloscopio
+para ver la onda. No cabe en tres vueltas con pruebas, y solo sirve a un lab.
+
+Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4) y LPUART1 (USART1 sí, C3.2). Los timers no cuentan ni interrumpen.
 
 ### STM32duino en el mismo Renode (Etapa 22)
 
@@ -544,9 +554,9 @@ modelo con cifras ilustrativas, no una emulación.
 runner y gobierna un motor modelado a 10 kHz (`packages/sim-core/src/systems/foc-motor.ts`). La página lo
 rotula «tu algoritmo, hardware modelado».
 
-**RS‑485 y CAN no se emulan.** BUS‑01 y BUS‑02 son simuladores didácticos, y la página lo rotula:
-ningún motor de aquí trae un transceptor RS‑485 ni un controlador CAN (FDCAN en la NUCLEO, TWAI en la
-ESP32‑S3). Sus modelos son `packages/sim-core/src/serial/rs485.ts` y `can.ts`; qué tratan y qué no está en
+**Las líneas de RS‑485 y CAN no se emulan.** BUS‑01 y BUS‑02 son simuladores didácticos, y la página lo rotula:
+ningún motor de aquí trae un transceptor RS‑485 ni el TWAI de la ESP32‑S3. En la NUCLEO, STA‑07 sí corre
+en dos FDCAN de Renode, pero sin arbitraje ni errores: eso lo muestra el simulador. Sus modelos son `packages/sim-core/src/serial/rs485.ts` y `can.ts`; qué tratan y qué no está en
 [fidelidad.md](fidelidad.md#rs485-y-can).
 
 La red de un proyecto IoT no corre en ningún emulador de placa: es una **simulación propia en la página** (`domain/iot-sim.ts`) con broker MQTT (`+`, `#`, QoS 0/1, retenidos), UDP, TCP y BLE, pérdida, latencia y caída por enlace, y nodos ESP32 que son modelos de comportamiento, no firmware. En la Pi del navegador, un `paho.mqtt.client` falso con el broker dentro del proceso de Python deja correr los bloques suscriptores tal cual. Detalle en [iot.md](iot.md).
@@ -781,7 +791,7 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 
 ## Lo que falta de la Etapa 6
 
-- **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificaron NVS ni CAN (FDCAN no está en la plataforma de Renode). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
+- **6a.** Están verificados UART, timers (LEDC y TIM3 PWM) y FreeRTOS, porque los labs Arduino corren sobre él. No se verificó NVS; el FDCAN de la NUCLEO, sí (C3.11). Los labs ESP‑IDF (`idf`) todavía no entran en el runner.
 - **6c.** Hecho en la Etapa 27 para el ESP32‑S3 en QEMU: los sensores I²C (BMI270, BME688, BMM350,
   FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos; desde
   C3.5, también la microSD, y el SPI con DMA. En la NUCLEO (Renode, Etapa 27B), I2C1 y SPI1 llevan al
@@ -816,7 +826,7 @@ NVIC, flash, SRAM, USART del F7, GPIO y el LED de PA5) y un blinky en C con acce
 el ELF, imprimió por USART2 y registró cada cambio del LED a la primera. El tiempo es virtual, no
 exacto al ciclo: los labs de temporización usan timers, no bucles. Por eso se siguió con la
 NUCLEO‑G474RE y la plataforma crece por periférico (RCC con banderas de «ready», EXTI, SysTick, TIM,
-ADC, I²C; FDCAN no tiene modelo en Renode).
+ADC, I²C, FDCAN).
 
 ### Arduino Uno: QEMU `arduino-uno` frente a avr8js (2026‑12‑06)
 

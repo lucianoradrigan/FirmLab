@@ -24,6 +24,15 @@
       }
     ]
   },
+  "power": [
+    {
+      "mode": "in full light, with 10 kΩ at 3.3 V",
+      "currentMa": {
+        "max": 0.33
+      },
+      "where": "Not in the sheet: calculated, 3.3 V over the 10 kΩ alone (at 5 V, 0.5 mA)"
+    }
+  ],
   "simulation": {
     "model": "analog",
     "part": "ldr",

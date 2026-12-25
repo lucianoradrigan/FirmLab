@@ -801,3 +801,27 @@ def test_sen06_logs_to_the_microsd_and_the_card_survives_a_reset():
             assert "Name: FLAB1" in _serial(seen) and "Type: SDHC" in _serial(seen)
             assert files(seen)["lecturas.csv"]["size"] == len(want)
             ws.send_text(json.dumps({"v": 1, "type": "reset"}))
+
+
+def _sta07(*changes: tuple[str, str]) -> str:
+    source = client.get("/api/build/labs/nucleo-g474re/STA-07").json()["files"]["main.cpp"]
+    for old, new in changes:
+        assert source.count(old) == 1
+        source = source.replace(old, new)
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-07", "files": {"main.cpp": source}}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        _load(ws, build)
+        return _serial(_collect(ws, lambda seen: "enviadas 8 " in _serial(seen), limit=6000))
+
+
+# C3.11: a frame goes from FDCAN1 to FDCAN2 through ST's HAL, the filter drops the other identifier, and what
+# passes interrupts. Without bit times two frames in a row arrive at the same instant, and the HAL serves both in one
+# interrupt: with the open filter the number of interrupts is not the one of a real bus, so it is not asserted.
+@docker
+def test_sta07_the_can_filter_lets_through_only_what_it_was_told():
+    text = _sta07()
+    assert "CAN listo" in text and "llega 0x120 dato 3" in text and "0x300" not in text
+    assert "enviadas 8 recibidas 4 interrupciones 4" in text
+    both = _sta07(("FILTER_MASK = 0x7F0", "FILTER_MASK = 0x000"))
+    assert "llega 0x300 dato 3" in both and "enviadas 8 recibidas 8 " in both

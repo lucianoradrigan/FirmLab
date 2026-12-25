@@ -32,6 +32,7 @@ variante en la placa elegida, aparece un **selector de framework** junto a la le
 | Proyecto: alarma de puerta | ➕ OBJ-06 | ➕ OBJ-06 (DevKitC‑1, IM‑V2) | ⚠️ Proyectos (generador) | ➕ OBJ-06 | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
 | Proyecto: motor con inercia | ➕ OBJ-07 | ➕ OBJ-07 (QEMU) | ⚠️ Proyectos (generador) | ⚠️ Proyectos (generador) | ⚠️ Proyectos (generador) | ⚠️ ejemplos por pieza |
 | UART: no perder bytes | ⚠️ | ⚠️ | ⚠️ | ➕ STA-06 (Renode) | ⚠️ | ⚠️ |
+| CAN: dos controladores y un filtro | ❌ | ⚠️ | ⚠️ | ➕ STA-07 (Renode) | ⚠️ | ❌ |
 
 OBJ‑07 y STA‑06 son de la línea T (T6): el primero comparte su `main.cpp` entre el Uno y la DevKitC‑1.
 

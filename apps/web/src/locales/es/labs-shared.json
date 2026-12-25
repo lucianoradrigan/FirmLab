@@ -42,6 +42,11 @@
     "legend": "Arriba, quién maneja el par. Abajo, el par: la línea punteada es el par libre y el bloque lleno, dos drivers a la vez. Una ✕ marca el carácter que el otro lado leyó mal."
   },
   "can": {
+    "program": {
+      "rules": "1 · Las reglas del bus",
+      "title": "2 · Dos controladores de verdad, en el emulador",
+      "note": "STA‑07 corre en Renode: FDCAN1 manda y FDCAN2 filtra. Las tramas llegan enteras y al instante, así que aquí no hay arbitraje, tiempos de bit ni falta de ACK."
+    },
     "intro": "Tres nodos quieren mandar un mensaje en el mismo instante, a 500 kbit/s. Cambia sus identificadores o elige una falla.",
     "nodes": {
       "sensor": "Sensor",

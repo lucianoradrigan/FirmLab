@@ -42,6 +42,11 @@
     "legend": "Above, who drives the pair. Below, the pair: the dashed line is the idle pair, and the filled block, two drivers at once. A ✕ marks a character that the other side read wrong."
   },
   "can": {
+    "program": {
+      "rules": "1 · The rules of the bus",
+      "title": "2 · Two real controllers, in the emulator",
+      "note": "STA‑07 runs in Renode: FDCAN1 sends and FDCAN2 filters. Whole frames arrive at once, so here there is no arbitration, no bit times and no missing ACK."
+    },
     "intro": "Three nodes want to send a message at the same instant, at 500 kbit/s. Change their identifiers or choose a fault.",
     "nodes": {
       "sensor": "Sensor",

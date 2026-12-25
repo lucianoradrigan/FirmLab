@@ -11,6 +11,7 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
 | STA‑03 | Serie: eco y comandos por el VCP del ST‑LINK | UNO‑02 | ST‑26 | ✅ corre: serie en los dos sentidos |
 | STA‑04 | I²C: el BME688 con el driver del bloque `bme688` | — | ST‑25 | ✅ corre: el BME688 de sim-core por I2C1 (Etapa 27B) |
 | STA‑05 | SPI: los ocho canales de un MCP3008 (CS en D7, PA8) | — | — (ESP‑23 en la ESP32) | ✅ corre: el MCP3008 de sim-core por SPI1, con deslizadores (Etapa 27B) |
+| STA‑07 | CAN: FDCAN1 manda y FDCAN2 filtra, por la HAL de ST | — | ST‑20 | ✅ corre: los dos en un bus de Renode, sin tiempos de bit ni arbitraje (C3.11) |
 
 ## Toolchain e imagen
 
@@ -42,6 +43,9 @@ complementa. La matriz completa está en [`docs/paridad-frameworks.md`](../../..
   `FirmLabI2C.cs`, con el BME688 de sim-core en el servidor de dispositivos (ver
   `docs/emulacion.md`).
 - **No hay otras placas STM32** (BluePill, Nucleo‑F4): ver la matriz.
+
+- **CAN:** FDCAN1 en PA12 (TX) y PA11 (RX), FDCAN2 en PB13 (TX) y PB12 (RX). En la mesa, cada uno necesita
+  su transceptor de 3,3 V y el par, 120 Ω en los dos extremos. STA‑07 no se ha corrido en una placa.
 
 ## Seguridad
 

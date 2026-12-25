@@ -367,5 +367,15 @@ export const LINE_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = {
       hints: ["If their identifiers are equal, when does one notice the other?"],
       why: "The arbitration only tells apart different identifiers. Each one must have a single sender: write them in a table before you program.",
     },
+    {
+      id: "filter",
+      goal: "Let the controller choose.",
+      do: "Build and run STA-07. Then change <code>FILTER_MASK</code> so that FDCAN2 receives 0x300 too.",
+      expect: "First only 0x120 arrives, half of what is sent. After your change, both arrive.",
+      check: { kind: "serial", pattern: "llega 0x120 dato \\d+[\\s\\S]*llega 0x300 dato \\d+" },
+      hints: ["A 1 in the mask is a bit that must match. How many bits do 0x120 and 0x300 share?"],
+      why: "The filter works in the controller: a frame it drops does not interrupt the program. On a busy bus that leaves the processor free for what matters.",
+      diff: "- const uint32_t FILTER_MASK = 0x7F0;\n+ const uint32_t FILTER_MASK = 0x000;",
+    },
   ],
 };

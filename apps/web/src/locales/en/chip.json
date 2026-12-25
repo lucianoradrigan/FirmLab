@@ -462,6 +462,7 @@
       "adc": "Analog"
     },
     "modes": {
+      "ldr": ["in full light, with 10 kΩ at 3.3 V"],
       "bme280": [
         "sleep",
         "humidity, pressure and temperature once a second (forced mode)",

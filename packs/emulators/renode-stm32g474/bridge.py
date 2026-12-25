@@ -194,6 +194,9 @@ def script(firmware: str, device_socket: str | None = None) -> str:
                 if devices
                 else []
             ),
+            'emulation CreateCANHub "can"',
+            "connector Connect sysbus.fdcan1 can",
+            "connector Connect sysbus.fdcan2 can",
             f"sysbus LoadELF @{firmware}",
             f'emulation CreateServerSocketTerminal {UART_PORT} "term" false',
             "connector Connect sysbus.usart2 term",

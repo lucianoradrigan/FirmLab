@@ -66,7 +66,9 @@ describe("the radio map (Línea T, T4.7 and T4.8)", () => {
     expect(within(lab).getByRole("status").textContent).toMatch(/On the air 1.48 s/);
     fireEvent.change(within(lab).getByRole("combobox", { name: "Spreading factor" }), { target: { value: "9" } });
     expect(within(lab).getByRole("status").textContent).toMatch(/On the air 205.8 ms/);
-    expect(within(lab).getByText(/SX1276 datasheet · to be checked/)).toBeTruthy();
+    // C3.10: the Semtech sheet was opened (rev. 4, sections 4.1.1.6 and 4.1.1.7), so no LoRa source is left to check.
+    expect(within(lab).getByText(/SX1276\/77\/78\/79 Datasheet rev\. 4/)).toBeTruthy();
+    expect(within(lab).queryByText(/to be checked/)).toBeNull();
     fireEvent.change(within(lab).getByRole("combobox", { name: "What to open" }), { target: { value: "hidden" } });
     expect(within(lab).getByRole("heading", { name: "Frames on the air" })).toBeTruthy();
     expect(within(lab).getByRole("button", { name: /oeste, at x -500 m/ })).toBeTruthy();

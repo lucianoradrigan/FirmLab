@@ -839,9 +839,10 @@
       "Perturba un bit.",
       "Deja un nodo solo.",
       "Avería un nodo.",
-      "Dale a dos nodos el mismo identificador."
+      "Dale a dos nodos el mismo identificador.",
+      "Filtra las tramas en un controlador de verdad."
     ],
-    "note": "Es un modelo para entender las reglas, no una emulación: CAN clásico con identificadores de 11 bits, sin tiempos de bit ni cable. La NUCLEO y la ESP32‑S3 tienen un controlador CAN, pero ningún emulador de aquí lo trae: un bus real necesita dos placas con transceptores.",
+    "note": "La primera parte es un modelo para entender las reglas, no una emulación: CAN clásico con identificadores de 11 bits, sin tiempos de bit ni cable. Debajo, STA‑07 corre en Renode con los dos controladores CAN de la NUCLEO, sin arbitraje ni errores. Un bus real necesita transceptores.",
     "guided": {
       "turn": {
         "goal": "Ver hablar a tres a la vez.",
@@ -899,6 +900,15 @@
           "Si sus identificadores son iguales, ¿cuándo se da cuenta uno del otro?"
         ],
         "why": "El arbitraje solo distingue identificadores distintos. Cada uno debe tener un solo emisor: anótalos en una tabla antes de programar."
+      },
+      "filter": {
+        "goal": "Dejar que elija el controlador.",
+        "do": "Compila y corre STA-07. Después cambia <code>FILTER_MASK</code> para que FDCAN2 reciba también 0x300.",
+        "expect": "Primero llega solo 0x120, la mitad de lo enviado. Con tu cambio llegan los dos.",
+        "hints": [
+          "Un 1 en la máscara es un bit que debe calzar. ¿Cuántos bits comparten 0x120 y 0x300?"
+        ],
+        "why": "El filtro trabaja en el controlador: una trama que descarta no interrumpe al programa. En un bus cargado, eso deja libre al procesador para lo que importa."
       }
     }
   }

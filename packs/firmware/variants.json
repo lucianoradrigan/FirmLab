@@ -1742,6 +1742,93 @@
           }
         }
       ]
+    },
+    {
+      "topic": "can-filter",
+      "title": {
+        "en": "CAN: two controllers and a filter",
+        "es": "CAN: dos controladores y un filtro"
+      },
+      "lessons": [
+        "BUS-02"
+      ],
+      "variants": [
+        {
+          "framework": "arduino-avr",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "arduino-uno-r3",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The board has no CAN controller.",
+            "es": "La placa no trae controlador CAN."
+          }
+        },
+        {
+          "framework": "esp32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The chip has a TWAI controller; QEMU does not model it.",
+            "es": "El chip trae un controlador TWAI; QEMU no lo modela."
+          }
+        },
+        {
+          "framework": "esp32-idf",
+          "toolchain": "espressif/idf:v5.5.5",
+          "board": "esp32-s3-devkitc1",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The chip has a TWAI controller; QEMU does not model it.",
+            "es": "El chip trae un controlador TWAI; QEMU no lo modela."
+          }
+        },
+        {
+          "framework": "stm32-arduino",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "lab": "STA-07",
+          "files": [
+            "packs/firmware/nucleo-g474re-arduino/labs/STA-07/src/main.cpp"
+          ],
+          "status": "added",
+          "emulation": "renode",
+          "notes": {
+            "en": "Runs in Renode with ST's HAL: whole frames, without arbitration.",
+            "es": "Corre en Renode con la HAL de ST: tramas enteras, sin arbitraje."
+          }
+        },
+        {
+          "framework": "stm32-hal",
+          "toolchain": "firmlab/build-worker:dev",
+          "board": "nucleo-g474re",
+          "files": [],
+          "status": "adapt",
+          "emulation": "none",
+          "notes": {
+            "en": "The same HAL calls; ST-20 has them in the handbook.",
+            "es": "Las mismas llamadas a la HAL; ST-20 las trae en el handbook."
+          }
+        },
+        {
+          "framework": "rpi-python",
+          "toolchain": "node:24.14.0-slim",
+          "board": "raspberry-pi-5",
+          "files": [],
+          "status": "none",
+          "emulation": "none",
+          "notes": {
+            "en": "The board has no CAN controller.",
+            "es": "La placa no trae controlador CAN."
+          }
+        }
+      ]
     }
   ]
 }

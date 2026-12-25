@@ -871,6 +871,15 @@
           "If their identifiers are equal, when does one notice the other?"
         ],
         "why": "The arbitration only tells apart different identifiers. Each one must have a single sender: write them in a table before you program."
+      },
+      "filter": {
+        "goal": "Let the controller choose.",
+        "do": "Build and run STA-07. Then change <code>FILTER_MASK</code> so that FDCAN2 receives 0x300 too.",
+        "expect": "First only 0x120 arrives, half of what is sent. After your change, both arrive.",
+        "hints": [
+          "A 1 in the mask is a bit that must match. How many bits do 0x120 and 0x300 share?"
+        ],
+        "why": "The filter works in the controller: a frame it drops does not interrupt the program. On a busy bus that leaves the processor free for what matters."
       }
     },
     "wiring": {
@@ -898,8 +907,9 @@
       "Disturb one bit.",
       "Leave a node alone.",
       "Break a node.",
-      "Give two nodes one identifier."
+      "Give two nodes one identifier.",
+      "Filter the frames in a real controller."
     ],
-    "note": "A model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. The NUCLEO and the ESP32-S3 have a CAN controller, but no emulator here has it: a real bus needs two boards with transceivers."
+    "note": "The first part is a model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. Below, STA-07 runs in Renode on the NUCLEO's two CAN controllers, without arbitration or errors. A real bus needs transceivers."
   }
 }

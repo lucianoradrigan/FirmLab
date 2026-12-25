@@ -4,7 +4,7 @@ import { GUIDED } from "@/content/guided";
 // Línea T, T6: the labs of the serial line, the motor and the radio, each in the track of its board.
 // Their code: packs/firmware/arduino-uno-r3/labs/{UNO-06,UNO-07,OBJ-07}, esp32-arduino/labs/OBJ-07 and
 // nucleo-g474re-arduino/labs/STA-06. IOT-10 and IOT-11 have none: they are networks to move.
-// BUS-01 and BUS-02 (T3.9) have none either: teaching models of buses that no emulator here has.
+// BUS-01 (T3.9) has none either: a teaching model of a bus that no emulator here has. BUS-02 adds STA-07 in Renode (C3.11).
 
 export const LINE_LESSONS: readonly LessonEntry[] = [
   {
@@ -186,7 +186,7 @@ export const LINE_LESSONS: readonly LessonEntry[] = [
     id: "BUS-02",
     track: "iot",
     title: "The lowest number wins",
-    status: "teaching model of the bus, not emulated · not yet run on a board",
+    status: "teaching model of the bus, with a program in Renode · not yet run on a board",
     heading: "CAN: arbitration, errors and the node that is taken off",
     goal: "Three nodes talk at the same instant and no message is lost. Then something fails, and the bus defends itself.",
     goalLine: "0 beats 1: the lowest identifier goes first",
@@ -203,7 +203,7 @@ export const LINE_LESSONS: readonly LessonEntry[] = [
         ["TXD and RXD", "the CAN controller's pins", "through a transceiver: a GPIO never goes to the pair"],
       ],
     },
-    steps: ["See who goes first.", "Give the panel priority.", "Disturb one bit.", "Leave a node alone.", "Break a node.", "Give two nodes one identifier."],
-    note: "A model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. The NUCLEO and the ESP32-S3 have a CAN controller, but no emulator here has it: a real bus needs two boards with transceivers.",
+    steps: ["See who goes first.", "Give the panel priority.", "Disturb one bit.", "Leave a node alone.", "Break a node.", "Give two nodes one identifier.", "Filter the frames in a real controller."],
+    note: "The first part is a model to understand the rules, not an emulation: classical CAN with 11-bit identifiers, without bit timing or cable. Below, STA-07 runs in Renode on the NUCLEO's two CAN controllers, without arbitration or errors. A real bus needs transceivers.",
   },
 ];
