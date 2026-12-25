@@ -1,3 +1,4 @@
+import { disposeStage } from "@/ui/stage3d/webgl";
 import type * as Three from "three";
 import type { BenchCtx } from "@/domain/bench/connect";
 import { type Footprint, itemOrigin, legSpots, type V3 } from "@/domain/bench/geometry";
@@ -1250,11 +1251,8 @@ export class BenchScene {
     this.#disposed = true;
     cancelAnimationFrame(this.#raf);
     this.#ro.disconnect();
-    this.scene.traverse((o) => {
-      const m = o as Three.Mesh;
-      if (m.isMesh && !m.userData["shared"]) m.geometry?.dispose();
-    });
-    this.renderer.dispose();
+    this.scene.environment?.dispose();
+    disposeStage(this.renderer, this.scene);
   }
 }
 

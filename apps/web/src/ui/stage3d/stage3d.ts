@@ -2,6 +2,7 @@
 // dead), labels and leader lines that follow 3D points, and an illustrated finish (ink outlines
 // and a soft contact shadow). No React: a component creates it once three.js has loaded and
 // calls tick() per frame. Every DOM node it writes per frame is one it created itself.
+import { disposeStage } from "./webgl";
 import type { FpsWatch } from "./fps-watch";
 import type * as Three from "three";
 import { definePalette } from "@/lib/palette";
@@ -594,20 +595,7 @@ export class Stage3d {
     this.#labels = [];
     this.#leaders.clear();
     this.#svg.remove();
-    this.scene.traverse((o) => {
-      const mesh = o as Partial<Three.Mesh>;
-      mesh.geometry?.dispose();
-      const m = mesh.material;
-      (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => {
-        (x as Partial<Three.MeshBasicMaterial>).map?.dispose();
-        x.dispose();
-      });
-    });
-    this.renderer.dispose();
-    // A canvas that left the page gives its WebGL context back now, not when it is collected: a
-    // reader switching boards fast would otherwise reach the browser's context limit (Etapa 15.1).
-    // A canvas still on the page (React's development double mount) keeps it for the next stage.
-    if (!this.renderer.domElement.isConnected) this.renderer.forceContextLoss();
+    disposeStage(this.renderer, this.scene);
   }
 }
 
