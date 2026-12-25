@@ -485,4 +485,87 @@ print("end", flush=True)
     await run.finished;
     expect(run.serial()).toContain("end");
   }, 60_000);
+
+  // C4.2: the guided labs against the handbook's programs. Three things of each: the solution ticks every step
+  // that checks itself; the program as it comes ticks none that asks for work; a usual mistake ticks nothing new.
+  describe("the Raspberry Pi labs, step by step (C4.2)", () => {
+    const main = (id: string) => readFileSync(resolve(web, `../../packs/courses/firmware-v9/source/lab_projects/09_expanded/${id}/main.py`), "utf8");
+    const change = (code: string, ...pairs: [string, string][]) =>
+      pairs.reduce((out, [a, b]) => {
+        expect(out.split(a).length, a).toBe(2);
+        return out.replace(a, () => b);
+      }, code);
+    const ticked = (id: string, text: string) =>
+      (GUIDED[id] ?? []).flatMap((s) => (s.check.kind === "serial" && new RegExp(s.check.pattern).test(text) ? [s.id] : []));
+
+    it("RPI-23: the sign, the lost sensor, and nothing ticked by the silent program", async () => {
+      const quick = (code: string) => change(code, ["range(60)", "range(3)"], ["time.sleep(1)", "time.sleep(0.01)"]);
+      const run = async (code: string, celsius: number) => {
+        const pi = start(quick(code));
+        pi.send({ type: "i2c", model: "tmp102", address: 0x48, values: { celsius } });
+        await pi.finished;
+        return ticked("RPI-23", pi.serial());
+      };
+      const plain = main("RPI-23");
+      const solved = change(plain, ["writer.writerow([t, read_temp(bus), 1])", "celsius = read_temp(bus)\n            writer.writerow([t, celsius, 1])\n            print(celsius, 1)"], ["writer.writerow([t, '', 0])", "writer.writerow([t, '', 0])\n            print('?', 0)"]);
+      expect(await run(plain, 25)).toEqual([]);
+      expect(await run(solved, 25)).toEqual(["show"]);
+      expect(await run(solved, -10)).toEqual(["cold"]);
+      expect(await run(change(solved, ["    if code & 0x800:\n        code -= 0x1000\n", ""]), -10)).toContain("sign");
+      expect(await run(change(solved, ["ADDR = 0x48", "ADDR = 0x49"]), 25)).toEqual(["lost"]);
+    }, 120_000);
+
+    itWithJspi("RPI-25: a repetition, a restart and two bad records", async () => {
+      const plain = main("RPI-25");
+      const insert = "(node,boot,seq,ts,value,time.time_ns()))\n";
+      const solved = change(plain, [insert, `${insert}            print(db.execute('SELECT COUNT(*) FROM samples').fetchone()[0], 'rows')\n`]);
+      const line = (over: object) => ({ type: "serial", data: `${JSON.stringify({ node: "n1", boot: "b1", seq: 1, t_us: 5, value: 2.5, ...over })}\n` });
+      const session = async (code: string) => {
+        const pi = start(code);
+        await expect.poll(pi.ready, { timeout: 30_000 }).toBe(true);
+        return pi;
+      };
+      const pi = await session(solved);
+      const says = async (over: object, text: RegExp) => {
+        pi.send(line(over));
+        await expect.poll(pi.serial, { timeout: 10_000 }).toMatch(text);
+        return ticked("RPI-25", pi.serial());
+      };
+      expect(await says({}, /1 rows/)).toEqual(["count"]);
+      expect(await says({}, /1 rows\s+1 rows/)).toEqual(["count", "twice"]);
+      expect(await says({ boot: "b2" }, /2 rows/)).toEqual(["count", "twice", "reboot"]);
+      expect(await says({ seq: "x" }, /counter/)).toEqual(["count", "twice", "reboot", "counter"]);
+      expect(await says({ value: "nan" }, /invalid value/)).toEqual(["count", "twice", "reboot", "counter", "nan"]);
+
+      const silent = await session(plain);
+      silent.send(line({}));
+      silent.send(line({}));
+      silent.send(line({ seq: "x" }));
+      await expect.poll(silent.serial, { timeout: 10_000 }).toMatch(/counter/);
+      expect(ticked("RPI-25", silent.serial())).toEqual(["counter"]);
+
+      // without OR IGNORE the repetition ends the program, as the step's hint says
+      const strict = await session(change(solved, ["INSERT OR IGNORE", "INSERT"]));
+      strict.send(line({}));
+      strict.send(line({}));
+      await strict.finished;
+      expect(strict.serial()).toContain("IntegrityError");
+      expect(ticked("RPI-25", strict.serial())).toEqual(["count"]);
+    }, 180_000);
+
+    it("RPI-26: the bins, the window, the folded tone and the broken window", async () => {
+      const run = async (...pairs: [string, string][]) => {
+        const pi = start(change(main("RPI-26"), ...pairs));
+        await pi.finished;
+        return ticked("RPI-26", pi.serial());
+      };
+      const tone = (hz: string): [string, string] => ["2*np.pi*125*t", `2*np.pi*${hz}*t`];
+      expect(await run()).toEqual(["reference"]);
+      expect(await run(tone("127.4"))).toEqual(["between"]);
+      expect(await run(tone("127.4"), ["N = 1024", "N = 4096"])).toEqual(["longer"]);
+      expect(await run(tone("600"))).toEqual(["alias"]);
+      expect(await run(tone("600"), ["N = 1024", "N = 4096"])).toEqual(["alias"]);
+      expect(await run(["    dc,rms,peak,amp = features(x,FS)", "    x[10] = np.nan\n    dc,rms,peak,amp = features(x,FS)"])).toEqual(["gap"]);
+    }, 180_000);
+  });
 });

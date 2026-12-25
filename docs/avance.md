@@ -61,12 +61,12 @@ Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del 
 | Qué | Cuánto |
 |---|---|
 | Placas | 6: Arduino Uno R3, ESP32-S3-DevKitC-1 v1.0 (N16R8), IM-V2, NUCLEO-G474RE (MB1367), Raspberry Pi 5, Raspberry Pi Zero 2 W |
-| Labs | 116 distintos, 14 de ellos de Colegio; 57 escritos paso a paso |
+| Labs | 116 distintos, 14 de ellos de Colegio; 60 escritos paso a paso |
 | Bloques | 22: 6 en Python, 15 en C para ESP‑IDF, 1 de configuración |
 | Piezas del catálogo | 32 |
 | Protocolos | 14 fichas |
 | Modelos de sensor | 18: 6 medidos en una placa real, 12 sintéticos |
-| Pruebas | `make check`: pack-schema 332, sim-core 404, content-tools 11, web 1382; `make api-test`: 2459; `make runner-test`: 115 |
+| Pruebas | `make check`: pack-schema 332, sim-core 404, content-tools 11, web 1385; `make api-test`: 2459; `make runner-test`: 115 |
 | Build de la web | 151 MB (`apps/web/dist`, con Pyodide y NumPy) |
 
 <!-- /cifras -->

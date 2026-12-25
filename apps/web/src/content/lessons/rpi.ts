@@ -105,6 +105,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     cmd: "python3 -m venv --system-site-packages .venv && . .venv/bin/activate && pip install smbus2 && python main.py",
     preview: PREVIEW,
     code: "RPI-23",
+    guided: GUIDED["RPI-23"],
     wiring: {
       rows: [
         ["GPIO2 SDA (pin 3)", "TMP102 SDA", "the Pi has pull-ups on these pins"],
@@ -156,6 +157,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     cmd: RUN,
     preview: PREVIEW,
     code: "RPI-25",
+    guided: GUIDED["RPI-25"],
     wiring: { rows: [["NDJSON on standard input", "main.py → telemetry.db", "any Pi with Raspberry Pi OS: no wiring"]] },
     steps: [
       "Create a directory the gateway service user can write to.",
@@ -180,6 +182,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     cmd: "sudo apt install python3-numpy && python3 main.py",
     preview: PREVIEW,
     code: "RPI-26",
+    guided: GUIDED["RPI-26"],
     wiring: { rows: [["synthetic 125 Hz sine at 1 kHz", "main.py", "no hardware for the reference run"]] },
     steps: [
       "In the browser, run it in <b>Preview</b> (NumPy loads the first time, about 3 MB); on the Pi, install the system <code>python3-numpy</code> or NumPy in a virtual environment.",

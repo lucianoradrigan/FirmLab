@@ -4,6 +4,7 @@ import { ESP32_HELLO, RPI_21, RPI_22, ST_21, UNO_01 } from "./first-labs";
 import { LINE_LAB_STEPS } from "./line-labs";
 import { OBJECT_LAB_STEPS } from "./object-labs";
 import { FOC_STEPS } from "./foc";
+import { PI_LAB_STEPS } from "./pi-labs";
 import { RUN_LAB_STEPS } from "./run-labs";
 import { SYSTEM_LAB_STEPS } from "./system-labs";
 
@@ -23,6 +24,7 @@ export const GUIDED: Readonly<Record<string, readonly GuidedStep[]>> = {
   "FOC-01": FOC_STEPS,
   ...LINE_LAB_STEPS,
   ...RUN_LAB_STEPS,
+  ...PI_LAB_STEPS,
 };
 
 export const GUIDED_IDS: ReadonlySet<string> = new Set(Object.keys(GUIDED));

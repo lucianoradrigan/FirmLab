@@ -221,7 +221,58 @@
       "Confirma el modo normal de 12 bits (modo extendido desactivado).",
       "Ejecuta el registrador y compáralo con una referencia de temperatura independiente."
     ],
-    "note": "Calienta el sensor suavemente con la mano y comprueba el sentido del cambio; reinicia con el sensor desconectado (sin alimentación antes) para ver cómo se informa una muestra inválida. Alternativa: un bus I2C por software en GPIO23/24 (pines 16/18) con pull-ups externos."
+    "note": "Calienta el sensor suavemente con la mano y comprueba el sentido del cambio; reinicia con el sensor desconectado (sin alimentación antes) para ver cómo se informa una muestra inválida. Alternativa: un bus I2C por software en GPIO23/24 (pines 16/18) con pull-ups externos.",
+    "guided": {
+      "show": {
+        "goal": "Ver lo que escribe el registrador.",
+        "do": "El programa solo escribe <code>temp.csv</code>. En <b>Vista previa</b>, agrega un <code>print</code> para una lectura buena y otro para una perdida, y ejecútalo.",
+        "expect": "Una línea por segundo: la temperatura del deslizador y un 1.",
+        "hints": [
+          "Guarda en una variable lo que devuelve <code>read_temp(bus)</code> antes de escribir la fila.",
+          "El segundo <code>print</code> va dentro de <code>except OSError</code>."
+        ],
+        "why": "Un registrador que no dice nada se ve igual cuando funciona y cuando no. La última columna, 1 o 0, dice si la muestra sirve.",
+        "link": {
+          "label": "El pinout del conector: I2C1 es GPIO2 y GPIO3"
+        }
+      },
+      "cold": {
+        "goal": "Leer bajo cero.",
+        "do": "Con el programa corriendo, lleva el deslizador del sensor a una temperatura negativa.",
+        "expect": "El número pasa a negativo, por ejemplo <code>-10.0 1</code>.",
+        "hints": [
+          "¿Cuál de los 12 bits dice que el número es negativo?"
+        ],
+        "why": "El TMP102 manda 12 bits en complemento a dos. Si el bit 11 es 1, el programa resta 4096 (<code>0x1000</code>)."
+      },
+      "sign": {
+        "goal": "Reconocer el error típico.",
+        "do": "Quita las dos líneas de <code>if code &amp; 0x800</code>, deja el deslizador bajo cero y ejecuta de nuevo. Después vuelve a ponerlas.",
+        "expect": "Un sensor muy caliente: a -10 °C dice <code>246.0</code>.",
+        "hints": [
+          "El número tiene 256 grados de más. ¿Cuánto es 4096 × 0,0625?"
+        ],
+        "why": "Sin el signo, la mitad negativa de la escala se lee como la de arriba. El sensor no llega a 200 °C: un valor fuera de su rango apunta a la decodificación, no al clima."
+      },
+      "lost": {
+        "goal": "Perder el sensor y conservar el registro.",
+        "do": "Cambia <code>ADDR</code> a <code>0x49</code>, donde no contesta nadie, y ejecuta.",
+        "expect": "<code>? 0</code> cada segundo, y el programa sigue.",
+        "hints": [
+          "¿Qué excepción lanza smbus2 cuando nadie da el ACK?"
+        ],
+        "why": "Una muestra que falta se escribe como faltante. Un 0 °C en su lugar parecería una lectura real y arruinaría cualquier promedio."
+      },
+      "board": {
+        "goal": "Comparar con otro termómetro.",
+        "do": "En una Pi, conecta el sensor sin alimentación, corre el registrador y caliéntalo con la mano.",
+        "expect": "El valor sube, y en reposo queda cerca del otro termómetro.",
+        "hints": [
+          "Espera a que los dos dejen de cambiar antes de compararlos."
+        ],
+        "why": "El navegador prueba el programa. Solo el sensor real prueba el cableado y la medida."
+      }
+    }
   },
   "RPI-24": {
     "title": "Receptor TCP con tramas",
@@ -275,7 +326,65 @@
       "Revisa el número de filas y la clave única.",
       "Reinicia y repite: los duplicados no deben agregar filas."
     ],
-    "note": "Después cambia el id de arranque y comprueba que aparece una segunda fila. Informa la latencia de inserción que midas, no una supuesta."
+    "note": "Después cambia el id de arranque y comprueba que aparece una segunda fila. Informa la latencia de inserción que midas, no una supuesta.",
+    "guided": {
+      "count": {
+        "goal": "Guardar el primer registro.",
+        "do": "El programa calla cuando todo va bien. Agrega una línea que cuente las filas después de insertar, ejecútalo en <b>Vista previa</b> y envía por la consola: <code>{\"node\":\"n1\",\"boot\":\"b1\",\"seq\":1,\"t_us\":5,\"value\":2.5}</code>",
+        "expect": "<code>1 rows</code>.",
+        "hints": [
+          "Va después del bloque <code>with db:</code> y dentro del <code>try</code>.",
+          "<code>SELECT COUNT(*) FROM samples</code> devuelve una fila con un número."
+        ],
+        "why": "<code>with db:</code> cierra una transacción: lo que cuentas ya está guardado."
+      },
+      "twice": {
+        "goal": "Hacer inofensiva la repetición.",
+        "do": "Envía la misma línea otra vez.",
+        "expect": "Sigue en <code>1 rows</code>: nada se repitió y nada falló.",
+        "hints": [
+          "¿Qué tres columnas forman la <code>PRIMARY KEY</code>?",
+          "Si el programa se detuvo con <code>IntegrityError</code>, busca <code>OR IGNORE</code>."
+        ],
+        "why": "MQTT con QoS 1 puede entregar un mensaje dos veces. La clave dice que los dos son el mismo, e <code>INSERT OR IGNORE</code> descarta el segundo."
+      },
+      "reboot": {
+        "goal": "Distinguir una repetición de un reinicio.",
+        "do": "Envíala una vez más con <code>\"boot\":\"b2\"</code>.",
+        "expect": "<code>2 rows</code>.",
+        "hints": [
+          "¿Qué pasa con <code>seq</code> cuando el nodo se reinicia?"
+        ],
+        "why": "Tras un reinicio la cuenta parte de los mismos números. Sin <code>boot</code> en la clave, muestras nuevas y buenas se botarían por repetidas."
+      },
+      "counter": {
+        "goal": "Rechazar un registro malo.",
+        "do": "Envía una línea con <code>\"seq\":\"x\"</code>.",
+        "expect": "<code>reject: invalid counter</code>, y el programa sigue.",
+        "hints": [
+          "¿Por qué usa <code>type(seq) is not int</code>? Prueba con <code>true</code>."
+        ],
+        "why": "Lo que llega de la red se revisa antes de guardarlo. En Python, <code>True</code> también es un <code>int</code> para <code>isinstance</code>, y aquí no pasa."
+      },
+      "nan": {
+        "goal": "Rechazar lo que parece un número.",
+        "do": "Envía un registro bueno con <code>\"value\":\"nan\"</code>.",
+        "expect": "<code>reject: invalid value</code>.",
+        "hints": [
+          "¿Qué devuelve <code>float(\"nan\")</code>?"
+        ],
+        "why": "<code>nan</code> pasa por <code>float()</code>, y uno solo convierte cualquier promedio en <code>nan</code>. <code>math.isfinite</code> lo detiene."
+      },
+      "again": {
+        "goal": "Comprobarlo tras un reinicio.",
+        "do": "En una Pi, ejecútalo, detenlo con Ctrl+C, ejecútalo de nuevo y envía las mismas líneas.",
+        "expect": "La cuenta no crece: <code>telemetry.db</code> las conservó.",
+        "hints": [
+          "¿Qué archivo guarda las filas, y en qué carpeta?"
+        ],
+        "why": "En el navegador cada ejecución parte con el disco vacío. En la Pi la base de datos sobrevive al programa, y la clave sigue sirviendo."
+      }
+    }
   },
   "RPI-26": {
     "title": "Rasgos del espectro",
@@ -302,7 +411,54 @@
       "Reemplaza la referencia por una ventana medida y contigua solo después de revisar su frecuencia de muestreo y sus huecos.",
       "Compara la frecuencia del pico y el RMS con una referencia calibrada."
     ],
-    "note": "La referencia da un RMS de √2, un pico en 125 Hz y una amplitud cercana a 2. Con datos reales, registra el ODR del sensor, el largo de la ventana, las muestras perdidas y la calibración."
+    "note": "La referencia da un RMS de √2, un pico en 125 Hz y una amplitud cercana a 2. Con datos reales, registra el ODR del sensor, el largo de la ventana, las muestras perdidas y la calibración.",
+    "guided": {
+      "reference": {
+        "goal": "Confiar en la regla antes de medir.",
+        "do": "En <b>Vista previa</b>, ejecuta el programa como viene: un seno de 125 Hz y amplitud 2 sobre un nivel de 0,3.",
+        "expect": "Cuatro números: nivel 0,3, RMS 1,4142, pico en 125 Hz y amplitud 2.",
+        "hints": [
+          "El RMS de un seno es su amplitud dividida por √2."
+        ],
+        "why": "Conoces la respuesta de antemano. Si el programa se equivoca aquí, también se equivocaría con los datos de tu sensor, y no podrías notarlo."
+      },
+      "between": {
+        "goal": "Poner el tono entre dos casillas.",
+        "do": "Cambia <code>125</code> por <code>127.4</code> en la línea de <code>x</code> y ejecuta.",
+        "expect": "El pico dice 126,95 Hz y la amplitud baja a 1,74. El <code>assert</code> detiene el programa: esperaba 125.",
+        "hints": [
+          "Las casillas están en múltiplos de 1000 / 1024 Hz. ¿Cuál queda más cerca de 127,4?"
+        ],
+        "why": "El espectro solo tiene valores cada fs / N. Un tono intermedio se reparte entre sus vecinas: el pico es menor que la amplitud real, pero el RMS casi no cambia."
+      },
+      "longer": {
+        "goal": "Mirar con más detalle.",
+        "do": "Deja 127.4 y cambia <code>N</code> a 4096.",
+        "expect": "El pico pasa a 127,44 Hz: casillas cuatro veces más juntas.",
+        "hints": [
+          "¿Qué te cuesta una ventana más larga cuando la señal cambia rápido?"
+        ],
+        "why": "Más resolución pide más tiempo de señal, no un muestreo más rápido: 4096 muestras a 1 kHz son 4 segundos."
+      },
+      "alias": {
+        "goal": "Dejarse engañar por un tono rápido.",
+        "do": "Cambia el tono a <code>600</code> Hz, con <code>N</code> en 1024 o en 4096.",
+        "expect": "Un pico claro en 400 Hz, donde no hay nada.",
+        "hints": [
+          "¿Cuánto es la mitad de la frecuencia de muestreo? ¿A cuánto está 600 de 1000?"
+        ],
+        "why": "Sobre fs / 2 el tono se pliega: 1000 − 600 = 400. Ningún cálculo lo arregla después: va un filtro antes del conversor."
+      },
+      "gap": {
+        "goal": "Rechazar una ventana rota.",
+        "do": "Agrega <code>x[10] = np.nan</code> antes de llamar a <code>features</code>.",
+        "expect": "<code>ValueError: bad window</code>.",
+        "hints": [
+          "¿Qué daría la FFT con un solo <code>nan</code>?"
+        ],
+        "why": "Una muestra perdida arruina todas las casillas, o mueve el pico si cierras el hueco. Conviene descartar la ventana y contarla."
+      }
+    }
   },
   "RPI-27": {
     "title": "HMI local",
