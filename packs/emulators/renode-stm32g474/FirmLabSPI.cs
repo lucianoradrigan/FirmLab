@@ -395,7 +395,7 @@ namespace Antmicro.Renode.Peripherals.SPI
         /// <summary>C3.6: a part's output lines (the RC522's IRQ on D2, PA10), as (pin, level) pairs, into
         /// the GPIO ports, whose lines go on to EXTI. From the first one, the server hears the time every
         /// millisecond: the card answers with no traffic on the bus, and the line must fall by itself.</summary>
-        private void DrivePins(byte[] pins)
+        public void DrivePins(byte[] pins)
         {
             for(var i = 0; i + 1 < pins.Length; i += 2)
             {

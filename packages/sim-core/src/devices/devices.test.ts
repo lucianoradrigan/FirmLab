@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -177,6 +177,49 @@ describe("device server process (Etapa 27.0)", () => {
       expect(bytes).toEqual([0, 1, 0, 0, 13, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0x61, 0, 0, 0, 0]);
       await waitFor(() => out.includes('"i2c-log"'));
       expect(out).toContain('"address":118,"op":"read","reg":208,"ack":true,"bytes":[97]');
+      socket.destroy();
+    } finally {
+      server.kill();
+    }
+  });
+
+  // C3.14: the program was told «written»; a reset right after must not take it back.
+  it("keeps the microSD's last block when it is stopped at once", async () => {
+    const socketPath = join(mkdtempSync(join(tmpdir(), "devsrv-")), "dev.sock");
+    const server = spawn(process.execPath, [join(import.meta.dirname, "server.ts"), "--socket", socketPath, "--board", "esp32-s3-devkitc1"], { stdio: ["pipe", "pipe", "inherit"] });
+    let out = "";
+    server.stdout.on("data", (d: Buffer) => (out += d.toString()));
+    try {
+      await waitFor(() => out.includes('"ready":true'));
+      server.stdin.write(`${JSON.stringify({ type: "device", id: "sd", model: "sd-card", pins: { CS: "10" } })}\n`);
+      await waitFor(() => out.includes('"id":"sd"'));
+      const socket = connect(socketPath);
+      let got = 0;
+      socket.on("data", (d: Buffer) => (got += d.length));
+      const command = (n: number, arg = 0) => {
+        const c = [0x40 | n, (arg >>> 24) & 0xff, (arg >>> 16) & 0xff, (arg >>> 8) & 0xff, arg & 0xff];
+        return [...c, (crc7(c) << 1) | 1, ...new Array<number>(10).fill(0xff)];
+      };
+      const data = Array.from({ length: 512 }, (_, i) => (i * 13) & 0xff);
+      const c = crc16(data);
+      const send = async (bytes: number[]) => {
+        for (let i = 0; i < bytes.length; i += 64) {
+          const part = bytes.slice(i, i + 64);
+          const want = got + 4 + part.length;
+          socket.write(encodeRequest(DEV_OP.spiXfer, 2, 1_000_000n, part));
+          await waitFor(() => got >= want);
+        }
+      };
+      socket.write(encodeRequest(DEV_OP.spiCs, 2, 1_000_000n, [0, 0, 10]));
+      await waitFor(() => got >= 5);
+      for (const start of [command(0), command(8, 0x1aa), command(55), command(41, 0x40000000), command(24, 5000)]) await send(start);
+      await send([0xfe, ...data, c >> 8, c & 0xff, 0xff, 0xff, 0xff, 0xff]);
+      server.kill("SIGTERM");
+      await new Promise((done) => server.once("exit", done));
+      const kept = readFileSync(`${socketPath}.card`);
+      const at = Array.from({ length: kept.length / 516 }, (_, i) => i * 516).find((i) => kept.readUInt32LE(i) === 5000);
+      expect(at).toBeDefined();
+      expect(Array.from(kept.subarray(at! + 4, at! + 516))).toEqual(data);
       socket.destroy();
     } finally {
       server.kill();

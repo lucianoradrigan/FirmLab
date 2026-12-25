@@ -53,7 +53,7 @@ PERIPHERALS = {
     "i2c": "partial",
     "spi": "missing",
     "lpuart1": "missing",
-    "fdcan": "missing",
+    "fdcan": "partial",
 }
 
 # Salidas que el log de Renode informa, con el nombre del pin en el pack de la placa.
@@ -284,6 +284,36 @@ def step_command(ms: float = STEP_MS) -> str:
     return f'emulation RunFor "{ms / 1000:.6f}"\necho "firmlab-step"\n'
 
 
+OUTBOX_MAX = 65536
+
+
+class Outbox:
+    """C3.12: lo que va hacia un puerto serie del emulador. El socket no es bloqueante y se llena: en pausa, o si el
+    programa no lee, bastan unos 280 mensajes cortos, porque el kernel cobra por mensaje. Lo que no cabe espera aquí."""
+
+    def __init__(self) -> None:
+        self.data = bytearray()
+
+    def add(self, data: bytes) -> None:
+        self.data += data[: max(0, OUTBOX_MAX - len(self.data))]
+
+    def pump(self, to: socket.socket | None) -> None:
+        while self.data and to is not None:
+            try:
+                sent = to.send(self.data[:4096])
+            except OSError:  # lleno (BlockingIOError) o el emulador se va: el bucle ve su salida
+                return
+            del self.data[:sent]
+
+
+def wire_bytes(message: dict[str, object]) -> bytes:
+    """Los bytes de un `uart-rx`; vacío si no son una lista de bytes."""
+    data = message.get("bytes")
+    if not isinstance(data, list) or not all(type(b) is int and 0 <= b <= 255 for b in data):
+        return b""
+    return bytes(data)
+
+
 def emit(message: dict[str, object]) -> None:
     sys.stdout.write(json.dumps(message, separators=(",", ":")) + "\n")
     sys.stdout.flush()
@@ -320,6 +350,7 @@ class Session:
         self.uart_sent: dict[str, object] | None = None
         # C3.2: USART1, unido con otra placa; `wired` sobrevive a un reinicio.
         self.usart1: socket.socket | None = None
+        self.to_uart, self.to_usart1 = Outbox(), Outbox()
         self.wired = False
         self.usart1_sent: dict[str, object] | None = None
         self.usart1_out: list[int] = []
@@ -515,6 +546,7 @@ class Session:
         self.usart1_out = []
 
     def stop(self) -> None:
+        self.to_uart, self.to_usart1 = Outbox(), Outbox()
         for s in (self.uart, self.usart1, self.monitor):
             if s is not None:
                 s.close()
@@ -524,8 +556,13 @@ class Session:
             self.proc.wait()
             self.proc = None
         if self.devices is not None:
-            self.devices.kill()
-            self.devices.wait()
+            # C3.14: con SIGTERM el servidor guarda la microSD antes de irse
+            self.devices.terminate()
+            try:
+                self.devices.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.devices.kill()
+                self.devices.wait()
             self.devices = None
 
     def at(self) -> float:
@@ -585,7 +622,9 @@ def main() -> int:
         session.poll_watch()
         session.poll_pace()
         session.poll_usart1()
-        for key, _ in sel.select(timeout=0.002 if session.rate not in (0, 1) else 0.01 if pending or session.usart1_out else 0.25):
+        session.to_uart.pump(session.uart)
+        session.to_usart1.pump(session.usart1)
+        for key, _ in sel.select(timeout=0.002 if session.rate not in (0, 1) else 0.01 if pending or session.usart1_out or session.to_uart.data or session.to_usart1.data else 0.25):
             if key.data == "stdin":
                 chunk = os.read(sys.stdin.fileno(), 65536)
                 if not chunk:
@@ -600,11 +639,11 @@ def main() -> int:
                         continue
                     kind = message.get("type")
                     if kind == "serial" and session.uart is not None:
-                        session.uart.sendall(str(message.get("data", "")).encode())
+                        session.to_uart.add(str(message.get("data", "")).encode())
                     elif kind == "uart-open" and message.get("port") == "usart1":
                         session.wired, session.usart1_sent, session.usart1_out = message.get("on") is True, None, []
                     elif kind == "uart-rx" and message.get("port") == "usart1" and session.usart1 is not None:
-                        session.usart1.sendall(bytes(message.get("bytes", [])))
+                        session.to_usart1.add(wire_bytes(message))
                     elif kind == "input" and session.monitor is not None:
                         command = button_command(message)
                         if command:

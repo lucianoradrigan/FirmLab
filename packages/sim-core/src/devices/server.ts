@@ -115,6 +115,12 @@ setInterval(() => {
   sendDisplays();
 }, 50).unref();
 
+// C3.14: a reset stops this process (SIGTERM). What the program was told is written must still be there.
+process.on("SIGTERM", () => {
+  keepCard();
+  process.exit(0);
+});
+
 const isRecord = (v: unknown, of: "string" | "number"): boolean => typeof v === "object" && v !== null && Object.values(v).every((x) => typeof x === of);
 
 createInterface({ input: process.stdin }).on("line", (line) => {

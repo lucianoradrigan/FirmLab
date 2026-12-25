@@ -176,7 +176,7 @@ solo en las instrucciones al modelo. Detalle en [`asistente.md`](asistente.md).
 | 11 | Lector de teoría | Vista Libro: el PDF público en PDF.js, sin las figuras excluidas (la compilación falla si se lee una). Vista Web: el texto convertido, adonde enlazan el tutor y las referencias. TeX solo en Docker |
 | 12 | Videos de KiCad | Se arman con la salida real de `kicad-cli`, sin grabar la interfaz; sin narración, con subtítulos; deterministas; no se versionan (`make tutorial-videos`) |
 | 13 | AVR | avr8js en un Web Worker, detrás del mismo protocolo que QEMU y Renode: el servidor solo compila. Solo es `ok` lo que probó un firmware real |
-| 14 | STM32 | Renode, con modelos del mismo IP de otras familias y un timer propio para el PWM de TIM2/3/4. Los labs que dejan su resultado en variables globales se ven con líneas `[watch]`. DAC, DMA del ADC y FDCAN, pendientes |
+| 14 | STM32 | Renode, con modelos del mismo IP de otras familias y un timer propio para el PWM de TIM2/3/4. Los labs que dejan su resultado en variables globales se ven con líneas `[watch]`. FDCAN sin arbitraje ni errores (C3.11). DAC y DMA del ADC, pendientes |
 | 15 | GPU | El Ollama del proyecto, en su contenedor, con la GPU que haya. El Ollama del sistema no se usa |
 | 16 | Portabilidad | Linux x86_64 de referencia; arm64, Windows con WSL2 y macOS con lista de pruebas. `LLM_BACKEND` = `cpu`, `nvidia`, `amd`, `vulkan` o `native`. Solo se declara verificado lo que se probó ([`portabilidad.md`](portabilidad.md)) |
 | 17 | Modelos 3D de las Raspberry Pi | La Pi 5 usa el modelo CAD oficial (MIT); la Zero 2 W, un modelo propio con las medidas de los dibujos mecánicos (`mechanical.json`). Una prueba compara el GLB con esas medidas (±0,3 mm) |

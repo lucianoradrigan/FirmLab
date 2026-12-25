@@ -1,4 +1,7 @@
+import socket
 import struct
+
+import pytest
 
 
 def test_ledc_pin_is_pwm(qemu_bridge):
@@ -170,3 +173,27 @@ def test_qemu_monitor_answers_by_address(qemu_bridge, tmp_path):
     assert not session.on_monitor(b"(qemu) xp /1wx 0x60010014\r\n0000000060010014: 0x0000015b\r\n(qemu) \r\n00000000600100")
     assert session.on_monitor(b"78: 0x03701000\r\n")
     assert session.uart_read == {"clkdiv": 0x15B, "clk": 0x03701000}
+
+
+@pytest.mark.parametrize("engine", ["qemu_bridge", "renode_bridge"])
+def test_a_full_socket_makes_the_bytes_wait_in_order(engine, request):
+    """C3.12: 2000 short messages to an emulator that does not read used to end the session (BlockingIOError)."""
+    bridge = request.getfixturevalue(engine)
+    here, there = socket.socketpair()
+    here.setblocking(False)
+    out, sent, got = bridge.Outbox(), b"", b""
+    for i in range(2000):
+        piece = f"{i:09d}\n".encode()
+        sent += piece
+        out.add(piece)
+        out.pump(here)
+    assert out.data  # it did fill up
+    while len(got) < len(sent):
+        got += there.recv(65536)
+        out.pump(here)
+    assert got == sent
+    out.add(b"x" * 200_000)
+    assert len(out.data) <= bridge.OUTBOX_MAX
+    for bad in ([300], ["a"], [True], 10**12, None, "hola"):
+        assert bridge.wire_bytes({"bytes": bad}) == b""
+    assert bridge.wire_bytes({"bytes": [0, 255]}) == b"\x00\xff"

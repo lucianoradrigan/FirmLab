@@ -82,13 +82,12 @@ export class SdCard implements SpiBusDevice {
   private told = -1;
   /**
    * What the page shows, when a block was written since the last call: the files, as JSON (the protocol's
-   * device state has no lists of objects), each with its size and its text, both cut to a few KB.
+   * device state has no lists of objects), each with its size and its first KB in base64: a file can hold any byte.
    */
   poll(): { files: string; writes: number; reads: number } | null {
     if (this.told === this.writes) return null;
     this.told = this.writes;
-    const decoder = new TextDecoder("latin1");
-    const files = (this.files(16_384) ?? []).slice(0, 8).map((f) => ({ name: f.name, size: f.size, text: decoder.decode(f.bytes) }));
+    const files = (this.files(16_384) ?? []).slice(0, 8).map((f) => ({ name: f.name, size: f.size, base64: base64(f.bytes) }));
     return { files: JSON.stringify(files), writes: this.writes, reads: this.reads };
   }
 
@@ -256,4 +255,11 @@ export class SdCard implements SpiBusDevice {
         return say(state | ILLEGAL);
     }
   }
+}
+
+/** The same in Node and in a browser. */
+function base64(bytes: Uint8Array): string {
+  let letters = "";
+  for (const b of bytes) letters += String.fromCharCode(b);
+  return btoa(letters);
 }

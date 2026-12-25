@@ -38,13 +38,14 @@ const CARD_LABS: Readonly<Record<string, string>> = { "SEN-06": "10" };
 interface CardFile {
   readonly name: string;
   readonly size: number;
-  readonly text: string;
+  /** Its first KB. */
+  readonly base64: string;
 }
 /** The card's files as the device server tells them (sim-core spi/sd-card.ts); null: not that shape. */
 export function cardFiles(json: unknown): readonly CardFile[] | null {
   try {
     const list: unknown = JSON.parse(String(json));
-    return Array.isArray(list) && list.every((f) => typeof f?.name === "string" && typeof f.size === "number" && typeof f.text === "string") ? (list as CardFile[]) : null;
+    return Array.isArray(list) && list.every((f) => typeof f?.name === "string" && typeof f.size === "number" && typeof f.base64 === "string") ? (list as CardFile[]) : null;
   } catch {
     return null;
   }
@@ -244,20 +245,23 @@ function Card({ files }: { readonly files: readonly CardFile[] }) {
       <h4>{t("spi.sd.title")}</h4>
       {files.length === 0 ? <p className={styles.modeHint}>{t("spi.sd.empty")}</p> : null}
       {files.map((f) => {
-        const whole = f.text.length === f.size;
+        const bytes = Uint8Array.from(atob(f.base64), (c) => c.charCodeAt(0));
+        const whole = bytes.length === f.size;
+        // `stream`: a letter of several bytes that the cut split in two is left out
+        const text = new TextDecoder().decode(bytes, { stream: true });
         return (
           <details key={f.name}>
             <summary>
               <code>{f.name}</code> {t("spi.sd.size", { count: f.size })}
             </summary>
-            <pre>{f.text}</pre>
+            <pre>{text}</pre>
             {whole ? (
-              // the text is latin1, a byte per letter: the file comes out byte by byte as it is on the card
-              <a download={f.name} href={`data:application/octet-stream;base64,${btoa(f.text)}`}>
+              // byte by byte as it is on the card
+              <a download={f.name} href={`data:application/octet-stream;base64,${f.base64}`}>
                 {t("spi.sd.download", { name: f.name })}
               </a>
             ) : (
-              <p className={styles.modeHint}>{t("spi.sd.cut", { count: f.text.length })}</p>
+              <p className={styles.modeHint}>{t("spi.sd.cut", { count: bytes.length })}</p>
             )}
           </details>
         );

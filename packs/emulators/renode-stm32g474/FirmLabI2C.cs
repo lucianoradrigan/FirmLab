@@ -402,8 +402,13 @@ namespace Antmicro.Renode.Peripherals.I2C
                 var head = ReadExact(4);
                 var n = head[2] | (head[3] << 8);
                 reply = ReadExact(n);
-                // Output lines of devices (an IRQ): not wired on this board yet.
-                ReadExact(2 * head[1]);
+                // C3.13: the server tells a line's change (the RC522's IRQ) once, to whoever asks next. SPI1 owns them.
+                // By name: Renode compiles each file apart, so this one does not know the class FirmLabSPI.
+                var pins = ReadExact(2 * head[1]);
+                if(pins.Length > 0 && machine.TryGetByName("sysbus.spi1", out IPeripheral spi))
+                {
+                    spi.GetType().GetMethod("DrivePins")?.Invoke(spi, new object[] { pins });
+                }
                 return head[0];
             }
             catch(Exception e)

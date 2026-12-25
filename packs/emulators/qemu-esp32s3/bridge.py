@@ -244,9 +244,38 @@ def capabilities(devices: bool) -> dict[str, object]:
     """Línea T, T1.3: qué puede hacer la página con el tiempo. El servidor de dispositivos retiene sus
     respuestas y con ellas a QEMU: sin él, QEMU corre libre y no hay pausa ni ritmo.
 
-    T3.2: la velocidad de UART0 no se informa. QEMU guarda UART_CLKDIV, pero no el divisor previo de
-    UART_CLK_CONF, que Arduino usa bajo 9768 baudios: 9600 y 19200 se leen iguales."""
+    La velocidad de UART0 no se informa: el puente solo lee los registros de UART1 (C3.2)."""
     return {"type": "capabilities", "pause": devices, "rate": {"min": 0.1, "max": 4} if devices else None, "uartConfig": False}
+
+
+OUTBOX_MAX = 65536
+
+
+class Outbox:
+    """C3.12: lo que va hacia un puerto serie del emulador. El socket no es bloqueante y se llena: en pausa, o si el
+    programa no lee, bastan unos 280 mensajes cortos, porque el kernel cobra por mensaje. Lo que no cabe espera aquí."""
+
+    def __init__(self) -> None:
+        self.data = bytearray()
+
+    def add(self, data: bytes) -> None:
+        self.data += data[: max(0, OUTBOX_MAX - len(self.data))]
+
+    def pump(self, to: socket.socket | None) -> None:
+        while self.data and to is not None:
+            try:
+                sent = to.send(self.data[:4096])
+            except OSError:  # lleno (BlockingIOError) o el emulador se va: el bucle ve su salida
+                return
+            del self.data[:sent]
+
+
+def wire_bytes(message: dict[str, object]) -> bytes:
+    """Los bytes de un `uart-rx`; vacío si no son una lista de bytes."""
+    data = message.get("bytes")
+    if not isinstance(data, list) or not all(type(b) is int and 0 <= b <= 255 for b in data):
+        return b""
+    return bytes(data)
 
 
 def emit(message: dict[str, object]) -> None:
@@ -284,6 +313,7 @@ class Session:
         self.sensor_values: dict[tuple[str, int], bytes] = {}
         self.inputs: dict[str, bytes] = {}
         self.uart1: socket.socket | None = None
+        self.to_serial, self.to_uart1 = Outbox(), Outbox()
         self.monitor: socket.socket | None = None
         self.monitor_buffer = b""
         self.wired = False  # la página unió UART1 con otra placa; sobrevive a un reinicio
@@ -377,6 +407,7 @@ class Session:
         self.started = time.monotonic()
 
     def stop(self) -> None:
+        self.to_serial, self.to_uart1 = Outbox(), Outbox()
         for s in (self.serial, self.edu, self.uart1, self.monitor):
             if s is not None:
                 s.close()
@@ -386,8 +417,13 @@ class Session:
             self.proc.wait()
             self.proc = None
         if self.devices is not None:
-            self.devices.kill()
-            self.devices.wait()
+            # C3.14: con SIGTERM el servidor guarda la microSD antes de irse
+            self.devices.terminate()
+            try:
+                self.devices.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.devices.kill()
+                self.devices.wait()
             self.devices = None
 
     def at(self) -> float:
@@ -515,7 +551,9 @@ def main() -> int:
             emit({"type": "serial", "data": "".join(pending), "at": pending_at})
             pending, pending_at = [], None
         session.poll_uart()
-        for key, _ in sel.select(timeout=0.01 if pending or session.uart_out else UART_WATCH if session.wired else 0.5):
+        session.to_serial.pump(session.serial)
+        session.to_uart1.pump(session.uart1)
+        for key, _ in sel.select(timeout=0.01 if pending or session.uart_out or session.to_serial.data or session.to_uart1.data else UART_WATCH if session.wired else 0.5):
             if key.data == "stdin":
                 chunk = os.read(sys.stdin.fileno(), 65536)
                 if not chunk:
@@ -530,13 +568,12 @@ def main() -> int:
                         continue
                     kind = message.get("type")
                     if kind == "serial" and session.serial is not None:
-                        session.serial.sendall(str(message.get("data", "")).encode())
+                        session.to_serial.add(str(message.get("data", "")).encode())
                     elif kind == "uart-open" and message.get("port") == "uart1":
                         session.wired, session.uart_sent, session.uart_out = message.get("on") is True, None, []
                     elif kind == "uart-rx" and message.get("port") == "uart1" and session.uart1 is not None:
-                        # QEMU toma del socket lo que cabe en su FIFO, a la velocidad del puerto. La página
-                        # no manda más de 4 KB sin leer (LINK_QUEUE): el socket no se llena.
-                        session.uart1.sendall(bytes(message.get("bytes", [])))
+                        # QEMU toma del socket lo que cabe en su FIFO, a la velocidad del puerto.
+                        session.to_uart1.add(wire_bytes(message))
                     elif kind == "input" and session.edu is not None:
                         command = pin_input(message)
                         if command:

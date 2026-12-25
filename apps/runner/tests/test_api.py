@@ -314,6 +314,39 @@ def test_nucleo_hears_the_rc522_by_its_interrupt():
 
 
 @docker
+def test_nucleo_hears_the_rc522_while_it_reads_an_i2c_sensor():
+    """C3.13: the change of the IRQ line comes back in the reply to any request. With I2C1 busy it used to get lost."""
+    quiet = (Path(__file__).parent / "fixtures" / "nucleo_rc522_irq.cpp").read_text(encoding="utf-8")
+    busy = quiet
+    for old, new in (("#include <SPI.h>", "#include <SPI.h>\n#include <Wire.h>"), ("  SPI.begin();", "  SPI.begin();\n  Wire.begin();"), ("  delay(100);\n}", """  for (const uint32_t from = millis(); millis() - from < 100;) {
+    Wire.beginTransmission(0x76);
+    Wire.write(0xD0);
+    Wire.endTransmission();
+    Wire.requestFrom(0x76, 1);
+    if (Wire.read() != 0x61) Serial.println("sin BME688");
+  }
+}""")):
+        assert busy.count(old) == 1
+        busy = busy.replace(old, new)
+
+    def interrupts(sketch: str) -> int:
+        """In 20 requests with the card there. A card nobody selects answers one REQA and not the next (ISO 14443-3)."""
+        build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-05", "files": {"main.cpp": sketch}}).json()
+        assert build["ok"], build["log"][-2000:]
+        with _emulate() as ws:
+            _load(ws, build)
+            ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "rc522", "values": {"card": 0}}))
+            text = _serial(_collect(ws, lambda seen: "pedidos 40" in _serial(seen), limit=20000))
+        assert "sin BME688" not in text
+        part = text.split("pedidos 20")[1].split("pedidos 40")[0]
+        return part.count("2 bytes, ATQA 04 00")
+
+    without, with_i2c = interrupts(quiet), interrupts(busy)
+    print("interrupts in 20 requests:", without, with_i2c)
+    assert without >= 9 and abs(with_i2c - without) <= 1
+
+
+@docker
 def test_espa04_arduino_esp32_compiles_for_both_boards():
     for board in ("esp32-s3-devkitc1", "im-v2"):
         source = client.get(f"/api/build/labs/{board}/ESPA-04").json()["files"]
@@ -443,6 +476,16 @@ def test_a_wired_port_exchanges_a_hundred_lines(board, fmt, port, name, source):
 
             got += _wire(_collect(ws, echoed, limit=4000), port)
         assert got.decode().splitlines() == [f"eco linea {i}" for i in range(100)]
+        # C3.12: with the board paused nobody reads. 2000 short messages used to end the session near the 280th.
+        ws.send_text(json.dumps({"v": 1, "type": "pace", "rate": 0}))
+        for i in range(2000):
+            ws.send_text(json.dumps({"v": 1, "type": "uart-rx", "port": port, "bytes": list(f"p{i:08d}\n".encode())}))
+        for bad in ([300], ["a"], None):
+            ws.send_text(json.dumps({"v": 1, "type": "uart-rx", "port": port, "bytes": bad}))
+        ws.send_text(json.dumps({"v": 1, "type": "pace", "rate": 1}))
+        # the sketch answers more than it hears and in the end loses some, as on the bench: the first ones arrive whole
+        late = _wire(_collect(ws, lambda seen: _wire(seen, port).count(b"\n") >= 20, limit=4000), port)
+        assert late.decode().splitlines()[:20] == [f"eco p{i:08d}" for i in range(20)]
 
 
 @docker
@@ -773,7 +816,7 @@ def test_sys02_edge_rate_the_esp32s3_follows():
         lost[rate] = still[0]["count"] - still[1][-1][1]
         print(rate, still[0], still[1][-1])
     print("edges/s: lost", lost)
-    assert (lost[49867], lost[99733]) == (0, 0)
+    assert (lost[49867], lost[99733], lost[120000]) == (0, 0, 0)
 
 
 # C3.5: SEN-06, the block firmlab-sdcard as it is (ESP-IDF's sdspi with DMA, FatFs), on the virtual microSD:
@@ -796,7 +839,7 @@ def test_sen06_logs_to_the_microsd_and_the_card_survives_a_reset():
         assert ws.receive_json()["type"] == "ready"
         for runs in (1, 2):
             want = "\n".join(["seq,temperatura_c", *lines * runs, ""])
-            seen = _collect(ws, lambda seen: files(seen).get("lecturas.csv", {}).get("text") == want, limit=4000)
+            seen = _collect(ws, lambda seen: base64.b64decode(files(seen).get("lecturas.csv", {}).get("base64", "")).decode() == want, limit=4000)
             print(_serial(seen)[-400:])
             assert "Name: FLAB1" in _serial(seen) and "Type: SDHC" in _serial(seen)
             assert files(seen)["lecturas.csv"]["size"] == len(want)
