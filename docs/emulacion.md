@@ -516,7 +516,7 @@ modelo con cifras ilustrativas, no una emulación.
 | Sistema | Uno (avr8js) | ESP32‑S3 (QEMU) | NUCLEO (Renode) |
 |---|---|---|---|
 | Motor con encoder en cuadratura | ✅ A y B a 90°. El programa de SYS‑02 cuenta **80 000 flancos por segundo sin perder ninguno**; a 100 000 pierde 58 de 50 000 (medido, `labs.test.ts`) | ❌ los flancos de vuelta solo viajan en respuestas a QEMU, y no hay modelo de PCNT | ❌ sin modo encoder en esta plataforma |
-| NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ✅ cada flanco llega al servidor de dispositivos: 3200 pulsos y 0 perdidos con rampa; sin ella, 3184 (`test_api.py`) | ❌ los flancos de TIM y GPIO no salen de Renode |
+| NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ✅ cada flanco llega al servidor de dispositivos: 3200 pulsos y 0 perdidos con rampa; sin ella, 3184 (`test_api.py`). Una vuelta de 0,585 s simulados tarda unos 6 s reales: QEMU gasta cerca de 1 ms por flanco, con la pieza o sin ella | ❌ los flancos de TIM y GPIO no salen de Renode |
 | Bobina con MOSFET y diodo | ✅ | ❌ | ❌ |
 | Actuador lineal con finales de carrera | ✅ | ❌ | ❌ |
 | Placa térmica con retardo | ✅ | ❌ | ❌ |
