@@ -18,9 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  # The steps that do not depend on each other, at the same time (C2.8). Nothing here runs less than
+  # `make check`; sim-core's three shards are its whole suite.
+  static:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -36,16 +38,58 @@ jobs:
         run: sh tools/check-public.sh
       - name: pack-schema tests
         run: pnpm --filter @firmlab/pack-schema run check
-      - name: sim-core tests
-        run: pnpm --filter @firmlab/sim-core run check
+      - name: content-tools tests
+        run: pnpm --filter @firmlab/content-tools run check
       - name: Types
         run: pnpm --filter web run typecheck
       - name: Lint
         run: pnpm --filter web run lint
-      - name: Web tests
-        run: pnpm --filter web run test
       - name: Web build
         run: pnpm --filter web exec vite build
+
+  sim-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: sim-core tests
+        run: pnpm --filter @firmlab/sim-core exec vitest run --shard=${{ matrix.shard }}/3
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.23.0
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Web tests
+        run: pnpm --filter web run test
+
+  # One result with the name it always had, for whoever requires it (branch rules, the README's badge).
+  check:
+    if: always()
+    needs: [static, sim-core, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.static.result }} ${{ needs.sim-core.result }} ${{ needs.web.result }}" = "success success success"
 
   # Línea T, T0.7. The tests that need KiCad or Docker are skipped, each with its reason (-rs).
   python:
