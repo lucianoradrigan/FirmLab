@@ -19,7 +19,9 @@ describe("where a board runs", () => {
     expect(of("esp32-s3-devkitc1")).toMatchObject({ source: "board", engine: "qemu-esp32s3", runs: "server" });
     // Since Etapa 27 QEMU and Renode have both buses (T0.6: the packs still said they did not).
     for (const id of ["esp32-s3-devkitc1", "nucleo-g474re"]) expect(of(id).ok, id).toEqual(expect.arrayContaining(["i2c", "spi"]));
-    expect(of("esp32-s3-devkitc1").missing).toContain("adc");
+    // C3.1: the ADC has single reads (packs/emulators/qemu-esp32s3/edu/0003); the radio is still missing.
+    expect(of("esp32-s3-devkitc1").partial).toContain("adc");
+    expect(of("esp32-s3-devkitc1").missing).toEqual(expect.arrayContaining(["wifi", "ble"]));
     expect(of("nucleo-g474re")).toMatchObject({ source: "board", name: "Renode" });
   });
 
