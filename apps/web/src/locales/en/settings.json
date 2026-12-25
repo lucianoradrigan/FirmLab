@@ -131,6 +131,7 @@
     "loaded_one": "Loaded {{count}} item of progress.",
     "loaded_other": "Loaded {{count}} items of progress.",
     "error": {
+      "no-room": "It does not fit in this browser’s storage. Nothing changed: delete a project you no longer need and try again.",
       "too-big": "That file is too big to be a progress file.",
       "not-json": "That file is not a progress file (it is not JSON).",
       "not-progress": "That file is not an FirmLab progress file."

@@ -134,6 +134,7 @@
     "loaded_other": "Se cargaron {{count}} elementos del avance.",
     "loaded_many": "Se cargaron {{count}} elementos del avance.",
     "error": {
+      "no-room": "No cabe en el almacenamiento de este navegador. No cambió nada: borra un proyecto que ya no uses y prueba de nuevo.",
       "too-big": "Ese archivo es demasiado grande para ser un avance.",
       "not-json": "Ese archivo no es un avance (no es JSON).",
       "not-progress": "Ese archivo no es un avance de FirmLab."

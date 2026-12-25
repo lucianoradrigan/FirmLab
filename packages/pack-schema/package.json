@@ -12,6 +12,7 @@
     "./chip": "./src/chip.ts",
     "./component": "./src/component.ts",
     "./constants": "./src/constants.ts",
+    "./generated": "./src/generated.ts",
     "./kit": "./src/kit.ts",
     "./mcu": "./src/mcu.ts",
     "./module": "./src/module.ts",

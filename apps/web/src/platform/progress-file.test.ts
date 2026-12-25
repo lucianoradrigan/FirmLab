@@ -75,3 +75,18 @@ describe("progress file", () => {
     expect(isProgressKey("firmlab-server")).toBe(false);
   });
 });
+
+it("leaves everything as it was when the file does not fit in the browser (C2.6)", () => {
+  const kept = new Map([["esp-theme", '"light"']]);
+  const full = {
+    getItem: (k: string) => kept.get(k) ?? null,
+    removeItem: (k: string) => void kept.delete(k),
+    setItem: (k: string, v: string) => {
+      if (v.length > 100) throw new DOMException("full", "QuotaExceededError");
+      kept.set(k, v);
+    },
+  } as unknown as Storage;
+  const file = { format: "firmlab-progress", version: 1, exported: "x", data: { "esp-theme": '"dark"', "esp-lang": '"es"', "firmlab-projects": `"${"x".repeat(200)}"` } };
+  expect(importProgress(full, JSON.stringify(file))).toEqual({ ok: false, reason: "no-room" });
+  expect([...kept]).toEqual([["esp-theme", '"light"']]);
+});

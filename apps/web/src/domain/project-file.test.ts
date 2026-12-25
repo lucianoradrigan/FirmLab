@@ -40,6 +40,13 @@ describe("a project file", () => {
   });
 });
 
+describe("a file with a name every object has (C2.6)", () => {
+  it("is not a project: its page could not be drawn", () => {
+    const bad = { ...project, parts: [{ id: "p", module: "toString", board: "arduino-uno-r3", pins: {} }] };
+    expect(readProjectFile(projectFile(bad), new Set())).toEqual({ ok: false, reason: "notProject" });
+  });
+});
+
 describe("a file from before Etapa 26", () => {
   it("still opens: a version-1 file with a schema-2 project comes in at the current schema", () => {
     const old = JSON.stringify({

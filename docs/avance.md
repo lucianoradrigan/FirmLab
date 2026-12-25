@@ -78,6 +78,9 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
 ## Cómo se comprueba cada cambio
 
 - `make check` (tipos, lint y pruebas) en cada commit, y `make build`.
+- Los lectores de archivos y de líneas (protocolo, proyectos, avance, kits de placa, UART y CAN) se prueban
+  con entradas generadas desde una semilla: unas 4000 por módulo en `make check`, y con `FUZZ_CASES=100000`
+  delante de `vitest run src/generated.test.ts` (y los otros `*.generated.test.ts`) la corrida larga.
 - `make api-test` contra KiCad real; `make blocks-build` y `make blocks-test` para los bloques.
 - Un recorrido en Chromium a 1280 y 390 px de las páginas tocadas: sin errores de consola y sin
   scroll horizontal.

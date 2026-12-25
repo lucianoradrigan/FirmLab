@@ -41,11 +41,12 @@ export function exportProgress(storage: Storage, now: Date = new Date()): Progre
   return { format: FORMAT, version: 1, exported: now.toISOString(), data };
 }
 
-export type ImportResult = { readonly ok: true; readonly keys: number } | { readonly ok: false; readonly reason: "too-big" | "not-json" | "not-progress" };
+export type ImportResult = { readonly ok: true; readonly keys: number } | { readonly ok: false; readonly reason: "too-big" | "not-json" | "not-progress" | "no-room" };
 
 /**
  * Writes a progress file's keys into `storage`. Keys outside the progress set and values that are
- * not JSON are skipped; nothing is written unless the whole file is a progress file.
+ * not JSON are skipped; nothing is written unless the whole file is a progress file and fits: the
+ * browser gives a page about 5 MB, and the keys already here stay as they were when it does not.
  */
 export function importProgress(storage: Storage, text: string): ImportResult {
   if (text.length > MAX_BYTES) return { ok: false, reason: "too-big" };
@@ -57,7 +58,7 @@ export function importProgress(storage: Storage, text: string): ImportResult {
   }
   const file = ProgressFile.safeParse(raw);
   if (!file.success) return { ok: false, reason: "not-progress" };
-  let keys = 0;
+  const before = new Map<string, string | null>();
   for (const [stored, value] of Object.entries(file.data.data)) {
     const key = renamedKey(stored) ?? stored;
     if (!isProgressKey(key)) continue;
@@ -66,10 +67,16 @@ export function importProgress(storage: Storage, text: string): ImportResult {
     } catch {
       continue;
     }
-    storage.setItem(key, value);
-    keys++;
+    if (!before.has(key)) before.set(key, storage.getItem(key));
+    try {
+      storage.setItem(key, value);
+    } catch {
+      for (const added of before.keys()) storage.removeItem(added);
+      for (const [had, old] of before) if (old !== null) storage.setItem(had, old);
+      return { ok: false, reason: "no-room" };
+    }
   }
-  return { ok: true, keys };
+  return { ok: true, keys: before.size };
 }
 
 /** The file name for a download: firmlab-progress-2026-12-07.json. */

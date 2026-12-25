@@ -14,11 +14,16 @@ export type Bus = (typeof BUSES)[number];
 export const STATUSES = ["todo", "doing", "done"] as const;
 export type Status = (typeof STATUSES)[number];
 
+/**
+ * A board's or a part's name, which every view looks up in its tables. "toString" and the like are in
+ * every JavaScript object: a hand-edited file that used one opened a page that broke (C2.6).
+ */
+const PackId = z.string().check(z.refine((id) => !(id in Object.prototype)));
 /** A wire of a link: a pin on the `from` board to a pin on the `to` board (Etapa 13.6). */
 const Wire = z.object({ from: z.string(), to: z.string() });
 const Link = z.object({
-  from: z.string(),
-  to: z.string(),
+  from: PackId,
+  to: PackId,
   bus: z.enum(BUSES),
   wires: z.optional(z.array(Wire)),
   /** Línea T, T3.5: false: the student left the common GND out. Absent, FirmLab joins them. */
@@ -53,8 +58,8 @@ const PartOptions = z.object({
 });
 const Part = z.object({
   id: z.string(),
-  module: z.string(),
-  board: z.string(),
+  module: PackId,
+  board: PackId,
   pins: z.record(z.string(), z.string()),
   address: z.optional(z.number()),
   options: z.optional(PartOptions),
@@ -71,7 +76,7 @@ const Increment = z.object({
 });
 // Projects saved before Etapa 13.6 have no parts and no code: both are optional, so they still parse.
 const State = z.object({
-  boards: z.array(z.string()),
+  boards: z.array(PackId),
   links: z.array(Link),
   increments: z.array(Increment),
   parts: z.optional(z.array(Part)),
