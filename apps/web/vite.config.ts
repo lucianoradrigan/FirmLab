@@ -98,9 +98,17 @@ export default defineConfig(({ mode }) => ({
           "reference/index.json",
           "reference/sections/*.json",
         ],
+        // The sensors' captures (data.csv, 2 MB each) are 4 of the 15 MB every visitor would download:
+        // kept when a replay is first chosen, like Pyodide.
+        globIgnores: ["assets/data-*.js"],
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/data-[^/]+\.js$/,
+            handler: "CacheFirst",
+            options: { cacheName: "sensor-captures", expiration: { maxEntries: 20 } },
+          },
           {
             urlPattern: /\/reference\/images\//,
             handler: "StaleWhileRevalidate",
