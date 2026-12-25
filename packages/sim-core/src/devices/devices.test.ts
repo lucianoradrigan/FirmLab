@@ -222,9 +222,39 @@ describe("a part beside the board (C3.3)", () => {
     expect(turn(250)).toMatchObject({ asked: 3200, position: 3200, lost: 0, short: 0 });
     expect(turn(900)["lost"]).toBeGreaterThan(0);
   });
+  it("a motor's encoder comes back in the reply to the time: every edge once, in order, 5 ms later", () => {
+    const host = board("esp32-s3-devkitc1");
+    expect(host.handle(req(DEV_OP.time, 5)).payload).toHaveLength(0);
+    expect(host.addPart("system", "encoder-motor", { A: "4", B: "5", AIN1: "6", AIN2: "7", PWMA: "15", STBY: "16" })).toBe(true);
+    gpio(host, 6, (1n << 6n) | (1n << 16n), (1n << 6n) | (1n << 7n) | (1n << 16n));
+    const u32 = (v: number) => [0, 8, 16, 24].map((s) => (v >>> s) & 0xff);
+    host.handle(req(DEV_OP.pwm, 6, [15, 1, ...u32(50_000), ...u32(25_000)])); // 20 kHz, half
+    let count = 0;
+    let state = 0;
+    let last = 0;
+    for (let t = 10; t <= 1500; t += 5) {
+      const plan = host.handle(req(DEV_OP.time, t)).payload as Uint8Array;
+      const view = new DataView(plan.buffer);
+      expect(view.getUint32(0, true)).toBe(5_000_000);
+      for (let i = 4; i < plan.length; i += 6) {
+        const at = t * 1e6 + view.getUint32(i, true);
+        expect(at).toBeGreaterThanOrEqual(last);
+        last = at;
+        const bit = plan[i + 4] === 4 ? 1 : 2;
+        const next = plan[i + 5] ? state | bit : state & ~bit;
+        // forwards: 0 → A → A and B → B → 0
+        if (next !== state) count += [0, 1, 3, 2][([0, 1, 3, 2].indexOf(state) + 1) % 4] === next ? 1 : -1;
+        state = next;
+      }
+    }
+    const s = host.partStates()[0]!.state;
+    expect(s["rpm"]).toBeCloseTo(100, 0);
+    expect(count).toBe(s["count"]);
+    expect(count).toBeGreaterThan(3000);
+  });
   it("refuses a part the board cannot have, and a pin that is not its own", () => {
     expect(board("nucleo-g474re").addPart("s", "step-dir", { STEP: "PA8", DIR: "PA9" })).toBe(false);
-    expect(board("esp32-s3-devkitc1").addPart("s", "encoder-motor", { A: "4", B: "5" })).toBe(false);
+    expect(board("esp32-s3-devkitc1").addPart("s", "hc-sr04", { TRIG: "4", ECHO: "5" })).toBe(false);
     expect(board("esp32-s3-devkitc1").addPart("s", "step-dir", { STEP: "PD3", DIR: "5" })).toBe(false);
     expect(board("im-v2").addPart("s", "pca-arm", {})).toBe(false);
   });

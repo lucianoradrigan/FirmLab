@@ -1,0 +1,193 @@
+diff --git a/hw/gpio/esp32s3_edu_gpio.c b/hw/gpio/esp32s3_edu_gpio.c
+index ae50ea3..aec6589 100644
+--- a/hw/gpio/esp32s3_edu_gpio.c
++++ b/hw/gpio/esp32s3_edu_gpio.c
+@@ -20,6 +20,7 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/misc/esp_edu.h"
+ #include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp32s3_edu_ledc.h"
+ #include "hw/misc/esp_edu_dev.h"
+ #include "qemu/timer.h"
+ 
+@@ -203,6 +204,8 @@ static void edu_gpio_write(void *opaque, hwaddr addr, uint64_t value, unsigned i
+                 s->out_sel[pin] = v;
+                 /* bits 8:0: the peripheral signal routed to the pin (256 = plain GPIO) */
+                 esp_edu_emit("\"t\":\"sig\",\"pin\":%d,\"sig\":%u", pin, v & 0x1ff);
++                /* the device server hears the PWM of the pin that has just taken it, or that it left */
++                esp32s3_edu_ledc_routed(pin, v & 0x1ff);
+             }
+             return;
+         }
+diff --git a/hw/misc/esp32s3_edu_ledc.c b/hw/misc/esp32s3_edu_ledc.c
+index 811f023..ef29f86 100644
+--- a/hw/misc/esp32s3_edu_ledc.c
++++ b/hw/misc/esp32s3_edu_ledc.c
+@@ -16,6 +16,9 @@
+ #include "qapi/error.h"
+ #include "hw/misc/esp_edu.h"
+ #include "hw/misc/esp32s3_edu_ledc.h"
++#include "hw/misc/esp_edu_dev.h"
++#include "hw/gpio/esp32s3_edu_gpio.h"
++#include "qemu/timer.h"
+ 
+ #define CH_STRIDE        0x14
+ #define CH_CONF0         0x00
+@@ -36,6 +39,42 @@
+ #define CONF1_DUTY_START    (1u << 31)
+ #define TIMER_PARA_UP       (1u << 25)
+ 
++#define LEDC_SIG_OUT0    73   /* soc/gpio_sig_map.h: LEDC_LS_SIG_OUT0_IDX */
++
++static Esp32s3EduLedcState *edu_ledc_instance;
++
++static void edu_ledc_tell(int pin, int ch)
++{
++    uint8_t p[10] = { pin };
++    uint32_t ns[2] = { 0, 0 };
++    if (!esp_edu_dev_active()) {
++        return;
++    }
++    if (ch >= 0) {
++        Esp32s3EduLedcState *s = edu_ledc_instance;
++        uint32_t conf0 = s->regs[(ch * CH_STRIDE + CH_CONF0) / 4];
++        uint32_t timer = s->regs[TIMER_CONF(CONF0_TIMER_SEL(conf0)) / 4];
++        uint32_t duty = (s->regs[(ch * CH_STRIDE + CH_DUTY) / 4] >> 4) & 0x7fff;
++        uint32_t clk = s->regs[R_CONF / 4] & 0x3;
++        uint64_t hz = clk == 1 ? 80000000 : clk == 2 ? 17500000 : 40000000;
++        /* one count of the timer, in ns over 256: the divider is 10.8 fixed point */
++        uint64_t count = ((timer >> 4) & 0x3ffff) * 1000000000ULL;
++        p[1] = (conf0 & CONF0_SIG_OUT_EN) ? 1 : 0;
++        ns[0] = (count << (timer & 0xf)) / hz / 256;
++        ns[1] = count * duty / hz / 256;
++    }
++    for (int i = 0; i < 8; i++) {
++        p[2 + i] = (ns[i / 4] >> (8 * (i % 4))) & 0xff;
++    }
++    esp_edu_dev_call(EDU_DEV_PWM, 0, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL), p, sizeof(p), NULL, 0, NULL);
++}
++
++void esp32s3_edu_ledc_routed(int pin, int sig)
++{
++    int ch = sig - LEDC_SIG_OUT0;
++    edu_ledc_tell(pin, edu_ledc_instance && ch >= 0 && ch < ESP32S3_EDU_LEDC_CHANNELS ? ch : -1);
++}
++
+ static void edu_ledc_report(Esp32s3EduLedcState *s, int ch)
+ {
+     uint32_t conf0 = s->regs[(ch * CH_STRIDE + CH_CONF0) / 4];
+@@ -56,6 +95,10 @@ static void edu_ledc_report(Esp32s3EduLedcState *s, int ch)
+     esp_edu_emit("\"t\":\"ledc\",\"ch\":%d,\"duty\":%u,\"res\":%u,\"on\":%d,\"timer\":%u,"
+                  "\"div\":%u,\"clk\":%u",
+                  ch, duty, res, on, CONF0_TIMER_SEL(conf0), div, clk);
++    int pin = esp32s3_edu_gpio_pin_of(LEDC_SIG_OUT0 + ch);
++    if (pin >= 0) {
++        edu_ledc_tell(pin, ch);
++    }
+ }
+ 
+ static uint64_t edu_ledc_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -138,6 +181,7 @@ static void edu_ledc_init(Object *obj)
+     Esp32s3EduLedcState *s = ESP32S3_EDU_LEDC(obj);
+     memory_region_init_io(&s->iomem, obj, &edu_ledc_ops, s, TYPE_ESP32S3_EDU_LEDC, 0x1000);
+     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    edu_ledc_instance = s;
+ }
+ 
+ static void edu_ledc_class_init(ObjectClass *klass, void *data)
+diff --git a/hw/misc/esp_edu_dev.c b/hw/misc/esp_edu_dev.c
+index 97b1780..236eb47 100644
+--- a/hw/misc/esp_edu_dev.c
++++ b/hw/misc/esp_edu_dev.c
+@@ -26,12 +26,53 @@ static QEMUTimer *pace_timer;
+  * server holds this reply until the wall clock catches up, which paces the run in real time. */
+ #define EDU_DEV_PACE_NS 10000000LL
+ 
+-static void edu_dev_pace(void *opaque)
++/* The edges a device will make until the next pace (an encoder's A and B), in order of time: the
++ * reply to EDU_DEV_TIME brings them, and a timer of the virtual clock puts each one on its pin. */
++#define EDU_DEV_EDGES 2048
++static struct { int64_t at; uint8_t pin, level; } edges[EDU_DEV_EDGES];
++static unsigned edge_head, edge_count;
++static QEMUTimer *edge_timer;
++
++static void edu_dev_edges(void *opaque)
+ {
+     int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+-    esp_edu_dev_call(EDU_DEV_TIME, 0, now, NULL, 0, NULL, 0, NULL);
++    while (edge_count && edges[edge_head].at <= now) {
++        uint8_t pin = edges[edge_head].pin, level = edges[edge_head].level;
++        edge_head = (edge_head + 1) % EDU_DEV_EDGES;
++        edge_count--;
++        esp_edu_gpio_input(pin, level);
++    }
++    if (edge_count) {
++        timer_mod(edge_timer, edges[edge_head].at);
++    }
++}
++
++static uint32_t edu_dev_u32(const uint8_t *b)
++{
++    return b[0] | (b[1] << 8) | (b[2] << 16) | ((uint32_t)b[3] << 24);
++}
++
++static void edu_dev_pace(void *opaque)
++{
++    static uint8_t plan[EDU_DEV_PAYLOAD_MAX];
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL), next = EDU_DEV_PACE_NS;
++    size_t got = 0;
++    esp_edu_dev_call(EDU_DEV_TIME, 0, now, NULL, 0, plan, sizeof(plan), &got);
++    /* Empty, or: u32 ns until the next pace, then for each edge u32 ns from now, u8 pin, u8 level. */
++    if (got >= 4) {
++        next = MAX(100000, (int64_t)edu_dev_u32(plan));
++        for (size_t i = 4; i + 6 <= got && edge_count < EDU_DEV_EDGES; i += 6) {
++            unsigned to = (edge_head + edge_count++) % EDU_DEV_EDGES;
++            edges[to].at = now + edu_dev_u32(plan + i);
++            edges[to].pin = plan[i + 4];
++            edges[to].level = plan[i + 5];
++        }
++        if (edge_count) {
++            timer_mod(edge_timer, edges[edge_head].at);
++        }
++    }
+     if (dev_bound) {
+-        timer_mod(pace_timer, now + EDU_DEV_PACE_NS);
++        timer_mod(pace_timer, now + next);
+     }
+ }
+ 
+@@ -53,6 +94,7 @@ void esp_edu_dev_init(void)
+      * main loop never takes bytes from this socket. The vCPU waits; with -icount the virtual
+      * clock does not move while it does. */
+     dev_bound = true;
++    edge_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_dev_edges, NULL);
+     pace_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, edu_dev_pace, NULL);
+     timer_mod(pace_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + EDU_DEV_PACE_NS);
+ }
+diff --git a/include/hw/misc/esp32s3_edu_ledc.h b/include/hw/misc/esp32s3_edu_ledc.h
+index 1ed826d..ed01eb1 100644
+--- a/include/hw/misc/esp32s3_edu_ledc.h
++++ b/include/hw/misc/esp32s3_edu_ledc.h
+@@ -23,3 +23,6 @@ struct Esp32s3EduLedcState {
+     /* last reported state per channel: duty, resolution, output enable, divider */
+     int64_t emitted[ESP32S3_EDU_LEDC_CHANNELS][4];
+ };
++
++/* A pin of the GPIO matrix changed its output signal: the device server hears its PWM, or that it has none. */
++void esp32s3_edu_ledc_routed(int pin, int sig);
+diff --git a/include/hw/misc/esp_edu_dev.h b/include/hw/misc/esp_edu_dev.h
+index 9c8b467..23b17a0 100644
+--- a/include/hw/misc/esp_edu_dev.h
++++ b/include/hw/misc/esp_edu_dev.h
+@@ -29,9 +29,10 @@ enum {
+     EDU_DEV_I2C_STOP = 4,
+     EDU_DEV_SPI_CS = 5,     /* line, level, pin: a hardware chip select of the controller */
+     EDU_DEV_SPI_XFER = 6,   /* bytes out -> payload: bytes in (bus = the SPI host, 2 or 3) */
+-    EDU_DEV_TIME = 7,
++    EDU_DEV_TIME = 7,       /* -> payload: when to ask again, and the edges until then */
+     EDU_DEV_GPIO = 8,       /* u64 output levels, u64 output enables (one bit per pin) */
+     EDU_DEV_SPI_POST = 9,   /* bytes out, no reply: a transfer to write-only parts */
++    EDU_DEV_PWM = 10,       /* pin, on, u32 period in ns, u32 time high in ns: a pin of the LEDC */
+ };
+ 
+ #define EDU_DEV_STATUS_OK   0

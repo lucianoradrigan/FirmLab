@@ -22,7 +22,7 @@
   off by default, that only the teacher allows.
 - **22 new University labs:** the systems SYS‑01 to SYS‑13 (the last one, a robot
   that balances), FOC‑01 (field-oriented control), UNO‑06, UNO‑07, OBJ‑07, ST‑27, IOT‑10, IOT‑11, BUS‑01
-  and BUS‑02. The ESC (SYS‑07) and the arm (SYS‑08) also run on the ESP32‑S3 and the NUCLEO, the stepper (SYS‑03) on the ESP32‑S3, and the arm on the Raspberry Pi 5 too. Eight more labs are written step by step.
+  and BUS‑02. The ESC (SYS‑07) and the arm (SYS‑08) also run on the ESP32‑S3 and the NUCLEO, the motor with encoder (SYS‑02) and the stepper (SYS‑03) on the ESP32‑S3, and the arm on the Raspberry Pi 5 too. Eight more labs are written step by step.
 - **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until
   when; arbitration, ACK, error frames and the node that is taken off the bus. Each has its protocol card.
 - **With no server (Lite)** the Uno labs run their program, already compiled.

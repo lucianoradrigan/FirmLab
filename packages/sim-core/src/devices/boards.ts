@@ -75,11 +75,11 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
 
 /**
  * C3.3: the systems' parts each board can have beside it. QEMU tells this server every edge of a GPIO with
- * its time, so a STEP/DIR driver works there; Renode's timers and GPIO do not come here (only the bus and
+ * its time, and the LEDC's PWM, so a STEP/DIR driver and a motor with its encoder work there; Renode's timers and GPIO do not come here (only the bus and
  * the chip selects), so the NUCLEO has the parts that live on the I²C bus alone.
  */
 const ESP32_PARTS: DeviceBoard["parts"] = {
-  models: new Set<DeviceModel>(["pca-arm", "step-dir"]),
+  models: new Set<DeviceModel>(["pca-arm", "step-dir", "encoder-motor"]),
   pin: (name) => (/^\d{1,2}$/.test(name) && Number(name) < 49 ? Number(name) : null),
 };
 const NUCLEO_PARTS: DeviceBoard["parts"] = {

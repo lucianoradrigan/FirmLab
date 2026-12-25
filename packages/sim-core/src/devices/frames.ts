@@ -22,12 +22,17 @@ export const DEV_OP = {
   spiCs: 5,
   /** payload: the bytes out (MOSI). reply payload: the bytes in (MISO), as many. */
   spiXfer: 6,
-  /** Only the time: the clock moves. */
+  /**
+   * Only the time: the clock moves. C3.4: the reply's payload is empty, or u32 ns until the next `time` and,
+   * for each edge a part will put on a pin until then, u32 ns from now, u8 pin, u8 level (little endian).
+   */
   time: 7,
   /** payload: u64 output levels, u64 output enables, one bit per GPIO (little endian). */
   gpio: 8,
   /** Etapa 27.4: a transfer to write-only parts (a display); the server sends no reply. */
   spiPost: 9,
+  /** C3.4: a pin of the LEDC. payload: pin, on, u32 period in ns, u32 time high in ns. */
+  pwm: 10,
 } as const;
 
 export const DEV_STATUS = { ok: 0, nack: 1, unknown: 0xfe } as const;

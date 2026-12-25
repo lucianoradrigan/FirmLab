@@ -85,6 +85,7 @@ export const SYSTEM_LABS: Readonly<Record<string, SystemLab>> = {
     fit: true,
   },
   "SYS-02": {
+    also: [{ board: "esp32-s3-devkitc1", pins: { A: "4", B: "5", STBY: "16", AIN1: "6", AIN2: "7", PWMA: "15" } }],
     device: { model: "encoder-motor", pins: { A: "PD2", B: "PD3", STBY: "PD6", AIN1: "PD7", AIN2: "PB0", PWMA: "PB1" }, options: {} },
     controls: [{ kind: "slider", id: "load", min: 0, max: 100, step: 5, initial: 0, unit: "%", scale: 0.01 }],
     orders: ["sp 60", "sp 150", "sp 260", "sp -100", "windup 1", "windup 0", "kp 3", "kp 0.6", "ki 0", "ki 6"],

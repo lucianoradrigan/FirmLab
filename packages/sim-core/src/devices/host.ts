@@ -9,7 +9,7 @@ import { I2cBus, type I2cTransaction, type RegisterDevice } from "../sensors/i2c
 import { applyI2cExtras, type I2cExtras } from "../sensors/model-binding.ts";
 import type { SpiBusDevice } from "../spi/bus-device.ts";
 import { type Clock, timingContext, type TimingMode } from "../sensors/timing.ts";
-import { DEV_OP, DEV_STATUS, type DevReply, type DevRequest } from "./frames.ts";
+import { DEV_OP, DEV_PAYLOAD_MAX, DEV_STATUS, type DevReply, type DevRequest } from "./frames.ts";
 
 /** The emulator's virtual clock, as the frames tell it: it only moves forward. */
 export class FrameClock implements Clock {
@@ -59,6 +59,9 @@ export interface DeviceBoard {
   /** C3.3: the parts a page may put beside this board (parts/devices.ts), and its pins' names as numbers. */
   readonly parts?: { readonly models: ReadonlySet<DeviceModel>; readonly pin: (name: string) => number | null };
 }
+
+/** How often the emulator asks for the edges of a part, µs. */
+const AHEAD_US = 5000;
 
 /** One chip-select frame as the bus saw it (the panel's SPI log): its first bytes and how many. */
 export interface SpiTransaction {
@@ -113,6 +116,11 @@ export class DeviceHost {
   /** C3.3: the parts on the board's pins and bus, each on a clock that follows the emulator's. */
   private readonly parts = new Map<string, { io: ClockIo; device: PinDevice; pins: readonly (readonly [name: string, pin: number])[] }>();
   private readonly allowed: DeviceBoard["parts"];
+  /** C3.4: the pins the board's PWM drives, whatever its GPIO registers say. */
+  private readonly pwmPins = new Set<number>();
+  /** The edges the parts put on the board's pins since the last `time`, and those pins. */
+  private edges: { atUs: number; pin: number; level: 0 | 1 }[] = [];
+  private driving = false;
 
   /** `board` may be built on the host's clock, for parts that keep their own time (the RC522). */
   constructor(boardOrFactory: DeviceBoard | ((clock: Clock) => DeviceBoard), options: DeviceHostOptions = {}) {
@@ -197,6 +205,12 @@ export class DeviceHost {
     const io = new ClockIo();
     const bus = this.ports.get(this.defaultI2cPort())?.bus;
     if (bus) io.attach = (d) => bus.attach(d);
+    io.drive = (name, level) => {
+      const pin = pins.find((p) => p[0] === name)?.[1];
+      if (pin === undefined) return;
+      this.driving = true;
+      this.edges.push({ atUs: io.now() / (io.hz / 1e6), pin, level });
+    };
     this.follow(io);
     for (const [name, pin] of pins) if (this.driven(pin)) io.set(name, this.level(pin) ? 1 : 0);
     const device = createDevice(model, names, io, options);
@@ -298,8 +312,24 @@ export class DeviceHost {
     const p = req.payload;
     switch (req.op) {
       case DEV_OP.hello:
-      case DEV_OP.time:
         return { status: DEV_STATUS.ok };
+      case DEV_OP.time:
+        return { status: DEV_STATUS.ok, payload: this.plan() };
+      case DEV_OP.pwm: {
+        const pin = p[0] ?? 0xff;
+        const u32 = (i: number) => ((p[i] ?? 0) | ((p[i + 1] ?? 0) << 8) | ((p[i + 2] ?? 0) << 16) | ((p[i + 3] ?? 0) << 24)) >>> 0;
+        const [period, high] = [u32(2), u32(6)];
+        const on = p[1] === 1 && period > 0;
+        if (on) this.pwmPins.add(pin);
+        else this.pwmPins.delete(pin);
+        for (const { io, pins } of this.parts.values())
+          for (const [name, n] of pins)
+            if (n === pin) {
+              if (on) io.pwm(name, 1e9 / period, high / period);
+              else io.set(name, this.driven(pin) ? (this.level(pin) ? 1 : 0) : null);
+            }
+        return { status: DEV_STATUS.ok };
+      }
       case DEV_OP.i2cStart: {
         const port = this.ports.get(req.bus);
         if (!port || !this.routed(port.wiring, p[2] ?? 0xff, p[3] ?? 0xff)) {
@@ -345,7 +375,8 @@ export class DeviceHost {
         }
         this.gpioOut = out;
         this.gpioEnable = en;
-        for (const { io, pins } of this.parts.values()) for (const [name, pin] of pins) io.set(name, this.driven(pin) ? (this.level(pin) ? 1 : 0) : null);
+        for (const { io, pins } of this.parts.values())
+          for (const [name, pin] of pins) if (!this.pwmPins.has(pin)) io.set(name, this.driven(pin) ? (this.level(pin) ? 1 : 0) : null);
         this.updateSelection();
         return { status: DEV_STATUS.ok, payload: [this.postedMask()] };
       }
@@ -357,6 +388,25 @@ export class DeviceHost {
       default:
         return { status: DEV_STATUS.unknown };
     }
+  }
+
+  /**
+   * What a part drives (an encoder's A and B) has to reach the pin at its own time, and a trip per edge
+   * costs about 1 ms. So the edges of the last `AHEAD_US` go together, each that much later than it was:
+   * a delay of the shaft against the program, always the same.
+   */
+  private plan(): Uint8Array {
+    if (!this.driving) return new Uint8Array(0);
+    const max = Math.floor((DEV_PAYLOAD_MAX - 4) / 6);
+    const now = this.edges.splice(0, max);
+    const bytes = new DataView(new ArrayBuffer(4 + 6 * now.length));
+    bytes.setUint32(0, AHEAD_US * 1000, true);
+    now.forEach((e, i) => {
+      bytes.setUint32(4 + 6 * i, Math.max(0, Math.round((e.atUs + AHEAD_US - this.clock.now()) * 1000)), true);
+      bytes.setUint8(8 + 6 * i, e.pin);
+      bytes.setUint8(9 + 6 * i, e.level);
+    });
+    return new Uint8Array(bytes.buffer);
   }
 
   private routed(wiring: I2cBusWiring, sda: number, scl: number): boolean {

@@ -1141,6 +1141,16 @@
           "STBY",
           "D6 (PD6)",
           "un GND común para la fuente, el driver y el Uno"
+        ],
+        [
+          "En una ESP32-S3: encoder A / B",
+          "GPIO4 / GPIO5",
+          "el encoder a 3V3, nunca a 5 V: sus pulsos van a los pines"
+        ],
+        [
+          "En una ESP32-S3: AIN1 / AIN2 / PWMA / STBY",
+          "GPIO6 / GPIO7 / GPIO15 / GPIO16",
+          "VCC del driver a 3V3; PWM del LEDC, 20 kHz"
         ]
       ]
     },

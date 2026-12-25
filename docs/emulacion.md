@@ -499,23 +499,25 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 
 **Sistemas (línea T, T2c y T2d).** Los labs SYS‑01…13 corren en el Uno: su planta
 (`packages/sim-core/src/systems`) es un dispositivo junto a la CPU, sigue cada flanco con su ciclo y
-responde en los pines y en el ADC. Tres corren además en otras placas (C3.3), con el mismo programa y los
+responde en los pines y en el ADC. Cuatro corren además en otras placas (C3.3), con el mismo programa y los
 mismos criterios que en el Uno, y la planta en otro lugar:
 
 - **En el servidor de dispositivos** (`devices/host.ts`, `addPart`), con el tiempo del emulador: SYS‑08 en la
-  ESP32‑S3 y la NUCLEO, y SYS‑03 en la ESP32‑S3. QEMU le informa cada flanco de un GPIO con su instante;
-  Renode no, y por eso la NUCLEO solo tiene ahí piezas del bus I²C. I2C1 le dice la hora cada 10 ms para que
+  ESP32‑S3 y la NUCLEO, y SYS‑02 y SYS‑03 en la ESP32‑S3. QEMU le informa cada flanco de un GPIO y el PWM del
+  LEDC con su instante; Renode no, y por eso la NUCLEO solo tiene ahí piezas del bus I²C. I2C1 le dice la hora cada 10 ms para que
   el brazo siga moviéndose entre dos transacciones.
 - **En la página** (`parts/page-plant.ts`): SYS‑07 en la ESP32‑S3 y la NUCLEO. La planta recibe el ancho de
   pulso ya medido, no cada flanco.
 - **Junto a Python**, en la Pi 5: SYS‑08.
 
-Ninguna de esas plantas le responde al programa por un pin: por eso no hay encoder fuera del Uno. Es un
+El encoder de SYS‑02 le responde al programa por dos pines. Un viaje por flanco costaría 1 ms real, así que
+el servidor entrega juntos los de los últimos 5 ms y QEMU pone cada uno con su propio temporizador
+(parche `0005`): el eje llega al programa 5 ms tarde, siempre los mismos. En la NUCLEO no hay encoder. Es un
 modelo con cifras ilustrativas, no una emulación.
 
 | Sistema | Uno (avr8js) | ESP32‑S3 (QEMU) | NUCLEO (Renode) |
 |---|---|---|---|
-| Motor con encoder en cuadratura | ✅ A y B a 90°. El programa de SYS‑02 cuenta **80 000 flancos por segundo sin perder ninguno**; a 100 000 pierde 58 de 50 000 (medido, `labs.test.ts`) | ❌ los flancos de vuelta solo viajan en respuestas a QEMU, y no hay modelo de PCNT | ❌ sin modo encoder en esta plataforma |
+| Motor con encoder en cuadratura | ✅ A y B a 90°. El programa de SYS‑02 cuenta **80 000 flancos por segundo sin perder ninguno**; a 100 000 pierde 58 de 50 000 (medido, `labs.test.ts`) | ✅ por interrupción de GPIO: SYS‑02 cuenta **120 000 flancos por segundo sin perder ninguno**; a 140 000 ya no alcanza (medido, `test_api.py`). Sin modelo de PCNT | ❌ los TIM son un registro sin contador (`pwm_timer.py`) y Renode no recibe flancos con su instante: falta un modelo de timer con modo encoder |
 | NEMA 17 con STEP/DIR (A4988, DRV8825) | ✅ pulso mínimo, ENABLE, micropasos, pasos perdidos | ✅ cada flanco llega al servidor de dispositivos: 3200 pulsos y 0 perdidos con rampa; sin ella, 3184 (`test_api.py`). Una vuelta de 0,585 s simulados tarda unos 6 s reales: QEMU gasta cerca de 1 ms por flanco, con la pieza o sin ella | ❌ los flancos de TIM y GPIO no salen de Renode |
 | Bobina con MOSFET y diodo | ✅ | ❌ | ❌ |
 | Actuador lineal con finales de carrera | ✅ | ❌ | ❌ |

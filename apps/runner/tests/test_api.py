@@ -703,3 +703,58 @@ def test_sys03_loses_steps_only_without_the_ramp_inside_qemu():
         say("va -1")
         back = rest(3200, "listo: 3200 pulsos en ")
         assert (back["position"], back["lost"]) == (without["position"] - 3200, without["lost"])
+
+
+ENCODER_PINS = {"A": "4", "B": "5", "AIN1": "6", "AIN2": "7", "PWMA": "15", "STBY": "16"}
+
+
+def _sys02(options: dict[str, float], steps: list[tuple[str | None, dict[str, float] | None, float]]) -> list[tuple[dict, list[tuple[float, int]], str]]:
+    """SYS-02 on the ESP32-S3. Each step sends an order and a control of the plant, waits `seconds` of the
+    program's lines, and gives back the plant's state, the program's (rpm, count) lines and its text."""
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/SYS-02").json()["files"]
+    # the program is told which encoder it has: pulses per turn
+    source["main.cpp"] = source["main.cpp"].replace("374L * 4", f"{int(options.get('ppr', 374))}L * 4")
+    build = client.post("/api/build", json={"board": board, "lab": "SYS-02", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    line = re.compile(r"pid: \S+ (-?[\d.]+) -?[\d.]+ n=(-?\d+)\r?\n")
+    out = []
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": "encoder-motor", "pins": ENCODER_PINS, "options": options}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        for order, values, seconds in steps:
+            if order:
+                ws.send_text(json.dumps({"v": 1, "type": "serial", "data": f"{order}\n"}))
+            if values:
+                ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "system", "values": values}))
+            seen = _collect(ws, lambda seen: len(line.findall(_serial(seen))) >= seconds * 10, limit=20000)
+            out.append(((_states(seen) or [{}])[-1], [(float(r), int(n)) for r, n in line.findall(_serial(seen))], _serial(seen)))
+    return out
+
+
+# C3.4: SYS-02 on the ESP32-S3, with the Uno's criteria (packages/sim-core/src/systems/labs.test.ts): the PID
+# holds the speed, under a load and backwards; and once it stops, the program counted every edge there was.
+@docker
+def test_sys02_holds_the_speed_and_counts_every_edge_inside_qemu():
+    run, loaded, back, still = _sys02({}, [(None, None, 2), (None, {"load": 0.35}, 1.6), ("sp -60", None, 1.6), ("stop", None, 3)])
+    assert abs(run[1][-1][0] - 100) < 3 and max(r for r, _ in run[1]) < 125
+    assert abs(loaded[1][-1][0] - 100) < 3 and loaded[0]["load"] == 0.35
+    assert "ok sp -60" in back[2] and abs(back[1][-1][0] + 60) < 3
+    print(run[1][-1], loaded[1][-1], back[1][-1], still[1][-1], still[0])
+    assert still[0]["edges"] > 8000
+    assert still[1][-1][1] == still[0]["count"]
+
+
+# How many edges a second the ESP32-S3's program counts without losing one, measured (docs/emulacion.md): a
+# finer encoder on the same shaft at full speed, 200 rpm.
+@docker
+def test_sys02_edge_rate_the_esp32s3_follows():
+    lost = {}
+    for ppr in (3740, 7480, 9000, 10500):
+        full, still = _sys02({"ppr": ppr}, [("sp 3000", None, 1.5), ("stop", None, 3)])
+        rate = round(200 / 60 * ppr * 4)
+        lost[rate] = still[0]["count"] - still[1][-1][1]
+        print(rate, still[0], still[1][-1])
+    print("edges/s: lost", lost)
+    assert (lost[49867], lost[99733]) == (0, 0)

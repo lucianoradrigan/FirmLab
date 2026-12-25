@@ -6,7 +6,7 @@ import { GUIDED } from "@/content/guided";
 // packages/sim-core/src/systems, wired in src/content/system-labs.ts.
 
 const STATUS = "emulated in the browser (avr8js) with a model of the system · not yet run on a board";
-/** Some have programs for other boards too: SYS-03 (ESP32-S3), SYS-07 (ESP32-S3, NUCLEO) and SYS-08 (both and the Pi 5). */
+/** Some have programs for other boards too: SYS-02 and SYS-03 (ESP32-S3), SYS-07 (ESP32-S3, NUCLEO) and SYS-08 (both and the Pi 5). */
 const ALSO_ESP32 = "emulated: Uno in avr8js, ESP32-S3 in QEMU, with a model of the system · not yet run on a board";
 const THREE_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renode, with a model of the system · not yet run on a board";
 const FOUR_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renode, Raspberry Pi 5 in Pyodide, with a model of the system · not yet run on a board";
@@ -48,7 +48,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
     id: "SYS-02",
     track: "arduino",
     title: "Constant speed",
-    status: STATUS,
+    status: ALSO_ESP32,
     heading: "A motor that keeps its speed when you brake it",
     goal: "Count a quadrature encoder with interrupts, compute the speed fifty times a second and close the loop with a PID that holds the target under a load, without wind-up.",
     goalLine: "count → rpm → PID → PWM, every 20 ms",
@@ -70,6 +70,8 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
         ["Encoder A / B", "D2 (PD2) / D3 (PD3)", "the Uno's two external interrupts"],
         ["TB6612FNG AIN1 / AIN2 / PWMA", "D7 (PD7) / D8 (PB0) / D9 (PB1)", "20 kHz (Timer1)"],
         ["STBY", "D6 (PD6)", "one common GND for the supply, the driver and the Uno"],
+        ["On an ESP32-S3: encoder A / B", "GPIO4 / GPIO5", "encoder at 3V3, never 5 V: its pulses go to the pins"],
+        ["On an ESP32-S3: AIN1 / AIN2 / PWMA / STBY", "GPIO6 / GPIO7 / GPIO15 / GPIO16", "the driver's VCC to 3V3; PWM from the LEDC, 20 kHz"],
       ],
     },
     steps: ["Run it and read overshoot and settling.", "Brake the shaft.", "Change the gains live.", "Provoke wind-up and cure it."],
