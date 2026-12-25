@@ -16,7 +16,7 @@
   "supply": {
     "min": 4.8,
     "max": 6,
-    "note": "the motor's supply, not the board's 3.3 V (por verificar against the maker's sheet)"
+    "note": "the motor's supply, not the board's 3.3 V; the usual range of 9 g servos, not from a sheet"
   },
   "load": {
     "supply": "separate",

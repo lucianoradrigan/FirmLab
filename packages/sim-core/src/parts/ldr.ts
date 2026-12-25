@@ -1,7 +1,7 @@
 // Etapa 23.2: a light-dependent resistor in a divider (LDR from VCC to the pin, a fixed resistor
 // from the pin to GND): more light, lower resistance, higher voltage. The curve is the usual CdS one,
-// R = R10 · (lux / 10)^(−γ), with the GL5528 class figures (about 10 kΩ at 10 lux, γ 0.7, at least
-// 1 MΩ in the dark). Its sheet is «por verificar» (packs/components/ldr): the precision is low.
+// R = R10 · (lux / 10)^(−γ), with the GL5528's figures (8 to 20 kΩ at 10 lux: 10 here; γ 0.7, at least
+// 1 MΩ in the dark; sheet, page 1, in packs/components/ldr): the precision is low.
 export interface LdrSpec {
   readonly r10Ohm: number;
   readonly gamma: number;

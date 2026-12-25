@@ -160,6 +160,26 @@ describe("the packs in packs/", () => {
     }
   });
 
+  // C3.10: a source of the bench's models was opened on a date, or the reason why not is written.
+  it("every source of the bench's models was opened, or says why it could not be", () => {
+    type Source = { doc: string; que: string; url?: string; opened?: string; pagina?: string; reason?: string };
+    type Cited = Record<string, { status: string; sources: Source[] }>;
+    const citas = (read("bench/citas.json") as { parts: Cited }).parts;
+    const parts = (read("bench/parts.json") as { parts: Record<string, { base: string; status: string; sources: Source[] }> }).parts;
+    for (const [id, part] of Object.entries(parts)) {
+      const cited = citas[id] ?? citas[part.base];
+      if (!cited) {
+        expect(part.status, `${id}: put what its source says in bench/citas.json`).not.toBe("por verificar");
+        continue;
+      }
+      expect({ status: part.status, sources: part.sources }, `${id}: parts.json is not what citas.json says`).toEqual(cited);
+      for (const s of cited.sources) {
+        if (s.opened) expect([s.url?.startsWith("https://"), /^\d{4}-\d\d-\d\d$/.test(s.opened), (s.pagina ?? "-") !== "-"], `${id}: ${s.doc}`).toEqual([true, true, true]);
+        else expect(s.reason, `${id}: ${s.doc}`).toBeTruthy();
+      }
+    }
+  });
+
   // Etapa 23.1: the eight parts of the stage, each with its safety notes and its behaviour model.
   it("the parts of Etapa 23 carry safety notes and a behaviour model", () => {
     const parts = ["servo", "dc-motor", "relay", "buzzer-active", "buzzer-passive", "ws2812b-strip", "hc-sr04", "ldr", "keypad-4x4"];

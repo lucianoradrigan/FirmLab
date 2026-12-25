@@ -16,7 +16,7 @@
   "supply": {
     "min": 3,
     "max": 5.5,
-    "note": "typical range of 5 V indicators; por verificar on your part's sheet"
+    "note": "typical range of 5 V indicators, not from a sheet: check your part's"
   },
   "generic": true,
   "datasheet": null,

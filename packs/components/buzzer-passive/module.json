@@ -14,10 +14,23 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "CEM-1203(42) magnetic buzzer transducer (Same Sky, formerly CUI Devices)",
+    "url": "https://www.sameskydevices.com/product/resource/cem-1203-42-.pdf",
+    "cite": [
+      {
+        "what": "3.0 to 5.0 V square wave, 2048 Hz rated, coil 42 Ω ± 6, 35 mA at 3.5 V and half duty",
+        "where": "page 1, Specifications"
+      },
+      {
+        "what": "driven through a transistor, with a diode",
+        "where": "page 2, Application circuit"
+      }
+    ]
+  },
   "verify": {
-    "en": "No manufacturer sheet could be read. Magnetic transducers resonate near 2–4 kHz and draw tens of milliamps: check yours.",
-    "es": "No se pudo leer una hoja del fabricante. Los transductores magnéticos resuenan cerca de 2–4 kHz y piden decenas de miliamperios: revisa el tuyo."
+    "en": "The sheet is one maker's 42 Ω model; others have 16 Ω and draw more. 35 mA is over what a pin should give: its maker drives it with a transistor. Check yours.",
+    "es": "La hoja es de un modelo de 42 Ω de un fabricante; otros tienen 16 Ω y piden más. 35 mA es más de lo que conviene pedirle a un pin: su fabricante lo maneja con un transistor. Revisa el tuyo."
   },
   "safety": [
     {

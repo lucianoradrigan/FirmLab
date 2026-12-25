@@ -97,7 +97,7 @@
     },
     {
       "id": "home-doc",
-      "text": "The peripheral sections cited here come from the BCM2835 ARM Peripherals document, the family's reference; that it applies unchanged to this die is por verificar.",
+      "text": "The peripheral sections cited here come from the BCM2835 ARM Peripherals document. Raspberry Pi says this chip's die is the BCM2837's, whose architecture is the BCM2835's with other ARM cores; the addresses seen by the ARM change.",
       "importance": "gotcha",
       "source": {
         "doc": "T",

@@ -26,10 +26,23 @@
     }
   },
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "SRD relay (Songle, copy hosted by Circuit Basics)",
+    "url": "https://www.circuitbasics.com/wp-content/uploads/2015/11/SRD-05VDC-SL-C-Datasheet.pdf",
+    "cite": [
+      {
+        "what": "SRD-05VDC-SL (0.36 W): 5 V coil of 70 Ω, 71.4 mA; the 0.45 W one, 55 Ω and 89.3 mA",
+        "where": "page 2, section 6, Coil data chart"
+      },
+      {
+        "what": "operates in 10 ms and releases in 5 ms at most",
+        "where": "page 2, section 8, Performance"
+      }
+    ]
+  },
   "verify": {
-    "en": "The coil current of the common Songle SRD-05VDC module could not be read from an official sheet; check your module's coil voltage and current on its label.",
-    "es": "La corriente de bobina del módulo común Songle SRD-05VDC no se pudo leer de una hoja oficial; revisa en la etiqueta el voltaje y la corriente de bobina de tu módulo."
+    "en": "The sheet is the relay's alone: the module adds its transistor and its LED. Read your relay's label: SL is the 71.4 mA coil and SD the 89.3 mA one.",
+    "es": "La hoja es solo del relé: el módulo le agrega su transistor y su LED. Lee la etiqueta del tuyo: SL es la bobina de 71,4 mA y SD la de 89,3 mA."
   },
   "safety": [
     {

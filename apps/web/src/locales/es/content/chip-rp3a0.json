@@ -30,7 +30,7 @@
       "text": "Corre Linux: tu programa es un proceso y llega a los pines por el driver GPIO del kernel (gpiozero, libgpiod), no escribiendo registros."
     },
     "home-doc": {
-      "text": "Las secciones de periféricos citadas aquí vienen del documento BCM2835 ARM Peripherals, la referencia de la familia; que valga sin cambios para este chip está por verificar."
+      "text": "Las secciones de periféricos citadas aquí vienen del documento BCM2835 ARM Peripherals. Raspberry Pi dice que este chip es el mismo del BCM2837, cuya arquitectura es la del BCM2835 con otros núcleos ARM; cambian las direcciones que ve el ARM."
     }
   },
   "blocks": {

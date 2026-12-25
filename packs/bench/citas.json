@@ -1,0 +1,362 @@
+{
+ "$comment": "C3.10: what was found on opening each source of the bench's models. tools/models/instalar-piezas.ts puts it over the delivery's `status` and `sources`. `opened` is a date; without it, `reason` says why the source could not be opened.",
+ "parts": {
+  "button": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Omron, B3F (Tactile Switch), hoja de datos (A070-E1)",
+     "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf",
+     "opened": "2026-12-25",
+     "pagina": "4 («Dimensions») y la tabla «Operating Characteristics»",
+     "que": "cuerpo de 6 × 6 mm y 3,4 mm de alto, 5,0 mm con el actuador de los B3F-1020, terminales a 6,5 × 4,5 mm, dos pares unidos por dentro, recorrido 0,25 mm",
+     "corrige": "el alto del cuerpo es 3,4 mm, no 3,5: 3,5 mm es el diámetro del actuador"
+    }
+   ]
+  },
+  "buzzer-passive": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Same Sky (antes CUI Devices), CEM-1203(42), hoja de datos",
+     "url": "https://www.sameskydevices.com/product/resource/cem-1203-42-.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 (tabla) y 2 («Mechanical drawing»)",
+     "que": "Ø12 mm, alto 8,5 mm, patitas de Ø0,6 mm a 6,5 mm, el + marcado; 2048 Hz, 3 a 5 V, 42 Ω y 35 mA a 3,5 V",
+     "corrige": "las patitas van a 6,5 mm, no a 7,6; el modelo las abre a 7,62 mm para la protoboard"
+    }
+   ]
+  },
+  "buzzer-active": {
+   "status": "por verificar",
+   "sources": [
+    {
+     "doc": "CUI Devices, CPI-1201 / zumbadores activos de 12 mm (familia), hoja de datos",
+     "reason": "la página del fabricante no entrega el PDF a una descarga directa (2026-12-25)",
+     "pagina": "-",
+     "que": "Ø12 mm, alto 9,5 mm, patitas a 7,6 mm, el + marcado"
+    }
+   ]
+  },
+  "hc-sr04": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Elecfreaks, HC-SR04 Ultrasonic Ranging Module, manual de usuario (copia de SparkFun)",
+     "url": "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Electric Parameter»)",
+     "que": "placa de 45 × 20 × 15 mm; cuatro pines: 5 V, Trig, Echo y GND"
+    },
+    {
+     "doc": "Medida habitual de sus transductores",
+     "reason": "la hoja no la da",
+     "pagina": "-",
+     "que": "dos transductores de Ø16 mm"
+    }
+   ]
+  },
+  "ldr": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "GL5528 CdS Photoconductive Cell, hoja de datos (copia de SparkFun, sin nombre del fabricante)",
+     "url": "https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/SEN-09088.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Outline»)",
+     "que": "cabeza de 5,1 × 4,3 mm y 2,4 mm de espesor como máximo, patitas de Ø0,5 mm a 3,4 mm"
+    }
+   ]
+  },
+  "led": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Kingbright, WP7113ID (LED de 5 mm, T-1 3/4), hoja de datos",
+     "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Package Dimensions»)",
+     "que": "cuerpo Ø5,0 mm, aro Ø5,9 mm de 1,0 mm, alto 8,6 mm, patitas de 0,5 mm cuadradas a 2,54 mm, la del cátodo 1,5 mm más corta",
+     "corrige": "la entrega citaba la L-53SRD, que ya no se pudo descargar; el aro es de 5,9 mm, no 5,8"
+    }
+   ]
+  },
+  "potentiometer": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Bourns, PTV09 (9 mm Potentiometer), hoja de datos",
+     "url": "https://www.bourns.com/docs/Product-Datasheets/PTV09.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Product Dimensions» y «Mechanical Characteristics»)",
+     "que": "cuerpo de 10,0 mm, terminales en fila a 2,5 mm, giro de 280° ± 10°",
+     "corrige": "el giro es de 280°, no 300°; la perilla del modelo gira 300°"
+    }
+   ]
+  },
+  "protoboard-400": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "BusBoard Prototype Systems, BB400 Solderless Plug-in BreadBoard, hoja del producto, rev. 7",
+     "url": "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB400)-Datasheet.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 y 2 («Specifications» y «Measurements»)",
+     "que": "400 puntos: 300 de terminales y 100 de rieles (4 de 25); paso de 2,54 mm; 84,0 × 54,3 × 8,5 mm",
+     "corrige": "la BB400 mide 84,0 × 54,3 mm; el modelo usa la medida de las genéricas"
+    },
+    {
+     "doc": "Medida genérica de las protoboards de 400 puntos",
+     "reason": "sin hoja: cambia de un fabricante a otro",
+     "pagina": "-",
+     "que": "82,6 × 54,6 × 8,5 mm"
+    }
+   ]
+  },
+  "protoboard-830": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "BusBoard Prototype Systems, BB830 Solderless Plug-in BreadBoard, hoja del producto, rev. 7",
+     "url": "https://www.busboard.com/documents/datasheets/BPS-DAT-(BB830)-Datasheet.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Features») y 2 (dibujo)",
+     "que": "830 puntos: 630 de terminales (63 columnas × 10 filas) y 200 de rieles (4 rieles de 50)"
+    },
+    {
+     "doc": "Medida genérica de las protoboards MB-102 de 830 puntos",
+     "reason": "la hoja de la BB830 no da medidas; las genéricas no tienen hoja",
+     "pagina": "-",
+     "que": "165 × 55 × 8,5 mm; paso de 2,54 mm; canaleta central de 7,62 mm"
+    }
+   ]
+  },
+  "resistor": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Yageo, CFR (Carbon Film Resistors), hoja de datos",
+     "url": "https://www.yageogroup.com/content/datasheet/asset/file/YAGEO-CFR_DATASHEET",
+     "opened": "2026-12-25",
+     "pagina": "3 («Dimensions», CFR-25)",
+     "que": "cuerpo de 6,3 ± 0,5 mm y Ø2,4 mm; alambre de Ø0,55 mm"
+    },
+    {
+     "doc": "IEC 60062 (código de colores)",
+     "reason": "norma de pago",
+     "pagina": "-",
+     "que": "bandas: dígito, dígito, multiplicador y tolerancia (dorado, 5 %)"
+    }
+   ]
+  },
+  "lcd-16x2": {
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Tinsharp, TC1602A-01T, hoja de datos (copia de Adafruit)",
+     "url": "https://cdn-shop.adafruit.com/datasheets/TC1602A-01T.pdf",
+     "opened": "2026-12-25",
+     "pagina": "4 («Module outline drawing»)",
+     "que": "PCB de 80 × 36 mm, marco de 71,3 × 26,8 mm, zona visible de 64,5 × 13,8 mm, 16 pines a 2,54 mm y sus nombres, agujeros a 75 × 31 mm",
+     "corrige": "el marco mide 26,8 mm de alto, no 24,2, y la zona visible 13,8, no 14,5"
+    },
+    {
+     "doc": "Texas Instruments, PCF8574 (expansor I²C de 8 bits), hoja de datos",
+     "url": "https://www.ti.com/lit/gpn/pcf8574",
+     "opened": "2026-12-25",
+     "pagina": "«Pin Configuration and Functions»",
+     "que": "SCL y SDA del adaptador I²C de la variante"
+    }
+   ]
+  },
+  "battery-3aa": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "tres pilas AA de 14,5 × 50,5 mm en una caja de 62 × 50 mm"
+    }
+   ]
+  },
+  "jumper-pin": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "carcasa de 2,54 × 2,54 × 14 mm, pin cuadrado de 0,64 mm que asoma 6 mm"
+    }
+   ]
+  },
+  "keypad-4x4": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "membrana de 69 × 77 × 0,8 mm, cinta de unos 85 mm con conector hembra de 8 vías a 2,54 mm"
+    }
+   ]
+  },
+  "led-rgb": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "LED de 5 mm de cuatro patas; la más larga es la común. Las patas se abren a 2,54 mm para la protoboard"
+    }
+   ]
+  },
+  "lipo-1s": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "pack de 1 celda de 58 × 30 × 10 mm"
+    }
+   ]
+  },
+  "lipo-2s": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "pack de 2 celdas de 58 × 30 × 16 mm"
+    }
+   ]
+  },
+  "lipo-3s": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "pack de 3 celdas de 58 × 30 × 22 mm"
+    }
+   ]
+  },
+  "servo": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+   ]
+  },
+  "servo-continuous": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "cuerpo de 22,5 × 11,8 × 22,7 mm, orejas de 32,2 mm a 15,9 mm de la base, eje corrido hacia un extremo, cable de 3 hilos (marrón, rojo, naranja) con conector hembra de 2,54 mm"
+    }
+   ]
+  },
+  "buck-5v": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Texas Instruments, LM2596 (SNVS124), hoja de datos",
+     "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+     "opened": "2026-12-25",
+     "pagina": "«Recommended Operating Conditions»",
+     "que": "entrada de 4,5 a 40 V y hasta 3 A"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "módulo de 43 × 21 mm con un LM2596"
+    }
+   ]
+  },
+  "dc-motor": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Toshiba, TB6612FNG, hoja de datos (copia de SparkFun)",
+     "url": "https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf",
+     "opened": "2026-12-25",
+     "pagina": "«Pin Functions» y «Operating Range»",
+     "que": "pines PWMA, AIN1, AIN2, STBY, VM y Vcc; Vcc de 2,7 a 5,5 V"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "motor de 37 × 22,5 × 18,8 mm con rueda de 32 mm; placa del driver de 24 × 20 mm"
+    }
+   ]
+  },
+  "relay": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Songle Relay, SRD, hoja de datos (copia de Circuit Basics)",
+     "url": "https://www.circuitbasics.com/wp-content/uploads/2015/11/SRD-05VDC-SL-C-Datasheet.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Dimension») y 2 («Coil data chart»)",
+     "que": "relé de 19,1 × 15,5 × 15,3 mm como máximo"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "placa de 50 × 26 mm; la tapa del relé se dibuja transparente para ver la palanca"
+    }
+   ]
+  },
+  "stepper-28byj48": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Kiatronics, 28BYJ-48 5V Stepper Motor, hoja de datos",
+     "url": "https://components101.com/sites/default/files/component_datasheet/28byj48-step-motor-datasheet.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 (dibujo)",
+     "que": "motor de Ø28 mm y 19 mm de alto, eje corrido 8 mm, orejas a 35 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "placa del driver de 32 × 30 mm con cuatro LED"
+    }
+   ]
+  },
+  "ws2812b-strip": {
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "WS2812B, hoja de datos (copia de Adafruit, sin nombre del fabricante)",
+     "url": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
+     "opened": "2026-12-25",
+     "pagina": "1 («Mechanical dimensions», encapsulado 5050)",
+     "que": "LED de 5 × 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de pieza",
+     "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
+     "pagina": "-",
+     "que": "8 LED a 60 por metro (16,67 mm entre centros) en una cinta de 10 mm"
+    }
+   ]
+  }
+ }
+}

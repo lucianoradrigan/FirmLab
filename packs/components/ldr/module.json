@@ -14,7 +14,16 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "GL5528 CdS photoconductive cell (copy hosted by SparkFun)",
+    "url": "https://cdn.sparkfun.com/datasheets/Sensors/LightImaging/SEN-09088.pdf",
+    "cite": [
+      {
+        "what": "8 to 20 kΩ at 10 lux, gamma 0.7 between 10 and 100 lux, at least 1 MΩ in the dark, 150 V and 100 mW at most",
+        "where": "page 1, parameter table"
+      }
+    ]
+  },
   "simulation": {
     "model": "analog",
     "part": "ldr",
@@ -27,8 +36,8 @@
     "note": "a light slider (lux) gives the divider's voltage"
   },
   "verify": {
-    "en": "The GL5528 sheet (Senba) could not be read; the model uses the usual figures: about 10 kΩ at 10 lux (8–20 kΩ), gamma 0.7, at least 1 MΩ in the dark. The precision is low: each LDR differs.",
-    "es": "No se pudo leer la hoja del GL5528 (Senba); el modelo usa las cifras habituales: cerca de 10 kΩ a 10 lux (8–20 kΩ), gamma 0,7, al menos 1 MΩ a oscuras. La precisión es baja: cada LDR es distinta."
+    "en": "The model uses 10 kΩ at 10 lux, inside the sheet's 8–20 kΩ. The precision is low: each LDR differs, so calibrate yours.",
+    "es": "El modelo usa 10 kΩ a 10 lux, dentro de los 8–20 kΩ de la hoja. La precisión es baja: cada LDR es distinta, así que calibra la tuya."
   },
   "safety": [
     {

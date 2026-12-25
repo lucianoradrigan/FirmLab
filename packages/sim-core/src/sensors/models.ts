@@ -136,8 +136,8 @@ export class Bma530Id extends RegisterDevice {
 }
 
 /**
- * The TMP102 temperature sensor (Texas Instruments SBOS397, "Temperature Register"; section
- * number por verificar): the pointer starts at 0x00, the temperature register, which reads as
+ * The TMP102 temperature sensor (Texas Instruments SBOS397I, section 6.5.2 "Temperature
+ * Register"): the pointer starts at 0x00, the temperature register, which reads as
  * two bytes, high first: a 12-bit two's-complement value in D15…D4, 0.0625 °C per LSB, in the
  * normal (not extended) mode the RPI-23 lab uses.
  */

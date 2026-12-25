@@ -6,6 +6,8 @@ datasheets (each part's sources and what is still to verify are in `parts.json`,
 `status`). No third-party model is used.
 
 - `models/<id>.glb` and `models/<id>.png` (the still image of the parts drawer);
+- `citas.json`: each source opened on a date, what it says and what it corrects, or why it could not be
+  opened (this one is edited by hand; the installer copies it into `parts.json`);
 - `parts.json`: what the bench reads without loading a model (legs, moving and glowing nodes, size);
 - `protoboards/<id>.json`: each breadboard's grid and which holes are joined inside it.
 

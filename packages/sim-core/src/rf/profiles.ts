@@ -6,7 +6,8 @@ import { loraAirtimeUs, type LoraMode, loraSensitivity } from "./lora.ts";
 const S3 = "ESP32-S3 Series Datasheet v2.2";
 const RFM = "RFM95/96/97/98(W) datasheet V1.0 (HopeRF)";
 const IEEE: Cite = { what: { en: "preamble, headers and the size of the test packet", es: "preámbulo, cabeceras y tamaño del paquete de prueba" }, where: "IEEE Std 802.11", verified: false };
-const BT: Cite = { what: { en: "packet fields and the 37-byte test packet", es: "campos del paquete y paquete de prueba de 37 bytes" }, where: "Bluetooth Core Specification, Vol 6", verified: false };
+const BT_FIELDS: Cite = { what: { en: "packet fields and how long each lasts", es: "campos del paquete y cuánto dura cada uno" }, where: "Bluetooth Core Specification 5.4, Vol 6, Part B, 2.1 and 2.2 (Table 2.1)", verified: true };
+const BT_TEST: Cite = { what: { en: "the 37-byte test packet", es: "el paquete de prueba de 37 bytes" }, where: "Bluetooth Core Specification, Vol 6, Part A", verified: false };
 /** Illustrative: no data sheet gives them. */
 const NOISE_FIGURE_DB = 7;
 const SLOPE_DB = 1;
@@ -84,7 +85,8 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     cite: [
       { what: { en: "-97.5 dBm at 30.8 % PER, and co-channel C/I of 9 dB, LE 1 Mbps", es: "-97.5 dBm con 30.8 % de PER y C/I cocanal de 9 dB, LE 1 Mbps" }, where: `${S3}, Table 6-12`, verified: true },
       { what: { en: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", es: "0 dBm: el valor típico del rango de potencia, que va de -24 a 20 dBm" }, where: `${S3}, Table 6-8`, verified: true },
-      BT,
+      BT_FIELDS,
+      BT_TEST,
     ],
   },
   "ble-coded-125k": {
@@ -104,7 +106,8 @@ export const PROFILES: Readonly<Record<Exclude<RadioProfileId, "lora">, RadioPro
     cite: [
       { what: { en: "-104.5 dBm at 30.8 % PER, and co-channel C/I of 6 dB, LE 125 Kbps", es: "-104.5 dBm con 30.8 % de PER y C/I cocanal de 6 dB, LE 125 Kbps" }, where: `${S3}, Table 6-14`, verified: true },
       { what: { en: "0 dBm: the typical value of the power range, which goes from -24 to 20 dBm", es: "0 dBm: el valor típico del rango de potencia, que va de -24 a 20 dBm" }, where: `${S3}, Table 6-10`, verified: true },
-      BT,
+      BT_FIELDS,
+      BT_TEST,
     ],
   },
 };
@@ -130,7 +133,7 @@ export function loraProfile(m: LoraMode): RadioProfile | null {
       { what: { en: "sensitivity by SF and bandwidth, higher bands, and 6 dB of co-channel rejection", es: "sensibilidad por SF y ancho de banda, bandas altas, y 6 dB de rechazo cocanal" }, where: `${RFM}, Table 56`, verified: true },
       { what: { en: "1 % PER with 64 bytes, at 13 dBm", es: "1 % de PER con 64 bytes, a 13 dBm" }, where: `${RFM}, Section 2.4.5`, verified: true },
       { what: { en: "time on the air", es: "tiempo en el aire" }, where: `${RFM}, Section 4.1.1.7`, verified: true },
-      { what: { en: "the low data rate optimisation in that formula", es: "la optimización de baja tasa en esa fórmula" }, where: "SX1276 datasheet", verified: false },
+      { what: { en: "the low data rate optimisation in that formula", es: "la optimización de baja tasa en esa fórmula" }, where: "SX1276/77/78/79 Datasheet rev. 4 (Semtech), Sections 4.1.1.6 and 4.1.1.7", verified: true },
     ],
   };
 }
