@@ -27,6 +27,7 @@
   downloaded, and it is still there after a reset.
 - **SPI parts:** on the NUCLEO, the RC522 reader now calls by its interrupt line (D2), and the ST7789
   display honours the blue-green-red colour order.
+- **ESP‑25 (UART with ESP‑IDF) builds:** the guide shows its program with the wrong call corrected.
 - **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until
   when; arbitration, ACK, error frames and the node that is taken off the bus. Each has its protocol card.
 - **With no server (Lite)** the Uno labs run their program, already compiled.

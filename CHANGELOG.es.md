@@ -28,6 +28,7 @@
   se descarga, y sigue ahí al reiniciar la placa.
 - **Piezas SPI:** en la NUCLEO, el lector RC522 avisa por su línea de interrupción (D2), y la pantalla
   ST7789 respeta el orden de color azul‑verde‑rojo.
+- **ESP‑25 (UART con ESP‑IDF) compila:** la guía muestra su programa con la llamada equivocada corregida.
 - **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;
   arbitraje, ACK, trama de error y el nodo que queda fuera del bus. Cada uno tiene su ficha de protocolo.
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.

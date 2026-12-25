@@ -342,13 +342,13 @@
           "board": "esp32-s3-devkitc1",
           "lab": "ESP-25",
           "files": [
-            "packs/courses/firmware-v9/source/lab_projects/09_expanded/ESP-25/main/main.c"
+            "packs/firmware/handbook-fixes/ESP-25/main/main.c"
           ],
-          "status": "adapt",
+          "status": "ok",
           "emulation": "none",
           "notes": {
             "en": "Does not build with ESP-IDF 5.5.5: uart_set_pin() takes 5 arguments and the lab passes 7. The handbook's source needs the fix.",
-            "es": "No compila con ESP-IDF 5.5.5: uart_set_pin() recibe 5 argumentos y el lab pasa 7. Hay que corregir la fuente del handbook."
+            "es": "La fuente del handbook pasa 7 argumentos a uart_set_pin(), que recibe 5: la guía la muestra corregida."
           }
         },
         {

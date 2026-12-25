@@ -29,6 +29,8 @@ const indexOf = (envs: readonly FirmwareEnv[]) => ({
 export function firmwarePlugin(options: {
   root: string;
   handbook?: string;
+  /** The corrected files of the handbook's labs that do not build (packs/firmware/handbook-fixes). */
+  handbookFixes?: string;
   courseLabs?: string;
   blocks?: string;
   /** Labs whose C runs as WebAssembly without a block (packs/wasm-labs, línea T): lab id → folder. */
@@ -46,7 +48,7 @@ export function firmwarePlugin(options: {
       ? Object.fromEntries(readdirSync(courseLabs).map((id) => [id, resolve(courseLabs, id)]))
       : {};
     const labs = [
-      ...(handbook ? collectHandbookLabs(handbook, { "RPI-GW": resolve(handbook, "../06_rpi_gateway"), ...own, ...options.extra }) : []),
+      ...(handbook ? collectHandbookLabs(handbook, { "RPI-GW": resolve(handbook, "../06_rpi_gateway"), ...own, ...options.extra }, options.handbookFixes) : []),
       ...(blocks ? collectBlocks(blocks) : []),
     ];
     if (!detectLayout(root)) {

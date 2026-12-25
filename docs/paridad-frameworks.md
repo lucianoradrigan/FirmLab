@@ -17,7 +17,7 @@ variante en la placa elegida, aparece un **selector de framework** junto a la le
 |---|---|---|---|---|---|---|
 | GPIO: blink | ✅ UNO-01 | ✅ ➕ 01, ESPA-01 | ✅ ESP-21 | ➕ STA-01 | ✅ ST-21 | ✅ RPI-21 |
 | ADC y PWM | ✅ UNO-03, UNO-05 | ➕ ESPA-02 | ✅ ESP-22 | ➕ STA-02 | ✅ ST-22, ST-21 | ✅ RPI-22 |
-| UART y monitor serie | ✅ UNO-02 | ➕ ESPA-03 | ⚠️ ESP-25 | ➕ STA-03 | ✅ ST-26 | ⚠️ |
+| UART y monitor serie | ✅ UNO-02 | ➕ ESPA-03 | ✅ ESP-25 | ➕ STA-03 | ✅ ST-26 | ⚠️ |
 | I²C con un sensor del catálogo | ✅ Proyectos (generador) | ➕ ESPA-04 | ✅ SEN-02 | ➕ STA-04 | ✅ ST-25 | ✅ RPI-23 |
 | SPI | ⚠️ | ✅ 03 | ✅ ESP-23 | ➕ STA-05 | ⚠️ | ✅ RPI-22 |
 | Wi-Fi y MQTT | ❌ | ✅ ➕ W1, ESPA-05 | ✅ IOT-02 | ❌ | ❌ | ✅ IOT-08 |
@@ -54,9 +54,9 @@ GPIO está la lección 01 de esp‑labs y ESPA‑01. Los ids son labs del runner
 | `rpi-python` | Pi 5, Pi Zero 2 W | Python 3 (Pyodide en el navegador) | handbook RPI‑2x, bloques Python | Pyodide |
 
 Los labs ESP‑2x del handbook (pista «ESP‑IDF en C») se compilan con `make handbook-idf`
-(ESP‑IDF 5.5.5, en Docker y sin red). ESP‑21, 22, 23, 24 y 26 compilan. **ESP‑25 no compila**:
-llama a `uart_set_pin()` con 7 argumentos, y la función recibe 5. Por eso aparece como ⚠️ hasta
-que se corrija la fuente del handbook.
+(ESP‑IDF 5.5.5, en Docker y sin red). Compilan los seis, ESP‑21 a ESP‑26. En ESP‑25 la
+fuente del handbook llama a `uart_set_pin()` con 7 argumentos y la función recibe 5: la guía muestra y
+compila la versión corregida, en `packs/firmware/handbook-fixes`.
 
 ## Notas que importan al cambiar de placa
 

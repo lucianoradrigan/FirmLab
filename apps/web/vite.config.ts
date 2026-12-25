@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => ({
       handbook: fileURLToPath(
         new URL("../../packs/courses/firmware-v9/source/lab_projects/09_expanded", import.meta.url),
       ),
+      handbookFixes: fileURLToPath(new URL("../../packs/firmware/handbook-fixes", import.meta.url)),
       courseLabs: fileURLToPath(new URL("../../packs/firmware/arduino-uno-r3/labs", import.meta.url)),
       blocks: fileURLToPath(new URL("../../packs/blocks", import.meta.url)),
       extra: { "FOC-01": fileURLToPath(new URL("../../packs/wasm-labs/foc", import.meta.url)) },

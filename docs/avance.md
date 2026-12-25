@@ -66,7 +66,7 @@ Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del 
 | Piezas del catálogo | 32 |
 | Protocolos | 14 fichas |
 | Modelos de sensor | 18: 6 medidos en una placa real, 12 sintéticos |
-| Pruebas | `make check`: pack-schema 330, sim-core 389, content-tools 11, web 1380; `make api-test`: 2459; `make runner-test`: 106 |
+| Pruebas | `make check`: pack-schema 330, sim-core 403, content-tools 11, web 1382; `make api-test`: 2459; `make runner-test`: 107 |
 | Build de la web | 151 MB (`apps/web/dist`, con Pyodide y NumPy) |
 
 <!-- /cifras -->
@@ -107,7 +107,7 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
   aparecen en el montaje como una placa simple con sus conectores.
 - **Variantes de la Etapa 22 (➕):** ESPA‑01…05 y STA‑01…04 compilan y, salvo ESPA‑05 (Wi‑Fi y
   MQTT: QEMU no tiene la radio), corren en el emulador; STA‑04 y ESPA‑04 (BME688 por Wire), desde la
-  Etapa 27. Ninguna se probó en una placa real. ESP‑25 (handbook) no compila con ESP‑IDF 5.5.5.
+  Etapa 27. Ninguna se probó en una placa real.
 - **Piezas y labs‑proyecto (Etapa 23):** las nueve piezas y OBJ‑01…06 corren en el emulador del Uno;
   en la ESP32, la IM‑V2 y la NUCLEO solo se compilaron. Nada se probó con piezas reales. ESP‑NOW se
   simula en la red de la página y compila (pioarduino e `idf.py`), pero ningún emulador del curso
