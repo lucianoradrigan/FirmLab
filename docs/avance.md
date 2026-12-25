@@ -66,7 +66,7 @@ Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del 
 | Piezas del catálogo | 32 |
 | Protocolos | 14 fichas |
 | Modelos de sensor | 18: 6 medidos en una placa real, 12 sintéticos |
-| Pruebas | `make check`: pack-schema 330, sim-core 380, content-tools 11, web 1379; `make api-test`: 1773; `make runner-test`: 98 |
+| Pruebas | `make check`: pack-schema 330, sim-core 384, content-tools 11, web 1379; `make api-test`: 2459; `make runner-test`: 102 |
 | Build de la web | 151 MB (`apps/web/dist`, con Pyodide y NumPy) |
 
 <!-- /cifras -->
