@@ -1,6 +1,6 @@
 import type { GuidedStep } from "@/domain/guided";
 
-// C4.2: three Raspberry Pi labs that check themselves in Pyodide. The programs are the handbook's; where one says
+// C4.2 and C4.3: four Raspberry Pi labs that check themselves in Pyodide. The programs are the handbook's; where one says
 // nothing on the console, the step has the student add the line that does. The checks run in pi-engine.test.ts:
 // the solution ticks every one, the program as it comes ticks none that needs work, and a usual mistake neither.
 // Spanish: src/locales/es/content/lessons/rpi.json.
@@ -160,6 +160,55 @@ export const PI_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = {
       check: { kind: "serial", pattern: "ValueError: bad window" },
       hints: ["What would the FFT give with a single <code>nan</code>?"],
       why: "One lost sample spoils all the bins, or moves the peak if you close the gap. It is better to drop the window and count it.",
+    },
+  ],
+  "RPI-28": [
+    {
+      id: "baseline",
+      goal: "Get an honest first number.",
+      do: "In <b>Preview</b>, run the harness as it is, with its small CPU task.",
+      expect: "200 runs, with their median, their 95th percentile and their maximum, in ms.",
+      check: { kind: "serial", pattern: "'n': 200, 'median_ms': [\\d.e-]+, 'p95_ms': [\\d.e-]+, 'max_ms': " },
+      hints: ["Which 20 calls are not in that count, and why?"],
+      why: "The first calls load caches and reserve memory. Mixed with the rest, they make the average of a stable system look bad.",
+    },
+    {
+      id: "tail",
+      goal: "See what the median hides.",
+      do: "Time a task that takes 5 ms more once every 10 calls.",
+      expect: "The median hardly moves; the 95th percentile goes above 5 ms.",
+      check: { kind: "serial", pattern: "'median_ms': [0-4](?:\\.\\d+)?(?:e-\\d+)?, 'p95_ms': (?:[5-9]|\\d{2,})\\." },
+      hints: ["Out of 200 calls, 20 are slow: 10 %. On which side of the 95 % do they fall?", "If you make 1 slow in 50, only the maximum shows it."],
+      why: "Whoever waits for the answer notices the slow calls. That is why the median goes together with a high percentile and the maximum.",
+      diff: "+ calls = 0\n+ def uneven():\n+     global calls\n+     calls += 1\n+     if calls % 10 == 0:\n+         time.sleep(0.005)\n- print(benchmark(lambda: sum(i*i for i in range(1000))))\n+ print(benchmark(uneven))",
+    },
+    {
+      id: "few",
+      goal: "Refuse a measurement without meaning.",
+      do: "Ask for <code>runs=1</code>.",
+      expect: "<code>ValueError: invalid run count</code>.",
+      check: { kind: "serial", pattern: "ValueError: invalid run count" },
+      hints: ["What would the median, the percentile and the maximum be with one run?"],
+      why: "With one run the three numbers are the same one, and say nothing about how it varies.",
+      diff: "- print(benchmark(uneven))\n+ print(benchmark(uneven, runs=1))",
+    },
+    {
+      id: "async",
+      goal: "Find the call that lies.",
+      do: "Time <code>lambda: None</code>. Then think of an accelerator that accepts the work and returns at once.",
+      expect: "Almost 0 ms: you measured how long it takes to ask, not to finish.",
+      check: { kind: "manual" },
+      hints: ["What does the comment next to <code>call()</code> ask for?"],
+      why: "An asynchronous call must wait for its result inside what you time. If not, the fastest number is the emptiest one.",
+    },
+    {
+      id: "hat",
+      goal: "Measure the real accelerator.",
+      do: "On a Pi 5 with the AI HAT+, identify the device, wrap a call of its runtime and write down model, versions and temperature.",
+      expect: "Percentiles that somebody else can repeat.",
+      check: { kind: "manual" },
+      hints: ["Is the model compiled for the chip that you have?"],
+      why: "The browser's figures are of your computer. They are useful to understand the harness, not to compare boards.",
     },
   ],
 };

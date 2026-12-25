@@ -19,7 +19,10 @@
 // chip delivers them to the host), SoftReset, the antenna (TxControlReg) and the timer, in the
 // emulator's time: a card's answer comes after its bits at 106 kbit/s; silence ends with TimerIRq
 // after TReload ticks. One card on the reader at a time: no collisions.
-// Not modelled: the self test (AutoTestReg), the analog settings (gain only changes the register),
+// The digital self test (AutoTestReg 1001b, then CalcCRC): the 64 bytes in the FIFO. How it starts is in the sheet's
+// rev. 3.2, sections 9.2.4.7 and 18.3.1.4, opened. The bytes of version 2.0 are those the esp-labs kit cites from rev. 3.9,
+// section 16.1.1: that revision could not be opened here, so they are to be verified against the sheet or a real chip.
+// Not modelled: the analog settings (gain only changes the register),
 // the IRQ pin, MIFARE Ultralight/DESFire, the access conditions (every block reads and writes after
 // a good key, except block 0, which is read-only), the NRSTPD power-down pin.
 
@@ -234,6 +237,16 @@ const RESET: Readonly<Record<number, number>> = {
   [R.CWGsP]: 0x20, [R.ModGsP]: 0x20, [R.Version]: 0x92,
 };
 
+/** What a healthy version 2.0 chip leaves in the FIFO after its self test (see the header). */
+const SELF_TEST = Array.from(
+  [
+    "00 eb 66 ba 57 bf 23 95 d0 e3 0d 3d 27 89 5c de",
+    "9d 3b a7 00 21 5b 89 82 51 3a eb 02 0c a5 00 49",
+    "7c 84 4d b3 cc d2 1b 81 5d 48 76 d5 71 61 21 a9",
+    "86 96 83 38 cf 9d 5b 6d dc 15 ba 3e 7d 95 3b 2f",
+  ].join(" ").split(" "),
+  (h) => Number.parseInt(h, 16),
+);
 const CMD = { Idle: 0x0, Mem: 0x1, CalcCRC: 0x3, Transceive: 0xc, MFAuthent: 0xe, SoftReset: 0xf } as const;
 const IRQ = { Tx: 0x40, Rx: 0x20, Idle: 0x10, Err: 0x02, Timer: 0x01 } as const;
 /** One bit at 106 kbit/s (128 carrier cycles of 13.56 MHz), in µs. */
@@ -415,6 +428,13 @@ export class Rc522 implements SpiBusDevice {
         this.idle();
         return;
       case CMD.CalcCRC: {
+        if (((this.regs[0x36] ?? 0) & 0x0f) === 0x09) {
+          // The known bytes come from 25 zero bytes in the internal buffer; with others the result is wrong
+          // (which bytes, the sheet does not say: these only differ).
+          this.fifo = this.mfuMem.every((b) => b === 0) ? [...SELF_TEST] : SELF_TEST.map((b, i) => b ^ (this.mfuMem[i % 25] ?? 0));
+          this.regs[R.DivIrq] = (this.regs[R.DivIrq] ?? 0) | 0x04;
+          return;
+        }
         const preset = [0x0000, 0x6363, 0xa671, 0xffff][(this.regs[R.Mode] ?? 0) & 0x03] ?? 0x6363;
         const crc = crcA(this.fifo, preset);
         this.fifo = [];

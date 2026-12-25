@@ -176,6 +176,28 @@ describe("RC522 with virtual cards (Etapa 27.4)", () => {
     expect([bus.read(0x22)[0], bus.read(0x21)[0]]).toEqual([0xa0, 0x1e]);
   });
 
+  // C4.3: sections 9.2.4.7 and 18.3.1.4 of the sheet (rev. 3.2): AutoTestReg 1001b, then CalcCRC, and 64 bytes in the FIFO.
+  it("runs its digital self test only when AutoTestReg asks for it, from 25 zero bytes", () => {
+    const test = (fill: number, enable: number) => {
+      const bus = rc522Bus(new Rc522());
+      bus.write(0x0a, 0x80);
+      bus.write(0x09, ...new Array<number>(25).fill(fill));
+      bus.write(0x01, 0x01);
+      bus.write(0x36, enable);
+      bus.write(0x09, 0x00);
+      bus.write(0x01, 0x03);
+      const level = bus.read(0x0a)[0]! & 0x7f;
+      bus.write(0x01, 0x00);
+      return { level, bytes: Array.from({ length: level }, () => bus.read(0x09)[0]!) };
+    };
+    const good = test(0, 0x09);
+    expect(good.level).toBe(64);
+    expect(good.bytes.slice(0, 4)).toEqual([0x00, 0xeb, 0x66, 0xba]);
+    expect(test(0, 0x09).bytes).toEqual(good.bytes); // the same every time, as a clone's check asks
+    expect(test(1, 0x09).bytes).not.toEqual(good.bytes);
+    expect(test(0, 0x00).level).toBe(0); // a plain CalcCRC
+  });
+
   it("wakes, selects, authenticates and reads a card the page put on the reader", () => {
     const rc = new Rc522();
     const bus = rc522Bus(rc);

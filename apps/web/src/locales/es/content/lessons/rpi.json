@@ -517,7 +517,55 @@
       "Envuelve una llamada de un runtime compatible en la función; si es asíncrona, la función debe esperar su resultado.",
       "Informa los percentiles junto con el modelo, la versión del runtime y la temperatura de la placa."
     ],
-    "note": "El arnés no inventa APIs de Hailo: acepta cualquier función. Las cifras de TOPS en distintas precisiones no son comparables. Los resultados dependen del equipo y de su carga."
+    "note": "El arnés no inventa APIs de Hailo: acepta cualquier función. Las cifras de TOPS en distintas precisiones no son comparables. Los resultados dependen del equipo y de su carga.",
+    "guided": {
+      "baseline": {
+        "goal": "Obtener un primer número honesto.",
+        "do": "En <b>Vista previa</b>, ejecuta el medidor como viene, con su pequeña tarea de CPU.",
+        "expect": "200 ejecuciones, con su mediana, su percentil 95 y su máximo, en ms.",
+        "hints": [
+          "¿Qué 20 llamadas no están en esa cuenta, y por qué?"
+        ],
+        "why": "Las primeras llamadas cargan cachés y reservan memoria. Mezcladas con el resto, hacen ver mal el promedio de un sistema estable."
+      },
+      "tail": {
+        "goal": "Ver lo que esconde la mediana.",
+        "do": "Mide una tarea que tarde 5 ms más una de cada 10 veces.",
+        "expect": "La mediana casi no se mueve; el percentil 95 pasa de 5 ms.",
+        "hints": [
+          "De 200 llamadas, 20 son lentas: el 10 %. ¿De qué lado del 95 % caen?",
+          "Si haces lenta 1 de cada 50, solo el máximo lo muestra."
+        ],
+        "why": "Quien espera la respuesta nota las llamadas lentas. Por eso la mediana va junto con un percentil alto y el máximo."
+      },
+      "few": {
+        "goal": "Rechazar una medición sin sentido.",
+        "do": "Pide <code>runs=1</code>.",
+        "expect": "<code>ValueError: invalid run count</code>.",
+        "hints": [
+          "¿Cuáles serían la mediana, el percentil y el máximo con una sola ejecución?"
+        ],
+        "why": "Con una ejecución los tres números son el mismo, y no dicen nada de cuánto varía."
+      },
+      "async": {
+        "goal": "Encontrar la llamada que miente.",
+        "do": "Mide <code>lambda: None</code>. Después piensa en un acelerador que acepta el trabajo y vuelve enseguida.",
+        "expect": "Casi 0 ms: mediste cuánto tarda en pedir, no en terminar.",
+        "hints": [
+          "¿Qué pide el comentario junto a <code>call()</code>?"
+        ],
+        "why": "Una llamada asíncrona tiene que esperar su resultado dentro de lo que mides. Si no, el número más rápido es el más vacío."
+      },
+      "hat": {
+        "goal": "Medir el acelerador real.",
+        "do": "En una Pi 5 con el AI HAT+, identifica el dispositivo, envuelve una llamada de su runtime y anota modelo, versiones y temperatura.",
+        "expect": "Percentiles que otra persona pueda repetir.",
+        "hints": [
+          "¿El modelo está compilado para el chip que tienes?"
+        ],
+        "why": "Las cifras del navegador son de tu computador. Sirven para entender el medidor, no para comparar placas."
+      }
+    }
   },
   "RPI-GW": {
     "title": "Registrador CAN",

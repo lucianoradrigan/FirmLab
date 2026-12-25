@@ -1,0 +1,81 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+E (35) octal_psram: PSRAM chip is not connected, or wrong PSRAM line mode
+E (35) esp_psram: PSRAM enabled but initialization failed. Bailing out.
+E cpu_start: Failed to init external RAM; continuing without it.
+E (35) octal_psram: PSRAM chip is not connected, or wrong PSRAM line mode
+E (35) esp_psram: PSRAM enabled but initialization failed. Bailing out.
+E (45) esp_core_dump_flash: Incorrect size of core dump image: 0
+[  1645][I][esp32-hal-ledc.c:295] ledcAttachChannel(): LEDC attached to pin 7 (channel 0, resolution 8)
+[  2274][I][lab.h:68] begin(): rfid-lab-r1: reader task started on core 0, screen on core 1
+
+RFID lab R1 Wire & talk  (rfid-lab-r1)
+  chip                         read VersionReg again (92h NXP, B2h/88h clones, 00/FF = no answer)
+  reset                        hard reset of the reader chip (RST pin), then VersionReg
+  selftest                     the datasheet's digital self-test (clones: two runs compared)
+  loopback                     3,200 bytes through the chip's FIFO and back
+  regs                         15 registers with their bits and meaning
+  spi <MHz>                    SPI clock, 1-40 (default 4, the chip's limit is 10)
+  gain <0-7>                   receiver gain, 18-48 dB (default 4 = 33 dB)
+  timeout <us>                 how long the chip waits for a card (default 25000)
+  irq on|off                   wait on the IRQ wire, or poll the chip over SPI
+  view <n>                     show screen view n
+Views: 1 chip · 2 card
+Button (GPIO 5, optional) or BOOT: click = next view, double-click = the view's action, long = pause polling
+
+RC522 on SPI3: SS 15 SCK 16 MOSI 17 MISO 18 RST 14 IRQ 13 · 4 MHz
+VersionReg 0x92: MFRC522 v2.0
+
+<<<chip>>>
+
+RC522 on SPI3: SS 15 SCK 16 MOSI 17 MISO 18 RST 14 IRQ 13 · 4 MHz
+VersionReg 0x92: MFRC522 v2.0
+
+<<<selftest>>>
+[  3167][I][lab.h:186] setView(): view 1: chip
+
+Self-test (datasheet 16.1.1), chip 0x92 MFRC522 v2.0, FIFO level 64:
+00 EB 66 BA 57 BF 23 95 D0 E3 0D 3D 27 89 5C DE 
+9D 3B A7 00 21 5B 89 82 51 3A EB 02 0C A5 00 49 
+7C 84 4D B3 CC D2 1B 81 5D 48 76 D5 71 61 21 A9 
+86 96 83 38 CF 9D 5B 6D DC 15 BA 3E 7D 95 3B 2F 
+(! = differs from the datasheet's table)
+[  3269][I][reader.h:135] say(): self-test passed: 64/64 bytes match
+     0.000 ms  reader >                                          field ON
+    50.983 ms  reader >                                          field ON
+
+<<<loopback>>>
+[  3634][I][reader.h:135] say(): FIFO loopback: 0 of 3200 bytes wrong at 4 MHz
+
+<<<spi 8>>>
+[  4070][I][reader.h:135] say(): SPI clock 8 MHz
+
+<<<loopback>>>
+[  4559][I][reader.h:135] say(): FIFO loopback: 0 of 3200 bytes wrong at 8 MHz
+
+<<<regs>>>
+
+  addr  register        value  bits      meaning
+  01h   CommandReg      00h    00000000  bits 3-0: running command (0 = idle)
+  04h   ComIrqReg       41h    01000001  Tx Rx Idle HiA LoA Err Timer
+  06h   ErrorReg        00h    00000000  WrErr Temp - Ovfl Coll CRC Parity Proto
+  07h   Status1Reg      61h    01100001  CRCOk CRCReady IRq TRunning
+  08h   Status2Reg      00h    00000000  bit 3 MFCrypto1On, bits 2-0 modem state
+  0Ah   FIFOLevelReg    00h    00000000  bytes waiting in the FIFO
+  0Ch   ControlReg      10h    00010000  bits 2-0: valid bits in the last byte
+  14h   TxControlReg    83h    10000011  bits 1-0: antenna drivers TX2 TX1
+  26h   RFCfgReg        40h    01000000  bits 6-4: receiver gain
+  2Ah   TModeReg        80h    10000000  bit 7 TAuto
+  2Bh   TPrescalerReg   A9h    10101001  timer prescaler (A9h = 25 us ticks)
+  2Ch   TReloadRegH     03h    00000011  timer reload, high byte
+  2Dh   TReloadRegL     E8h    11101000  timer reload, low byte
+  36h   AutoTestReg     00h    00000000  40h normal, 09h self-test
+  37h   VersionReg      92h    10010010  91h v1.0 · 92h v2.0
+  SPI address bytes: read = 0x80 | reg << 1, write = reg << 1 (e.g. VersionReg read = 0xEE)

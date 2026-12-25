@@ -1,5 +1,6 @@
 // rfid lesson R1. Strings may carry the inline markup RichText understands:
 // <b>, <i>, <code> and <span class="snd-parts|need|opt">.
+import { GUIDED } from "@/content/guided";
 import type { LessonEntry } from "@/domain/lesson";
 
 export const r1 = {
@@ -224,6 +225,7 @@ export const r1 = {
         "The board's screen has six views. A click on the push button (or BOOT) goes to the next one, a double-click runs the action written at the bottom left, a long press pauses card polling. Pick a view to see what each part means; the numbers match the list below it.",
     },
   ],
+  guided: GUIDED["R1"],
   steps: [
     "Unplug USB. Keep the screen wired as in lesson 03. Add the RC522 with 8 female-to-male jumpers as in the table: SDA, SCK, MOSI and MISO go to 15, 16, 17, 18, side by side in the same order as on the module.",
     "Check twice: the module's 3.3V goes to <b>3V3</b>, never 5V. The MFRC522 runs on 2.5–3.6 V and its pins are not 5 V tolerant.",

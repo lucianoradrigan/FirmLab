@@ -5,6 +5,7 @@ import { LINE_LAB_STEPS } from "./line-labs";
 import { OBJECT_LAB_STEPS } from "./object-labs";
 import { FOC_STEPS } from "./foc";
 import { PI_LAB_STEPS } from "./pi-labs";
+import { RFID_LAB_STEPS } from "./rfid-labs";
 import { RUN_LAB_STEPS } from "./run-labs";
 import { SYSTEM_LAB_STEPS } from "./system-labs";
 
@@ -25,6 +26,7 @@ export const GUIDED: Readonly<Record<string, readonly GuidedStep[]>> = {
   ...LINE_LAB_STEPS,
   ...RUN_LAB_STEPS,
   ...PI_LAB_STEPS,
+  ...RFID_LAB_STEPS,
 };
 
 export const GUIDED_IDS: ReadonlySet<string> = new Set(Object.keys(GUIDED));

@@ -1,0 +1,61 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+E (35) octal_psram: PSRAM chip is not connected, or wrong PSRAM line mode
+E (35) esp_psram: PSRAM enabled but initialization failed. Bailing out.
+E cpu_start: Failed to init external RAM; continuing without it.
+E (35) octal_psram: PSRAM chip is not connected, or wrong PSRAM line mode
+E (35) esp_psram: PSRAM enabled but initialization failed. Bailing out.
+E (45) esp_core_dump_flash: Incorrect size of core dump image: 0
+[  1641][I][esp32-hal-ledc.c:295] ledcAttachChannel(): LEDC attached to pin 7 (channel 0, resolution 8)
+[  2270][I][lab.h:68] begin(): rfid-lab-r2: reader task started on core 0, screen on core 1
+
+RFID lab R2 Wake a card  (rfid-lab-r2)
+  chip                         read VersionReg again (92h NXP, B2h/88h clones, 00/FF = no answer)
+  reset                        hard reset of the reader chip (RST pin), then VersionReg
+  selftest                     the datasheet's digital self-test (clones: two runs compared)
+  loopback                     3,200 bytes through the chip's FIFO and back
+  regs                         15 registers with their bits and meaning
+  spi <MHz>                    SPI clock, 1-40 (default 4, the chip's limit is 10)
+  gain <0-7>                   receiver gain, 18-48 dB (default 4 = 33 dB)
+  timeout <us>                 how long the chip waits for a card (default 25000)
+  irq on|off                   wait on the IRQ wire, or poll the chip over SPI
+  poll on|off                  look for cards ~12 times a second, or pause
+  trace [on|off]               the sniffer: print each card's frames (alone: toggle)
+  view <n>                     show screen view n
+Views: 1 chip · 2 card · 3 trace
+Button (GPIO 5, optional) or BOOT: click = next view, double-click = the view's action, long = pause polling
+
+RC522 on SPI3: SS 15 SCK 16 MOSI 17 MISO 18 RST 14 IRQ 13 · 4 MHz
+VersionReg 0x92: MFRC522 v2.0
+
+<<<card=0>>>
+[  2744][I][reader.h:187] pollOnce(): card F0:1A:27:01 · MIFARE Classic 1K · ATQA 0004 SAK 08
+     0.000 ms  reader > 52                                       WUPA (short)
+     0.607 ms    card > 04 00                                    ATQA
+     0.717 ms  reader > 93 20                                    ANTICOLL CL1
+    10.605 ms    card > F0 1A 27 01 CC                           UID + BCC
+    10.708 ms  reader > 93 70 F0 1A 27 01 CC B3 C3               SELECT CL1
+    13.497 ms    card > 08 B6 DD                                 SAK
+    13.600 ms  reader > 50 00 57 CD                              HLTA
+    15.053 ms    card >                                          (no answer)
+
+<<<card=-1>>>
+[  3359][I][reader.h:198] pollOnce(): card removed
+
+<<<card=1>>>
+[  3669][I][reader.h:187] pollOnce(): card F0:2B:38:02 · MIFARE Classic 1K · ATQA 0004 SAK 08
+     0.000 ms  reader > 52                                       WUPA (short)
+     5.604 ms    card > 04 00                                    ATQA
+     5.714 ms  reader > 93 20                                    ANTICOLL CL1
+     7.679 ms    card > F0 2B 38 02 E1                           UID + BCC
+     7.773 ms  reader > 93 70 F0 2B 38 02 E1 27 8C               SELECT CL1
+     9.434 ms    card > 08 B6 DD                                 SAK
+     9.549 ms  reader > 50 00 57 CD                              HLTA
+    15.564 ms    card >                                          (no answer)

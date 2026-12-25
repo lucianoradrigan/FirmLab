@@ -553,6 +553,20 @@ print("end", flush=True)
       expect(ticked("RPI-25", strict.serial())).toEqual(["count"]);
     }, 180_000);
 
+    it("RPI-28: the base line, the slow tail, and one run refused", async () => {
+      const last = "print(benchmark(lambda: sum(i*i for i in range(1000))))";
+      const run = async (task: string, slowEach: number) => {
+        const uneven = `calls = 0\n    def uneven():\n        global calls\n        calls += 1\n        if calls % ${slowEach} == 0:\n            time.sleep(0.005)\n    `;
+        const pi = start(change(main("RPI-28"), [last, uneven + task]));
+        await pi.finished;
+        return ticked("RPI-28", pi.serial());
+      };
+      expect(await run(last, 10)).toEqual(["baseline"]);
+      expect(await run("print(benchmark(uneven))", 10)).toEqual(["baseline", "tail"]);
+      expect(await run("print(benchmark(uneven))", 50)).toEqual(["baseline"]); // 2 % slow: only the maximum shows it
+      expect(await run("print(benchmark(uneven, runs=1))", 10)).toEqual(["few"]);
+    }, 180_000);
+
     it("RPI-26: the bins, the window, the folded tone and the broken window", async () => {
       const run = async (...pairs: [string, string][]) => {
         const pi = start(change(main("RPI-26"), ...pairs));

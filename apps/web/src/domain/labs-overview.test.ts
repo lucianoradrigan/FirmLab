@@ -15,7 +15,7 @@ describe("Labs at a glance, from the packs (Etapa 14.2)", () => {
     expect(of("arduino-uno-r3")).toMatchObject({ labs: 27, guided: 27 });
     expect(of("nucleo-g474re")).toMatchObject({ labs: 7, guided: 5 });
     // Both Raspberry Pis share the Pi track (RPI-21 … RPI-28, the gateway and RPI-BME).
-    expect(of("raspberry-pi-5")).toMatchObject({ labs: 10, guided: 6 });
+    expect(of("raspberry-pi-5")).toMatchObject({ labs: 10, guided: 7 });
     expect(of("raspberry-pi-zero-2w")?.labs).toBe(10);
   });
 

@@ -31,8 +31,8 @@
 - **The NUCLEO runs in real time:** with one CPU for Renode, programs that wait ran at a little over half speed.
 - **Data sheets reopened and corrected:** among others, the BMM350 chip takes at most 1.98 V on VDD (it said 3.6 V),
   and the relay, LDR and buzzer figures now come from a sheet.
-- **Three Raspberry Pi labs step by step:** RPI‑23, RPI‑25 and RPI‑26 check themselves in the browser, usual mistake
-  included.
+- **Six labs step by step:** RPI‑23, RPI‑25, RPI‑26, RPI‑28, R1 and R2 check themselves as you go. The virtual RC522 now runs
+  its self test, which R1 asks for.
 - **CAN on the NUCLEO:** STA‑07 runs in Renode with two FDCAN controllers and a filter, inside BUS‑02. The model
   delivers whole frames, without arbitration or errors.
 - **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until

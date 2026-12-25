@@ -176,6 +176,56 @@
         "intro": "The board's screen has six views. A click on the push button (or BOOT) goes to the next one, a double-click runs the action written at the bottom left, a long press pauses card polling. Pick a view to see what each part means; the numbers match the list below it."
       }
     },
+    "guided": {
+      "version": {
+        "goal": "Hear the chip for the first time.",
+        "do": "On the board, wire the 8 pins with the USB unplugged. Here, build and run the lab emulated in <b>Preview</b>. Type <code>chip</code>.",
+        "expect": "<code>VersionReg 0x92: MFRC522 v2.0</code>, or another version if your chip is a clone.",
+        "hints": [
+          "0x00: MISO always low, or no power. 0xFF: nobody drives MISO, or the chip is not selected."
+        ],
+        "why": "Reading a register whose value you already know proves power, clock, the two data wires and the chip select, all at once."
+      },
+      "selftest": {
+        "goal": "Ask the chip to test itself.",
+        "do": "Type <code>selftest</code>.",
+        "expect": "<code>self-test passed: 64/64 bytes match</code>. A clone says <code>consistent</code>.",
+        "hints": [
+          "The lab sends 25 zeros and compares 64 bytes. With whose table?"
+        ],
+        "why": "The version only proves one register. The self-test runs the chip's own logic, and its result has to be the same every time."
+      },
+      "loopback": {
+        "goal": "Look for errors in the wires.",
+        "do": "Type <code>loopback</code>.",
+        "expect": "<code>0 of 3200 bytes wrong at 4 MHz</code>.",
+        "hints": [
+          "Why 3200 bytes and not one?"
+        ],
+        "why": "A loose wire fails now and then. One good byte proves little; thousands without an error prove much more."
+      },
+      "faster": {
+        "goal": "Go up in speed with proof.",
+        "do": "Type <code>spi 8</code> and repeat <code>loopback</code>. Then go back with <code>spi 4</code>.",
+        "expect": "0 bytes wrong at 8 MHz. On the board, long wires may give errors.",
+        "hints": [
+          "What is the chip's limit? <code>help</code> says it."
+        ],
+        "why": "The emulator has no wires, so here it always comes out well. On the table, this is the test that tells you which speed yours stand."
+      },
+      "regs": {
+        "goal": "Read the chip's state.",
+        "do": "Type <code>regs</code> and look for <code>VersionReg</code> and <code>TxControlReg</code>.",
+        "expect": "15 registers. <code>TxControlReg</code> ends in <code>11</code>: both antenna outputs are on.",
+        "hints": [
+          "The SPI address of a register is not its number: see the last line."
+        ],
+        "why": "With the antenna off the chip answers just as well, but no card would ever wake up. You will need it in R2.",
+        "link": {
+          "label": "The board's pins: SPI3 is on GPIO 15 to 18"
+        }
+      }
+    },
     "steps": [
       "Unplug USB. Keep the screen wired as in lesson 03. Add the RC522 with 8 female-to-male jumpers as in the table: SDA, SCK, MOSI and MISO go to 15, 16, 17, 18, side by side in the same order as on the module.",
       "Check twice: the module's 3.3V goes to <b>3V3</b>, never 5V. The MFRC522 runs on 2.5–3.6 V and its pins are not 5 V tolerant.",
@@ -315,6 +365,62 @@
       "2": {
         "title": "What the screen shows",
         "intro": "The board's screen has six views. A click on the push button (or BOOT) goes to the next one, a double-click runs the action written at the bottom left, a long press pauses card polling. Pick a view to see what each part means; the numbers match the list below it."
+      }
+    },
+    "guided": {
+      "card": {
+        "goal": "Wake a card.",
+        "do": "Build and run the lab in <b>Preview</b>, and put a card on the reader.",
+        "expect": "A line with its UID, <code>MIFARE Classic 1K</code>, ATQA 0004 and SAK 08.",
+        "hints": [
+          "If the monitor says that polling is paused, type <code>poll on</code>."
+        ],
+        "why": "The card has no battery: the reader's field gives it power, and it answers by loading that field."
+      },
+      "frames": {
+        "goal": "Follow the greeting frame by frame.",
+        "do": "Look at the lines that come after the card's. If there are none, type <code>trace on</code> and put the card again.",
+        "expect": "WUPA, ATQA, ANTICOLL, UID + BCC, SELECT, SAK and HLTA, in that order.",
+        "hints": [
+          "<code>trace</code> alone changes from on to off and back: read what it answers."
+        ],
+        "why": "First the reader asks if there is anyone, then who it is, and only then does it choose one. With several cards, the second question tells them apart."
+      },
+      "bcc": {
+        "goal": "Check a byte by hand.",
+        "do": "Take the 4 bytes of the UID from the ANTICOLL answer and XOR them.",
+        "expect": "The fifth byte. With <code>F0 1A 27 01</code> it is <code>CC</code>.",
+        "hints": [
+          "Go two by two: F0 xor 1A is EA."
+        ],
+        "why": "The BCC lets the reader know that the UID arrived whole, before it uses it to choose the card."
+      },
+      "gone": {
+        "goal": "Notice that the card left.",
+        "do": "Take the card off the reader.",
+        "expect": "<code>card removed</code>.",
+        "hints": [
+          "How many failed attempts in a row does the lab wait for?"
+        ],
+        "why": "A card that leaves does not say goodbye. The reader only knows it because it stops answering, and it waits for three misses so as not to flicker."
+      },
+      "other": {
+        "goal": "Tell two cards apart.",
+        "do": "Put a different card.",
+        "expect": "Another UID, with the same type, ATQA and SAK.",
+        "hints": [
+          "ATQA and SAK speak of the model. What speaks of this card?"
+        ],
+        "why": "The UID identifies, but it does not protect: any reader can read it, and there are cards that copy it. R3 and later use keys."
+      },
+      "range": {
+        "goal": "Measure your reader's range.",
+        "do": "On the board, lift the card slowly and write down the height where the read rate falls. Repeat it with <code>gain 0</code> and <code>gain 7</code>.",
+        "expect": "A few centimetres, and different ones for each gain.",
+        "hints": [
+          "Put the card flat, and measure from the antenna and not from the table."
+        ],
+        "why": "The emulator has no field or distance: the card is there or it is not. Only the board gives you this number."
       }
     },
     "steps": [

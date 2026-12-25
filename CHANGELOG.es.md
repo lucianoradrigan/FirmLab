@@ -33,8 +33,8 @@
   de media velocidad.
 - **Hojas de datos abiertas y corregidas:** entre otras, el chip BMM350 admite como máximo 1,98 V en VDD (decía
   3,6 V), y las cifras del relé, la LDR y el zumbador ya salen de una hoja.
-- **Tres labs de la Raspberry Pi paso a paso:** RPI‑23, RPI‑25 y RPI‑26 se comprueban solos en el navegador, con el
-  error típico incluido.
+- **Seis labs paso a paso:** RPI‑23, RPI‑25, RPI‑26, RPI‑28, R1 y R2 se comprueban solos mientras avanzas. El RC522
+  virtual ya corre su autoprueba, que R1 pide.
 - **CAN en la NUCLEO:** STA‑07 corre en Renode con dos controladores FDCAN y un filtro, dentro de BUS‑02. El modelo
   entrega tramas enteras, sin arbitraje ni errores.
 - **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;

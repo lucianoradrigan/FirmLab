@@ -1,5 +1,6 @@
 // rfid lesson R2. Strings may carry the inline markup RichText understands:
 // <b>, <i>, <code> and <span class="snd-parts|need|opt">.
+import { GUIDED } from "@/content/guided";
 import type { LessonEntry } from "@/domain/lesson";
 
 export const r2 = {
@@ -219,6 +220,7 @@ export const r2 = {
         "The board's screen has six views. A click on the push button (or BOOT) goes to the next one, a double-click runs the action written at the bottom left, a long press pauses card polling. Pick a view to see what each part means; the numbers match the list below it.",
     },
   ],
+  guided: GUIDED["R2"],
   steps: [
     "Same wiring as R1. Flash <code>rfid-lab-r2</code> (the command above), then click to the <b>card</b> view.",
     "Lay the white card flat on the reader. <b>Checkpoint:</b> the LED flashes bright green and stays green; UID, MIFARE Classic 1K, read rate 100 %.",

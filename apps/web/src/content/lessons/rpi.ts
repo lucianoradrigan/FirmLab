@@ -233,6 +233,7 @@ export const rpiLessons: readonly LessonEntry[] = [
     cmd: RUN,
     preview: PREVIEW,
     code: "RPI-28",
+    guided: GUIDED["RPI-28"],
     wiring: { rows: [["AI HAT+ (Hailo) on the Pi 5 PCIe connector", "hailortcli fw-control identify", "check the device before timing"]] },
     steps: [
       "Identify the accelerator with <code>hailortcli fw-control identify</code> and record the model file's SHA-256.",

@@ -184,7 +184,57 @@
       "Escribe <code>loopback</code> y luego <code>regs</code>. <b>Punto de control 3:</b> 0 bytes mal y los valores de registro de la tabla.",
       "Pasa a la vista <b>chip</b> y compárala con “Qué muestra la pantalla”: cuadrado turquesa, passed, 4 MHz, contadores del bus subiendo. Esa es la meta. Apoya la tarjeta en el lector un segundo como adelanto de R2: el LED de la placa destella verde brillante y se queda verde mientras ella esté ahí."
     ],
-    "note": "El LED RGB de la placa te dice lo que ve el lector: un destello verde brillante cada vez que se lee una tarjeta, verde fijo mientras hay una sobre el lector, rojo si el chip lector deja de responder (un cable), apagado en los demás casos. Muchas placas RC522 vienen con la cabecera suelta: los pines que se meten a presión pierden contacto, así que suéldala o presiónala con firmeza. IRQ es opcional: sin él el firmware sondea, y la vista chip dice “polling” (R6 compara ambos). La posición de la tarjeta no cambia ninguno de los resultados de R1. Pero manipularla cerca del lector es el momento en que los pines sueltos de la cabecera pierden contacto: si VersionReg pasa a 00h/FFh después, el firmware lo nota en 2 s, prueba un reinicio por hardware y te dice si fue un cuelgue o un cable."
+    "note": "El LED RGB de la placa te dice lo que ve el lector: un destello verde brillante cada vez que se lee una tarjeta, verde fijo mientras hay una sobre el lector, rojo si el chip lector deja de responder (un cable), apagado en los demás casos. Muchas placas RC522 vienen con la cabecera suelta: los pines que se meten a presión pierden contacto, así que suéldala o presiónala con firmeza. IRQ es opcional: sin él el firmware sondea, y la vista chip dice “polling” (R6 compara ambos). La posición de la tarjeta no cambia ninguno de los resultados de R1. Pero manipularla cerca del lector es el momento en que los pines sueltos de la cabecera pierden contacto: si VersionReg pasa a 00h/FFh después, el firmware lo nota en 2 s, prueba un reinicio por hardware y te dice si fue un cuelgue o un cable.",
+    "guided": {
+      "version": {
+        "goal": "Escuchar al chip por primera vez.",
+        "do": "En la placa, conecta los 8 pines con el USB desenchufado. Aquí, compila y ejecuta el lab emulado en <b>Vista previa</b>. Escribe <code>chip</code>.",
+        "expect": "<code>VersionReg 0x92: MFRC522 v2.0</code>, u otra versión si tu chip es un clon.",
+        "hints": [
+          "0x00: MISO siempre en bajo, o sin alimentación. 0xFF: nadie maneja MISO, o el chip no está seleccionado."
+        ],
+        "why": "Leer un registro cuyo valor ya conoces prueba de una vez la alimentación, el reloj, los dos cables de datos y la selección del chip."
+      },
+      "selftest": {
+        "goal": "Pedirle al chip que se pruebe.",
+        "do": "Escribe <code>selftest</code>.",
+        "expect": "<code>self-test passed: 64/64 bytes match</code>. Un clon dice <code>consistent</code>.",
+        "hints": [
+          "El lab manda 25 ceros y compara 64 bytes. ¿Con la tabla de quién?"
+        ],
+        "why": "La versión solo prueba un registro. La autoprueba hace trabajar la lógica del chip, y su resultado tiene que ser siempre el mismo."
+      },
+      "loopback": {
+        "goal": "Buscar errores en los cables.",
+        "do": "Escribe <code>loopback</code>.",
+        "expect": "<code>0 of 3200 bytes wrong at 4 MHz</code>.",
+        "hints": [
+          "¿Por qué 3200 bytes y no uno?"
+        ],
+        "why": "Un cable flojo falla de vez en cuando. Un byte bueno prueba poco; miles sin error prueban mucho más."
+      },
+      "faster": {
+        "goal": "Subir la velocidad con pruebas.",
+        "do": "Escribe <code>spi 8</code> y repite <code>loopback</code>. Después vuelve con <code>spi 4</code>.",
+        "expect": "0 bytes malos a 8 MHz. En la placa, unos cables largos pueden dar errores.",
+        "hints": [
+          "¿Cuál es el límite del chip? <code>help</code> lo dice."
+        ],
+        "why": "El emulador no tiene cables, así que aquí siempre sale bien. En la mesa, esta prueba te dice qué velocidad aguantan los tuyos."
+      },
+      "regs": {
+        "goal": "Leer el estado del chip.",
+        "do": "Escribe <code>regs</code> y busca <code>VersionReg</code> y <code>TxControlReg</code>.",
+        "expect": "15 registros. <code>TxControlReg</code> termina en <code>11</code>: las dos salidas de la antena están encendidas.",
+        "hints": [
+          "La dirección SPI de un registro no es su número: mira la última línea."
+        ],
+        "why": "Con la antena apagada el chip contesta igual de bien, pero ninguna tarjeta despertaría. Lo vas a necesitar en R2.",
+        "link": {
+          "label": "Los pines de la placa: SPI3 está en los GPIO 15 a 18"
+        }
+      }
+    }
   },
   "R2": {
     "title": "Despierta una tarjeta",
@@ -325,7 +375,63 @@
       "Repite en el límite del alcance con <code>gain 0</code> y <code>gain 7</code>, y luego <code>gain 4</code>. Compara con la predicción del modelo 3D.",
       "Prueba el llavero: su propio UID, mismo tipo."
     ],
-    "note": "El lector sondea unas 12 veces por segundo en su propia tarea en el núcleo 0, así que la pantalla nunca espera. Una tarjeta cuenta como retirada solo tras 3 sondeos fallidos seguidos (~0,3 s), así que un sondeo débil en el límite del alcance no la hace parpadear. El modelo 3D está simplificado a propósito: mide tu alcance real en R6."
+    "note": "El lector sondea unas 12 veces por segundo en su propia tarea en el núcleo 0, así que la pantalla nunca espera. Una tarjeta cuenta como retirada solo tras 3 sondeos fallidos seguidos (~0,3 s), así que un sondeo débil en el límite del alcance no la hace parpadear. El modelo 3D está simplificado a propósito: mide tu alcance real en R6.",
+    "guided": {
+      "card": {
+        "goal": "Despertar una tarjeta.",
+        "do": "Compila y ejecuta el lab en <b>Vista previa</b>, y pon una tarjeta sobre el lector.",
+        "expect": "Una línea con su UID, <code>MIFARE Classic 1K</code>, ATQA 0004 y SAK 08.",
+        "hints": [
+          "Si el monitor dice que la búsqueda está en pausa, escribe <code>poll on</code>."
+        ],
+        "why": "La tarjeta no tiene batería: el campo del lector la alimenta, y ella contesta cargando ese campo."
+      },
+      "frames": {
+        "goal": "Seguir el saludo trama por trama.",
+        "do": "Mira las líneas que vienen después de la de la tarjeta. Si no hay, escribe <code>trace on</code> y pon la tarjeta otra vez.",
+        "expect": "WUPA, ATQA, ANTICOLL, UID + BCC, SELECT, SAK y HLTA, en ese orden.",
+        "hints": [
+          "<code>trace</code> solo cambia entre encendido y apagado: lee lo que contesta."
+        ],
+        "why": "Primero el lector pregunta si hay alguien, después quién es, y recién entonces elige a una. Con varias tarjetas, la segunda pregunta las distingue."
+      },
+      "bcc": {
+        "goal": "Comprobar un byte a mano.",
+        "do": "Toma los 4 bytes del UID en la respuesta a ANTICOLL y haz su XOR.",
+        "expect": "El quinto byte. Con <code>F0 1A 27 01</code> es <code>CC</code>.",
+        "hints": [
+          "Ve de a dos: F0 xor 1A es EA."
+        ],
+        "why": "Con el BCC, el lector sabe que el UID llegó entero antes de usarlo para elegir la tarjeta."
+      },
+      "gone": {
+        "goal": "Notar que la tarjeta se fue.",
+        "do": "Saca la tarjeta del lector.",
+        "expect": "<code>card removed</code>.",
+        "hints": [
+          "¿Cuántos intentos fallidos seguidos espera el lab?"
+        ],
+        "why": "Una tarjeta que se va no se despide. El lector lo sabe porque deja de contestar, y espera tres fallos para no parpadear."
+      },
+      "other": {
+        "goal": "Distinguir dos tarjetas.",
+        "do": "Pon una tarjeta distinta.",
+        "expect": "Otro UID, con el mismo tipo, ATQA y SAK.",
+        "hints": [
+          "ATQA y SAK hablan del modelo. ¿Qué habla de esta tarjeta?"
+        ],
+        "why": "El UID identifica, pero no protege: cualquier lector lo lee, y hay tarjetas que lo copian. Desde R3 se usan claves."
+      },
+      "range": {
+        "goal": "Medir el alcance de tu lector.",
+        "do": "En la placa, levanta la tarjeta despacio y anota a qué altura baja la tasa de lectura. Repítelo con <code>gain 0</code> y <code>gain 7</code>.",
+        "expect": "Unos pocos centímetros, y distintos con cada ganancia.",
+        "hints": [
+          "Pon la tarjeta plana, y mide desde la antena y no desde la mesa."
+        ],
+        "why": "El emulador no tiene campo ni distancia: la tarjeta está o no está. Solo la placa te da este número."
+      }
+    }
   },
   "R3": {
     "title": "¿Quién anda ahí?",
