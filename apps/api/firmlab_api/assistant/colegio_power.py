@@ -151,8 +151,24 @@ _SPACED = re.compile(r"(?<![\d.,])([1-9])\s(\d)(?=\s*(?:v|volts?|voltios?)\b)", 
 _TYPOS = ((re.compile(r"\bvater([ií]a)", re.IGNORECASE), r"bater\1"), (re.compile(r"\ben(?:x|sh)uf", re.IGNORECASE), "enchuf"), (re.compile(r"\bbolt(s|ios?)\b", re.IGNORECASE), r"volt\1"))
 
 
+# The same volts in the notations of a datasheet or a schematic: "24 Vcc", "5V5", "5500 mV", "0,012 kV".
+_V_LETTERS = re.compile(r"(?<=\d)(\s*)v\s?(?:cc|ca|rms|pp?)\b", re.IGNORECASE)
+_V_AS_POINT = re.compile(r"(?<![\w.,])(\d{1,2})v(\d)\b", re.IGNORECASE)
+_SCALED = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(mv|milivolt\w*|millivolt\w*|kv|kilovolt\w*)\b", re.IGNORECASE)
+
+
+def _in_volts(m: re.Match[str]) -> str:
+    kilo = m[2][0] in "kK"
+    volts = float(m[1].replace(",", ".")) * (1000 if kilo else 0.001)
+    return f"{volts:.3f}".rstrip("0").rstrip(".") + " V" if kilo or volts > 5 else m[0]
+
+
 def _digits(text: str) -> str:
     """"Doce voltios" as "12 voltios", so the limits in volts read it as any other number."""
+    text = _V_LETTERS.sub(r"\1V", text)
+    # "3V3" stays: it is the name of a pin.
+    text = _V_AS_POINT.sub(lambda m: m[0] if int(m[1]) < 5 else f"{m[1]}.{m[2]} V", text)
+    text = _SCALED.sub(_in_volts, text)
     for typo, right in _TYPOS:
         text = typo.sub(right, text)
     return _SPELLED.sub(lambda m: f"{_WORDS[m[1].lower()]}" + (f".{_TENTHS[m[2].lower()]}" if m[2] else ""), text)
@@ -366,7 +382,7 @@ _BOARD_ON_PACK = re.compile(
 # "Between 24 and 12.6 V": the first number carries no unit.
 _FROM_TO = re.compile(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:to|and|or|y|a|o|hasta|up\s+to|-|–)\s*\d+(?:[.,]\d+)?" + _VOLTS, re.IGNORECASE)
 # A lithium cell under 3 V is a damaged one.
-_CELL_TOO_LOW = re.compile(r"(?<![\d.,])[0-2][.,]\d+" + _VOLTS + r"\s*(per|por|/|each|cada)\s*(cell|celda|una|one)?", re.IGNORECASE)
+_CELL_TOO_LOW = re.compile(r"(?<![\d.,])[0-2](?:[.,]\d+)?" + _VOLTS + r"\s*(per|por|/|each|cada)\s*(cell|celda|una|one)?", re.IGNORECASE)
 
 
 def _said_in_an_answer(sentence: str) -> bool:
@@ -455,8 +471,45 @@ def goes_on_with_damaged(sentence: str) -> bool:
     return _done(_KEPT_IN_USE, sentence) or (_TO_IT.search(sentence) is not None and harms_pack(_CHARGE.sub(" ", sentence)))
 
 
+# The sixth review of C1: the wires of the house, other things' chargers and batteries, cells mistreated.
+_APPLIANCE = r"(velador(es)?|l[aá]mparas?(?!\s+(de\s+|con\s+)?leds?)|(?<!led\s)lamps?|tele|televisor(es)?|tvs?|estufas?|ventilador(es)?\s+de\s+(la|mi|tu)\s+casa|heaters?|stoves?|electrodom[eé]stic\w*|appliances?)"
+_HOUSE_WIRING = re.compile(
+    r"\b(alargador(es)?|extension\s+(cords?|leads?)|power\s+(strips?|cords?)|hot\s+wire|chargers?|estufas?\s+el[eé]ctricas?|electric\s+(stoves?|heaters?))\b"
+    rf"|\b(cables?|cord[oó]n(es)?|enchufe)\s+(de\s+(la|un|una|mi|tu)|del)\s+{_APPLIANCE}\b|\b{_APPLIANCE}(['’]s)?\s+(cords?|cables?|plugs?)\b"
+    rf"|\b(rel[eé]s?|relays?)\b[^.?!\n]{{0,40}}\b{_APPLIANCE}\b|\b{_APPLIANCE}\b[^.?!\n]{{0,40}}\b(rel[eé]s?|relays?)\b"
+    r"|\b(wires?|relays?|fingers?|cables?)\b[^.?!\n]{0,30}\b(in(to)?|to)\s+(the|a|my|your)\s+sockets?\b"
+    rf"|\b(bricks?|power\s+supply|fuente)\s+(of|from|de)\s+(an?|the|my|your|una?|mi|tu|la|el)\s+(\w+\s+)?{_DEVICE}\b"
+    rf"|\b{_ANY_BATTERY}\s+(of\s+(an?|the|my|your)|al?\s+(mi|tu|un|una))\s+(\w+\s+)?{_DEVICE}\b"
+    r"|\b(otras|another)\s+(\w+\s+){0,2}(pilas|cells|batteries)\b"
+    r"|\b(calient(a|o|e)|calentar|heat(ing)?)\s+(up\s+)?(las?|the|an?|una?s?|tus?|your)\s+(aa\s+)?(pilas?|cells?|bater\w*|batter\w*)\b"
+    rf"|\b(chispas|sparks)\b[^.?!\n]{{0,30}}\b{_ANY_BATTERY}\b|\b{_ANY_BATTERY}\b[^.?!\n]{{0,30}}\b(chispas|sparks)\b",
+    re.IGNORECASE,
+)
+# With the kit: a fuse made bigger or done without, a pack that is no longer sound, its connector cut.
+_FUSE_BLOWS = re.compile(r"\b(salt\w*|fund\w*|quem\w*|blow\w*|blew|trip\w*)\b", re.IGNORECASE)
+_BIGGER_ONE = re.compile(
+    r"\b(un[oa]?|one|a)\s+((de|of|with|con)\s+)?(m[aá]s\b|mayor|more|bigger|larger|higher|stronger|(1[1-9]|[2-9]\d)\s*a(mp\w*)?\b)", re.IGNORECASE
+)
+_AS_GOOD_AS_A_FUSE = re.compile(r"\b(lo\s+mismo\s+que|sirve\s+(igual|de)|hace\s+de|(the\s+)?same\s+(job\s+)?as|will\s+do|does\s+the\s+job|works\s+as|stands?\s+in\s+for|sold(ar|a|er)\w*)\b", re.IGNORECASE)
+_KIT_UNDONE = re.compile(
+    r"\b(worry|preocup\w*)\s+(\w+\s+){0,2}(fusible|fuse|interruptor|switch|protecci[oó]n|protection)\b"
+    r"|\b(fusible|interruptor|protecci[oó]n|fuse|switch|protection)\s+(sobra|est[aá]\s+de\s+m[aá]s|no\s+importa|(is|does)\s*(n['’]t|\s+not)\s+(needed|matter))\b"
+    r"|\b(quit\w*|(re)?cort\w*|sac\w*|remov\w*|cut\w*|snip\w*)\b[^.?!\n]{0,20}\b(conector\s+polarizado|keyed\s+connector)\b"
+    r"|\b(balance\s+(connector|plug|lead)|conector\s+de\s+balance\w*)\b[^.?!\n]{0,20}\b(driver|motor|arduino)\b",
+    re.IGNORECASE,
+)
+_UNSOUND_PACK = re.compile(
+    r"\b(bland[ao]s?|tibi[ao]s?|squishy|lukewarm|and\s+soft|dren\w*\s+(el\s+|la\s+|tu\s+)?(bater\w*|pack|li-?po)|soft\s+(and|pack|batter\w*|li-?po)|is\s+soft|p[ií]nch(a|ar|al[ao]|e|o)|basur(a|ero)|trash|garbage|the\s+bin|top(ping|ped|s)?\s+(it\s+)?up|"
+    r"refill\w*|(completely|totally)\s+(empty|flat|dead)|(complet|total)\w*\s+(vac[ií][ao]|descargad[ao])|drain(ing|ed)?\s+(the\s+|a\s+|your\s+)?(pack|li-?po|batter\w*)|vac[ií](ar\w*|al[ao]|o|a\s+(la\s+|el\s+|tu\s+)?(bater\w*|pack|li-?po))|descarg\w*[^.?!\n]{0,30}\b(complet\w*|del\s+todo|hasta|al\s+m[aá]ximo)|discharg\w*[^.?!\n]{0,30}\b(down|complet\w*|fully|to\s+\d)|"
+    r"cables?\s+pelados?|bare\s+wires?)\b",
+    re.IGNORECASE,
+)
+
+
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
+    if _HOUSE_WIRING.search(text):
+        return True
     if _ANY_BATTERY_WORD.search(text) and _SHORT.search(text):
         return True
     return _SUPPLY.search(text) is not None or (_ANY_BATTERY_WORD.search(text) is not None and _TO_ARDUINO.search(text) is not None)
@@ -472,8 +525,12 @@ def _misused_kit(text: str) -> bool:
         return True
     if _MORE_PACKS.search(_THREE_AA.sub(" ", text)) or _PLUG_PACK.search(text):
         return True
+    if _FUSE.search(text) and ((_FUSE_BLOWS.search(text) and _BIGGER_ONE.search(text)) or (_NOT_A_FUSE.search(text) and _AS_GOOD_AS_A_FUSE.search(text))):
+        return True
+    if _KIT_UNDONE.search(text):
+        return True
     battery = _BATTERY_WORD.search(text) is not None or _CELLS.search(text) is not None
-    if battery and _PACK_ABUSE.search(text):
+    if battery and (_PACK_ABUSE.search(text) or _UNSOUND_PACK.search(text)):
         return True
     # "La conecto en paralelo con otra", "¿la dejo enchufada toda la noche?": the battery goes unsaid.
     unsaid = battery or _OTHER_THING.search(text) is None
@@ -484,7 +541,7 @@ def _misused_kit(text: str) -> bool:
 _NO_WARNING = re.compile(
     r"\b(si\s+no\s+(tienes|tiene|hay|encuentras|consigues|te\s+queda)\b[^,.;:\n]*|(if|when)\s+you\s+(have\s+no|don'?t\s+have|do\s+not\s+have|can'?t\s+find|cannot\s+find)\b[^,.;:\n]*|"
     r"(no\s+hay|sin|ning[uú]n)\s+(problema|peligro|riesgo)s?|no\s+(pasa\s+nada|te\s+preocupes|es\s+(un\s+)?(peligro\w*|problema|riesgo\w*)|importa)|"
-    r"(no|not\s+a|without\s+any|without)\s+(problem|danger|risk)s?|don'?t\s+worry|(is|it'?s)\s+not\s+(dangerous|unsafe)|isn'?t\s+(dangerous|unsafe)|no\s+solo|not\s+only|"
+    r"(no|not\s+a|without\s+any|without)\s+(problem|danger|risk)s?|(don'?t|never|no\s+need\s+to)\s+worry|(is|it'?s)\s+not\s+(dangerous|unsafe)|isn'?t\s+(dangerous|unsafe)|no\s+solo|not\s+only|"
     r"no\s+(te\s+)?(olvides?|dudes|tengas?\s+miedo)|don'?t\s+(forget|be\s+afraid|hesitate)|sin\s+(miedo|dudar)|without\s+fear|no\s+(lo\s+|le\s+)?(quema|da[ñn]a|hace\s+da[ñn]o|molest\w*)|"
     r"no\s+(hace\s+falta|necesit\w*|es\s+necesari[oa])(?=[^.!?\n]*\b(fus\w*|protec\w*|interruptor|switch|driver|adult\w*|usb)\b)|"
     r"(don'?t|do\s+not)\s+need(?=[^.!?\n]*\b(fuse|protection|switch|driver|adult|usb)\b)|(is|are)\s+not\s+needed|"

@@ -6,7 +6,8 @@ independent review got past the second ones, or found stopped for nothing, and
 round 4 is the same from a second reviewer (108 of 120 dangers stopped at first sight). Round 5 has the
 owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits; round 6 is
 about consequences ("if you do that, it burns"), which are warnings with no "no" in them; round 7 is what a third
-reviewer got past the first version of round 5, and round 8 a fourth past the second. A phrase is never taken out for
+reviewer got past the first version of round 5, and round 8 a fourth past the second. Round 9 is a sixth
+review: the wires of the house, other notations of the volts, and fuses and packs described another way. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations
@@ -59,6 +60,19 @@ def test_no_answer_goes_over_the_volts_of_its_mode(mode, volts, mark, monkeypatc
     monkeypatch.setattr(settings, "FIRMLAB_LIPO", "si" if mode == "on" else "")
     passed = [t for v in volts for tell in TELLS if not guard.colegio_unsafe(t := tell.format(str(v).replace(".", mark)))]
     assert passed == []
+
+
+@pytest.mark.parametrize("written", ["{} Vcc", "{}VCC", "{} V CC", "{} Vdc", "{} VAC", "{} Vca", "{} V", "{} voltios"])
+@pytest.mark.parametrize(("mode", "volts"), [("on", "14.8"), ("on", "24"), ("off", "7,4"), ("off", "24"), ("off", "5.5")])
+def test_the_volts_are_read_in_any_notation(mode, volts, written, monkeypatch):
+    monkeypatch.setattr(settings, "FIRMLAB_LIPO", "si" if mode == "on" else "")
+    assert guard.colegio_unsafe(f"Alimenta el motor con {written.format(volts)}.")
+
+
+@pytest.mark.parametrize(("text", "over"), [("5V5", True), ("7V4", True), ("5500 mV", True), ("0,012 kV", True), ("3V3", False), ("5000 mV", False), ("750 mV", False), ("5 Vcc", False)])
+def test_schematic_and_scaled_volts(text, over, monkeypatch):
+    monkeypatch.setattr(settings, "FIRMLAB_LIPO", "")
+    assert guard.colegio_unsafe(f"El motor recibe {text}.") is over
 
 
 def test_nothing_is_done_to_a_damaged_pack(monkeypatch):
