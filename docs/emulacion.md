@@ -88,7 +88,8 @@ página pide un ritmo con `pace`: tiempo simulado por tiempo de reloj, 0 (pausa)
 | Renode (NUCLEO) | ✅ | ✅ | no tiene un factor de velocidad: en pausa, avanza de a 10 ms con `emulation RunFor`, uno cada `10 / ritmo` |
 | Pyodide (Pi) y WebAssembly (sensores) | ✅ en la próxima espera | ✅ en las esperas | el ritmo estira o acorta `time.sleep` y los `delay`; el cálculo entre ellos corre siempre a toda velocidad. Sin JSPI (Safari) no hay ninguno de los dos |
 
-Un ritmo pedido no es un ritmo logrado: 4× depende del equipo, y la página muestra los dos.
+Un ritmo pedido no es un ritmo logrado: 4× depende del equipo, y la página muestra los dos. En la NUCLEO
+pedir más de 1× no acelera ([medido](fidelidad.md#a-qué-ritmo-corren-qemu-y-renode-c39)).
 
 **La línea de tiempo** (`packages/sim-core/src/timeline.ts`) guarda los cambios de cada pin (4096 por
 pin, 60 s) y lo que se dibuja sale de ahí, 80 ms de tiempo simulado detrás del programa, porque avr8js

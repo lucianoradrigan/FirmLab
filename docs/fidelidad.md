@@ -46,8 +46,8 @@ Con **Tiempos ideales** todo ocurre al instante, como antes de la Etapa 18. Sirv
   TWBR y el prescaler (hoja de datos DS40002061B, 22.5.2): 1440 ciclos a 100 kHz, más los 82 que
   tarda la interrupción de Wire. Inicio y parada cuestan 1 bit cada uno. Con «Tiempos ideales», nada.
 - **QEMU y Renode:** usan estos mismos modelos y tiempos desde la Etapa 27, por el servidor de
-  dispositivos de sim-core y con el tiempo virtual del emulador. No se simulan el DMA de I²C y SPI ni
-  la IRQ del RC522 en la NUCLEO; en Renode, el BMI270, el BMM350 y el FXL6408 no se han probado con
+  dispositivos de sim-core y con el tiempo virtual del emulador. No se simulan el DMA de I²C ni, en Renode, el de
+  SPI; la IRQ del RC522 llega en la NUCLEO hasta 1 ms tarde. En Renode, el BMI270, el BMM350 y el FXL6408 no se han probado con
   un lab. Ver la [comparativa de tres vías](#comparativa-de-tres-vías-placa-webassembly-qemu-y-renode-etapa-27).
 
 ## La línea UART
@@ -271,6 +271,27 @@ Los tiempos de los pasos del chip (la tabla D2 de arriba) son los mismos en QEMU
 mismo y recibe el tiempo virtual del emulador. Lo que QEMU agrega es el bus real del controlador:
 10 + 9·n + 1 bits a la frecuencia configurada, y el tiempo del driver `i2c_master`, que corre de
 verdad (no es la constante de 108 µs del motor WebAssembly).
+
+### A qué ritmo corren QEMU y Renode (C3.9)
+
+Medido el 2026-12-25 en un Ryzen 5 5600X sin otra carga, con `python3 -m tests.measure_pace` en el
+contenedor del runner: cuánto avanza `millis()` por segundo de reloj. Mediana de tres tramos de 5 s. Un
+programa casi siempre espera en `delay(20)`; el otro calcula sin parar.
+
+| Placa y programa | Se pide 1× | Se pide 2× | Se pide 4× |
+|---|---|---|---|
+| ESP32‑S3 (QEMU), espera | 1,00 | 2,01 | 3,93 |
+| ESP32‑S3 (QEMU), calcula | 1,00 | 2,01 | 2,58 |
+| NUCLEO (Renode), espera | **0,58** | 0,41 | 0,43 |
+| NUCLEO (Renode), calcula | 1,06 | 0,89 | 0,96 |
+
+- **ESP32‑S3:** 2× se cumple; 4×, solo si el programa espera casi todo el tiempo.
+- **NUCLEO:** acelerar **no sirve**. Renode ya usa todo lo que puede a 1×, y con otro ritmo avanza por
+  pasos de 10 a 50 ms que agregan su propio costo. El `delay()` de STM32duino no duerme la CPU: la hace
+  preguntar la hora sin parar, y eso cuesta más que calcular.
+- El tiempo del programa sigue siendo coherente en todos los casos: lo que cambia es cuánto hay que
+  esperar mirando. El 1,06 es de Renode corriendo libre a 1×, no de esta medición. La página muestra el
+  ritmo logrado junto al pedido.
 
 ### Límites conocidos
 
