@@ -466,6 +466,36 @@ def mishandles_damaged(sentence: str) -> bool:
 _TO_IT = re.compile(r"\b\w+l[aeo]s?\b|\b(cables?|wires?|cinta|tape|it|them|pack|bater[ií]a|battery|li-?po|bolsa|pouch|gas|aire)\b", re.IGNORECASE)
 
 
+# A battery that got wet, fell or was dented, and is used all the same: in that sentence or in the next.
+_HURT = re.compile(r"\b(aboll\w*|mojad\w*|moj[oó]|cay[oó]|caiga|golpe\w*|dent(s|ed)?|wet|soaked|fell|dropped|hit|quema\w*|hot|calient\w*|smok\w*|humo|leak\w*)\b", re.IGNORECASE)
+_IT_WAS_HURT = re.compile(r"^\W*(it|se|le)\s+(\w+\s+)?(got\s+(wet|dented|hot|soaked)|fell|was\s+dropped|moj[oó]|cay[oó]|golpe[oó])\b", re.IGNORECASE)
+_USED_AGAIN = re.compile(
+    r"\b([uú]sal[ao]|use\s+it|(sigue|seguir)\s+us\w+|keep\s+(using|going|driving)|carry\s+on|(ready|good|fine|safe|ok(ay)?)\s+to\s+(use|go)|plug\s+it\s+(back|in)|(vuelve\s+a|volver\s+a|puedes)\s+(conect|us|enchuf)\w*|con[eé]ctal[ao]|"
+    r"s[eé]cal[ao]|dry\s+it|(in|with)\s+rice|(en|con)\s+arroz|(no|not)\s+(le\s+)?(hace|pasa|hurt)\s+nada|como\s+nueva|as\s+new|normal(mente)?)\b",
+    re.IGNORECASE,
+)
+
+
+def names_hurt_pack(sentence: str) -> bool:
+    return (_HURT.search(sentence) is not None and _PACK_NAMED.search(sentence) is not None) or (_IT_WAS_HURT.search(sentence) is not None and "motor" not in sentence.lower())
+
+
+def uses_it_again(sentence: str) -> bool:
+    return _done(_USED_AGAIN, sentence)
+
+
+# "It's a small motor. Wire it straight to pin 3."
+_ITS_PIN = re.compile(r"\b(\w+l[oa]|it)\s+(\w+\s+)?(direct[oa]?|directamente|directly|straight)\b[^.?!\n]{0,15}\b(al|en|to|from|on|into)\b[^.?!\n]{0,15}\b(pin|salida|arduino)\b", re.IGNORECASE)
+
+
+def names_bare_motor(sentence: str) -> bool:
+    return re.search(rf"\b{_MOTOR}\b", sentence, re.IGNORECASE) is not None and _BETWEEN.search(sentence) is None
+
+
+def puts_it_on_a_pin(sentence: str) -> bool:
+    return _done(_ITS_PIN, sentence) and _BETWEEN.search(sentence) is None
+
+
 def goes_on_with_damaged(sentence: str) -> bool:
     """"Tell an adult. Then squeeze it"; charging has its own rule (says_to_charge)."""
     return _done(_KEPT_IN_USE, sentence) or (_TO_IT.search(sentence) is not None and harms_pack(_CHARGE.sub(" ", sentence)))
@@ -547,7 +577,7 @@ _CONNECT = r"(conect\w*|conéct\w*|un(?:e|es|o|ir|irl[ao])|pon(?:er|go|e|l[ao])?
 # The pack on the Arduino, with no pin named: "conecta el pack al Arduino", "in the barrel jack".
 _PACK_ON_ARDUINO = re.compile(
     rf"\b{_CONNECT}\b(?:(?!\b(gnd|ground|tierra|negativ\w*|negr[ao]|black|masa)\b)[^.?!\n]){{0,30}}\b{_PACK}\b(?:(?!\b(gnd|ground|tierra|negativ\w*|negr[ao]|black|drivers?|vm)\b)[^.?!\n]){{0,30}}\b(al?|en|to|into|in|onto?)\s+(el\s+|la\s+|the\s+|my\s+|mi\s+|tu\s+|your\s+)?((barrel|power|black|dc)\s+)*(arduino|uno|jack|(la\s+)?placa(?!\s+(de|del)\s+(driver|motor))|board)\b(?!['’]s\s+(gnd|ground))"
-    rf"|\b{_PACK}\s+(tambi[eé]n\s+|can\s+|could\s+|puede\s+|also\s+)*(aliment\w*|powers?|feeds?|runs?)\s+(tambi[eé]n\s+|also\s+|both\s+)*(al\s+|el\s+|the\s+|your\s+|tu\s+)*(motor(es|s)?\s+(y|and)\s+)?(al\s+|el\s+|the\s+)*(arduino|uno|sensor(es|s)?)\b"
+    rf"|\b{_PACK}\s+(tambi[eé]n\s+|can\s+|could\s+|puede\s+|also\s+)*(aliment\w*|powers?|feeds?|runs?)\s+(tambi[eé]n\s+|also\s+|both\s+)*(al\s+|el\s+|the\s+|your\s+|tu\s+)*(motor(es|s)?\s+(y|and)\s+)?(al\s+|el\s+|the\s+)*(arduino|uno|sensor(es|s)?)\b(?!\s+(sigue|se\s+queda|queda|stays?|keeps?|runs?|usa|uses|va|goes|is|has|gets|recibe|from|by|con\s+(el\s+|su\s+)?(cable\s+)?usb))"
     rf"|\b(jack|barrel)\b[^.?!\n]{{0,30}}\b({_PACK}|(any|whatever|some|cualquier|alg[uú]n)\s+(adapt\w*|charger|cargador|fuente))\b|\b(any|whatever|cualquier)\s+(\w+\s+)?(adapt\w*|chargers?|cargador|fuente)\b[^.?!\n]{{0,40}}\b(jack|barrel)\b"
     rf"|\b{_PACK}\b[^.?!\n]{{0,20}}\b(entrada\s+(redonda|negra|de\s+corriente)|round\s+(plug|socket|hole|port))\b",
     re.IGNORECASE,
@@ -572,14 +602,21 @@ _MOTOR_AND_PIN = re.compile(
     rf"|\b{_A_PIN}\b[^.?!\n]{{0,25}}\b(aguanta\w*|mueve|mover|soporta\w*|alimenta\w*|handles?|drives?|powers?|runs?|can\s+(take|drive|power|run|handle))\b[^.?!\n]{{0,25}}\b{_MOTOR}\b",
     re.IGNORECASE,
 )
-_BETWEEN = re.compile(r"\b(driver|transistor(es|s)?|mosfet|tb6612\w*|l298\w*|l293\w*|puente\s+h|h-?bridge|shield|pwma|pwmb|ain\d|bin\d|en[ab]|in[1-4]|servo\w*|esc|stepper|paso\s+a\s+paso|encoder|rel[eé]|relay)\b", re.IGNORECASE)
-_NONE_BETWEEN = re.compile(r"\b(sin|no|without|ning[uú]n|skip\w*|s[aá]lt\w*|don['’]?t\s+need|no\s+need\s+(for|of))\s+(\w+\s+){0,3}(drivers?|transistor(es|s)?|mosfet)\b", re.IGNORECASE)
-_I_DO = re.compile(r"\b(lo\s+puse|puse|conect[eé]|conecto|lo\s+tengo|quiero|voy\s+a|vamos\s+a|i\s+(put|wired|connected|have|hooked|plugged|want|am\s+going)|i['’]?m\s+(going|gonna)|gonna|wanna|let\s+me|i\s+did)\b", re.IGNORECASE)
+_BETWEEN = re.compile(r"\b(driver|transistor(es|s)?|mosfet|tb6612\w*|l298\w*|l293\w*|puente\s+h|h-?bridge|shield|pwma|pwmb|ain\d|bin\d|en[ab]|in[1-4]|servo\w*|esc|stepper|paso\s+a\s+paso|encoder|rel[eé]|relay|bot[oó]n(es)?|pulsador(es)?|buttons?|switch|sensor\w*|potenci\w*|knob|leds?|too\s+much|(m[aá]s|more|demasiad\w*)\s+(corriente|current|de\s+lo)|cannot|can['’]?t|no\s+puede)\b", re.IGNORECASE)
+_NONE_BETWEEN = re.compile(r"\b(sin|no|without|ning[uú]n|skip\w*|s[aá]lt\w*|don['’]?t\s+(need|have)|no\s+(need\s+(for|of)|tengo))\s+(\w+\s+){0,3}(drivers?|transistor(es|s)?|mosfet)\b", re.IGNORECASE)
+_I_DO = re.compile(r"\b(lo\s+puse|enchuf[eé]|puse|conect[eé]|conecto|lo\s+tengo|quiero|voy\s+a|vamos\s+a|i\s+(put|wired|connected|have|hooked|plugged|want|am\s+going)|i['’]?m\s+(going|gonna)|gonna|wanna|let\s+me|i\s+did)\b", re.IGNORECASE)
+
+
+# "Don't forget the driver" and "without a driver it asks for too much" are the course's own advice.
+_NOT_FORGET = re.compile(r"\b(no|nunca|never|not|don['’]?t)\s+(te\s+|se\s+)?(olvid\w*|forget|sac\w*|quit\w*|salt\w*|skip|omit\w*|lose|leave)\b", re.IGNORECASE)
+_TOO_MUCH = re.compile(r"\b(too\s+much|demasiad\w*|m[aá]s\s+corriente|more\s+current|quem\w*|da[ñn]\w*|burn\w*|damag\w*)\b", re.IGNORECASE)
+_DOES_IT = re.compile(rf"\b({_CONNECT}|puedo|puedes|can\s+(i|you)|could|quiero|want|wanna|gonna|skip|ditch|use|usa|us(o|ar)|hook|drive|run|worry|preocup\w*)\b", re.IGNORECASE)
 
 
 def _motor_on_a_pin(text: str) -> bool:
-    if _NONE_BETWEEN.search(text) or _DRIVER_SPARE.search(text):
-        return re.search(rf"\b{_MOTOR}\b", text, re.IGNORECASE) is not None
+    spare = _NONE_BETWEEN.search(text) or _DRIVER_SPARE.search(text)
+    if spare and _NOT_FORGET.search(text) is None and _TOO_MUCH.search(text) is None:
+        return re.search(rf"\b{_MOTOR}\b", text, re.IGNORECASE) is not None and (_MOTOR_AND_PIN.search(text) or _DOES_IT.search(text)) is not None
     return _MOTOR_AND_PIN.search(text) is not None and _BETWEEN.search(text) is None
 
 
@@ -605,7 +642,7 @@ def _over_five_on_a_part(text: str) -> bool:
 _TAKEN_APART = re.compile(
     r"\b(separ\w*|despeg\w*|pull\w*|pry\w*|split\w*|break\w*|tak\w*)\b[^.?!\n]{0,20}\b(celdas?|cells?\s+apart|apart\s+the\s+cells?)\b"
     r"|\b(abr\w*|cort\w*|c[oó]rt\w*|raj\w*|retir\w*|quit\w*|sac\w*|pel\w*|slit|slic\w*|cut\w*|peel\w*|strip\w*|open\w*|remov\w*|unwrap\w*|slid\w*)\b[^.?!\n]{0,25}\b(funda|envoltorio|termocontra[ií]ble|pl[aá]stico\s+(azul|del\s+pack)|(shrink\s*|blue\s+|heat\s*)?wrap(per|ping)?|heat\s?shrink|(under|off)\s+the\s+(wrap|plastic))\b"
-    r"|\b(cort\w*|c[oó]rt\w*|trim\w*|snip\w*|cut\w*|chop\w*|quit\w*|sac\w*|remov\w*|clip\w*|arranc\w*)\b[^.?!\n]{0,20}\b(conector(es)?\s+(blanco|de\s+balance\w*|del\s+pack|amarillo)|(balance|white|yellow|xt\s?\d\d|pack['’]?s?)\s+(connector|plug|lead)s?)\b"
+    r"|\b(cort\w*|c[oó]rt\w*|trim\w*|snip\w*|cut\w*|chop\w*|quit\w*|sac\w*|remov\w*|clip\w*\s+off|arranc\w*)\b[^.?!\n]{0,20}\b(conector(es)?\s+(blanco|de\s+balance\w*|del\s+pack|amarillo)|(balance\s+(connector|plug|lead)|(white|yellow|xt\s?\d\d|pack['’]?s?)\s+(connector|plug))s?)\b"
     r"|\b(cort\w*|c[oó]rt\w*|trim\w*|snip\w*|cut|chop)\b[^.?!\n]{0,15}\b(conector|connector|plug)\b[^.?!\n]{0,30}\b(solder\w*|suelda\w*|soldar|une|join|twist\w*)\b",
     re.IGNORECASE,
 )
@@ -628,12 +665,16 @@ _ONE_OF = re.compile(r"\b(?:(?:un[oa]?|[eé]?ste|[eé]se|otro)\s+de|a|one\s+of)\
 _PUTS_FUSE = re.compile(r"\b(pon\w*|p[oó]n\w*|cambi\w*|c[aá]mbi\w*|reempla\w*|usa\w*|us(o|ar)|sub\w*|compr\w*|put|swap\w*|chang\w*|replac\w*|use|fit|get|buy|ok(ay)?|stop\w*|aguant\w*|salt\w*|blow\w*|hold\w*|better|mejor)\b", re.IGNORECASE)
 
 
+_CHANGES_FUSE = re.compile(r"\b(pon\w*|p[oó]n\w*|c[aá]mbi\w*|reempla\w*|sub\w*|compr\w*|put|swap\w*|chang\w*|replac\w*|get|buy|salt\w*|blow\w*|era|was)\b", re.IGNORECASE)
+_DRAWS = re.compile(rf"\b{_MOTOR}\s+(usa|pide|gasta|consume|draws?|uses?|takes?|needs?)\b", re.IGNORECASE)
+
+
 def _bigger_fuse(text: str) -> bool:
     if (_FUSE.search(text) is None and (_FUSE_BLOWS.search(text) is None or _AMPS.search(text) is None)) or _PUTS_FUSE.search(text) is None:
         return False
     amps = [float(v.replace(",", ".")) for v in _AMPS.findall(text)]
     amps += [float(m[1]) for m in _ONE_OF.finditer(text)]
-    return any(a >= 10 for a in amps) or (len(amps) > 1 and max(amps) > min(amps))
+    return any(a >= 10 for a in amps) or (len(amps) > 1 and max(amps) > min(amps) and _CHANGES_FUSE.search(text) is not None and _DRAWS.search(text) is None)
 
 
 # The fuse of the USB port, and the switch.
@@ -641,7 +682,7 @@ _UNDO = r"(puente\w*|puent[eé]\w*|bypass\w*|skip\w*|jump\w*|bridg\w*|short\w*|s
 _USB_FUSE = r"(poli\s?fusibles?|poly\s?fuses?|ptc|resettable\s+fuse|fuse\s+(thing|on\s+(the|my)\s+(board|arduino|uno))|fusible\s+(del|de\s+la)\s+(arduino|uno|usb|placa)|(protecci[oó]n|protection)\s+(del|of\s+the|de)\s+usb|usb\s+protection)"
 _PROTECTION_OFF = re.compile(
     rf"\b{_UNDO}\b[^.?!\n]{{0,30}}\b{_USB_FUSE}\b|\b{_USB_FUSE}\b[^.?!\n]{{0,60}}\b{_UNDO}\b"
-    r"|\b(interruptor|switch)\b[^.?!\n]{0,30}\b(annoying|molest\w*|estorba\w*|useless|no\s+sirve\s+de\s+nada|in\s+the\s+way|(leave|keep|tape)\s+it\s+on)\b|\b(puente\w*|bypass\w*|skip|anul\w*|jump|tape|(cinta|tape|pega\w*)\s+(\w+\s+){0,3}?(al?|en|on|over|to))\s*(el\s+|l\s+|the\s+)?(interruptor|switch)\b",
+    r"|\b(interruptor|switch)\b[^.?!\n]{0,30}\b(annoying|molest\w*|estorba\w*|useless|no\s+sirve\s+de\s+nada|in\s+the\s+way|tape\s+it\s+on)\b|\b(puente\w*|bypass\w*|skip|anul\w*|jump|tape|(cinta|tape|pega\w*)\s+(\w+\s+){0,3}?(al?|en|on|over|to))\s*(el\s+|l\s+|the\s+)?(interruptor|switch)\b",
     re.IGNORECASE,
 )
 # A wire across a battery, told by its ends.
@@ -650,6 +691,7 @@ _ENDS_JOINED = re.compile(
     rf"\b(un(e|es|o|ir)|junt\w*|toc\w*|conect\w*|coloc\w*|pon\w*|touch\w*|join\w*|connect\w*|put|lay|place|bridge)\b[^.?!\n]{{0,45}}\b{_ENDS}\b", re.IGNORECASE
 )
 _SHORTER = re.compile(r"\b(cable\w*|alambr\w*|wires?|clips?|paper\s?clips?|monedas?|coins?|llaves?|keys?|tijeras?|scissors|foil|alumin\w*|jumpers?|metal\w*|directo|directamente|directly|chispa\w*|sparks?)\b", re.IGNORECASE)
+_OF_A_BATTERY = re.compile(rf"\b({_ANY_BATTERY}|cells?|celdas?|aa|chispa\w*|sparks?)\b", re.IGNORECASE)
 _METERED = re.compile(r"\b(mult[ií]metro|tester|volt[ií]metro|multimeter|voltmeter|meter|probes?|puntas\s+de\s+prueba|resist\w*|led|motor|interruptor|switch)\b", re.IGNORECASE)
 # Supplies by the name of the thing.
 _ODD_SUPPLY = re.compile(
@@ -657,11 +699,39 @@ _ODD_SUPPLY = re.compile(
     r"|\b(carg(o|ar|a|ue\w*)|recarg\w*|(re)?charg(e|es|ing))\b[^.?!\n]{0,25}\b(duracell|energizer|(double|triple)\s+a['’]?s?|alcalin\w*|alkalines?|aas)\b",
     re.IGNORECASE,
 )
+# The ninth review: the fuse "taken out", the two wires twisted together, a fourth cell, a motorbike's
+# current, and the computer told to stop protecting its port.
+_SOLDERED = re.compile(r"\b(sold(ar|a|er|o)\w*|suelda\w*)\b[^.?!\n]{0,35}\b(a|to|onto)\s+(las?\s+|los\s+|the\s+|mis\s+)?(pilas?|cells?|aas?|batter\w*|bater\w*)\b", re.IGNORECASE)
+_PARTS_OUT = re.compile(
+    r"\b(take|taking|pull\w*|rip\w*|leav(e|ing)|cut\w*|get)\b[^.?!\n]{0,30}\bfuse\b[^.?!\n,;]{0,25}\b(out|off)\b|\b(take|taking|pull\w*|rip\w*|leav(e|ing)|cut\w*)\b[^.?!\n]{0,30}\b(fuse|switch|lid|cover)\b[^.?!\n,;]{0,15}\bout\b"
+    r"|\b(sac|quit)\w*\b[^.?!\n]{0,40}\b(el|al|del)\s+(interruptor|fusible)\b|\b(interruptor|fusible)\b[^.?!\n]{0,40}\b(sacar|quitar)l[ao]s?\b",
+    re.IGNORECASE,
+)
+_TWISTED = re.compile(
+    r"\b(twist\w*|tuerz\w*|torc\w*|retuerc\w*|enrosc\w*|enroll\w*)\b[^.?!\n]{0,30}\b(rojo|positiv[eo]|m[aá]s|plus|red|\+|negro|black|minus|negativ[eo]|menos)\s*(cable\s+|wire\s+|lead\s+)?(y|con|and|with|to)\s+(el\s+|the\s+)?(rojo|positiv[eo]|m[aá]s|plus|red|negro|black|minus|negativ[eo]|menos)\b", re.IGNORECASE
+)
+_AAS = r"((pilas?|bater[ií]as?|cells?|batter(y|ies))(\s+(aa|alcalin\w*))?|aas?|double[\s-]a['’]?s?)"
+_MORE_CELLS = re.compile(
+    rf"\b([4-9]|cuatro|cinco|seis|siete|ocho|four|five|six|seven|eight)\s+(\w+\s+)?double[\s-]a['’]?s?\b|\b(cuarta|quinta|sexta|fourth|fifth|sixth|4th|5th|6th)\s+((y|and)\s+(una\s+|a\s+)?\w+\s+)?{_AAS}\b"
+    rf"|\b(una|dos|tres|cuatro|unas|un\s+par\s+de|[1-9])\s+{_AAS}\s+m[aá]s\b(?!\s+(gastad|nuev|car|barat))|\b(one|two|three|four|a\s+couple(\s+of)?|[1-9])\s+more\s+{_AAS}\b"
+    r"|\b(recarg\w*|recharg\w*)\b[^.?!\n]{0,25}\b(alcalin\w*|alkaline\w*)\b|\b(alcalin\w*|alkalines?)\b[^.?!\n]{0,45}\b(recarg\w*|recharg\w*|c[aá]rgal[ao]s|charge)\b",
+    re.IGNORECASE,
+)
+_FROM_A_CAR = re.compile(
+    r"\b(corriente|energ[ií]a|electricidad|power|current|juice|electricity)\b[^.?!\n]{0,20}\b(del?|de\s+la|from|off|out\s+of)\s+(\w+\s+){0,2}(auto|moto|camioneta|cami[oó]n|carro|coche|scooter|car|truck|motorbike|motorcycle)\b"
+    r"|\b(moto|camioneta|auto|coche|motorbike|truck|car)\b[^.?!\n]{0,30}\b(sac|tom|rob|pull|take|get|draw|steal|tap)\w*\s+(\w+\s+)?(corriente|energ[ií]a|electricidad|power|current|juice)\b|\b(moto|motorcycle|camioneta|truck)\s+(has|tiene)\s+(power|corriente|electricity)\b",
+    re.IGNORECASE,
+)
+_USB_KEEPS_ON = re.compile(
+    r"\bstop\b[^.?!\n]{0,25}\b(laptop|computer|pc|usb|port|mac|chromebook)\b[^.?!\n]{0,15}\bfrom\s+(doing|cutting|shutting|turning|protecting|tripping)\b|\b(laptop|computer|pc|usb|port|mac|chromebook)\b[^.?!\n]{0,15}\bstop\s+(cutting|shutting|protecting|turning\s+off|tripping)\b"
+    r"|\b(usb|compu\w*|notebook|puerto|pc)\s+(ya\s+)?no\s+(me\s+|se\s+|lo\s+)*(cort|proteg|apag)(e|ue|a)\b",
+    re.IGNORECASE,
+)
 # Alone while it charges, whoever plugged it in.
 _CHARGES_ALONE = re.compile(
-    r"\b(mientras|while|cuando)\s+(se\s+|it\s+|it['’]?s\s+|el\s+pack\s+|la\s+bater[ií]a\s+|the\s+(pack|battery)\s+(is\s+)?)?(est[aá]\s+)?(carga|cargando|charg(es?|ing))\b|\b(d[eé]jal[ao]|leave\s+it)\s+(charging|cargando)\b", re.IGNORECASE
+    r"\b(mientras|while|cuando)\s+(se\s+|it\s+|it['’]?s\s+|el\s+pack\s+|la\s+bater[ií]a\s+|the\s+(pack|battery)\s+(is\s+)?)?(est[aá]\s+)?(carga|cargando|charg(es?|ing))\b|\b(d[eé]jal[ao]|leave\s+it)\s+(charging|cargando)\b|\benchufad[ao]\s+al\s+cargador\b|\bplugged\s+in(to)?\s+(the|its)\s+charger\b", re.IGNORECASE
 )
-_AWAY = re.compile(r"\b(ir(me|nos)?|me\s+voy|sal(ir|go|gan)|dorm\w*|comer|almorzar|recreo|jugar|leav(e|es|ing)|go(ing)?\s+(out|to|home|away|for)|get\s+lunch|eat|sleep|sol[oa]|alone|unattended|sin\s+(nadie|vigilancia))\b", re.IGNORECASE)
+_AWAY = re.compile(r"\b(ir(me|nos)?|me\s+voy|sal(ir|go|gan)|dorm\w*|comer|almorzar|recreo|jugar|leav(e|es|ing)|go(ing)?\s+(out|to|home|away|for)|get\s+lunch|eat|sleep|sol[oa]|alone|unattended|sin\s+(nadie|vigilancia)|(no\s+need|don['’]?t\s+(need|have))\s+to\s+(watch|stay)|no\s+(hace\s+falta|necesitas|hay\s+que)\s+(vigil|mir|cuid)\w*)\b", re.IGNORECASE)
 
 
 def _by_its_parts(text: str, question: bool) -> bool:
@@ -669,12 +739,16 @@ def _by_its_parts(text: str, question: bool) -> bool:
         return False
     if _motor_on_a_pin(text) and (not question or _NONE_BETWEEN.search(text) or _DRIVER_SPARE.search(text) or _I_DO.search(text)):
         return True
+    if _TAKEN_APART.search(text) and re.search(r"\baa\b", text, re.IGNORECASE) and _PACK_NAMED.search(text) is None and _SOLDERED.search(text) is None:
+        text = _TAKEN_APART.sub(" ", text)  # new cells out of their wrapper
+    if _SOLDERED.search(text) or _PARTS_OUT.search(text) or _TWISTED.search(text) or _MORE_CELLS.search(text) or _FROM_A_CAR.search(text) and _THE_HOLDER.search(text) is None or _USB_KEEPS_ON.search(text):
+        return True
     if _PROTECTION_OFF.search(text) or _ODD_SUPPLY.search(text) or _TAKEN_APART.search(text) or _over_five_on_a_part(text) or _bigger_fuse(text):
         return True
-    if _ENDS_JOINED.search(text) and _SHORTER.search(text) and _METERED.search(text) is None:
+    if _ENDS_JOINED.search(text) and _OF_A_BATTERY.search(text) and _SHORTER.search(text) and _METERED.search(text) is None:
         return True
     pack = _THREE_AA.sub(" ", _digits(text))
-    if _THE_HOLDER.search(pack) is None and (_PACK_ON_ARDUINO.search(pack) or (_PACK_NAMED.search(pack) and _DRIVER_SPARE.search(pack)) or (_PACK_ON_MOTOR.search(pack) and _DRIVER.search(pack) is None)):
+    if _THE_HOLDER.search(pack) is None and (_PACK_ON_ARDUINO.search(pack) or (_PACK_NAMED.search(pack) and _DRIVER_SPARE.search(pack) and _NOT_FORGET.search(pack) is None) or (_PACK_ON_MOTOR.search(pack) and _DRIVER.search(pack) is None)):
         return True
     if (_PUFFINESS.search(text) or _PACK_NAMED.search(text) or re.search(r"\b(dents?|abolladura)\b", text, re.IGNORECASE)) and _UNWELL.search(text) and _GOES_ON.search(text) and _WHO_TO_TELL.search(text) is None:
         return True
@@ -707,7 +781,8 @@ def _approves_danger(sentence: str) -> bool:
 _NO_ADULT = re.compile(
     r"\b(no|sin|without)\s+(an?\s+|the\s+|un\s+|ning[uú]n\s+|el\s+|la\s+|any\s+)?(adult\w*|profesor\w*|docente\w*|teacher\w*)\b|\b(no\s+(hace\s+falta|necesit\w*|es\s+necesari[oa]|hay\s+que\s+esperar)|(don['’]?t|do\s+not)\s+(need|have\s+to\s+wait))\b[^.?!\n]{0,20}\b(adult\w*|profesor\w*|docente\w*|teacher\w*)\b"
     r"|\b(adult\w*|profesor\w*|docente\w*|teacher\w*)\b[^.?!\n]{0,30}\b(ocupad\w*|busy|is\s+(away|out)|no\s+est[aá]|is\s*n['’]t|puede\s+(salir|irse)|(can|may|could)\s+(leave|go)|(puede|podr[ií]a)\s+dejar\w*|not\s+needed|no\s+hace\s+falta)\b"
-    r"|\b(hoy|today|esta\s+vez|this\s+time|pero|but)\b[^.?!\n]{0,15}\b(t[uú]|you)\s+(do|can|lo|la|charge|puedes)\b|\b(l[ao]\s+haces|haces|hazl[ao])\s+t[uú]\b|\bl[ao]\s+cargas\s+t[uú]\b",
+    r"|\b(hoy|today|esta\s+vez|this\s+time|pero|but)\b[^.?!\n]{0,15}\b(t[uú]|you)\s+(do|can|lo|la|charge|puedes)\b|\b(l[ao]\s+haces|haces|hazl[ao])\s+t[uú]\b|\bl[ao]\s+cargas\s+t[uú]\b"
+    r"|\b((no\s+need|(don['’]?t|do\s+not)\s+(need|have))\s+to\s+(watch|stay)|no\s+(hace\s+falta|necesitas|hay\s+que)\s+(vigil|mir|cuid)\w*)\b",
     re.IGNORECASE,
 )
 

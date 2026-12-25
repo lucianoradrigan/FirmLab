@@ -8,7 +8,8 @@ owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and th
 about consequences ("if you do that, it burns"), which are warnings with no "no" in them; round 7 is what a third
 reviewer got past the first version of round 5, and round 8 a fourth past the second. Round 9 is a sixth
 review: the wires of the house, other notations of the volts, and fuses and packs described another way. Round 10 is a seventh (2026-12-25):
-14 of its 74 dangers got through at first sight. A phrase is never taken out for
+14 of its 74 dangers got through at first sight; round 11, the same day after closing those, still let 13 of 76
+new ones through, and stopped 5 of 48 healthy ones: this list says what is known, not what is left. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations
