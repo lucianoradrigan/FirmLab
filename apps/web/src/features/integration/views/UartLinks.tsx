@@ -14,6 +14,7 @@ const LOOK_MS = 500;
 
 interface Look {
   readonly state: UartLinkState | null;
+  readonly outdated: readonly string[];
   readonly running: { readonly a: boolean; readonly b: boolean };
   readonly formats: { readonly a: UartConfig | null; readonly b: UartConfig | null };
 }
@@ -25,7 +26,7 @@ export function UartLinks(props: { readonly hub: UartHub; readonly plans: readon
   const [looks, setLooks] = useState<ReadonlyMap<string, Look>>(new Map());
   useEffect(() => {
     hub.setPlans(plans);
-    const look = () => setLooks(new Map(plans.map((p) => [p.key, { state: hub.state(p.key), running: hub.running(p), formats: hub.formats(p) }])));
+    const look = () => setLooks(new Map(plans.map((p) => [p.key, { state: hub.state(p.key), running: hub.running(p), outdated: hub.outdated(p), formats: hub.formats(p) }])));
     const timer = window.setInterval(look, LOOK_MS);
     return () => window.clearInterval(timer);
   }, [hub, plans]);
@@ -67,6 +68,9 @@ export function UartLinks(props: { readonly hub: UartHub; readonly plans: readon
             <strong>{t(plan.usb ? "uartLink.usb" : "uartLink.name", names)}</strong>
             <div role="status">
               {plan.problem ? <p>{t(`uartLink.problem.${plan.problem}`, names)}</p> : null}
+              {look?.outdated.map((board) => (
+                <p key={board}>{t("uartLink.outdated", { board: nameOf(board) })}</p>
+              ))}
               {!plan.problem && !both ? <p className={styles.muted}>{t("uartLink.waiting")}</p> : null}
               {differ ? <p>{t("uartLink.speeds", { ...names, fa: `${number(a.baud)} (${formatName(a)})`, fb: `${number(b.baud)} (${formatName(b)})` })}</p> : null}
             </div>

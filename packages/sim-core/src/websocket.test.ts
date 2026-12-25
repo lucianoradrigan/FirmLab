@@ -47,6 +47,21 @@ describe("WebSocket adapter", () => {
     expect(sim.peripherals()).toEqual({ usart2: "ok" });
   });
 
+  it("joins a port to another board after `load`, and splits what it hears to fit the runner (C3.2)", () => {
+    const socket = new FakeSocket();
+    const sim = createWebSocketAdapter(() => socket);
+    sim.openUart("uart1", true);
+    void sim.load(program);
+    socket.fire("open");
+    sim.uartReceive("uart1", Array.from({ length: 4096 }, () => 255));
+    const types = socket.sent.map((m) => (m as { type: string }).type);
+    expect(types).toEqual(["load", "uart-open", "uart-rx", "uart-rx", "uart-rx", "uart-rx"]);
+    // apps/runner/firmlab_runner/emulate.py: MAX_CLIENT_MESSAGE.
+    for (const m of socket.sent) expect(JSON.stringify(m).length).toBeLessThan(8 * 1024);
+    // The runner's first message is `load`, or one of its EARLY_TYPES.
+    expect(sim.status().state).not.toBe("error");
+  });
+
   it("delivers serial output and pin changes from the emulator", async () => {
     const socket = new FakeSocket();
     const sim = createWebSocketAdapter(() => socket);

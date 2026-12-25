@@ -6,8 +6,11 @@ import { busPins } from "./buses";
 // Línea T, T3.5: which boards of a project can talk by UART when they run, read from the netlist:
 // each TX must be on the net of the other's RX, and both on the same ground. Pure.
 
-/** The boards whose engine has a serial port the page can wire (the Uno in avr8js, the Pi in Pyodide). */
-const PORTS: Readonly<Record<string, string>> = { "arduino-uno-r3": "usart0", "raspberry-pi-5": "serial0", "raspberry-pi-zero-2w": "serial0" };
+/** The port of each board's TX and RX pins, in its engine. C3.2: on the ESP32-S3 and the NUCLEO it is
+ * not the console's: Serial1 on GPIO17/18, and USART1 on D1/D0 (PC4/PC5). */
+const PORTS: Readonly<Record<string, string>> = { "arduino-uno-r3": "usart0", "raspberry-pi-5": "serial0", "raspberry-pi-zero-2w": "serial0", "esp32-s3-devkitc1": "uart1", "nucleo-g474re": "usart1" };
+/** The boards whose USB is that same port: a Pi hears them by the cable. */
+const USB = new Set(["arduino-uno-r3", "raspberry-pi-5", "raspberry-pi-zero-2w"]);
 const isPi = (board: string) => board.startsWith("raspberry-pi");
 
 export type UartProblem = "noEngine" | "noGround" | "straight" | "noWires" | "oneWay";
@@ -36,7 +39,7 @@ export function uartPlans(state: ProjectState, cat: Catalog): UartLinkPlan[] {
     const key = `${[a, b].sort().join("|")}|${l.bus}`;
     if (plans.has(key)) continue;
     const base = { key, a, b, portA: PORTS[a] ?? "", portB: PORTS[b] ?? "", ab: false, ba: false, usb: l.bus === "usb-serial" };
-    if (!base.portA || !base.portB) {
+    if (!base.portA || !base.portB || (base.usb && !(USB.has(a) && USB.has(b)))) {
       plans.set(key, { ...base, problem: "noEngine" });
       continue;
     }

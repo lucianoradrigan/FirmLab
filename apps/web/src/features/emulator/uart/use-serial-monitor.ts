@@ -12,5 +12,8 @@ export function useSerialMonitor(baud: number): SerialMonitor {
 /** A new run: what this board does with its port goes to the monitor. */
 export function attachMonitor(monitor: SerialMonitor, adapter: EmulatorAdapter): void {
   monitor.begin();
-  adapter.onUart((c) => monitor.configured(c));
+  // C3.2: the port wired to another board is not the console this monitor listens to.
+  adapter.onUart((c) => {
+    if (c.port !== "uart1" && c.port !== "usart1") monitor.configured(c);
+  });
 }

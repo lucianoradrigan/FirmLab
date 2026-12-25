@@ -63,9 +63,9 @@ su tiempo de bit; quien recibe la muestrea con el suyo como el USART del ATmega3
 | Bytes sin leer | ATmega328P 3, STM32G474 8, ESP32-S3 128 | DS40002061B 20.7.4; STM32CubeG4 `RX_FIFO_DEPTH`; ESP-IDF `SOC_UART_FIFO_LEN` |
 
 - **Quién dice su velocidad:** la Uno (avr8js), la NUCLEO (Renode, USART2) y el `pyserial` de la Pi.
-  QEMU no: guarda `UART_CLKDIV` pero no el divisor previo de `UART_CLK_CONF`, y 9600 se lee igual que
-  19200. Ahí el monitor lee siempre bien y lo dice.
-- **Entre placas** (Proyectos: la Uno y las Raspberry Pi) los bytes, su orden y los errores de formato
+  La consola de la ESP32‑S3 en QEMU no la dice: ahí el monitor lee siempre bien y lo dice. Su segundo
+  puerto y el de la NUCLEO, los que se unen con otra placa, sí (C3.2).
+- **Entre placas** (Proyectos: la Uno, las Raspberry Pi, la ESP32‑S3 y la NUCLEO) los bytes, su orden y los errores de formato
   son los de la línea. El instante no: cada motor tiene su reloj, y el desfase se muestra.
 - **No se simula:** el desborde dentro del chip (avr8js entrega el byte siguiente cuando hay lugar; solo
   el panel lo muestra), el control de flujo RTS/CTS, el auto-reset de la Uno al abrir el puerto USB, ni

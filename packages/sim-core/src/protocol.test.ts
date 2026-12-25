@@ -26,10 +26,9 @@ describe("the protocol's types, here and in the runner", () => {
     return quoted(body).sort();
   };
   // Only the engines in the browser: the power meter; the runner answers `load` itself, a server
-  // emulator needs no `stop`, only avr8js runs parts next to the CPU (`device`), and only the Uno and
-  // the Pi talk to another board (`uart-tx`, T3.5).
-  const BROWSER_SERVER = ["power", "uart-tx"];
-  const NOT_RELAYED = ["load", "stop", "device", "uart-open", "uart-rx"];
+  // emulator needs no `stop`, and only avr8js runs parts next to the CPU (`device`).
+  const BROWSER_SERVER = ["power"];
+  const NOT_RELAYED = ["load", "stop", "device"];
   /** The server's types as FirmLab 0.28.4 knew them. This list never changes. */
   const V028 = ["ready", "serial", "pin", "speed", "status", "i2c-log", "power", "spi-log", "display", "device"];
 

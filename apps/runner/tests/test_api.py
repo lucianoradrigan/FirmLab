@@ -79,6 +79,10 @@ def _serial(seen):
     return "".join(m["data"] for m in seen if m["type"] == "serial")
 
 
+def _wire(seen, port):
+    return b"".join(bytes(m["bytes"]) for m in seen if m["type"] == "uart-tx" and m["port"] == port)
+
+
 def _log(seen, kind):
     """The entries of a bus log (i2c-log, spi-log). They come in batches of their own, before or after
     the serial text of the same moment: a test that checks both waits for both (C2.2)."""
@@ -343,6 +347,85 @@ def test_espa02_reads_the_potentiometer_inside_qemu():
                 return read and any(p["kind"] == "pwm" and abs(p["duty"] - raw / 4095) < 0.01 for p in _pins(seen, "4"))
 
             _collect(ws, followed, limit=4000)
+
+
+UART_ECHO_ESP32 = """#include <Arduino.h>
+void setup() {
+  Serial.begin(115200);
+  Serial1.begin(9600, SERIAL_8N1, 18, 17);
+}
+void loop() {
+  static String line;
+  while (Serial1.available()) {
+    char c = Serial1.read();
+    if (c != '\\n') { line += c; continue; }
+    Serial1.print("eco " + line + "\\n");
+    Serial.println("llego " + line);
+    line = "";
+  }
+}
+"""
+# USART1 on PC4/PC5 (D1/D0), by hand: the course's template only sets USART2.
+UART_ECHO_NUCLEO = """#include "main.h"
+#include <string.h>
+static UART_HandleTypeDef wire;
+void project_main(void) {
+    __HAL_RCC_USART1_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = GPIO_PIN_4 | GPIO_PIN_5;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Alternate = GPIO_AF7_USART1;
+    HAL_GPIO_Init(GPIOC, &gpio);
+    wire.Instance = USART1;
+    wire.Init.BaudRate = 9600;
+    wire.Init.WordLength = UART_WORDLENGTH_8B;
+    wire.Init.StopBits = UART_STOPBITS_1;
+    wire.Init.Parity = UART_PARITY_NONE;
+    wire.Init.Mode = UART_MODE_TX_RX;
+    HAL_UART_Init(&wire);
+    char line[64] = "eco ";
+    size_t n = 4;
+    for (;;) {
+        uint8_t c;
+        if (HAL_UART_Receive(&wire, &c, 1, 10) != HAL_OK) continue;
+        line[n++] = (char)c;
+        if (c != '\\n' && n < sizeof line) continue;
+        HAL_UART_Transmit(&wire, (uint8_t *)line, (uint16_t)n, 200);
+        n = 4;
+    }
+}
+"""
+
+
+@docker
+@pytest.mark.parametrize(
+    ("board", "fmt", "port", "name", "source"),
+    [("esp32-s3-devkitc1", "bin", "uart1", "main.cpp", UART_ECHO_ESP32), ("nucleo-g474re", "elf", "usart1", "project.c", UART_ECHO_NUCLEO)],
+)
+def test_a_wired_port_exchanges_a_hundred_lines(board, fmt, port, name, source):
+    """C3.2: the port a project joins to another board says its speed and carries bytes both ways, in
+    order and with none missing; its console stays apart."""
+    build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": {name: source}}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": fmt, "url": build["firmware"], "features": ["caps", "uart"]}))
+        assert (first := ws.receive_json())["type"] == "ready", first
+        assert first["peripherals"][port] == "ok"
+        ws.send_text(json.dumps({"v": 1, "type": "uart-open", "port": port, "on": True}))
+        config = _collect(ws, lambda seen: seen[-1]["type"] == "uart-config" and seen[-1]["port"] == port, limit=4000)[-1]
+        assert abs(config["baud"] - 9600) < 50 and (config["dataBits"], config["parity"], config["stopBits"]) == (8, "none", 1)
+        got = b""
+        for k in range(10):
+            lines = "".join(f"linea {k * 10 + i}\n" for i in range(10)).encode()
+            ws.send_text(json.dumps({"v": 1, "type": "uart-rx", "port": port, "bytes": list(lines)}))
+            wanted = (k + 1) * 10
+
+            def echoed(seen):
+                return (got + _wire(seen, port)).count(b"\n") >= wanted
+
+            got += _wire(_collect(ws, echoed, limit=4000), port)
+        assert got.decode().splitlines() == [f"eco linea {i}" for i in range(100)]
 
 
 @docker

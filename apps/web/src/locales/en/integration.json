@@ -942,6 +942,7 @@
     "connection": "Connection: diagram, schematic and parts"
   },
   "uartLink": {
+    "outdated": "The emulator of {{board}} on this server is from an earlier version and does not connect this port. Whoever runs the server must update it (make images).",
     "title": "Serial links between boards",
     "name": "UART: {{a}} ↔ {{b}}",
     "usb": "USB serial: {{a}} ↔ {{b}}",
@@ -951,7 +952,7 @@
     "speeds": "They talk differently: {{a}} at {{fa}} and {{b}} at {{fb}}. Use the same speed and format in both programs.",
     "unoUsb": "On the real Uno, D0 and D1 are the USB's too: unplug them while you upload the program.",
     "problem": {
-      "noEngine": "These two boards cannot talk by UART in the simulator yet: today the Arduino Uno and the Raspberry Pis can. On the real boards the wires are just as good.",
+      "noEngine": "These two boards cannot talk by UART in the simulator yet: by the pins, the Arduino Uno, the NUCLEO, the ESP32-S3-DevKitC and the Raspberry Pis can; by USB, the Uno and the Raspberry Pis. On the real boards the wires are just as good.",
       "noGround": "The common GND is missing. Without it, {{b}} has nothing to measure {{a}}'s voltage against and understands nothing: join the GNDs.",
       "straight": "The wires are straight: TX goes to TX. Both talk on the same wire and nobody listens. Cross them: each board's TX goes to the other's RX.",
       "noWires": "No wire joins one board's TX to the other's RX.",

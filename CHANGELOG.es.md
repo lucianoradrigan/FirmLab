@@ -12,7 +12,8 @@
   tira de LED, paso a paso y servo de giro continuo. Los proyectos de la ESP32 en Arduino‑ESP32 corren.
 - **El monitor serie tiene velocidad.** Si no es la del programa sale basura, como en la mesa, y un
   aviso dice las dos velocidades. «La línea UART por dentro» muestra bits, muestras y errores.
-- **Dos placas se hablan por UART** en Proyectos (Uno y Raspberry Pi), con los cables cruzados de verdad.
+- **Dos placas se hablan por UART** en Proyectos (Uno, Raspberry Pi, ESP32‑S3 y NUCLEO), con los cables cruzados de
+  verdad y el desfase entre las dos simulaciones a la vista.
 - **Radio con distancia** en los proyectos IoT: mapa, señal, pérdidas, colisiones, nodo oculto y un
   explorador con LoRa. Los enlaces de siempre no cambian.
 - **La simulación dice qué falló** y con qué dato lo sabe: motor con STBY dormido, línea serie, señal

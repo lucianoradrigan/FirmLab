@@ -71,6 +71,11 @@ usart2: UART.STM32F7_USART @ sysbus 0x40004400
     frequency: 170000000
     IRQ -> nvic@38
 
+// USART1 (PC4/PC5, los pines D1/D0), IRQ 37: el puerto que un proyecto une con otra placa (C3.2).
+usart1: UART.STM32F7_USART @ sysbus 0x40013800
+    frequency: 170000000
+    IRQ -> nvic@37
+
 // EXTI (Etapa 11.3): las líneas 0–15 del G4 son el IP del F4, con las mismas IRQ (EXTI0…4 → 6…10,
 // EXTI9_5 → 23, EXTI15_10 → 40). Como en el F4 de Renode, cada puerto va directo a sus líneas:
 // la selección de puerto de SYSCFG (EXTICR) no se modela; SYSCFG es memoria para la HAL.

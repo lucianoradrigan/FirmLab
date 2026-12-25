@@ -151,3 +151,22 @@ def test_renode_reads_the_usart_format(renode_bridge):
     assert config(9600, 0x2D | 1 << 12 | 1 << 10, 2 << 12) == {"baud": 9600, "dataBits": 8, "parity": "even", "stopBits": 2}
     assert config(9600, 0x2D | 1 << 10 | 1 << 9, 0) == {"baud": 9600, "dataBits": 7, "parity": "odd", "stopBits": 1}
     assert config(115200, 0, 0) is None  # todavía apagado
+
+
+def test_qemu_reads_uart1s_format(qemu_bridge):
+    """C3.2: 9600 and 19200 share CLKDIV; the divider before it (CLK_CONF, patch 0004) tells them apart."""
+    config, eight = qemu_bridge.uart_config, 3 << 2 | 1 << 4
+    crystal = 0x03700000
+    assert config(260 | 7 << 20, eight, crystal | 15 << 12)["baud"] == 9599
+    assert config(2083 | 5 << 20, eight, crystal | 1 << 12) == {"baud": 9600, "dataBits": 8, "parity": "none", "stopBits": 1}
+    assert config(2083 | 5 << 20, eight, crystal)["baud"] == 19200
+    assert config(694 | 7 << 20, 2 << 2 | 3 << 4 | 3, 0x03500000) == {"baud": 115201, "dataBits": 7, "parity": "odd", "stopBits": 2}
+    assert config(qemu_bridge.CLKDIV_RESET, eight, crystal) is None  # el programa no lo abrió
+    assert config(347, eight, qemu_bridge.NO_CLK_CONF) is None  # imagen anterior al parche
+
+
+def test_qemu_monitor_answers_by_address(qemu_bridge, tmp_path):
+    session = qemu_bridge.Session(str(tmp_path / "fw.bin"))
+    assert not session.on_monitor(b"(qemu) xp /1wx 0x60010014\r\n0000000060010014: 0x0000015b\r\n(qemu) \r\n00000000600100")
+    assert session.on_monitor(b"78: 0x03701000\r\n")
+    assert session.uart_read == {"clkdiv": 0x15B, "clk": 0x03701000}

@@ -12,7 +12,8 @@
   stepper and continuous servo. ESP32 projects in Arduino‑ESP32 run.
 - **The serial monitor has a speed.** If it is not the program's, garbage comes out, as on the bench,
   and a notice gives both speeds. “Inside the UART line” shows bits, samples and errors.
-- **Two boards talk over UART** in Projects (Uno and Raspberry Pi), with the wires really crossed.
+- **Two boards talk over UART** in Projects (Uno, Raspberry Pi, ESP32‑S3 and NUCLEO), with the wires really
+  crossed, and the skew between both simulations in sight.
 - **Radio with distance** in IoT projects: map, signal, losses, collisions, hidden node and an explorer
   with LoRa. The links you already had do not change.
 - **The simulation says what failed** and which fact shows it: a motor with STBY asleep, the serial

@@ -104,13 +104,18 @@ paradas) antes del primer byte a esa velocidad; el que no, lo declara con `uartC
 | Motor | `uart-config` | Enlace con otra placa |
 |---|---|---|
 | avr8js (Uno) | ✅ `usart0`, de UBRR0, UCSR0A y UCSR0C | ✅ D0/D1, el mismo puerto del USB |
-| Renode (NUCLEO) | ✅ `usart2`, de su `BaudRate` y de CR1 y CR2 | ❌ el puerto de los pines (USART1) no está conectado al puente |
-| QEMU (ESP32‑S3) | ❌ no guarda el divisor previo del reloj | ❌ |
+| Renode (NUCLEO) | ✅ `usart2`, de su `BaudRate` y de CR1 y CR2 | ✅ D1/D0 (PC4/PC5): `usart1`, aparte de la consola |
+| QEMU (ESP32‑S3) | La consola no; `uart1` sí, con el parche `0004` | ✅ GPIO17/18 (`Serial1`): `uart1`, aparte de la consola |
 | Pyodide (Pi) | ✅ `serial0`, lo que pide `pyserial` | ✅ GPIO14/15 (`/dev/serial0`) o el USB de la otra placa (`/dev/ttyACM0`) |
 | WebAssembly (sensores) | ❌ la consola no es un UART | ❌ |
 
-La página une dos placas en marcha con `uart-open`, `uart-tx` y `uart-rx` (bytes, no texto), que solo
-usan los motores del navegador; el runner no los retransmite. Lo que cruza pasa por `uart-line.ts`
+La página une dos placas en marcha con `uart-open`, `uart-tx` y `uart-rx` (bytes, no texto), después del
+`load`. El puente lee la configuración del segundo puerto solo mientras está unido (por el monitor de QEMU o
+de Renode) y manda los bytes cuando la página ya la conoce. **Límites:** QEMU y Renode corren tan rápido como
+pueda el equipo, así que el desfase con el Uno crece si no llegan a 1× (se vio la ESP32 a 0,37× con el equipo
+cargado); se muestra y no pierde bytes. En QEMU, `Serial1` sale por GPIO17/18 aunque el programa pida otros
+pines: la matriz de pines no se modela para el UART. La IM‑V2 no se une: sus pines son los de la consola.
+Por USB solo se unen la Uno y las Pi. Lo que cruza pasa por `uart-line.ts`
 ([fidelidad](fidelidad.md#la-línea-uart)). Quién se une con quién sale del netlist del proyecto
 (`domain/connections/uart-links.ts`): cada TX en la red del RX del otro, y los GND unidos.
 
@@ -176,6 +181,12 @@ que `analogReadMilliVolts` funcione. **Límites:** es un conversor ideal, sin ru
 ESP‑IDF corrige la curva del chip real, los milivoltios salen hasta un 6 % bajos cerca de 3 V (3,00 V se lee
 2,84 V). No hay lecturas continuas por DMA ni ULP. Una imagen construida antes de este parche se reconoce y
 el panel dice que le falta el ADC: se actualiza con `make images`.
+
+### La velocidad del UART en QEMU
+
+El parche `0004-edu-uart-clock.patch` guarda `UART_CLK_CONF`: el reloj del UART y su divisor previo, que
+Arduino usa por debajo de 9768 baudios. Sin él, 9600 y 19200 se leían iguales. Con una imagen anterior, el
+proyecto dice que ese puerto no está conectado: se actualiza con `make images`.
 
 ### I²C en QEMU y el servidor de dispositivos (Etapa 27)
 
@@ -310,7 +321,7 @@ Etapa 11.3, con modelos de otras familias del mismo IP:
 
 El proyecto «tipo CubeMX» (`packs/firmware/nucleo-g474re`) hace lo que generaría CubeMX: PLL a 170 MHz, GPIO, USART2 a 115200 8N1 con su IRQ y TIM3 en PWM a 1 kHz. Después llama a la función del lab, por ejemplo `uart_demo()`. El lab es el `main.c` del handbook sin cambios.
 
-Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
+Pendiente: el ADC por DMA (ST‑23), el **DAC** (ST‑24: Renode no tiene un modelo del DAC del G4), LPUART1 (USART1 sí, C3.2) y **FDCAN** (ST‑20: no hay modelo en Renode; queda como lección sin emulación). Los timers no cuentan ni interrumpen.
 
 ### STM32duino en el mismo Renode (Etapa 22)
 

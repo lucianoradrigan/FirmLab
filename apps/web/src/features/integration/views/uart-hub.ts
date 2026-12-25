@@ -68,6 +68,15 @@ export class UartHub {
     return { a: this.sessions.has(plan.a), b: this.sessions.has(plan.b) };
   }
 
+  /** C3.2: the running boards whose emulator is from before their second port: nothing would arrive. */
+  outdated(plan: UartLinkPlan): readonly string[] {
+    return (["a", "b"] as const).flatMap((side) => {
+      const support = this.sessions.get(plan[side])?.adapter.peripherals();
+      const port = side === "a" ? plan.portA : plan.portB;
+      return support && Object.keys(support).length > 0 && (port === "uart1" || port === "usart1") && (support[port] ?? "missing") === "missing" ? [plan[side]] : [];
+    });
+  }
+
   state(key: string): UartLinkState | null {
     return this.links.get(key)?.link.state() ?? null;
   }

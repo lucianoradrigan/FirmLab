@@ -1,0 +1,87 @@
+diff --git a/hw/char/esp32s3_uart.c b/hw/char/esp32s3_uart.c
+index c231f2c..8d0bca7 100644
+--- a/hw/char/esp32s3_uart.c
++++ b/hw/char/esp32s3_uart.c
+@@ -35,6 +35,10 @@ static uint64_t esp32s3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+         r = s->conf1;
+         break;
+ 
++    case A_ESP32S3_UART_CLK_CONF:
++        r = s->clk_conf;
++        break;
++
+     default:
+         r = class->parent_uart_read(opaque, addr, size);
+         break;
+@@ -43,6 +47,21 @@ static uint64_t esp32s3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+     return r;
+ }
+ 
++/* FirmLab: the parent takes 40 MHz over CLKDIV. The S3 divides the clock once more before, and
++ * Arduino uses that below 9768 baud: without it 9600 and 19200 were the same. */
++static void esp32s3_uart_update_baud(ESP32S3UARTState *s)
++{
++    const uint32_t reg = s->parent.reg[R_UART_CLKDIV];
++    const uint64_t div = (FIELD_EX32(reg, UART_CLKDIV, CLKDIV) << 4) + FIELD_EX32(reg, UART_CLKDIV, CLKDIV_FRAG);
++    const uint64_t pre = FIELD_EX32(s->clk_conf, ESP32S3_UART_CLK_CONF, SCLK_DIV_NUM) + 1;
++    /* 1: APB, 80 MHz; 3: the 40 MHz crystal. */
++    const uint64_t clock = FIELD_EX32(s->clk_conf, ESP32S3_UART_CLK_CONF, SCLK_SEL) == 1 ? 80000000 : 40000000;
++
++    if (div) {
++        s->parent.baud_rate = MAX(1, (clock << 4) / (div * pre));
++    }
++}
++
+ static void esp32s3_uart_write(void *opaque, hwaddr addr,
+                        uint64_t value, unsigned int size)
+ {
+@@ -79,6 +98,16 @@ static void esp32s3_uart_write(void *opaque, hwaddr addr,
+             esp32_uart_update_irq(&s->parent);
+             break;
+ 
++        case A_ESP32S3_UART_CLK_CONF:
++            s->clk_conf = value;
++            esp32s3_uart_update_baud(s);
++            break;
++
++        case A_UART_CLKDIV:
++            class->parent_uart_write(opaque, addr, value, size);
++            esp32s3_uart_update_baud(s);
++            break;
++
+         default:
+             class->parent_uart_write(opaque, addr, value, size);
+             break;
+@@ -99,6 +128,7 @@ static void esp32s3_uart_init(Object *obj)
+ {
+     /* No need to call parent's class function, this is done automatically by the QOM, even before
+      * calling the current function. */
++    ESP32S3_UART(obj)->clk_conf = 0x03701000; /* after reset: the crystal, over 2 */
+ }
+ 
+ 
+diff --git a/include/hw/char/esp32s3_uart.h b/include/hw/char/esp32s3_uart.h
+index de409fa..1a9777b 100644
+--- a/include/hw/char/esp32s3_uart.h
++++ b/include/hw/char/esp32s3_uart.h
+@@ -19,6 +19,8 @@ typedef struct ESP32S3UARTState {
+     ESP32UARTState parent;
+ 
+     uint32_t conf1;
++    /* FirmLab: UART_CLK_CONF, the clock source and its divider. */
++    uint32_t clk_conf;
+ } ESP32S3UARTState;
+ 
+ typedef struct ESP32S3UARTClass {
+@@ -68,6 +70,11 @@ REG32(ESP32S3_UART_CONF0, 0x20)
+     FIELD(ESP32S3_UART_CONF0, PARITY_EN, 1, 1)
+     FIELD(ESP32S3_UART_CONF0, PARITY, 0, 1)
+ 
++/* On the ESP32 this offset is UART_DATE, a constant (FirmLab). */
++REG32(ESP32S3_UART_CLK_CONF, 0x78)
++    FIELD(ESP32S3_UART_CLK_CONF, SCLK_SEL, 20, 2)
++    FIELD(ESP32S3_UART_CLK_CONF, SCLK_DIV_NUM, 12, 8)
++
+ REG32(ESP32S3_UART_CONF1, 0x24)
+     FIELD(ESP32S3_UART_CONF1, RX_TOUT_EN, 23, 1)
+     FIELD(ESP32S3_UART_CONF1, RX_FLOW_EN, 22, 1)

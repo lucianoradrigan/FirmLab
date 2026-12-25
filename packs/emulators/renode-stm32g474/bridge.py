@@ -39,6 +39,7 @@ MONITOR_PORT = 3457
 
 PERIPHERALS = {
     "usart2": "ok",
+    "usart1": "ok",
     "gpio": "ok",
     "nvic": "ok",
     "rcc": "partial",
@@ -83,6 +84,14 @@ UART_READS = {
     "@cr1": "sysbus ReadDoubleWord 0x40004400",
     "@cr2": "sysbus ReadDoubleWord 0x40004404",
 }
+# C3.2: lo mismo de USART1 (0x40013800), solo mientras la página lo tiene unido a otra placa.
+USART1_READS = {
+    "@1baud": "sysbus.usart1 BaudRate",
+    "@1cr1": "sysbus ReadDoubleWord 0x40013800",
+    "@1cr2": "sysbus ReadDoubleWord 0x40013804",
+}
+USART1_PORT = UART_PORT + 1000
+UART_BATCH = 2048
 
 
 def uart_config(baud: int, cr1: int, cr2: int) -> dict[str, object] | None:
@@ -187,6 +196,8 @@ def script(firmware: str, device_socket: str | None = None) -> str:
             f"sysbus LoadELF @{firmware}",
             f'emulation CreateServerSocketTerminal {UART_PORT} "term" false',
             "connector Connect sysbus.usart2 term",
+            f'emulation CreateServerSocketTerminal {USART1_PORT} "wire" false',
+            "connector Connect sysbus.usart1 wire",
             "logLevel 3",
             "logLevel -1 sysbus.gpioPortA.ld2",
             "logLevel -1 sysbus.timer2",
@@ -303,6 +314,12 @@ class Session:
         self.next_watch = 0.0
         self.uart_read: dict[str, int] = {}
         self.uart_sent: dict[str, object] | None = None
+        # C3.2: USART1, unido con otra placa; `wired` sobrevive a un reinicio.
+        self.usart1: socket.socket | None = None
+        self.wired = False
+        self.usart1_sent: dict[str, object] | None = None
+        self.usart1_out: list[int] = []
+        self.usart1_from = 0.0
         # Línea T, T1.3: el tiempo de la emulación, por tramos de ritmo constante.
         self.rate = 1.0
         self.sim_base = 0.0
@@ -363,6 +380,8 @@ class Session:
         assert self.proc.stdout is not None
         os.set_blocking(self.proc.stdout.fileno(), False)
         self.uart = connect(UART_PORT)
+        self.usart1 = connect(USART1_PORT)
+        self.usart1_sent, self.usart1_out = None, []
         self.monitor = connect(MONITOR_PORT)
         self.sent = {}
         self.values, self.asked, self.monitor_buffer = {}, [], b""
@@ -420,7 +439,7 @@ class Session:
             verb = {1: "ReadByte", 2: "ReadWord", 4: "ReadDoubleWord"}[size]
             self.monitor.sendall(f"sysbus {verb} 0x{address:08X}\n".encode())
             self.asked.append(name)
-        for name, command in UART_READS.items():
+        for name, command in {**UART_READS, **(USART1_READS if self.wired else {})}.items():
             self.monitor.sendall(f"{command}\n".encode())
             self.asked.append(name)
 
@@ -441,10 +460,12 @@ class Session:
                 continue
             name = self.asked.pop(0)
             value = int(match.group(1), 16)
-            if name in UART_READS:
+            if name in UART_READS or name in USART1_READS:
                 self.uart_read[name] = value
                 if name == "@cr2":
                     self.report_uart()
+                elif name == "@1cr2":
+                    self.report_usart1()
                 continue
             if self.values.get(name) != value:
                 self.values[name] = value
@@ -457,11 +478,36 @@ class Session:
             self.uart_sent = config
             emit({"type": "uart-config", "port": "usart2", **config, "at": self.at()})
 
+    def report_usart1(self) -> None:
+        config = uart_config(self.uart_read.get("@1baud", 0), self.uart_read.get("@1cr1", 0), self.uart_read["@1cr2"])
+        if self.wired and config is not None and config != self.usart1_sent:
+            self.usart1_sent = config
+            emit({"type": "uart-config", "port": "usart1", **config, "at": self.at()})
+
+    def on_usart1(self, data: bytes) -> None:
+        if not self.wired:
+            return
+        if not self.usart1_out:
+            self.usart1_from = time.monotonic()
+            if self.usart1_sent is None:
+                self.next_watch = 0.0  # habla y no se sabe a qué velocidad: se pregunta ya
+        self.usart1_out += data
+
+    def poll_usart1(self) -> None:
+        """Lo que mandó por USART1, cuando la página ya sabe a qué velocidad."""
+        if not self.usart1_out or self.usart1_sent is None:
+            return
+        if len(self.usart1_out) < UART_BATCH and time.monotonic() - self.usart1_from < 0.02:
+            return
+        for i in range(0, len(self.usart1_out), UART_BATCH):
+            emit({"type": "uart-tx", "port": "usart1", "bytes": self.usart1_out[i : i + UART_BATCH], "at": self.at()})
+        self.usart1_out = []
+
     def stop(self) -> None:
-        for s in (self.uart, self.monitor):
+        for s in (self.uart, self.usart1, self.monitor):
             if s is not None:
                 s.close()
-        self.uart = self.monitor = None
+        self.uart = self.usart1 = self.monitor = None
         if self.proc is not None:
             self.proc.kill()
             self.proc.wait()
@@ -490,15 +536,16 @@ def main() -> int:
     sel = selectors.DefaultSelector()
 
     def register() -> None:
-        assert session.uart and session.monitor and session.proc and session.proc.stdout
+        assert session.uart and session.usart1 and session.monitor and session.proc and session.proc.stdout
         sel.register(session.uart, selectors.EVENT_READ, "uart")
+        sel.register(session.usart1, selectors.EVENT_READ, "usart1")
         sel.register(session.monitor, selectors.EVENT_READ, "monitor")
         sel.register(session.proc.stdout, selectors.EVENT_READ, "log")
         if session.devices is not None and session.devices.stdout is not None:
             sel.register(session.devices.stdout, selectors.EVENT_READ, "devices")
 
     def unregister() -> None:
-        for s in (session.uart, session.monitor, session.proc.stdout if session.proc else None):
+        for s in (session.uart, session.usart1, session.monitor, session.proc.stdout if session.proc else None):
             if s is not None:
                 sel.unregister(s)
         if session.devices is not None and session.devices.stdout is not None:
@@ -526,7 +573,8 @@ def main() -> int:
             pending, pending_at = [], None
         session.poll_watch()
         session.poll_pace()
-        for key, _ in sel.select(timeout=0.002 if session.rate not in (0, 1) else 0.01 if pending else 0.25):
+        session.poll_usart1()
+        for key, _ in sel.select(timeout=0.002 if session.rate not in (0, 1) else 0.01 if pending or session.usart1_out else 0.25):
             if key.data == "stdin":
                 chunk = os.read(sys.stdin.fileno(), 65536)
                 if not chunk:
@@ -542,6 +590,10 @@ def main() -> int:
                     kind = message.get("type")
                     if kind == "serial" and session.uart is not None:
                         session.uart.sendall(str(message.get("data", "")).encode())
+                    elif kind == "uart-open" and message.get("port") == "usart1":
+                        session.wired, session.usart1_sent, session.usart1_out = message.get("on") is True, None, []
+                    elif kind == "uart-rx" and message.get("port") == "usart1" and session.usart1 is not None:
+                        session.usart1.sendall(bytes(message.get("bytes", [])))
                     elif kind == "input" and session.monitor is not None:
                         command = button_command(message)
                         if command:
@@ -607,7 +659,9 @@ def main() -> int:
                 data = sock.recv(65536)
             except BlockingIOError:
                 continue
-            if key.data == "uart" and data:
+            if key.data == "usart1" and data:
+                session.on_usart1(data)
+            elif key.data == "uart" and data:
                 text = decoder.decode(data)
                 if text:
                     pending.append(text)

@@ -11,7 +11,6 @@ import {
   type SpiLogEntry,
   type UartConfig,
   FEATURES,
-  UART_BATCH,
   isUnknownServerType,
   PROTOCOL_VERSION,
   type ServerMessage,
@@ -39,6 +38,9 @@ export interface SocketLike {
 const OPEN = 1;
 
 /** Línea T, T3.5: bytes a program sent by a wired port. */
+/** The runner takes messages of up to 8 KB, and a byte is up to four characters. */
+const RX_BATCH = 1024;
+
 export interface UartSent {
   readonly port: string;
   readonly bytes: readonly number[];
@@ -290,8 +292,10 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
       if (timing) send({ v: PROTOCOL_VERSION, type: "timing", mode: timing });
       for (const id of devices.keys()) sendDevice(id);
       for (const [id, values] of partInputs) send({ v: PROTOCOL_VERSION, type: "device-input", id, values: { ...values } });
-      for (const port of openUarts) send({ v: PROTOCOL_VERSION, type: "uart-open", port, on: true });
       send({ v: PROTOCOL_VERSION, type: "load", board: program.board, format: program.format, url: program.url, ...(features.length ? { features: [...features] } : {}) });
+      // C3.2: after `load`, which the runner takes as the session's first message. No engine has run the
+      // program yet: it still has the firmware to fetch.
+      for (const port of openUarts) send({ v: PROTOCOL_VERSION, type: "uart-open", port, on: true });
       return done;
     },
     reset() {
@@ -361,7 +365,7 @@ export function createWebSocketAdapter(connect: () => SocketLike, features: read
     },
     onUartTx: (listener) => uartTxEvents.on(listener),
     uartReceive(port, bytes) {
-      for (let i = 0; i < bytes.length; i += UART_BATCH) send({ v: PROTOCOL_VERSION, type: "uart-rx", port, bytes: bytes.slice(i, i + UART_BATCH) });
+      for (let i = 0; i < bytes.length; i += RX_BATCH) send({ v: PROTOCOL_VERSION, type: "uart-rx", port, bytes: bytes.slice(i, i + RX_BATCH) });
     },
     skipped: () => skipped,
     power: () => power,

@@ -33,6 +33,8 @@ import json
 import math
 import mmap
 import os
+import re
+import select
 import selectors
 import shutil
 import socket
@@ -213,6 +215,31 @@ def has_adc() -> bool:
         return binary.find(b"esp32s3.edu-adc") >= 0
 
 
+# C3.2: UART1, el puerto que un proyecto une con otra placa. Su velocidad se lee de sus registros por el
+# monitor de QEMU: CLKDIV, CONF0 y CLK_CONF (TRM del ESP32-S3, capítulo UART).
+UART1 = 0x60010000
+UART1_READS = {UART1 + 0x14: "clkdiv", UART1 + 0x20: "conf0", UART1 + 0x78: "clk"}
+XP_LINE = re.compile(r"^([0-9a-fA-F]{8,16}): 0x([0-9a-fA-F]{8})\s*$")
+CLKDIV_RESET = 0x2B6
+NO_CLK_CONF = 0x15122500  # lo que contesta un QEMU anterior al parche 0004
+UART_WATCH = 0.2
+UART_BATCH = 2048
+
+
+def uart_config(clkdiv: int, conf0: int, clk: int) -> dict[str, object] | None:
+    """La configuración del puerto, o None si el programa todavía no lo abrió."""
+    div = ((clkdiv & 0xFFF) << 4) + (clkdiv >> 20 & 0xF)
+    if clkdiv == CLKDIV_RESET or not div or clk == NO_CLK_CONF:
+        return None
+    clock = 80_000_000 if clk >> 20 & 3 == 1 else 40_000_000
+    return {
+        "baud": round(clock * 16 / (div * ((clk >> 12 & 0xFF) + 1))),
+        "dataBits": 5 + (conf0 >> 2 & 3),
+        "parity": ("odd" if conf0 & 1 else "even") if conf0 & 2 else "none",
+        "stopBits": 2 if conf0 >> 4 & 3 == 3 else 1,
+    }
+
+
 def capabilities(devices: bool) -> dict[str, object]:
     """Línea T, T1.3: qué puede hacer la página con el tiempo. El servidor de dispositivos retiene sus
     respuestas y con ellas a QEMU: sin él, QEMU corre libre y no hay pausa ni ritmo.
@@ -256,6 +283,15 @@ class Session:
         self.mode = "real"
         self.sensor_values: dict[tuple[str, int], bytes] = {}
         self.inputs: dict[str, bytes] = {}
+        self.uart1: socket.socket | None = None
+        self.monitor: socket.socket | None = None
+        self.monitor_buffer = b""
+        self.wired = False  # la página unió UART1 con otra placa; sobrevive a un reinicio
+        self.uart_read: dict[str, int] = {}
+        self.uart_sent: dict[str, object] | None = None
+        self.uart_out: list[int] = []
+        self.uart_from = 0.0
+        self.next_uart = 0.0
 
     def start_devices(self, socket_path: str) -> bool:
         """El servidor de dispositivos; True cuando escucha en `socket_path`."""
@@ -297,7 +333,8 @@ class Session:
         with open(efuse, "wb") as f:
             f.write(efuses())
         serial_path, edu_path, dev_path = (os.path.join(self.work, n) for n in ("serial.sock", "edu.sock", "dev.sock"))
-        for path in (serial_path, edu_path):
+        uart1_path, monitor_path = (os.path.join(self.work, n) for n in ("uart1.sock", "monitor.sock"))
+        for path in (serial_path, edu_path, uart1_path, monitor_path):
             if os.path.exists(path):
                 os.unlink(path)
         devices = self.start_devices(dev_path)
@@ -308,12 +345,15 @@ class Session:
                 "qemu-system-xtensa",
                 "-machine", "esp32s3",
                 "-display", "none",
-                "-monitor", "none",
+                "-chardev", f"socket,id=mon,path={monitor_path},server=on,wait=off",
+                "-mon", "chardev=mon,mode=readline",
                 "-drive", f"file={flash},if=mtd,format=raw",
                 "-drive", f"file={efuse},if=none,format=raw,id=efuse",
                 "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse",
                 "-chardev", f"socket,id=con,path={serial_path},server=on,wait=on",
                 "-serial", "chardev:con",
+                "-chardev", f"socket,id=uart1,path={uart1_path},server=on,wait=on",
+                "-serial", "chardev:uart1",
                 "-chardev", f"socket,id=edu,path={edu_path},server=on,wait=on",
                 *extra,
             ],
@@ -321,8 +361,14 @@ class Session:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
+        # En el orden de los -chardev: con wait=on, QEMU espera a cada uno antes de abrir el siguiente.
         self.serial = connect(serial_path)
+        self.uart1 = connect(uart1_path)
         self.edu = connect(edu_path)
+        self.monitor = connect(monitor_path)
+        self.monitor_buffer = b""
+        self.uart_read, self.uart_sent, self.uart_out = {}, None, []
+        self.next_uart = 0.0
         # Un potenciómetro no se mueve porque la placa se reinicie.
         for command in self.inputs.values():
             self.edu.sendall(command)
@@ -331,10 +377,10 @@ class Session:
         self.started = time.monotonic()
 
     def stop(self) -> None:
-        for s in (self.serial, self.edu):
+        for s in (self.serial, self.edu, self.uart1, self.monitor):
             if s is not None:
                 s.close()
-        self.serial = self.edu = None
+        self.serial = self.edu = self.uart1 = self.monitor = None
         if self.proc is not None:
             self.proc.kill()
             self.proc.wait()
@@ -346,6 +392,61 @@ class Session:
 
     def at(self) -> float:
         return round((time.monotonic() - self.started) * 1000, 3)
+
+    def ask_uart(self) -> None:
+        assert self.monitor is not None
+        self.monitor.sendall("".join(f"xp /1wx {address:#x}\n" for address in UART1_READS).encode())
+
+    def on_monitor(self, data: bytes) -> bool:
+        """Las respuestas del monitor; True cuando llegó la última de una ronda."""
+        self.monitor_buffer += data
+        *lines, self.monitor_buffer = self.monitor_buffer.split(b"\n")
+        done = False
+        for raw in lines:
+            match = XP_LINE.match(raw.decode(errors="replace").strip())
+            name = UART1_READS.get(int(match[1], 16)) if match else None
+            if match and name:
+                self.uart_read[name] = int(match[2], 16)
+                done = done or name == "clk"
+        return done
+
+    def report_uart(self) -> None:
+        config = uart_config(self.uart_read["clkdiv"], self.uart_read["conf0"], self.uart_read["clk"])
+        if self.wired and config is not None and config != self.uart_sent:
+            self.uart_sent = config
+            emit({"type": "uart-config", "port": "uart1", **config, "at": self.at()})
+
+    def has_uart1(self) -> bool:
+        """Si este QEMU dice la velocidad de UART1 (parche 0004). Se pregunta una vez, al arrancar."""
+        assert self.monitor is not None
+        self.ask_uart()
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if select.select([self.monitor], [], [], 0.2)[0] and self.on_monitor(self.monitor.recv(65536)):
+                return self.uart_read["clk"] != NO_CLK_CONF
+        return False
+
+    def poll_uart(self) -> None:
+        """Con el puerto unido: su configuración, y lo que mandó cuando la página ya la conoce."""
+        if not self.wired or self.monitor is None:
+            return
+        now = time.monotonic()
+        if now >= self.next_uart:
+            self.next_uart = now + UART_WATCH
+            self.ask_uart()
+        if self.uart_out and self.uart_sent and (len(self.uart_out) >= UART_BATCH or now - self.uart_from >= 0.02):
+            for i in range(0, len(self.uart_out), UART_BATCH):
+                emit({"type": "uart-tx", "port": "uart1", "bytes": self.uart_out[i : i + UART_BATCH], "at": self.at()})
+            self.uart_out = []
+
+    def on_uart1(self, data: bytes) -> None:
+        if not self.wired:
+            return
+        if not self.uart_out:
+            self.uart_from = time.monotonic()
+            if self.uart_sent is None:
+                self.next_uart = 0.0  # habla y no se sabe a qué velocidad: se pregunta ya
+        self.uart_out += data
 
     def on_edu(self, data: bytes) -> None:
         self.edu_buffer += data
@@ -369,6 +470,7 @@ def main() -> int:
     peripherals = dict(PERIPHERALS)
     if not has_adc():
         peripherals["adc"] = "missing"
+    peripherals["uart1"] = "ok" if session.has_uart1() else "missing"
     if session.devices is None:
         peripherals["i2c"] = peripherals["spi"] = "missing"
     emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": peripherals})
@@ -377,14 +479,16 @@ def main() -> int:
     sel = selectors.DefaultSelector()
 
     def register() -> None:
-        assert session.serial and session.edu
+        assert session.serial and session.edu and session.uart1 and session.monitor
         sel.register(session.serial, selectors.EVENT_READ, "serial")
+        sel.register(session.uart1, selectors.EVENT_READ, "uart1")
+        sel.register(session.monitor, selectors.EVENT_READ, "monitor")
         sel.register(session.edu, selectors.EVENT_READ, "edu")
         if session.devices is not None and session.devices.stdout is not None:
             sel.register(session.devices.stdout, selectors.EVENT_READ, "devices")
 
     def unregister() -> None:
-        for s in (session.serial, session.edu):
+        for s in (session.serial, session.edu, session.uart1, session.monitor):
             if s is not None:
                 sel.unregister(s)
         if session.devices is not None and session.devices.stdout is not None:
@@ -410,7 +514,8 @@ def main() -> int:
         if pending and (sum(map(len, pending)) >= 2048 or session.at() - (pending_at or 0) >= 20):
             emit({"type": "serial", "data": "".join(pending), "at": pending_at})
             pending, pending_at = [], None
-        for key, _ in sel.select(timeout=0.01 if pending else 0.5):
+        session.poll_uart()
+        for key, _ in sel.select(timeout=0.01 if pending or session.uart_out else UART_WATCH if session.wired else 0.5):
             if key.data == "stdin":
                 chunk = os.read(sys.stdin.fileno(), 65536)
                 if not chunk:
@@ -426,6 +531,12 @@ def main() -> int:
                     kind = message.get("type")
                     if kind == "serial" and session.serial is not None:
                         session.serial.sendall(str(message.get("data", "")).encode())
+                    elif kind == "uart-open" and message.get("port") == "uart1":
+                        session.wired, session.uart_sent, session.uart_out = message.get("on") is True, None, []
+                    elif kind == "uart-rx" and message.get("port") == "uart1" and session.uart1 is not None:
+                        # QEMU toma del socket lo que cabe en su FIFO, a la velocidad del puerto. La página
+                        # no manda más de 4 KB sin leer (LINK_QUEUE): el socket no se llena.
+                        session.uart1.sendall(bytes(message.get("bytes", [])))
                     elif kind == "input" and session.edu is not None:
                         command = pin_input(message)
                         if command:
@@ -475,7 +586,12 @@ def main() -> int:
                 continue
             if not data:
                 continue
-            if key.data == "serial":
+            if key.data == "uart1":
+                session.on_uart1(data)
+            elif key.data == "monitor":
+                if session.on_monitor(data):
+                    session.report_uart()
+            elif key.data == "serial":
                 text = decoder.decode(data)
                 if text:
                     pending.append(text)

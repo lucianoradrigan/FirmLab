@@ -36,7 +36,14 @@ describe("the UART between a project's boards", () => {
     expect(plan({ bus: "usb-serial" })).toMatchObject({ portA: "usart0", portB: "usb0", ab: true, ba: true, usb: true, problem: null });
   });
 
+  it("the ESP32-S3 and the NUCLEO are wired by their second port, not the console (C3.2)", () => {
+    for (const [board, port] of [["esp32-s3-devkitc1", "uart1"], ["nucleo-g474re", "usart1"]] as const)
+      for (const peer of [UNO, PI]) expect(plan({ wires: linkWires(catalog, peer, board, "uart") }, [peer, board]), board).toMatchObject({ portB: port, ab: true, ba: true, problem: null });
+  });
+
   it("a board whose engine has no such port says so", () => {
-    expect(plan({ wires: linkWires(catalog, "nucleo-g474re", PI, "uart") }, ["nucleo-g474re", PI])).toMatchObject({ problem: "noEngine", ab: false });
+    expect(plan({ wires: linkWires(catalog, "im-v2", PI, "uart") }, ["im-v2", PI])).toMatchObject({ problem: "noEngine", ab: false });
+    // By USB the NUCLEO and the ESP32-S3 talk through the console, which is not wired.
+    expect(plan({ bus: "usb-serial" }, ["nucleo-g474re", PI])).toMatchObject({ problem: "noEngine", ab: false });
   });
 });
