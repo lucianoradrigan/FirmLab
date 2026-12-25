@@ -882,6 +882,7 @@
     "limits": {
       "title": "Corre en QEMU, que no tiene todo lo que trae la placa. En este proyecto:",
       "part": "{{part}}: no tiene modelo en este motor y se queda quieta.",
+      "oldImage": "El emulador de este servidor es de una versión anterior y no tiene ADC: el programa se queda esperando. Quien lo administra debe actualizarlo (make images).",
       "radio": "Los enlaces de red: QEMU no tiene Wi-Fi ni BLE. Míralos en la simulación de la red (sección IoT).",
       "code": {
         "adc": "Tu código lee el ADC en modo continuo (por DMA): QEMU solo tiene lecturas sueltas (analogRead).",

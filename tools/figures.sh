@@ -17,7 +17,13 @@ for p in packages/pack-schema packages/sim-core packages/content-tools apps/web;
 done
 wait
 n() { grep -xE '[0-9]+' "$OUT/$1" || { echo "figures: no se pudieron contar las pruebas de $1" >&2; exit 1; }; }
-SCHEMA=$(n pack-schema) SIM=$(n sim-core) TOOLS=$(n content-tools) WEB=$(n web) API=$(n api) RUNNER=$(n runner)
+# Una por línea: con varias en la misma, `set -e` solo ve si falló la última.
+SCHEMA=$(n pack-schema)
+SIM=$(n sim-core)
+TOOLS=$(n content-tools)
+WEB=$(n web)
+API=$(n api)
+RUNNER=$(n runner)
 BUILD=""
 [ -d apps/web/dist ] && BUILD="$(find apps/web/dist -type f -exec cat {} + | wc -c | awk '{printf "%.0f MB", $1 / 1e6}') (\`apps/web/dist\`, con Pyodide y NumPy)"
 TESTS="\`make check\`: pack-schema $SCHEMA, sim-core $SIM, content-tools $TOOLS, web $WEB; \`make api-test\`: $API; \`make runner-test\`: $RUNNER"

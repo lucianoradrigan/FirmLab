@@ -108,7 +108,7 @@ function Session({ board, lab, onSession, hex }: EmulatorPanelProps & { readonly
   const [chosen, setChosen] = useState<string | null>(null);
   const [pins, setPins] = useState<ReadonlyMap<string, PinState>>(new Map());
   const [held, setHeld] = useState<ReadonlySet<string>>(new Set());
-  const analog = BOARD_ANALOG[board] ?? [];
+  const analog = wasm ? [] : (BOARD_ANALOG[board] ?? []);
   const [volts, setVolts] = useState<Readonly<Record<string, number>>>(() =>
     Object.fromEntries(analog.map((a) => [a.pin, a.initial])),
   );

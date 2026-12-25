@@ -48,3 +48,19 @@ it.each(BOXES)("%s keeps what is typed while the URL is still on its way", async
   await act(() => router.navigate(-1));
   expect(input.value).toBe("wifi ap");
 });
+
+it("a search just emptied does not come back when a type is chosen (C2.10)", async () => {
+  let slow = false;
+  const router = createMemoryRouter([{ path: "/p", loader: () => (slow ? new Promise<null>(() => {}) : null), element: <ResourcesPage /> }], { initialEntries: ["/p?q=led"] });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  const input = (await screen.findByRole("searchbox")) as HTMLInputElement;
+  slow = true;
+  await userEvent.clear(input);
+  slow = false;
+  await userEvent.selectOptions(screen.getAllByRole("combobox")[0]!, "lesson");
+  expect(router.state.location.search).toBe("?kind=lesson");
+});

@@ -51,3 +51,9 @@ export function qemuLimits(state: ProjectState, board: string, moduleOf: (id: st
   if (/\bapp_main\s*\(/.test(code)) out.push({ kind: "code", uses: "idf" });
   return out;
 }
+
+/** Whether the board reads a voltage: a part on the ADC, or the student's own analogRead. An emulator
+ * image older than the ADC's patch leaves such a program waiting before setup(). */
+export const readsAdc = (state: ProjectState, board: string, moduleOf: (id: string) => ModulePack | undefined): boolean =>
+  /\banalogRead\w*\s*\(/.test(state.code?.[board] ?? "") ||
+  (state.parts ?? []).some((p) => p.board === board && moduleOf(p.module)?.signals.some((s) => s.needs === "adc" && p.pins[s.name]));

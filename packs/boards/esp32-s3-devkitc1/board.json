@@ -254,7 +254,7 @@
         "spi": "ok",
         "i2c": "ok",
         "i2s": "missing",
-        "adc": "missing",
+        "adc": "partial",
         "wifi": "missing",
         "ble": "missing"
       },

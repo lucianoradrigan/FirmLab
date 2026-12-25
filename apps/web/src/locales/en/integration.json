@@ -876,6 +876,7 @@
     "limits": {
       "title": "It runs in QEMU, which lacks some of what the board has. In this project:",
       "part": "{{part}}: it has no model in this engine and stays still.",
+      "oldImage": "This server's emulator is from an earlier version and has no ADC: the program stays waiting. Whoever runs the server must update it (make images).",
       "radio": "The network links: QEMU has no Wi-Fi or BLE. See them in the network simulation (IoT section).",
       "code": {
         "adc": "Your code reads the ADC continuously (by DMA): QEMU only has single reads (analogRead).",

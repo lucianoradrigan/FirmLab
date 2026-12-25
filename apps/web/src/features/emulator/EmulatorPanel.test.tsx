@@ -208,7 +208,10 @@ describe("EmulatorPanel", () => {
     );
     vi.stubGlobal("WebSocket", FakeSocket);
     renderPanel("SEN-02");
-    await userEvent.click(await screen.findByRole("button", { name: "QEMU (whole firmware)" }));
+    const qemu = await screen.findByRole("button", { name: "QEMU (whole firmware)" });
+    // C2.10: a sensor lab reads no voltage: no potentiometer that would do nothing.
+    expect(screen.queryByText(/Potentiometer on/)).toBeNull();
+    await userEvent.click(qemu);
     expect(screen.getByText("Runs the whole firmware in QEMU, with the ESP32-S3 emulated")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Compile and run" }));
     expect(await screen.findByText("Running in QEMU ESP32-S3.")).toBeTruthy();

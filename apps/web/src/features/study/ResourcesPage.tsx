@@ -49,6 +49,7 @@ export function ResourcesPage() {
   const update = (key: string, value: string, replace = false) => {
     const next = new URLSearchParams(params);
     if (query) next.set("q", query); // still on its way to the URL
+    else next.delete("q");
     if (key !== "page") next.delete("page");
     if (value) next.set(key, value);
     else next.delete(key);

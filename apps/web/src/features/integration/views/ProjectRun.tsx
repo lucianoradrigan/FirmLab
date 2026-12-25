@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Board } from "@/domain/board";
 import { generateProject } from "@/domain/codegen/generate";
-import { ESP32_RUNS, PROJECT_LAB, qemuLimits, runnerFiles } from "@/domain/codegen/runner";
+import { ESP32_RUNS, PROJECT_LAB, qemuLimits, readsAdc, runnerFiles } from "@/domain/codegen/runner";
 import type { ProjectState } from "@/domain/integration";
 import { loadSources } from "@/platform/codegen-sources";
 import { catalog } from "@/platform/module-registry";
@@ -36,7 +36,7 @@ import styles from "./Views.module.css";
 // pins and I²C transactions go to the project's live state, which the schematic and the 3D view
 // draw. The Pi runs in Pyodide; the Uno (avr8js) and the NUCLEO (Renode) are built by the runner
 // first. Línea T, T2.7: the ESP32-S3's sketch of Arduino-ESP32 too, and it runs in QEMU, which has no
-// ADC, Wi-Fi or BLE: what the project uses of those is said before compiling. A project in ESP-IDF
+// Wi-Fi or BLE: what the project uses of those is said before compiling. A project in ESP-IDF
 // does not run here (the course server does not build it): the page offers the change of framework.
 
 const STARTING: Readonly<Record<string, Record<string, number>>> = {
@@ -138,6 +138,7 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
     };
   }, [board.id, playback, shafts]);
   const phase = emulator.phase.kind;
+  const oldImage = emulator.phase.kind === "running" && emulator.phase.peripherals["adc"] === "missing" && readsAdc(state, board.id, catalog.module);
   useEffect(() => {
     session.current = playback;
   }, [playback]);
@@ -210,6 +211,11 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
             ))}
           </ul>
         </div>
+      ) : null}
+      {oldImage ? (
+        <p role="alert" className={styles.runLimits}>
+          {t("run.limits.oldImage")}
+        </p>
       ) : null}
       <RunTime emulator={emulator} />
       {phase === "running" || phase === "stopped" ? (

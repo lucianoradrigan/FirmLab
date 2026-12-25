@@ -165,7 +165,7 @@ Para cambiar el parche:
 2. Regenera el parche con `git add -A && git diff --cached > …/0001-edu-gpio-ledc-rmt.patch`.
 3. Reconstruye la imagen.
 
-### I²C en QEMU y el servidor de dispositivos (Etapa 27)
+### El ADC en QEMU
 
 El parche `0003-edu-adc.patch` agrega las lecturas sueltas del ADC1 y el ADC2 (`adc_oneshot`, y con él
 `analogRead`): los registros SENS, en `hw/misc/esp32s3_edu_adc.c`. Sin él, un sketch con `analogRead` se
@@ -176,6 +176,8 @@ que `analogReadMilliVolts` funcione. **Límites:** es un conversor ideal, sin ru
 ESP‑IDF corrige la curva del chip real, los milivoltios salen hasta un 6 % bajos cerca de 3 V (3,00 V se lee
 2,84 V). No hay lecturas continuas por DMA ni ULP. Una imagen construida antes de este parche se reconoce y
 el panel dice que le falta el ADC: se actualiza con `make images`.
+
+### I²C en QEMU y el servidor de dispositivos (Etapa 27)
 
 El parche `0002-edu-i2c-spi-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
 `DR_REG_I2C_EXT_BASE`) y el chardev `edudev`. El controlador modela lo que usa el driver

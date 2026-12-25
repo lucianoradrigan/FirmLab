@@ -8,6 +8,7 @@ import { BRAND } from "./src/config/brand.ts";
 import { PYODIDE_VERSION } from "./src/features/emulator/pi/pyodide-version.ts";
 import { contributorsPlugin } from "./tools/contributors/vite-plugin.ts";
 import { firmwarePlugin } from "./tools/firmware/vite-plugin.ts";
+import { CAPTURE_URL, CAPTURES, chunkFileNames, offlinePlugin } from "./tools/offline/captures.ts";
 import { pyodidePlugin } from "./tools/pyodide/vite-plugin.ts";
 import { referencePlugin } from "./tools/reference/vite-plugin.ts";
 import { theoryPlugin } from "./tools/theory/vite-plugin.ts";
@@ -71,6 +72,7 @@ export default defineConfig(({ mode }) => ({
     // lab code, the bench data and the reference text (~0.9 MB gzipped). The reference figures
     // (when a reference is configured) are cached the first time they are shown. Fonts are bundled.
     // `prompt`: a new deploy waits for the reader's "Reload" (features/offline), never mid-lesson.
+    offlinePlugin(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -100,12 +102,12 @@ export default defineConfig(({ mode }) => ({
         ],
         // The sensors' captures (data.csv, 2 MB each) are 4 of the 15 MB every visitor would download:
         // kept when a replay is first chosen, like Pyodide.
-        globIgnores: ["assets/data-*.js"],
+        globIgnores: [CAPTURES],
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/data-[^/]+\.js$/,
+            urlPattern: CAPTURE_URL,
             handler: "CacheFirst",
             options: { cacheName: "sensor-captures", expiration: { maxEntries: 20 } },
           },
@@ -158,6 +160,7 @@ export default defineConfig(({ mode }) => ({
     sourcemap: true,
     rolldownOptions: {
       output: {
+        chunkFileNames,
         // Long-lived vendor chunks: lesson code changes far more often than React does.
         codeSplitting: {
           groups: [

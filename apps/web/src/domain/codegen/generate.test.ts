@@ -9,7 +9,7 @@ import { diffLines, diffSize } from "./diff";
 import { EXAMPLES } from "./examples";
 import { generateProject, projectFiles } from "./generate";
 import { pinRef } from "./plan";
-import { qemuLimits, runnerFiles } from "./runner";
+import { qemuLimits, readsAdc, runnerFiles } from "./runner";
 
 const BLOCKS = import.meta.glob<string>(
   ["../../../../../packs/blocks/*/*.{c,h,py,proto,conf,yaml}", "../../../../../packs/blocks/*/CMakeLists.txt", "../../../../../packs/blocks/*/include/*.h"],
@@ -206,6 +206,11 @@ describe("the code generator (Etapa 20.4)", () => {
     // C3.1: a potentiometer and analogRead run: QEMU has a model of the ADC's single reads.
     expect(qemuLimits({ ...state, code: { [b]: "void loop() { analogRead(1); }" } }, b, catalog.module)).toEqual([]);
     expect(qemuLimits({ ...state, parts: state.parts.slice(0, 1), code: {} }, b, catalog.module)).toEqual([]);
+    // C2.10: who must be told when the server's image has no ADC yet.
+    expect(readsAdc({ ...state, code: {} }, b, catalog.module)).toBe(true);
+    expect(readsAdc({ ...state, parts: state.parts.slice(0, 1) }, b, catalog.module)).toBe(true);
+    expect(readsAdc({ ...state, parts: state.parts.slice(0, 1), code: {} }, b, catalog.module)).toBe(false);
+    expect(readsAdc(state, "arduino-uno-r3", catalog.module)).toBe(false);
   });
 
   it("keeps each board's own framework when none is picked (the Uno's sketch has no platformio.ini)", () => {
