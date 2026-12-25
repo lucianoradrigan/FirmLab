@@ -86,7 +86,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({ v: z.literal(PROTOCOL_VERSION), type: z.literal("timing"), mode: z.enum(TIMING_MODES) }),
   /**
    * Etapa 23.2: a part that lives next to the CPU (parts/devices.ts) on these pins (signal → pin),
-   * under an id the page chooses. Only the in-browser engine of the Uno has them today.
+   * under an id the page chooses. The Uno's and the Pi's engines have them, and since C3.3 the server
+   * emulators have some (devices/boards.ts).
    */
   z.strictObject({
     v: z.literal(PROTOCOL_VERSION),

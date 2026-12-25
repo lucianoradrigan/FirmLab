@@ -26,9 +26,9 @@ describe("the protocol's types, here and in the runner", () => {
     return quoted(body).sort();
   };
   // Only the engines in the browser: the power meter; the runner answers `load` itself, a server
-  // emulator needs no `stop`, and only avr8js runs parts next to the CPU (`device`).
+  // emulator needs no `stop`. Since C3.3 it relays `device`: a part beside an emulated board.
   const BROWSER_SERVER = ["power"];
-  const NOT_RELAYED = ["load", "stop", "device"];
+  const NOT_RELAYED = ["load", "stop"];
   /** The server's types as FirmLab 0.28.4 knew them. This list never changes. */
   const V028 = ["ready", "serial", "pin", "speed", "status", "i2c-log", "power", "spi-log", "display", "device"];
 
