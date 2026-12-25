@@ -282,16 +282,19 @@ programa casi siempre espera en `delay(20)`; el otro calcula sin parar.
 |---|---|---|---|
 | ESP32‑S3 (QEMU), espera | 1,00 | 2,01 | 3,93 |
 | ESP32‑S3 (QEMU), calcula | 1,00 | 2,01 | 2,58 |
-| NUCLEO (Renode), espera | **0,58** | 0,41 | 0,43 |
-| NUCLEO (Renode), calcula | 1,06 | 0,89 | 0,96 |
+| NUCLEO (Renode), espera | 1,10 | 0,84 | 0,84 |
+| NUCLEO (Renode), calcula | 1,01 | 2,01 | 2,39 |
+| NUCLEO con una sola CPU, espera | **0,58** | 0,41 | 0,43 |
+| NUCLEO con una sola CPU, calcula | 1,06 | 0,89 | 0,96 |
 
 - **ESP32‑S3:** 2× se cumple; 4×, solo si el programa espera casi todo el tiempo.
-- **NUCLEO:** acelerar **no sirve**. Renode ya usa todo lo que puede a 1×, y con otro ritmo avanza por
-  pasos de 10 a 50 ms que agregan su propio costo. El `delay()` de STM32duino no duerme la CPU: la hace
-  preguntar la hora sin parar, y eso cuesta más que calcular.
-- El tiempo del programa sigue siendo coherente en todos los casos: lo que cambia es cuánto hay que
-  esperar mirando. El 1,06 es de Renode corriendo libre a 1×, no de esta medición. La página muestra el
-  ritmo logrado junto al pedido.
+- **NUCLEO:** Renode reparte su trabajo en dos hilos. Hasta esta medición tenía una CPU, como QEMU, y los
+  labs que esperan con `delay()` corrían a poco más de media velocidad: ahora tiene dos. En un servidor los
+  presets siguen fijando una por cupo (`RUNNER_EMULATOR_CPUS`).
+- **Acelerar la NUCLEO** solo sirve si el programa calcula. El `delay()` de STM32duino no duerme la CPU: la
+  hace preguntar la hora sin parar, y eso le cuesta a Renode más que calcular.
+- El tiempo del programa sigue siendo coherente en todos los casos: lo que cambia es cuánto hay que esperar
+  mirando. El 1,10 es de Renode corriendo libre a 1×. La página muestra el ritmo logrado junto al pedido.
 
 ### Límites conocidos
 

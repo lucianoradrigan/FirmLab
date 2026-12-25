@@ -23,6 +23,19 @@ def test_unknown_build_is_not_found():
         emulate.firmware_for("nucleo-g474re", "/api/build/0123456789abcdef/firmware")
 
 
+@pytest.mark.parametrize(
+    ("asked", "machine", "renode", "qemu"),
+    [("", 12, "2", "1"), ("", 1, "1", "1"), ("1", 12, "1", "1"), ("0.5", 12, "0.5", "0.5")],
+)
+def test_renode_gets_two_cpus_unless_the_server_says_otherwise(tmp_path, monkeypatch, asked, machine, renode, qemu):
+    """C3.9: con una CPU, un programa de la NUCLEO que espera corre a 0,58× (docs/fidelidad.md)."""
+    monkeypatch.setattr(emulate.settings, "EMULATOR_CPUS", asked)
+    monkeypatch.setattr(emulate.settings.os, "cpu_count", lambda: machine)
+    for engine, expected in (("renode-stm32g474", renode), ("qemu-esp32s3", qemu)):
+        cmd = emulate.emulator_command(engine, tmp_path / "firmware", "eia-emu-x")
+        assert cmd[cmd.index("--cpus") + 1] == expected
+
+
 def test_emulator_command_is_isolated(tmp_path):
     cmd = emulate.emulator_command("renode-stm32g474", tmp_path / "firmware.elf", "eia-emu-x")
     joined = " ".join(cmd)

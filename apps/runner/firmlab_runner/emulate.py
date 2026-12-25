@@ -73,7 +73,7 @@ def emulator_command(engine_id: str, firmware: Path, name: str, board: str = "")
         "--network", "none",
         "--read-only", "--tmpfs", "/tmp:size=256m,exec",
         "--memory", spec["memory"], "--memory-swap", spec["memory"],
-        "--cpus", settings.EMULATOR_CPUS,
+        "--cpus", settings.emulator_cpus(engine_id),
         "--pids-limit", str(settings.EMULATOR_PIDS),
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "-u", f"{settings.UID}:{settings.GID}",

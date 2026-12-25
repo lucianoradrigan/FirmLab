@@ -80,7 +80,7 @@ Antes de activarlo: `make assistant-models` (una vez, con Internet) y `make assi
 
 ## Capacidad
 
-Cada compilación usa hasta 2 CPU y 3 GB de RAM; cada emulación, 1 CPU (768 MB en ESP32, 1 GB en STM32). Los límites por defecto (`RUNNER_BUILD_SLOTS=2`, `RUNNER_BUILD_QUEUE=12`, `RUNNER_EMULATOR_SLOTS=4`) caben en un servidor de 8 núcleos y 16 GB. Cuando la cola está llena, el alumno ve «Hay muchas compilaciones en cola» en lugar de esperar sin aviso.
+Cada compilación usa hasta 2 CPU y 3 GB de RAM; cada emulación, 1 CPU y 768 MB en ESP32, y hasta 2 CPU y 1 GB en STM32 (los presets de servidor fijan 1: `RUNNER_EMULATOR_CPUS`). Los límites por defecto (`RUNNER_BUILD_SLOTS=2`, `RUNNER_BUILD_QUEUE=12`, `RUNNER_EMULATOR_SLOTS=4`) caben en un servidor de 8 núcleos y 16 GB. Cuando la cola está llena, el alumno ve «Hay muchas compilaciones en cola» en lugar de esperar sin aviso.
 
 Desde la Etapa 12 hay tamaños con capacidad medida (`DEPLOY_PRESET` = small, medium, large), `make deploy-doctor` y una prueba de carga: ver [servidor.md](servidor.md). Medido: las imágenes y toolchains ocupan unos 10 GB y los modelos del asistente unos 7 GB.
 
