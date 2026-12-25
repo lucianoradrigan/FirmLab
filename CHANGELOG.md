@@ -25,6 +25,8 @@
   and BUS‑02. The ESC (SYS‑07) and the arm (SYS‑08) also run on the ESP32‑S3 and the NUCLEO, the motor with encoder (SYS‑02) and the stepper (SYS‑03) on the ESP32‑S3, and the arm on the Raspberry Pi 5 too. Eight more labs are written step by step.
 - **The microSD lab (SEN‑06) runs** in QEMU with a virtual card: the file it writes can be read and
   downloaded, and it is still there after a reset.
+- **SPI parts:** on the NUCLEO, the RC522 reader now calls by its interrupt line (D2), and the ST7789
+  display honours the blue-green-red colour order.
 - **RS‑485 and CAN** with a teaching simulator, labelled “not emulated”: who drives the pair and until
   when; arbitration, ACK, error frames and the node that is taken off the bus. Each has its protocol card.
 - **With no server (Lite)** the Uno labs run their program, already compiled.

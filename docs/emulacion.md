@@ -277,7 +277,7 @@ Las piezas están en `packages/sim-core/src/spi` y la DevKitC‑1 las pone en `d
 
 | Pieza | Bus | CS | Otras líneas | Qué modela |
 |---|---|---|---|---|
-| ST7789 170×320 (`st7789.ts`) | SPI2 (SCLK 12, MOSI 11) | GPIO10 | D/C GPIO9 | SWRESET, SLPIN/SLPOUT, INVOFF/INVON, DISPOFF/DISPON, CASET, RASET, RAMWR, MADCTL (MV/MX/MY); la vista es la del módulo del curso, apaisada, con el desplazamiento de 35 columnas |
+| ST7789 170×320 (`st7789.ts`) | SPI2 (SCLK 12, MOSI 11) | GPIO10 | D/C GPIO9 | SWRESET, SLPIN/SLPOUT, INVOFF/INVON, DISPOFF/DISPON, CASET, RASET, RAMWR, MADCTL (MV/MX/MY y el orden BGR, contra la figura 33 y la sección 9.1.28 de la hoja de datos del ST7789V, v1.3); la vista es la del módulo del curso, apaisada, con el desplazamiento de 35 columnas: el panel no gira, así que `setRotation(1)` se ve derecho y las otras tres giradas, como en la mesa |
 | MCP3008 (`sensors/spi.ts`) | SPI2 | GPIO21 | — | conversión de un canal simple, 10 bits, VREF 3,3 V, byte a byte; los canales diferenciales no |
 | RC522 (`rc522.ts`) | SPI3 (SCK 16, MOSI 17, MISO 18) | GPIO15 | IRQ a GPIO13 | registros con sus valores de reinicio, FIFO, Transceive, CalcCRC, MFAuthent, SoftReset, el temporizador y la línea IRQ (IRqInv); tarjetas MIFARE Classic 1K con estados ISO/IEC 14443‑3 (IDLE, READY, ACTIVE, HALT), REQA/WUPA, anticolisión, SELECT, HLTA, READ, WRITE y las operaciones de valor |
 
@@ -378,7 +378,8 @@ es solo de escritura, salen sin esperar respuesta (`spiPost`), igual que en QEMU
 
 Queda sin modelar:
 - el NSS por hardware, CRC, el modo TI, I²S y las peticiones de DMA;
-- la línea IRQ del RC522: los labs de la NUCLEO consultan el lector.
+- cuándo cae exactamente la línea IRQ del RC522 (C3.6): el servidor informa la hora cada 1 ms desde que el
+  sketch selecciona el lector, así que la interrupción llega hasta 1 ms tarde. Antes de eso, D2 es del sketch.
 
 Verificado:
 - STA‑05: 1,65 V en CH0 → 512 y 3,3 V en CH3 → 1023, una trama de 3 bytes por lectura;
@@ -488,7 +489,7 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | FXL6408 (`i2c-registers`, Etapa 16.3) | ✅ prueba de oro: el CS de la SD en IO0, con su historial de cambios | ✅ SEN‑05 con el firmware entero (Etapa 27) | ✅ SEN‑05: el CS en IO0 cambia y el lab lo lee | ❌ | ✅ por smbus2 |
 | microSD por SPI (C3.5) | ❌ | ✅ SEN‑06 con el firmware entero: `sdspi` de ESP‑IDF con DMA y FatFs sobre una tarjeta virtual FAT32 de 4 GB. Escribe, relee tras reiniciar y el panel muestra y descarga el archivo | ❌ sin SPI (solo I²C) | ❌ sin probar con una biblioteca de STM32 | ❌ (el bloque se comprueba compilando) |
 | ST7789 (`spi-device`, Etapa 27.4) | ❌ | ✅ 03‑display, 03b y R1…R8: el lienzo muestra lo que dibuja Adafruit_ST7789 | ❌ sin SPI | ✅ SPI1, CS D10 (PB6), D/C D9 (PC7), por `FirmLabSPI.cs` (Etapa 27B.3); probado con SPI.h a secas | ❌ |
-| RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ✅ SPI1, SS D8 (PA9), sin la línea IRQ (Etapa 27B.3); VersionReg 0x92 con SPI.h | ❌ |
+| RC522 (`spi-device`, Etapa 27.4) | ❌ | ✅ R1…R8 con tres tarjetas virtuales: leer, autenticar, escribir, valor | ❌ | ✅ SPI1, SS D8 (PA9), con la IRQ en D2 (PA10) por EXTI desde que el sketch selecciona el lector (C3.6; hasta 1 ms tarde); VersionReg 0x92 con SPI.h | ❌ |
 | MCP3008 (`spi-device`, Etapa 27.4) | ❌ | ✅ en SPI2 con CS GPIO21 y ocho deslizadores (sin lab propio en QEMU: ESP‑23 es de ESP‑IDF) | ❌ | ✅ SPI1, CS D7 (PA8): STA‑05 con los deslizadores (Etapa 27B.3) | ✅ RPI‑22 por `spidev` |
 | SSD1306 (`i2c-registers`) | ❌ sin modelo | ❌ | ❌ sin modelo en el bus de WebAssembly | ❌ | ❌ sin modelo |
 | DHT22 (protocolo propio) | ❌ sin modelo | ❌ | — | ❌ | ❌ |
@@ -784,7 +785,7 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
   FXL6408) y las piezas SPI (ST7789, RC522, MCP3008) corren en el servidor de dispositivos; desde
   C3.5, también la microSD, y el SPI con DMA. En la NUCLEO (Renode, Etapa 27B), I2C1 y SPI1 llevan al
   mismo servidor: el BME688 (ST‑25, STA‑04) y las tres piezas SPI (STA‑05). Faltan el DMA de I²C y
-  SPI y la IRQ del RC522.
+  SPI.
 
 ## Anexo: por qué QEMU, Renode y avr8js
 

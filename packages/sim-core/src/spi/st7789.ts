@@ -3,11 +3,11 @@
 //
 // Source: Sitronix ST7789V datasheet, section 9 (system function commands: SWRESET, SLPOUT,
 // INVON/INVOFF, DISPON/DISPOFF, CASET, RASET, RAMWR, MADCTL, COLMOD) and section 8.12 (the memory
-// address control): cited, not copied. The controller's frame memory is 240 columns × 320 rows;
+// address control, figure 33): cited, not copied. The controller's frame memory is 240 columns × 320 rows;
 // the 170-column panel shows columns 35…204 (the offset Adafruit_ST7789 uses for 170×320).
 //
 // What is modelled: the commands above with D/C, the address window, MADCTL's row/column exchange
-// (MV) and mirrors (MX, MY), RGB565 (COLMOD 0x55) pixels big-endian, display on/off, inversion and
+// (MV) and mirrors (MX, MY) as they place what is written next, its RGB/BGR order (9.1.28), RGB565 (COLMOD 0x55) pixels big-endian, display on/off, inversion and
 // sleep. Not modelled: 18-bit colour, vertical scrolling, partial mode, reading the memory back,
 // the tearing line, the command timings (SLPOUT's 120 ms is the firmware's to wait).
 
@@ -15,6 +15,8 @@ import type { SpiBusDevice, SpiLines } from "./bus-device.ts";
 
 const RAM_COLS = 240;
 const RAM_ROWS = 320;
+/** MADCTL D3: the panel takes the colours as blue, green, red. */
+const BGR = 0x08;
 
 export interface St7789Options {
   /** The panel's visible width and height, portrait (the 1.9" module: 170 × 320). */
@@ -93,9 +95,10 @@ export class St7789 implements SpiBusDevice {
     return this.width;
   }
 
-  /** The view pixel (x, y) in RGB565, after inversion. */
+  /** The view pixel (x, y) in RGB565, after the BGR order and the inversion. */
   pixel(x: number, y: number): number {
-    const v = this.ram[this.ramIndexOfView(x, y)] ?? 0;
+    const raw = this.ram[this.ramIndexOfView(x, y)] ?? 0;
+    const v = this.madctl & BGR ? ((raw & 0x1f) << 11) | (raw & 0x07e0) | (raw >> 11) : raw;
     return this.inverted ? ~v & 0xffff : v;
   }
 
@@ -147,6 +150,12 @@ export class St7789 implements SpiBusDevice {
     }
   }
 
+  /** MADCTL: MV, MX and MY act on what is written from now on; the BGR order, on the whole panel. */
+  private setMadctl(value: number): void {
+    if ((value ^ this.madctl) & BGR) this.dirty = { x0: 0, y0: 0, x1: this.viewWidth - 1, y1: this.viewHeight - 1 };
+    this.madctl = value;
+  }
+
   private setState(update: Partial<{ on: boolean; sleeping: boolean; inverted: boolean }>): void {
     Object.assign(this, update);
     this.stateChanged = true;
@@ -159,7 +168,7 @@ export class St7789 implements SpiBusDevice {
     this.pending = -1;
     switch (b) {
       case 0x01: // SWRESET
-        this.madctl = 0;
+        this.setMadctl(0);
         this.setState({ on: false, sleeping: true, inverted: false });
         break;
       case 0x10:
@@ -203,7 +212,7 @@ export class St7789 implements SpiBusDevice {
         break;
       }
       case 0x36:
-        this.madctl = b;
+        this.setMadctl(b);
         break;
       case 0x2c:
         if (this.pending < 0) this.pending = b;

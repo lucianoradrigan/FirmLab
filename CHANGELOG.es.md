@@ -26,6 +26,8 @@
   con encoder (SYS‑02) y el paso a paso (SYS‑03) en la ESP32‑S3, y el brazo además en la Raspberry Pi 5. Otros ocho labs quedan escritos paso a paso.
 - **El lab de la microSD (SEN‑06) corre** en QEMU con una tarjeta virtual: el archivo que escribe se lee y
   se descarga, y sigue ahí al reiniciar la placa.
+- **Piezas SPI:** en la NUCLEO, el lector RC522 avisa por su línea de interrupción (D2), y la pantalla
+  ST7789 respeta el orden de color azul‑verde‑rojo.
 - **RS‑485 y CAN** con un simulador didáctico, rotulado «no emulado»: quién maneja el par y hasta cuándo;
   arbitraje, ACK, trama de error y el nodo que queda fuera del bus. Cada uno tiene su ficha de protocolo.
 - **Sin servidor (Lite)** los labs del Uno corren su programa ya compilado.

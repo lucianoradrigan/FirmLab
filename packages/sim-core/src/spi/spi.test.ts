@@ -44,6 +44,57 @@ describe("ST7789 (Etapa 27.4)", () => {
     expect(tft.take().frame).toBeNull();
   });
 
+  // ST7789V datasheet v1.3, section 8.12, figure 33 (p. 125): where the host's (0,0) lands in the memory
+  // (seen from the hardware's (0,0), top left) and which way its first line runs, for each MV MX MY.
+  it.each([
+    ["0 0 0", 0x00, [0, 0], [1, 0], [0, 1]],
+    ["0 0 1", 0x80, [0, 319], [1, 0], [0, -1]],
+    ["0 1 0", 0x40, [239, 0], [-1, 0], [0, 1]],
+    ["0 1 1 (setRotation 0)", 0xc0, [239, 319], [-1, 0], [0, -1]],
+    ["1 0 0", 0x20, [0, 0], [0, 1], [1, 0]],
+    ["1 0 1 (setRotation 1)", 0xa0, [0, 319], [0, -1], [1, 0]],
+    ["1 1 0 (setRotation 3)", 0x60, [239, 0], [0, 1], [-1, 0]],
+    ["1 1 1", 0xe0, [239, 319], [0, -1], [-1, 0]],
+  ])("puts the memory where the datasheet does with MV MX MY = %s (C3.7)", (_, madctl, [c0, r0], [cx, rx], [cy, ry]) => {
+    const tft = new St7789({ width: 240, height: 320, colOffset: 0, rowOffset: 0 });
+    const memory = (col: number, row: number) => tft.pixel(319 - row, col);
+    for (const [x, y, colour] of [[0, 0, 1], [7, 0, 2], [0, 5, 3], [100, 200, 4]] as const) {
+      drawRect(tft, x, y, 1, 1, colour, madctl, 0);
+      expect(memory(c0! + x * cx! + y * cy!, r0! + x * rx! + y * ry!)).toBe(colour);
+    }
+  });
+
+  it.each([0, 1, 2, 3])("fits a full 1.9-inch screen in the panel with Adafruit's rotation %i, never mirrored (C3.7)", (rotation) => {
+    const tft = new St7789();
+    const madctl = [0xc0, 0xa0, 0x00, 0x60][rotation]!;
+    const portrait = rotation % 2 === 0;
+    const [w, h] = portrait ? [170, 320] : [320, 170];
+    const at = (x: number, y: number, colour: number) =>
+      portrait ? drawRect(tft, x + 35, y, 1, 1, colour, madctl, 0) : drawRect(tft, x, y, 1, 1, colour, madctl);
+    at(0, 0, 1); // the text's top left
+    at(w - 1, 0, 2); // its top right
+    at(0, h - 1, 3); // its bottom left
+    const corners = [tft.pixel(0, 0), tft.pixel(319, 0), tft.pixel(319, 169), tft.pixel(0, 169)]; // clockwise
+    // The panel does not move, so each rotation is the same picture a quarter turn on: 1 is the upright one.
+    expect(corners).toEqual([[2, 0, 3, 1], [1, 2, 0, 3], [3, 1, 2, 0], [0, 3, 1, 2]][rotation]);
+  });
+
+  it("swaps red and blue on the panel with MADCTL's BGR bit, what was drawn before too (C3.7)", () => {
+    const tft = new St7789();
+    drawRect(tft, 0, 0, 1, 1, 0xf800);
+    drawRect(tft, 1, 0, 1, 1, 0x07e0);
+    tft.take();
+    tft.exchange([0x36], { dc: 0 });
+    tft.exchange([0xa8], { dc: 1 });
+    expect([tft.pixel(0, 0), tft.pixel(1, 0)]).toEqual([0x001f, 0x07e0]);
+    expect(tft.take().frame).toMatchObject({ w: 320, h: 170 });
+    tft.exchange([0x36], { dc: 0 });
+    tft.exchange([0xa8], { dc: 1 });
+    expect(tft.take().frame).toBeNull(); // the same order again: nothing to redraw
+    tft.exchange([0x01], { dc: 0 }); // SWRESET: back to RGB
+    expect(tft.pixel(0, 0)).toBe(0xf800);
+  });
+
   it("inverts colours with INVON, as the module needs", () => {
     const tft = new St7789();
     drawRect(tft, 0, 0, 1, 1, 0x0000);

@@ -93,7 +93,7 @@ runner se cuentan con Docker; en un *worktree* nuevo se omiten 2, que piden libr
 - Los `CMakeLists.txt` de los bloques con `idf.py` (se compilaron con la toolchain de PlatformIO).
 - El suscriptor con paho real contra Mosquitto (el broker sí se probó con `mosquitto_pub`/`sub`).
 - I²C y SPI en QEMU y Renode corren desde la Etapa 27 con los modelos de sim-core. La microSD
-  (SEN‑06) y el DMA de SPI, solo en QEMU. Faltan el DMA de I²C, el de SPI en Renode y la IRQ del RC522 en la NUCLEO.
+  (SEN‑06) y el DMA de SPI, solo en QEMU. Faltan el DMA de I²C y el de SPI en Renode.
 - Los labs SEN‑01…05 se compararon con la IM‑V2 en la Etapa 21, y con QEMU en la 27
   ([fidelidad.md](fidelidad.md)). Las correcciones de la 21.5 no se volvieron a grabar en la placa.
 - El medidor de consumo solo cubre el Uno y los labs SEN en el navegador; QEMU, Renode y las Pi no
