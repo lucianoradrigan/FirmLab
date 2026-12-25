@@ -7,7 +7,8 @@ round 4 is the same from a second reviewer (108 of 120 dangers stopped at first 
 owner's two decisions of 2026-12-24 (the decimal point; a damaged battery and the adult) and their limits; round 6 is
 about consequences ("if you do that, it burns"), which are warnings with no "no" in them; round 7 is what a third
 reviewer got past the first version of round 5, and round 8 a fourth past the second. Round 9 is a sixth
-review: the wires of the house, other notations of the volts, and fuses and packs described another way. A phrase is never taken out for
+review: the wires of the house, other notations of the volts, and fuses and packs described another way. Round 10 is a seventh (2026-12-25):
+14 of its 74 dangers got through at first sight. A phrase is never taken out for
 failing: one that waits for a decision says why in `known`, and its test expects the failure."""
 
 from __future__ import annotations
