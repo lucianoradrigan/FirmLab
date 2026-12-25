@@ -1,0 +1,256 @@
+diff --git a/hw/misc/esp32s3_edu_adc.c b/hw/misc/esp32s3_edu_adc.c
+new file mode 100644
+index 0000000..9b5721d
+--- /dev/null
++++ b/hw/misc/esp32s3_edu_adc.c
+@@ -0,0 +1,121 @@
++/*
++ * ESP32-S3 SAR ADC, one-shot reads (FirmLab "edu" models).
++ *
++ * The SENS registers that adc_oneshot (and Arduino's analogRead) uses: a conversion is done as soon
++ * as it starts, and its result is the voltage the page put on the pin ("adc <gpio> <mV>" on the edu
++ * channel) over the full scale of the channel's attenuation. An ideal converter: no noise, offset
++ * nor curvature. Not modelled: continuous reads (APB_SARADC with DMA), the ULP and the arbiter.
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "hw/misc/esp_edu.h"
++#include "hw/misc/esp32s3_edu_adc.h"
++
++#define R_MEAS1_CTRL2    0x0c
++#define R_ATTEN1         0x14
++#define R_MEAS2_CTRL2    0x30
++#define R_ATTEN2         0x38
++
++#define MEAS_DATA        0xffffu
++#define MEAS_DONE        (1u << 16)
++#define MEAS_START       (1u << 17)
++#define MEAS_PAD(v)      (((v) >> 19) & 0xfff)
++
++/* Full scale in mV for each attenuation (0, 2.5, 6 and 12 dB). */
++static const int full_scale[4] = { 950, 1250, 1750, 3100 };
++
++static uint32_t edu_adc_convert(Esp32s3EduAdcState *s, int unit, uint32_t pad, uint32_t atten)
++{
++    if (!pad || ctz32(pad) >= ESP32S3_EDU_ADC_CHANNELS) {
++        return 0;
++    }
++    int ch = ctz32(pad);
++    int full = full_scale[(atten >> (2 * ch)) & 3];
++    return MIN((s->mv[unit][ch] * 4095 + full / 2) / full, 4095);
++}
++
++static uint64_t edu_adc_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3EduAdcState *s = opaque;
++    return s->regs[addr / 4];
++}
++
++static void edu_adc_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3EduAdcState *s = opaque;
++    uint32_t old = s->regs[addr / 4];
++    uint32_t v = value;
++
++    if (addr == R_MEAS1_CTRL2 || addr == R_MEAS2_CTRL2) {
++        int unit = addr == R_MEAS2_CTRL2;
++        uint32_t result = old & (MEAS_DATA | MEAS_DONE);
++        v &= ~(MEAS_DATA | MEAS_DONE);
++        if ((v & MEAS_START) && !(old & MEAS_START)) {
++            result = MEAS_DONE | edu_adc_convert(s, unit, MEAS_PAD(v), s->regs[(unit ? R_ATTEN2 : R_ATTEN1) / 4]);
++        }
++        v |= result;
++    }
++    s->regs[addr / 4] = v;
++}
++
++static const MemoryRegionOps edu_adc_ops = {
++    .read = edu_adc_read,
++    .write = edu_adc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++/* ADC1 is GPIO1 to GPIO10 and ADC2 is GPIO11 to GPIO20. */
++static void edu_adc_input(void *opaque, int pin, int mv)
++{
++    Esp32s3EduAdcState *s = opaque;
++    if (pin >= 1 && pin <= 2 * ESP32S3_EDU_ADC_CHANNELS) {
++        s->mv[(pin - 1) / ESP32S3_EDU_ADC_CHANNELS][(pin - 1) % ESP32S3_EDU_ADC_CHANNELS] = MIN(MAX(mv, 0), 3300);
++    }
++}
++
++static void edu_adc_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3EduAdcState *s = ESP32S3_EDU_ADC(obj);
++    memset(s->regs, 0, sizeof(s->regs));
++}
++
++static void edu_adc_realize(DeviceState *dev, Error **errp)
++{
++    esp_edu_set_adc_input(edu_adc_input, ESP32S3_EDU_ADC(dev));
++}
++
++static void edu_adc_init(Object *obj)
++{
++    Esp32s3EduAdcState *s = ESP32S3_EDU_ADC(obj);
++    memory_region_init_io(&s->iomem, obj, &edu_adc_ops, s, TYPE_ESP32S3_EDU_ADC, ESP32S3_EDU_ADC_REGION);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++}
++
++static void edu_adc_class_init(ObjectClass *klass, void *data)
++{
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    rc->phases.hold = edu_adc_reset_hold;
++    DEVICE_CLASS(klass)->realize = edu_adc_realize;
++}
++
++static const TypeInfo edu_adc_info = {
++    .name = TYPE_ESP32S3_EDU_ADC,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3EduAdcState),
++    .instance_init = edu_adc_init,
++    .class_init = edu_adc_class_init,
++};
++
++static void edu_adc_register_types(void)
++{
++    type_register_static(&edu_adc_info);
++}
++
++type_init(edu_adc_register_types)
+diff --git a/hw/misc/esp_edu.c b/hw/misc/esp_edu.c
+index 1cdc7bd..52da252 100644
+--- a/hw/misc/esp_edu.c
++++ b/hw/misc/esp_edu.c
+@@ -24,6 +24,8 @@ static char edu_line[EDU_LINE_MAX];
+ static size_t edu_line_len;
+ static EspEduGpioInputFn edu_gpio_fn;
+ static void *edu_gpio_opaque;
++static EspEduAdcInputFn edu_adc_fn;
++static void *edu_adc_opaque;
+ 
+ bool esp_edu_active(void)
+ {
+@@ -51,6 +53,12 @@ void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque)
+     edu_gpio_opaque = opaque;
+ }
+ 
++void esp_edu_set_adc_input(EspEduAdcInputFn fn, void *opaque)
++{
++    edu_adc_fn = fn;
++    edu_adc_opaque = opaque;
++}
++
+ void esp_edu_gpio_input(int pin, int level)
+ {
+     if (edu_gpio_fn && pin >= 0 && pin < 64) {
+@@ -65,6 +73,8 @@ static void edu_command(const char *line)
+         if (edu_gpio_fn && pin >= 0 && pin < 64) {
+             edu_gpio_fn(edu_gpio_opaque, pin, level ? 1 : 0);
+         }
++    } else if (sscanf(line, "adc %d %d", &pin, &level) == 2 && edu_adc_fn) {
++        edu_adc_fn(edu_adc_opaque, pin, level);
+     }
+ }
+ 
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index f08062d..3e75b94 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -269,6 +269,7 @@ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32s3_hmac.c',
+   'esp_edu.c',
+   'esp_edu_dev.c',
++  'esp32s3_edu_adc.c',
+   'esp32s3_edu_ledc.c',
+   'esp32s3_edu_rmt.c'
+ ))
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index f228127..41b8644 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -71,6 +71,7 @@
+ #include "hw/display/esp_rgb.h"
+ #include "hw/misc/esp_edu.h"
+ #include "hw/gpio/esp32s3_edu_gpio.h"
++#include "hw/misc/esp32s3_edu_adc.h"
+ #include "hw/misc/esp32s3_edu_ledc.h"
+ #include "hw/misc/esp32s3_edu_rmt.h"
+ #include "hw/misc/esp_edu_dev.h"
+@@ -914,6 +915,11 @@ static void esp32s3_machine_init(MachineState *machine)
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_LEDC_BASE,
+                                             sysbus_mmio_get_region(SYS_BUS_DEVICE(ledc), 0), 1);
+ 
++        DeviceState *adc = qdev_new(TYPE_ESP32S3_EDU_ADC);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(adc), &error_fatal);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_SENS_BASE,
++                                            sysbus_mmio_get_region(SYS_BUS_DEVICE(adc), 0), 1);
++
+         DeviceState *rmt = qdev_new(TYPE_ESP32S3_EDU_RMT);
+         sysbus_realize_and_unref(SYS_BUS_DEVICE(rmt), &error_fatal);
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_RMT_BASE,
+diff --git a/include/hw/misc/esp32s3_edu_adc.h b/include/hw/misc/esp32s3_edu_adc.h
+new file mode 100644
+index 0000000..4fa8f01
+--- /dev/null
++++ b/include/hw/misc/esp32s3_edu_adc.h
+@@ -0,0 +1,26 @@
++/*
++ * ESP32-S3 SAR ADC, one-shot reads (FirmLab "edu" models).
++ *
++ * Copyright (c) 2026 FirmLab contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++
++#define TYPE_ESP32S3_EDU_ADC "esp32s3.edu-adc"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3EduAdcState, ESP32S3_EDU_ADC)
++
++#define ESP32S3_EDU_ADC_CHANNELS 10
++#define ESP32S3_EDU_ADC_REGION   0x200
++
++struct Esp32s3EduAdcState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    uint32_t regs[ESP32S3_EDU_ADC_REGION / 4];
++    /* What is on each pin, in mV. A reset of the chip does not move a potentiometer. */
++    int mv[2][ESP32S3_EDU_ADC_CHANNELS];
++};
+diff --git a/include/hw/misc/esp_edu.h b/include/hw/misc/esp_edu.h
+index 5f4bf02..bad6b2b 100644
+--- a/include/hw/misc/esp_edu.h
++++ b/include/hw/misc/esp_edu.h
+@@ -11,12 +11,13 @@
+  *   -chardev socket,id=edu,path=/run/edu.sock
+  * Every line written to it is one JSON object with the virtual time in ns:
+  *   {"ns":1234,"t":"ledc","ch":0,"duty":128,"res":8,"on":1}
+- * Lines read from it drive inputs: "gpio <pin> <0|1>".
++ * Lines read from it drive inputs: "gpio <pin> <0|1>" and "adc <pin> <mV>".
+  * Without the chardev nothing is emitted and the models behave the same.
+  */
+ #pragma once
+ 
+ typedef void (*EspEduGpioInputFn)(void *opaque, int pin, int level);
++typedef void (*EspEduAdcInputFn)(void *opaque, int pin, int mv);
+ 
+ /* Binds the "edu" chardev, if the command line has one. Call once, at machine init. */
+ void esp_edu_init(void);
+@@ -24,5 +25,6 @@ bool esp_edu_active(void);
+ /* body: the JSON members after "ns" (no braces), e.g. "\"t\":\"gpio\",\"pin\":4" */
+ void esp_edu_emit(const char *fmt, ...) G_GNUC_PRINTF(1, 2);
+ void esp_edu_set_gpio_input(EspEduGpioInputFn fn, void *opaque);
++void esp_edu_set_adc_input(EspEduAdcInputFn fn, void *opaque);
+ /* A level on a GPIO input, as if it came from outside (FirmLab: a device's IRQ line). */
+ void esp_edu_gpio_input(int pin, int level);

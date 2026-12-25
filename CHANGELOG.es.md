@@ -33,6 +33,10 @@
 - **Las casillas conservan lo que escribes** con el computador ocupado, en las calculadoras de PCB y al buscar
   en Recursos, el atlas y los tutoriales: borrar 2,5 y escribir 5 podía dejar 2,55.
 - **La cámara lenta de la NUCLEO mantiene su ritmo** aunque el computador esté ocupado.
+- **`analogRead` funciona en la ESP32‑S3 emulada**, con un deslizador para el voltaje, en los labs y en Proyectos:
+  antes el programa se quedaba en el arranque. Hay que reconstruir la imagen del emulador (`make images`).
+- **Un archivo de avance que no cabe en el navegador no cambia nada**, y lo dice; antes se cargaba a medias.
+- **Entrar y salir de los bancos 3D ya no gasta más memoria cada vez.**
 - **En Lite, la guía ya no pregunta por servicios que no están:** la consola del navegador queda sin errores.
 
 ## 0.28.4 — 2026-12-23

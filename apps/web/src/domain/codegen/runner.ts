@@ -28,8 +28,6 @@ export function runnerFiles(gen: GeneratedBoard): Record<string, string> | null 
 export type QemuLimit =
   /** A part this engine has no model for: it stays still. */
   | { readonly kind: "part"; readonly part: string }
-  /** An analog input: QEMU has no ADC. */
-  | { readonly kind: "adc"; readonly part: string }
   /** The project's network links: QEMU has no radio. */
   | { readonly kind: "radio" }
   /** What the student's own code uses. */
@@ -41,13 +39,13 @@ export function qemuLimits(state: ProjectState, board: string, moduleOf: (id: st
   for (const p of (state.parts ?? []).filter((x) => x.board === board)) {
     const module = moduleOf(p.module);
     if (!module) continue;
-    if (module.signals.some((s) => s.needs === "adc" && p.pins[s.name])) out.push({ kind: "adc", part: p.id });
-    else if (!module.simulation.engines.includes("qemu-esp32s3")) out.push({ kind: "part", part: p.id });
+    if (!module.simulation.engines.includes("qemu-esp32s3")) out.push({ kind: "part", part: p.id });
   }
   const nodes = new Set((state.iot?.nodes ?? []).filter((n) => n.board === board).map((n) => n.id));
   if ((state.iot?.links ?? []).some((l) => nodes.has(l.from) || nodes.has(l.to))) out.push({ kind: "radio" });
   const code = state.code?.[board] ?? "";
-  if (/\banalogRead(MilliVolts)?\s*\(/.test(code)) out.push({ kind: "code", uses: "adc" });
+  // C3.1: single reads (analogRead) have a model; continuous ones, by DMA, do not.
+  if (/\banalogContinuous\w*\s*\(|\badc_continuous_\w+/.test(code)) out.push({ kind: "code", uses: "adc" });
   if (/#include\s*[<"](WiFi|esp_wifi|esp_now|HTTPClient|WiFiClient\w*)\.h/.test(code)) out.push({ kind: "code", uses: "wifi" });
   if (/#include\s*[<"](BLE\w*|NimBLE\w*)\.h/.test(code)) out.push({ kind: "code", uses: "ble" });
   if (/\bapp_main\s*\(/.test(code)) out.push({ kind: "code", uses: "idf" });

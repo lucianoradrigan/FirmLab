@@ -30,7 +30,7 @@ Desde la Etapa 22 el runner también compila las variantes por framework (famili
 ESPA‑0x en Arduino‑ESP32 para la DevKitC y la IM‑V2 (QEMU) y STA‑0x en STM32duino para la NUCLEO
 (Renode; ver más abajo).
 
-Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE, ADC e I²S no están modelados en QEMU; I²C sí desde la Etapa 27 (abajo).
+Las demás labs de esp-labs compilan igual. Al ejecutarse, el panel muestra qué periféricos modela el emulador: Wi‑Fi, BLE e I²S no están modelados en QEMU; I²C sí desde la Etapa 27, y las lecturas sueltas del ADC desde el parche `0003` (abajo).
 
 ### El Uno en el navegador (Etapa 11.2)
 
@@ -166,6 +166,16 @@ Para cambiar el parche:
 3. Reconstruye la imagen.
 
 ### I²C en QEMU y el servidor de dispositivos (Etapa 27)
+
+El parche `0003-edu-adc.patch` agrega las lecturas sueltas del ADC1 y el ADC2 (`adc_oneshot`, y con él
+`analogRead`): los registros SENS, en `hw/misc/esp32s3_edu_adc.c`. Sin él, un sketch con `analogRead` se
+quedaba esperando antes de `setup()`. El voltaje llega por el chardev `edu` como `adc <gpio> <mV>`; el puente
+lo manda con cada `input` de GPIO1 a GPIO20. La escala completa es la que publica Arduino‑ESP32 para el S3:
+950, 1250, 1750 y 3100 mV según la atenuación. El puente crea además los eFuses de un chip calibrado, para
+que `analogReadMilliVolts` funcione. **Límites:** es un conversor ideal, sin ruido ni curvatura, y como
+ESP‑IDF corrige la curva del chip real, los milivoltios salen hasta un 6 % bajos cerca de 3 V (3,00 V se lee
+2,84 V). No hay lecturas continuas por DMA ni ULP. Una imagen construida antes de este parche se reconoce y
+el panel dice que le falta el ADC: se actualiza con `make images`.
 
 El parche `0002-edu-i2c-spi-devices.patch` agrega I2C0 e I2C1 en modo maestro (`esp32s3.edu-i2c`, en
 `DR_REG_I2C_EXT_BASE`) y el chardev `edudev`. El controlador modela lo que usa el driver
@@ -448,7 +458,7 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | Pulsador (`digital-in`) | ✅ en D2 (UNO‑04) | ✅ BOOT (GPIO0) | — | ✅ B1 (PC13, EXTI) | ✅ GPIO2 (`Button(2)` de gpiozero) |
 | LED, relé (`digital-out`) | ✅ cualquier pin | ✅ GPIO por el parche `edu` | — | ✅ GPIO | ✅ cualquier GPIO (gpiozero) |
 | LED RGB, servo (PWM) | ✅ Timer0/1/2 | ✅ LEDC (parche `edu`) · servo no probado | — | ✅ TIM2/3/4 (registros) · servo no probado | ⚠️ duty y frecuencia que fija gpiozero, sin forma de onda (`PWMLED` probado; servo no probado) |
-| Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ❌ ADC sin modelo | — | ✅ A0/A1 (ST‑22) | ⚠️ solo por el MCP3008 en SPI0 (RPI‑22); la Pi no tiene ADC |
+| Potenciómetro, LDR (`analog`) | ✅ A0 (UNO‑05) | ✅ GPIO1 a GPIO20 (ESPA‑02), conversor ideal | — | ✅ A0/A1 (ST‑22) | ⚠️ solo por el MCP3008 en SPI0 (RPI‑22); la Pi no tiene ADC |
 | BME280 (`i2c-registers`) | ⚠️ solo el ID, en sim-core; sin control en la interfaz | ❌ sin control en la interfaz (el bus sí está, Etapa 27) | ❌ sin modelo en el bus de WebAssembly | ⚠️ solo si falta el servidor de dispositivos: el puente vuelve al modelo propio de Renode (ID 0x60) | ⚠️ solo el ID, por smbus2 |
 | MPU‑6050 (`i2c-registers`) | ✅ TWI con el deslizador del eje X (Etapa 14.6) | no verificado: el bus está (Etapa 27), pero ningún lab lo usa | ❌ sin modelo en el bus de WebAssembly | no verificado | ✅ smbus2 con el deslizador del eje X |
 | TMP102 (sim-core, sin pieza en el catálogo) | — | — | — | — | ✅ RPI‑23 por smbus2, con deslizador |
@@ -471,7 +481,7 @@ vez en las unidades de la pieza (voltios, nivel, g) y cada motor lo recibe por u
 | HC‑SR04 (`hc-sr04`) | ✅ dispositivo junto a la CPU: mide el TRIG y responde el ECHO con el ancho de la distancia (37 cm exactos) | ❌ el eco necesita responder en microsegundos dentro del tiempo virtual; el canal `edu` lleva eventos, no respuestas a tiempo | — | ❌ igual: sin un periférico de Renode que responda | ❌ `DistanceSensor` de gpiozero espera un ECHO que nadie produce en `MockFactory` |
 | Paso a paso 28BYJ‑48 (`stepper`) | ✅ dispositivo junto a la CPU: sigue cada cambio de las cuatro entradas del ULN2003 y cuenta medios pasos, pasos perdidos y secuencias no válidas | ❌ los pines llegan a la página cada 50 ms: a esa cadencia se pierden pasos, así que no se dibuja el giro | — | ❌ igual | ❌ igual |
 | Servo de rotación continua (`servo-continuous`), LED RGB (`led-rgb`) | ✅ desde el pulso y los tres PWM del Uno | ⚠️ como el servo y el motor: LEDC informado; ejemplo solo compilado | — | ⚠️ igual que el servo y el motor; ejemplo solo compilado | ⚠️ PWM de gpiozero; ejemplo no corrido en el navegador |
-| LDR GL5528 (`ldr`) | ✅ A0 con el deslizador de luz (curva del modelo) | ❌ ADC sin modelo | — | ✅ A0/A1 como el potenciómetro | ✅ por el MCP3008 en SPI0 (`spidev`), con el deslizador |
+| LDR GL5528 (`ldr`) | ✅ A0 con el deslizador de luz (curva del modelo) | ✅ como el potenciómetro | — | ✅ A0/A1 como el potenciómetro | ✅ por el MCP3008 en SPI0 (`spidev`), con el deslizador |
 | Teclado 4×4 (`keypad`) | ✅ dispositivo junto a la CPU: la columna sigue a la fila barrida en el mismo ciclo | ❌ el barrido necesita que la columna responda al instante | — | ❌ igual | ❌ las columnas de `MockFactory` no siguen a las filas |
 
 **Sistemas (línea T, T2c y T2d).** Los labs SYS‑01…13 corren en el Uno: su planta
@@ -680,7 +690,7 @@ Dónde corre cada placa lo dice `simulationSupport(board)` (`apps/web/src/domain
 - **QEMU de Espressif (ESP32‑S3).** La tabla «Supported features» de
   `espressif/esp-toolchain-docs/qemu/README.md` marca ❌ en el S3 para I2C, GP SPI, GPIO matrix /
   IOMUX, LEDC, RMT, I2S, Wi‑Fi, Bluetooth y USB. Marca ✅ para UART, Timer Groups, SysTimer, eFuse,
-  NOR flash, PSRAM QPI/OPI, GDMA, TWAI/CAN y las de cifrado. No tiene fila para el ADC. Nuestro
+  NOR flash, PSRAM QPI/OPI, GDMA, TWAI/CAN y las de cifrado. No tiene fila para el ADC (nuestro parche `0003` modela las lecturas sueltas). Nuestro
   parche `edu` agrega GPIO, LEDC y RMT. Un sensor I²C en el S3 exige modelar el controlador
   I²C del chip en QEMU: un parche nuevo en C (GPL), de tamaño parecido al de LEDC. **Hecho en la
   Etapa 27**, con SPI. La página aclara que Espressif no da soporte para

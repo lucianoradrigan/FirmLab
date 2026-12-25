@@ -52,7 +52,7 @@ export const BOARD_INPUTS: Readonly<Record<string, readonly BoardInput[]>> = {
 
 export interface BoardAnalogInput {
   /** i18n key under `analog` */
-  readonly key: "a0" | "ch0";
+  readonly key: "a0" | "ch0" | "gpio1" | "gpio3";
   readonly pin: string;
   /** Volts at the slider's ends, and where it starts. */
   readonly max: number;
@@ -64,6 +64,9 @@ export const BOARD_ANALOG: Readonly<Record<string, readonly BoardAnalogInput[]>>
   "arduino-uno-r3": [{ key: "a0", pin: "PC0", max: 5, initial: 2.5 }],
   // ST-22: a potentiometer on A0 (PA0, ADC1_IN1), 0–3.3 V (Renode's ADC, Etapa 11.3).
   "nucleo-g474re": [{ key: "a0", pin: "PA0", max: 3.3, initial: 1.65 }],
+  // ESPA-02 (C3.1): ADC1_CH0 on the DevKitC; on the IM-V2, the battery's divider.
+  "esp32-s3-devkitc1": [{ key: "gpio1", pin: "1", max: 3.3, initial: 1.65 }],
+  "im-v2": [{ key: "gpio3", pin: "3", max: 3.3, initial: 1.65 }],
   // RPI-22: the Pi has no ADC; a potentiometer on the MCP3008's CH0, 0 V to VREF (3.3 V).
   "raspberry-pi-5": [{ key: "ch0", pin: "CH0", max: 3.3, initial: 1.65 }],
   "raspberry-pi-zero-2w": [{ key: "ch0", pin: "CH0", max: 3.3, initial: 1.65 }],

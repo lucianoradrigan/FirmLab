@@ -20,6 +20,7 @@
     "part": "ldr",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
       "renode-stm32g474",
       "python-mock"
     ],

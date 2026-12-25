@@ -200,9 +200,11 @@ describe("the code generator (Etapa 20.4)", () => {
       links: [],
       increments: [],
       parts: [part("l", "led", { ANODE: "4" }), part("p", "potentiometer", { WIPER: "1" }), part("m", "dc-motor", { AIN1: "10", AIN2: "11", PWMA: "12", STBY: "13" })],
-      code: { [b]: '#include <WiFi.h>\nvoid setup() {}\nvoid loop() { analogRead(1); }' },
+      code: { [b]: '#include <WiFi.h>\nvoid setup() {}\nvoid loop() { analogRead(1); analogContinuousRead(NULL, 0); }' },
     };
-    expect(qemuLimits(state, b, catalog.module)).toEqual([{ kind: "adc", part: "p" }, { kind: "code", uses: "adc" }, { kind: "code", uses: "wifi" }]);
+    expect(qemuLimits(state, b, catalog.module)).toEqual([{ kind: "code", uses: "adc" }, { kind: "code", uses: "wifi" }]);
+    // C3.1: a potentiometer and analogRead run: QEMU has a model of the ADC's single reads.
+    expect(qemuLimits({ ...state, code: { [b]: "void loop() { analogRead(1); }" } }, b, catalog.module)).toEqual([]);
     expect(qemuLimits({ ...state, parts: state.parts.slice(0, 1), code: {} }, b, catalog.module)).toEqual([]);
   });
 

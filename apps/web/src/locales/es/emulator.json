@@ -102,7 +102,9 @@
   "speed": "Velocidad ×{{ratio}} (×1.0 es tiempo real)",
   "analog": {
     "a0": "Potenciómetro en A0: {{volts}} V",
-    "ch0": "Potenciómetro en el CH0 del MCP3008: {{volts}} V"
+    "ch0": "Potenciómetro en el CH0 del MCP3008: {{volts}} V",
+    "gpio1": "Potenciómetro en GPIO1: {{volts}} V",
+    "gpio3": "Voltaje en GPIO3 (el divisor de la batería): {{volts}} V"
   },
   "terminalPython": "Consola · {{engine}} (Python en el navegador)",
   "i2c": {

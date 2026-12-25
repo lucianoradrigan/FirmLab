@@ -101,7 +101,9 @@
   "speed": "Speed ×{{ratio}} (×1.0 is real time)",
   "analog": {
     "a0": "Potentiometer on A0: {{volts}} V",
-    "ch0": "Potentiometer on MCP3008 CH0: {{volts}} V"
+    "ch0": "Potentiometer on MCP3008 CH0: {{volts}} V",
+    "gpio1": "Potentiometer on GPIO1: {{volts}} V",
+    "gpio3": "Voltage on GPIO3 (the battery’s divider): {{volts}} V"
   },
   "terminalPython": "Console · {{engine}} (Python in the browser)",
   "i2c": {

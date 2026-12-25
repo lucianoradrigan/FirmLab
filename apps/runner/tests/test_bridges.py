@@ -1,3 +1,6 @@
+import struct
+
+
 def test_ledc_pin_is_pwm(qemu_bridge):
     model = qemu_bridge.PinModel()
     assert model.changes({"t": "ledc", "ch": 0, "duty": 0, "res": 8, "on": 1, "div": 256 * 62, "clk": 1}) == []
@@ -33,6 +36,26 @@ def test_pin_input_line(qemu_bridge):
     assert qemu_bridge.pin_input({"pin": "21", "value": 1}) == b"gpio 21 1\n"
     assert qemu_bridge.pin_input({"pin": "99", "value": 1}) is None
     assert qemu_bridge.pin_input({"pin": "PA5", "value": 1}) is None
+
+
+def test_the_slider_reaches_the_esp32s3_adc_in_millivolts(qemu_bridge):
+    """C3.1: GPIO1 to GPIO20 are ADC1 and ADC2; the voltage is clamped to the board's 3.3 V."""
+    assert qemu_bridge.pin_input({"pin": "1", "value": 1.65}) == b"gpio 1 1\nadc 1 1650\n"
+    assert qemu_bridge.pin_input({"pin": "20", "value": 9}) == b"gpio 20 1\nadc 20 3300\n"
+    assert qemu_bridge.pin_input({"pin": "3", "value": -1}) == b"gpio 3 0\nadc 3 0\n"
+    assert qemu_bridge.pin_input({"pin": "3", "value": float("nan")}) is None
+
+
+def test_the_efuses_carry_the_adc_factory_calibration(qemu_bridge):
+    """C3.1: decoded as ESP-IDF does, 850 mV reads what the ideal converter gives at each attenuation."""
+    words = struct.unpack("<86I", qemu_bridge.efuses())
+    part = words[18] | words[19] << 32
+    d3 = 900 + (part >> 33 & 0xFF)
+    d2 = 800 + (part >> 25 & 0xFF) + d3
+    d1 = 700 + (part >> 17 & 0xFF) + d2
+    d0 = 800 + (part >> 9 & 0xFF) + d1
+    assert [d0, d1, d2, d3] == [round(850 * 4095 / full) for full in (950, 1250, 1750, 3100)]
+    assert words[16] & 3 == 1
 
 
 def test_renode_led_and_pwm_lines(renode_bridge):

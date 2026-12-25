@@ -878,13 +878,13 @@
     "monitor": "Lo que dice {{board}}",
     "idf": "Está en ESP-IDF, que el servidor no compila todavía: aquí corre en Arduino-ESP32.",
     "toArduino": "Cambiar a Arduino-ESP32",
+    "knob": "{{part}} ({{id}}): {{volts}} V",
     "limits": {
       "title": "Corre en QEMU, que no tiene todo lo que trae la placa. En este proyecto:",
-      "adc": "{{part}}: es una entrada analógica y QEMU no tiene ADC. El programa generado corre aquí sin esa pieza.",
       "part": "{{part}}: no tiene modelo en este motor y se queda quieta.",
       "radio": "Los enlaces de red: QEMU no tiene Wi-Fi ni BLE. Míralos en la simulación de la red (sección IoT).",
       "code": {
-        "adc": "Tu código usa analogRead: QEMU no tiene ADC y el programa se queda en el arranque, antes de setup().",
+        "adc": "Tu código lee el ADC en modo continuo (por DMA): QEMU solo tiene lecturas sueltas (analogRead).",
         "wifi": "Tu código usa el Wi-Fi: QEMU no tiene radio.",
         "ble": "Tu código usa BLE: QEMU no tiene radio.",
         "idf": "Tu código tiene app_main: parece de ESP-IDF y aquí no compila. Reescríbelo con setup() y loop()."

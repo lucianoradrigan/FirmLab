@@ -51,7 +51,7 @@ export const runsHere = (board: Board | undefined): boolean =>
 // The terminal's and the parts' texts load here too: loading them once the program runs would suspend
 // this page in the middle of the run (and React's development mode then closes the session).
 function BoardRun(props: { readonly hex?: string; readonly name: string; readonly state: ProjectState; readonly board: Board; readonly hub: UartHub }) {
-  const { t } = useTranslation(["integration", "emulator", "parts"]);
+  const { t, i18n } = useTranslation(["integration", "emulator", "parts"]);
   const moduleText = useModuleText();
   const { board, state, hub } = props;
   const python = board.toolchains.includes("raspberry-pi-os");
@@ -63,6 +63,9 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
   const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
   const [lux, setLux] = useState<Readonly<Record<string, number>>>({});
   const vcc = board.logicVolts ?? 5;
+  // C3.1: a potentiometer's wiper, in volts (the Pi has no analog input).
+  const knobs = python ? [] : (state.parts ?? []).flatMap((p) => (p.board === board.id && p.module === "potentiometer" && p.pins["WIPER"] ? [{ id: p.id, pin: p.pins["WIPER"] }] : []));
+  const [volts, setVolts] = useState<Readonly<Record<string, number>>>({});
   // Línea T, T3.5: what the board says, and the boards wired to its serial port.
   const term = useTerminalLog();
   const monitor = useSerialMonitor(115200);
@@ -91,6 +94,7 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
     adapter.onStatus((st) => {
       if (st.state !== "running") return;
       for (const w of wired) if (w.module.simulation.part === "ldr" && w.pins["DIVIDER"]) adapter.setInput(w.pins["DIVIDER"], lightVolts(lux[w.id] ?? 100, vcc));
+      for (const k of knobs) adapter.setInput(k.pin, volts[k.id] ?? vcc / 2);
     });
     for (const part of (state.parts ?? []).filter((p) => p.board === board.id && p.address !== undefined)) {
       const model = (I2C_MODELS as readonly string[]).includes(part.module) ? (part.module as I2cModelName) : null;
@@ -155,11 +159,7 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
   const start = async () => {
     setError(null);
     const sources = await loadSources();
-    // T2.7: a sketch with an analog input does not even start in QEMU (the ADC's calibration, before
-    // setup(), waits for an ADC that is not there): here it goes without those parts, as said above.
-    const analog = new Set(limits.flatMap((l) => (l.kind === "adc" ? [l.part] : [])));
-    const runs = analog.size ? { ...state, parts: (state.parts ?? []).filter((x) => !analog.has(x.id)) } : state;
-    const result = generateProject(runs, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id), ...(esp32 ? { frameworks: { [board.id]: "esp32-arduino" as const } } : {}) });
+    const result = generateProject(state, catalog, sources, { name: props.name, moduleText: (m) => moduleText.name(m.id), ...(esp32 ? { frameworks: { [board.id]: "esp32-arduino" as const } } : {}) });
     if (!result.ok) {
       setError(t("run.blocked"));
       return;
@@ -222,6 +222,25 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
           )}
         </details>
       ) : null}
+      {running
+        ? knobs.map((k) => (
+            <label key={k.id} className={styles.runKnob}>
+              <span>{t("run.knob", { part: moduleText.name("potentiometer"), id: k.id, volts: (volts[k.id] ?? vcc / 2).toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}</span>
+              <input
+                type="range"
+                min={0}
+                max={vcc}
+                step={0.01}
+                value={volts[k.id] ?? vcc / 2}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setVolts((all) => ({ ...all, [k.id]: v }));
+                  emulator.setInput(k.pin, v);
+                }}
+              />
+            </label>
+          ))
+        : null}
       {running && wired.length ? (
         <div className={styles.runParts}>
           {wired.map((w) => (

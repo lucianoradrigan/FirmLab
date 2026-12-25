@@ -19,8 +19,9 @@
     "model": "analog",
     "engines": [
       "avr8js",
+      "qemu-esp32s3",
       "renode-stm32g474"
     ],
-    "note": "a slider sets the voltage, today on A0 (Uno PC0, NUCLEO PA0)"
+    "note": "a slider sets the voltage, on A0 (Uno PC0, NUCLEO PA0) or any ADC pin of the ESP32-S3 (an ideal converter: no noise nor curvature)"
   }
 }

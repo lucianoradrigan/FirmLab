@@ -322,6 +322,30 @@ def test_espa04_reads_the_bme688_inside_qemu():
 
 
 @docker
+def test_espa02_reads_the_potentiometer_inside_qemu():
+    """C3.1: a sketch with analogRead used to hang before setup(). It starts, reads the page's voltage
+    and dims its LED with it."""
+    board = "esp32-s3-devkitc1"
+    source = client.get(f"/api/build/labs/{board}/ESPA-02").json()["files"]
+    build = client.post("/api/build", json={"board": board, "lab": "ESPA-02", "files": source}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert (first := ws.receive_json())["type"] == "ready", first
+        assert first["peripherals"]["adc"] == "partial"
+        for volts, raw in ((1.0, 1321), (3.3, 4095), (0.0, 0)):
+            ws.send_text(json.dumps({"v": 1, "type": "input", "pin": "1", "value": volts}))
+
+            def followed(seen):
+                # ESP-IDF corrects a real chip's curvature, which this ideal converter does not have: up to 6 % low.
+                pairs = re.findall(r"adc= *(\d+) +(\d+) mV", _serial(seen))
+                read = any(abs(int(r) - raw) <= 1 and 0 <= min(volts, 3.1) * 1000 + 20 - int(mv) <= 220 for r, mv in pairs)
+                return read and any(p["kind"] == "pwm" and abs(p["duty"] - raw / 4095) < 0.01 for p in _pins(seen, "4"))
+
+            _collect(ws, followed, limit=4000)
+
+
+@docker
 def test_a_generated_esp32_project_runs_its_led_and_motor_in_qemu():
     """Línea T, T2.7: a project's Arduino-ESP32 sketch builds as PROYECTO and drives its pins."""
     board = "esp32-s3-devkitc1"

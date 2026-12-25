@@ -30,10 +30,13 @@ from __future__ import annotations
 
 import codecs
 import json
+import math
+import mmap
 import os
 import selectors
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -58,7 +61,8 @@ PERIPHERALS = {
     "psram-octal": "missing",
     "spi": "ok",
     "i2c": "ok",
-    "adc": "missing",
+    # Lecturas sueltas (analogRead, adc_oneshot), de un conversor ideal; no las continuas por DMA.
+    "adc": "partial",
     "wifi": "missing",
     "ble": "missing",
 }
@@ -157,15 +161,37 @@ def ws2812_colour(hex_bits: str, bits: int) -> tuple[int, int, int] | None:
 
 
 def pin_input(message: dict[str, object]) -> bytes | None:
-    """Un mensaje `input` del protocolo como línea del chardev edu ("gpio <pin> <0|1>")."""
+    """Un mensaje `input` del protocolo como líneas del chardev edu: "gpio <pin> <0|1>" y, en los pines
+    del ADC1 y el ADC2 (GPIO1 a GPIO20), también "adc <pin> <mV>"."""
     try:
         pin = int(str(message["pin"]))
-        value = 1 if float(message["value"]) >= 0.5 else 0  # type: ignore[arg-type]
-    except (KeyError, ValueError):
+        value = float(message["value"])  # type: ignore[arg-type]
+    except (KeyError, TypeError, ValueError):
         return None
-    if not 0 <= pin < 49:
+    if not 0 <= pin < 49 or not math.isfinite(value):
         return None
-    return f"gpio {pin} {value}\n".encode()
+    line = f"gpio {pin} {int(value >= 0.5)}\n"
+    if 1 <= pin <= 20:
+        line += f"adc {pin} {round(max(0.0, min(value, 3.3)) * 1000)}\n"
+    return line.encode()
+
+
+def efuses() -> bytes:
+    """Los eFuses de un chip con el ADC calibrado de fábrica: sin ellos `analogReadMilliVolts` da 0.
+
+    Dicen cuánto lee cada atenuación con 850 mV, que en este conversor ideal es una regla de tres sobre
+    su escala completa (la tabla `full_scale` del parche 0003). Cada campo guarda la diferencia con el de
+    la atenuación siguiente, como la decodifica `esp_efuse_rtc_calib_get_cal_voltage` de ESP-IDF; las
+    posiciones son las de `soc/efuse_reg.h`."""
+    d0, d1, d2, d3 = (round(850 * 4095 / full) for full in (950, 1250, 1750, 3100))
+    words = [0] * 86  # del bloque 0 al 10
+    words[16] = 1  # BLK_VERSION_MAJOR
+    part = (d0 - d1 - 800) << 9 | (d1 - d2 - 700) << 17 | (d2 - d3 - 800) << 25 | (d3 - 900) << 33
+    # El ADC2 se guarda como la diferencia con el ADC1; estos valores dicen que son iguales.
+    part |= 40 << 41 | 10 << 49 | 20 << 56
+    words[18], words[19] = part & 0xFFFFFFFF, part >> 32
+    words[11] = 15 << 26
+    return struct.pack("<86I", *words)
 
 
 DEVICE_SERVER = "/simcore/devices/server.ts"
@@ -176,6 +202,15 @@ ICOUNT = "shift=2,sleep=off"
 
 def devices_available() -> bool:
     return shutil.which("node") is not None and os.path.isfile(DEVICE_SERVER)
+
+
+def has_adc() -> bool:
+    """Si este QEMU trae el ADC del parche 0003: el puente se monta del repo y la imagen puede ser anterior."""
+    qemu = shutil.which("qemu-system-xtensa")
+    if qemu is None:
+        return False
+    with open(qemu, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as binary:
+        return binary.find(b"esp32s3.edu-adc") >= 0
 
 
 def capabilities(devices: bool) -> dict[str, object]:
@@ -220,6 +255,7 @@ class Session:
         self.devices: subprocess.Popen[bytes] | None = None
         self.mode = "real"
         self.sensor_values: dict[tuple[str, int], bytes] = {}
+        self.inputs: dict[str, bytes] = {}
 
     def start_devices(self, socket_path: str) -> bool:
         """El servidor de dispositivos; True cuando escucha en `socket_path`."""
@@ -257,6 +293,9 @@ class Session:
         shutil.copyfile(self.firmware, flash)
         with open(flash, "r+b") as f:
             f.truncate(FLASH_SIZE)
+        efuse = os.path.join(self.work, "efuse.bin")
+        with open(efuse, "wb") as f:
+            f.write(efuses())
         serial_path, edu_path, dev_path = (os.path.join(self.work, n) for n in ("serial.sock", "edu.sock", "dev.sock"))
         for path in (serial_path, edu_path):
             if os.path.exists(path):
@@ -271,6 +310,8 @@ class Session:
                 "-display", "none",
                 "-monitor", "none",
                 "-drive", f"file={flash},if=mtd,format=raw",
+                "-drive", f"file={efuse},if=none,format=raw,id=efuse",
+                "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse",
                 "-chardev", f"socket,id=con,path={serial_path},server=on,wait=on",
                 "-serial", "chardev:con",
                 "-chardev", f"socket,id=edu,path={edu_path},server=on,wait=on",
@@ -282,6 +323,9 @@ class Session:
         )
         self.serial = connect(serial_path)
         self.edu = connect(edu_path)
+        # Un potenciómetro no se mueve porque la placa se reinicie.
+        for command in self.inputs.values():
+            self.edu.sendall(command)
         self.model = PinModel()
         self.edu_buffer = b""
         self.started = time.monotonic()
@@ -323,6 +367,8 @@ def main() -> int:
     session = Session(sys.argv[1])
     session.start()
     peripherals = dict(PERIPHERALS)
+    if not has_adc():
+        peripherals["adc"] = "missing"
     if session.devices is None:
         peripherals["i2c"] = peripherals["spi"] = "missing"
     emit({"type": "ready", "engine": "qemu-esp32s3-edu", "peripherals": peripherals})
@@ -383,6 +429,7 @@ def main() -> int:
                     elif kind == "input" and session.edu is not None:
                         command = pin_input(message)
                         if command:
+                            session.inputs[str(message["pin"])] = command
                             session.edu.sendall(command)
                     elif kind == "timing" and message.get("mode") in ("real", "ideal"):
                         session.mode = str(message["mode"])

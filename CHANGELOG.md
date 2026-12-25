@@ -32,6 +32,10 @@
 - **Boxes keep what you type** on a busy computer, in the PCB calculators and when searching the resources,
   the atlas and the tutorials: clearing 2.5 and typing 5 could give 2.55.
 - **The NUCLEO's slow motion keeps its pace** even when the computer is busy.
+- **`analogRead` works on the emulated ESP32‑S3**, with a slider for the voltage, in the labs and in Projects: before,
+  the program hung while starting. The emulator’s image has to be rebuilt (`make images`).
+- **A progress file that does not fit in the browser changes nothing**, and says so; before, it was half loaded.
+- **Going in and out of 3D benches no longer uses more memory each time.**
 - **In Lite, the guide no longer asks for services that are not there:** the browser's console stays clean.
 
 ## 0.28.4 — 2026-12-23
