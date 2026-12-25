@@ -298,6 +298,22 @@ def test_nucleo_spi_reaches_the_rc522_and_draws_on_the_st7789():
 
 
 @docker
+def test_nucleo_hears_the_rc522_by_its_interrupt():
+    """C3.6: the reader's IRQ reaches EXTI through D2 (PA10). The sketch never polls it: with no card there is
+    no interrupt, and the card's ATQA is read after one."""
+    sketch = (Path(__file__).parent / "fixtures" / "nucleo_rc522_irq.cpp").read_text(encoding="utf-8")
+    build = client.post("/api/build", json={"board": "nucleo-g474re", "lab": "STA-05", "files": {"main.cpp": sketch}}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        _load(ws, build)
+        before = _serial(_collect(ws, lambda seen: "pedidos 10" in _serial(seen), limit=6000))
+        assert "listo" in before and "IRQ" not in before
+        ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "rc522", "values": {"card": 0}}))
+        after = _serial(_collect(ws, lambda seen: "IRQ 2:" in _serial(seen), limit=6000))
+        assert "2 bytes, ATQA 04 00" in after
+
+
+@docker
 def test_espa04_arduino_esp32_compiles_for_both_boards():
     for board in ("esp32-s3-devkitc1", "im-v2"):
         source = client.get(f"/api/build/labs/{board}/ESPA-04").json()["files"]

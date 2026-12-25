@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Net.Sockets;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Logging;
+using Antmicro.Renode.Peripherals;
 using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Time;
 
@@ -380,8 +381,7 @@ namespace Antmicro.Renode.Peripherals.SPI
                 Send(op, payload);
                 var head = ReadExact(4);
                 reply = ReadExact(head[2] | (head[3] << 8));
-                // A part's output lines (the RC522's IRQ): not wired on this board.
-                ReadExact(2 * head[1]);
+                DrivePins(ReadExact(2 * head[1]));
                 return head[0];
             }
             catch(Exception e)
@@ -390,6 +390,40 @@ namespace Antmicro.Renode.Peripherals.SPI
                 socket = null;
                 return StatusNone;
             }
+        }
+
+        /// <summary>C3.6: a part's output lines (the RC522's IRQ on D2, PA10), as (pin, level) pairs, into
+        /// the GPIO ports, whose lines go on to EXTI. From the first one, the server hears the time every
+        /// millisecond: the card answers with no traffic on the bus, and the line must fall by itself.</summary>
+        private void DrivePins(byte[] pins)
+        {
+            for(var i = 0; i + 1 < pins.Length; i += 2)
+            {
+                var name = "sysbus.gpioPort" + (char)('A' + pins[i] / 16);
+                if(machine.TryGetByName(name, out IPeripheral port) && port is IGPIOReceiver receiver)
+                {
+                    receiver.OnGPIO(pins[i] % 16, pins[i + 1] != 0);
+                }
+            }
+            if(pins.Length > 0 && !telling)
+            {
+                telling = true;
+                Tick();
+            }
+        }
+
+        private void Tick()
+        {
+            machine.ScheduleAction(TimeInterval.FromMilliseconds(1), _ =>
+            {
+                if(socket == null)
+                {
+                    return;
+                }
+                Flush();
+                Call(OpTime, new byte[0], out var _);
+                Tick();
+            });
         }
 
         private byte[] ReadExact(int n)
@@ -416,6 +450,7 @@ namespace Antmicro.Renode.Peripherals.SPI
         private readonly Queue<byte> rx = new Queue<byte>();
         private readonly List<byte> postBuffer = new List<byte>();
         private Socket socket;
+        private bool telling;
         private uint cr1, cr2, crcpr;
         private bool overrun, shifting, sawDrRead;
         private int generation;
@@ -426,7 +461,7 @@ namespace Antmicro.Renode.Peripherals.SPI
         private const ulong GpioBase = 0x48000000UL;
         private int posted;
 
-        private const byte OpHello = 0, OpSpiXfer = 6, OpGpio = 8, OpSpiPost = 9;
+        private const byte OpHello = 0, OpSpiXfer = 6, OpTime = 7, OpGpio = 8, OpSpiPost = 9;
         private const int StatusOk = 0, StatusNone = 0xFF;
         private const uint Cr1Mstr = 1u << 2, Cr1Spe = 1u << 6, Cr1Lsbfirst = 1u << 7;
         private const uint Cr2Errie = 1u << 5, Cr2Rxneie = 1u << 6, Cr2Txeie = 1u << 7, Cr2Frxth = 1u << 12;

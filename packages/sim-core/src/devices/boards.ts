@@ -57,7 +57,8 @@ export const stm32Pin = (port: "A" | "B" | "C" | "D", n: number): number => (por
  * Etapa 27B.3: the same SPI parts on the NUCLEO-G474RE, on SPI1 of the Arduino connector (D13 PA5
  * SCK, D12 PA6 MISO, D11 PA7 MOSI), each with a GPIO chip-select as the libraries drive it:
  *  - the ST7789 display: CS D10 (PB6), D/C D9 (PC7);
- *  - the RC522 reader: SS D8 (PA9); its IRQ is not wired (the NUCLEO labs poll);
+ *  - the RC522 reader: SS D8 (PA9), its IRQ to D2 (PA10) from the first time it is selected (C3.6): D2 is
+ *    also USART1's RX, and a sketch without a reader keeps it;
  *  - the MCP3008: CS D7 (PA8) (STA-05).
  */
 export function nucleoSpi(clock?: Clock): SpiWiring[] {
@@ -66,7 +67,7 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
       host: 1,
       devices: [
         { cs: stm32Pin("B", 6), dc: stm32Pin("C", 7), id: "st7789", device: new St7789() },
-        { cs: stm32Pin("A", 9), id: "rc522", device: new Rc522(clock ? { clock } : {}) },
+        { cs: stm32Pin("A", 9), irq: stm32Pin("A", 10), irqOnceUsed: true, id: "rc522", device: new Rc522(clock ? { clock } : {}) },
         { cs: stm32Pin("A", 8), id: "mcp3008", device: framed(new Mcp3008(3.3)) },
       ],
     },

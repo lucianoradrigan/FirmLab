@@ -81,9 +81,26 @@ describe("device host (Etapa 27.0)", () => {
     expect(spi.map((w) => w.host)).toEqual([1]);
     expect(spi[0]!.devices.map((d) => [d.id, d.cs, d.dc ?? null, d.irq ?? null])).toEqual([
       ["st7789", 22, 39, null],
-      ["rc522", 9, null, null],
+      ["rc522", 9, null, 10], // C3.6: its IRQ to D2
       ["mcp3008", 8, null, null],
     ]);
+  });
+
+  it("leaves D2 to the sketch until the NUCLEO's reader is selected, and then tells its IRQ line (C3.6)", () => {
+    const host = new DeviceHost(emulatedBoard("nucleo-g474re"));
+    const gpio = (out: bigint) => {
+      const payload = new Uint8Array(16);
+      const view = new DataView(payload.buffer);
+      view.setBigUint64(0, out, true);
+      view.setBigUint64(8, (1n << 9n) | (1n << 8n), true);
+      return payload;
+    };
+    const at = (atUs: number, op: number, payload = new Uint8Array()) => host.handle({ op, bus: 1, atUs, payload }).pins ?? [];
+    expect(at(1, DEV_OP.gpio, gpio((1n << 9n) | (1n << 8n)))).toEqual([]);
+    expect(at(2, DEV_OP.gpio, gpio(1n << 9n))).toEqual([]); // the MCP3008, not the reader
+    expect(at(3, DEV_OP.time)).toEqual([]);
+    expect(at(4, DEV_OP.gpio, gpio(1n << 8n))).toEqual([[10, 1]]); // the reader: idle high
+    expect(at(5, DEV_OP.time)).toEqual([]);
   });
 
   it("follows the emulator's clock: the BMI270 NACKs during its measured reset, in real mode only", () => {

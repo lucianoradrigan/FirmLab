@@ -44,6 +44,8 @@ export interface SpiPart {
   readonly dc?: number;
   /** The GPIO the part's IRQ output reaches (the RC522's IRQ on GPIO13). */
   readonly irq?: number;
+  /** C3.6: the IRQ line is told only once the part has been selected: until then the pin is the sketch's. */
+  readonly irqOnceUsed?: boolean;
   readonly id: string;
   readonly device: SpiBusDevice;
 }
@@ -111,6 +113,8 @@ export class DeviceHost {
   private gpioEnable = 0n;
   /** The levels last told to the emulator, per IRQ pin. */
   private readonly irqLevels = new Map<number, number>();
+  /** The parts selected at least once in this run. */
+  private readonly used = new Set<SpiPart>();
   /** The parts selected now, and the frame each one is in. */
   private readonly active = new Map<SpiPart, OpenFrame>();
   private i2cListener: ((t: I2cTransaction & { port: number }) => void) | null = null;
@@ -298,6 +302,7 @@ export class DeviceHost {
         const now = this.isSelected(host, part);
         const was = this.active.has(part);
         if (now && !was) {
+          this.used.add(part);
           this.active.set(part, { atUs: this.clock.now(), count: 0, out: [], in: [] });
           part.device.select();
         } else if (!now && was) {
@@ -323,7 +328,7 @@ export class DeviceHost {
   private irqChanges(): [number, number][] {
     const out: [number, number][] = [];
     for (const part of this.spiParts()) {
-      if (part.irq === undefined || !part.device.irq) continue;
+      if (part.irq === undefined || !part.device.irq || (part.irqOnceUsed && !this.used.has(part))) continue;
       const level = part.device.irq();
       if (this.irqLevels.get(part.irq) !== level) {
         this.irqLevels.set(part.irq, level);
