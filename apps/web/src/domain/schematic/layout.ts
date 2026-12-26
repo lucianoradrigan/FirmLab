@@ -77,6 +77,8 @@ export interface Drawing {
   readonly blocks: readonly BlockBox[];
   /** KiCad only: a power flag on each supply, so its checks know the nets are fed. */
   readonly flags: readonly Placed[];
+  /** KiCad only: the names of the flags that are on a net without a supply symbol. */
+  readonly flagLabels?: readonly NetLabelAt[];
 }
 export interface BlockBox {
   readonly id: string;
@@ -151,6 +153,8 @@ interface Ctx {
   readonly nodes: (net: string) => number;
   readonly power: (net: string) => boolean;
   readonly ground: (net: string) => boolean;
+  /** A circuit: a net can be on several pins, and what hangs from it is drawn on one. */
+  readonly once?: boolean;
 }
 
 class Block {
@@ -378,13 +382,51 @@ function classify(part: Component, extras: readonly Component[], ctx: Ctx) {
       series.push({ c, inner, outer });
     } else others.push(c);
   }
-  return { shunts, series, others, rails };
+  return { shunts, series, others, rails, claims: new Map<string, Attached>(), taken: new Set<string>() };
+}
+
+interface Series {
+  readonly c: Component;
+  readonly inner: string;
+  readonly outer: string;
+}
+interface Attached {
+  readonly ser: Series | undefined;
+  readonly shunts: readonly Shunt[];
+  /** What its row needs room for. */
+  readonly near: readonly Shunt[];
+}
+
+/**
+ * What a pin's wire carries: the part in series and what hangs after it. In a circuit each part goes
+ * to the first pin on its net; the others show the net's name.
+ */
+function attached(pin: NetPin, all: Classified, ctx: Ctx): Attached {
+  if (!ctx.once) {
+    const ser = all.series.find((x) => x.inner === pin.net);
+    const out = ser ? ser.outer : pin.net;
+    return { ser, shunts: all.shunts.filter((h) => h.net === out), near: all.shunts.filter((h) => h.net === out || h.net === pin.net) };
+  }
+  const had = all.claims.get(pin.num);
+  if (had) return had;
+  const free = (c: Component) => !all.taken.has(c.ref);
+  const own = all.shunts.filter((h) => h.net === pin.net && free(h.c));
+  // In series only when the pin's net ends there: with anything else on it, its name must show, and the
+  // part goes on its own under the chip.
+  const found = own.length || ctx.nodes(pin.net) > 2 ? undefined : all.series.find((x) => (x.inner === pin.net || x.outer === pin.net) && free(x.c));
+  const ser = found && (found.inner === pin.net ? found : { c: found.c, inner: found.outer, outer: found.inner });
+  const shunts = ser ? all.shunts.filter((h) => h.net === ser.outer && free(h.c)) : own;
+  if (ser) all.taken.add(ser.c.ref);
+  for (const h of shunts) all.taken.add(h.c.ref);
+  const out = { ser, shunts, near: shunts };
+  all.claims.set(pin.num, out);
+  return out;
 }
 
 /** A vertical resistor's texts beside it, reference over value, on the side away from the part. */
 function sideTexts(x: number, y: number, c?: Component) {
-  // A button's plunger is on that side.
-  const d = c?.symbol === "button" ? 24 : 14;
+  // A button's plunger is on that side; so are a cell's sign, an LED's arrows and a thermistor's stroke.
+  const d = c?.symbol === "button" || c?.symbol === "cell" || c?.symbol === "thermistor" ? 24 : c?.symbol === "led" ? 34 : 14;
   return { ref: { x: x + d, y: y + 36, anchor: "start" as const }, value: { x: x + d, y: y + 50, anchor: "start" as const } };
 }
 
@@ -419,12 +461,13 @@ function chain(b: Block, x: number, y: number, net: string, series: { c: Compone
   if (mine.length) {
     const nx = node0 && !series ? x : x + s + 20;
     if (nx !== x + s) b.wire(x + s, y, nx, y, cur);
+    // More than one on a node: side by side, 40 u apart; 60 with a long value or a wide symbol.
+    const step = mine.slice(0, -1).some((h) => textWidth(h.c.value) > 22) || mine.some((h) => h.c.symbol === "thermistor") ? 60 : 40;
     mine.forEach((h, i) => {
-      // More than one on a node: side by side, 40 u apart.
-      const hx = nx + i * 40;
+      const hx = nx + i * step;
       if (i > 0) {
-        b.wire(nx + (i - 1) * 40, y, hx, y, cur);
-        b.junctions.push({ x: nx + (i - 1) * 40, y, net: cur, block: b.id });
+        b.wire(nx + (i - 1) * step, y, hx, y, cur);
+        b.junctions.push({ x: nx + (i - 1) * step, y, net: cur, block: b.id });
       }
       const [p1, p2] = h.c.pins;
       const railPin = p1?.net === h.rail ? p1 : p2;
@@ -437,7 +480,7 @@ function chain(b: Block, x: number, y: number, net: string, series: { c: Compone
         b.power(h.rail, hx, y + 80);
       }
     });
-    const last = nx + (mine.length - 1) * 40;
+    const last = nx + (mine.length - 1) * step;
     b.junctions.push({ x: node0 && !series && mine.length === 1 ? x : last, y, net: cur, block: b.id });
     s = last - x + 20;
     b.wire(last, y, x + s, y, cur);
@@ -455,21 +498,20 @@ function bus(c: Component, n: Netlist): "i2c" | "spi" | "uart" | "gpio" {
 
 type Classified = ReturnType<typeof classify>;
 /** The rows of one side of a box: a pin a row, with the room its resistors and supplies need. */
-function sideRows(sig: readonly NetPin[], { shunts, series }: Classified, ctx: Ctx) {
+function sideRows(sig: readonly NetPin[], all: Classified, ctx: Ctx) {
   const right: (BoxPin | null)[] = [];
   const rows: { pin: NetPin; row: number }[] = [];
   let prevDown = false;
   let prevTied = false;
   for (const pin of sig) {
-    const ser = series.find((x) => x.inner === pin.net);
+    const { ser, near: mine } = attached(pin, all, ctx);
     const out = ser ? ser.outer : pin.net;
-    const mine = shunts.filter((h) => h.net === out || h.net === pin.net);
     const up = mine.some((h) => h.up);
     const down = mine.some((h) => !h.up);
     // A pin tied to a rail: room for the symbol, over it (a supply's name) or under it (the ground).
     const tied = ctx.power(out) || ctx.ground(out);
     if (right.length) {
-      const gap = Math.max(prevDown ? 6 : 1, up ? 6 : 1, ser ? 2 : 1, prevTied || ctx.power(out) ? 2 : 1);
+      const gap = Math.max(prevDown && up ? 10 : prevDown || up ? 6 : 1, ser ? 2 : 1, prevTied || ctx.power(out) ? 2 : 1);
       for (let i = 1; i < gap; i++) right.push(null);
     }
     rows.push({ pin, row: right.length });
@@ -481,7 +523,7 @@ function sideRows(sig: readonly NetPin[], { shunts, series }: Classified, ctx: C
 }
 
 /** What hangs from the pins of a side, facing right; `x` is where the pins end. */
-function sideWires(rows: readonly { pin: NetPin }[], def: SymbolDef, x: number, at: number, { shunts, series }: Classified, ctx: Ctx, b: Block) {
+function sideWires(rows: readonly { pin: NetPin }[], def: SymbolDef, x: number, at: number, all: Classified, ctx: Ctx, b: Block) {
   for (const { pin } of rows) {
     const own = def.pins.find((q) => q.num === pin.num);
     if (!own) continue;
@@ -492,16 +534,8 @@ function sideWires(rows: readonly { pin: NetPin }[], def: SymbolDef, x: number, 
       b.power(pin.net, p.x + 20, at + p.y);
       continue;
     }
-    const ser = series.find((x) => x.inner === pin.net);
-    const out = ser ? ser.outer : pin.net;
-    chain(
-      b,
-      p.x,
-      at + p.y,
-      pin.net,
-      ser,
-      shunts.filter((x) => x.net === out),
-    );
+    const { ser, shunts } = attached(pin, all, ctx);
+    chain(b, p.x, at + p.y, pin.net, ser, shunts);
   }
   b.align();
 }
@@ -905,6 +939,10 @@ function sheetOf(n: Netlist, blocks: readonly Block[], ctx: Ctx, opts: LayoutOpt
   const flagY = snap(paper.h - MARGIN - 60);
   const flags: Placed[] = rails.map((_, i) => ({ def: powerFlag(), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: `#FLG0${i + 1}`, value: "PWR_FLAG", block: "flags" }));
   const flagRails: Placed[] = rails.map((net, i) => ({ def: powerSymbol(net, nets.get(net)?.bus === "gnd"), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: "#PWR", value: net, block: "flags" }));
+  // And on a chip's supply that comes through a resistor: no symbol there, so by its name.
+  const named = ctx.once ? n.nets.filter((x) => !ctx.power(x.name) && !ctx.ground(x.name) && !fed.has(x.name) && x.nodes.some((q) => byRef.get(q.ref)?.pins.some((p) => p.num === q.pin && p.type === "power_in"))) : [];
+  const flagLabels = named.map((net, i): NetLabelAt => ({ net: net.name, x: snap(MARGIN + 60 + (rails.length + i) * 120), y: flagY, side: "right", block: "flags" }));
+  flags.push(...flagLabels.map((l, i): Placed => ({ def: powerFlag(), x: l.x, y: l.y, ref: `#FLG0${rails.length + i + 1}`, value: "PWR_FLAG", block: "flags" })));
   const blockBoxes = blocks.map((b) => {
     const bb = b.bbox();
     return { id: b.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, ...(b.meta.part ? { part: b.meta.part } : {}), ...(b.meta.board ? { board: b.meta.board } : {}) };
@@ -920,6 +958,7 @@ function sheetOf(n: Netlist, blocks: readonly Block[], ctx: Ctx, opts: LayoutOpt
     notes: blocks.flatMap((b) => b.notes),
     blocks: blockBoxes,
     flags: [...flagRails, ...flags],
+    ...(flagLabels.length ? { flagLabels } : {}),
   };
   return toSheet(drawing, ctx);
 }
@@ -938,7 +977,9 @@ export interface CircuitGroup {
 function lying(c: Component, b: Block, x: number, y: number) {
   const [p1, p2] = c.pins;
   if (!p1 || !p2) return;
-  b.sym(twoDef(c, false, p1.num, p2.num), x, y, c.ref, c.value, { ref: { x: x + 38, y: y - 18, anchor: "end" }, value: { x: x + 42, y: y - 18, anchor: "start" } });
+  // An LED's arrows are over it: its texts go under.
+  const ty = c.symbol === "led" ? y + 26 : y - 18;
+  b.sym(twoDef(c, false, p1.num, p2.num), x, y, c.ref, c.value, { ref: { x: x + 38, y: ty, anchor: "end" }, value: { x: x + 42, y: ty, anchor: "start" } });
   for (const [pin, at, side] of [
     [p1, x, "left"],
     [p2, x + 80, "right"],
@@ -974,8 +1015,8 @@ function fetBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block
   const def = mosfet(c.ref, c.symbol === "pmos" ? "p" : "n", { g: g.num, s: s.num, d: d.num });
   b.sym(def, 0, 0, c.ref, c.value, { ref: { x: 72, y: 36, anchor: "start" }, value: { x: 72, y: 50, anchor: "start" } });
   const hang = (p: NetPin, target: Block, x: number, y: number) => {
-    const ser = all.series.find((q) => q.inner === p.net);
-    chain(target, x, y, p.net, ser, all.shunts.filter((q) => q.net === (ser ? ser.outer : p.net)));
+    const { ser, shunts } = attached(p, all, ctx);
+    chain(target, x, y, p.net, ser, shunts);
   };
   const gate = new Block(b.id, ctx, b.meta);
   hang(g, gate, 0, 40);
@@ -984,7 +1025,13 @@ function fetBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block
   merge(b, gate);
   for (const p of def.pins.filter((q) => q.dir !== "R")) {
     const mine = p.num === s.num ? s : d;
-    if (ctx.power(mine.net) || ctx.ground(mine.net)) b.power(mine.net, p.x, p.y);
+    // A supply points up and the ground down: under or over the transistor, a step to the side.
+    if ((ctx.power(mine.net) && p.dir !== "D") || (ctx.ground(mine.net) && p.dir === "D")) {
+      const y = p.y + (p.dir === "D" ? -20 : 20);
+      b.wire(p.x, p.y, p.x, y, mine.net);
+      b.wire(p.x, y, p.x + 40, y, mine.net);
+      b.power(mine.net, p.x + 40, y);
+    } else if (ctx.power(mine.net) || ctx.ground(mine.net)) b.power(mine.net, p.x, p.y);
     else {
       // Out of the way of the part's own texts, then to the right.
       const y = p.y + (p.dir === "D" ? -20 : 20);
@@ -1003,6 +1050,7 @@ export function layoutCircuit(n: Netlist, groups: readonly CircuitGroup[], opts:
     nodes: (net) => nets.get(net)?.nodes.length ?? 0,
     power: (net) => nets.get(net)?.bus === "power",
     ground: (net) => nets.get(net)?.bus === "gnd",
+    once: true,
   };
   const byRef = new Map(n.components.map((c) => [c.ref, c]));
   const blocks = groups.map((group) => {

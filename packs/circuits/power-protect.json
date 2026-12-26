@@ -1,0 +1,112 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-protect",
+  "title": {
+    "en": "The protector of a cell (DW01A and FS8205A)",
+    "es": "El protector de una celda (DW01A y FS8205A)"
+  },
+  "rails": {
+    "VBAT": 3.7
+  },
+  "groups": [
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "CELL_N"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "title": {
+        "en": "Protector",
+        "es": "Protector"
+      },
+      "note": {
+        "en": "CS reads the drop in the two transistors: at 0.15 V, about 3.6 A, it opens.",
+        "es": "CS lee la caída en los dos transistores: con 0,15 V, unos 3,6 A, abre."
+      },
+      "source": "DW01A, p. 3 and 4; FS8205A, p. 3",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "dw01a",
+          "nets": {
+            "VCC": "VCC",
+            "GND": "CELL_N",
+            "OD": "G_DIS",
+            "OC": "G_CHG",
+            "CS": "CS"
+          }
+        },
+        {
+          "ref": "U2",
+          "chip": "fs8205a",
+          "nets": {
+            "S1": "CELL_N",
+            "G1": "G_DIS",
+            "D12": "D12",
+            "G2": "G_CHG",
+            "S2": "GND"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100",
+          "a": "VBAT",
+          "b": "VCC"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "VCC",
+          "b": "CELL_N"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "1k",
+          "a": "CS",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "title": {
+        "en": "To the equipment",
+        "es": "Hacia el equipo"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "VBAT",
+            "2": "VBAT",
+            "5": "GND",
+            "6": "GND"
+          }
+        }
+      ]
+    }
+  ]
+}

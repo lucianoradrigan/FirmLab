@@ -20,6 +20,7 @@
     "./rf": "./src/rf/index.ts",
     "./diagnosis": "./src/diagnosis/index.ts",
     "./systems": "./src/systems/index.ts",
+    "./power": "./src/power/index.ts",
     "./circuit": "./src/circuit/index.ts"
   },
   "scripts": {

@@ -1,0 +1,186 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-linear",
+  "title": {
+    "en": "Linear charger (MCP73831)",
+    "es": "Cargador lineal (MCP73831)"
+  },
+  "rails": {
+    "VBUS": 5,
+    "VBAT": 3.7
+  },
+  "groups": [
+    {
+      "id": "usb",
+      "title": {
+        "en": "USB-C, 5 V",
+        "es": "USB-C, 5 V"
+      },
+      "note": {
+        "en": "5.1 kΩ on each CC ask for 5 V.",
+        "es": "5,1 kΩ en cada CC piden 5 V."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "usb-c",
+          "nets": {
+            "VBUS": "VBUS",
+            "GND": "GND",
+            "SHIELD": "GND",
+            "CC1": "CC1",
+            "CC2": "CC2"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "5.1k",
+          "a": "CC1",
+          "b": "GND"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "5.1k",
+          "a": "CC2",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "charger",
+      "title": {
+        "en": "Linear charger",
+        "es": "Cargador lineal"
+      },
+      "note": {
+        "en": "PROG 2 kΩ: 500 mA. STAT rises to 5 V: the divider takes it to 3.2 V.",
+        "es": "PROG de 2 kΩ: 500 mA. STAT sube a 5 V: el divisor lo baja a 3,2 V."
+      },
+      "source": "MCP73831, DS20001984H, 4.5 and 5.1",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "mcp73831",
+          "nets": {
+            "VDD": "VBUS",
+            "VSS": "GND",
+            "VBAT": "VBAT",
+            "PROG": "PROG",
+            "STAT": "STAT"
+          }
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "2k",
+          "a": "PROG",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "VBUS",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "10k",
+          "a": "STAT",
+          "b": "STAT_3V"
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "18k",
+          "a": "STAT_3V",
+          "b": "GND"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "1k",
+          "a": "VBUS",
+          "b": "LED_A"
+        },
+        {
+          "ref": "D1",
+          "kind": "LED",
+          "value": "red",
+          "a": "STAT",
+          "b": "LED_A"
+        },
+        {
+          "ref": "R7",
+          "kind": "R",
+          "value": "10k",
+          "a": "VBUS",
+          "b": "USB_3V"
+        },
+        {
+          "ref": "R8",
+          "kind": "R",
+          "value": "18k",
+          "a": "USB_3V",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "header-6",
+          "nets": {
+            "1": "VBAT",
+            "2": "GND",
+            "3": "STAT_3V",
+            "4": "USB_3V"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -527,5 +527,1299 @@
         "side": "top"
       }
     ]
+  },
+  "mcp73831": {
+    "value": "MCP73831T-2ACI/OT",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:MCP73831-2-OT",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "datasheet": {
+      "title": "MCP73831/2, DS20001984H (Microchip)",
+      "url": "https://cdn.sparkfun.com/assets/2/c/c/5/a/MCP73831.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "STAT",
+        "type": "tri_state"
+      },
+      {
+        "num": "2",
+        "name": "VSS",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "VBAT",
+        "type": "power_out"
+      },
+      {
+        "num": "4",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "5",
+        "name": "PROG",
+        "type": "input",
+        "side": "left"
+      }
+    ]
+  },
+  "bq24074": {
+    "value": "BQ24074RGTR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:BQ24074RGT",
+    "footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+    "datasheet": {
+      "title": "BQ2407x, SLUS810N (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/bq24074.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "TS",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "BAT",
+        "type": "power_out"
+      },
+      {
+        "num": "3",
+        "name": "BAT",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "/CE",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "EN2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "EN1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "/PGOOD",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "VSS",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "9",
+        "name": "/CHG",
+        "type": "passive"
+      },
+      {
+        "num": "10",
+        "name": "OUT",
+        "type": "power_out"
+      },
+      {
+        "num": "11",
+        "name": "OUT",
+        "type": "passive"
+      },
+      {
+        "num": "12",
+        "name": "ILIM",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "IN",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "14",
+        "name": "TMR",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "ITERM",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "ISET",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "VSS",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "bq25887": {
+    "value": "BQ25887RGER",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:BQ25887RGE",
+    "footprint": "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+    "datasheet": {
+      "title": "BQ25887, SLUSD89B (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/bq25887.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "/PG",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "STAT",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "CD",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "SDA",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "SCL",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "/INT",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "TS",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "8",
+        "name": "ILIM",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "MID",
+        "type": "input"
+      },
+      {
+        "num": "10",
+        "name": "CBSET",
+        "type": "power_out"
+      },
+      {
+        "num": "11",
+        "name": "REGN",
+        "type": "power_out"
+      },
+      {
+        "num": "12",
+        "name": "BTST",
+        "type": "passive"
+      },
+      {
+        "num": "13",
+        "name": "BAT",
+        "type": "power_out"
+      },
+      {
+        "num": "14",
+        "name": "BAT",
+        "type": "passive"
+      },
+      {
+        "num": "15",
+        "name": "SNS",
+        "type": "output"
+      },
+      {
+        "num": "16",
+        "name": "SNS",
+        "type": "passive"
+      },
+      {
+        "num": "17",
+        "name": "SW",
+        "type": "power_out"
+      },
+      {
+        "num": "18",
+        "name": "SW",
+        "type": "passive"
+      },
+      {
+        "num": "19",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "20",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "21",
+        "name": "PMID",
+        "type": "power_out"
+      },
+      {
+        "num": "22",
+        "name": "PMID",
+        "type": "passive"
+      },
+      {
+        "num": "23",
+        "name": "VBUS",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "24",
+        "name": "PSEL",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "25",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "bq25895": {
+    "value": "BQ25895RTWR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:BQ25895RTW",
+    "footprint": "Package_DFN_QFN:Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias",
+    "datasheet": {
+      "title": "BQ25895, SLUSC88C (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/bq25895.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VBUS",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "2",
+        "name": "D+",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "D-",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "STAT",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "SCL",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "SDA",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "/INT",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "8",
+        "name": "OTG",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "/CE",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "10",
+        "name": "ILIM",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "11",
+        "name": "TS",
+        "type": "passive"
+      },
+      {
+        "num": "12",
+        "name": "/QON",
+        "type": "input"
+      },
+      {
+        "num": "13",
+        "name": "BAT",
+        "type": "passive"
+      },
+      {
+        "num": "14",
+        "name": "BAT",
+        "type": "passive"
+      },
+      {
+        "num": "15",
+        "name": "SYS",
+        "type": "passive"
+      },
+      {
+        "num": "16",
+        "name": "SYS",
+        "type": "passive"
+      },
+      {
+        "num": "17",
+        "name": "PGND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "18",
+        "name": "PGND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "19",
+        "name": "SW",
+        "type": "power_out"
+      },
+      {
+        "num": "20",
+        "name": "SW",
+        "type": "passive"
+      },
+      {
+        "num": "21",
+        "name": "BTST",
+        "type": "passive"
+      },
+      {
+        "num": "22",
+        "name": "REGN",
+        "type": "power_out"
+      },
+      {
+        "num": "23",
+        "name": "PMID",
+        "type": "power_out"
+      },
+      {
+        "num": "24",
+        "name": "DSEL",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "25",
+        "name": "PGND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "bq76920": {
+    "value": "BQ7692003PWR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:BQ76920PW",
+    "footprint": "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
+    "datasheet": {
+      "title": "BQ769x0, SLUSBK2I (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/bq76920.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "DSG",
+        "type": "output"
+      },
+      {
+        "num": "2",
+        "name": "CHG",
+        "type": "output"
+      },
+      {
+        "num": "3",
+        "name": "VSS",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "4",
+        "name": "SDA",
+        "type": "bidirectional"
+      },
+      {
+        "num": "5",
+        "name": "SCL",
+        "type": "input"
+      },
+      {
+        "num": "6",
+        "name": "TS1",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "CAP1",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "REGOUT",
+        "type": "power_out"
+      },
+      {
+        "num": "9",
+        "name": "REGSRC",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "10",
+        "name": "BAT",
+        "type": "input"
+      },
+      {
+        "num": "11",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "12",
+        "name": "VC5",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "VC4",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "VC3",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "VC2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "VC1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "VC0",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "18",
+        "name": "SRP",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "19",
+        "name": "SRN",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "20",
+        "name": "ALERT",
+        "type": "bidirectional"
+      }
+    ]
+  },
+  "dw01a": {
+    "value": "DW01A",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Battery_Management:DW01A",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "datasheet": {
+      "title": "DW01A (Hotchip / UMW), V1.0",
+      "url": "https://hmsemi.com/downfile/DW01A.PDF"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "OD",
+        "type": "output"
+      },
+      {
+        "num": "2",
+        "name": "CS",
+        "type": "input"
+      },
+      {
+        "num": "3",
+        "name": "OC",
+        "type": "output"
+      },
+      {
+        "num": "4",
+        "name": "TD",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "VCC",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "6",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      }
+    ]
+  },
+  "stusb4500": {
+    "value": "STUSB4500QTR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Interface_USB:STUSB4500QTR",
+    "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+    "datasheet": {
+      "title": "STUSB4500, DS12499 Rev 8 (STMicroelectronics)",
+      "url": "https://www.st.com/resource/en/datasheet/stusb4500.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "CC1DB",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "CC1",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "CC2",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "CC2DB",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "RESET",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "SCL",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "8",
+        "name": "SDA",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "DISCH",
+        "type": "bidirectional"
+      },
+      {
+        "num": "10",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "11",
+        "name": "ATTACH",
+        "type": "passive"
+      },
+      {
+        "num": "12",
+        "name": "ADDR0",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "ADDR1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "POWER_OK3",
+        "type": "passive"
+      },
+      {
+        "num": "15",
+        "name": "GPIO",
+        "type": "passive"
+      },
+      {
+        "num": "16",
+        "name": "VBUS_EN_SNK",
+        "type": "passive"
+      },
+      {
+        "num": "17",
+        "name": "A_B_SIDE",
+        "type": "passive"
+      },
+      {
+        "num": "18",
+        "name": "VBUS_VS_DISCH",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "19",
+        "name": "ALERT",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "20",
+        "name": "POWER_OK2",
+        "type": "passive"
+      },
+      {
+        "num": "21",
+        "name": "VREG_1V2",
+        "type": "power_out"
+      },
+      {
+        "num": "22",
+        "name": "VSYS",
+        "type": "power_in",
+        "side": "left"
+      },
+      {
+        "num": "23",
+        "name": "VREG_2V7",
+        "type": "power_out"
+      },
+      {
+        "num": "24",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "25",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "ao3401a": {
+    "value": "AO3401A",
+    "kind": "pmos",
+    "prefix": "Q",
+    "symbol": "Transistor_FET:AO3401A",
+    "footprint": "Package_TO_SOT_SMD:SOT-23",
+    "datasheet": {
+      "title": "AO3401A (Alpha & Omega)",
+      "url": "https://www.aosmd.com/res/datasheets/AO3401A.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "G",
+        "type": "input"
+      },
+      {
+        "num": "2",
+        "name": "S",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "D",
+        "type": "passive"
+      }
+    ]
+  },
+  "ao3400a": {
+    "value": "AO3400A",
+    "kind": "nmos",
+    "prefix": "Q",
+    "symbol": "Transistor_FET:AO3400A",
+    "footprint": "Package_TO_SOT_SMD:SOT-23",
+    "datasheet": {
+      "title": "AO3400A (Alpha & Omega)",
+      "url": "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "G",
+        "type": "input"
+      },
+      {
+        "num": "2",
+        "name": "S",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "D",
+        "type": "passive"
+      }
+    ]
+  },
+  "2n7002": {
+    "value": "2N7002",
+    "kind": "nmos",
+    "prefix": "Q",
+    "symbol": "Transistor_FET:2N7002",
+    "footprint": "Package_TO_SOT_SMD:SOT-23",
+    "datasheet": {
+      "title": "2N7002 (onsemi)",
+      "url": "https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "G",
+        "type": "input"
+      },
+      {
+        "num": "2",
+        "name": "S",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "D",
+        "type": "passive"
+      }
+    ]
+  },
+  "header-6": {
+    "value": "1x6",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x06_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "1",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "2",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "3",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "4",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "5",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "6",
+        "type": "passive"
+      }
+    ]
+  },
+  "fs8205a": {
+    "value": "FS8205A",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_SO:TSSOP-8_4.4x3mm_P0.65mm",
+    "datasheet": {
+      "title": "FS8205A, Rev. 1.2 (Fortune)",
+      "url": "https://www.ic-fortune.com/upload/Download/FS8205A-DS-12_EN.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "D12",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "S1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "S1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "G1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "G2",
+        "type": "input"
+      },
+      {
+        "num": "6",
+        "name": "S2",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "S2",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "D12",
+        "type": "passive"
+      }
+    ]
+  },
+  "max17048": {
+    "value": "MAX17048G+T10",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm",
+    "datasheet": {
+      "title": "MAX17048/MAX17049 (Analog Devices)",
+      "url": "https://cdn.sparkfun.com/assets/b/b/2/c/b/MAX17048.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "CTG",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "CELL",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "4",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "5",
+        "name": "/ALRT",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "QSTRT",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "SCL",
+        "type": "input"
+      },
+      {
+        "num": "8",
+        "name": "SDA",
+        "type": "bidirectional"
+      },
+      {
+        "num": "9",
+        "name": "EP",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "tps63020": {
+    "value": "TPS63020DSJR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_SON:VSON-14-1EP_3x4.45mm_P0.65mm_EP1.6x4.2mm",
+    "datasheet": {
+      "title": "TPS63020, SLVS916I (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/tps63020.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VINA",
+        "type": "power_in",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "FB",
+        "type": "input"
+      },
+      {
+        "num": "4",
+        "name": "VOUT",
+        "type": "power_out"
+      },
+      {
+        "num": "5",
+        "name": "VOUT",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "L2",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "L2",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "L1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "L1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "10",
+        "name": "VIN",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "11",
+        "name": "VIN",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "12",
+        "name": "EN",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "PS/SYNC",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "PG",
+        "type": "passive"
+      },
+      {
+        "num": "15",
+        "name": "PGND",
+        "type": "power_in",
+        "side": "bottom"
+      }
+    ]
+  },
+  "tps61023": {
+    "value": "TPS61023DRLR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_TO_SOT_SMD:SOT-563",
+    "datasheet": {
+      "title": "TPS61023, SLVSF14B (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/tps61023.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "FB",
+        "type": "input"
+      },
+      {
+        "num": "2",
+        "name": "EN",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "VIN",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "4",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "5",
+        "name": "SW",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "VOUT",
+        "type": "power_out"
+      }
+    ]
+  },
+  "bq51013b": {
+    "value": "BQ51013BRHLR",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_DFN_QFN:Texas_VQFN-RHL-20",
+    "datasheet": {
+      "title": "BQ51013B, SLUSB62D (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/bq51013b.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "PGND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "AC1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "3",
+        "name": "BOOT1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "OUT",
+        "type": "power_out"
+      },
+      {
+        "num": "5",
+        "name": "CLAMP1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "COMM1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "/CHG",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "AD-EN",
+        "type": "output"
+      },
+      {
+        "num": "9",
+        "name": "AD",
+        "type": "input"
+      },
+      {
+        "num": "10",
+        "name": "EN1",
+        "type": "input"
+      },
+      {
+        "num": "11",
+        "name": "EN2",
+        "type": "input"
+      },
+      {
+        "num": "12",
+        "name": "ILIM",
+        "type": "passive"
+      },
+      {
+        "num": "13",
+        "name": "TS/CTRL",
+        "type": "input"
+      },
+      {
+        "num": "14",
+        "name": "FOD",
+        "type": "input"
+      },
+      {
+        "num": "15",
+        "name": "COMM2",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "CLAMP2",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "BOOT2",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "18",
+        "name": "RECT",
+        "type": "passive"
+      },
+      {
+        "num": "19",
+        "name": "AC2",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "20",
+        "name": "PGND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "21",
+        "name": "PAD",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
   }
 }

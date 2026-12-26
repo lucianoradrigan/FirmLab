@@ -1,0 +1,345 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-fast",
+  "title": {
+    "en": "Fast charge: USB-C PD and BQ25895",
+    "es": "Carga rápida: USB-C PD y BQ25895"
+  },
+  "rails": {
+    "VBUS": 9,
+    "VIN": 9,
+    "SYS": 3.8,
+    "VBAT": 3.7,
+    "+3V3": 3.3
+  },
+  "groups": [
+    {
+      "id": "usb",
+      "title": {
+        "en": "USB-C, 5 V",
+        "es": "USB-C, 5 V"
+      },
+      "note": {
+        "en": "The PD controller reads CC1 and CC2.",
+        "es": "El controlador PD lee CC1 y CC2."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "usb-c",
+          "nets": {
+            "VBUS": "VBUS",
+            "GND": "GND",
+            "SHIELD": "GND",
+            "CC1": "CC1",
+            "CC2": "CC2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pd",
+      "title": {
+        "en": "PD controller: asks for 9 V",
+        "es": "Controlador PD: pide 9 V"
+      },
+      "note": {
+        "en": "The transistor lets VBUS through once there is an agreement.",
+        "es": "El transistor deja pasar VBUS cuando hay acuerdo."
+      },
+      "source": "STUSB4500, DS12499, figure 10",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "stusb4500",
+          "nets": {
+            "VDD": "VBUS",
+            "VSYS": "GND",
+            "GND": "GND",
+            "CC1": "CC1",
+            "CC1DB": "CC1",
+            "CC2": "CC2",
+            "CC2DB": "CC2",
+            "VREG_1V2": "V1V2",
+            "VREG_2V7": "V2V7",
+            "VBUS_VS_DISCH": "VS",
+            "DISCH": "DIS",
+            "VBUS_EN_SNK": "SNK_EN",
+            "RESET": "PD_RST",
+            "ADDR0": "GND",
+            "ADDR1": "GND",
+            "SCL": "SCL",
+            "SDA": "SDA"
+          }
+        },
+        {
+          "ref": "Q1",
+          "chip": "ao3401a",
+          "nets": {
+            "S": "VBUS",
+            "G": "SNK_G",
+            "D": "VIN"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100k",
+          "a": "VBUS",
+          "b": "SNK_G"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "22k",
+          "a": "SNK_G",
+          "b": "SNK_EN"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "470",
+          "a": "VBUS",
+          "b": "VS"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "1k",
+          "a": "VIN",
+          "b": "DIS"
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "10k",
+          "a": "PD_RST",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "1u",
+          "a": "V1V2",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "1u",
+          "a": "V2V7",
+          "b": "GND"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "1u",
+          "a": "VBUS",
+          "b": "GND"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "VBUS",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "charger",
+      "title": {
+        "en": "Switching charger",
+        "es": "Cargador conmutado"
+      },
+      "note": {
+        "en": "The current is set by I2C; ILIM 130 Ω stops the input at 2.7 A.",
+        "es": "La corriente se fija por I2C; ILIM de 130 Ω corta la entrada en 2,7 A."
+      },
+      "source": "BQ25895, SLUSC88C, figure 9-1",
+      "parts": [
+        {
+          "ref": "U2",
+          "chip": "bq25895",
+          "nets": {
+            "VBUS": "VIN",
+            "PMID": "PMID",
+            "PGND": "GND",
+            "SW": "SW",
+            "BTST": "BTST",
+            "REGN": "REGN",
+            "SYS": "SYS",
+            "BAT": "VBAT",
+            "ILIM": "ILIM",
+            "TS": "TS",
+            "OTG": "GND",
+            "/CE": "CHG_OFF",
+            "SCL": "SCL",
+            "SDA": "SDA",
+            "/INT": "INT"
+          }
+        },
+        {
+          "ref": "L1",
+          "kind": "L",
+          "value": "2.2u",
+          "a": "SW",
+          "b": "SYS"
+        },
+        {
+          "ref": "C5",
+          "kind": "C",
+          "value": "47n",
+          "a": "SW",
+          "b": "BTST"
+        },
+        {
+          "ref": "C6",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "REGN",
+          "b": "GND"
+        },
+        {
+          "ref": "C7",
+          "kind": "C",
+          "value": "10u",
+          "a": "PMID",
+          "b": "GND"
+        },
+        {
+          "ref": "C8",
+          "kind": "C",
+          "value": "1u",
+          "a": "VIN",
+          "b": "GND"
+        },
+        {
+          "ref": "C9",
+          "kind": "C",
+          "value": "10u",
+          "a": "SYS",
+          "b": "GND"
+        },
+        {
+          "ref": "C10",
+          "kind": "C",
+          "value": "10u",
+          "a": "SYS",
+          "b": "GND"
+        },
+        {
+          "ref": "C11",
+          "kind": "C",
+          "value": "10u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "130",
+          "a": "ILIM",
+          "b": "GND"
+        },
+        {
+          "ref": "R7",
+          "kind": "R",
+          "value": "5.23k",
+          "a": "REGN",
+          "b": "TS"
+        },
+        {
+          "ref": "R8",
+          "kind": "R",
+          "value": "30.1k",
+          "a": "TS",
+          "b": "GND"
+        },
+        {
+          "ref": "TH1",
+          "kind": "TH",
+          "value": "10k 103AT",
+          "a": "TS",
+          "b": "GND"
+        },
+        {
+          "ref": "R9",
+          "kind": "R",
+          "value": "100k",
+          "a": "CHG_OFF",
+          "b": "GND"
+        },
+        {
+          "ref": "R10",
+          "kind": "R",
+          "value": "10k",
+          "a": "+3V3",
+          "b": "INT"
+        },
+        {
+          "ref": "R11",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SDA"
+        },
+        {
+          "ref": "R12",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SCL"
+        }
+      ]
+    },
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "5A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "header-6",
+          "nets": {
+            "1": "+3V3",
+            "2": "GND",
+            "3": "SDA",
+            "4": "SCL",
+            "5": "INT",
+            "6": "CHG_OFF"
+          }
+        }
+      ]
+    }
+  ]
+}

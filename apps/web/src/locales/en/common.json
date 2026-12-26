@@ -199,7 +199,8 @@
     "power": "Power · Boards · {{brand}}",
     "compare": "Compare boards · {{brand}}",
     "circuits": "Circuits · {{brand}}",
-    "circuitsMinimal": "ESP32-S3 minimum circuit · {{brand}}"
+    "circuitsMinimal": "ESP32-S3 minimum circuit · {{brand}}",
+    "circuitsPower": "{{page}} · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -709,6 +710,10 @@
       "circuitsMinimal": {
         "title": "The ESP32-S3-WROOM-1's minimum circuit",
         "text": "Supply, EN, start-up, USB and pins of the bare module: each Espressif rule checked with its source, and the start simulated."
+      },
+      "circuitsPower": {
+        "title": "Batteries and power",
+        "text": "Cells, chargers, fast charge, balancing, protection, Qi and regulators: calculation, curve, schematic and program."
       }
     },
     "code": "{{lesson}}: the code",

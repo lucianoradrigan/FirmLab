@@ -1,0 +1,165 @@
+/* Línea P, P5: batteries and power. */
+.safety {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  border-inline-start: 5px solid var(--danger);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+}
+.safety h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font: 800 16px var(--font-display);
+}
+.safety h2 svg {
+  color: var(--danger);
+}
+.safety ul,
+.ideas {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.review {
+  justify-self: start;
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.lab :is(p, h3) {
+  margin: 0;
+}
+.lab h3 {
+  font: 800 17px var(--font-display);
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px 20px;
+  align-items: start;
+}
+.control {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+  font-size: 14px;
+}
+.control > span:first-child {
+  color: var(--muted);
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.figures div {
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--figure);
+}
+.figures dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.figures dd {
+  margin: 0;
+  font: 700 20px var(--font-mono);
+}
+.figures dd small {
+  display: block;
+  color: var(--muted);
+  font: 400 12px var(--font-mono);
+}
+.charts {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+@media (min-width: 1000px) {
+  .charts[data-two] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.formula {
+  margin: 0;
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  font: 14px/1.6 var(--font-mono);
+}
+.code {
+  max-block-size: 480px;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+  font: 13px/1.5 var(--font-mono);
+}
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+}
+.verdicts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.verdicts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--ok);
+  border-radius: var(--radius-m);
+}
+.verdicts li[data-level="error"] {
+  border-inline-start-color: var(--danger);
+}
+.verdicts li[data-level="warning"] {
+  border-inline-start-color: var(--warn);
+}
+.verdicts li[data-level="ok"] svg {
+  color: var(--ok);
+}
+.verdicts li[data-level="error"] svg {
+  color: var(--danger);
+}
+.verdicts li[data-level="warning"] svg {
+  color: var(--warn);
+}
+.cards {
+  counter-reset: block;
+}
+.cards li {
+  counter-increment: block;
+}
+.cards h2::before {
+  content: counter(block) ". ";
+  color: var(--accent);
+}

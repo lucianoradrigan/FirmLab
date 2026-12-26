@@ -30,7 +30,7 @@ def symbol_text(lib_id):
 
 def plain(name):
     """Sin la barra de «activo en bajo» ni mayúsculas."""
-    return re.sub(r"[~{}/ ]", "", name).upper()
+    return re.sub(r"_\{|[~{}/ ]", "", name).upper()
 
 
 chips = {}

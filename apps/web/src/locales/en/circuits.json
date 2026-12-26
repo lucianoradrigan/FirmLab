@@ -5,6 +5,10 @@
     "minimal": {
       "title": "The ESP32-S3-WROOM-1's minimum circuit",
       "text": "Pick each part around the bare module. The checker says what is missing and where each rule comes from, and the simulation shows whether it starts."
+    },
+    "power": {
+      "title": "Batteries and power",
+      "text": "Eight blocks: reading a cell, charging it safely, fast and without cables, balancing, protecting it and choosing its regulator. With curves, schematics and programs."
     }
   },
   "minimal": {
@@ -379,5 +383,393 @@
     "count": "Quantity",
     "value": "Value",
     "footprint": "KiCad footprint"
+  },
+  "power": {
+    "title": "Batteries and power",
+    "lead": "From reading a cell to charging it and choosing its regulator, in eight blocks. Each one has its calculation, its curve, its schematic for KiCad and its program.",
+    "review": "Awaiting a teacher's review · not tested on hardware",
+    "block": "Block {{n}} of {{of}}",
+    "blocks": "Other blocks",
+    "ideas": "What to know",
+    "try": "Try it",
+    "never": "does not finish",
+    "illustrative": "illustrative",
+    "safety": {
+      "title": "This is design and simulation",
+      "cell": "To build it: a cell with its own protection, a fuse and a thermistor (NTC) against the cell.",
+      "charger": "Only a charger made for that cell, with the voltage and current its sheet allows.",
+      "place": "On a surface that does not burn, and never unattended.",
+      "damaged": "Never a swollen, dented or wet cell. Here nobody opens packs or solders cells."
+    },
+    "program": {
+      "title": "The program",
+      "code": "Code of main.cpp",
+      "where": "Arduino on the ESP32-S3: {{path}}. It compiles without warnings; nobody has run it on a board."
+    },
+    "stages": {
+      "precharge": "precharge",
+      "current": "constant current",
+      "voltage": "constant voltage",
+      "done": "done",
+      "timeout": "timed out",
+      "cold": "too cold",
+      "hot": "too hot",
+      "no-cell": "no cell"
+    },
+    "sheets": {
+      "power-adc": "The divider with its switch, and the MAX17048 gauge beside it to compare.",
+      "power-charge": "The BQ24074 with its thermistor, its timer and its own output for the equipment.",
+      "power-linear": "The MCP73831 and its few parts. It has no thermistor: the cell's temperature is up to you.",
+      "power-fast": "The STUSB4500 asks the wall charger for 9 V; the BQ25895 lowers them for the cell.",
+      "power-balance-2s": "From 5 V, the BQ25887 charges two cells in series and balances them.",
+      "power-balance-3s": "The BQ76920 measures each cell and balances it. Its two pack transistors are missing here: figure 9-1 of its sheet has them.",
+      "power-protect": "The DW01A decides and the FS8205A opens, on the negative side of the cell.",
+      "power-qi": "The BQ51013B turns the coil's current into 5 V; an ordinary charger follows it.",
+      "power-node": "3.3 V from a converter that raises or lowers, and 5 V that are on only when asked for."
+    },
+    "sheetNames": {
+      "power-balance-2s": "2 cells, charger",
+      "power-balance-3s": "3 cells, monitor",
+      "power-protect": "Protector",
+      "power-charge": "Charger with power path"
+    },
+    "adc": {
+      "title": "Read the battery with the ADC",
+      "card": "Divider, filter, calibration and two traps: the pin's limit and the start-up.",
+      "lead": "The cell reaches 4.2 V and the pin measures up to 2.9 V. Two resistors solve it, and bring new problems.",
+      "model": "The error is the worst case of the ESP32-S3 datasheet; the cell's curve, and so the error in charge, is illustrative.",
+      "program": "Connects the divider, waits for the capacitor, averages 64 readings with adc_cali and disconnects it. The average removes noise, not the fixed error.",
+      "idea1": "While it starts, for 5 ms after EN rises, an ADC pin must not sit between 1.4 and 2.0 V. The usual 100k/100k leaves it between 1.5 and 2.1 V.",
+      "idea2": "A transistor that connects the divider only to measure solves the trap and stops the drain.",
+      "idea3": "Even calibrated, the ADC can be 50 mV off, and the divider multiplies it. From 3.7 to 3.9 V there is half a charge: that is why fuel gauges exist.",
+      "cells": {
+        "label": "Cells in series",
+        "1": "1 · 4.2 V",
+        "2": "2 · 8.4 V",
+        "3": "3 · 12.6 V"
+      },
+      "top": {
+        "label": "Resistors, to the battery / to ground"
+      },
+      "cap": {
+        "label": "Capacitor on the pin"
+      },
+      "switch": "Switch in the divider",
+      "switchHint": "Connects it only while it measures",
+      "pin": "On the pin, at most",
+      "pinNote": "with the battery at {{v}} V",
+      "drain": "It takes",
+      "drainOn": "only while it measures",
+      "drainAlways": "day and night",
+      "tau": "Time constant",
+      "tauNote": "wait {{ms}} ms before reading",
+      "error": "Error, at the battery",
+      "errorNote": "up to ±{{pc}} % of charge",
+      "chart": "The pin as the chip starts",
+      "chartSwitched": "The pin after connecting the divider",
+      "full": "Battery full",
+      "empty": "Battery empty",
+      "max": "ADC's limit",
+      "trapTop": "trap, top",
+      "trapBottom": "trap, bottom",
+      "first": "first 5 ms",
+      "findings": {
+        "none": "It fits the pin, it is out of the start-up trap and it does not drain the battery.",
+        "too-high": "Rejected: with a full battery the pin goes over 2.9 V. Raise the upper resistor.",
+        "boot-trap": "Trap: as it starts, the pin can sit between 1.4 and 2.0 V. Use the switch.",
+        "drains": "It takes more, all the time, than the module in deep sleep.",
+        "slow": "The capacitor takes over 100 ms to fill: each reading keeps the chip awake.",
+        "coarse": "The pin uses less than half its range: the error weighs twice as much."
+      }
+    },
+    "charge": {
+      "title": "Charge a cell safely",
+      "card": "Precharge, constant current, constant voltage and cut-off, and what happens when something is wrong.",
+      "lead": "A lithium cell is not charged by connecting a source to it. The charger follows a recipe, and stops when the cell does not match it.",
+      "model": "Limits from the BQ24074 and NCR18650B sheets. The cell's voltage curve, resistance and heating are illustrative.",
+      "program": "The BQ24074 charges by itself. The program reads its two status pins, recognizes the 2 Hz blinking of a fault and puts a second time limit.",
+      "idea1": "Under 3.0 V it goes in gently, at a tenth of the current. Then constant current up to 4.2 V, and then constant voltage while the current falls by itself.",
+      "idea2": "At a tenth of the current it ends: a lithium cell is not kept floating. It charges again when it falls 0.1 V.",
+      "idea3": "Cold, the lithium settles on the electrode as metal and does not go back; hot, it ages and can catch fire. The thermistor is not optional.",
+      "case": {
+        "label": "The cell",
+        "normal": "Normal",
+        "low": "At 2.9 V",
+        "dead": "At 2.0 V",
+        "none": "Not there",
+        "cold": "At −5 °C",
+        "cool": "At 6 °C",
+        "hot": "At 55 °C"
+      },
+      "profile": {
+        "label": "Temperature control",
+        "window": "Only 0 to 50 °C",
+        "jeita": "JEITA profile"
+      },
+      "time": "It finishes in",
+      "top": "Largest current",
+      "maxV": "Largest voltage",
+      "kept": "Kept in the cell",
+      "lost": "{{wh}} Wh turned into heat",
+      "volts": "Voltage at the cell",
+      "amps": "Current into the cell",
+      "cellV": "Cell",
+      "cellA": "Into the cell",
+      "jeita": "The JEITA profile of the BQ25887: half the current under {{cool}} °C, a lower voltage over {{warm}} °C and nothing over {{max}} °C. The NCR18650B is stricter: its sheet ends at 45 °C.",
+      "findings": {
+        "normal": "Normal charge: current, voltage and cut-off.",
+        "low": "Very low, but alive: a gentle precharge first, and then the normal charge.",
+        "dead": "It does not rise over 3.0 V in 37 minutes: the timer stops the charge. That cell is thrown away at a collection point.",
+        "none": "There is 4.2 V and no current: there is no cell between the terminals.",
+        "cold": "Under 0 °C it does not charge. It waits until the cell warms up.",
+        "cool": "Between 0 and 10 °C the cell accepts less current.",
+        "hot": "Too hot: it does not charge.",
+        "over-cool": "{{a}} A are more than the {{max}} A the cell allows under 10 °C.",
+        "under-cool": "{{a}} A fit in the {{max}} A the cell allows under 10 °C."
+      }
+    },
+    "linear": {
+      "title": "Linear charge and heat",
+      "card": "A cheap charger turns into heat all the voltage it takes off. That is what limits it.",
+      "lead": "The MCP73831 costs little and needs a handful of parts. A resistor sets the current; the heat decides how much really comes out.",
+      "model": "Equation 4-1, thermal resistances and figure 2-10 of the MCP73831 sheet. The cell's curve is illustrative.",
+      "program": "STAT has three levels: charging, done and released. Read with the ADC, a single pin tells them apart.",
+      "idea1": "The current is 1000 V divided by the resistor: 2 kΩ give 500 mA and 10 kΩ, 100 mA.",
+      "idea2": "All the difference between the input and the cell becomes heat in a part 3 mm long. It is worst at the start, with the cell low.",
+      "idea3": "When it heats up, the chip lowers the current by itself. More copper around it lowers its temperature: it is a decision of the PCB.",
+      "r": {
+        "label": "Resistor on PROG"
+      },
+      "copper": {
+        "label": "Copper around it",
+        "230": "Little (230 °C/W)",
+        "130": "A lot (130 °C/W)"
+      },
+      "input": "Input",
+      "ambient": "Air",
+      "would": "If the current did not go down",
+      "wouldNote": "{{theta}} °C for each watt",
+      "real": "Real current",
+      "realNote": "the largest of the charge",
+      "hot": "The chip reaches",
+      "amps": "Real current",
+      "set": "set",
+      "temp": "Temperature of the chip",
+      "chip": "Chip",
+      "limit": "its limit",
+      "findings": {
+        "throttled": "You asked for {{set}} mA and at most {{real}} mA come out: the heat limits it.",
+        "cool-enough": "The current you asked for comes out: the heat does not limit it.",
+        "short-input": "With so little input, the last stretch slows down: the charger needs some voltage above the cell."
+      }
+    },
+    "fast": {
+      "title": "Fast charge with USB-C",
+      "card": "A switching charger, a wall charger that gives 9 V and a cell that sets the limit.",
+      "lead": "The BQ25895 can give 5 A. The question is another: how much your cell accepts, and how much your wall charger gives.",
+      "model": "Limits of the two cells and efficiency at 2 and 3 A from their sheets; the rest of the efficiency curve and the cell's heating are illustrative.",
+      "program": "Asks the STUSB4500 for 9 V, sets the BQ25895 and lowers the current when the thermistor says the cell is cool.",
+      "idea1": "The limit is set by the cell's sheet, not by the charger. A 3350 mAh NCR18650B accepts 1.6 A; a 2800 mAh P28A, made for power, 8.4 A.",
+      "idea2": "A switching charger wastes little: 7 to 9 %. With 9 V at the input it takes less current from the cable and gives more to the cell.",
+      "idea3": "The BQ25895 only stops under 0 °C. Lowering the current when it is cool is your program's job.",
+      "cell": {
+        "label": "Cell",
+        "ncr": "NCR18650B, 3350 mAh",
+        "p28a": "INR18650-P28A, 2800 mAh"
+      },
+      "input": {
+        "label": "Input",
+        "usb": "5 V 0.5 A",
+        "c15": "5 V 1.5 A",
+        "pd9": "PD: 9 V 2 A"
+      },
+      "amps": "Current you ask for",
+      "temp": "Temperature",
+      "firmware": "The program looks after the cold",
+      "firmwareHint": "Lowers the current under 10 °C",
+      "real": "Enters the cell",
+      "realNote": "{{c}} times its capacity",
+      "limit": "The cell accepts",
+      "limitNote": "by its sheet, at this temperature",
+      "slowNote": "at 0.5 A: {{h}}",
+      "cellC": "The cell reaches",
+      "charge": "Charge",
+      "this": "This one",
+      "slow": "At 0.5 A",
+      "current": "Current into the cell",
+      "cellLimit": "cell's limit",
+      "findings": {
+        "over-cell": "{{a}} A go in and the cell accepts {{max}} A. The charger will not stop you: it does not know your cell.",
+        "over-cool": "{{a}} A go in and, this cool, the cell accepts {{max}} A. Here the program is missing.",
+        "within": "{{a}} A go in, within the {{max}} A the cell accepts.",
+        "input-limited": "The input does not give more: {{a}} A reach the cell at most.",
+        "cold": "Under 0 °C it does not charge.",
+        "hot": "Over 45 °C it does not charge."
+      }
+    },
+    "balance": {
+      "title": "Balance cells in series",
+      "card": "A pack can show the right total with one cell past full.",
+      "lead": "In series, the same current goes through every cell. If one starts ahead, it fills first, and the total does not show it.",
+      "model": "Two NCR18650B cells at 25 °C and 1 A. 33 Ω is an example value; its balancing starts at 3.7 V.",
+      "program": "Turns on the BQ25887's automatic balancing and prints the two cells apart, not only the sum. The BQ76920 has its example on its part's page.",
+      "idea1": "8.40 V can be 4.20 + 4.20 or 4.10 + 4.30. The second case is dangerous, and only measuring each cell shows it.",
+      "idea2": "Balancing takes charge off the fuller cell. With a resistor it is slow and heats; the BQ25887 does it with its own transistors, at up to 400 mA.",
+      "idea3": "Balancing corrects small differences between equal cells. It does not fix a worn cell or a pack of mixed cells.",
+      "ahead": "Cell 2 starts ahead by",
+      "watch": {
+        "label": "The charger watches",
+        "pack": "Only the total",
+        "cells": "Each cell"
+      },
+      "balancer": {
+        "label": "Balancing",
+        "none": "None",
+        "resistor": "Resistor, 33 Ω",
+        "chip": "BQ25887, 0.4 A"
+      },
+      "pack": "The pack shows",
+      "packNote": "full is 8.40 V",
+      "highest": "The fuller cell reaches",
+      "highestNote": "its limit is 4.20 V",
+      "spread": "Difference at the end",
+      "chart": "Voltage of each cell",
+      "cell1": "Cell 1",
+      "cell2": "Cell 2, ahead",
+      "full": "full",
+      "calcTitle": "How long it takes",
+      "mah": "Charge to take off",
+      "share": "That is {{pc}} % of an NCR18650B.",
+      "findings": {
+        "overcharged": "Danger: one cell reaches {{v}} V and the total looks right.",
+        "safe": "No cell passes its limit: the highest reaches {{v}} V.",
+        "uneven": "They end {{mv}} mV apart: the pack gives less than it could."
+      }
+    },
+    "protect": {
+      "title": "Protection and power path",
+      "card": "What opens the circuit when all else fails, and how to use the equipment while it charges.",
+      "lead": "The charger can fail, the program can hang and a cable can short. The protector is the last barrier, and it does not depend on any of them.",
+      "model": "Thresholds and typical delays from the DW01A sheet and 21 mΩ for each FS8205A transistor. A short is drawn with 10 mΩ of wire: illustrative.",
+      "program": "Turns the equipment off at 3.1 V, long before the protector, and to come back it asks for more voltage than to leave.",
+      "idea1": "The DW01A watches the cell's voltage and the drop in its own two transistors. If something is out of place it opens in microseconds or milliseconds.",
+      "idea2": "It is an emergency brake, not a control: it opens at 4.30 V and 2.40 V, already outside what the cell likes. Your program must act before.",
+      "idea3": "With the equipment connected to the cell, the charger does not know which current goes where and may never finish. With its own path, the input feeds it first.",
+      "faults": "Something goes wrong",
+      "kind": {
+        "label": "What happens",
+        "overcharge": "Overcharge",
+        "overdischarge": "Deep discharge",
+        "overcurrent": "Too much current",
+        "short": "Short circuit"
+      },
+      "guard": "With a protector",
+      "guardHint": "DW01A and FS8205A",
+      "at": {
+        "overcharge": "Overcharge",
+        "overdischarge": "Deep discharge",
+        "overcurrent": "Too much current",
+        "short": "Short, at the CS pin"
+      },
+      "volts": "Voltage of the cell",
+      "amps": "Current out of the cell",
+      "cellV": "Cell",
+      "outA": "Out of the cell",
+      "threshold": "threshold",
+      "opens": "opens",
+      "sweep": "The fault starts at 20 ms. The voltage of a real cell takes minutes to move this much: here it is sped up.",
+      "share": "Use the equipment while it charges",
+      "path": {
+        "label": "The equipment is connected",
+        "cell": "To the cell",
+        "path": "To the charger's output"
+      },
+      "load": "The equipment takes",
+      "into": "Enters the cell at the start",
+      "shareChart": "Current into the cell",
+      "findings": {
+        "overcharge": "It opens the charge {{ms}} ms after the fault begins; it can still discharge.",
+        "overdischarge": "It opens the discharge {{ms}} ms after the fault begins. To come back it has to be charged.",
+        "overcurrent": "It opens in {{ms}} ms. It comes back when the load is removed.",
+        "short": "It opens in 5 µs: the peak does not get to heat anything.",
+        "overcharge-open": "Nobody stops it: the voltage goes on rising. This is how fires start.",
+        "overdischarge-open": "Nobody stops it: the cell goes under 2.4 V and is damaged for good.",
+        "overcurrent-open": "{{a}} A go on coming out, more than the wiring was made for.",
+        "short-open": "{{a}} A come out until something burns: only the fuse is left.",
+        "shared": "The input feeds the equipment and charges with what is left: it ends in {{h}} h.",
+        "slower": "The equipment takes part of the charge: it ends in {{h}} h.",
+        "never-done": "The charger never sees the current go down: it stops by time, and the cell is kept at 4.2 V for hours.",
+        "draining": "The equipment takes more than the charger gives: the cell goes down while «charging»."
+      }
+    },
+    "qi": {
+      "title": "Wireless charging (Qi)",
+      "card": "Up to 5 W without a connector, and where the energy stays on the way.",
+      "lead": "Two coils a few millimetres apart. It is comfortable and has no connector to wear out, but part of the energy stays on the way as heat, close to the cell.",
+      "model": "Efficiency read off figure 7-2 of the BQ51013B sheet. The effect of moving the coil and of metal is illustrative.",
+      "program": "Reads whether energy arrives, for how long, and warns when it cuts out many times.",
+      "idea1": "The «93 %» of the receiver's sheet is the best point of its own stage. From the transmitter's input, the same sheet shows about 75 % at best and 45 % at 1 W.",
+      "idea2": "After the receiver there are 5 V, not a charger: an ordinary charger has to follow, with its own losses.",
+      "idea3": "A coin between the coils heats up. That is why the transmitter compares what it sends with what arrives, and stops.",
+      "watts": "Out of the receiver",
+      "offset": "Coils off centre",
+      "metal": "A coin in between",
+      "metalHint": "Never try it",
+      "total": "Reaches the cell",
+      "totalNote": "of what the transmitter takes",
+      "cell": "Current into the cell",
+      "time": "90 % of 3350 mAh",
+      "timeNote": "only the constant-current part",
+      "chain": "Watts at each step",
+      "in": "Transmitter",
+      "out": "Receiver",
+      "into": "Cell",
+      "chart": "Efficiency by power",
+      "system": "Transmitter to receiver",
+      "receiver": "receiver's own stage, at best",
+      "findings": {
+        "works": "It works: {{pc}} % of the energy reaches the cell.",
+        "offset": "Off centre: the transmitter has to send more, and more stays as heat.",
+        "far": "Too far off centre: the transmitter does not find the receiver.",
+        "metal": "The transmitter detects the metal and stops. Without that, the coin would take about {{w}} W."
+      }
+    },
+    "node": {
+      "title": "The budget of a node",
+      "card": "From what it takes to the cell, the regulator, the fuse and how long it lasts.",
+      "lead": "With the average and the peak of your equipment, the rest can be calculated before buying anything.",
+      "model": "Drop and own current from the sheets; the TPS63020 is taken at 90 %, and the cell's curve and resistance are illustrative.",
+      "program": "Wakes up, turns the 5 V on only to measure, sleeps, and calculates its own average. Put in the currents you measure.",
+      "idea1": "A linear regulator needs the cell above 3.3 V plus its own drop: the last part of the charge stays inside, unused.",
+      "idea2": "A converter that raises and lowers uses the whole cell, but loses about a tenth all the time and makes electrical noise.",
+      "idea3": "The average decides how long it lasts; the peak decides the regulator, the capacitors and the fuse. The ESP32-S3 asks for a source of at least 500 mA.",
+      "first": "Get the average of your cycle in the",
+      "calculator": "consumption calculator",
+      "avg": "Average",
+      "peak": "Peak",
+      "end": "The program stops at",
+      "reg": {
+        "ldo": "AP2112K, linear",
+        "buckboost": "TPS63020, raises and lowers"
+      },
+      "regNote": "uses {{pc}} % of the cell, to {{v}} V; {{w}} W of heat at the peak",
+      "units": {
+        "h": "h",
+        "d": "days",
+        "y": "years"
+      },
+      "fuse": "Fuse at the cell",
+      "noFuse": "none does",
+      "fuseNote": "over the peak, under the cell's limit",
+      "capacity": "Cell",
+      "chart": "Voltage of the cell as it is used",
+      "findings": {
+        "ldo-too-small": "The AP2112K gives {{max}} mA at most: this peak resets the chip.",
+        "ldo-stops": "With the linear one, the peak needs the cell above {{v}} V: only {{pc}} % of its charge is used.",
+        "wifi-peak": "With Wi-Fi, count on peaks of at least 500 mA.",
+        "better-ldo": "Here the linear one lasts the same or longer: it is simpler and makes no noise.",
+        "better-buckboost": "Here the one that raises and lowers lasts longer."
+      }
+    }
   }
 }

@@ -218,6 +218,17 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/circuits-route")).MinimalComponent }),
           },
           {
+            path: "circuits/power",
+            lazy: async () => ({ Component: (await import("./routes/circuits-route")).PowerComponent }),
+          },
+          {
+            path: "circuits/power/:block",
+            lazy: async () => {
+              const route = await import("./routes/circuits-route");
+              return { loader: route.powerBlockLoader, Component: route.PowerBlockComponent };
+            },
+          },
+          {
             // The boards: one page per pack in packs/boards, and the list to pick yours from.
             path: "boards",
             lazy: async () => ({ Component: (await import("./routes/boards-route")).Component }),

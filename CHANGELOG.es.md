@@ -24,6 +24,10 @@
   (alimentación, EN, arranque, USB, pines y antena): un revisor dice qué falta y cita la regla de Espressif, y una
   simulación muestra cuándo sale del reset y si arranca tu programa o espera uno nuevo. El esquemático cambia con cada
   elección y se baja para KiCad con su lista de materiales, también el nodo completo con BME688 y BMI270 como chips.
+- **Baterías y potencia, en ocho bloques** (Universidad, PCB › Circuitos › Potencia): leer la batería por ADC, carga segura,
+  carga lineal y calor, carga rápida, balance, protección, carga inalámbrica y presupuesto de un nodo. Cada bloque calcula
+  con las cifras de la hoja de datos, dibuja la curva celda por celda, muestra el esquemático que se baja para KiCad y trae
+  un programa que compila para el ESP32-S3. Es diseño y simulación, pendiente de revisión docente: nada se probó en hardware.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

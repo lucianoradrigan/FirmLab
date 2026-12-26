@@ -162,9 +162,6 @@ export function LineChart(props: LineChartProps) {
           {limits.map((l) => (
             <g key={l.label} className={styles.limit} data-bad={l.bad || undefined}>
               <line x1={left} x2={right} y1={py(l.value)} y2={py(l.value)} />
-              <text x={right - 2} y={py(l.value) - 4 < top + 6 ? py(l.value) + 11 : py(l.value) - 4} textAnchor="end">
-                {l.label}
-              </text>
             </g>
           ))}
           {marks.map((m, i) => (
@@ -183,6 +180,14 @@ export function LineChart(props: LineChartProps) {
               strokeDasharray={DASHES[slotOf(s, i)]}
               d={thin(s.points, Math.round(W / 2)).map((p, k) => `${k ? "L" : "M"}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("")}
             />
+          ))}
+          {/* Over the curves, with a halo: a curve near its limit does not cross the name. */}
+          {limits.map((l) => (
+            <g key={l.label} className={styles.limit} data-bad={l.bad || undefined}>
+              <text x={right - 2} y={py(l.value) - 4 < top + 6 ? py(l.value) + 11 : py(l.value) - 4} textAnchor="end">
+                {l.label}
+              </text>
+            </g>
           ))}
           <line className={styles.cursor} x1={px(at)} x2={px(at)} y1={top} y2={bottom} />
           {series.map((s, i) => {

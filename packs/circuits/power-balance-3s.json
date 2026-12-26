@@ -1,0 +1,265 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-balance-3s",
+  "title": {
+    "en": "Three cells watched one by one (BQ76920)",
+    "es": "Tres celdas vigiladas una a una (BQ76920)"
+  },
+  "rails": {
+    "VPACK": 11.1,
+    "+3V3": 3.3
+  },
+  "groups": [
+    {
+      "id": "cell",
+      "title": {
+        "en": "Three cells and their fuse",
+        "es": "Tres celdas y su fusible"
+      },
+      "note": {
+        "en": "The same model, age and charge.",
+        "es": "Mismo modelo, edad y carga."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL_3",
+          "b": "CELL_2"
+        },
+        {
+          "ref": "BT2",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL_2",
+          "b": "CELL_1"
+        },
+        {
+          "ref": "BT3",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL_1",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "5A",
+          "a": "CELL_3",
+          "b": "VPACK"
+        }
+      ]
+    },
+    {
+      "id": "afe",
+      "title": {
+        "en": "Measures and balances each cell",
+        "es": "Mide y balancea cada celda"
+      },
+      "note": {
+        "en": "43 Ω per wire: 46 mA through its transistor. VC2 to VC4 joined for 3 cells. The two pack transistors are not drawn: figure 9-1.",
+        "es": "43 Ω por hilo: 46 mA por su transistor. VC2 a VC4 unidos para 3 celdas. Los dos transistores del pack no están dibujados: figura 9-1."
+      },
+      "source": "BQ769x0, SLUSBK2I, table 9-1 and figure 9-1",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "bq76920",
+          "nets": {
+            "BAT": "BATF",
+            "REGSRC": "VPACK",
+            "REGOUT": "+3V3",
+            "CAP1": "CAP1",
+            "TS1": "TS1",
+            "VSS": "GND",
+            "VC5": "VC5",
+            "VC4": "VC2",
+            "VC3": "VC2",
+            "VC2": "VC2",
+            "VC1": "VC1",
+            "VC0": "VC0",
+            "SRP": "SRP",
+            "SRN": "SRN",
+            "SDA": "SDA",
+            "SCL": "SCL",
+            "ALERT": "ALERT"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "43",
+          "a": "CELL_3",
+          "b": "VC5",
+          "footprint": "Resistor_SMD:R_1206_3216Metric"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "43",
+          "a": "CELL_2",
+          "b": "VC2",
+          "footprint": "Resistor_SMD:R_1206_3216Metric"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "43",
+          "a": "CELL_1",
+          "b": "VC1",
+          "footprint": "Resistor_SMD:R_1206_3216Metric"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "43",
+          "a": "GND",
+          "b": "VC0",
+          "footprint": "Resistor_SMD:R_1206_3216Metric"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "1u",
+          "a": "VC5",
+          "b": "VC2"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "1u",
+          "a": "VC2",
+          "b": "VC1"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "1u",
+          "a": "VC1",
+          "b": "VC0"
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "100",
+          "a": "VPACK",
+          "b": "BATF"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "10u",
+          "a": "BATF",
+          "b": "GND"
+        },
+        {
+          "ref": "C5",
+          "kind": "C",
+          "value": "1u",
+          "a": "VPACK",
+          "b": "GND"
+        },
+        {
+          "ref": "C6",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "+3V3",
+          "b": "GND"
+        },
+        {
+          "ref": "C7",
+          "kind": "C",
+          "value": "1u",
+          "a": "CAP1",
+          "b": "GND"
+        },
+        {
+          "ref": "TH1",
+          "kind": "TH",
+          "value": "10k 103AT",
+          "a": "TS1",
+          "b": "GND"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "10k",
+          "a": "BOOT",
+          "b": "TS1"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "BOOT",
+          "a": "CELL_1",
+          "b": "BOOT"
+        },
+        {
+          "ref": "R7",
+          "kind": "R",
+          "value": "5m",
+          "a": "GND",
+          "b": "PACK_N",
+          "footprint": "Resistor_SMD:R_2512_6332Metric"
+        },
+        {
+          "ref": "R8",
+          "kind": "R",
+          "value": "100",
+          "a": "GND",
+          "b": "SRP"
+        },
+        {
+          "ref": "R9",
+          "kind": "R",
+          "value": "100",
+          "a": "PACK_N",
+          "b": "SRN"
+        },
+        {
+          "ref": "C8",
+          "kind": "C",
+          "value": "100n",
+          "a": "SRP",
+          "b": "SRN"
+        },
+        {
+          "ref": "R10",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SDA"
+        },
+        {
+          "ref": "R11",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SCL"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "+3V3",
+            "2": "GND",
+            "3": "SDA",
+            "4": "SCL",
+            "5": "ALERT",
+            "6": "PACK_N"
+          }
+        }
+      ]
+    }
+  ]
+}

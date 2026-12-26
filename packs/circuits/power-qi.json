@@ -1,0 +1,286 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-qi",
+  "title": {
+    "en": "Qi receiver and charger (BQ51013B)",
+    "es": "Receptor Qi y cargador (BQ51013B)"
+  },
+  "rails": {
+    "QI_5V": 5,
+    "VBAT": 3.7,
+    "+3V3": 3.3
+  },
+  "groups": [
+    {
+      "id": "rx",
+      "title": {
+        "en": "5 W receiver",
+        "es": "Receptor de 5 W"
+      },
+      "note": {
+        "en": "C1 (68n + 47n + 39n) tunes the coil; ILIM 66 + 196 Ω: 1 A.",
+        "es": "C1 (68n + 47n + 39n) sintoniza la bobina; ILIM de 66 + 196 Ω: 1 A."
+      },
+      "source": "BQ51013B, SLUSB62D, figure 9-1 and p. 31 to 34",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "bq51013b",
+          "nets": {
+            "AC1": "AC1",
+            "AC2": "AC2",
+            "BOOT1": "BOOT1",
+            "BOOT2": "BOOT2",
+            "COMM1": "COMM1",
+            "COMM2": "COMM2",
+            "CLAMP1": "CLAMP1",
+            "CLAMP2": "CLAMP2",
+            "RECT": "RECT",
+            "OUT": "QI_5V",
+            "PGND": "GND",
+            "PAD": "GND",
+            "AD": "GND",
+            "EN1": "GND",
+            "EN2": "GND",
+            "ILIM": "ILIM",
+            "FOD": "FOD",
+            "TS/CTRL": "TS",
+            "/CHG": "QI_ON"
+          }
+        },
+        {
+          "ref": "L1",
+          "kind": "COIL",
+          "value": "Qi 5W",
+          "a": "COIL_A",
+          "b": "AC2"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "68n",
+          "a": "COIL_A",
+          "b": "AC1"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "47n",
+          "a": "COIL_A",
+          "b": "AC1"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "39n",
+          "a": "COIL_A",
+          "b": "AC1"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "2.2n",
+          "a": "AC1",
+          "b": "AC2"
+        },
+        {
+          "ref": "C5",
+          "kind": "C",
+          "value": "10n",
+          "a": "AC1",
+          "b": "BOOT1"
+        },
+        {
+          "ref": "C6",
+          "kind": "C",
+          "value": "10n",
+          "a": "AC2",
+          "b": "BOOT2"
+        },
+        {
+          "ref": "C7",
+          "kind": "C",
+          "value": "22n",
+          "a": "AC1",
+          "b": "COMM1"
+        },
+        {
+          "ref": "C8",
+          "kind": "C",
+          "value": "22n",
+          "a": "AC2",
+          "b": "COMM2"
+        },
+        {
+          "ref": "C9",
+          "kind": "C",
+          "value": "470n",
+          "a": "AC1",
+          "b": "CLAMP1"
+        },
+        {
+          "ref": "C10",
+          "kind": "C",
+          "value": "470n",
+          "a": "AC2",
+          "b": "CLAMP2"
+        },
+        {
+          "ref": "C11",
+          "kind": "C",
+          "value": "22u",
+          "a": "RECT",
+          "b": "GND"
+        },
+        {
+          "ref": "C12",
+          "kind": "C",
+          "value": "10u",
+          "a": "QI_5V",
+          "b": "GND"
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "66",
+          "a": "ILIM",
+          "b": "FOD"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "196",
+          "a": "FOD",
+          "b": "GND"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "20k",
+          "a": "RECT",
+          "b": "FOD"
+        },
+        {
+          "ref": "TH1",
+          "kind": "TH",
+          "value": "10k 103AT",
+          "a": "TS",
+          "b": "GND"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "10k",
+          "a": "+3V3",
+          "b": "QI_ON"
+        }
+      ]
+    },
+    {
+      "id": "charger",
+      "title": {
+        "en": "Linear charger after it",
+        "es": "Cargador lineal a continuación"
+      },
+      "note": {
+        "en": "PROG 2 kΩ: 500 mA.",
+        "es": "PROG de 2 kΩ: 500 mA."
+      },
+      "source": "MCP73831, DS20001984H",
+      "parts": [
+        {
+          "ref": "U2",
+          "chip": "mcp73831",
+          "nets": {
+            "VDD": "QI_5V",
+            "VSS": "GND",
+            "VBAT": "VBAT",
+            "PROG": "PROG",
+            "STAT": "STAT"
+          }
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "2k",
+          "a": "PROG",
+          "b": "GND"
+        },
+        {
+          "ref": "C13",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "QI_5V",
+          "b": "GND"
+        },
+        {
+          "ref": "C14",
+          "kind": "C",
+          "value": "4.7u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "10k",
+          "a": "STAT",
+          "b": "STAT_3V"
+        },
+        {
+          "ref": "R7",
+          "kind": "R",
+          "value": "18k",
+          "a": "STAT_3V",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "+3V3",
+            "2": "GND",
+            "3": "QI_ON",
+            "4": "STAT_3V"
+          }
+        }
+      ]
+    }
+  ]
+}

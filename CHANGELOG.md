@@ -23,6 +23,10 @@
   start-up, USB, pins and antenna): a checker says what is missing and cites Espressif's rule, and a simulation shows
   when it leaves reset and whether it starts your program or waits for a new one. The schematic changes with every
   choice and downloads for KiCad with its parts list, the whole node with a BME688 and a BMI270 as chips too.
+- **Batteries and power, in eight blocks** (Universidad, PCB › Circuits › Power): reading the battery by ADC, safe charging,
+  linear charging and heat, fast charging, balancing, protection, wireless charging and a node's budget. Each block works out
+  its figures from the data sheet, draws the curve cell by cell, shows the schematic (it downloads for KiCad) and has a
+  program that compiles for the ESP32-S3. It is design and simulation, awaiting a teacher's review: none was tried on hardware.
 
 ## Unreleased — Line T: time, motion and communications
 

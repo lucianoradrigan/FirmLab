@@ -7,6 +7,7 @@ import { MODULES } from "@/platform/module-registry";
 import { kicadSchematic } from "../schematic/kicad-sch";
 import { layoutCircuit } from "../schematic/layout";
 import { kicadNetlist } from "../schematic/netlist";
+import { drawingNets, sheetQuality } from "../schematic/quality";
 import { bomCsv, circuitBom, circuitNetlist } from "./circuit";
 import { amount, bootOf, CHOICES, type ChoiceId, type Design, EMPTY, minimalCircuit, padNotes, parseDesign, RECOMMENDED, review, SOURCES, STEPS } from "./minimal";
 
@@ -27,6 +28,10 @@ describe("circuits as data (Línea P, P4)", () => {
       const drawn = sheet.drawing.symbols.filter((s) => !s.def.power).map((s) => s.ref);
       expect([...drawn].sort(), c.id).toEqual(netlist.components.map((x) => x.ref).sort());
       if (c.id !== "wroom-empty") for (const n of netlist.nets) expect(n.nodes.length, `${c.id}: ${n.name}`).toBeGreaterThan(1);
+      // The drawing's wires and names make the same nets, no block is on another and no text is covered.
+      const key = (nets: readonly (readonly string[])[]) => nets.filter((x) => x.length > 1).map((x) => [...x].sort().join(" ")).sort();
+      expect(key(drawingNets(sheet)), c.id).toEqual(key(netlist.nets.map((x) => x.nodes.map((q) => `${q.ref}.${q.pin}`))));
+      expect(sheetQuality(sheet), c.id).toMatchObject({ overlaps: [], coveredTexts: [] });
       // Everything on KiCad's 1.27 mm grid, or its wires do not join.
       for (const s of sheet.drawing.symbols) for (const p of s.def.pins) expect([(s.x + p.x) % 10, (s.y + p.y) % 10].every((v) => Math.abs(v) === 0), `${c.id} ${s.ref} ${p.num}`).toBe(true);
     }

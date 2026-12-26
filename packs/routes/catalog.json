@@ -146,6 +146,18 @@
    }
   },
   {
+   "route": "/circuits/power",
+   "kind": "page",
+   "title": {
+    "en": "Batteries and power",
+    "es": "Baterías y potencia"
+   },
+   "text": {
+    "en": "Cells, chargers, fast charge, balancing, protection, Qi and regulators: calculation, curve, schematic and program.",
+    "es": "Celdas, cargadores, carga rápida, balance, protección, Qi y reguladores: cálculo, curva, esquemático y programa."
+   }
+  },
+  {
    "route": "/datasheet",
    "kind": "page",
    "title": {
@@ -7843,6 +7855,102 @@
    "text": {
     "en": "The programmed charge current, and the heat the LDO burns.",
     "es": "La corriente de carga programada y el calor que disipa el LDO."
+   }
+  },
+  {
+   "route": "/circuits/power/adc",
+   "kind": "page",
+   "title": {
+    "en": "power.adc.title",
+    "es": "power.adc.title"
+   },
+   "text": {
+    "en": "power.adc.card",
+    "es": "power.adc.card"
+   }
+  },
+  {
+   "route": "/circuits/power/charge",
+   "kind": "page",
+   "title": {
+    "en": "power.charge.title",
+    "es": "power.charge.title"
+   },
+   "text": {
+    "en": "power.charge.card",
+    "es": "power.charge.card"
+   }
+  },
+  {
+   "route": "/circuits/power/linear",
+   "kind": "page",
+   "title": {
+    "en": "power.linear.title",
+    "es": "power.linear.title"
+   },
+   "text": {
+    "en": "power.linear.card",
+    "es": "power.linear.card"
+   }
+  },
+  {
+   "route": "/circuits/power/fast",
+   "kind": "page",
+   "title": {
+    "en": "power.fast.title",
+    "es": "power.fast.title"
+   },
+   "text": {
+    "en": "power.fast.card",
+    "es": "power.fast.card"
+   }
+  },
+  {
+   "route": "/circuits/power/balance",
+   "kind": "page",
+   "title": {
+    "en": "power.balance.title",
+    "es": "power.balance.title"
+   },
+   "text": {
+    "en": "power.balance.card",
+    "es": "power.balance.card"
+   }
+  },
+  {
+   "route": "/circuits/power/protect",
+   "kind": "page",
+   "title": {
+    "en": "power.protect.title",
+    "es": "power.protect.title"
+   },
+   "text": {
+    "en": "power.protect.card",
+    "es": "power.protect.card"
+   }
+  },
+  {
+   "route": "/circuits/power/qi",
+   "kind": "page",
+   "title": {
+    "en": "power.qi.title",
+    "es": "power.qi.title"
+   },
+   "text": {
+    "en": "power.qi.card",
+    "es": "power.qi.card"
+   }
+  },
+  {
+   "route": "/circuits/power/node",
+   "kind": "page",
+   "title": {
+    "en": "power.node.title",
+    "es": "power.node.title"
+   },
+   "text": {
+    "en": "power.node.card",
+    "es": "power.node.card"
    }
   },
   {

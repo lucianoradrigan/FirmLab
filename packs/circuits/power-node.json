@@ -1,0 +1,237 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-node",
+  "title": {
+    "en": "From the cell to 3.3 V and 5 V",
+    "es": "De la celda a 3,3 V y 5 V"
+  },
+  "rails": {
+    "VBAT": 3.7,
+    "+3V3": 3.3,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "bb",
+      "title": {
+        "en": "3.3 V down to an empty cell",
+        "es": "3,3 V hasta la celda vacía"
+      },
+      "note": {
+        "en": "Raises or lowers: 1.8 to 5.5 V in. R 1M and 180k: 3.28 V.",
+        "es": "Sube o baja: entrada de 1,8 a 5,5 V. R de 1M y 180k: 3,28 V."
+      },
+      "source": "TPS63020, SLVS916I, figure 7",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "tps63020",
+          "nets": {
+            "VIN": "VBAT",
+            "VINA": "VINA",
+            "EN": "VINA",
+            "PS/SYNC": "GND",
+            "GND": "GND",
+            "PGND": "GND",
+            "L1": "L1",
+            "L2": "L2",
+            "VOUT": "+3V3",
+            "FB": "FB3"
+          }
+        },
+        {
+          "ref": "L1",
+          "kind": "L",
+          "value": "1.5u",
+          "a": "L1",
+          "b": "L2"
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100",
+          "a": "VBAT",
+          "b": "VINA"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "VINA",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "10u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "10u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "22u",
+          "a": "+3V3",
+          "b": "GND"
+        },
+        {
+          "ref": "C5",
+          "kind": "C",
+          "value": "22u",
+          "a": "+3V3",
+          "b": "GND"
+        },
+        {
+          "ref": "C6",
+          "kind": "C",
+          "value": "22u",
+          "a": "+3V3",
+          "b": "GND"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "1M",
+          "a": "+3V3",
+          "b": "FB3"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "180k",
+          "a": "FB3",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "title": {
+        "en": "5 V, only when asked for",
+        "es": "5 V, solo cuando se piden"
+      },
+      "note": {
+        "en": "R 732k and 100k: 4.95 V.",
+        "es": "R de 732k y 100k: 4,95 V."
+      },
+      "source": "TPS61023, SLVSF14B, figure 8-1",
+      "parts": [
+        {
+          "ref": "U2",
+          "chip": "tps61023",
+          "nets": {
+            "VIN": "VBAT",
+            "EN": "EN_5V",
+            "GND": "GND",
+            "SW": "SW5",
+            "VOUT": "+5V",
+            "FB": "FB5"
+          }
+        },
+        {
+          "ref": "L2",
+          "kind": "L",
+          "value": "1u",
+          "a": "VBAT",
+          "b": "SW5"
+        },
+        {
+          "ref": "C7",
+          "kind": "C",
+          "value": "10u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "C8",
+          "kind": "C",
+          "value": "22u",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "C9",
+          "kind": "C",
+          "value": "22u",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "732k",
+          "a": "+5V",
+          "b": "FB5"
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "100k",
+          "a": "FB5",
+          "b": "GND"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "100k",
+          "a": "EN_5V",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "+3V3",
+            "2": "GND",
+            "3": "VBAT",
+            "4": "EN_5V",
+            "5": "+5V"
+          }
+        }
+      ]
+    }
+  ]
+}

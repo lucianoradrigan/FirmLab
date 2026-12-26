@@ -122,7 +122,7 @@ export function kicadSchematic(d: Drawing, project: string): string {
   );
   const junctions = d.junctions.map((j) => `  (junction (at ${mm(j.x)} ${mm(j.y)}) (diameter 0) (color 0 0 0 0) (uuid ${q(uuidOf(`junction:${j.x},${j.y}`))}))`);
   const ncs = d.noConnects.map((n) => `  (no_connect (at ${mm(n.x)} ${mm(n.y)}) (uuid ${q(uuidOf(`nc:${n.x},${n.y}`))}))`);
-  const labels = d.labels.map(
+  const labels = [...d.labels, ...(d.flagLabels ?? [])].map(
     (l) =>
       `  (label ${q(l.net)} (at ${mm(l.x)} ${mm(l.y)} ${l.side === "right" ? 0 : 180}) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify ${l.side === "right" ? "left" : "right"} bottom)) (uuid ${q(uuidOf(`label:${l.net}:${l.x},${l.y}`))}))`,
   );

@@ -1,0 +1,178 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-adc",
+  "title": {
+    "en": "Reading the battery: divider and gauge",
+    "es": "Leer la batería: divisor y medidor"
+  },
+  "rails": {
+    "VBAT": 3.7,
+    "+3V3": 3.3
+  },
+  "groups": [
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "divider",
+      "title": {
+        "en": "Divider with a switch",
+        "es": "Divisor con interruptor"
+      },
+      "note": {
+        "en": "DIV_ON high connects it only to measure: at start-up the pin rests at 0 V.",
+        "es": "DIV_ON en alto lo conecta solo para medir: al arrancar, el pin descansa en 0 V."
+      },
+      "source": "ESP32-S3 Hardware Design Guidelines, ADC",
+      "parts": [
+        {
+          "ref": "Q1",
+          "chip": "ao3401a",
+          "nets": {
+            "S": "VBAT",
+            "G": "DIV_G",
+            "D": "DIV_TOP"
+          }
+        },
+        {
+          "ref": "Q2",
+          "chip": "2n7002",
+          "nets": {
+            "G": "DIV_ON",
+            "S": "GND",
+            "D": "DIV_G"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100k",
+          "a": "VBAT",
+          "b": "DIV_G"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "100k",
+          "a": "DIV_ON",
+          "b": "GND"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "100k",
+          "a": "DIV_TOP",
+          "b": "ADC_BAT"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "100k",
+          "a": "ADC_BAT",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "ADC_BAT",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "gauge",
+      "title": {
+        "en": "Fuel gauge",
+        "es": "Medidor de carga"
+      },
+      "note": {
+        "en": "Knows the charge from the voltage, without a shunt.",
+        "es": "Sabe la carga por la tensión, sin resistencia de medida."
+      },
+      "source": "MAX17048, p. 6 and 12",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "max17048",
+          "nets": {
+            "VDD": "VBAT",
+            "CELL": "VBAT",
+            "CTG": "GND",
+            "GND": "GND",
+            "EP": "GND",
+            "QSTRT": "GND",
+            "SDA": "SDA",
+            "SCL": "SCL"
+          }
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "100n",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "R5",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SDA"
+        },
+        {
+          "ref": "R6",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+3V3",
+          "b": "SCL"
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "+3V3",
+            "2": "GND",
+            "3": "SDA",
+            "4": "SCL",
+            "5": "ADC_BAT",
+            "6": "DIV_ON"
+          }
+        }
+      ]
+    }
+  ]
+}

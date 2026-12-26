@@ -201,7 +201,8 @@
     "power": "Consumo · Placas · {{brand}}",
     "compare": "Comparar placas · {{brand}}",
     "circuits": "Circuitos · {{brand}}",
-    "circuitsMinimal": "Circuito mínimo del ESP32-S3 · {{brand}}"
+    "circuitsMinimal": "Circuito mínimo del ESP32-S3 · {{brand}}",
+    "circuitsPower": "{{page}} · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -686,6 +687,10 @@
       "circuitsMinimal": {
         "title": "Circuito mínimo del ESP32-S3-WROOM-1",
         "text": "Alimentación, EN, arranque, USB y pines del módulo suelto: cada regla de Espressif revisada con su fuente, y el arranque simulado."
+      },
+      "circuitsPower": {
+        "title": "Baterías y potencia",
+        "text": "Celdas, cargadores, carga rápida, balance, protección, Qi y reguladores: cálculo, curva, esquemático y programa."
       }
     },
     "code": "{{lesson}}: el código",

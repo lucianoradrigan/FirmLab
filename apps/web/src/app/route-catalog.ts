@@ -6,6 +6,7 @@ import { TRACKS } from "@/content/tracks";
 import type { Board } from "@/domain/board";
 import type { ActiveLesson, LessonEntry } from "@/domain/lesson";
 import { PCB_COURSE, tutorialsOf } from "@/domain/pcb/tutorials";
+import { BLOCKS } from "@/domain/power/blocks";
 import { HELP_IDS, helpPage } from "@/features/help/help-pages";
 import { CALCULATORS } from "@/features/pcb/calculators";
 import { protocolPath } from "@/features/protocols/paths";
@@ -52,6 +53,7 @@ const PAGES = [
   { route: "/boards/power", key: "power" },
   { route: "/circuits", key: "circuits" },
   { route: "/circuits/minimal", key: "circuitsMinimal" },
+  { route: "/circuits/power", key: "circuitsPower" },
   { route: "/datasheet", key: "datasheet" },
   { route: "/theory", key: "theory" },
   { route: "/pcb", key: "pcb" },
@@ -142,6 +144,14 @@ export function buildRouteCatalog({ t, lessons, courses, boards }: CatalogInput)
       kind: "calculator",
       title: both((l) => t[l](`calc.${calc.id}.title`, { ns: "pcb" })),
       text: both((l) => t[l](`calc.${calc.id}.intro`, { ns: "pcb" })),
+    });
+
+  for (const block of BLOCKS)
+    out.push({
+      route: `/circuits/power/${block.id}`,
+      kind: "page",
+      title: both((l) => t[l](`power.${block.id}.title`, { ns: "circuits" })),
+      text: both((l) => t[l](`power.${block.id}.card`, { ns: "circuits" })),
     });
 
   for (const board of boards)

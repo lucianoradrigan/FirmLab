@@ -21,6 +21,13 @@ export function CircuitsHome() {
           </h2>
           <p>{t("home.minimal.text")}</p>
         </li>
+        <li>
+          <Icon name="volt" size={26} />
+          <h2>
+            <Link to="/circuits/power">{t("home.power.title")}</Link>
+          </h2>
+          <p>{t("home.power.text")}</p>
+        </li>
       </ul>
     </div>
   );

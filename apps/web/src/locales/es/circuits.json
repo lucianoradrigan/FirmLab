@@ -5,6 +5,10 @@
     "minimal": {
       "title": "Circuito mínimo del ESP32-S3-WROOM-1",
       "text": "Elige cada pieza alrededor del módulo suelto. El revisor dice qué falta y de dónde sale cada regla, y la simulación muestra si arranca."
+    },
+    "power": {
+      "title": "Baterías y potencia",
+      "text": "Ocho bloques: leer una celda, cargarla con seguridad, rápido y sin cables, balancearla, protegerla y elegir su regulador. Con curvas, esquemáticos y programas."
     }
   },
   "minimal": {
@@ -381,5 +385,393 @@
     "count": "Cantidad",
     "value": "Valor",
     "footprint": "Huella en KiCad"
+  },
+  "power": {
+    "title": "Baterías y potencia",
+    "lead": "De leer una celda a cargarla y elegir su regulador, en ocho bloques. Cada uno trae su cálculo, su curva, su esquemático para KiCad y su programa.",
+    "review": "Pendiente de revisión docente · no probado en hardware",
+    "block": "Bloque {{n}} de {{of}}",
+    "blocks": "Otros bloques",
+    "ideas": "Lo que hay que saber",
+    "try": "Pruébalo",
+    "never": "no termina",
+    "illustrative": "ilustrativo",
+    "safety": {
+      "title": "Esto es diseño y simulación",
+      "cell": "Para montarlo: celda con protección propia, fusible y termistor (NTC) pegado a la celda.",
+      "charger": "Solo un cargador hecho para esa celda, con la tensión y la corriente que permite su hoja.",
+      "place": "Sobre una superficie que no se queme, y nunca sin supervisión.",
+      "damaged": "Nunca una celda hinchada, golpeada o mojada. Aquí no se abren packs ni se sueldan celdas."
+    },
+    "program": {
+      "title": "El programa",
+      "code": "Código de main.cpp",
+      "where": "Arduino en el ESP32-S3: {{path}}. Compila sin avisos; nadie lo ha corrido en una placa."
+    },
+    "stages": {
+      "precharge": "precarga",
+      "current": "corriente constante",
+      "voltage": "tensión constante",
+      "done": "completa",
+      "timeout": "se acabó el tiempo",
+      "cold": "muy fría",
+      "hot": "muy caliente",
+      "no-cell": "sin celda"
+    },
+    "sheets": {
+      "power-adc": "El divisor con su interruptor, y al lado el medidor MAX17048 para comparar.",
+      "power-charge": "El BQ24074 con su termistor, su temporizador y una salida propia para el equipo.",
+      "power-linear": "El MCP73831 y sus pocas piezas. No tiene termistor: la temperatura de la celda queda por tu cuenta.",
+      "power-fast": "El STUSB4500 pide 9 V al cargador de pared; el BQ25895 los baja para la celda.",
+      "power-balance-2s": "Desde 5 V, el BQ25887 carga dos celdas en serie y las balancea.",
+      "power-balance-3s": "El BQ76920 mide y balancea cada celda. Aquí faltan sus dos transistores del pack: están en la figura 9-1 de su hoja.",
+      "power-protect": "El DW01A decide y el FS8205A abre, en el negativo de la celda.",
+      "power-qi": "El BQ51013B convierte la corriente de la bobina en 5 V; después va un cargador común.",
+      "power-node": "3,3 V de un convertidor que sube o baja, y 5 V que se prenden solo cuando se piden."
+    },
+    "sheetNames": {
+      "power-balance-2s": "2 celdas, cargador",
+      "power-balance-3s": "3 celdas, monitor",
+      "power-protect": "Protector",
+      "power-charge": "Cargador con reparto"
+    },
+    "adc": {
+      "title": "Leer la batería con el ADC",
+      "card": "Divisor, filtro, calibración y dos trampas: el límite del pin y el arranque.",
+      "lead": "La celda llega a 4,2 V y el pin mide hasta 2,9 V. Dos resistencias lo resuelven, y traen problemas nuevos.",
+      "model": "El error es el peor caso de la hoja del ESP32-S3; la curva de la celda, y por eso el error en carga, es ilustrativa.",
+      "program": "Conecta el divisor, espera al condensador, promedia 64 lecturas con adc_cali y lo desconecta. El promedio quita ruido, no el error fijo.",
+      "idea1": "Al arrancar, durante 5 ms desde que sube EN, un pin del ADC no debe quedar entre 1,4 y 2,0 V. El 100k/100k de siempre lo deja entre 1,5 y 2,1 V.",
+      "idea2": "Un transistor que conecta el divisor solo para medir evita la trampa y corta el consumo.",
+      "idea3": "Aun calibrado, el ADC puede errar 50 mV, y el divisor lo multiplica. Entre 3,7 y 3,9 V hay media carga: por eso existen los medidores de carga.",
+      "cells": {
+        "label": "Celdas en serie",
+        "1": "1 · 4,2 V",
+        "2": "2 · 8,4 V",
+        "3": "3 · 12,6 V"
+      },
+      "top": {
+        "label": "Resistencias, a la batería / a tierra"
+      },
+      "cap": {
+        "label": "Condensador en el pin"
+      },
+      "switch": "Interruptor en el divisor",
+      "switchHint": "Lo conecta solo mientras mide",
+      "pin": "En el pin, como máximo",
+      "pinNote": "con la batería en {{v}} V",
+      "drain": "Consume",
+      "drainOn": "solo mientras mide",
+      "drainAlways": "día y noche",
+      "tau": "Constante de tiempo",
+      "tauNote": "espera {{ms}} ms antes de leer",
+      "error": "Error, visto en la batería",
+      "errorNote": "hasta ±{{pc}} % de carga",
+      "chart": "El pin mientras arranca el chip",
+      "chartSwitched": "El pin al conectar el divisor",
+      "full": "Batería llena",
+      "empty": "Batería vacía",
+      "max": "Límite del ADC",
+      "trapTop": "trampa, arriba",
+      "trapBottom": "trampa, abajo",
+      "first": "primeros 5 ms",
+      "findings": {
+        "none": "Cabe en el pin, queda fuera de la trampa del arranque y no gasta la batería.",
+        "too-high": "Rechazado: con la batería llena el pin pasa de 2,9 V. Sube la resistencia de arriba.",
+        "boot-trap": "Trampa: al arrancar, el pin puede quedar entre 1,4 y 2,0 V. Usa el interruptor.",
+        "drains": "Consume todo el tiempo más que el módulo en sueño profundo.",
+        "slow": "El condensador tarda más de 100 ms en llenarse: cada lectura deja el chip despierto.",
+        "coarse": "El pin usa menos de la mitad de su rango: el error pesa el doble."
+      }
+    },
+    "charge": {
+      "title": "Cargar una celda con seguridad",
+      "card": "Precarga, corriente constante, tensión constante y corte, y qué pasa cuando algo anda mal.",
+      "lead": "Una celda de litio no se carga conectándole una fuente. El cargador sigue una receta, y se detiene si la celda no la cumple.",
+      "model": "Límites de las hojas del BQ24074 y de la NCR18650B. La curva de tensión, la resistencia y el calentamiento de la celda son ilustrativos.",
+      "program": "El BQ24074 carga solo. El programa lee sus dos pines de estado, reconoce el parpadeo a 2 Hz de una falla y pone un segundo límite de tiempo.",
+      "idea1": "Bajo 3,0 V entra suave, con la décima parte de la corriente. Luego corriente constante hasta 4,2 V, y luego tensión constante mientras la corriente baja sola.",
+      "idea2": "Con una décima parte de la corriente termina: una celda de litio no se deja en flotación. Vuelve a cargar cuando cae 0,1 V.",
+      "idea3": "En frío, el litio se deposita como metal en el electrodo y no vuelve; en calor, envejece y puede incendiarse. El termistor no es opcional.",
+      "case": {
+        "label": "La celda",
+        "normal": "Normal",
+        "low": "En 2,9 V",
+        "dead": "En 2,0 V",
+        "none": "No está",
+        "cold": "A −5 °C",
+        "cool": "A 6 °C",
+        "hot": "A 55 °C"
+      },
+      "profile": {
+        "label": "Control por temperatura",
+        "window": "Solo 0 a 50 °C",
+        "jeita": "Perfil JEITA"
+      },
+      "time": "Termina en",
+      "top": "Corriente mayor",
+      "maxV": "Tensión mayor",
+      "kept": "Guardado en la celda",
+      "lost": "{{wh}} Wh se fueron en calor",
+      "volts": "Tensión en la celda",
+      "amps": "Corriente que entra a la celda",
+      "cellV": "Celda",
+      "cellA": "A la celda",
+      "jeita": "El perfil JEITA del BQ25887: la mitad de la corriente bajo {{cool}} °C, menos tensión sobre {{warm}} °C y nada sobre {{max}} °C. La NCR18650B es más estricta: su hoja termina en 45 °C.",
+      "findings": {
+        "normal": "Carga normal: corriente, tensión y corte.",
+        "low": "Muy baja, pero viva: primero una precarga suave y después la carga normal.",
+        "dead": "No sube de 3,0 V en 37 minutos: el temporizador corta. Esa celda se descarta en un punto de reciclaje.",
+        "none": "Hay 4,2 V y ninguna corriente: no hay celda entre los terminales.",
+        "cold": "Bajo 0 °C no carga. Espera a que la celda se entibie.",
+        "cool": "Entre 0 y 10 °C la celda acepta menos corriente.",
+        "hot": "Muy caliente: no carga.",
+        "over-cool": "{{a}} A superan los {{max}} A que permite la celda bajo 10 °C.",
+        "under-cool": "{{a}} A caben en los {{max}} A que permite la celda bajo 10 °C."
+      }
+    },
+    "linear": {
+      "title": "Carga lineal y calor",
+      "card": "Un cargador barato convierte en calor toda la tensión que baja. Eso es lo que lo limita.",
+      "lead": "El MCP73831 cuesta poco y necesita un puñado de piezas. Una resistencia fija la corriente; el calor decide cuánta sale de verdad.",
+      "model": "Ecuación 4-1, resistencias térmicas y figura 2-10 de la hoja del MCP73831. La curva de la celda es ilustrativa.",
+      "program": "STAT tiene tres niveles: cargando, completa y suelto. Leído con el ADC, un solo pin los distingue.",
+      "idea1": "La corriente es 1000 V dividido por la resistencia: 2 kΩ dan 500 mA y 10 kΩ, 100 mA.",
+      "idea2": "Toda la diferencia entre la entrada y la celda se vuelve calor en una pieza de 3 mm. Lo peor es al principio, con la celda baja.",
+      "idea3": "Cuando se calienta, el chip baja la corriente solo. Más cobre alrededor baja su temperatura: es una decisión del PCB.",
+      "r": {
+        "label": "Resistencia en PROG"
+      },
+      "copper": {
+        "label": "Cobre alrededor",
+        "230": "Poco (230 °C/W)",
+        "130": "Mucho (130 °C/W)"
+      },
+      "input": "Entrada",
+      "ambient": "Aire",
+      "would": "Si la corriente no bajara",
+      "wouldNote": "{{theta}} °C por cada watt",
+      "real": "Corriente real",
+      "realNote": "la mayor de la carga",
+      "hot": "El chip llega a",
+      "amps": "Corriente real",
+      "set": "fijada",
+      "temp": "Temperatura del chip",
+      "chip": "Chip",
+      "limit": "su límite",
+      "findings": {
+        "throttled": "Pediste {{set}} mA y salen {{real}} mA como máximo: lo limita el calor.",
+        "cool-enough": "Sale la corriente que pediste: el calor no la limita.",
+        "short-input": "Con tan poca entrada, el final se hace lento: el cargador necesita algo de tensión sobre la celda."
+      }
+    },
+    "fast": {
+      "title": "Carga rápida con USB-C",
+      "card": "Un cargador conmutado, un cargador de pared que da 9 V y una celda que pone el límite.",
+      "lead": "El BQ25895 puede dar 5 A. La pregunta es otra: cuánto acepta tu celda y cuánto da tu cargador de pared.",
+      "model": "Límites de las dos celdas y eficiencia a 2 y 3 A de sus hojas; el resto de la curva de eficiencia y el calentamiento de la celda son ilustrativos.",
+      "program": "Pide 9 V al STUSB4500, configura el BQ25895 y baja la corriente cuando el termistor dice que la celda está fría.",
+      "idea1": "El límite lo pone la hoja de la celda, no el cargador. Una NCR18650B de 3350 mAh acepta 1,6 A; una P28A de 2800 mAh, hecha para potencia, 8,4 A.",
+      "idea2": "Un cargador conmutado pierde poco: del 7 al 9 %. Con 9 V a la entrada pide menos corriente al cable y entrega más a la celda.",
+      "idea3": "El BQ25895 solo se detiene bajo 0 °C. Bajar la corriente cuando está fresca le toca a tu programa.",
+      "cell": {
+        "label": "Celda",
+        "ncr": "NCR18650B, 3350 mAh",
+        "p28a": "INR18650-P28A, 2800 mAh"
+      },
+      "input": {
+        "label": "Entrada",
+        "usb": "5 V 0,5 A",
+        "c15": "5 V 1,5 A",
+        "pd9": "PD: 9 V 2 A"
+      },
+      "amps": "Corriente que pides",
+      "temp": "Temperatura",
+      "firmware": "El programa cuida el frío",
+      "firmwareHint": "Baja la corriente bajo 10 °C",
+      "real": "Entra a la celda",
+      "realNote": "{{c}} veces su capacidad",
+      "limit": "La celda acepta",
+      "limitNote": "según su hoja, a esta temperatura",
+      "slowNote": "a 0,5 A: {{h}}",
+      "cellC": "La celda llega a",
+      "charge": "Carga",
+      "this": "Esta",
+      "slow": "A 0,5 A",
+      "current": "Corriente que entra a la celda",
+      "cellLimit": "límite de la celda",
+      "findings": {
+        "over-cell": "Entran {{a}} A y la celda acepta {{max}} A. El cargador no te va a frenar: no conoce tu celda.",
+        "over-cool": "Entran {{a}} A y, así de fría, la celda acepta {{max}} A. Aquí falta el programa.",
+        "within": "Entran {{a}} A, dentro de los {{max}} A que acepta la celda.",
+        "input-limited": "La entrada no da más: a la celda llegan {{a}} A como máximo.",
+        "cold": "Bajo 0 °C no carga.",
+        "hot": "Sobre 45 °C no carga."
+      }
+    },
+    "balance": {
+      "title": "Balancear celdas en serie",
+      "card": "Un pack puede marcar el total correcto con una celda pasada.",
+      "lead": "En serie, por todas las celdas pasa la misma corriente. Si una parte adelantada, se llena antes, y el total no lo muestra.",
+      "model": "Dos celdas NCR18650B a 25 °C y 1 A. 33 Ω es un valor de ejemplo; el balance empieza en 3,7 V.",
+      "program": "Activa el balance automático del BQ25887 y muestra las dos celdas por separado, no solo la suma. El BQ76920 trae su ejemplo en la página de la pieza.",
+      "idea1": "8,40 V pueden ser 4,20 + 4,20 o 4,10 + 4,30. El segundo caso es peligroso, y solo se ve midiendo cada celda.",
+      "idea2": "Balancear es quitarle carga a la celda más llena. Con una resistencia es lento y calienta; el BQ25887 lo hace con sus propios transistores, hasta 400 mA.",
+      "idea3": "El balance corrige diferencias chicas entre celdas iguales. No arregla una celda gastada ni un pack de celdas mezcladas.",
+      "ahead": "La celda 2 parte adelantada",
+      "watch": {
+        "label": "El cargador vigila",
+        "pack": "Solo el total",
+        "cells": "Cada celda"
+      },
+      "balancer": {
+        "label": "Balance",
+        "none": "Ninguno",
+        "resistor": "Resistencia, 33 Ω",
+        "chip": "BQ25887, 0,4 A"
+      },
+      "pack": "El pack marca",
+      "packNote": "llena es 8,40 V",
+      "highest": "La celda más llena llega a",
+      "highestNote": "su límite es 4,20 V",
+      "spread": "Diferencia al final",
+      "chart": "Tensión de cada celda",
+      "cell1": "Celda 1",
+      "cell2": "Celda 2, adelantada",
+      "full": "llena",
+      "calcTitle": "Cuánto demora",
+      "mah": "Carga que hay que quitar",
+      "share": "Eso es el {{pc}} % de una NCR18650B.",
+      "findings": {
+        "overcharged": "Peligro: una celda llega a {{v}} V y el total parece correcto.",
+        "safe": "Ninguna celda pasa su límite: la más alta llega a {{v}} V.",
+        "uneven": "Terminan con {{mv}} mV de diferencia: el pack da menos de lo que podría."
+      }
+    },
+    "protect": {
+      "title": "Protección y reparto de carga",
+      "card": "Lo que abre el circuito cuando todo lo demás falla, y cómo usar el equipo mientras carga.",
+      "lead": "El cargador puede fallar, el programa se puede colgar y un cable puede hacer corto. El protector es la última barrera, y no depende de ninguno.",
+      "model": "Umbrales y retardos típicos de la hoja del DW01A y 21 mΩ por transistor del FS8205A. El cortocircuito se dibuja con 10 mΩ de cable: ilustrativo.",
+      "program": "Apaga el equipo en 3,1 V, mucho antes que el protector, y para volver pide más tensión que para apagarse.",
+      "idea1": "El DW01A vigila la tensión de la celda y la caída en sus propios dos transistores. Si algo se sale, abre en microsegundos o milisegundos.",
+      "idea2": "Es un freno de emergencia, no un control: abre en 4,30 V y 2,40 V, ya fuera de lo que le conviene a la celda. Tu programa debe actuar antes.",
+      "idea3": "Con el equipo conectado a la celda, el cargador no sabe qué corriente va a cada lado y puede no terminar nunca. Con su propio camino, la entrada lo alimenta primero.",
+      "faults": "Algo sale mal",
+      "kind": {
+        "label": "Qué pasa",
+        "overcharge": "Sobrecarga",
+        "overdischarge": "Descarga profunda",
+        "overcurrent": "Exceso de corriente",
+        "short": "Cortocircuito"
+      },
+      "guard": "Con protector",
+      "guardHint": "DW01A y FS8205A",
+      "at": {
+        "overcharge": "Sobrecarga",
+        "overdischarge": "Descarga profunda",
+        "overcurrent": "Exceso de corriente",
+        "short": "Corto, en el pin CS"
+      },
+      "volts": "Tensión de la celda",
+      "amps": "Corriente que sale de la celda",
+      "cellV": "Celda",
+      "outA": "Sale de la celda",
+      "threshold": "umbral",
+      "opens": "abre",
+      "sweep": "La falla empieza a los 20 ms. En una celda real la tensión tarda minutos en moverse tanto: aquí va acelerada.",
+      "share": "Usar el equipo mientras carga",
+      "path": {
+        "label": "El equipo está conectado",
+        "cell": "A la celda",
+        "path": "A la salida del cargador"
+      },
+      "load": "El equipo consume",
+      "into": "Entra a la celda al empezar",
+      "shareChart": "Corriente que entra a la celda",
+      "findings": {
+        "overcharge": "Abre la carga {{ms}} ms después de empezar la falla; todavía se puede descargar.",
+        "overdischarge": "Abre la descarga {{ms}} ms después de empezar la falla. Para volver hay que cargarla.",
+        "overcurrent": "Abre en {{ms}} ms. Vuelve cuando se quita la carga.",
+        "short": "Abre en 5 µs: el pico no alcanza a calentar nada.",
+        "overcharge-open": "Nadie lo detiene: la tensión sigue subiendo. Así empiezan los incendios.",
+        "overdischarge-open": "Nadie lo detiene: la celda baja de 2,4 V y se daña para siempre.",
+        "overcurrent-open": "Siguen saliendo {{a}} A, más de lo que aguanta el cableado.",
+        "short-open": "Salen {{a}} A hasta que algo se quema: solo queda el fusible.",
+        "shared": "La entrada alimenta el equipo y carga con lo que sobra: termina en {{h}} h.",
+        "slower": "El equipo se lleva parte de la carga: termina en {{h}} h.",
+        "never-done": "El cargador nunca ve bajar la corriente: corta por tiempo, y la celda pasa horas en 4,2 V.",
+        "draining": "El equipo consume más de lo que da el cargador: la celda baja mientras «carga»."
+      }
+    },
+    "qi": {
+      "title": "Carga inalámbrica (Qi)",
+      "card": "Hasta 5 W sin conector, y dónde se queda la energía en el camino.",
+      "lead": "Dos bobinas a pocos milímetros. Es cómodo y no hay conector que se gaste, pero parte de la energía se queda en el camino como calor, cerca de la celda.",
+      "model": "Eficiencia leída de la figura 7-2 de la hoja del BQ51013B. El efecto de correr la bobina y del metal es ilustrativo.",
+      "program": "Lee si llega energía, durante cuánto tiempo, y avisa cuando se corta muchas veces.",
+      "idea1": "El «93 %» de la hoja del receptor es el mejor punto de su propia etapa. Desde la entrada del transmisor, la misma hoja muestra cerca de 75 % en el mejor caso y 45 % a 1 W.",
+      "idea2": "Después del receptor hay 5 V, no un cargador: tiene que seguir un cargador común, con sus propias pérdidas.",
+      "idea3": "Una moneda entre las bobinas se calienta. Por eso el transmisor compara lo que manda con lo que llega, y se detiene.",
+      "watts": "Salida del receptor",
+      "offset": "Bobinas descentradas",
+      "metal": "Una moneda en medio",
+      "metalHint": "No lo pruebes nunca",
+      "total": "Llega a la celda",
+      "totalNote": "de lo que toma el transmisor",
+      "cell": "Corriente a la celda",
+      "time": "90 % de 3350 mAh",
+      "timeNote": "solo la parte de corriente constante",
+      "chain": "Watts en cada paso",
+      "in": "Transmisor",
+      "out": "Receptor",
+      "into": "Celda",
+      "chart": "Eficiencia según la potencia",
+      "system": "Del transmisor al receptor",
+      "receiver": "solo la etapa del receptor, al máximo",
+      "findings": {
+        "works": "Funciona: el {{pc}} % de la energía llega a la celda.",
+        "offset": "Descentrada: el transmisor tiene que mandar más, y más se queda como calor.",
+        "far": "Muy descentrada: el transmisor no encuentra al receptor.",
+        "metal": "El transmisor detecta el metal y se detiene. Sin eso, la moneda recibiría unos {{w}} W."
+      }
+    },
+    "node": {
+      "title": "El presupuesto de un nodo",
+      "card": "Del consumo a la celda, el regulador, el fusible y cuánto dura.",
+      "lead": "Con el promedio y el pico de tu equipo, lo demás se calcula antes de comprar nada.",
+      "model": "Caída y consumo propio de las hojas; el TPS63020 se toma en 90 %, y la curva y la resistencia de la celda son ilustrativas.",
+      "program": "Despierta, prende los 5 V solo para medir, duerme y calcula su propio promedio. Pon las corrientes que midas tú.",
+      "idea1": "Un regulador lineal necesita la celda por encima de 3,3 V más su propia caída: lo último de la carga se queda adentro, sin usar.",
+      "idea2": "Un convertidor que sube y baja usa toda la celda, pero pierde cerca de una décima parte todo el tiempo y hace ruido eléctrico.",
+      "idea3": "El promedio decide cuánto dura; el pico decide el regulador, los condensadores y el fusible. El ESP32-S3 pide una fuente de al menos 500 mA.",
+      "first": "Saca el promedio de tu ciclo en la",
+      "calculator": "calculadora de consumo",
+      "avg": "Promedio",
+      "peak": "Pico",
+      "end": "El programa se detiene en",
+      "reg": {
+        "ldo": "AP2112K, lineal",
+        "buckboost": "TPS63020, sube y baja"
+      },
+      "regNote": "usa el {{pc}} % de la celda, hasta {{v}} V; {{w}} W de calor en el pico",
+      "units": {
+        "h": "h",
+        "d": "días",
+        "y": "años"
+      },
+      "fuse": "Fusible en la celda",
+      "noFuse": "ninguno sirve",
+      "fuseNote": "sobre el pico, bajo el límite de la celda",
+      "capacity": "Celda",
+      "chart": "Tensión de la celda mientras se usa",
+      "findings": {
+        "ldo-too-small": "El AP2112K da {{max}} mA como máximo: con este pico el chip se reinicia.",
+        "ldo-stops": "Con el lineal, el pico necesita la celda sobre {{v}} V: se usa solo el {{pc}} % de su carga.",
+        "wifi-peak": "Con Wi-Fi, cuenta con picos de al menos 500 mA.",
+        "better-ldo": "Aquí el lineal dura igual o más: es más simple y no hace ruido.",
+        "better-buckboost": "Aquí dura más el que sube y baja."
+      }
+    }
   }
 }
