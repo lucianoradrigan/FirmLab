@@ -25,6 +25,9 @@ importers:
       '@tanstack/react-query':
         specifier: 5.104.3
         version: 5.104.3(react@19.3.1)
+      '@wayrisignals/kicad-webview':
+        specifier: 2.0.5
+        version: 2.0.5
       i18next:
         specifier: 26.4.2
         version: 26.4.2(typescript@6.0.3)
@@ -1622,6 +1625,11 @@ packages:
 
   '@vitest/spy@5.0.5':
     resolution: {integrity: sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw==}
+
+  '@wayrisignals/kicad-webview@2.0.5':
+    resolution: {integrity: sha512-zBnjeoIEX1iZb/hFMH9+lbANhC2xjJLI4A8AHQipQSD76RpCLtEEWP6CnB9Aieb+NVSd/gsQhAjBSchWmFMz2Q==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -4775,6 +4783,8 @@ snapshots:
       vite: 8.3.4(@types/node@26.6.5)(jiti@2.7.0)(terser@5.51.2)
 
   '@vitest/spy@5.0.5': {}
+
+  '@wayrisignals/kicad-webview@2.0.5': {}
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:

@@ -452,5 +452,50 @@
       "en": "English",
       "es": "Spanish"
     }
+  },
+  "visual": {
+    "note": "Every step has its picture, its KiCad project and what you must see. Illustrated steps written in English and Spanish: pending a teacher's review.",
+    "moment": "Moment shown",
+    "before": "Before",
+    "after": "After",
+    "altBefore": "Before the step. {{what}}",
+    "inWhole": "(in the whole picture)",
+    "whole": "Open the whole picture",
+    "pathEn": "KiCad in English",
+    "pathEs": "KiCad in Spanish",
+    "keys_one": "Key",
+    "keys_other": "Keys",
+    "see": "You must see",
+    "mistake": "Usual mistake",
+    "clip": "See it move ({{seconds}} s, no sound)",
+    "project": "The project at this step",
+    "open": "Open this step in KiCad (ZIP, {{size}} KB)",
+    "checked": "checked with KiCad {{kicad}}: ERC {{erc}}, DRC {{drc}}",
+    "why": "Why: the handbook's full text",
+    "viewer": {
+      "name": "Project viewer",
+      "open": {
+        "board": "Look at the board here",
+        "schematic": "Look at the schematic here"
+      },
+      "copper": "Copper shown",
+      "layers": {
+        "both": "Both sides",
+        "front": "Front copper",
+        "back": "Back copper"
+      },
+      "net": "Highlight a net",
+      "noNet": "None",
+      "fit": "Fit",
+      "loading": "Opening the project…",
+      "failed": "The viewer could not open the project. Download the ZIP and open it in KiCad.",
+      "note": "The viewer draws the texts in another typeface. KiCad's own picture is the reference."
+    },
+    "mine": {
+      "title": "Check my board",
+      "online": "Upload your project: KiCad runs its ERC and DRC and explains what it finds.",
+      "offline": "KiCad's check needs the course's API, which does not answer now. Check your board by eye with this list; KiCad's own DRC gives the same report.",
+      "sample": "Try: {{state}}"
+    }
   }
 }

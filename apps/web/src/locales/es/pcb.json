@@ -460,5 +460,51 @@
       "en": "Inglés",
       "es": "Español"
     }
+  },
+  "visual": {
+    "note": "Cada paso trae su imagen, su proyecto de KiCad y lo que debes ver. Pasos ilustrados escritos en inglés y español: pendientes de revisión docente.",
+    "moment": "Momento que se muestra",
+    "before": "Antes",
+    "after": "Después",
+    "altBefore": "Antes del paso. {{what}}",
+    "inWhole": "(en la imagen completa)",
+    "whole": "Abrir la imagen completa",
+    "pathEn": "KiCad en inglés",
+    "pathEs": "KiCad en español",
+    "keys_one": "Tecla",
+    "keys_many": "Teclas",
+    "keys_other": "Teclas",
+    "see": "Debes ver",
+    "mistake": "Error típico",
+    "clip": "Verlo en movimiento ({{seconds}} s, sin sonido)",
+    "project": "El proyecto en este paso",
+    "open": "Abrir este paso en KiCad (ZIP, {{size}} KB)",
+    "checked": "revisado con KiCad {{kicad}}: ERC {{erc}}, DRC {{drc}}",
+    "why": "Por qué: el texto completo del handbook",
+    "viewer": {
+      "name": "Visor del proyecto",
+      "open": {
+        "board": "Mirar la placa aquí",
+        "schematic": "Mirar el esquemático aquí"
+      },
+      "copper": "Cobre visible",
+      "layers": {
+        "both": "Ambas caras",
+        "front": "Cobre de arriba",
+        "back": "Cobre de abajo"
+      },
+      "net": "Resaltar una red",
+      "noNet": "Ninguna",
+      "fit": "Encuadrar",
+      "loading": "Abriendo el proyecto…",
+      "failed": "El visor no pudo abrir el proyecto. Descarga el ZIP y ábrelo en KiCad.",
+      "note": "El visor dibuja los textos con otra tipografía. La referencia es la imagen de KiCad."
+    },
+    "mine": {
+      "title": "Revisar mi placa",
+      "online": "Sube tu proyecto: KiCad corre su ERC y su DRC y explica lo que encuentra.",
+      "offline": "La revisión con KiCad necesita el API del curso, que ahora no responde. Revisa tu placa a ojo con esta lista; el DRC de tu KiCad da el mismo informe.",
+      "sample": "Probar: {{state}}"
+    }
   }
 }

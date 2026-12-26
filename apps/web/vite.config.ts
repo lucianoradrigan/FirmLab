@@ -8,7 +8,7 @@ import { BRAND } from "./src/config/brand.ts";
 import { PYODIDE_VERSION } from "./src/features/emulator/pi/pyodide-version.ts";
 import { contributorsPlugin } from "./tools/contributors/vite-plugin.ts";
 import { firmwarePlugin } from "./tools/firmware/vite-plugin.ts";
-import { CAPTURE_URL, CAPTURES, chunkFileNames, offlinePlugin } from "./tools/offline/captures.ts";
+import { CAPTURE_URL, CAPTURES, chunkFileNames, offlinePlugin, VIEWER, VIEWER_URL } from "./tools/offline/captures.ts";
 import { pyodidePlugin } from "./tools/pyodide/vite-plugin.ts";
 import { referencePlugin } from "./tools/reference/vite-plugin.ts";
 import { theoryPlugin } from "./tools/theory/vite-plugin.ts";
@@ -103,7 +103,7 @@ export default defineConfig(({ mode }) => ({
         ],
         // The sensors' captures (data.csv, 2 MB each) are 4 of the 15 MB every visitor would download:
         // kept when a replay is first chosen, like Pyodide.
-        globIgnores: [CAPTURES],
+        globIgnores: [CAPTURES, VIEWER],
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         runtimeCaching: [
@@ -111,6 +111,11 @@ export default defineConfig(({ mode }) => ({
             urlPattern: CAPTURE_URL,
             handler: "CacheFirst",
             options: { cacheName: "sensor-captures", expiration: { maxEntries: 20 } },
+          },
+          {
+            urlPattern: VIEWER_URL,
+            handler: "CacheFirst",
+            options: { cacheName: "kicad-viewer", expiration: { maxEntries: 40 } },
           },
           {
             urlPattern: /\/reference\/images\//,
@@ -143,6 +148,12 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /\/pyodide\/[\d.]+\//,
             handler: "CacheFirst",
             options: { cacheName: "pyodide", expiration: { maxEntries: 12 } },
+          },
+          {
+            // The visual KiCad tutorials' pictures (s0-0-after-<hash>.webp): each kept once seen.
+            urlPattern: /\/assets\/s\d+-\d+-[^/]+\.webp$/,
+            handler: "CacheFirst",
+            options: { cacheName: "tutorial-pictures", expiration: { maxEntries: 400 } },
           },
           {
             // The PCB reference project's drawings, 3D board and ZIP: hashed, so cached once seen.

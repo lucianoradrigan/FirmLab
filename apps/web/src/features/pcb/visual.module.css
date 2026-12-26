@@ -1,0 +1,318 @@
+/* A step of a visual KiCad tutorial (VisualStep.tsx): the instruction, KiCad's window with its
+   numbered marks, what must be seen, and the project as the step leaves it. */
+
+.step {
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+}
+.do {
+  margin: 0;
+  max-inline-size: 62ch;
+  font: 600 18px/1.45 var(--font-display);
+}
+.where {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+.where dt {
+  color: var(--muted);
+}
+.where dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.where kbd {
+  display: inline-block;
+  min-inline-size: 28px;
+  margin-inline-end: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  font: 600 13px var(--font-mono);
+  text-align: center;
+}
+
+.picture {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  min-inline-size: 0;
+}
+.stage {
+  position: relative;
+  inline-size: 100%;
+  /* Room for the number of a mark that touches the edge. */
+  margin-block-start: 4px;
+}
+.stage img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.stage[data-size="phone"],
+.phoneOnly {
+  display: none;
+}
+/* Magenta over white: seen on KiCad's light dialogs and on its dark board alike, and never alone:
+   each mark has a number that the list below repeats. */
+.mark {
+  position: absolute;
+  border: 3px solid var(--part-pink);
+  border-radius: 4px;
+  outline: 2px solid var(--part-light);
+  pointer-events: none;
+}
+.mark[data-dashed] {
+  border-style: dashed;
+}
+.mark b {
+  position: absolute;
+  inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  margin-block-start: -11px;
+  border: 2px solid var(--part-light);
+  border-radius: 50%;
+  background: var(--part-glass);
+  color: var(--part-light);
+  font: 700 12px/1 var(--font-mono);
+}
+.mark[data-number="start"] b {
+  inset-inline-end: calc(100% + 4px);
+}
+.mark[data-number="end"] b {
+  inset-inline-start: calc(100% + 4px);
+}
+.mark[data-number="above"] b {
+  inset-block-start: 0;
+  inset-inline-end: 8px;
+  margin-block-start: -20px;
+}
+.picture figcaption {
+  display: grid;
+  gap: 8px;
+}
+.markList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mark;
+}
+.markList li {
+  position: relative;
+  padding-inline-start: 32px;
+  counter-increment: mark;
+}
+.markList li::before {
+  content: counter(mark);
+  position: absolute;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--part-glass);
+  color: var(--part-light);
+  font: 700 12px/1 var(--font-mono);
+}
+.whole,
+.project a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 32px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.whole {
+  font-size: 14px;
+}
+
+.outcome {
+  display: grid;
+  gap: 12px;
+}
+.outcome section {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--ok);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+}
+.outcome .mistake {
+  border-inline-start-color: var(--warn);
+}
+.outcome h4 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 4px;
+  font: 700 15px var(--font-display);
+}
+.outcome p {
+  margin: 0;
+}
+.see h4 {
+  color: var(--ok);
+}
+.mistake h4 {
+  color: var(--warn);
+}
+
+.fold {
+  min-inline-size: 0;
+}
+.fold summary {
+  cursor: pointer;
+  padding-block: 6px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.foldBody {
+  display: grid;
+  gap: 10px;
+  padding-block-start: 6px;
+  min-inline-size: 0;
+}
+.foldBody video {
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--bg);
+}
+.script {
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.project {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+  min-inline-size: 0;
+}
+.project p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.viewer {
+  display: grid;
+  gap: 10px;
+  justify-self: stretch;
+  min-inline-size: 0;
+}
+.viewerControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+.viewerControls label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.viewerControls select {
+  max-inline-size: 100%;
+  min-block-size: 32px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+}
+.viewerHost {
+  position: relative;
+  inline-size: 100%;
+  block-size: min(70vh, 560px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.viewerHost[data-state="failed"] {
+  display: none;
+}
+
+.myBoard {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+}
+.myBoard h4,
+.myBoard > p {
+  margin: 0;
+}
+.myBoard h4 {
+  font: 700 17px var(--font-display);
+}
+.checklist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checklist label {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.checklist input {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 3px;
+}
+
+@media (min-width: 720px) {
+  .outcome {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .stage[data-size="wide"] {
+    display: none;
+  }
+  .stage[data-size="phone"] {
+    display: block;
+  }
+  .phoneOnly {
+    display: inline;
+    color: var(--muted);
+  }
+  .where {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .where dd {
+    margin-block-end: 6px;
+  }
+}
