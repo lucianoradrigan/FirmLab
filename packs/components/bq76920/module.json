@@ -1,0 +1,217 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bq76920",
+  "name": "BQ76920 monitor for 3 to 5 cells",
+  "kind": "peripheral",
+  "description": "Measures each cell of a pack in series, takes charge off the ones you choose and cuts by itself if one goes out of range. This part uses three cells.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda",
+      "note": "3.6 V at most: on a 5 V board, through a level shifter"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl",
+      "note": "3.6 V at most: on a 5 V board, through a level shifter"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      8
+    ],
+    "default": 8,
+    "select": "by the exact part number; another variant is 0x18"
+  },
+  "power": [
+    {
+      "mode": "measuring",
+      "currentMa": {
+        "typ": 0.06,
+        "max": 0.09
+      },
+      "where": "Electrical characteristics, p. 10"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "BAT goes to the top of the three cells, and VC1 and VC2 to the joints between them. It is fed by the pack, not by the board.",
+      "es": "BAT va arriba de las tres celdas, y VC1 y VC2 a las uniones entre ellas. Se alimenta del pack, no de la placa."
+    },
+    "motor": {
+      "pin": "BAT",
+      "min": 6,
+      "max": 25,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BQ769x0 3-series to 15-series cell battery monitor family (Texas Instruments, SLUSBK2I)",
+    "url": "https://www.ti.com/lit/ds/symlink/bq76920.pdf",
+    "cite": [
+      {
+        "what": "6 to 25 V; SCL and SDA up to 3.6 V",
+        "where": "Recommended operating conditions, p. 9"
+      },
+      {
+        "what": "I²C address 0x08 without CRC (BQ7692000)",
+        "where": "Device comparison table, p. 3"
+      },
+      {
+        "what": "three cells go to VC1, VC2 and VC5",
+        "where": "Cell connections"
+      },
+      {
+        "what": "gain in ADCGAIN and offset in ADCOFFSET, each chip its own",
+        "where": "Tables 8-21 to 8-23"
+      },
+      {
+        "what": "up to 50 mA of balancing by itself",
+        "where": "Section 8.3.1.3.4, p. 24"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Three cells full are 12.6 V and tens of amps: fuse next to the pack, and connect the wires from the lowest cell up.",
+      "es": "Tres celdas llenas son 12,6 V y decenas de amperios: fusible junto al pack, y conecta los cables desde la celda de abajo hacia arriba."
+    },
+    {
+      "en": "It does not charge: it needs a charger for three cells that stops when this chip says so.",
+      "es": "No carga: necesita un cargador de tres celdas que se detenga cuando este chip lo diga."
+    },
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "The simulated balancing takes 50 mA, the most the sheet allows without outside transistors; the cells' time goes 300 times quicker.",
+    "es": "El balance simulado quita 50 mA, lo máximo que permite la hoja sin transistores externos; el tiempo de las celdas va 300 veces más rápido."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU, with three cells whose time goes 300 times quicker",
+    "run": {
+      "device": "monitor-3s",
+      "controls": [
+        {
+          "id": "amps",
+          "label": {
+            "en": "Current: + charge, − use",
+            "es": "Corriente: + carga, − uso"
+          },
+          "min": -5,
+          "max": 3,
+          "step": 0.5,
+          "value": 0,
+          "unit": "A"
+        },
+        {
+          "id": "c1",
+          "label": {
+            "en": "Cell 1, to start",
+            "es": "Celda 1, al partir"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 62,
+          "unit": "%"
+        },
+        {
+          "id": "c2",
+          "label": {
+            "en": "Cell 2, to start",
+            "es": "Celda 2, al partir"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 55,
+          "unit": "%"
+        },
+        {
+          "id": "c3",
+          "label": {
+            "en": "Cell 3, to start",
+            "es": "Celda 3, al partir"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 58,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "c1",
+          "label": {
+            "en": "Cell 1 (bottom)",
+            "es": "Celda 1 (abajo)"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "c2",
+          "label": {
+            "en": "Cell 2",
+            "es": "Celda 2"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "c3",
+          "label": {
+            "en": "Cell 3 (top)",
+            "es": "Celda 3 (arriba)"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "balancing",
+          "label": {
+            "en": "Takes charge off",
+            "es": "Le quita carga a"
+          },
+          "words": {
+            "none": {
+              "en": "none",
+              "es": "ninguna"
+            }
+          }
+        },
+        {
+          "id": "charge",
+          "label": {
+            "en": "Charge allowed",
+            "es": "Carga permitida"
+          }
+        },
+        {
+          "id": "discharge",
+          "label": {
+            "en": "Discharge allowed",
+            "es": "Descarga permitida"
+          }
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

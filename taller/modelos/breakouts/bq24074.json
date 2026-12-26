@@ -1,0 +1,133 @@
+{
+ "id": "bq24074",
+ "nombre": "Cargador BQ24074 con reparto de carga",
+ "modulo": "bq24074",
+ "placa": {
+  "tam": [
+   30,
+   28
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "BAT",
+   "GND",
+   "CHG",
+   "PGOOD"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "usbc",
+   "en": [
+    6.4,
+    24.4
+   ]
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    16.4,
+    24.4
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    25,
+    24.4
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "qfn",
+   "en": [
+    15,
+    12.4
+   ],
+   "tam": [
+    3,
+    3,
+    0.9
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    5,
+    10
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    5,
+    13
+   ],
+   "material": "luz_verde"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     20,
+     10
+    ],
+    [
+     20,
+     12.4,
+     0,
+     "r"
+    ],
+    [
+     20,
+     14.8,
+     0,
+     "r"
+    ],
+    [
+     10.4,
+     10
+    ],
+    [
+     10.4,
+     14.8
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "CELDA",
+   16.4,
+   19.4,
+   1.1
+  ],
+  [
+   "EQUIPO",
+   25,
+   19.4,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, BQ2407x (SLUS810N), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "QFN de 3 × 3 mm, 16 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 30 × 28 mm con USB-C, celda y salida al equipo con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "BAT",
+  "GND"
+ ]
+}

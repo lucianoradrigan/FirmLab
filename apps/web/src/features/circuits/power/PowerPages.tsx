@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { type ComponentType, useState } from "react";
 import { Link } from "react-router";
-import { type BlockId, BLOCKS, type PowerBlock, SAFETY, SOURCES } from "@/domain/power/blocks";
+import { type BlockId, blockOf, BLOCKS, POWER_PARTS, type PowerBlock, SAFETY, SOURCES } from "@/domain/power/blocks";
 import page from "@/features/chip/pages/page.module.css";
+import { useModuleText } from "@/features/integration/module-text";
 import { loadCircuit } from "@/platform/circuit-registry";
 import { loadPowerProgram, powerProgramPath } from "@/platform/power-programs";
 import { BackBar } from "@/ui/BackBar";
@@ -101,6 +102,7 @@ export function PowerBlockPage({ block }: { readonly block: PowerBlock & { reado
       </section>
       <Sheets block={block} />
       <Program block={block.id} />
+      <Parts block={block.id} />
       <section aria-labelledby="sources" className={page.tight}>
         <h2 id="sources" className={page.h2}>
           {t("minimal.sources")}
@@ -154,6 +156,26 @@ function Program({ block }: { readonly block: BlockId }) {
         <code>{source.data ?? ""}</code>
       </pre>
       <p className={page.note}>{t("power.program.where", { path: powerProgramPath(block) })}</p>
+    </section>
+  );
+}
+
+/** The parts of the catalogue that do this, each with its own program and simulation. */
+function Parts({ block }: { readonly block: BlockId }) {
+  const { t } = useLab();
+  const text = useModuleText();
+  return (
+    <section aria-labelledby="parts" className={page.tight}>
+      <h2 id="parts" className={page.h2}>
+        {t("power.parts")}
+      </h2>
+      <ul className={circuits.sources}>
+        {POWER_PARTS.filter((id) => blockOf(id) === block).map((id) => (
+          <li key={id}>
+            <Link to={`/parts/${id}`}>{text.name(id)}</Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

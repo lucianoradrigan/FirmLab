@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tps61023",
+  "name": "TPS61023 5 V boost regulator",
+  "kind": "power",
+  "description": "Makes 5 V out of one cell: for servos, LED strips and 5 V parts in something that runs on a battery.",
+  "bus": "gpio",
+  "signals": [],
+  "power": [
+    {
+      "mode": "by itself, from its output",
+      "currentMa": {
+        "typ": 0.02,
+        "max": 0.03
+      },
+      "where": "Electrical characteristics, p. 5"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "VIN takes the cell; VOUT gives 5 V to servos and strips.",
+      "es": "VIN recibe la celda; VOUT da 5 V a servos y tiras."
+    },
+    "motor": {
+      "pin": "VIN",
+      "min": 2.5,
+      "max": 4.8
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TPS61023 3.7-A boost converter with 0.5-V ultra-low input voltage (Texas Instruments, SLVSF14B)",
+    "url": "https://www.ti.com/lit/ds/symlink/tps61023.pdf",
+    "cite": [
+      {
+        "what": "input 0.5–5.5 V; 1.8 V to start",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "output 2.2–5.5 V, set by two resistors",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "its transistor's limit: 2.7 A at least, 3.7 A typical",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "true disconnection of the output when it is off",
+        "where": "Features, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its 5 V never go to the board's 5V while the USB is connected.",
+      "es": "Sus 5 V nunca van al 5V de la placa con el USB conectado."
+    },
+    {
+      "en": "It asks the cell for more current than it gives: 1 A at 5 V are about 1.8 A at 3 V.",
+      "es": "Le pide a la celda más corriente de la que entrega: 1 A a 5 V son unos 1,8 A a 3 V."
+    }
+  ],
+  "verify": {
+    "en": "1.5 A is worked out with its smallest limit (2.7 A), 3 V in and 90 % of efficiency. With the cell fuller it gives more.",
+    "es": "1,5 A está calculado con su límite más bajo (2,7 A), 3 V de entrada y 90 % de eficiencia. Con la celda más llena da más."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 5,
+    "min": 4.9,
+    "max": 5.1,
+    "maxAmps": 1.5,
+    "plus": "VOUT",
+    "minus": "GND",
+    "switch": false
+  }
+}

@@ -1,0 +1,131 @@
+{
+ "id": "bq76920",
+ "nombre": "Monitor de celdas BQ76920",
+ "modulo": "bq76920",
+ "placa": {
+  "tam": [
+   34,
+   26
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "BAT",
+   "VC2",
+   "VC1",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    12,
+    13
+   ],
+   "tam": [
+    6.5,
+    4.4,
+    1.1
+   ],
+   "n": 10,
+   "paso": 0.65
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    17,
+    22.6
+   ],
+   "n": 4,
+   "paso": 2.5
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     19.4,
+     9.4
+    ],
+    [
+     19.4,
+     11.6
+    ],
+    [
+     19.4,
+     13.8
+    ],
+    [
+     22.6,
+     9.4,
+     0,
+     "r"
+    ],
+    [
+     22.6,
+     11.6,
+     0,
+     "r"
+    ],
+    [
+     22.6,
+     13.8,
+     0,
+     "r"
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     5,
+     13
+    ]
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    28.6,
+    12
+   ],
+   "tam": [
+    6.3,
+    3.2,
+    0.6
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "BQ76920",
+   12,
+   17.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, BQ769x0 (SLUSBK2I), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "TSSOP-20 de 6,5 × 4,4 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 34 × 26 mm con el conector de balance de tres celdas con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "BAT",
+  "GND"
+ ],
+ "fisicos": [
+  "VC1",
+  "VC2"
+ ]
+}

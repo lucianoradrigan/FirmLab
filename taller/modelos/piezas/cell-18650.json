@@ -1,0 +1,313 @@
+{
+ "id": "cell-18650",
+ "nombre": "Celda 18650 en su portapilas",
+ "version": 1,
+ "modulo": "cell-18650",
+ "netlist": [
+  "PLUS",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Panasonic, NCR18650B, versión 13.11 R1",
+   "pagina": "«Dimensions»",
+   "que": "18,5 mm de diámetro y 65,3 mm de largo como máximo"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "portapilas de plástico de unos 77 × 21 mm con cables"
+  }
+ ],
+ "estado": "hoja leída",
+ "por_verificar": [],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "base",
+  "celda"
+ ],
+ "base_y_cuerpo": 0.0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "materiales": {
+  "verde": {
+   "base": "#2f8a4c",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "cable_rojo": {
+   "base": "#c43a30",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "cable_negro": {
+   "base": "#1d1e20",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "base",
+   "material": "plastico_negro",
+   "tam": [
+    77,
+    2,
+    21
+   ],
+   "en": [
+    0,
+    0,
+    0
+   ],
+   "bisel": 0.6
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pared_a",
+   "material": "plastico_negro",
+   "tam": [
+    77,
+    12,
+    1.6
+   ],
+   "en": [
+    0,
+    2,
+    -9.7
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pared_b",
+   "material": "plastico_negro",
+   "tam": [
+    77,
+    12,
+    1.6
+   ],
+   "en": [
+    0,
+    2,
+    9.7
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tope_a",
+   "material": "plastico_negro",
+   "tam": [
+    1.8,
+    14,
+    21
+   ],
+   "en": [
+    -37.6,
+    2,
+    0
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tope_b",
+   "material": "plastico_negro",
+   "tam": [
+    1.8,
+    14,
+    21
+   ],
+   "en": [
+    37.6,
+    2,
+    0
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "celda",
+   "material": "verde",
+   "eje": "x",
+   "r": 9.1,
+   "h": 63,
+   "en": [
+    -31.5,
+    11.6,
+    0
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "anillo",
+   "material": "blanco",
+   "eje": "x",
+   "r": 9.0,
+   "h": 1.0,
+   "en": [
+    31.5,
+    11.6,
+    0
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "polo",
+   "material": "metal_claro",
+   "eje": "x",
+   "r": 4.2,
+   "h": 1.5,
+   "en": [
+    32.5,
+    11.6,
+    0
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "caja",
+   "nombre": "lengueta_mas",
+   "material": "metal_claro",
+   "tam": [
+    0.8,
+    9,
+    8
+   ],
+   "en": [
+    35.4,
+    6,
+    0
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "resorte",
+   "material": "metal_claro",
+   "tam": [
+    2.6,
+    7,
+    7
+   ],
+   "en": [
+    -34.2,
+    7,
+    0
+   ]
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable_mas",
+   "material": "cable_rojo",
+   "r": 0.7,
+   "puntos": [
+    [
+     35.4,
+     6,
+     -8
+    ],
+    [
+     30,
+     3,
+     -13
+    ],
+    [
+     -1.27,
+     2,
+     -13
+    ],
+    [
+     -1.27,
+     2,
+     -17
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable_menos",
+   "material": "cable_negro",
+   "r": 0.7,
+   "puntos": [
+    [
+     -34,
+     6,
+     -8
+    ],
+    [
+     -28,
+     3,
+     -14.6
+    ],
+    [
+     1.27,
+     2,
+     -14.6
+    ],
+    [
+     1.27,
+     2,
+     -17
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "PLUS",
+   "x": -1.27,
+   "z": -20,
+   "y": 2,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -1.27,
+      2,
+      -16
+     ],
+     [
+      -1.27,
+      2,
+      -24
+     ]
+    ],
+    "material": "cable_rojo"
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 1.27,
+   "z": -20,
+   "y": 2,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      1.27,
+      2,
+      -16
+     ],
+     [
+      1.27,
+      2,
+      -24
+     ]
+    ],
+    "material": "cable_negro"
+   }
+  }
+ ]
+}

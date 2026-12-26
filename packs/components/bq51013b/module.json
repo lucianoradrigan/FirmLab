@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bq51013b",
+  "name": "BQ51013B wireless power receiver, 5 V",
+  "kind": "power",
+  "description": "A flat coil and a chip that turn a Qi charging pad into 5 V and up to 1 A. It is the input of a charger, not the charger.",
+  "bus": "gpio",
+  "signals": [],
+  "generic": false,
+  "datasheet": {
+    "title": "BQ51013B highly integrated wireless receiver Qi (WPC v1.2) compliant power supply (Texas Instruments, SLUSB62D)",
+    "url": "https://www.ti.com/lit/ds/symlink/bq51013b.pdf",
+    "cite": [
+      {
+        "what": "5 V regulated, up to 5 W",
+        "where": "Features and description, p. 1"
+      },
+      {
+        "what": "93 % is the peak of its AC to DC stage, not of the whole path",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "output of 1.5 A at most, recommended",
+        "where": "Recommended operating conditions, p. 6"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Nothing metallic between the coil and the pad, not even a coin: it heats up.",
+      "es": "Nada metálico entre la bobina y la base, ni una moneda: se calienta."
+    },
+    {
+      "en": "The cell must not lie against the coil: put the ferrite sheet between them and watch its temperature.",
+      "es": "La celda no debe quedar pegada a la bobina: pon la lámina de ferrita entre ambas y vigila su temperatura."
+    },
+    {
+      "en": "Its output never goes to a pin of the board, nor to its 5V or 3V3 while the USB is connected.",
+      "es": "Su salida nunca va a un pin de la placa, ni a su 5V o 3V3 con el USB conectado."
+    }
+  ],
+  "verify": {
+    "en": "Of the power the pad takes from the wall, a good part is lost on the way: the figures by distance in the power section are illustrative.",
+    "es": "De la potencia que la base toma de la red, una buena parte se pierde en el camino: las cifras por distancia de la sección de potencia son ilustrativas."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 5,
+    "min": 4.9,
+    "max": 5.1,
+    "maxAmps": 1,
+    "plus": "OUT",
+    "minus": "GND",
+    "switch": false
+  }
+}

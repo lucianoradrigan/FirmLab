@@ -1,0 +1,88 @@
+{
+ "id": "usb-c-5v",
+ "nombre": "Conector USB-C con sus resistencias de 5,1 kΩ",
+ "modulo": "usb-c-5v",
+ "placa": {
+  "tam": [
+   20,
+   18
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.2,
+   15.6,
+   1.1
+  ],
+  [
+   17.8,
+   15.6,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VBUS",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "usbc",
+   "en": [
+    10,
+    14.6
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     5.4,
+     8.2,
+     0,
+     "r"
+    ],
+    [
+     14.6,
+     8.2,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    10,
+    7.2
+   ],
+   "material": "luz_roja"
+  }
+ ],
+ "textos": [
+  [
+   "5V",
+   4,
+   5.6,
+   1.4
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "GCT, USB4105, plano",
+   "pagina": "1",
+   "que": "receptáculo de 8,94 × 7,35 × 3,16 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 20 × 18 mm con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "VBUS",
+  "GND"
+ ]
+}

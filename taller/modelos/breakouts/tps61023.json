@@ -1,0 +1,104 @@
+{
+ "id": "tps61023",
+ "nombre": "Elevador TPS61023 de 5 V",
+ "modulo": "tps61023",
+ "placa": {
+  "tam": [
+   16,
+   18
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VIN",
+   "GND",
+   "EN",
+   "VOUT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    5,
+    9.4
+   ],
+   "tam": [
+    1.6,
+    1.2,
+    0.55
+   ],
+   "n": 3,
+   "paso": 0.5,
+   "pata": 0.2
+  },
+  {
+   "tipo": "bobina",
+   "en": [
+    10.6,
+    9.6
+   ],
+   "tam": [
+    4,
+    4,
+    2.0
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3.6,
+     13,
+     90
+    ],
+    [
+     6,
+     13,
+     90,
+     "r"
+    ],
+    [
+     10,
+     14,
+     90
+    ],
+    [
+     12.4,
+     14,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "5V",
+   8,
+   16.6,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, TPS61023 (SLVSF14B), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOT-563 de 1,6 × 1,2 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 16 × 18 mm con bobina de 1 µH con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "VIN",
+  "VOUT",
+  "GND"
+ ],
+ "fisicos": [
+  "EN"
+ ]
+}

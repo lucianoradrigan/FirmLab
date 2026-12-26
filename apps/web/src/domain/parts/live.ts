@@ -27,6 +27,7 @@ import {
 } from "@firmlab/sim-core/parts";
 
 import { motorBlocked } from "@firmlab/sim-core/diagnosis";
+import { NEEDS_CELL } from "../bench/pins";
 import type { Part } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 
@@ -46,9 +47,15 @@ export interface WiredPart {
 /** T2c.1: a battery: a source that does not itself run from another (a regulator). */
 export const isBattery = (m: ModulePack | undefined): boolean => m?.source !== undefined && m.load === undefined;
 
+/** The source of a part's own supply on its board: the cells before a USB or a wireless one (P5); a charger or a gauge, only the cells. */
+export function sourceFor(part: Pick<Part, "board" | "module">, parts: readonly Part[], moduleOf: (id: string) => ModulePack | undefined): Part | undefined {
+  const all = parts.filter((x) => x.board === part.board && isBattery(moduleOf(x.module)));
+  return all.find((x) => moduleOf(x.module)?.source?.cells !== undefined) ?? (NEEDS_CELL.has(part.module) ? undefined : all[0]);
+}
+
 /** T2b.3: the options of a project's part that change how it behaves, and what feeds it. */
 export function wiringOf(part: Part, parts: readonly Part[], moduleOf: (id: string) => ModulePack | undefined): Pick<WiredPart, "holder" | "common" | "gear"> {
-  const holder = moduleOf(part.module)?.load?.motor && part.options?.power !== "board" ? parts.find((x) => x.board === part.board && isBattery(moduleOf(x.module)))?.id : undefined;
+  const holder = moduleOf(part.module)?.load?.motor && part.options?.power !== "board" ? sourceFor(part, parts, moduleOf)?.id : undefined;
   return { ...(holder ? { holder } : {}), ...(part.options?.common ? { common: part.options.common } : {}), ...(part.options?.gear ? { gear: part.options.gear } : {}) };
 }
 

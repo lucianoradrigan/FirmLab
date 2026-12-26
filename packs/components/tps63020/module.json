@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tps63020",
+  "name": "TPS63020 3.3 V buck-boost regulator",
+  "kind": "power",
+  "description": "Holds 3.3 V with the input above or below them: it uses a cell from the first to the last bit, with up to 2 A.",
+  "bus": "gpio",
+  "signals": [],
+  "power": [
+    {
+      "mode": "by itself, with no load",
+      "currentMa": {
+        "typ": 0.025
+      },
+      "where": "Features, p. 1"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "VIN takes the cell; VOUT feeds your 3.3 V circuit.",
+      "es": "VIN recibe la celda; VOUT alimenta tu circuito de 3,3 V."
+    },
+    "motor": {
+      "pin": "VIN",
+      "min": 2.5,
+      "max": 5.5
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TPS6302x high efficiency single inductor buck-boost converter (Texas Instruments, SLVS916I)",
+    "url": "https://www.ti.com/lit/ds/symlink/tps63020.pdf",
+    "cite": [
+      {
+        "what": "input 1.8–5.5 V",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "2 A at 3.3 V with more than 2.5 V in",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "25 µA by itself",
+        "where": "Features, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its output never goes to a pin of the board, nor to its 5V or 3V3 while the USB is connected.",
+      "es": "Su salida nunca va a un pin de la placa, ni a su 5V o 3V3 con el USB conectado."
+    },
+    {
+      "en": "It empties the cell without complaining, below its 2.5 V: something else has to say stop.",
+      "es": "Vacía la celda sin quejarse, bajo sus 2,5 V: otra cosa tiene que decir basta."
+    }
+  ],
+  "verify": {
+    "en": "The output voltage is set by two resistors of the module: measure it before connecting anything.",
+    "es": "La tensión de salida la fijan dos resistencias del módulo: mídela antes de conectar nada."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 3.3,
+    "min": 3.2,
+    "max": 3.4,
+    "maxAmps": 2,
+    "plus": "VOUT",
+    "minus": "GND",
+    "switch": false
+  }
+}

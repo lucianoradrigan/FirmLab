@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ap2112k",
+  "name": "AP2112K 3.3 V linear regulator",
+  "kind": "power",
+  "description": "Makes a clean 3.3 V from a cell or from 5 V, up to 600 mA, in a part of 3 mm with two capacitors.",
+  "bus": "gpio",
+  "signals": [],
+  "power": [
+    {
+      "mode": "by itself, with no load",
+      "currentMa": {
+        "typ": 0.055,
+        "max": 0.08
+      },
+      "where": "Electrical characteristics, p. 4"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "VIN takes the cell or 5 V; VOUT feeds your 3.3 V circuit.",
+      "es": "VIN recibe la celda o 5 V; VOUT alimenta tu circuito de 3,3 V."
+    },
+    "motor": {
+      "pin": "VIN",
+      "min": 3.55,
+      "max": 6
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "AP2112 600 mA CMOS LDO regulator with enable (Diodes Incorporated)",
+    "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "cite": [
+      {
+        "what": "600 mA; ±1.5 %; 250 mV typical of dropout at 600 mA (3.3 V)",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "55 µA by itself",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "EN: on from 1.5 V, off below 0.4 V",
+        "where": "Electrical characteristics, p. 4"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its output never goes to a pin of the board, nor to its 5V or 3V3 while the USB is connected.",
+      "es": "Su salida nunca va a un pin de la placa, ni a su 5V o 3V3 con el USB conectado."
+    },
+    {
+      "en": "What it takes off it turns into heat: from 5 V at 500 mA it gives off 0.85 W and gets very hot.",
+      "es": "Lo que quita lo vuelve calor: desde 5 V y a 500 mA suelta 0,85 W y se calienta mucho."
+    }
+  ],
+  "verify": {
+    "en": "3.55 V is worked out: the 3.3 V plus the 250 mV of its dropout at full load. With less current it holds on to a lower input.",
+    "es": "3,55 V está calculado: los 3,3 V más los 250 mV que necesita a plena carga. Con menos corriente aguanta una entrada más baja."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 3.3,
+    "min": 3.25,
+    "max": 3.35,
+    "maxAmps": 0.6,
+    "plus": "VOUT",
+    "minus": "GND",
+    "switch": false
+  }
+}

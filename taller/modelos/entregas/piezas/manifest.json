@@ -1,5 +1,54 @@
 {
  "piezas": {
+  "ap2112k": {
+   "id": "ap2112k",
+   "variante_de": "ap2112k",
+   "modulo": "ap2112k",
+   "variante": null,
+   "nombre": "Regulador AP2112K de 3,3 V",
+   "version": 1,
+   "archivo": "ap2112k.glb",
+   "imagen": "ap2112k.png",
+   "bytes": 34668,
+   "sha256": "1e079107fb106cc89a9a8862e744b35173f15a656a7a4b782442f2bd5736e5d3",
+   "tamano_mm": [
+    14.0,
+    11.54,
+    14.0
+   ],
+   "triangulos": 328,
+   "texturas": [
+    "336x336"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Diodes Incorporated, AP2112, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOT-25 de 2,9 × 1,6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 14 × 14 mm con sus dos condensadores con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "EN",
+    "GND",
+    "VIN",
+    "VOUT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "as5600": {
    "id": "as5600",
    "variante_de": "as5600",
@@ -336,6 +385,252 @@
    "protoboard": true,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "bq24074": {
+   "id": "bq24074",
+   "variante_de": "bq24074",
+   "modulo": "bq24074",
+   "variante": null,
+   "nombre": "Cargador BQ24074 con reparto de carga",
+   "version": 1,
+   "archivo": "bq24074.glb",
+   "imagen": "bq24074.png",
+   "bytes": 48148,
+   "sha256": "6cb75690e9e5793488e40928c36cd57b5726593183558aaaddf08d2187e98b40",
+   "tamano_mm": [
+    30.0,
+    15.19,
+    28.11
+   ],
+   "triangulos": 460,
+   "texturas": [
+    "512x477"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, BQ2407x (SLUS810N), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "QFN de 3 × 3 mm, 16 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 30 × 28 mm con USB-C, celda y salida al equipo con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "CHG",
+    "GND",
+    "PGOOD"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bq25887": {
+   "id": "bq25887",
+   "variante_de": "bq25887",
+   "modulo": "bq25887",
+   "variante": null,
+   "nombre": "Cargador de dos celdas BQ25887",
+   "version": 1,
+   "archivo": "bq25887.glb",
+   "imagen": "bq25887.png",
+   "bytes": 52968,
+   "sha256": "cdfb4902058d1e79692a9dda93f993182920b9e2321bef2212be25cfa8b01d88",
+   "tamano_mm": [
+    32.0,
+    15.19,
+    30.11
+   ],
+   "triangulos": 548,
+   "texturas": [
+    "512x480"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, BQ25887 (SLUSD89B), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "VQFN de 4 × 4 mm, 24 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 32 × 30 mm con USB-C, bobina, resistencia de balance y conector de tres vías con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "GND",
+    "MID",
+    "SCL",
+    "SDA"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bq25895": {
+   "id": "bq25895",
+   "variante_de": "bq25895",
+   "modulo": "bq25895",
+   "variante": null,
+   "nombre": "Cargador rápido BQ25895",
+   "version": 1,
+   "archivo": "bq25895.glb",
+   "imagen": "bq25895.png",
+   "bytes": 54552,
+   "sha256": "3ea9c7dfb9d5bda02dd52c59e06e8ba307f9f4ae7afb0c11eb966c1b78f7c8b0",
+   "tamano_mm": [
+    32.0,
+    15.19,
+    30.11
+   ],
+   "triangulos": 596,
+   "texturas": [
+    "512x480"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, BQ25895 (SLUSC88C), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "WQFN de 4 × 4 × 0,75 mm, 24 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 32 × 30 mm con USB-C, bobina de 2,2 µH, celda y salida SYS con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "GND",
+    "SCL",
+    "SDA"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bq51013b": {
+   "id": "bq51013b",
+   "variante_de": "bq51013b",
+   "modulo": "bq51013b",
+   "variante": null,
+   "nombre": "Receptor Qi BQ51013B con su bobina",
+   "version": 1,
+   "archivo": "bq51013b.glb",
+   "imagen": "bq51013b.png",
+   "bytes": 91948,
+   "sha256": "586868dc941bf63e71281d21f4412f91fae6f99e7ed6336ce94ae211438d0a79",
+   "tamano_mm": [
+    46.0,
+    11.0,
+    70.0
+   ],
+   "triangulos": 2108,
+   "texturas": [
+    "512x433"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, BQ51013B (SLUSB62D), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "VQFN de 4,5 × 3,5 mm, 20 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 26 × 22 mm y bobina plana de unos 42 mm sobre su lámina de ferrita"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bq76920": {
+   "id": "bq76920",
+   "variante_de": "bq76920",
+   "modulo": "bq76920",
+   "variante": null,
+   "nombre": "Monitor de celdas BQ76920",
+   "version": 1,
+   "archivo": "bq76920.glb",
+   "imagen": "bq76920.png",
+   "bytes": 60520,
+   "sha256": "8b017de8e6fda2f539ce919aab0ccfa5b56c9dad2b981f4753c58b8b00505182",
+   "tamano_mm": [
+    34.0,
+    15.19,
+    26.0
+   ],
+   "triangulos": 700,
+   "texturas": [
+    "512x391"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, BQ769x0 (SLUSBK2I), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "TSSOP-20 de 6,5 × 4,4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 34 × 26 mm con el conector de balance de tres celdas con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "GND",
+    "SCL",
+    "SDA",
+    "VC1",
+    "VC2"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "buck-5v": {
    "id": "buck-5v",
    "variante_de": "buck-5v",
@@ -555,6 +850,49 @@
    "protoboard": true,
    "nota_netlist": "IN es la señal (module.json) y GND el netlist; el VCC que agrega netlist.ts no existe en la pieza."
   },
+  "cell-18650": {
+   "id": "cell-18650",
+   "variante_de": "cell-18650",
+   "modulo": "cell-18650",
+   "variante": null,
+   "nombre": "Celda 18650 en su portapilas",
+   "version": 1,
+   "archivo": "cell-18650.glb",
+   "imagen": "cell-18650.png",
+   "bytes": 31020,
+   "sha256": "8509316c182cbec75069dfbe2c5d7c0dfaeeb7a1f350b91572817c8428685cd7",
+   "tamano_mm": [
+    77.0,
+    20.7,
+    34.5
+   ],
+   "triangulos": 648,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Panasonic, NCR18650B, versión 13.11 R1",
+     "pagina": "«Dimensions»",
+     "que": "18,5 mm de diámetro y 65,3 mm de largo como máximo"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "portapilas de plástico de unos 77 × 21 mm con cables"
+    }
+   ],
+   "estado": "hoja leída",
+   "por_verificar": [],
+   "pin": [
+    "GND",
+    "PLUS"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "dc-motor": {
    "id": "dc-motor",
    "variante_de": "dc-motor",
@@ -640,6 +978,58 @@
    "screen": [],
    "protoboard": true,
    "nota_netlist": "Se pincha de pie; la pata 3 (NC) está dibujada pero no es un pin."
+  },
+  "dw01a-protection": {
+   "id": "dw01a-protection",
+   "variante_de": "dw01a-protection",
+   "modulo": "dw01a-protection",
+   "variante": null,
+   "nombre": "Placa de protección DW01A + FS8205A",
+   "version": 1,
+   "archivo": "dw01a-protection.glb",
+   "imagen": "dw01a-protection.png",
+   "bytes": 38944,
+   "sha256": "f311e92355e0d92c0bd52a13b85fccb6c1eb745b09e830a537d415d8631a2ea2",
+   "tamano_mm": [
+    16.0,
+    11.54,
+    18.0
+   ],
+   "triangulos": 488,
+   "texturas": [
+    "384x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Hotchip / UMW, DW01A V1.0, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOT-23-6"
+    },
+    {
+     "doc": "Fortune, FS8205A Rev. 1.2, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "TSSOP-8 de 3,0 × 4,4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 16 × 18 mm con dos terminales para soldar la celda"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "P+",
+    "P-"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "encoder-motor": {
    "id": "encoder-motor",
@@ -1543,6 +1933,55 @@
    "protoboard": false,
    "nota_netlist": null
   },
+  "max17048": {
+   "id": "max17048",
+   "variante_de": "max17048",
+   "modulo": "max17048",
+   "variante": null,
+   "nombre": "Medidor de carga MAX17048",
+   "version": 1,
+   "archivo": "max17048.glb",
+   "imagen": "max17048.png",
+   "bytes": 41500,
+   "sha256": "b659cf4e87ad957385fc4ded800e9236a1420892157ddc727f11ef0021d09933",
+   "tamano_mm": [
+    18.0,
+    15.19,
+    20.0
+   ],
+   "triangulos": 340,
+   "texturas": [
+    "432x480"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Analog Devices, MAX17048/MAX17049, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "TDFN de 2 × 2 × 0,8 mm, 8 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 20 mm con conector JST PH para la celda con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CELL",
+    "GND",
+    "SCL",
+    "SDA"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "mcp3008": {
    "id": "mcp3008",
    "variante_de": "mcp3008",
@@ -1588,6 +2027,54 @@
     "DOUT",
     "GND",
     "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "mcp73831": {
+   "id": "mcp73831",
+   "variante_de": "mcp73831",
+   "modulo": "mcp73831",
+   "variante": null,
+   "nombre": "Cargador lineal MCP73831",
+   "version": 1,
+   "archivo": "mcp73831.glb",
+   "imagen": "mcp73831.png",
+   "bytes": 43844,
+   "sha256": "7c8e88702eedefe10f1801ef388be79421d95ee8f960d1c35b324dc79ff938e5",
+   "tamano_mm": [
+    22.0,
+    15.19,
+    24.11
+   ],
+   "triangulos": 412,
+   "texturas": [
+    "469x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Microchip, MCP73831/2 (DS20001984H), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOT-23 de 5 patas, 2,9 × 1,6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 22 × 24 mm con USB-C y conector JST PH para la celda con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "GND",
+    "STAT"
    ],
    "emit": [],
    "anim": [],
@@ -2462,6 +2949,56 @@
    "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "stusb4500": {
+   "id": "stusb4500",
+   "variante_de": "stusb4500",
+   "modulo": "stusb4500",
+   "variante": null,
+   "nombre": "Negociador USB-C STUSB4500",
+   "version": 1,
+   "archivo": "stusb4500.glb",
+   "imagen": "stusb4500.png",
+   "bytes": 50872,
+   "sha256": "b8178a8f8f69162a07e4b0cfe6d49efc5dbcf51fad2df937ededbe0612a6991a",
+   "tamano_mm": [
+    26.0,
+    13.34,
+    28.11
+   ],
+   "triangulos": 536,
+   "texturas": [
+    "475x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "STMicroelectronics, STUSB4500 (DS12499 Rev 8), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "QFN-24 de 4 × 4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 26 × 28 mm con USB-C y el transistor de salida con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VBUS",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "tmp102": {
    "id": "tmp102",
    "variante_de": "tmp102",
@@ -2504,6 +3041,200 @@
     "SCL",
     "SDA",
     "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tp4056": {
+   "id": "tp4056",
+   "variante_de": "tp4056",
+   "modulo": "tp4056",
+   "variante": null,
+   "nombre": "Módulo cargador TP4056",
+   "version": 1,
+   "archivo": "tp4056.glb",
+   "imagen": "tp4056.png",
+   "bytes": 47880,
+   "sha256": "e4034c2e72c2831f564872c4b862222eadcdfd6c8720cc85356a1203f5c58cf4",
+   "tamano_mm": [
+    17.3,
+    13.34,
+    28.11
+   ],
+   "triangulos": 472,
+   "texturas": [
+    "316x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "NanJing Top Power, TP4056, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOP-8 de 4,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa azul de 17,3 × 28 mm con las señales de sus dos luces en el cabezal"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BAT",
+    "CHRG",
+    "GND",
+    "STDBY"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tps61023": {
+   "id": "tps61023",
+   "variante_de": "tps61023",
+   "modulo": "tps61023",
+   "variante": null,
+   "nombre": "Elevador TPS61023 de 5 V",
+   "version": 1,
+   "archivo": "tps61023.glb",
+   "imagen": "tps61023.png",
+   "bytes": 43256,
+   "sha256": "566cdc9f8ba2785506380cc613bf001937a9a3e6882d6ade9437b1ffa8a83325",
+   "tamano_mm": [
+    16.0,
+    12.2,
+    18.0
+   ],
+   "triangulos": 464,
+   "texturas": [
+    "384x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, TPS61023 (SLVSF14B), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOT-563 de 1,6 × 1,2 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 16 × 18 mm con bobina de 1 µH con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "EN",
+    "GND",
+    "VIN",
+    "VOUT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tps63020": {
+   "id": "tps63020",
+   "variante_de": "tps63020",
+   "modulo": "tps63020",
+   "variante": null,
+   "nombre": "Regulador TPS63020 de 3,3 V",
+   "version": 1,
+   "archivo": "tps63020.glb",
+   "imagen": "tps63020.png",
+   "bytes": 43688,
+   "sha256": "a7a898455ce393a683f29075c3dd814ecf2bce6d3b42d1f125973c8a77ee01fe",
+   "tamano_mm": [
+    18.0,
+    12.3,
+    20.0
+   ],
+   "triangulos": 428,
+   "texturas": [
+    "432x480"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, TPS6302x (SLVS916I), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "VSON de 3 × 4 mm, 14 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 20 mm con bobina de 1,5 µH con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "EN",
+    "GND",
+    "VIN",
+    "VOUT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "usb-c-5v": {
+   "id": "usb-c-5v",
+   "variante_de": "usb-c-5v",
+   "modulo": "usb-c-5v",
+   "variante": null,
+   "nombre": "Conector USB-C con sus resistencias de 5,1 kΩ",
+   "version": 1,
+   "archivo": "usb-c-5v.glb",
+   "imagen": "usb-c-5v.png",
+   "bytes": 37116,
+   "sha256": "1ed12c13382b2b1019074cc4922c50282a325001108cc6f7a2f8437ceaf9e92a",
+   "tamano_mm": [
+    20.0,
+    13.34,
+    18.31
+   ],
+   "triangulos": 344,
+   "texturas": [
+    "480x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "GCT, USB4105, plano",
+     "pagina": "1",
+     "que": "receptáculo de 8,94 × 7,35 × 3,16 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 18 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "VBUS"
    ],
    "emit": [],
    "anim": [],

@@ -1,0 +1,106 @@
+{
+ "id": "tps63020",
+ "nombre": "Regulador TPS63020 de 3,3 V",
+ "modulo": "tps63020",
+ "placa": {
+  "tam": [
+   18,
+   20
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VIN",
+   "GND",
+   "EN",
+   "VOUT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    6.4,
+    10.4
+   ],
+   "tam": [
+    4,
+    3,
+    0.9
+   ]
+  },
+  {
+   "tipo": "bobina",
+   "en": [
+    12.6,
+    10.6
+   ],
+   "tam": [
+    4,
+    4,
+    2.1
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     15,
+     90
+    ],
+    [
+     6.4,
+     15,
+     90
+    ],
+    [
+     11,
+     15.6,
+     90
+    ],
+    [
+     13.4,
+     15.6,
+     90
+    ],
+    [
+     15.8,
+     15.6,
+     90,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "3V3 2A",
+   9,
+   18.4,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, TPS6302x (SLVS916I), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "VSON de 3 × 4 mm, 14 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 20 mm con bobina de 1,5 µH con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "VIN",
+  "VOUT",
+  "GND"
+ ],
+ "fisicos": [
+  "EN"
+ ]
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "cell-18650",
+  "name": "18650 lithium-ion cell in a holder",
+  "kind": "power",
+  "description": "One rechargeable cell of 3.6 V and 3350 mAh, 18 mm wide and 65 mm long, in a holder with wires. It is what the chargers and gauges of this catalogue work on.",
+  "bus": "gpio",
+  "signals": [],
+  "generic": false,
+  "datasheet": {
+    "title": "NCR18650B lithium-ion cell, Version 13.11 R1 (Panasonic)",
+    "url": "https://www.batteryspace.com/prod-specs/NCR18650B.pdf",
+    "cite": [
+      {
+        "what": "3.6 V nominal; 3350 mAh typical; 48.5 g",
+        "where": "Specifications"
+      },
+      {
+        "what": "charging: 0.5C at most (1.625 A) to 4.20 V, ends at 65 mA, 0 to 45 °C",
+        "where": "Specifications and charge characteristics"
+      },
+      {
+        "what": "discharging down to 2.50 V, -20 to 60 °C",
+        "where": "Discharge characteristics"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "A bare cell has no protection inside: a short circuit gives tens of amps. Put a fuse and a protection board next to it.",
+      "es": "Una celda desnuda no trae protección: en corto da decenas de amperios. Pon un fusible y una placa de protección a su lado."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    },
+    {
+      "en": "Mind the polarity in the holder: reversed, it destroys the charger.",
+      "es": "Cuida la polaridad en el portapilas: al revés destruye el cargador."
+    }
+  ],
+  "verify": {
+    "en": "6.5 A is the fastest curve its sheet draws (2C), not a limit it guarantees. Another maker's 18650 has other figures: read its sheet before choosing a charger.",
+    "es": "6,5 A es la curva más rápida que dibuja su hoja (2C), no un límite que garantice. Una 18650 de otra marca tiene otras cifras: lee su hoja antes de elegir el cargador."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 3.6,
+    "min": 2.5,
+    "max": 4.2,
+    "maxAmps": 6.5,
+    "cells": 1,
+    "plus": "PLUS",
+    "minus": "GND",
+    "switch": false
+  }
+}

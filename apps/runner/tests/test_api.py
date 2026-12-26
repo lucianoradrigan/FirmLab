@@ -760,6 +760,34 @@ def test_the_oled_and_the_lcd_draw_inside_qemu():
     assert text["line1"].strip() == "FirmLab" and text["light"] is True
 
 
+# Línea P, P5: the power chips that speak I²C, with their pages' examples, on the ESP32-S3: the part, its
+# controls, what the program prints, and what the chip did.
+@docker
+@pytest.mark.parametrize(
+    ("part", "knobs", "printed", "did"),
+    [
+        ("bq25895", {"supply": 2, "soc": 30, "celsius": 25}, "carga rapida: celda", lambda s: s["amps"] == 1.6),
+        ("bq25887", {"supply": 1, "top": 75, "bottom": 45}, "baja la de arriba", lambda s: s["draining"] == "top"),
+        ("bq76920", {"amps": 0, "c1": 62, "c2": 55, "c3": 58}, "baja la 1", lambda s: s["balancing"] == "1" and s["charge"] and s["discharge"]),
+        ("max17048", {"soc": 60, "load": 300}, " V carga: ", lambda s: 50 < s["left"] <= 60),
+        ("stusb4500", {"charger": 3}, "oferta 2 del cargador", lambda s: s["volts"] == 9),
+    ],
+)
+def test_a_power_chip_answers_inside_qemu(part: str, knobs: dict[str, float], printed: str, did):
+    board = "esp32-s3-devkitc1"
+    packs = Path(__file__).resolve().parents[3] / "packs"
+    files = {"main.cpp": (packs / "firmware/parts" / part / "esp32-arduino/main.cpp").read_text(encoding="utf-8")}
+    model = json.loads((packs / "components" / part / "module.json").read_text(encoding="utf-8"))["simulation"]["run"]["device"]
+    build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": files}).json()
+    assert build["ok"], build["log"][-2000:]
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": model, "pins": {"SDA": "8", "SCL": "9"}, "options": knobs}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        seen = _collect(ws, lambda seen: printed in _serial(seen[-400:]) and any(did(s) for s in _states(seen[-400:])), limit=1500)
+        assert "error" not in _serial(seen)
+
+
 # C3.3: SYS-03 with the Uno's criteria (packages/sim-core/src/systems/labs.test.ts): a turn is 3200 pulses,
 # with the ramp no microstep is lost, and without it the rotor stays behind though the program says "listo".
 @docker

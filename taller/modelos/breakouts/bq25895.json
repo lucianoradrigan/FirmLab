@@ -1,0 +1,145 @@
+{
+ "id": "bq25895",
+ "nombre": "Cargador rápido BQ25895",
+ "modulo": "bq25895",
+ "placa": {
+  "tam": [
+   32,
+   30
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "BAT",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "usbc",
+   "en": [
+    7,
+    26.4
+   ]
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    18,
+    26.4
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    26.6,
+    26.4
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "qfn",
+   "en": [
+    11,
+    13
+   ],
+   "tam": [
+    4,
+    4,
+    0.75
+   ]
+  },
+  {
+   "tipo": "bobina",
+   "en": [
+    20.4,
+    13
+   ],
+   "tam": [
+    4.4,
+    4.2,
+    2.0
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     11,
+     8.4
+    ],
+    [
+     14.8,
+     9
+    ],
+    [
+     26,
+     10
+    ],
+    [
+     26,
+     12.4
+    ],
+    [
+     26,
+     14.8
+    ],
+    [
+     5.4,
+     10,
+     0,
+     "r"
+    ],
+    [
+     5.4,
+     12.4,
+     0,
+     "r"
+    ],
+    [
+     5.4,
+     14.8,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    5.4,
+    18
+   ],
+   "material": "luz_roja"
+  }
+ ],
+ "textos": [
+  [
+   "BQ25895",
+   13,
+   20,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, BQ25895 (SLUSC88C), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "WQFN de 4 × 4 × 0,75 mm, 24 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 32 × 30 mm con USB-C, bobina de 2,2 µH, celda y salida SYS con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "BAT",
+  "GND"
+ ]
+}

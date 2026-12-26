@@ -8,6 +8,22 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "bq24074": {
+      "CHG": "PD3",
+      "PGOOD": "PD4"
+    },
+    "bq25887": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "bq25895": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "bq76920": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "bus-servo": {
       "TX": "PB3",
       "RX": "PB2",
@@ -31,6 +47,13 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "max17048": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "mcp73831": {
+      "STAT": "PD3"
+    },
     "mosfet": {
       "GATE": "PD5"
     },
@@ -47,9 +70,17 @@
       "DIR": "PB0",
       "ENABLE": "PD7"
     },
+    "stusb4500": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "tmp102": {
       "SDA": "PC4",
       "SCL": "PC5"
+    },
+    "tp4056": {
+      "CHRG": "PD3",
+      "STDBY": "PD4"
     }
   },
   "esp32-s3-devkitc1": {
@@ -58,6 +89,22 @@
       "SCL": "9"
     },
     "bma530": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bq24074": {
+      "CHG": "4",
+      "PGOOD": "5"
+    },
+    "bq25887": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bq25895": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bq76920": {
       "SDA": "8",
       "SCL": "9"
     },
@@ -84,6 +131,13 @@
       "SDA": "8",
       "SCL": "9"
     },
+    "max17048": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "mcp73831": {
+      "STAT": "4"
+    },
     "mosfet": {
       "GATE": "7"
     },
@@ -100,9 +154,17 @@
       "DIR": "5",
       "ENABLE": "6"
     },
+    "stusb4500": {
+      "SDA": "8",
+      "SCL": "9"
+    },
     "tmp102": {
       "SDA": "8",
       "SCL": "9"
+    },
+    "tp4056": {
+      "CHRG": "4",
+      "STDBY": "5"
     }
   },
   "nucleo-g474re": {
@@ -111,6 +173,22 @@
       "SCL": "PB8"
     },
     "bma530": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bq24074": {
+      "CHG": "PB3",
+      "PGOOD": "PB5"
+    },
+    "bq25887": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bq25895": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bq76920": {
       "SDA": "PB9",
       "SCL": "PB8"
     },
@@ -137,6 +215,13 @@
       "SDA": "PB9",
       "SCL": "PB8"
     },
+    "max17048": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "mcp73831": {
+      "STAT": "PB3"
+    },
     "mosfet": {
       "GATE": "PB10"
     },
@@ -153,9 +238,17 @@
       "DIR": "PB5",
       "ENABLE": "PB4"
     },
+    "stusb4500": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
     "tmp102": {
       "SDA": "PB9",
       "SCL": "PB8"
+    },
+    "tp4056": {
+      "CHRG": "PB3",
+      "STDBY": "PB5"
     }
   },
   "raspberry-pi-5": {
@@ -164,6 +257,22 @@
       "SCL": "GPIO3"
     },
     "bma530": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bq24074": {
+      "CHG": "GPIO17",
+      "PGOOD": "GPIO27"
+    },
+    "bq25887": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bq25895": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bq76920": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
@@ -190,6 +299,13 @@
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
+    "max17048": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "mcp73831": {
+      "STAT": "GPIO17"
+    },
     "mosfet": {
       "GATE": "GPIO18"
     },
@@ -206,9 +322,17 @@
       "DIR": "GPIO27",
       "ENABLE": "GPIO22"
     },
+    "stusb4500": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
     "tmp102": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
+    },
+    "tp4056": {
+      "CHRG": "GPIO17",
+      "STDBY": "GPIO27"
     }
   }
 }

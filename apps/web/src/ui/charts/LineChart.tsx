@@ -181,14 +181,6 @@ export function LineChart(props: LineChartProps) {
               d={thin(s.points, Math.round(W / 2)).map((p, k) => `${k ? "L" : "M"}${px(p[0]).toFixed(1)} ${py(p[1]).toFixed(1)}`).join("")}
             />
           ))}
-          {/* Over the curves, with a halo: a curve near its limit does not cross the name. */}
-          {limits.map((l) => (
-            <g key={l.label} className={styles.limit} data-bad={l.bad || undefined}>
-              <text x={right - 2} y={py(l.value) - 4 < top + 6 ? py(l.value) + 11 : py(l.value) - 4} textAnchor="end">
-                {l.label}
-              </text>
-            </g>
-          ))}
           <line className={styles.cursor} x1={px(at)} x2={px(at)} y1={top} y2={bottom} />
           {series.map((s, i) => {
             const v = valueAt(s.points, at);
@@ -213,6 +205,20 @@ export function LineChart(props: LineChartProps) {
             </dt>
             <dd>
               {read(s, at)} {y.label}
+            </dd>
+          </div>
+        ))}
+        {/* The limits are named here, not on the plot: a curve that ends near its limit would cross the name. */}
+        {limits.map((l) => (
+          <div key={l.label}>
+            <dt>
+              <svg className={`${styles.key} ${styles.limit}`} data-bad={l.bad || undefined} viewBox="0 0 26 8">
+                <line x1={0} x2={26} y1={4} y2={4} />
+              </svg>
+              {l.label}
+            </dt>
+            <dd>
+              {y.format(l.value)} {y.label}
             </dd>
           </div>
         ))}

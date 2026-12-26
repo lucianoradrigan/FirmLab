@@ -1,0 +1,251 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bq24074",
+  "name": "BQ24074 charger with power path",
+  "kind": "peripheral",
+  "description": "Charges one cell and feeds the equipment at the same time, each on its own output, up to 1.5 A. It watches the cell's temperature and the time.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "CHG",
+      "needs": "gpio-in",
+      "note": "low while it charges; blinks if its timer stopped it; open drain"
+    },
+    {
+      "name": "PGOOD",
+      "needs": "gpio-in",
+      "note": "low while its input is good; open drain"
+    }
+  ],
+  "power": [
+    {
+      "mode": "working, without the cell's or the equipment's",
+      "currentMa": {
+        "typ": 1.1,
+        "max": 1.5
+      },
+      "where": "Electrical characteristics, p. 12"
+    },
+    {
+      "mode": "no input, from the cell",
+      "currentMa": {
+        "typ": 0.0043,
+        "max": 0.0065
+      },
+      "where": "Electrical characteristics, p. 12"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "BAT goes to the cell; the equipment goes to OUT. Its 5 V come in through its own connector, not from the board.",
+      "es": "BAT va a la celda; el equipo va a OUT. Sus 5 V entran por su propio conector, no por la placa."
+    },
+    "motor": {
+      "pin": "BAT",
+      "min": 2.0,
+      "max": 4.25,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BQ2407x standalone 1-cell 1.5-A linear battery charger with PowerPath (Texas Instruments, SLUS810N)",
+    "url": "https://www.ti.com/lit/ds/symlink/bq24074.pdf",
+    "cite": [
+      {
+        "what": "I = 890 AΩ / R",
+        "where": "Equation 2, p. 25"
+      },
+      {
+        "what": "CHG and PGOOD are open-drain outputs",
+        "where": "Pin functions, p. 8"
+      },
+      {
+        "what": "input limited from 4.35 V down; 4.2 V a cell",
+        "where": "Electrical characteristics, p. 12"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Connect the thermistor that goes on the cell, not a fixed resistor: with one it always believes that all is well.",
+      "es": "Conecta el termistor que va sobre la celda, no una resistencia fija: con ella siempre cree que todo está bien."
+    },
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "The simulation charges at 1 A from 1.5 A of input, with no equipment on OUT: the page «Protection and power path» has it.",
+    "es": "La simulación carga a 1 A con 1,5 A de entrada, sin equipo en OUT: eso está en la página «Protección y reparto de carga»."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with a cell whose time goes 60 times quicker",
+    "run": {
+      "device": "linear-charger",
+      "pins": {
+        "CHARGING": "CHG",
+        "SECOND": "PGOOD"
+      },
+      "options": {
+        "chip": 2
+      },
+      "controls": [
+        {
+          "id": "supply",
+          "label": {
+            "en": "Input",
+            "es": "Entrada"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "ninguna"
+            },
+            {
+              "en": "USB, 5 V",
+              "es": "USB, 5 V"
+            }
+          ]
+        },
+        {
+          "id": "cell",
+          "label": {
+            "en": "Cell",
+            "es": "Celda"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "taken out",
+              "es": "retirada"
+            },
+            {
+              "en": "in place",
+              "es": "puesta"
+            }
+          ]
+        },
+        {
+          "id": "soc",
+          "label": {
+            "en": "Charge to start from",
+            "es": "Carga de partida"
+          },
+          "min": -5,
+          "max": 100,
+          "step": 5,
+          "value": 30,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "stage",
+          "label": {
+            "en": "Stage",
+            "es": "Etapa"
+          },
+          "words": {
+            "no-input": {
+              "en": "no input",
+              "es": "sin entrada"
+            },
+            "no-cell": {
+              "en": "no cell",
+              "es": "sin celda"
+            },
+            "precharge": {
+              "en": "precharge",
+              "es": "precarga"
+            },
+            "current": {
+              "en": "constant current",
+              "es": "corriente constante"
+            },
+            "voltage": {
+              "en": "constant voltage",
+              "es": "tensión constante"
+            },
+            "done": {
+              "en": "done",
+              "es": "completa"
+            },
+            "cold": {
+              "en": "waiting: cold",
+              "es": "en espera: fría"
+            },
+            "hot": {
+              "en": "waiting: hot",
+              "es": "en espera: caliente"
+            },
+            "timeout": {
+              "en": "stopped by its timer",
+              "es": "detenida por su temporizador"
+            },
+            "off": {
+              "en": "not charging",
+              "es": "sin cargar"
+            }
+          }
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "Cell",
+            "es": "Celda"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Into the cell",
+            "es": "Hacia la celda"
+          },
+          "unit": "A",
+          "digits": 2
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Charge",
+            "es": "Carga"
+          },
+          "unit": "%",
+          "digits": 0
+        },
+        {
+          "id": "junctionC",
+          "label": {
+            "en": "Chip (illustrative air)",
+            "es": "Chip (aire ilustrativo)"
+          },
+          "unit": "°C",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

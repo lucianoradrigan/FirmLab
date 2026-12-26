@@ -1,0 +1,209 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bq25887",
+  "name": "BQ25887 two-cell charger that balances",
+  "kind": "peripheral",
+  "description": "Charges two cells in series from the 5 V of a USB, measures each one and takes charge off the fuller one while it charges.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      107
+    ],
+    "default": 107,
+    "select": "fixed"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "BAT goes to the top of the two cells and MID between them. Its 5 V come in through its own USB-C socket, not from the board.",
+      "es": "BAT va arriba de las dos celdas y MID entre ambas. Sus 5 V entran por su propio conector USB-C, no por la placa."
+    },
+    "motor": {
+      "pin": "BAT",
+      "min": 5,
+      "max": 8.5,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BQ25887 I²C controlled, 2-cell, 2-A boost-mode battery charger with cell balancing (Texas Instruments, SLUSD89B)",
+    "url": "https://www.ti.com/lit/ds/symlink/bq25887.pdf",
+    "cite": [
+      {
+        "what": "input 3.9–6.2 V; 100 to 2200 mA",
+        "where": "Electrical characteristics, p. 7"
+      },
+      {
+        "what": "I²C address 0x6B",
+        "where": "Section 8.4"
+      },
+      {
+        "what": "balancing up to 400 mA above 3.7 V, from 80 mV apart to 40 mV",
+        "where": "Section 8.3.4.3 and table 4, p. 20"
+      },
+      {
+        "what": "volts per cell in REG00, current in REG01, each cell measured in REG1F and REG26",
+        "where": "Register maps"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The wire between the two cells is not optional: without it the charger does not know what each one has.",
+      "es": "El cable entre las dos celdas no es opcional: sin él, el cargador no sabe qué tiene cada una."
+    },
+    {
+      "en": "Two cells of the same model, age and charge. Balancing corrects small differences, not a bad cell.",
+      "es": "Dos celdas del mismo modelo, edad y carga. El balance corrige diferencias pequeñas, no una celda mala."
+    },
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "The simulation does not include the pauses it makes every 2 minutes to measure; the cells are of 2800 mAh.",
+    "es": "La simulación no incluye las pausas que hace cada 2 minutos para medir; las celdas son de 2800 mAh."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU, with a cell whose time goes 60 times quicker",
+    "run": {
+      "device": "charger-2s",
+      "controls": [
+        {
+          "id": "supply",
+          "label": {
+            "en": "Input",
+            "es": "Entrada"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "ninguna"
+            },
+            {
+              "en": "USB, 5 V",
+              "es": "USB, 5 V"
+            }
+          ]
+        },
+        {
+          "id": "top",
+          "label": {
+            "en": "Top cell, to start",
+            "es": "Celda de arriba, al partir"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 72,
+          "unit": "%"
+        },
+        {
+          "id": "bottom",
+          "label": {
+            "en": "Bottom cell, to start",
+            "es": "Celda de abajo, al partir"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 45,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "top",
+          "label": {
+            "en": "Top cell",
+            "es": "Celda de arriba"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "bottom",
+          "label": {
+            "en": "Bottom cell",
+            "es": "Celda de abajo"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "pack",
+          "label": {
+            "en": "Both",
+            "es": "Las dos"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Charging",
+            "es": "Carga"
+          },
+          "unit": "A",
+          "digits": 2
+        },
+        {
+          "id": "draining",
+          "label": {
+            "en": "Takes charge off",
+            "es": "Le quita carga a"
+          },
+          "words": {
+            "none": {
+              "en": "neither",
+              "es": "ninguna"
+            },
+            "top": {
+              "en": "the top one",
+              "es": "la de arriba"
+            },
+            "bottom": {
+              "en": "the bottom one",
+              "es": "la de abajo"
+            }
+          }
+        },
+        {
+          "id": "done",
+          "label": {
+            "en": "Done",
+            "es": "Completa"
+          }
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

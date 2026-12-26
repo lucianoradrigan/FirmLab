@@ -1,0 +1,132 @@
+{
+ "id": "dw01a-protection",
+ "nombre": "Placa de protección DW01A + FS8205A",
+ "modulo": "dw01a-protection",
+ "placa": {
+  "tam": [
+   16,
+   18
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "P+",
+   "P-"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    5,
+    10
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "so",
+   "en": [
+    11,
+    10
+   ],
+   "tam": [
+    3.0,
+    4.4,
+    1.1
+   ],
+   "n": 4,
+   "paso": 0.65
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     5,
+     7.4
+    ],
+    [
+     5,
+     13,
+     0,
+     "r"
+    ],
+    [
+     8,
+     13.2,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    3,
+    16.2
+   ],
+   "tam": [
+    4,
+    2.6,
+    0.15
+   ],
+   "material": "metal_claro"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    13,
+    16.2
+   ],
+   "tam": [
+    4,
+    2.6,
+    0.15
+   ],
+   "material": "metal_claro"
+  }
+ ],
+ "textos": [
+  [
+   "B+",
+   6.6,
+   16.2,
+   1.3
+  ],
+  [
+   "B-",
+   9.4,
+   16.2,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Hotchip / UMW, DW01A V1.0, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOT-23-6"
+  },
+  {
+   "doc": "Fortune, FS8205A Rev. 1.2, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "TSSOP-8 de 3,0 × 4,4 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 16 × 18 mm con dos terminales para soldar la celda"
+  }
+ ],
+ "netlist": [
+  "P+",
+  "P-"
+ ]
+}

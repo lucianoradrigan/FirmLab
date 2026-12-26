@@ -1,0 +1,109 @@
+{
+ "id": "tp4056",
+ "nombre": "Módulo cargador TP4056",
+ "modulo": "tp4056",
+ "placa": {
+  "tam": [
+   17.3,
+   28
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "BAT",
+   "GND",
+   "CHRG",
+   "STDBY"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "usbc",
+   "en": [
+    8.65,
+    24.4
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    9.2,
+    12.6
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "led",
+   "en": [
+    3.2,
+    9.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    3.2,
+    13
+   ],
+   "material": "luz_azul"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     14.8,
+     10
+    ],
+    [
+     14.8,
+     12.4,
+     0,
+     "r"
+    ],
+    [
+     14.8,
+     14.8
+    ],
+    [
+     3.4,
+     17.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "TP4056",
+   8.65,
+   18.2,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "NanJing Top Power, TP4056, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOP-8 de 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa azul de 17,3 × 28 mm con las señales de sus dos luces en el cabezal"
+  }
+ ],
+ "netlist": [
+  "BAT",
+  "GND"
+ ]
+}

@@ -1,7 +1,7 @@
 import { chipEnd, chipOf, chipRail, omitted } from "../forms";
 import type { ProjectState } from "../integration";
-import { ON_REGULATOR, REGULATOR } from "../bench/pins";
-import { isBattery } from "../parts/live";
+import { isFiveVolt, ON_REGULATOR } from "../bench/pins";
+import { isBattery, sourceFor } from "../parts/live";
 import { addressOf, type Catalog, mcuPinOf, partNames } from "../project-wiring";
 
 // Etapa 20.5, rehecho en la Etapa 26.1: the project's electrical netlist, the one source every view
@@ -94,6 +94,8 @@ const PREFIX: Readonly<Record<string, string>> = {
   "lipo-2s": "BT",
   "lipo-3s": "BT",
   "buck-5v": "U",
+  "cell-18650": "BT",
+  "usb-c-5v": "J",
   "microsd-spi": "J",
   ssd1306: "DS",
   "lcd-16x2-i2c": "DS",
@@ -103,6 +105,9 @@ const PREFIX: Readonly<Record<string, string>> = {
   mcp3008: "U",
   "ws2812b-strip": "J",
 };
+/** What a source's output is called in the schematic. */
+const RAIL: Readonly<Record<string, string>> = { "usb-c-5v": "USB_5V", bq51013b: "QI_5V", tps61023: "BOOST_5V", ap2112k: "LDO_3V3", tps63020: "REG_3V3" };
+const railName = (module: string, battery: boolean): string => RAIL[module] ?? (battery ? "VBAT" : "BEC_5V");
 const SYMBOL: Readonly<Record<string, SymbolKind>> = { led: "led", button: "button", potentiometer: "pot", ldr: "ldr", relay: "relay", servo: "servo", "servo-continuous": "servo" };
 
 const BUS_OF_NEED: Readonly<Record<string, NetBus>> = {
@@ -255,9 +260,9 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
   // Línea T, T2b.3: a board's battery holder. Its + feeds the motors of that board and nothing else;
   // its − is the board's ground. The first one feeds them when there are several.
   const holderNet = (id: string) => `BAT_${clean(id)}:VBAT`;
-  const holderOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && isBattery(cat.module(x.module)));
+  const holderOf = (part: { board: string; module: string }) => sourceFor(part, p.parts ?? [], cat.module);
   // T2c.1: a 5 V regulator on that battery feeds the 5 V loads with a supply of their own.
-  const regulatorOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && x.module === REGULATOR);
+  const regulatorOf = (board: string) => (p.parts ?? []).find((x) => x.board === board && isFiveVolt(x.module));
   const i2cBoards = new Map<string, { sda?: string; scl?: string }>();
   for (const board of p.boards) {
     const logic = cat.board(board)?.logicVolts;
@@ -448,11 +453,11 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         const battery = isBattery(mod);
         const same = (p.parts ?? []).filter((x) => cat.module(x.module)?.source !== undefined && isBattery(cat.module(x.module)) === battery).length > 1;
         if (!battery && mod.load?.motor) {
-          const from = holderOf(board);
+          const from = holderOf(part);
           pins.push({ num: mod.load.motor.pin, name: mod.load.motor.pin, net: from ? holderNet(from.id) : own("EXT_IN"), type: "passive", fn: "VCC" });
           if (!from) busOf.set(own("EXT_IN"), "power");
         }
-        alias.set(plus, `${pre(board)}${battery ? "VBAT" : "BEC_5V"}${same ? `_${short(part.id, part.module)}` : ""}`);
+        alias.set(plus, `${pre(board)}${railName(mod.id, battery)}${same ? `_${short(part.id, part.module)}` : ""}`);
         pins.push({ num: mod.source.plus, name: mod.source.plus, net: plus, type: "passive", fn: "VCC" }, { num: mod.source.minus, name: mod.source.minus, net: gnd(board), type: "passive", fn: "GND" });
       } else if (part.module === "led-rgb" && part.options?.common === "anode") pins.push({ num: "K", name: "A", net: logicRail(board), type: "passive", fn: "VCC" });
       else if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
@@ -467,7 +472,7 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         const needsFive = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
         const drives = mod.load?.motor?.logic;
         const regulator = ownSupply && ON_REGULATOR.has(part.module) ? regulatorOf(board) : undefined;
-        const holder = regulator ?? (mod.load?.motor && ownSupply ? holderOf(board) : undefined);
+        const holder = regulator ?? (mod.load?.motor && ownSupply ? holderOf(part) : undefined);
         // A driver with a leg of its own for the motor (TB6612FNG): its logic stays on the board.
         const motorLeg = holder && mod.load?.motor && mod.load.motor.pin !== "VCC" ? mod.load.motor.pin : undefined;
         // Línea P, P2: a driver whose motor leg always shows, with a battery in the project or without one.

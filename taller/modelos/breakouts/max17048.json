@@ -1,0 +1,92 @@
+{
+ "id": "max17048",
+ "nombre": "Medidor de carga MAX17048",
+ "modulo": "max17048",
+ "placa": {
+  "tam": [
+   18,
+   20
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "CELL",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9,
+    9.6
+   ],
+   "tam": [
+    2,
+    2,
+    0.8
+   ]
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    9,
+    16.2
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.4,
+     8
+    ],
+    [
+     4.4,
+     10.2,
+     0,
+     "r"
+    ],
+    [
+     13.6,
+     8,
+     0,
+     "r"
+    ],
+    [
+     13.6,
+     10.2
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "MAX17048",
+   9,
+   12.4,
+   1.0
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Analog Devices, MAX17048/MAX17049, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "TDFN de 2 × 2 × 0,8 mm, 8 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 20 mm con conector JST PH para la celda con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "CELL",
+  "GND"
+ ]
+}

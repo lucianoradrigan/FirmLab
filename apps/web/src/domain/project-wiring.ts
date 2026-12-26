@@ -3,7 +3,7 @@ import { dutyLimit, fuseFor, sourceFit } from "@firmlab/sim-core/systems";
 import { checkIot, describeIot } from "./iot";
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import { type Board, classifyPin, runsLinux } from "./board";
-import { ON_REGULATOR, REGULATOR } from "./bench/pins";
+import { CONVERTERS, isFiveVolt, ON_REGULATOR, suits } from "./bench/pins";
 import type { Part, ProjectState } from "./integration";
 import { type ChipFault, chipFaults, chipOf } from "./forms";
 
@@ -389,12 +389,14 @@ function sourceChecks(parts: readonly Part[], cat: Catalog): WiringWarning[] {
     const m = cat.module(part.module);
     return m?.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate" ? [{ part, m }] : [];
   });
-  const battery = parts.find((x) => cat.module(x.module)?.source !== undefined && x.module !== REGULATOR);
-  const regulator = parts.find((x) => x.module === REGULATOR);
+  // The cells before a USB or a wireless source (P5).
+  const sources = parts.filter((x) => cat.module(x.module)?.source !== undefined && !CONVERTERS[x.module]);
+  const battery = sources.find((x) => cat.module(x.module)?.source?.cells !== undefined) ?? sources[0];
+  const regulator = parts.find((x) => isFiveVolt(x.module));
   const onRegulator = regulator ? own.filter((l) => ON_REGULATOR.has(l.part.module)) : [];
   // The regulator is one of the battery's loads; without it, the battery feeds the motors only.
-  const onBattery = own.filter((l) => l.m.load?.motor && !onRegulator.includes(l));
-  if (regulator && !battery) out.push({ kind: "regulatorAlone", part: regulator.id });
+  const onBattery = own.filter((l) => l.m.load?.motor && !onRegulator.includes(l) && suits(battery?.module, l.part.module));
+  if (!battery) for (const x of parts) if (CONVERTERS[x.module]) out.push({ kind: "regulatorAlone", part: x.id });
   for (const [source, loads] of [[battery, onBattery], [regulator, onRegulator]] as const) {
     const s = source && cat.module(source.module)?.source;
     if (!source || !s) continue;
@@ -408,7 +410,7 @@ function sourceChecks(parts: readonly Part[], cat: Catalog): WiringWarning[] {
       if (rated !== undefined && s.max > rated) out.push({ kind: "motorDuty", part: part.id, rated, max: s.max, duty: Math.floor(dutyLimit(rated, s.max) * 100) });
     }
     // What the regulator gives, it takes from the battery at a higher voltage (losses aside).
-    const given = regulator && source === battery ? onRegulator.reduce((a, l) => a + ampsOf(l.part, l.m), 0) * ((cat.module(REGULATOR)?.source?.volts ?? 5) / s.volts) : 0;
+    const given = regulator && source === battery ? onRegulator.reduce((a, l) => a + ampsOf(l.part, l.m), 0) * ((cat.module(regulator.module)?.source?.volts ?? 5) / s.volts) : 0;
     const amps = Math.round((loads.reduce((a, l) => a + ampsOf(l.part, l.m), 0) + given) * 100) / 100;
     if (s.maxAmps !== undefined && amps > s.maxAmps) out.push({ kind: "sourceAmps", source: source.id, amps, max: s.maxAmps });
     const fuse = s.cells && s.maxAmps && amps > 0 ? fuseFor(amps, s.maxAmps) : null;

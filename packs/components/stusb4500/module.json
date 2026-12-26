@@ -1,0 +1,146 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "stusb4500",
+  "name": "STUSB4500 USB-C power negotiator",
+  "kind": "peripheral",
+  "description": "Asks a USB-C charger for more than 5 V: 9, 12, 15 or 20 V, whichever the charger has. It works by itself, and over I²C the program changes what it asks for.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      40,
+      41,
+      42,
+      43
+    ],
+    "default": 40,
+    "select": "pins ADDR0 and ADDR1"
+  },
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "VSYS, for its logic; the cable feeds it too"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "STUSB4500 standalone USB PD sink controller with short-to-VBUS protections (STMicroelectronics, DS12499 Rev 8)",
+    "url": "https://www.st.com/resource/en/datasheet/stusb4500.pdf",
+    "cite": [
+      {
+        "what": "VSYS 3.0–5.5 V",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "I²C address 0x28 to 0x2B",
+        "where": "Section 4.1, p. 17"
+      },
+      {
+        "what": "5 V 1.5 A, 15 V 1.5 A and 20 V 1 A as it comes; the highest profile is tried first",
+        "where": "Table 18, p. 22, and p. 11"
+      },
+      {
+        "what": "soft reset by 0x51 and 0x1A; the agreement in 0x91–0x94",
+        "where": "UM2650, software programming guide, p. 2–6"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its output can be 20 V: check it with a multimeter before connecting something that only takes 5 V.",
+      "es": "Su salida puede ser de 20 V: revísala con un multímetro antes de conectar algo que solo acepta 5 V."
+    },
+    {
+      "en": "Its VBUS never goes to the board: only its GND, SDA, SCL and 3.3 V.",
+      "es": "Su VBUS nunca va a la placa: solo su GND, SDA, SCL y 3,3 V."
+    }
+  ],
+  "verify": {
+    "en": "The simulated chargers offer the usual profiles of 18, 45 and 65 W: yours may offer others. The chip's own memory, that keeps the profiles without power, is not modelled.",
+    "es": "Los cargadores simulados ofrecen los perfiles habituales de 18, 45 y 65 W: el tuyo puede ofrecer otros. La memoria del chip, que guarda los perfiles sin energía, no está modelada."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "usb-pd",
+      "controls": [
+        {
+          "id": "charger",
+          "label": {
+            "en": "Charger",
+            "es": "Cargador"
+          },
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "value": 3,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "ninguno"
+            },
+            {
+              "en": "a computer's USB",
+              "es": "el USB de un computador"
+            },
+            {
+              "en": "PD, 18 W",
+              "es": "PD de 18 W"
+            },
+            {
+              "en": "PD, 45 W",
+              "es": "PD de 45 W"
+            },
+            {
+              "en": "PD, 65 W",
+              "es": "PD de 65 W"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "The cable gives",
+            "es": "El cable entrega"
+          },
+          "unit": "V",
+          "digits": 1
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Up to",
+            "es": "Hasta"
+          },
+          "unit": "A",
+          "digits": 2
+        },
+        {
+          "id": "profile",
+          "label": {
+            "en": "Profile agreed (0: none)",
+            "es": "Perfil acordado (0: ninguno)"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

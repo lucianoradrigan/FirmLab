@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "dw01a-protection",
+  "name": "Cell protection board (DW01A + FS8205A)",
+  "kind": "power",
+  "description": "Two transistors and a chip between one cell and everything else: it opens the circuit if the cell is overcharged, empties too much or is shorted. The cell is soldered on B+ and B−; you use P+ and P−.",
+  "bus": "gpio",
+  "signals": [],
+  "power": [
+    {
+      "mode": "watching",
+      "currentMa": {
+        "typ": 0.003,
+        "max": 0.006
+      },
+      "where": "Electrical characteristics, p. 4"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "DW01A one-cell lithium-ion/polymer battery protection IC, V1.0 (Hotchip / UMW)",
+    "url": "https://hmsemi.com/downfile/DW01A.PDF",
+    "cite": [
+      {
+        "what": "opens at 4.30 V, closes again at 4.10 V",
+        "where": "Ordering information, p. 2"
+      },
+      {
+        "what": "opens at 2.40 V, closes again at 3.0 V",
+        "where": "Ordering information, p. 2"
+      },
+      {
+        "what": "over-current at 150 mV, short circuit at 1.2 V",
+        "where": "Electrical characteristics, p. 4"
+      },
+      {
+        "what": "FS8205A: 21 mΩ typical each transistor at 4.5 V",
+        "where": "FS8205A, Rev. 1.2 (Fortune), p. 4"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It is the last barrier, not the charger: it opens at 4.30 V, when the cell is already overcharged. The charger has to stop at 4.20 V.",
+      "es": "Es la última barrera, no el cargador: abre a 4,30 V, cuando la celda ya está sobrecargada. El cargador tiene que parar en 4,20 V."
+    },
+    {
+      "en": "It cuts the negative: never join B− and P− by another path, nor by the ground of an instrument.",
+      "es": "Corta el negativo: nunca unas B− y P− por otro camino, ni por la tierra de un instrumento."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "3.5 A is worked out: 150 mV over the two transistors' 42 mΩ. Their resistance changes with the temperature and the maker: the real cut can be between 2 and 5 A.",
+    "es": "3,5 A está calculado: 150 mV sobre los 42 mΩ de los dos transistores. Su resistencia cambia con la temperatura y la marca: el corte real puede estar entre 2 y 5 A."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 3.7,
+    "min": 2.4,
+    "max": 4.2,
+    "maxAmps": 3.5,
+    "cells": 1,
+    "plus": "P+",
+    "minus": "P-",
+    "switch": false
+  }
+}

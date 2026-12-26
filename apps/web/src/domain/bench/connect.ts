@@ -3,7 +3,7 @@ import type { Part, ProjectState } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 import { type Footprint, type Grid, legSpots } from "./geometry";
 import type { Bench, BenchEnd, BenchItem } from "./model";
-import { MOTOR_PIN, NO_LEG, ON_REGULATOR, REGULATOR, REGULATOR_OUT, SOURCE_PINS, supplyPins } from "./pins";
+import { CONVERTERS, isFiveVolt, MOTOR_PIN, NO_LEG, ON_REGULATOR, SOURCE_PINS, suits, supplyPins } from "./pins";
 
 // Etapa 28B.1: what the bench connects. Every hole group of the breadboard, every board header pin and
 // every leg of a part is a node; a leg in a hole joins its group, a wire joins its two ends, a
@@ -184,7 +184,7 @@ function wantsOf(module: string, signals: readonly string[], anode = false): Map
   for (const s of signals) out.set(s, "io");
   for (const s of supplyPins(module)) {
     if (s === MOTOR_PIN[module]) continue; // its own supply: motorChecks
-    if (module === REGULATOR && s === REGULATOR_OUT) continue; // it gives, it does not take
+    if (s === CONVERTERS[module]?.output) continue; // it gives, it does not take
     if (module === "led-rgb") out.set(s, anode ? "supply" : "ground");
     else if (module === "ldr") out.set(s, "rail"); // a divider works from 5 V or from GND
     else out.set(s, s === "GND" || s === "K" || s === "2" || s === "3" ? "ground" : "supply");
@@ -316,12 +316,16 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
     }
   const parts = new Map((state.parts ?? []).map((p) => [p.id, p]));
   const holders = bench.items.flatMap((i) => {
-    const pins = SOURCE_PINS[(i.part ? parts.get(i.part)?.module : undefined) ?? ""];
-    return pins ? [{ item: i.id, plus: legKey(i.id, pins.plus), minus: legKey(i.id, pins.minus) }] : [];
+    const module = (i.part ? parts.get(i.part)?.module : undefined) ?? "";
+    const pins = SOURCE_PINS[module];
+    return pins ? [{ item: i.id, module, plus: legKey(i.id, pins.plus), minus: legKey(i.id, pins.minus) }] : [];
   });
   // T2c.1: the 5 V regulator's output, a supply for the loads that go on it
-  const outputs = bench.items.flatMap((i) => (i.part && parts.get(i.part)?.module === REGULATOR ? [{ item: i.id, plus: legKey(i.id, REGULATOR_OUT) }] : []));
-  const hasHolder = [...parts.values()].some((p) => SOURCE_PINS[p.module]);
+  const outputs = bench.items.flatMap((i) => {
+    const module = (i.part ? parts.get(i.part)?.module : undefined) ?? "";
+    return isFiveVolt(module) ? [{ item: i.id, plus: legKey(i.id, CONVERTERS[module]!.output) }] : [];
+  });
+  const sources = [...parts.values()].filter((p) => SOURCE_PINS[p.module]);
   for (const item of bench.items) {
     const fp = g.footprints.get(item.id);
     if (!fp) continue;
@@ -344,13 +348,15 @@ export function benchChecks(state: ProjectState, bench: Bench, ctx: BenchCtx, si
       out.push(...holderChecks(g, holder, rails));
       continue;
     }
-    if (part.module === REGULATOR) {
-      const touched = boardNodesIn(g.net(legKey(item.id, REGULATOR_OUT))).find((n) => n !== "GND" && (rails.supply.has(n) || rails.io.has(n)));
+    const converter = CONVERTERS[part.module];
+    if (converter) {
+      const touched = boardNodesIn(g.net(legKey(item.id, converter.output))).find((n) => n !== "GND" && (rails.supply.has(n) || rails.io.has(n)));
       if (touched) out.push({ kind: "batteryToBoard", item: item.id, pin: touched });
     }
-    const feeds = ON_REGULATOR.has(part.module) ? [...holders, ...outputs] : holders;
+    const own = holders.filter((h) => suits(h.module, part.module));
+    const feeds = ON_REGULATOR.has(part.module) ? [...own, ...outputs] : own;
     const motorPin = MOTOR_PIN[part.module];
-    if (motorPin && fp.pins.some((p) => p.name === motorPin)) out.push(...motorChecks(g, item.id, motorPin, feeds, hasHolder, rails));
+    if (motorPin && fp.pins.some((p) => p.name === motorPin)) out.push(...motorChecks(g, item.id, motorPin, feeds, sources.some((s) => suits(s.module, part.module)), rails));
     if (part.module === "led-rgb" && signals.some((s) => reachOf(g, bench, legKey(item.id, s)).direct.some((n) => rails.io.has(n)))) out.push({ kind: "noResistor", item: item.id });
     const leg = orientation(g, bench, item, part.module, signals, rails);
     const noLeg = new Set(NO_LEG[part.module] ?? []);

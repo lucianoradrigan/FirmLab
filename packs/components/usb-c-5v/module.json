@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "usb-c-5v",
+  "name": "USB-C socket with its two 5.1 kΩ resistors",
+  "kind": "power",
+  "description": "The way in for 5 V from any USB-C charger. Its two resistors tell the charger that there is something to feed: without them a C-to-C cable gives nothing.",
+  "bus": "gpio",
+  "signals": [],
+  "generic": false,
+  "datasheet": {
+    "title": "USB4105 USB Type-C receptacle, 16 contacts (GCT)",
+    "url": "https://gct.co/files/drawings/usb4105.pdf",
+    "cite": [
+      {
+        "what": "5 A at most in all its VBUS contacts, 48 V DC",
+        "where": "p. 1"
+      },
+      {
+        "what": "the two 5.1 kΩ resistors from CC1 and CC2 to GND",
+        "where": "USB Type-C specification, sink termination (Rd)"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its output never goes to a pin of the board, nor to its 5V or 3V3 while the USB is connected.",
+      "es": "Su salida nunca va a un pin de la placa, ni a su 5V o 3V3 con el USB conectado."
+    },
+    {
+      "en": "One resistor for each CC, never one shared by both: some cables then get no power.",
+      "es": "Una resistencia por cada CC, nunca una compartida: con algunos cables no hay energía."
+    }
+  ],
+  "verify": {
+    "en": "What it gives is the charger's: 0.5 A is always there, 1.5 A or 3 A only if the charger says so on CC. 3 A is the most at 5 V.",
+    "es": "Lo que entrega depende del cargador: 0,5 A siempre, 1,5 A o 3 A solo si el cargador lo dice por CC. 3 A es lo máximo a 5 V."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad",
+  "source": {
+    "volts": 5,
+    "min": 4.75,
+    "max": 5.5,
+    "maxAmps": 3,
+    "plus": "VBUS",
+    "minus": "GND",
+    "switch": false
+  }
+}

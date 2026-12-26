@@ -606,6 +606,66 @@
     "bus-servo": {
       "name": "Servo de bus (AX-12A)",
       "description": "Un servo que contesta: varios comparten un solo cable de datos, cada uno con su número, e informan posición, tensión y temperatura."
+    },
+    "cell-18650": {
+      "name": "Celda de ion de litio 18650 en su portapilas",
+      "description": "Una celda recargable de 3,6 V y 3350 mAh, de 18 mm de ancho y 65 mm de largo, en un portapilas con cables. Es con lo que trabajan los cargadores y medidores de este catálogo."
+    },
+    "usb-c-5v": {
+      "name": "Conector USB-C con sus dos resistencias de 5,1 kΩ",
+      "description": "La entrada de 5 V desde cualquier cargador USB-C. Sus dos resistencias avisan al cargador que hay algo que alimentar: sin ellas, un cable C a C no entrega nada."
+    },
+    "mcp73831": {
+      "name": "Cargador lineal MCP73831 para una celda",
+      "description": "Carga una celda de litio desde 5 V, hasta 500 mA, con una sola resistencia para ajustarlo. Su pin STAT dice si está cargando."
+    },
+    "tp4056": {
+      "name": "Módulo cargador lineal TP4056 de 1 A",
+      "description": "La placa azul de carga con conector USB: una celda, 1 A tal como viene. Sus dos pines de estado son los de sus dos luces."
+    },
+    "bq24074": {
+      "name": "Cargador BQ24074 con reparto de carga",
+      "description": "Carga una celda y alimenta el equipo a la vez, cada uno por su salida, hasta 1,5 A. Vigila la temperatura de la celda y el tiempo."
+    },
+    "bq25895": {
+      "name": "Cargador conmutado rápido BQ25895",
+      "description": "Carga una celda a hasta 5 A desde 5, 9 o 12 V, con poca pérdida. El programa fija la corriente y la tensión por I²C, y lee lo que mide."
+    },
+    "bq25887": {
+      "name": "Cargador BQ25887 de dos celdas con balance",
+      "description": "Carga dos celdas en serie desde los 5 V de un USB, mide cada una y le quita carga a la más llena mientras carga."
+    },
+    "dw01a-protection": {
+      "name": "Placa de protección de celda (DW01A + FS8205A)",
+      "description": "Dos transistores y un chip entre una celda y todo lo demás: abre el circuito si la celda se sobrecarga, se vacía demasiado o queda en corto. La celda va en B+ y B−; tú usas P+ y P−."
+    },
+    "bq76920": {
+      "name": "Monitor BQ76920 para 3 a 5 celdas",
+      "description": "Mide cada celda de un pack en serie, le quita carga a la que elijas y corta solo si alguna se sale de rango. Esta ficha usa tres celdas."
+    },
+    "max17048": {
+      "name": "Medidor de carga MAX17048 para una celda",
+      "description": "Dice cuánta carga le queda a una celda, en porcentaje, y a qué ritmo cambia, casi sin piezas alrededor. El MAX17049 lo hace con dos celdas."
+    },
+    "ap2112k": {
+      "name": "Regulador lineal AP2112K de 3,3 V",
+      "description": "Hace 3,3 V limpios desde una celda o desde 5 V, hasta 600 mA, en una pieza de 3 mm con dos condensadores."
+    },
+    "tps63020": {
+      "name": "Regulador reductor-elevador TPS63020 de 3,3 V",
+      "description": "Mantiene 3,3 V con la entrada por encima o por debajo: aprovecha una celda de principio a fin, con hasta 2 A."
+    },
+    "tps61023": {
+      "name": "Regulador elevador TPS61023 de 5 V",
+      "description": "Hace 5 V a partir de una celda: para servos, tiras de LED y piezas de 5 V en algo que funciona con batería."
+    },
+    "stusb4500": {
+      "name": "Negociador de energía USB-C STUSB4500",
+      "description": "Le pide a un cargador USB-C más de 5 V: 9, 12, 15 o 20 V, lo que el cargador tenga. Funciona solo, y por I²C el programa cambia lo que pide."
+    },
+    "bq51013b": {
+      "name": "Receptor de energía inalámbrica BQ51013B de 5 V",
+      "description": "Una bobina plana y un chip que convierten una base de carga Qi en 5 V y hasta 1 A. Es la entrada de un cargador, no el cargador."
     }
   },
   "iot": {

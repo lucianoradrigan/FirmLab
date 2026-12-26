@@ -42,3 +42,24 @@ export type BlockId = (typeof BLOCKS)[number]["id"];
 
 /** The safety notice every block carries: how many lines its text has. */
 export const SAFETY = ["cell", "charger", "place", "damaged"] as const;
+
+/** The block that explains each power part of the catalogue. */
+const PART_BLOCK: Readonly<Record<string, BlockId>> = {
+  "cell-18650": "charge",
+  "usb-c-5v": "charge",
+  mcp73831: "linear",
+  tp4056: "linear",
+  bq24074: "protect",
+  bq25895: "fast",
+  stusb4500: "fast",
+  bq25887: "balance",
+  bq76920: "balance",
+  "dw01a-protection": "protect",
+  max17048: "adc",
+  ap2112k: "node",
+  tps63020: "node",
+  tps61023: "node",
+  bq51013b: "qi",
+};
+export const blockOf = (part: string): BlockId | undefined => PART_BLOCK[part];
+export const POWER_PARTS = Object.keys(PART_BLOCK);

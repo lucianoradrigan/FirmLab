@@ -770,6 +770,7 @@
         "better-ldo": "Here the linear one lasts the same or longer: it is simpler and makes no noise.",
         "better-buckboost": "Here the one that raises and lowers lasts longer."
       }
-    }
+    },
+    "parts": "Its parts, one by one"
   }
 }

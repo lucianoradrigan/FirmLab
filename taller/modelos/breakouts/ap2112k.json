@@ -1,0 +1,81 @@
+{
+ "id": "ap2112k",
+ "nombre": "Regulador AP2112K de 3,3 V",
+ "modulo": "ap2112k",
+ "placa": {
+  "tam": [
+   14,
+   14
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VIN",
+   "GND",
+   "EN",
+   "VOUT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7,
+    8.6
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3.2,
+     8.6,
+     90
+    ],
+    [
+     10.8,
+     8.6,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "3V3",
+   7,
+   12,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Diodes Incorporated, AP2112, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOT-25 de 2,9 × 1,6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 14 × 14 mm con sus dos condensadores con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "VIN",
+  "VOUT",
+  "GND"
+ ],
+ "fisicos": [
+  "EN"
+ ]
+}

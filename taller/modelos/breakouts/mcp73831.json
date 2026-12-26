@@ -1,0 +1,103 @@
+{
+ "id": "mcp73831",
+ "nombre": "Cargador lineal MCP73831",
+ "modulo": "mcp73831",
+ "placa": {
+  "tam": [
+   22,
+   24
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "BAT",
+   "GND",
+   "STAT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "usbc",
+   "en": [
+    5.6,
+    20.4
+   ]
+  },
+  {
+   "tipo": "jst",
+   "en": [
+    15.6,
+    20.2
+   ],
+   "n": 2
+  },
+  {
+   "tipo": "so",
+   "en": [
+    11,
+    11
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.3
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "led",
+   "en": [
+    5,
+    9.4
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     15.4,
+     9.4
+    ],
+    [
+     15.4,
+     11.6,
+     0,
+     "r"
+    ],
+    [
+     6.4,
+     12.6
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "500 mA",
+   11,
+   14.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Microchip, MCP73831/2 (DS20001984H), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOT-23 de 5 patas, 2,9 × 1,6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 22 × 24 mm con USB-C y conector JST PH para la celda con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "BAT",
+  "GND"
+ ]
+}

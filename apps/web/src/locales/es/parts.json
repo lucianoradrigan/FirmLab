@@ -265,6 +265,81 @@
       "Adentro hay un sensor de humedad, un termistor y un chip pequeño que mide los dos y manda 40 bits por un solo cable: humedad, temperatura y una suma para comprobarlos.",
       "Cada bit es un pulso, y lo que cuenta es cuánto dura: unos 27 µs es un 0 y 70 µs es un 1. El programa tiene que mirar el reloj sin pausas; una interrupción en medio arruina la lectura y la suma lo delata.",
       "Mide una vez cada 2 segundos. Si le pides más seguido repite el último valor, y en la mesa parece que funciona. Es lento y simple: para medir más fino mira el BME280 o el SHT31."
+    ],
+    "cell-18650": [
+      "El litio se mueve entre sus dos electrodos: hacia uno al cargar, de vuelta al usarla. Su tensión baja despacio de 4,2 V a unos 3,4 V y luego de golpe, así que a mitad de camino la tensión dice poco de lo que queda.",
+      "Tres límites vienen de su hoja y no del cargador: cuánta corriente acepta, hasta qué tensión y entre qué temperaturas. Bajo 0 °C se puede usar, pero no cargar: crece litio metálico adentro y no se recupera.",
+      "Su tamaño es su nombre: 18 mm por 65,0 mm. Algunas traen una placa de protección en la base, son unos 3 mm más largas y no caben en cualquier portapilas."
+    ],
+    "usb-c-5v": [
+      "Un cargador USB-C no entrega sus 5 V hasta que ve una resistencia de 5,1 kΩ a tierra en uno de los dos contactos CC. Cuál depende de cómo entró el conector: por eso son dos.",
+      "El mismo contacto dice cuánta corriente hay: el cargador lo deja en una de tres tensiones, para 0,5 A, 1,5 A o 3 A. Para más de 5 V, un chip tiene que conversar: mira el STUSB4500.",
+      "Su falla se reconoce fácil: funciona con un cable A a C y está muerto con uno C a C. Faltan las resistencias."
+    ],
+    "mcp73831": [
+      "Es un transistor entre los 5 V y la celda que deja pasar una corriente fija hasta que la celda llega a 4,20 V, y después solo la necesaria para mantener esa tensión. Cuando entra poca, terminó.",
+      "Lo que no entrega a la celda lo vuelve calor: de 5 V a una celda de 3,7 V con 500 mA, 0,65 W en una pieza de 3 mm. Si se calienta mucho baja la corriente sola, y la carga tarda más.",
+      "STAT tiene tres estados, no dos. Con un pull-up, «sin celda» se lee igual que «completa»: para distinguirlos se lee con el ADC, como en la sección de potencia."
+    ],
+    "tp4056": [
+      "Carga como todo cargador lineal: poca corriente mientras la celda está muy baja, 1 A hasta 4,2 V, y después cada vez menos. A 1 A suelta más de 1 W: se calienta, y es normal.",
+      "Sus dos pines solo tiran a bajo, así que necesitan un pull-up, y con uno sirven para cualquier placa: el nivel alto es el de la propia placa.",
+      "La placa de seis terminales suma una protección (DW01A y FS8205A): el equipo va entonces a OUT, nunca a B+ y B−. Y no reparte la carga: con el equipo encendido mientras carga, el cargador no sabe cuándo la celda está llena."
+    ],
+    "bq24074": [
+      "Adentro hay dos transistores: uno de la entrada al equipo, otro entre el equipo y la celda. Con un cargador conectado, el equipo se alimenta primero y la celda recibe lo que sobra.",
+      "Eso resuelve dos cosas a la vez: el equipo parte aunque la celda esté vacía, y el fin de la carga se ve bien, porque la corriente del equipo no pasa por la celda.",
+      "Si el equipo pide más de lo que da la entrada, la celda ayuda, y el cambio es tan rápido que nada se reinicia."
+    ],
+    "bq25895": [
+      "No quema la diferencia de tensión: conmuta rápido a través de una bobina, y de 9 V y 1 A hace unos 4 V y 2 A. Por eso carga rápido sin calentarse como uno lineal.",
+      "Se gobierna con registros: cuánta corriente entra, cuánta sale, hasta qué tensión. También mide la celda, la entrada y el termistor, y el programa los lee.",
+      "Su trampa habitual es el perro guardián: si el programa no le habla en 40 s, vuelve a sus propios ajustes, entre ellos los 2 A. O el programa le contesta, o lo apaga a sabiendas."
+    ],
+    "bq25887": [
+      "En serie pasa la misma corriente por las dos celdas, pero nunca son idénticas: una se llena primero. Mirando solo la suma, 8,4 V pueden ser 4,2 y 4,2, o 4,0 y 4,4, y 4,4 V es peligroso.",
+      "Este chip mide cada celda. Cuando se separan más de 80 mV conecta una resistencia a la más llena, para que le entre menos corriente, hasta que quedan 40 mV.",
+      "Sube la tensión: desde 5 V carga un pack de 8,4 V. Por eso entra más corriente de la que sale: 1 A en las celdas pide unos 1,8 A al USB."
+    ],
+    "dw01a-protection": [
+      "El chip vigila la tensión de la celda y la pequeña tensión que la corriente deja en los transistores. Si algo se sale de rango el tiempo suficiente, apaga uno de los dos: uno corta la carga, el otro la descarga.",
+      "Tras una descarga excesiva no vuelve sola: necesita un cargador. Por eso una celda que «está muerta» a veces despierta al conectarla.",
+      "En un proyecto, úsala en lugar de la celda desnuda: ya representa la celda con su protección."
+    ],
+    "bq76920": [
+      "Tiene una entrada en cada unión del pack, y entrega la tensión de cada celda como un número. Para pasarlo a voltios hay dos cifras dentro de cada chip, medidas en la fábrica: una ganancia y un desvío. Sin ellas el error es de decenas de milivoltios.",
+      "El balance lo decide el programa: escribe qué celdas, y el chip las conecta a una resistencia. A 50 mA, quitar 100 mAh son dos horas: paciencia, no rapidez.",
+      "Los límites no esperan al programa: sobre el máximo abre la carga, y bajo el mínimo la descarga. Nunca los cierra solo: el programa primero borra la falla y luego lo permite."
+    ],
+    "max17048": [
+      "Mide la tensión de la celda cuatro veces por segundo y la compara con un modelo de cómo se comportan las celdas de litio, para adivinar la tensión que mostraría en reposo. De ahí saca el porcentaje.",
+      "No tiene resistencia para medir corriente: el ritmo que entrega es el del porcentaje, no amperios. Eso lo hace pequeño y barato, y no pide calibración.",
+      "Frente a leer la batería con el ADC: 78 µV por paso en vez de los ±50 mV del ADC multiplicados por su divisor, y sin resistencias gastando la celda."
+    ],
+    "ap2112k": [
+      "Un transistor en serie que se abre y se cierra para mantener 3,3 V en su salida. La corriente que entra es la que sale, y la tensión que sobra se vuelve calor.",
+      "Con una celda llena pierde 0,45 W a 500 mA; con una de 3,7 V, 0,2 W. Y bajo 3,55 V ya no puede sostener 3,3 V: la última parte de la carga queda sin usar.",
+      "Aun así es lo habitual en un nodo que duerme: 55 µA, sin bobina y sin ruido."
+    ],
+    "tps63020": [
+      "Cuatro transistores alrededor de una bobina: con la celda llena baja la tensión, con la celda baja la sube, y pasa de una cosa a la otra solo.",
+      "Frente a uno lineal pierde poco en todos los casos, y saca lo que queda en la celda bajo 3,5 V. Lo paga con una bobina, más piezas y algo de ruido a 2,4 MHz.",
+      "Vale la pena cuando el equipo pide picos, como el Wi-Fi, o cuando cada hora cuenta."
+    ],
+    "tps61023": [
+      "Llena una bobina con la corriente de la celda y la suelta por encima de la tensión de la celda: así 3,7 V se vuelven 5 V. La potencia no aparece de la nada: lo que gana en voltios lo pide en amperios.",
+      "Al apagarlo corta de verdad la salida. Los elevadores más simples dejan la celda conectada por su diodo, y se vacía en el cajón.",
+      "Su límite es el de su transistor, no el de su salida: cuánto entrega depende de lo llena que esté la celda."
+    ],
+    "stusb4500": [
+      "Un cargador PD entrega 5 V y ofrece una lista: 9 V y 3 A, 15 V y 3 A… El chip la compara con sus tres perfiles, desde el más alto, y pide el primero que coincide en voltios y tiene suficientes amperios.",
+      "Si ninguno coincide se queda en 5 V. Tal como viene pide 20 V y 15 V: para un cargador que acepta hasta 14 V, primero cambia los perfiles.",
+      "Lo que escribe el programa se pierde al sacar el cable. Se puede guardar en la memoria del chip, pero un error ahí deja una tensión que nadie espera: este ejemplo no la toca."
+    ],
+    "bq51013b": [
+      "La base y el receptor son las dos mitades de un transformador sin núcleo. El campo alterno de una bobina produce una corriente en la otra, y el chip la convierte en 5 V.",
+      "El receptor le habla a la base por el mismo campo, cambiando su propia carga: «un poco más», «un poco menos», «basta». Si la base no oye nada, se apaga sola.",
+      "Descentrado unos milímetros, o con una carcasa gruesa, llega menos y se pierde más en calor. Es comodidad, no eficiencia."
     ]
   },
   "connect": {
@@ -285,14 +360,16 @@
       "none": "Esta pieza no se maneja desde la {{board}} en el curso."
     },
     "source": "No tiene señales: su − se une al GND de la placa y su + va solo a la entrada de energía de un motor.",
-    "holder": "En Colegio, el motor va con un portapilas de 3 AA (4,5 V) y su GND unido al del Arduino."
+    "holder": "En Colegio, el motor va con un portapilas de 3 AA (4,5 V) y su GND unido al del Arduino.",
+    "power": "No tiene señales para la placa: no usa ninguno de sus pines. Su salida va a un cargador, a un regulador o a la entrada de energía de un motor; solo su GND se une al de la placa."
   },
   "code": {
     "framework": "Framework",
     "none": "Esta pieza todavía no tiene un ejemplo propio: el generador de código de los proyectos arma uno con sus pines.",
     "where": "Para la {{board}}; está en {{path}}.",
     "label": "Ejemplo en {{framework}}",
-    "source": "Un portapilas no se programa: su interruptor se mueve con la mano."
+    "source": "Un portapilas no se programa: su interruptor se mueve con la mano.",
+    "power": "No lleva programa: no habla con la placa. Sus curvas están en la sección de potencia."
   },
   "specs": {
     "caption": "Datos de la pieza",
@@ -322,7 +399,10 @@
     "source": "Entrega",
     "sourceValue": "{{volts}} V (hasta {{max}} V con pilas nuevas)",
     "motor": "Energía del motor ({{pin}})",
-    "noSignals": "ninguna: no va a un pin de la placa"
+    "noSignals": "ninguna: no va a un pin de la placa",
+    "input": "Su entrada ({{pin}})",
+    "cell": "En las celdas ({{pin}})",
+    "powerValue": "{{volts}} V (hasta {{max}} V)"
   },
   "try": {
     "none": "Esta pieza no corre todavía en el navegador: su código se compila y se prueba en la placa.",
@@ -343,7 +423,8 @@
       "error": "Error: {{reason}}",
       "buildFailed": "No compiló."
     },
-    "source": "Se prueba junto con un motor: en un proyecto, su interruptor le corta la energía."
+    "source": "Se prueba junto con un motor: en un proyecto, su interruptor le corta la energía.",
+    "power": "Se prueba en la sección de potencia, arriba: ahí mueves su entrada y su carga y ves sus curvas."
   },
   "sim": {
     "label": "{{name}} en la simulación",
@@ -660,5 +741,6 @@
       "bus": "Pull-ups de {{ohms}} kΩ en SDA y SCL, un par por bus.",
       "regulator": "{{volts}} V para {{pin}}: un {{mpn}} con {{value}} en la entrada y en la salida."
     }
-  }
+  },
+  "powerBlock": "Se explica en «{{block}}»"
 }

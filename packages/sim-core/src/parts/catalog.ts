@@ -7,6 +7,7 @@ import { Bma530, Tmp102 } from "../sensors/models.ts";
 import { Pca9685 } from "../sensors/pca9685.ts";
 import { Ssd1306 } from "../sensors/ssd1306.ts";
 import { type DeviceMaker, knobs, onBus, round, seconds } from "./catalog-kit.ts";
+import { POWER_DEVICES } from "./catalog-power.ts";
 import { dht22 } from "./dht22.ts";
 
 const hex = (bytes: Uint8Array): string => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -49,7 +50,7 @@ const pca9685: DeviceMaker = (_pins, io, options) => {
   }));
 };
 
-export const CATALOG_DEVICES = { dht22, ssd1306: oled, "lcd-i2c": lcd, bma530, tmp102, pca9685 } as const satisfies Readonly<Record<string, DeviceMaker>>;
+export const CATALOG_DEVICES = { dht22, ssd1306: oled, "lcd-i2c": lcd, bma530, tmp102, pca9685, ...POWER_DEVICES } as const satisfies Readonly<Record<string, DeviceMaker>>;
 export type CatalogDevice = keyof typeof CATALOG_DEVICES;
 export const CATALOG_DEVICE_NAMES = Object.keys(CATALOG_DEVICES) as CatalogDevice[];
 export const isCatalogDevice = (name: string): name is CatalogDevice => name in CATALOG_DEVICES;

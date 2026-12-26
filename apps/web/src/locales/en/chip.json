@@ -532,6 +532,38 @@
       ],
       "stepper-nema17": [
         "driver logic, PWM under 50 kHz"
+      ],
+      "mcp73831": [
+        "charging, without the cell's"
+      ],
+      "tp4056": [
+        "charging, without the cell's",
+        "done"
+      ],
+      "bq24074": [
+        "working, without the cell's or the equipment's",
+        "no input, from the cell"
+      ],
+      "bq25895": [
+        "from the cell, its measuring off"
+      ],
+      "dw01a-protection": [
+        "watching"
+      ],
+      "bq76920": [
+        "measuring"
+      ],
+      "max17048": [
+        "measuring"
+      ],
+      "ap2112k": [
+        "by itself, with no load"
+      ],
+      "tps63020": [
+        "by itself, with no load"
+      ],
+      "tps61023": [
+        "by itself, from its output"
       ]
     }
   },

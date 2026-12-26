@@ -52,7 +52,7 @@ describe.each([
 });
 
 describe("the power pages", () => {
-  beforeAll(() => i18n.loadNamespaces(["circuits"]));
+  beforeAll(() => i18n.loadNamespaces(["circuits", "integration"]));
   const show = (node: React.ReactNode) =>
     render(
       <QueryClientProvider client={queryClient}>

@@ -19,6 +19,21 @@ const ICON: Readonly<Record<string, PartName>> = {
   "lcd-16x2-i2c": "tft",
 };
 
+/** Línea P, P5: a small power board seen from above: its header, its chip, and what sets it apart. */
+const powerBoard = (more: React.ReactNode) => (
+  <>
+    <rect x="18" y="8" width="84" height="74" rx="5" className={styles.fill} />
+    {[0, 1, 2, 3].map((i) => (
+      <circle key={i} cx={39 + i * 14} cy="16" r="3.2" className={styles.accent} />
+    ))}
+    <rect x="50" y="32" width="20" height="16" rx="2" className={styles.ink} />
+    {more}
+  </>
+);
+const usb = (x: number) => <rect x={x} y="62" width="26" height="20" rx="4" className={styles.soft} />;
+const cellPlug = (x: number) => <rect x={x} y="64" width="18" height="14" rx="2" className={styles.ring} />;
+const coil = <circle cx="86" cy="40" r="9" className={styles.soft} />;
+
 export function PartArt({ module, size = 120 }: { readonly module: ModulePack; readonly size?: number }) {
   const art = DRAWINGS[module.id];
   if (art)
@@ -167,6 +182,37 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       ))}
       <rect x="84" y="13" width="6" height="64" className={styles.accent} />
       <path d="M96 40 h20 M96 50 h20" className={styles.zig} />
+    </>
+  ),
+  // Línea P, P5
+  "cell-18650": (
+    <>
+      <rect x="8" y="24" width="104" height="42" rx="4" className={styles.soft} />
+      <rect x="16" y="30" width="80" height="30" rx="6" className={styles.fill} />
+      <rect x="96" y="38" width="6" height="14" rx="2" className={styles.accent} />
+      <path d="M28 45 h12 M78 45 h12 M84 39 v12" className={styles.zig} />
+    </>
+  ),
+  "usb-c-5v": powerBoard(usb(47)),
+  mcp73831: powerBoard(<>{usb(24)}{cellPlug(72)}</>),
+  tp4056: powerBoard(<>{usb(47)}<circle cx="32" cy="36" r="4" className={styles.accent} /><circle cx="32" cy="48" r="4" className={styles.ring} /></>),
+  bq24074: powerBoard(<>{usb(22)}{cellPlug(54)}{cellPlug(78)}</>),
+  bq25895: powerBoard(<>{usb(22)}{cellPlug(54)}{cellPlug(78)}{coil}</>),
+  bq25887: powerBoard(<>{usb(22)}<rect x="56" y="64" width="34" height="14" rx="2" className={styles.ring} />{coil}</>),
+  "dw01a-protection": powerBoard(<><rect x="22" y="66" width="24" height="12" className={styles.soft} /><rect x="74" y="66" width="24" height="12" className={styles.soft} /></>),
+  bq76920: powerBoard(<rect x="34" y="62" width="52" height="16" rx="2" className={styles.ring} />),
+  max17048: powerBoard(cellPlug(51)),
+  ap2112k: powerBoard(null),
+  tps63020: powerBoard(coil),
+  tps61023: powerBoard(coil),
+  stusb4500: powerBoard(usb(47)),
+  bq51013b: (
+    <>
+      <circle cx="46" cy="50" r="36" className={styles.ring} />
+      <circle cx="46" cy="50" r="27" className={styles.ring} />
+      <circle cx="46" cy="50" r="18" className={styles.ring} />
+      <rect x="74" y="8" width="38" height="28" rx="3" className={styles.fill} />
+      <rect x="86" y="16" width="14" height="12" rx="2" className={styles.ink} />
     </>
   ),
   "buck-5v": (

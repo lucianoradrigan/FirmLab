@@ -1,0 +1,568 @@
+{
+ "id": "tps61023",
+ "nombre": "Elevador TPS61023 de 5 V",
+ "version": 1,
+ "modulo": "tps61023",
+ "netlist": [
+  "VIN",
+  "VOUT",
+  "GND"
+ ],
+ "fisicos": [
+  "EN"
+ ],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, TPS61023 (SLVSF14B), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOT-563 de 1,6 × 1,2 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 16 × 18 mm con bobina de 1 µH con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    384,
+    432
+   ],
+   "mm": [
+    16,
+    18
+   ],
+   "fondo": "#a3262a",
+   "dibujos": [
+    {
+     "texto": "VIN",
+     "en": [
+      4.19,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      6.73,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "EN",
+     "en": [
+      9.27,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VOUT",
+     "en": [
+      11.81,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      4.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      6.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      9.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "5V",
+     "en": [
+      8,
+      16.6
+     ],
+     "alto": 1.3,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "ferrita": {
+   "base": "#4a4d52",
+   "metalico": 0.1,
+   "rugosidad": 0.7
+  },
+  "ferrita_clara": {
+   "base": "#6b6f75",
+   "metalico": 0.1,
+   "rugosidad": 0.7
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    16,
+    1.6,
+    18
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -7.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      1.2
+     ],
+     "en": [
+      -3.0,
+      4.24,
+      0.4
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.5,
+      0.96
+     ],
+     "en": [
+      -2.0,
+      4.14,
+      4.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -3.5,
+      4.14,
+      -0.3
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -3.5,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -3.0,
+      4.14,
+      -0.3
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -3.0,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -2.5,
+      4.14,
+      -0.3
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "en": [
+      -2.5,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      4.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      -2.0,
+      4.14,
+      4.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      2.0,
+      4.14,
+      5.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      4.4,
+      4.14,
+      5.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.084,
+     "h": 0.02,
+     "en": [
+      -3.64,
+      4.69,
+      0.76
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ferrita",
+   "material": "ferrita",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      4,
+      2.0,
+      4
+     ],
+     "en": [
+      2.6,
+      4.14,
+      0.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ferrita_clara",
+   "material": "ferrita_clara",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 1.6,
+     "h": 0.06,
+     "en": [
+      2.6,
+      6.14,
+      0.6
+     ],
+     "seg": 20
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      4.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      2.0,
+      4.14,
+      5.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      4.4,
+      4.14,
+      5.0
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VIN",
+   "x": -3.81,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -7.3
+     ],
+     [
+      -3.81,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -1.27,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -7.3
+     ],
+     [
+      -1.27,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "EN",
+   "x": 1.27,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -7.3
+     ],
+     [
+      1.27,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VOUT",
+   "x": 3.81,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -7.3
+     ],
+     [
+      3.81,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -28,6 +28,10 @@
   carga lineal y calor, carga rápida, balance, protección, carga inalámbrica y presupuesto de un nodo. Cada bloque calcula
   con las cifras de la hoja de datos, dibuja la curva celda por celda, muestra el esquemático que se baja para KiCad y trae
   un programa que compila para el ESP32-S3. Es diseño y simulación, pendiente de revisión docente: nada se probó en hardware.
+- **Piezas › Energía y Periféricos (Universidad):** quince piezas de potencia, con su modelo 3D, las cifras de su hoja de datos y sus notas de seguridad: una celda 18650, su placa de protección, un conector USB-C, un receptor Qi, tres reguladores, tres cargadores lineales (MCP73831, TP4056, BQ24074), los cargadores BQ25895 y BQ25887, el monitor BQ76920, el medidor MAX17048 y el negociador STUSB4500. Las ocho con programa corren en el navegador, junto a una celda simulada cuyo tiempo va más rápido; las de I²C, también en el ESP32-S3 emulado.
+- **Proyectos:** un proyecto puede tener celdas, una fuente USB y varios reguladores a la vez. El esquemático, el banco 3D y las revisiones dicen qué fuente alimenta qué, y avisan si un cargador no corresponde al número de celdas.
+- **Gráficos:** los límites de una curva se nombran en su leyenda, donde ya no tapan la línea.
+- **Corregido:** el programa de dos celdas ahora lee el aviso «balanceando» del propio chip; antes leía los interruptores manuales.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

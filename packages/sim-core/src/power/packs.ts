@@ -14,6 +14,8 @@ export interface Balancer {
   /** Drains a cell above `fromV` that is `deltaV` over the lowest. */
   readonly fromV: number;
   readonly deltaV: number;
+  /** How close they are when it stops; a tenth of `deltaV` if not given. */
+  readonly endV?: number;
 }
 export interface PackOptions {
   readonly cells: readonly { readonly spec: CellSpec; readonly start: CellState }[];
@@ -40,48 +42,75 @@ export interface PackRun {
   readonly bledJ: number;
 }
 
+/** A pack in series as it charges: its cells, which ones drain, and whether the charger has finished. */
+export interface PackState {
+  readonly cells: readonly CellState[];
+  readonly bleeding: readonly boolean[];
+  readonly done: boolean;
+}
+export type PackStepOptions = Pick<PackOptions, "fastA" | "termA" | "watch" | "balance"> & {
+  readonly specs: readonly CellSpec[];
+  readonly ambientC: number;
+  /** What each cell's charger stops at; 4.2 V if not given. */
+  readonly fullV?: number;
+};
+export interface PackStep {
+  readonly state: PackState;
+  readonly volts: readonly number[];
+  readonly amps: number;
+  readonly bleed: readonly number[];
+}
+export const startPack = (cells: readonly CellState[]): PackState => ({ cells, bleeding: cells.map(() => false), done: false });
+
+export function packStep(o: PackStepOptions, was: PackState, dt: number): PackStep {
+  const full = o.fullV ?? 4.2;
+  const open = was.cells.map((c) => ocv(c.soc));
+  const r = was.cells.map((c, k) => resistance(o.specs[k]!, c.tempC));
+  const lowest = Math.min(...open);
+  const b = o.balance;
+  // Once on, until it is level: a tenth of the threshold, or what the balancer says.
+  const bleeding = open.map((v, k) => b !== null && v >= b.fromV && v - lowest > (was.bleeding[k] ? (b.endV ?? b.deltaV / 10) : b.deltaV));
+  const bleed = open.map((v, k) => (b && bleeding[k] ? bleedAmps(v, b.ohms) : 0));
+  let { done } = was;
+  let amps = 0;
+  if (!done) {
+    const limit =
+      o.watch === "pack"
+        ? (open.length * full - open.reduce((a, v, k) => a + v - bleed[k]! * r[k]!, 0)) / r.reduce((a, v) => a + v, 0)
+        : Math.min(...open.map((v, k) => (full - v) / r[k]! + bleed[k]!));
+    amps = Math.max(0, Math.min(o.fastA, limit));
+    if (amps < o.fastA && amps <= o.termA && (!bleeding.some(Boolean) || o.watch === "pack")) {
+      done = true;
+      amps = 0;
+    }
+  }
+  return {
+    state: { cells: was.cells.map((c, k) => stepCell(o.specs[k]!, c, amps - bleed[k]!, dt, o.ambientC).cell), bleeding, done },
+    volts: open.map((v, k) => v + (amps - bleed[k]!) * r[k]!),
+    amps,
+    bleed,
+  };
+}
+
 export function runPack(o: PackOptions): PackRun {
   const dt = 5;
   const end = o.maxS ?? 8 * 3600;
-  const air = o.ambientC ?? 25;
   const every = Math.max(1, Math.round(end / dt / 400));
-  const n = o.cells.length;
-  let cells = o.cells.map((c) => c.start);
-  const on = cells.map(() => false);
+  const step: PackStepOptions = { ...o, specs: o.cells.map((c) => c.spec), ambientC: o.ambientC ?? 25 };
+  let state = startPack(o.cells.map((c) => c.start));
   const samples: PackSample[] = [];
   let maxCellV = 0;
   let doneS: number | null = null;
   let bledJ = 0;
   for (let i = 0; i * dt <= end; i++) {
-    const open = cells.map((c) => ocv(c.soc));
-    const r = cells.map((c, k) => resistance(o.cells[k]!.spec, c.tempC));
-    const lowest = Math.min(...open);
-    const bleed = open.map((v, k) => {
-      const b = o.balance;
-      if (!b) return 0;
-      // Once on, until it is level: a tenth of the threshold.
-      on[k] = v >= b.fromV && v - lowest > (on[k] ? b.deltaV / 10 : b.deltaV);
-      return on[k] ? bleedAmps(v, b.ohms) : 0;
-    });
-    let amps = 0;
-    if (doneS === null) {
-      const limit =
-        o.watch === "pack"
-          ? (n * 4.2 - open.reduce((a, v, k) => a + v - bleed[k]! * r[k]!, 0)) / r.reduce((a, v) => a + v, 0)
-          : Math.min(...open.map((v, k) => (4.2 - v) / r[k]! + bleed[k]!));
-      amps = Math.max(0, Math.min(o.fastA, limit));
-      const level = !on.some(Boolean);
-      if (amps < o.fastA && amps <= o.termA && (level || o.watch === "pack")) {
-        doneS = i * dt;
-        amps = 0;
-      }
-    }
-    const volts = open.map((v, k) => v + (amps - bleed[k]!) * r[k]!);
-    if (i % every === 0) samples.push({ s: i * dt, volts: volts.reduce((a, v) => a + v, 0), amps, cells: cells.map((c, k) => ({ volts: volts[k]!, soc: c.soc, tempC: c.tempC, bleeding: on[k]! })) });
-    maxCellV = Math.max(maxCellV, ...volts);
-    bledJ += bleed.reduce((a, b, k) => a + b * open[k]! * dt, 0);
-    cells = cells.map((c, k) => stepCell(o.cells[k]!.spec, c, amps - bleed[k]!, dt, air).cell);
+    const { cells } = state;
+    const n = packStep(step, state, dt);
+    if (n.state.done) doneS ??= i * dt;
+    if (i % every === 0) samples.push({ s: i * dt, volts: n.volts.reduce((a, v) => a + v, 0), amps: n.amps, cells: cells.map((c, k) => ({ volts: n.volts[k]!, soc: c.soc, tempC: c.tempC, bleeding: n.state.bleeding[k]! })) });
+    maxCellV = Math.max(maxCellV, ...n.volts);
+    bledJ += n.bleed.reduce((a, amps, k) => a + amps * ocv(cells[k]!.soc) * dt, 0);
+    state = n.state;
   }
-  const last = cells.map((c) => ocv(c.soc));
+  const last = state.cells.map((c) => ocv(c.soc));
   return { samples, maxCellV, spreadV: Math.max(...last) - Math.min(...last), doneS, bledJ };
 }

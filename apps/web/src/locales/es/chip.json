@@ -542,6 +542,38 @@
       ],
       "stepper-nema17": [
         "lógica del driver, PWM bajo 50 kHz"
+      ],
+      "mcp73831": [
+        "cargando, sin contar la de la celda"
+      ],
+      "tp4056": [
+        "cargando, sin contar la de la celda",
+        "completa"
+      ],
+      "bq24074": [
+        "funcionando, sin contar la de la celda ni la del equipo",
+        "sin entrada, desde la celda"
+      ],
+      "bq25895": [
+        "desde la celda, sin medir"
+      ],
+      "dw01a-protection": [
+        "vigilando"
+      ],
+      "bq76920": [
+        "midiendo"
+      ],
+      "max17048": [
+        "midiendo"
+      ],
+      "ap2112k": [
+        "por sí solo, sin carga"
+      ],
+      "tps63020": [
+        "por sí solo, sin carga"
+      ],
+      "tps61023": [
+        "por sí solo, desde su salida"
       ]
     }
   },

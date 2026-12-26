@@ -1,4 +1,5 @@
 import type { ModulePack } from "@firmlab/pack-schema/module";
+import { visibleIn } from "@firmlab/pack-schema/nivel";
 import type { Framework } from "@firmlab/pack-schema/variants";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useMemo, useState } from "react";
@@ -7,6 +8,7 @@ import { Link, useSearchParams } from "react-router";
 import { OBJECT_LABS } from "@/content/object-labs";
 import type { Board } from "@/domain/board";
 import { connectionOf, PAGE_BOARDS } from "@/domain/parts/pins";
+import { blockOf } from "@/domain/power/blocks";
 import { layoutSchematic } from "@/domain/schematic/layout";
 import { buildNetlist } from "@/domain/schematic/netlist";
 import { schematicSvg } from "@/domain/schematic/svg";
@@ -39,6 +41,8 @@ export function PartPage({ module }: { readonly module: ModulePack }) {
   const [search, setSearch] = useSearchParams();
   const tab: Tab = TABS.find((x) => x === search.get("tab")) ?? "about";
   const name = text.name(module.id);
+  const block = blockOf(module.id);
+  const { t: circuits } = useTranslation("circuits");
   const pick = (next: Tab) =>
     setSearch(
       (prev) => {
@@ -56,6 +60,13 @@ export function PartPage({ module }: { readonly module: ModulePack }) {
         <div>
           <h2 id={`${id}-title`}>{name}</h2>
           <p>{text.description(module.id)}</p>
+          {block && (
+            <p>
+              <Link to={`/circuits/power/${block}`}>{t("powerBlock", { block: circuits(`power.${block}.title`) })}</Link>
+              <br />
+              <small>{circuits("power.review")}</small>
+            </p>
+          )}
           <ul className={styles.facts}>
             <li>{t(`kind.${module.kind}`)}</li>
             {module.source ? null : <li>{t(`bus.${module.bus}`)}</li>}
@@ -176,7 +187,13 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
   const [form, setForm] = useState<Form>("breakout");
   const chip = module.forms?.chip;
   const board = boards.find((b) => b.id === boardId) ?? boards[0];
-  if (source) return <p className={styles.note}>{t("connect.source")}</p>;
+  if (source)
+    return (
+      <>
+        {module.load && <p className={styles.alert}>{module.load.why[lang]}</p>}
+        <p className={styles.note}>{t(blockOf(module.id) ? "connect.power" : "connect.source")}</p>
+      </>
+    );
   if (!board) return null;
   const conn = connectionOf(module, board, catalog.mcu(board.mcu));
   const logic = board.logicVolts ?? 5;
@@ -202,7 +219,7 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
         </p>
       )}
       {module.load?.supply === "separate" && <p className={styles.alert}>{module.load.why[lang]}</p>}
-      {module.load?.motor && module.nivel !== undefined && board.id === "arduino-uno-r3" && <p className={styles.note}>{t("connect.holder")}</p>}
+      {module.load?.motor && module.nivel !== undefined && visibleIn("colegio", module.nivel) && board.id === "arduino-uno-r3" && <p className={styles.note}>{t("connect.holder")}</p>}
       {conn.pins ? (
         <>
           <table className={styles.table}>
@@ -266,7 +283,7 @@ function Code({ module }: { readonly module: ModulePack }) {
     enabled: fw !== undefined,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  if (!fw) return <p className={styles.note}>{t(module.source ? "code.source" : "code.none")}</p>;
+  if (!fw) return <p className={styles.note}>{t(blockOf(module.id) ? "code.power" : module.source ? "code.source" : "code.none")}</p>;
   const where = EXAMPLE_BOARD[fw];
   return (
     <div className={styles.code}>
@@ -293,11 +310,11 @@ function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: L
   const { t: chip } = useTranslation("chip");
   const plainChip = chip as unknown as (key: string, options: Readonly<Record<string, unknown>>) => unknown;
   const rows: [string, string][] = [];
-  if (module.source) rows.push([t("specs.source"), t("specs.sourceValue", { volts: num(module.source.volts, lang), max: num(module.source.max, lang) })]);
+  if (module.source) rows.push([t("specs.source"), t(blockOf(module.id) ? "specs.powerValue" : "specs.sourceValue", { volts: num(module.source.volts, lang), max: num(module.source.max, lang) })]);
   else rows.push([t("specs.bus"), t(`bus.${module.bus}`)]);
   rows.push([t("specs.signals"), module.source ? t("specs.noSignals") : module.signals.map((s) => `${s.name} (${t(`needs.${s.needs}`)})`).join(", ")]);
   if (module.supply) rows.push([t("specs.supply"), `${num(module.supply.min, lang)}–${num(module.supply.max, lang)} V${module.supply.note ? ` · ${module.supply.note}` : ""}`]);
-  if (module.load?.motor) rows.push([t("specs.motor", { pin: module.load.motor.pin }), `${num(module.load.motor.min, lang)}–${num(module.load.motor.max, lang)} V`]);
+  if (module.load?.motor) rows.push([t(blockOf(module.id) ? (module.source ? "specs.input" : "specs.cell") : "specs.motor", { pin: module.load.motor.pin }), `${num(module.load.motor.min, lang)}–${num(module.load.motor.max, lang)} V`]);
   if (module.drives !== undefined) rows.push([t("specs.drives"), `${num(module.drives, lang)} V`]);
   if (module.inputHigh)
     rows.push([t("specs.inputHigh"), t("specs.inputHighValue", { ratio: num(module.inputHigh.ratio, lang), supply: num(module.inputHigh.supply, lang), where: module.inputHigh.where })]);

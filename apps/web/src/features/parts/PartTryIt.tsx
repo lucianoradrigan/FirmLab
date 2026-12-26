@@ -3,6 +3,7 @@ import type { PinState } from "@firmlab/sim-core";
 import { type DeviceState, servoFromPin } from "@firmlab/sim-core/parts";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { blockOf } from "@/domain/power/blocks";
 import { splitSerial, toneOf } from "@/domain/emulator/serial-lines";
 import { deviceOf, EXAMPLE_PINS, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
 import { useEmulator } from "@/features/emulator/use-emulator";
@@ -36,7 +37,7 @@ export function PartTryIt({ module, name }: { readonly module: ModulePack; reado
   const boards = tryBoards(module);
   const activeRuns = boards.includes(active.id) || (active.id.startsWith("raspberry-pi") && boards.includes("raspberry-pi-5"));
   const [board, setBoard] = useState(() => (activeRuns ? (active.id.startsWith("raspberry-pi") ? "raspberry-pi-5" : active.id) : (boards[0] ?? "")));
-  if (boards.length === 0) return <p className={styles.note}>{t(module.source ? "try.source" : "try.none")}</p>;
+  if (boards.length === 0) return <p className={styles.note}>{t(blockOf(module.id) ? "try.power" : module.source ? "try.source" : "try.none")}</p>;
   return (
     <div className={styles.try}>
       {!activeRuns && <p className={styles.note}>{t("try.other", { board: active.display.short, run: getBoard(board)?.display.short ?? board })}</p>}

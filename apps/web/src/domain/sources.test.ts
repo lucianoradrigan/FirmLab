@@ -73,3 +73,56 @@ describe("where the supply goes", () => {
     expect(benchChecks(state, wrong, ctx, signalsOf).map((w) => w.kind)).toContain("batteryToBoard");
   });
 });
+
+// Línea P, P5: cells with their charger, a USB beside them, and the regulators of a battery node.
+describe("cells, chargers and other sources", () => {
+  const cell = part("c", "cell-18650");
+  const usb = part("u", "usb-c-5v");
+  const bus = { SDA: "PC4", SCL: "PC5" };
+  const why = (...p: Part[]) => source(project(...p)).flatMap((w) => (w.kind === "sourceVolts" ? [`${w.part} ${w.why} ${severityOf(w)}`] : []));
+  const CHIPS: readonly (readonly [string, Record<string, string>, string])[] = [
+    ["mcp73831", { STAT: "PD3" }, "cell-18650"],
+    ["tp4056", { CHRG: "PD3", STDBY: "PD4" }, "lipo-1s"],
+    ["bq24074", { CHG: "PD3", PGOOD: "PD4" }, "dw01a-protection"],
+    ["bq25895", bus, "cell-18650"],
+    ["bq25887", bus, "lipo-2s"],
+    ["bq76920", bus, "lipo-3s"],
+    ["max17048", bus, "cell-18650"],
+  ];
+
+  it("each charger with the cells it is for: right in the netlist and on the bench", () => {
+    for (const [module, pins, cells] of CHIPS) {
+      const chip = part("x", module, pins);
+      const state = project(part("c", cells), usb, chip);
+      expect(source(state).filter((w) => severityOf(w) === "error"), module).toEqual([]);
+      const at = net(state);
+      const leg = module === "max17048" ? "CELL" : "BAT";
+      const plus = cells === "dw01a-protection" ? "P+" : "PLUS";
+      expect(at("x", leg), module).toBe(at("c", plus));
+      expect(at("x", leg), module).not.toBe(at("u", "VBUS"));
+      const ctx = benchContext(state, { breadboard: "protoboard-830" })!;
+      expect(benchChecks(state, autoBench(state, ctx, signalsOf, (m) => MODULES.get(m)?.supply?.min), ctx, signalsOf), module).toEqual([]);
+    }
+  });
+  it("the wrong number of cells is an error", () => {
+    expect(why(pack(2), part("x", "mcp73831", { STAT: "PD3" }))).toEqual(["x too-high error"]);
+    expect(why(pack(1), part("x", "bq25887", bus))).toEqual(["x too-low error"]);
+    expect(why(pack(3), part("x", "bq25887", bus))).toEqual(["x too-high error"]);
+    expect(why(pack(2), part("x", "max17048", bus))).toEqual(["x too-high error"]);
+  });
+  it("a charger never hangs from a USB or from AA cells", () => {
+    for (const other of ["usb-c-5v", "bq51013b", "battery-3aa"]) {
+      const at = net(project(part("c", other), part("x", "tp4056", { CHRG: "PD3", STDBY: "PD4" })));
+      expect(at("x", "BAT"), other).not.toBe(at("c", other === "usb-c-5v" ? "VBUS" : other === "bq51013b" ? "OUT" : "PLUS"));
+    }
+  });
+  it("one cell: the boost feeds the servo; a 3.3 V regulator feeds nothing by itself, and says when the cell is low", () => {
+    const at = net(project(cell, part("r", "tps61023"), servo));
+    expect([at("r", "VIN"), at("s", "VCC")]).toEqual([at("c", "PLUS"), at("r", "VOUT")]);
+    expect(why(cell, part("r", "tps61023"), servo)).toEqual([]);
+    expect(why(cell, part("r", "ap2112k"))).toEqual(["r low-when-empty warn"]);
+    expect(why(cell, part("r", "tps63020"))).toEqual([]);
+    expect(net(project(cell, part("r", "ap2112k"), servo))("s", "VCC")).not.toBe(net(project(cell, part("r", "ap2112k"), servo))("r", "VOUT"));
+    expect(source(project(part("r", "ap2112k"))).map((w) => w.kind)).toEqual(["regulatorAlone"]);
+  });
+});

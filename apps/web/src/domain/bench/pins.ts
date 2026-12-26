@@ -14,12 +14,23 @@ export const DRIVERS: Readonly<Record<string, { readonly pin: string; readonly l
   "esc-brushless": { pin: "VBAT", logic: false },
   mosfet: { pin: "VM", logic: false },
   "bus-servo": { pin: "VM", logic: true },
+  // Línea P, P5: a charger, a gauge or a monitor has a leg on the cell itself. Its own supply comes by its connector, or is the cell.
+  mcp73831: { pin: "BAT", logic: false },
+  tp4056: { pin: "BAT", logic: false },
+  bq24074: { pin: "BAT", logic: false },
+  bq25895: { pin: "BAT", logic: false },
+  bq25887: { pin: "BAT", logic: false },
+  bq76920: { pin: "BAT", logic: false },
+  max17048: { pin: "CELL", logic: false },
 };
+/** P5: the ones whose leg only goes to a lithium cell or pack, never to another source. */
+export const NEEDS_CELL: ReadonlySet<string> = new Set(["mcp73831", "tp4056", "bq24074", "bq25895", "bq25887", "bq76920", "max17048"]);
 
 /** The supply and ground pins netlist.ts adds to a part of this module. */
 export function supplyPins(module: string): readonly string[] {
-  if (SOURCE_PINS[module]) return ["PLUS", "GND"];
-  if (module === REGULATOR) return ["VIN", "VOUT", "GND"];
+  const source = SOURCE_PINS[module];
+  if (source) return [source.plus, source.minus];
+  if (CONVERTERS[module]) return [CONVERTERS[module].input, CONVERTERS[module].output, "GND"];
   if (module === "led" || module === "led-rgb") return ["K"];
   if (module === "button") return ["2"];
   if (module === "potentiometer") return ["1", "3"];
@@ -37,17 +48,38 @@ export const MOTOR_PIN: Readonly<Record<string, string>> = {
   "dc-motor": "VM",
   "stepper-28byj48": "VCC",
   "buck-5v": "VIN",
+  tps61023: "VIN",
+  ap2112k: "VIN",
+  tps63020: "VIN",
   ...Object.fromEntries(Object.entries(DRIVERS).map(([m, d]) => [m, d.pin])),
 };
-export const SOURCE_PINS: Readonly<Record<string, { readonly plus: string; readonly minus: string }>> = Object.fromEntries(
-  ["battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s"].map((m) => [m, { plus: "PLUS", minus: "GND" }]),
-);
+export const SOURCE_PINS: Readonly<Record<string, { readonly plus: string; readonly minus: string; /** P5: lithium cells: what a charger or a gauge goes on. */ readonly cell: boolean }>> = {
+  "battery-3aa": { plus: "PLUS", minus: "GND", cell: false },
+  "lipo-1s": { plus: "PLUS", minus: "GND", cell: true },
+  "lipo-2s": { plus: "PLUS", minus: "GND", cell: true },
+  "lipo-3s": { plus: "PLUS", minus: "GND", cell: true },
+  // Línea P, P5
+  "cell-18650": { plus: "PLUS", minus: "GND", cell: true },
+  "dw01a-protection": { plus: "P+", minus: "P-", cell: true },
+  "usb-c-5v": { plus: "VBUS", minus: "GND", cell: false },
+  bq51013b: { plus: "OUT", minus: "GND", cell: false },
+};
+/** The source that feeds what has a supply of its own: the cells if there are any, before a USB or a wireless one. */
+export const firstSource = <P extends { readonly module: string }>(parts: readonly P[]): P | undefined => parts.find((p) => SOURCE_PINS[p.module]?.cell) ?? parts.find((p) => SOURCE_PINS[p.module]);
+/** Whether that source may go to this part's leg. */
+export const suits = (source: string | undefined, module: string): boolean => source !== undefined && (!NEEDS_CELL.has(module) || SOURCE_PINS[source]?.cell === true);
 /**
- * Línea T, T2c.1: the 5 V regulator takes a battery at VIN, as a motor does, and feeds from VOUT the
- * loads of 5 V that have a supply of their own.
+ * Línea T, T2c.1: a regulator takes a battery at its input, as a motor does. The ones of 5 V feed from
+ * their output the loads of 5 V that have a supply of their own; Línea P, P5: the ones of 3.3 V, a
+ * circuit of yours: nothing in the project hangs from them by itself.
  */
-export const REGULATOR = "buck-5v";
-export const REGULATOR_OUT = "VOUT";
+export const CONVERTERS: Readonly<Record<string, { readonly input: string; readonly output: string; readonly five: boolean }>> = {
+  "buck-5v": { input: "VIN", output: "VOUT", five: true },
+  tps61023: { input: "VIN", output: "VOUT", five: true },
+  ap2112k: { input: "VIN", output: "VOUT", five: false },
+  tps63020: { input: "VIN", output: "VOUT", five: false },
+};
+export const isFiveVolt = (module: string): boolean => CONVERTERS[module]?.five === true;
 export const ON_REGULATOR: ReadonlySet<string> = new Set(["servo", "servo-continuous", "ws2812b-strip", "stepper-28byj48"]);
 
 /** Netlist pins the real part has no leg for (the netlist gives every other part VCC and GND). */
@@ -65,6 +97,14 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   // Línea P, P2: the ESC's own 5 V (its BEC) goes nowhere; the PCA9685's output enable and its servos' supply.
   "esc-brushless": ["VCC"],
   pca9685: ["OE", "V+"],
+  // P5: what the USB-C negotiator gives, that goes to a charger; a middle tap; what the protection hangs on.
+  stusb4500: ["VBUS"],
+  bq25887: ["MID"],
+  bq76920: ["VC1", "VC2"],
+  "dw01a-protection": ["B+", "B-"],
+  ap2112k: ["EN"],
+  tps63020: ["EN"],
+  tps61023: ["EN"],
 };
 
 /** Models that are not catalogue parts, and their pins. */

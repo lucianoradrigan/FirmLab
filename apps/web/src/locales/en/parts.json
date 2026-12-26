@@ -297,6 +297,81 @@
       "Inside there is a humidity sensor, a thermistor and a small chip that measures both and sends 40 bits by a single wire: humidity, temperature and a sum to check them.",
       "Each bit is a pulse, and what counts is how long it lasts: some 27 µs is a 0 and 70 µs is a 1. The program has to look at the clock without pausing; an interruption in the middle spoils the reading and the sum says so.",
       "It measures once every 2 seconds. If you ask it more often it repeats the last value, and on a bench it seems to work. It is slow and simple: for a finer measurement look at the BME280 or the SHT31."
+    ],
+    "cell-18650": [
+      "Lithium moves between its two electrodes: towards one as it charges, back as it is used. Its voltage falls slowly from 4.2 V to about 3.4 V and then suddenly, so the voltage says little about what is left in the middle.",
+      "Three limits come from its sheet and not from the charger: how much current it takes, up to which voltage, and between which temperatures. Below 0 °C it can be used but not charged: lithium metal grows inside and it never recovers.",
+      "Its size is its name: 18 mm by 65.0 mm. Some come with a protection board on their base, are about 3 mm longer and do not fit every holder."
+    ],
+    "usb-c-5v": [
+      "A USB-C charger does not put out its 5 V until it sees a 5.1 kΩ resistor to ground on one of the two CC contacts. Which one depends on how the plug went in: that is why there are two.",
+      "The same contact says how much current there is: the charger holds it at one of three voltages, for 0.5 A, 1.5 A or 3 A. For more than 5 V a chip has to talk: see the STUSB4500.",
+      "Its fault is easy to know: it works with an A-to-C cable and is dead with a C-to-C one. The resistors are missing."
+    ],
+    "mcp73831": [
+      "It is a transistor between the 5 V and the cell that lets through a fixed current until the cell reaches 4.20 V, and then only what is needed to hold that voltage. When little goes in, it is done.",
+      "What it does not give to the cell it turns into heat: from 5 V to a cell at 3.7 V with 500 mA, 0.65 W in a part of 3 mm. If it gets too hot it lowers the current by itself, and the charge takes longer.",
+      "STAT has three states, not two. With a pull-up, «no cell» reads the same as «done»: to tell them apart, read it with the ADC, as the power section does."
+    ],
+    "tp4056": [
+      "It charges as any linear charger does: a small current while the cell is very low, 1 A until 4.2 V, and then less and less. At 1 A it gives off more than 1 W: it gets hot, and it is normal.",
+      "Its two pins only pull down, so they need a pull-up, and with one they are safe for any board: the high level is the board's own.",
+      "The board with six pads adds a protection (DW01A and FS8205A): the equipment then goes to OUT, never to B+ and B−. And it has no power path: with the equipment on while charging, the charger cannot tell when the cell is full."
+    ],
+    "bq24074": [
+      "Inside there are two transistors: one from the input to the equipment, another between the equipment and the cell. With a charger plugged in, the equipment is fed first and the cell gets what is left.",
+      "That solves two things at once: the equipment starts even with an empty cell, and the end of the charge is seen well, because the equipment's current does not pass through the cell.",
+      "If the equipment asks for more than the input gives, the cell helps, and the change is so quick that nothing resets."
+    ],
+    "bq25895": [
+      "It does not burn the difference of voltage: it switches quickly through a coil, and from 9 V and 1 A it makes about 4 V and 2 A. That is why it charges fast without getting as hot as a linear one.",
+      "It is governed by registers: how much current in, how much out, up to which voltage. It also measures the cell, the input and the thermistor, and the program reads them.",
+      "Its usual trap is the watchdog: if the program does not speak to it for 40 s, it goes back to its own settings, 2 A among them. Either the program answers it, or turns it off knowingly."
+    ],
+    "bq25887": [
+      "In series the same current goes through both cells, but they are never identical: one gets full first. Looking only at the sum, 8.4 V can be 4.2 and 4.2, or 4.0 and 4.4, and 4.4 V is dangerous.",
+      "This chip measures each cell. When they are more than 80 mV apart it connects a resistor to the fuller one, so that less of the current goes into it, until 40 mV are left.",
+      "It raises the voltage: from 5 V it charges a pack of 8.4 V. What goes in is therefore more current than what comes out: 1 A in the cells asks for about 1.8 A of the USB."
+    ],
+    "dw01a-protection": [
+      "The chip watches the cell's voltage and the small voltage that the current leaves in the transistors. If something goes out of range for long enough, it turns off one of the two: one stops the charge, the other the discharge.",
+      "After an over-discharge it does not come back by itself: it needs a charger. That is why a cell that «is dead» sometimes wakes up when it is plugged in.",
+      "In a project, use it in place of the bare cell: it already stands for the cell with its protection."
+    ],
+    "bq76920": [
+      "It has an input at every joint of the pack, and gives the voltage of each cell as a number. To turn it into volts there are two figures inside each chip, measured at the factory: a gain and an offset. Without them the error is of tens of millivolts.",
+      "Balancing is decided by the program: it writes which cells, and the chip connects them to a resistor. At 50 mA, taking off 100 mAh is two hours: patience, not speed.",
+      "The limits do not wait for the program: past the maximum it opens the charge, and below the minimum the discharge. It never closes them by itself: the program first clears the fault and then allows it."
+    ],
+    "max17048": [
+      "It measures the cell's voltage four times a second and compares it with a model of how lithium cells behave, to guess the voltage it would show at rest. From there it takes the percentage.",
+      "It has no resistor to measure current: the rate it gives is that of the percentage, not amperes. That makes it small and cheap, and it needs no calibration.",
+      "Compared with reading the battery with the ADC: 78 µV per step instead of the ±50 mV of the ADC times its divider, and no resistors draining the cell."
+    ],
+    "ap2112k": [
+      "A transistor in series that opens and closes to hold 3.3 V at its output. What goes in comes out, and the voltage left over becomes heat.",
+      "With a full cell it wastes 0.45 W at 500 mA; with one at 3.7 V, 0.2 W. And below 3.55 V it can no longer hold 3.3 V: the last part of the charge stays unused.",
+      "It is still the usual choice for a node that sleeps: 55 µA, no coil and no noise."
+    ],
+    "tps63020": [
+      "Four transistors around one coil: with the cell full it lowers the voltage, with the cell low it raises it, and it changes from one to the other by itself.",
+      "Against a linear one it loses little in every case, and it gets out what is left in the cell below 3.5 V. It pays with a coil, more parts and a little noise at 2.4 MHz.",
+      "It is worth it when the equipment asks for peaks, as Wi-Fi does, or when each hour counts."
+    ],
+    "tps61023": [
+      "It fills a coil with the cell's current and lets it go on top of the cell's voltage: so 3.7 V become 5 V. Power does not appear from nowhere: what it gains in volts it takes in amps.",
+      "When it is turned off, it really cuts the output. Simpler boosters leave the cell connected through their diode, and it empties in the drawer.",
+      "Its limit is that of its transistor, not of its output: how much it gives depends on how full the cell is."
+    ],
+    "stusb4500": [
+      "A PD charger gives 5 V and offers a list: 9 V and 3 A, 15 V and 3 A… The chip compares it with its own three profiles, from the highest, and asks for the first that matches in volts and has enough amps.",
+      "If none matches it stays at 5 V. As it comes it asks for 20 V and 15 V: for a charger that takes up to 14 V, first change the profiles.",
+      "What the program writes is lost when the cable goes. It can be saved in the chip's memory, but a mistake there leaves a voltage nobody expects: this example does not touch it."
+    ],
+    "bq51013b": [
+      "The pad and the receiver are the two halves of a transformer without a core. The alternating field of one coil makes a current in the other, and the chip turns it into 5 V.",
+      "The receiver talks to the pad through the same field, changing its own load: «a bit more», «a bit less», «stop». If the pad hears nothing it goes off by itself.",
+      "Off centre by a few millimetres, or with a thick case, less arrives and more is lost as heat. It is comfort, not efficiency."
     ]
   },
   "connect": {
@@ -317,14 +392,16 @@
       "none": "This part is not driven from the {{board}} in the course."
     },
     "source": "It has no signals: its − joins the board's GND and its + goes only to a motor's supply input.",
-    "holder": "In School, the motor goes with a 3 × AA battery holder (4.5 V) and its GND joined to the Arduino's."
+    "holder": "In School, the motor goes with a 3 × AA battery holder (4.5 V) and its GND joined to the Arduino's.",
+    "power": "It has no signals for the board: it uses none of its pins. Its output goes to a charger, a regulator or the power input of a motor; only its GND joins the board's."
   },
   "code": {
     "framework": "Framework",
     "none": "This part has no example of its own yet: the projects' code generator makes one with its pins.",
     "where": "For the {{board}}; it is in {{path}}.",
     "label": "Example in {{framework}}",
-    "source": "A battery holder is not programmed: its switch is moved by hand."
+    "source": "A battery holder is not programmed: its switch is moved by hand.",
+    "power": "It has no program: it does not talk to the board. Its curves are in the power section."
   },
   "specs": {
     "caption": "The part's facts",
@@ -354,7 +431,10 @@
     "source": "Gives",
     "sourceValue": "{{volts}} V (up to {{max}} V with fresh cells)",
     "motor": "Motor supply ({{pin}})",
-    "noSignals": "none: nothing goes to a board pin"
+    "noSignals": "none: nothing goes to a board pin",
+    "input": "Its input ({{pin}})",
+    "cell": "On the cells ({{pin}})",
+    "powerValue": "{{volts}} V (up to {{max}} V)"
   },
   "try": {
     "none": "This part does not run in the browser yet: its code is compiled and tried on the board.",
@@ -375,7 +455,8 @@
       "buildFailed": "It did not compile.",
       "error": "Error: {{reason}}"
     },
-    "source": "It is tried together with a motor: in a project, its switch cuts the motor's energy."
+    "source": "It is tried together with a motor: in a project, its switch cuts the motor's energy.",
+    "power": "It is tried in the power section, above: there you move its input and its load and see its curves."
   },
   "sim": {
     "label": "{{name}} in the simulation",
@@ -692,5 +773,6 @@
       "bus": "{{ohms}} kΩ pull-ups on SDA and SCL, one pair per bus.",
       "regulator": "{{volts}} V for {{pin}}: an {{mpn}} with {{value}} at its input and its output."
     }
-  }
+  },
+  "powerBlock": "It is explained in «{{block}}»"
 }

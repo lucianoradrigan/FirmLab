@@ -1,0 +1,248 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bq25895",
+  "name": "BQ25895 fast switching charger",
+  "kind": "peripheral",
+  "description": "Charges one cell at up to 5 A from 5, 9 or 12 V, wasting little. The program sets the current and the voltage over I²C, and reads what it measures.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      106
+    ],
+    "default": 106,
+    "select": "fixed"
+  },
+  "power": [
+    {
+      "mode": "from the cell, its measuring off",
+      "currentMa": {
+        "typ": 0.032,
+        "max": 0.06
+      },
+      "where": "Electrical characteristics, p. 7"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "BAT goes to the cell; the equipment, to SYS. Its input comes in through its own USB-C socket, not from the board.",
+      "es": "BAT va a la celda; el equipo, a SYS. Su entrada llega por su propio conector USB-C, no por la placa."
+    },
+    "motor": {
+      "pin": "BAT",
+      "min": 2.0,
+      "max": 4.25,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "BQ25895 I²C controlled single cell 5-A fast charger (Texas Instruments, SLUSC88C)",
+    "url": "https://www.ti.com/lit/ds/symlink/bq25895.pdf",
+    "cite": [
+      {
+        "what": "input 3.9–14 V",
+        "where": "Electrical characteristics, p. 7"
+      },
+      {
+        "what": "I²C address 0x6A",
+        "where": "Section 8.3"
+      },
+      {
+        "what": "current in REG04, voltage in REG06, status in REG0B, faults in REG0C, measurements in REG0E–REG12",
+        "where": "Register maps, p. 32–48"
+      },
+      {
+        "what": "the watchdog takes the settings back after 40 s",
+        "where": "p. 31"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The limit is the cell's, not the charger's: as it starts it charges at 2 A, more than many cells take. Set the current before connecting the cell.",
+      "es": "El límite es el de la celda, no el del cargador: al arrancar carga a 2 A, más de lo que aceptan muchas celdas. Fija la corriente antes de conectar la celda."
+    },
+    {
+      "en": "By itself it only stops below 0 °C and above 45 °C: lowering the current when the cell is cold is the program's work.",
+      "es": "Por su cuenta se detiene bajo 0 °C y sobre 45 °C, y nada más: bajar la corriente con la celda fría es trabajo del programa."
+    },
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "The simulated cell is an INR-18650-P28A of 2800 mAh; the heat of the cell is illustrative.",
+    "es": "La celda simulada es una INR-18650-P28A de 2800 mAh; el calor de la celda es ilustrativo."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU, with a cell whose time goes 60 times quicker",
+    "run": {
+      "device": "charger-1s",
+      "controls": [
+        {
+          "id": "supply",
+          "label": {
+            "en": "Input",
+            "es": "Entrada"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "value": 2,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "ninguna"
+            },
+            {
+              "en": "USB, 5 V and 0.5 A",
+              "es": "USB, 5 V y 0,5 A"
+            },
+            {
+              "en": "5 V and 3 A",
+              "es": "5 V y 3 A"
+            },
+            {
+              "en": "PD, 9 V and 2 A",
+              "es": "PD, 9 V y 2 A"
+            }
+          ]
+        },
+        {
+          "id": "soc",
+          "label": {
+            "en": "Charge to start from",
+            "es": "Carga de partida"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "value": 30,
+          "unit": "%"
+        },
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Air and cell",
+            "es": "Aire y celda"
+          },
+          "min": -10,
+          "max": 55,
+          "step": 5,
+          "value": 25,
+          "unit": "°C"
+        }
+      ],
+      "shows": [
+        {
+          "id": "stage",
+          "label": {
+            "en": "Stage",
+            "es": "Etapa"
+          },
+          "words": {
+            "no-input": {
+              "en": "no input",
+              "es": "sin entrada"
+            },
+            "no-cell": {
+              "en": "no cell",
+              "es": "sin celda"
+            },
+            "precharge": {
+              "en": "precharge",
+              "es": "precarga"
+            },
+            "current": {
+              "en": "constant current",
+              "es": "corriente constante"
+            },
+            "voltage": {
+              "en": "constant voltage",
+              "es": "tensión constante"
+            },
+            "done": {
+              "en": "done",
+              "es": "completa"
+            },
+            "cold": {
+              "en": "waiting: cold",
+              "es": "en espera: fría"
+            },
+            "hot": {
+              "en": "waiting: hot",
+              "es": "en espera: caliente"
+            },
+            "timeout": {
+              "en": "stopped by its timer",
+              "es": "detenida por su temporizador"
+            },
+            "off": {
+              "en": "not charging",
+              "es": "sin cargar"
+            }
+          }
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "Cell",
+            "es": "Celda"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Into the cell",
+            "es": "Hacia la celda"
+          },
+          "unit": "A",
+          "digits": 2
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Charge",
+            "es": "Carga"
+          },
+          "unit": "%",
+          "digits": 0
+        },
+        {
+          "id": "cellC",
+          "label": {
+            "en": "Cell's temperature",
+            "es": "Temperatura de la celda"
+          },
+          "unit": "°C",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

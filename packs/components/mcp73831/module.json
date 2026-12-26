@@ -1,0 +1,242 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "mcp73831",
+  "name": "MCP73831 linear charger for one cell",
+  "kind": "peripheral",
+  "description": "Charges one lithium cell from 5 V, up to 500 mA, with a single resistor to set it. Its STAT pin says whether it is charging.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "STAT",
+      "needs": "gpio-in",
+      "note": "low while it charges; high (its own 5 V) when it is done; let go with no cell"
+    }
+  ],
+  "power": [
+    {
+      "mode": "charging, without the cell's",
+      "currentMa": {
+        "typ": 0.51,
+        "max": 1.5
+      },
+      "where": "DC characteristics, p. 3"
+    }
+  ],
+  "drives": 5,
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "BAT goes to the cell's positive and nowhere else. Its 5 V come in through its own USB socket, not from the board.",
+      "es": "BAT va al positivo de la celda y a ningún otro lado. Sus 5 V entran por su propio conector USB, no por la placa."
+    },
+    "motor": {
+      "pin": "BAT",
+      "min": 2.0,
+      "max": 4.25,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "MCP73831/2 miniature single-cell charge management controllers (Microchip, DS20001984H)",
+    "url": "https://cdn.sparkfun.com/assets/2/c/c/5/a/MCP73831.pdf",
+    "cite": [
+      {
+        "what": "input 3.75–6 V",
+        "where": "DC characteristics, p. 3"
+      },
+      {
+        "what": "I = 1000 V / R; 500 mA with 2 kΩ",
+        "where": "Equation 4-1"
+      },
+      {
+        "what": "precharge below 66.5 % and recharge below 94 % of 4.20 V",
+        "where": "DC characteristics, p. 4"
+      },
+      {
+        "what": "STAT: low charging, high done, high impedance with no battery",
+        "where": "Figure 5-1 and section 5.2.1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "It has no thermistor and no timer: it does not know that the cell is cold, or that it never fills.",
+      "es": "No tiene termistor ni temporizador: no sabe que la celda está fría, ni que nunca se llena."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "The heat of a real board depends on its copper: the simulation takes the sheet's 230 °C/W for the smaller package.",
+    "es": "El calor de una placa real depende de su cobre: la simulación usa los 230 °C/W que da la hoja para el encapsulado pequeño."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with a cell whose time goes 60 times quicker",
+    "run": {
+      "device": "linear-charger",
+      "pins": {
+        "CHARGING": "STAT"
+      },
+      "options": {
+        "chip": 0
+      },
+      "controls": [
+        {
+          "id": "supply",
+          "label": {
+            "en": "Input",
+            "es": "Entrada"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "ninguna"
+            },
+            {
+              "en": "USB, 5 V",
+              "es": "USB, 5 V"
+            }
+          ]
+        },
+        {
+          "id": "cell",
+          "label": {
+            "en": "Cell",
+            "es": "Celda"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "taken out",
+              "es": "retirada"
+            },
+            {
+              "en": "in place",
+              "es": "puesta"
+            }
+          ]
+        },
+        {
+          "id": "soc",
+          "label": {
+            "en": "Charge to start from",
+            "es": "Carga de partida"
+          },
+          "min": -5,
+          "max": 100,
+          "step": 5,
+          "value": 30,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "stage",
+          "label": {
+            "en": "Stage",
+            "es": "Etapa"
+          },
+          "words": {
+            "no-input": {
+              "en": "no input",
+              "es": "sin entrada"
+            },
+            "no-cell": {
+              "en": "no cell",
+              "es": "sin celda"
+            },
+            "precharge": {
+              "en": "precharge",
+              "es": "precarga"
+            },
+            "current": {
+              "en": "constant current",
+              "es": "corriente constante"
+            },
+            "voltage": {
+              "en": "constant voltage",
+              "es": "tensión constante"
+            },
+            "done": {
+              "en": "done",
+              "es": "completa"
+            },
+            "cold": {
+              "en": "waiting: cold",
+              "es": "en espera: fría"
+            },
+            "hot": {
+              "en": "waiting: hot",
+              "es": "en espera: caliente"
+            },
+            "timeout": {
+              "en": "stopped by its timer",
+              "es": "detenida por su temporizador"
+            },
+            "off": {
+              "en": "not charging",
+              "es": "sin cargar"
+            }
+          }
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "Cell",
+            "es": "Celda"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Into the cell",
+            "es": "Hacia la celda"
+          },
+          "unit": "A",
+          "digits": 2
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Charge",
+            "es": "Carga"
+          },
+          "unit": "%",
+          "digits": 0
+        },
+        {
+          "id": "junctionC",
+          "label": {
+            "en": "Chip (illustrative air)",
+            "es": "Chip (aire ilustrativo)"
+          },
+          "unit": "°C",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  "nivel": "universidad"
+}

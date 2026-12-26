@@ -27,6 +27,10 @@
   linear charging and heat, fast charging, balancing, protection, wireless charging and a node's budget. Each block works out
   its figures from the data sheet, draws the curve cell by cell, shows the schematic (it downloads for KiCad) and has a
   program that compiles for the ESP32-S3. It is design and simulation, awaiting a teacher's review: none was tried on hardware.
+- **Parts › Energy and Peripherals (University):** fifteen power parts, with their 3D model, datasheet figures and safety notes: an 18650 cell, its protection board, a USB-C socket, a Qi receiver, three regulators, three linear chargers (MCP73831, TP4056, BQ24074), the BQ25895 and BQ25887 chargers, the BQ76920 monitor, the MAX17048 gauge and the STUSB4500 negotiator. The eight with a program run in the browser, next to a simulated cell whose time goes quicker; the I²C ones also in the emulated ESP32-S3.
+- **Projects:** a project can have cells, a USB source and several regulators at once. The schematic, the 3D bench and the checks say which source feeds what, and warn when a charger does not match the number of cells.
+- **Charts:** the limits of a curve are named in its legend, where they no longer cross the line.
+- **Fixed:** the two-cell program now reads the chip's own «balancing» flag; before, it read the manual switches.
 
 ## Unreleased — Line T: time, motion and communications
 

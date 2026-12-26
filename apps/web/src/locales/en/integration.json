@@ -602,6 +602,66 @@
     "bus-servo": {
       "name": "Bus servo (AX-12A)",
       "description": "A servo that answers: several share one data wire, each with its number, and report position, voltage and temperature."
+    },
+    "cell-18650": {
+      "name": "18650 lithium-ion cell in a holder",
+      "description": "One rechargeable cell of 3.6 V and 3350 mAh, 18 mm wide and 65 mm long, in a holder with wires. It is what the chargers and gauges of this catalogue work on."
+    },
+    "usb-c-5v": {
+      "name": "USB-C socket with its two 5.1 kΩ resistors",
+      "description": "The way in for 5 V from any USB-C charger. Its two resistors tell the charger that there is something to feed: without them a C-to-C cable gives nothing."
+    },
+    "mcp73831": {
+      "name": "MCP73831 linear charger for one cell",
+      "description": "Charges one lithium cell from 5 V, up to 500 mA, with a single resistor to set it. Its STAT pin says whether it is charging."
+    },
+    "tp4056": {
+      "name": "TP4056 linear charger module, 1 A",
+      "description": "The blue charger board with a USB socket: one cell, 1 A as it comes. Its two status pins are the ones of its two lights."
+    },
+    "bq24074": {
+      "name": "BQ24074 charger with power path",
+      "description": "Charges one cell and feeds the equipment at the same time, each on its own output, up to 1.5 A. It watches the cell's temperature and the time."
+    },
+    "bq25895": {
+      "name": "BQ25895 fast switching charger",
+      "description": "Charges one cell at up to 5 A from 5, 9 or 12 V, wasting little. The program sets the current and the voltage over I²C, and reads what it measures."
+    },
+    "bq25887": {
+      "name": "BQ25887 two-cell charger that balances",
+      "description": "Charges two cells in series from the 5 V of a USB, measures each one and takes charge off the fuller one while it charges."
+    },
+    "dw01a-protection": {
+      "name": "Cell protection board (DW01A + FS8205A)",
+      "description": "Two transistors and a chip between one cell and everything else: it opens the circuit if the cell is overcharged, empties too much or is shorted. The cell is soldered on B+ and B−; you use P+ and P−."
+    },
+    "bq76920": {
+      "name": "BQ76920 monitor for 3 to 5 cells",
+      "description": "Measures each cell of a pack in series, takes charge off the ones you choose and cuts by itself if one goes out of range. This part uses three cells."
+    },
+    "max17048": {
+      "name": "MAX17048 fuel gauge for one cell",
+      "description": "Says how much charge is left in a cell, in percent, and how fast it changes, with almost no parts around it. The MAX17049 does it with two cells."
+    },
+    "ap2112k": {
+      "name": "AP2112K 3.3 V linear regulator",
+      "description": "Makes a clean 3.3 V from a cell or from 5 V, up to 600 mA, in a part of 3 mm with two capacitors."
+    },
+    "tps63020": {
+      "name": "TPS63020 3.3 V buck-boost regulator",
+      "description": "Holds 3.3 V with the input above or below them: it uses a cell from the first to the last bit, with up to 2 A."
+    },
+    "tps61023": {
+      "name": "TPS61023 5 V boost regulator",
+      "description": "Makes 5 V out of one cell: for servos, LED strips and 5 V parts in something that runs on a battery."
+    },
+    "stusb4500": {
+      "name": "STUSB4500 USB-C power negotiator",
+      "description": "Asks a USB-C charger for more than 5 V: 9, 12, 15 or 20 V, whichever the charger has. It works by itself, and over I²C the program changes what it asks for."
+    },
+    "bq51013b": {
+      "name": "BQ51013B wireless power receiver, 5 V",
+      "description": "A flat coil and a chip that turn a Qi charging pad into 5 V and up to 1 A. It is the input of a charger, not the charger."
     }
   },
   "iot": {

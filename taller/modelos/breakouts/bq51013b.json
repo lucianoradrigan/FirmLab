@@ -1,0 +1,311 @@
+{
+ "id": "bq51013b",
+ "nombre": "Receptor Qi BQ51013B con su bobina",
+ "modulo": "bq51013b",
+ "placa": {
+  "tam": [
+   26,
+   22
+  ],
+  "color": "#1f6b3a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "OUT",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9,
+    11
+   ],
+   "tam": [
+    4.5,
+    3.5,
+    0.9
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     15,
+     8
+    ],
+    [
+     15,
+     10.2
+    ],
+    [
+     15,
+     12.4
+    ],
+    [
+     15,
+     14.6
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     19,
+     10.2
+    ],
+    [
+     19,
+     12.4,
+     0,
+     "r"
+    ],
+    [
+     19,
+     14.6,
+     0,
+     "r"
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     4,
+     12
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    22.4,
+    9
+   ],
+   "material": "luz_verde"
+  }
+ ],
+ "textos": [
+  [
+   "5V 1A",
+   9,
+   16,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, BQ51013B (SLUSB62D), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "VQFN de 4,5 × 3,5 mm, 20 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 26 × 22 mm y bobina plana de unos 42 mm sobre su lámina de ferrita"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "ferrita",
+   "material": "ferrita",
+   "r": 23,
+   "h": 1.2,
+   "en": [
+    0,
+    0,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vuelta0",
+   "material": "hilo_cobre",
+   "r": 21.0,
+   "h": 0.5,
+   "en": [
+    0,
+    1.2,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco1",
+   "material": "ferrita",
+   "r": 19.5,
+   "h": 0.52,
+   "en": [
+    0,
+    1.22,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vuelta2",
+   "material": "hilo_cobre",
+   "r": 18.0,
+   "h": 0.5,
+   "en": [
+    0,
+    1.24,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco3",
+   "material": "ferrita",
+   "r": 16.5,
+   "h": 0.52,
+   "en": [
+    0,
+    1.26,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vuelta4",
+   "material": "hilo_cobre",
+   "r": 15.0,
+   "h": 0.5,
+   "en": [
+    0,
+    1.28,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco5",
+   "material": "ferrita",
+   "r": 13.5,
+   "h": 0.52,
+   "en": [
+    0,
+    1.3,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vuelta6",
+   "material": "hilo_cobre",
+   "r": 12.0,
+   "h": 0.5,
+   "en": [
+    0,
+    1.3199999999999998,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco7",
+   "material": "ferrita",
+   "r": 10.5,
+   "h": 0.52,
+   "en": [
+    0,
+    1.3399999999999999,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vuelta8",
+   "material": "hilo_cobre",
+   "r": 9.0,
+   "h": 0.5,
+   "en": [
+    0,
+    1.3599999999999999,
+    36
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo_a",
+   "material": "hilo_cobre",
+   "r": 0.5,
+   "puntos": [
+    [
+     -4,
+     2.4,
+     11
+    ],
+    [
+     -6,
+     2.0,
+     15
+    ],
+    [
+     -9,
+     1.8,
+     18
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo_b",
+   "material": "hilo_cobre",
+   "r": 0.5,
+   "puntos": [
+    [
+     4,
+     2.4,
+     11
+    ],
+    [
+     6,
+     2.0,
+     15
+    ],
+    [
+     9,
+     1.8,
+     18
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "ferrita"
+ ],
+ "materiales": {
+  "hilo_cobre": {
+   "base": "#c9803c",
+   "metalico": 0,
+   "rugosidad": 0.5
+  }
+ },
+ "centro": [
+  0,
+  24
+ ],
+ "base_y": 0.0,
+ "netlist": [
+  "OUT",
+  "GND"
+ ]
+}

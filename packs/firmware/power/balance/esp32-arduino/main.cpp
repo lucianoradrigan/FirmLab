@@ -42,9 +42,9 @@ void setup() {
 void loop() {
   const int pack = read16(0x1D), top = read16(0x1F), bottom = read16(0x26);
   uint8_t cb = 0;
-  readBytes(CHARGER, 0x2B, &cb, 1);
-  Serial.printf("pack %d mV = %d + %d, diferencia %d mV%s%s\n", pack, top, bottom, abs(top - bottom),
-                cb & 0x80 ? ", baja la de arriba" : "", cb & 0x40 ? ", baja la de abajo" : "");
+  readBytes(CHARGER, 0x2A, &cb, 1);          // bit 5: está balanceando, la más alta
+  Serial.printf("pack %d mV = %d + %d, diferencia %d mV%s\n", pack, top, bottom, abs(top - bottom),
+                !(cb & 0x20) ? "" : top > bottom ? ", baja la de arriba" : ", baja la de abajo");
   if (max(top, bottom) > 4250) Serial.println("PELIGRO: una celda sobre 4,25 V");
   delay(2000);
 }
