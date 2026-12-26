@@ -5,6 +5,7 @@ import type { ModulePack } from "@firmlab/pack-schema/module";
 import { type Board, classifyPin, runsLinux } from "./board";
 import { ON_REGULATOR, REGULATOR } from "./bench/pins";
 import type { Part, ProjectState } from "./integration";
+import { type ChipFault, chipFaults, chipOf } from "./forms";
 
 // Etapa 13.6: the wiring of a multi-board project, checked against the data the packs already
 // have (board headers and logic level, each MCU's pin functions, each part's module.json). Pure:
@@ -141,7 +142,9 @@ export type WiringWarning =
   /** A UART wire from a TX to a TX (or RX to RX): nothing gets through. */
   | { readonly kind: "uartSame"; readonly link: number; readonly wire: number; readonly role: "tx" | "rx" }
   /** I²C parts on a board without pull-ups, after the student took FirmLab's out. */
-  | { readonly kind: "i2cNoPullups"; readonly board: string };
+  | { readonly kind: "i2cNoPullups"; readonly board: string }
+  /** Línea P, P1: what a bare chip is missing, or cannot take. */
+  | ChipFault;
 
 export type SourceWhy = "too-low" | "too-high" | "low-when-empty" | "high-when-full";
 
@@ -164,7 +167,12 @@ export function severityOf(w: WiringWarning): Severity {
     case "uartSame":
       return "error";
     case "sourceAmps":
+    case "chipSupply":
+    case "chipLevel":
       return "error";
+    // A pin that floats or misses its capacitor does not work; without decoupling it may, for a while.
+    case "chipMissing":
+      return w.need === "decoupling" || w.need === "pullup" ? "warn" : "error";
     case "sourceVolts":
       return w.sure ? "error" : "warn";
     case "motorDuty":
@@ -265,7 +273,11 @@ export function checkWiring(p: ProjectState, cat: Catalog, extra?: { readonly ua
     // Etapa 23.4: a load with its own supply is not fed from the board's logic rail: its supply range
     // says nothing about the board (the check is where its current comes from).
     const ownSupply = module.load?.supply === "separate";
-    if (module.drives !== undefined || module.supply || module.inputHigh) {
+    const chip = chipOf(part, module);
+    if (chip) {
+      if (logic === undefined) needsLogic.add(board.id);
+      out.push(...chipFaults(part, chip, logic));
+    } else if (module.drives !== undefined || module.supply || module.inputHigh) {
       if (logic === undefined) needsLogic.add(board.id);
       else {
         // A divider (or a level shifter) between the part and the pin brings its output down.
@@ -505,7 +517,8 @@ export function describeProject(name: string, p: ProjectState, cat: Catalog, war
       .join(", ");
     const address = addressOf(part, module);
     const at = module?.i2c && address !== undefined ? `, I2C 0x${address.toString(16)}` : "";
-    lines.push(`Part ${names.get(part.id) ?? part.module} (${module?.name ?? part.module}) on ${boardName(part.board)}: ${pins || "not wired"}${at}.`);
+    const chip = chipOf(part, module);
+    lines.push(`Part ${names.get(part.id) ?? part.module} (${module?.name ?? part.module}${chip ? `, as a bare chip in ${chip.package}` : ""}) on ${boardName(part.board)}: ${pins || "not wired"}${at}.`);
   }
   if (warnings.length) lines.push(`Checks: ${warnings.map((w) => `${w.kind}${"pin" in w ? ` ${w.pin}` : ""}`).join("; ")}.`);
   // Etapa 16.6: the network, so the tutor knows the nodes, topics, ports and what the checks found.

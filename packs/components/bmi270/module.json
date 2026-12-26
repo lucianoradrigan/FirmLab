@@ -111,5 +111,42 @@
       "cita": "Bosch Sensortec, BMI270 datasheet BST-BMI270-DS000-08 (rev. 1.6, marzo 2026), Table 11: Gyroscope noise according to ODR, Normal Mode, ±2000 dps range, p. 30",
       "como_se_calculo": "Ruido RMS típico a ODR 100 Hz en normal filter mode (gyr_bwp = 0x02): 62,0 mdps. Las capturas usan el modo normal (gyr_noise_perf = 0) a 100 Hz, pero con ±500 dps; la hoja solo da la tabla de ±2000 dps."
     }
-  ]
+  ],
+  "forms": {
+    "chip": {
+      "mpn": "BMI270",
+      "package": "LGA-14, 2.5 × 3.0 mm, 0.5 mm",
+      "symbol": null,
+      "footprint": "Package_LGA:Bosch_LGA-14_3x2.5mm_P0.5mm",
+      "note": {"en": "KiCad 10 has no BMI270 symbol: FirmLab draws one from the data sheet. The footprint is KiCad's own.", "es": "KiCad 10 no trae el símbolo del BMI270: FirmLab lo dibuja desde la hoja de datos. La huella sí es la de KiCad."},
+      "pins": [
+        { "num": "1", "name": "SDO", "type": "input" },
+        { "num": "2", "name": "ASDx", "type": "bidirectional", "net": "open" },
+        { "num": "3", "name": "ASCx", "type": "output", "net": "open" },
+        { "num": "4", "name": "INT1", "type": "output", "net": "open" },
+        { "num": "5", "name": "VDDIO", "type": "power_in", "net": "io" },
+        { "num": "6", "name": "GNDIO", "type": "power_in", "net": "gnd" },
+        { "num": "7", "name": "GND", "type": "power_in", "net": "gnd" },
+        { "num": "8", "name": "VDD", "type": "power_in", "net": "supply" },
+        { "num": "9", "name": "INT2", "type": "output", "net": "open" },
+        { "num": "10", "name": "OCSB", "type": "input", "net": "open" },
+        { "num": "11", "name": "OSDO", "type": "output", "net": "open" },
+        { "num": "12", "name": "CSB", "type": "input" },
+        { "num": "13", "name": "SCx", "type": "input", "signal": "SCx" },
+        { "num": "14", "name": "SDx", "type": "bidirectional", "signal": "SDx" }
+      ],
+      "supplies": [
+        { "pin": "8", "min": 1.71, "max": 3.6, "where": "Table 22, pin 8, p. 135 (BST-BMI270-DS000-08)" },
+        { "pin": "5", "min": 1.2, "max": 3.6, "where": "Table 22, pin 5, p. 135" }
+      ],
+      "inputs": {"max": 3.6, "where": "VDDIO range, Table 1, p. 11: the I/O levels are fractions of VDDIO"},
+      "needs": [
+        { "id": "c-vdd", "kind": "decoupling", "pin": "8", "value": "100n", "where": "Section 7.2, p. 136: 100 nF at pin 8 (VDD)" },
+        { "id": "c-vddio", "kind": "decoupling", "pin": "5", "value": "100n", "where": "Section 7.2, p. 136: 100 nF at pin 5 (VDDIO)" },
+        { "id": "csb", "kind": "tie", "pin": "12", "to": "io", "where": "Table 22, pin 12, p. 135: VDDIO in I²C", "why": {"en": "CSB high selects I²C", "es": "CSB en alto elige I²C"} },
+        { "id": "address", "kind": "address", "pin": "1", "straps": [{"address": 104, "to": "gnd"}, {"address": 105, "to": "io"}], "where": "Table 22, pin 1, p. 135: address bit 0" },
+        { "id": "bus", "kind": "i2c-pullups", "ohms": 4700, "where": "Section 7.2.3, p. 137: a resistor on SDA and SCL (it gives no value; 4.7 kΩ is FirmLab's)" }
+      ]
+    }
+  }
 }

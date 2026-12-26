@@ -1,0 +1,57 @@
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+}
+.picker legend {
+  padding: 0 4px;
+  font: 600 12px var(--font-mono);
+  color: var(--muted);
+}
+.picker label,
+.around label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.picker input,
+.around input {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+}
+.around {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.around h4,
+.around p {
+  margin: 0;
+}
+.around ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.around li {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--line);
+}
+.around small {
+  display: block;
+  color: var(--muted);
+}
+.around .note {
+  color: var(--muted);
+}
+.around code {
+  overflow-wrap: anywhere;
+}

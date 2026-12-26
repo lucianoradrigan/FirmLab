@@ -16,6 +16,7 @@ import { catalog, isUserPart } from "@/platform/module-registry";
 import { DeletePartButton } from "@/features/part-kit/DeletePartButton";
 import { EXAMPLE_BOARD, exampleFrameworks, loadExample } from "@/platform/part-examples";
 import { BackBar } from "@/ui/BackBar";
+import { ChipNeeds, type Form, FormPicker } from "./ChipForm";
 import { PartArt } from "./PartArt";
 import styles from "./PartPage.module.css";
 import { PartTryIt } from "./PartTryIt";
@@ -172,6 +173,8 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
   const source = module.source !== undefined;
   const boards = PAGE_BOARDS.map((b) => getBoard(b)).filter((b): b is Board => b !== undefined);
   const [boardId, setBoardId] = useState<string>(boards[0]?.id ?? "");
+  const [form, setForm] = useState<Form>("breakout");
+  const chip = module.forms?.chip;
   const board = boards.find((b) => b.id === boardId) ?? boards[0];
   if (source) return <p className={styles.note}>{t("connect.source")}</p>;
   if (!board) return null;
@@ -188,6 +191,9 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
           </button>
         ))}
       </div>
+      {chip ? <FormPicker chip={chip} value={form} onChange={setForm} /> : null}
+      {/* The bare chip on a 5 V board: its signals do not take that level. */}
+      {chip && form === "chip" && logic > chip.inputs.max && <p className={styles.alert}>{t("chip.level", { volts: num(logic, lang), max: num(chip.inputs.max, lang) })}</p>}
       <p className={styles.note}>{t("connect.logic", { board: board.display.short, volts: num(logic, lang) })}</p>
       {needsDivider && <p className={styles.alert}>{t("connect.divider", { drives: num(module.drives ?? 0, lang), volts: num(logic, lang) })}</p>}
       {lowHigh && module.inputHigh && (
@@ -220,7 +226,8 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
               ))}
             </tbody>
           </table>
-          <MiniSchematic module={module} board={board} pins={conn.pins} name={name} />
+          <MiniSchematic module={module} board={board} pins={conn.pins} name={name} form={form} />
+          {chip && form === "chip" ? <ChipNeeds chip={chip} address={module.i2c?.default} /> : null}
         </>
       ) : (
         <p className={styles.note}>{t(`connect.no.${conn.why ?? "pins"}`, { board: board.display.short })}</p>
@@ -229,15 +236,15 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
   );
 }
 
-function MiniSchematic({ module, board, pins, name }: { readonly module: ModulePack; readonly board: Board; readonly pins: Readonly<Record<string, string>>; readonly name: string }) {
+function MiniSchematic({ module, board, pins, name, form }: { readonly module: ModulePack; readonly board: Board; readonly pins: Readonly<Record<string, string>>; readonly name: string; readonly form: Form }) {
   const { t } = useTranslation("parts");
   const text = useModuleText();
   const src = useMemo(() => {
-    const state = { boards: [board.id], links: [], increments: [], parts: [{ id: "p1", module: module.id, board: board.id, pins: { ...pins } }] };
+    const state = { boards: [board.id], links: [], increments: [], parts: [{ id: "p1", module: module.id, board: board.id, pins: { ...pins }, options: { form } }] };
     const netlist = buildNetlist(state, catalog, { boardName: () => board.display.short, partName: (m) => text.name(m) });
     const sheet = layoutSchematic(netlist, { stack: "column", boardOf: () => board });
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(schematicSvg(sheet, `${name} · ${board.display.short}`))}`;
-  }, [module, board, pins, name, text]);
+  }, [module, board, pins, name, text, form]);
   return (
     <figure className={styles.schematic}>
       <img src={src} alt={t("connect.schematicAlt", { name, board: board.display.short })} />

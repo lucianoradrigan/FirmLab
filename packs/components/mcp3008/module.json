@@ -41,5 +41,38 @@
     "model": "spi-device",
     "engines": ["qemu-esp32s3"],
     "note": "Etapa 27: emulated in QEMU on the DevKitC's SPI2 (CS GPIO21); the page has a slider per channel, VREF 3.3 V. Single-ended channels only (differential pairs are not modelled); no sampling noise"
+  },
+  "forms": {
+    "chip": {
+      "mpn": "MCP3008",
+      "package": "SOIC-16 or PDIP-16",
+      "symbol": "Analog_ADC:MCP3008",
+      "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "pins": [
+        { "num": "1", "name": "CH0", "type": "passive", "signal": "CH0" },
+        { "num": "2", "name": "CH1", "type": "passive", "net": "open" },
+        { "num": "3", "name": "CH2", "type": "passive", "net": "open" },
+        { "num": "4", "name": "CH3", "type": "passive", "net": "open" },
+        { "num": "5", "name": "CH4", "type": "passive", "net": "open" },
+        { "num": "6", "name": "CH5", "type": "passive", "net": "open" },
+        { "num": "7", "name": "CH6", "type": "passive", "net": "open" },
+        { "num": "8", "name": "CH7", "type": "passive", "net": "open" },
+        { "num": "9", "name": "DGND", "type": "power_in", "net": "gnd" },
+        { "num": "10", "name": "CS/SHDN", "type": "input", "signal": "CS/SHDN" },
+        { "num": "11", "name": "DIN", "type": "input", "signal": "DIN" },
+        { "num": "12", "name": "DOUT", "type": "tri_state", "signal": "DOUT" },
+        { "num": "13", "name": "CLK", "type": "input", "signal": "CLK" },
+        { "num": "14", "name": "AGND", "type": "power_in", "net": "gnd" },
+        { "num": "15", "name": "VREF", "type": "power_in", "net": "supply" },
+        { "num": "16", "name": "VDD", "type": "power_in", "net": "supply" }
+      ],
+      "supplies": [
+        { "pin": "16", "min": 2.7, "max": 5.5, "where": "Table 3-1, p. 15 (DS21295D)" }
+      ],
+      "inputs": {"max": 5.5, "where": "Maximum ratings, p. 3: VDD + 0.6 V, with VDD up to 5.5 V"},
+      "needs": [
+        { "id": "c-vdd", "kind": "decoupling", "pin": "16", "value": "1u", "where": "Section 6.4, p. 23: a bypass capacitor of 1 µF, as close as possible" }
+      ]
+    }
   }
 }

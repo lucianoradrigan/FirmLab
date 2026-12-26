@@ -64,6 +64,72 @@ export const RestToleranceSchema = z.strictObject({
 });
 export type RestTolerance = z.infer<typeof RestToleranceSchema>;
 
+/**
+ * Línea P, P1: the part as a bare chip, next to the breakout every module.json describes. `pins` is
+ * the package's table, by number; `needs` is what the data sheet asks for around it, one by one and
+ * each with where it says so. A project puts them all and the student can take any of them out: the
+ * checks then say what is missing. The firmware is the same in both forms.
+ */
+const NeedBase = {
+  id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
+  /** Table, figure or section, and page, of `datasheet`. */
+  where: Text,
+};
+const Farads = z.string().check(z.regex(/^\d+(\.\d+)?[pnu]$/));
+export const ChipNeedSchema = z.discriminatedUnion("kind", [
+  /** A capacitor from a supply pin to ground, next to it. */
+  z.strictObject({ ...NeedBase, kind: z.literal("decoupling"), pin: Text, value: Farads }),
+  /** A pin that only takes a capacitor to ground (an internal regulator, a charge pump). */
+  z.strictObject({ ...NeedBase, kind: z.literal("capacitor"), pin: Text, value: Farads }),
+  /** A pin that must be held at one level. */
+  z.strictObject({ ...NeedBase, kind: z.literal("tie"), pin: Text, to: z.enum(["io", "gnd"]), why: Bilingual }),
+  /** The pin that chooses the I²C address, and where it goes for each: a rail, or another signal. */
+  z.strictObject({ ...NeedBase, kind: z.literal("address"), pin: Text, straps: z.array(z.strictObject({ address: z.number().check(z.int()), to: Text })).check(z.minLength(2)) }),
+  /** An open-drain output, or a reset, that needs a resistor to the supply. */
+  z.strictObject({ ...NeedBase, kind: z.literal("pullup"), pin: Text, ohms: z.number().check(z.positive()) }),
+  /** The bus's own pull-ups: the project already puts them, once per bus. */
+  z.strictObject({ ...NeedBase, kind: z.literal("i2c-pullups"), ohms: z.number().check(z.positive()) }),
+  /** A supply lower than the board's: its regulator, with a capacitor at each side. */
+  z.strictObject({ ...NeedBase, kind: z.literal("regulator"), pin: Text, mpn: Text, volts: Volts, capacitor: Farads, footprint: Text }),
+]);
+export type ChipNeed = z.infer<typeof ChipNeedSchema>;
+
+const LibraryId = z.string().check(z.regex(/^[^:]+:[^:]+$/));
+export const ChipFormSchema = z
+  .strictObject({
+    mpn: Text,
+    package: Text,
+    /** KiCad's own symbol and footprint; no symbol: KiCad 10 has none for this chip. */
+    symbol: z.nullable(LibraryId),
+    footprint: LibraryId,
+    note: z.optional(Bilingual),
+    pins: z
+      .array(
+        z.strictObject({
+          num: Text,
+          name: Text,
+          type: z.enum(["input", "output", "bidirectional", "tri_state", "power_in", "passive"]),
+          /** The part's signal on it, or the rail it takes; neither: one of the needs settles it. */
+          signal: z.optional(Text),
+          net: z.optional(z.enum(["supply", "io", "gnd", "open"])),
+        }),
+      )
+      .check(z.minLength(2)),
+    /** What each supply pin takes. */
+    supplies: z.array(z.strictObject({ pin: Text, min: Volts, max: Volts, where: Text })).check(z.minLength(1)),
+    /** The highest voltage its signals take. */
+    inputs: z.strictObject({ max: Volts, where: Text }),
+    needs: z.array(ChipNeedSchema).check(z.minLength(1)),
+  })
+  .check(
+    z.refine((c) => new Set(c.pins.map((p) => p.num)).size === c.pins.length, "each pin number once"),
+    z.refine((c) => new Set(c.needs.map((n) => n.id)).size === c.needs.length, "each need once"),
+    z.refine((c) => [...c.needs.flatMap((n) => ("pin" in n ? [n.pin] : [])), ...c.supplies.map((s) => s.pin)].every((num) => c.pins.some((p) => p.num === num)), "a need or a supply names a pin that is not in the table"),
+    z.refine((c) => c.pins.every((p) => (p.signal ? 1 : 0) + (p.net ? 1 : 0) <= 1), "a pin has a signal or a net, not both"),
+    z.refine((c) => c.pins.every((p) => p.signal !== undefined || p.net !== undefined || c.needs.some((n) => "pin" in n && n.pin === p.num && n.kind !== "decoupling" && n.kind !== "regulator")), "a pin with no signal, no net and no need"),
+  );
+export type ChipForm = z.infer<typeof ChipFormSchema>;
+
 const ModuleShape = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
@@ -169,6 +235,8 @@ const ModuleShape = z.strictObject({
     engines: z.array(z.enum(SIM_ENGINES)),
     note: z.optional(Text),
   }),
+  /** Línea P, P1: the other form it comes in. Absent: only the module (breakout) of today. */
+  forms: z.optional(z.strictObject({ chip: ChipFormSchema })),
   /** Etapa 21.1: datasheet tolerances for the verdict of a model at rest; one entry per magnitude. */
   tolerancias_reposo: z.optional(
     z.array(RestToleranceSchema).check(
@@ -185,5 +253,14 @@ const ModuleShape = z.strictObject({
 export const ModulePackSchema = ModuleShape.check(
   z.refine((m) => m.signals.length > 0 || m.source !== undefined, { path: ["signals"], message: "a part with no source needs a signal" }),
   z.refine((m) => (m.kind === "power") === (m.source !== undefined), { path: ["kind"], message: "a source is of the kind power" }),
+  z.refine((m) => !m.forms || m.signals.every((s) => m.forms?.chip.pins.some((p) => p.signal === s.name)), { path: ["forms"], message: "every signal needs a pin of the chip" }),
+  z.refine((m) => !m.forms || m.forms.chip.pins.every((p) => p.signal === undefined || m.signals.some((s) => s.name === p.signal)), { path: ["forms"], message: "a pin of the chip names a signal the part does not have" }),
+  z.refine(
+    (m) => {
+      const straps = m.forms?.chip.needs.flatMap((n) => (n.kind === "address" ? n.straps : [])) ?? [];
+      return !straps.length || (m.i2c?.addresses ?? []).every((a) => straps.some((s) => s.address === a));
+    },
+    { path: ["forms"], message: "every I²C address needs its strap" },
+  ),
 );
 export type ModulePack = z.infer<typeof ModulePackSchema>;

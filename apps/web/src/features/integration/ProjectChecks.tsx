@@ -82,6 +82,12 @@ export function ProjectChecks(props: {
         return t("checks.csShared", { parts: w.parts.map(partName).join(", "), pin: pin(w.board, w.pin), board: board(w.board) });
       case "uartSame":
         return t("checks.uartSame", { n: w.link + 1, role: w.role.toUpperCase() });
+      case "chipMissing":
+        return t(`checks.chipMissing.${w.need}`, { part: partName(w.part), pin: w.pin });
+      case "chipSupply":
+        return t("checks.chipSupply", { part: partName(w.part), pin: w.pin, volts: v(w.volts), min: v(w.min), max: v(w.max) });
+      case "chipLevel":
+        return t("checks.chipLevel", { part: partName(w.part), logic: v(w.logic), max: v(w.max) });
       case "i2cNoPullups":
         return t("checks.i2cNoPullups", { board: board(w.board) });
     }

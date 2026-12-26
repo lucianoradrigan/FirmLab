@@ -203,6 +203,9 @@ export default defineConfig(({ mode }) => ({
     setupFiles: ["./src/test/setup.ts"],
     // Route tests render whole pages and their lazy chunks; a cold run transforms them first.
     testTimeout: 15_000,
+    // The registries read the packs with import.meta.glob, and Vitest's disk cache keeps the list of
+    // files a glob found: a new part or board would stay invisible to its own tests.
+    fsModuleCache: false,
     // Tests keep upstream's behaviour (follow the browser, English in jsdom).
     env: { VITE_DEFAULT_LOCALE: "auto" },
     css: { modules: { classNameStrategy: "non-scoped" } },

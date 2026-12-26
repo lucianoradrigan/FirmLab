@@ -504,6 +504,459 @@
       ],
       "additionalProperties": false
     },
+    "forms": {
+      "type": "object",
+      "properties": {
+        "chip": {
+          "type": "object",
+          "properties": {
+            "mpn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "package": {
+              "type": "string",
+              "minLength": 1
+            },
+            "symbol": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[^:]+:[^:]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "footprint": {
+              "type": "string",
+              "pattern": "^[^:]+:[^:]+$"
+            },
+            "note": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "es": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "en",
+                "es"
+              ],
+              "additionalProperties": false
+            },
+            "pins": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "num": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "input",
+                      "output",
+                      "bidirectional",
+                      "tri_state",
+                      "power_in",
+                      "passive"
+                    ]
+                  },
+                  "signal": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "net": {
+                    "type": "string",
+                    "enum": [
+                      "supply",
+                      "io",
+                      "gnd",
+                      "open"
+                    ]
+                  }
+                },
+                "required": [
+                  "num",
+                  "name",
+                  "type"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "supplies": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "min": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "max": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "where": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "pin",
+                  "min",
+                  "max",
+                  "where"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "inputs": {
+              "type": "object",
+              "properties": {
+                "max": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "where": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "max",
+                "where"
+              ],
+              "additionalProperties": false
+            },
+            "needs": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "decoupling"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d+)?[pnu]$"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "capacitor"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d+)?[pnu]$"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "tie"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "io",
+                          "gnd"
+                        ]
+                      },
+                      "why": {
+                        "type": "object",
+                        "properties": {
+                          "en": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "es": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "en",
+                          "es"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "to",
+                      "why"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "address"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "straps": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "to": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "address",
+                            "to"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "straps"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "pullup"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "ohms": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "ohms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "i2c-pullups"
+                      },
+                      "ohms": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "ohms"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "type": "string",
+                        "const": "regulator"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "mpn": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "volts": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "capacitor": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d+)?[pnu]$"
+                      },
+                      "footprint": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "where",
+                      "kind",
+                      "pin",
+                      "mpn",
+                      "volts",
+                      "capacitor",
+                      "footprint"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "mpn",
+            "package",
+            "symbol",
+            "footprint",
+            "pins",
+            "supplies",
+            "inputs",
+            "needs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "chip"
+      ],
+      "additionalProperties": false
+    },
     "tolerancias_reposo": {
       "minItems": 1,
       "type": "array",

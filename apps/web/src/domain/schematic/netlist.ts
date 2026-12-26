@@ -1,3 +1,4 @@
+import { chipEnd, chipOf, chipRail, omitted } from "../forms";
 import type { ProjectState } from "../integration";
 import { ON_REGULATOR, REGULATOR } from "../bench/pins";
 import { isBattery } from "../parts/live";
@@ -16,7 +17,7 @@ import { addressOf, type Catalog, mcuPinOf, partNames } from "../project-wiring"
 // project gives the same netlist, byte for byte (the KiCad exports depend on it).
 
 export type NetBus = "i2c" | "spi" | "uart" | "gpio" | "adc" | "pwm" | "power" | "gnd";
-export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr" | "shifter";
+export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr" | "shifter" | "capacitor";
 export type PinType = "power_in" | "power_out" | "bidirectional" | "input" | "output" | "tri_state" | "passive";
 
 export interface NetPin {
@@ -41,6 +42,11 @@ export interface Component {
   /** Etapa 26.1: the block it is drawn in: its part, its board, or `i2c:<board>` for the pull-ups. */
   readonly block: string;
   readonly pins: readonly NetPin[];
+  /** Línea P, P1: a chip's KiCad footprint and official symbol, and the footprint of its passives. */
+  readonly footprint?: string;
+  readonly librarySymbol?: string;
+  /** Its pins are a package's: drawn with their numbers. */
+  readonly numbered?: boolean;
 }
 export interface Net {
   readonly name: string;
@@ -358,8 +364,77 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
           });
         }
       }
+      const chip = chipOf(part, mod);
+      const address = addressOf(part, mod);
       // Supply and ground: every part takes them from its board (an LED and a button only ground).
-      if (mod.source) {
+      if (chip) {
+        // Línea P, P1: the package's pins, by number, and around them what the data sheet asks for.
+        const signals = new Map(pins.map((x) => [x.name, x]));
+        pins.length = 0;
+        const rail = chipRail(chip, logic ?? 3.3) === (logic ?? 3.3) ? logicRail(board) : vcc(board);
+        const reg = chip.needs.find((n) => n.kind === "regulator");
+        const regulator = reg?.kind === "regulator" && !omitted(part, reg.id) ? reg : undefined;
+        const core = regulator ? own(`+${String(regulator.volts).replace(".", "V")}`) : rail;
+        if (regulator) {
+          busOf.set(core, "power");
+          voltsOf.set(core, regulator.volts);
+          alias.set(core, `${pre(board)}+${String(regulator.volts).replace(".", "V")}`);
+        }
+        const add = (kind: "R" | "C", value: string, a: string, z: string, note: string) =>
+          extra.push({
+            ref: ref(kind),
+            value,
+            symbol: kind === "R" ? "resistor" : "capacitor",
+            board,
+            note: `${note}:${part.id}`,
+            block: part.id,
+            footprint: kind === "R" ? "Resistor_SMD:R_0603_1608Metric" : "Capacitor_SMD:C_0603_1608Metric",
+            pins: [
+              { num: "1", name: "1", net: a, type: "passive" },
+              { num: "2", name: "2", net: z, type: "passive" },
+            ],
+          });
+        const netAt = new Map<string, string>();
+        for (const cp of chip.pins) {
+          const end = chipEnd(chip, part, cp.num, address);
+          const sig = end.to === "signal" ? signals.get(end.signal) : undefined;
+          const net = sig?.net ?? (end.to === "supply" ? core : end.to === "io" ? rail : end.to === "gnd" ? gnd(board) : own(end.to === "own" ? cp.name : `${cp.num}_${cp.name}_NC`));
+          netAt.set(cp.num, net);
+          // The rails go above and below the box; a pin tied to one stays with the signals.
+          const fn = cp.net === "supply" || cp.net === "io" ? "VCC" : cp.net === "gnd" ? "GND" : cp.signal ? sig?.fn : "GPIO";
+          pins.push({ num: cp.num, name: cp.name, net, type: cp.type, ...(fn ? { fn } : {}) });
+        }
+        if (regulator) {
+          extra.push({
+            ref: ref("U"),
+            value: regulator.mpn,
+            symbol: "ic",
+            board,
+            note: `chip-regulator:${part.id}`,
+            block: part.id,
+            footprint: regulator.footprint,
+            librarySymbol: `Regulator_Linear:${regulator.mpn}`,
+            numbered: true,
+            pins: [
+              { num: "1", name: "VIN", net: rail, type: "power_in", fn: "VCC" },
+              { num: "3", name: "EN", net: rail, type: "input", fn: "VCC" },
+              { num: "5", name: "VOUT", net: core, type: "passive", fn: "VCC" },
+              { num: "2", name: "GND", net: gnd(board), type: "power_in", fn: "GND" },
+              { num: "4", name: "NC", net: own("REG_NC"), type: "passive", fn: "GPIO" },
+            ],
+          });
+          add("C", regulator.capacitor, rail, gnd(board), "chip-regulator-cap");
+          add("C", regulator.capacitor, core, gnd(board), "chip-regulator-cap");
+        }
+        for (const n of chip.needs) {
+          if (!("pin" in n) || omitted(part, n.id)) continue;
+          const at = netAt.get(n.pin);
+          if (at === undefined) continue;
+          if (n.kind === "decoupling") add("C", n.value, at, gnd(board), "chip-decoupling");
+          else if (n.kind === "capacitor") add("C", n.value, at, gnd(board), "chip-capacitor");
+          else if (n.kind === "pullup") add("R", ohms(n.ohms), rail, at, "chip-pullup");
+        }
+      } else if (mod.source) {
         const plus = holderNet(part.id);
         busOf.set(plus, "power");
         voltsOf.set(plus, mod.source.volts);
@@ -394,11 +469,10 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive", fn: "VCC" }, { num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
       }
       // Etapa 26.3: the address it answers on, its usual one included.
-      const address = addressOf(part, mod);
       const addr = address !== undefined ? ` @0x${address.toString(16).toUpperCase()}` : "";
       // A chip goes by its name (BME688), the rest by what it is in the reader's language (LED).
-      const label = /\d/.test(part.module) ? part.module.toUpperCase() : input.partName(part.module);
-      partComps.push({ ref: r, value: `${label}${addr}`, symbol: SYMBOL[part.module] ?? "ic", board, part: part.id, block: part.id, pins });
+      const label = chip ? chip.mpn : /\d/.test(part.module) ? part.module.toUpperCase() : input.partName(part.module);
+      partComps.push({ ref: r, value: `${label}${addr}`, symbol: SYMBOL[part.module] ?? "ic", board, part: part.id, block: part.id, ...(chip ? { footprint: chip.footprint, numbered: true, ...(chip.symbol ? { librarySymbol: chip.symbol } : {}) } : {}), pins });
     }
     const bus = i2cBoards.get(board);
     if (bus?.sda && bus.scl) {
@@ -532,7 +606,7 @@ export function kicadNetlist(n: Netlist, project: string): string {
     "  (components",
   ];
   for (const c of n.components) {
-    lines.push(`    (comp (ref ${q(c.ref)})`, `      (value ${q(c.value)})`, '      (footprint "")', `      (libsource (lib "firmlab") (part ${q(c.symbol)}) (description ${q(c.note ?? c.symbol)})))`);
+    lines.push(`    (comp (ref ${q(c.ref)})`, `      (value ${q(c.value)})`, `      (footprint ${q(c.footprint ?? "")})`, `      (libsource (lib "firmlab") (part ${q(c.symbol)}) (description ${q(c.note ?? c.symbol)})))`);
   }
   lines.push("  )", "  (nets");
   n.nets.forEach((net, i) => {

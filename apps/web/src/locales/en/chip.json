@@ -462,7 +462,9 @@
       "adc": "Analog"
     },
     "modes": {
-      "ldr": ["in full light, with 10 kΩ at 3.3 V"],
+      "ldr": [
+        "in full light, with 10 kΩ at 3.3 V"
+      ],
       "bme280": [
         "sleep",
         "humidity, pressure and temperature once a second (forced mode)",
@@ -509,6 +511,11 @@
       "dc-motor": [
         "logic, driving (VCC = 3 V)",
         "logic, standby"
+      ],
+      "tmp102": [
+        "shutdown, bus quiet",
+        "4 conversions a second (the default), bus quiet",
+        "bus active at 400 kHz"
       ]
     }
   },

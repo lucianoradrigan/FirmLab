@@ -358,7 +358,16 @@
     "sourceAmps": "Lo que alimenta {{source}} puede pedir {{amps}} A, y da hasta {{max}} A.",
     "fuse": "{{source}}: pon un fusible de {{fuse}} A en el positivo, junto al pack (sus cargas piden hasta {{amps}} A).",
     "motorDuty": "{{part}}: su motor es de {{rated}} V y la batería llena da {{max}} V. Limita el PWM a {{duty}} %.",
-    "regulatorAlone": "{{part}} no tiene batería que lo alimente: agrega una de 7 V o más."
+    "regulatorAlone": "{{part}} no tiene batería que lo alimente: agrega una de 7 V o más.",
+    "chipMissing": {
+      "decoupling": "{{part}}: falta el capacitor junto a {{pin}}. El chip puede leer mal o reiniciarse con cada pico de corriente.",
+      "capacitor": "{{part}}: a {{pin}} le falta su capacitor. La hoja de datos lo pide: sin él, el chip no funciona.",
+      "tie": "{{part}}: {{pin}} quedó al aire. El chip puede arrancar en el modo equivocado.",
+      "address": "{{part}}: el pin de dirección {{pin}} quedó al aire, así que el chip puede responder en cualquiera de sus direcciones. Llévalo a GND o a la alimentación.",
+      "pullup": "{{part}}: {{pin}} no tiene pull-up. Nunca sube a alto."
+    },
+    "chipSupply": "{{part}}: {{pin}} recibe {{volts}} V y acepta de {{min}} a {{max}} V. Pon su regulador o usa el módulo.",
+    "chipLevel": "{{part}}: la placa entrega {{logic}} V y el chip suelto acepta {{max}} V como máximo. Usa el módulo o un conversor de nivel bidireccional."
   },
   "diagram": {
     "title": "Diagrama",
@@ -557,6 +566,10 @@
     "buck-5v": {
       "name": "Regulador reductor de 5 V (BEC)",
       "description": "Convierte una batería de 7 V o más en 5 V para servos, tiras de LED y motores paso a paso pequeños."
+    },
+    "tmp102": {
+      "name": "TMP102 sensor de temperatura",
+      "description": "Sensor de temperatura de 12 bits de Texas Instruments por I²C, 0,0625 °C por paso."
     }
   },
   "iot": {
@@ -937,7 +950,12 @@
       "divider": "Resistencia fija del divisor de luz",
       "divider-out": "Divisor de una salida de 5 V",
       "divider-suggested": "Divisor que falta en una salida de 5 V",
-      "shifter": "Conversor de nivel, de 3,3 V a 5 V"
+      "shifter": "Conversor de nivel, de 3,3 V a 5 V",
+      "chip-decoupling": "Desacoplo, junto al pin de alimentación",
+      "chip-capacitor": "Capacitor que pide el chip",
+      "chip-pullup": "Pull-up que pide el chip",
+      "chip-regulator": "Regulador del chip",
+      "chip-regulator-cap": "Capacitores de entrada y salida del regulador"
     }
   },
   "links": {

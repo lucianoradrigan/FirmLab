@@ -472,7 +472,9 @@
       "adc": "Analógico"
     },
     "modes": {
-      "ldr": ["a plena luz, con 10 kΩ y 3,3 V"],
+      "ldr": [
+        "a plena luz, con 10 kΩ y 3,3 V"
+      ],
       "bme280": [
         "reposo (sleep)",
         "humedad, presión y temperatura una vez por segundo (modo forzado)",
@@ -519,6 +521,11 @@
       "dc-motor": [
         "lógica, moviendo (VCC = 3 V)",
         "lógica, en reposo"
+      ],
+      "tmp102": [
+        "apagado (shutdown), bus en silencio",
+        "4 conversiones por segundo (lo normal), bus en silencio",
+        "bus activo a 400 kHz"
       ]
     }
   },

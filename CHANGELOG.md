@@ -10,6 +10,10 @@
   Spanish, a short clip where something moves, and the project of that step to open in KiCad. The handbook's
   whole text stays one click away. At the end, KiCad checks your board (with the API) or a list does.
 - **A board viewer in the page:** zoom, one side's copper, one net highlighted. It loads only when opened.
+- **A part as a module or as the bare chip:** the BMI270, BME688, BMM350, MCP3008 and the new TMP102. As a chip, the
+  project adds what its data sheet asks for (decoupling, address pin, regulator…), each with its page; take one out
+  and the checks say what fails. The schematic and the KiCad file carry the package's pins and footprint. The code
+  is the same in both.
 
 ## Unreleased — Line T: time, motion and communications
 

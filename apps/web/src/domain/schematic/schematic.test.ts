@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { catalog } from "@/platform/module-registry";
+import { catalog, MODULES } from "@/platform/module-registry";
 import { EXAMPLES } from "../codegen/examples";
 import type { ProjectState } from "../integration";
 import { kicadSchematic } from "./kicad-sch";
@@ -10,9 +10,10 @@ import { layoutSchematic } from "./layout";
 import { bomOf, buildNetlist, kicadNetlist, ledResistor, type Netlist, pullupFromNote } from "./netlist";
 import { pdfText, schematicPdf } from "./pdf";
 import { drawingNets, sheetQuality } from "./quality";
-import { referenceProjects } from "./reference";
+import { chipProjects, referenceProjects } from "./reference";
 import { schematicSvg } from "./svg";
 
+const CHIPS = [...MODULES.values()].filter((m) => m.forms).map((m) => m.id);
 const input = { boardName: (id: string) => catalog.board(id)?.display.short ?? id, partName: (m: string) => catalog.module(m)?.name ?? m };
 const net = (state: ProjectState) => buildNetlist(state, catalog, input);
 const netOf = (n: Netlist, ref: string, pin: string) => n.components.find((c) => c.ref === ref)?.pins.find((p) => p.num === pin)?.net;
@@ -109,7 +110,7 @@ describe("the schematic (Etapa 20.5)", () => {
 
   it("writes the KiCad files for the check in KiCad (SCHEMATIC_OUT)", () => {
     const out = process.env["SCHEMATIC_OUT"];
-    const all = [...Object.entries(EXAMPLES).map(([id, ex]) => ({ id, name: ex.name, state: ex.state })), ...referenceProjects(catalog).map((r) => ({ ...r, id: `ref-${r.id}` }))];
+    const all = [...Object.entries(EXAMPLES).map(([id, ex]) => ({ id, name: ex.name, state: ex.state })), ...referenceProjects(catalog).map((r) => ({ ...r, id: `ref-${r.id}` })), ...chipProjects(catalog, CHIPS)];
     for (const { id, name, state } of all) {
       const n = net(state);
       const sheet = layoutSchematic(n, { title: { title: name, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
@@ -137,7 +138,7 @@ describe("the schematic's quality (Etapa 26.3)", () => {
     expect(refs.map((r) => r.id)).toEqual(["esp32-3", "nucleo-i2c-uart", "pi5-i2c-spi", "uno-colegio", "imv2", "two-boards"]);
   });
   for (const stack of ["row", "column"] as const) {
-    for (const r of [...referenceProjects(catalog), ...Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `example ${id}`, state: ex.state }))]) {
+    for (const r of [...referenceProjects(catalog), ...chipProjects(catalog, CHIPS), ...Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `example ${id}`, state: ex.state }))]) {
       it(`draws ${r.id} (${stack}) with no overlap, no covered text, no crossing, all on the grid and inside the sheet`, () => {
         const sheet = layoutSchematic(net(r.state), { stack, title: { title: r.id, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
         const q = sheetQuality(sheet);

@@ -106,9 +106,11 @@ export function kicadSchematic(d: Drawing, project: string): string {
       `  (symbol (lib_id ${q(`firmlab:${id}`)}) (at ${mm(s.x)} ${mm(s.y)} 0) (unit 1) (exclude_from_sim no) (in_bom ${s.def.power ? "no" : "yes"}) (on_board ${s.def.power ? "no" : "yes"}) (dnp no) (uuid ${q(uuidOf(`sym:${key}`))})`,
       `    (property "Reference" ${q(ref)} (at ${mm(refAt.x)} ${mm(refAt.y)} 0) (effects (font (size 1.27 1.27))${justify(refAt.anchor)}${showRef ? "" : " (hide yes)"}))`,
       `    (property "Value" ${q(s.value)} (at ${mm(valAt.x)} ${mm(valAt.y)} 0) (effects (font (size 1.27 1.27))${justify(valAt.anchor)}${showVal ? "" : " (hide yes)"}))`,
-      `    (property "Footprint" "" (at ${mm(s.x)} ${mm(s.y)} 0) ${HIDDEN})`,
+      `    (property "Footprint" ${q(s.footprint ?? "")} (at ${mm(s.x)} ${mm(s.y)} 0) ${HIDDEN})`,
       `    (property "Datasheet" "" (at ${mm(s.x)} ${mm(s.y)} 0) ${HIDDEN})`,
       `    (property "Description" "" (at ${mm(s.x)} ${mm(s.y)} 0) ${HIDDEN})`,
+      // The official symbol with the same pin numbers, to swap it in KiCad (Edit > Change Symbols).
+      ...(s.librarySymbol ? [`    (property "KiCad symbol" ${q(s.librarySymbol)} (at ${mm(s.x)} ${mm(s.y)} 0) ${HIDDEN})`] : []),
       ...s.def.pins.map((p) => `    (pin ${q(p.num)} (uuid ${q(uuidOf(`pin:${key}:${p.num}`))}))`),
       `    (instances (project ${q(project)} (path ${q(`/${root}`)} (reference ${q(ref)}) (unit 1))))`,
       "  )",

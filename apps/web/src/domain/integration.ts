@@ -55,6 +55,10 @@ const PartOptions = z.object({
   common: z.optional(z.enum(["cathode", "anode"])),
   /** T2b.4: a 28BYJ-48's gearbox: as it really is (1:63.68, the default) or 1:64. */
   gear: z.optional(z.enum(["real", "ideal"])),
+  /** Línea P, P1: used as a bare chip (its module.json has `forms.chip`); absent: its module. */
+  form: z.optional(z.enum(["breakout", "chip"])),
+  /** What the student took out from around the chip: the ids of its `needs`. */
+  omit: z.optional(z.array(z.string())),
 });
 const Part = z.object({
   id: z.string(),

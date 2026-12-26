@@ -43,6 +43,14 @@ export function fixOf(p: ProjectState, cat: Catalog, w: WiringWarning): ProjectS
       delete pullups[w.board];
       return { ...p, pullups };
     }
+    case "chipMissing":
+    case "chipSupply": {
+      const id = w.id;
+      if (id === undefined) return null;
+      const omit = p.parts?.find((x) => x.id === w.part)?.options?.omit;
+      if (!omit?.includes(id)) return null;
+      return setPart(p, w.part, (x) => ({ ...x, options: { ...x.options, omit: omit.filter((o) => o !== id) } }));
+    }
     case "unwired": {
       const part = p.parts?.find((x) => x.id === w.part);
       if (!part) return null;

@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tmp102",
+  "name": "TMP102 temperature sensor",
+  "kind": "sensor",
+  "description": "Texas Instruments 12-bit temperature sensor on I²C, 0.0625 °C per step.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      72,
+      73,
+      74,
+      75
+    ],
+    "default": 72,
+    "select": "ADD0 to GND: 0x48; to V+: 0x49; to SDA: 0x4A; to SCL: 0x4B"
+  },
+  "supply": {
+    "min": 1.4,
+    "max": 3.6
+  },
+  "power": [
+    {
+      "mode": "shutdown, bus quiet",
+      "currentMa": {
+        "typ": 0.00015,
+        "max": 0.00035
+      },
+      "where": "Section 5.5, Electrical Characteristics, p. 5"
+    },
+    {
+      "mode": "4 conversions a second (the default), bus quiet",
+      "currentMa": {
+        "typ": 0.0048,
+        "max": 0.0075
+      },
+      "where": "Section 5.5, Electrical Characteristics, p. 5"
+    },
+    {
+      "mode": "bus active at 400 kHz",
+      "currentMa": {
+        "typ": 0.01
+      },
+      "where": "Section 5.5, Electrical Characteristics, p. 5"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "TMP102 Low-Power Digital Temperature Sensor With SMBus and Two-Wire Serial Interface in SOT563 (Texas Instruments, SBOS397I)",
+    "url": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
+    "cite": [
+      {
+        "what": "supply 1.4–3.6 V",
+        "where": "Section 5.3, Recommended Operating Conditions, p. 4"
+      },
+      {
+        "what": "four I²C addresses by ADD0",
+        "where": "Section 7.2.1, p. 20, and the address table, p. 11"
+      },
+      {
+        "what": "±0.5 °C typical, ±2 °C at most from –25 to 85 °C; 0.0625 °C resolution",
+        "where": "Section 5.5, Electrical Characteristics, p. 5"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "python-mock"
+    ],
+    "note": "sim-core has the temperature, configuration and limit registers; the student sets the °C"
+  },
+  "forms": {
+    "chip": {
+      "mpn": "TMP102AIDRL",
+      "package": "SOT-563, 1.6 × 1.6 mm",
+      "symbol": "Sensor_Temperature:TMP102xxDRL",
+      "footprint": "Package_TO_SOT_SMD:SOT-563",
+      "pins": [
+        { "num": "1", "name": "SCL", "type": "input", "signal": "SCL" },
+        { "num": "2", "name": "GND", "type": "power_in", "net": "gnd" },
+        { "num": "3", "name": "ALERT", "type": "output" },
+        { "num": "4", "name": "ADD0", "type": "input" },
+        { "num": "5", "name": "V+", "type": "power_in", "net": "supply" },
+        { "num": "6", "name": "SDA", "type": "bidirectional", "signal": "SDA" }
+      ],
+      "supplies": [
+        { "pin": "5", "min": 1.4, "max": 3.6, "where": "Section 5.3, p. 4 (SBOS397I)" }
+      ],
+      "inputs": {"max": 3.6, "where": "VIH, section 5.5, p. 5 (4 V absolute maximum, p. 4)"},
+      "needs": [
+        { "id": "c-vdd", "kind": "decoupling", "pin": "5", "value": "10n", "where": "Section 7.3, p. 21: 0.01 µF next to the supply pin" },
+        { "id": "address", "kind": "address", "pin": "4", "straps": [{"address": 72, "to": "gnd"}, {"address": 73, "to": "io"}, {"address": 74, "to": "SDA"}, {"address": 75, "to": "SCL"}], "where": "Section 7.2.1, p. 20, and the address table, p. 11" },
+        { "id": "alert", "kind": "pullup", "pin": "3", "ohms": 4700, "where": "Table 4-1, p. 3: open drain, it requires a pull-up; p. 20 recommends 5 kΩ (4.7 kΩ is the nearest common value)" },
+        { "id": "bus", "kind": "i2c-pullups", "ohms": 4700, "where": "Section 7.2.1, p. 20: 5 kΩ on SDA and SCL (4.7 kΩ is the nearest common value)" }
+      ]
+    }
+  }
+}

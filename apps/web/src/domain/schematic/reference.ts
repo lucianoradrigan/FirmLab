@@ -122,3 +122,9 @@ export function referenceProjects(cat: Catalog): ReferenceProject[] {
     },
   ];
 }
+
+/** Línea P, P1: one project for each part that has a chip form, used as the bare chip. */
+export function chipProjects(cat: Catalog, modules: readonly string[]): ReferenceProject[] {
+  const board = "esp32-s3-devkitc1";
+  return modules.map((id) => ({ id: `chip-${id}`, name: `${id} como chip`, state: build(cat, [board], [[id, board, { form: "chip" }]]) }));
+}

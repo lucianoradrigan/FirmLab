@@ -9,6 +9,7 @@ import { addressOf, DEFAULT_LEDS, mcuPinOf } from "@/domain/project-wiring";
 import { BUS_PULLUP, boardPullup, ledResistor } from "@/domain/schematic/netlist";
 import { kitPinNote } from "@/platform/board-registry";
 import { catalog, moduleList } from "@/platform/module-registry";
+import { PartForm } from "@/features/parts/ChipForm";
 import styles from "./Integration.module.css";
 import { useModuleText } from "./module-text";
 
@@ -93,6 +94,8 @@ export function ProjectParts(props: {
               </div>
               {module ? <ModuleFacts module={module} /> : null}
               {module && board ? <PartSetup module={module} board={board} part={part} onChange={(options) => set(part.id, { options })} /> : null}
+              {/* Línea P, P1: the same part as a module or as the bare chip, with what it needs around it. */}
+              {module?.forms && board ? <PartForm chip={module.forms.chip} part={part} address={addressOf(part, module)} onChange={(options) => set(part.id, { options })} /> : null}
               {module && board ? <PartLine part={part} module={module} board={board} /> : null}
               {module && board && part.module === "led" ? (
                 <label className={styles.field}>

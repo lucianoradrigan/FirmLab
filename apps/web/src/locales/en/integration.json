@@ -356,7 +356,16 @@
     "sourceAmps": "What {{source}} feeds can ask for {{amps}} A, and it gives up to {{max}} A.",
     "fuse": "{{source}}: fit a {{fuse}} A fuse on the positive, next to the pack (its loads ask for up to {{amps}} A).",
     "motorDuty": "{{part}}: its motor is made for {{rated}} V and the full battery gives {{max}} V. Limit the PWM to {{duty}}%.",
-    "regulatorAlone": "{{part}} has no battery to run from: add one of 7 V or more."
+    "regulatorAlone": "{{part}} has no battery to run from: add one of 7 V or more.",
+    "chipMissing": {
+      "decoupling": "{{part}}: no capacitor next to {{pin}}. The chip may read wrong or reset with every current spike.",
+      "capacitor": "{{part}}: {{pin}} needs its capacitor. The data sheet asks for it: without it the chip does not work.",
+      "tie": "{{part}}: {{pin}} is left floating. The chip can start in the wrong mode.",
+      "address": "{{part}}: the address pin {{pin}} is left floating, so the chip can answer on either address. Tie it to GND or to the supply.",
+      "pullup": "{{part}}: {{pin}} has no pull-up. It never goes high."
+    },
+    "chipSupply": "{{part}}: {{pin}} gets {{volts}} V and takes {{min}} to {{max}} V. Put its regulator, or use the module.",
+    "chipLevel": "{{part}}: the board drives {{logic}} V and the bare chip takes {{max}} V at most. Use the module or a bidirectional level shifter."
   },
   "diagram": {
     "title": "Diagram",
@@ -553,6 +562,10 @@
     "buck-5v": {
       "name": "5 V step-down regulator (BEC)",
       "description": "A step-down regulator module with an LM2596-5.0: takes a battery of 7 V or more and gives 5 V to servos, LED strips and small steppers."
+    },
+    "tmp102": {
+      "name": "TMP102 temperature sensor",
+      "description": "Texas Instruments 12-bit temperature sensor on I²C, 0.0625 °C per step."
     }
   },
   "iot": {
@@ -929,7 +942,12 @@
       "divider": "Light divider, fixed resistor",
       "divider-out": "Divider on a 5 V output",
       "divider-suggested": "Divider still to add on a 5 V output",
-      "shifter": "Level shifter, 3.3 V to 5 V"
+      "shifter": "Level shifter, 3.3 V to 5 V",
+      "chip-decoupling": "Decoupling, next to the supply pin",
+      "chip-capacitor": "Capacitor the chip asks for",
+      "chip-pullup": "Pull-up the chip asks for",
+      "chip-regulator": "Regulator for the chip",
+      "chip-regulator-cap": "Input and output capacitors of the regulator"
     }
   },
   "links": {

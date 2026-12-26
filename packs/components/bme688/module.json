@@ -137,5 +137,36 @@
       "cita": "Bosch Sensortec, BME688 datasheet BST-BME688-DS000-03 (rev. 1.3, febrero 2024), Table 8: Humidity parameter specification, «Noise in humidity (RMS)», p. 12",
       "como_se_calculo": "Ruido RMS típico de 0,01 %RH con el sobremuestreo más alto. Las capturas usan ×1 (más ruido), así que la tolerancia queda del lado exigente."
     }
-  ]
+  ],
+  "forms": {
+    "chip": {
+      "mpn": "BME688",
+      "package": "LGA-8, 3.0 × 3.0 mm, 0.8 mm",
+      "symbol": "Sensor:BME680",
+      "footprint": "Package_LGA:Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering",
+      "note": {"en": "KiCad 10 has the BME680 symbol, with the same pins and package. The pins are numbered clockwise, not as usual.", "es": "KiCad 10 trae el símbolo del BME680, con los mismos pines y encapsulado. Los pines se numeran en sentido horario, no como siempre."},
+      "pins": [
+        { "num": "1", "name": "GND", "type": "power_in", "net": "gnd" },
+        { "num": "2", "name": "CSB", "type": "input" },
+        { "num": "3", "name": "SDI", "type": "bidirectional", "signal": "SDA" },
+        { "num": "4", "name": "SCK", "type": "input", "signal": "SCL" },
+        { "num": "5", "name": "SDO", "type": "input" },
+        { "num": "6", "name": "VDDIO", "type": "power_in", "net": "io" },
+        { "num": "7", "name": "GND", "type": "power_in", "net": "gnd" },
+        { "num": "8", "name": "VDD", "type": "power_in", "net": "supply" }
+      ],
+      "supplies": [
+        { "pin": "8", "min": 1.71, "max": 3.6, "where": "Table 1, p. 7 (BST-BME688-DS000-03)" },
+        { "pin": "6", "min": 1.2, "max": 3.6, "where": "Table 1, p. 7" }
+      ],
+      "inputs": {"max": 3.6, "where": "Absolute maximum ratings, p. 15: VDDIO + 0.3 V at any interface pin"},
+      "needs": [
+        { "id": "c-vdd", "kind": "decoupling", "pin": "8", "value": "100n", "where": "Section 7.2, p. 52: 100 nF for C1 and C2" },
+        { "id": "c-vddio", "kind": "decoupling", "pin": "6", "value": "100n", "where": "Section 7.2, p. 52: 100 nF for C1 and C2" },
+        { "id": "csb", "kind": "tie", "pin": "2", "to": "io", "where": "Section 6.1, p. 45: a direct connection to VDDIO", "why": {"en": "CSB high selects I²C; once low, the chip stays in SPI until the next power-on", "es": "CSB en alto elige I²C; si baja una vez, el chip queda en SPI hasta el próximo encendido"} },
+        { "id": "address", "kind": "address", "pin": "5", "straps": [{"address": 118, "to": "gnd"}, {"address": 119, "to": "io"}], "where": "Section 6.2, p. 45: SDO cannot be left floating" },
+        { "id": "bus", "kind": "i2c-pullups", "ohms": 4700, "where": "Section 7.2, p. 52: a normal value is 4.7 kΩ" }
+      ]
+    }
+  }
 }

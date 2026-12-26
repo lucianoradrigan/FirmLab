@@ -606,5 +606,29 @@
       "good": "Good",
       "strong": "Too close"
     }
+  },
+  "chip": {
+    "form": "Form",
+    "breakout": "Module (breakout board)",
+    "chip": "Bare chip, {{package}}",
+    "around": "What the chip needs around it",
+    "takeOut": "FirmLab adds it all. Take one out and look at the checks.",
+    "supply": "the supply",
+    "footprint": "KiCad footprint:",
+    "symbol": "symbol:",
+    "same": "The code is the same as with the module. A bare chip does not plug into a breadboard: the bench keeps showing the module.",
+    "level": "This board works at {{volts}} V and the bare chip takes {{max}} V at most: use the module or a bidirectional level shifter.",
+    "need": {
+      "decoupling": "{{value}} from {{pin}} to GND, as close as possible.",
+      "capacitor": "{{value}} from {{pin}} to GND.",
+      "tie": {
+        "io": "{{pin}} to the supply:",
+        "gnd": "{{pin}} to GND:"
+      },
+      "address": "{{pin}} to {{to}}: address {{address}}.",
+      "pullup": "{{ohms}} kΩ from {{pin}} to the supply.",
+      "bus": "{{ohms}} kΩ pull-ups on SDA and SCL, one pair per bus.",
+      "regulator": "{{volts}} V for {{pin}}: an {{mpn}} with {{value}} at its input and its output."
+    }
   }
 }

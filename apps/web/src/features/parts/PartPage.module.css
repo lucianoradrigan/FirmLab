@@ -255,6 +255,10 @@
   color: #3b4250;
   font-size: 13px;
 }
+/* The sheet is white in both themes: so is what its link is read against. */
+.schematic figcaption a {
+  color: inherit;
+}
 .source {
   max-height: 480px;
   margin: 0;

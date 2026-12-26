@@ -574,5 +574,29 @@
       "good": "Bien",
       "strong": "Muy cerca"
     }
+  },
+  "chip": {
+    "form": "Forma",
+    "breakout": "Módulo (placa breakout)",
+    "chip": "Chip suelto, {{package}}",
+    "around": "Lo que el chip necesita alrededor",
+    "takeOut": "FirmLab lo agrega todo. Quita una cosa y mira las comprobaciones.",
+    "supply": "la alimentación",
+    "footprint": "Huella de KiCad:",
+    "symbol": "símbolo:",
+    "same": "El código es el mismo que con el módulo. Un chip suelto no entra en una protoboard: el banco sigue mostrando el módulo.",
+    "level": "Esta placa trabaja a {{volts}} V y el chip suelto acepta {{max}} V como máximo: usa el módulo o un conversor de nivel bidireccional.",
+    "need": {
+      "decoupling": "{{value}} de {{pin}} a GND, lo más cerca posible.",
+      "capacitor": "{{value}} de {{pin}} a GND.",
+      "tie": {
+        "io": "{{pin}} a la alimentación:",
+        "gnd": "{{pin}} a GND:"
+      },
+      "address": "{{pin}} a {{to}}: dirección {{address}}.",
+      "pullup": "{{ohms}} kΩ de {{pin}} a la alimentación.",
+      "bus": "Pull-ups de {{ohms}} kΩ en SDA y SCL, un par por bus.",
+      "regulator": "{{volts}} V para {{pin}}: un {{mpn}} con {{value}} en la entrada y en la salida."
+    }
   }
 }

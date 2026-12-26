@@ -110,5 +110,38 @@
       "cita": "Bosch Sensortec, BMM350 datasheet BST-BMM350-DS002-29 (rev. 1.29, marzo 2026), Table 3: Magnetometer output signal, «Output noise rms, z channel», p. 10",
       "como_se_calculo": "450 nT rms típico con ODR = 100 Hz, averaging = 2 samples y 3 dB BW = ODR/2 (las capturas: 25 Hz, mismo promedio)."
     }
-  ]
+  ],
+  "forms": {
+    "chip": {
+      "mpn": "BMM350",
+      "package": "WLCSP-9, 1.28 × 1.28 mm, 0.4 mm",
+      "symbol": null,
+      "footprint": "Package_CSP:WLCSP-9_1.21x1.22mm_Layout3x3_P0.4mm",
+      "note": {"en": "KiCad 10 has no BMM350 symbol or footprint. The one used has the same 3 × 3 balls at 0.4 mm, but a body 0.07 mm smaller: check it against the data sheet (section 6.1) before you order.", "es": "KiCad 10 no trae símbolo ni huella del BMM350. La usada tiene las mismas 3 × 3 bolas a 0,4 mm, pero un cuerpo 0,07 mm menor: compárala con la hoja de datos (sección 6.1) antes de fabricar."},
+      "pins": [
+        { "num": "A1", "name": "INT", "type": "output", "net": "open" },
+        { "num": "A2", "name": "SDA", "type": "bidirectional", "signal": "SDA" },
+        { "num": "A3", "name": "SCK", "type": "input", "signal": "SCL" },
+        { "num": "B1", "name": "GND", "type": "power_in", "net": "gnd" },
+        { "num": "B2", "name": "ADSEL", "type": "input" },
+        { "num": "B3", "name": "VDDIO", "type": "power_in", "net": "io" },
+        { "num": "C1", "name": "VDD", "type": "power_in", "net": "supply" },
+        { "num": "C2", "name": "CRST", "type": "passive" },
+        { "num": "C3", "name": "BYPASS", "type": "passive", "net": "gnd" }
+      ],
+      "supplies": [
+        { "pin": "C1", "min": 1.72, "max": 1.98, "where": "Table 1, p. 8 (BST-BMM350-DS002-29); 2 V absolute maximum, p. 11" },
+        { "pin": "B3", "min": 1.72, "max": 3.6, "where": "Table 1, p. 8" }
+      ],
+      "inputs": {"max": 3.6, "where": "VDDIO range, Table 1, p. 8: the I/O levels are fractions of VDDIO"},
+      "needs": [
+        { "id": "vdd-1v8", "kind": "regulator", "pin": "C1", "mpn": "AP2112K-1.8", "volts": 1.8, "capacitor": "1u", "footprint": "Package_TO_SOT_SMD:SOT-23-5", "where": "VDD 1.72 to 1.98 V: Table 1, p. 8. Regulator: Diodes AP2112 data sheet, p. 2 (1.0 µF at the input and the output) and p. 5" },
+        { "id": "c-vdd", "kind": "decoupling", "pin": "C1", "value": "100n", "where": "Section 6.2, p. 25: 100 nF for VDD" },
+        { "id": "c-vddio", "kind": "decoupling", "pin": "B3", "value": "100n", "where": "Section 6.2, p. 25: 100 nF for VDDIO" },
+        { "id": "crst", "kind": "capacitor", "pin": "C2", "value": "2.2u", "where": "Section 6.2, p. 25: CRST requires 2.2 µF" },
+        { "id": "address", "kind": "address", "pin": "B2", "straps": [{"address": 20, "to": "gnd"}, {"address": 21, "to": "io"}], "where": "Section 9.2, p. 45: ADSEL must not be left floating" },
+        { "id": "bus", "kind": "i2c-pullups", "ohms": 4700, "where": "I²C needs them; the data sheet gives no value and 4.7 kΩ is FirmLab's" }
+      ]
+    }
+  }
 }

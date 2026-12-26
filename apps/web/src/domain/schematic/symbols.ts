@@ -99,6 +99,21 @@ export function resistor(id: string, vertical: boolean, a: string, b: string, li
   };
 }
 
+/** A capacitor, not polarised: two plates across the line (IEC 60617). */
+export function capacitor(id: string, vertical: boolean, a: string, b: string): SymbolDef {
+  const across = (at: number) => (vertical ? [-10, at, 10, at] : [at, -10, at, 10]);
+  const along = (from: number, to: number) => (vertical ? [0, from, 0, to] : [from, 0, to, 0]);
+  return {
+    id,
+    gfx: [along(20, 37), across(37), across(43), along(43, 60)].map((pts) => ({ t: "line", pts })),
+    pins: twoPins(vertical, { num: a, name: a }, { num: b, name: b }),
+    showNames: false,
+    showNumbers: false,
+    refAt: vertical ? [14, 36] : [40, -14],
+    valueAt: vertical ? [14, 50] : [40, 26],
+  };
+}
+
 /** LED: anode at `anodeAt` ("a": the origin, "b": the far end); the triangle points to the cathode. */
 export function led(id: string, anodeNum: string, cathodeNum: string, anodeAtOrigin: boolean): SymbolDef {
   // Horizontal, 80 u: the triangle between 28 and 52, the bar on the cathode side.
@@ -218,17 +233,20 @@ export interface BoxSides {
 
 /**
  * A box with its pins: left and right from the top, 20 u apart (null leaves a gap between groups);
- * top and bottom 40 u apart, centred. Pin names inside the box, numbers over the pin lines.
+ * top and bottom 40 u apart, centred. Pin names inside the box; with `numbers` (a package's), each
+ * one over its pin line.
  */
-export function box(id: string, sides: BoxSides, minW = 80): { def: SymbolDef; w: number; h: number } {
+export function box(id: string, sides: BoxSides, minW = 80, numbers = false): { def: SymbolDef; w: number; h: number } {
   // The name, then (smaller) its position on the board's header: "GPIO8  J1-12".
   const name = (p: BoxPin | null) => (p ? textWidth(p.name) + (p.label ? textWidth(p.label, 7) + 6 : 0) : 0);
   const sideW = Math.max(0, ...sides.left.map(name)) + Math.max(0, ...sides.right.map(name)) + 30;
   const topW = Math.max(sides.top.length, sides.bottom.length) * 40 + 20;
   const w = snapUp(Math.max(minW, sideW, topW) / 2) * 2;
   const rows = Math.max(sides.left.length, sides.right.length, 1);
-  const topRoom = sides.top.length ? 30 : 20;
-  const bottomRoom = sides.bottom.length ? 30 : 20;
+  // KiCad writes the names of the pins above and below upright: a package's need that much room.
+  const upright = (list: readonly BoxPin[]) => (numbers ? snapUp(Math.max(0, ...list.map((p) => textWidth(p.name))) + 26) : 0);
+  const topRoom = Math.max(sides.top.length ? 30 : 20, upright(sides.top));
+  const bottomRoom = Math.max(sides.bottom.length ? 30 : 20, upright(sides.bottom));
   const h = snapUp(topRoom + (rows - 1) * PITCH + bottomRoom);
   const gfx: Gfx[] = [{ t: "rect", x: 0, y: 0, w, h, fill: true }];
   const pins: SymPin[] = [];
@@ -238,6 +256,7 @@ export function box(id: string, sides: BoxSides, minW = 80): { def: SymbolDef; w
     const y = row(i);
     pins.push({ num: p.num, name: p.name, type: p.type, x: -PIN_LEN, y, dir: "R", len: PIN_LEN });
     gfx.push({ t: "text", x: 6, y: y + 3.5, text: p.name, size: TEXT, anchor: "start", pin: true });
+    if (numbers) gfx.push({ t: "text", x: -PIN_LEN / 2, y: y - 3, text: p.num, size: 7, anchor: "middle", pin: true });
     if (p.label) gfx.push({ t: "text", x: 12 + textWidth(p.name), y: y + 3, text: p.label, size: 7, anchor: "start", pin: true });
   });
   sides.right.forEach((p, i) => {
@@ -245,6 +264,7 @@ export function box(id: string, sides: BoxSides, minW = 80): { def: SymbolDef; w
     const y = row(i);
     pins.push({ num: p.num, name: p.name, type: p.type, x: w + PIN_LEN, y, dir: "L", len: PIN_LEN });
     gfx.push({ t: "text", x: w - 6, y: y + 3.5, text: p.name, size: TEXT, anchor: "end", pin: true });
+    if (numbers) gfx.push({ t: "text", x: w + PIN_LEN / 2, y: y - 3, text: p.num, size: 7, anchor: "middle", pin: true });
     if (p.label) gfx.push({ t: "text", x: w - 12 - textWidth(p.name), y: y + 3, text: p.label, size: 7, anchor: "end", pin: true });
   });
   const across = (list: readonly BoxPin[], y: number, dir: Dir, ty: number) =>
@@ -252,10 +272,11 @@ export function box(id: string, sides: BoxSides, minW = 80): { def: SymbolDef; w
       const x = snap(w / 2 - ((list.length - 1) * 40) / 2) + i * 40;
       pins.push({ num: p.num, name: p.name, type: p.type, x, y, dir, len: PIN_LEN });
       gfx.push({ t: "text", x, y: ty, text: p.name, size: TEXT, anchor: "middle", pin: true });
+      if (numbers) gfx.push({ t: "text", x: x + 3, y: y + (dir === "D" ? 14 : -8), text: p.num, size: 7, anchor: "start", pin: true });
     });
   across(sides.top, -PIN_LEN, "D", 16);
   across(sides.bottom, h + PIN_LEN, "U", h - 7);
-  return { def: { id, gfx, pins, showNames: true, showNumbers: false, refAt: [0, -16], valueAt: [0, -4] }, w, h };
+  return { def: { id, gfx, pins, showNames: true, showNumbers: numbers, refAt: [0, -16], valueAt: [0, -4] }, w, h };
 }
 
 /** A 2×N header (the Pi's 40 pins): odd pins on the left, even on the right, each with its name. */
