@@ -1,0 +1,81 @@
+{
+  "title": "Your own I²C chip",
+  "lead": "To a program, an I²C sensor is a list of numbered boxes. Write that list and the chip exists: the simulated Uno and ESP32‑S3 find it on their bus.",
+  "limits": "It measures nothing real: it is for learning to read a data sheet, and for writing the program before the part arrives. It does not imitate conversion times, checksums or pages of memory.",
+  "table": {
+    "title": "1. Its table",
+    "label": "Table of registers, in JSON",
+    "example": "Start from the example",
+    "open": "Open a file",
+    "save": "Save a file",
+    "good": "The table is fine: {{name}}, address {{address}}.",
+    "bad": "Still to fix:",
+    "saved": "It saves itself in this browser."
+  },
+  "problem": {
+    "tooLong": "It is too long: {{max}} characters fit.",
+    "notJson": "It is not JSON: check its commas, quotes and braces.",
+    "newerVersion": "A newer FirmLab wrote it.",
+    "shape": "In “{{at}}” something is missing, left over or not of its kind.",
+    "address": "The address {{at}} is no good: it goes from 0x08 to 0x77.",
+    "overlap": "Two registers take the same box: {{at}}.",
+    "sameName": "Two registers are called {{at}}.",
+    "past": "{{at}} goes past box 0xFF.",
+    "tooBig": "The value or the mask of {{at}} does not fit in its bytes.",
+    "noInput": "{{at}} follows a control that does not exist.",
+    "lsb": "The step (lsb) of {{at}} cannot be 0.",
+    "range": "What the control marks does not fit in {{at}}: give it 2 bytes, another step, or “signed” if there are negatives.",
+    "inputRange": "The control {{at}}: its minimum goes below its maximum, and its start between the two.",
+    "sameInput": "Two controls have the same id."
+  },
+  "map": {
+    "title": "What it looks like",
+    "where": "Box",
+    "name": "Name",
+    "access": "Access",
+    "meaning": "What it is",
+    "now": "Now",
+    "r": "read",
+    "rw": "read and write",
+    "follows": "{{name}} = register × {{lsb}}{{offset}} {{unit}}"
+  },
+  "fields": {
+    "title": "What each register can have",
+    "address": "address: its box, from 0x00 to 0xFF.",
+    "bytes": "bytes: 1 or 2. order: “msb” if the high byte goes first, “lsb” if the low one does.",
+    "access": "access: “r” is only read, “rw” can be written too. mask: which bits can be written.",
+    "reset": "reset: what it holds when it receives power.",
+    "input": "input: the control that moves it. Value = register × lsb + offset. signed: if it can be negative.",
+    "size": "Up to {{registers}} registers and {{inputs}} controls."
+  },
+  "run": {
+    "title": "2. Talk to it",
+    "with": "With what",
+    "explorer": "Explorer on the Uno",
+    "uno": "Its program on the Uno",
+    "esp32": "Its program on the ESP32‑S3",
+    "explorerHint": "It works without the internet. Type in the monitor: “s” looks for who answers, “r {{address}} 02 2” reads 2 bytes from register 02, “w {{address}} 01 05” writes 05 in 01.",
+    "programHint": "The program comes out of the table. Change it if you like: compiling it needs the course's server.",
+    "program": "Program",
+    "again": "Write it again from the table",
+    "start": "Run",
+    "stop": "Stop",
+    "fix": "Fix the table to run it.",
+    "changed": "You changed the table: it is used the next time you run it.",
+    "monitor": "Serial monitor",
+    "log": "What the compiler said"
+  },
+  "counts": {
+    "title": "What it was asked",
+    "reads": "Bytes read",
+    "writes": "Bytes written",
+    "refused": "Writes refused",
+    "outside": "Boxes that do not exist"
+  },
+  "libs": {
+    "title": "Libraries you can include",
+    "hint": "They come with the course's compiler, in a fixed list: nothing is downloaded to compile. They work on the Uno and on the ESP32‑S3.",
+    "old": "If the compiler says that it cannot find one, the course's image is an older one: it has to be built again.",
+    "version": "version {{version}}"
+  }
+}

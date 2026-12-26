@@ -78,6 +78,12 @@ FRAMEWORK_PACKS = {
 PROJECT_ESP32 = {**FRAMEWORK_PACKS["esp32-arduino"], "esp32-s3-wroom-1": "devkitc1"}
 
 
+#: Línea P, P7.2: las librerías de Arduino de la imagen de compilación (infra/docker/arduino-libs). PlatformIO
+#: compila solo las que el programa incluye; una imagen anterior no tiene la carpeta, y ahí no se encuentran.
+ARDUINO_LIBS = "/opt/firmlab/arduino-libs"
+ARDUINO_LIB_FAMILIES = frozenset({"projects", "uno-labs", "framework-labs"})
+
+
 class LabError(ValueError):
     """Un pedido que no se puede compilar; el texto es el código que ve la web."""
 
@@ -569,6 +575,8 @@ def build_command(lab: Lab, job: Path, project: Path, name: str) -> list[str]:
             "-v", f"{project}:/job",
             "-w", "/job",
         ]
+    if lab.family in ARDUINO_LIB_FAMILIES and (lab.board == "arduino-uno-r3" or lab.board in PROJECT_ESP32):
+        cmd += ["-e", f"PLATFORMIO_LIB_EXTRA_DIRS={ARDUINO_LIBS}"]
     # Sin --silent: con él pioarduino no arma firmware.factory.bin.
     if lab.family == "framework-labs" or (lab.family == "projects" and lab.board in PROJECT_ESP32):
         return [*cmd, settings.BUILD_IMAGE, "pio", "run", "-e", lab.target]

@@ -1,0 +1,204 @@
+{
+  "path": "/opt/firmlab/arduino-libs",
+  "boards": [
+    "arduino-uno-r3",
+    "esp32-s3-devkitc1",
+    "esp32-s3-wroom-1",
+    "im-v2"
+  ],
+  "libraries": [
+    {
+      "name": "Adafruit BusIO",
+      "version": "1.17.4",
+      "license": "MIT",
+      "headers": [
+        "Adafruit_I2CDevice.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "I²C and SPI for the other Adafruit libraries",
+        "es": "I²C y SPI para las otras librerías de Adafruit"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_BusIO-1.17.4.zip",
+      "sha256": "c7bab1b6c6eee64b50964c8e149b795719a01f1d9dfcdcef170b35daa696349b"
+    },
+    {
+      "name": "Adafruit GFX Library",
+      "version": "2.0.1",
+      "license": "BSD-2-Clause",
+      "headers": [
+        "Adafruit_GFX.h"
+      ],
+      "needs": [
+        "Adafruit BusIO"
+      ],
+      "what": {
+        "en": "Lines, shapes and letters on a display",
+        "es": "Líneas, figuras y letras en una pantalla"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_GFX_Library-2.0.1.zip",
+      "sha256": "335081ecf86f2c47b7f931c06480ebb0ef20e72e22722c8f255613eefa1f1ad2"
+    },
+    {
+      "name": "Adafruit SSD1306",
+      "version": "2.5.18",
+      "license": "BSD-3-Clause",
+      "headers": [
+        "Adafruit_SSD1306.h"
+      ],
+      "needs": [
+        "Adafruit GFX Library"
+      ],
+      "what": {
+        "en": "The 128 × 64 OLED display",
+        "es": "La pantalla OLED de 128 × 64"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_SSD1306-2.5.18.zip",
+      "sha256": "a10def273f62ebb915a4803c0280d64323f325b2d805efcba890983c1e0d4a9c"
+    },
+    {
+      "name": "Adafruit Unified Sensor",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "headers": [
+        "Adafruit_Sensor.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "The common form of a reading",
+        "es": "La forma común de una lectura"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_Unified_Sensor-1.2.0.zip",
+      "sha256": "2b4467f2bfc6f03bf18b9e398d439d52a863bfc0320b6df1d003f4d08b9ac4b8"
+    },
+    {
+      "name": "DHT sensor library",
+      "version": "1.4.7",
+      "license": "MIT",
+      "headers": [
+        "DHT.h"
+      ],
+      "needs": [
+        "Adafruit Unified Sensor"
+      ],
+      "what": {
+        "en": "DHT11 and DHT22: temperature and humidity",
+        "es": "DHT11 y DHT22: temperatura y humedad"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/DHT_sensor_library-1.4.7.zip",
+      "sha256": "5c5d3881b49840c7be98cc0848a48930bbac364fadc7edb7965fe98f9bb1463f"
+    },
+    {
+      "name": "OneWire",
+      "version": "2.3.8",
+      "license": "MIT",
+      "headers": [
+        "OneWire.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "The 1-Wire bus, bit by bit",
+        "es": "El bus 1-Wire, bit a bit"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/PaulStoffregen/OneWire-2.3.8.zip",
+      "sha256": "dd76d1480a2f4c94348e8c8307ea74206d2936d9c80c73be67783fd200f2be17"
+    },
+    {
+      "name": "DallasTemperature",
+      "version": "4.1.0",
+      "license": "MIT",
+      "headers": [
+        "DallasTemperature.h"
+      ],
+      "needs": [
+        "OneWire"
+      ],
+      "what": {
+        "en": "The DS18B20 thermometer, over OneWire",
+        "es": "El termómetro DS18B20, sobre OneWire"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/milesburton/DallasTemperature-4.1.0.zip",
+      "sha256": "9d6b98e6a7207c558a5f2bce4e089026a46be2fa3c0805fe09b8dee10b51c950"
+    },
+    {
+      "name": "Adafruit BME280 Library",
+      "version": "2.3.0",
+      "license": "BSD-3-Clause",
+      "headers": [
+        "Adafruit_BME280.h"
+      ],
+      "needs": [
+        "Adafruit Unified Sensor",
+        "Adafruit BusIO"
+      ],
+      "what": {
+        "en": "BME280: temperature, humidity and pressure",
+        "es": "BME280: temperatura, humedad y presión"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/Adafruit_BME280_Library-2.3.0.zip",
+      "sha256": "5aa74162cd944abb85143d2e9daa18b6dbe64f167f54c95d4e9e4f283573cfe5"
+    },
+    {
+      "name": "RTClib",
+      "version": "2.1.4",
+      "license": "MIT",
+      "headers": [
+        "RTClib.h"
+      ],
+      "needs": [
+        "Adafruit BusIO"
+      ],
+      "what": {
+        "en": "Real-time clocks: DS1307, DS3231",
+        "es": "Relojes de tiempo real: DS1307, DS3231"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/adafruit/RTClib-2.1.4.zip",
+      "sha256": "8dc4bbf8f25e12353533778f13295e9fe12ed6a92d66a8e8c062b24d83fe70dd"
+    },
+    {
+      "name": "MFRC522",
+      "version": "1.4.12",
+      "license": "Unlicense",
+      "headers": [
+        "MFRC522.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "The RC522 card reader",
+        "es": "El lector de tarjetas RC522"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/miguelbalboa/MFRC522-1.4.12.zip",
+      "sha256": "1de4474b264de1b33ad015aff251a96ebc660b9997c9366199dfbad7bb7c39c1"
+    },
+    {
+      "name": "ArduinoJson",
+      "version": "7.4.3",
+      "license": "MIT",
+      "headers": [
+        "ArduinoJson.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "Read and write JSON",
+        "es": "Leer y escribir JSON"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/bblanchon/ArduinoJson-7.4.3.zip",
+      "sha256": "cd8d2f7e4f06eb7e215beecb0de5326a82d047a994e84246572ad73ddc52746f"
+    },
+    {
+      "name": "Bounce2",
+      "version": "2.71.0",
+      "license": "MIT",
+      "headers": [
+        "Bounce2.h"
+      ],
+      "needs": [],
+      "what": {
+        "en": "A button without its bounce",
+        "es": "Un botón sin su rebote"
+      },
+      "url": "https://downloads.arduino.cc/libraries/github.com/thomasfredericks/Bounce2-2.71.0.zip",
+      "sha256": "fe3bd7694722ec5f57fcee8d6fcc1580e878da72e0b40d39bacc22c3f866a9a1"
+    }
+  ]
+}

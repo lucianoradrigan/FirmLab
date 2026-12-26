@@ -699,6 +699,10 @@
       "circuitsPower": {
         "title": "Baterías y potencia",
         "text": "Celdas, cargadores, carga rápida, balance, protección, Qi y reguladores: cálculo, curva, esquemático y programa."
+      },
+      "ownChip": {
+        "title": "Tu chip I²C",
+        "text": "Define un chip con su tabla de registros en JSON y háblale desde el Uno o la ESP32‑S3."
       }
     },
     "code": "{{lesson}}: el código",

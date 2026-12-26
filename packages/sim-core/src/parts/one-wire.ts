@@ -37,7 +37,8 @@ export const ds18b20: DeviceMaker = (pins, io, options): PinDevice | null => {
   let celsius = 21;
   let pullup = true;
   let measured = 85; // the value it wakes up with: 0550h
-  let ready = 0;
+  /** When the conversion under way ends (s); a reset or another command does not stop it. */
+  let ready: number | null = null;
   let conversions = 0;
   let resets = 0;
   let [th, tl, bits] = [0x4b, 0x46, 12];
@@ -54,11 +55,12 @@ export const ds18b20: DeviceMaker = (pins, io, options): PinDevice | null => {
   };
   const romBit = (i: number) => (DS18B20_ROM[i >> 3]! >> (i & 7)) & 1;
   const finish = () => {
-    if (phase === "converting" && seconds(io) >= ready) {
-      measured = celsius;
-      phase = "send";
-      queue = [];
-    }
+    if (ready === null || seconds(io) < ready) return;
+    ready = null;
+    measured = celsius;
+    if (phase !== "converting") return;
+    phase = "send";
+    queue = [];
   };
   /** A bit the board wrote. */
   const take = (bit: 0 | 1) => {

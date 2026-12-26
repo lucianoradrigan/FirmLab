@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 
@@ -348,3 +349,18 @@ def test_esp_lab_gets_its_own_copy_of_the_libraries(tmp_path: Path, monkeypatch:
     assert (tmp_path / "job" / ".pio" / "libdeps" / lab.target / "Adafruit GFX Library" / "library.json").is_file()
     cmd = labs.build_command(lab, tmp_path / "job", tmp_path / "job" / "labs" / lab.id, "eia-build-x")
     assert not any("libdeps" in part and part.endswith(":ro") for part in cmd)
+
+
+def test_arduino_libraries_are_for_the_students_sketches(tmp_path):
+    """Línea P, P7.2: the fixed libraries of the compile image, on the Uno and the ESP32-S3 only."""
+    def extra(board: str, lab_id: str, files: dict[str, str]) -> bool:
+        lab = labs.find(board, lab_id)
+        job = tmp_path / f"{board}-{lab_id}"
+        return f"PLATFORMIO_LIB_EXTRA_DIRS={labs.ARDUINO_LIBS}" in labs.build_command(lab, job, labs.prepare(lab, files, job), "x")
+
+    sketch = {"main.cpp": "void setup() {}\nvoid loop() {}\n"}
+    assert extra("arduino-uno-r3", labs.PROJECT_LAB, sketch) and extra("esp32-s3-devkitc1", labs.PROJECT_LAB, sketch)
+    assert extra("arduino-uno-r3", "UNO-01", sketch) and extra("esp32-s3-devkitc1", "ESPA-01", sketch)
+    assert not extra("nucleo-g474re", labs.PROJECT_LAB, {"project.c": "void project_main(void) {}\n"})
+    lock = json.loads((settings.REPO / "infra" / "docker" / "arduino-libs" / "libs.json").read_text(encoding="utf-8"))
+    assert lock["path"] == labs.ARDUINO_LIBS and set(lock["boards"]) == {"arduino-uno-r3", *labs.PROJECT_ESP32}

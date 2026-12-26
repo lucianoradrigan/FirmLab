@@ -28,6 +28,7 @@ import type colegio from "@/locales/en/colegio.json";
 import type docentes from "@/locales/en/docentes.json";
 import type bench from "@/locales/en/bench.json";
 import type circuits from "@/locales/en/circuits.json";
+import type ownChip from "@/locales/en/own-chip.json";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -61,6 +62,7 @@ declare module "i18next" {
       docentes: typeof docentes;
       bench: typeof bench;
       circuits: typeof circuits;
+      "own-chip": typeof ownChip;
     };
   }
 }

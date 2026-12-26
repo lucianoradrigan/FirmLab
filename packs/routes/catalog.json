@@ -254,6 +254,18 @@
    }
   },
   {
+   "route": "/parts/chip",
+   "kind": "page",
+   "title": {
+    "en": "Your own I²C chip",
+    "es": "Tu chip I²C"
+   },
+   "text": {
+    "en": "Define a chip with its table of registers in JSON and talk to it from the Uno or the ESP32‑S3.",
+    "es": "Define un chip con su tabla de registros en JSON y háblale desde el Uno o la ESP32‑S3."
+   }
+  },
+  {
    "route": "/help",
    "kind": "page",
    "title": {

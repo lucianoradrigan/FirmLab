@@ -91,6 +91,8 @@
     "all": "All parts",
     "add": "Add a part",
     "addHint": "A sensor, actuator, display or input of your own: FirmLab wires it, checks it and draws it.",
+    "chip": "Make your own I²C chip",
+    "chipHint": "Write the table of registers of a chip that does not exist, or has not arrived yet, and talk to it from the Uno or the ESP32‑S3.",
     "added": "added on this server"
   },
   "kind": {

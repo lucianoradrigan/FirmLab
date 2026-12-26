@@ -25,6 +25,12 @@ export function PartCatalog() {
         </Link>{" "}
         {t("catalog.addHint")}
       </p>
+      <p>
+        <Link to="/parts/chip" className={styles.addLink}>
+          {t("catalog.chip")}
+        </Link>{" "}
+        {t("catalog.chipHint")}
+      </p>
       {KINDS.map((kind) => {
         const parts = all.filter((m) => m.kind === kind);
         if (parts.length === 0) return null;

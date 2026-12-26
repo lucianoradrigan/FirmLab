@@ -65,7 +65,7 @@ build_one() {  # build_one <root> <id> <framework>
   fi
 }
 
-roots=${1:-"parts projects"}
+roots=${1:-"parts projects tools"}
 for root in $roots; do
   [ -d "packs/firmware/$root" ] || continue
   for id in ${2:-$(cd "packs/firmware/$root" && ls -d */ 2>/dev/null | tr -d /)}; do

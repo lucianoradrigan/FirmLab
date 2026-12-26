@@ -299,6 +299,11 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/part-new-route")).Component }),
           },
           {
+            // Línea P, P7.1: a chip of the student's own, from its table of registers.
+            path: "parts/chip",
+            lazy: async () => ({ Component: (await import("./routes/own-chip-route")).Component }),
+          },
+          {
             path: "parts/:partId",
             loader: async ({ params }) => {
               // A part added from the platform may not be listed yet (a link opened in a new tab).

@@ -3,13 +3,14 @@ import json
 import math
 import os
 import re
+import subprocess
 import time
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from firmlab_runner import main
+from firmlab_runner import labs, main, settings
 from firmlab_runner.main import app
 
 from .conftest import docker
@@ -798,6 +799,29 @@ def test_a_catalogue_chip_answers_inside_qemu(part: str, knobs: dict[str, float]
         assert "error" not in _serial(seen)
 
 
+# Línea P, P7.1: a chip of the student's own, from its table (packages/sim-core/src/parts/own-chip.ts), with the
+# program its page writes: the numbers are the page's example (sim-core's own-chip.test.ts has the same).
+@docker
+def test_a_chip_of_the_students_own_answers_inside_qemu():
+    board = "esp32-s3-devkitc1"
+    source = Path(__file__).resolve().parents[3] / "packs/firmware/tools/own-chip/esp32-arduino/main.cpp"
+    build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": {"main.cpp": source.read_text(encoding="utf-8")}}).json()
+    assert build["ok"], build["log"][-2000:]
+    table = {"address": 0x2A, "registers": 5, "r0a": 0, "r0v": 0x5A, "r1a": 1, "r1f": 1, "r1m": 1, "r1v": 1,
+             "r2a": 2, "r2b": 2, "r2i": 0, "r2l": 0.1, "r3a": 4, "r3b": 2, "r3f": 4, "r3i": 1, "r3l": 0.0625,
+             "r4a": 6, "r4b": 2, "r4f": 1, "r4v": 1500, "in0": 80, "in1": -3.5}
+    with _emulate() as ws:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "own-chip", "model": "own-chip", "pins": {}, "options": table}))
+        ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+        assert ws.receive_json()["type"] == "ready"
+        seen = _collect(ws, lambda seen: "LIMIT: 5DC" in _serial(seen), limit=1500)
+        for line in ("ID: 5A", "CTRL: 1", "LEVEL: 80.0", "TEMP: -3.50"):
+            assert line in _serial(seen)
+        ws.send_text(json.dumps({"v": 1, "type": "device-input", "id": "own-chip", "values": {"in0": 123.5}}))
+        seen = _collect(ws, lambda seen: "LEVEL: 123.5" in _serial(seen), limit=1500)
+        assert "error" not in _serial(seen)
+
+
 # C3.3: SYS-03 with the Uno's criteria (packages/sim-core/src/systems/labs.test.ts): a turn is 3200 pulses,
 # with the ramp no microstep is lost, and without it the rotor stays behind though the program says "listo".
 @docker
@@ -936,3 +960,15 @@ def test_sta07_the_can_filter_lets_through_only_what_it_was_told():
     assert "enviadas 8 recibidas 4 interrupciones 4" in text
     both = _sta07(("FILTER_MASK = 0x7F0", "FILTER_MASK = 0x000"))
     assert "llega 0x300 dato 3" in both and "enviadas 8 recibidas 8 " in both
+
+
+# Línea P, P7.2: a library of the compile image, from the student's sketch. An image built before has none.
+@docker
+def test_a_sketch_can_include_a_library_of_the_image():
+    old = subprocess.run([settings.DOCKER, "run", "--rm", "--network", "none", settings.BUILD_IMAGE, "test", "-d", labs.ARDUINO_LIBS], check=False).returncode
+    if old:
+        pytest.skip("la imagen de compilación es anterior a las librerías: make images")
+    source = Path(__file__).resolve().parents[3] / "tools/arduino-libs/examples/ds18b20/main.cpp"
+    for board in ("arduino-uno-r3", "esp32-s3-devkitc1"):
+        build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": {"main.cpp": source.read_text(encoding="utf-8")}}).json()
+        assert build["ok"], build["log"][-2000:]

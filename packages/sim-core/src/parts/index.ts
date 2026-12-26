@@ -7,6 +7,8 @@ export * from "./devices.ts";
 export * from "./hc-sr04.ts";
 export * from "./keypad.ts";
 export * from "./ldr.ts";
+export * from "./own-chip.ts";
+export * from "./own-chip-table.ts";
 export * from "./page-plant.ts";
 export * from "./pins.ts";
 export * from "./relay.ts";

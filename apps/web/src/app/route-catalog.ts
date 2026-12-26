@@ -62,6 +62,7 @@ const PAGES = [
   { route: "/pcb/reference", key: "reference" },
   { route: "/pcb/check", key: "check" },
   { route: "/pcb/parts", key: "parts" },
+  { route: "/parts/chip", key: "ownChip" },
   { route: "/help", key: "help" },
   { route: "/settings", key: "settings" },
 ] as const;

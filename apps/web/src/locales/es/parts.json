@@ -59,6 +59,8 @@
     "all": "Todas las piezas",
     "add": "Agregar una pieza",
     "addHint": "Un sensor, actuador, pantalla o entrada propio: FirmLab lo conecta, lo revisa y lo dibuja.",
+    "chip": "Crear tu chip I²C",
+    "chipHint": "Escribe la tabla de registros de un chip que no existe, o que aún no llega, y háblale desde el Uno o la ESP32‑S3.",
     "added": "agregada en este servidor"
   },
   "kind": {

@@ -5,8 +5,10 @@ import { type ProjectState } from "@/domain/integration";
 import { linesUsing } from "@/domain/connections/code-lines";
 import { pinMapCode } from "@/domain/project-wiring";
 import { catalog } from "@/platform/module-registry";
+import { ArduinoLibraries } from "@/features/own-chip/ArduinoLibraries";
 import { GeneratedCode } from "./GeneratedCode";
 import styles from "./Integration.module.css";
+import lock from "../../../../../infra/docker/arduino-libs/libs.json";
 
 /** One program per board, saved in the project; the pin map from the wiring is one click away. */
 export function ProjectCode(props: {
@@ -94,6 +96,7 @@ export function ProjectCode(props: {
           onChange={(e) => props.onCode(board.id, e.target.value)}
         />
       </label>
+      {lock.boards.includes(board.id) ? <ArduinoLibraries /> : null}
       <GeneratedCode name={props.name} state={state} board={board.id} code={code} words={words} onUse={(text) => props.onCode(board.id, text)} />
     </section>
   );

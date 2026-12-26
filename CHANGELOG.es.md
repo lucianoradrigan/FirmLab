@@ -53,6 +53,14 @@
   que manda el programa, le contesta como un termómetro Modbus, le da una posición o pone otro nodo LoRa en el aire; nada se
   envía por radio. El CAN no está simulado y su ficha lo dice.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
+- **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo
+  encuentran en su bus. La página dice qué falla en la tabla, mueve sus valores y escribe su programa. El explorador en el Uno no
+  necesita servidor.
+- **Doce librerías de Arduino para incluir** en un proyecto o un lab, en el Uno y la ESP32-S3: una lista fija, dentro de la imagen de
+  compilación (`make images` la vuelve a construir). Cada una se probó contra los modelos de las piezas, menos la del BME280, que
+  solo se compiló.
+- Corregido: el DS18B20 simulado perdía su medida si el programa le hablaba antes de 750 ms; la librería DallasTemperature leía −127 °C.
+- Un archivo de proyecto de más de 2 MB se rechaza al abrirlo.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

@@ -52,6 +52,13 @@
   the program sends, answers it as a Modbus thermometer, gives it a position or puts another LoRa node in the air; nothing is
   sent by radio. CAN is not simulated and its page says so.
 - **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
+- **Your own I²C chip** (Parts → Make your own I²C chip): write its table of registers in JSON, with no code, and the simulated Uno
+  and ESP32-S3 find it on their bus. The page says what is wrong with the table, moves its values and writes its program. The
+  explorer on the Uno needs no server.
+- **Twelve Arduino libraries to include** in a project or a lab, on the Uno and the ESP32-S3: a fixed list, inside the compile image
+  (`make images` builds it again). Each one was tried against the parts' models but the BME280's, which was only compiled.
+- Fixed: the simulated DS18B20 lost its measurement if the program spoke to it before 750 ms; the DallasTemperature library read −127 °C.
+- A project file larger than 2 MB is refused when it is opened.
 
 ## Unreleased — Line T: time, motion and communications
 

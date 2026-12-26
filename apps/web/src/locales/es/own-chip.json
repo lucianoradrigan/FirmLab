@@ -1,0 +1,81 @@
+{
+  "title": "Tu chip I²C",
+  "lead": "Un sensor I²C es, para el programa, una lista de casillas numeradas. Escribe esa lista y el chip existe: el Uno y la ESP32‑S3 simulados lo encuentran en su bus.",
+  "limits": "No sirve para medir nada de verdad: es para aprender a leer una hoja de datos y para escribir el programa antes de que llegue la pieza. No imita tiempos de conversión, sumas de comprobación ni páginas de memoria.",
+  "table": {
+    "title": "1. Su tabla",
+    "label": "Tabla de registros, en JSON",
+    "example": "Partir del ejemplo",
+    "open": "Abrir archivo",
+    "save": "Guardar archivo",
+    "good": "La tabla está bien: {{name}}, dirección {{address}}.",
+    "bad": "Falta arreglar:",
+    "saved": "Se guarda sola en este navegador."
+  },
+  "problem": {
+    "tooLong": "Es demasiado larga: caben {{max}} letras.",
+    "notJson": "No es JSON: revisa comas, comillas y llaves.",
+    "newerVersion": "La escribió un FirmLab más nuevo.",
+    "shape": "En «{{at}}» falta algo, sobra algo o no es del tipo que toca.",
+    "address": "La dirección {{at}} no sirve: va de 0x08 a 0x77.",
+    "overlap": "Dos registros ocupan la misma casilla: {{at}}.",
+    "sameName": "Hay dos registros que se llaman {{at}}.",
+    "past": "{{at}} se pasa de la casilla 0xFF.",
+    "tooBig": "El valor o la máscara de {{at}} no cabe en sus bytes.",
+    "noInput": "{{at}} sigue a un control que no existe.",
+    "lsb": "El paso (lsb) de {{at}} no puede ser 0.",
+    "range": "Lo que marca el control no cabe en {{at}}: dale 2 bytes, otro paso, o «signed» si hay negativos.",
+    "inputRange": "El control {{at}}: el mínimo va bajo el máximo, y su partida entre los dos.",
+    "sameInput": "Dos controles tienen el mismo id."
+  },
+  "map": {
+    "title": "Cómo queda",
+    "where": "Casilla",
+    "name": "Nombre",
+    "access": "Acceso",
+    "meaning": "Qué es",
+    "now": "Ahora",
+    "r": "leer",
+    "rw": "leer y escribir",
+    "follows": "{{name}} = registro × {{lsb}}{{offset}} {{unit}}"
+  },
+  "fields": {
+    "title": "Qué puede llevar cada registro",
+    "address": "address: su casilla, de 0x00 a 0xFF.",
+    "bytes": "bytes: 1 o 2. order: «msb» si el byte alto va primero, «lsb» si va el bajo.",
+    "access": "access: «r» solo se lee, «rw» también se escribe. mask: qué bits se dejan escribir.",
+    "reset": "reset: lo que tiene al recibir energía.",
+    "input": "input: el control que lo mueve. Valor = registro × lsb + offset. signed: si puede ser negativo.",
+    "size": "Hasta {{registers}} registros y {{inputs}} controles."
+  },
+  "run": {
+    "title": "2. Háblale",
+    "with": "Con qué",
+    "explorer": "Explorador en el Uno",
+    "uno": "Su programa en el Uno",
+    "esp32": "Su programa en la ESP32‑S3",
+    "explorerHint": "Funciona sin internet. Escribe en el monitor: «s» busca quién contesta, «r {{address}} 02 2» lee 2 bytes desde el registro 02, «w {{address}} 01 05» escribe 05 en el 01.",
+    "programHint": "El programa sale de la tabla. Cámbialo si quieres: compilarlo necesita el servidor del curso.",
+    "program": "Programa",
+    "again": "Volver a escribirlo desde la tabla",
+    "start": "Ejecutar",
+    "stop": "Detener",
+    "fix": "Arregla la tabla para ejecutar.",
+    "changed": "Cambiaste la tabla: se usa al volver a ejecutar.",
+    "monitor": "Monitor serie",
+    "log": "Lo que dijo el compilador"
+  },
+  "counts": {
+    "title": "Lo que le pidieron",
+    "reads": "Bytes leídos",
+    "writes": "Bytes escritos",
+    "refused": "Escrituras rechazadas",
+    "outside": "Casillas que no existen"
+  },
+  "libs": {
+    "title": "Librerías que puedes incluir",
+    "hint": "Vienen con el compilador del curso, en una lista fija: nada se baja al compilar. Sirven en el Uno y en la ESP32‑S3.",
+    "old": "Si el compilador dice que no encuentra una, la imagen del curso es anterior: hay que volver a construirla.",
+    "version": "versión {{version}}"
+  }
+}
