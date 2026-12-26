@@ -845,3 +845,31 @@ UNO‑01…05 (`packages/sim-core/fixtures/uno`):
 La causa común: QEMU no implementa el Timer0, con el que Arduino mide `millis()` y `delay()`, ni el
 ADC, ni la lectura de los puertos, ni el PWM. Por eso el Uno corre en avr8js, en el navegador, y el
 servidor solo compila. avr8js también corre en Node, si algún día hiciera falta en el servidor.
+
+## Paso a paso con GDB (línea P, P7.3)
+
+**Pregunta:** ¿puede el alumno detener la ESP32‑S3 emulada en una línea, avanzar de a una y mirar sus variables, y cuánto
+cuesta? **Prueba:** `sh tools/gdb-probe/run.sh`, con un solo lab (ESPA‑01), el GDB 17.1 de Espressif que PlatformIO ya baja y
+QEMU con su servidor de GDB, sin red. Medido el 2026‑12‑26 en el computador del autor:
+
+| Qué | Resultado |
+|---|---|
+| Conectar, poner un punto en `loop()` | 22 a 33 ms y 3 ms |
+| Llegar a `loop()` desde el encendido (dos corridas) | 0,25 y 0,36 s sin `-icount`; 5,3 y 5,9 s con `-icount shift=2,sleep=off`, el modo del curso |
+| Avanzar una línea | de 1 a 53 ms (un `delay(500)` dura 0,5 s sin `-icount`) |
+| Variables, pila, llamar a `millis()` | de 0 a 8 ms |
+| Memoria: GDB / QEMU | 30 MB / 56 MB |
+| Disco: el programa de GDB / el ELF con símbolos de un lab | 15 MB / 6,8 MB |
+
+**Funciona y es barato.** Lo que se vio que hay que resolver antes de darlo a un alumno:
+
+- El compilador optimiza (`-Os`): el punto de la línea 37 se detuvo en la 16, dentro de `led()`, porque la copió ahí. Hace falta
+  compilar con `-Og`, que cambia los tiempos.
+- Al terminar `loop()`, «siguiente» entra al código de Arduino (`loopTask`). Hay que volver solo al archivo del alumno.
+- El runner guarda el binario y borra el ELF. Tendría que guardarlo, con el mismo plazo.
+- Con el programa detenido, el servidor de dispositivos también debe esperar. No se probó con sensores.
+
+**Decisión:** queda para una línea propia y no se integra ahora. Toca cuatro piezas a la vez (el protocolo, el puente, la imagen del
+emulador y el editor), y su valor está en la página, no en GDB. El camino medido es: GDB dentro del contenedor del emulador,
+manejado por el puente con su interfaz de máquina, y solo cuatro órdenes hacia la página (punto, seguir, avanzar, mirar). Nunca
+texto libre: GDB puede correr comandos del sistema. GDB es GPL‑3.0 y correría como proceso aparte, igual que QEMU.
