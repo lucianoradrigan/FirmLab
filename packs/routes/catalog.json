@@ -122,6 +122,30 @@
    }
   },
   {
+   "route": "/circuits",
+   "kind": "page",
+   "title": {
+    "en": "Circuits",
+    "es": "Circuitos"
+   },
+   "text": {
+    "en": "From the module to the chip on your own board: circuits with a checker, a simulation and a KiCad file.",
+    "es": "Del módulo al chip en tu propia placa: circuitos con revisor, simulación y archivo de KiCad."
+   }
+  },
+  {
+   "route": "/circuits/minimal",
+   "kind": "page",
+   "title": {
+    "en": "The ESP32-S3-WROOM-1's minimum circuit",
+    "es": "Circuito mínimo del ESP32-S3-WROOM-1"
+   },
+   "text": {
+    "en": "Supply, EN, start-up, USB and pins of the bare module: each Espressif rule checked with its source, and the start simulated.",
+    "es": "Alimentación, EN, arranque, USB y pines del módulo suelto: cada regla de Espressif revisada con su fuente, y el arranque simulado."
+   }
+  },
+  {
    "route": "/datasheet",
    "kind": "page",
    "title": {
@@ -7849,6 +7873,21 @@
    },
    "boards": [
     "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/boards/esp32-s3-wroom-1",
+   "kind": "board",
+   "title": {
+    "en": "ESP32-S3-WROOM-1 (N16R8)",
+    "es": "ESP32-S3-WROOM-1 (N16R8)"
+   },
+   "text": {
+    "en": "Board page: pinout, 3D model, documents and labs (Espressif, ESP32-S3 · N16R8).",
+    "es": "Página de la placa: pinout, modelo 3D, documentos y labs (Espressif, ESP32-S3 · N16R8)."
+   },
+   "boards": [
+    "esp32-s3-wroom-1"
    ]
   },
   {

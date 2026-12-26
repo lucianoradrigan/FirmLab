@@ -209,6 +209,15 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/pcb-route")).PartsComponent }),
           },
           {
+            // Línea P: from the module to the chip on your own board (circuits checked, simulated and drawn).
+            path: "circuits",
+            lazy: async () => ({ Component: (await import("./routes/circuits-route")).HomeComponent }),
+          },
+          {
+            path: "circuits/minimal",
+            lazy: async () => ({ Component: (await import("./routes/circuits-route")).MinimalComponent }),
+          },
+          {
             // The boards: one page per pack in packs/boards, and the list to pick yours from.
             path: "boards",
             lazy: async () => ({ Component: (await import("./routes/boards-route")).Component }),

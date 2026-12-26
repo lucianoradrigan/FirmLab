@@ -125,8 +125,10 @@ export function BoardPinout({ pins, usb, boot }: BoardPinoutProps) {
       {decorOf(board) === "esp32-devkitc" ? <DevKitDecor usb={usb} boot={boot} /> : null}
       {decorOf(board) === null ? <HeaderNames board={board} geo={geo} /> : null}
 
-      {(["L", "R"] as const).map((side) =>
-        boardHeader(board, side).map((pin, i) => {
+      {(["L", "R"] as const).map((side) => {
+        // Línea P: a module's pads by the number its data sheet gives them.
+        const numbers = board.headers.filter((h) => h.side === side).flatMap((h) => h.numbers ?? h.pins.map(() => ""));
+        return boardHeader(board, side).map((pin, i) => {
           const { x, y } = pinPos(board, geo, side, i);
           const use = used.get(`${side}${i}`);
           const label = pinLabel(board, pin);
@@ -149,11 +151,16 @@ export function BoardPinout({ pins, usb, boot }: BoardPinoutProps) {
               >
                 {label}
               </text>
+              {numbers[i] ? (
+                <text x={side === "L" ? x + 12 : x - 12} y={y + 3.5} textAnchor={side === "L" ? "start" : "end"} className={styles.silk}>
+                  {numbers[i]}
+                </text>
+              ) : null}
               {use ? <RoleTag side={side} y={y} label={label} use={use} /> : null}
             </g>
           );
-        }),
-      )}
+        });
+      })}
     </svg>
   );
 }

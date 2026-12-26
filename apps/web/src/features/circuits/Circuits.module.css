@@ -1,0 +1,233 @@
+/* Línea P: the circuits around a bare chip. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.cards h2 {
+  margin: 0;
+  font: 800 19px var(--font-display);
+}
+.cards a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.cards li:hover {
+  border-color: var(--accent);
+}
+.cards p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.start {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.start button {
+  padding: 6px 12px;
+  border: 1px solid var(--control-edge);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.start button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+}
+.start .summary {
+  margin-inline-start: auto;
+}
+.summary[data-level="error"] svg {
+  color: var(--danger);
+}
+.summary[data-level="warning"] svg {
+  color: var(--warn);
+}
+.summary[data-level="ok"] svg {
+  color: var(--ok);
+}
+
+.steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  counter-increment: step;
+}
+.steps section {
+  display: grid;
+  gap: 10px;
+}
+.steps h2 {
+  margin: 0;
+  font: 800 20px var(--font-display);
+}
+.steps h2::before {
+  content: counter(step) ". ";
+  color: var(--accent);
+}
+.step {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.choices {
+  display: grid;
+  gap: 14px;
+}
+.choice {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.choice small {
+  color: var(--muted);
+}
+.clean {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  color: var(--ok);
+}
+.findings {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.findings li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.findings li[data-level="error"] {
+  border-inline-start-color: var(--danger);
+}
+.findings h3 {
+  margin: 0;
+  font: 700 16px var(--font-display);
+}
+.findings p {
+  margin: 0;
+}
+.findings .level {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font: 600 12px var(--font-mono);
+  color: var(--warn);
+}
+.findings li[data-level="error"] .level {
+  color: var(--danger);
+}
+.source {
+  font-size: 13px;
+}
+.sources {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.boot {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.starts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.starts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+}
+.starts li[data-level="error"] svg {
+  color: var(--danger);
+}
+.starts li[data-level="ok"] svg {
+  color: var(--ok);
+}
+.starts small {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.bom table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.bom summary {
+  cursor: pointer;
+  padding-block: 6px;
+  font-weight: 600;
+}
+.bom :is(th, td) {
+  padding: 5px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  font-weight: 400;
+}
+.bom thead th {
+  font-weight: 600;
+  color: var(--muted);
+}
+.bom {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

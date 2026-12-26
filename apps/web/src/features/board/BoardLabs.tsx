@@ -1,5 +1,7 @@
 import { MCUS } from "@/platform/mcu-registry";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { getBoard } from "@/platform/board-registry";
 import { BoardExplorer } from "@/features/home/board3d/BoardExplorer";
 import { TrackCard } from "@/features/home/TrackCard";
 import { useTracks } from "@/features/navigation/use-tracks";
@@ -15,6 +17,8 @@ export function BoardLabs() {
   const { t } = useTranslation();
   const board = useBoard();
   const tracks = useTracks();
+  // Línea P: a bare module runs the labs of the board that carries it.
+  const host = board.runsAs ? getBoard(board.runsAs) : undefined;
   const ticks = useTicks();
   const lessons = tracks.flatMap((track) => track.lessons ?? []);
   return (
@@ -31,6 +35,10 @@ export function BoardLabs() {
               <TrackCard key={track.id} track={track} lessons={lessons} ticks={ticks} />
             ))}
           </div>
+        ) : host ? (
+          <p>
+            {t("boardPage.module.labs", { board: host.display.short })} <Link to={`/boards/${host.id}`}>{t("boardPage.module.labsGo", { board: host.display.short })}</Link>
+          </p>
         ) : (
           <p>{t("boardPage.noLabs", { mcu: MCUS.get(board.mcu)?.name ?? board.display.family })}</p>
         )}

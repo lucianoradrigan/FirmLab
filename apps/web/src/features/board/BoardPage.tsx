@@ -9,6 +9,7 @@ import { BoardPinout } from "./BoardPinout";
 import { BoardThumb } from "./BoardThumb";
 import { BoardSignalsProvider } from "./board-signals";
 import { BoardLabs } from "./BoardLabs";
+import { ModuleNote } from "./ModuleNote";
 import { SimulationSupportNote } from "./SimulationSupportNote";
 import { UseBoardButton } from "./UseBoardButton";
 import styles from "./BoardPage.module.css";
@@ -44,6 +45,8 @@ export function BoardPage({ board }: { board: Board }) {
           <UseBoardButton board={board} />
           <DeleteBoardButton board={board} />
         </div>
+
+        <ModuleNote />
 
         <BoardLabs />
 

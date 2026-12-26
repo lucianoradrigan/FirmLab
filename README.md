@@ -34,7 +34,7 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 
 ### Placas
 
-- **Cinco placas:** ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5 y Raspberry Pi Zero 2 W. Una placa activa para toda la app, elegida en la barra superior.
+- **Cinco placas:** ESP32‑S3 DevKitC‑1, NUCLEO‑G474RE, Arduino Uno R3, Raspberry Pi 5 y Raspberry Pi Zero 2 W; y el módulo ESP32‑S3‑WROOM‑1 suelto, con su circuito mínimo. Una placa activa para toda la app, elegida en la barra superior.
 - **Galería con 3D:** cada placa con su modelo 3D, pines con su función y documentos oficiales.
 - **Alta de placas sin código** desde `#/boards/new` con el [kit de placa](docs/board-kit.md): formato, validación y asistente.
 

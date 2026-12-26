@@ -40,7 +40,8 @@
       "type": "string",
       "enum": [
         "devboard",
-        "custom"
+        "custom",
+        "module"
       ]
     },
     "dimensions": {
@@ -78,7 +79,6 @@
       "additionalProperties": false
     },
     "tracks": {
-      "minItems": 1,
       "type": "array",
       "items": {
         "type": "string",
@@ -98,6 +98,9 @@
           "colegio"
         ]
       }
+    },
+    "runsAs": {
+      "type": "string"
     },
     "mcu": {
       "type": "string"
@@ -125,6 +128,12 @@
             "items": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         },

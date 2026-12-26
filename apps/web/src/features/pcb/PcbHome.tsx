@@ -12,8 +12,9 @@ import { TOPIC_ICON, topicStyle } from "./topics";
 import { useTutorialItems } from "./use-tutorials";
 import styles from "./pcb-home.module.css";
 
-/** The four tools, each in the colour of the topic it serves (tokens, Etapa 15.2). */
+/** The tools, each in the colour of the topic it serves (tokens, Etapa 15.2). */
 const TOOLS: readonly { to: string; key: string; icon: IconName; topic: TutorialGroup }[] = [
+  { to: "/circuits", key: "circuits", icon: "module", topic: "basics" },
   { to: "/pcb/calculators", key: "calculators", icon: "sliders", topic: "power" },
   { to: "/pcb/reference", key: "reference", icon: "board", topic: "projects" },
   { to: "/pcb/check", key: "check", icon: "check", topic: "verification" },

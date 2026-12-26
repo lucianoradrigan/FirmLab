@@ -1,0 +1,531 @@
+{
+  "wroom-1": {
+    "value": "ESP32-S3-WROOM-1",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "RF_Module:ESP32-S3-WROOM-1",
+    "footprint": "RF_Module:ESP32-S3-WROOM-1",
+    "datasheet": {
+      "title": "ESP32-S3-WROOM-1 & WROOM-1U Datasheet v1.8 (Espressif)",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "3V3",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "3",
+        "name": "EN",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "IO4",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "5",
+        "name": "IO5",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "IO6",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "7",
+        "name": "IO7",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "8",
+        "name": "IO15",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "IO16",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "10",
+        "name": "IO17",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "11",
+        "name": "IO18",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "12",
+        "name": "IO8",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "USB_D-",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "USB_D+",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "IO3",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "IO46",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "IO9",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "18",
+        "name": "IO10",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "19",
+        "name": "IO11",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "20",
+        "name": "IO12",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "21",
+        "name": "IO13",
+        "type": "bidirectional"
+      },
+      {
+        "num": "22",
+        "name": "IO14",
+        "type": "bidirectional"
+      },
+      {
+        "num": "23",
+        "name": "IO21",
+        "type": "bidirectional"
+      },
+      {
+        "num": "24",
+        "name": "IO47",
+        "type": "bidirectional"
+      },
+      {
+        "num": "25",
+        "name": "IO48",
+        "type": "bidirectional"
+      },
+      {
+        "num": "26",
+        "name": "IO45",
+        "type": "bidirectional"
+      },
+      {
+        "num": "27",
+        "name": "IO0",
+        "type": "bidirectional"
+      },
+      {
+        "num": "28",
+        "name": "IO35",
+        "type": "bidirectional"
+      },
+      {
+        "num": "29",
+        "name": "IO36",
+        "type": "bidirectional"
+      },
+      {
+        "num": "30",
+        "name": "IO37",
+        "type": "bidirectional"
+      },
+      {
+        "num": "31",
+        "name": "IO38",
+        "type": "bidirectional"
+      },
+      {
+        "num": "32",
+        "name": "IO39",
+        "type": "bidirectional"
+      },
+      {
+        "num": "33",
+        "name": "IO40",
+        "type": "bidirectional"
+      },
+      {
+        "num": "34",
+        "name": "IO41",
+        "type": "bidirectional"
+      },
+      {
+        "num": "35",
+        "name": "IO42",
+        "type": "bidirectional"
+      },
+      {
+        "num": "36",
+        "name": "RXD0",
+        "type": "bidirectional"
+      },
+      {
+        "num": "37",
+        "name": "TXD0",
+        "type": "bidirectional"
+      },
+      {
+        "num": "38",
+        "name": "IO2",
+        "type": "bidirectional"
+      },
+      {
+        "num": "39",
+        "name": "IO1",
+        "type": "bidirectional"
+      },
+      {
+        "num": "40",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "41",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "usb-c": {
+    "value": "USB-C 2.0",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
+    "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+    "datasheet": {
+      "title": "USB4105 (GCT)",
+      "url": "https://gct.co/connector/usb4105"
+    },
+    "pins": [
+      {
+        "num": "A1",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "A4",
+        "name": "VBUS",
+        "type": "passive",
+        "side": "top"
+      },
+      {
+        "num": "A5",
+        "name": "CC1",
+        "type": "bidirectional"
+      },
+      {
+        "num": "A6",
+        "name": "D+",
+        "type": "bidirectional"
+      },
+      {
+        "num": "A7",
+        "name": "D-",
+        "type": "bidirectional"
+      },
+      {
+        "num": "A8",
+        "name": "SBU1",
+        "type": "bidirectional"
+      },
+      {
+        "num": "A9",
+        "name": "VBUS",
+        "type": "passive",
+        "side": "top"
+      },
+      {
+        "num": "A12",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "B1",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "B4",
+        "name": "VBUS",
+        "type": "passive",
+        "side": "top"
+      },
+      {
+        "num": "B5",
+        "name": "CC2",
+        "type": "bidirectional"
+      },
+      {
+        "num": "B6",
+        "name": "D+",
+        "type": "bidirectional"
+      },
+      {
+        "num": "B7",
+        "name": "D-",
+        "type": "bidirectional"
+      },
+      {
+        "num": "B8",
+        "name": "SBU2",
+        "type": "bidirectional"
+      },
+      {
+        "num": "B9",
+        "name": "VBUS",
+        "type": "passive",
+        "side": "top"
+      },
+      {
+        "num": "B12",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "SH",
+        "name": "SHIELD",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "usblc6": {
+    "value": "USBLC6-2SC6",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Power_Protection:USBLC6-2SC6",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "datasheet": {
+      "title": "USBLC6-2 (STMicroelectronics)",
+      "url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "I/O1",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "I/O2",
+        "type": "passive",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "I/O2",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "VBUS",
+        "type": "passive",
+        "side": "top"
+      },
+      {
+        "num": "6",
+        "name": "I/O1",
+        "type": "passive"
+      }
+    ]
+  },
+  "ap2112k-3.3": {
+    "value": "AP2112K-3.3",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Regulator_Linear:AP2112K-3.3",
+    "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+    "datasheet": {
+      "title": "AP2112 (Diodes Incorporated)",
+      "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VIN",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "EN",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "4",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "VOUT",
+        "type": "power_out"
+      }
+    ]
+  },
+  "mcp1700-3.3": {
+    "value": "MCP1700T-3302E/TT",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Regulator_Linear:MCP1700x-330xxTT",
+    "footprint": "Package_TO_SOT_SMD:SOT-23",
+    "datasheet": {
+      "title": "MCP1700 (Microchip)",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Data-Sheet-20001826F.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "VO",
+        "type": "power_out"
+      },
+      {
+        "num": "3",
+        "name": "VI",
+        "type": "power_in",
+        "side": "top"
+      }
+    ]
+  },
+  "uart-header": {
+    "value": "UART 1x4",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x04_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "3V3",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "TX",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "RX",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "tps3839": {
+    "value": "TPS3839K33",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Power_Supervisor:TPS3839DBZ",
+    "footprint": "Package_TO_SOT_SMD:SOT-23",
+    "datasheet": {
+      "title": "TPS3839 (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/tps3839.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "/RESET",
+        "type": "output"
+      },
+      {
+        "num": "3",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      }
+    ]
+  }
+}

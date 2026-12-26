@@ -20,6 +20,7 @@ export function ChartFrame({
   table,
   wide = false,
   className,
+  controls,
   children,
 }: {
   caption: string;
@@ -27,6 +28,8 @@ export function ChartFrame({
   /** Wide drawings scroll inside themselves on narrow screens. */
   wide?: boolean;
   className?: string;
+  /** What the reader works the chart with: outside the drawing, which screen readers skip. */
+  controls?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -51,6 +54,7 @@ export function ChartFrame({
         </button>
       </figcaption>
       {wide ? <ScrollBox label={caption}>{drawing}</ScrollBox> : drawing}
+      {controls}
       <ChartTable id={tableId} caption={caption} columns={table.columns} rows={table.rows} visible={open} />
     </figure>
   );

@@ -19,6 +19,11 @@
   NEMA 17 con su driver, un motor brushless con su ESC, un MOSFET de nivel lógico y un servo de bus. La pantalla OLED
   ahora dibuja y el DHT22 contesta, en «Pruébalo» y en los proyectos (la OLED también en el ESP32-S3). Todas las piezas
   del catálogo tienen modelo 3D propio.
+- **El ESP32-S3-WROOM-1 suelto, con su circuito mínimo:** el módulo es una placa más, con sus 41 pads numerados y su
+  modelo 3D, y corre los mismos proyectos que la DevKitC. En PCB › Circuitos eliges cada pieza a su alrededor
+  (alimentación, EN, arranque, USB, pines y antena): un revisor dice qué falta y cita la regla de Espressif, y una
+  simulación muestra cuándo sale del reset y si arranca tu programa o espera uno nuevo. El esquemático cambia con cada
+  elección y se baja para KiCad con su lista de materiales, también el nodo completo con BME688 y BMI270 como chips.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

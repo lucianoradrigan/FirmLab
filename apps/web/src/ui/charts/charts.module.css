@@ -341,3 +341,113 @@
     transition: none;
   }
 }
+
+/* LineChart (Línea P): the drawing at its own width, so its text keeps its size on a phone. */
+.lineHolder {
+  min-inline-size: 0;
+}
+.line {
+  display: block;
+  inline-size: 100%;
+  direction: ltr;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.line text {
+  font: 10px var(--font-mono);
+  fill: var(--muted);
+}
+.curve {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.band rect {
+  fill: var(--line);
+  opacity: 0.14;
+}
+.band rect[data-odd] {
+  opacity: 0.3;
+}
+.band[data-bad] rect {
+  fill: var(--danger);
+  opacity: 0.12;
+}
+.limit line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.limit[data-bad] line {
+  stroke: var(--danger);
+}
+.limit text,
+.instant text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.instant line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.cursor {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.dot {
+  fill: var(--series);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.reading div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.reading dt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.reading dd {
+  margin: 0;
+  font: 600 13px var(--font-mono);
+  color: var(--ink);
+}
+.key {
+  inline-size: 26px;
+  block-size: 8px;
+  flex: none;
+}
+.cursorRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.cursorRow input {
+  flex: 1;
+  min-inline-size: 0;
+  accent-color: var(--accent);
+}
+.play {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  flex: none;
+  border: 1px solid var(--control-edge);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}

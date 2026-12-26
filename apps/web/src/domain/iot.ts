@@ -97,7 +97,7 @@ export const DEFAULT_PORT: Readonly<Record<Protocol, number | undefined>> = { mq
 // whether the frame was received on the MAC layer, not whether the application got it.
 
 /** The boards with an ESP32 radio: the only ones that speak ESP-NOW. */
-export const ESPNOW_BOARDS: ReadonlySet<string> = new Set(["esp32-s3-devkitc1", "im-v2"]);
+export const ESPNOW_BOARDS: ReadonlySet<string> = new Set(["esp32-s3-devkitc1", "esp32-s3-wroom-1", "im-v2"]);
 /** Data per frame that every ESP-NOW version accepts (ESP_NOW_MAX_DATA_LEN, v1.0). */
 export const ESPNOW_MAX_BYTES = 250;
 export const ESPNOW_BROADCAST = "ff:ff:ff:ff:ff:ff";

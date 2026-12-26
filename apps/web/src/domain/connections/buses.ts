@@ -25,6 +25,7 @@ const DEFAULTS: Readonly<Record<string, BusPins>> = {
   "raspberry-pi-5": { i2c: { sda: "GPIO2", scl: "GPIO3" }, spi: { mosi: "GPIO10", miso: "GPIO9", sck: "GPIO11", cs: ["GPIO8", "GPIO7"] }, uart: { tx: "GPIO14", rx: "GPIO15" } },
   "raspberry-pi-zero-2w": { i2c: { sda: "GPIO2", scl: "GPIO3" }, spi: { mosi: "GPIO10", miso: "GPIO9", sck: "GPIO11", cs: ["GPIO8", "GPIO7"] }, uart: { tx: "GPIO14", rx: "GPIO15" } },
   "esp32-s3-devkitc1": { i2c: { sda: "8", scl: "9" }, spi: { mosi: "11", miso: "13", sck: "12", cs: ["10"] }, uart: { tx: "17", rx: "18" } },
+  "esp32-s3-wroom-1": { i2c: { sda: "8", scl: "9" }, spi: { mosi: "11", miso: "13", sck: "12", cs: ["10"] }, uart: { tx: "17", rx: "18" } },
   "im-v2": { i2c: { sda: "GPIO42", scl: "GPIO2" }, uart: { tx: "GPIO43", rx: "GPIO44" } },
 };
 

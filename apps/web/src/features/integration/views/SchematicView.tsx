@@ -4,7 +4,7 @@ import type { Board } from "@/domain/board";
 import type { ProjectState } from "@/domain/integration";
 import { BUS_ORDER } from "@/domain/schematic/colors";
 import { kicadSchematic } from "@/domain/schematic/kicad-sch";
-import { type Item, labelWidth, layoutSchematic } from "@/domain/schematic/layout";
+import { labelWidth, layoutSchematic } from "@/domain/schematic/layout";
 import { liveNets, liveText } from "@/domain/schematic/live";
 import { buildNetlist, kicadNetlist } from "@/domain/schematic/netlist";
 import { schematicPdf } from "@/domain/schematic/pdf";
@@ -12,6 +12,7 @@ import { schematicSvg } from "@/domain/schematic/svg";
 import { kitPinNote } from "@/platform/board-registry";
 import { catalog } from "@/platform/module-registry";
 import { useModuleText } from "../module-text";
+import { Shape } from "./SchematicShape";
 import { download, fileSlug } from "./download";
 import { useProjectLive } from "./project-live";
 import { usePanZoom } from "./use-pan-zoom";
@@ -20,29 +21,6 @@ import styles from "./Views.module.css";
 // Etapa 20.5: the project's schematic, generated from its wiring: zoom and pan inside the frame,
 // the simulation's state on each net label (level, duty, volts, the last I²C transaction: in text
 // and with an icon, not only colour), the selection shared with the other views, and the exports.
-
-function Shape({ it, selected }: { readonly it: Item; readonly selected: boolean }) {
-  const cls = [styles[`r_${it.role}`], it.bus ? styles[`b_${it.bus}`] : undefined, selected ? styles.sel : undefined].filter(Boolean).join(" ");
-  const n = it.n;
-  // Etapa 26.4: its block (to move it) and its net (to choose it; only wires and labels).
-  const common = { className: cls, "data-part": it.part, "data-block": it.block, "data-net": it.role === "wire" || it.role === "label" ? it.net : undefined };
-  switch (it.kind) {
-    case "line":
-      return <line {...common} x1={n[0]} y1={n[1]} x2={n[2]} y2={n[3]} />;
-    case "rect":
-      return <rect {...common} x={n[0]} y={n[1]} width={n[2]} height={n[3]} />;
-    case "poly":
-      return <polygon {...common} data-fill={it.fill || undefined} points={n.join(" ")} />;
-    case "circle":
-      return <circle {...common} data-fill={it.fill || undefined} cx={n[0]} cy={n[1]} r={n[2]} />;
-    case "text":
-      return (
-        <text {...common} x={n[0]} y={n[1]} textAnchor={it.anchor} fontSize={it.size} fontWeight={it.bold ? 700 : undefined}>
-          {it.text}
-        </text>
-      );
-  }
-}
 
 /** Etapa 26.4: the pins of the net under the pointer, and its voltage. */
 function NetTip({ info, x, y }: { readonly info: { readonly name: string; readonly volts?: number | undefined; readonly pins: readonly string[] } | null; readonly x: number; readonly y: number }) {

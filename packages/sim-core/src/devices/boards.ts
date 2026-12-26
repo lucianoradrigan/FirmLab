@@ -103,6 +103,8 @@ const NUCLEO_PARTS: DeviceBoard["parts"] = {
 export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
   switch (id) {
     case "esp32-s3-devkitc1":
+    // Línea P, P4.2: the bare module of that board, wired the same.
+    case "esp32-s3-wroom-1":
       return { i2c: [{ port: 0, sda: 8, scl: 9, devices: SENSOR_BOARD }], spi: devkitSpi(clock), parts: ESP32_PARTS };
     case "im-v2":
       return { i2c: [{ port: 0, sda: 42, scl: 2, devices: SENSOR_BOARD }] };
@@ -121,4 +123,4 @@ export function emulatedBoard(id: string, clock?: Clock): DeviceBoard {
 }
 
 /** The boards the device server knows. */
-export const EMULATED_BOARD_IDS = ["esp32-s3-devkitc1", "im-v2", "nucleo-g474re"] as const;
+export const EMULATED_BOARD_IDS = ["esp32-s3-devkitc1", "esp32-s3-wroom-1", "im-v2", "nucleo-g474re"] as const;

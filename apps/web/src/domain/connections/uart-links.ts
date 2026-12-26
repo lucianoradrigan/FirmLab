@@ -8,7 +8,7 @@ import { busPins } from "./buses";
 
 /** The port of each board's TX and RX pins, in its engine. C3.2: on the ESP32-S3 and the NUCLEO it is
  * not the console's: Serial1 on GPIO17/18, and USART1 on D1/D0 (PC4/PC5). */
-const PORTS: Readonly<Record<string, string>> = { "arduino-uno-r3": "usart0", "raspberry-pi-5": "serial0", "raspberry-pi-zero-2w": "serial0", "esp32-s3-devkitc1": "uart1", "nucleo-g474re": "usart1" };
+const PORTS: Readonly<Record<string, string>> = { "arduino-uno-r3": "usart0", "raspberry-pi-5": "serial0", "raspberry-pi-zero-2w": "serial0", "esp32-s3-devkitc1": "uart1", "esp32-s3-wroom-1": "uart1", "nucleo-g474re": "usart1" };
 /** The boards whose USB is that same port: a Pi hears them by the cable. */
 const USB = new Set(["arduino-uno-r3", "raspberry-pi-5", "raspberry-pi-zero-2w"]);
 const isPi = (board: string) => board.startsWith("raspberry-pi");

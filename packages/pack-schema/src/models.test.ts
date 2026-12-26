@@ -96,6 +96,7 @@ describe.each(["raspberry-pi-5", "raspberry-pi-zero-2w"])("the 3D model of %s", 
 describe.each([
   ["raspberry-pi-5", "pack"],
   ["raspberry-pi-zero-2w", "pack"],
+  ["esp32-s3-wroom-1", "pack"],
   ["arduino-uno-r3", "kit"],
 ] as const)("the callouts of %s", (id, kind) => {
   const folder = new URL(`${id}/`, boards);

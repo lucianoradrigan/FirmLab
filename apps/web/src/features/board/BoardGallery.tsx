@@ -84,6 +84,7 @@ function Badges({ board }: { board: Board }) {
           {t(`gallery.level.${level}`)}
         </li>
       ))}
+      {board.type === "module" ? <li data-level="custom">{t("gallery.module")}</li> : null}
       {board.type === "custom" || isUserBoard(board.id) ? <li data-level="custom">{t("gallery.custom")}</li> : null}
     </ul>
   );

@@ -367,6 +367,22 @@
       "imv2-alimentacion": {
         "title": "Entrada de 12 V",
         "text": "Entrada de alimentación externa (la red 12V del diseño) con un regulador LD1117 de 5 V. Úsala solo con la fuente adecuada y con permiso del dueño de la placa."
+      },
+      "wroom-shield": {
+        "title": "Blindaje",
+        "text": "Debajo están el ESP32-S3, la flash, la PSRAM y el cristal de 40 MHz. Los números rojos son una ayuda de FirmLab para ubicar los pads: el módulo real no los trae."
+      },
+      "wroom-antenna": {
+        "title": "Antena impresa",
+        "text": "Los 6 mm del extremo. Debe quedar fuera del borde de tu placa, sin cobre debajo ni alrededor."
+      },
+      "wroom-pads": {
+        "title": "Pads 1 a 40",
+        "text": "En los tres bordes, cada 1,27 mm. Alimentación en el pad 2, EN en el 3 y GND en el 1 y el 40."
+      },
+      "wroom-epad": {
+        "title": "Pad 41, por debajo",
+        "text": "El cuadrado central va a GND: ayuda a sacar el calor."
       }
     },
     "goInside": "Entra en el chip",

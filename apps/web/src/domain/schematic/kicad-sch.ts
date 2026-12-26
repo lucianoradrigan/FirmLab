@@ -79,7 +79,8 @@ function libSymbol(def: SymbolDef, refPrefix: string): string[] {
   ];
 }
 
-const justify = (a: "start" | "middle" | "end") => (a === "start" ? " (justify left)" : a === "end" ? " (justify right)" : "");
+/** `y` is the text's baseline, as in the page's drawing: over a line, it stays over it. */
+const justify = (a: "start" | "middle" | "end") => ` (justify${a === "start" ? " left" : a === "end" ? " right" : ""} bottom)`;
 
 export function kicadSchematic(d: Drawing, project: string): string {
   const root = uuidOf(`sheet:${project}`);

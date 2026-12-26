@@ -41,6 +41,8 @@ export interface BoardInput {
 /** The buttons on each board: BOOT pulls GPIO 0 low; the Nucleo's blue B1 drives PC13 high. */
 export const BOARD_INPUTS: Readonly<Record<string, readonly BoardInput[]>> = {
   "esp32-s3-devkitc1": [{ key: "boot", pin: "0", pressed: 0, released: 1 }],
+  // Línea P: its BOOT button is one the circuit adds, on the same pin.
+  "esp32-s3-wroom-1": [{ key: "boot", pin: "0", pressed: 0, released: 1 }],
   "nucleo-g474re": [{ key: "b1", pin: "PC13", pressed: 1, released: 0 }],
   // The Uno has no user button: UNO-04's push button from D2 to GND (the pull-up reads 1 released).
   "arduino-uno-r3": [{ key: "d2", pin: "PD2", pressed: 0, released: 1 }],
@@ -66,6 +68,7 @@ export const BOARD_ANALOG: Readonly<Record<string, readonly BoardAnalogInput[]>>
   "nucleo-g474re": [{ key: "a0", pin: "PA0", max: 3.3, initial: 1.65 }],
   // ESPA-02 (C3.1): ADC1_CH0 on the DevKitC; on the IM-V2, the battery's divider.
   "esp32-s3-devkitc1": [{ key: "gpio1", pin: "1", max: 3.3, initial: 1.65 }],
+  "esp32-s3-wroom-1": [{ key: "gpio1", pin: "1", max: 3.3, initial: 1.65 }],
   "im-v2": [{ key: "gpio3", pin: "3", max: 3.3, initial: 1.65 }],
   // RPI-22: the Pi has no ADC; a potentiometer on the MCP3008's CH0, 0 V to VREF (3.3 V).
   "raspberry-pi-5": [{ key: "ch0", pin: "CH0", max: 3.3, initial: 1.65 }],
@@ -116,6 +119,7 @@ export const IN_BROWSER: ReadonlySet<string> = new Set(["arduino-uno-r3", ...PYT
 /** The emulator each board runs in (packs/boards/<id>: simulation.emulator.engine), by its name. */
 export const BOARD_ENGINE: Readonly<Record<string, string>> = {
   "esp32-s3-devkitc1": "QEMU ESP32-S3",
+  "esp32-s3-wroom-1": "QEMU ESP32-S3",
   "nucleo-g474re": "Renode",
   "arduino-uno-r3": "avr8js",
   "raspberry-pi-5": "Pyodide",
@@ -125,6 +129,7 @@ export const BOARD_ENGINE: Readonly<Record<string, string>> = {
 /** What the serial monitor appends to a typed line: the esp-labs monitor sends LF (monitor_eol). */
 export const SERIAL_EOL: Readonly<Record<string, string>> = {
   "esp32-s3-devkitc1": "\n",
+  "esp32-s3-wroom-1": "\n",
   "nucleo-g474re": "\r\n",
   // UNO-02 ends a command at '\n' (the Arduino IDE's "Newline").
   "arduino-uno-r3": "\n",

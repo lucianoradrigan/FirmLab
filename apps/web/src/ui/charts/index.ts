@@ -6,6 +6,7 @@ export { CompareBars, type CompareBarsItem, type CompareBarsProps } from "./Comp
 export { COVERAGE_STATES, CoverageRing, type CoverageRingProps, type CoverageState } from "./CoverageRing";
 export { FlowTree, type FlowTreeEdge, type FlowTreeNode, type FlowTreeProps } from "./FlowTree";
 export { Ladder, type LadderProps, type LadderRung } from "./Ladder";
+export { LineChart, type LineChartProps, type LineSeries } from "./LineChart";
 export { PinMatrix, type PinMatrixCell, type PinMatrixColumn, type PinMatrixProps, type PinMatrixRow } from "./PinMatrix";
 export { RangeBar, type RangeBarItem, type RangeBarProps } from "./RangeBar";
 export type { ColorToken } from "./series";

@@ -1,0 +1,22 @@
+{
+  "formato": 1,
+  "board": "esp32-s3-wroom-1",
+  "points": {
+    "wroom-shield": {
+      "x": 0.4295,
+      "y": 0.2904
+    },
+    "wroom-antenna": {
+      "x": 0.8221,
+      "y": 0.4663
+    },
+    "wroom-pads": {
+      "x": 0.6529,
+      "y": 0.1982
+    },
+    "wroom-epad": {
+      "x": 0.4669,
+      "y": 0.348
+    }
+  }
+}

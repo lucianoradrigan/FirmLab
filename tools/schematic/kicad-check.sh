@@ -12,10 +12,10 @@ KICAD_IMAGE=${KICAD_IMAGE:-kicad/kicad:10.0.8-full}
 WEB_IMAGE=${WEB_IMAGE:-firmlab/web:dev}
 rm -rf "$OUT" && mkdir -p "$OUT"
 docker run --rm --name banco-schematic-gen -u "$(id -u):$(id -g)" -e HOME=/tmp -e CI=1 -e SCHEMATIC_OUT=/repo/.cache/schematic \
-  -v "$REPO:/repo" -w /repo/apps/web "$WEB_IMAGE" npx vitest run src/domain/schematic/schematic.test.ts >/dev/null
+  -v "$REPO:/repo" -w /repo/apps/web "$WEB_IMAGE" npx vitest run src/domain/schematic/schematic.test.ts src/domain/circuit >/dev/null
 bad=0
 # Línea P, P1: los chips sueltos, contra los símbolos y las huellas de KiCad.
-docker run --rm --name "banco-chips-$$" --network none --cpus 2 -e HOME=/tmp -v "$REPO:/repo:ro" --entrypoint python3 "$KICAD_IMAGE" -I /repo/tools/schematic/check_chips.py /repo/packs/components || bad=1
+docker run --rm --name "banco-chips-$$" --network none --cpus 2 -e HOME=/tmp -v "$REPO:/repo:ro" --entrypoint python3 "$KICAD_IMAGE" -I /repo/tools/schematic/check_chips.py /repo/packs || bad=1
 for dir in "$OUT"/*/; do
   id=$(basename "$dir")
   docker run --rm --name "banco-kicad-$$" --network none --cpus 2 -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$dir:/p" -w /p "$KICAD_IMAGE" sh -c \

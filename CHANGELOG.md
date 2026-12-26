@@ -18,6 +18,11 @@
   AS5600 angle sensor, the PCA9685, the BMA530, the LCD over I²C, a motor with encoder, a NEMA 17 with its driver, a
   brushless motor with its ESC, a logic-level MOSFET and a bus servo. The OLED now draws and the DHT22 answers, in
   “Try it” and in projects (the OLED also on the ESP32-S3). Every part of the catalogue has a 3D model of its own.
+- **The bare ESP32-S3-WROOM-1, with its minimum circuit:** the module is one more board, with its 41 numbered pads and
+  its 3D model, and runs the same projects as the DevKitC. In PCB › Circuits you pick each part around it (supply, EN,
+  start-up, USB, pins and antenna): a checker says what is missing and cites Espressif's rule, and a simulation shows
+  when it leaves reset and whether it starts your program or waits for a new one. The schematic changes with every
+  choice and downloads for KiCad with its parts list, the whole node with a BME688 and a BMI270 as chips too.
 
 ## Unreleased — Line T: time, motion and communications
 

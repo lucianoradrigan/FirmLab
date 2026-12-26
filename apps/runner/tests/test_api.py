@@ -489,9 +489,10 @@ def test_a_wired_port_exchanges_a_hundred_lines(board, fmt, port, name, source):
 
 
 @docker
-def test_a_generated_esp32_project_runs_its_led_and_motor_in_qemu():
-    """Línea T, T2.7: a project's Arduino-ESP32 sketch builds as PROYECTO and drives its pins."""
-    board = "esp32-s3-devkitc1"
+@pytest.mark.parametrize("board", ["esp32-s3-devkitc1", "esp32-s3-wroom-1"])
+def test_a_generated_esp32_project_runs_its_led_and_motor_in_qemu(board: str):
+    """Línea T, T2.7: a project's Arduino-ESP32 sketch builds as PROYECTO and drives its pins.
+    Línea P, P4.2: and the same on the bare WROOM-1 module, with the DevKitC's firmware project."""
     sketch = """#include <Arduino.h>
 static uint32_t seq;
 void setup() {

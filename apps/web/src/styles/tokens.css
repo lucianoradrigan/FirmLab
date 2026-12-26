@@ -15,6 +15,13 @@
   --sch-power: light-dark(#c62828, #ff8a80);
   --sch-gnd: light-dark(#37474f, #b0bec5);
 
+  /* Línea P: the lines of a chart, in this order (checked for colour-blind readers against each
+     theme's surface); each line also has its name and its own dash. */
+  --line-1: light-dark(#0b6bcb, #3b8fe8);
+  --line-2: light-dark(#d95f02, #d9772b);
+  --line-3: light-dark(#7b3fc4, #a767d6);
+  --line-4: light-dark(#0f8a5f, #1c9c86);
+
   color-scheme: light;
 
   /* Surfaces and text (Premium Technology, style/premium-technology-handoff.md): mineral blue */

@@ -27,6 +27,7 @@ import type integration from "@/locales/en/integration.json";
 import type colegio from "@/locales/en/colegio.json";
 import type docentes from "@/locales/en/docentes.json";
 import type bench from "@/locales/en/bench.json";
+import type circuits from "@/locales/en/circuits.json";
 
 declare module "i18next" {
   interface CustomTypeOptions {
@@ -59,6 +60,7 @@ declare module "i18next" {
       colegio: typeof colegio;
       docentes: typeof docentes;
       bench: typeof bench;
+      circuits: typeof circuits;
     };
   }
 }

@@ -1,0 +1,385 @@
+{
+  "home": {
+    "title": "Circuitos",
+    "lead": "Del módulo listo al chip en tu propia placa: qué va alrededor, por qué, y cómo se comporta. Todo se simula aquí y se abre en KiCad.",
+    "minimal": {
+      "title": "Circuito mínimo del ESP32-S3-WROOM-1",
+      "text": "Elige cada pieza alrededor del módulo suelto. El revisor dice qué falta y de dónde sale cada regla, y la simulación muestra si arranca."
+    }
+  },
+  "minimal": {
+    "title": "Circuito mínimo del ESP32-S3-WROOM-1",
+    "lead": "La DevKitC trae todo resuelto. El módulo suelto no: aquí le pones lo que necesita para arrancar y para recibir tu programa.",
+    "kicker": "Del módulo al PCB",
+    "crumb": "Circuitos",
+    "start": "Empezar desde",
+    "empty": "El módulo solo",
+    "recommended": "Lo que recomienda Espressif",
+    "board": "Ver el módulo en 3D, sus pads y sus documentos",
+    "steps": {
+      "power": {
+        "title": "Alimentación",
+        "text": "3,3 V con 500 mA o más, y condensadores para los picos."
+      },
+      "reset": {
+        "title": "Reset (EN)",
+        "text": "EN decide cuándo empieza a correr el chip: tiene que esperar a la alimentación."
+      },
+      "strap": {
+        "title": "Arranque (GPIO0, 45 y 46)",
+        "text": "Al salir del reset el chip lee estos pines y elige: correr tu programa o esperar uno nuevo."
+      },
+      "usb": {
+        "title": "USB y puerto serie",
+        "text": "Por aquí entran los 5 V y tu programa."
+      },
+      "pins": {
+        "title": "Pines y antena",
+        "text": "No todos los pads están libres, y la antena necesita su espacio."
+      }
+    },
+    "choices": {
+      "regulator": {
+        "label": "¿De dónde salen los 3,3 V?",
+        "options": {
+          "none": "Sin regulador",
+          "mcp1700": "MCP1700 · 250 mA",
+          "ap2112k": "AP2112K · 600 mA"
+        }
+      },
+      "bulk": {
+        "label": "Condensador de reserva en la entrada de 3,3 V",
+        "options": {
+          "none": "Ninguno",
+          "1u": "1 µF",
+          "10u": "10 µF",
+          "22u": "22 µF"
+        }
+      },
+      "near": {
+        "label": "Condensador junto al pad 2 (3V3)",
+        "options": {
+          "none": "Ninguno",
+          "100n": "100 nF"
+        }
+      },
+      "rise": {
+        "label": "¿Cuánto tarda en subir la fuente?",
+        "options": {
+          "1": "1 ms",
+          "10": "10 ms",
+          "50": "50 ms"
+        }
+      },
+      "enR": {
+        "label": "Resistencia de EN a 3,3 V",
+        "options": {
+          "none": "Ninguna",
+          "1k": "1 kΩ",
+          "10k": "10 kΩ",
+          "100k": "100 kΩ"
+        }
+      },
+      "enC": {
+        "label": "Condensador de EN a GND",
+        "options": {
+          "none": "Ninguno",
+          "100n": "100 nF",
+          "1u": "1 µF",
+          "10u": "10 µF"
+        }
+      },
+      "reset": {
+        "label": "Botón RESET (EN a GND)",
+        "options": {
+          "none": "Sin botón",
+          "button": "Con botón"
+        }
+      },
+      "boot": {
+        "label": "Botón BOOT (GPIO0 a GND)",
+        "options": {
+          "none": "Sin botón",
+          "button": "Con botón"
+        }
+      },
+      "io0R": {
+        "label": "Resistencia de GPIO0 a 3,3 V",
+        "options": {
+          "none": "Solo la interna (45 kΩ)",
+          "10k": "10 kΩ"
+        }
+      },
+      "io0C": {
+        "label": "Condensador en GPIO0",
+        "options": {
+          "none": "Ninguno",
+          "100n": "100 nF",
+          "10u": "10 µF"
+        }
+      },
+      "io46": {
+        "label": "GPIO46",
+        "options": {
+          "open": "Libre",
+          "low": "10 kΩ a GND",
+          "high": "10 kΩ a 3,3 V"
+        }
+      },
+      "io45": {
+        "label": "GPIO45",
+        "options": {
+          "open": "Libre",
+          "high": "10 kΩ a 3,3 V"
+        }
+      },
+      "usbR": {
+        "label": "Resistencias en serie de D− y D+",
+        "options": {
+          "none": "Sin conectar",
+          "0": "Directo (0 Ω)",
+          "22": "22 Ω",
+          "33": "33 Ω",
+          "1k": "1 kΩ"
+        }
+      },
+      "usbPins": {
+        "label": "¿Qué línea va a qué pad?",
+        "options": {
+          "straight": "D− a GPIO19, D+ a GPIO20",
+          "crossed": "D+ a GPIO19, D− a GPIO20"
+        }
+      },
+      "cc": {
+        "label": "Resistencias de 5,1 kΩ en CC1 y CC2",
+        "options": {
+          "none": "Ninguna",
+          "one": "Solo en CC1",
+          "both": "Una en cada una"
+        }
+      },
+      "esd": {
+        "label": "Protección contra descargas en el USB",
+        "options": {
+          "none": "Ninguna",
+          "usblc6": "USBLC6-2"
+        }
+      },
+      "txR": {
+        "label": "Resistencia en serie de TXD0",
+        "options": {
+          "none": "Directo",
+          "499": "499 Ω"
+        }
+      },
+      "variant": {
+        "label": "¿Qué memoria trae tu módulo?",
+        "options": {
+          "quad": "Sin PSRAM o R2",
+          "octal": "R8 (PSRAM octal)",
+          "octal18": "R16V (octal a 1,8 V)"
+        }
+      },
+      "i2c": {
+        "label": "¿Qué pines usas para I²C?",
+        "options": {
+          "8-9": "GPIO8 y GPIO9",
+          "36-37": "GPIO36 y GPIO37",
+          "19-20": "GPIO19 y GPIO20",
+          "47-48": "GPIO47 y GPIO48"
+        }
+      },
+      "antenna": {
+        "label": "¿Dónde queda la antena?",
+        "options": {
+          "edge": "Fuera del borde de la placa",
+          "inside": "Sobre el cobre de la placa"
+        }
+      }
+    },
+    "parts": "Números de parte: {{list}}",
+    "findings": {
+      "noSupply": {
+        "title": "Falta la fuente de 3,3 V",
+        "text": "El USB entrega 5 V y el módulo admite de 3,0 a 3,6 V: con 5 V se daña. Hace falta un regulador."
+      },
+      "weakSupply": {
+        "title": "El regulador se queda corto",
+        "text": "Da {{has}} mA y Espressif pide una fuente de {{needs}} mA o más: al transmitir por Wi-Fi el módulo solo ya pide picos de {{peak}} mA. La tensión cae y el chip se reinicia."
+      },
+      "noBulk": {
+        "title": "Falta reserva de carga en la entrada",
+        "text": "Espressif pide al menos 10 µF donde entra la alimentación: cubren los picos de corriente mientras el regulador reacciona."
+      },
+      "noNear": {
+        "title": "Falta el condensador junto al módulo",
+        "text": "0,1 µF pegados al pad 2 frenan el ruido rápido, que un condensador grande y lejano no alcanza a frenar."
+      },
+      "enFloating": {
+        "title": "EN está al aire",
+        "text": "Sin una resistencia a 3,3 V nadie define su nivel: el chip puede no arrancar, o reiniciarse al acercar la mano. La hoja de datos dice que no debe quedar flotando."
+      },
+      "enSlow": {
+        "title": "EN no llega a su nivel alto",
+        "text": "Con estos valores EN no alcanza 0,75 · VDD en el tiempo simulado: el chip sigue en reset."
+      },
+      "slowRails": {
+        "title": "La fuente sube más lento que EN",
+        "text": "Tarda {{ms}} ms y EN se suelta antes de que haya 3,0 V estables. Con una fuente lenta, Espressif recomienda un supervisor de tensión en vez del RC."
+      },
+      "enBeforeRails": {
+        "title": "EN sube junto con la alimentación",
+        "text": "El chip debe tener 3,0 V estables por 50 µs antes de que EN pase a alto. Un condensador en EN lo retrasa."
+      },
+      "enUnusual": {
+        "title": "El retardo de EN no es el recomendado",
+        "text": "Con estos valores el chip sale del reset a los {{ms}} ms. Espressif usa 10 kΩ y 1 µF: unos 14 ms, con margen para que la fuente se estabilice."
+      },
+      "noReset": {
+        "title": "Sin botón de RESET",
+        "text": "Funciona, pero para reiniciar habrá que cortar la alimentación."
+      },
+      "io0Weak": {
+        "title": "GPIO0 solo tiene su resistencia interna",
+        "text": "Unos 45 kΩ débiles: el ruido puede llevarlo a cero y dejar el chip en modo descarga. Espressif recomienda una resistencia externa."
+      },
+      "io0Capacitor": {
+        "title": "GPIO0 sube demasiado lento",
+        "text": "Cuando el chip lo lee está en {{volts}} V: entra en descarga en vez de arrancar tu programa. No pongas condensadores grandes ahí."
+      },
+      "io0SmallCapacitor": {
+        "title": "Un condensador en GPIO0 no aporta",
+        "text": "Con estos valores arranca, pero retrasa el pin que decide el modo. Mejor sin él."
+      },
+      "noBoot": {
+        "title": "Sin botón BOOT",
+        "text": "Si el programa grabado falla y el USB no responde, la forma de volver a cargar otro es mantener GPIO0 en cero durante el reset."
+      },
+      "io46High": {
+        "title": "GPIO46 en alto impide la descarga",
+        "text": "Para descargar hacen falta GPIO0 = 0 y GPIO46 = 0 a la vez. Déjalo libre: tiene una resistencia interna a GND."
+      },
+      "io45High": {
+        "title": "GPIO45 en alto baja la flash a 1,8 V",
+        "text": "En un módulo sin PSRAM, este pin elige la tensión de la memoria al arrancar. La flash es de 3,3 V: no se puede leer y el chip no arranca."
+      },
+      "io45NoEffect": {
+        "title": "Esa resistencia en GPIO45 sobra",
+        "text": "En los módulos con PSRAM la tensión de la memoria viene fijada de fábrica y este pin no la cambia. En uno sin PSRAM, la misma placa no arrancaría."
+      },
+      "noCc": {
+        "title": "El cargador USB-C no dará los 5 V",
+        "text": "Con un cable C a C, la fuente espera 5,1 kΩ a GND en CC1 y CC2 para reconocer que hay un equipo conectado."
+      },
+      "oneCc": {
+        "title": "Funciona solo con el cable en un sentido",
+        "text": "El conector es reversible: al darlo vuelta, la fuente mira CC2. Cada una necesita su propia resistencia."
+      },
+      "usbCrossed": {
+        "title": "D+ y D− están cruzadas",
+        "text": "GPIO19 es D− y GPIO20 es D+. Al revés, el computador no reconoce el equipo."
+      },
+      "usbOpen": {
+        "title": "El USB no llega al módulo",
+        "text": "Sin D− y D+ conectadas, el USB solo alimenta: habrá que cargar el programa por el puerto serie."
+      },
+      "usbNoSeries": {
+        "title": "Sin resistencias en serie en el USB",
+        "text": "Espressif recomienda dejar su lugar, con 22 o 33 Ω para empezar, junto al chip. Con 0 Ω suele funcionar, pero no queda cómo ajustar la señal."
+      },
+      "usbTooMuch": {
+        "title": "1 kΩ es demasiado para el USB",
+        "text": "Las líneas USB trabajan con una impedancia de 90 Ω: con 1 kΩ en serie la señal no llega. El valor inicial es 22 o 33 Ω."
+      },
+      "noEsd": {
+        "title": "El conector no tiene protección",
+        "text": "Por ahí entran las descargas del cable y de las manos. Espressif recomienda un diodo contra descargas en la entrada."
+      },
+      "noTxR": {
+        "title": "TXD0 va sin su resistencia",
+        "text": "499 Ω en serie reducen las armónicas del puerto serie, que ensucian la radio."
+      },
+      "psramPins": {
+        "title": "GPIO36 y GPIO37 los usa la PSRAM",
+        "text": "En los módulos con PSRAM octal, GPIO35, 36 y 37 van a la memoria por dentro: no se pueden usar."
+      },
+      "pins18": {
+        "title": "GPIO47 y GPIO48 trabajan a 1,8 V",
+        "text": "En los módulos R16V estos dos pines usan la tensión de la memoria: un sensor de 3,3 V no se entiende con ellos."
+      },
+      "usbPinsTaken": {
+        "title": "GPIO19 y GPIO20 son del USB",
+        "text": "Si los usas para I²C pierdes la carga del programa y la consola por USB."
+      },
+      "antenna": {
+        "title": "La antena queda sobre cobre",
+        "text": "El cobre debajo la desintoniza y le quita alcance. Espressif la pone fuera del borde de la placa; si no se puede, sin cobre ni placa alrededor."
+      }
+    },
+    "level": {
+      "error": "Hay que corregirlo",
+      "warning": "Conviene revisarlo"
+    },
+    "source": "Fuente: {{title}}",
+    "clean": "Sin observaciones en este paso.",
+    "summary": {
+      "done": "Listo: cumple las reglas de Espressif que revisa esta página.",
+      "errors_one": "{{count}} cosa por corregir",
+      "errors_many": "{{count}} cosas por corregir",
+      "errors_other": "{{count}} cosas por corregir",
+      "warnings_one": "{{count}} por revisar",
+      "warnings_many": "{{count}} por revisar",
+      "warnings_other": "{{count}} por revisar",
+      "none": "Sin errores"
+    },
+    "boot": {
+      "title": "¿Arranca?",
+      "text": "Simulación de tu circuito al conectar la alimentación, con las resistencias internas del chip (45 kΩ) y los umbrales de su hoja de datos: alto desde 0,75 · VDD, bajo hasta 0,25 · VDD.",
+      "press": "Botones",
+      "presses": {
+        "nothing": "Sin tocar nada",
+        "boot": "BOOT apretado al conectar",
+        "bootReset": "BOOT apretado y un toque a RESET"
+      },
+      "needsButton": "Te falta el botón: ponlo en su paso para probar esto.",
+      "chart": "Tensiones al arrancar",
+      "time": "ms",
+      "high": "0,75 · VDD: EN en alto",
+      "release": "Sale del reset",
+      "modes": {
+        "spi": "Arranca desde la flash: corre tu programa.",
+        "download": "Entra en modo descarga: espera un programa nuevo por USB o por el puerto serie.",
+        "undefined": "Combinación de GPIO0 y GPIO46 que la hoja de datos no define: no la uses."
+      },
+      "at": "A los {{ms}} ms:",
+      "never": "El chip no sale del reset: no arranca.",
+      "straps": "GPIO0 = {{gpio0}} · GPIO46 = {{gpio46}}",
+      "ideal": "Cálculo ideal de la carga de un condensador: 10 kΩ y 1 µF llegan a 0,75 · VDD en 13,9 ms. Aquí se suma lo que tarda la fuente. No simulado: el ruido, el oscilador del chip y el programa."
+    },
+    "sheet": {
+      "title": "Tu circuito",
+      "text": "Cambia con cada elección. El archivo de KiCad abre con sus símbolos y huellas asignadas.",
+      "which": "Qué dibujar",
+      "minimal": "El circuito mínimo",
+      "node": "Nodo completo: con BME688 y BMI270 como chips",
+      "unfinished": "Este circuito todavía tiene errores: corrígelos antes de llevarlo a una placa."
+    },
+    "review": "Diseño y simulación: no se ha fabricado ni probado en una placa. Pendiente de revisión docente.",
+    "sources": "De dónde salen las reglas"
+  },
+  "sheet": {
+    "label": "Esquemático: {{parts}} componentes y {{nets}} redes",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ver todo",
+    "tools": "Herramientas del esquemático",
+    "frame": "Esquemático: arrastra para moverlo, o usa las flechas; + y − acercan y alejan",
+    "kicad": "Esquemático de KiCad",
+    "bom": "Lista de materiales (CSV)",
+    "parts": "Lista de materiales",
+    "refs": "Referencias",
+    "count": "Cantidad",
+    "value": "Valor",
+    "footprint": "Huella en KiCad"
+  }
+}

@@ -25,7 +25,7 @@ const SECTIONS = [
   // Shipped 25 Oct 2026: marked new for three days.
   { to: "/datasheet", key: "chip", icon: "chip", match: /^\/datasheet/, newUntil: "2026-10-28" },
   { to: "/theory", key: "theory", icon: "book", match: /^\/theory/ },
-  { to: "/pcb", key: "pcb", icon: "wire", match: /^\/pcb/ },
+  { to: "/pcb", key: "pcb", icon: "wire", match: /^\/(pcb|circuits)/ },
   { to: "/boards", key: "boards", icon: "module", match: /^\/boards/ },
 ] as const satisfies readonly {
   to: string;

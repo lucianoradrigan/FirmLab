@@ -197,7 +197,9 @@
     "sensors": "Sensor models · {{brand}}",
     "sensorSheets": "Sensors · Boards · {{brand}}",
     "power": "Power · Boards · {{brand}}",
-    "compare": "Compare boards · {{brand}}"
+    "compare": "Compare boards · {{brand}}",
+    "circuits": "Circuits · {{brand}}",
+    "circuitsMinimal": "ESP32-S3 minimum circuit · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -445,7 +447,11 @@
     "highlight": "Highlighted",
     "warn": "Watch out",
     "yes": "Yes",
-    "outOf": "{{value}} of {{max}}"
+    "outOf": "{{value}} of {{max}}",
+    "lineAt": "At",
+    "linePlay": "Play the curve",
+    "linePause": "Pause",
+    "lineCursor": "Move along the curve"
   },
   "offline": {
     "ready": "The guide is saved on this device: it now works offline.",
@@ -497,7 +503,28 @@
     "noLabs": "No labs are written for this board yet. Its pinout, 3D model and documents are here; the labs for the {{mcu}} use the boards they were written on.",
     "bySoc": "{{vendor}} · processor {{mcu}}",
     "allBoards": "All boards",
-    "crumb": "Boards"
+    "crumb": "Boards",
+    "module": {
+      "title": "It is the module, with no board",
+      "text": "It brings no regulator, USB connector, buttons or LED: your circuit provides them.",
+      "go": "Build its minimum circuit",
+      "labs": "It runs the same firmware and the same emulator as the {{board}}: its labs work as they are, with the same GPIOs. The RGB LED on GPIO48 is not there: add an external one.",
+      "labsGo": "The {{board}}'s labs",
+      "avoid": "Pads better left alone",
+      "variants": "It depends on your module's memory:",
+      "pads": {
+        "strap": "the chip reads them at start-up",
+        "usb": "USB",
+        "uart": "console and program download",
+        "psram": "used by the octal PSRAM: not usable",
+        "volts18": "works at 1.8 V"
+      },
+      "variant": {
+        "quad": "No PSRAM, or R2",
+        "octal": "R8",
+        "octal18": "R16V"
+      }
+    }
   },
   "boards": {
     "title": "Boards",
@@ -538,7 +565,8 @@
       "emulated": "Compile and run the real firmware in an emulator"
     },
     "custom": "Custom",
-    "compare": "Compare"
+    "compare": "Compare",
+    "module": "Bare module"
   },
   "otherBoard": {
     "switch": "Switch to the {{board}}",
@@ -673,6 +701,14 @@
       "power": {
         "title": "Power calculator",
         "text": "A cycle's average current (the chip's modes, sensors active and resting, other loads) and the estimated life of a battery, with the datasheets' figures."
+      },
+      "circuits": {
+        "title": "Circuits",
+        "text": "From the module to the chip on your own board: circuits with a checker, a simulation and a KiCad file."
+      },
+      "circuitsMinimal": {
+        "title": "The ESP32-S3-WROOM-1's minimum circuit",
+        "text": "Supply, EN, start-up, USB and pins of the bare module: each Espressif rule checked with its source, and the start simulated."
       }
     },
     "code": "{{lesson}}: the code",

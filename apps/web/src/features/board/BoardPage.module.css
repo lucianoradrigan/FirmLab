@@ -129,3 +129,33 @@
     display: block;
   }
 }
+
+/* Línea P: a bare module's page. */
+.moduleNote {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.moduleNote h4 {
+  margin: 8px 0 0;
+  font: 700 15px var(--font-display);
+}
+.moduleNote p {
+  margin: 0;
+}
+.padNotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.padNotes ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}

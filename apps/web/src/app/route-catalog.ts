@@ -50,6 +50,8 @@ const PAGES = [
   { route: "/boards", key: "boards" },
   { route: "/boards/new", key: "addBoard" },
   { route: "/boards/power", key: "power" },
+  { route: "/circuits", key: "circuits" },
+  { route: "/circuits/minimal", key: "circuitsMinimal" },
   { route: "/datasheet", key: "datasheet" },
   { route: "/theory", key: "theory" },
   { route: "/pcb", key: "pcb" },

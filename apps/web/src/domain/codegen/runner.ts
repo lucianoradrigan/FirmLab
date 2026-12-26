@@ -8,7 +8,7 @@ import type { GeneratedBoard } from "./types";
 
 export const PROJECT_LAB = "PROYECTO";
 /** Línea T, T2.7: the ESP32-S3 boards whose Arduino-ESP32 project builds and runs in QEMU. */
-export const ESP32_RUNS: ReadonlySet<string> = new Set(["esp32-s3-devkitc1", "im-v2"]);
+export const ESP32_RUNS: ReadonlySet<string> = new Set(["esp32-s3-devkitc1", "esp32-s3-wroom-1", "im-v2"]);
 const SOURCE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\.(?:c|cpp|h|hpp)$/;
 
 export function runnerFiles(gen: GeneratedBoard): Record<string, string> | null {

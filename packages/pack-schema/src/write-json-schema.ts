@@ -5,6 +5,7 @@ import * as z from "zod/mini";
 import { BlockPackSchema } from "./block.ts";
 import { BoardPackSchema } from "./board.ts";
 import { ChipContentSchema } from "./chip.ts";
+import { CircuitChipsSchema, CircuitSchema } from "./circuit.ts";
 import { ComponentPackSchema } from "./component.ts";
 import { BoardKitSchema } from "./kit.ts";
 import { McuPackSchema } from "./mcu.ts";
@@ -42,6 +43,9 @@ for (const [name, schema] of [
   ["variants", VariantsPackSchema],
   // Línea P, P8.2: the visual tutorials (packs/courses/pcb-v12/kicad/tutorials/<id>/steps.json).
   ["tutorial-steps", TutorialStepsSchema],
+  // Línea P, P4: circuits as data (packs/circuits).
+  ["circuit", CircuitSchema],
+  ["circuit-chips", CircuitChipsSchema],
 ] as const) {
   const json = z.toJSONSchema(schema, { io: "input" });
   writeFileSync(new URL(`${name}.schema.json`, out), `${JSON.stringify(json, null, 2)}\n`);

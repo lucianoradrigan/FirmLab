@@ -199,7 +199,9 @@
     "sensors": "Modelos de sensor · {{brand}}",
     "sensorSheets": "Sensores · Placas · {{brand}}",
     "power": "Consumo · Placas · {{brand}}",
-    "compare": "Comparar placas · {{brand}}"
+    "compare": "Comparar placas · {{brand}}",
+    "circuits": "Circuitos · {{brand}}",
+    "circuitsMinimal": "Circuito mínimo del ESP32-S3 · {{brand}}"
   },
   "routeError": {
     "code": "Error",
@@ -474,7 +476,28 @@
     "noLabs": "Todavía no hay laboratorios escritos para esta placa. Aquí están su pinout, su modelo 3D y sus documentos; los laboratorios del {{mcu}} usan las placas para las que se escribieron.",
     "bySoc": "{{vendor}} · procesador {{mcu}}",
     "allBoards": "Todas las placas",
-    "crumb": "Placas"
+    "crumb": "Placas",
+    "module": {
+      "title": "Es el módulo, sin placa",
+      "text": "No trae regulador, conector USB, botones ni LED: los pone tu circuito.",
+      "go": "Armar su circuito mínimo",
+      "labs": "Corre el mismo firmware y el mismo emulador que la {{board}}: sus laboratorios sirven tal cual, con los mismos GPIO. El LED RGB de GPIO48 no está: agrega uno externo.",
+      "labsGo": "Laboratorios de la {{board}}",
+      "avoid": "Pads que conviene no usar",
+      "variants": "Depende de la memoria de tu módulo:",
+      "pads": {
+        "strap": "el chip los lee al arrancar",
+        "usb": "USB",
+        "uart": "consola y carga del programa",
+        "psram": "lo usa la PSRAM octal: no usable",
+        "volts18": "trabaja a 1,8 V"
+      },
+      "variant": {
+        "quad": "Sin PSRAM o R2",
+        "octal": "R8",
+        "octal18": "R16V"
+      }
+    }
   },
   "boards": {
     "title": "Placas",
@@ -518,7 +541,8 @@
       "emulated": "Compila y ejecuta el firmware real en un emulador"
     },
     "custom": "Propia",
-    "compare": "Comparar"
+    "compare": "Comparar",
+    "module": "Módulo suelto"
   },
   "otherBoard": {
     "switch": "Cambiar a la {{board}}",
@@ -654,6 +678,14 @@
       "power": {
         "title": "Calculadora de consumo",
         "text": "La corriente media de un ciclo (modos del chip, sensores activos y en reposo, otras cargas) y la duración estimada de una batería, con las cifras de las hojas de datos."
+      },
+      "circuits": {
+        "title": "Circuitos",
+        "text": "Del módulo al chip en tu propia placa: circuitos con revisor, simulación y archivo de KiCad."
+      },
+      "circuitsMinimal": {
+        "title": "Circuito mínimo del ESP32-S3-WROOM-1",
+        "text": "Alimentación, EN, arranque, USB y pines del módulo suelto: cada regla de Espressif revisada con su fuente, y el arranque simulado."
       }
     },
     "code": "{{lesson}}: el código",
@@ -723,7 +755,11 @@
     "highlight": "Destacado",
     "warn": "Cuidado",
     "yes": "Sí",
-    "outOf": "{{value}} de {{max}}"
+    "outOf": "{{value}} de {{max}}",
+    "lineAt": "En",
+    "linePlay": "Recorrer la curva",
+    "linePause": "Pausar",
+    "lineCursor": "Moverse por la curva"
   },
   "power": {
     "kicker": "Placas · Consumo",

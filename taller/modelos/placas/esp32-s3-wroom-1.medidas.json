@@ -1,0 +1,19 @@
+{
+  "$comment": "FirmLab Línea P (P4.2). Medidas en mm. Origen: el centro del módulo, x a la derecha, y hacia abajo, con la antena arriba. Las lee scripts/wroom.py.",
+  "fuentes": [
+    { "doc": "ESP32-S3-WROOM-1 & WROOM-1U Datasheet v1.8 (Espressif)", "pagina": "42, figura 10-1", "que": "18 × 25,5 × 3,1 mm; blindaje de 15,8 × 17,6 mm; pads de 0,9 mm cada 1,27 mm" },
+    { "doc": "Librería de huellas de KiCad 10, RF_Module:ESP32-S3-WROOM-1", "pagina": "-", "que": "el centro de cada pad y la franja de 6 mm de la antena" },
+    { "doc": "Dibujo propio", "pagina": "-", "que": "ilustrativo: el recorrido de la antena, los medios agujeros de los bordes y los números sobre el blindaje (el módulo real no los lleva)" }
+  ],
+  "pcb": { "largo": 25.5, "ancho": 18, "espesor": 0.8, "color": "#1d1f22" },
+  "alto_total": 3.1,
+  "pads": { "paso": 1.27, "por_lado": 14, "abajo": 12, "primero_y": -5.26, "abajo_x": -6.985, "ancho": 0.9, "hondo": 0.9, "epad": { "x": -1.5, "y": 2.46, "lado": 3.7 } },
+  "blindaje": { "x": 0, "y": 3.0, "largo": 17.6, "ancho": 15.8, "textos": [["ESP32-S3-WROOM-1", 1.05, 0.5, 1.5], ["FirmLab 3D · MIT", 0.6, 0.5, -1.2]] },
+  "antena": { "x0": -7.6, "x1": 4.6, "y0": -12.0, "y1": -7.6, "vueltas": 5, "pista": 0.5 },
+  "llamadas": {
+    "wroom-shield": { "pieza": "blindaje", "en": [0, 3.0, 2.3] },
+    "wroom-antenna": { "pieza": "antena", "en": [-1.5, -9.8, 0.1] },
+    "wroom-pads": { "pieza": "pads", "en": [-8.55, -1.45, 0.1] },
+    "wroom-epad": { "pieza": "epad", "en": [-1.5, 2.46, -0.84] }
+  }
+}

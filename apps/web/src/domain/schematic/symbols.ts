@@ -152,6 +152,123 @@ export function button(id: string, a: string, b: string): SymbolDef {
   };
 }
 
+/** A drawing along x turned to go down: (x, y) → (−y, x). */
+const turned = (g: Gfx): Gfx => {
+  const pts = (list: readonly number[]) => list.flatMap((_, i) => (i % 2 ? [] : [-(list[i + 1] ?? 0), list[i] ?? 0]));
+  if (g.t === "rect") return { ...g, x: -g.y - g.h, y: g.x, w: g.h, h: g.w };
+  if (g.t === "circle") return { ...g, cx: -g.cy, cy: g.cx };
+  if (g.t === "text") return { ...g, x: -g.y, y: g.x };
+  return { ...g, pts: pts(g.pts) };
+};
+/** The same drawing from its other end. */
+const reversed = (g: Gfx): Gfx => {
+  if (g.t === "rect") return { ...g, x: 80 - g.x - g.w };
+  if (g.t === "circle") return { ...g, cx: 80 - g.cx };
+  if (g.t === "text") return { ...g, x: 80 - g.x };
+  return { ...g, pts: g.pts.map((v, i) => (i % 2 ? v : 80 - v)) };
+};
+/** A coil's bump: half a circle from x to x + 10, up. */
+const bump = (x: number): number[] => Array.from({ length: 9 }, (_, i) => [x + 5 - 5 * Math.cos((i * Math.PI) / 8), -6 * Math.sin((i * Math.PI) / 8)]).flat().map((v) => Math.round(v * 100) / 100);
+
+/** The push button going down, from a line to ground. */
+export function switchDown(id: string, _vertical: boolean, a: string, b: string): SymbolDef {
+  const across = button(id, a, b);
+  return { ...across, gfx: across.gfx.map(turned), pins: twoPins(true, { num: a, name: a }, { num: b, name: b }), refAt: [26, 36], valueAt: [26, 50] };
+}
+
+/** Línea P, P4: the rest of the two-terminal parts, drawn along x with pin 1 (K, +) at the origin. */
+const TWO_PORTS = {
+  inductor: [{ t: "line", pts: [20, 0, ...bump(20), ...bump(30), ...bump(40), ...bump(50), 60, 0] }],
+  // Its cathode is pin 1, as in KiCad's own: a Schottky, with the bar's two hooks.
+  diode: [
+    { t: "line", pts: [20, 0, 32, 0] },
+    { t: "line", pts: [48, 0, 60, 0] },
+    { t: "poly", pts: [48, -9, 48, 9, 32, 0] },
+    { t: "line", pts: [36, -6, 36, -9, 32, -9, 32, 9, 28, 9, 28, 6] },
+  ],
+  /** Two back to back: it clamps both ways (or a unidirectional one, drawn the same). */
+  tvs: [
+    { t: "line", pts: [20, 0, 28, 0] },
+    { t: "line", pts: [52, 0, 60, 0] },
+    { t: "poly", pts: [28, -8, 28, 8, 40, 0] },
+    { t: "poly", pts: [52, -8, 52, 8, 40, 0] },
+    { t: "line", pts: [44, -11, 40, -8, 40, 8, 36, 11] },
+  ],
+  cell: [
+    { t: "line", pts: [20, 0, 36, 0] },
+    { t: "line", pts: [36, -14, 36, 14] },
+    { t: "line", pts: [44, -7, 44, 7] },
+    { t: "line", pts: [44, 0, 60, 0] },
+    { t: "line", pts: [26, -12, 32, -12] },
+    { t: "line", pts: [29, -15, 29, -9] },
+  ],
+  fuse: [
+    { t: "rect", x: 22, y: -6, w: 36, h: 12 },
+    { t: "line", pts: [20, 0, 60, 0] },
+  ],
+  thermistor: [
+    { t: "rect", x: 20, y: -8, w: 40, h: 16 },
+    { t: "line", pts: [22, 16, 28, 16, 54, -16] },
+  ],
+  /** A coil that couples to another: the receiver's in a wireless charger. */
+  coil: [
+    { t: "line", pts: [20, 0, ...bump(20), ...bump(30), ...bump(40), ...bump(50), 60, 0] },
+    { t: "line", pts: [22, -12, 58, -12] },
+  ],
+} as const satisfies Readonly<Record<string, readonly Gfx[]>>;
+export type TwoPortKind = keyof typeof TWO_PORTS;
+export const isTwoPort = (kind: string): kind is TwoPortKind => kind in TWO_PORTS;
+
+/** `a` is the pin at the origin: "1", or "2" and the drawing goes the other way round. */
+export function twoPort(id: string, kind: TwoPortKind | "led", vertical: boolean, a: string, b: string): SymbolDef {
+  const base: readonly Gfx[] = kind === "led" ? led(id, "2", "1", false).gfx : TWO_PORTS[kind];
+  const along = a === "1" ? base : base.map(reversed);
+  return {
+    id,
+    gfx: vertical ? along.map(turned) : along,
+    pins: twoPins(vertical, { num: a, name: a }, { num: b, name: b }),
+    showNames: false,
+    showNumbers: false,
+    refAt: vertical ? [18, 36] : [40, -18],
+    valueAt: vertical ? [18, 50] : [40, 26],
+  };
+}
+
+/** A MOSFET, its gate on the left. An N one has its drain on top; a P one, its source (the supply's side). */
+export function mosfet(id: string, channel: "n" | "p", nums: { readonly g: string; readonly s: string; readonly d: string }): SymbolDef {
+  const up = channel === "n" ? { num: nums.d, name: "D" } : { num: nums.s, name: "S" };
+  const down = channel === "n" ? { num: nums.s, name: "S" } : { num: nums.d, name: "D" };
+  // The arrow on the channel's middle line: in for N, out for P.
+  const arrow = channel === "n" ? [28, 40, 35, 36, 35, 44] : [38, 40, 31, 36, 31, 44];
+  // The body's own diode, beside: it points to the drain in a P one and in an N one.
+  return {
+    id,
+    gfx: [
+      { t: "line", pts: [20, 28, 20, 52] },
+      { t: "line", pts: [26, 25, 26, 33] },
+      { t: "line", pts: [26, 36, 26, 44] },
+      { t: "line", pts: [26, 47, 26, 55] },
+      { t: "line", pts: [26, 29, 40, 29, 40, 20] },
+      { t: "line", pts: [26, 51, 40, 51, 40, 60] },
+      { t: "line", pts: [26, 40, 40, 40, 40, channel === "n" ? 51 : 29] },
+      { t: "poly", pts: arrow, fill: true },
+      { t: "line", pts: [40, 24, 54, 24, 54, 56, 40, 56] },
+      { t: "poly", pts: [49, 44, 59, 44, 54, 36], fill: true },
+      { t: "line", pts: [49, 36, 59, 36] },
+      { t: "circle", cx: 38, cy: 40, r: 27 },
+    ],
+    pins: [
+      { num: nums.g, name: "G", type: "input", x: 0, y: 40, dir: "R", len: PIN_LEN },
+      { ...up, type: "passive", x: 40, y: 0, dir: "D", len: PIN_LEN },
+      { ...down, type: "passive", x: 40, y: 80, dir: "U", len: PIN_LEN },
+    ],
+    showNames: false,
+    showNumbers: false,
+    refAt: [72, 36],
+    valueAt: [72, 50],
+  };
+}
+
 /** Potentiometer, vertical: ends at the top and bottom, the wiper from the side `wiper` faces. */
 export function pot(id: string, top: string, bottom: string, wiper: string, side: "L" | "R"): SymbolDef {
   const d = side === "R" ? 1 : -1;
@@ -233,14 +350,16 @@ export interface BoxSides {
 
 /**
  * A box with its pins: left and right from the top, 20 u apart (null leaves a gap between groups);
- * top and bottom 40 u apart, centred. Pin names inside the box; with `numbers` (a package's), each
+ * top and bottom 40 u apart (60 in a package), centred. Pin names inside the box; with `numbers` (a package's), each
  * one over its pin line.
  */
 export function box(id: string, sides: BoxSides, minW = 80, numbers = false): { def: SymbolDef; w: number; h: number } {
   // The name, then (smaller) its position on the board's header: "GPIO8  J1-12".
   const name = (p: BoxPin | null) => (p ? textWidth(p.name) + (p.label ? textWidth(p.label, 7) + 6 : 0) : 0);
-  const sideW = Math.max(0, ...sides.left.map(name)) + Math.max(0, ...sides.right.map(name)) + 30;
-  const topW = Math.max(sides.top.length, sides.bottom.length) * 40 + 20;
+  const sideW = Math.max(0, ...sides.left.map(name)) + Math.max(0, ...sides.right.map(name)) + (numbers && sides.left.length ? 50 : 30);
+  // A package's rails say their name over each pin: room for "VBUS" beside "VBUS".
+  const step = numbers ? 60 : 40;
+  const topW = Math.max(sides.top.length, sides.bottom.length) * step + 20;
   const w = snapUp(Math.max(minW, sideW, topW) / 2) * 2;
   const rows = Math.max(sides.left.length, sides.right.length, 1);
   // KiCad writes the names of the pins above and below upright: a package's need that much room.
@@ -269,7 +388,7 @@ export function box(id: string, sides: BoxSides, minW = 80, numbers = false): { 
   });
   const across = (list: readonly BoxPin[], y: number, dir: Dir, ty: number) =>
     list.forEach((p, i) => {
-      const x = snap(w / 2 - ((list.length - 1) * 40) / 2) + i * 40;
+      const x = snap(w / 2 - ((list.length - 1) * step) / 2) + i * step;
       pins.push({ num: p.num, name: p.name, type: p.type, x, y, dir, len: PIN_LEN });
       gfx.push({ t: "text", x, y: ty, text: p.name, size: TEXT, anchor: "middle", pin: true });
       if (numbers) gfx.push({ t: "text", x: x + 3, y: y + (dir === "D" ? 14 : -8), text: p.num, size: 7, anchor: "start", pin: true });

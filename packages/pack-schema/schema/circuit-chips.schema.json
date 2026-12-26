@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "propertyNames": {
+    "type": "string"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "ic",
+          "nmos",
+          "pmos"
+        ]
+      },
+      "prefix": {
+        "type": "string",
+        "pattern": "^[A-Z]+$"
+      },
+      "symbol": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[^:]+:[^:]+$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "footprint": {
+        "type": "string",
+        "pattern": "^[^:]+:[^:]+$"
+      },
+      "datasheet": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "pins": {
+        "minItems": 2,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "num": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "power_in",
+                "power_out",
+                "bidirectional",
+                "input",
+                "output",
+                "tri_state",
+                "passive"
+              ]
+            },
+            "side": {
+              "type": "string",
+              "enum": [
+                "left",
+                "top",
+                "bottom"
+              ]
+            }
+          },
+          "required": [
+            "num",
+            "name",
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "value",
+      "kind",
+      "prefix",
+      "symbol",
+      "footprint",
+      "datasheet",
+      "pins"
+    ],
+    "additionalProperties": false
+  }
+}

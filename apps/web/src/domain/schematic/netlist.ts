@@ -17,7 +17,9 @@ import { addressOf, type Catalog, mcuPinOf, partNames } from "../project-wiring"
 // project gives the same netlist, byte for byte (the KiCad exports depend on it).
 
 export type NetBus = "i2c" | "spi" | "uart" | "gpio" | "adc" | "pwm" | "power" | "gnd";
-export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr" | "shifter" | "capacitor";
+export type SymbolKind = "board" | "ic" | "led" | "resistor" | "button" | "pot" | "relay" | "servo" | "ldr" | "shifter" | "capacitor"
+  /** Línea P, P4: what a power or a reset circuit is made of. Pin 1 of each: K, + or either end. */
+  | "inductor" | "diode" | "tvs" | "cell" | "fuse" | "thermistor" | "coil" | "nmos" | "pmos";
 export type PinType = "power_in" | "power_out" | "bidirectional" | "input" | "output" | "tri_state" | "passive";
 
 export interface NetPin {
@@ -47,6 +49,8 @@ export interface Component {
   readonly librarySymbol?: string;
   /** Its pins are a package's: drawn with their numbers. */
   readonly numbered?: boolean;
+  /** Línea P, P4: the pins drawn on its left (a module's 40 pads do not fit on one side). */
+  readonly left?: readonly string[];
 }
 export interface Net {
   readonly name: string;

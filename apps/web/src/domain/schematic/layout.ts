@@ -1,6 +1,6 @@
 import type { Board } from "../board";
 import type { Component, Netlist, NetBus, NetPin } from "./netlist";
-import { type BoxPin, box, button, capacitor, DIR, type Gfx, header, led, PITCH, PIN_LEN, pot, powerFlag, powerSymbol, resistor, type SymbolDef, snap, TEXT, textWidth } from "./symbols";
+import { type BoxPin, box, button, capacitor, DIR, switchDown, type Gfx, header, isTwoPort, led, mosfet, PITCH, PIN_LEN, pot, powerFlag, powerSymbol, resistor, type SymbolDef, snap, TEXT, textWidth, twoPort } from "./symbols";
 
 // Etapa 20.5, rehecho en la Etapa 26.3: the schematic as an engineer draws it in KiCad. One block
 // per device with its title (reference, value, I²C address or chip select), its supply and ground
@@ -249,6 +249,8 @@ class Block {
       ...(s.refText ? { refText: { x: mx(s.refText.x), y: s.refText.y, anchor: flip(s.refText.anchor) } } : {}),
       ...(s.valueText ? { valueText: { x: mx(s.valueText.x), y: s.valueText.y, anchor: flip(s.valueText.anchor) } } : {}),
     }));
+    // Side by side, the reference still goes first.
+    this.symbols = this.symbols.map((s) => (s.refText && s.valueText && s.refText.y === s.valueText.y && s.refText.x > s.valueText.x ? { ...s, refText: s.valueText, valueText: s.refText } : s));
     this.wires = this.wires.map((w) => ({ ...w, x1: mx(w.x1), x2: mx(w.x2) }));
     this.junctions = this.junctions.map((j) => ({ ...j, x: mx(j.x) }));
     this.labels = this.labels.map((l) => ({ ...l, x: mx(l.x), side: l.side === "right" ? "left" : "right" }));
@@ -334,9 +336,13 @@ export function symbolExtent(s: Placed): [number, number][] {
 
 // ── The devices' blocks ──────────────────────────────────────────────────────────────────────
 
-const isTwo = (c: Component) => c.pins.length === 2 && (c.symbol === "resistor" || c.symbol === "ldr" || c.symbol === "capacitor");
-/** The drawing of a resistor or a capacitor. */
-const twoDef = (c: Component, vertical: boolean, a: string, b: string) => (c.symbol === "capacitor" ? capacitor : resistor)(c.ref, vertical, a, b);
+const isTwo = (c: Component) => c.pins.length === 2 && (c.symbol === "resistor" || c.symbol === "ldr" || c.symbol === "capacitor" || c.symbol === "led" || c.symbol === "button" || isTwoPort(c.symbol));
+/** The drawing of a two-terminal part, `a` at its origin. */
+const twoDef = (c: Component, vertical: boolean, a: string, b: string): SymbolDef => {
+  if (isTwoPort(c.symbol) || c.symbol === "led") return twoPort(c.ref, c.symbol, vertical, a, b);
+  if (c.symbol === "button" && !vertical) return button(c.ref, a, b);
+  return (c.symbol === "capacitor" ? capacitor : c.symbol === "button" ? switchDown : resistor)(c.ref, vertical, a, b);
+};
 
 /** A passive that goes from a net to a supply or ground (a pull-up, a divider's lower half). */
 interface Shunt {
@@ -376,8 +382,10 @@ function classify(part: Component, extras: readonly Component[], ctx: Ctx) {
 }
 
 /** A vertical resistor's texts beside it, reference over value, on the side away from the part. */
-function sideTexts(x: number, y: number) {
-  return { ref: { x: x + 14, y: y + 36, anchor: "start" as const }, value: { x: x + 14, y: y + 50, anchor: "start" as const } };
+function sideTexts(x: number, y: number, c?: Component) {
+  // A button's plunger is on that side.
+  const d = c?.symbol === "button" ? 24 : 14;
+  return { ref: { x: x + d, y: y + 36, anchor: "start" as const }, value: { x: x + d, y: y + 50, anchor: "start" as const } };
 }
 
 /**
@@ -401,22 +409,31 @@ function chain(b: Block, x: number, y: number, net: string, series: { c: Compone
     s = 100;
     cur = series.outer;
   }
-  const mine = shunts.filter((h) => h.net === cur);
+  // A button last: its texts are further out.
+  const mine = shunts.filter((h) => h.net === cur).sort((p, q) => Number(p.c.symbol === "button") - Number(q.c.symbol === "button"));
+  // A long value beside its resistor ("499R"): off the label.
+  if (series && !mine.length && textWidth(series.c.value) > 22) {
+    b.wire(x + s, y, x + s + 20, y, cur);
+    s += 20;
+  }
   if (mine.length) {
     const nx = node0 && !series ? x : x + s + 20;
     if (nx !== x + s) b.wire(x + s, y, nx, y, cur);
     mine.forEach((h, i) => {
       // More than one on a node: side by side, 40 u apart.
       const hx = nx + i * 40;
-      if (i > 0) b.wire(nx + (i - 1) * 40, y, hx, y, cur);
+      if (i > 0) {
+        b.wire(nx + (i - 1) * 40, y, hx, y, cur);
+        b.junctions.push({ x: nx + (i - 1) * 40, y, net: cur, block: b.id });
+      }
       const [p1, p2] = h.c.pins;
       const railPin = p1?.net === h.rail ? p1 : p2;
       const netPin = railPin === p1 ? p2 : p1;
       if (h.up) {
-        b.sym(twoDef(h.c, true, railPin?.num ?? "1", netPin?.num ?? "2"), hx, y - 80, h.c.ref, h.c.value, sideTexts(hx, y - 80));
+        b.sym(twoDef(h.c, true, railPin?.num ?? "1", netPin?.num ?? "2"), hx, y - 80, h.c.ref, h.c.value, sideTexts(hx, y - 80, h.c));
         b.power(h.rail, hx, y - 80);
       } else {
-        b.sym(twoDef(h.c, true, netPin?.num ?? "1", railPin?.num ?? "2"), hx, y, h.c.ref, h.c.value, sideTexts(hx, y));
+        b.sym(twoDef(h.c, true, netPin?.num ?? "1", railPin?.num ?? "2"), hx, y, h.c.ref, h.c.value, sideTexts(hx, y, h.c));
         b.power(h.rail, hx, y + 80);
       }
     });
@@ -436,10 +453,9 @@ function bus(c: Component, n: Netlist): "i2c" | "spi" | "uart" | "gpio" {
   return "gpio";
 }
 
-/** A chip, a module or a load: a box with its signals on the right, supply on top, ground below. */
-function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block, at = 0) {
-  const { shunts, series, others, rails } = classify(c, extras, ctx);
-  const sig = c.pins.filter((p) => p.fn !== "VCC" && p.fn !== "GND");
+type Classified = ReturnType<typeof classify>;
+/** The rows of one side of a box: a pin a row, with the room its resistors and supplies need. */
+function sideRows(sig: readonly NetPin[], { shunts, series }: Classified, ctx: Ctx) {
   const right: (BoxPin | null)[] = [];
   const rows: { pin: NetPin; row: number }[] = [];
   let prevDown = false;
@@ -461,18 +477,15 @@ function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block,
     prevDown = down;
     prevTied = tied;
   }
-  const top = c.pins.filter((p) => p.fn === "VCC").map((p) => ({ num: p.num, name: p.name, type: p.type }));
-  const bottom = c.pins.filter((p) => p.fn === "GND").map((p) => ({ num: p.num, name: p.name, type: p.type }));
-  const { def, w, h } = box(c.ref, { left: [], right, top, bottom }, 80, c.numbered);
-  b.sym(def, 0, at, c.ref, c.value);
-  for (const p of def.pins) {
-    const pin = c.pins.find((x) => x.num === p.num);
-    if (!pin) continue;
-    if (pin.fn === "VCC" || pin.fn === "GND") b.end(pin.net, p.x, at + p.y);
-  }
+  return { list: right, rows };
+}
+
+/** What hangs from the pins of a side, facing right; `x` is where the pins end. */
+function sideWires(rows: readonly { pin: NetPin }[], def: SymbolDef, x: number, at: number, { shunts, series }: Classified, ctx: Ctx, b: Block) {
   for (const { pin } of rows) {
-    const p = def.pins.find((x) => x.num === pin.num);
-    if (!p) continue;
+    const own = def.pins.find((q) => q.num === pin.num);
+    if (!own) continue;
+    const p = { x, y: own.y };
     // Línea P, P1: a pin tied to a rail: its symbol a step away, off the pin's number.
     if (ctx.power(pin.net) || ctx.ground(pin.net)) {
       b.wire(p.x, at + p.y, p.x + 20, at + p.y, pin.net);
@@ -491,6 +504,43 @@ function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block,
     );
   }
   b.align();
+}
+
+/** What a sub-block drew, added to its block. */
+function merge(b: Block, sub: Block) {
+  b.symbols.push(...sub.symbols);
+  b.wires.push(...sub.wires);
+  b.junctions.push(...sub.junctions);
+  b.labels.push(...sub.labels);
+  b.ncs.push(...sub.ncs);
+  b.notes.push(...sub.notes);
+}
+
+/** A chip, a module or a load: a box with its signals on the right, supply on top, ground below. */
+function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block, at = 0) {
+  const all = classify(c, extras, ctx);
+  const { others, rails } = all;
+  const isLeft = (p: NetPin) => c.left?.includes(p.num) ?? false;
+  const sig = c.pins.filter((p) => p.fn !== "VCC" && p.fn !== "GND");
+  const right = sideRows(sig.filter((p) => !isLeft(p)), all, ctx);
+  const left = sideRows(sig.filter(isLeft), all, ctx);
+  const top = c.pins.filter((p) => p.fn === "VCC").map((p) => ({ num: p.num, name: p.name, type: p.type }));
+  const bottom = c.pins.filter((p) => p.fn === "GND").map((p) => ({ num: p.num, name: p.name, type: p.type }));
+  const { def, w, h } = box(c.ref, { left: left.list, right: right.list, top, bottom }, 80, c.numbered);
+  b.sym(def, 0, at, c.ref, c.value);
+  for (const p of def.pins) {
+    const pin = c.pins.find((x) => x.num === p.num);
+    if (!pin) continue;
+    if (pin.fn === "VCC" || pin.fn === "GND") b.end(pin.net, p.x, at + p.y);
+  }
+  sideWires(right.rows, def, w + PIN_LEN, at, all, ctx, b);
+  if (left.rows.length) {
+    // The left side, built facing right and seen in a mirror.
+    const sub = new Block(b.id, ctx, b.meta);
+    sideWires(left.rows, def, PIN_LEN, at, all, ctx, sub);
+    sub.mirror();
+    merge(b, sub);
+  }
   // A level shifter or another chip of the part: its own box under it.
   let y = at + h + PIN_LEN + 60;
   for (const o of others) {
@@ -499,12 +549,7 @@ function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block,
     sub.title(`${o.ref}  ${o.value}`);
     const bb = sub.bbox();
     sub.move(snap(-bb.x), snap(y - bb.y));
-    b.symbols.push(...sub.symbols);
-    b.wires.push(...sub.wires);
-    b.junctions.push(...sub.junctions);
-    b.labels.push(...sub.labels);
-    b.ncs.push(...sub.ncs);
-    b.notes.push(...sub.notes);
+    merge(b, sub);
     y += bb.h + 40;
   }
   // The capacitors between a supply and ground, in a row under the chip they serve.
@@ -625,6 +670,7 @@ export function headerPosition(board: Board | undefined, pin: string): string | 
   for (const h of board.headers) {
     const i = h.pins.indexOf(pin);
     if (i < 0) continue;
+    if (h.numbers) return h.numbers[i];
     if (/ odd$/.test(h.id)) return String(2 * i + 1);
     if (/ even$/.test(h.id)) return String(2 * i + 2);
     return `${h.id}-${i + 1}`;
@@ -820,6 +866,12 @@ export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
     const o = opts.offsets?.[b.id];
     if (o) b.move(snap(o[0]), snap(o[1]));
   }
+  return sheetOf(n, blocks, ctx, opts, auto);
+}
+
+/** The blocks on their paper, with KiCad's power flags. `auto`: the drawing before the student's moves. */
+function sheetOf(n: Netlist, blocks: readonly Block[], ctx: Ctx, opts: LayoutOptions, auto: { x: number; y: number; w: number; h: number }): Sheet {
+  const nets = new Map(n.nets.map((x) => [x.name, x]));
   const content = unionBox(blocks.map((b) => b.bbox()));
   // The paper: the smallest that holds the drawing above the title block.
   let paper: Paper;
@@ -847,7 +899,9 @@ export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
     return c?.footprint ? { ...s, footprint: c.footprint, ...(c.librarySymbol ? { librarySymbol: c.librarySymbol } : {}) } : s;
   });
   // A power flag on each supply and ground, under the drawing, for KiCad's checks.
-  const rails = [...new Set(symbols.filter((s) => s.def.power).map((s) => s.value))].sort();
+  // A net that a regulator already feeds needs none (Línea P: two outputs on a net is an error).
+  const fed = new Set(n.components.flatMap((c) => c.pins.filter((p) => p.type === "power_out").map((p) => p.net)));
+  const rails = [...new Set(symbols.filter((s) => s.def.power).map((s) => s.value))].filter((net) => !fed.has(net)).sort();
   const flagY = snap(paper.h - MARGIN - 60);
   const flags: Placed[] = rails.map((_, i) => ({ def: powerFlag(), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: `#FLG0${i + 1}`, value: "PWR_FLAG", block: "flags" }));
   const flagRails: Placed[] = rails.map((net, i) => ({ def: powerSymbol(net, nets.get(net)?.bus === "gnd"), x: snap(MARGIN + 60 + i * 120), y: flagY, ref: "#PWR", value: net, block: "flags" }));
@@ -868,6 +922,134 @@ export function layoutSchematic(n: Netlist, opts: LayoutOptions = {}): Sheet {
     flags: [...flagRails, ...flags],
   };
   return toSheet(drawing, ctx);
+}
+
+// ── A circuit: chips with what goes around each (Línea P, P4) ───────────────────────────────
+
+/** One group of a circuit: its first component in the middle, the rest where they connect to it. */
+export interface CircuitGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly note?: string;
+  readonly refs: readonly string[];
+}
+
+/** A two-terminal part on its own, lying down, with a label or a supply at each end. */
+function lying(c: Component, b: Block, x: number, y: number) {
+  const [p1, p2] = c.pins;
+  if (!p1 || !p2) return;
+  b.sym(twoDef(c, false, p1.num, p2.num), x, y, c.ref, c.value, { ref: { x: x + 38, y: y - 18, anchor: "end" }, value: { x: x + 42, y: y - 18, anchor: "start" } });
+  for (const [pin, at, side] of [
+    [p1, x, "left"],
+    [p2, x + 80, "right"],
+  ] as const) {
+    if (b.ctx.power(pin.net) || b.ctx.ground(pin.net)) b.power(pin.net, at, y);
+    else if (b.ctx.nodes(pin.net) < 2) b.ncs.push({ x: at, y, block: b.id });
+    else b.labels.push({ net: pin.net, x: at, y, side, block: b.id });
+  }
+}
+
+/** A two-terminal part in the middle of its group: a divider's upper half, a battery, a coil. */
+function standing(c: Component, extras: readonly Component[], ctx: Ctx, b: Block) {
+  const { shunts } = classify(c, extras, ctx);
+  const isRail = (p: NetPin) => ctx.power(p.net) || ctx.ground(p.net);
+  const top = c.pins.find((p) => ctx.power(p.net)) ?? c.pins.find((p) => !ctx.ground(p.net)) ?? c.pins[0];
+  const bottom = c.pins.find((p) => p !== top);
+  if (!top || !bottom) return;
+  if (!isRail(top) && !isRail(bottom)) return lying(c, b, 0, 0);
+  b.sym(twoDef(c, true, top.num, bottom.num), 0, 0, c.ref, c.value, sideTexts(0, 0));
+  if (isRail(top)) b.power(top.net, 0, 0);
+  else chain(b, 0, 0, top.net, undefined, shunts.filter((x) => x.net === top.net));
+  if (isRail(bottom)) b.power(bottom.net, 0, 80);
+  else chain(b, 0, 80, bottom.net, undefined, shunts.filter((x) => x.net === bottom.net), true);
+  b.align();
+}
+
+/** A transistor used as a switch: its gate to the left, what it switches above and below. */
+function fetBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block) {
+  const all = classify(c, extras, ctx);
+  const pin = (name: string) => c.pins.find((p) => p.name === name);
+  const [g, s, d] = [pin("G"), pin("S"), pin("D")];
+  if (!g || !s || !d) return;
+  const def = mosfet(c.ref, c.symbol === "pmos" ? "p" : "n", { g: g.num, s: s.num, d: d.num });
+  b.sym(def, 0, 0, c.ref, c.value, { ref: { x: 72, y: 36, anchor: "start" }, value: { x: 72, y: 50, anchor: "start" } });
+  const hang = (p: NetPin, target: Block, x: number, y: number) => {
+    const ser = all.series.find((q) => q.inner === p.net);
+    chain(target, x, y, p.net, ser, all.shunts.filter((q) => q.net === (ser ? ser.outer : p.net)));
+  };
+  const gate = new Block(b.id, ctx, b.meta);
+  hang(g, gate, 0, 40);
+  gate.align();
+  gate.mirror();
+  merge(b, gate);
+  for (const p of def.pins.filter((q) => q.dir !== "R")) {
+    const mine = p.num === s.num ? s : d;
+    if (ctx.power(mine.net) || ctx.ground(mine.net)) b.power(mine.net, p.x, p.y);
+    else {
+      // Out of the way of the part's own texts, then to the right.
+      const y = p.y + (p.dir === "D" ? -20 : 20);
+      b.wire(p.x, p.y, p.x, y, mine.net);
+      hang(mine, b, p.x, y);
+    }
+  }
+  b.align();
+}
+
+/** A circuit on a sheet: its groups in rows, in order, as wide as the paper allows. */
+export function layoutCircuit(n: Netlist, groups: readonly CircuitGroup[], opts: LayoutOptions & { readonly width?: number } = {}): Sheet {
+  const nets = new Map(n.nets.map((x) => [x.name, x]));
+  const ctx: Ctx = {
+    bus: (net) => nets.get(net)?.bus ?? "gpio",
+    nodes: (net) => nets.get(net)?.nodes.length ?? 0,
+    power: (net) => nets.get(net)?.bus === "power",
+    ground: (net) => nets.get(net)?.bus === "gnd",
+  };
+  const byRef = new Map(n.components.map((c) => [c.ref, c]));
+  const blocks = groups.map((group) => {
+    const b = new Block(group.id, ctx, {});
+    const [main, ...extras] = group.refs.flatMap((ref) => byRef.get(ref) ?? []);
+    if (!main) return b;
+    if (main.symbol === "nmos" || main.symbol === "pmos") fetBlock(main, extras.filter(isTwo), ctx, b);
+    else if (isTwo(main)) standing(main, extras.filter(isTwo), ctx, b);
+    else icBlock(main, extras.filter(isTwo), ctx, b);
+    // What was not next to a pin of the first: on its own, under it.
+    const drawn = new Set(b.symbols.map((s) => s.ref));
+    let y = snap(b.bbox().y + b.bbox().h + 70);
+    let x = snap(b.bbox().x);
+    const x0 = x;
+    for (const c of extras.filter((e) => !drawn.has(e.ref))) {
+      const sub = new Block(b.id, ctx, b.meta);
+      if (c.symbol === "nmos" || c.symbol === "pmos") fetBlock(c, [], ctx, sub);
+      else if (isTwo(c)) standing(c, [], ctx, sub);
+      else icBlock(c, [], ctx, sub);
+      const bb = sub.bbox();
+      if (x > x0 && x + bb.w > x0 + 700) {
+        x = x0;
+        y = snap(b.bbox().y + b.bbox().h + 50);
+      }
+      sub.move(snap(x - bb.x), snap(y - bb.y));
+      x += snap(bb.w) + 50;
+      merge(b, sub);
+    }
+    b.title(main.numbered ? `${main.ref}  ${main.value}` : group.title, main.numbered ? group.title : group.note);
+    return b;
+  });
+  const width = opts.width ?? 2000;
+  let x = 0;
+  let y = 0;
+  let row = 0;
+  for (const b of blocks) {
+    const bb = b.bbox();
+    if (x > 0 && x + bb.w > width) {
+      x = 0;
+      y += snap(row) + 80;
+      row = 0;
+    }
+    b.place(x, y);
+    x += snap(bb.w) + 100;
+    row = Math.max(row, bb.h);
+  }
+  return sheetOf(n, blocks, ctx, opts, unionBox(blocks.map((b) => b.bbox())));
 }
 
 function unionBox(list: readonly { x: number; y: number; w: number; h: number }[]) {

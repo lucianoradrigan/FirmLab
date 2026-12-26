@@ -4,6 +4,11 @@
     "title": "Diseño de PCB en la práctica",
     "intro": "Los tutoriales guiados de KiCad del handbook de PCB como laboratorios que vas marcando, sus calculadoras, un proyecto de referencia para abrir, la revisión ERC/DRC de tu propio proyecto y una búsqueda guiada desde el nombre de una pieza hasta KiCad.",
     "hub": {
+      "circuits": {
+        "title": "Circuitos",
+        "text": "El circuito mínimo del ESP32-S3-WROOM-1: eliges cada pieza, un revisor cita la regla de Espressif y la simulación muestra si arranca.",
+        "when": "Úsalos cuando pases de una placa lista al módulo o al chip en tu propio PCB."
+      },
       "calculators": {
         "title": "Calculadoras",
         "text": "Ancho de pista, pull-ups de I²C, reflexiones, polarización RS-485, asentamiento del ADC, cargador y LDO: las fórmulas del handbook, en vivo.",

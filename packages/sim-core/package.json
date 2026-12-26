@@ -19,7 +19,8 @@
     "./serial": "./src/serial/index.ts",
     "./rf": "./src/rf/index.ts",
     "./diagnosis": "./src/diagnosis/index.ts",
-    "./systems": "./src/systems/index.ts"
+    "./systems": "./src/systems/index.ts",
+    "./circuit": "./src/circuit/index.ts"
   },
   "scripts": {
     "test": "vitest run",

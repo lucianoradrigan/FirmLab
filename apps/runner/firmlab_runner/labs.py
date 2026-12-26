@@ -74,7 +74,8 @@ FRAMEWORK_PACKS = {
     "nucleo-g474re-arduino": {"nucleo-g474re": "nucleo_g474re"},
 }
 #: Línea T, T2.7: las placas ESP32-S3 que corren su proyecto generado, con su entorno.
-PROJECT_ESP32 = FRAMEWORK_PACKS["esp32-arduino"]
+#: Línea P, P4.2: el módulo WROOM-1 suelto es el de la DevKitC: mismo entorno.
+PROJECT_ESP32 = {**FRAMEWORK_PACKS["esp32-arduino"], "esp32-s3-wroom-1": "devkitc1"}
 
 
 class LabError(ValueError):

@@ -244,7 +244,7 @@ def test_generated_projects_use_the_board_templates(tmp_path: Path):
 
 def test_generated_projects_of_the_esp32_build_for_qemu(tmp_path: Path):
     """Línea T, T2.7: el sketch de Arduino-ESP32, con el proyecto de framework-labs."""
-    for board, env in (("esp32-s3-devkitc1", "devkitc1"), ("im-v2", "im_v2")):
+    for board, env in (("esp32-s3-devkitc1", "devkitc1"), ("esp32-s3-wroom-1", "devkitc1"), ("im-v2", "im_v2")):
         lab = labs.find(board, labs.PROJECT_LAB)
         assert lab.family == "projects" and lab.format == "bin" and lab.files == {}
         job = tmp_path / board

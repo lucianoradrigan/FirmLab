@@ -361,6 +361,22 @@
       "imv2-alimentacion": {
         "title": "12 V input",
         "text": "An external supply input (the design's 12V net) with an LD1117 5 V regulator. Use it only with a suitable supply and with the board owner's permission."
+      },
+      "wroom-shield": {
+        "title": "Shield",
+        "text": "Under it are the ESP32-S3, the flash, the PSRAM and the 40 MHz crystal. The red numbers are FirmLab's, to find the pads: the real module has none."
+      },
+      "wroom-antenna": {
+        "title": "Printed antenna",
+        "text": "The last 6 mm. It must sit past your board's edge, with no copper under it or around it."
+      },
+      "wroom-pads": {
+        "title": "Pads 1 to 40",
+        "text": "On three edges, 1.27 mm apart. Supply on pad 2, EN on 3, and GND on 1 and 40."
+      },
+      "wroom-epad": {
+        "title": "Pad 41, underneath",
+        "text": "The square in the middle goes to GND: it helps take the heat out."
       }
     },
     "goInside": "Go inside the chip",

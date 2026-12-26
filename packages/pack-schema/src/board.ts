@@ -13,7 +13,9 @@ export const HeaderSchema = z.strictObject({
   side: z.enum(["L", "R"]),
   /** Nombres de pin: GPIO ("4", "PA6") o función fija ("3V3", "GND", "RST"). */
   pins: z.array(z.string().check(z.minLength(1))).check(z.minLength(1)),
-});
+  /** Línea P: el número impreso de cada pin, cuando no es su posición en la fila (los pads de un módulo). */
+  numbers: z.optional(z.array(z.string())),
+}).check(z.refine((h) => !h.numbers || h.numbers.length === h.pins.length, "numbers: one per pin"));
 
 /** Una pieza de la placa que el explorador 3D señala, y qué lecciones la usan. */
 export const BoardPartSchema = z.strictObject({
@@ -57,7 +59,7 @@ export const BoardPackSchema = z.strictObject({
     family: z.string(),
   }),
   /** Placa de desarrollo oficial o PCB propia (basada en un MCU con pack). */
-  type: z._default(z.enum(["devboard", "custom"]), "devboard"),
+  type: z._default(z.enum(["devboard", "custom", "module"]), "devboard"),
   /** Medidas de la PCB en mm: escala del modelo 3D genérico y de la miniatura. */
   dimensions: z.optional(
     z.strictObject({ width: z.number().check(z.positive()), height: z.number().check(z.positive()) }),
@@ -65,7 +67,12 @@ export const BoardPackSchema = z.strictObject({
   /** Foto o dibujo de la cara superior, con su licencia. Sin ella, la galería dibuja la placa. */
   image: z.optional(z.strictObject({ src: z.string(), license: z.string() })),
   /** Pistas del curso que se muestran con esta placa, en orden. */
-  tracks: z.array(z.enum(TRACK_IDS)).check(z.minLength(1)),
+  tracks: z.array(z.enum(TRACK_IDS)),
+  /**
+   * Línea P, P4.2: la placa con el mismo chip y la misma memoria cuyos labs, firmware y emulador
+   * sirven tal cual (el módulo suelto y la DevKitC que lo lleva). Sin pistas propias: su página lo dice.
+   */
+  runsAs: z.optional(z.string()),
   /** Id del pack de microcontrolador (packs/mcus/<mcu>). */
   mcu: z.string(),
   headers: z.array(HeaderSchema).check(z.minLength(1)),

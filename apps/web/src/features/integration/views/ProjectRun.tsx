@@ -60,7 +60,7 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
   // Uno the HC-SR04, the keypad and the strip run next to the CPU (avr8js), with their controls.
   const wired: WiredPart[] = sceneParts(state.parts ?? [], board.id, catalog.module).filter((p) => p.module.simulation.part !== undefined || p.module.simulation.run !== undefined || p.module.source !== undefined);
   // Línea P, P2: QEMU has the catalogue's devices that live on its pins and its bus; the Uno, all of them.
-  const devices = (w: WiredPart) => board.id === "arduino-uno-r3" || (board.id === "esp32-s3-devkitc1" && w.module.simulation.run !== undefined && w.module.simulation.engines.includes("qemu-esp32s3"));
+  const devices = (w: WiredPart) => board.id === "arduino-uno-r3" || ((board.id === "esp32-s3-devkitc1" || board.id === "esp32-s3-wroom-1") && w.module.simulation.run !== undefined && w.module.simulation.engines.includes("qemu-esp32s3"));
   const [deviceKnobs, setDeviceKnobs] = useState<Readonly<Record<string, Readonly<Record<string, number>>>>>({});
   const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
   const [lux, setLux] = useState<Readonly<Record<string, number>>>({});

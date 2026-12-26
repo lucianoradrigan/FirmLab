@@ -1,0 +1,383 @@
+{
+  "home": {
+    "title": "Circuits",
+    "lead": "From the ready-made module to the chip on your own board: what goes around it, why, and how it behaves. It is all simulated here and opens in KiCad.",
+    "minimal": {
+      "title": "The ESP32-S3-WROOM-1's minimum circuit",
+      "text": "Pick each part around the bare module. The checker says what is missing and where each rule comes from, and the simulation shows whether it starts."
+    }
+  },
+  "minimal": {
+    "title": "The ESP32-S3-WROOM-1's minimum circuit",
+    "lead": "The DevKitC has it all solved. The bare module does not: here you give it what it needs to start and to receive your program.",
+    "kicker": "From module to PCB",
+    "crumb": "Circuits",
+    "start": "Start from",
+    "empty": "The bare module",
+    "recommended": "What Espressif recommends",
+    "board": "See the module in 3D, its pads and its documents",
+    "steps": {
+      "power": {
+        "title": "Supply",
+        "text": "3.3 V at 500 mA or more, and capacitors for the peaks."
+      },
+      "reset": {
+        "title": "Reset (EN)",
+        "text": "EN decides when the chip starts to run: it has to wait for the supply."
+      },
+      "strap": {
+        "title": "Start-up (GPIO0, 45 and 46)",
+        "text": "Leaving reset, the chip reads these pins and chooses: run your program or wait for a new one."
+      },
+      "usb": {
+        "title": "USB and serial port",
+        "text": "The 5 V and your program come in here."
+      },
+      "pins": {
+        "title": "Pins and antenna",
+        "text": "Not every pad is free, and the antenna needs its room."
+      }
+    },
+    "choices": {
+      "regulator": {
+        "label": "Where do the 3.3 V come from?",
+        "options": {
+          "none": "No regulator",
+          "mcp1700": "MCP1700 · 250 mA",
+          "ap2112k": "AP2112K · 600 mA"
+        }
+      },
+      "bulk": {
+        "label": "Bulk capacitor at the 3.3 V entrance",
+        "options": {
+          "none": "None",
+          "1u": "1 µF",
+          "10u": "10 µF",
+          "22u": "22 µF"
+        }
+      },
+      "near": {
+        "label": "Capacitor beside pad 2 (3V3)",
+        "options": {
+          "none": "None",
+          "100n": "100 nF"
+        }
+      },
+      "rise": {
+        "label": "How long does the supply take to rise?",
+        "options": {
+          "1": "1 ms",
+          "10": "10 ms",
+          "50": "50 ms"
+        }
+      },
+      "enR": {
+        "label": "Resistor from EN to 3.3 V",
+        "options": {
+          "none": "None",
+          "1k": "1 kΩ",
+          "10k": "10 kΩ",
+          "100k": "100 kΩ"
+        }
+      },
+      "enC": {
+        "label": "Capacitor from EN to GND",
+        "options": {
+          "none": "None",
+          "100n": "100 nF",
+          "1u": "1 µF",
+          "10u": "10 µF"
+        }
+      },
+      "reset": {
+        "label": "RESET button (EN to GND)",
+        "options": {
+          "none": "No button",
+          "button": "With a button"
+        }
+      },
+      "boot": {
+        "label": "BOOT button (GPIO0 to GND)",
+        "options": {
+          "none": "No button",
+          "button": "With a button"
+        }
+      },
+      "io0R": {
+        "label": "Resistor from GPIO0 to 3.3 V",
+        "options": {
+          "none": "Only the internal one (45 kΩ)",
+          "10k": "10 kΩ"
+        }
+      },
+      "io0C": {
+        "label": "Capacitor on GPIO0",
+        "options": {
+          "none": "None",
+          "100n": "100 nF",
+          "10u": "10 µF"
+        }
+      },
+      "io46": {
+        "label": "GPIO46",
+        "options": {
+          "open": "Free",
+          "low": "10 kΩ to GND",
+          "high": "10 kΩ to 3.3 V"
+        }
+      },
+      "io45": {
+        "label": "GPIO45",
+        "options": {
+          "open": "Free",
+          "high": "10 kΩ to 3.3 V"
+        }
+      },
+      "usbR": {
+        "label": "Series resistors on D− and D+",
+        "options": {
+          "none": "Not connected",
+          "0": "Direct (0 Ω)",
+          "22": "22 Ω",
+          "33": "33 Ω",
+          "1k": "1 kΩ"
+        }
+      },
+      "usbPins": {
+        "label": "Which line goes to which pad?",
+        "options": {
+          "straight": "D− to GPIO19, D+ to GPIO20",
+          "crossed": "D+ to GPIO19, D− to GPIO20"
+        }
+      },
+      "cc": {
+        "label": "5.1 kΩ resistors on CC1 and CC2",
+        "options": {
+          "none": "None",
+          "one": "Only on CC1",
+          "both": "One on each"
+        }
+      },
+      "esd": {
+        "label": "Protection from discharges on the USB",
+        "options": {
+          "none": "None",
+          "usblc6": "USBLC6-2"
+        }
+      },
+      "txR": {
+        "label": "Series resistor on TXD0",
+        "options": {
+          "none": "Direct",
+          "499": "499 Ω"
+        }
+      },
+      "variant": {
+        "label": "Which memory does your module have?",
+        "options": {
+          "quad": "No PSRAM, or R2",
+          "octal": "R8 (octal PSRAM)",
+          "octal18": "R16V (octal at 1.8 V)"
+        }
+      },
+      "i2c": {
+        "label": "Which pins do you use for I²C?",
+        "options": {
+          "8-9": "GPIO8 and GPIO9",
+          "36-37": "GPIO36 and GPIO37",
+          "19-20": "GPIO19 and GPIO20",
+          "47-48": "GPIO47 and GPIO48"
+        }
+      },
+      "antenna": {
+        "label": "Where does the antenna go?",
+        "options": {
+          "edge": "Past the board's edge",
+          "inside": "Over the board's copper"
+        }
+      }
+    },
+    "parts": "Part numbers: {{list}}",
+    "findings": {
+      "noSupply": {
+        "title": "There is no 3.3 V supply",
+        "text": "USB gives 5 V and the module takes 3.0 to 3.6 V: 5 V damages it. It needs a regulator."
+      },
+      "weakSupply": {
+        "title": "The regulator falls short",
+        "text": "It gives {{has}} mA and Espressif asks for a supply of {{needs}} mA or more: transmitting over Wi-Fi, the module alone already peaks at {{peak}} mA. The voltage drops and the chip restarts."
+      },
+      "noBulk": {
+        "title": "The entrance has too little charge in reserve",
+        "text": "Espressif asks for at least 10 µF where the supply enters: they cover the current peaks while the regulator reacts."
+      },
+      "noNear": {
+        "title": "There is no capacitor beside the module",
+        "text": "0.1 µF right beside pad 2 stop the fast noise, which a large one further away cannot."
+      },
+      "enFloating": {
+        "title": "EN is floating",
+        "text": "With no resistor to 3.3 V, nothing sets its level: the chip may not start, or may restart when a hand comes near. The data sheet says not to leave it floating."
+      },
+      "enSlow": {
+        "title": "EN does not reach its high level",
+        "text": "With these values EN does not reach 0.75 · VDD in the simulated time: the chip stays in reset."
+      },
+      "slowRails": {
+        "title": "The supply rises more slowly than EN",
+        "text": "It takes {{ms}} ms, and EN is released before there are 3.0 V, steady. For a slow supply, Espressif recommends a voltage supervisor instead of the RC."
+      },
+      "enBeforeRails": {
+        "title": "EN rises together with the supply",
+        "text": "The chip needs 3.0 V, steady for 50 µs, before EN goes high. A capacitor on EN delays it."
+      },
+      "enUnusual": {
+        "title": "EN's delay is not the recommended one",
+        "text": "With these values the chip leaves reset after {{ms}} ms. Espressif uses 10 kΩ and 1 µF: some 14 ms, with room for the supply to settle."
+      },
+      "noReset": {
+        "title": "No RESET button",
+        "text": "It works, but restarting will mean cutting the supply."
+      },
+      "io0Weak": {
+        "title": "GPIO0 only has its internal resistor",
+        "text": "Some weak 45 kΩ: noise can pull it to zero and leave the chip in download mode. Espressif recommends an external one."
+      },
+      "io0Capacitor": {
+        "title": "GPIO0 rises too slowly",
+        "text": "When the chip reads it, it is at {{volts}} V: it goes into download mode instead of starting your program. Do not put large capacitors there."
+      },
+      "io0SmallCapacitor": {
+        "title": "A capacitor on GPIO0 adds nothing",
+        "text": "With these values it starts, but it delays the pin that decides the mode. Better without it."
+      },
+      "noBoot": {
+        "title": "No BOOT button",
+        "text": "If the program on it fails and the USB does not answer, the way to load another is to hold GPIO0 at zero during reset."
+      },
+      "io46High": {
+        "title": "GPIO46 high prevents downloading",
+        "text": "Downloading needs GPIO0 = 0 and GPIO46 = 0 at once. Leave it free: it has an internal resistor to GND."
+      },
+      "io45High": {
+        "title": "GPIO45 high lowers the flash to 1.8 V",
+        "text": "In a module without PSRAM, this pin picks the memory's voltage at start-up. The flash is a 3.3 V one: it cannot be read and the chip does not start."
+      },
+      "io45NoEffect": {
+        "title": "That resistor on GPIO45 is not needed",
+        "text": "In the modules with PSRAM the memory's voltage is fixed at the factory and this pin does not change it. With one without PSRAM, the same board would not start."
+      },
+      "noCc": {
+        "title": "The USB-C charger will not give its 5 V",
+        "text": "With a C-to-C cable, the source waits for 5.1 kΩ to GND on CC1 and CC2 to know there is a device connected."
+      },
+      "oneCc": {
+        "title": "It works with the cable one way round only",
+        "text": "The plug is reversible: turned over, the source looks at CC2. Each one needs its own resistor."
+      },
+      "usbCrossed": {
+        "title": "D+ and D− are swapped",
+        "text": "GPIO19 is D− and GPIO20 is D+. The other way round, the computer does not recognise the device."
+      },
+      "usbOpen": {
+        "title": "The USB does not reach the module",
+        "text": "Without D− and D+ connected, USB only powers it: the program will have to go in through the serial port."
+      },
+      "usbNoSeries": {
+        "title": "No series resistors on the USB",
+        "text": "Espressif recommends leaving room for them, starting at 22 or 33 Ω, beside the chip. 0 Ω often works, but leaves no way to tune the signal."
+      },
+      "usbTooMuch": {
+        "title": "1 kΩ is too much for USB",
+        "text": "The USB lines work at an impedance of 90 Ω: with 1 kΩ in series the signal does not get through. The starting value is 22 or 33 Ω."
+      },
+      "noEsd": {
+        "title": "The connector has no protection",
+        "text": "Discharges from the cable and from hands come in there. Espressif recommends an ESD diode at the entrance."
+      },
+      "noTxR": {
+        "title": "TXD0 has no resistor",
+        "text": "499 Ω in series cut the serial port's harmonics, which disturb the radio."
+      },
+      "psramPins": {
+        "title": "The PSRAM uses GPIO36 and GPIO37",
+        "text": "In the modules with octal PSRAM, GPIO35, 36 and 37 go to the memory inside: they cannot be used."
+      },
+      "pins18": {
+        "title": "GPIO47 and GPIO48 work at 1.8 V",
+        "text": "In the R16V modules these two pins use the memory's voltage: a 3.3 V sensor cannot talk to them."
+      },
+      "usbPinsTaken": {
+        "title": "GPIO19 and GPIO20 belong to the USB",
+        "text": "Using them for I²C loses the download and the console over USB."
+      },
+      "antenna": {
+        "title": "The antenna sits over copper",
+        "text": "Copper under it detunes it and takes its range away. Espressif puts it past the board's edge; if that is not possible, with no copper or board around it."
+      }
+    },
+    "level": {
+      "error": "Must be fixed",
+      "warning": "Worth a look"
+    },
+    "source": "Source: {{title}}",
+    "clean": "Nothing to point out in this step.",
+    "summary": {
+      "done": "Done: it meets the Espressif rules this page checks.",
+      "errors_one": "{{count}} thing to fix",
+      "errors_other": "{{count}} things to fix",
+      "warnings_one": "{{count}} worth a look",
+      "warnings_other": "{{count}} worth a look",
+      "none": "No errors"
+    },
+    "boot": {
+      "title": "Does it start?",
+      "text": "A simulation of your circuit when the supply is connected, with the chip's internal resistors (45 kΩ) and its data sheet's thresholds: high from 0.75 · VDD, low up to 0.25 · VDD.",
+      "press": "Buttons",
+      "presses": {
+        "nothing": "Touching nothing",
+        "boot": "BOOT held when connecting",
+        "bootReset": "BOOT held and a tap on RESET"
+      },
+      "needsButton": "The button is missing: add it in its step to try this.",
+      "chart": "Voltages at start-up",
+      "time": "ms",
+      "high": "0.75 · VDD: EN high",
+      "release": "Leaves reset",
+      "modes": {
+        "spi": "Starts from the flash: it runs your program.",
+        "download": "Goes into download mode: it waits for a new program over USB or the serial port.",
+        "undefined": "A combination of GPIO0 and GPIO46 that the data sheet does not define: do not use it."
+      },
+      "at": "After {{ms}} ms:",
+      "never": "The chip does not leave reset: it does not start.",
+      "straps": "GPIO0 = {{gpio0}} · GPIO46 = {{gpio46}}",
+      "ideal": "The ideal charge of a capacitor: 10 kΩ and 1 µF reach 0.75 · VDD in 13.9 ms. Here the supply's own rise adds to it. Not simulated: noise, the chip's oscillator and the program."
+    },
+    "sheet": {
+      "title": "Your circuit",
+      "text": "It changes with every choice. The KiCad file opens with its symbols and footprints assigned.",
+      "which": "What to draw",
+      "minimal": "The minimum circuit",
+      "node": "Whole node: with a BME688 and a BMI270 as chips",
+      "unfinished": "This circuit still has errors: fix them before taking it to a board."
+    },
+    "review": "Design and simulation: it has not been manufactured or tried on a board. Pending a teacher's review.",
+    "sources": "Where the rules come from"
+  },
+  "sheet": {
+    "label": "Schematic: {{parts}} components and {{nets}} nets",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "See all",
+    "tools": "Schematic tools",
+    "frame": "Schematic: drag to move it, or use the arrow keys; + and − zoom",
+    "kicad": "KiCad schematic",
+    "bom": "Parts list (CSV)",
+    "parts": "Parts list",
+    "refs": "References",
+    "count": "Quantity",
+    "value": "Value",
+    "footprint": "KiCad footprint"
+  }
+}
