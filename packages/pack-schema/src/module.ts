@@ -130,6 +130,39 @@ export const ChipFormSchema = z
   );
 export type ChipForm = z.infer<typeof ChipFormSchema>;
 
+/**
+ * Línea P, P2: what the part's simulated device lets the page move and what it shows. `device` is a name
+ * of sim-core's DEVICE_MODELS (a test keeps them together); `pins` renames its pins when they are not
+ * called as the part's signals. A control of two options (`choices`) is a switch, not a slider.
+ */
+export const ModuleRunSchema = z.strictObject({
+  device: Text,
+  pins: z.optional(z.record(z.string(), Text)),
+  options: z.optional(z.record(z.string(), z.number())),
+  controls: z.optional(
+    z
+      .array(
+        z.strictObject({
+          id: Text,
+          label: Bilingual,
+          min: z.number(),
+          max: z.number(),
+          step: z.number().check(z.positive()),
+          value: z.number(),
+          unit: z.string(),
+          choices: z.optional(z.array(Bilingual).check(z.minLength(2))),
+        }).check(z.refine((c) => c.min < c.max && c.value >= c.min && c.value <= c.max, "a control's value lies between its ends")),
+      )
+      .check(z.minLength(1)),
+  ),
+  /** What it shows, by the name of the state's field. `as`: a screen, lines of text, coloured lights, digits. */
+  shows: z
+    .array(z.strictObject({ id: Text, label: Bilingual, unit: z.optional(z.string()), digits: z.optional(z.number()), as: z.optional(z.enum(["number", "flag", "text", "oled", "lcd", "matrix", "segments", "dial"])),
+      /** What the state's words mean to the reader (an ESC that is "arming"). */ words: z.optional(z.record(z.string(), Bilingual)) }))
+    .check(z.minLength(1)),
+});
+export type ModuleRun = z.infer<typeof ModuleRunSchema>;
+
 const ModuleShape = z.strictObject({
   $schema: z.optional(z.string()),
   id: z.string().check(z.regex(/^[a-z0-9][a-z0-9-]*$/)),
@@ -174,6 +207,8 @@ const ModuleShape = z.strictObject({
   drives: z.optional(Volts),
   /** A generic part (a button, an LED) has no single datasheet: facts are the usual ones. */
   generic: z.boolean(),
+  /** Línea P, P2: why it is generic: what changes from one maker to another, or why no sheet could be cited. */
+  genericWhy: z.optional(Bilingual),
   datasheet: z.nullable(
     z.strictObject({
       title: Text,
@@ -200,7 +235,9 @@ const ModuleShape = z.strictObject({
       perUnitMa: z.optional(z.number().check(z.positive())),
       why: Bilingual,
       /** Línea T, T2b.3: the leg the load's own supply goes to, and the volts it takes there. */
-      motor: z.optional(z.strictObject({ pin: Text, min: Volts, max: Volts, /** T2c.2: the volts the motor itself is made for: above them, the PWM is limited. */ rated: z.optional(Volts) })),
+      motor: z.optional(z.strictObject({ pin: Text, min: Volts, max: Volts, /** T2c.2: the volts the motor itself is made for: above them, the PWM is limited. */ rated: z.optional(Volts),
+          /** Línea P, P2: the leg always shows in the schematic, and where the driver's own logic takes its supply: the board, or nowhere (an ESC). */
+          logic: z.optional(z.enum(["board", "none"])) })),
     }),
   ),
   /**
@@ -234,6 +271,8 @@ const ModuleShape = z.strictObject({
     /** Engines where the part works today, with the student changing its value from the interface. */
     engines: z.array(z.enum(SIM_ENGINES)),
     note: z.optional(Text),
+    /** Línea P, P2: the device that runs next to the engine, with its controls and what it shows. */
+    run: z.optional(ModuleRunSchema),
   }),
   /** Línea P, P1: the other form it comes in. Absent: only the module (breakout) of today. */
   forms: z.optional(z.strictObject({ chip: ChipFormSchema })),

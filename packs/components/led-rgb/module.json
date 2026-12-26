@@ -21,7 +21,20 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "YSL-R596CR3G4B5C-C10 RGB LED (China Young Sun, copy by SparkFun)",
+    "url": "https://www.sparkfun.com/datasheets/Components/YSL-R596CR3G4B5C-C10.pdf",
+    "cite": [
+      {
+        "what": "20 mA at most per colour",
+        "where": "Absolute maximum ratings, p. 1"
+      },
+      {
+        "what": "typical forward voltage at 20 mA: red 2.0 V, green and blue 3.2 V",
+        "where": "Forward voltage, p. 1"
+      }
+    ]
+  },
   "verify": {
     "en": "A generic part: the order of its legs changes from one maker to another. Find the common one (the longest) and try each colour through its resistor.",
     "es": "Pieza genérica: el orden de sus patitas cambia de un fabricante a otro. Busca la común (la más larga) y prueba cada color a través de su resistencia."
@@ -46,5 +59,9 @@
       "python-mock"
     ],
     "note": "the duty of each channel"
+  },
+  "genericWhy": {
+    "en": "Many makers sell it and yours may be another: the figures are of the model cited.",
+    "es": "Lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son del modelo citado."
   }
 }

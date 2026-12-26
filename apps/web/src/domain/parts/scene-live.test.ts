@@ -31,6 +31,21 @@ describe("what a scene shows of the parts (T2.3)", () => {
     expect(levels[2]).toBeCloseTo(1);
   });
 
+  it("a screen shows what the program wrote, and a dark OLED nothing", () => {
+    const r = run({});
+    const oled = part("ssd1306");
+    const lcd = part("lcd-16x2-i2c");
+    r.playback.device("ssd1306", { on: true, noPump: false, px: "80ff" }, 0);
+    r.playback.device("lcd-16x2-i2c", { line1: "FirmLab         ", line2: "van 4 s         ", light: true }, 0);
+    const scene = at(r, [oled, lcd], 3000);
+    expect(scene.oled.get("ssd1306")).toBe("80ff");
+    expect(scene.lcd.get("lcd-16x2-i2c")?.[0]?.trim()).toBe("FirmLab");
+    r.playback.device("ssd1306", { on: false, noPump: false, px: "" }, 3500);
+    const dark = at(r, [oled, lcd], 3500);
+    expect(dark.oled.size).toBe(0);
+    expect(sceneKey(dark)).not.toBe(sceneKey(scene));
+  });
+
   it("the servo, the motor, the relay and the strip act", () => {
     const servo = part("servo");
     const relay = part("relay");

@@ -86,7 +86,7 @@ interface Built {
   shaft: { angle: number; blur: Three.Mesh; tag: Three.Sprite } | null;
   halo: Three.Sprite | null;
   anim: Map<string, { node: Three.Object3D; base: Three.Vector3 | Three.Euler; axis: "x" | "y" | "z"; min: number; max: number; unit: string }>;
-  screen: { tex: Three.CanvasTexture; ctx: CanvasRenderingContext2D; text: string } | null;
+  screen: { tex: Three.CanvasTexture; ctx: CanvasRenderingContext2D; text: string; oled: boolean } | null;
   horn: { now: number; target: number } | null;
   object: Three.Group | null;
   lamp: Three.Group | null;
@@ -614,7 +614,9 @@ export class BenchScene {
             const mesh = o as Three.Mesh;
             if (mesh.isMesh) {
               const canvas = document.createElement("canvas");
-              canvas.width = 512;
+              // The LCD's glass is 4:1; the others (an OLED, a colour screen) start dark, as they are.
+              const lcd = name === "screen:lcd";
+              canvas.width = lcd ? 512 : 256;
               canvas.height = 128;
               const ctx = canvas.getContext("2d");
               if (ctx) {
@@ -622,7 +624,7 @@ export class BenchScene {
                 tex.colorSpace = T.SRGBColorSpace;
                 tex.flipY = false;
                 mesh.material = new T.MeshBasicMaterial({ map: tex });
-                built.screen = { tex, ctx, text: "\u0000" };
+                built.screen = { tex, ctx, text: "\u0000", oled: !lcd };
               }
             }
           }
@@ -1014,10 +1016,12 @@ export class BenchScene {
       } else if (!live.buzzing.has(id) && note) b.group.remove(note);
       if (b.screen) {
         const lines = live.lcd.get(id) ?? [];
-        const text = lines.join("\n");
+        const px = live.oled.get(id) ?? "";
+        const text = b.screen.oled ? px : lines.join("\n");
         if (text !== b.screen.text) {
           b.screen.text = text;
-          drawLcd(b.screen.ctx, lines);
+          if (b.screen.oled) drawOled(b.screen.ctx, px);
+          else drawLcd(b.screen.ctx, lines);
           b.screen.tex.needsUpdate = true;
         }
       }
@@ -1279,6 +1283,18 @@ function glyphOf(ch: string): boolean[] {
   }
   glyphs.set(ch, g);
   return g;
+}
+
+/** Línea P, P2: a 128×64 OLED: its lit dots over black (`px`: one bit a dot, hex, row by row). */
+export function drawOled(ctx: CanvasRenderingContext2D, px: string): void {
+  ctx.fillStyle = "#05070a";
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const dot = ctx.canvas.width / 128;
+  ctx.fillStyle = "#cdefff";
+  for (let i = 0; i < px.length; i++) {
+    const bits = Number.parseInt(px.charAt(i), 16);
+    for (let k = 0; k < 4; k++) if ((bits >> (3 - k)) & 1) ctx.fillRect((((i * 4) % 128) + k) * dot, Math.floor(i / 32) * dot, dot, dot);
+  }
 }
 
 export function drawLcd(ctx: CanvasRenderingContext2D, lines: readonly string[]): void {

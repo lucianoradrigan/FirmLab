@@ -1,0 +1,885 @@
+{
+ "id": "rc522",
+ "nombre": "Lector RFID RC522",
+ "version": 1,
+ "modulo": "rc522",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "NXP, MFRC522, hoja de datos",
+   "pagina": "«Package outline», HVQFN32",
+   "que": "5 × 5 × 0,85 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa azul de 40 × 60 mm con la antena impresa y ocho pines"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    341,
+    512
+   ],
+   "mm": [
+    40,
+    60
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "SDA",
+     "en": [
+      11.11,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCK",
+     "en": [
+      13.65,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MOSI",
+     "en": [
+      16.19,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MISO",
+     "en": [
+      18.73,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "IRQ",
+     "en": [
+      21.27,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      23.81,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "RST",
+     "en": [
+      26.35,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      28.89,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      11.11,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.65,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      18.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      21.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      23.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      26.35,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      28.89,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      3.6,
+      7.6,
+      2.2
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      36.4,
+      7.6,
+      2.2
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      3.0,
+      57,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      37,
+      57,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "linea": [
+      2.5,
+      20.0,
+      37.5,
+      20.0
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      2.5,
+      54.0,
+      37.5,
+      54.0
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      2.5,
+      20.0,
+      2.5,
+      54.0
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      37.5,
+      20.0,
+      37.5,
+      54.0
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      3.8,
+      21.3,
+      36.2,
+      21.3
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      3.8,
+      52.7,
+      36.2,
+      52.7
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      3.8,
+      21.3,
+      3.8,
+      52.7
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      36.2,
+      21.3,
+      36.2,
+      52.7
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      5.1,
+      22.6,
+      34.9,
+      22.6
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      5.1,
+      51.4,
+      34.9,
+      51.4
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      5.1,
+      22.6,
+      5.1,
+      51.4
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      34.9,
+      22.6,
+      34.9,
+      51.4
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      6.4,
+      23.9,
+      33.6,
+      23.9
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      6.4,
+      50.1,
+      33.6,
+      50.1
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      6.4,
+      23.9,
+      6.4,
+      50.1
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "linea": [
+      33.6,
+      23.9,
+      33.6,
+      50.1
+     ],
+     "ancho": 0.6,
+     "color": "#3f74bd"
+    },
+    {
+     "texto": "RFID-RC522",
+     "en": [
+      20,
+      40
+     ],
+     "alto": 2.0,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    40,
+    1.6,
+    60
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -16.4,
+     -22.4,
+     1.6
+    ],
+    [
+     16.4,
+     -22.4,
+     1.6
+    ],
+    [
+     -17.0,
+     27.0,
+     1.4
+    ],
+    [
+     17.0,
+     27.0,
+     1.4
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    20.32,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -28.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      5.3,
+      0.06,
+      5.3
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -17.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      5,
+      1.2,
+      3.2
+     ],
+     "en": [
+      8.5,
+      4.14,
+      -17.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -20.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -18.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -16.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      4.0,
+      4.14,
+      -14.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.0,
+      4.14,
+      -12.6
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -12.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      5,
+      0.85,
+      5
+     ],
+     "en": [
+      0.0,
+      4.2,
+      -17.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -18.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -12.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.4,
+     "h": 0.02,
+     "en": [
+      -1.65,
+      5.05,
+      -19.15
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -20.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -7.0,
+      4.14,
+      -16.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      4.0,
+      4.14,
+      -14.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -4.0,
+      4.14,
+      -12.6
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "SDA",
+   "x": -8.89,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -8.89,
+      5.54,
+      -28.3
+     ],
+     [
+      -8.89,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCK",
+   "x": -6.35,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -6.35,
+      5.54,
+      -28.3
+     ],
+     [
+      -6.35,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MOSI",
+   "x": -3.81,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -28.3
+     ],
+     [
+      -3.81,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MISO",
+   "x": -1.27,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -28.3
+     ],
+     [
+      -1.27,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "IRQ",
+   "x": 1.27,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -28.3
+     ],
+     [
+      1.27,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 3.81,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -28.3
+     ],
+     [
+      3.81,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "RST",
+   "x": 6.35,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      6.35,
+      5.54,
+      -28.3
+     ],
+     [
+      6.35,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": 8.89,
+   "z": -28.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      8.89,
+      5.54,
+      -28.3
+     ],
+     [
+      8.89,
+      -6.0,
+      -28.3
+     ]
+    ]
+   }
+  }
+ ]
+}

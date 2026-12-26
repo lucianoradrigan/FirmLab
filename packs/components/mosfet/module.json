@@ -1,0 +1,190 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "mosfet",
+  "name": "Logic-level N-channel MOSFET switching a load",
+  "kind": "actuator",
+  "description": "A transistor that lets a board pin switch a solenoid, a pump or a heater from its own supply, on the low side.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "GATE",
+      "needs": "pwm",
+      "note": "through 100–220 Ω, with 10 kΩ to GND"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the gate's level: the board's logic"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The load's current goes from its own supply, through the load and the transistor, to GND: never through the board.",
+      "es": "La corriente de la carga va de su propia fuente, por la carga y el transistor, a GND: nunca por la placa."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 3.3,
+      "max": 24,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "IRLB8721PbF HEXFET power MOSFET (Infineon / International Rectifier)",
+    "url": "https://cdn-shop.adafruit.com/datasheets/irlb8721pbf.pdf",
+    "cite": [
+      {
+        "what": "VGS(th) 1.35–2.35 V and the on-resistance also given at 4.5 V: logic level",
+        "where": "Static characteristics, p. 2"
+      },
+      {
+        "what": "30 V drain to source",
+        "where": "Absolute maximum ratings, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "A coil (motor, solenoid, relay, pump) always needs its diode across it, with the stripe to the positive.",
+      "es": "Una bobina (motor, solenoide, relé, bomba) siempre necesita su diodo en paralelo, con la franja hacia el positivo."
+    },
+    {
+      "en": "Only low voltage, up to 24 V: never the mains.",
+      "es": "Solo baja tensión, hasta 24 V: nunca la red eléctrica."
+    },
+    {
+      "en": "The transistor's tab is joined to the drain: do not let it touch anything.",
+      "es": "La aleta del transistor está unida al drenador: que no toque nada."
+    }
+  ],
+  "verify": {
+    "en": "The loads of the simulation (ohms and henries) are illustrative, and its spike stops at 55 V, as an IRFZ44N's does: this transistor breaks down from 30 V.",
+    "es": "Las cargas de la simulación (ohms y henries) son ilustrativas, y su pico se detiene en 55 V, como el de un IRFZ44N: este transistor se rompe desde 30 V."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "mosfet-load",
+      "controls": [
+        {
+          "id": "load",
+          "label": {
+            "en": "Load",
+            "es": "Carga"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "solenoid, 12 V",
+              "es": "solenoide de 12 V"
+            },
+            {
+              "en": "small pump, 6 V",
+              "es": "bomba pequeña de 6 V"
+            },
+            {
+              "en": "heater, 12 V",
+              "es": "calefactor de 12 V"
+            }
+          ]
+        },
+        {
+          "id": "diode",
+          "label": {
+            "en": "Flyback diode",
+            "es": "Diodo de rueda libre"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "missing",
+              "es": "no está"
+            },
+            {
+              "en": "in place",
+              "es": "puesto"
+            }
+          ]
+        },
+        {
+          "id": "logicLevel",
+          "label": {
+            "en": "Transistor",
+            "es": "Transistor"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "ordinary (needs 10 V)",
+              "es": "común (necesita 10 V)"
+            },
+            {
+              "en": "logic level",
+              "es": "de nivel lógico"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "pulled",
+          "label": {
+            "en": "The load is working",
+            "es": "La carga está funcionando"
+          }
+        },
+        {
+          "id": "ma",
+          "label": {
+            "en": "Load current",
+            "es": "Corriente de la carga"
+          },
+          "unit": "mA",
+          "digits": 0
+        },
+        {
+          "id": "peakVolts",
+          "label": {
+            "en": "Highest voltage on the drain",
+            "es": "Tensión más alta en el drenador"
+          },
+          "unit": "V",
+          "digits": 1
+        },
+        {
+          "id": "weakGate",
+          "label": {
+            "en": "The gate is not enough",
+            "es": "La compuerta no alcanza"
+          }
+        },
+        {
+          "id": "spikes",
+          "label": {
+            "en": "Times the spike broke it down",
+            "es": "Veces que el pico lo perforó"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

@@ -29,7 +29,20 @@
     }
   },
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "LM2596 SIMPLE SWITCHER step-down converter (Texas Instruments, SNVS124)",
+    "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+    "cite": [
+      {
+        "what": "input 4.5–40 V",
+        "where": "Recommended operating conditions"
+      },
+      {
+        "what": "up to 3 A of output",
+        "where": "Features, p. 1"
+      }
+    ]
+  },
   "verify": {
     "en": "The figures are the LM2596-5.0's (Texas Instruments SNVS124G, electrical characteristics: 4.8 to 5.2 V out with 7 to 40 V in, up to 3 A). A module's coil and heat may allow less: check yours.",
     "es": "Las cifras son del LM2596-5.0 (Texas Instruments SNVS124G, características eléctricas: 4,8 a 5,2 V con entrada de 7 a 40 V, hasta 3 A). La bobina y el calor de un módulo pueden permitir menos: revisa el tuyo."
@@ -48,5 +61,9 @@
     "model": "none",
     "engines": [],
     "note": "no program runs it"
+  },
+  "genericWhy": {
+    "en": "The chip has a data sheet; the module around it, sold by many, does not: check its output with a multimeter before connecting anything.",
+    "es": "El chip tiene hoja de datos; el módulo que lo rodea, que venden muchos, no: mide su salida con un multímetro antes de conectar nada."
   }
 }

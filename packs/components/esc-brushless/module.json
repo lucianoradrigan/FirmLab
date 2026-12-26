@@ -1,0 +1,196 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "esc-brushless",
+  "name": "Brushless motor with its speed controller (ESC)",
+  "kind": "actuator",
+  "description": "A three-phase motor of a drone or a model plane. The ESC takes a servo pulse, 1000 µs stopped and 2000 µs at full speed, and turns the battery into three phases.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "SIGNAL",
+      "needs": "pwm",
+      "note": "1000–2000 µs, 50 Hz"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "A LiPo battery feeds it directly: tens of amperes that no board or breadboard can carry.",
+      "es": "La alimenta directamente una batería LiPo: decenas de amperes que ninguna placa ni protoboard puede llevar."
+    },
+    "motor": {
+      "pin": "VBAT",
+      "min": 7.4,
+      "max": 12.6,
+      "logic": "none"
+    }
+  },
+  "generic": true,
+  "genericWhy": {
+    "en": "Each ESC brand has its own current, cells and tones; this sheet follows the open firmware many of them use.",
+    "es": "Cada marca de ESC tiene su corriente, sus celdas y sus tonos; esta ficha sigue el firmware abierto que muchos usan."
+  },
+  "datasheet": {
+    "title": "BLHeli_S manual, SiLabs Rev16.x (open ESC firmware)",
+    "url": "https://github.com/bitdump/BLHeli/blob/master/BLHeli_S%20SiLabs/BLHeli_S%20manual%20SiLabs%20Rev16.x.pdf",
+    "cite": [
+      {
+        "what": "it takes a regular 1–2 ms pulse",
+        "where": "p. 1"
+      },
+      {
+        "what": "throttle range 1000–2000 µs",
+        "where": "Min throttle, max throttle, p. 4"
+      },
+      {
+        "what": "it arms only after the throttle has been at zero",
+        "where": "Arming sequence, p. 6"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Take the propeller off for every test on a table: it cuts, and the motor can start by itself.",
+      "es": "Quita la hélice en toda prueba sobre una mesa: corta, y el motor puede partir solo."
+    },
+    {
+      "en": "Hold the motor down before connecting the battery, and connect it last.",
+      "es": "Fija el motor antes de conectar la batería, y conéctala al final."
+    },
+    {
+      "en": "Never leave a LiPo charging or connected without watching it.",
+      "es": "Nunca dejes una LiPo cargando o conectada sin vigilarla."
+    }
+  ],
+  "verify": {
+    "en": "The motor's KV, resistance, propeller and the one second it takes to arm are illustrative: look at your ESC's manual.",
+    "es": "El KV del motor, su resistencia, la hélice y el segundo que tarda en armar son ilustrativos: mira el manual de tu ESC."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "esc",
+      "controls": [
+        {
+          "id": "propeller",
+          "label": {
+            "en": "Propeller",
+            "es": "Hélice"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "off (as on a table)",
+              "es": "sin hélice (como en una mesa)"
+            },
+            {
+              "en": "on, held in a test stand",
+              "es": "con hélice, en un banco de pruebas"
+            }
+          ]
+        },
+        {
+          "id": "wire",
+          "label": {
+            "en": "Signal wire",
+            "es": "Cable de señal"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "cut",
+              "es": "cortado"
+            },
+            {
+              "en": "connected",
+              "es": "conectado"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "phase",
+          "label": {
+            "en": "The ESC",
+            "es": "El ESC"
+          },
+          "words": {
+            "off": {
+              "en": "no signal yet",
+              "es": "sin señal"
+            },
+            "noMinimum": {
+              "en": "waiting for the minimum",
+              "es": "esperando el mínimo"
+            },
+            "arming": {
+              "en": "arming",
+              "es": "armándose"
+            },
+            "ready": {
+              "en": "armed",
+              "es": "armado"
+            },
+            "spinning": {
+              "en": "turning the motor",
+              "es": "moviendo el motor"
+            },
+            "lost": {
+              "en": "signal lost: stopped",
+              "es": "perdió la señal: detenido"
+            }
+          }
+        },
+        {
+          "id": "us",
+          "label": {
+            "en": "Pulse it receives",
+            "es": "Pulso que recibe"
+          },
+          "unit": "µs",
+          "digits": 0
+        },
+        {
+          "id": "rpm",
+          "label": {
+            "en": "Speed",
+            "es": "Velocidad"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "amps",
+          "label": {
+            "en": "Current",
+            "es": "Corriente"
+          },
+          "unit": "A",
+          "digits": 1
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "Battery",
+            "es": "Batería"
+          },
+          "unit": "V",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

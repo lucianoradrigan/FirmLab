@@ -935,7 +935,7 @@ export function BenchEditor(props: BenchEditorProps) {
   );
 
   return (
-    <div className={`${styles.editor} ${props.compact ? styles.compact : ""}`}>
+    <div className={`${styles.editor} ${props.readOnly ? styles.readOnly : ""} ${props.compact ? styles.compact : ""}`}>
       {props.compact ? null : drawerPanel}
       <div className={styles.center}>
         <div className={styles.toolbar} role="toolbar" aria-label={t("toolbar")} onKeyDown={onKeyDown}>

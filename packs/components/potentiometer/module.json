@@ -14,7 +14,20 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "PTV09 9 mm potentiometer (Bourns)",
+    "url": "https://www.bourns.com/docs/Product-Datasheets/PTV09.pdf",
+    "cite": [
+      {
+        "what": "1 kΩ to 1 MΩ, ±20 %",
+        "where": "Electrical characteristics, p. 1"
+      },
+      {
+        "what": "280° ± 10° of turn",
+        "where": "Mechanical characteristics, p. 1"
+      }
+    ]
+  },
   "simulation": {
     "model": "analog",
     "engines": [
@@ -23,5 +36,9 @@
       "renode-stm32g474"
     ],
     "note": "a slider sets the voltage, on A0 (Uno PC0, NUCLEO PA0) or any ADC pin of the ESP32-S3 (an ideal converter: no noise nor curvature)"
+  },
+  "genericWhy": {
+    "en": "Many makers sell it and yours may be another: the figures are of the model cited.",
+    "es": "Lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son del modelo citado."
   }
 }

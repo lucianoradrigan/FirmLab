@@ -16,6 +16,7 @@ const ICON: Readonly<Record<string, PartName>> = {
   st7789: "tft",
   rc522: "reader",
   mcp3008: "meter",
+  "lcd-16x2-i2c": "tft",
 };
 
 export function PartArt({ module, size = 120 }: { readonly module: ModulePack; readonly size?: number }) {
@@ -29,7 +30,77 @@ export function PartArt({ module, size = 120 }: { readonly module: ModulePack; r
   return <PartIcon name={ICON[module.id] ?? "sensor"} size={size} />;
 }
 
+/** Línea P, P2: a motor seen from its shaft, with its driver's board and the wires between them. */
+const motor = (shape: React.ReactNode) => (
+  <>
+    <rect x="6" y="28" width="34" height="34" rx="3" className={styles.fill} />
+    <rect x="15" y="38" width="16" height="14" rx="2" className={styles.ink} />
+    <path d="M40 38 h16 M40 45 h16 M40 52 h16" className={styles.zig} />
+    {shape}
+  </>
+);
+
 const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
+  "stepper-nema17": motor(
+    <>
+      <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />
+      <circle cx="85" cy="45" r="16" className={styles.soft} />
+      <circle cx="85" cy="45" r="5" className={styles.accent} />
+      {[62, 108].flatMap((x) => [22, 68].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.5" className={styles.ink} />))}
+    </>,
+  ),
+  "encoder-motor": motor(
+    <>
+      <rect x="56" y="27" width="7" height="36" rx="2" className={styles.accent} />
+      <rect x="63" y="30" width="30" height="30" rx="3" className={styles.fill} />
+      <rect x="93" y="28" width="16" height="34" rx="3" className={styles.soft} />
+      <rect x="109" y="43" width="9" height="4" className={styles.ink} />
+    </>,
+  ),
+  "esc-brushless": motor(
+    <>
+      <circle cx="86" cy="45" r="28" className={styles.fill} />
+      {[0, 60, 120, 180, 240, 300].map((a) => (
+        <rect key={a} x="83" y="22" width="6" height="13" rx="2" className={styles.soft} transform={`rotate(${a} 86 45)`} />
+      ))}
+      <circle cx="86" cy="45" r="6" className={styles.accent} />
+    </>,
+  ),
+  "bus-servo": motor(
+    <>
+      <rect x="56" y="14" width="52" height="62" rx="6" className={styles.fill} />
+      <circle cx="82" cy="34" r="15" className={styles.soft} />
+      <circle cx="82" cy="34" r="4" className={styles.accent} />
+    </>,
+  ),
+  mosfet: (
+    <>
+      <rect x="38" y="6" width="44" height="22" rx="2" className={styles.soft} />
+      <circle cx="60" cy="16" r="5" className={styles.ink} />
+      <rect x="36" y="28" width="48" height="30" rx="3" className={styles.fill} />
+      {[46, 60, 74].map((x) => (
+        <rect key={x} x={x - 2} y="58" width="4" height="28" className={styles.accent} />
+      ))}
+    </>
+  ),
+  as5600: (
+    <>
+      <rect x="30" y="50" width="60" height="26" rx="4" className={styles.fill} />
+      <ellipse cx="60" cy="30" rx="26" ry="9" className={styles.soft} />
+      <path d="M34 30 v8 a26 9 0 0 0 52 0 v-8" className={styles.soft} />
+      <path d="M60 21 v18" className={styles.zig} />
+      <path d="M22 26 a40 14 0 0 1 20 -14" className={styles.zig} />
+    </>
+  ),
+  pca9685: (
+    <>
+      <rect x="8" y="22" width="104" height="48" rx="4" className={styles.fill} />
+      <rect x="46" y="32" width="28" height="12" rx="2" className={styles.ink} />
+      {Array.from({ length: 16 }, (_, i) => (
+        <rect key={i} x={14 + i * 5.9} y="54" width="3.4" height="10" className={styles.accent} />
+      ))}
+    </>
+  ),
   servo: (
     <>
       <rect x="22" y="34" width="76" height="40" rx="5" className={styles.fill} />

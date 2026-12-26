@@ -1,0 +1,131 @@
+{
+ "id": "as5600",
+ "nombre": "Sensor magnético AS5600 en placa breakout",
+ "modulo": "as5600",
+ "placa": {
+  "tam": [
+   23,
+   23
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [
+  [
+   3,
+   20,
+   1.6
+  ],
+  [
+   20,
+   20,
+   1.6
+  ],
+  [
+   3,
+   5.6,
+   1.0
+  ],
+  [
+   20,
+   5.6,
+   1.0
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    11.5,
+    12.5
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     5.6,
+     9
+    ],
+    [
+     5.6,
+     11.4,
+     0,
+     "r"
+    ],
+    [
+     17.6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     17.6,
+     11.4
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "AS5600",
+   11.5,
+   17.6,
+   1.4
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "ams, AS5600, hoja de datos (v1-06)",
+   "pagina": "«Package drawings», SOIC-8",
+   "que": "cuerpo de 4,9 × 3,9 mm a 1,27 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 23 × 23 mm con el chip al centro, para enfrentarlo al imán"
+  }
+ ],
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "iman",
+   "material": "acero",
+   "r": 3,
+   "h": 2.5,
+   "en": [
+    0,
+    8.2,
+    1.0
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "raya_iman",
+   "material": "cobre",
+   "r": 3.02,
+   "h": 0.3,
+   "en": [
+    0,
+    9.3,
+    1.0
+   ],
+   "seg": 28
+  }
+ ]
+}

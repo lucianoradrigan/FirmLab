@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "stepper-nema17",
+  "name": "NEMA 17 stepper with a STEP/DIR driver (A4988)",
+  "kind": "actuator",
+  "description": "The stepper of printers and small CNC machines: 200 steps per turn. The driver takes one pulse per step and looks after the coils' current.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "STEP",
+      "needs": "gpio-out",
+      "note": "one pulse, one microstep"
+    },
+    {
+      "name": "DIR",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "ENABLE",
+      "needs": "gpio-out",
+      "note": "low holds the motor"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the driver's logic; the motor goes to VMOT"
+  },
+  "power": [
+    {
+      "mode": "driver logic, PWM under 50 kHz",
+      "currentMa": {
+        "max": 8
+      },
+      "where": "Electrical characteristics, p. 4"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "Each coil takes around an ampere, and the driver needs 8 V or more: it is far beyond a board.",
+      "es": "Cada bobina toma alrededor de un ampere, y el driver necesita 8 V o más: está muy lejos de lo que da una placa."
+    },
+    "motor": {
+      "pin": "VMOT",
+      "min": 8,
+      "max": 35,
+      "logic": "board"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "A4988 DMOS microstepping driver with translator (Allegro, Rev. 5)",
+    "url": "https://www.pololu.com/file/0J450/a4988_DMOS_microstepping_driver_with_translator.pdf",
+    "cite": [
+      {
+        "what": "load supply 8–35 V, logic 3.0–5.5 V",
+        "where": "Electrical characteristics, p. 4"
+      },
+      {
+        "what": "STEP high and low 1 µs each at least; 200 ns of DIR set-up",
+        "where": "Timing, p. 6"
+      },
+      {
+        "what": "current limit ITripMAX = VREF / (8 × RS)",
+        "where": "Internal PWM current control, p. 9"
+      },
+      {
+        "what": "motor: 1.8° per step, 1.7 A and 1.5 Ω per phase, 43 N·cm (one common model)",
+        "where": "Handson Technology, 17HS4401S (handsontec.com/dataspecs/17HS4401S.pdf), p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Set the current limit with the trimmer before connecting the motor.",
+      "es": "Ajusta el límite de corriente con el potenciómetro antes de conectar el motor."
+    },
+    {
+      "en": "Never unplug the motor while the driver is powered: the coil's spike destroys it.",
+      "es": "Nunca desconectes el motor con el driver alimentado: el pico de la bobina lo destruye."
+    },
+    {
+      "en": "Driver and motor get hot enough to hurt: a heat sink, and do not touch them.",
+      "es": "El driver y el motor se calientan hasta quemar: usa disipador y no los toques."
+    }
+  ],
+  "verify": {
+    "en": "What the rotor follows without losing steps (300 steps/s from rest, 1500 with a ramp) is illustrative: it depends on your motor, its supply and the load.",
+    "es": "Lo que el rotor alcanza a seguir sin perder pasos (300 pasos/s desde quieto, 1500 con rampa) es ilustrativo: depende de tu motor, su fuente y la carga."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU, pulse by pulse",
+    "run": {
+      "device": "step-dir",
+      "controls": [
+        {
+          "id": "current",
+          "label": {
+            "en": "Current limit, share of the motor's rated",
+            "es": "Límite de corriente, parte de la nominal del motor"
+          },
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 1,
+          "unit": "×"
+        }
+      ],
+      "shows": [
+        {
+          "id": "position",
+          "label": {
+            "en": "Microsteps the rotor made",
+            "es": "Micropasos que dio el rotor"
+          },
+          "digits": 0
+        },
+        {
+          "id": "asked",
+          "label": {
+            "en": "Microsteps asked for",
+            "es": "Micropasos pedidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "lost",
+          "label": {
+            "en": "Lost",
+            "es": "Perdidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "rate",
+          "label": {
+            "en": "Full steps per second",
+            "es": "Pasos completos por segundo"
+          },
+          "digits": 0
+        },
+        {
+          "id": "short",
+          "label": {
+            "en": "Pulses too short for the driver",
+            "es": "Pulsos demasiado cortos para el driver"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

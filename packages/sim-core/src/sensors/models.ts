@@ -124,14 +124,40 @@ export class Bme280Id extends RegisterDevice {
 }
 
 /**
- * Etapa 21.5: the BMA530 accelerometer of the IM-V2 (Bosch), identity only. On the board it answers
- * at 0x18 (0x19 with its address pin high) and a plain read of register 0x00 gives 0xC2 (the bench,
- * 2026-12-17). It is there so a scan finds what the board has; it measures nothing yet.
+ * The BMA530 accelerometer (Bosch BST-BMA530-DS000): CHIP_ID (0x00) reads 0xC2 and HEALTH_STATUS
+ * (0x02) 0x0F once it is up (4.1); ACC_DATA_0…5 (0x18–0x1D) hold x, y and z, low byte first (4.2.2);
+ * ACC_CONF_0 (0x30) turns it on (0x0F, as it wakes up) and ACC_CONF_2 (0x32) bits 1:0 choose the range,
+ * ±2, 4, 8 (its reset value) or 16 g over 16 bits.
  */
-export class Bma530Id extends RegisterDevice {
+export class Bma530 extends RegisterDevice {
   static readonly CHIP_ID = 0x00;
+  static readonly HEALTH = 0x02;
+  static readonly DATA = 0x18;
+  static readonly CONF_0 = 0x30;
+  static readonly CONF_2 = 0x32;
+  private accel: readonly [number, number, number] = [0, 0, 1];
   constructor(address: 0x18 | 0x19 = 0x18) {
-    super(address, { [Bma530Id.CHIP_ID]: 0xc2 });
+    super(address, { [Bma530.CHIP_ID]: 0xc2, [Bma530.HEALTH]: 0x0f, [Bma530.CONF_0]: 0x0f, [Bma530.CONF_2]: 0x0e });
+    this.refresh();
+  }
+  get rangeG(): number {
+    return 2 << (this.stored(Bma530.CONF_2) & 3);
+  }
+  /** The acceleration on each axis, in g. */
+  setAccel(x: number, y: number, z: number): void {
+    this.accel = [x, y, z];
+    this.refresh();
+  }
+  protected override onWrite(reg: number): void {
+    if (reg === Bma530.CONF_0 || reg === Bma530.CONF_2) this.refresh();
+  }
+  private refresh(): void {
+    const on = (this.stored(Bma530.CONF_0) & 0x0f) !== 0;
+    this.accel.forEach((g, axis) => {
+      const raw = on ? Math.max(-32768, Math.min(32767, Math.round((g * 32768) / this.rangeG))) & 0xffff : 0;
+      this.poke(Bma530.DATA + axis * 2, raw & 0xff);
+      this.poke(Bma530.DATA + axis * 2 + 1, raw >> 8);
+    });
   }
 }
 

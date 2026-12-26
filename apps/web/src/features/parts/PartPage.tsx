@@ -202,7 +202,7 @@ function Connect({ module, name, lang }: { readonly module: ModulePack; readonly
         </p>
       )}
       {module.load?.supply === "separate" && <p className={styles.alert}>{module.load.why[lang]}</p>}
-      {module.load?.motor && board.id === "arduino-uno-r3" && <p className={styles.note}>{t("connect.holder")}</p>}
+      {module.load?.motor && module.nivel !== undefined && board.id === "arduino-uno-r3" && <p className={styles.note}>{t("connect.holder")}</p>}
       {conn.pins ? (
         <>
           <table className={styles.table}>
@@ -290,6 +290,8 @@ function Code({ module }: { readonly module: ModulePack }) {
 
 function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: Lang }) {
   const { t } = useTranslation("parts");
+  const { t: chip } = useTranslation("chip");
+  const plainChip = chip as unknown as (key: string, options: Readonly<Record<string, unknown>>) => unknown;
   const rows: [string, string][] = [];
   if (module.source) rows.push([t("specs.source"), t("specs.sourceValue", { volts: num(module.source.volts, lang), max: num(module.source.max, lang) })]);
   else rows.push([t("specs.bus"), t(`bus.${module.bus}`)]);
@@ -299,8 +301,9 @@ function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: L
   if (module.drives !== undefined) rows.push([t("specs.drives"), `${num(module.drives, lang)} V`]);
   if (module.inputHigh)
     rows.push([t("specs.inputHigh"), t("specs.inputHighValue", { ratio: num(module.inputHigh.ratio, lang), supply: num(module.inputHigh.supply, lang), where: module.inputHigh.where })]);
-  for (const p of module.power ?? [])
-    rows.push([t("specs.current", { mode: p.mode }), `${[p.currentMa.typ !== undefined ? `${t("specs.typ")} ${num(p.currentMa.typ, lang)}` : "", p.currentMa.max !== undefined ? `${t("specs.max")} ${num(p.currentMa.max, lang)}` : ""].filter(Boolean).join(" · ")} mA (${p.where})`]);
+  const modes = plainChip(`sensors.modes.${module.id}`, { returnObjects: true, defaultValue: [] });
+  for (const [i, p] of (module.power ?? []).entries())
+    rows.push([t("specs.current", { mode: Array.isArray(modes) ? (modes[i] ?? p.mode) : p.mode }), `${[p.currentMa.typ !== undefined ? `${t("specs.typ")} ${num(p.currentMa.typ, lang)}` : "", p.currentMa.max !== undefined ? `${t("specs.max")} ${num(p.currentMa.max, lang)}` : ""].filter(Boolean).join(" · ")} mA (${p.where})`]);
   if (module.load) {
     const parts = [t(`specs.load.${module.load.supply}`)];
     if (module.load.peakMa) parts.push(t("specs.peak", { ma: module.load.peakMa }));
@@ -337,9 +340,10 @@ function Specs({ module, lang }: { readonly module: ModulePack; readonly lang: L
               </li>
             ))}
           </ul>
+          {module.genericWhy && <p className={styles.note}>{module.genericWhy[lang]}</p>}
         </section>
       ) : (
-        <p className={styles.note}>{t("specs.generic")}</p>
+        <p className={styles.note}>{module.genericWhy?.[lang] ?? t("specs.generic")}</p>
       )}
       {module.verify && (
         <p className={styles.verify}>

@@ -1,0 +1,575 @@
+{
+ "id": "bme688",
+ "nombre": "Sensor BME688 en placa breakout",
+ "version": 1,
+ "modulo": "bme688",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Bosch Sensortec, BME688, hoja de datos (BST-BME688-DS000)",
+   "pagina": "«Package outline dimensions»",
+   "que": "LGA metálico de 3,0 × 3,0 × 0,93 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 15 mm con regulador y resistencias de bus"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    432,
+    360
+   ],
+   "mm": [
+    18,
+    15
+   ],
+   "fondo": "#4b2f7f",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      5.19,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      7.73,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      10.27,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      12.81,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      5.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      7.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.6,
+      12.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      15.4,
+      12.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "texto": "BME688",
+     "en": [
+      9,
+      13
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    18,
+    1.6,
+    15
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -6.4,
+     4.9,
+     1.1
+    ],
+    [
+     6.4,
+     4.9,
+     1.1
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -5.8
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      3,
+      0.93,
+      3
+     ],
+     "en": [
+      0.0,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      4.55,
+      4.14,
+      -1.2
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      4.55,
+      4.14,
+      1.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      5.5,
+      4.14,
+      -1.2
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      5.5,
+      4.14,
+      1.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      6.45,
+      4.14,
+      -1.2
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      6.45,
+      4.14,
+      1.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      -0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      1.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      3.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      3.6,
+      4.14,
+      3.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_hueco",
+   "material": "hueco",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.30000000000000004,
+     "h": 0.02,
+     "en": [
+      0.6,
+      5.07,
+      1.5
+     ],
+     "seg": 12
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      1.0,
+      1.6
+     ],
+     "en": [
+      5.5,
+      4.24,
+      -0.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      1.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      3.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.11200000000000002,
+     "h": 0.02,
+     "en": [
+      4.34,
+      5.24,
+      0.38
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -4.4,
+      4.14,
+      -0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      3.6,
+      4.14,
+      3.1
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -3.81,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -5.8
+     ],
+     [
+      -3.81,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -1.27,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -5.8
+     ],
+     [
+      -1.27,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": 1.27,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -5.8
+     ],
+     [
+      1.27,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": 3.81,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -5.8
+     ],
+     [
+      3.81,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  }
+ ]
+}

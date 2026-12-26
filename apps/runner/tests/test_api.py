@@ -730,6 +730,35 @@ def test_sys08_draws_with_the_pca9685(board: str, fmt: str, pins: dict[str, str]
         say("dibuja", "cuadro listo")
 
 
+# Línea P, P2: the catalogue's screens on the ESP32-S3, with the examples their pages show, unchanged.
+@docker
+def test_the_oled_and_the_lcd_draw_inside_qemu():
+    board = "esp32-s3-devkitc1"
+    parts = Path(__file__).resolve().parents[3] / "packs/firmware/parts"
+
+    def last(part: str, model: str, done) -> dict:
+        files = {"main.cpp": (parts / part / "esp32-arduino/main.cpp").read_text(encoding="utf-8")}
+        build = client.post("/api/build", json={"board": board, "lab": "PROYECTO", "files": files}).json()
+        assert build["ok"], build["log"][-2000:]
+        with _emulate() as ws:
+            ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": model, "pins": {"SDA": "8", "SCL": "9"}}))
+            ws.send_text(json.dumps({"v": 1, "type": "load", "board": board, "format": "bin", "url": build["firmware"]}))
+            assert ws.receive_json()["type"] == "ready"
+            seen = _collect(ws, lambda seen: any(done(s) for s in _states(seen)), limit=6000)
+            assert "error" not in _serial(seen)
+            return next(s for s in _states(seen) if done(s))
+
+    def lit(px: str, x: int, y: int) -> int:
+        return int(px[(y * 16 + x // 8) * 2 :][:2], 16) >> (7 - x % 8) & 1
+
+    # a whole picture: its frame, the F of its name and one dot of the wave in each column
+    whole = lambda s: s["on"] and len(s["px"]) == 2048 and lit(s["px"], 127, 63) and lit(s["px"], 22, 21) and all(any(lit(s["px"], x, y) for y in range(29, 56)) for x in (4, 60, 123))
+    px = last("ssd1306", "ssd1306", whole)["px"]
+    assert [lit(px, 0, 0), lit(px, 127, 0), lit(px, 0, 63), lit(px, 28, 8), lit(px, 3, 3)] == [1, 1, 1, 1, 0]
+    text = last("lcd-16x2-i2c", "lcd-i2c", lambda s: " s" in s["line2"])
+    assert text["line1"].strip() == "FirmLab" and text["light"] is True
+
+
 # C3.3: SYS-03 with the Uno's criteria (packages/sim-core/src/systems/labs.test.ts): a turn is 3200 pulses,
 # with the ramp no microstep is lost, and without it the rotor stays behind though the program says "listo".
 @docker

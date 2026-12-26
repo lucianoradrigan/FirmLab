@@ -516,6 +516,22 @@
         "shutdown, bus quiet",
         "4 conversions a second (the default), bus quiet",
         "bus active at 400 kHz"
+      ],
+      "as5600": [
+        "always on",
+        "reading every 5 ms (LPM1)",
+        "reading every 100 ms (LPM3)"
+      ],
+      "pca9685": [
+        "operating, 1 MHz bus, no load"
+      ],
+      "bma530": [
+        "high performance",
+        "low power at 100 Hz, no averaging, 1.8 V",
+        "low power at 12.5 Hz, no averaging, 1.8 V"
+      ],
+      "stepper-nema17": [
+        "driver logic, PWM under 50 kHz"
       ]
     }
   },

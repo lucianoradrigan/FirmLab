@@ -1,0 +1,1292 @@
+{
+ "id": "pca9685",
+ "nombre": "Controlador de 16 servos PCA9685",
+ "version": 1,
+ "modulo": "pca9685",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "OE",
+  "V+"
+ ],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "NXP, PCA9685, hoja de datos (rev. 4)",
+   "pagina": "«Package outline», TSSOP28",
+   "que": "cuerpo de 9,7 × 4,4 mm a 0,65 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 62,5 × 25,4 mm con cuatro grupos de salidas para servos y la bornera V+"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    512,
+    208
+   ],
+   "mm": [
+    62.5,
+    25.4
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      7.5,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "OE",
+     "en": [
+      10.04,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      12.58,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      15.12,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      17.66,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "V+",
+     "en": [
+      20.2,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      7.5,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.04,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.58,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      15.12,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      17.66,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      20.2,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.6,
+      2.8,
+      1.8
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      59.9,
+      22.8,
+      1.8
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "texto": "0",
+     "en": [
+      6.4,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "1",
+     "en": [
+      8.94,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "2",
+     "en": [
+      11.48,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "3",
+     "en": [
+      14.02,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "4",
+     "en": [
+      20.6,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "5",
+     "en": [
+      23.14,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "6",
+     "en": [
+      25.68,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "7",
+     "en": [
+      28.22,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "8",
+     "en": [
+      34.8,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "9",
+     "en": [
+      37.34,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "10",
+     "en": [
+      39.88,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "11",
+     "en": [
+      42.42,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "12",
+     "en": [
+      49.0,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "13",
+     "en": [
+      51.54,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "14",
+     "en": [
+      54.08,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "15",
+     "en": [
+      56.62,
+      15.6
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "luz_roja": {
+   "base": "#d8503c",
+   "metalico": 0,
+   "rugosidad": 0.35
+  },
+  "azul": {
+   "base": "#2563a8",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    62.5,
+    1.6,
+    25.4
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -28.65,
+     -9.9,
+     1.2
+    ],
+    [
+     28.65,
+     10.1,
+     1.2
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    15.24,
+    2.5,
+    2.5
+   ],
+   "en": [
+    -17.4,
+    0.02,
+    -11.0
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      9.7,
+      1.0,
+      4.4
+     ],
+     "en": [
+      -0.25,
+      4.24,
+      -1.3
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.5,
+      0.96
+     ],
+     "en": [
+      6.75,
+      4.14,
+      -1.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.5,
+      0.96
+     ],
+     "en": [
+      6.75,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -4.475,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -4.475,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -3.825,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -3.825,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -3.175,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -3.175,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -2.525,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -2.525,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -1.875,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -1.875,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -1.225,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -1.225,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -0.575,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      -0.575,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      0.075,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      0.075,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      0.725,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      0.725,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      1.375,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      1.375,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      2.025,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      2.025,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      2.675,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      2.675,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      3.325,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      3.325,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      3.975,
+      4.14,
+      -3.95
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.26,
+      0.2,
+      0.9
+     ],
+     "en": [
+      3.975,
+      4.14,
+      1.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      -7.25,
+      4.14,
+      -1.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      6.75,
+      4.14,
+      -1.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      6.75,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.30800000000000005,
+     "h": 0.02,
+     "en": [
+      -4.13,
+      5.24,
+      0.02
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_azul",
+   "material": "azul",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      7.0,
+      9,
+      7
+     ],
+     "en": [
+      23.35,
+      4.14,
+      -6.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal",
+   "material": "metal",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 1.155,
+     "h": 0.1,
+     "en": [
+      21.6,
+      13.14,
+      -6.5
+     ],
+     "seg": 14
+    },
+    {
+     "tipo": "cilindro",
+     "r": 1.155,
+     "h": 0.1,
+     "en": [
+      25.1,
+      13.14,
+      -6.5
+     ],
+     "seg": 14
+    },
+    {
+     "tipo": "cilindro",
+     "r": 4,
+     "h": 8,
+     "en": [
+      14.15,
+      4.54,
+      -5.7
+     ],
+     "seg": 20
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_hueco",
+   "material": "hueco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.75,
+      0.06,
+      0.6
+     ],
+     "en": [
+      21.6,
+      13.24,
+      -6.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.1,
+      2.1,
+      0.1
+     ],
+     "en": [
+      21.6,
+      5.34,
+      -3.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.75,
+      0.06,
+      0.6
+     ],
+     "en": [
+      25.1,
+      13.24,
+      -6.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.1,
+      2.1,
+      0.1
+     ],
+     "en": [
+      25.1,
+      5.34,
+      -3.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_plastico_negro",
+   "material": "plastico_negro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      8,
+      0.6,
+      8
+     ],
+     "en": [
+      14.15,
+      4.14,
+      -5.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      10.2,
+      2.4,
+      7.6
+     ],
+     "en": [
+      -21.05,
+      4.14,
+      7.9
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      10.2,
+      2.4,
+      7.6
+     ],
+     "en": [
+      -6.85,
+      4.14,
+      7.9
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      10.2,
+      2.4,
+      7.6
+     ],
+     "en": [
+      7.35,
+      4.14,
+      7.9
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      10.2,
+      2.4,
+      7.6
+     ],
+     "en": [
+      21.55,
+      4.14,
+      7.9
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_plastico_blanco",
+   "material": "plastico_blanco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.0,
+      0.8,
+      1.25
+     ],
+     "en": [
+      -10.25,
+      4.14,
+      -6.3
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_luz_roja",
+   "material": "luz_roja",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.05,
+      1.0
+     ],
+     "en": [
+      -10.25,
+      4.94,
+      -6.3
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.55,
+      0.96
+     ],
+     "en": [
+      -7.25,
+      4.14,
+      -1.7
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -23.75,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -23.75,
+      5.54,
+      -11.0
+     ],
+     [
+      -23.75,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "OE",
+   "x": -21.21,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -21.21,
+      5.54,
+      -11.0
+     ],
+     [
+      -21.21,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": -18.67,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -18.67,
+      5.54,
+      -11.0
+     ],
+     [
+      -18.67,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": -16.13,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -16.13,
+      5.54,
+      -11.0
+     ],
+     [
+      -16.13,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -13.59,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -13.59,
+      5.54,
+      -11.0
+     ],
+     [
+      -13.59,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "V+",
+   "x": -11.05,
+   "z": -11.0,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -11.05,
+      5.54,
+      -11.0
+     ],
+     [
+      -11.05,
+      -6.0,
+      -11.0
+     ]
+    ]
+   }
+  }
+ ]
+}

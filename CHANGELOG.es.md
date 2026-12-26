@@ -14,6 +14,11 @@
   proyecto agrega lo que pide su hoja de datos (desacoplo, pin de dirección, regulador…), cada cosa con su página;
   quita una y las comprobaciones dicen qué falla. El esquemático y el archivo de KiCad llevan los pines y la huella
   del encapsulado. El código es el mismo en las dos formas.
+- **Nueve piezas más en el catálogo,** cada una con su hoja de datos, modelo 3D, código para las cuatro placas y
+  «Pruébalo»: el sensor de ángulo AS5600, el PCA9685, el BMA530, la pantalla LCD por I²C, un motor con encoder, un
+  NEMA 17 con su driver, un motor brushless con su ESC, un MOSFET de nivel lógico y un servo de bus. La pantalla OLED
+  ahora dibuja y el DHT22 contesta, en «Pruébalo» y en los proyectos (la OLED también en el ESP32-S3). Todas las piezas
+  del catálogo tienen modelo 3D propio.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

@@ -91,6 +91,9 @@ const PREFIX: Readonly<Record<string, string>> = {
   "lipo-3s": "BT",
   "buck-5v": "U",
   "microsd-spi": "J",
+  ssd1306: "DS",
+  "lcd-16x2-i2c": "DS",
+  "bus-servo": "M",
   st7789: "DS",
   rc522: "U",
   mcp3008: "U",
@@ -458,15 +461,22 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
         // shares the ground; a 5 V part (HC-SR04, relay module) from the board's 5 V pin.
         const ownSupply = mod.load?.supply === "separate" && (part.options?.power ?? "separate") === "separate";
         const needsFive = mod.supply !== undefined && logic !== undefined && mod.supply.min > logic;
+        const drives = mod.load?.motor?.logic;
         const regulator = ownSupply && ON_REGULATOR.has(part.module) ? regulatorOf(board) : undefined;
         const holder = regulator ?? (mod.load?.motor && ownSupply ? holderOf(board) : undefined);
         // A driver with a leg of its own for the motor (TB6612FNG): its logic stays on the board.
         const motorLeg = holder && mod.load?.motor && mod.load.motor.pin !== "VCC" ? mod.load.motor.pin : undefined;
+        // Línea P, P2: a driver whose motor leg always shows, with a battery in the project or without one.
+        if (drives && mod.load?.motor && !holder) {
+          pins.push({ num: mod.load.motor.pin, name: mod.load.motor.pin, net: own(`EXT_${mod.load.motor.pin}`), type: "passive", fn: "VCC" });
+          busOf.set(own(`EXT_${mod.load.motor.pin}`), "power");
+        }
         if (motorLeg && holder) pins.push({ num: motorLeg, name: motorLeg, net: holderNet(holder.id), type: "passive", fn: "VCC" });
-        const supply = holder ? (motorLeg ? logicRail(board) : holderNet(holder.id)) : ownSupply ? `${r}:EXT_5V` : needsFive ? five(board) : logicRail(board);
+        const supply = holder ? (motorLeg ? logicRail(board) : holderNet(holder.id)) : ownSupply && !drives ? `${r}:EXT_5V` : needsFive ? five(board) : logicRail(board);
         if (supply !== logicRail(board)) busOf.set(supply, "power");
         if (supply !== logicRail(board) && !holder) voltsOf.set(supply, 5);
-        pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive", fn: "VCC" }, { num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
+        if (drives !== "none") pins.push({ num: "VCC", name: "VCC", net: supply, type: "passive", fn: "VCC" });
+        pins.push({ num: "GND", name: "GND", net: gnd(board), type: "passive", fn: "GND" });
       }
       // Etapa 26.3: the address it answers on, its usual one included.
       const addr = address !== undefined ? ` @0x${address.toString(16).toUpperCase()}` : "";

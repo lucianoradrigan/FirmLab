@@ -1,0 +1,463 @@
+{
+ "id": "st7789",
+ "nombre": "Pantalla TFT ST7789 de 2 pulgadas",
+ "version": 1,
+ "modulo": "st7789",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Sitronix, ST7789V, hoja de datos (v1.3)",
+   "pagina": "«Features»",
+   "que": "240 × 320 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 2,0 pulgadas con zona activa de 30,6 × 40,8 mm en una placa de unos 35 × 58 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    308,
+    512
+   ],
+   "mm": [
+    35,
+    58
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      9.88,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      12.42,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      14.96,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      17.5,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "RES",
+     "en": [
+      20.04,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DC",
+     "en": [
+      22.58,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "CS",
+     "en": [
+      25.12,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      9.88,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.42,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      14.96,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      17.5,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      20.04,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      22.58,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      25.12,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.4,
+      2.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      32.6,
+      2.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      2.4,
+      55.6,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      32.6,
+      55.6,
+      1.7
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "vidrio": {
+   "base": "#0e1116",
+   "metalico": 0.1,
+   "rugosidad": 0.15
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    35,
+    1.6,
+    58
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -15.1,
+     -26.6,
+     1.1
+    ],
+    [
+     15.1,
+     -26.6,
+     1.1
+    ],
+    [
+     -15.1,
+     26.6,
+     1.1
+    ],
+    [
+     15.1,
+     26.6,
+     1.1
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    17.78,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -27.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_vidrio",
+   "material": "vidrio",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      34,
+      2.0,
+      47
+     ],
+     "en": [
+      0.0,
+      4.14,
+      0.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "plano",
+   "nombre": "screen:tft",
+   "material": "vidrio",
+   "tam": [
+    30.6,
+    40.8
+   ],
+   "en": [
+    0.0,
+    6.17,
+    -1.4
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -7.62,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -7.62,
+      5.54,
+      -27.3
+     ],
+     [
+      -7.62,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -5.08,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -5.08,
+      5.54,
+      -27.3
+     ],
+     [
+      -5.08,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": -2.54,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      5.54,
+      -27.3
+     ],
+     [
+      -2.54,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": 0.0,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      5.54,
+      -27.3
+     ],
+     [
+      0.0,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "RES",
+   "x": 2.54,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      5.54,
+      -27.3
+     ],
+     [
+      2.54,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DC",
+   "x": 5.08,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      5.08,
+      5.54,
+      -27.3
+     ],
+     [
+      5.08,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "CS",
+   "x": 7.62,
+   "z": -27.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      7.62,
+      5.54,
+      -27.3
+     ],
+     [
+      7.62,
+      -6.0,
+      -27.3
+     ]
+    ]
+   }
+  }
+ ]
+}

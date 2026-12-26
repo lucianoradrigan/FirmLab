@@ -242,6 +242,61 @@
       "A step-down regulator switches the battery on and off thousands of times a second, and a coil averages it: it lowers the voltage with little heat.",
       "A servo cannot go straight to a LiPo: 2S already gives 7.4 V and the servo takes 6 V. The regulator (sometimes called a BEC) gives it 5 V.",
       "It needs more input than output: the 5 V LM2596 asks for at least 7 V. With a nearly empty 2S (6 V) it stops regulating."
+    ],
+    "as5600": [
+      "A small magnet glued to the shaft, magnetised across its diameter, turns over the chip. Four Hall sensors under the package see its field turn, and the chip gives the angle as a number from 0 to 4095: 0.088° each.",
+      "It knows the angle as soon as it is powered, without looking for a zero, unlike an encoder that counts pulses. It does not count turns: that is the program's job, when the angle jumps from 359° to 0°.",
+      "Before trusting the angle, read STATUS: it says whether there is a magnet and whether it is too far or too close. Without a magnet the chip still gives numbers, and they mean nothing."
+    ],
+    "pca9685": [
+      "A counter goes from 0 to 4095 over and over; each output has the count at which it goes up and the one at which it goes down. The program writes two numbers and the chip repeats the pulse by itself.",
+      "For servos it is set near 50 Hz: a period of 20 ms in 4096 parts gives 4.9 µs each, so 1.5 ms is about 307. All 16 outputs share the frequency.",
+      "Its usual trap: the frequency can only be changed while it sleeps. If the program writes it awake, the chip ignores it and says nothing."
+    ],
+    "bma530": [
+      "A tiny silicon mass hangs from springs inside the chip; when it is pushed, it moves and a capacitance changes. Lying still on the table it reads 1 g on Z: gravity is always there.",
+      "The range decides what one count is worth: at ±2 g, 16 384 counts per g; at ±16 g, 2048. A narrow range sees small vibrations and saturates with a knock.",
+      "At rest it can tell the tilt, not the turn around the vertical: for that you need a gyroscope or a compass."
+    ],
+    "lcd-16x2-i2c": [
+      "The display keeps 80 characters in its own memory and draws them by itself; the program only says which ones and where. The second line starts at address 0x40, not at 16.",
+      "Each character travels in two halves of four bits, and each half needs its pulse on E: that is why a letter costs several bytes on the bus.",
+      "If the light is on and nothing is seen, it is almost always the contrast: turn the blue trimmer behind it. If there are only blocks on the first line, it never got its start sequence."
+    ],
+    "encoder-motor": [
+      "With only a PWM the program asks for a speed and never knows whether it got it. The encoder closes the loop: it says how much the shaft turned, and which way.",
+      "Which way is in the order: if A rises while B is low it turns one way; if B is already high, the other. Counting the edges of both channels gives four counts per pulse.",
+      "The edges are counted in an interrupt: at 200 rpm and 374 pulses per turn there are about 5000 a second, and a loop with prints would miss them."
+    ],
+    "stepper-nema17": [
+      "Each pulse on STEP moves the rotor one step, or a sixteenth of one with microstepping: 200 or 3200 pulses per turn. The program counts pulses and assumes the motor obeyed.",
+      "That is its weak point: if you ask for too much speed at once, the rotor stays behind and nobody tells the program. A ramp that rises little by little avoids it.",
+      "The driver chops the supply to hold the current you set: a motor of 1.5 Ω works from 12 V without burning because the current is limited, not the voltage."
+    ],
+    "esc-brushless": [
+      "A brushless motor has no brushes to switch its coils: the ESC does it, in step with the rotor. For the program it looks like a servo: a pulse every 20 ms whose width is the throttle.",
+      "It does not start with whatever it finds: it arms only after seeing the minimum for a while. A program that starts with the throttle up never turns the motor, and that is a protection.",
+      "The KV is turns per minute per volt, without load: 1000 KV on 7.4 V is about 7400 rpm. With a propeller it turns slower and the current grows with the square of the speed."
+    ],
+    "mosfet": [
+      "The gate does not take current: it takes voltage. Above its threshold the channel opens a path from drain to source of a few milliohms, and the load is connected to GND.",
+      "The threshold is where it begins to conduct, not where it is fully on. With 3.3 V choose one whose sheet gives the on-resistance at 4.5 V or less; an ordinary one, specified at 10 V, conducts badly and gets hot.",
+      "When a coil is switched off its current has to go somewhere: through the diode, slowly and safely; without it, the drain's voltage rises until something breaks."
+    ],
+    "bus-servo": [
+      "An ordinary servo only listens. This one has a small computer inside: it receives packets with a number, an order and a checksum, and answers. That is why one wire is enough for a whole arm.",
+      "Since the wire is shared, only one can talk at a time. DIR turns the buffer: the board must let go of the wire right after its last bit, or it will not hear the answer.",
+      "If two servos have the same number they both answer at once and the message breaks. They all come with number 1: change it one at a time."
+    ],
+    "ssd1306": [
+      "Each dot is a tiny LED that gives its own light: a black screen uses almost nothing, and there is no backlight. The controller keeps 1024 bytes, one bit per dot, in eight strips of eight rows.",
+      "The program draws in its own memory and sends it whole. At 400 kHz a full screen takes about 25 ms: up to some 40 pictures a second, and only 10 at 100 kHz.",
+      "If it stays black, look first at its address (0x3C or 0x3D) and then at the charge pump: without the command 8D 14 the panel has no voltage to light up."
+    ],
+    "dht22": [
+      "Inside there is a humidity sensor, a thermistor and a small chip that measures both and sends 40 bits by a single wire: humidity, temperature and a sum to check them.",
+      "Each bit is a pulse, and what counts is how long it lasts: some 27 µs is a 0 and 70 µs is a 1. The program has to look at the clock without pausing; an interruption in the middle spoils the reading and the sum says so.",
+      "It measures once every 2 seconds. If you ask it more often it repeats the last value, and on a bench it seems to work. It is slow and simple: for a finer measurement look at the BME280 or the SHT31."
     ]
   },
   "connect": {
@@ -422,6 +477,13 @@
       "off": "Off",
       "toOff": "Switch the battery holder off",
       "toOn": "Switch the battery holder on"
+    },
+    "device": {
+      "waiting": "Waiting for the program…",
+      "yes": "yes",
+      "no": "no",
+      "drawing": "it shows a drawing",
+      "blank": "dark"
     }
   },
   "objects": {

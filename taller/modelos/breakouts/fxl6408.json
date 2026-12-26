@@ -1,0 +1,93 @@
+{
+ "id": "fxl6408",
+ "nombre": "Expansor FXL6408 en placa breakout",
+ "modulo": "fxl6408",
+ "placa": {
+  "tam": [
+   25.4,
+   17.8
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    12.7,
+    8.4
+   ],
+   "tam": [
+    2.6,
+    1.8,
+    0.55
+   ]
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     7.6,
+     7.4
+    ],
+    [
+     7.6,
+     9.4,
+     0,
+     "r"
+    ],
+    [
+     17.6,
+     7.4,
+     0,
+     "r"
+    ],
+    [
+     17.6,
+     9.4
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "FXL6408",
+   12.7,
+   11.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "onsemi, FXL6408, hoja de datos (FXL6408/D)",
+   "pagina": "«Mechanical case outline», UMLP-16",
+   "que": "UMLP de 1,8 × 2,6 × 0,55 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 25,4 × 17,8 mm con las ocho entradas en un borde sin soldar"
+  }
+ ],
+ "sin_usar": {
+  "pines": [
+   "P0",
+   "P1",
+   "P2",
+   "P3",
+   "P4",
+   "P5",
+   "P6",
+   "P7"
+  ],
+  "y": 16
+ }
+}

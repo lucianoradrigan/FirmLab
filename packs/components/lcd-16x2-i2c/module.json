@@ -1,0 +1,111 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "lcd-16x2-i2c",
+  "name": "16×2 character LCD with an I²C adapter",
+  "kind": "display",
+  "description": "Two lines of sixteen characters. The small board behind it, a PCF8574, turns two I²C wires into the display's eight.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "default": 39,
+    "select": "PCF8574: 0x27 with its pads open; PCF8574A: 0x3F"
+  },
+  "supply": {
+    "min": 4.5,
+    "max": 5.5,
+    "note": "most of these displays need 5 V for their contrast"
+  },
+  "drives": 5,
+  "generic": false,
+  "datasheet": {
+    "title": "HD44780U dot matrix LCD controller (Hitachi, ADE-207-272(Z))",
+    "url": "https://cdn.sparkfun.com/assets/9/5/f/7/b/HD44780.pdf",
+    "cite": [
+      {
+        "what": "instructions and their times: 37 µs, and 1.52 ms to clear or go home",
+        "where": "Table 6, p. 24"
+      },
+      {
+        "what": "start in 4 bits",
+        "where": "Figure 24, p. 46"
+      },
+      {
+        "what": "the expander's supply 2.5–6 V and its address",
+        "where": "TI PCF8574 (ti.com/lit/gpn/pcf8574), p. 4 and Device address"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "At 5 V, its adapter pulls SDA and SCL up to 5 V: with a 3.3 V board use a level shifter, or take those resistors off and pull up to 3.3 V.",
+      "es": "A 5 V, su adaptador lleva SDA y SCL a 5 V: con una placa de 3,3 V usa un adaptador de niveles, o quita esas resistencias y sube el bus a 3,3 V."
+    }
+  ],
+  "verify": {
+    "en": "Adapters differ: some put RS, E and the backlight on other outputs of the PCF8574. The usual order is the one here (P0 RS, P1 R/W, P2 E, P3 light, P4–P7 data).",
+    "es": "Los adaptadores varían: algunos llevan RS, E y la luz a otras salidas del PCF8574. El orden habitual es el de aquí (P0 RS, P1 R/W, P2 E, P3 luz, P4 a P7 datos)."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "the characters, the shift and the light; a drawn character shows as a block",
+    "run": {
+      "device": "lcd-i2c",
+      "shows": [
+        {
+          "id": "line1",
+          "label": {
+            "en": "First line",
+            "es": "Primera línea"
+          },
+          "as": "lcd"
+        },
+        {
+          "id": "line2",
+          "label": {
+            "en": "Second line",
+            "es": "Segunda línea"
+          },
+          "as": "lcd"
+        },
+        {
+          "id": "light",
+          "label": {
+            "en": "Backlight",
+            "es": "Luz de fondo"
+          }
+        }
+      ]
+    }
+  }
+}

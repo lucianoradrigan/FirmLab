@@ -566,6 +566,42 @@
     "tmp102": {
       "name": "TMP102 temperature sensor",
       "description": "Texas Instruments 12-bit temperature sensor on I²C, 0.0625 °C per step."
+    },
+    "as5600": {
+      "name": "AS5600 magnetic angle sensor",
+      "description": "Reads the angle of a magnet turning over the chip, without touching it: 4096 positions in a turn, on I²C."
+    },
+    "pca9685": {
+      "name": "PCA9685 16-channel PWM driver",
+      "description": "Sixteen PWM outputs of 12 bits at one common frequency, over I²C: servos without using the board's timers."
+    },
+    "bma530": {
+      "name": "BMA530 accelerometer",
+      "description": "A three-axis accelerometer of 16 bits, ±2 to ±16 g, made to stay on: a few microamperes in its low power mode."
+    },
+    "lcd-16x2-i2c": {
+      "name": "16×2 character LCD with an I²C adapter",
+      "description": "Two lines of sixteen characters. The small board behind it, a PCF8574, turns two I²C wires into the display's eight."
+    },
+    "encoder-motor": {
+      "name": "Gear motor with an encoder, on a TB6612FNG",
+      "description": "A DC gear motor that tells how much it turned: two Hall sensors give two square waves, A and B, a quarter of a period apart."
+    },
+    "stepper-nema17": {
+      "name": "NEMA 17 stepper with a STEP/DIR driver (A4988)",
+      "description": "The stepper of printers and small CNC machines: 200 steps per turn. The driver takes one pulse per step and looks after the coils' current."
+    },
+    "esc-brushless": {
+      "name": "Brushless motor with its speed controller (ESC)",
+      "description": "A three-phase motor of a drone or a model plane. The ESC takes a servo pulse, 1000 µs stopped and 2000 µs at full speed, and turns the battery into three phases."
+    },
+    "mosfet": {
+      "name": "Logic-level N-channel MOSFET switching a load",
+      "description": "A transistor that lets a board pin switch a solenoid, a pump or a heater from its own supply, on the low side."
+    },
+    "bus-servo": {
+      "name": "Bus servo (AX-12A)",
+      "description": "A servo that answers: several share one data wire, each with its number, and report position, voltage and temperature."
     }
   },
   "iot": {

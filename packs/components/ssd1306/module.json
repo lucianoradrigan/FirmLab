@@ -45,7 +45,30 @@
   },
   "simulation": {
     "model": "i2c-registers",
-    "engines": [],
-    "note": "no model yet"
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "commands, addressing modes and memory; scrolling is not drawn",
+    "run": {
+      "device": "ssd1306",
+      "shows": [
+        {
+          "id": "px",
+          "label": {
+            "en": "Screen",
+            "es": "Pantalla"
+          },
+          "as": "oled"
+        },
+        {
+          "id": "noPump",
+          "label": {
+            "en": "On, but its charge pump is off",
+            "es": "Encendida, pero con su bomba de carga apagada"
+          }
+        }
+      ]
+    }
   }
 }

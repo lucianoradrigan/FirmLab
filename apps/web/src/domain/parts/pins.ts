@@ -4,6 +4,7 @@
 // project's wiring would. Pin names are the board packs' (and the engines').
 import type { ModulePack } from "@firmlab/pack-schema/module";
 import type { McuPack } from "@firmlab/pack-schema/mcu";
+import catalogPins from "../../../../../packs/firmware/parts/pins.json";
 import type { Board } from "@/domain/board";
 import { pinFits, usablePins } from "@/domain/project-wiring";
 
@@ -12,7 +13,7 @@ export const PAGE_BOARDS = ["arduino-uno-r3", "esp32-s3-devkitc1", "im-v2", "nuc
 
 // The NUCLEO's Arduino connector: D2 PA10, D3 PB3, D4 PB5, D5 PB4, D6 PB10, D7 PA8, D8 PA9, D9 PC7,
 // D11 PA7, D12 PA6; A0 PA0, A1 PA1, A2 PA4, A3 PB0 (UM2505, the board's user manual).
-export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
+const LESSON_PINS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   "arduino-uno-r3": {
     servo: { SIGNAL: "PB1" },
     "dc-motor": { AIN1: "PD4", AIN2: "PD3", PWMA: "PD5", STBY: "PD2" },
@@ -70,6 +71,15 @@ export const PART_PINS: Readonly<Record<string, Readonly<Record<string, Readonly
     "keypad-4x4": { R1: "GPIO16", R2: "GPIO20", R3: "GPIO21", R4: "GPIO26", C1: "GPIO19", C2: "GPIO13", C3: "GPIO22", C4: "GPIO4" },
   },
 };
+
+type PinTable = Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>>;
+/**
+ * Línea P, P2: the catalogue's other parts have their examples' pins in packs/firmware/parts/pins.json,
+ * next to the examples (a test compares them with the code).
+ */
+export const PART_PINS: PinTable = Object.fromEntries(
+  Object.entries(LESSON_PINS).map(([board, parts]) => [board, { ...parts, ...(catalogPins as PinTable)[board] }]),
+);
 
 /** Why a part has no pins on a board (shown instead of the table). */
 export type NoFit = "onboard" | "pins" | "none";

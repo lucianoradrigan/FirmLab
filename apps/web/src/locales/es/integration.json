@@ -570,6 +570,42 @@
     "tmp102": {
       "name": "TMP102 sensor de temperatura",
       "description": "Sensor de temperatura de 12 bits de Texas Instruments por I²C, 0,0625 °C por paso."
+    },
+    "as5600": {
+      "name": "Sensor magnético de ángulo AS5600",
+      "description": "Lee el ángulo de un imán que gira sobre el chip, sin tocarlo: 4096 posiciones por vuelta, por I²C."
+    },
+    "pca9685": {
+      "name": "Controlador PWM de 16 canales PCA9685",
+      "description": "Dieciséis salidas PWM de 12 bits con una misma frecuencia, por I²C: servos sin gastar los temporizadores de la placa."
+    },
+    "bma530": {
+      "name": "Acelerómetro BMA530",
+      "description": "Un acelerómetro de tres ejes y 16 bits, de ±2 a ±16 g, hecho para quedarse encendido: pocos microamperes en su modo de bajo consumo."
+    },
+    "lcd-16x2-i2c": {
+      "name": "Pantalla LCD de 16×2 con adaptador I²C",
+      "description": "Dos líneas de dieciséis caracteres. La plaquita de atrás, un PCF8574, convierte los dos cables de I²C en los ocho de la pantalla."
+    },
+    "encoder-motor": {
+      "name": "Motorreductor con encoder y un TB6612FNG",
+      "description": "Un motorreductor DC que dice cuánto giró: dos sensores Hall dan dos ondas cuadradas, A y B, corridas un cuarto de período."
+    },
+    "stepper-nema17": {
+      "name": "Paso a paso NEMA 17 con driver STEP/DIR (A4988)",
+      "description": "El paso a paso de las impresoras 3D y las CNC pequeñas: 200 pasos por vuelta. El driver recibe un pulso por paso y se encarga de la corriente de las bobinas."
+    },
+    "esc-brushless": {
+      "name": "Motor brushless con su controlador (ESC)",
+      "description": "Un motor trifásico de dron o aeromodelo. El ESC recibe un pulso de servo, 1000 µs detenido y 2000 µs a fondo, y convierte la batería en tres fases."
+    },
+    "mosfet": {
+      "name": "MOSFET de canal N de nivel lógico para manejar una carga",
+      "description": "Un transistor que deja a un pin de la placa manejar un solenoide, una bomba o un calefactor con su propia fuente, por el lado de GND."
+    },
+    "bus-servo": {
+      "name": "Servo de bus (AX-12A)",
+      "description": "Un servo que contesta: varios comparten un solo cable de datos, cada uno con su número, e informan posición, tensión y temperatura."
     }
   },
   "iot": {

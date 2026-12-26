@@ -1,0 +1,85 @@
+{
+ "id": "st7789",
+ "nombre": "Pantalla TFT ST7789 de 2 pulgadas",
+ "modulo": "st7789",
+ "placa": {
+  "tam": [
+   35,
+   58
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [
+  [
+   2.4,
+   2.4,
+   1.1
+  ],
+  [
+   32.6,
+   2.4,
+   1.1
+  ],
+  [
+   2.4,
+   55.6,
+   1.1
+  ],
+  [
+   32.6,
+   55.6,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "SCL",
+   "SDA",
+   "RES",
+   "DC",
+   "CS"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    17.5,
+    29.6
+   ],
+   "tam": [
+    34,
+    47,
+    2.0
+   ],
+   "material": "vidrio"
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Sitronix, ST7789V, hoja de datos (v1.3)",
+   "pagina": "«Features»",
+   "que": "240 × 320 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 2,0 pulgadas con zona activa de 30,6 × 40,8 mm en una placa de unos 35 × 58 mm"
+  }
+ ],
+ "pantalla": {
+  "nodo": "tft",
+  "tam": [
+   30.6,
+   40.8
+  ],
+  "en": [
+   17.5,
+   27.6
+  ],
+  "alto": 2.03
+ }
+}

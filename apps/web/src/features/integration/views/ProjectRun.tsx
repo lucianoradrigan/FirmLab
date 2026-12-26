@@ -58,8 +58,10 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
   const [error, setError] = useState<string | null>(null);
   // Etapa 23.4: the parts with a behaviour model, drawn live under the board while it runs; on the
   // Uno the HC-SR04, the keypad and the strip run next to the CPU (avr8js), with their controls.
-  const wired: WiredPart[] = sceneParts(state.parts ?? [], board.id, catalog.module).filter((p) => p.module.simulation.part !== undefined || p.module.source !== undefined);
-  const devices = board.id === "arduino-uno-r3";
+  const wired: WiredPart[] = sceneParts(state.parts ?? [], board.id, catalog.module).filter((p) => p.module.simulation.part !== undefined || p.module.simulation.run !== undefined || p.module.source !== undefined);
+  // Línea P, P2: QEMU has the catalogue's devices that live on its pins and its bus; the Uno, all of them.
+  const devices = (w: WiredPart) => board.id === "arduino-uno-r3" || (board.id === "esp32-s3-devkitc1" && w.module.simulation.run !== undefined && w.module.simulation.engines.includes("qemu-esp32s3"));
+  const [deviceKnobs, setDeviceKnobs] = useState<Readonly<Record<string, Readonly<Record<string, number>>>>>({});
   const [cm, setCm] = useState<Readonly<Record<string, number>>>({});
   const [lux, setLux] = useState<Readonly<Record<string, number>>>({});
   const vcc = board.logicVolts ?? 5;
@@ -84,10 +86,12 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
     });
     for (const w of wired) {
       const part = state.parts?.find((p) => p.id === w.id);
-      const dev = devices ? deviceOf(w, part?.options?.leds ?? DEFAULT_LEDS) : null;
+      const dev = devices(w) ? deviceOf(w, part?.options?.leds ?? DEFAULT_LEDS) : null;
       if (dev) {
         adapter.addDevice(w.id, dev.model, dev.pins, dev.options);
         if (dev.model === "stepper" && w.holder) adapter.deviceInput(w.id, { power: offNow.current.has(w.holder) ? 0 : 1 });
+        const set = deviceKnobs[w.id];
+        if (set) adapter.deviceInput(w.id, { ...set });
         if (dev.model === "hc-sr04") adapter.deviceInput(w.id, { cm: cm[w.id] ?? 100 });
       }
     }
@@ -97,7 +101,8 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
       for (const k of knobs) adapter.setInput(k.pin, volts[k.id] ?? vcc / 2);
     });
     for (const part of (state.parts ?? []).filter((p) => p.board === board.id && p.address !== undefined)) {
-      const model = (I2C_MODELS as readonly string[]).includes(part.module) ? (part.module as I2cModelName) : null;
+      // A part that runs as a device is on the bus already.
+      const model = (I2C_MODELS as readonly string[]).includes(part.module) && !catalog.module(part.module)?.simulation.run ? (part.module as I2cModelName) : null;
       if (model && part.address !== undefined) adapter.setI2c(model, part.address, STARTING[model] ?? {});
     }
     adapter.onI2cLog(({ entries }) => {
@@ -269,6 +274,11 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
                 onLux: (v) => {
                   setLux((l) => ({ ...l, [w.id]: v }));
                   if (w.pins["DIVIDER"]) emulator.setInput(w.pins["DIVIDER"], lightVolts(v, vcc));
+                },
+                knobs: deviceKnobs[w.id],
+                onKnob: (id, v) => {
+                  setDeviceKnobs((all) => ({ ...all, [w.id]: { ...all[w.id], [id]: v } }));
+                  emulator.deviceInput(w.id, { [id]: v });
                 },
                 onKey: (i) => emulator.deviceInput(w.id, { key: i }),
               }}

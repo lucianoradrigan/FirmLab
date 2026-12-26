@@ -30,6 +30,8 @@ export interface SceneLive {
   /** T2b.3: battery holders switched off. */
   readonly off: ReadonlySet<string>;
   readonly lcd: ReadonlyMap<string, readonly string[]>;
+  /** Línea P, P2: OLED item → its lit dots, one bit each, row by row (hex); dark: no entry. */
+  readonly oled: ReadonlyMap<string, string>;
   readonly pressed: ReadonlySet<string>;
   /** Knob item → 0…1. */
   readonly knobs: ReadonlyMap<string, number>;
@@ -49,6 +51,7 @@ export const NO_LIVE: SceneLive = {
   marks: new Map(),
   off: new Set(),
   lcd: new Map(),
+  oled: new Map(),
   pressed: new Set(),
   knobs: new Map(),
   cm: new Map(),
@@ -56,7 +59,7 @@ export const NO_LIVE: SceneLive = {
 };
 
 /** What comes from the program (the rest of a scene is what the student moves). */
-export type PartsScene = Pick<SceneLive, "leds" | "servos" | "buzzing" | "motors" | "relays" | "strips" | "marks">;
+export type PartsScene = Pick<SceneLive, "leds" | "servos" | "buzzing" | "motors" | "relays" | "strips" | "marks" | "lcd" | "oled">;
 
 const LED_HEX: Readonly<Record<string, string>> = { red: "#ff2a1f", yellow: "#ffd21f", green: "#2bff5a", blue: "#3a7bff", white: "#ffffff" };
 
@@ -96,6 +99,8 @@ export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsSce
   const relays = new Map<string, boolean>();
   const strips = new Map<string, readonly Rgb[]>();
   const marks = new Map<string, Record<string, number>>();
+  const lcd = new Map<string, readonly string[]>();
+  const oled = new Map<string, string>();
   for (const p of parts) {
     const light = (signal: string) => (p.pins[signal] ? src.light(p.pins[signal]) : 0);
     if (p.module.id === "led-rgb") {
@@ -110,7 +115,11 @@ export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsSce
     const live = liveOf(p, src.pins, src.device(p.id), src.angle(p.pins["SIGNAL"] ?? ""));
     if (live.kind === "servo" && live.state.angle !== null) servos.set(p.id, live.state.angle);
     else if (live.kind === "buzzer" && live.state.sounding) buzzing.add(p.id);
-    else if (live.kind === "relay") {
+    else if (live.kind === "device") {
+      const s = live.state;
+      if (s && "line1" in s) lcd.set(p.id, [String(s["line1"]), String(s["line2"])]);
+      if (s?.["on"] === true && typeof s["px"] === "string") oled.set(p.id, s["px"]);
+    } else if (live.kind === "relay") {
       relays.set(p.id, live.closed === true);
       leds.set(p.id, { level: live.closed ? 1 : 0, color: "#ff3020" });
     } else if (live.kind === "strip") strips.set(p.id, live.leds);
@@ -120,7 +129,7 @@ export function sceneOf(parts: readonly ScenePart[], src: SceneSource): PartsSce
       motors.set(p.id, { angleRad, rpm, mode });
     }
   }
-  return { leds, servos, buzzing, motors, relays, strips, marks };
+  return { leds, servos, buzzing, motors, relays, strips, marks, lcd, oled };
 }
 
 /** What tells one drawn frame from the next: the same key, nothing to draw again. */
@@ -133,6 +142,8 @@ export const sceneKey = (s: PartsScene): string =>
     [...s.relays],
     [...s.strips],
     [...s.marks],
+    [...s.lcd],
+    [...s.oled],
   ]);
 
 /** A project's parts on a board. Every engine names the pins as the board's headers do. */

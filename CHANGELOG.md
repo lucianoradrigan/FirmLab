@@ -14,6 +14,10 @@
   project adds what its data sheet asks for (decoupling, address pin, regulator…), each with its page; take one out
   and the checks say what fails. The schematic and the KiCad file carry the package's pins and footprint. The code
   is the same in both.
+- **Nine more parts in the catalogue,** each with its data sheet, 3D model, code for the four boards and “Try it”: the
+  AS5600 angle sensor, the PCA9685, the BMA530, the LCD over I²C, a motor with encoder, a NEMA 17 with its driver, a
+  brushless motor with its ESC, a logic-level MOSFET and a bus servo. The OLED now draws and the DHT22 answers, in
+  “Try it” and in projects (the OLED also on the ESP32-S3). Every part of the catalogue has a 3D model of its own.
 
 ## Unreleased — Line T: time, motion and communications
 

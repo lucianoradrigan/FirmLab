@@ -26,7 +26,8 @@ describe("sensorSheets", () => {
 
   it("matches by id or by the start of the name, never by a substring", () => {
     expect(moduleFor("bmi270", all)?.id).toBe("bmi270");
-    expect(moduleFor("BMA530", all)).toBeUndefined();
+    expect(moduleFor("BMA530", all)?.id).toBe("bma530");
+    expect(moduleFor("MA530", all)).toBeUndefined();
   });
 
   it("gives every sensor with a datasheet its supply current, cited", () => {

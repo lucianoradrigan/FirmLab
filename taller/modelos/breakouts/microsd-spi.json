@@ -1,0 +1,138 @@
+{
+ "id": "microsd-spi",
+ "nombre": "Lector de tarjetas microSD",
+ "modulo": "microsd-spi",
+ "placa": {
+  "tam": [
+   42,
+   24
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   21.4,
+   1.1
+  ],
+  [
+   39.4,
+   21.4,
+   1.1
+  ],
+  [
+   2.6,
+   2.6,
+   1.1
+  ],
+  [
+   39.4,
+   2.6,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "DO",
+   "DI",
+   "CLK",
+   "CS"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    21,
+    15.4
+   ],
+   "tam": [
+    14.6,
+    15.2,
+    1.9
+   ],
+   "material": "metal"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    21,
+    22.8
+   ],
+   "tam": [
+    11,
+    3.6,
+    0.8
+   ],
+   "material": "plastico_negro",
+   "h0": 0.5
+  },
+  {
+   "tipo": "so",
+   "en": [
+    8,
+    9
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "so",
+   "en": [
+    8,
+    16
+   ],
+   "tam": [
+    5,
+    4.4,
+    1.0
+   ],
+   "n": 7,
+   "paso": 0.65,
+   "pata": 0.8,
+   "giro": 90
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     33,
+     9
+    ],
+    [
+     33,
+     12,
+     0,
+     "r"
+    ],
+    [
+     33,
+     15,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "SD Association, Physical Layer Simplified Specification",
+   "pagina": "«microSD card»",
+   "que": "tarjeta de 11 × 15 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 42 × 24 mm con ranura metálica"
+  }
+ ]
+}

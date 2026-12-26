@@ -1,0 +1,107 @@
+{
+ "id": "bme280",
+ "nombre": "Sensor BME280 en placa breakout",
+ "modulo": "bme280",
+ "placa": {
+  "tam": [
+   15,
+   13
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [
+  [
+   2.6,
+   10.4,
+   1.1
+  ],
+  [
+   12.4,
+   10.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "lata",
+   "en": [
+    7.5,
+    7.4
+   ],
+   "tam": [
+    2.5,
+    2.5,
+    0.93
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    12,
+    6.6
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     6.4
+    ],
+    [
+     4,
+     8.4,
+     0,
+     "r"
+    ],
+    [
+     10.6,
+     9.6,
+     90
+    ],
+    [
+     4.6,
+     10.3,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "BME280",
+   7.5,
+   11.4,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Bosch Sensortec, BME280, hoja de datos (BST-BME280-DS002)",
+   "pagina": "«Package outline dimensions»",
+   "que": "LGA metálico de 2,5 × 2,5 × 0,93 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 13 mm con regulador, resistencias de bus y un cabezal de cuatro pines"
+  }
+ ]
+}

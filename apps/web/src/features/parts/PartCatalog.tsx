@@ -39,7 +39,7 @@ export function PartCatalog() {
                     <span>
                       <b>{text.name(m.id)}</b>
                       <small>{t(`bus.${m.bus}`)}</small>
-                      {m.simulation.part && <small className={styles.newTag}>{t("catalog.tryable")}</small>}
+                      {(m.simulation.part || m.simulation.run) && <small className={styles.newTag}>{t("catalog.tryable")}</small>}
                       {isUserPart(m.id) && <small className={styles.newTag}>{t("catalog.added")}</small>}
                     </span>
                   </Link>

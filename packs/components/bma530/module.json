@@ -1,0 +1,152 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bma530",
+  "name": "BMA530 accelerometer",
+  "kind": "sensor",
+  "description": "A three-axis accelerometer of 16 bits, ±2 to ±16 g, made to stay on: a few microamperes in its low power mode.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      24,
+      25
+    ],
+    "default": 24,
+    "select": "SDO low: 0x18; high: 0x19"
+  },
+  "supply": {
+    "min": 1.62,
+    "max": 3.63
+  },
+  "power": [
+    {
+      "mode": "high performance",
+      "currentMa": {
+        "typ": 0.125
+      },
+      "where": "p. 2"
+    },
+    {
+      "mode": "low power at 100 Hz, no averaging, 1.8 V",
+      "currentMa": {
+        "typ": 0.018
+      },
+      "where": "Table 8, p. 23"
+    },
+    {
+      "mode": "low power at 12.5 Hz, no averaging, 1.8 V",
+      "currentMa": {
+        "typ": 0.0083
+      },
+      "where": "Table 8, p. 23"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "BMA530 triaxial accelerometer (Bosch Sensortec, BST-BMA530-DS000)",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bma530-ds000.pdf",
+    "cite": [
+      {
+        "what": "VDD 1.62–3.63 V",
+        "where": "Table 2, p. 8"
+      },
+      {
+        "what": "I²C address 0x18 (default) or 0x19",
+        "where": "Section 6.2, p. 53"
+      },
+      {
+        "what": "CHIP_ID (0x00) reads 0xC2; HEALTH_STATUS (0x02) must read 0x0F",
+        "where": "Register map, p. 66 and 70"
+      },
+      {
+        "what": "acceleration in 0x18–0x1D; range in ACC_CONF_2 bits 1:0, ±8 g after a reset",
+        "where": "p. 80 and 96"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It is a 3.3 V part at most: on a 5 V board it needs a breakout with a regulator and level shifting.",
+      "es": "Es una pieza de 3,3 V como máximo: en una placa de 5 V necesita un módulo con regulador y adaptación de niveles."
+    }
+  ],
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "id, health, range and acceleration registers",
+    "run": {
+      "device": "bma530",
+      "controls": [
+        {
+          "id": "ax",
+          "label": {
+            "en": "Acceleration on X",
+            "es": "Aceleración en X"
+          },
+          "min": -4,
+          "max": 4,
+          "step": 0.05,
+          "value": 0,
+          "unit": "g"
+        },
+        {
+          "id": "ay",
+          "label": {
+            "en": "Acceleration on Y",
+            "es": "Aceleración en Y"
+          },
+          "min": -4,
+          "max": 4,
+          "step": 0.05,
+          "value": 0,
+          "unit": "g"
+        },
+        {
+          "id": "az",
+          "label": {
+            "en": "Acceleration on Z",
+            "es": "Aceleración en Z"
+          },
+          "min": -4,
+          "max": 4,
+          "step": 0.05,
+          "value": 1,
+          "unit": "g"
+        }
+      ],
+      "shows": [
+        {
+          "id": "range",
+          "label": {
+            "en": "Range the program chose: ±",
+            "es": "Rango que eligió el programa: ±"
+          },
+          "unit": "g",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  "onboard": [
+    {
+      "board": "im-v2",
+      "point": "imv2-imu",
+      "how": {
+        "en": "The IM-V2 already carries one on its sensor bus.",
+        "es": "La IM-V2 ya trae uno en su bus de sensores."
+      }
+    }
+  ]
+}

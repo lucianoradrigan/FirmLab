@@ -80,8 +80,10 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
  * timers and GPIO do not come here (only the bus and the chip selects), so the NUCLEO has the parts that
  * live on the I²C bus alone.
  */
+/** Línea P: the catalogue's parts that need only a bus or digital pins (an analog input is the page's to set). */
+const CATALOG_ON_PINS: readonly DeviceModel[] = ["ssd1306", "lcd-i2c", "bma530", "tmp102", "pca9685"];
 const ESP32_PARTS: DeviceBoard["parts"] = {
-  models: new Set<DeviceModel>(["pca-arm", "step-dir", "encoder-motor", "sd-card"]),
+  models: new Set<DeviceModel>(["pca-arm", "step-dir", "encoder-motor", "sd-card", ...CATALOG_ON_PINS]),
   pin: (name) => (/^\d{1,2}$/.test(name) && Number(name) < 49 ? Number(name) : null),
 };
 const NUCLEO_PARTS: DeviceBoard["parts"] = {

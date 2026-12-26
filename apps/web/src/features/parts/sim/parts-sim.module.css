@@ -186,3 +186,85 @@
     transition: none;
   }
 }
+/* Línea P, P2: the catalogue's devices. */
+.device {
+  display: grid;
+  gap: 8px;
+  inline-size: 100%;
+  max-inline-size: 340px;
+}
+.shown {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 14px;
+}
+.shown span {
+  color: var(--muted);
+}
+.shown b {
+  font-family: var(--font-mono);
+  text-align: end;
+  flex-shrink: 0;
+  max-inline-size: 65%;
+  overflow-wrap: break-word;
+}
+.hand {
+  fill: var(--accent);
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+.choice label {
+  color: var(--muted);
+}
+.choice select {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+}
+/* The screens keep their own colours in both themes, as the parts do. */
+.oled,
+.matrix {
+  inline-size: 100%;
+  image-rendering: pixelated;
+  border: 6px solid #080c12;
+  border-radius: var(--radius-s);
+}
+.matrix {
+  max-inline-size: 160px;
+}
+.lcd {
+  margin: 0;
+  padding: 4px 10px;
+  background: #b8d047;
+  color: #1d2a08;
+  font: 600 17px/1.4 var(--font-mono);
+  white-space: pre;
+  overflow: auto;
+}
+.lcd + .lcd {
+  margin-block-start: -8px;
+}
+.segments {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-s);
+  background: #14090a;
+  color: #ff6a5a;
+  font: 700 26px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  white-space: pre;
+}
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

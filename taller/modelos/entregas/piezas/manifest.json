@@ -1,5 +1,54 @@
 {
  "piezas": {
+  "as5600": {
+   "id": "as5600",
+   "variante_de": "as5600",
+   "modulo": "as5600",
+   "variante": null,
+   "nombre": "Sensor magnético AS5600 en placa breakout",
+   "version": 1,
+   "archivo": "as5600.glb",
+   "imagen": "as5600.png",
+   "bytes": 64228,
+   "sha256": "d3a690e66ed69b5ed0443e8d8a3f9a0c2aa3afe7367ebd75b9961b214f478af9",
+   "tamano_mm": [
+    23.0,
+    16.7,
+    23.0
+   ],
+   "triangulos": 824,
+   "texturas": [
+    "512x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "ams, AS5600, hoja de datos (v1-06)",
+     "pagina": "«Package drawings», SOIC-8",
+     "que": "cuerpo de 4,9 × 3,9 mm a 1,27 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 23 × 23 mm con el chip al centro, para enfrentarlo al imán"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "battery-3aa": {
    "id": "battery-3aa",
    "variante_de": "battery-3aa",
@@ -42,6 +91,251 @@
    "protoboard": false,
    "nota_netlist": null
   },
+  "bma530": {
+   "id": "bma530",
+   "variante_de": "bma530",
+   "modulo": "bma530",
+   "variante": null,
+   "nombre": "Acelerómetro BMA530 en placa breakout",
+   "version": 1,
+   "archivo": "bma530.glb",
+   "imagen": "bma530.png",
+   "bytes": 46012,
+   "sha256": "7e9f4da5eb06095a5fb5f6cb97e655117ddc125332ccfec101374bb09797cf93",
+   "tamano_mm": [
+    15.0,
+    11.54,
+    13.0
+   ],
+   "triangulos": 508,
+   "texturas": [
+    "360x312"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bosch Sensortec, BMA530, hoja de datos (BST-BMA530-DS000)",
+     "pagina": "«Package outline», WLCSP de 6 bolas",
+     "que": "chip de 1,2 × 0,8 × 0,55 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 13 mm con regulador y resistencias de bus"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bme280": {
+   "id": "bme280",
+   "variante_de": "bme280",
+   "modulo": "bme280",
+   "variante": null,
+   "nombre": "Sensor BME280 en placa breakout",
+   "version": 1,
+   "archivo": "bme280.glb",
+   "imagen": "bme280.png",
+   "bytes": 47668,
+   "sha256": "134da8b24e147a0360214c5b8ff6d865e3674c92cd050175b5f93d87f8c18d3f",
+   "tamano_mm": [
+    15.0,
+    11.54,
+    13.0
+   ],
+   "triangulos": 536,
+   "texturas": [
+    "360x312"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bosch Sensortec, BME280, hoja de datos (BST-BME280-DS002)",
+     "pagina": "«Package outline dimensions»",
+     "que": "LGA metálico de 2,5 × 2,5 × 0,93 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 13 mm con regulador, resistencias de bus y un cabezal de cuatro pines"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bme688": {
+   "id": "bme688",
+   "variante_de": "bme688",
+   "modulo": "bme688",
+   "variante": null,
+   "nombre": "Sensor BME688 en placa breakout",
+   "version": 1,
+   "archivo": "bme688.glb",
+   "imagen": "bme688.png",
+   "bytes": 48616,
+   "sha256": "ba9af44c0ba4d51ee4ef2f06e62bf9275365c01470eb916a0e9c87cd2a260289",
+   "tamano_mm": [
+    18.0,
+    11.54,
+    15.0
+   ],
+   "triangulos": 536,
+   "texturas": [
+    "432x360"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bosch Sensortec, BME688, hoja de datos (BST-BME688-DS000)",
+     "pagina": "«Package outline dimensions»",
+     "que": "LGA metálico de 3,0 × 3,0 × 0,93 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 15 mm con regulador y resistencias de bus"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bmi270": {
+   "id": "bmi270",
+   "variante_de": "bmi270",
+   "modulo": "bmi270",
+   "variante": null,
+   "nombre": "Sensor BMI270 en placa breakout",
+   "version": 1,
+   "archivo": "bmi270.glb",
+   "imagen": "bmi270.png",
+   "bytes": 47944,
+   "sha256": "16ce753dcc91f063269dfde867e16e3e2ef78a9c908e3466f5fe8d55658dd5f7",
+   "tamano_mm": [
+    18.0,
+    11.54,
+    15.0
+   ],
+   "triangulos": 532,
+   "texturas": [
+    "432x360"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bosch Sensortec, BMI270, hoja de datos (BST-BMI270-DS000)",
+     "pagina": "«Package outline dimensions»",
+     "que": "LGA de 2,5 × 3,0 × 0,83 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 15 mm con regulador y resistencias de bus"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCx",
+    "SDx",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "bmm350": {
+   "id": "bmm350",
+   "variante_de": "bmm350",
+   "modulo": "bmm350",
+   "variante": null,
+   "nombre": "Sensor BMM350 en placa breakout",
+   "version": 1,
+   "archivo": "bmm350.glb",
+   "imagen": "bmm350.png",
+   "bytes": 49676,
+   "sha256": "f0b936201d0b0091b2539b636a15817362cdf8604ded8cd81115ef5ead41533a",
+   "tamano_mm": [
+    18.0,
+    11.54,
+    15.0
+   ],
+   "triangulos": 556,
+   "texturas": [
+    "432x360"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bosch Sensortec, BMM350, hoja de datos (BST-BMM350-DS001)",
+     "pagina": "6.1",
+     "que": "WLCSP de 1,28 × 1,28 × 0,5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 15 mm con reguladores y resistencias de bus"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "buck-5v": {
    "id": "buck-5v",
    "variante_de": "buck-5v",
@@ -82,6 +376,57 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": null
+  },
+  "bus-servo": {
+   "id": "bus-servo",
+   "variante_de": "bus-servo",
+   "modulo": "bus-servo",
+   "variante": null,
+   "nombre": "Servo de bus AX-12A con su adaptador",
+   "version": 1,
+   "archivo": "bus-servo.glb",
+   "imagen": "bus-servo.png",
+   "bytes": 78464,
+   "sha256": "66770a263321e7abac40ad625dc99e8bff012b0b99c4ef7569e29cb78f81bd4d",
+   "tamano_mm": [
+    89.0,
+    53.0,
+    40.0
+   ],
+   "triangulos": 1176,
+   "texturas": [
+    "512x341"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "ROBOTIS, AX-12A, e-Manual",
+     "pagina": "«Specifications»",
+     "que": "servo de 32 × 50 × 40 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 30 × 20 mm con un 74LS241 y la bornera de 9 a 12 V"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DIR",
+    "GND",
+    "RX",
+    "TX",
+    "VCC",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "button": {
    "id": "button",
@@ -256,6 +601,193 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": "VM es la fuente del motor; VCC es la lógica del driver."
+  },
+  "dht22": {
+   "id": "dht22",
+   "variante_de": "dht22",
+   "modulo": "dht22",
+   "variante": null,
+   "nombre": "Sensor DHT22 (AM2302)",
+   "version": 1,
+   "archivo": "dht22.glb",
+   "imagen": "dht22.png",
+   "bytes": 34792,
+   "sha256": "115cc4a27c52fef64c81ee4d6b3c0eb9d6bcd3e893e71e5d2ae27d15e151bcc2",
+   "tamano_mm": [
+    15.1,
+    32.0,
+    7.75
+   ],
+   "triangulos": 580,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Aosong, DHT22 (AM2302), hoja de datos (copia de SparkFun)",
+     "pagina": "«Dimensions»",
+     "que": "cuerpo de 15,1 × 25 × 7,7 mm, cuatro patas a 2,54 mm; la tercera no se conecta"
+    }
+   ],
+   "estado": "hoja leída",
+   "por_verificar": [],
+   "pin": [
+    "DATA",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Se pincha de pie; la pata 3 (NC) está dibujada pero no es un pin."
+  },
+  "encoder-motor": {
+   "id": "encoder-motor",
+   "variante_de": "encoder-motor",
+   "modulo": "encoder-motor",
+   "variante": null,
+   "nombre": "Motorreductor con encoder y driver TB6612FNG",
+   "version": 1,
+   "archivo": "encoder-motor.glb",
+   "imagen": "encoder-motor.png",
+   "bytes": 88628,
+   "sha256": "6af995db04e926d4a2fd6344dcaf2b1ee1bcea90680dc9c2759ada5b0794861b",
+   "tamano_mm": [
+    108.2,
+    25.0,
+    25.0
+   ],
+   "triangulos": 1340,
+   "texturas": [
+    "489x489"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Toshiba, TB6612FNG, hoja de datos",
+     "pagina": "«Package dimensions», SSOP24",
+     "que": "cuerpo de 8 × 5,6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 20 mm; motorreductor de 25 mm de diámetro con un disco magnético y dos sensores Hall en la cola"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "A",
+    "AIN1",
+    "AIN2",
+    "B",
+    "GND",
+    "PWMA",
+    "STBY",
+    "VCC",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "esc-brushless": {
+   "id": "esc-brushless",
+   "variante_de": "esc-brushless",
+   "modulo": "esc-brushless",
+   "variante": null,
+   "nombre": "ESC con motor brushless",
+   "version": 1,
+   "archivo": "esc-brushless.glb",
+   "imagen": "esc-brushless.png",
+   "bytes": 35712,
+   "sha256": "ad24a0da1fce6dee14c6573d1ed4fecefd9bf0a4804973d0602529be7c47d192",
+   "tamano_mm": [
+    114.0,
+    39.0,
+    61.0
+   ],
+   "triangulos": 688,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "BLHeli_S, manual (SiLabs Rev16.x)",
+     "pagina": "1 y 4",
+     "que": "entrada de 1 a 2 ms"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "ESC de unos 30 A con funda termocontraíble y motor de 28 mm de diámetro, sin hélice a propósito"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [],
+   "pin": [
+    "GND",
+    "SIGNAL",
+    "VBAT",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "VCC es el cable rojo del enchufe de servo (el BEC del ESC): no se une al 5 V de la placa."
+  },
+  "fxl6408": {
+   "id": "fxl6408",
+   "variante_de": "fxl6408",
+   "modulo": "fxl6408",
+   "variante": null,
+   "nombre": "Expansor FXL6408 en placa breakout",
+   "version": 1,
+   "archivo": "fxl6408.glb",
+   "imagen": "fxl6408.png",
+   "bytes": 40724,
+   "sha256": "34b006bd18c7dc5982e280ba723f22c3958e4b06010e80112880af519d2eda5c",
+   "tamano_mm": [
+    25.4,
+    11.54,
+    17.8
+   ],
+   "triangulos": 316,
+   "texturas": [
+    "511x358"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "onsemi, FXL6408, hoja de datos (FXL6408/D)",
+     "pagina": "«Mechanical case outline», UMLP-16",
+     "que": "UMLP de 1,8 × 2,6 × 0,55 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 25,4 × 17,8 mm con las ocho entradas en un borde sin soldar"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "hc-sr04": {
    "id": "hc-sr04",
@@ -1011,6 +1543,257 @@
    "protoboard": false,
    "nota_netlist": null
   },
+  "mcp3008": {
+   "id": "mcp3008",
+   "variante_de": "mcp3008",
+   "modulo": "mcp3008",
+   "variante": null,
+   "nombre": "Conversor MCP3008 en placa breakout",
+   "version": 1,
+   "archivo": "mcp3008.glb",
+   "imagen": "mcp3008.png",
+   "bytes": 49900,
+   "sha256": "a5d2926dc09bfc272718fb789aaa331b62f99ffb065ef67862622c65827f1b5c",
+   "tamano_mm": [
+    30.5,
+    11.76,
+    17.8
+   ],
+   "triangulos": 484,
+   "texturas": [
+    "512x298"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Microchip, MCP3004/3008, hoja de datos (DS21295)",
+     "pagina": "«Packaging information», SOIC 3,9 mm",
+     "que": "cuerpo de 9,9 × 3,9 mm, 16 pines a 1,27 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa que une VREF con VCC y AGND con GND; CH1 a CH7 en el otro borde, sin soldar"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CH0",
+    "CLK",
+    "CS/SHDN",
+    "DIN",
+    "DOUT",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "microsd-spi": {
+   "id": "microsd-spi",
+   "variante_de": "microsd-spi",
+   "modulo": "microsd-spi",
+   "variante": null,
+   "nombre": "Lector de tarjetas microSD",
+   "version": 1,
+   "archivo": "microsd-spi.glb",
+   "imagen": "microsd-spi.png",
+   "bytes": 60104,
+   "sha256": "8b1a8cae492c0db6f2ab630cc7fb661ebf1986253918f4eb44a7cff1fbc3185c",
+   "tamano_mm": [
+    42.0,
+    12.04,
+    24.6
+   ],
+   "triangulos": 816,
+   "texturas": [
+    "512x292"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "SD Association, Physical Layer Simplified Specification",
+     "pagina": "«microSD card»",
+     "que": "tarjeta de 11 × 15 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 42 × 24 mm con ranura metálica"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CLK",
+    "CS",
+    "DI",
+    "DO",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "mosfet": {
+   "id": "mosfet",
+   "variante_de": "mosfet",
+   "modulo": "mosfet",
+   "variante": null,
+   "nombre": "Módulo con MOSFET de nivel lógico y bornera",
+   "version": 1,
+   "archivo": "mosfet.glb",
+   "imagen": "mosfet.png",
+   "bytes": 53596,
+   "sha256": "5628615db85db1ed45243ef6f534c56ed8a92da5130b29f547bacb6599448ab4",
+   "tamano_mm": [
+    34.0,
+    21.2,
+    24.0
+   ],
+   "triangulos": 680,
+   "texturas": [
+    "512x361"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Infineon, IRLB8721, hoja de datos",
+     "pagina": "«TO-220AB package outline»",
+     "que": "cuerpo de 10 × 9 × 4,5 mm con aleta"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 34 × 24 mm con borneras para la fuente y la carga, y el diodo a la derecha"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GATE",
+    "GND",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "mpu6050": {
+   "id": "mpu6050",
+   "variante_de": "mpu6050",
+   "modulo": "mpu6050",
+   "variante": null,
+   "nombre": "Módulo GY-521 (MPU-6050)",
+   "version": 1,
+   "archivo": "mpu6050.glb",
+   "imagen": "mpu6050.png",
+   "bytes": 54100,
+   "sha256": "43485a306d2de2ee954b5a382b66e198b30b42953d6641859530af23b72e563e",
+   "tamano_mm": [
+    21.2,
+    11.54,
+    16.4
+   ],
+   "triangulos": 556,
+   "texturas": [
+    "508x393"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "InvenSense, MPU-6050, hoja de datos (PS-MPU-6000A-00)",
+     "pagina": "«Package dimensions»",
+     "que": "QFN de 4 × 4 × 0,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa GY-521 de unos 21 × 16 mm; sus otros cuatro pines (XDA, XCL, AD0, INT) van sin soldar"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "pca9685": {
+   "id": "pca9685",
+   "variante_de": "pca9685",
+   "modulo": "pca9685",
+   "variante": null,
+   "nombre": "Controlador de 16 servos PCA9685",
+   "version": 1,
+   "archivo": "pca9685.glb",
+   "imagen": "pca9685.png",
+   "bytes": 73064,
+   "sha256": "7e58e8d507e200c6206f1368d5d5d25c9399f8e3941d1903fe7806b0e36d0702",
+   "tamano_mm": [
+    62.5,
+    19.3,
+    25.4
+   ],
+   "triangulos": 1068,
+   "texturas": [
+    "512x208"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "NXP, PCA9685, hoja de datos (rev. 4)",
+     "pagina": "«Package outline», TSSOP28",
+     "que": "cuerpo de 9,7 × 4,4 mm a 0,65 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 62,5 × 25,4 mm con cuatro grupos de salidas para servos y la bornera V+"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OE",
+    "SCL",
+    "SDA",
+    "V+",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "potentiometer": {
    "id": "potentiometer",
    "variante_de": "potentiometer",
@@ -1145,6 +1928,59 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": null
+  },
+  "rc522": {
+   "id": "rc522",
+   "variante_de": "rc522",
+   "modulo": "rc522",
+   "variante": null,
+   "nombre": "Lector RFID RC522",
+   "version": 1,
+   "archivo": "rc522.glb",
+   "imagen": "rc522.png",
+   "bytes": 53480,
+   "sha256": "bf0d69feca3efb66426d62da682c8ab5ae31493d89b53e461c5e496aecd3c99e",
+   "tamano_mm": [
+    40.0,
+    11.54,
+    60.0
+   ],
+   "triangulos": 632,
+   "texturas": [
+    "341x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "NXP, MFRC522, hoja de datos",
+     "pagina": "«Package outline», HVQFN32",
+     "que": "5 × 5 × 0,85 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa azul de 40 × 60 mm con la antena impresa y ocho pines"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "IRQ",
+    "MISO",
+    "MOSI",
+    "RST",
+    "SCK",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "relay": {
    "id": "relay",
@@ -1414,6 +2250,111 @@
    "protoboard": false,
    "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
   },
+  "ssd1306": {
+   "id": "ssd1306",
+   "variante_de": "ssd1306",
+   "modulo": "ssd1306",
+   "variante": null,
+   "nombre": "Pantalla OLED SSD1306 de 0,96 pulgadas",
+   "version": 1,
+   "archivo": "ssd1306.glb",
+   "imagen": "ssd1306.png",
+   "bytes": 44832,
+   "sha256": "47b71ecb2ef24ea3433cf4b5f72d1e07318f5781dc3deb9fe1555c6ca82005c9",
+   "tamano_mm": [
+    27.3,
+    11.57,
+    27.8
+   ],
+   "triangulos": 486,
+   "texturas": [
+    "502x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Solomon Systech, SSD1306, hoja de datos (rev. 1.1)",
+     "pagina": "«Features»",
+     "que": "128 × 64 puntos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "panel de 0,96 pulgadas con zona activa de 21,74 × 10,86 mm en una placa de unos 27 × 28 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [
+    "screen:oled"
+   ],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "st7789": {
+   "id": "st7789",
+   "variante_de": "st7789",
+   "modulo": "st7789",
+   "variante": null,
+   "nombre": "Pantalla TFT ST7789 de 2 pulgadas",
+   "version": 1,
+   "archivo": "st7789.glb",
+   "imagen": "st7789.png",
+   "bytes": 38028,
+   "sha256": "9989604dc99d3add46a2f73c7c62e95e33dc7e96db2b82630101052b8453bf25",
+   "tamano_mm": [
+    35.0,
+    12.17,
+    58.0
+   ],
+   "triangulos": 426,
+   "texturas": [
+    "308x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Sitronix, ST7789V, hoja de datos (v1.3)",
+     "pagina": "«Features»",
+     "que": "240 × 320 puntos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "panel de 2,0 pulgadas con zona activa de 30,6 × 40,8 mm en una placa de unos 35 × 58 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CS",
+    "DC",
+    "GND",
+    "RES",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [
+    "screen:tft"
+   ],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "stepper-28byj48": {
    "id": "stepper-28byj48",
    "variante_de": "stepper-28byj48",
@@ -1464,6 +2405,111 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": null
+  },
+  "stepper-nema17": {
+   "id": "stepper-nema17",
+   "variante_de": "stepper-nema17",
+   "modulo": "stepper-nema17",
+   "variante": null,
+   "nombre": "Motor NEMA 17 con driver A4988",
+   "version": 1,
+   "archivo": "stepper-nema17.glb",
+   "imagen": "stepper-nema17.png",
+   "bytes": 72176,
+   "sha256": "d6bcc46e288e6c974f218ba8b935516cbf1985feb72a5af82dc2a94af9a61a26",
+   "tamano_mm": [
+    78.77,
+    62.0,
+    42.3
+   ],
+   "triangulos": 1076,
+   "texturas": [
+    "365x487"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Allegro, A4988, hoja de datos (rev. 5)",
+     "pagina": "«Package outline», QFN de 28 pines",
+     "que": "cuerpo de 5 × 5 × 0,9 mm"
+    },
+    {
+     "doc": "Handson Technology, 17HS4401S",
+     "pagina": "1",
+     "que": "motor de 40 mm de largo, eje de 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con disipador; el marco del motor NEMA 17 mide 42,3 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DIR",
+    "ENABLE",
+    "GND",
+    "STEP",
+    "VCC",
+    "VMOT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tmp102": {
+   "id": "tmp102",
+   "variante_de": "tmp102",
+   "modulo": "tmp102",
+   "variante": null,
+   "nombre": "Sensor TMP102 en placa breakout",
+   "version": 1,
+   "archivo": "tmp102.glb",
+   "imagen": "tmp102.png",
+   "bytes": 44048,
+   "sha256": "d79f057f2b23f2016bde5a436bb410e292c127f645137429bc32fd4d3efab7a2",
+   "tamano_mm": [
+    15.0,
+    11.54,
+    13.0
+   ],
+   "triangulos": 480,
+   "texturas": [
+    "360x312"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, TMP102, hoja de datos (SBOS397)",
+     "pagina": "«Mechanical data», DRL",
+     "que": "SOT-563 de 1,6 × 1,6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 13 mm con las resistencias de bus"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "ws2812b-strip": {
    "id": "ws2812b-strip",
@@ -1518,5 +2564,5 @@
  },
  "contrato": "FirmLab Etapa 28A/28B §2: glTF 2.0 binario, metros, Y arriba, frente +Z; origen en el centro de la base; nodos pin:/emit:/anim:/screen:; la rejilla de la protoboard en los extras del nodo raíz.",
  "licencia": "MIT (modelos propios de FirmLab contributors, hechos en Blender con scripts del taller)",
- "actualizado": "2026-12-23"
+ "actualizado": "2026-12-26"
 }

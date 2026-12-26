@@ -45,5 +45,9 @@
     "model": "none",
     "engines": [],
     "note": "no program runs it; its switch cuts the motor's supply in the simulation. SYS-01 follows its charge"
+  },
+  "genericWhy": {
+    "en": "Packs of 2 cells are assembled by many brands without a public data sheet; the figures are those of 2 lithium-polymer cells in series.",
+    "es": "Los packs de 2 celdas los arman muchas marcas sin una hoja de datos pública; las cifras son las de 2 celdas de polímero de litio en serie."
   }
 }

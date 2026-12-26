@@ -1,0 +1,155 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bus-servo",
+  "name": "Bus servo (AX-12A)",
+  "kind": "actuator",
+  "description": "A servo that answers: several share one data wire, each with its number, and report position, voltage and temperature.",
+  "bus": "uart",
+  "signals": [
+    {
+      "name": "TX",
+      "needs": "uart-tx"
+    },
+    {
+      "name": "RX",
+      "needs": "uart-rx"
+    },
+    {
+      "name": "DIR",
+      "needs": "gpio-out",
+      "note": "high: the board talks; low: it listens"
+    }
+  ],
+  "supply": {
+    "min": 4.5,
+    "max": 5.5,
+    "note": "the 74LS241 buffer that joins TX and RX; the servo takes 9–12 V of its own"
+  },
+  "drives": 5,
+  "load": {
+    "supply": "separate",
+    "peakMa": 1500,
+    "why": {
+      "en": "The servo works at 9 to 12 V and asks for up to 1.5 A when it stalls: more than any board gives.",
+      "es": "El servo trabaja con 9 a 12 V y pide hasta 1,5 A si se traba: más de lo que da cualquier placa."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 9,
+      "max": 12,
+      "logic": "board"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "AX-12A e-Manual (ROBOTIS)",
+    "url": "https://emanual.robotis.com/docs/en/dxl/ax/ax-12a/",
+    "cite": [
+      {
+        "what": "9–12 V, 11.1 V recommended; 1.5 A stalled at 12 V",
+        "where": "Specifications"
+      },
+      {
+        "what": "control table: goal position 30, present position 36, 0–1023 over 300°",
+        "where": "Control table"
+      },
+      {
+        "what": "packet FF FF ID LENGTH INSTRUCTION … CHECKSUM",
+        "where": "Protocol 1.0 (emanual.robotis.com/docs/en/dxl/protocol1)"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It holds with force: keep fingers out of its reach and leave its turn free.",
+      "es": "Aprieta con fuerza: aleja los dedos y deja libre su giro."
+    },
+    {
+      "en": "The buffer's output is 5 V: with a 3.3 V board, RX goes through a level shifter or a divider.",
+      "es": "La salida del buffer es de 5 V: con una placa de 3,3 V, RX pasa por un adaptador de niveles o un divisor."
+    }
+  ],
+  "verify": {
+    "en": "Two servos are simulated on the bus, both already set to 57 600 baud; a new AX-12A comes at 1 000 000.",
+    "es": "Se simulan dos servos en el bus, ambos ya configurados a 57 600 baudios; un AX-12A nuevo viene a 1 000 000."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit",
+    "run": {
+      "device": "bus-servos",
+      "controls": [
+        {
+          "id": "sameId",
+          "label": {
+            "en": "The second servo's ID",
+            "es": "ID del segundo servo"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "2, its own",
+              "es": "2, el suyo"
+            },
+            {
+              "en": "1, like the first (a mistake)",
+              "es": "1, igual que el primero (un error)"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "servo1",
+          "label": {
+            "en": "Servo 1",
+            "es": "Servo 1"
+          },
+          "unit": "°",
+          "digits": 1,
+          "as": "dial"
+        },
+        {
+          "id": "servo2",
+          "label": {
+            "en": "Servo 2",
+            "es": "Servo 2"
+          },
+          "unit": "°",
+          "digits": 1
+        },
+        {
+          "id": "packets",
+          "label": {
+            "en": "Packets",
+            "es": "Paquetes"
+          },
+          "digits": 0
+        },
+        {
+          "id": "bad",
+          "label": {
+            "en": "With a wrong checksum",
+            "es": "Con la suma mala"
+          },
+          "digits": 0
+        },
+        {
+          "id": "collisions",
+          "label": {
+            "en": "Collisions",
+            "es": "Choques"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

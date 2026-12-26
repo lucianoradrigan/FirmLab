@@ -1,0 +1,107 @@
+{
+ "id": "bme688",
+ "nombre": "Sensor BME688 en placa breakout",
+ "modulo": "bme688",
+ "placa": {
+  "tam": [
+   18,
+   15
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [
+  [
+   2.6,
+   12.4,
+   1.1
+  ],
+  [
+   15.4,
+   12.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "lata",
+   "en": [
+    9,
+    8.4
+   ],
+   "tam": [
+    3,
+    3,
+    0.93
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    14.5,
+    7.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.6,
+     7
+    ],
+    [
+     4.6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     4.6,
+     11,
+     0,
+     "r"
+    ],
+    [
+     12.6,
+     10.6,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "BME688",
+   9,
+   13,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Bosch Sensortec, BME688, hoja de datos (BST-BME688-DS000)",
+   "pagina": "«Package outline dimensions»",
+   "que": "LGA metálico de 3,0 × 3,0 × 0,93 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 15 mm con regulador y resistencias de bus"
+  }
+ ]
+}

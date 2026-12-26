@@ -1,0 +1,87 @@
+{
+ "id": "mcp3008",
+ "nombre": "Conversor MCP3008 en placa breakout",
+ "modulo": "mcp3008",
+ "placa": {
+  "tam": [
+   30.5,
+   17.8
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "CLK",
+   "DOUT",
+   "DIN",
+   "CS/SHDN",
+   "CH0"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    15.2,
+    9.2
+   ],
+   "tam": [
+    9.9,
+    3.9,
+    1.6
+   ],
+   "n": 8,
+   "paso": 1.27
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     6.4,
+     8,
+     90
+    ],
+    [
+     24.6,
+     8,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "MCP3008",
+   25.4,
+   12.8,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Microchip, MCP3004/3008, hoja de datos (DS21295)",
+   "pagina": "«Packaging information», SOIC 3,9 mm",
+   "que": "cuerpo de 9,9 × 3,9 mm, 16 pines a 1,27 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa que une VREF con VCC y AGND con GND; CH1 a CH7 en el otro borde, sin soldar"
+  }
+ ],
+ "sin_usar": {
+  "pines": [
+   "CH1",
+   "CH2",
+   "CH3",
+   "CH4",
+   "CH5",
+   "CH6",
+   "CH7"
+  ],
+  "y": 16
+ }
+}

@@ -14,7 +14,16 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "B3F tactile switch (Omron, A070-E1)",
+    "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf",
+    "cite": [
+      {
+        "what": "6 × 6 mm body, two pairs of legs joined inside, 0.25 mm of travel",
+        "where": "Dimensions, p. 4, and Operating characteristics"
+      }
+    ]
+  },
   "simulation": {
     "model": "digital-in",
     "engines": [
@@ -24,5 +33,9 @@
       "python-mock"
     ],
     "note": "today on each board's own button pin (Uno D2, ESP32-S3 BOOT, NUCLEO B1)"
+  },
+  "genericWhy": {
+    "en": "Many makers sell it and yours may be another: the figures are of the model cited.",
+    "es": "Lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son del modelo citado."
   }
 }

@@ -33,3 +33,7 @@ pasar por el runner, y las pruebas de sim-core lo corren contra el modelo de la 
 | Paso a paso 28BYJ-48 (ULN2003) | IN1 D8, IN2 D9, IN3 D10, IN4 D11 |
 | LED RGB | R D9, G D10, B D11 |
 | Servo de rotación continua | SIGNAL D9 (PB1) |
+
+Las piezas de la línea P (AS5600, PCA9685, BMA530, LCD I²C, motor con encoder, NEMA 17, ESC, MOSFET, servo de
+bus, SSD1306, DHT22 y TMP102) tienen sus pines, en las cuatro placas, en [`pins.json`](pins.json): lo leen la
+ficha y sus pruebas. La OLED y la LCD corren también en QEMU (ESP32-S3) con estos mismos ejemplos.

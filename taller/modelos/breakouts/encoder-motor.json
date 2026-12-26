@@ -1,0 +1,375 @@
+{
+ "id": "encoder-motor",
+ "nombre": "Motorreductor con encoder y driver TB6612FNG",
+ "modulo": "encoder-motor",
+ "placa": {
+  "tam": [
+   20.4,
+   20.4
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VM",
+   "VCC",
+   "GND",
+   "A",
+   "B"
+  ],
+  "x": 5.1
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    10.2,
+    11.4
+   ],
+   "tam": [
+    8,
+    5.6,
+    1.4
+   ],
+   "n": 12,
+   "paso": 0.65,
+   "pata": 1.0
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.4,
+     7.4
+    ],
+    [
+     4.4,
+     9.4
+    ],
+    [
+     16,
+     7.4
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Toshiba, TB6612FNG, hoja de datos",
+   "pagina": "«Package dimensions», SSOP24",
+   "que": "cuerpo de 8 × 5,6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 20 × 20 mm; motorreductor de 25 mm de diámetro con un disco magnético y dos sensores Hall en la cola"
+  }
+ ],
+ "protoboard": false,
+ "patas": [
+  [
+   "AIN1",
+   5.1,
+   16.94
+  ],
+  [
+   "AIN2",
+   7.64,
+   16.94
+  ],
+  [
+   "PWMA",
+   10.18,
+   16.94
+  ],
+  [
+   "STBY",
+   12.72,
+   16.94
+  ]
+ ],
+ "netlist": [
+  "VCC",
+  "VM",
+  "GND"
+ ],
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "caja_engranajes",
+   "material": "acero",
+   "eje": "x",
+   "r": 12.5,
+   "h": 21,
+   "en": [
+    66,
+    12.5,
+    0
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "motor",
+   "material": "metal",
+   "eje": "x",
+   "r": 12.2,
+   "h": 31,
+   "en": [
+    35,
+    12.5,
+    0
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje",
+   "material": "acero",
+   "eje": "x",
+   "r": 2,
+   "h": 11,
+   "en": [
+    87,
+    14.5,
+    0
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "disco",
+   "material": "epoxi",
+   "eje": "x",
+   "r": 5.5,
+   "h": 3,
+   "en": [
+    28.5,
+    12.5,
+    0
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "caja",
+   "nombre": "placa_encoder",
+   "material": "verde",
+   "tam": [
+    1.6,
+    20,
+    20
+   ],
+   "en": [
+    33.4,
+    2.5,
+    0
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "hall_a",
+   "material": "epoxi",
+   "tam": [
+    1.6,
+    3,
+    4
+   ],
+   "en": [
+    31.8,
+    5,
+    -4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "hall_b",
+   "material": "epoxi",
+   "tam": [
+    1.6,
+    3,
+    4
+   ],
+   "en": [
+    31.8,
+    5,
+    4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "enchufe",
+   "material": "plastico_blanco",
+   "tam": [
+    4,
+    5,
+    12
+   ],
+   "en": [
+    31,
+    18,
+    0
+   ]
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     -4.25
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     -4.25
+    ],
+    [
+     10.5,
+     4.6,
+     -4.25
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     -2.55
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     -2.55
+    ],
+    [
+     10.5,
+     4.6,
+     -2.55
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo2",
+   "material": "azul",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     -0.85
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     -0.85
+    ],
+    [
+     10.5,
+     4.6,
+     -0.85
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo3",
+   "material": "verde",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     0.85
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     0.85
+    ],
+    [
+     10.5,
+     4.6,
+     0.85
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo4",
+   "material": "amarillo_h",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     2.55
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     2.55
+    ],
+    [
+     10.5,
+     4.6,
+     2.55
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo5",
+   "material": "blanco",
+   "r": 0.6,
+   "puntos": [
+    [
+     30,
+     20,
+     4.25
+    ],
+    [
+     20.25,
+     1.8399999999999999,
+     4.25
+    ],
+    [
+     10.5,
+     4.6,
+     4.25
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "amarillo_h": {
+   "base": "#e3bb2a",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "eje"
+ ],
+ "centro": [
+  43.9,
+  0
+ ]
+}

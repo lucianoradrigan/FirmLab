@@ -45,7 +45,20 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "4x4 matrix membrane keypad 27899 (Parallax, copy by SparkFun)",
+    "url": "https://cdn.sparkfun.com/assets/f/f/a/5/0/DS-16038.pdf",
+    "cite": [
+      {
+        "what": "24 VDC and 30 mA at most",
+        "where": "Specifications, p. 1"
+      },
+      {
+        "what": "eight wires: four rows and four columns",
+        "where": "p. 2"
+      }
+    ]
+  },
   "verify": {
     "en": "A passive membrane keypad: no datasheet; the order of the eight wires changes between makers, check yours with a multimeter.",
     "es": "Un teclado de membrana pasivo: sin hoja de datos; el orden de los ocho cables cambia entre fabricantes, revisa el tuyo con un multímetro."
@@ -67,5 +80,9 @@
       "avr8js"
     ],
     "note": "click a key: its column follows the row the program drives"
+  },
+  "genericWhy": {
+    "en": "Many makers sell it and yours may be another: the figures are of the model cited.",
+    "es": "Lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son del modelo citado."
   }
 }

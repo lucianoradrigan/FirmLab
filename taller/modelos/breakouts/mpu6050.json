@@ -1,0 +1,126 @@
+{
+ "id": "mpu6050",
+ "nombre": "Módulo GY-521 (MPU-6050)",
+ "modulo": "mpu6050",
+ "placa": {
+  "tam": [
+   21.2,
+   16.4
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   13.799999999999999,
+   1.1
+  ],
+  [
+   18.599999999999998,
+   13.799999999999999,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ],
+  "x": 2.0
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    10.6,
+    9
+   ],
+   "tam": [
+    4,
+    4,
+    0.9
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    16.6,
+    7
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "led",
+   "en": [
+    16.4,
+    12
+   ],
+   "material": "luz_verde"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     6,
+     11,
+     0,
+     "r"
+    ],
+    [
+     14,
+     10,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "GY-521",
+   10.6,
+   13.6,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "InvenSense, MPU-6050, hoja de datos (PS-MPU-6000A-00)",
+   "pagina": "«Package dimensions»",
+   "que": "QFN de 4 × 4 × 0,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa GY-521 de unos 21 × 16 mm; sus otros cuatro pines (XDA, XCL, AD0, INT) van sin soldar"
+  }
+ ],
+ "sin_usar": {
+  "pines": [
+   "XDA",
+   "XCL",
+   "AD0",
+   "INT"
+  ],
+  "x": 12.2,
+  "y": 1.7
+ }
+}

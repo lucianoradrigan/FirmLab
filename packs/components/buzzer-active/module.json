@@ -44,5 +44,9 @@
       "python-mock"
     ],
     "note": "sounds while the pin is high"
+  },
+  "genericWhy": {
+    "en": "Sold without a brand: the makers' sheets that were tried (CUI) could not be opened, and the current and tone change from one to another. Measure yours.",
+    "es": "Se vende sin marca: las hojas de fabricante que se intentaron (CUI) no se pudieron abrir, y la corriente y el tono cambian de uno a otro. Mide el tuyo."
   }
 }

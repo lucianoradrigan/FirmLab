@@ -1,0 +1,136 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "encoder-motor",
+  "name": "Gear motor with an encoder, on a TB6612FNG",
+  "kind": "actuator",
+  "description": "A DC gear motor that tells how much it turned: two Hall sensors give two square waves, A and B, a quarter of a period apart.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "A",
+      "needs": "gpio-in",
+      "note": "encoder, needs an interrupt"
+    },
+    {
+      "name": "B",
+      "needs": "gpio-in",
+      "note": "encoder"
+    },
+    {
+      "name": "AIN1",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "AIN2",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "PWMA",
+      "needs": "pwm"
+    },
+    {
+      "name": "STBY",
+      "needs": "gpio-out"
+    }
+  ],
+  "supply": {
+    "min": 2.7,
+    "max": 5.5,
+    "note": "the driver's logic; the motor goes to VM"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The motor asks for hundreds of milliamperes, and several times more when it starts or stalls: it goes to VM with its own supply.",
+      "es": "El motor pide cientos de miliamperes, y varias veces más al arrancar o al trabarse: va a VM con su propia fuente."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 4.5,
+      "max": 13.5,
+      "rated": 6,
+      "logic": "board"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TB6612FNG driver IC for dual DC motor (Toshiba)",
+    "url": "https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf",
+    "cite": [
+      {
+        "what": "motor supply 2.5–13.5 V, 15 V at most; 1.2 A average and 3.2 A peak",
+        "where": "Features, p. 1, pin table, p. 2, and maximum ratings, p. 3"
+      },
+      {
+        "what": "truth table of IN1, IN2, PWM and STBY",
+        "where": "H-SW control function, p. 4"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Never connect the motor to the board's pins, and keep its supply apart, with the grounds joined.",
+      "es": "Nunca conectes el motor a los pines de la placa, y mantén su fuente aparte, con los GND unidos."
+    },
+    {
+      "en": "Hold the motor down and keep fingers, hair and cables away from the wheel.",
+      "es": "Sujeta el motor y aleja dedos, pelo y cables de la rueda."
+    }
+  ],
+  "verify": {
+    "en": "The motor's speed, its time constants and the 374 pulses per turn (11 per motor turn and a 34:1 gearbox) are illustrative: count yours, turning the wheel by hand.",
+    "es": "La velocidad del motor, sus constantes de tiempo y los 374 pulsos por vuelta (11 por vuelta del motor y una caja de 34:1) son ilustrativos: cuenta los del tuyo girando la rueda a mano."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU; both channels edge by edge",
+    "run": {
+      "device": "encoder-motor",
+      "controls": [
+        {
+          "id": "load",
+          "label": {
+            "en": "Load on the shaft (1: stalled)",
+            "es": "Carga en el eje (1: trabado)"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "value": 0,
+          "unit": ""
+        }
+      ],
+      "shows": [
+        {
+          "id": "rpm",
+          "label": {
+            "en": "Shaft speed",
+            "es": "Velocidad del eje"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "turns",
+          "label": {
+            "en": "Turns",
+            "es": "Vueltas"
+          },
+          "digits": 2
+        },
+        {
+          "id": "edges",
+          "label": {
+            "en": "Edges sent by the encoder",
+            "es": "Flancos que mandó el encoder"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

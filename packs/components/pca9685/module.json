@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "pca9685",
+  "name": "PCA9685 16-channel PWM driver",
+  "kind": "peripheral",
+  "description": "Sixteen PWM outputs of 12 bits at one common frequency, over I²C: servos without using the board's timers.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "default": 64,
+    "select": "pads A0–A5; 0x70 also answers (ALLCALL)"
+  },
+  "supply": {
+    "min": 2.3,
+    "max": 5.5,
+    "note": "the logic; the servos go to the V+ terminal, with their own supply"
+  },
+  "power": [
+    {
+      "mode": "operating, 1 MHz bus, no load",
+      "currentMa": {
+        "typ": 6,
+        "max": 10
+      },
+      "where": "Table 14, p. 38"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "PCA9685 16-channel, 12-bit PWM Fm+ I²C-bus LED controller (NXP, Rev. 4)",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+    "cite": [
+      {
+        "what": "VDD 2.3–5.5 V",
+        "where": "Features, p. 1, and Table 14, p. 38"
+      },
+      {
+        "what": "address 0x40 plus six address pins",
+        "where": "Section 7.1, p. 8"
+      },
+      {
+        "what": "PRE_SCALE = round(25 MHz / (4096 × rate)) − 1, written only while asleep",
+        "where": "Section 7.3.5"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The servos take their power from the V+ terminal, never from the board's 5 V: sixteen of them can ask for several amperes.",
+      "es": "Los servos se alimentan por la bornera V+, nunca del 5 V de la placa: dieciséis pueden pedir varios amperes."
+    },
+    {
+      "en": "Join the supply's GND and the board's.",
+      "es": "Une el GND de la fuente con el de la placa."
+    }
+  ],
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "pca9685",
+      "shows": [
+        {
+          "id": "awake",
+          "label": {
+            "en": "Oscillator running",
+            "es": "Oscilador en marcha"
+          }
+        },
+        {
+          "id": "hz",
+          "label": {
+            "en": "Frequency",
+            "es": "Frecuencia"
+          },
+          "unit": "Hz",
+          "digits": 1
+        },
+        {
+          "id": "us0",
+          "label": {
+            "en": "Pulse on channel 0",
+            "es": "Pulso en el canal 0"
+          },
+          "unit": "µs",
+          "digits": 0
+        },
+        {
+          "id": "us1",
+          "label": {
+            "en": "Pulse on channel 1",
+            "es": "Pulso en el canal 1"
+          },
+          "unit": "µs",
+          "digits": 0
+        },
+        {
+          "id": "refused",
+          "label": {
+            "en": "Frequency writes ignored (awake)",
+            "es": "Escrituras de frecuencia ignoradas (despierto)"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

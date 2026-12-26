@@ -2,12 +2,13 @@
 // a part's «Pruébalo» and a project's simulation: which device goes next to the CPU (HC-SR04,
 // keypad, WS2812 strip, only in the Uno's engine), which input the page drives (the LDR's
 // voltage), and what the part does with the pins the engine reports.
-import type { ModulePack } from "@firmlab/pack-schema/module";
+import type { ModulePack, ModuleRun } from "@firmlab/pack-schema/module";
 import type { PinState } from "@firmlab/sim-core";
 import {
   activeBuzzerFromPin,
   dutyOf,
   type BuzzerState,
+  DEVICE_MODELS,
   type ContinuousServoState,
   continuousServoFromPin,
   type DeviceModel,
@@ -72,15 +73,29 @@ export type PartLive =
   | { readonly kind: "distance"; readonly echoUs: number | null; readonly cm: number | null; readonly outOfRange: boolean; readonly shortTriggers: number }
   | { readonly kind: "light"; readonly pin: string }
   | { readonly kind: "keypad"; readonly pressed: string; readonly scanning: boolean }
+  /** Línea P, P2: a catalogue's device: what its sheet says it shows, and its state (null: none yet). */
+  | { readonly kind: "device"; readonly run: ModuleRun; readonly state: DeviceState | null }
   | { readonly kind: "none" };
 
 /** The device the engine must run next to the CPU for this part, if any. */
 export function deviceOf(part: WiredPart, leds = 8): { model: DeviceModel; pins: Record<string, string>; options: Record<string, number> } | null {
+  const run = part.module.simulation.run;
+  if (run) {
+    if (!isDeviceModel(run.device)) return null;
+    // the device's own names for its pins, over the part's signals
+    const named = Object.fromEntries(Object.entries(run.pins ?? {}).flatMap(([pin, signal]) => (part.pins[signal] ? [[pin, part.pins[signal]] as const] : [])));
+    return { model: run.device, pins: { ...part.pins, ...named }, options: { ...run.options, ...startingKnobs(run) } };
+  }
   const model = part.module.simulation.part;
   const device: DeviceModel | null = model === "hc-sr04" ? "hc-sr04" : model === "keypad" ? "keypad" : model === "ws2812" ? "ws2812" : model === "stepper" ? "stepper" : null;
   if (!device) return null;
   return { model: device, pins: { ...part.pins }, options: device === "ws2812" ? { leds } : {} };
 }
+
+const isDeviceModel = (name: string): name is DeviceModel => (DEVICE_MODELS as readonly string[]).includes(name);
+
+/** The controls of a catalogue's device, each at its first value. */
+export const startingKnobs = (run: ModuleRun): Record<string, number> => Object.fromEntries((run.controls ?? []).map((c) => [c.id, c.value]));
 
 /** Whether the part needs a device next to the CPU (only the Uno's engine has them). */
 export const needsDevice = (part: WiredPart): boolean => deviceOf(part) !== null;
@@ -99,6 +114,7 @@ export function liveOf(part: WiredPart, pins: ReadonlyMap<string, PinState>, dev
     const channels = part.module.signals.flatMap((s) => pin(s.name) ?? []);
     return { kind: "led", duty: channels.length ? Math.max(...channels.map(dutyOf)) : null };
   }
+  if (part.module.simulation.run) return { kind: "device", run: part.module.simulation.run, state: device };
   switch (part.module.simulation.part) {
     case "servo":
       return { kind: "servo", state: servoFromPin(pin("SIGNAL"), lastAngle) };

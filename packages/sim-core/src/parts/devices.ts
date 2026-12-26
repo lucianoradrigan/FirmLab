@@ -16,6 +16,7 @@ import { mosfetLoad } from "../systems/mosfet.ts";
 import { rover } from "../systems/rover.ts";
 import { stepDirMotor } from "../systems/step-dir.ts";
 import { thermalPlate } from "../systems/thermal.ts";
+import { CATALOG_DEVICE_NAMES, CATALOG_DEVICES, type CatalogDevice, isCatalogDevice } from "./catalog.ts";
 import { echoFor } from "./hc-sr04.ts";
 import { type Key, KEYPAD_KEYS, keypadColumns } from "./keypad.ts";
 import { StepperRotor } from "./stepper.ts";
@@ -38,8 +39,9 @@ export interface PinIo {
   at(cycle: number, fn: () => void): void;
 }
 
-export const DEVICE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor", "balancer", "sd-card"] as const;
-export type DeviceModel = (typeof DEVICE_MODELS)[number];
+const BASE_MODELS = ["hc-sr04", "keypad", "ws2812", "stepper", "encoder-motor", "step-dir", "mosfet-load", "linear-actuator", "thermal-plate", "battery-pack", "esc", "pca-arm", "rover", "cnc-axis", "as5600", "bus-servos", "foc-motor", "balancer", "sd-card"] as const;
+export type DeviceModel = (typeof BASE_MODELS)[number] | CatalogDevice;
+export const DEVICE_MODELS: readonly DeviceModel[] = [...BASE_MODELS, ...CATALOG_DEVICE_NAMES];
 
 /** What a device reports to the page: numbers, words, flags, or a list of numbers (colours). */
 export type DeviceState = Readonly<Record<string, number | string | boolean | readonly number[]>>;
@@ -53,6 +55,7 @@ export interface PinDevice {
 
 /** A device for the model on `pins` (signal name → engine pin), or null if a pin is missing. */
 export function createDevice(model: DeviceModel, pins: Readonly<Record<string, string>>, io: PinIo, options: Readonly<Record<string, number>> = {}): PinDevice | null {
+  if (isCatalogDevice(model)) return CATALOG_DEVICES[model](pins, io, options);
   if (model === "sd-card") return null; // on the SPI bus: only the device server has one (devices/host.ts)
   if (model === "hc-sr04") return pins["TRIG"] && pins["ECHO"] ? hcsr04(pins["TRIG"], pins["ECHO"], io) : null;
   if (model === "keypad") {

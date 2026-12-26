@@ -1,8 +1,10 @@
 import { KEYPAD_KEYS, luxFromVolts, type MotorShaft, stepperDegrees, stepperRpm, stripCurrentMa } from "@firmlab/sim-core/parts";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PartLive } from "@/domain/parts/live";
 import { MotorDiagnosis } from "@/features/diagnosis/MotorDiagnosis";
+import { DeviceView } from "./DeviceView";
+import { Slider } from "./Slider";
 import styles from "./parts-sim.module.css";
 import { useTone } from "./use-tone";
 
@@ -18,6 +20,9 @@ export interface PartControls {
   readonly lux?: number;
   readonly onLux?: (lux: number) => void;
   readonly vcc?: number;
+  /** Línea P, P2: a catalogue's device: its controls' values, and what to do with a new one. */
+  readonly knobs?: Readonly<Record<string, number>> | undefined;
+  readonly onKnob?: (id: string, value: number) => void;
   /** Keypad: the key held (its index in KEYPAD_KEYS), −1 when none. */
   readonly onKey?: (index: number) => void;
   /** Línea T, T2.6: how loaded a motor is, 0…1. */
@@ -238,6 +243,8 @@ function Body({ live, controls, shaft }: { readonly live: PartLive; readonly con
     }
     case "keypad":
       return <Keypad pressed={live.pressed} scanning={live.scanning} onKey={controls.onKey} />;
+    case "device":
+      return <DeviceView run={live.run} state={live.state} knobs={controls.knobs} onKnob={controls.onKnob} />;
     case "led":
     case "none":
       return <p className={styles.meta}>{t("sim.none")}</p>;
@@ -289,35 +296,6 @@ function Buzzer({ live }: { readonly live: Extract<PartLive, { kind: "buzzer" }>
         {sound ? t("sim.buzzer.mute") : t("sim.buzzer.unmute")}
       </button>
     </>
-  );
-}
-
-function Slider(props: {
-  readonly label: string;
-  readonly min: number;
-  readonly max: number;
-  readonly step: number;
-  readonly value: number;
-  readonly unit: string;
-  readonly onChange: (v: number) => void;
-}) {
-  const id = useId();
-  return (
-    <div className={styles.slider}>
-      <label htmlFor={id}>{props.label}</label>
-      <input
-        id={id}
-        type="range"
-        min={props.min}
-        max={props.max}
-        step={props.step}
-        value={props.value}
-        onChange={(e) => props.onChange(Number(e.target.value))}
-      />
-      <output htmlFor={id}>
-        {props.value} {props.unit}
-      </output>
-    </div>
   );
 }
 

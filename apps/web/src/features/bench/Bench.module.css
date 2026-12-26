@@ -6,6 +6,10 @@
   gap: 12px;
   align-items: start;
 }
+/* Read only (the enlarged bench): no drawer, so its column goes too. */
+.editor.readOnly {
+  grid-template-columns: minmax(0, 1fr) 260px;
+}
 .editor.compact {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -265,7 +269,8 @@
 }
 
 @media (max-width: 900px) {
-  .editor {
+  .editor,
+  .editor.readOnly {
     grid-template-columns: minmax(0, 1fr);
   }
   .sheetButtons {

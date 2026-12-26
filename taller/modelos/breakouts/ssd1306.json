@@ -1,0 +1,107 @@
+{
+ "id": "ssd1306",
+ "nombre": "Pantalla OLED SSD1306 de 0,96 pulgadas",
+ "modulo": "ssd1306",
+ "placa": {
+  "tam": [
+   27.3,
+   27.8
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [
+  [
+   2.2,
+   2.2,
+   1.0
+  ],
+  [
+   25.1,
+   2.2,
+   1.0
+  ],
+  [
+   2.2,
+   25.6,
+   1.0
+  ],
+  [
+   25.1,
+   25.6,
+   1.0
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    13.65,
+    14.2
+   ],
+   "tam": [
+    26.7,
+    19.3,
+    1.4
+   ],
+   "material": "vidrio"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     5,
+     26
+    ],
+    [
+     8,
+     26,
+     0,
+     "r"
+    ],
+    [
+     19,
+     26
+    ],
+    [
+     22,
+     26,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Solomon Systech, SSD1306, hoja de datos (rev. 1.1)",
+   "pagina": "«Features»",
+   "que": "128 × 64 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 0,96 pulgadas con zona activa de 21,74 × 10,86 mm en una placa de unos 27 × 28 mm"
+  }
+ ],
+ "pantalla": {
+  "nodo": "oled",
+  "tam": [
+   21.74,
+   10.86
+  ],
+  "en": [
+   13.65,
+   12.6
+  ],
+  "alto": 1.43
+ }
+}

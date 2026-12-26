@@ -1,0 +1,160 @@
+{
+ "id": "dht22",
+ "nombre": "Sensor DHT22 (AM2302)",
+ "modulo": "dht22",
+ "patas": [
+  [
+   "VCC",
+   -3.81,
+   0,
+   [
+    [
+     -3.81,
+     1.5,
+     0
+    ],
+    [
+     -3.81,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "DATA",
+   -1.27,
+   0,
+   [
+    [
+     -1.27,
+     1.5,
+     0
+    ],
+    [
+     -1.27,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "GND",
+   3.81,
+   0,
+   [
+    [
+     3.81,
+     1.5,
+     0
+    ],
+    [
+     3.81,
+     -6,
+     0
+    ]
+   ]
+  ]
+ ],
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "blanco",
+   "tam": [
+    15.1,
+    20.0,
+    7.7
+   ],
+   "en": [
+    0,
+    1,
+    0
+   ],
+   "bisel": 0.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "oreja",
+   "material": "blanco",
+   "tam": [
+    15.1,
+    5.1,
+    1.6
+   ],
+   "en": [
+    0,
+    20.9,
+    -3.0
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ojal",
+   "material": "hueco",
+   "eje": "z",
+   "r": 1.6,
+   "h": 1.7,
+   "en": [
+    0,
+    23.6,
+    -3.85
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "repetir",
+   "nombre": "rejilla",
+   "material": "hueco",
+   "n": [
+    5,
+    6
+   ],
+   "cada": [
+    2.5,
+    2.6
+   ],
+   "pieza": {
+    "tipo": "caja",
+    "tam": [
+     1.6,
+     1.1,
+     0.08
+    ],
+    "en": [
+     -5.0,
+     4.2,
+     3.86
+    ]
+   }
+  },
+  {
+   "tipo": "caja",
+   "nombre": "patita_nc",
+   "material": "metal_claro",
+   "tam": [
+    0.5,
+    7.0,
+    0.3
+   ],
+   "en": [
+    1.27,
+    -6,
+    0
+   ]
+  }
+ ],
+ "fuentes": [
+  {
+   "doc": "Aosong, DHT22 (AM2302), hoja de datos (copia de SparkFun)",
+   "pagina": "«Dimensions»",
+   "que": "cuerpo de 15,1 × 25 × 7,7 mm, cuatro patas a 2,54 mm; la tercera no se conecta"
+  }
+ ],
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y": 1,
+ "estado": "hoja leída",
+ "nota_netlist": "Se pincha de pie; la pata 3 (NC) está dibujada pero no es un pin."
+}

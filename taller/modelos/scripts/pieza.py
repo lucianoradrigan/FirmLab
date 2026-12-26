@@ -468,6 +468,49 @@ def g_plane(p: dict):
     return verts, [(0, 1, 2, 3)], [[(0, 0), (1, 0), (1, 1), (0, 1)]], None
 
 
+def g_board(p: dict):
+    """A circuit board seen from above: `tam` [w, thickness, d], round corners (`radio`) and real round
+    holes (`agujeros`: [x, z, r] from its centre). Its top face carries the texture's UVs."""
+    from mathutils.geometry import tessellate_polygon
+
+    w, t, d = p["tam"]
+    cx, y0, cz = p.get("en", [0, 0, 0])
+    r = p.get("radio", 0)
+    outer = []
+    for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        ox, oz = sx * (w / 2 - r), sz * (d / 2 - r)
+        steps = 4 if r else 0
+        for i in range(steps + 1):
+            a = math.radians(a0 + (90 * i / steps if steps else 0))
+            outer.append((ox + r * math.cos(a), oz + r * math.sin(a)))
+    loops = [outer]
+    for hx, hz, hr in p.get("agujeros", []):
+        loops.append([(hx + hr * math.cos(-2 * math.pi * i / 12), hz + hr * math.sin(-2 * math.pi * i / 12)) for i in range(12)])
+    flat = [q for loop in loops for q in loop]
+    tris = tessellate_polygon([[Vector((x, z, 0)) for x, z in loop] for loop in loops])
+    verts, faces, uvs = [], [], []
+    uv = lambda x, z: (0.5 + x / w, 0.5 - z / d)
+    for y, up in ((y0 + t, True), (y0, False)):
+        b = len(verts)
+        verts += [(cx + x, y, cz + z) for x, z in flat]
+        for tri in tris:
+            (ax, az), (bx, bz), (ex, ez) = (flat[i] for i in tri)
+            # in the sheet's frame a face looks up when (b − a) × (c − a) has y > 0
+            looks_up = (bz - az) * (ex - ax) - (bx - ax) * (ez - az) > 0
+            f = tuple(tri) if looks_up == up else tuple(tri)[::-1]
+            faces.append(tuple(b + i for i in f))
+            uvs.append([uv(*flat[i]) if up else (0.002, 0.002) for i in f])
+    for loop in loops:
+        # own vertices for the walls: a hard edge at the rim
+        b, n = len(verts), len(loop)
+        verts += [(cx + x, y0, cz + z) for x, z in loop] + [(cx + x, y0 + t, cz + z) for x, z in loop]
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((b + i, b + n + i, b + n + j, b + j))
+            uvs.append([(0.002, 0.002)] * 4)
+    return verts, faces, uvs, None
+
+
 def oriented(fn):
     """Primitives may be turned about y by `giro` degrees (around their `en`)."""
 
@@ -489,6 +532,7 @@ GEN = {
     "capsula": oriented(lambda p: g_cylinder(p, dome=True)),
     "tubo": g_tube,
     "plano": g_plane,
+    "placa": g_board,
 }
 
 

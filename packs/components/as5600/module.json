@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "as5600",
+  "name": "AS5600 magnetic angle sensor",
+  "kind": "sensor",
+  "description": "Reads the angle of a magnet turning over the chip, without touching it: 4096 positions in a turn, on I²C.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      54
+    ],
+    "default": 54,
+    "select": "fixed: one per bus, or a multiplexer"
+  },
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "3.0–3.6 V on VDD3V3 or 4.5–5.5 V on VDD5V: a breakout joins them for the one it takes"
+  },
+  "power": [
+    {
+      "mode": "always on",
+      "currentMa": {
+        "max": 6.5
+      },
+      "where": "Figure 6, p. 5"
+    },
+    {
+      "mode": "reading every 5 ms (LPM1)",
+      "currentMa": {
+        "max": 3.4
+      },
+      "where": "Figure 6, p. 5"
+    },
+    {
+      "mode": "reading every 100 ms (LPM3)",
+      "currentMa": {
+        "max": 1.5
+      },
+      "where": "Figure 6, p. 5"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "AS5600 12-bit programmable contactless potentiometer (ams, v1-06)",
+    "url": "https://files.seeedstudio.com/wiki/Grove-12-bit-Magnetic-Rotary-Position-Sensor-AS5600/res/Magnetic%20Rotary%20Position%20Sensor%20AS5600%20Datasheet.pdf",
+    "cite": [
+      {
+        "what": "3.0–3.6 V on its 3.3 V pin, 4.5–5.5 V on its 5 V pin",
+        "where": "Figure 6, p. 5"
+      },
+      {
+        "what": "I²C address 0x36, fixed",
+        "where": "I²C interface, p. 10 and 13"
+      },
+      {
+        "what": "12-bit angle in registers 0x0C–0x0F; magnet flags in STATUS (0x0B)",
+        "where": "Register map"
+      }
+    ]
+  },
+  "verify": {
+    "en": "The noise of the simulated angle with a weak or a strong magnet is illustrative.",
+    "es": "El ruido del ángulo simulado con un imán débil o fuerte es ilustrativo."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU; the shaft turns at the speed the page sets",
+    "run": {
+      "device": "as5600",
+      "controls": [
+        {
+          "id": "rpm",
+          "label": {
+            "en": "Shaft speed",
+            "es": "Velocidad del eje"
+          },
+          "min": -120,
+          "max": 120,
+          "step": 5,
+          "value": 20,
+          "unit": "rpm"
+        },
+        {
+          "id": "magnet",
+          "label": {
+            "en": "Magnet",
+            "es": "Imán"
+          },
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "value": 2,
+          "unit": "",
+          "choices": [
+            {
+              "en": "none",
+              "es": "sin imán"
+            },
+            {
+              "en": "weak, too far",
+              "es": "débil, muy lejos"
+            },
+            {
+              "en": "at the right distance",
+              "es": "a la distancia correcta"
+            },
+            {
+              "en": "too strong",
+              "es": "demasiado fuerte"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "degrees",
+          "label": {
+            "en": "Shaft angle",
+            "es": "Ángulo del eje"
+          },
+          "unit": "°",
+          "digits": 1,
+          "as": "dial"
+        },
+        {
+          "id": "turns",
+          "label": {
+            "en": "Turns",
+            "es": "Vueltas"
+          },
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

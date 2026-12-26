@@ -14,7 +14,16 @@
     }
   ],
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "WP7113ID 5 mm LED (Kingbright)",
+    "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf",
+    "cite": [
+      {
+        "what": "Ø5 mm body; the cathode's leg is the shorter one",
+        "where": "Package dimensions, p. 1"
+      }
+    ]
+  },
   "simulation": {
     "model": "digital-out",
     "engines": [
@@ -23,5 +32,9 @@
       "renode-stm32g474",
       "python-mock"
     ]
+  },
+  "genericWhy": {
+    "en": "Many makers sell it and yours may be another: the figures are of the model cited.",
+    "es": "Lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son del modelo citado."
   }
 }

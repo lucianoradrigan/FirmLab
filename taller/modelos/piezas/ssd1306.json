@@ -1,0 +1,479 @@
+{
+ "id": "ssd1306",
+ "nombre": "Pantalla OLED SSD1306 de 0,96 pulgadas",
+ "version": 1,
+ "modulo": "ssd1306",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Solomon Systech, SSD1306, hoja de datos (rev. 1.1)",
+   "pagina": "«Features»",
+   "que": "128 × 64 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 0,96 pulgadas con zona activa de 21,74 × 10,86 mm en una placa de unos 27 × 28 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    502,
+    512
+   ],
+   "mm": [
+    27.3,
+    27.8
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      9.84,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      12.38,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      14.92,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      17.46,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      9.84,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.38,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      14.92,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      17.46,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.2,
+      2.2,
+      1.6
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      25.1,
+      2.2,
+      1.6
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      2.2,
+      25.6,
+      1.6
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      25.1,
+      25.6,
+      1.6
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "vidrio": {
+   "base": "#0e1116",
+   "metalico": 0.1,
+   "rugosidad": 0.15
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    27.3,
+    1.6,
+    27.8
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -11.45,
+     -11.7,
+     1.0
+    ],
+    [
+     11.45,
+     -11.7,
+     1.0
+    ],
+    [
+     -11.45,
+     11.7,
+     1.0
+    ],
+    [
+     11.45,
+     11.7,
+     1.0
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -12.2
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_vidrio",
+   "material": "vidrio",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      26.7,
+      1.4,
+      19.3
+     ],
+     "en": [
+      0.0,
+      4.14,
+      0.3
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -8.65,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -5.65,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      5.35,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      8.35,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -8.65,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      5.35,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -5.65,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      8.35,
+      4.14,
+      12.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "plano",
+   "nombre": "screen:oled",
+   "material": "vidrio",
+   "tam": [
+    21.74,
+    10.86
+   ],
+   "en": [
+    0.0,
+    5.57,
+    -1.3
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -3.81,
+   "z": -12.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -12.2
+     ],
+     [
+      -3.81,
+      -6.0,
+      -12.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -1.27,
+   "z": -12.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -12.2
+     ],
+     [
+      -1.27,
+      -6.0,
+      -12.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": 1.27,
+   "z": -12.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -12.2
+     ],
+     [
+      1.27,
+      -6.0,
+      -12.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": 3.81,
+   "z": -12.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -12.2
+     ],
+     [
+      3.81,
+      -6.0,
+      -12.2
+     ]
+    ]
+   }
+  }
+ ]
+}

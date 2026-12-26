@@ -1,0 +1,646 @@
+{
+ "id": "fxl6408",
+ "nombre": "Expansor FXL6408 en placa breakout",
+ "version": 1,
+ "modulo": "fxl6408",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "onsemi, FXL6408, hoja de datos (FXL6408/D)",
+   "pagina": "«Mechanical case outline», UMLP-16",
+   "que": "UMLP de 1,8 × 2,6 × 0,55 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 25,4 × 17,8 mm con las ocho entradas en un borde sin soldar"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    511,
+    358
+   ],
+   "mm": [
+    25.4,
+    17.8
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      8.89,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      11.43,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      13.97,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      16.51,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      8.89,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.43,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.97,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.51,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      3.81,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      3.81,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P0",
+     "en": [
+      3.81,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      6.35,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      6.35,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P1",
+     "en": [
+      6.35,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      8.89,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      8.89,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P2",
+     "en": [
+      8.89,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      11.43,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.43,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P3",
+     "en": [
+      11.43,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      13.97,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.97,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P4",
+     "en": [
+      13.97,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      16.51,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.51,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P5",
+     "en": [
+      16.51,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      19.05,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      19.05,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P6",
+     "en": [
+      19.05,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      21.59,
+      16,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      21.59,
+      16,
+      0.5
+     ],
+     "color": "#0b0b0c"
+    },
+    {
+     "texto": "P7",
+     "en": [
+      21.59,
+      14.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "FXL6408",
+     "en": [
+      12.7,
+      11.6
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    25.4,
+    1.6,
+    17.8
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -7.2
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      0.06,
+      2.1
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -5.1,
+      4.14,
+      -1.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -5.1,
+      4.14,
+      0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      4.9,
+      4.14,
+      -1.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      4.9,
+      4.14,
+      0.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.6,
+      0.55,
+      1.8
+     ],
+     "en": [
+      0.0,
+      4.2,
+      -0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -5.1,
+      4.14,
+      0.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      4.9,
+      4.14,
+      -1.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.14400000000000002,
+     "h": 0.02,
+     "en": [
+      -0.858,
+      4.75,
+      -1.094
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -5.1,
+      4.14,
+      -1.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      4.9,
+      4.14,
+      0.5
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -3.81,
+   "z": -7.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -7.2
+     ],
+     [
+      -3.81,
+      -6.0,
+      -7.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -1.27,
+   "z": -7.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -7.2
+     ],
+     [
+      -1.27,
+      -6.0,
+      -7.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": 1.27,
+   "z": -7.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -7.2
+     ],
+     [
+      1.27,
+      -6.0,
+      -7.2
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": 3.81,
+   "z": -7.2,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -7.2
+     ],
+     [
+      3.81,
+      -6.0,
+      -7.2
+     ]
+    ]
+   }
+  }
+ ]
+}

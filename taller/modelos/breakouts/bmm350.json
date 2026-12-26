@@ -1,0 +1,111 @@
+{
+ "id": "bmm350",
+ "nombre": "Sensor BMM350 en placa breakout",
+ "modulo": "bmm350",
+ "placa": {
+  "tam": [
+   18,
+   15
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   12.4,
+   1.1
+  ],
+  [
+   15.4,
+   12.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9,
+    8.2
+   ],
+   "tam": [
+    1.28,
+    1.28,
+    0.5
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    14.5,
+    7.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.6,
+     7
+    ],
+    [
+     4.6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     4.6,
+     11,
+     0,
+     "r"
+    ],
+    [
+     11.4,
+     8.2,
+     90
+    ],
+    [
+     9,
+     10.6
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "BMM350",
+   9,
+   13,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Bosch Sensortec, BMM350, hoja de datos (BST-BMM350-DS001)",
+   "pagina": "6.1",
+   "que": "WLCSP de 1,28 × 1,28 × 0,5 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 15 mm con reguladores y resistencias de bus"
+  }
+ ]
+}

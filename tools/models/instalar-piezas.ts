@@ -25,9 +25,11 @@ for (const [name, m] of Object.entries(manifest.piezas)) {
   const glb = parseGlb(new Uint8Array(readFileSync(file)));
   const base = m.variante_de;
   let rules;
-  if (m.modulo) {
-    const mod = JSON.parse(readFileSync(join(repo, "packs/components", m.modulo, "module.json"), "utf8")) as { signals: { name: string }[] };
-    rules = legsOf(m.modulo, mod.signals.map((s) => s.name));
+  // Línea P, P2: a model whose own name is a part of the catalogue is that part's (lcd-16x2-i2c).
+  const module = m.modulo ?? (existsSync(join(repo, "packs/components", name, "module.json")) ? name : null);
+  if (module) {
+    const mod = JSON.parse(readFileSync(join(repo, "packs/components", module, "module.json"), "utf8")) as { signals: { name: string }[] };
+    rules = legsOf(module, mod.signals.map((s) => s.name));
   } else {
     const own = OWN_PINS[name] ?? OWN_PINS[base];
     if (!own) {
@@ -51,7 +53,7 @@ for (const [name, m] of Object.entries(manifest.piezas)) {
   void conexiones;
   parts[name] = {
     base,
-    module: m.modulo,
+    module,
     name: m.nombre,
     version: m.version,
     breadboard: m.protoboard,

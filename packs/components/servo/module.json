@@ -55,5 +55,9 @@
       "python-mock"
     ],
     "note": "the angle from the pulse width the pin reports"
+  },
+  "genericWhy": {
+    "en": "The SG90 has many copies, and the sheets that circulate disagree on its torque and do not come from its maker. Its 1–2 ms of pulse is the usual convention: try the ends of yours slowly.",
+    "es": "El SG90 tiene muchas copias, y las hojas que circulan no coinciden en su torque ni vienen de su fabricante. Su pulso de 1 a 2 ms es la convención habitual: prueba despacio los extremos del tuyo."
   }
 }

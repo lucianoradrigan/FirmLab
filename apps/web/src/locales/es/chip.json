@@ -526,6 +526,22 @@
         "apagado (shutdown), bus en silencio",
         "4 conversiones por segundo (lo normal), bus en silencio",
         "bus activo a 400 kHz"
+      ],
+      "as5600": [
+        "siempre encendido",
+        "leyendo cada 5 ms (LPM1)",
+        "leyendo cada 100 ms (LPM3)"
+      ],
+      "pca9685": [
+        "funcionando, bus a 1 MHz, sin carga"
+      ],
+      "bma530": [
+        "alto rendimiento",
+        "bajo consumo a 100 Hz, sin promediar, 1,8 V",
+        "bajo consumo a 12,5 Hz, sin promediar, 1,8 V"
+      ],
+      "stepper-nema17": [
+        "lógica del driver, PWM bajo 50 kHz"
       ]
     }
   },

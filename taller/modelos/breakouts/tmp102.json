@@ -1,0 +1,96 @@
+{
+ "id": "tmp102",
+ "nombre": "Sensor TMP102 en placa breakout",
+ "modulo": "tmp102",
+ "placa": {
+  "tam": [
+   15,
+   13
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   10.4,
+   1.1
+  ],
+  [
+   12.4,
+   10.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7.5,
+    7.6
+   ],
+   "tam": [
+    1.6,
+    1.2,
+    0.55
+   ],
+   "n": 3,
+   "paso": 0.5,
+   "pata": 0.2
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     7
+    ],
+    [
+     4,
+     9,
+     0,
+     "r"
+    ],
+    [
+     11.2,
+     7,
+     0,
+     "r"
+    ],
+    [
+     11.2,
+     9,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "TMP102",
+   7.5,
+   11.4,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, TMP102, hoja de datos (SBOS397)",
+   "pagina": "«Mechanical data», DRL",
+   "que": "SOT-563 de 1,6 × 1,6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 13 mm con las resistencias de bus"
+  }
+ ]
+}

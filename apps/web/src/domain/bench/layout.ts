@@ -14,10 +14,13 @@ import { MOTOR_PIN, NO_LEG, ON_REGULATOR, REGULATOR, REGULATOR_OUT, SOURCE_PINS,
 // bench yet, for «Tidy up», and for the University's reference 3D.
 
 /** Parts that lie on the table even when their model could plug in. */
-const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "stepper-28byj48", "servo-continuous", "battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s", "buck-5v", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi"]);
+const ON_TABLE = new Set(["servo", "keypad-4x4", "hc-sr04", "lcd-16x2", "lcd-16x2-i2c", "dc-motor", "stepper-28byj48", "servo-continuous", "battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s", "buck-5v", "ws2812b-strip", "relay", "st7789", "ssd1306", "rc522", "microsd-spi", "pca9685"]);
 const WIDE: ReadonlySet<string> = new Set(["stepper-28byj48", "servo-continuous", "battery-3aa", "lipo-1s", "lipo-2s", "lipo-3s", "buck-5v"]);
 const SIGNAL_COLORS: readonly WireColor[] = ["yellow", "green", "blue", "orange", "purple", "white"];
 const FIRST_COLUMN = 4;
+/** How far a part comes forward from its legs to count as a board, and the most that a breadboard's half holds, mm. */
+const BOARD_FORWARD = 8;
+const BOARD_DEEPEST = 26;
 
 /** Línea T, T2b.3: the sources of energy go on the bench first: a motor's wire ends at one of them. */
 export const sourcesFirst = (parts: readonly Part[]): Part[] => {
@@ -261,8 +264,16 @@ function placePart(b: Builder, part: Part): void {
     const span = Math.round((Math.max(...xs) - Math.min(...xs)) / 2.54) + 1;
     if (!b.fits(span + 1)) return placeOnTable(b, part);
     const first = fp.pins[0]!;
-    const firstCol = c + Math.round((first.at[0] - Math.min(...xs)) / 2.54);
-    b.plug(part.id, h("c", firstCol), { part: part.id });
+    // Línea P, P2: a board that comes forward from its header goes in row e, over the channel: the four
+    // rows behind stay free for its wires. Its width, not only its pins, keeps the columns.
+    const forward = fp.size[2] / 2 - Math.max(...fp.pins.map((p) => p.at[2]));
+    const board = forward > BOARD_FORWARD;
+    const before = board ? Math.max(0, Math.ceil((fp.size[0] / 2 + Math.min(...xs)) / 2.54)) : 0;
+    const after = board ? Math.max(0, Math.ceil((fp.size[0] / 2 - Math.max(...xs)) / 2.54)) : 0;
+    if (board && (forward > BOARD_DEEPEST || !b.fits(before + span + after))) return placeOnTable(b, part);
+    const supplyRow = board ? "b" : "e";
+    const firstCol = c + before + Math.round((first.at[0] - Math.min(...xs)) / 2.54);
+    b.plug(part.id, h(board ? "e" : "c", firstCol), { part: part.id });
     b.mark(part.id);
     const item = b.items.at(-1)!;
     const noLeg = new Set(NO_LEG[m] ?? []);
@@ -273,11 +284,11 @@ function placePart(b: Builder, part: Part): void {
       if (supplies.has(s.name)) {
         const ground = s.name === "GND" || s.name === "K" || s.name === "2" || s.name === "3";
         if (!ground && (b.c.supplyMin(m) ?? 0) > 3.6 && b.logic !== "5V" && b.pin("5V")) {
-          b.wire(part, { hole: b.take(h("e", rc.col)) }, { board: b.pin("5V")!.id }, "red");
-        } else b.toRail(part, h("e", rc.col), "top", ground ? "-" : "+", rc.col);
+          b.wire(part, { hole: b.take(h(supplyRow, rc.col)) }, { board: b.pin("5V")!.id }, "red");
+        } else b.toRail(part, h(supplyRow, rc.col), "top", ground ? "-" : "+", rc.col);
       } else b.toBoard(part, s.name, h("a", rc.col));
     }
-    b.col = c + span + 2;
+    b.col = c + before + span + after + 2;
     return;
   }
   placeOnTable(b, part);

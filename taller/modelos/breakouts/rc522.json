@@ -1,0 +1,139 @@
+{
+ "id": "rc522",
+ "nombre": "Lector RFID RC522",
+ "modulo": "rc522",
+ "placa": {
+  "tam": [
+   40,
+   60
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   3.6,
+   7.6,
+   1.6
+  ],
+  [
+   36.4,
+   7.6,
+   1.6
+  ],
+  [
+   3.0,
+   57,
+   1.4
+  ],
+  [
+   37,
+   57,
+   1.4
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "SDA",
+   "SCK",
+   "MOSI",
+   "MISO",
+   "IRQ",
+   "GND",
+   "RST",
+   "VCC"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    20,
+    12.5
+   ],
+   "tam": [
+    5,
+    5,
+    0.85
+   ]
+  },
+  {
+   "tipo": "lata",
+   "en": [
+    28.5,
+    12.5
+   ],
+   "tam": [
+    5,
+    3.2,
+    1.2
+   ],
+   "hueco": false
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     13,
+     10
+    ],
+    [
+     13,
+     12,
+     0,
+     "r"
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     24,
+     16,
+     90
+    ],
+    [
+     16,
+     17.4
+    ],
+    [
+     20,
+     17.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "RFID-RC522",
+   20,
+   40,
+   2.0
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "NXP, MFRC522, hoja de datos",
+   "pagina": "«Package outline», HVQFN32",
+   "que": "5 × 5 × 0,85 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa azul de 40 × 60 mm con la antena impresa y ocho pines"
+  }
+ ],
+ "espiras": {
+  "en": [
+   20,
+   37
+  ],
+  "tam": [
+   35,
+   34
+  ],
+  "vueltas": 4,
+  "paso": 1.3
+ }
+}

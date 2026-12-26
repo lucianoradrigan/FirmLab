@@ -65,6 +65,7 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
   const [lux, setLux] = useState(100);
   // A servo holds its angle without a signal: the last one it reached.
   const [lastAngle, setLastAngle] = useState<number | null>(null);
+  const [knobs, setKnobs] = useState<Readonly<Record<string, number>>>({});
   const frame = useRef(0);
   const python = board.startsWith("raspberry-pi");
   const lightPin = module.simulation.part === "ldr" ? wired.pins["DIVIDER"] : undefined;
@@ -80,6 +81,7 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
     const dev = deviceOf(wired);
     if (dev) {
       adapter.addDevice(DEVICE_ID, dev.model, dev.pins, dev.options);
+      if (Object.keys(knobs).length) adapter.deviceInput(DEVICE_ID, { ...knobs });
       if (dev.model === "hc-sr04") adapter.deviceInput(DEVICE_ID, { cm });
     }
     adapter.onDevice((e) => e.id === DEVICE_ID && setDevice(e.state));
@@ -144,6 +146,11 @@ function Session({ module, name, board }: { readonly module: ModulePack; readonl
             onLux: (v) => {
               setLux(v);
               if (lightPin) emulator.setInput(lightPin, lightVolts(v, vcc));
+            },
+            knobs,
+            onKnob: (id, v) => {
+              setKnobs((all) => ({ ...all, [id]: v }));
+              emulator.deviceInput(DEVICE_ID, { [id]: v });
             },
             onKey: (i) => emulator.deviceInput(DEVICE_ID, { key: i }),
           }}

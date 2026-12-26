@@ -210,6 +210,61 @@
       "Un regulador reductor conecta y corta la batería miles de veces por segundo, y una bobina promedia: baja la tensión casi sin convertirla en calor.",
       "Un servo no puede ir directo a una LiPo: 2S ya da 7,4 V y el servo admite 6 V. El regulador (a veces llamado BEC) le entrega 5 V.",
       "Necesita más entrada que salida: el LM2596 de 5 V pide al menos 7 V. Con una 2S casi vacía (6 V) deja de regular."
+    ],
+    "as5600": [
+      "Un imán pequeño pegado al eje, magnetizado a lo ancho, gira sobre el chip. Cuatro sensores Hall bajo el encapsulado ven girar su campo, y el chip entrega el ángulo como un número de 0 a 4095: 0,088° cada uno.",
+      "Sabe el ángulo apenas se enciende, sin buscar un cero, a diferencia de un encoder que cuenta pulsos. No cuenta vueltas: eso lo hace el programa, cuando el ángulo salta de 359° a 0°.",
+      "Antes de confiar en el ángulo, lee STATUS: dice si hay un imán y si está muy lejos o muy cerca. Sin imán el chip igual entrega números, y no significan nada."
+    ],
+    "pca9685": [
+      "Un contador va de 0 a 4095 una y otra vez; cada salida tiene la cuenta en que sube y la cuenta en que baja. El programa escribe dos números y el chip repite el pulso solo.",
+      "Para servos se ajusta cerca de 50 Hz: un período de 20 ms en 4096 partes da 4,9 µs cada una, así que 1,5 ms son unas 307. Las 16 salidas comparten la frecuencia.",
+      "Su trampa habitual: la frecuencia solo cambia mientras duerme. Si el programa la escribe despierto, el chip la ignora y no avisa."
+    ],
+    "bma530": [
+      "Una masa de silicio diminuta cuelga de resortes dentro del chip; cuando algo la empuja se mueve y cambia una capacidad. Quieto sobre la mesa marca 1 g en Z: la gravedad siempre está.",
+      "El rango decide cuánto vale una cuenta: a ±2 g son 16 384 cuentas por g; a ±16 g, 2048. Un rango chico ve vibraciones pequeñas y se satura con un golpe.",
+      "En reposo puede decir la inclinación, no el giro alrededor de la vertical: para eso hace falta un giroscopio o una brújula."
+    ],
+    "lcd-16x2-i2c": [
+      "La pantalla guarda 80 caracteres en su propia memoria y los dibuja sola; el programa solo dice cuáles y dónde. La segunda línea empieza en la dirección 0x40, no en la 16.",
+      "Cada carácter viaja en dos mitades de cuatro bits, y cada mitad necesita su pulso en E: por eso una letra cuesta varios bytes en el bus.",
+      "Si hay luz y no se ve nada, casi siempre es el contraste: gira el potenciómetro azul de atrás. Si solo hay bloques en la primera línea, nunca recibió su secuencia de inicio."
+    ],
+    "encoder-motor": [
+      "Con solo un PWM el programa pide una velocidad y nunca sabe si la obtuvo. El encoder cierra el lazo: dice cuánto giró el eje, y hacia dónde.",
+      "El sentido está en el orden: si A sube con B en bajo gira hacia un lado; si B ya está en alto, hacia el otro. Contar los flancos de los dos canales da cuatro cuentas por pulso.",
+      "Los flancos se cuentan en una interrupción: a 200 rpm y 374 pulsos por vuelta son unos 5000 por segundo, y un loop con impresiones los perdería."
+    ],
+    "stepper-nema17": [
+      "Cada pulso en STEP mueve el rotor un paso, o un dieciseisavo con micropasos: 200 o 3200 pulsos por vuelta. El programa cuenta pulsos y supone que el motor obedeció.",
+      "Ese es su punto débil: si le pides mucha velocidad de golpe, el rotor se queda atrás y nadie le avisa al programa. Una rampa que sube de a poco lo evita.",
+      "El driver corta la fuente para sostener la corriente que ajustaste: un motor de 1,5 Ω funciona con 12 V sin quemarse porque se limita la corriente, no la tensión."
+    ],
+    "esc-brushless": [
+      "Un motor brushless no tiene escobillas que conmuten sus bobinas: lo hace el ESC, al compás del rotor. Para el programa se parece a un servo: un pulso cada 20 ms cuyo ancho es el acelerador.",
+      "No parte con cualquier cosa: solo se arma después de ver el mínimo por un rato. Un programa que empieza con el acelerador arriba nunca mueve el motor, y eso es una protección.",
+      "El KV son vueltas por minuto por volt, sin carga: 1000 KV con 7,4 V son unas 7400 rpm. Con hélice gira más lento y la corriente crece con el cuadrado de la velocidad."
+    ],
+    "mosfet": [
+      "La compuerta no consume corriente: necesita tensión. Sobre su umbral el canal abre un camino de drenador a surtidor de pocos miliohms, y la carga queda unida a GND.",
+      "El umbral es donde empieza a conducir, no donde está abierto del todo. Con 3,3 V elige uno cuya hoja dé la resistencia a 4,5 V o menos; uno común, especificado a 10 V, conduce mal y se calienta.",
+      "Al cortar una bobina su corriente tiene que irse por algún lado: por el diodo, despacio y sin daño; sin él, la tensión del drenador sube hasta que algo se rompe."
+    ],
+    "bus-servo": [
+      "Un servo común solo escucha. Este tiene un pequeño computador adentro: recibe paquetes con un número, una orden y una suma de control, y contesta. Por eso un solo cable alcanza para un brazo completo.",
+      "Como el cable es compartido, solo uno puede hablar a la vez. DIR da vuelta el buffer: la placa tiene que soltar el cable justo después de su último bit, o no oirá la respuesta.",
+      "Si dos servos tienen el mismo número contestan a la vez y el mensaje se rompe. Todos vienen con el número 1: cámbialo de a uno."
+    ],
+    "ssd1306": [
+      "Cada punto es un LED diminuto con luz propia: una pantalla negra casi no consume, y no hay luz de fondo. El controlador guarda 1024 bytes, un bit por punto, en ocho franjas de ocho filas.",
+      "El programa dibuja en su propia memoria y la manda completa. A 400 kHz una pantalla entera tarda unos 25 ms: hasta unas 40 imágenes por segundo, y solo 10 a 100 kHz.",
+      "Si queda negra, mira primero su dirección (0x3C o 0x3D) y después la bomba de carga: sin el comando 8D 14 el panel no tiene tensión para encender."
+    ],
+    "dht22": [
+      "Adentro hay un sensor de humedad, un termistor y un chip pequeño que mide los dos y manda 40 bits por un solo cable: humedad, temperatura y una suma para comprobarlos.",
+      "Cada bit es un pulso, y lo que cuenta es cuánto dura: unos 27 µs es un 0 y 70 µs es un 1. El programa tiene que mirar el reloj sin pausas; una interrupción en medio arruina la lectura y la suma lo delata.",
+      "Mide una vez cada 2 segundos. Si le pides más seguido repite el último valor, y en la mesa parece que funciona. Es lento y simple: para medir más fino mira el BME280 o el SHT31."
     ]
   },
   "connect": {
@@ -390,6 +445,13 @@
       "off": "Apagado",
       "toOff": "Apagar el portapilas",
       "toOn": "Encender el portapilas"
+    },
+    "device": {
+      "waiting": "Esperando al programa…",
+      "yes": "sí",
+      "no": "no",
+      "drawing": "muestra un dibujo",
+      "blank": "apagada"
     }
   },
   "objects": {

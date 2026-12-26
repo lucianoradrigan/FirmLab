@@ -1,0 +1,55 @@
+// Motor con encoder y un TB6612FNG en la Arduino Uno R3: A D2, B D3, AIN1 D7, AIN2 D8, PWMA D5, STBY D4.
+// El motor va a VM con SU fuente; GND común.
+#include <Arduino.h>
+
+const uint8_t A = 2, B = 3, AIN1 = 7, AIN2 = 8, PWMA = 5, STBY = 4;
+const long COUNTS = 374L * 4;          // por vuelta del eje: cuatro flancos por pulso
+volatile long count = 0;
+
+#if defined(ARDUINO_ARCH_ESP32)
+#define FAST IRAM_ATTR
+#else
+#define FAST
+#endif
+
+void FAST edgeA() { count += digitalRead(A) == digitalRead(B) ? -1 : 1; }
+void FAST edgeB() { count += digitalRead(A) == digitalRead(B) ? 1 : -1; }
+
+void drive(int speed) {                // -255..255
+  digitalWrite(AIN1, speed > 0);
+  digitalWrite(AIN2, speed < 0);
+  analogWrite(PWMA, abs(speed));
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(A, INPUT_PULLUP);
+  pinMode(B, INPUT_PULLUP);
+  pinMode(AIN1, OUTPUT);
+  pinMode(AIN2, OUTPUT);
+  pinMode(STBY, OUTPUT);
+  attachInterrupt(digitalPinToInterrupt(A), edgeA, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(B), edgeB, CHANGE);
+  digitalWrite(STBY, HIGH);
+  Serial.println("encoder: listo");
+}
+
+void loop() {
+  static const int steps[] = {255, 128, 0, -255};
+  static uint8_t i = 0, n = 0;
+  static long before = 0;
+  if (n == 0) drive(steps[i]);
+  delay(250);
+  noInterrupts();                      // en el Uno un long se lee en cuatro partes
+  const long now = count;
+  interrupts();
+  Serial.print("rpm: ");
+  Serial.print((now - before) * 60.0 * 4 / COUNTS, 0);
+  Serial.print(" vueltas: ");
+  Serial.println((float)now / COUNTS, 2);
+  before = now;
+  if (++n == 6) {
+    n = 0;
+    i = (i + 1) % 4;
+  }
+}

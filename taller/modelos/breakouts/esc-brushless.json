@@ -1,0 +1,351 @@
+{
+ "id": "esc-brushless",
+ "nombre": "ESC con motor brushless",
+ "modulo": "esc-brushless",
+ "patas": [
+  [
+   "SIGNAL",
+   -40,
+   -9,
+   [
+    [
+     -40,
+     3,
+     -9
+    ],
+    [
+     -40,
+     3,
+     -16
+    ]
+   ]
+  ],
+  [
+   "VCC",
+   -37.46,
+   -9,
+   [
+    [
+     -37.46,
+     3,
+     -9
+    ],
+    [
+     -37.46,
+     3,
+     -16
+    ]
+   ]
+  ],
+  [
+   "GND",
+   -34.92,
+   -9,
+   [
+    [
+     -34.92,
+     3,
+     -9
+    ],
+    [
+     -34.92,
+     3,
+     -16
+    ]
+   ]
+  ],
+  [
+   "VBAT",
+   -47.62,
+   -9,
+   [
+    [
+     -47.62,
+     3,
+     -9
+    ],
+    [
+     -47.62,
+     3,
+     -16
+    ]
+   ],
+   "oro"
+  ]
+ ],
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "esc",
+   "material": "goma",
+   "tam": [
+    28,
+    9,
+    50
+   ],
+   "en": [
+    -37,
+    0,
+    20
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "disipador",
+   "material": "acero",
+   "tam": [
+    20,
+    0.4,
+    30
+   ],
+   "en": [
+    -37,
+    9,
+    20
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "enchufe_servo",
+   "material": "plastico_negro",
+   "tam": [
+    8.4,
+    5,
+    7
+   ],
+   "en": [
+    -37.5,
+    0.5,
+    -5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "enchufe_bateria",
+   "material": "amarillo_h",
+   "tam": [
+    16,
+    8,
+    14
+   ],
+   "en": [
+    -52,
+    0,
+    -4
+   ]
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "bateria_mas",
+   "material": "cable_rojo",
+   "r": 1.7,
+   "puntos": [
+    [
+     -42,
+     5,
+     -4
+    ],
+    [
+     -41,
+     4,
+     -5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "servo_h",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -37,
+     3,
+     -2
+    ],
+    [
+     -37,
+     4,
+     -4
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "base_motor",
+   "material": "acero",
+   "r": 14,
+   "h": 5,
+   "en": [
+    40,
+    0,
+    14
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "bobinas",
+   "material": "cobre",
+   "r": 11,
+   "h": 5,
+   "en": [
+    40,
+    5,
+    14
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "campana",
+   "material": "metal",
+   "r": 14,
+   "h": 13,
+   "en": [
+    40,
+    10,
+    14
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje",
+   "material": "metal_claro",
+   "r": 1.6,
+   "h": 16,
+   "en": [
+    40,
+    23,
+    14
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tuerca",
+   "material": "rojo",
+   "r": 6,
+   "h": 4,
+   "en": [
+    40,
+    23,
+    14
+   ],
+   "seg": 6
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "fase0",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -23,
+     5,
+     15.0
+    ],
+    [
+     2.0,
+     1.2000000000000002,
+     12.0
+    ],
+    [
+     27,
+     3,
+     9.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "fase1",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -23,
+     5,
+     20.0
+    ],
+    [
+     2.0,
+     1.2000000000000002,
+     17.0
+    ],
+    [
+     27,
+     3,
+     14.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "fase2",
+   "material": "azul",
+   "r": 0.6,
+   "puntos": [
+    [
+     -23,
+     5,
+     25.0
+    ],
+    [
+     2.0,
+     1.2000000000000002,
+     22.0
+    ],
+    [
+     27,
+     3,
+     19.0
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "fuentes": [
+  {
+   "doc": "BLHeli_S, manual (SiLabs Rev16.x)",
+   "pagina": "1 y 4",
+   "que": "entrada de 1 a 2 ms"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "ESC de unos 30 A con funda termocontraíble y motor de 28 mm de diámetro, sin hélice a propósito"
+  }
+ ],
+ "protoboard": false,
+ "cuerpo": [
+  "esc",
+  "campana"
+ ],
+ "centro": [
+  1.5,
+  20
+ ],
+ "estado": "medidas habituales",
+ "netlist": [
+  "VBAT",
+  "GND"
+ ],
+ "fisicos": [
+  "VCC"
+ ],
+ "materiales": {
+  "amarillo_h": {
+   "base": "#e3bb2a",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "nota_netlist": "VCC es el cable rojo del enchufe de servo (el BEC del ESC): no se une al 5 V de la placa."
+}

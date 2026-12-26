@@ -18,7 +18,16 @@
     "switch": true
   },
   "generic": true,
-  "datasheet": null,
+  "datasheet": {
+    "title": "LP-503562 3.7 V 1200 mAh Li-Polymer battery with PCM (PKCELL, copy by Adafruit)",
+    "url": "https://cdn-shop.adafruit.com/product-files/258/C101-_Li-Polymer_503562_1200mAh_3.7V_with_PCM_APPROVED_8.18.pdf",
+    "cite": [
+      {
+        "what": "3.7 V nominal, 3.0 V at the end of its discharge, 4.2 V full",
+        "where": "p. 2"
+      }
+    ]
+  },
   "verify": {
     "en": "4.2 V full, 3.7 V nominal and 3.0 V empty per cell are the usual figures of a LiPo cell. 30 A is an example pack of 1500 mAh and 20C: read the label of yours.",
     "es": "4,2 V llena, 3,7 V nominal y 3,0 V vacía por celda son las cifras habituales de una LiPo. 30 A es de un pack de ejemplo de 1500 mAh y 20C: lee la etiqueta del tuyo."
@@ -45,5 +54,9 @@
     "model": "none",
     "engines": [],
     "note": "no program runs it; its switch cuts the motor's supply in the simulation. SYS-01 follows its charge"
+  },
+  "genericWhy": {
+    "en": "Each pack has its own capacity, current and protection: read the label and the sheet of yours.",
+    "es": "Cada pack tiene su capacidad, su corriente y su protección: lee la etiqueta y la hoja del tuyo."
   }
 }

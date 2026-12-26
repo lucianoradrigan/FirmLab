@@ -54,8 +54,65 @@
     ]
   },
   "simulation": {
-    "model": "none",
-    "engines": [],
-    "note": "its timing protocol has no model yet"
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "bit by bit, with its 2 s between measurements; QEMU does not follow a pin that both sides drive",
+    "run": {
+      "device": "dht22",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Air temperature",
+            "es": "Temperatura del aire"
+          },
+          "min": -40,
+          "max": 80,
+          "step": 0.5,
+          "value": 23,
+          "unit": "°C"
+        },
+        {
+          "id": "rh",
+          "label": {
+            "en": "Air humidity",
+            "es": "Humedad del aire"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 50,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "reads",
+          "label": {
+            "en": "Times it answered",
+            "es": "Veces que contestó"
+          },
+          "digits": 0
+        },
+        {
+          "id": "early",
+          "label": {
+            "en": "Asked before 2 s: it repeated the old value",
+            "es": "Pedidas antes de 2 s: repitió el valor viejo"
+          },
+          "digits": 0
+        },
+        {
+          "id": "short",
+          "label": {
+            "en": "Start pulses under 1 ms: ignored",
+            "es": "Pulsos de inicio de menos de 1 ms: ignorados"
+          },
+          "digits": 0
+        }
+      ]
+    }
   }
 }

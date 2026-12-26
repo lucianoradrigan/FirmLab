@@ -1,0 +1,214 @@
+{
+  "arduino-uno-r3": {
+    "as5600": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "bma530": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "bus-servo": {
+      "TX": "PB3",
+      "RX": "PB2",
+      "DIR": "PD2"
+    },
+    "dht22": {
+      "DATA": "PD4"
+    },
+    "encoder-motor": {
+      "A": "PD2",
+      "B": "PD3",
+      "AIN1": "PD7",
+      "AIN2": "PB0",
+      "PWMA": "PD5",
+      "STBY": "PD4"
+    },
+    "esc-brushless": {
+      "SIGNAL": "PB1"
+    },
+    "lcd-16x2-i2c": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "mosfet": {
+      "GATE": "PD5"
+    },
+    "pca9685": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "ssd1306": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "stepper-nema17": {
+      "STEP": "PD3",
+      "DIR": "PB0",
+      "ENABLE": "PD7"
+    },
+    "tmp102": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    }
+  },
+  "esp32-s3-devkitc1": {
+    "as5600": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bma530": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bus-servo": {
+      "TX": "17",
+      "RX": "18",
+      "DIR": "16"
+    },
+    "dht22": {
+      "DATA": "4"
+    },
+    "encoder-motor": {
+      "A": "4",
+      "B": "5",
+      "AIN1": "10",
+      "AIN2": "11",
+      "PWMA": "12",
+      "STBY": "13"
+    },
+    "esc-brushless": {
+      "SIGNAL": "18"
+    },
+    "lcd-16x2-i2c": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "mosfet": {
+      "GATE": "7"
+    },
+    "pca9685": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "ssd1306": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "stepper-nema17": {
+      "STEP": "4",
+      "DIR": "5",
+      "ENABLE": "6"
+    },
+    "tmp102": {
+      "SDA": "8",
+      "SCL": "9"
+    }
+  },
+  "nucleo-g474re": {
+    "as5600": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bma530": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bus-servo": {
+      "TX": "PA9",
+      "RX": "PA10",
+      "DIR": "PA8"
+    },
+    "dht22": {
+      "DATA": "PB5"
+    },
+    "encoder-motor": {
+      "A": "PA10",
+      "B": "PB3",
+      "AIN1": "PB5",
+      "AIN2": "PB4",
+      "PWMA": "PB10",
+      "STBY": "PA8"
+    },
+    "esc-brushless": {
+      "SIGNAL": "PC7"
+    },
+    "lcd-16x2-i2c": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "mosfet": {
+      "GATE": "PB10"
+    },
+    "pca9685": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "ssd1306": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "stepper-nema17": {
+      "STEP": "PB3",
+      "DIR": "PB5",
+      "ENABLE": "PB4"
+    },
+    "tmp102": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    }
+  },
+  "raspberry-pi-5": {
+    "as5600": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bma530": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bus-servo": {
+      "TX": "GPIO14",
+      "RX": "GPIO15",
+      "DIR": "GPIO18"
+    },
+    "dht22": {
+      "DATA": "GPIO4"
+    },
+    "encoder-motor": {
+      "A": "GPIO5",
+      "B": "GPIO6",
+      "AIN1": "GPIO23",
+      "AIN2": "GPIO24",
+      "PWMA": "GPIO12",
+      "STBY": "GPIO25"
+    },
+    "esc-brushless": {
+      "SIGNAL": "GPIO18"
+    },
+    "lcd-16x2-i2c": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "mosfet": {
+      "GATE": "GPIO18"
+    },
+    "pca9685": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "ssd1306": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "stepper-nema17": {
+      "STEP": "GPIO17",
+      "DIR": "GPIO27",
+      "ENABLE": "GPIO22"
+    },
+    "tmp102": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    }
+  }
+}

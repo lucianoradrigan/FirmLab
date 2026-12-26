@@ -1,0 +1,106 @@
+{
+ "id": "bmi270",
+ "nombre": "Sensor BMI270 en placa breakout",
+ "modulo": "bmi270",
+ "placa": {
+  "tam": [
+   18,
+   15
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   12.4,
+   1.1
+  ],
+  [
+   15.4,
+   12.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCx",
+   "SDx"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9,
+    8.2
+   ],
+   "tam": [
+    3,
+    2.5,
+    0.83
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    14.5,
+    7.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.6,
+     7
+    ],
+    [
+     4.6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     4.6,
+     11,
+     0,
+     "r"
+    ],
+    [
+     12,
+     10.4
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "BMI270",
+   9,
+   13,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Bosch Sensortec, BMI270, hoja de datos (BST-BMI270-DS000)",
+   "pagina": "«Package outline dimensions»",
+   "que": "LGA de 2,5 × 3,0 × 0,83 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 15 mm con regulador y resistencias de bus"
+  }
+ ]
+}

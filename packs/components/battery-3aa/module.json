@@ -38,5 +38,9 @@
     "model": "none",
     "engines": [],
     "note": "no program runs it; its switch cuts the motor's supply in the simulation"
+  },
+  "genericWhy": {
+    "en": "It is a plastic box: what matters are its cells. Three alkaline ones give 4.5 V new; three rechargeable NiMH ones, 3.6 V.",
+    "es": "Es una caja de plástico: lo que importa son sus pilas. Tres alcalinas dan 4,5 V nuevas; tres recargables NiMH, 3,6 V."
   }
 }
