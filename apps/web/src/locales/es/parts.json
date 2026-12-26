@@ -340,6 +340,66 @@
       "La base y el receptor son las dos mitades de un transformador sin núcleo. El campo alterno de una bobina produce una corriente en la otra, y el chip la convierte en 5 V.",
       "El receptor le habla a la base por el mismo campo, cambiando su propia carga: «un poco más», «un poco menos», «basta». Si la base no oye nada, se apaga sola.",
       "Descentrado unos milímetros, o con una carcasa gruesa, llega menos y se pierde más en calor. Es comodidad, no eficiencia."
+    ],
+    "ds18b20": [
+      "La placa y el sensor se turnan en un solo cable. Nadie lo empuja hacia arriba: solo lo bajan, y una resistencia de 4,7 kΩ lo devuelve. Sin esa resistencia nada funciona.",
+      "Cada bit es cosa de tiempo: un pulso corto es un 1 y uno largo, un 0. Una interrupción en medio rompe el bit, y por eso cada lectura trae una suma de control.",
+      "Dos lecturas delatan una falla. 85,0 °C: se leyó antes de que convirtiera. 0,0 °C que no se mueve: el cable está pegado abajo, y nueve ceros tienen la suma correcta."
+    ],
+    "sht31": [
+      "El sensor de humedad es un condensador diminuto cuyo plástico toma agua del aire: más agua, más capacidad. El termómetro a su lado hace falta porque la humedad relativa depende de la temperatura.",
+      "No tiene registros, sino órdenes de 16 bits. Se le pide medir, tarda 15 ms y recién entonces contesta: si le preguntas antes, no responde.",
+      "Su propio calor y el de la placa vecina suben la temperatura y bajan la humedad. Aléjalo del regulador y del microcontrolador."
+    ],
+    "bh1750": [
+      "Un fotodiodo convierte la luz en corriente y el chip la cuenta. Su sensibilidad a los colores se parece a la del ojo, y por eso su número está en lux y no en volts de algo.",
+      "Divide la cuenta por 1,2: esa es su relación típica. Un chip puede estar un 20 % lejos de otro: compáralos antes de creer en diferencias pequeñas.",
+      "A 54 612 lx llega al final de sus 16 bits. El sol de mediodía lo pasa: acorta su tiempo de medición o pon un filtro delante."
+    ],
+    "vl53l0x": [
+      "La luz recorre 30 cm en un nanosegundo. El chip no mide un destello: envía millones, y una malla de detectores que reaccionan a un solo fotón cuenta cuándo vuelven.",
+      "A diferencia de un sensor ultrasónico, no le importa el ángulo ni lo blando del blanco, solo cuánto infrarrojo devuelve: una tela negra se ve desde más cerca que una pared blanca.",
+      "Ve un cono de 25° y contesta con lo más cercano que haya dentro. Al sol su alcance baja a menos de la mitad."
+    ],
+    "ads1115": [
+      "Su amplificador decide cuánto vale una cuenta: a ±4,096 V cada uno de los 65 536 pasos vale 125 µV; a ±0,256 V vale 7,8 µV, suficiente para ver un termopar.",
+      "Con una sola entrada se usa la mitad de las cuentas, porque la tensión nunca baja de GND: 15 bits. Dos entradas medidas una contra otra usan los dieciséis.",
+      "Un solo convertidor atiende las cuatro entradas por turnos. Después de elegir una entrada, espera la conversión antes de leer, o leerás la de la anterior."
+    ],
+    "ds3231": [
+      "Un cristal late 32 768 veces por segundo y el chip cuenta. Con frío o calor los cristales se atrasan, y este mide su temperatura y se corrige: 2 partes por millón es cerca de un minuto al año.",
+      "Guarda cada número en BCD, un dígito decimal en cada mitad del byte: 0x59 es 59 y no 89. Es el error de siempre al escribir su controlador.",
+      "Lee la bandera OSF antes que la hora: dice si el reloj se detuvo en algún momento. Si fue así, la hora parece buena y está mala."
+    ],
+    "ina219": [
+      "La corriente no se mide: se mide una tensión. La corriente de la carga pasa por una resistencia de 0,1 Ω y el chip mide los pocos milivolts que deja ahí. 250 mA son 25 mV.",
+      "La tensión viene en los 13 bits altos de su registro: los de abajo son banderas. Sin correrla 3 lugares, la tensión se lee ocho veces mayor.",
+      "Mientras el programa no escriba su registro de calibración, corriente y potencia leen cero, con la tensión bien. Es lo primero que hay que mirar."
+    ],
+    "ina226": [
+      "La corriente no se mide: se mide una tensión. La corriente de la carga pasa por una resistencia de 0,1 Ω y el chip mide los pocos milivolts que deja ahí. 250 mA son 25 mV.",
+      "Ve cuatro veces menos tensión que un INA219 y cuatro veces más fino: 2,5 µV contra 10. Para más amperes se cambia la resistencia, no solo el programa.",
+      "Mientras el programa no escriba su registro de calibración, corriente y potencia leen cero, con la tensión bien. Es lo primero que hay que mirar."
+    ],
+    "hx711": [
+      "Cuatro resistencias pegadas a la barra forman un puente. Al doblarse, dos se estiran y dos se encogen, y aparece una diferencia de milivolts: 10 mV con 5 kg y 5 V.",
+      "El número que entrega no significa nada por sí solo. Primero se lee el plato vacío (la tara) y luego un peso conocido: la diferencia dice cuántas cuentas vale un gramo.",
+      "Su reloj no es I²C ni SPI: la placa espera que DOUT baje, da 24 pulsos y uno más para elegir lo que sigue. Si una interrupción deja el reloj arriba, el chip se duerme a mitad de camino."
+    ],
+    "max6675": [
+      "Dos metales distintos unidos en la punta dan una tensión cuando esa punta está más caliente que el otro extremo: unos 41 µV por grado en uno tipo K. Es una diferencia, no una temperatura.",
+      "Por eso el chip mide también su propia temperatura y la suma. Si la placa calienta el chip, la lectura se corre aunque la punta esté igual.",
+      "Cada lectura inicia una conversión nueva, que tarda hasta 0,22 s. Si lo lees más seguido nunca termina: el número deja de moverse."
+    ],
+    "ntc-10k": [
+      "El calor libera cargas en su cerámica: de 0 a 50 °C pasa de unos 33 kΩ a 3,6 kΩ. Es mucho cambio, y no es una línea recta.",
+      "La fórmula con B sigue bien la curva cerca de 25 °C. Lejos de ahí se corre un grado o más: con los cuatro coeficientes de la hoja, o una tabla, ese error desaparece.",
+      "El divisor y el ADC comparten la alimentación, así que sus cambios se anulan. Y dos lecturas imposibles delatan una falla: cerca de cero está en corto; cerca del máximo, suelto."
+    ],
+    "acs712-5a": [
+      "La corriente pasa por un trozo de cobre dentro del encapsulado y crea un campo magnético; un sensor Hall encima lo convierte en volts. Los dos lados nunca se tocan.",
+      "Sin corriente entrega la mitad de su alimentación, y así puede decir el sentido. Ese cero se mueve con la alimentación y con un imán cerca: mídelo al partir, con la carga apagada.",
+      "Un paso del ADC del Uno son 4,9 mV, es decir, 26 mA. Para menos que eso, un medidor con resistencia como el INA219 es mucho mejor."
     ]
   },
   "connect": {

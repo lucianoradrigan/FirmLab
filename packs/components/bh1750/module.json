@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "bh1750",
+  "name": "BH1750 light sensor",
+  "kind": "sensor",
+  "description": "Tells how much light falls on it, in lux, over I²C.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      35,
+      92
+    ],
+    "default": 35,
+    "select": "the ADDR pin"
+  },
+  "supply": {
+    "min": 2.4,
+    "max": 3.6,
+    "note": "the chip: most breakouts add a regulator and take 3 to 5 V"
+  },
+  "power": [
+    {
+      "mode": "measuring",
+      "currentMa": {
+        "typ": 0.12,
+        "max": 0.19
+      },
+      "where": "Electrical characteristics, p. 2"
+    },
+    {
+      "mode": "off",
+      "currentMa": {
+        "typ": 1e-05,
+        "max": 0.001
+      },
+      "where": "Electrical characteristics, p. 2"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "BH1750FVI ambient light sensor IC (ROHM, 2010.04 Rev. C)",
+    "url": "https://www.elechouse.com/elechouse/images/product/Digital%20light%20Sensor/bh1750fvi-e.pdf",
+    "cite": [
+      {
+        "what": "2.4–3.6 V on the chip",
+        "where": "Operating conditions, p. 1"
+      },
+      {
+        "what": "1.2 counts for each lux, between 0.96 and 1.44",
+        "where": "Electrical characteristics, p. 2"
+      },
+      {
+        "what": "H-resolution: 1 lx, 120 ms typical and 180 at most",
+        "where": "Electrical characteristics, p. 2"
+      },
+      {
+        "what": "0x23 with ADDR low, 0x5C with it high",
+        "where": "p. 7 and 10"
+      }
+    ]
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "bh1750",
+      "controls": [
+        {
+          "id": "lux",
+          "label": {
+            "en": "Light",
+            "es": "Luz"
+          },
+          "min": 0,
+          "max": 70000,
+          "step": 10,
+          "value": 300,
+          "unit": "lx"
+        }
+      ],
+      "shows": [
+        {
+          "id": "powered",
+          "label": {
+            "en": "Awake",
+            "es": "Despierto"
+          }
+        },
+        {
+          "id": "full",
+          "label": {
+            "en": "More light than it can count",
+            "es": "Más luz de la que puede contar"
+          }
+        }
+      ]
+    }
+  }
+}

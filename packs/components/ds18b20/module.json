@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ds18b20",
+  "name": "DS18B20 temperature sensor",
+  "kind": "sensor",
+  "description": "A digital thermometer with a single data wire, from -55 to 125 °C. Several share the same wire, each with its own number.",
+  "bus": "onewire",
+  "signals": [
+    {
+      "name": "DQ",
+      "needs": "gpio-out",
+      "note": "open drain, with 4.7 kΩ to the supply"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "converting",
+      "currentMa": {
+        "typ": 1,
+        "max": 1.5
+      },
+      "where": "DC electrical characteristics, p. 24"
+    },
+    {
+      "mode": "waiting",
+      "currentMa": {
+        "typ": 0.00075,
+        "max": 0.001
+      },
+      "where": "DC electrical characteristics, p. 24"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "DS18B20 programmable resolution 1-Wire digital thermometer (Dallas Semiconductor)",
+    "url": "https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf",
+    "cite": [
+      {
+        "what": "3.0–5.5 V; ±0.5 °C from -10 to +85 °C",
+        "where": "DC electrical characteristics, p. 24"
+      },
+      {
+        "what": "12 bits in 750 ms at most, 9 bits in 93.75 ms",
+        "where": "AC electrical characteristics, p. 25"
+      },
+      {
+        "what": "reset 480 µs, time slots of 60 to 120 µs",
+        "where": "AC electrical characteristics, p. 25"
+      },
+      {
+        "what": "it wakes up reading +85 °C",
+        "where": "Table 2, p. 5"
+      }
+    ]
+  },
+  "verify": {
+    "en": "Many cheap DS18B20 are copies: their accuracy and their fake serial numbers are not the ones of this sheet.",
+    "es": "Muchos DS18B20 baratos son copias: su exactitud y sus números de serie no son los de esta hoja."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, slot by slot, with its checksum",
+    "run": {
+      "device": "ds18b20",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature",
+            "es": "Temperatura"
+          },
+          "min": -55,
+          "max": 125,
+          "step": 0.5,
+          "value": 21,
+          "unit": "°C"
+        },
+        {
+          "id": "pullup",
+          "label": {
+            "en": "4.7 kΩ pull-up",
+            "es": "Pull-up de 4,7 kΩ"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "missing",
+              "es": "no está"
+            },
+            {
+              "en": "in place",
+              "es": "puesto"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "measured",
+          "label": {
+            "en": "Last measurement",
+            "es": "Última medición"
+          },
+          "unit": "°C",
+          "digits": 2
+        },
+        {
+          "id": "conversions",
+          "label": {
+            "en": "Conversions",
+            "es": "Conversiones"
+          },
+          "digits": 0
+        },
+        {
+          "id": "resets",
+          "label": {
+            "en": "Resets of the wire",
+            "es": "Reinicios del cable"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

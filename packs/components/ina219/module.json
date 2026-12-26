@@ -1,0 +1,156 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ina219",
+  "name": "INA219 current and voltage monitor",
+  "kind": "sensor",
+  "description": "Goes in series with a load and says over I²C its voltage, its current and its power. Up to 26 V.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      64,
+      65,
+      68,
+      69
+    ],
+    "default": 64,
+    "select": "pads A0 and A1: sixteen in all"
+  },
+  "supply": {
+    "min": 3.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "measuring",
+      "currentMa": {
+        "typ": 0.7,
+        "max": 1
+      },
+      "where": "Electrical characteristics, p. 6"
+    },
+    {
+      "mode": "off",
+      "currentMa": {
+        "typ": 0.006,
+        "max": 0.015
+      },
+      "where": "Electrical characteristics, p. 6"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "INA219 zerø-drift, bidirectional current/power monitor with I²C interface (Texas Instruments, SBOS448G)",
+    "url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+    "cite": [
+      {
+        "what": "3–5.5 V; measures from 0 to 26 V",
+        "where": "Recommended operating conditions, p. 4"
+      },
+      {
+        "what": "±320 mV across its resistor at most: ±3.2 A with 0.1 Ω",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "calibration = 0.04096 / (current LSB × R)",
+        "where": "Equation 1, p. 12"
+      },
+      {
+        "what": "bus voltage: 4 mV each, from bit 3 up",
+        "where": "Section 8.6.3.2, p. 23"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Direct voltage only, up to 26 V: never the mains.",
+      "es": "Solo tensión continua, hasta 26 V: nunca la red eléctrica."
+    },
+    {
+      "en": "It goes in series, on the positive wire. In parallel, its 0.1 Ω is a short circuit.",
+      "es": "Va en serie, en el cable positivo. En paralelo, sus 0,1 Ω son un cortocircuito."
+    },
+    {
+      "en": "Join its GND to the one of the circuit it measures.",
+      "es": "Une su GND con el del circuito que mide."
+    }
+  ],
+  "verify": {
+    "en": "The 0.1 Ω resistor of many breakouts has a tolerance of 1 %: that error goes straight to the current.",
+    "es": "La resistencia de 0,1 Ω de muchos módulos tiene una tolerancia del 1 %: ese error va directo a la corriente."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "ina219",
+      "options": {
+        "ohms": 0.1
+      },
+      "controls": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "Load voltage",
+            "es": "Tensión de la carga"
+          },
+          "min": 0,
+          "max": 26,
+          "step": 0.1,
+          "value": 5,
+          "unit": "V"
+        },
+        {
+          "id": "ma",
+          "label": {
+            "en": "Load current",
+            "es": "Corriente de la carga"
+          },
+          "min": -500,
+          "max": 3600,
+          "step": 10,
+          "value": 250,
+          "unit": "mA"
+        }
+      ],
+      "shows": [
+        {
+          "id": "shuntMv",
+          "label": {
+            "en": "Across its resistor",
+            "es": "En su resistencia"
+          },
+          "unit": "mV",
+          "digits": 2
+        },
+        {
+          "id": "over",
+          "label": {
+            "en": "More current than it can measure",
+            "es": "Más corriente de la que puede medir"
+          }
+        },
+        {
+          "id": "calibrated",
+          "label": {
+            "en": "Calibrated by the program",
+            "es": "Calibrado por el programa"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "acs712-5a",
+  "name": "ACS712 current sensor, 5 A",
+  "kind": "sensor",
+  "description": "Gives a voltage that follows the current through its terminals, without touching the circuit it measures.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "adc",
+      "note": "half the supply with no current; 185 mV for each ampere"
+    }
+  ],
+  "supply": {
+    "min": 4.5,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "always",
+      "currentMa": {
+        "typ": 10,
+        "max": 13
+      },
+      "where": "Common operating characteristics, p. 5"
+    }
+  ],
+  "drives": 5,
+  "generic": false,
+  "datasheet": {
+    "title": "ACS712 fully integrated, Hall-effect-based linear current sensor IC (Allegro MicroSystems)",
+    "url": "https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf",
+    "cite": [
+      {
+        "what": "4.5–5.5 V",
+        "where": "Common operating characteristics, p. 5"
+      },
+      {
+        "what": "ACS712ELCTR-05B: ±5 A, 185 mV/A",
+        "where": "Selection guide, p. 2"
+      },
+      {
+        "what": "1.2 mΩ in the path of the current",
+        "where": "Common operating characteristics, p. 5"
+      },
+      {
+        "what": "its output follows the supply",
+        "where": "Features, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "In FirmLab, only for low direct voltage. Its terminals are bare: never the mains, although its sheet speaks of isolation.",
+      "es": "En FirmLab, solo para tensión continua baja. Sus bornes están al aire: nunca la red eléctrica, aunque su hoja hable de aislación."
+    },
+    {
+      "en": "Its output can pass 3.3 V: with a 3.3 V board, through a divider.",
+      "es": "Su salida puede pasar de 3,3 V: con una placa de 3,3 V, por un divisor."
+    }
+  ],
+  "verify": {
+    "en": "The simulation has no noise: the real one moves some tens of milliamperes, so it does not serve for small currents.",
+    "es": "La simulación no tiene ruido: el real se mueve algunas decenas de miliamperes, así que no sirve para corrientes pequeñas."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "acs712",
+      "controls": [
+        {
+          "id": "amps",
+          "label": {
+            "en": "Current",
+            "es": "Corriente"
+          },
+          "min": -6,
+          "max": 6,
+          "step": 0.1,
+          "value": 0,
+          "unit": "A"
+        }
+      ],
+      "shows": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "Its output",
+            "es": "Su salida"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "over",
+          "label": {
+            "en": "Out of its range",
+            "es": "Fuera de su rango"
+          }
+        }
+      ]
+    }
+  }
+}

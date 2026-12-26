@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ads1115",
+  "name": "ADS1115 16-bit analog-to-digital converter",
+  "kind": "peripheral",
+  "description": "Four analog inputs over I²C with 16 bits and an adjustable range: for a board without analog inputs, or for small voltages.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      72,
+      73,
+      74,
+      75
+    ],
+    "default": 72,
+    "select": "ADDR to GND, VDD, SDA or SCL"
+  },
+  "supply": {
+    "min": 2.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "converting",
+      "currentMa": {
+        "typ": 0.15,
+        "max": 0.2
+      },
+      "where": "Electrical characteristics, p. 6"
+    },
+    {
+      "mode": "off between single shots",
+      "currentMa": {
+        "typ": 0.0005,
+        "max": 0.002
+      },
+      "where": "Electrical characteristics, p. 6"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "ADS111x ultra-small, low-power, I²C-compatible, 860SPS, 16-bit ADCs (Texas Instruments, SBAS444)",
+    "url": "https://www.ti.com/lit/ds/symlink/ads1115.pdf",
+    "cite": [
+      {
+        "what": "2–5.5 V, and no input over VDD + 0.3 V",
+        "where": "Recommended operating conditions, p. 4"
+      },
+      {
+        "what": "8 to 860 samples a second, ±10 %",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "the Config register: input, range and speed",
+        "where": "Table 8-3, p. 25 and 26"
+      },
+      {
+        "what": "0x48 to 0x4B, by where ADDR goes",
+        "where": "Table 7-2, p. 20"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The range is what it measures, not what it stands: no input over its supply, whatever the range says.",
+      "es": "El rango es lo que mide, no lo que aguanta: ninguna entrada por sobre su alimentación, diga lo que diga el rango."
+    },
+    {
+      "en": "At 5 V its pull-ups go to 5 V: with a 3.3 V board, power it from 3V3.",
+      "es": "A 5 V sus pull-ups quedan a 5 V: con una placa de 3,3 V, aliméntalo con 3V3."
+    }
+  ],
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "ads1115",
+      "controls": [
+        {
+          "id": "a0",
+          "label": {
+            "en": "Input A0",
+            "es": "Entrada A0"
+          },
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "value": 1.65,
+          "unit": "V"
+        },
+        {
+          "id": "a1",
+          "label": {
+            "en": "Input A1",
+            "es": "Entrada A1"
+          },
+          "min": 0,
+          "max": 5,
+          "step": 0.01,
+          "value": 0.8,
+          "unit": "V"
+        }
+      ],
+      "shows": [
+        {
+          "id": "range",
+          "label": {
+            "en": "Range in use, ±",
+            "es": "Rango en uso, ±"
+          },
+          "unit": "V",
+          "digits": 3
+        },
+        {
+          "id": "clipped",
+          "label": {
+            "en": "Out of the range",
+            "es": "Fuera del rango"
+          }
+        }
+      ]
+    }
+  }
+}

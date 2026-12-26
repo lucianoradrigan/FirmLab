@@ -1,0 +1,718 @@
+{
+ "id": "max6675",
+ "nombre": "MAX6675 con termopar tipo K",
+ "version": 1,
+ "modulo": "max6675",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Maxim, MAX6675, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 8 patas, 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15,6 × 28 mm con bornera; termopar con punta de 5 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "punta"
+ ],
+ "base_y_cuerpo": 0.0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    285,
+    512
+   ],
+   "mm": [
+    15.6,
+    28
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      2.72,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      5.26,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCK",
+     "en": [
+      7.8,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "CS",
+     "en": [
+      10.34,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SO",
+     "en": [
+      12.88,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      2.72,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      5.26,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      7.8,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.34,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.88,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "-   +",
+     "en": [
+      7.8,
+      18.2
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "azul": {
+   "base": "#2563a8",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "cable_rojo": {
+   "base": "#c43a30",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    15.6,
+    1.6,
+    28
+   ],
+   "en": [
+    0,
+    0.8,
+    -25
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    12.7,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -37.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      4.9,
+      1.5,
+      3.9
+     ],
+     "en": [
+      0.0,
+      2.5,
+      -26.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      4.6,
+      2.4,
+      -30.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      -1.905,
+      2.4,
+      -28.45
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      -1.905,
+      2.4,
+      -23.55
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      -0.635,
+      2.4,
+      -28.45
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      -0.635,
+      2.4,
+      -23.55
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      0.635,
+      2.4,
+      -28.45
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      0.635,
+      2.4,
+      -23.55
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      1.905,
+      2.4,
+      -28.45
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.508,
+      0.2,
+      1.0
+     ],
+     "en": [
+      1.905,
+      2.4,
+      -23.55
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.8,
+      2.4,
+      -30.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      4.6,
+      2.4,
+      -30.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.273,
+     "h": 0.02,
+     "en": [
+      -1.96,
+      4.0,
+      -24.83
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_azul",
+   "material": "azul",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      10.16,
+      9,
+      8
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -15.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal",
+   "material": "metal",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 1.6764000000000001,
+     "h": 0.1,
+     "en": [
+      -2.54,
+      11.4,
+      -15.6
+     ],
+     "seg": 14
+    },
+    {
+     "tipo": "cilindro",
+     "r": 1.6764000000000001,
+     "h": 0.1,
+     "en": [
+      2.54,
+      11.4,
+      -15.6
+     ],
+     "seg": 14
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_hueco",
+   "material": "hueco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.54,
+      0.06,
+      0.6
+     ],
+     "en": [
+      -2.54,
+      11.5,
+      -15.6
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      3.048,
+      3.048,
+      0.1
+     ],
+     "en": [
+      -2.54,
+      3.6,
+      -11.6
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.54,
+      0.06,
+      0.6
+     ],
+     "en": [
+      2.54,
+      11.5,
+      -15.6
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      3.048,
+      3.048,
+      0.1
+     ],
+     "en": [
+      2.54,
+      3.6,
+      -11.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -4.8,
+      2.4,
+      -30.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "termopar_a",
+   "material": "cable_rojo",
+   "r": 0.7,
+   "puntos": [
+    [
+     2.5,
+     4,
+     -11
+    ],
+    [
+     4,
+     2,
+     1
+    ],
+    [
+     1,
+     1.6,
+     15
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "termopar_b",
+   "material": "azul",
+   "r": 0.7,
+   "puntos": [
+    [
+     -2.5,
+     4,
+     -11
+    ],
+    [
+     -4,
+     2,
+     1
+    ],
+    [
+     -1,
+     1.6,
+     15
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punta",
+   "material": "acero",
+   "eje": "z",
+   "r": 2.4,
+   "h": 26,
+   "en": [
+    0,
+    2.4,
+    15
+   ],
+   "seg": 20
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -5.08,
+   "z": -37.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -5.08,
+      0.2,
+      -37.3
+     ],
+     [
+      -5.08,
+      11.0,
+      -37.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -37.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      0.2,
+      -37.3
+     ],
+     [
+      -2.54,
+      11.0,
+      -37.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCK",
+   "x": 0.0,
+   "z": -37.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      0.2,
+      -37.3
+     ],
+     [
+      0.0,
+      11.0,
+      -37.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "CS",
+   "x": 2.54,
+   "z": -37.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      0.2,
+      -37.3
+     ],
+     [
+      2.54,
+      11.0,
+      -37.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SO",
+   "x": 5.08,
+   "z": -37.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      5.08,
+      0.2,
+      -37.3
+     ],
+     [
+      5.08,
+      11.0,
+      -37.3
+     ]
+    ]
+   }
+  }
+ ]
+}

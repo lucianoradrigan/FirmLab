@@ -1,0 +1,115 @@
+{
+ "id": "ina226",
+ "nombre": "Medidor de corriente INA226",
+ "modulo": "ina226",
+ "placa": {
+  "tam": [
+   25.5,
+   22.3
+  ],
+  "color": "#1f6b3a"
+ },
+ "agujeros": [
+  [
+   2.4,
+   2.6,
+   1.1
+  ],
+  [
+   23.1,
+   2.6,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bornera",
+   "en": [
+    12.75,
+    18.2
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde"
+  },
+  {
+   "tipo": "so",
+   "en": [
+    12.75,
+    8.4
+   ],
+   "tam": [
+    3,
+    3,
+    1.0
+   ],
+   "n": 5,
+   "paso": 0.5,
+   "pata": 0.6
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    19,
+    9
+   ],
+   "tam": [
+    6.3,
+    3.2,
+    0.6
+   ],
+   "material": "epoxi"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     6,
+     8
+    ],
+    [
+     6,
+     10,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "R100",
+   19,
+   11.9,
+   0.8
+  ],
+  [
+   "VIN+  VIN-",
+   12.75,
+   13.4,
+   1.0
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, INA226, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "VSSOP-10 de 3 × 3 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 25,5 × 22,3 mm con resistencia de 0,1 Ω y bornera para la carga"
+  }
+ ]
+}

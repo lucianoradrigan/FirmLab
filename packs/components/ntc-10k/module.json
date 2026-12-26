@@ -1,0 +1,117 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ntc-10k",
+  "name": "10 kΩ NTC thermistor with its divider",
+  "kind": "sensor",
+  "description": "A resistor that drops as it gets hot, on a small board with the 10 kΩ one that turns it into a voltage. The cheapest thermometer there is.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "adc",
+      "note": "the middle of the divider: 10 kΩ to the supply, the NTC to GND"
+    }
+  ],
+  "power": [
+    {
+      "mode": "with its divider at 25 °C and 5 V",
+      "currentMa": {
+        "typ": 0.25
+      },
+      "where": "Not in the sheet: calculated, 5 V over its 10 kΩ and the fixed 10 kΩ"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "NTCLE100E3, NTC thermistors, radial leaded, standard precision (Vishay)",
+    "url": "https://www.vishay.com/docs/29049/ntcle100.pdf",
+    "cite": [
+      {
+        "what": "10 kΩ at 25 °C, B25/85 = 3977 K ± 0.75 %",
+        "where": "p. 2"
+      },
+      {
+        "what": "the four coefficients of its curve",
+        "where": "Table of p. 4"
+      },
+      {
+        "what": "in still air it takes 15 s to follow a change",
+        "where": "Quick reference data, p. 1"
+      }
+    ]
+  },
+  "verify": {
+    "en": "Loose thermistors rarely say their B: 3950 K and 3435 K are also common. With the wrong one it is right at 25 °C and wrong at the ends.",
+    "es": "Los termistores sueltos rara vez dicen su B: también son comunes 3950 K y 3435 K. Con el equivocado acierta a 25 °C y falla en los extremos."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with the four coefficients of its sheet",
+    "run": {
+      "device": "ntc",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature",
+            "es": "Temperatura"
+          },
+          "min": -40,
+          "max": 125,
+          "step": 1,
+          "value": 25,
+          "unit": "°C"
+        },
+        {
+          "id": "fault",
+          "label": {
+            "en": "Wiring",
+            "es": "Conexión"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "right",
+              "es": "bien"
+            },
+            {
+              "en": "NTC loose",
+              "es": "NTC suelto"
+            },
+            {
+              "en": "NTC shorted",
+              "es": "NTC en corto"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "ohms",
+          "label": {
+            "en": "Its resistance",
+            "es": "Su resistencia"
+          },
+          "unit": "Ω",
+          "digits": 0
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "At the pin",
+            "es": "En el pin"
+          },
+          "unit": "V",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

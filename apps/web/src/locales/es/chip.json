@@ -574,6 +574,50 @@
       ],
       "tps61023": [
         "por sí solo, desde su salida"
+      ],
+      "ds18b20": [
+        "convirtiendo",
+        "en espera"
+      ],
+      "sht31": [
+        "midiendo",
+        "en espera"
+      ],
+      "bh1750": [
+        "midiendo",
+        "apagado"
+      ],
+      "vl53l0x": [
+        "midiendo, promedio",
+        "en espera"
+      ],
+      "ads1115": [
+        "convirtiendo",
+        "apagado entre conversiones"
+      ],
+      "ds3231": [
+        "al leerlo",
+        "bus en reposo"
+      ],
+      "ina219": [
+        "midiendo",
+        "apagado"
+      ],
+      "ina226": [
+        "midiendo"
+      ],
+      "hx711": [
+        "midiendo, sin contar la celda",
+        "apagado"
+      ],
+      "max6675": [
+        "siempre"
+      ],
+      "acs712-5a": [
+        "siempre"
+      ],
+      "ntc-10k": [
+        "con su divisor, a 25 °C y 5 V"
       ]
     }
   },

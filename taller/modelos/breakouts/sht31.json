@@ -1,0 +1,104 @@
+{
+ "id": "sht31",
+ "nombre": "Sensor SHT31 en placa breakout",
+ "modulo": "sht31",
+ "placa": {
+  "tam": [
+   15,
+   13
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [
+  [
+   2.6,
+   10.4,
+   1.1
+  ],
+  [
+   12.4,
+   10.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    7.5,
+    7.4
+   ],
+   "tam": [
+    2.5,
+    2.5,
+    0.9
+   ]
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    7.5,
+    7.4
+   ],
+   "r": 0.6,
+   "h": 0.03,
+   "h0": 1.02,
+   "material": "blanco"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     6.4
+    ],
+    [
+     4,
+     8.4,
+     0,
+     "r"
+    ],
+    [
+     11,
+     6.4,
+     0,
+     "r"
+    ],
+    [
+     11,
+     8.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "SHT31",
+   7.5,
+   11.2,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Sensirion, SHT3x-DIS (v0.93), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "DFN de 2,5 × 2,5 × 0,9 mm, 8 contactos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 13 mm con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ]
+}

@@ -666,6 +666,54 @@
     "bq51013b": {
       "name": "Receptor de energía inalámbrica BQ51013B de 5 V",
       "description": "Una bobina plana y un chip que convierten una base de carga Qi en 5 V y hasta 1 A. Es la entrada de un cargador, no el cargador."
+    },
+    "ds18b20": {
+      "name": "Sensor de temperatura DS18B20",
+      "description": "Un termómetro digital con un solo cable de datos, de -55 a 125 °C. Varios comparten el mismo cable, cada uno con su número."
+    },
+    "sht31": {
+      "name": "Sensor de temperatura y humedad SHT31",
+      "description": "Temperatura y humedad relativa por I²C, con una suma de control en cada valor."
+    },
+    "bh1750": {
+      "name": "Sensor de luz BH1750",
+      "description": "Dice cuánta luz le llega, en lux, por I²C."
+    },
+    "vl53l0x": {
+      "name": "Sensor láser de distancia VL53L0X",
+      "description": "Mide cuánto tarda en volver un destello láser invisible: distancia en milímetros, hasta unos 2 m."
+    },
+    "ads1115": {
+      "name": "Convertidor analógico a digital de 16 bits ADS1115",
+      "description": "Cuatro entradas analógicas por I²C con 16 bits y rango ajustable: para una placa sin entradas analógicas, o para tensiones pequeñas."
+    },
+    "ds3231": {
+      "name": "Reloj de tiempo real DS3231",
+      "description": "Lleva la fecha y la hora, también con la placa apagada, gracias a su propia pila pequeña."
+    },
+    "ina219": {
+      "name": "Medidor de corriente y tensión INA219",
+      "description": "Va en serie con una carga y dice por I²C su tensión, su corriente y su potencia. Hasta 26 V."
+    },
+    "ina226": {
+      "name": "Medidor de corriente y tensión INA226",
+      "description": "Va en serie con una carga y dice por I²C su tensión, su corriente y su potencia. Hasta 36 V."
+    },
+    "hx711": {
+      "name": "Amplificador HX711 con celda de carga",
+      "description": "Una barra de metal que se dobla unos micrómetros con un peso, y el convertidor de 24 bits que lo ve. Es lo que lleva dentro una balanza de cocina."
+    },
+    "max6675": {
+      "name": "MAX6675 con un termopar tipo K",
+      "description": "Lee la temperatura en la punta de dos cables unidos: hasta 1024 °C, en pasos de 0,25 °C."
+    },
+    "ntc-10k": {
+      "name": "Termistor NTC de 10 kΩ con su divisor",
+      "description": "Una resistencia que baja al calentarse, en una placa pequeña con la de 10 kΩ que la convierte en tensión. El termómetro más barato que hay."
+    },
+    "acs712-5a": {
+      "name": "Sensor de corriente ACS712 de 5 A",
+      "description": "Entrega una tensión que sigue a la corriente que pasa por sus bornes, sin tocar el circuito que mide."
     }
   },
   "iot": {

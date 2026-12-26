@@ -564,6 +564,50 @@
       ],
       "tps61023": [
         "by itself, from its output"
+      ],
+      "ds18b20": [
+        "converting",
+        "waiting"
+      ],
+      "sht31": [
+        "measuring",
+        "waiting"
+      ],
+      "bh1750": [
+        "measuring",
+        "off"
+      ],
+      "vl53l0x": [
+        "ranging, average",
+        "software standby"
+      ],
+      "ads1115": [
+        "converting",
+        "off between single shots"
+      ],
+      "ds3231": [
+        "reading it",
+        "bus idle"
+      ],
+      "ina219": [
+        "measuring",
+        "off"
+      ],
+      "ina226": [
+        "measuring"
+      ],
+      "hx711": [
+        "measuring, without the cell",
+        "off"
+      ],
+      "max6675": [
+        "always"
+      ],
+      "acs712-5a": [
+        "always"
+      ],
+      "ntc-10k": [
+        "with its divider at 25 °C and 5 V"
       ]
     }
   },

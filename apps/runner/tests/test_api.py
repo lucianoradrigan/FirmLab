@@ -771,9 +771,17 @@ def test_the_oled_and_the_lcd_draw_inside_qemu():
         ("bq76920", {"amps": 0, "c1": 62, "c2": 55, "c3": 58}, "baja la 1", lambda s: s["balancing"] == "1" and s["charge"] and s["discharge"]),
         ("max17048", {"soc": 60, "load": 300}, " V carga: ", lambda s: 50 < s["left"] <= 60),
         ("stusb4500", {"charger": 3}, "oferta 2 del cargador", lambda s: s["volts"] == 9),
+        # P3, batch 1: the measuring chips.
+        ("sht31", {"celsius": 31.4, "rh": 62}, "temperatura: 31.4 humedad: 62.0", lambda s: s["early"] == 0),
+        ("bh1750", {"lux": 420}, "luz: 420 lx", lambda s: s["powered"]),
+        ("vl53l0x", {"mm": 735}, "distancia: 735 mm", lambda s: s["seen"]),
+        ("ads1115", {"a0": 1.25, "a1": 0.5}, "A0: 1.2500 V", lambda s: s["range"] == 4.096),
+        ("ds3231", {"celsius": 19.75}, "2026-03-09 08:30:01 19.75 C", lambda s: not s["stopped"]),
+        ("ina219", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
+        ("ina226", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
     ],
 )
-def test_a_power_chip_answers_inside_qemu(part: str, knobs: dict[str, float], printed: str, did):
+def test_a_catalogue_chip_answers_inside_qemu(part: str, knobs: dict[str, float], printed: str, did):
     board = "esp32-s3-devkitc1"
     packs = Path(__file__).resolve().parents[3] / "packs"
     files = {"main.cpp": (packs / "firmware/parts" / part / "esp32-arduino/main.cpp").read_text(encoding="utf-8")}

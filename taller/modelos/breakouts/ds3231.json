@@ -1,0 +1,80 @@
+{
+ "id": "ds3231",
+ "nombre": "Reloj DS3231 con su pila",
+ "modulo": "ds3231",
+ "placa": {
+  "tam": [
+   27,
+   22
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7.4,
+    12
+   ],
+   "tam": [
+    10.3,
+    7.5,
+    2.5
+   ],
+   "n": 8,
+   "paso": 1.27,
+   "giro": 90,
+   "pata": 1.2
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    18.6,
+    12.2
+   ],
+   "r": 6.9,
+   "h": 1.2,
+   "material": "plastico_negro"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    18.6,
+    12.2
+   ],
+   "r": 6.0,
+   "h": 1.6,
+   "h0": 1.0,
+   "material": "metal_claro"
+  }
+ ],
+ "textos": [
+  [
+   "RTC",
+   14,
+   20.2,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Maxim Integrated, DS3231, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 16 patas, 10,3 × 7,5 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 27 × 22 mm con una pila de botón de 12 mm"
+  }
+ ]
+}

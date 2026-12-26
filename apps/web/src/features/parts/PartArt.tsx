@@ -55,7 +55,120 @@ const motor = (shape: React.ReactNode) => (
   </>
 );
 
+/** Línea P, P3: a small breakout from above: its header, and what sets it apart. */
+const board = (more: React.ReactNode) => (
+  <>
+    <rect x="18" y="10" width="84" height="70" rx="5" className={styles.fill} />
+    {[0, 1, 2, 3].map((i) => (
+      <circle key={i} cx={39 + i * 14} cy="18" r="3.2" className={styles.accent} />
+    ))}
+    {more}
+  </>
+);
+const chip = (x = 48, y = 38, w = 24, h = 20) => <rect x={x} y={y} width={w} height={h} rx="2" className={styles.ink} />;
+const screws = (x: number, y: number, n = 2) => (
+  <>
+    <rect x={x} y={y} width={n * 18} height="18" rx="2" className={styles.accent} />
+    {Array.from({ length: n }, (_, i) => (
+      <circle key={i} cx={x + 9 + i * 18} cy={y + 9} r="5" className={styles.fill} />
+    ))}
+  </>
+);
+
 const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
+  ds18b20: (
+    <>
+      <path d="M36 44 v-10 a24 24 0 0 1 48 0 v10 z" className={styles.fill} />
+      <path d="M44 34 h32" className={styles.zig} />
+      <path d="M48 44 v42 M60 44 v42 M72 44 v42" className={styles.zig} />
+    </>
+  ),
+  sht31: board(
+    <>
+      {chip(46, 36, 28, 28)}
+      <circle cx="60" cy="50" r="6" className={styles.soft} />
+    </>,
+  ),
+  bh1750: board(
+    <>
+      {chip(42, 40, 36, 20)}
+      <rect x="54" y="45" width="12" height="10" className={styles.accent} />
+      <path d="M60 32 v-6 M44 34 l-4 -5 M76 34 l4 -5" className={styles.zig} />
+    </>,
+  ),
+  vl53l0x: board(
+    <>
+      {chip(36, 38, 48, 22)}
+      <circle cx="48" cy="49" r="6" className={styles.accent} />
+      <circle cx="72" cy="49" r="6" className={styles.soft} />
+      <path d="M48 66 v10 M72 76 v-10" className={styles.zig} />
+    </>,
+  ),
+  ads1115: board(
+    <>
+      {chip(48, 32)}
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} cx={39 + i * 14} cy="70" r="3.2" className={styles.soft} />
+      ))}
+      <path d="M39 66 v-4 h14 v-10 M81 66 v-4 h-14 v-10" className={styles.zig} />
+    </>,
+  ),
+  ds3231: board(
+    <>
+      {chip(26, 36, 22, 34)}
+      <circle cx="76" cy="52" r="20" className={styles.soft} />
+      <path d="M76 40 v12 l9 6" className={styles.zig} />
+    </>,
+  ),
+  ina219: board(
+    <>
+      {chip(26, 34, 20, 16)}
+      <rect x="64" y="34" width="28" height="12" rx="2" className={styles.soft} />
+      {screws(42, 56)}
+    </>,
+  ),
+  ina226: board(
+    <>
+      {chip(50, 30, 20, 16)}
+      <rect x="28" y="34" width="14" height="10" rx="2" className={styles.soft} />
+      {screws(42, 56)}
+    </>,
+  ),
+  hx711: (
+    <>
+      <rect x="22" y="6" width="54" height="34" rx="4" className={styles.fill} />
+      <rect x="36" y="14" width="26" height="14" rx="2" className={styles.ink} />
+      <path d="M70 34 q16 4 12 20" className={styles.zig} />
+      <rect x="8" y="54" width="104" height="24" rx="3" className={styles.soft} />
+      <circle cx="53" cy="66" r="8" className={styles.ink} />
+      <circle cx="67" cy="66" r="8" className={styles.ink} />
+    </>
+  ),
+  max6675: (
+    <>
+      <rect x="40" y="4" width="40" height="44" rx="4" className={styles.fill} />
+      <rect x="50" y="10" width="20" height="14" rx="2" className={styles.ink} />
+      {screws(42, 28)}
+      <path d="M51 48 q-4 16 8 22 M69 48 q6 14 -6 22" className={styles.zig} />
+      <circle cx="60" cy="76" r="8" className={styles.accent} />
+    </>
+  ),
+  "ntc-10k": board(
+    <>
+      <path d="M52 74 v-20 M68 74 v-20" className={styles.zig} />
+      <circle cx="60" cy="46" r="13" className={styles.soft} />
+      <circle cx="60" cy="46" r="4" className={styles.accent} />
+    </>,
+  ),
+  "acs712-5a": board(
+    <>
+      {chip(28, 38, 22, 24)}
+      <path d="M50 44 h10 M50 56 h10" className={styles.zig} />
+      <rect x="62" y="32" width="26" height="36" rx="2" className={styles.accent} />
+      <circle cx="75" cy="42" r="6" className={styles.fill} />
+      <circle cx="75" cy="58" r="6" className={styles.fill} />
+    </>,
+  ),
   "stepper-nema17": motor(
     <>
       <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />

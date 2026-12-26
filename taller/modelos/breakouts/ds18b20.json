@@ -1,0 +1,141 @@
+{
+ "id": "ds18b20",
+ "nombre": "Sensor de temperatura DS18B20",
+ "modulo": "ds18b20",
+ "patas": [
+  [
+   "GND",
+   -2.54,
+   0,
+   [
+    [
+     -1.27,
+     6,
+     0
+    ],
+    [
+     -2.54,
+     3,
+     0
+    ],
+    [
+     -2.54,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "DQ",
+   0,
+   0,
+   [
+    [
+     0,
+     6,
+     0
+    ],
+    [
+     0,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "VCC",
+   2.54,
+   0,
+   [
+    [
+     1.27,
+     6,
+     0
+    ],
+    [
+     2.54,
+     3,
+     0
+    ],
+    [
+     2.54,
+     -6,
+     0
+    ]
+   ]
+  ]
+ ],
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "cuerpo",
+   "material": "epoxi",
+   "r": 2.35,
+   "h": 4.7,
+   "en": [
+    0,
+    6,
+    0
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cara",
+   "material": "epoxi",
+   "tam": [
+    4.2,
+    4.6,
+    1.6
+   ],
+   "en": [
+    0,
+    6,
+    1.0
+   ],
+   "bisel": 0.15
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_a",
+   "material": "blanco",
+   "tam": [
+    2.8,
+    0.35,
+    0.03
+   ],
+   "en": [
+    0,
+    9.2,
+    1.81
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_b",
+   "material": "blanco",
+   "tam": [
+    2.0,
+    0.35,
+    0.03
+   ],
+   "en": [
+    0,
+    8.4,
+    1.81
+   ]
+  }
+ ],
+ "fuentes": [
+  {
+   "doc": "Dallas Semiconductor, DS18B20, hoja de datos (copia de SparkFun)",
+   "pagina": "«Pin assignment», TO-92",
+   "que": "cuerpo TO-92 de 4,7 mm; patas a 1,27 mm abiertas a 2,54 mm"
+  }
+ ],
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y": 6,
+ "estado": "hoja leída"
+}

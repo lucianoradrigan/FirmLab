@@ -1,5 +1,108 @@
 {
  "piezas": {
+  "acs712-5a": {
+   "id": "acs712-5a",
+   "variante_de": "acs712-5a",
+   "modulo": "acs712-5a",
+   "variante": null,
+   "nombre": "Sensor de corriente ACS712 de 5 A",
+   "version": 1,
+   "archivo": "acs712-5a.glb",
+   "imagen": "acs712-5a.png",
+   "bytes": 43464,
+   "sha256": "770a21ea7920f709303f4a07432cdcb201e29a04002591a6e10d1afa75006789",
+   "tamano_mm": [
+    31.0,
+    19.3,
+    13.4
+   ],
+   "triangulos": 528,
+   "texturas": [
+    "512x221"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Allegro MicroSystems, ACS712, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOIC-8 de 4,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 31 × 13,4 mm con bornera para la corriente"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "ads1115": {
+   "id": "ads1115",
+   "variante_de": "ads1115",
+   "modulo": "ads1115",
+   "variante": null,
+   "nombre": "Convertidor ADS1115",
+   "version": 1,
+   "archivo": "ads1115.glb",
+   "imagen": "ads1115.png",
+   "bytes": 56940,
+   "sha256": "0e88fad526cd7f24626833fb611a7591f1ba89f2435f31a6a169220d23636181",
+   "tamano_mm": [
+    28.0,
+    11.54,
+    17.5
+   ],
+   "triangulos": 600,
+   "texturas": [
+    "512x320"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, ADS111x (SBAS444), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "VSSOP-10 de 3 × 3 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 28 × 17,5 mm con diez pines"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "ADDR",
+    "ALRT",
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ap2112k": {
    "id": "ap2112k",
    "variante_de": "ap2112k",
@@ -139,6 +242,56 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": null
+  },
+  "bh1750": {
+   "id": "bh1750",
+   "variante_de": "bh1750",
+   "modulo": "bh1750",
+   "variante": null,
+   "nombre": "Sensor de luz BH1750 (GY-302)",
+   "version": 1,
+   "archivo": "bh1750.glb",
+   "imagen": "bh1750.png",
+   "bytes": 50196,
+   "sha256": "9bd9ac0f6f01712d3bb4c65ffe4e1b5bd31ba5737aa62f963ab7bcbf578a97a8",
+   "tamano_mm": [
+    18.5,
+    11.54,
+    14.0
+   ],
+   "triangulos": 532,
+   "texturas": [
+    "444x336"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "ROHM, BH1750FVI (Rev. C), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "WSOF6I de 3,0 × 1,6 × 0,75 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa GY-302 de unos 18,5 × 14 mm con regulador"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "ADDR",
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "bma530": {
    "id": "bma530",
@@ -979,6 +1132,94 @@
    "protoboard": true,
    "nota_netlist": "Se pincha de pie; la pata 3 (NC) está dibujada pero no es un pin."
   },
+  "ds18b20": {
+   "id": "ds18b20",
+   "variante_de": "ds18b20",
+   "modulo": "ds18b20",
+   "variante": null,
+   "nombre": "Sensor de temperatura DS18B20",
+   "version": 1,
+   "archivo": "ds18b20.glb",
+   "imagen": "ds18b20.png",
+   "bytes": 15780,
+   "sha256": "d024dfa8fced3c5775441339e89e7cef5c8ae581143c5c58ee1c31aa85438ea9",
+   "tamano_mm": [
+    5.68,
+    16.7,
+    4.7
+   ],
+   "triangulos": 276,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Dallas Semiconductor, DS18B20, hoja de datos (copia de SparkFun)",
+     "pagina": "«Pin assignment», TO-92",
+     "que": "cuerpo TO-92 de 4,7 mm; patas a 1,27 mm abiertas a 2,54 mm"
+    }
+   ],
+   "estado": "hoja leída",
+   "por_verificar": [],
+   "pin": [
+    "DQ",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "ds3231": {
+   "id": "ds3231",
+   "variante_de": "ds3231",
+   "modulo": "ds3231",
+   "variante": null,
+   "nombre": "Reloj DS3231 con su pila",
+   "version": 1,
+   "archivo": "ds3231.glb",
+   "imagen": "ds3231.png",
+   "bytes": 44748,
+   "sha256": "4dc44c64fc1fa9e74cdcca6bb2dc4ad5a84d61cbdcd72195bfb56bcd1df0d673",
+   "tamano_mm": [
+    27.0,
+    12.74,
+    22.0
+   ],
+   "triangulos": 584,
+   "texturas": [
+    "512x417"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim Integrated, DS3231, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SO de 16 patas, 10,3 × 7,5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 27 × 22 mm con una pila de botón de 12 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "dw01a-protection": {
    "id": "dw01a-protection",
    "variante_de": "dw01a-protection",
@@ -1221,6 +1462,153 @@
    "screen": [],
    "protoboard": true,
    "nota_netlist": "TRIG y ECHO son las señales (module.json); VCC (5 V de la placa) y GND los agrega netlist.ts."
+  },
+  "hx711": {
+   "id": "hx711",
+   "variante_de": "hx711",
+   "modulo": "hx711",
+   "variante": null,
+   "nombre": "Amplificador HX711 con celda de carga",
+   "version": 1,
+   "archivo": "hx711.glb",
+   "imagen": "hx711.png",
+   "bytes": 73668,
+   "sha256": "64d2106bbe7d226a78baf6c97359def9d61c0603291e2f82d19120e5fa24f0e4",
+   "tamano_mm": [
+    80.0,
+    14.1,
+    42.68
+   ],
+   "triangulos": 1232,
+   "texturas": [
+    "512x310"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Avia Semiconductor, HX711, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOP-16 de 9,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa verde de 34 × 20,6 mm; celda de barra de 80 × 12,7 × 12,7 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DOUT",
+    "GND",
+    "SCK",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "ina219": {
+   "id": "ina219",
+   "variante_de": "ina219",
+   "modulo": "ina219",
+   "variante": null,
+   "nombre": "Medidor de corriente INA219",
+   "version": 1,
+   "archivo": "ina219.glb",
+   "imagen": "ina219.png",
+   "bytes": 53588,
+   "sha256": "9ccfd8394155e3960264aabc102a2f4b2dbccc86dc3ea5d3920aaccf4f6a8ced",
+   "tamano_mm": [
+    25.5,
+    19.3,
+    22.3
+   ],
+   "triangulos": 632,
+   "texturas": [
+    "512x447"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, INA219, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOT-23-8 de 2,9 × 1,6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 25,5 × 22,3 mm con resistencia de 0,1 Ω y bornera para la carga"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "ina226": {
+   "id": "ina226",
+   "variante_de": "ina226",
+   "modulo": "ina226",
+   "variante": null,
+   "nombre": "Medidor de corriente INA226",
+   "version": 1,
+   "archivo": "ina226.glb",
+   "imagen": "ina226.png",
+   "bytes": 54592,
+   "sha256": "a2c10f3758abeb46f33b40532a55ad96260dfbcbfdcd7de1df31b80614980ccb",
+   "tamano_mm": [
+    25.5,
+    19.3,
+    22.3
+   ],
+   "triangulos": 656,
+   "texturas": [
+    "512x447"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, INA226, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "VSSOP-10 de 3 × 3 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 25,5 × 22,3 mm con resistencia de 0,1 Ω y bornera para la carga"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "jumper-pin": {
    "id": "jumper-pin",
@@ -1982,6 +2370,56 @@
    "protoboard": true,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "max6675": {
+   "id": "max6675",
+   "variante_de": "max6675",
+   "modulo": "max6675",
+   "variante": null,
+   "nombre": "MAX6675 con termopar tipo K",
+   "version": 1,
+   "archivo": "max6675.glb",
+   "imagen": "max6675.png",
+   "bytes": 53180,
+   "sha256": "c46fe6a8ac217d89615d0a7c04b8fc63a42ee42741babf50d364df6b86c3a6c6",
+   "tamano_mm": [
+    15.6,
+    11.56,
+    80.0
+   ],
+   "triangulos": 692,
+   "texturas": [
+    "285x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim, MAX6675, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SO de 8 patas, 4,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15,6 × 28 mm con bornera; termopar con punta de 5 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CS",
+    "GND",
+    "SCK",
+    "SO",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "mcp3008": {
    "id": "mcp3008",
    "variante_de": "mcp3008",
@@ -2222,6 +2660,54 @@
     "GND",
     "SCL",
     "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "ntc-10k": {
+   "id": "ntc-10k",
+   "variante_de": "ntc-10k",
+   "modulo": "ntc-10k",
+   "variante": null,
+   "nombre": "Termistor NTC de 10 kΩ con su divisor",
+   "version": 1,
+   "archivo": "ntc-10k.glb",
+   "imagen": "ntc-10k.png",
+   "bytes": 36624,
+   "sha256": "bc4ec98752fc64a0dbb5c6d616215bc3d32aab66256f398df933f2787950882c",
+   "tamano_mm": [
+    15.0,
+    21.25,
+    18.0
+   ],
+   "triangulos": 428,
+   "texturas": [
+    "360x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Vishay, NTCLE100E3, hoja de datos (29049)",
+     "pagina": "«Component outline»",
+     "que": "cuerpo de hasta 3,3 mm con punto azul"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT",
     "VCC"
    ],
    "emit": [],
@@ -2737,6 +3223,55 @@
    "protoboard": false,
    "nota_netlist": "SIGNAL es la señal (module.json); VCC y GND los agrega netlist.ts (VCC de una fuente de 5 V propia, por load.supply = separate)."
   },
+  "sht31": {
+   "id": "sht31",
+   "variante_de": "sht31",
+   "modulo": "sht31",
+   "variante": null,
+   "nombre": "Sensor SHT31 en placa breakout",
+   "version": 1,
+   "archivo": "sht31.glb",
+   "imagen": "sht31.png",
+   "bytes": 43688,
+   "sha256": "f4fbf2d8ce42c9a3eb10455e4dc4bf5db9bc677784bdc96d2d3189dd6a46ef72",
+   "tamano_mm": [
+    15.0,
+    11.54,
+    13.0
+   ],
+   "triangulos": 512,
+   "texturas": [
+    "360x312"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Sensirion, SHT3x-DIS (v0.93), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "DFN de 2,5 × 2,5 × 0,9 mm, 8 contactos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 13 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ssd1306": {
    "id": "ssd1306",
    "variante_de": "ssd1306",
@@ -3235,6 +3770,57 @@
    "pin": [
     "GND",
     "VBUS"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "vl53l0x": {
+   "id": "vl53l0x",
+   "variante_de": "vl53l0x",
+   "modulo": "vl53l0x",
+   "variante": null,
+   "nombre": "Sensor láser VL53L0X",
+   "version": 1,
+   "archivo": "vl53l0x.glb",
+   "imagen": "vl53l0x.png",
+   "bytes": 56520,
+   "sha256": "3a1e256d588f271fba0aa7088e021af15a1c5cf2e831eaa084680ac3c91664e7",
+   "tamano_mm": [
+    25.0,
+    11.54,
+    13.0
+   ],
+   "triangulos": 740,
+   "texturas": [
+    "512x266"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "STMicroelectronics, VL53L0X (DS11555), hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "módulo de 4,4 × 2,4 × 1,0 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 25 × 13 mm con regulador y adaptador de niveles con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "GPIO1",
+    "SCL",
+    "SDA",
+    "VCC",
+    "XSHUT"
    ],
    "emit": [],
    "anim": [],

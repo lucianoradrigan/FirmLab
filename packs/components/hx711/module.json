@@ -1,0 +1,137 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "hx711",
+  "name": "HX711 amplifier with a load cell",
+  "kind": "sensor",
+  "description": "A metal bar that bends a few micrometres under a weight, and the 24-bit converter that sees it. It is what a kitchen scale has inside.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "DOUT",
+      "needs": "gpio-in",
+      "note": "low when a value is ready"
+    },
+    {
+      "name": "SCK",
+      "needs": "gpio-out",
+      "note": "high for more than 60 µs puts it to sleep"
+    }
+  ],
+  "supply": {
+    "min": 2.7,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "measuring, without the cell",
+      "currentMa": {
+        "typ": 1.5
+      },
+      "where": "Table 2, p. 3"
+    },
+    {
+      "mode": "off",
+      "currentMa": {
+        "typ": 0.0005
+      },
+      "where": "Table 2, p. 3"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "HX711 24-bit analog-to-digital converter for weigh scales (Avia Semiconductor)",
+    "url": "https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf",
+    "cite": [
+      {
+        "what": "2.6–5.5 V",
+        "where": "Table 2, p. 3"
+      },
+      {
+        "what": "10 values a second, 400 ms to settle",
+        "where": "Table 2, p. 3"
+      },
+      {
+        "what": "25, 26 or 27 pulses choose the next input and gain",
+        "where": "Table 3 and Fig. 2, p. 4 and 5"
+      },
+      {
+        "what": "over 60 µs high it switches off",
+        "where": "p. 5"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "More weight than the cell's bends it for good: after that it never returns to zero.",
+      "es": "Más peso que el de la celda la dobla para siempre: después ya no vuelve a cero."
+    },
+    {
+      "en": "It is not a legal scale: do not use it to sell or for a medicine.",
+      "es": "No es una balanza legal: no la uses para vender ni para dosificar un medicamento."
+    }
+  ],
+  "verify": {
+    "en": "The 5 kg cell of 2 mV/V and its 40 g of plate are illustrative: each cell brings its own figure, and the scale is adjusted with a known weight.",
+    "es": "La celda de 5 kg y 2 mV/V y sus 40 g de plato son ilustrativos: cada celda trae su cifra, y la escala se ajusta con un peso conocido."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, pulse by pulse",
+    "run": {
+      "device": "hx711",
+      "controls": [
+        {
+          "id": "grams",
+          "label": {
+            "en": "Weight on the plate",
+            "es": "Peso en el plato"
+          },
+          "min": 0,
+          "max": 6000,
+          "step": 5,
+          "value": 0,
+          "unit": "g"
+        },
+        {
+          "id": "empty",
+          "label": {
+            "en": "The plate itself",
+            "es": "El plato solo"
+          },
+          "min": 0,
+          "max": 200,
+          "step": 5,
+          "value": 40,
+          "unit": "g"
+        }
+      ],
+      "shows": [
+        {
+          "id": "reads",
+          "label": {
+            "en": "Values read",
+            "es": "Valores leídos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "over",
+          "label": {
+            "en": "Overloaded: it would stay bent",
+            "es": "Sobrecargada: quedaría doblada"
+          }
+        },
+        {
+          "id": "asleep",
+          "label": {
+            "en": "Asleep",
+            "es": "Dormido"
+          }
+        }
+      ]
+    }
+  }
+}

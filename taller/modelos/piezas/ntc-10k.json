@@ -1,0 +1,349 @@
+{
+ "id": "ntc-10k",
+ "nombre": "Termistor NTC de 10 kΩ con su divisor",
+ "version": 1,
+ "modulo": "ntc-10k",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Vishay, NTCLE100E3, hoja de datos (29049)",
+   "pagina": "«Component outline»",
+   "que": "cuerpo de hasta 3,3 mm con punto azul"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    360,
+    432
+   ],
+   "mm": [
+    15,
+    18
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      4.96,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "OUT",
+     "en": [
+      7.5,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      10.04,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      4.96,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      7.5,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.04,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "NTC 10k",
+     "en": [
+      7.5,
+      11
+     ],
+     "alto": 1.1,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "azul": {
+   "base": "#2563a8",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "gris_ntc": {
+   "base": "#7d8288",
+   "metalico": 0,
+   "rugosidad": 0.55
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    15,
+    1.6,
+    18
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    7.62,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -7.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -0.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.5,
+      0.96
+     ],
+     "en": [
+      0.0,
+      4.14,
+      -0.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "perla",
+   "material": "gris_ntc",
+   "r": 1.65,
+   "h": 3.2,
+   "en": [
+    0,
+    12,
+    5.4
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto",
+   "material": "azul",
+   "r": 0.7,
+   "h": 0.05,
+   "en": [
+    0,
+    15.2,
+    5.4
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "pata_a",
+   "material": "metal_claro",
+   "r": 0.28,
+   "puntos": [
+    [
+     -1.27,
+     4,
+     5.4
+    ],
+    [
+     -1.27,
+     8,
+     5.4
+    ],
+    [
+     -0.8,
+     12.2,
+     5.4
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "pata_b",
+   "material": "metal_claro",
+   "r": 0.28,
+   "puntos": [
+    [
+     1.27,
+     4,
+     5.4
+    ],
+    [
+     1.27,
+     8,
+     5.4
+    ],
+    [
+     0.8,
+     12.2,
+     5.4
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      5.54,
+      -7.3
+     ],
+     [
+      -2.54,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "OUT",
+   "x": 0.0,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      5.54,
+      -7.3
+     ],
+     [
+      0.0,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 2.54,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      5.54,
+      -7.3
+     ],
+     [
+      2.54,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  }
+ ]
+}

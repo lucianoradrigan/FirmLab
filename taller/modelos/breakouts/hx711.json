@@ -1,0 +1,318 @@
+{
+ "id": "hx711",
+ "nombre": "Amplificador HX711 con celda de carga",
+ "modulo": "hx711",
+ "placa": {
+  "tam": [
+   34,
+   20.6
+  ],
+  "color": "#1f6b3a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "DOUT",
+   "SCK",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    17,
+    11.4
+   ],
+   "tam": [
+    9.9,
+    3.9,
+    1.6
+   ],
+   "n": 8,
+   "paso": 1.27
+  },
+  {
+   "tipo": "so",
+   "en": [
+    26,
+    10.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     7,
+     9
+    ],
+    [
+     7,
+     11.4
+    ],
+    [
+     26,
+     14.4,
+     90
+    ],
+    [
+     23.6,
+     14.4,
+     90,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "HX711",
+   17,
+   16.4,
+   1.4
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Avia Semiconductor, HX711, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOP-16 de 9,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa verde de 34 × 20,6 mm; celda de barra de 80 × 12,7 × 12,7 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "celda",
+   "material": "acero",
+   "tam": [
+    80,
+    12.7,
+    12.7
+   ],
+   "en": [
+    0,
+    1,
+    26
+   ],
+   "bisel": 0.4
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco_a",
+   "material": "hueco",
+   "eje": "z",
+   "r": 5,
+   "h": 12.76,
+   "en": [
+    -5,
+    7.35,
+    19.62
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "hueco_b",
+   "material": "hueco",
+   "eje": "z",
+   "r": 5,
+   "h": 12.76,
+   "en": [
+    5,
+    7.35,
+    19.62
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pegamento",
+   "material": "blanco",
+   "tam": [
+    26,
+    0.6,
+    10
+   ],
+   "en": [
+    0,
+    13.7,
+    26
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rosca-35",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.06,
+   "en": [
+    -35,
+    13.7,
+    26
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rosca-20",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.06,
+   "en": [
+    -20,
+    13.7,
+    26
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rosca20",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.06,
+   "en": [
+    20,
+    13.7,
+    26
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rosca35",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.06,
+   "en": [
+    35,
+    13.7,
+    26
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14,
+     12,
+     16.200000000000003
+    ],
+    [
+     -11.0,
+     1.2000000000000002,
+     11.4
+    ],
+    [
+     -8,
+     3,
+     6.6
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14,
+     12,
+     17.8
+    ],
+    [
+     -11.0,
+     1.2000000000000002,
+     13.0
+    ],
+    [
+     -8,
+     3,
+     8.2
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo2",
+   "material": "verde",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14,
+     12,
+     19.400000000000002
+    ],
+    [
+     -11.0,
+     1.2000000000000002,
+     14.600000000000001
+    ],
+    [
+     -8,
+     3,
+     9.8
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo3",
+   "material": "blanco",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14,
+     12,
+     21.0
+    ],
+    [
+     -11.0,
+     1.2000000000000002,
+     16.200000000000003
+    ],
+    [
+     -8,
+     3,
+     11.4
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "celda"
+ ],
+ "centro": [
+  0,
+  12
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

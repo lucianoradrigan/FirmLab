@@ -1,0 +1,136 @@
+{
+ "id": "ntc-10k",
+ "nombre": "Termistor NTC de 10 kΩ con su divisor",
+ "modulo": "ntc-10k",
+ "placa": {
+  "tam": [
+   15,
+   18
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "OUT",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     7.5,
+     8.4,
+     90,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "NTC 10k",
+   7.5,
+   11,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Vishay, NTCLE100E3, hoja de datos (29049)",
+   "pagina": "«Component outline»",
+   "que": "cuerpo de hasta 3,3 mm con punto azul"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "perla",
+   "material": "gris_ntc",
+   "r": 1.65,
+   "h": 3.2,
+   "en": [
+    0,
+    12,
+    5.4
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto",
+   "material": "azul",
+   "r": 0.7,
+   "h": 0.05,
+   "en": [
+    0,
+    15.2,
+    5.4
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "pata_a",
+   "material": "metal_claro",
+   "r": 0.28,
+   "puntos": [
+    [
+     -1.27,
+     4,
+     5.4
+    ],
+    [
+     -1.27,
+     8,
+     5.4
+    ],
+    [
+     -0.8,
+     12.2,
+     5.4
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "pata_b",
+   "material": "metal_claro",
+   "r": 0.28,
+   "puntos": [
+    [
+     1.27,
+     4,
+     5.4
+    ],
+    [
+     1.27,
+     8,
+     5.4
+    ],
+    [
+     0.8,
+     12.2,
+     5.4
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "gris_ntc": {
+   "base": "#7d8288",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ }
+}

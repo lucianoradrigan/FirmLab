@@ -39,6 +39,9 @@
 - **Un kit en 33 labs** (MOD, POT, SEN-01 a 06 y SYS-01 a 13): preguntas para antes de empezar, datos para analizar con gráfico
   y CSV, un programa con una falla escondida y lo que hace de verdad, plantilla de informe, rúbrica y notas para docentes. Los
   datos son simulados, calculados o ilustrativos, y lo dicen. Todo queda pendiente de revisión docente.
+- **Doce piezas más para medir,** cada una con su hoja de datos, modelo 3D, código para las cuatro placas y «Pruébalo»: DS18B20,
+  SHT31, BH1750, VL53L0X, ADS1115, DS3231, INA219, INA226, HX711 con celda de carga, MAX6675, un NTC y el ACS712. Las de I²C
+  también contestan en la ESP32-S3 emulada. Un proyecto agrega el pull-up del DS18B20 y el divisor de una salida analógica de 5 V.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

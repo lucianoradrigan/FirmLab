@@ -662,6 +662,54 @@
     "bq51013b": {
       "name": "BQ51013B wireless power receiver, 5 V",
       "description": "A flat coil and a chip that turn a Qi charging pad into 5 V and up to 1 A. It is the input of a charger, not the charger."
+    },
+    "ds18b20": {
+      "name": "DS18B20 temperature sensor",
+      "description": "A digital thermometer with a single data wire, from -55 to 125 °C. Several share the same wire, each with its own number."
+    },
+    "sht31": {
+      "name": "SHT31 temperature and humidity sensor",
+      "description": "Temperature and relative humidity over I²C, with a checksum in each value."
+    },
+    "bh1750": {
+      "name": "BH1750 light sensor",
+      "description": "Tells how much light falls on it, in lux, over I²C."
+    },
+    "vl53l0x": {
+      "name": "VL53L0X laser distance sensor",
+      "description": "Measures how long an invisible laser flash takes to come back: distance in millimetres, up to about 2 m."
+    },
+    "ads1115": {
+      "name": "ADS1115 16-bit analog-to-digital converter",
+      "description": "Four analog inputs over I²C with 16 bits and an adjustable range: for a board without analog inputs, or for small voltages."
+    },
+    "ds3231": {
+      "name": "DS3231 real-time clock",
+      "description": "Keeps the date and the time, also with the board switched off, thanks to its own small battery."
+    },
+    "ina219": {
+      "name": "INA219 current and voltage monitor",
+      "description": "Goes in series with a load and says over I²C its voltage, its current and its power. Up to 26 V."
+    },
+    "ina226": {
+      "name": "INA226 current and voltage monitor",
+      "description": "Goes in series with a load and says over I²C its voltage, its current and its power. Up to 36 V."
+    },
+    "hx711": {
+      "name": "HX711 amplifier with a load cell",
+      "description": "A metal bar that bends a few micrometres under a weight, and the 24-bit converter that sees it. It is what a kitchen scale has inside."
+    },
+    "max6675": {
+      "name": "MAX6675 with a type K thermocouple",
+      "description": "Reads the temperature at the tip of two joined wires: up to 1024 °C, in steps of 0.25 °C."
+    },
+    "ntc-10k": {
+      "name": "10 kΩ NTC thermistor with its divider",
+      "description": "A resistor that drops as it gets hot, on a small board with the 10 kΩ one that turns it into a voltage. The cheapest thermometer there is."
+    },
+    "acs712-5a": {
+      "name": "ACS712 current sensor, 5 A",
+      "description": "Gives a voltage that follows the current through its terminals, without touching the circuit it measures."
     }
   },
   "iot": {

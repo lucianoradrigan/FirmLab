@@ -1,0 +1,139 @@
+{
+ "id": "vl53l0x",
+ "nombre": "Sensor láser VL53L0X",
+ "modulo": "vl53l0x",
+ "placa": {
+  "tam": [
+   25,
+   13
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [
+  [
+   2.6,
+   10.4,
+   1.1
+  ],
+  [
+   22.4,
+   10.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA",
+   "GPIO1",
+   "XSHUT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    12.5,
+    8
+   ],
+   "tam": [
+    4.4,
+    2.4,
+    1.0
+   ]
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    11.1,
+    8
+   ],
+   "r": 0.5,
+   "h": 0.03,
+   "h0": 1.12,
+   "material": "acero"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    13.9,
+    8
+   ],
+   "r": 0.5,
+   "h": 0.03,
+   "h0": 1.12,
+   "material": "acero"
+  },
+  {
+   "tipo": "so",
+   "en": [
+    19,
+    7.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     6,
+     7
+    ],
+    [
+     6,
+     9,
+     0,
+     "r"
+    ],
+    [
+     8,
+     7,
+     0,
+     "r"
+    ],
+    [
+     16,
+     10.4,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "VL53L0X",
+   12.5,
+   11.6,
+   1.0
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "STMicroelectronics, VL53L0X (DS11555), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "módulo de 4,4 × 2,4 × 1,0 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 25 × 13 mm con regulador y adaptador de niveles con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "GPIO1",
+  "XSHUT"
+ ]
+}

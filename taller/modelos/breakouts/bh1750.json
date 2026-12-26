@@ -1,0 +1,123 @@
+{
+ "id": "bh1750",
+ "nombre": "Sensor de luz BH1750 (GY-302)",
+ "modulo": "bh1750",
+ "placa": {
+  "tam": [
+   18.5,
+   14
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   11.4,
+   1.1
+  ],
+  [
+   15.9,
+   11.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA",
+   "ADDR"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9.2,
+    8.2
+   ],
+   "tam": [
+    3,
+    1.6,
+    0.75
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    9.2,
+    8.2
+   ],
+   "tam": [
+    0.9,
+    0.7,
+    0.02
+   ],
+   "h0": 0.87,
+   "material": "blanco"
+  },
+  {
+   "tipo": "so",
+   "en": [
+    14.4,
+    7.4
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4.4,
+     7
+    ],
+    [
+     4.4,
+     9,
+     0,
+     "r"
+    ],
+    [
+     12.4,
+     10.6,
+     90
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "GY-302",
+   9.2,
+   12,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "ROHM, BH1750FVI (Rev. C), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "WSOF6I de 3,0 × 1,6 × 0,75 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa GY-302 de unos 18,5 × 14 mm con regulador"
+  }
+ ],
+ "fisicos": [
+  "ADDR"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

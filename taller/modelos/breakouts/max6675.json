@@ -1,0 +1,159 @@
+{
+ "id": "max6675",
+ "nombre": "MAX6675 con termopar tipo K",
+ "modulo": "max6675",
+ "placa": {
+  "tam": [
+   15.6,
+   28
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "SCK",
+   "CS",
+   "SO"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7.8,
+    13
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    7.8,
+    23.4
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "azul"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3,
+     9
+    ],
+    [
+     12.4,
+     9,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "-   +",
+   7.8,
+   18.2,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Maxim, MAX6675, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 8 patas, 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15,6 × 28 mm con bornera; termopar con punta de 5 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "tubo",
+   "nombre": "termopar_a",
+   "material": "cable_rojo",
+   "r": 0.7,
+   "puntos": [
+    [
+     2.5,
+     4,
+     14
+    ],
+    [
+     4,
+     2,
+     26
+    ],
+    [
+     1,
+     1.6,
+     40
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "termopar_b",
+   "material": "azul",
+   "r": 0.7,
+   "puntos": [
+    [
+     -2.5,
+     4,
+     14
+    ],
+    [
+     -4,
+     2,
+     26
+    ],
+    [
+     -1,
+     1.6,
+     40
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punta",
+   "material": "acero",
+   "eje": "z",
+   "r": 2.4,
+   "h": 26,
+   "en": [
+    0,
+    2.4,
+    40
+   ],
+   "seg": 20
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "punta"
+ ],
+ "centro": [
+  0,
+  25
+ ],
+ "base_y": 0.0
+}

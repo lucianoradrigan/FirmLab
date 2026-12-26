@@ -1,0 +1,566 @@
+{
+ "id": "ds3231",
+ "nombre": "Reloj DS3231 con su pila",
+ "version": 1,
+ "modulo": "ds3231",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Maxim Integrated, DS3231, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 16 patas, 10,3 × 7,5 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 27 × 22 mm con una pila de botón de 12 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    512,
+    417
+   ],
+   "mm": [
+    27,
+    22
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      9.69,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      12.23,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCL",
+     "en": [
+      14.77,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SDA",
+     "en": [
+      17.31,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      9.69,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.23,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      14.77,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      17.31,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "RTC",
+     "en": [
+      14,
+      20.2
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    27,
+    1.6,
+    22
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -9.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      7.5,
+      2.4,
+      10.3
+     ],
+     "en": [
+      -6.1,
+      4.24,
+      1.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      -3.445
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      -3.445
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      -2.175
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      -2.175
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      -0.905
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      -0.905
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      0.365
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      0.365
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      1.635
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      1.635
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      2.905
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      2.905
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      4.175
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      4.175
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -10.45,
+      4.14,
+      5.445
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.2,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -1.75,
+      4.14,
+      5.445
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "cilindro",
+     "r": 6.0,
+     "h": 1.6,
+     "en": [
+      5.1,
+      5.14,
+      1.2
+     ],
+     "seg": 24
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.525,
+     "h": 0.02,
+     "en": [
+      -8.35,
+      6.64,
+      -3.12
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_plastico_negro",
+   "material": "plastico_negro",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 6.9,
+     "h": 1.2,
+     "en": [
+      5.1,
+      4.14,
+      1.2
+     ],
+     "seg": 24
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -3.81,
+   "z": -9.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -9.3
+     ],
+     [
+      -3.81,
+      -6.0,
+      -9.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -1.27,
+   "z": -9.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -9.3
+     ],
+     [
+      -1.27,
+      -6.0,
+      -9.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCL",
+   "x": 1.27,
+   "z": -9.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -9.3
+     ],
+     [
+      1.27,
+      -6.0,
+      -9.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SDA",
+   "x": 3.81,
+   "z": -9.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -9.3
+     ],
+     [
+      3.81,
+      -6.0,
+      -9.3
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,17 @@
 {
   "arduino-uno-r3": {
+    "acs712-5a": {
+      "OUT": "PC0"
+    },
+    "ads1115": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "as5600": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "bh1750": {
       "SDA": "PC4",
       "SCL": "PC5"
     },
@@ -32,6 +43,13 @@
     "dht22": {
       "DATA": "PD4"
     },
+    "ds18b20": {
+      "DQ": "PD2"
+    },
+    "ds3231": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "encoder-motor": {
       "A": "PD2",
       "B": "PD3",
@@ -43,6 +61,18 @@
     "esc-brushless": {
       "SIGNAL": "PB1"
     },
+    "hx711": {
+      "DOUT": "PD3",
+      "SCK": "PD2"
+    },
+    "ina219": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "ina226": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "lcd-16x2-i2c": {
       "SDA": "PC4",
       "SCL": "PC5"
@@ -51,13 +81,25 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "max6675": {
+      "SO": "PB4",
+      "SCK": "PB5",
+      "CS": "PB2"
+    },
     "mcp73831": {
       "STAT": "PD3"
     },
     "mosfet": {
       "GATE": "PD5"
     },
+    "ntc-10k": {
+      "OUT": "PC0"
+    },
     "pca9685": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
+    "sht31": {
       "SDA": "PC4",
       "SCL": "PC5"
     },
@@ -81,10 +123,25 @@
     "tp4056": {
       "CHRG": "PD3",
       "STDBY": "PD4"
+    },
+    "vl53l0x": {
+      "SDA": "PC4",
+      "SCL": "PC5"
     }
   },
   "esp32-s3-devkitc1": {
+    "acs712-5a": {
+      "OUT": "1"
+    },
+    "ads1115": {
+      "SDA": "8",
+      "SCL": "9"
+    },
     "as5600": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "bh1750": {
       "SDA": "8",
       "SCL": "9"
     },
@@ -116,6 +173,13 @@
     "dht22": {
       "DATA": "4"
     },
+    "ds18b20": {
+      "DQ": "4"
+    },
+    "ds3231": {
+      "SDA": "8",
+      "SCL": "9"
+    },
     "encoder-motor": {
       "A": "4",
       "B": "5",
@@ -127,6 +191,18 @@
     "esc-brushless": {
       "SIGNAL": "18"
     },
+    "hx711": {
+      "DOUT": "5",
+      "SCK": "4"
+    },
+    "ina219": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "ina226": {
+      "SDA": "8",
+      "SCL": "9"
+    },
     "lcd-16x2-i2c": {
       "SDA": "8",
       "SCL": "9"
@@ -135,13 +211,25 @@
       "SDA": "8",
       "SCL": "9"
     },
+    "max6675": {
+      "SO": "13",
+      "SCK": "12",
+      "CS": "10"
+    },
     "mcp73831": {
       "STAT": "4"
     },
     "mosfet": {
       "GATE": "7"
     },
+    "ntc-10k": {
+      "OUT": "1"
+    },
     "pca9685": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "sht31": {
       "SDA": "8",
       "SCL": "9"
     },
@@ -165,10 +253,25 @@
     "tp4056": {
       "CHRG": "4",
       "STDBY": "5"
+    },
+    "vl53l0x": {
+      "SDA": "8",
+      "SCL": "9"
     }
   },
   "nucleo-g474re": {
+    "acs712-5a": {
+      "OUT": "PA0"
+    },
+    "ads1115": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
     "as5600": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "bh1750": {
       "SDA": "PB9",
       "SCL": "PB8"
     },
@@ -200,6 +303,13 @@
     "dht22": {
       "DATA": "PB5"
     },
+    "ds18b20": {
+      "DQ": "PA10"
+    },
+    "ds3231": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
     "encoder-motor": {
       "A": "PA10",
       "B": "PB3",
@@ -211,6 +321,18 @@
     "esc-brushless": {
       "SIGNAL": "PC7"
     },
+    "hx711": {
+      "DOUT": "PB3",
+      "SCK": "PA10"
+    },
+    "ina219": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "ina226": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
     "lcd-16x2-i2c": {
       "SDA": "PB9",
       "SCL": "PB8"
@@ -219,13 +341,25 @@
       "SDA": "PB9",
       "SCL": "PB8"
     },
+    "max6675": {
+      "SO": "PA6",
+      "SCK": "PA5",
+      "CS": "PB6"
+    },
     "mcp73831": {
       "STAT": "PB3"
     },
     "mosfet": {
       "GATE": "PB10"
     },
+    "ntc-10k": {
+      "OUT": "PA0"
+    },
     "pca9685": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "sht31": {
       "SDA": "PB9",
       "SCL": "PB8"
     },
@@ -249,10 +383,25 @@
     "tp4056": {
       "CHRG": "PB3",
       "STDBY": "PB5"
+    },
+    "vl53l0x": {
+      "SDA": "PB9",
+      "SCL": "PB8"
     }
   },
   "raspberry-pi-5": {
+    "acs712-5a": {
+      "OUT": "CH0"
+    },
+    "ads1115": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
     "as5600": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "bh1750": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
@@ -284,6 +433,13 @@
     "dht22": {
       "DATA": "GPIO4"
     },
+    "ds18b20": {
+      "DQ": "GPIO4"
+    },
+    "ds3231": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
     "encoder-motor": {
       "A": "GPIO5",
       "B": "GPIO6",
@@ -295,6 +451,18 @@
     "esc-brushless": {
       "SIGNAL": "GPIO18"
     },
+    "hx711": {
+      "DOUT": "GPIO5",
+      "SCK": "GPIO6"
+    },
+    "ina219": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "ina226": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
     "lcd-16x2-i2c": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
@@ -303,13 +471,25 @@
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
+    "max6675": {
+      "SO": "GPIO9",
+      "SCK": "GPIO11",
+      "CS": "GPIO8"
+    },
     "mcp73831": {
       "STAT": "GPIO17"
     },
     "mosfet": {
       "GATE": "GPIO18"
     },
+    "ntc-10k": {
+      "OUT": "CH0"
+    },
     "pca9685": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "sht31": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
@@ -333,6 +513,10 @@
     "tp4056": {
       "CHRG": "GPIO17",
       "STDBY": "GPIO27"
+    },
+    "vl53l0x": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
     }
   }
 }

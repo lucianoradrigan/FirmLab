@@ -10,7 +10,7 @@ import { layoutSchematic } from "./layout";
 import { bomOf, buildNetlist, kicadNetlist, ledResistor, type Netlist, pullupFromNote } from "./netlist";
 import { pdfText, schematicPdf } from "./pdf";
 import { drawingNets, sheetQuality } from "./quality";
-import { chipProjects, referenceProjects } from "./reference";
+import { catalogProjects, chipProjects, referenceProjects } from "./reference";
 import { schematicSvg } from "./svg";
 
 const CHIPS = [...MODULES.values()].filter((m) => m.forms).map((m) => m.id);
@@ -50,6 +50,16 @@ describe("the schematic (Etapa 20.5)", () => {
     expect(netOf(n, led?.ref ?? "", "ANODE")).toBe(netOf(n, series?.ref ?? "", "2"));
     expect(netOf(n, led?.ref ?? "", "K")).toBe("GND");
     expect(n.pinNets.get("esp32-s3-devkitc1|8")).toBe("SDA");
+  });
+
+  it("gives a 1-Wire line its resistor, and divides a 5 V analog output on a 3.3 V board (P3)", () => {
+    const n = net(catalogProjects(catalog)[0]!.state);
+    const pull = n.components.find((c) => c.note?.startsWith("pullup-onewire"));
+    expect(pull?.value).toBe("4,7k");
+    expect(pull?.pins.map((x) => x.net)).toEqual(["+3V3", "DQ"]);
+    const half = n.components.filter((c) => c.note?.startsWith("divider-out"));
+    expect(half.map((c) => c.value)).toEqual(["10k", "20k"]);
+    expect(half[1]?.pins.map((x) => x.net)).toEqual([half[0]?.pins[1]?.net, "GND"]);
   });
 
   it("takes the pull-ups from the board when it has them", () => {
@@ -110,7 +120,7 @@ describe("the schematic (Etapa 20.5)", () => {
 
   it("writes the KiCad files for the check in KiCad (SCHEMATIC_OUT)", () => {
     const out = process.env["SCHEMATIC_OUT"];
-    const all = [...Object.entries(EXAMPLES).map(([id, ex]) => ({ id, name: ex.name, state: ex.state })), ...referenceProjects(catalog).map((r) => ({ ...r, id: `ref-${r.id}` })), ...chipProjects(catalog, CHIPS)];
+    const all = [...Object.entries(EXAMPLES).map(([id, ex]) => ({ id, name: ex.name, state: ex.state })), ...referenceProjects(catalog).map((r) => ({ ...r, id: `ref-${r.id}` })), ...chipProjects(catalog, CHIPS), ...catalogProjects(catalog)];
     for (const { id, name, state } of all) {
       const n = net(state);
       const sheet = layoutSchematic(n, { title: { title: name, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
@@ -138,7 +148,7 @@ describe("the schematic's quality (Etapa 26.3)", () => {
     expect(refs.map((r) => r.id)).toEqual(["esp32-3", "nucleo-i2c-uart", "pi5-i2c-spi", "uno-colegio", "imv2", "two-boards"]);
   });
   for (const stack of ["row", "column"] as const) {
-    for (const r of [...referenceProjects(catalog), ...chipProjects(catalog, CHIPS), ...Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `example ${id}`, state: ex.state }))]) {
+    for (const r of [...referenceProjects(catalog), ...chipProjects(catalog, CHIPS), ...catalogProjects(catalog), ...Object.entries(EXAMPLES).map(([id, ex]) => ({ id: `example ${id}`, state: ex.state }))]) {
       it(`draws ${r.id} (${stack}) with no overlap, no covered text, no crossing, all on the grid and inside the sheet`, () => {
         const sheet = layoutSchematic(net(r.state), { stack, title: { title: r.id, date: "2026-12-18", rev: "1" }, boardOf: (b) => catalog.board(b) });
         const q = sheetQuality(sheet);

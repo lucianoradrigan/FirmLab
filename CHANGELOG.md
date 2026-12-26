@@ -38,6 +38,9 @@
 - **A kit in 33 labs** (MOD, POT, SEN-01 to 06 and SYS-01 to 13): questions before starting, data to analyse with a chart and
   a CSV, a program with one hidden fault and what it really does, a report template, a rubric and teacher's notes. The data
   are simulated, calculated or illustrative, and say so. All of it awaits a teacher's review.
+- **Twelve more parts that measure,** each with its data sheet, 3D model, code for the four boards and “Try it”: DS18B20, SHT31,
+  BH1750, VL53L0X, ADS1115, DS3231, INA219, INA226, HX711 with a load cell, MAX6675, an NTC and the ACS712. The I²C ones also
+  answer in the emulated ESP32-S3. A project adds the DS18B20's pull-up and the divider of a 5 V analog output.
 
 ## Unreleased — Line T: time, motion and communications
 

@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "max6675",
+  "name": "MAX6675 with a type K thermocouple",
+  "kind": "sensor",
+  "description": "Reads the temperature at the tip of two joined wires: up to 1024 °C, in steps of 0.25 °C.",
+  "bus": "spi",
+  "signals": [
+    {
+      "name": "SCK",
+      "needs": "spi-sck"
+    },
+    {
+      "name": "CS",
+      "needs": "spi-cs"
+    },
+    {
+      "name": "SO",
+      "needs": "spi-miso"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "always",
+      "currentMa": {
+        "typ": 0.7,
+        "max": 1.5
+      },
+      "where": "Electrical characteristics, p. 2"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "MAX6675 cold-junction-compensated K-thermocouple-to-digital converter (Maxim)",
+    "url": "https://cdn-shop.adafruit.com/datasheets/MAX6675.pdf",
+    "cite": [
+      {
+        "what": "3.0–5.5 V",
+        "where": "Electrical characteristics, p. 2"
+      },
+      {
+        "what": "a conversion takes 0.17 s, 0.22 at most",
+        "where": "Electrical characteristics, p. 2"
+      },
+      {
+        "what": "16 bits: D14 to D3 the temperature, D2 an open thermocouple",
+        "where": "Serial interface, p. 5"
+      },
+      {
+        "what": "reading it stops the conversion under way",
+        "where": "Serial interface, p. 5"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The tip can be very hot: keep it, its wires and your hands apart, and never heat anything unattended.",
+      "es": "La punta puede estar muy caliente: aléjala de sus cables y de tus manos, y nunca calientes algo sin vigilar."
+    },
+    {
+      "en": "The bare tip conducts: do not let it touch a part with voltage.",
+      "es": "La punta desnuda conduce: que no toque una parte con tensión."
+    }
+  ],
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit",
+    "run": {
+      "device": "max6675",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature of the tip",
+            "es": "Temperatura de la punta"
+          },
+          "min": 0,
+          "max": 1023,
+          "step": 1,
+          "value": 180,
+          "unit": "°C"
+        },
+        {
+          "id": "open",
+          "label": {
+            "en": "Thermocouple",
+            "es": "Termopar"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "connected",
+              "es": "conectado"
+            },
+            {
+              "en": "a loose wire",
+              "es": "un cable suelto"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "early",
+          "label": {
+            "en": "Read before it finished",
+            "es": "Leído antes de terminar"
+          },
+          "digits": 0
+        },
+        {
+          "id": "open",
+          "label": {
+            "en": "The thermocouple is open",
+            "es": "El termopar está abierto"
+          }
+        }
+      ]
+    }
+  }
+}

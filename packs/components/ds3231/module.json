@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ds3231",
+  "name": "DS3231 real-time clock",
+  "kind": "peripheral",
+  "description": "Keeps the date and the time, also with the board switched off, thanks to its own small battery.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      104
+    ],
+    "default": 104,
+    "select": "fixed: the same as an MPU-6050 with AD0 low"
+  },
+  "supply": {
+    "min": 2.3,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "reading it",
+      "currentMa": {
+        "max": 0.2
+      },
+      "where": "Electrical characteristics at 3.63 V, p. 2"
+    },
+    {
+      "mode": "bus idle",
+      "currentMa": {
+        "max": 0.11
+      },
+      "where": "Electrical characteristics at 3.63 V, p. 2"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "DS3231 extremely accurate I²C-integrated RTC/TCXO/crystal (Maxim Integrated)",
+    "url": "https://cdn-shop.adafruit.com/product-files/3013/DS3231.pdf",
+    "cite": [
+      {
+        "what": "2.3–5.5 V, battery 2.3–5.5 V",
+        "where": "Recommended operating conditions, p. 2"
+      },
+      {
+        "what": "±2 ppm from 0 to 40 °C",
+        "where": "Electrical characteristics, p. 3"
+      },
+      {
+        "what": "the time in BCD, registers 00h to 06h; OSF in 0Fh",
+        "where": "Figure 1, p. 11"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The blue ZS-042 modules charge their battery when fed with 5 V: put a rechargeable LIR2032 in them, never a CR2032, or feed them with 3.3 V.",
+      "es": "Los módulos azules ZS-042 cargan su pila cuando se alimentan con 5 V: usa en ellos una LIR2032 recargable, nunca una CR2032, o aliméntalos con 3,3 V."
+    },
+    {
+      "en": "Keep the coin cell away from small children: swallowed, it is an emergency.",
+      "es": "Aleja la pila de botón de los niños pequeños: tragarla es una emergencia."
+    }
+  ],
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "ds3231",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature",
+            "es": "Temperatura"
+          },
+          "min": -40,
+          "max": 85,
+          "step": 0.25,
+          "value": 23,
+          "unit": "°C"
+        },
+        {
+          "id": "battery",
+          "label": {
+            "en": "Battery, on switching off",
+            "es": "Pila, al apagar"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "missing",
+              "es": "no está"
+            },
+            {
+              "en": "in place",
+              "es": "puesta"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "text",
+          "label": {
+            "en": "Its date and time",
+            "es": "Su fecha y hora"
+          },
+          "as": "text"
+        },
+        {
+          "id": "stopped",
+          "label": {
+            "en": "It stopped: the time is not to be trusted",
+            "es": "Se detuvo: la hora no es de fiar"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+ "id": "ads1115",
+ "nombre": "Convertidor ADS1115",
+ "modulo": "ads1115",
+ "placa": {
+  "tam": [
+   28,
+   17.5
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.4,
+   15,
+   1.1
+  ],
+  [
+   25.6,
+   15,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA",
+   "ADDR",
+   "ALRT",
+   "A0",
+   "A1",
+   "A2",
+   "A3"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    14,
+    10
+   ],
+   "tam": [
+    3,
+    3,
+    1.0
+   ],
+   "n": 5,
+   "paso": 0.5,
+   "pata": 0.9
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     8,
+     9
+    ],
+    [
+     8,
+     11,
+     0,
+     "r"
+    ],
+    [
+     20,
+     9,
+     0,
+     "r"
+    ],
+    [
+     20,
+     11,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "ADS1115",
+   14,
+   14.6,
+   1.3
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, ADS111x (SBAS444), hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "VSSOP-10 de 3 × 3 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 28 × 17,5 mm con diez pines"
+  }
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "ADDR",
+  "ALRT",
+  "A0",
+  "A1",
+  "A2",
+  "A3"
+ ]
+}

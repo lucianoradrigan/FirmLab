@@ -372,6 +372,66 @@
       "The pad and the receiver are the two halves of a transformer without a core. The alternating field of one coil makes a current in the other, and the chip turns it into 5 V.",
       "The receiver talks to the pad through the same field, changing its own load: «a bit more», «a bit less», «stop». If the pad hears nothing it goes off by itself.",
       "Off centre by a few millimetres, or with a thick case, less arrives and more is lost as heat. It is comfort, not efficiency."
+    ],
+    "ds18b20": [
+      "The board and the sensor take turns on one wire. Nobody ever pushes it up: they only pull it down, and a 4.7 kΩ resistor brings it back. Without that resistor nothing works.",
+      "Each bit is a matter of time: a short pulse is a 1 and a long one a 0. An interrupt in the middle breaks the bit, and that is why each reading brings a checksum.",
+      "Two readings give away a fault. 85.0 °C: it was read before it ever converted. 0.0 °C that never moves: the wire is stuck low, and nine zeros have a right checksum."
+    ],
+    "sht31": [
+      "The humidity sensor is a tiny capacitor whose plastic takes water from the air: more water, more capacitance. The thermometer beside it is needed because relative humidity depends on the temperature.",
+      "It has no registers but commands of 16 bits. It is told to measure, it takes 15 ms, and only then does it answer: asked before, it does not acknowledge.",
+      "Its own heat and that of the board next to it raise the temperature and lower the humidity. Keep it away from the regulator and the microcontroller."
+    ],
+    "bh1750": [
+      "A photodiode turns the light into a current, and the chip counts it. Its colour sensitivity is close to the eye's, so its number is in lux and not in volts of something.",
+      "Divide the count by 1.2: that is its typical ratio. One chip may be 20 % away from another, so compare them before trusting small differences.",
+      "At 54 612 lx it reaches the end of its 16 bits. Sunlight at noon goes past that: shorten its measurement time or put a filter in front."
+    ],
+    "vl53l0x": [
+      "Light covers 30 cm in a nanosecond. The chip does not time one flash: it sends millions, and a grid of detectors that react to a single photon counts when they come back.",
+      "Unlike an ultrasonic sensor, it does not care about the angle or the softness of the target, only about how much infrared it returns: a black cloth is seen from closer than a white wall.",
+      "It sees a cone of 25°, and it answers with the nearest thing in it. In the sun its range drops to less than half."
+    ],
+    "ads1115": [
+      "Its amplifier decides what a count is worth: at ±4.096 V each of the 65 536 steps is 125 µV; at ±0.256 V it is 7.8 µV, enough to see a thermocouple.",
+      "From a single input only half of the counts are used, since the voltage never goes below GND: 15 bits. Two inputs measured one against the other use the sixteen.",
+      "One converter serves the four inputs in turns. After choosing an input, wait for the conversion before reading, or you will read the previous one's."
+    ],
+    "ds3231": [
+      "A crystal beats 32 768 times a second and the chip counts. Crystals run slow when cold or hot, and this one measures its temperature and corrects itself: 2 parts in a million is about a minute a year.",
+      "It keeps each number in BCD, a decimal digit in each half of the byte: 0x59 is 59 and not 89. It is the usual slip when writing its driver.",
+      "Read the OSF flag before the time: it says whether the clock stopped at some moment. If it did, the time looks right and is wrong."
+    ],
+    "ina219": [
+      "Current is not measured: a voltage is. The load's current goes through a resistor of 0.1 Ω, and the chip measures the few millivolts it leaves there. 250 mA are 25 mV.",
+      "The bus voltage comes in the upper 13 bits of its register: the lowest ones are flags. Without moving it 3 places, the voltage reads eight times too much.",
+      "Until the program writes its calibration register, current and power read zero, with the voltage right. It is the first thing to look at."
+    ],
+    "ina226": [
+      "Current is not measured: a voltage is. The load's current goes through a resistor of 0.1 Ω, and the chip measures the few millivolts it leaves there. 250 mA are 25 mV.",
+      "It sees four times less voltage than an INA219 and four times finer: 2.5 µV against 10. For more amps, change the resistor, not the program alone.",
+      "Until the program writes its calibration register, current and power read zero, with the voltage right. It is the first thing to look at."
+    ],
+    "hx711": [
+      "Four resistors glued to the bar form a bridge. When it bends, two stretch and two shrink, and a difference of millivolts appears: 10 mV with 5 kg and 5 V.",
+      "The number it gives means nothing by itself. First the empty plate is read (the tare), then a known weight: the difference between both is how many counts a gram is worth.",
+      "Its clock is not I²C nor SPI: the board waits for DOUT to go low, gives 24 pulses and one more to choose what comes next. If an interrupt holds the clock up, the chip falls asleep in the middle."
+    ],
+    "max6675": [
+      "Two different metals joined at the tip give a voltage when that tip is hotter than the other end: some 41 µV for each degree in a type K. It is a difference, not a temperature.",
+      "That is why the chip also measures its own temperature and adds it. If the board heats the chip, the reading moves although the tip is the same.",
+      "Each reading starts a new conversion, which takes up to 0.22 s. Read it more often and it never finishes: the number does not move any more."
+    ],
+    "ntc-10k": [
+      "Heat frees charges in its ceramic: from 0 to 50 °C it goes from about 33 kΩ to 3.6 kΩ. That is a lot of change, and it is not a straight line.",
+      "The formula with B follows the curve well near 25 °C. Far from there it drifts by a degree or more: with the four coefficients of the sheet, or a table, the error goes away.",
+      "The divider and the ADC share the supply, so its changes cancel out. And two impossible readings tell a fault: near zero it is shorted; near the top it is loose."
+    ],
+    "acs712-5a": [
+      "The current goes through a piece of copper inside the package and makes a magnetic field; a Hall sensor above it turns that field into volts. The two sides never touch.",
+      "With no current it gives half its supply, so it can tell the direction. That zero moves with the supply and with a magnet nearby: measure it at the start, with the load off.",
+      "One step of the Uno's ADC is 4.9 mV, that is, 26 mA. For less than that, a monitor with a resistor such as the INA219 is much better."
     ]
   },
   "connect": {

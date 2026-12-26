@@ -97,6 +97,10 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   // Línea P, P2: the ESC's own 5 V (its BEC) goes nowhere; the PCA9685's output enable and its servos' supply.
   "esc-brushless": ["VCC"],
   pca9685: ["OE", "V+"],
+  // Línea P, P3
+  bh1750: ["ADDR"],
+  vl53l0x: ["GPIO1", "XSHUT"],
+  ads1115: ["ADDR", "ALRT", "A0", "A1", "A2", "A3"],
   // P5: what the USB-C negotiator gives, that goes to a charger; a middle tap; what the protection hangs on.
   stusb4500: ["VBUS"],
   bq25887: ["MID"],

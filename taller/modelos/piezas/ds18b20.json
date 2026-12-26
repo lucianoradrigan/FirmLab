@@ -1,0 +1,177 @@
+{
+ "id": "ds18b20",
+ "nombre": "Sensor de temperatura DS18B20",
+ "version": 1,
+ "modulo": "ds18b20",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Dallas Semiconductor, DS18B20, hoja de datos (copia de SparkFun)",
+   "pagina": "«Pin assignment», TO-92",
+   "que": "cuerpo TO-92 de 4,7 mm; patas a 1,27 mm abiertas a 2,54 mm"
+  }
+ ],
+ "estado": "hoja leída",
+ "por_verificar": [],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y_cuerpo": 6,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "materiales": {
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  }
+ },
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "cuerpo",
+   "material": "epoxi",
+   "r": 2.35,
+   "h": 4.7,
+   "en": [
+    0,
+    6,
+    0
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cara",
+   "material": "epoxi",
+   "tam": [
+    4.2,
+    4.6,
+    1.6
+   ],
+   "en": [
+    0,
+    6,
+    1.0
+   ],
+   "bisel": 0.15
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_a",
+   "material": "blanco",
+   "tam": [
+    2.8,
+    0.35,
+    0.03
+   ],
+   "en": [
+    0,
+    9.2,
+    1.81
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_b",
+   "material": "blanco",
+   "tam": [
+    2.0,
+    0.35,
+    0.03
+   ],
+   "en": [
+    0,
+    8.4,
+    1.81
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -2.54,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -1.27,
+      6,
+      0
+     ],
+     [
+      -2.54,
+      3,
+      0
+     ],
+     [
+      -2.54,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "DQ",
+   "x": 0,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      0,
+      6,
+      0
+     ],
+     [
+      0,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": 2.54,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      1.27,
+      6,
+      0
+     ],
+     [
+      2.54,
+      3,
+      0
+     ],
+     [
+      2.54,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  }
+ ]
+}

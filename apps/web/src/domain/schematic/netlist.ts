@@ -309,15 +309,17 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
             ],
           });
           pins.push({ num: s.name, name: s.name, net: mid, type: "passive", fn: "A" });
-        } else if (highOut && s.needs === "gpio-in") {
-          // 1 kΩ from the part, 2 kΩ to ground: 5 V × 2/3 ≈ 3.3 V at the pin.
+        } else if (highOut && (s.needs === "gpio-in" || s.needs === "adc")) {
+          // 1 kΩ from the part, 2 kΩ to ground: 5 V × 2/3 ≈ 3.3 V at the pin. Línea P, P3: ten times
+          // that for an analog output, which feeds little (an ACS712's asks for 4.7 kΩ or more).
+          const [top, bottom] = s.needs === "adc" ? ["10k", "20k"] : ["1k", "2k"];
           const mid = own(s.name);
           busOf.set(mid, "gpio");
           if (mod.drives !== undefined) voltsOf.set(mid, mod.drives);
           const why = part.options?.divider ? "divider-out" : "divider-suggested";
           extra.push(
-            { ref: ref("R"), value: "1k", symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net: mid, type: "passive" }, { num: "2", name: "2", net, type: "passive" }] },
-            { ref: ref("R"), value: "2k", symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net, type: "passive" }, { num: "2", name: "2", net: gnd(board), type: "passive" }] },
+            { ref: ref("R"), value: top, symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net: mid, type: "passive" }, { num: "2", name: "2", net, type: "passive" }] },
+            { ref: ref("R"), value: bottom, symbol: "resistor", board, note: `${why}:${part.id}`, block: part.id, pins: [{ num: "1", name: "1", net, type: "passive" }, { num: "2", name: "2", net: gnd(board), type: "passive" }] },
           );
           pins.push({ num: s.name, name: s.name, net: mid, type: "output", fn: role });
           if (!part.options?.divider) notes.push(`divider-suggested:${part.id}`);
@@ -358,6 +360,21 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
             pins: [
               { num: "1", name: "1", net, type: "passive" },
               { num: "2", name: "2", net: gnd(board), type: "passive" },
+            ],
+          });
+        }
+        if (mod.bus === "onewire") {
+          // Línea P, P3: nobody drives the wire high, so its resistor does (4.7 kΩ, DS18B20 sheet).
+          extra.push({
+            ref: ref("R"),
+            value: ohms(BUS_PULLUP),
+            symbol: "resistor",
+            board,
+            note: `pullup-onewire:${part.id}`,
+            block: part.id,
+            pins: [
+              { num: "1", name: "1", net: logicRail(board), type: "passive" },
+              { num: "2", name: "2", net, type: "passive" },
             ],
           });
         }

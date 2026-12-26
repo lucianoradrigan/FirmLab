@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "sht31",
+  "name": "SHT31 temperature and humidity sensor",
+  "kind": "sensor",
+  "description": "Temperature and relative humidity over I²C, with a checksum in each value.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      68,
+      69
+    ],
+    "default": 68,
+    "select": "the ADDR pin"
+  },
+  "supply": {
+    "min": 2.4,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "measuring",
+      "currentMa": {
+        "typ": 0.8,
+        "max": 1.5
+      },
+      "where": "Table 3, p. 5"
+    },
+    {
+      "mode": "waiting",
+      "currentMa": {
+        "typ": 0.0002,
+        "max": 0.0007
+      },
+      "where": "Table 3, p. 5"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "Datasheet SHT3x-DIS, humidity and temperature sensor (Sensirion, version 0.93)",
+    "url": "https://cdn-shop.adafruit.com/product-files/2857/Sensirion_Humidity_SHT3x_Datasheet_digital-767294.pdf",
+    "cite": [
+      {
+        "what": "2.4–5.5 V",
+        "where": "Table 3, p. 5"
+      },
+      {
+        "what": "a high repeatability measurement takes 12.5 ms, 15 at most",
+        "where": "Table 4, p. 5"
+      },
+      {
+        "what": "0x44 with ADDR low, 0x45 with it high",
+        "where": "Table 7, p. 8"
+      },
+      {
+        "what": "the conversion of the 16 bits to °C and %RH",
+        "where": "Section 4.13"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its opening lets the air in: no water, glue or solder fumes on it.",
+      "es": "Su abertura deja entrar el aire: nada de agua, pegamento ni humo de soldadura sobre ella."
+    },
+    {
+      "en": "At 5 V its pull-ups go to 5 V: with a 3.3 V board, power it from 3V3.",
+      "es": "A 5 V sus pull-ups quedan a 5 V: con una placa de 3,3 V, aliméntalo con 3V3."
+    }
+  ],
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "sht31",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature",
+            "es": "Temperatura"
+          },
+          "min": -40,
+          "max": 125,
+          "step": 0.5,
+          "value": 23,
+          "unit": "°C"
+        },
+        {
+          "id": "rh",
+          "label": {
+            "en": "Relative humidity",
+            "es": "Humedad relativa"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 45,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "early",
+          "label": {
+            "en": "Read too soon",
+            "es": "Leído antes de tiempo"
+          },
+          "digits": 0
+        },
+        {
+          "id": "heater",
+          "label": {
+            "en": "Its heater is on",
+            "es": "Su calefactor está encendido"
+          }
+        }
+      ]
+    }
+  }
+}

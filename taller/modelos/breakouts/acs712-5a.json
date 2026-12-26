@@ -1,0 +1,92 @@
+{
+ "id": "acs712-5a",
+ "nombre": "Sensor de corriente ACS712 de 5 A",
+ "modulo": "acs712-5a",
+ "placa": {
+  "tam": [
+   31,
+   13.4
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "OUT",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    17,
+    6.7
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27,
+   "giro": 90
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    26,
+    6.7
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde",
+   "giro": 90
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     9.4,
+     9
+    ],
+    [
+     9.4,
+     11,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    5,
+    10.6
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "5A",
+   12.4,
+   10.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Allegro MicroSystems, ACS712, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOIC-8 de 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 31 × 13,4 mm con bornera para la corriente"
+  }
+ ]
+}
