@@ -23,7 +23,8 @@
     "./theory": "./src/theory.ts",
     "./variants": "./src/variants.ts",
     "./nivel": "./src/nivel.ts",
-    "./user-part": "./src/user-part.ts"
+    "./user-part": "./src/user-part.ts",
+    "./tutorial-steps": "./src/tutorial-steps.ts"
   },
   "scripts": {
     "schema": "node src/write-json-schema.ts",

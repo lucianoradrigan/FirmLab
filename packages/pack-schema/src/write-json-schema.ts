@@ -13,6 +13,7 @@ import { ProtocolPackSchema } from "./protocol.ts";
 import { CalibrationSchema, CaptureMetaSchema, ModelMetricsSchema, SensorModelSchema } from "./sensor-model.ts";
 import { SensorTimingSchema } from "./sensor-fidelity.ts";
 import { TheoryMapSchema } from "./theory.ts";
+import { TutorialStepsSchema } from "./tutorial-steps.ts";
 import { VariantsPackSchema } from "./variants.ts";
 import { LabFileSchema, RouteCatalogSchema } from "./nivel.ts";
 
@@ -39,6 +40,8 @@ for (const [name, schema] of [
   ["sensor-timing", SensorTimingSchema],
   // Etapa 22: las variantes de framework (packs/firmware/variants.json).
   ["variants", VariantsPackSchema],
+  // Línea P, P8.2: the visual tutorials (packs/courses/pcb-v12/kicad/tutorials/<id>/steps.json).
+  ["tutorial-steps", TutorialStepsSchema],
 ] as const) {
   const json = z.toJSONSchema(schema, { io: "input" });
   writeFileSync(new URL(`${name}.schema.json`, out), `${JSON.stringify(json, null, 2)}\n`);

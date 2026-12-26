@@ -3,6 +3,14 @@
 *Español: [CHANGELOG.es.md](CHANGELOG.es.md).* Versions follow [semver](https://semver.org/);
 `make release VERSION=x.y.z` builds a version's archives locally (it publishes nothing).
 
+## Unreleased — Line P: PCB labs, power and visual KiCad
+
+- **A KiCad tutorial you can see:** “Enforce a real rule and test that DRC catches it” shows each of its
+  8 steps with KiCad 10's own window before and after, what you must see, the usual mistake, the menus in English and
+  Spanish, a short clip where something moves, and the project of that step to open in KiCad. The handbook's
+  whole text stays one click away. At the end, KiCad checks your board (with the API) or a list does.
+- **A board viewer in the page:** zoom, one side's copper, one net highlighted. It loads only when opened.
+
 ## Unreleased — Line T: time, motion and communications
 
 - **The simulation's time can be controlled:** pause, 0.1× to 4×, and going back through the last

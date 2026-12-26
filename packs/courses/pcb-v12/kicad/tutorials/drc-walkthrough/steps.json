@@ -1,0 +1,732 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-enforce-a-real-rule-and-test-that-drc",
+ "label": "9.12",
+ "states": {
+  "p0-start": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "The shield before the rules",
+    "es": "El escudo antes de las reglas"
+   }
+  },
+  "p1-minimums": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fabricator's minimums",
+    "es": "Con los mínimos del fabricante"
+   }
+  },
+  "p2-power-class": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the class Power",
+    "es": "Con la clase Power"
+   }
+  },
+  "p3-power-width": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Power proposes 0.5 mm",
+    "es": "Power propone 0,5 mm"
+   }
+  },
+  "p4-custom-rule": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the custom rule",
+    "es": "Con la regla propia"
+   }
+  },
+  "p5-thin-segment": {
+   "erc": [],
+   "drc": [
+    "track_width"
+   ],
+   "text": {
+    "en": "The broken copy: one thin track",
+    "es": "La copia rota: una pista angosta"
+   }
+  },
+  "p6-repaired": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Repaired, with the rule in place",
+    "es": "Reparado, con la regla puesta"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Open Board Setup and go to Constraints. Type your fabricator's smallest values. Here: clearance 0.2 mm, track 0.2 mm, via 0.6 mm and drill 0.3 mm.",
+    "es": "Abre la configuración de la placa y ve a Constraints. Escribe los valores mínimos de tu fabricante. Aquí: separación 0,2 mm, pista 0,2 mm, vía 0,6 mm y taladro 0,3 mm."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Constraints"
+   ],
+   "picture": {
+    "before": {
+     "shot": "minimums-before"
+    },
+    "after": {
+     "shot": "minimums"
+    },
+    "alt": {
+     "en": "KiCad's Board Setup, Constraints page, with the minimum values typed in",
+     "es": "Configuración de la placa de KiCad, página Constraints, con los valores mínimos escritos"
+    },
+    "marks": [
+     {
+      "at": [
+       236,
+       38,
+       392,
+       40
+      ],
+      "text": {
+       "en": "Clearance: from 0 to 0.2 mm. A new board accepts any gap until you type one.",
+       "es": "Separación: de 0 a 0,2 mm. Una placa nueva acepta cualquier distancia hasta que escribes una."
+      }
+     },
+     {
+      "at": [
+       236,
+       214,
+       392,
+       40
+      ],
+      "text": {
+       "en": "Via diameter: from 0.5 to 0.6 mm.",
+       "es": "Diámetro de vía: de 0,5 a 0,6 mm."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     420,
+     420
+    ]
+   },
+   "see": {
+    "en": "Four minimums taken from a real fabricator's table, not guessed. The board still passes DRC.",
+    "es": "Cuatro mínimos tomados de la tabla de un fabricante real, no inventados. La placa sigue pasando el DRC."
+   },
+   "mistake": {
+    "en": "Lowering a minimum so a track fits through a narrow gap. DRC goes quiet, and the factory cannot make the board.",
+    "es": "Bajar un mínimo para que una pista quepa por un hueco angosto. El DRC se calla, pero la fábrica no puede hacer la placa."
+   },
+   "state": "p1-minimums",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "In Net Classes, press + and name the class Power. Under Netclass Assignments, press + and assign the net +3V3 to it.",
+    "es": "En Net Classes, pulsa + y llama Power a la clase. En Netclass Assignments, pulsa + y asígnale la red +3V3."
+   },
+   "path": [
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "before": {
+     "shot": "classes-before"
+    },
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes page with a new class, Power, and the net +3V3 assigned to it",
+     "es": "Página Net Classes con una clase nueva, Power, y la red +3V3 asignada a ella"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       772,
+       28
+      ],
+      "text": {
+       "en": "The new class. Default stays below it for every other net.",
+       "es": "La clase nueva. Default queda debajo, para todas las demás redes."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     450,
+     125
+    ]
+   },
+   "also": {
+    "before": {
+     "shot": "classes-before"
+    },
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Netclass Assignments: the pattern +3V3 goes to Power, and KiCad lists the net +3V3 as a match",
+     "es": "Netclass Assignments: el patrón +3V3 va a Power, y KiCad muestra la red +3V3 como coincidencia"
+    },
+    "marks": [
+     {
+      "at": [
+       530,
+       462,
+       470,
+       56
+      ],
+      "text": {
+       "en": "The pattern +3V3 goes to Power. On the right, KiCad lists the nets that match: check that yours is there.",
+       "es": "El patrón +3V3 va a Power. A la derecha, KiCad muestra las redes que coinciden: comprueba que esté la tuya."
+      }
+     }
+    ],
+    "phone": [
+     520,
+     440,
+     480,
+     130
+    ]
+   },
+   "see": {
+    "en": "«Nets matching '+3V3'» shows the net's exact name. If the list is empty, the name is wrong.",
+    "es": "«Nets matching '+3V3'» muestra el nombre exacto de la red. Si la lista está vacía, el nombre está mal."
+   },
+   "mistake": {
+    "en": "Creating the class and assigning nothing to it. Everything looks ready, and no track obeys it.",
+    "es": "Crear la clase y no asignarle ninguna red. Todo parece listo, pero ninguna pista la obedece."
+   },
+   "state": "p2-power-class",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "In the Power row, change Track Width to 0.5 mm. This is the width KiCad will propose when you route +3V3.",
+    "es": "En la fila Power, cambia Track Width a 0,5 mm. Es el ancho que KiCad propondrá cuando rutees +3V3."
+   },
+   "path": [
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "before": {
+     "shot": "classes"
+    },
+    "after": {
+     "shot": "width"
+    },
+    "alt": {
+     "en": "Net Classes page with the track width of Power at 0.5 mm",
+     "es": "Página Net Classes con el ancho de pista de Power en 0,5 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       442,
+       54,
+       112,
+       28
+      ],
+      "text": {
+       "en": "Track width of Power: from 0.25 to 0.5 mm.",
+       "es": "Ancho de pista de Power: de 0,25 a 0,5 mm."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     450,
+     125
+    ]
+   },
+   "see": {
+    "en": "Power at 0.5 mm and Default still at 0.25 mm.",
+    "es": "Power en 0,5 mm y Default todavía en 0,25 mm."
+   },
+   "mistake": {
+    "en": "Believing this width is enforced. It is only a proposal: a thinner track still passes DRC. The next step makes it a rule.",
+    "es": "Creer que este ancho es obligatorio. Es solo una propuesta: una pista más angosta igual pasa el DRC. El paso siguiente lo vuelve regla."
+   },
+   "state": "p3-power-width",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "Go to Custom Rules and type the rule. It says: every track of class Power must be at least 0.50 mm wide.",
+    "es": "Ve a Custom Rules y escribe la regla. Dice: toda pista de la clase Power debe tener al menos 0,50 mm de ancho."
+   },
+   "path": [
+    "Board Setup...",
+    "Design Rules",
+    "Custom Rules"
+   ],
+   "picture": {
+    "before": {
+     "shot": "rules-before"
+    },
+    "after": {
+     "shot": "rules"
+    },
+    "alt": {
+     "en": "Custom Rules page with the rule «Power minimum example»",
+     "es": "Página Custom Rules con la regla «Power minimum example»"
+    },
+    "marks": [
+     {
+      "at": [
+       262,
+       58,
+       350,
+       62
+      ],
+      "text": {
+       "en": "Name, condition and constraint: which rule, for what, and how much.",
+       "es": "Nombre, condición y restricción: qué regla, para qué y cuánto."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     420,
+     150
+    ]
+   },
+   "see": {
+    "en": "Five lines, with (version 1) first. The value 0.50mm is written with its unit and no space.",
+    "es": "Cinco líneas, con (version 1) al comienzo. El valor 0.50mm lleva su unidad, sin espacio."
+   },
+   "mistake": {
+    "en": "Copying the rule with curly quotes from a PDF. KiCad needs straight ones: ' and \".",
+    "es": "Copiar la regla con comillas curvas desde un PDF. KiCad necesita las rectas: ' y \"."
+   },
+   "state": "p4-custom-rule",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Press the check button beside the answer box, and fix the rule until it says «No errors found». Then, in Violation Severity, leave Track width as Error.",
+    "es": "Pulsa el botón de revisión junto al cuadro de respuesta y corrige hasta leer «No errors found». Luego, en Violation Severity, deja Track width en Error."
+   },
+   "path": [
+    "Design Rules",
+    "Custom Rules",
+    "Check rule syntax"
+   ],
+   "picture": {
+    "before": {
+     "shot": "syntax-before"
+    },
+    "after": {
+     "shot": "rules"
+    },
+    "alt": {
+     "en": "Custom Rules page: with a bracket missing KiCad answers «Missing ')'»; once fixed, «No errors found»",
+     "es": "Página Custom Rules: si falta un paréntesis, KiCad responde «Missing ')'»; ya corregida, «No errors found»"
+    },
+    "marks": [
+     {
+      "at": [
+       222,
+       456,
+       164,
+       34
+      ],
+      "text": {
+       "en": "The button that checks the rule and, beside it, KiCad's answer.",
+       "es": "El botón que revisa la regla y, a su lado, la respuesta de KiCad."
+      }
+     }
+    ],
+    "phone": [
+     218,
+     430,
+     420,
+     100
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "severity"
+    },
+    "alt": {
+     "en": "Violation Severity page with Track width set to Error",
+     "es": "Página Violation Severity con Track width en Error"
+    },
+    "marks": [
+     {
+      "at": [
+       244,
+       358,
+       436,
+       28
+      ],
+      "text": {
+       "en": "Track width: Error. With Ignore, DRC would find the fault and say nothing.",
+       "es": "Track width: Error. Con Ignore, el DRC encontraría la falla y no diría nada."
+      }
+     }
+    ],
+    "phone": [
+     232,
+     232,
+     450,
+     260
+    ]
+   },
+   "see": {
+    "en": "«No errors found», and Track width marked as Error.",
+    "es": "«No errors found», y Track width marcado como Error."
+   },
+   "mistake": {
+    "en": "Editing the rules file outside KiCad and never checking it. A rule with a syntax error does not run.",
+    "es": "Editar el archivo de reglas fuera de KiCad y no revisarlo nunca. Una regla con un error de sintaxis no se ejecuta."
+   },
+   "state": "p4-custom-rule"
+  },
+  "s0-5": {
+   "do": {
+    "en": "Save a copy of the project and work on the copy. Click the short +3V3 track under C1, press E, type 0.25 and accept.",
+    "es": "Guarda una copia del proyecto y trabaja en la copia. Haz clic en la pista corta de +3V3 bajo C1, pulsa E, escribe 0.25 y acepta."
+   },
+   "keys": [
+    "E"
+   ],
+   "picture": {
+    "before": {
+     "shot": "legal"
+    },
+    "after": {
+     "shot": "thin-segment"
+    },
+    "alt": {
+     "en": "The track under C1, now 0.25 mm wide, selected in KiCad's PCB editor",
+     "es": "La pista bajo C1, ahora de 0,25 mm, seleccionada en el editor de placas de KiCad"
+    },
+    "marks": [
+     {
+      "at": [
+       466,
+       340,
+       66,
+       150
+      ],
+      "text": {
+       "en": "The track went from 0.5 to 0.25 mm.",
+       "es": "La pista pasó de 0,5 a 0,25 mm."
+      }
+     },
+     {
+      "at": [
+       376,
+       742,
+       110,
+       40
+      ],
+      "text": {
+       "en": "With it selected, KiCad shows its width here.",
+       "es": "Con la pista seleccionada, KiCad muestra aquí su ancho."
+      }
+     }
+    ],
+    "phone": [
+     230,
+     230,
+     560,
+     330
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "properties"
+    },
+    "alt": {
+     "en": "Track properties window with 0.25 typed as the track width",
+     "es": "Ventana de propiedades de la pista con 0.25 escrito como ancho"
+    },
+    "marks": [
+     {
+      "at": [
+       130,
+       259,
+       306,
+       42
+      ],
+      "text": {
+       "en": "Type 0.25 here.",
+       "es": "Escribe 0.25 aquí."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     112,
+     475,
+     236
+    ]
+   },
+   "see": {
+    "en": "One track visibly thinner than the others of its net. It breaks the rule on purpose.",
+    "es": "Una pista claramente más angosta que las demás de su red. Rompe la regla a propósito."
+   },
+   "mistake": {
+    "en": "Doing the test on the good project. Always break a copy, never the original.",
+    "es": "Hacer la prueba en el proyecto bueno. Rompe siempre una copia, nunca el original."
+   },
+   "state": "p5-thin-segment",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   },
+   "clip": {
+    "id": "thin",
+    "captions": [
+     {
+      "at": 0,
+      "text": {
+       "en": "The +3V3 track under C1 is 0.5 mm wide.",
+       "es": "La pista de +3V3 bajo C1 mide 0,5 mm."
+      }
+     },
+     {
+      "at": 3,
+      "text": {
+       "en": "One click selects it.",
+       "es": "Un clic la selecciona."
+      }
+     },
+     {
+      "at": 5,
+      "text": {
+       "en": "E opens its properties.",
+       "es": "E abre sus propiedades."
+      }
+     },
+     {
+      "at": 7.5,
+      "text": {
+       "en": "Type 0.25 and press OK.",
+       "es": "Escribe 0.25 y pulsa OK."
+      }
+     },
+     {
+      "at": 12,
+      "text": {
+       "en": "The track is now thinner than its rule allows.",
+       "es": "La pista queda más angosta de lo que permite su regla."
+      }
+     }
+    ]
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Open the Design Rules Checker, keep «Refill all zones» ticked and press Run DRC. Click the error to see the track. Save the report.",
+    "es": "Abre el comprobador de reglas, deja marcado «Refill all zones» y pulsa Run DRC. Haz clic en el error para ver la pista. Guarda el informe."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker",
+    "Run DRC"
+   ],
+   "picture": {
+    "before": {
+     "shot": "drc-clean-window"
+    },
+    "after": {
+     "shot": "drc-error-window"
+    },
+    "alt": {
+     "en": "DRC reports one error: track width, rule «Power minimum example», minimum 0.5 mm, actual 0.25 mm",
+     "es": "El DRC informa un error: ancho de pista, regla «Power minimum example», mínimo 0,5 mm, real 0,25 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       348,
+       526,
+       732,
+       46
+      ],
+      "text": {
+       "en": "The rule's name, the least it accepts and what it found.",
+       "es": "El nombre de la regla, el mínimo que acepta y lo que encontró."
+      }
+     },
+     {
+      "at": [
+       316,
+       150,
+       66,
+       110
+      ],
+      "text": {
+       "en": "The arrow marks the track on the board.",
+       "es": "La flecha marca la pista en la placa."
+      }
+     },
+     {
+      "at": [
+       486,
+       846,
+       100,
+       30
+      ],
+      "text": {
+       "en": "One error.",
+       "es": "Un error."
+      }
+     }
+    ],
+    "phone": [
+     340,
+     440,
+     470,
+     150
+    ]
+   },
+   "see": {
+    "en": "One error, with your rule's name: minimum 0.5000 mm, actual 0.2500 mm. That is the proof that the rule works.",
+    "es": "Un error, con el nombre de tu regla: mínimo 0,5000 mm, real 0,2500 mm. Esa es la prueba de que la regla funciona."
+   },
+   "mistake": {
+    "en": "Seeing zero errors and feeling safe. If the broken copy passes, the rule is not running: go back to the class and the syntax.",
+    "es": "Ver cero errores y quedarse tranquilo. Si la copia rota pasa, la regla no se está ejecutando: vuelve a la clase y a la sintaxis."
+   },
+   "state": "p5-thin-segment",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   },
+   "clip": {
+    "id": "run-drc",
+    "captions": [
+     {
+      "at": 0,
+      "text": {
+       "en": "The Design Rules Checker, in the top bar.",
+       "es": "El comprobador de reglas, en la barra superior."
+      }
+     },
+     {
+      "at": 3,
+      "text": {
+       "en": "Keep the zones refill ticked.",
+       "es": "Deja marcado el relleno de zonas."
+      }
+     },
+     {
+      "at": 7.5,
+      "text": {
+       "en": "Press Run DRC.",
+       "es": "Pulsa Run DRC."
+      }
+     },
+     {
+      "at": 11,
+      "text": {
+       "en": "One error: the track is 0.25 mm wide and the rule asks for 0.5 mm.",
+       "es": "Un error: la pista mide 0,25 mm y la regla pide 0,5 mm."
+      }
+     }
+    ]
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Give the track 0.5 mm again, or go back to the untouched project. Run DRC once more, and save the clean report with the rules.",
+    "es": "Devuelve la pista a 0,5 mm o vuelve al proyecto intacto. Corre el DRC otra vez y guarda el informe limpio junto con las reglas."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker",
+    "Run DRC"
+   ],
+   "picture": {
+    "before": {
+     "shot": "drc-error-window"
+    },
+    "after": {
+     "shot": "drc-clean-window"
+    },
+    "alt": {
+     "en": "DRC with zero errors and zero warnings after the repair",
+     "es": "DRC con cero errores y cero advertencias después de la reparación"
+    },
+    "marks": [
+     {
+      "at": [
+       316,
+       150,
+       66,
+       110
+      ],
+      "text": {
+       "en": "The track is 0.5 mm wide again.",
+       "es": "La pista vuelve a medir 0,5 mm."
+      }
+     },
+     {
+      "at": [
+       486,
+       846,
+       250,
+       30
+      ],
+      "text": {
+       "en": "Zero errors and zero warnings.",
+       "es": "Cero errores y cero advertencias."
+      }
+     }
+    ],
+    "phone": [
+     340,
+     440,
+     470,
+     460
+    ]
+   },
+   "see": {
+    "en": "Violations (0) with the rule still in place. Keep both reports: the one that failed and the clean one.",
+    "es": "Violations (0) con la regla todavía puesta. Guarda los dos informes: el que falló y el limpio."
+   },
+   "mistake": {
+    "en": "Silencing the error with an exclusion instead of fixing it. Every accepted exception is written down with its reason.",
+    "es": "Callar el error con una exclusión en vez de corregirlo. Toda excepción aceptada se anota con su motivo."
+   },
+   "state": "p6-repaired",
+   "look": {
+    "file": "board",
+    "net": "+3V3"
+   }
+  }
+ }
+}

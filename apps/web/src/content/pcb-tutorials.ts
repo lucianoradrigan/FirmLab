@@ -14,6 +14,8 @@ export interface TutorialMeta {
   readonly kicad?: readonly string[];
   /** The generated video's id (its folder under kicad/tutorials). */
   readonly video?: string;
+  /** Its illustrated steps, when it has them (the folder of steps.json under kicad/tutorials). */
+  readonly visual?: string;
 }
 
 const SCHEMATIC = "guided-kicad-mini-tutorial-a-hierarchical-sensor-node-schematic";
@@ -47,7 +49,7 @@ export const TUTORIAL_META: Readonly<Record<string, TutorialMeta>> = {
   [SERIAL]: { group: "signal", after: [I2C, GROUND] },
   [USB]: { group: "signal", after: [STACKUP, GROUND] },
   [RF]: { group: "signal", after: [USB] },
-  [DRC]: { group: "verification", after: [STACKUP], kicad: [SHIELD, "devkitc-shield-drc-error"], video: "drc-walkthrough" },
+  [DRC]: { group: "verification", after: [STACKUP], kicad: [SHIELD, "devkitc-shield-drc-error"], video: "drc-walkthrough", visual: "drc-walkthrough" },
   [GERBER]: { group: "verification", after: [DRC], kicad: [SHIELD], video: "gerber-release" },
   [ADC_FILTER]: { group: "projects", after: [GROUND] },
   [ADC_LAB]: { group: "projects", after: [ADC_FILTER] },

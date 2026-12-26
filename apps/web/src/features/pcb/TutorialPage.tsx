@@ -10,12 +10,16 @@ import { courseIndexQuery, unitQuery } from "@/features/theory/data";
 import { TheoryBlocks } from "@/features/theory/TheoryBlocks";
 import theory from "@/features/theory/theory.module.css";
 import { Icon } from "@/ui/Icon";
+import { TUTORIAL_META } from "@/content/pcb-tutorials";
 import { CALCULATORS } from "./calculators";
 import { dynamicT } from "./i18n";
+import { MyBoard } from "./MyBoard";
 import { tutorialCard } from "./tutorial-data";
 import { TOPIC_ICON, topicStyle } from "./topics";
 import { togglePcbTick, usePcbTicks } from "./ticks-store";
 import { TutorialVideo } from "./TutorialVideo";
+import { visualTutorialQuery } from "./visual-tutorials";
+import { VisualStep } from "./VisualStep";
 import styles from "./tutorial.module.css";
 
 /** Where a reference KiCad project lives in the repository. */
@@ -24,13 +28,15 @@ const kicadPath = (project: string) => `packs/courses/pcb-v12/kicad/${project}`;
 /**
  * #/pcb/tutorials/:unitId?step=n: one of the handbook's guided KiCad tutorials as a stepper. One
  * screen at a time (the objective, each numbered step, the explanation, the design check), with a
- * progress bar, previous/next and "mark done". The text is the handbook's, in English.
+ * progress bar, previous/next and "mark done". The text is the handbook's, in English; a tutorial
+ * with illustrated steps (visual-tutorials.ts) shows those, and keeps the handbook's text below each.
  */
 export function TutorialPage({ unitId }: { unitId: string }) {
   const { t } = useTranslation("pcb");
   const dt = dynamicT(t);
   const { data: index } = useSuspenseQuery(courseIndexQuery(PCB_COURSE));
   const { data: unit } = useSuspenseQuery(unitQuery(PCB_COURSE, unitId));
+  const { data: visual } = useSuspenseQuery(visualTutorialQuery(TUTORIAL_META[unitId]?.visual));
   const ticks = usePcbTicks();
   const [search, setSearch] = useSearchParams();
   const tutorials = tutorialsOf(index);
@@ -45,6 +51,8 @@ export function TutorialPage({ unitId }: { unitId: string }) {
   const calcs = CALCULATORS.filter((c) => c.unit === unitId);
   const next = tutorials[at + 1];
   const titleOf = (id: string) => tutorials.find((x) => x.unit.id === id)?.short ?? id;
+  const stepId = screen?.kind === "step" ? screen.key.slice(unitId.length + 1) : "";
+  const illustrated = visual?.steps.steps[stepId];
   const go = (i: number) => setSearch(i === 0 ? {} : { step: String(i + 1) });
 
   // A new screen starts at its heading, for keyboard and screen-reader users too.
@@ -119,6 +127,7 @@ export function TutorialPage({ unitId }: { unitId: string }) {
           {screen?.kind === "overview" ? (
             <>
               {card?.video ? <TutorialVideo id={card.video} /> : null}
+              {visual ? <p className={styles.muted}>{t("visual.note")}</p> : null}
               <div className={theory.article} lang="en">
                 <TheoryBlocks blocks={screen.blocks} />
               </div>
@@ -158,7 +167,19 @@ export function TutorialPage({ unitId }: { unitId: string }) {
             </>
           ) : null}
 
-          {screen?.kind === "step" ? (
+          {screen?.kind === "step" && visual && illustrated ? (
+            <VisualStep
+              key={stepId}
+              tutorial={visual}
+              step={illustrated}
+              stepId={stepId}
+              why={
+                <div className={theory.article}>
+                  <TheoryBlocks blocks={screen.item} />
+                </div>
+              }
+            />
+          ) : screen?.kind === "step" ? (
             <div className={theory.article} lang="en">
               <TheoryBlocks blocks={screen.lead} />
               {screen.more.length ? (
@@ -181,6 +202,7 @@ export function TutorialPage({ unitId }: { unitId: string }) {
               <TheoryBlocks blocks={[screen.block]} />
             </div>
           ) : null}
+          {screen?.kind === "check" && visual ? <MyBoard tutorial={visual} /> : null}
 
           {screen?.kind === "step" || screen?.kind === "check" ? (
             <button

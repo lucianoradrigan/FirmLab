@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: tutorial-steps tutorial-clips figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -63,6 +63,8 @@ help:
 	@echo "make backup         respalda configuración, certificados e índice; make restore FILE=…"
 	@echo "make kicad-ref   regenera los proyectos KiCad de referencia y sus vistas (packs/courses/pcb-v12/kicad)"
 	@echo "make tutorial-videos [TUTORIAL=id]   videos de los tutoriales de KiCad, desde los estados de cada paso"
+	@echo "make tutorial-steps TUTORIAL=id  tutorial visual: estados revisados por KiCad, capturas de su ventana e imágenes"
+	@echo "make tutorial-clips [TUTORIAL=id]  los clips cortos de esos tutoriales (después de tutorial-steps)"
 	@echo "make host-tests  tests C++ de esp-labs (sin placa)"
 	@echo "make fw LAB=02-led   compila un lab de esp-labs"
 	@echo "make esp-labs-deps   baja las librerías de los labs de esp-labs (para el runner)"
@@ -324,6 +326,25 @@ tutorial-videos:
 	    --entrypoint sh jrottenberg/ffmpeg:6.1-ubuntu encode.sh || exit 1; \
 	done
 	$(KICAD_TUT) publish.py /repo/.cache/tutorial-videos $(or $(TUTORIAL),$(TUTORIAL_VIDEOS))
+
+# Tutoriales visuales (<id>/steps.json): build.py arma el proyecto de cada paso y exige el ERC/DRC previsto,
+# gui/run.sh abre esos proyectos en KiCad 10 dentro de un contenedor (Xvfb, sin red) y guarda su ventana,
+# views.py deja en <id>/views las imágenes, los ZIP y sus medidas. SHOTS="a b" repite solo esas capturas.
+tutorial-steps:
+	@test -f packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/steps.json || { echo "falta TUTORIAL=id"; exit 1; }
+	$(KICAD_TUT) build.py states $(TUTORIAL)
+	@if [ -f packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/shots.py ]; then \
+	  packs/courses/pcb-v12/kicad/tutorials/gui/run.sh $(TUTORIAL) $(SHOTS); fi
+	$(KICAD_TUT) build.py views $(TUTORIAL)
+	$(KICAD_TUT) ui_names.py
+
+VISUAL_TUTORIALS := $(patsubst packs/courses/pcb-v12/kicad/tutorials/%/shots.py,%,$(wildcard packs/courses/pcb-v12/kicad/tutorials/*/shots.py))
+tutorial-clips:
+	@for t in $(or $(TUTORIAL),$(VISUAL_TUTORIALS)); do \
+	  ids=$$($(KICAD_TUT) clips.py $$t /repo/.cache/tutorial-shots /repo/.cache/tutorial-videos) || { echo "$$ids"; exit 1; }; \
+	  for c in $$ids; do docker run --rm -u $(UID):$(GID) --network none -v $(CURDIR)/.cache/tutorial-videos/work/$$c:/w -w /w \
+	    --entrypoint sh jrottenberg/ffmpeg:6.1-ubuntu encode.sh || exit 1; done; \
+	  [ -z "$$ids" ] || $(KICAD_TUT) publish.py /repo/.cache/tutorial-videos $$ids || exit 1; done
 
 # ---------------------------------------------------------------- despliegue (docs/despliegue.md)
 # Todo se configura en .env.deploy; make lo lee para elegir los perfiles (login, asistente).

@@ -1,0 +1,597 @@
+{
+ "kicad": "10.0.8",
+ "states": {
+  "p0-start": {
+   "zip": "p0-start.zip",
+   "bytes": 66878,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "p1-minimums": {
+   "zip": "p1-minimums.zip",
+   "bytes": 67005,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "p2-power-class": {
+   "zip": "p2-power-class.zip",
+   "bytes": 67044,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "p3-power-width": {
+   "zip": "p3-power-width.zip",
+   "bytes": 67051,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "p4-custom-rule": {
+   "zip": "p4-custom-rule.zip",
+   "bytes": 67710,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "p5-thin-segment": {
+   "zip": "p5-thin-segment.zip",
+   "bytes": 67767,
+   "erc": 0,
+   "drc": 1,
+   "board": true,
+   "schematic": true
+  },
+  "p6-repaired": {
+   "zip": "p6-repaired.zip",
+   "bytes": 67384,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0262,
+      0.0905,
+      0.9333,
+      0.0952
+     ],
+     [
+      0.0262,
+      0.5095,
+      0.9333,
+      0.0952
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-0-after.webp",
+      "w": 1100,
+      "h": 640,
+      "bytes": 55990
+     },
+     "phone": {
+      "src": "s0-0-after-s.webp",
+      "w": 420,
+      "h": 420,
+      "bytes": 16812
+     }
+    },
+    "marks": [
+     [
+      0.2145,
+      0.0594,
+      0.3564,
+      0.0625
+     ],
+     [
+      0.2145,
+      0.3344,
+      0.3564,
+      0.0625
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-0-before.webp",
+      "w": 1100,
+      "h": 640,
+      "bytes": 55908
+     },
+     "phone": {
+      "src": "s0-0-before-s.webp",
+      "w": 420,
+      "h": 420,
+      "bytes": 16730
+     }
+    }
+   }
+  },
+  "s0-1": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0067,
+      0.432,
+      0.9933,
+      0.224
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-1-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 35156
+     },
+     "phone": {
+      "src": "s0-1-after-s.webp",
+      "w": 450,
+      "h": 125,
+      "bytes": 5192
+     }
+    },
+    "marks": [
+     [
+      0.228,
+      0.0844,
+      0.772,
+      0.0437
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-1-before.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 31172
+     },
+     "phone": {
+      "src": "s0-1-before-s.webp",
+      "w": 450,
+      "h": 125,
+      "bytes": 3576
+     }
+    }
+   },
+   "also": {
+    "phoneMarks": [
+     [
+      0.0208,
+      0.1692,
+      0.9792,
+      0.4308
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-1-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 35156
+     },
+     "phone": {
+      "src": "s0-1-also-after-s.webp",
+      "w": 480,
+      "h": 130,
+      "bytes": 2660
+     }
+    },
+    "marks": [
+     [
+      0.53,
+      0.7219,
+      0.47,
+      0.0875
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-1-before.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 31172
+     },
+     "phone": {
+      "src": "s0-1-also-before-s.webp",
+      "w": 480,
+      "h": 130,
+      "bytes": 868
+     }
+    }
+   }
+  },
+  "s0-2": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.4822,
+      0.432,
+      0.2489,
+      0.224
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-2-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 35048
+     },
+     "phone": {
+      "src": "s0-2-after-s.webp",
+      "w": 450,
+      "h": 125,
+      "bytes": 5114
+     }
+    },
+    "marks": [
+     [
+      0.442,
+      0.0844,
+      0.112,
+      0.0437
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-1-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 35156
+     },
+     "phone": {
+      "src": "s0-1-after-s.webp",
+      "w": 450,
+      "h": 125,
+      "bytes": 5192
+     }
+    }
+   }
+  },
+  "s0-3": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0881,
+      0.3867,
+      0.8333,
+      0.4133
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-3-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 29282
+     },
+     "phone": {
+      "src": "s0-3-after-s.webp",
+      "w": 420,
+      "h": 150,
+      "bytes": 6944
+     }
+    },
+    "marks": [
+     [
+      0.262,
+      0.0906,
+      0.35,
+      0.0969
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-3-before.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 23638
+     },
+     "phone": {
+      "src": "s0-3-before-s.webp",
+      "w": 420,
+      "h": 150,
+      "bytes": 1564
+     }
+    }
+   }
+  },
+  "s0-4": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0095,
+      0.26,
+      0.3905,
+      0.34
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-3-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 29282
+     },
+     "phone": {
+      "src": "s0-4-after-s.webp",
+      "w": 420,
+      "h": 100,
+      "bytes": 1502
+     }
+    },
+    "marks": [
+     [
+      0.222,
+      0.7125,
+      0.164,
+      0.0531
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-4-before.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 29146
+     },
+     "phone": {
+      "src": "s0-4-before-s.webp",
+      "w": 420,
+      "h": 100,
+      "bytes": 1952
+     }
+    }
+   },
+   "also": {
+    "phoneMarks": [
+     [
+      0.0267,
+      0.4846,
+      0.9689,
+      0.1077
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-4-also-after.webp",
+      "w": 1000,
+      "h": 640,
+      "bytes": 71708
+     },
+     "phone": {
+      "src": "s0-4-also-after-s.webp",
+      "w": 450,
+      "h": 260,
+      "bytes": 13972
+     }
+    },
+    "marks": [
+     [
+      0.244,
+      0.5594,
+      0.436,
+      0.0438
+     ]
+    ]
+   }
+  },
+  "s0-5": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.4214,
+      0.3333,
+      0.1179,
+      0.4545
+     ],
+     null
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-5-after.webp",
+      "w": 1240,
+      "h": 800,
+      "bytes": 87058
+     },
+     "phone": {
+      "src": "s0-5-after-s.webp",
+      "w": 560,
+      "h": 330,
+      "bytes": 11096
+     }
+    },
+    "marks": [
+     [
+      0.3758,
+      0.425,
+      0.0532,
+      0.1875
+     ],
+     [
+      0.3032,
+      0.9275,
+      0.0887,
+      0.05
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-5-before.webp",
+      "w": 1240,
+      "h": 800,
+      "bytes": 77210
+     },
+     "phone": {
+      "src": "s0-5-before-s.webp",
+      "w": 560,
+      "h": 330,
+      "bytes": 11494
+     }
+    }
+   },
+   "also": {
+    "phoneMarks": [
+     [
+      0.2737,
+      0.6229,
+      0.6442,
+      0.178
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-5-also-after.webp",
+      "w": 975,
+      "h": 348,
+      "bytes": 11726
+     },
+     "phone": {
+      "src": "s0-5-also-after-s.webp",
+      "w": 475,
+      "h": 236,
+      "bytes": 6094
+     }
+    },
+    "marks": [
+     [
+      0.1333,
+      0.7443,
+      0.3138,
+      0.1207
+     ]
+    ]
+   }
+  },
+  "s0-6": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.017,
+      0.5733,
+      0.983,
+      0.3067
+     ],
+     null,
+     null
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-6-after.webp",
+      "w": 1240,
+      "h": 960,
+      "bytes": 83712
+     },
+     "phone": {
+      "src": "s0-6-after-s.webp",
+      "w": 470,
+      "h": 150,
+      "bytes": 10286
+     }
+    },
+    "marks": [
+     [
+      0.2806,
+      0.5479,
+      0.5903,
+      0.0479
+     ],
+     [
+      0.2548,
+      0.1562,
+      0.0532,
+      0.1146
+     ],
+     [
+      0.3919,
+      0.8812,
+      0.0806,
+      0.0312
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-6-before.webp",
+      "w": 1240,
+      "h": 960,
+      "bytes": 77054
+     },
+     "phone": {
+      "src": "s0-6-before-s.webp",
+      "w": 470,
+      "h": 150,
+      "bytes": 5390
+     }
+    }
+   }
+  },
+  "s0-7": {
+   "picture": {
+    "phoneMarks": [
+     null,
+     [
+      0.3106,
+      0.8826,
+      0.5319,
+      0.0652
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-6-before.webp",
+      "w": 1240,
+      "h": 960,
+      "bytes": 77054
+     },
+     "phone": {
+      "src": "s0-7-after-s.webp",
+      "w": 470,
+      "h": 460,
+      "bytes": 8708
+     }
+    },
+    "marks": [
+     [
+      0.2548,
+      0.1562,
+      0.0532,
+      0.1146
+     ],
+     [
+      0.3919,
+      0.8812,
+      0.2016,
+      0.0312
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-6-after.webp",
+      "w": 1240,
+      "h": 960,
+      "bytes": 83712
+     },
+     "phone": {
+      "src": "s0-7-before-s.webp",
+      "w": 470,
+      "h": 460,
+      "bytes": 13464
+     }
+    }
+   }
+  }
+ }
+}

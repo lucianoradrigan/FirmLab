@@ -3,6 +3,14 @@
 *English: [CHANGELOG.md](CHANGELOG.md).* Las versiones siguen [semver](https://semver.org/lang/es/);
 `make release VERSION=x.y.z` arma los archivos de una versión en local (no publica nada).
 
+## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
+
+- **Un tutorial de KiCad que se ve:** «Enforce a real rule and test that DRC catches it» muestra cada uno de sus
+  8 pasos con la ventana real de KiCad 10 antes y después, lo que debes ver, el error típico, los menús en inglés y
+  en español, un clip corto donde algo se mueve y el proyecto de ese paso para abrirlo en KiCad. El texto completo
+  del handbook queda a un clic. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
+- **Un visor de placas en la página:** acercar, ver el cobre de una cara, resaltar una red. Carga solo al abrirlo.
+
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 
 - **El tiempo de la simulación se controla:** pausa, de 0,1× a 4×, y volver atrás por lo registrado del

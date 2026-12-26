@@ -81,6 +81,8 @@ export type Screen =
       /** What is shown at once: the step's first block. The rest goes under "More detail". */
       readonly lead: readonly Block[];
       readonly more: readonly Block[];
+      /** The whole step, unsplit. */
+      readonly item: readonly Block[];
     }
   | { readonly kind: "reading"; readonly blocks: readonly Block[] }
   | { readonly kind: "check"; readonly key: string; readonly block: Block };
@@ -138,6 +140,7 @@ export function stepperScreens(unitId: string, parts: readonly TutorialPart[]): 
           number: part.start + k,
           of: part.start + part.items.length - 1,
           ...splitStep(item),
+          item,
         }),
       );
     } else {
