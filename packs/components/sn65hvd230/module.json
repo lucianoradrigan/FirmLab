@@ -1,0 +1,84 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "sn65hvd230",
+  "name": "SN65HVD230 CAN transceiver",
+  "kind": "peripheral",
+  "description": "Puts a CAN controller on the two wires of a car or a machine. It does not know the messages: only the volts.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "TXD",
+      "needs": "gpio-out",
+      "note": "D in its sheet: from the CAN controller"
+    },
+    {
+      "name": "RXD",
+      "needs": "gpio-in",
+      "note": "R in its sheet: to the CAN controller"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 3.6
+  },
+  "power": [
+    {
+      "mode": "without load",
+      "currentMa": {
+        "typ": 10,
+        "max": 17
+      },
+      "where": "Driver electrical characteristics, ICC, p. 7"
+    },
+    {
+      "mode": "asleep (RS to VCC)",
+      "currentMa": {
+        "typ": 0.37,
+        "max": 0.6
+      },
+      "where": "Driver electrical characteristics, ICC, p. 7"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "SN65HVD23x 3.3-V CAN bus transceivers (Texas Instruments, SLOS346O)",
+    "url": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+    "cite": [
+      {
+        "what": "3–3.6 V",
+        "where": "Recommended operating conditions, p. 5"
+      },
+      {
+        "what": "up to 1 Mbps and 120 nodes",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "RS: to GND at full speed, with 10 kΩ softer",
+        "where": "Device comparison and RS modes, p. 4"
+      },
+      {
+        "what": "120 Ω at each end",
+        "where": "CAN termination, p. 26"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Do not connect it to a car that is used in the street: a message out of place may switch something off. Practise on a bench, with two boards.",
+      "es": "No lo conectes a un auto que se use en la calle: un mensaje fuera de lugar puede apagar algo. Practica en una mesa, con dos placas."
+    },
+    {
+      "en": "Only 3.3 V: with 5 V it breaks.",
+      "es": "Solo 3,3 V: con 5 V se rompe."
+    }
+  ],
+  "verify": {
+    "en": "Not simulated, and the program has only been compiled. The Uno and the Pi 5 have no CAN controller: they need another chip (an MCP2515), so they have no example.",
+    "es": "No está simulado, y el programa solo se ha compilado. El Uno y la Pi 5 no tienen controlador CAN: necesitan otro chip (un MCP2515), así que no llevan ejemplo."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "not simulated: no engine of FirmLab has a CAN controller"
+  }
+}

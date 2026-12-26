@@ -41,7 +41,7 @@ export class St7789 implements SpiBusDevice {
   readonly height: number;
   private readonly colOffset: number;
   private readonly rowOffset: number;
-  private readonly ram = new Uint16Array(RAM_COLS * RAM_ROWS);
+  protected readonly ram = new Uint16Array(RAM_COLS * RAM_ROWS);
   private command = -1;
   private args: number[] = [];
   private col0 = 0;
@@ -50,7 +50,7 @@ export class St7789 implements SpiBusDevice {
   private row1 = RAM_ROWS - 1;
   private cur = { c: 0, r: 0 };
   private pending = -1;
-  private madctl = 0;
+  protected madctl = 0;
   /** What the page shows: on, sleeping, inverted. */
   on = false;
   sleeping = true;

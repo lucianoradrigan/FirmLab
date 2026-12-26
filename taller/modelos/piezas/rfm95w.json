@@ -1,0 +1,701 @@
+{
+ "id": "rfm95w",
+ "nombre": "Radio LoRa RFM95W",
+ "version": 1,
+ "modulo": "rfm95w",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "DIO0"
+ ],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "HopeRF, RFM95W, hoja de datos (V1.0)",
+   "pagina": "119",
+   "que": "módulo de 16 × 16 mm con blindaje"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 25,4 × 29 mm con regulador y conector de antena"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "antena"
+ ],
+ "base_y_cuerpo": 0.0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    448,
+    512
+   ],
+   "mm": [
+    25.4,
+    29
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      3.81,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      6.35,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DIO0",
+     "en": [
+      8.89,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCK",
+     "en": [
+      11.43,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MISO",
+     "en": [
+      13.97,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MOSI",
+     "en": [
+      16.51,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "CS",
+     "en": [
+      19.05,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "RST",
+     "en": [
+      21.59,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      3.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      6.35,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      8.89,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.43,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.97,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.51,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      19.05,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      21.59,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "RFM95W",
+     "en": [
+      12.7,
+      24.6
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    25.4,
+    1.6,
+    29
+   ],
+   "en": [
+    0,
+    0.8,
+    -29.25
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    20.32,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -42.05
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      16,
+      0.8,
+      16
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -28.75
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      1.0,
+      1.6
+     ],
+     "en": [
+      -9.7,
+      2.5,
+      -34.75
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      9.9,
+      2.4,
+      -32.35
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_acero",
+   "material": "acero",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      13,
+      2.2,
+      11.6
+     ],
+     "en": [
+      0.0,
+      3.2,
+      -29.75
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -10.65,
+      2.4,
+      -35.85
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -10.65,
+      2.4,
+      -33.65
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.7,
+      2.4,
+      -35.85
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.7,
+      2.4,
+      -33.65
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -8.75,
+      2.4,
+      -35.85
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -8.75,
+      2.4,
+      -33.65
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      9.9,
+      2.4,
+      -34.75
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      9.9,
+      2.4,
+      -32.35
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.11200000000000002,
+     "h": 0.02,
+     "en": [
+      -10.86,
+      3.5,
+      -34.27
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      9.9,
+      2.4,
+      -34.75
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "conector",
+   "material": "oro",
+   "eje": "z",
+   "r": 3.1,
+   "h": 9,
+   "en": [
+    0,
+    3.4,
+    -17.75
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "base_antena",
+   "material": "plastico_negro",
+   "eje": "z",
+   "r": 4.6,
+   "h": 14,
+   "en": [
+    0,
+    3.4,
+    -10.25
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "antena",
+   "material": "plastico_negro",
+   "eje": "z",
+   "r": 3.4,
+   "h": 40,
+   "en": [
+    0,
+    3.4,
+    3.75
+   ],
+   "seg": 24
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -8.89,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -8.89,
+      0.2,
+      -42.05
+     ],
+     [
+      -8.89,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -6.35,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -6.35,
+      0.2,
+      -42.05
+     ],
+     [
+      -6.35,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DIO0",
+   "x": -3.81,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      0.2,
+      -42.05
+     ],
+     [
+      -3.81,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCK",
+   "x": -1.27,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      0.2,
+      -42.05
+     ],
+     [
+      -1.27,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MISO",
+   "x": 1.27,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      0.2,
+      -42.05
+     ],
+     [
+      1.27,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MOSI",
+   "x": 3.81,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      0.2,
+      -42.05
+     ],
+     [
+      3.81,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "CS",
+   "x": 6.35,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      6.35,
+      0.2,
+      -42.05
+     ],
+     [
+      6.35,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "RST",
+   "x": 8.89,
+   "z": -42.05,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      8.89,
+      0.2,
+      -42.05
+     ],
+     [
+      8.89,
+      11.0,
+      -42.05
+     ]
+    ]
+   }
+  }
+ ]
+}

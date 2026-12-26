@@ -1,0 +1,123 @@
+{
+ "id": "max485",
+ "nombre": "Transceptor RS-485 MAX485",
+ "modulo": "max485",
+ "placa": {
+  "tam": [
+   15.6,
+   44
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   30,
+   1.2
+  ],
+  [
+   13,
+   30,
+   1.2
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "RO",
+   "DE",
+   "DI",
+   "VCC",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7.8,
+    18
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    7.8,
+    38
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "azul"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     2.8,
+     9
+    ],
+    [
+     5.2,
+     9,
+     0,
+     "r"
+    ],
+    [
+     7.8,
+     9,
+     0,
+     "r"
+    ],
+    [
+     10.2,
+     9,
+     0,
+     "r"
+    ],
+    [
+     12.8,
+     26,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    2.8,
+    26
+   ],
+   "material": "luz_roja"
+  }
+ ],
+ "textos": [
+  [
+   "A   B",
+   7.8,
+   32.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Maxim, MAX485, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 8 patas, 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 15,6 × 44 mm con bornera para A y B; DE y RE ya unidos"
+  }
+ ],
+ "protoboard": false
+}

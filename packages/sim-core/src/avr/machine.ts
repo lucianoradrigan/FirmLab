@@ -29,6 +29,7 @@ import {
   AVRClock,
   AVRIOPort,
   AVRTimer,
+  AVRSPI,
   AVRTWI,
   AVRUSART,
   AVRWatchdog,
@@ -40,6 +41,7 @@ import {
   portBConfig,
   portCConfig,
   portDConfig,
+  spiConfig,
   timer0Config,
   timer1Config,
   timer2Config,
@@ -51,7 +53,7 @@ import {
 import { PowerLedger } from "../power.ts";
 import { type I2cDevice, I2cBus, type I2cTransaction } from "../sensors/i2c.ts";
 import { ExternalClock, timingContext, type TimingMode } from "../sensors/timing.ts";
-import type { PinIo } from "../parts/devices.ts";
+import type { PinIo, SpiPart } from "../parts/devices.ts";
 import type { PinState } from "../types.ts";
 
 export const CLOCK_HZ = 16_000_000;
@@ -66,7 +68,8 @@ export const AVR8JS_PERIPHERALS = {
   "timer-pwm": "ok",
   adc: "ok",
   twi: "ok",
-  spi: "missing",
+  // Línea P, P3: as a master, with the catalogue's SPI parts on its bus (catalog-show.test.ts)
+  spi: "partial",
   eeprom: "missing",
   watchdog: "ok",
 } as const;
@@ -144,6 +147,8 @@ export class AvrMachine {
   private readonly i2c = new I2cBus({
     timing: timingContext({ mode: "real", clock: new ExternalClock(() => (this.cpu.cycles * 1_000_000) / CLOCK_HZ) }),
   });
+  /** Línea P, P3: the parts on the SPI pins, each with its chip-select. */
+  private readonly spiParts: SpiPart[] = [];
   private readonly events: MachineEvents;
   private windowStart = 0;
   private readonly timers: AVRTimer[] = [];
@@ -169,6 +174,13 @@ export class AvrMachine {
       this.uartChanged = true;
     };
     this.adc = new AVRADC(this.cpu, adcConfig);
+    const spi = new AVRSPI(this.cpu, spiConfig, CLOCK_HZ);
+    spi.onByte = (out) => {
+      const chosen = this.spiParts.filter((p) => this.level(p.cs) === 0);
+      // Two parts with their select low answer at once, and a 0 wins; with nobody, MISO idles high.
+      const back = chosen.reduce((all, p) => all & (p.device.exchange([out], { dc: p.dc ? this.level(p.dc) : null })[0] ?? 0xff), 0xff);
+      this.cpu.addClockEvent(() => spi.completeTransfer(back), spi.transferCycles);
+    };
     const twi = new AVRTWI(this.cpu, twiConfig, CLOCK_HZ);
     twi.eventHandler = twiHandler(twi, this.i2c, (bits, done) => {
       // Ideal times: at once, as every sensor answers then.
@@ -323,7 +335,7 @@ export class AvrMachine {
 
   /** Etapa 23.2: the pins as the parts that live next to the CPU see them. */
   pinIo(): PinIo {
-    return {
+    const io: PinIo = {
       hz: CLOCK_HZ,
       now: () => this.cpu.cycles,
       level: (pin) => this.level(pin),
@@ -337,8 +349,13 @@ export class AvrMachine {
       // exactly 0 or 1 V would be taken as a level: nudged, as the page's knobs do
       volts: (pin, v) => this.setInput(pin, v === 0 ? 1e-6 : v === 1 ? 1.000001 : v),
       attach: (device) => this.attachI2c(device),
+      spi: (part) => {
+        this.spiParts.push(part);
+        io.watch(part.cs, (level) => (level === 0 ? part.device.select() : part.device.deselect()));
+      },
       at: (cycle, fn) => this.cpu.addClockEvent(fn, Math.max(1, cycle - this.cpu.cycles)),
     };
+    return io;
   }
 
   /** The last state reported for each pin the program drives. */

@@ -524,6 +524,46 @@
       "A class D amplifier does not give half voltages: it switches all the way at some hundreds of kilohertz and changes how long. The coil of the speaker itself smooths it out, and little is lost as heat.",
       "With I²S the noise of the wiring does not get in: what travels are numbers. A pin with PWM and a transistor also makes sound, but you hear the board working.",
       "The program must not be late: when there are no samples the speaker clicks. The I²S peripheral keeps a queue, and one fills it before it empties."
+    ],
+    "ili9341": [
+      "The controller keeps the whole picture in its own memory. The program says a rectangle (CASET and PASET) and then sends its colours in a row: the chip fills it line by line.",
+      "The Uno cannot keep a picture: 150 KB against its 2 KB of memory. That is why it draws rectangles and only repaints what changes.",
+      "If red comes out blue, the BGR bit of the 36h command is missing: the glass has its colours wired in that order."
+    ],
+    "max7219": [
+      "Eight wires choose the row and eight the column. The chip lights one row at a time, some 800 times a second, and the eye sees them all.",
+      "Each order has 16 bits: four of address and eight of data. It counts only when CS goes up, so in a chain of four, 64 bits are sent and all change at once.",
+      "When it receives power it is asleep and with its test off, but its brightness is unknown to you: the program sets the five registers always."
+    ],
+    "tm1637": [
+      "It looks like I²C and is not: it has no address, it starts with the low bit, and two on the same wires show the same.",
+      "Nobody pushes the lines high: one lets them go and a resistor raises them. That is why the program switches between output and input, and never writes a high.",
+      "After each byte, the chip holds DIO low for one clock. If it does not, it is not there: it is the cheapest way to know if it is connected."
+    ],
+    "74hc595": [
+      "It has two rows of eight boxes. The bits go into the first one, pushing the previous ones, and nobody sees them. RCLK copies them to the second one, which is the one with the legs.",
+      "That is why the LEDs do not flicker while the bits go by. Joining both clocks saves a pin, and shows the mess.",
+      "QH' takes out the bit that falls off the end: connected to the next one's SER, 16 outputs with the same three pins."
+    ],
+    "sn65hvd230": [
+      "The controller is in the microcontroller (TWAI on the ESP32-S3, FDCAN on the NUCLEO). This chip only turns its 0 and its 1 into a difference between CANH and CANL.",
+      "A 0 is pushed and a 1 is let go: if two talk at once, the 0 wins and the one who sent a 1 notices and is quiet. Nobody repeats anything: the smaller identifier goes through.",
+      "A node alone never succeeds: someone else has to confirm each message. That is why the first test is with two boards, and 120 Ω at each end."
+    ],
+    "max485": [
+      "Each bit travels as the difference between A and B. Noise gets into both alike, and the difference does not notice.",
+      "With a single pair, whoever talks does not hear. DE has to go down as soon as the last bit is out: earlier, the message is cut; later, the answer is lost.",
+      "The wire has no language. Modbus is the usual one: a number for each part, what is asked and two bytes to check that nothing changed on the way."
+    ],
+    "rfm95w": [
+      "LoRa sweeps the frequency for each symbol, and the receiver knows that sweep by heart. That is why it finds signals below the noise: at SF7, up to 7.5 dB below; at SF12, 20 dB.",
+      "Each step of SF reaches farther and takes almost twice as long in the air: more energy, more collisions. Both radios must have the same one.",
+      "It is a radio, not a network: there are no addresses, nor confirmation, nor secrecy. LoRaWAN is built on top, or you add it."
+    ],
+    "neo-6m": [
+      "Each satellite says its time. With the differences between four of them the receiver works out its latitude, its longitude, its height and its own clock's error.",
+      "The numbers come as degrees and minutes stuck together: 5128.67 is 51 degrees and 28.67 minutes, not 51.2867 degrees. Taking them as decimals moves you tens of kilometres.",
+      "Each line ends with a check. A single letter lost in the serial port moves the point to another city, and the check notices."
     ]
   },
   "connect": {

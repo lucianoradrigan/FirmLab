@@ -15,7 +15,9 @@ describe("where a board runs", () => {
     const uno = of("arduino-uno-r3");
     expect(uno).toMatchObject({ source: "board", engine: "avr8js", runs: "browser", mismatch: false });
     expect(uno.ok).toContain("twi");
-    expect(uno.missing).toContain("spi");
+    // Línea P, P3: SPI as a master (sim-core/src/parts/catalog-show.test.ts); EEPROM is still missing.
+    expect(uno.partial).toContain("spi");
+    expect(uno.missing).toContain("eeprom");
     expect(of("esp32-s3-devkitc1")).toMatchObject({ source: "board", engine: "qemu-esp32s3", runs: "server" });
     // Since Etapa 27 QEMU and Renode have both buses (T0.6: the packs still said they did not).
     for (const id of ["esp32-s3-devkitc1", "nucleo-g474re"]) expect(of(id).ok, id).toEqual(expect.arrayContaining(["i2c", "spi"]));

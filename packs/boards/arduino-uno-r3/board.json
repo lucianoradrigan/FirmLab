@@ -219,7 +219,7 @@
       "timer-pwm": "ok",
       "adc": "ok",
       "twi": "ok",
-      "spi": "missing",
+      "spi": "partial",
       "eeprom": "missing",
       "watchdog": "ok"
     }

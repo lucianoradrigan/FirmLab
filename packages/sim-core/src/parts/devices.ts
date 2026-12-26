@@ -3,6 +3,7 @@
 // to the CPU. The engine gives them this view of its pins; the page talks to them by id over the
 // emulator protocol (device, device-input) and gets their state back (device).
 import type { I2cDevice } from "../sensors/i2c.ts";
+import type { SpiBusDevice } from "../spi/bus-device.ts";
 import { pcaArm } from "../systems/arm.ts";
 import { balancer } from "../systems/balancer.ts";
 import { batteryPack } from "../systems/battery-pack.ts";
@@ -22,6 +23,13 @@ import { type Key, KEYPAD_KEYS, keypadColumns } from "./keypad.ts";
 import { StepperRotor } from "./stepper.ts";
 import { applyFrame, type Rgb, type Ws2812Problem, Ws2812Decoder } from "./ws2812.ts";
 
+/** Línea P, P3: a part on the engine's SPI pins, with the pins of its select and, on a display, its D/C. */
+export interface SpiPart {
+  readonly cs: string;
+  readonly dc?: string;
+  readonly device: SpiBusDevice;
+}
+
 export interface PinIo {
   /** The engine's clock: cycles per second, and the cycle now. */
   readonly hz: number;
@@ -35,6 +43,8 @@ export interface PinIo {
   volts?(pin: string, volts: number): void;
   /** Línea T, T2d: a device on the engine's I²C bus, where it has one. */
   attach?(device: I2cDevice): void;
+  /** Línea P, P3: a part on the engine's SPI pins, where it has them. */
+  spi?(part: SpiPart): void;
   /** `fn` at an absolute cycle. */
   at(cycle: number, fn: () => void): void;
 }

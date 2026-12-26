@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "max7219",
+  "name": "8 × 8 LED matrix with a MAX7219",
+  "kind": "display",
+  "description": "64 LEDs with three signals. The chip lights them by turns, faster than the eye, and keeps the drawing by itself.",
+  "bus": "spi",
+  "signals": [
+    {
+      "name": "DIN",
+      "needs": "spi-mosi"
+    },
+    {
+      "name": "CLK",
+      "needs": "spi-sck"
+    },
+    {
+      "name": "CS",
+      "needs": "spi-cs",
+      "note": "LOAD in its sheet: the frame counts when it goes up"
+    }
+  ],
+  "supply": {
+    "min": 4.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "everything lit",
+      "currentMa": {
+        "max": 330
+      },
+      "where": "Electrical characteristics, p. 2"
+    },
+    {
+      "mode": "in shutdown",
+      "currentMa": {
+        "max": 0.15
+      },
+      "where": "Electrical characteristics, p. 2"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "MAX7219/MAX7221 serially interfaced, 8-digit LED display drivers (Maxim, copy by SparkFun)",
+    "url": "https://www.sparkfun.com/datasheets/Components/General/COM-09622-MAX7219-MAX7221.pdf",
+    "cite": [
+      {
+        "what": "4.0–5.5 V, and 330 mA with everything lit",
+        "where": "Electrical characteristics, p. 2"
+      },
+      {
+        "what": "a high from 3.5 V on, at 5 V",
+        "where": "Logic inputs, p. 3"
+      },
+      {
+        "what": "its registers and their addresses",
+        "where": "Table 2, p. 7"
+      },
+      {
+        "what": "it wakes up in shutdown",
+        "where": "Initial power-up, p. 7"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "330 mA is more than a pin gives, and more than what several of them together should take from the board's 5 V: two or more, from their own supply.",
+      "es": "330 mA es más de lo que da un pin, y varias juntas son más de lo que conviene sacar de los 5 V de la placa: dos o más, con su propia fuente."
+    },
+    {
+      "en": "Looking at it closely at full brightness bothers the eyes: use the intensity register.",
+      "es": "Mirarla de cerca con todo el brillo molesta a la vista: usa el registro de intensidad."
+    }
+  ],
+  "verify": {
+    "en": "Some modules come out turned or mirrored: the drawing is fixed in the program.",
+    "es": "Algunos módulos salen girados o en espejo: el dibujo se corrige en el programa."
+  },
+  "inputHigh": {
+    "ratio": 0.7,
+    "supply": 5,
+    "where": "Logic inputs, VIH 3.5 V at 5 V, p. 3"
+  },
+  "simulation": {
+    "model": "spi-device",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "max7219",
+      "pins": {
+        "CS": "CS"
+      },
+      "shows": [
+        {
+          "id": "px",
+          "label": {
+            "en": "Matrix",
+            "es": "Matriz"
+          },
+          "as": "matrix"
+        },
+        {
+          "id": "light",
+          "label": {
+            "en": "Brightness",
+            "es": "Brillo"
+          },
+          "unit": "/32",
+          "digits": 0
+        },
+        {
+          "id": "awake",
+          "label": {
+            "en": "Awake",
+            "es": "Despierto"
+          }
+        },
+        {
+          "id": "odd",
+          "label": {
+            "en": "Frames that were not 16 bits",
+            "es": "Tramas que no eran de 16 bits"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "74hc595",
+  "name": "74HC595 shift register with 8 LEDs",
+  "kind": "display",
+  "description": "Eight outputs with three pins, and another eight with the same three if you put one more behind.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "SER",
+      "needs": "gpio-out",
+      "note": "the bit that comes in"
+    },
+    {
+      "name": "SRCLK",
+      "needs": "gpio-out",
+      "note": "each rise moves them one place"
+    },
+    {
+      "name": "RCLK",
+      "needs": "gpio-out",
+      "note": "a rise shows them all"
+    }
+  ],
+  "supply": {
+    "min": 2,
+    "max": 6
+  },
+  "power": [
+    {
+      "mode": "with its outputs free",
+      "currentMa": {
+        "max": 0.08
+      },
+      "where": "Electrical characteristics, p. 5"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "SN74HC595 8-bit shift register with 3-state output registers (Texas Instruments, SCLS041J)",
+    "url": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+    "cite": [
+      {
+        "what": "2–6 V",
+        "where": "Recommended operating conditions, p. 4"
+      },
+      {
+        "what": "70 mA between all of its outputs",
+        "where": "Absolute maximum ratings, continuous current through VCC or GND, p. 4"
+      },
+      {
+        "what": "6 mA for each output at 4.5 V",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "two registers: the one that moves and the one that shows",
+        "where": "Functional block diagram, p. 11"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "70 mA between the eight: with all the LEDs on, 8 mA each at most. Here each one has 1 kΩ, some 3 mA.",
+      "es": "70 mA entre las ocho: con todos los LED encendidos, 8 mA cada uno como máximo. Aquí cada uno lleva 1 kΩ, unos 3 mA."
+    },
+    {
+      "en": "It does not move motors or relays by itself: for that, a transistor for each output.",
+      "es": "No mueve motores ni relés por sí solo: para eso, un transistor por salida."
+    }
+  ],
+  "verify": {
+    "en": "This module has OE to GND and SRCLR to VCC. In yours, if they are loose, the outputs do anything.",
+    "es": "Este módulo tiene OE a GND y SRCLR a VCC. En el tuyo, si quedan sueltos, las salidas hacen cualquier cosa."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit",
+    "run": {
+      "device": "hc595",
+      "shows": [
+        {
+          "id": "leds",
+          "label": {
+            "en": "LEDs, from QH to QA",
+            "es": "LED, de QH a QA"
+          },
+          "as": "segments"
+        },
+        {
+          "id": "inside",
+          "label": {
+            "en": "What waits inside",
+            "es": "Lo que espera adentro"
+          }
+        },
+        {
+          "id": "latches",
+          "label": {
+            "en": "Times it showed",
+            "es": "Veces que mostró"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

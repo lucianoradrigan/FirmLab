@@ -492,6 +492,46 @@
       "Un amplificador clase D no da tensiones intermedias: conmuta entero a cientos de kilohertz y cambia cuánto dura. La propia bobina del parlante lo suaviza, y se pierde poco en calor.",
       "Con I²S el ruido del cableado no entra: lo que viaja son números. Un pin con PWM y un transistor también suenan, pero se oye trabajar a la placa.",
       "El programa no puede llegar tarde: si faltan muestras, el parlante chasquea. El periférico I²S guarda una cola, y hay que llenarla antes de que se vacíe."
+    ],
+    "ili9341": [
+      "El controlador guarda la imagen entera en su propia memoria. El programa dice un rectángulo (CASET y PASET) y luego manda sus colores en fila: el chip lo llena línea por línea.",
+      "El Uno no puede guardar una imagen: 150 KB contra sus 2 KB de memoria. Por eso dibuja rectángulos y solo repinta lo que cambia.",
+      "Si el rojo sale azul, falta el bit BGR del comando 36h: el vidrio tiene sus colores conectados en ese orden."
+    ],
+    "max7219": [
+      "Ocho cables eligen la fila y ocho la columna. El chip enciende una fila a la vez, unas 800 veces por segundo, y el ojo las ve todas.",
+      "Cada orden tiene 16 bits: cuatro de dirección y ocho de dato. Solo vale cuando CS sube: en una cadena de cuatro se mandan 64 bits y todas cambian a la vez.",
+      "Al recibir energía está dormido, y no sabes qué quedó de antes si solo se reinició la placa: el programa fija siempre los cinco registros."
+    ],
+    "tm1637": [
+      "Parece I²C y no lo es: no tiene dirección, empieza por el bit bajo, y dos en los mismos cables muestran lo mismo.",
+      "Nadie empuja las líneas hacia arriba: se sueltan y una resistencia las sube. Por eso el programa cambia entre salida y entrada, y nunca escribe un alto.",
+      "Después de cada byte, el chip deja DIO en bajo durante un reloj. Si no lo hace, no está: es la forma más barata de saber si está conectado."
+    ],
+    "74hc595": [
+      "Tiene dos filas de ocho casillas. Los bits entran en la primera empujando a los anteriores, y nadie los ve. RCLK los copia a la segunda, que es la que tiene las patas.",
+      "Por eso los LED no parpadean mientras pasan los bits. Unir los dos relojes ahorra un pin, y deja ver el desorden.",
+      "QH' saca el bit que se cae por el final: conectado al SER del siguiente, 16 salidas con los mismos tres pines."
+    ],
+    "sn65hvd230": [
+      "El controlador está en el microcontrolador (TWAI en el ESP32-S3, FDCAN en la NUCLEO). Este chip solo convierte su 0 y su 1 en una diferencia entre CANH y CANL.",
+      "Un 0 se empuja y un 1 se suelta: si dos hablan a la vez, gana el 0, y quien mandó un 1 lo nota y se calla. Nadie repite nada: pasa el identificador más bajo.",
+      "Un nodo solo nunca lo logra: otro tiene que confirmar cada mensaje. Por eso la primera prueba es con dos placas, y 120 Ω en cada punta."
+    ],
+    "max485": [
+      "Cada bit viaja como la diferencia entre A y B. El ruido entra igual en los dos, y la diferencia no se entera.",
+      "Con un solo par, quien habla no oye. DE debe bajar apenas sale el último bit: antes, el mensaje se corta; después, se pierde la respuesta.",
+      "El cable no tiene idioma. Modbus es el habitual: un número para cada equipo, lo que se pide y dos bytes para comprobar que nada cambió en el camino."
+    ],
+    "rfm95w": [
+      "LoRa barre la frecuencia en cada símbolo, y el receptor se sabe ese barrido de memoria. Por eso encuentra señales por debajo del ruido: con SF7, hasta 7,5 dB menos; con SF12, 20 dB.",
+      "Cada paso de SF llega más lejos y ocupa el aire casi el doble de tiempo: más energía, más choques. Las dos radios deben tener el mismo.",
+      "Es una radio, no una red: no hay direcciones, ni confirmación, ni secreto. Eso lo pone LoRaWAN encima, o lo agregas tú."
+    ],
+    "neo-6m": [
+      "Cada satélite dice su hora. Con las diferencias entre cuatro, el receptor calcula su latitud, su longitud, su altura y el error de su propio reloj.",
+      "Los números vienen como grados y minutos pegados: 5128.67 son 51 grados y 28,67 minutos, no 51,2867 grados. Tomarlos como decimales te mueve decenas de kilómetros.",
+      "Cada línea termina con una comprobación. Una sola letra perdida en el puerto serie mueve el punto a otra ciudad, y la comprobación lo nota."
     ]
   },
   "connect": {

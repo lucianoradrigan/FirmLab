@@ -1,0 +1,95 @@
+{
+ "id": "ili9341",
+ "nombre": "Pantalla a color ILI9341 de 2,8 pulgadas",
+ "modulo": "ili9341",
+ "placa": {
+  "tam": [
+   50,
+   86
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [
+  [
+   2.8,
+   2.8,
+   1.6
+  ],
+  [
+   47.2,
+   2.8,
+   1.6
+  ],
+  [
+   2.8,
+   83.2,
+   1.6
+  ],
+  [
+   47.2,
+   83.2,
+   1.6
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "CS",
+   "RST",
+   "DC",
+   "MOSI",
+   "SCK",
+   "LED",
+   "MISO"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    25,
+    45
+   ],
+   "tam": [
+    49.6,
+    69,
+    2.6
+   ],
+   "material": "vidrio"
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Ilitek, ILI9341, hoja de datos (V1.11)",
+   "pagina": "1",
+   "que": "240 × 320 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 2,8 pulgadas con zona activa de 43,2 × 57,6 mm en una placa de unos 50 × 86 mm"
+  }
+ ],
+ "pantalla": {
+  "nodo": "tft",
+  "tam": [
+   43.2,
+   57.6
+  ],
+  "en": [
+   25,
+   42
+  ],
+  "alto": 2.63
+ },
+ "fisicos": [
+  "LED",
+  "MISO"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

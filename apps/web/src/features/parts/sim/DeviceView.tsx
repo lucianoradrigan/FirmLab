@@ -49,6 +49,7 @@ function Shown({ show, value, lang }: { readonly show: Show; readonly value: Dev
   const label = show.label[lang];
   if (value === undefined) return null;
   if (show.as === "oled") return <Dots label={label} px={String(value)} width={128} />;
+  if (show.as === "tft") return <Colours label={label} px={String(value)} />;
   if (show.as === "matrix") return <Dots label={label} px={String(value)} width={8} />;
   if (show.as === "lcd" || show.as === "segments")
     return (
@@ -81,6 +82,23 @@ function Row({ label, text }: { readonly label: string; readonly text: string })
       <span>{label}</span> <b>{text}</b>
     </p>
   );
+}
+
+/** A colour picture of 120 × 160 dots, each in RGB565 as four hexadecimal digits. */
+function Colours({ label, px }: { readonly label: string; readonly px: string }) {
+  const { t } = useTranslation("parts");
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    const image = ctx.createImageData(120, 160);
+    for (let i = 0; i < 120 * 160; i++) {
+      const v = Number.parseInt(px.slice(i * 4, i * 4 + 4) || "0", 16);
+      image.data.set([((v >> 11) * 255) / 31, (((v >> 5) & 63) * 255) / 63, ((v & 31) * 255) / 31, 255], i * 4);
+    }
+    ctx.putImageData(image, 0, 0);
+  }, [px]);
+  return <canvas ref={ref} width={120} height={160} role="img" aria-label={`${label}: ${t(px ? "sim.device.drawing" : "sim.device.blank")}`} className={styles.tft} />;
 }
 
 /** A picture of one bit per dot, in hexadecimal, rows from the top, the leftmost dot in each byte's top bit. */

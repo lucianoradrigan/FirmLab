@@ -1,0 +1,719 @@
+{
+ "id": "neo-6m",
+ "nombre": "Receptor GPS NEO-6M con su antena",
+ "version": 1,
+ "modulo": "neo-6m",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "RX"
+ ],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "u-blox, NEO-6, hoja de datos (GPS.G6-HW-09005-E)",
+   "pagina": "17",
+   "que": "módulo de 16 × 12,2 × 2,4 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa GY-NEO6MV2 de unos 26 × 36 mm y antena cerámica de 25 × 25 × 8 mm con su cable"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "base_antena"
+ ],
+ "base_y_cuerpo": 0.0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    369,
+    512
+   ],
+   "mm": [
+    26,
+    36
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      9.19,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "RX",
+     "en": [
+      11.73,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "TX",
+     "en": [
+      14.27,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      16.81,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      9.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      14.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.6,
+      33.4,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      23.4,
+      33.4,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "texto": "GY-NEO6MV2",
+     "en": [
+      13,
+      31.6
+     ],
+     "alto": 1.2,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "luz_roja": {
+   "base": "#d8503c",
+   "metalico": 0,
+   "rugosidad": 0.35
+  },
+  "cobre": {
+   "base": "#b8763a",
+   "metalico": 0.8,
+   "rugosidad": 0.4
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "cable_negro": {
+   "base": "#1d1e20",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "ceramica": {
+   "base": "#cdbb9c",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    26,
+    1.6,
+    36
+   ],
+   "en": [
+    0,
+    0.8,
+    -19.25
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -10.4,
+     15.4,
+     1.4
+    ],
+    [
+     10.4,
+     15.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -35.55
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      12.2,
+      2.4,
+      16
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -20.85
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.95,
+      2.4,
+      -30.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.95,
+      2.4,
+      -28.15
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -30.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -28.15
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -8.05,
+      2.4,
+      -30.35
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -8.05,
+      2.4,
+      -28.15
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -25.25
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -23.25
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      9.0,
+      2.4,
+      -24.25
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      1.0,
+      1.6
+     ],
+     "en": [
+      -9.0,
+      2.5,
+      -29.25
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      5,
+      1.6,
+      5
+     ],
+     "en": [
+      -8.0,
+      2.4,
+      -9.25
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -23.25
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.11200000000000002,
+     "h": 0.02,
+     "en": [
+      -10.16,
+      3.5,
+      -28.77
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_oro",
+   "material": "oro",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 1.4,
+     "h": 1.2,
+     "en": [
+      9.0,
+      2.4,
+      -12.25
+     ],
+     "seg": 24
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_plastico_blanco",
+   "material": "plastico_blanco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.0,
+      0.8,
+      1.25
+     ],
+     "en": [
+      9.0,
+      2.4,
+      -28.25
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_luz_roja",
+   "material": "luz_roja",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.05,
+      1.0
+     ],
+     "en": [
+      9.0,
+      3.2,
+      -28.25
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -9.0,
+      2.4,
+      -25.25
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      9.0,
+      2.4,
+      -24.25
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "base_antena",
+   "material": "acero",
+   "tam": [
+    25,
+    3,
+    25
+   ],
+   "en": [
+    0,
+    0,
+    24.75
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "antena",
+   "material": "ceramica",
+   "tam": [
+    25,
+    4,
+    25
+   ],
+   "en": [
+    0,
+    3,
+    24.75
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "parche",
+   "material": "metal_claro",
+   "tam": [
+    20,
+    0.1,
+    20
+   ],
+   "en": [
+    0,
+    7,
+    24.75
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto",
+   "material": "cobre",
+   "r": 0.8,
+   "h": 0.12,
+   "en": [
+    1.5,
+    7.08,
+    24.75
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable",
+   "material": "cable_negro",
+   "r": 0.7,
+   "puntos": [
+    [
+     9,
+     2.8,
+     -12.25
+    ],
+    [
+     16,
+     3,
+     -1.25
+    ],
+    [
+     14,
+     2,
+     8.75
+    ],
+    [
+     8,
+     1.6,
+     13.75
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -3.81,
+   "z": -35.55,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      0.2,
+      -35.55
+     ],
+     [
+      -3.81,
+      11.0,
+      -35.55
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "RX",
+   "x": -1.27,
+   "z": -35.55,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      0.2,
+      -35.55
+     ],
+     [
+      -1.27,
+      11.0,
+      -35.55
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "TX",
+   "x": 1.27,
+   "z": -35.55,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      0.2,
+      -35.55
+     ],
+     [
+      1.27,
+      11.0,
+      -35.55
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 3.81,
+   "z": -35.55,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      0.2,
+      -35.55
+     ],
+     [
+      3.81,
+      11.0,
+      -35.55
+     ]
+    ]
+   }
+  }
+ ]
+}

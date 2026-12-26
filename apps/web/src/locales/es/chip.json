@@ -650,6 +650,30 @@
       "max98357a": [
         "encendido, en silencio",
         "apagado"
+      ],
+      "max7219": [
+        "todo encendido",
+        "apagado"
+      ],
+      "74hc595": [
+        "con sus salidas libres"
+      ],
+      "sn65hvd230": [
+        "sin carga",
+        "dormido (RS a VCC)"
+      ],
+      "max485": [
+        "hablando, sin carga",
+        "escuchando"
+      ],
+      "rfm95w": [
+        "escuchando",
+        "enviando a +20 dBm",
+        "dormido"
+      ],
+      "neo-6m": [
+        "buscando satélites",
+        "siguiéndolos"
       ]
     }
   },

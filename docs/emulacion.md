@@ -52,7 +52,8 @@ servidor.
   (`packages/sim-core/src/avr/machine.test.ts`, con los `.hex` de los cinco labs en
   `packages/sim-core/fixtures/uno`): gpio, usart0, timer‑pwm, adc y, desde la Etapa 13.7, twi
   (con el firmware de prueba `packs/firmware/arduino-uno-r3/fixtures/TWI-MPU6050`, que no es un
-  lab). SPI, EEPROM y watchdog quedan `missing` hasta tener su lab y su test. Un test comprueba
+  lab). SPI quedó en `partial` desde la línea P: como maestro, con las piezas SPI del catálogo
+  (`packages/sim-core/src/parts/catalog-show.test.ts`); no hay modo esclavo. EEPROM queda `missing`. Un test comprueba
   que `board.json` dice exactamente lo mismo.
 
 ## Arquitectura

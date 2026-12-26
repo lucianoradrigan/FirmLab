@@ -1,0 +1,201 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "rfm95w",
+  "name": "RFM95W LoRa radio",
+  "kind": "peripheral",
+  "description": "A few bytes over kilometres with little energy. The example listens; it only sends if you ask it to.",
+  "bus": "spi",
+  "signals": [
+    {
+      "name": "MOSI",
+      "needs": "spi-mosi"
+    },
+    {
+      "name": "MISO",
+      "needs": "spi-miso"
+    },
+    {
+      "name": "SCK",
+      "needs": "spi-sck"
+    },
+    {
+      "name": "CS",
+      "needs": "spi-cs",
+      "note": "NSS in its sheet"
+    },
+    {
+      "name": "RST",
+      "needs": "gpio-out",
+      "note": "low for a moment: starts again"
+    }
+  ],
+  "supply": {
+    "min": 1.8,
+    "max": 3.7
+  },
+  "power": [
+    {
+      "mode": "listening",
+      "currentMa": {
+        "typ": 11.5
+      },
+      "where": "Table 51, receive mode, LNA boost, p. 13"
+    },
+    {
+      "mode": "sending at +20 dBm",
+      "currentMa": {
+        "typ": 120
+      },
+      "where": "Table 51, transmit mode, p. 13"
+    },
+    {
+      "mode": "asleep",
+      "currentMa": {
+        "typ": 0.0002,
+        "max": 0.001
+      },
+      "where": "Table 51, sleep mode, p. 13"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "RFM95/96/97/98(W) low power long range transceiver module, V1.0 (HopeRF, copy by SparkFun)",
+    "url": "https://cdn.sparkfun.com/assets/learn_tutorials/8/0/4/RFM95_96_97_98W.pdf",
+    "cite": [
+      {
+        "what": "1.8–3.7 V",
+        "where": "Operating range, p. 12"
+      },
+      {
+        "what": "862 to 1020 MHz in its high band",
+        "where": "Table 52, p. 13"
+      },
+      {
+        "what": "the signal over the noise that each SF needs: −7.5 dB at SF7, −20 dB at SF12",
+        "where": "Spreading factor, p. 24"
+      },
+      {
+        "what": "the registers of the program",
+        "where": "LoRa mode register map, p. 102 to 107"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Never send without its antenna: the power comes back and breaks the output.",
+      "es": "Nunca envíes sin su antena: la potencia rebota y rompe la salida."
+    },
+    {
+      "en": "Sending is regulated: each country has its band, its power and its share of time. Look for yours before touching the frequency.",
+      "es": "Enviar está regulado: cada país tiene su banda, su potencia y su cuota de tiempo. Busca la tuya antes de tocar la frecuencia."
+    },
+    {
+      "en": "Its inputs are 3.3 V only. On the Uno, whose signals are 5 V, put a level shifter (a 74HC4050) between them.",
+      "es": "Sus entradas son solo de 3,3 V. En el Uno, cuyas señales son de 5 V, pon un adaptador de nivel (un 74HC4050) entre medio."
+    }
+  ],
+  "verify": {
+    "en": "The program has only been compiled and tried against the model: nothing was sent through the air. The dBm use this sheet's formula (−137 plus the register); to compare two places it is enough.",
+    "es": "El programa solo se ha compilado y probado contra el modelo: no se envió nada por el aire. Los dBm usan la fórmula de esta hoja (−137 más el registro); para comparar dos lugares basta."
+  },
+  "simulation": {
+    "model": "spi-device",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with one more node in the air; no engine sends anything through the air",
+    "run": {
+      "device": "rfm95",
+      "controls": [
+        {
+          "id": "snr",
+          "label": {
+            "en": "The other node's signal over the noise",
+            "es": "Señal del otro nodo sobre el ruido"
+          },
+          "min": -25,
+          "max": 10,
+          "step": 0.5,
+          "value": 8,
+          "unit": "dB"
+        },
+        {
+          "id": "factor",
+          "label": {
+            "en": "The other node's spreading factor",
+            "es": "Factor de ensanchamiento del otro nodo"
+          },
+          "min": 7,
+          "max": 12,
+          "step": 1,
+          "value": 7,
+          "unit": ""
+        }
+      ],
+      "shows": [
+        {
+          "id": "mhz",
+          "label": {
+            "en": "Tuned to",
+            "es": "Sintonizada en"
+          },
+          "unit": "MHz",
+          "digits": 1
+        },
+        {
+          "id": "received",
+          "label": {
+            "en": "Packets received",
+            "es": "Paquetes recibidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "missed",
+          "label": {
+            "en": "Lost",
+            "es": "Perdidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "why",
+          "label": {
+            "en": "Why the last one was lost",
+            "es": "Por qué se perdió el último"
+          },
+          "words": {
+            "none": {
+              "en": "none",
+              "es": "ninguno"
+            },
+            "asleep": {
+              "en": "it was not listening",
+              "es": "no escuchaba"
+            },
+            "frequency": {
+              "en": "another frequency",
+              "es": "otra frecuencia"
+            },
+            "factor": {
+              "en": "another spreading factor",
+              "es": "otro factor de ensanchamiento"
+            },
+            "noise": {
+              "en": "too much noise",
+              "es": "demasiado ruido"
+            }
+          }
+        },
+        {
+          "id": "sent",
+          "label": {
+            "en": "Sent",
+            "es": "Enviados"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

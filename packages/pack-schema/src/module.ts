@@ -157,7 +157,7 @@ export const ModuleRunSchema = z.strictObject({
   ),
   /** What it shows, by the name of the state's field. `as`: a screen, lines of text, coloured lights, digits. */
   shows: z
-    .array(z.strictObject({ id: Text, label: Bilingual, unit: z.optional(z.string()), digits: z.optional(z.number()), as: z.optional(z.enum(["number", "flag", "text", "oled", "lcd", "matrix", "segments", "dial"])),
+    .array(z.strictObject({ id: Text, label: Bilingual, unit: z.optional(z.string()), digits: z.optional(z.number()), as: z.optional(z.enum(["number", "flag", "text", "oled", "lcd", "tft", "matrix", "segments", "dial"])),
       /** What the state's words mean to the reader (an ESC that is "arming"). */ words: z.optional(z.record(z.string(), Bilingual)) }))
     .check(z.minLength(1)),
 });

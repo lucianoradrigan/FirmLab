@@ -48,6 +48,11 @@
 - **Siete piezas para mover:** DRV8833 y L298N con dos motores cada uno, un driver DRV8825 para paso a paso, un solenoide y
   una bomba pequeña con su MOSFET, un ventilador de 4 hilos y un amplificador I²S con su parlante. «Pruébalo» muestra los
   volts que se queda cada driver, cómo se calienta el solenoide, la bomba en seco y el tacómetro del ventilador; el amplificador no está simulado.
+- **Ocho piezas para mostrar y comunicar:** la pantalla a color ILI9341, una matriz de 8 × 8 con MAX7219, cuatro dígitos con
+  TM1637, el 74HC595 con 8 LED, el SN65HVD230 (CAN), el MAX485 (RS-485), la RFM95W (LoRa) y el NEO-6M (GPS). «Pruébalo» dibuja lo
+  que manda el programa, le contesta como un termómetro Modbus, le da una posición o pone otro nodo LoRa en el aire; nada se
+  envía por radio. El CAN no está simulado y su ficha lo dice.
+- **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

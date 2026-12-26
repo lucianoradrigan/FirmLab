@@ -47,6 +47,11 @@
 - **Seven parts that move things:** DRV8833 and L298N with two motors each, a DRV8825 stepper driver, a solenoid and a
   small pump with their MOSFET, a 4-wire fan and an I²S amplifier with its speaker. “Try it” shows the volts that each
   driver keeps for itself, how the solenoid heats up, the pump running dry and the fan's tachometer; the amplifier is not simulated.
+- **Eight parts that show and talk:** the ILI9341 colour display, an 8 × 8 matrix with a MAX7219, four digits with a TM1637,
+  the 74HC595 with 8 LEDs, the SN65HVD230 (CAN), the MAX485 (RS-485), the RFM95W (LoRa) and the NEO-6M (GPS). “Try it” draws what
+  the program sends, answers it as a Modbus thermometer, gives it a position or puts another LoRa node in the air; nothing is
+  sent by radio. CAN is not simulated and its page says so.
+- **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
 
 ## Unreleased — Line T: time, motion and communications
 

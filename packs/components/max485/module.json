@@ -1,0 +1,173 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "max485",
+  "name": "MAX485 RS-485 transceiver",
+  "kind": "peripheral",
+  "description": "Carries a serial port over two wires, for hundreds of metres and with several parts. One talks at a time.",
+  "bus": "uart",
+  "signals": [
+    {
+      "name": "RO",
+      "needs": "uart-rx",
+      "note": "what it hears: 5 V"
+    },
+    {
+      "name": "DI",
+      "needs": "uart-tx",
+      "note": "what it says"
+    },
+    {
+      "name": "DE",
+      "needs": "gpio-out",
+      "note": "joined to RE: high talks, low listens"
+    }
+  ],
+  "supply": {
+    "min": 4.75,
+    "max": 5.25
+  },
+  "power": [
+    {
+      "mode": "talking, without load",
+      "currentMa": {
+        "typ": 0.5,
+        "max": 0.9
+      },
+      "where": "DC electrical characteristics, p. 3"
+    },
+    {
+      "mode": "listening",
+      "currentMa": {
+        "typ": 0.3,
+        "max": 0.5
+      },
+      "where": "DC electrical characteristics, p. 3"
+    }
+  ],
+  "drives": 5,
+  "generic": false,
+  "datasheet": {
+    "title": "MAX481E/MAX483E/MAX485E/MAX487E-MAX491E/MAX1487E RS-485/RS-422 transceivers (Maxim, 19-0410, copy by Farnell)",
+    "url": "https://www.farnell.com/datasheets/3976.pdf",
+    "cite": [
+      {
+        "what": "5 V ± 5 %",
+        "where": "DC electrical characteristics, p. 2"
+      },
+      {
+        "what": "a high from 2 V on: it understands 3.3 V",
+        "where": "DC electrical characteristics, p. 2"
+      },
+      {
+        "what": "0.5 mA talking and 0.3 mA listening, without load",
+        "where": "DC electrical characteristics, p. 3"
+      },
+      {
+        "what": "up to 2.5 Mbps",
+        "where": "General description, p. 1"
+      },
+      {
+        "what": "32 parts on a pair",
+        "where": "p. 12"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "RO gives 5 V: a 3.3 V board needs the divider that the project adds.",
+      "es": "RO entrega 5 V: una placa de 3,3 V necesita el divisor que agrega el proyecto."
+    },
+    {
+      "en": "Industrial equipment may share its cabinet with the mains: do not open it. Practise with two modules on the table.",
+      "es": "Un equipo industrial puede compartir su tablero con la red eléctrica: no lo abras. Practica con dos módulos sobre la mesa."
+    }
+  ],
+  "verify": {
+    "en": "The other end of the simulation is a Modbus thermometer of its own, not a real make. 120 Ω go at both ends of the cable: many modules already bring one.",
+    "es": "El otro extremo de la simulación es un termómetro Modbus propio, no una marca real. En las dos puntas del cable van 120 Ω: muchos módulos ya traen una."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit, with a Modbus RTU thermometer at the other end",
+    "run": {
+      "device": "rs485-node",
+      "controls": [
+        {
+          "id": "celsius",
+          "label": {
+            "en": "Temperature over there",
+            "es": "Temperatura allá"
+          },
+          "min": -40,
+          "max": 125,
+          "step": 0.5,
+          "value": 21.5,
+          "unit": "°C"
+        },
+        {
+          "id": "id",
+          "label": {
+            "en": "Its number",
+            "es": "Su número"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "0",
+              "es": "0"
+            },
+            {
+              "en": "1, the one that is asked",
+              "es": "1, al que se le pregunta"
+            },
+            {
+              "en": "2, another one",
+              "es": "2, otro"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "asked",
+          "label": {
+            "en": "Requests that reached it",
+            "es": "Pedidos que le llegaron"
+          },
+          "digits": 0
+        },
+        {
+          "id": "answered",
+          "label": {
+            "en": "Answers",
+            "es": "Respuestas"
+          },
+          "digits": 0
+        },
+        {
+          "id": "bad",
+          "label": {
+            "en": "With a wrong check",
+            "es": "Con mala comprobación"
+          },
+          "digits": 0
+        },
+        {
+          "id": "deaf",
+          "label": {
+            "en": "Answers lost: the board was still talking",
+            "es": "Respuestas perdidas: la placa aún hablaba"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

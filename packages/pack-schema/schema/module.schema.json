@@ -670,6 +670,7 @@
                       "text",
                       "oled",
                       "lcd",
+                      "tft",
                       "matrix",
                       "segments",
                       "dial"

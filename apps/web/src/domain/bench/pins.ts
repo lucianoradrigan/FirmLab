@@ -117,6 +117,9 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   inmp441: ["L/R"],
   "apds-9960": ["INT"],
   max98357a: ["GAIN", "SD"],
+  ili9341: ["LED", "MISO"],
+  rfm95w: ["DIO0"],
+  "neo-6m": ["RX"],
   // P5: what the USB-C negotiator gives, that goes to a charger; a middle tap; what the protection hangs on.
   stusb4500: ["VBUS"],
   bq25887: ["MID"],

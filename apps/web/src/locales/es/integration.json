@@ -786,6 +786,38 @@
     "max98357a": {
       "name": "Amplificador I²S MAX98357A con parlante",
       "description": "Recibe el sonido como números, por I²S, y mueve un parlante pequeño. Convertidor y amplificador en uno."
+    },
+    "ili9341": {
+      "name": "Pantalla a color ILI9341 de 240 × 320",
+      "description": "Una pantalla a color del tamaño de un teléfono pequeño, por SPI. Cada punto son dos bytes: llenarla es mover 150 KB."
+    },
+    "max7219": {
+      "name": "Matriz de 8 × 8 LED con MAX7219",
+      "description": "64 LED con tres señales. El chip los enciende por turnos, más rápido que el ojo, y guarda el dibujo solo."
+    },
+    "tm1637": {
+      "name": "Display de 4 dígitos con TM1637",
+      "description": "Cuatro dígitos de siete segmentos con solo dos cables. Para un reloj, un contador o un termómetro."
+    },
+    "74hc595": {
+      "name": "Registro 74HC595 con 8 LED",
+      "description": "Ocho salidas con tres pines, y otras ocho con los mismos tres si pones uno más detrás."
+    },
+    "sn65hvd230": {
+      "name": "Transceptor CAN SN65HVD230",
+      "description": "Pone un controlador CAN en los dos cables de un auto o de una máquina. No sabe de mensajes: solo de volts."
+    },
+    "max485": {
+      "name": "Transceptor RS-485 MAX485",
+      "description": "Lleva un puerto serie por dos cables, a cientos de metros y con varios equipos. Habla uno a la vez."
+    },
+    "rfm95w": {
+      "name": "Radio LoRa RFM95W",
+      "description": "Unos pocos bytes a kilómetros con poca energía. El ejemplo escucha; solo envía si tú se lo pides."
+    },
+    "neo-6m": {
+      "name": "Receptor GPS NEO-6M",
+      "description": "Dice dónde está y qué hora es, una vez por segundo, en líneas de texto. Bajo techo no dice nada."
     }
   },
   "iot": {

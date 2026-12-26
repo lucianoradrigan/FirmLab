@@ -1,0 +1,905 @@
+{
+ "id": "max7219",
+ "nombre": "Matriz de 8 × 8 LED con MAX7219",
+ "modulo": "max7219",
+ "placa": {
+  "tam": [
+   32.5,
+   40
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "DIN",
+   "CS",
+   "CLK"
+  ]
+ },
+ "chips": [],
+ "textos": [
+  [
+   "DIN",
+   5,
+   6.4,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Maxim, MAX7219, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SO de 24 patas"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 32,5 × 40 mm con el chip debajo de una matriz de 32 × 32 × 8 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "matriz",
+   "material": "plastico_negro",
+   "tam": [
+    32,
+    11,
+    32
+   ],
+   "en": [
+    0,
+    1.6,
+    3
+   ],
+   "bisel": 0.4
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p0_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -14,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p1_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -10,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p2_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -6,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p3_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    -2,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p4_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    2,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p5_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    6,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p6_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    10,
+    12.6,
+    17
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_0",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    -11
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_1",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    -7
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_2",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    -3
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_3",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    1
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_4",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_5",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    9
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_6",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    13
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "p7_7",
+   "material": "rojo_led",
+   "r": 1.45,
+   "h": 0.12,
+   "en": [
+    14,
+    12.6,
+    17
+   ],
+   "seg": 12
+  }
+ ],
+ "materiales": {
+  "rojo_led": {
+   "base": "#c9453a",
+   "metalico": 0,
+   "rugosidad": 0.4
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "matriz"
+ ]
+}

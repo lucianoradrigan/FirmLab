@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "neo-6m",
+  "name": "NEO-6M GPS receiver",
+  "kind": "peripheral",
+  "description": "Says where it is and what time it is, once a second, in lines of text. Under a roof it says nothing.",
+  "bus": "uart",
+  "signals": [
+    {
+      "name": "TX",
+      "needs": "uart-rx",
+      "note": "what the receiver says: it goes to the board's RX"
+    }
+  ],
+  "supply": {
+    "min": 2.7,
+    "max": 3.6,
+    "note": "the receiver's; the usual blue module (GY-NEO6MV2) has a regulator and also takes 5 V"
+  },
+  "power": [
+    {
+      "mode": "looking for satellites",
+      "currentMa": {
+        "typ": 47,
+        "max": 67
+      },
+      "where": "Table 11, p. 15"
+    },
+    {
+      "mode": "following them",
+      "currentMa": {
+        "typ": 39
+      },
+      "where": "Table 11, maximum performance mode, NEO-6M, p. 15"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "NEO-6 u-blox 6 GPS modules, data sheet (u-blox, GPS.G6-HW-09005-E)",
+    "url": "https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_%28GPS.G6-HW-09005%29.pdf",
+    "cite": [
+      {
+        "what": "2.7–3.6 V the receiver; its module has a regulator",
+        "where": "Operating conditions, p. 15"
+      },
+      {
+        "what": "27 s from cold and 1 s from hot, with a good sky",
+        "where": "GPS performance, p. 6"
+      },
+      {
+        "what": "2.5 m of error",
+        "where": "GPS performance, p. 6"
+      },
+      {
+        "what": "9600 baud, NMEA, once a second",
+        "where": "Default settings, p. 22"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "A position tells where someone lives: do not publish it nor save it without need.",
+      "es": "Una posición dice dónde vive alguien: no la publiques ni la guardes sin necesidad."
+    }
+  ],
+  "verify": {
+    "en": "The simulated position is a public place, Greenwich's old observatory, and it does not move. It gives two of the seven sentences that the real one sends.",
+    "es": "La posición simulada es un lugar público, el antiguo observatorio de Greenwich, y no se mueve. Entrega dos de las siete frases que manda el real."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit",
+    "run": {
+      "device": "gps",
+      "controls": [
+        {
+          "id": "satellites",
+          "label": {
+            "en": "Satellites in sight",
+            "es": "Satélites a la vista"
+          },
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "value": 8,
+          "unit": ""
+        },
+        {
+          "id": "cold",
+          "label": {
+            "en": "It starts",
+            "es": "Parte"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "hot: it was on a moment ago",
+              "es": "en caliente: estuvo encendido hace poco"
+            },
+            {
+              "en": "cold: 27 s",
+              "es": "en frío: 27 s"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "fix",
+          "label": {
+            "en": "Knows where it is",
+            "es": "Sabe dónde está"
+          }
+        },
+        {
+          "id": "wait",
+          "label": {
+            "en": "Still to go",
+            "es": "Le falta"
+          },
+          "unit": "s",
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

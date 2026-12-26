@@ -782,6 +782,38 @@
     "max98357a": {
       "name": "MAX98357A I²S amplifier with a speaker",
       "description": "Takes sound as numbers, by I²S, and drives a small speaker. Converter and amplifier in one."
+    },
+    "ili9341": {
+      "name": "ILI9341 colour display, 240 × 320",
+      "description": "A touch-size colour screen by SPI. Each dot is two bytes, so filling it means moving 150 KB."
+    },
+    "max7219": {
+      "name": "8 × 8 LED matrix with a MAX7219",
+      "description": "64 LEDs with three signals. The chip lights them by turns, faster than the eye, and keeps the drawing by itself."
+    },
+    "tm1637": {
+      "name": "4-digit display with a TM1637",
+      "description": "Four seven-segment digits with only two wires. For a clock, a counter or a thermometer."
+    },
+    "74hc595": {
+      "name": "74HC595 shift register with 8 LEDs",
+      "description": "Eight outputs with three pins, and another eight with the same three if you put one more behind."
+    },
+    "sn65hvd230": {
+      "name": "SN65HVD230 CAN transceiver",
+      "description": "Puts a CAN controller on the two wires of a car or a machine. It does not know the messages: only the volts."
+    },
+    "max485": {
+      "name": "MAX485 RS-485 transceiver",
+      "description": "Carries a serial port over two wires, for hundreds of metres and with several parts. One talks at a time."
+    },
+    "rfm95w": {
+      "name": "RFM95W LoRa radio",
+      "description": "A few bytes over kilometres with little energy. The example listens; it only sends if you ask it to."
+    },
+    "neo-6m": {
+      "name": "NEO-6M GPS receiver",
+      "description": "Says where it is and what time it is, once a second, in lines of text. Under a roof it says nothing."
     }
   },
   "iot": {

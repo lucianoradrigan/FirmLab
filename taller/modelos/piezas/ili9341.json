@@ -1,0 +1,544 @@
+{
+ "id": "ili9341",
+ "nombre": "Pantalla a color ILI9341 de 2,8 pulgadas",
+ "version": 1,
+ "modulo": "ili9341",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "LED",
+  "MISO"
+ ],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Ilitek, ILI9341, hoja de datos (V1.11)",
+   "pagina": "1",
+   "que": "240 × 320 puntos"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "panel de 2,8 pulgadas con zona activa de 43,2 × 57,6 mm en una placa de unos 50 × 86 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    297,
+    512
+   ],
+   "mm": [
+    50,
+    86
+   ],
+   "fondo": "#a3262a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      14.84,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      17.38,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "CS",
+     "en": [
+      19.92,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "RST",
+     "en": [
+      22.46,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DC",
+     "en": [
+      25.0,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MOSI",
+     "en": [
+      27.54,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SCK",
+     "en": [
+      30.08,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "LED",
+     "en": [
+      32.62,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "MISO",
+     "en": [
+      35.16,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      14.84,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      17.38,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      19.92,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      22.46,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      25.0,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      27.54,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      30.08,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      32.62,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      35.16,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.8,
+      2.8,
+      2.2
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      47.2,
+      2.8,
+      2.2
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      2.8,
+      83.2,
+      2.2
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      47.2,
+      83.2,
+      2.2
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "vidrio": {
+   "base": "#0e1116",
+   "metalico": 0.1,
+   "rugosidad": 0.15
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    50,
+    1.6,
+    86
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -22.2,
+     -40.2,
+     1.6
+    ],
+    [
+     22.2,
+     -40.2,
+     1.6
+    ],
+    [
+     -22.2,
+     40.2,
+     1.6
+    ],
+    [
+     22.2,
+     40.2,
+     1.6
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    22.86,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -41.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_vidrio",
+   "material": "vidrio",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      49.6,
+      2.6,
+      69
+     ],
+     "en": [
+      0.0,
+      4.14,
+      2.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "plano",
+   "nombre": "screen:tft",
+   "material": "vidrio",
+   "tam": [
+    43.2,
+    57.6
+   ],
+   "en": [
+    0.0,
+    6.77,
+    -1.0
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -10.16,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -10.16,
+      5.54,
+      -41.3
+     ],
+     [
+      -10.16,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -7.62,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -7.62,
+      5.54,
+      -41.3
+     ],
+     [
+      -7.62,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "CS",
+   "x": -5.08,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -5.08,
+      5.54,
+      -41.3
+     ],
+     [
+      -5.08,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "RST",
+   "x": -2.54,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      5.54,
+      -41.3
+     ],
+     [
+      -2.54,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DC",
+   "x": 0.0,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      5.54,
+      -41.3
+     ],
+     [
+      0.0,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MOSI",
+   "x": 2.54,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      5.54,
+      -41.3
+     ],
+     [
+      2.54,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SCK",
+   "x": 5.08,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      5.08,
+      5.54,
+      -41.3
+     ],
+     [
+      5.08,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "LED",
+   "x": 7.62,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      7.62,
+      5.54,
+      -41.3
+     ],
+     [
+      7.62,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "MISO",
+   "x": 10.16,
+   "z": -41.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      10.16,
+      5.54,
+      -41.3
+     ],
+     [
+      10.16,
+      -6.0,
+      -41.3
+     ]
+    ]
+   }
+  }
+ ]
+}

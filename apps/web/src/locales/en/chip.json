@@ -640,6 +640,30 @@
       "max98357a": [
         "switched on, in silence",
         "off"
+      ],
+      "max7219": [
+        "everything lit",
+        "in shutdown"
+      ],
+      "74hc595": [
+        "with its outputs free"
+      ],
+      "sn65hvd230": [
+        "without load",
+        "asleep (RS to VCC)"
+      ],
+      "max485": [
+        "talking, without load",
+        "listening"
+      ],
+      "rfm95w": [
+        "listening",
+        "sending at +20 dBm",
+        "asleep"
+      ],
+      "neo-6m": [
+        "looking for satellites",
+        "following them"
       ]
     }
   },

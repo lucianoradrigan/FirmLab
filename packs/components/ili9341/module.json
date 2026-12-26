@@ -1,0 +1,98 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "ili9341",
+  "name": "ILI9341 colour display, 240 × 320",
+  "kind": "display",
+  "description": "A touch-size colour screen by SPI. Each dot is two bytes, so filling it means moving 150 KB.",
+  "bus": "spi",
+  "signals": [
+    {
+      "name": "MOSI",
+      "needs": "spi-mosi",
+      "note": "SDI on some modules"
+    },
+    {
+      "name": "SCK",
+      "needs": "spi-sck"
+    },
+    {
+      "name": "CS",
+      "needs": "spi-cs"
+    },
+    {
+      "name": "DC",
+      "needs": "gpio-out",
+      "note": "data (high) or command (low)"
+    },
+    {
+      "name": "RST",
+      "needs": "gpio-out",
+      "note": "reset, active low"
+    }
+  ],
+  "supply": {
+    "min": 2.5,
+    "max": 3.3,
+    "note": "the controller's; many modules add a regulator and take 5 V on VCC, but their inputs stay at 3.3 V"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "ILI9341 a-Si TFT LCD single chip driver, 240RGB × 320 (Ilitek, V1.11, copy by Adafruit)",
+    "url": "https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf",
+    "cite": [
+      {
+        "what": "2.5–3.3 V",
+        "where": "p. 14"
+      },
+      {
+        "what": "a clock cycle of 100 ns at least when writing: 10 MHz",
+        "where": "4-line SPI timing, p. 243"
+      },
+      {
+        "what": "120 ms after waking it up",
+        "where": "Sleep out (11h), p. 101"
+      },
+      {
+        "what": "where each dot goes and the order of its colours",
+        "where": "Memory access control (36h), p. 127"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Its inputs are 3.3 V only. On the Uno, whose signals are 5 V, put a level shifter (a 74HC4050) between them.",
+      "es": "Sus entradas son solo de 3,3 V. En el Uno, cuyas señales son de 5 V, pon un adaptador de nivel (un 74HC4050) entre medio."
+    }
+  ],
+  "verify": {
+    "en": "The current of its backlight is not in the controller's sheet: look for it in the module's. Touch is another chip and is not used here.",
+    "es": "El consumo de su luz de fondo no está en la hoja del controlador: búscalo en la del módulo. Lo táctil es otro chip y aquí no se usa."
+  },
+  "simulation": {
+    "model": "spi-device",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU; the page shows one of every two dots, and the panel is not read back",
+    "run": {
+      "device": "ili9341",
+      "shows": [
+        {
+          "id": "px",
+          "label": {
+            "en": "Screen",
+            "es": "Pantalla"
+          },
+          "as": "tft"
+        },
+        {
+          "id": "on",
+          "label": {
+            "en": "Awake and on",
+            "es": "Despierta y encendida"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -262,6 +262,80 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <path d="M36 66 h48 M42 60 l-6 6 l6 6 M78 60 l6 6 l-6 6" className={styles.zig} />
     </>,
   ),
+  // Línea P, P3, lote 4
+  ili9341: (
+    <>
+      <rect x="32" y="3" width="56" height="86" rx="4" className={styles.fill} />
+      <rect x="37" y="11" width="46" height="66" className={styles.ink} />
+      <rect x="43" y="22" width="13" height="24" className={styles.accent} />
+      <rect x="63" y="22" width="13" height="24" className={styles.accent} />
+      <rect x="43" y="58" width="24" height="8" className={styles.soft} />
+    </>
+  ),
+  max7219: (
+    <>
+      <rect x="22" y="8" width="76" height="76" rx="4" className={styles.fill} />
+      {[0x66, 0xff, 0xff, 0xff, 0x7e, 0x3c, 0x18, 0x00].flatMap((row, y) =>
+        Array.from({ length: 8 }, (_, x) => <circle key={`${x}${y}`} cx={29 + x * 8.9} cy={15 + y * 8.9} r="3.2" className={(row >> (7 - x)) & 1 ? styles.accent : styles.soft} />),
+      )}
+    </>
+  ),
+  tm1637: (
+    <>
+      <rect x="8" y="20" width="104" height="52" rx="4" className={styles.fill} />
+      <rect x="15" y="27" width="90" height="38" rx="2" className={styles.ink} />
+      {[21, 41, 66, 86].map((x) => (
+        <g key={x}>
+          <rect x={x} y="32" width="13" height="3" className={styles.accent} />
+          <rect x={x} y="44.5" width="13" height="3" className={styles.accent} />
+          <rect x={x} y="57" width="13" height="3" className={styles.accent} />
+          <rect x={x + 10} y="32" width="3" height="28" className={styles.accent} />
+        </g>
+      ))}
+      <circle cx="60" cy="40" r="2" className={styles.accent} />
+      <circle cx="60" cy="52" r="2" className={styles.accent} />
+    </>
+  ),
+  "74hc595": (
+    <>
+      <rect x="28" y="16" width="64" height="26" rx="3" className={styles.ink} />
+      <path d="M35 42 v8 M42 42 v8 M49 42 v8 M56 42 v8 M64 42 v8 M71 42 v8 M78 42 v8 M85 42 v8 M35 16 v-8 M42 16 v-8 M49 16 v-8 M56 16 v-8 M64 16 v-8 M71 16 v-8 M78 16 v-8 M85 16 v-8" className={styles.zig} />
+      {Array.from({ length: 8 }, (_, i) => (
+        <circle key={i} cx={18 + i * 12} cy="70" r="5" className={i === 2 || i === 5 ? styles.accent : styles.soft} />
+      ))}
+    </>
+  ),
+  sn65hvd230: board(
+    <>
+      {chip(47, 30, 26, 18)}
+      <path d="M30 60 h14 l6 -6 h12 l6 6 h22 M30 68 h14 l6 6 h12 l6 -6 h22" className={styles.zig} />
+    </>,
+  ),
+  max485: board(
+    <>
+      {chip(47, 28, 26, 16)}
+      <path d="M28 58 q8 -10 16 0 t16 0 t16 0 t16 0 M28 66 q8 10 16 0 t16 0 t16 0 t16 0" className={styles.zig} />
+    </>,
+  ),
+  rfm95w: (
+    <>
+      <rect x="20" y="40" width="58" height="42" rx="3" className={styles.fill} />
+      <rect x="31" y="48" width="36" height="26" rx="2" className={styles.soft} />
+      <path d="M86 78 V30" className={styles.zig} />
+      <circle cx="86" cy="26" r="5" className={styles.accent} />
+      <path d="M76 36 a14 14 0 0 1 0 -20 M96 36 a14 14 0 0 0 0 -20 M69 42 a23 23 0 0 1 0 -32 M103 42 a23 23 0 0 0 0 -32" className={styles.zig} />
+    </>
+  ),
+  "neo-6m": (
+    <>
+      <rect x="10" y="44" width="50" height="38" rx="3" className={styles.fill} />
+      {chip(23, 53, 24, 20)}
+      <rect x="74" y="50" width="34" height="32" rx="2" className={styles.soft} />
+      <circle cx="91" cy="66" r="4" className={styles.accent} />
+      <path d="M60 64 h14" className={styles.zig} />
+      <path d="M22 14 l12 12 M28 8 l12 12 l-6 6 l-12 -12 z M84 40 a14 14 0 0 1 14 0 M78 32 a24 24 0 0 1 26 0" className={styles.zig} />
+    </>
+  ),
   // Línea P, P3, lote 3
   drv8833: (
     <>

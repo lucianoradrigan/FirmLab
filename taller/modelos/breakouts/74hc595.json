@@ -1,0 +1,175 @@
+{
+ "id": "74hc595",
+ "nombre": "Registro 74HC595 con 8 LED",
+ "modulo": "74hc595",
+ "placa": {
+  "tam": [
+   26,
+   22
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "SER",
+   "SRCLK",
+   "RCLK",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    13,
+    9.6
+   ],
+   "tam": [
+    9.9,
+    3.9,
+    1.6
+   ],
+   "n": 8,
+   "paso": 1.27
+  },
+  {
+   "tipo": "led",
+   "en": [
+    3.2,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    6.0,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    8.8,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    11.599999999999998,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    14.399999999999999,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    17.2,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    19.999999999999996,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    22.799999999999997,
+    18.6
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3.2,
+     15,
+     90,
+     "r"
+    ],
+    [
+     6.0,
+     15,
+     90,
+     "r"
+    ],
+    [
+     8.8,
+     15,
+     90,
+     "r"
+    ],
+    [
+     11.599999999999998,
+     15,
+     90,
+     "r"
+    ],
+    [
+     14.399999999999999,
+     15,
+     90,
+     "r"
+    ],
+    [
+     17.2,
+     15,
+     90,
+     "r"
+    ],
+    [
+     19.999999999999996,
+     15,
+     90,
+     "r"
+    ],
+    [
+     22.799999999999997,
+     15,
+     90,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "74HC595",
+   4.6,
+   10,
+   1.0
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, SN74HC595, hoja de datos (SCLS041J)",
+   "pagina": "«Mechanical data», D",
+   "que": "SOIC de 16 patas, 9,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 26 × 22 mm con sus ocho LED y resistencias con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tm1637",
+  "name": "4-digit display with a TM1637",
+  "kind": "display",
+  "description": "Four seven-segment digits with only two wires. For a clock, a counter or a thermometer.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "CLK",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "DIO",
+      "needs": "gpio-out",
+      "note": "both ways: the chip answers each byte by pulling it low"
+    }
+  ],
+  "supply": {
+    "min": 3.3,
+    "max": 5.5,
+    "note": "its sheet only promises 5 V; at 3.3 V these modules usually light up, dimmer"
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TM1637 LED drive control special circuit (Titan Micro Electronics)",
+    "url": "https://www.makerguides.com/wp-content/uploads/2019/08/TM1637-Datasheet.pdf",
+    "cite": [
+      {
+        "what": "the message: start, bytes from the low bit, an answer after each one, stop",
+        "where": "Interface, p. 3"
+      },
+      {
+        "what": "the three kinds of order, and eight brightnesses",
+        "where": "p. 4 and 5"
+      },
+      {
+        "what": "5 V, and 500 kHz at most",
+        "where": "Electrical parameters, p. 9 and 10"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "With a 3.3 V board feed it from 3.3 V: its two lines go up to whatever VCC it has.",
+      "es": "Con una placa de 3,3 V aliméntalo con 3,3 V: sus dos líneas suben hasta el VCC que tenga."
+    }
+  ],
+  "verify": {
+    "en": "Working at 3.3 V is out of its sheet (4.5 to 5.5 V): try yours, or use a level shifter for both directions.",
+    "es": "Trabajar a 3,3 V queda fuera de su hoja (4,5 a 5,5 V): prueba el tuyo, o usa un adaptador de nivel de dos sentidos."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, bit by bit",
+    "run": {
+      "device": "tm1637",
+      "shows": [
+        {
+          "id": "text",
+          "label": {
+            "en": "Display",
+            "es": "Display"
+          },
+          "as": "segments"
+        },
+        {
+          "id": "light",
+          "label": {
+            "en": "Brightness, from 0 to 7",
+            "es": "Brillo, de 0 a 7"
+          },
+          "digits": 0
+        },
+        {
+          "id": "acks",
+          "label": {
+            "en": "Bytes it answered",
+            "es": "Bytes que contestó"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

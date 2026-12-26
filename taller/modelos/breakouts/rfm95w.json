@@ -1,0 +1,165 @@
+{
+ "id": "rfm95w",
+ "nombre": "Radio LoRa RFM95W",
+ "modulo": "rfm95w",
+ "placa": {
+  "tam": [
+   25.4,
+   29
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "DIO0",
+   "SCK",
+   "MISO",
+   "MOSI",
+   "CS",
+   "RST"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    12.7,
+    15
+   ],
+   "tam": [
+    16,
+    16,
+    0.8
+   ],
+   "material": "epoxi"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    12.7,
+    14
+   ],
+   "tam": [
+    13,
+    11.6,
+    2.2
+   ],
+   "material": "acero",
+   "h0": 0.8
+  },
+  {
+   "tipo": "so",
+   "en": [
+    3,
+    9
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     22.6,
+     9
+    ],
+    [
+     22.6,
+     11.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "RFM95W",
+   12.7,
+   24.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "HopeRF, RFM95W, hoja de datos (V1.0)",
+   "pagina": "119",
+   "que": "módulo de 16 × 16 mm con blindaje"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 25,4 × 29 mm con regulador y conector de antena"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "conector",
+   "material": "oro",
+   "eje": "z",
+   "r": 3.1,
+   "h": 9,
+   "en": [
+    0,
+    3.4,
+    11.5
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "base_antena",
+   "material": "plastico_negro",
+   "eje": "z",
+   "r": 4.6,
+   "h": 14,
+   "en": [
+    0,
+    3.4,
+    19
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "antena",
+   "material": "plastico_negro",
+   "eje": "z",
+   "r": 3.4,
+   "h": 40,
+   "en": [
+    0,
+    3.4,
+    33
+   ],
+   "seg": 24
+  }
+ ],
+ "fisicos": [
+  "DIO0"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "cuerpo": [
+  "pcb",
+  "antena"
+ ],
+ "centro": [
+  0,
+  29.25
+ ],
+ "base_y": 0.0
+}

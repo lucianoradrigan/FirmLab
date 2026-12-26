@@ -1,0 +1,246 @@
+{
+ "id": "neo-6m",
+ "nombre": "Receptor GPS NEO-6M con su antena",
+ "modulo": "neo-6m",
+ "placa": {
+  "tam": [
+   26,
+   36
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   33.4,
+   1.4
+  ],
+  [
+   23.4,
+   33.4,
+   1.4
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "RX",
+   "TX",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "lata",
+   "en": [
+    13,
+    16.4
+   ],
+   "tam": [
+    12.2,
+    16,
+    2.4
+   ],
+   "hueco": false
+  },
+  {
+   "tipo": "so",
+   "en": [
+    4,
+    8
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    22,
+    25
+   ],
+   "r": 1.4,
+   "h": 1.2,
+   "material": "oro"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    5,
+    28
+   ],
+   "tam": [
+    5,
+    5,
+    1.6
+   ],
+   "material": "epoxi"
+  },
+  {
+   "tipo": "led",
+   "en": [
+    22,
+    9
+   ],
+   "material": "luz_roja"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     12
+    ],
+    [
+     4,
+     14,
+     0,
+     "r"
+    ],
+    [
+     22,
+     13
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "GY-NEO6MV2",
+   13,
+   31.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "u-blox, NEO-6, hoja de datos (GPS.G6-HW-09005-E)",
+   "pagina": "17",
+   "que": "módulo de 16 × 12,2 × 2,4 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa GY-NEO6MV2 de unos 26 × 36 mm y antena cerámica de 25 × 25 × 8 mm con su cable"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "base_antena",
+   "material": "acero",
+   "tam": [
+    25,
+    3,
+    25
+   ],
+   "en": [
+    0,
+    0,
+    44
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "antena",
+   "material": "ceramica",
+   "tam": [
+    25,
+    4,
+    25
+   ],
+   "en": [
+    0,
+    3,
+    44
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "parche",
+   "material": "metal_claro",
+   "tam": [
+    20,
+    0.1,
+    20
+   ],
+   "en": [
+    0,
+    7,
+    44
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto",
+   "material": "cobre",
+   "r": 0.8,
+   "h": 0.12,
+   "en": [
+    1.5,
+    7.08,
+    44
+   ],
+   "seg": 14
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable",
+   "material": "cable_negro",
+   "r": 0.7,
+   "puntos": [
+    [
+     9,
+     2.8,
+     7
+    ],
+    [
+     16,
+     3,
+     18
+    ],
+    [
+     14,
+     2,
+     28
+    ],
+    [
+     8,
+     1.6,
+     33
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "ceramica": {
+   "base": "#cdbb9c",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "fisicos": [
+  "RX"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "cuerpo": [
+  "pcb",
+  "base_antena"
+ ],
+ "centro": [
+  0,
+  19.25
+ ],
+ "base_y": 0.0
+}

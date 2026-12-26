@@ -230,14 +230,20 @@
 }
 /* The screens keep their own colours in both themes, as the parts do. */
 .oled,
+.tft,
 .matrix {
   inline-size: 100%;
   image-rendering: pixelated;
   border: 6px solid #080c12;
   border-radius: var(--radius-s);
 }
-.matrix {
+.matrix,
+.tft {
   max-inline-size: 160px;
+}
+.tft {
+  max-inline-size: 240px;
+  background: #080c12;
 }
 .lcd {
   margin: 0;

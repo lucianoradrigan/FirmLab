@@ -1,0 +1,91 @@
+{
+ "id": "sn65hvd230",
+ "nombre": "Transceptor CAN SN65HVD230",
+ "modulo": "sn65hvd230",
+ "placa": {
+  "tam": [
+   15.6,
+   25
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "RXD",
+   "TXD"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7.8,
+    11
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    7.8,
+    20
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     2.8,
+     8
+    ],
+    [
+     12.8,
+     8,
+     0,
+     "r"
+    ],
+    [
+     12.8,
+     14,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "H   L",
+   7.8,
+   15.4,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, SN65HVD230, hoja de datos (SLOS346O)",
+   "pagina": "«Mechanical data», D",
+   "que": "SOIC de 8 patas, 4,9 × 3,9 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 15,6 × 25 mm con bornera para CANH y CANL"
+  }
+ ],
+ "protoboard": false
+}

@@ -1,5 +1,55 @@
 {
  "piezas": {
+  "74hc595": {
+   "id": "74hc595",
+   "variante_de": "74hc595",
+   "modulo": "74hc595",
+   "variante": null,
+   "nombre": "Registro 74HC595 con 8 LED",
+   "version": 1,
+   "archivo": "74hc595.glb",
+   "imagen": "74hc595.png",
+   "bytes": 64304,
+   "sha256": "3eafab7d79165b4473b8c50bde8ff14258360d5acaac29f183e07d2cc97912a2",
+   "tamano_mm": [
+    26.0,
+    11.76,
+    22.0
+   ],
+   "triangulos": 796,
+   "texturas": [
+    "512x433"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, SN74HC595, hoja de datos (SCLS041J)",
+     "pagina": "«Mechanical data», D",
+     "que": "SOIC de 16 patas, 9,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 26 × 22 mm con sus ocho LED y resistencias con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "RCLK",
+    "SER",
+    "SRCLK",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "acs712-5a": {
    "id": "acs712-5a",
    "variante_de": "acs712-5a",
@@ -1807,6 +1857,62 @@
    "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "ili9341": {
+   "id": "ili9341",
+   "variante_de": "ili9341",
+   "modulo": "ili9341",
+   "variante": null,
+   "nombre": "Pantalla a color ILI9341 de 2,8 pulgadas",
+   "version": 1,
+   "archivo": "ili9341.glb",
+   "imagen": "ili9341.png",
+   "bytes": 39468,
+   "sha256": "8e779b0acebf821486ebf86dda047e4a5b632b7f90b458ce3cf8f8ed096e6739",
+   "tamano_mm": [
+    50.0,
+    12.77,
+    86.0
+   ],
+   "triangulos": 450,
+   "texturas": [
+    "297x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Ilitek, ILI9341, hoja de datos (V1.11)",
+     "pagina": "1",
+     "que": "240 × 320 puntos"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "panel de 2,8 pulgadas con zona activa de 43,2 × 57,6 mm en una placa de unos 50 × 86 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CS",
+    "DC",
+    "GND",
+    "LED",
+    "MISO",
+    "MOSI",
+    "RST",
+    "SCK",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [
+    "screen:tft"
+   ],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ina219": {
    "id": "ina219",
    "variante_de": "ina219",
@@ -2863,6 +2969,56 @@
    "protoboard": true,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "max485": {
+   "id": "max485",
+   "variante_de": "max485",
+   "modulo": "max485",
+   "variante": null,
+   "nombre": "Transceptor RS-485 MAX485",
+   "version": 1,
+   "archivo": "max485.glb",
+   "imagen": "max485.png",
+   "bytes": 55468,
+   "sha256": "f6f9a5def1ba2f123bd92e977712ee647fce48123a10eafdce92ed3f04e7d8bc",
+   "tamano_mm": [
+    15.6,
+    11.36,
+    44.0
+   ],
+   "triangulos": 728,
+   "texturas": [
+    "181x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim, MAX485, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SO de 8 patas, 4,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 15,6 × 44 mm con bornera para A y B; DE y RE ya unidos"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DE",
+    "DI",
+    "GND",
+    "RO",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "max6675": {
    "id": "max6675",
    "variante_de": "max6675",
@@ -2905,6 +3061,56 @@
     "GND",
     "SCK",
     "SO",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "max7219": {
+   "id": "max7219",
+   "variante_de": "max7219",
+   "modulo": "max7219",
+   "variante": null,
+   "nombre": "Matriz de 8 × 8 LED con MAX7219",
+   "version": 1,
+   "archivo": "max7219.glb",
+   "imagen": "max7219.png",
+   "bytes": 135200,
+   "sha256": "47506349815970edd20310b25eb551d165942f6797eebcec9b3e64277f9ee2c4",
+   "tamano_mm": [
+    32.5,
+    12.52,
+    40.0
+   ],
+   "triangulos": 3040,
+   "texturas": [
+    "416x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim, MAX7219, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SO de 24 patas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 32,5 × 40 mm con el chip debajo de una matriz de 32 × 32 × 8 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CLK",
+    "CS",
+    "DIN",
+    "GND",
     "VCC"
    ],
    "emit": [],
@@ -3259,6 +3465,55 @@
     "AO",
     "DO",
     "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "neo-6m": {
+   "id": "neo-6m",
+   "variante_de": "neo-6m",
+   "modulo": "neo-6m",
+   "variante": null,
+   "nombre": "Receptor GPS NEO-6M con su antena",
+   "version": 1,
+   "archivo": "neo-6m.glb",
+   "imagen": "neo-6m.png",
+   "bytes": 61716,
+   "sha256": "cd489eb09fb35b920af2f902e6e08bc92f899a60ad0726896f40cfcad96f6d32",
+   "tamano_mm": [
+    29.74,
+    11.0,
+    74.5
+   ],
+   "triangulos": 776,
+   "texturas": [
+    "369x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "u-blox, NEO-6, hoja de datos (GPS.G6-HW-09005-E)",
+     "pagina": "17",
+     "que": "módulo de 16 × 12,2 × 2,4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa GY-NEO6MV2 de unos 26 × 36 mm y antena cerámica de 25 × 25 × 8 mm con su cable"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "RX",
+    "TX",
     "VCC"
    ],
    "emit": [],
@@ -3782,6 +4037,59 @@
    "protoboard": true,
    "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts)."
   },
+  "rfm95w": {
+   "id": "rfm95w",
+   "variante_de": "rfm95w",
+   "modulo": "rfm95w",
+   "variante": null,
+   "nombre": "Radio LoRa RFM95W",
+   "version": 1,
+   "archivo": "rfm95w.glb",
+   "imagen": "rfm95w.png",
+   "bytes": 57420,
+   "sha256": "f9fcbbdbc60b26774d4c0d838ff45a019c9ad54efadc763909dc37ecbb4d9dff",
+   "tamano_mm": [
+    25.4,
+    12.2,
+    87.5
+   ],
+   "triangulos": 692,
+   "texturas": [
+    "448x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "HopeRF, RFM95W, hoja de datos (V1.0)",
+     "pagina": "119",
+     "que": "módulo de 16 × 16 mm con blindaje"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 25,4 × 29 mm con regulador y conector de antena"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CS",
+    "DIO0",
+    "GND",
+    "MISO",
+    "MOSI",
+    "RST",
+    "SCK",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "rotary-encoder": {
    "id": "rotary-encoder",
    "variante_de": "rotary-encoder",
@@ -3967,6 +4275,55 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "sn65hvd230": {
+   "id": "sn65hvd230",
+   "variante_de": "sn65hvd230",
+   "modulo": "sn65hvd230",
+   "variante": null,
+   "nombre": "Transceptor CAN SN65HVD230",
+   "version": 1,
+   "archivo": "sn65hvd230.glb",
+   "imagen": "sn65hvd230.png",
+   "bytes": 45196,
+   "sha256": "c3008ca1fe0565936d0a16417b0709954c0bc3356f7218af54988e350763c7f8",
+   "tamano_mm": [
+    15.6,
+    11.36,
+    25.0
+   ],
+   "triangulos": 540,
+   "texturas": [
+    "319x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, SN65HVD230, hoja de datos (SLOS346O)",
+     "pagina": "«Mechanical data», D",
+     "que": "SOIC de 8 patas, 4,9 × 3,9 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 15,6 × 25 mm con bornera para CANH y CANL"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "RXD",
+    "TXD",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "soil-moisture": {
@@ -4372,6 +4729,55 @@
    "pin": [
     "AO",
     "DO",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tm1637": {
+   "id": "tm1637",
+   "variante_de": "tm1637",
+   "modulo": "tm1637",
+   "variante": null,
+   "nombre": "Display de 4 dígitos con TM1637",
+   "version": 1,
+   "archivo": "tm1637.glb",
+   "imagen": "tm1637.png",
+   "bytes": 63120,
+   "sha256": "dbc5977b930d8bf757482e084336fdf05c82d632aea1aef0daa53299d4067c2d",
+   "tamano_mm": [
+    42.0,
+    10.8,
+    24.0
+   ],
+   "triangulos": 740,
+   "texturas": [
+    "512x292"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Titan Micro, TM1637, hoja de datos",
+     "pagina": "«Package outline»",
+     "que": "SOP de 20 patas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 42 × 24 mm con un display de 30 × 14 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CLK",
+    "DIO",
     "GND",
     "VCC"
    ],

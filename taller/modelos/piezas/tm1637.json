@@ -1,0 +1,748 @@
+{
+ "id": "tm1637",
+ "nombre": "Display de 4 dígitos con TM1637",
+ "version": 1,
+ "modulo": "tm1637",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Titan Micro, TM1637, hoja de datos",
+   "pagina": "«Package outline»",
+   "que": "SOP de 20 patas"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 42 × 24 mm con un display de 30 × 14 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "display"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    512,
+    292
+   ],
+   "mm": [
+    42,
+    24
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "CLK",
+     "en": [
+      17.19,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DIO",
+     "en": [
+      19.73,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      22.27,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      24.81,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      17.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      19.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      22.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      24.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.4,
+      21.6,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      39.6,
+      21.6,
+      1.7
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "rojo_led": {
+   "base": "#c9453a",
+   "metalico": 0,
+   "rugosidad": 0.4
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    42,
+    1.6,
+    24
+   ],
+   "en": [
+    0,
+    0.8,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -18.6,
+     9.6,
+     1.1
+    ],
+    [
+     18.6,
+     9.6,
+     1.1
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -10.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "display",
+   "material": "plastico_negro",
+   "tam": [
+    34,
+    7.4,
+    16
+   ],
+   "en": [
+    0,
+    1.6,
+    2.4
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a0",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -12,
+    9.05,
+    -3.8000000000000003
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a1",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -12,
+    9.05,
+    2.4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a2",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -12,
+    9.05,
+    8.6
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a3",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -15,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a4",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -15,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a5",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -9,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "a6",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -9,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b0",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -4,
+    9.05,
+    -3.8000000000000003
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b1",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -4,
+    9.05,
+    2.4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b2",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    -4,
+    9.05,
+    8.6
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b3",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -7,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b4",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -7,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b5",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -1,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "b6",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    -1,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c0",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    4,
+    9.05,
+    -3.8000000000000003
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c1",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    4,
+    9.05,
+    2.4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c2",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    4,
+    9.05,
+    8.6
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c3",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    1,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c4",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    1,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c5",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    7,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "c6",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    7,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d0",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    12,
+    9.05,
+    -3.8000000000000003
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d1",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    12,
+    9.05,
+    2.4
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d2",
+   "material": "rojo_led",
+   "tam": [
+    5,
+    0.08,
+    0.9
+   ],
+   "en": [
+    12,
+    9.05,
+    8.6
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d3",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    9,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d4",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    9,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d5",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    15,
+    9.05,
+    -0.7000000000000002
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "d6",
+   "material": "rojo_led",
+   "tam": [
+    0.9,
+    0.08,
+    5
+   ],
+   "en": [
+    15,
+    9.05,
+    5.5
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto_a",
+   "material": "rojo_led",
+   "r": 0.6,
+   "h": 0.08,
+   "en": [
+    0,
+    9.05,
+    0.6
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "punto_b",
+   "material": "rojo_led",
+   "r": 0.6,
+   "h": 0.08,
+   "en": [
+    0,
+    9.05,
+    4.4
+   ],
+   "seg": 12
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "CLK",
+   "x": -3.81,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      0.2,
+      -10.3
+     ],
+     [
+      -3.81,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DIO",
+   "x": -1.27,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      0.2,
+      -10.3
+     ],
+     [
+      -1.27,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": 1.27,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      0.2,
+      -10.3
+     ],
+     [
+      1.27,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 3.81,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      0.2,
+      -10.3
+     ],
+     [
+      3.81,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  }
+ ]
+}
