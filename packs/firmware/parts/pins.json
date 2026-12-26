@@ -7,6 +7,10 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "apds-9960": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "as5600": {
       "SDA": "PC4",
       "SCL": "PC5"
@@ -61,6 +65,12 @@
     "esc-brushless": {
       "SIGNAL": "PB1"
     },
+    "fsr-402": {
+      "OUT": "PC0"
+    },
+    "hall-a3144": {
+      "OUT": "PD2"
+    },
     "hx711": {
       "DOUT": "PD3",
       "SCK": "PD2"
@@ -73,9 +83,17 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "joystick": {
+      "VRX": "PC0",
+      "VRY": "PC1",
+      "SW": "PD2"
+    },
     "lcd-16x2-i2c": {
       "SDA": "PC4",
       "SCL": "PC5"
+    },
+    "limit-switch": {
+      "NC": "PD2"
     },
     "max17048": {
       "SDA": "PC4",
@@ -92,6 +110,9 @@
     "mosfet": {
       "GATE": "PD5"
     },
+    "mq-2": {
+      "AO": "PC0"
+    },
     "ntc-10k": {
       "OUT": "PC0"
     },
@@ -99,9 +120,20 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "pir-hc-sr501": {
+      "OUT": "PD2"
+    },
+    "rotary-encoder": {
+      "CLK": "PD2",
+      "DT": "PD3",
+      "SW": "PD4"
+    },
     "sht31": {
       "SDA": "PC4",
       "SCL": "PC5"
+    },
+    "soil-moisture": {
+      "OUT": "PC0"
     },
     "ssd1306": {
       "SDA": "PC4",
@@ -115,6 +147,10 @@
     "stusb4500": {
       "SDA": "PC4",
       "SCL": "PC5"
+    },
+    "tcrt5000": {
+      "AO": "PC0",
+      "DO": "PD2"
     },
     "tmp102": {
       "SDA": "PC4",
@@ -134,6 +170,10 @@
       "OUT": "1"
     },
     "ads1115": {
+      "SDA": "8",
+      "SCL": "9"
+    },
+    "apds-9960": {
       "SDA": "8",
       "SCL": "9"
     },
@@ -191,6 +231,12 @@
     "esc-brushless": {
       "SIGNAL": "18"
     },
+    "fsr-402": {
+      "OUT": "1"
+    },
+    "hall-a3144": {
+      "OUT": "4"
+    },
     "hx711": {
       "DOUT": "5",
       "SCK": "4"
@@ -203,9 +249,22 @@
       "SDA": "8",
       "SCL": "9"
     },
+    "inmp441": {
+      "SCK": "4",
+      "WS": "5",
+      "SD": "6"
+    },
+    "joystick": {
+      "VRX": "1",
+      "VRY": "2",
+      "SW": "4"
+    },
     "lcd-16x2-i2c": {
       "SDA": "8",
       "SCL": "9"
+    },
+    "limit-switch": {
+      "NC": "4"
     },
     "max17048": {
       "SDA": "8",
@@ -222,6 +281,9 @@
     "mosfet": {
       "GATE": "7"
     },
+    "mq-2": {
+      "AO": "1"
+    },
     "ntc-10k": {
       "OUT": "1"
     },
@@ -229,9 +291,20 @@
       "SDA": "8",
       "SCL": "9"
     },
+    "pir-hc-sr501": {
+      "OUT": "4"
+    },
+    "rotary-encoder": {
+      "CLK": "4",
+      "DT": "5",
+      "SW": "6"
+    },
     "sht31": {
       "SDA": "8",
       "SCL": "9"
+    },
+    "soil-moisture": {
+      "OUT": "1"
     },
     "ssd1306": {
       "SDA": "8",
@@ -245,6 +318,10 @@
     "stusb4500": {
       "SDA": "8",
       "SCL": "9"
+    },
+    "tcrt5000": {
+      "AO": "1",
+      "DO": "4"
     },
     "tmp102": {
       "SDA": "8",
@@ -264,6 +341,10 @@
       "OUT": "PA0"
     },
     "ads1115": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
+    "apds-9960": {
       "SDA": "PB9",
       "SCL": "PB8"
     },
@@ -321,6 +402,12 @@
     "esc-brushless": {
       "SIGNAL": "PC7"
     },
+    "fsr-402": {
+      "OUT": "PA0"
+    },
+    "hall-a3144": {
+      "OUT": "PA10"
+    },
     "hx711": {
       "DOUT": "PB3",
       "SCK": "PA10"
@@ -333,9 +420,22 @@
       "SDA": "PB9",
       "SCL": "PB8"
     },
+    "inmp441": {
+      "SCK": "PB3",
+      "WS": "PA4",
+      "SD": "PB5"
+    },
+    "joystick": {
+      "VRX": "PA0",
+      "VRY": "PA1",
+      "SW": "PA10"
+    },
     "lcd-16x2-i2c": {
       "SDA": "PB9",
       "SCL": "PB8"
+    },
+    "limit-switch": {
+      "NC": "PA10"
     },
     "max17048": {
       "SDA": "PB9",
@@ -352,6 +452,9 @@
     "mosfet": {
       "GATE": "PB10"
     },
+    "mq-2": {
+      "AO": "PA0"
+    },
     "ntc-10k": {
       "OUT": "PA0"
     },
@@ -359,9 +462,20 @@
       "SDA": "PB9",
       "SCL": "PB8"
     },
+    "pir-hc-sr501": {
+      "OUT": "PA10"
+    },
+    "rotary-encoder": {
+      "CLK": "PA10",
+      "DT": "PB3",
+      "SW": "PB5"
+    },
     "sht31": {
       "SDA": "PB9",
       "SCL": "PB8"
+    },
+    "soil-moisture": {
+      "OUT": "PA0"
     },
     "ssd1306": {
       "SDA": "PB9",
@@ -375,6 +489,10 @@
     "stusb4500": {
       "SDA": "PB9",
       "SCL": "PB8"
+    },
+    "tcrt5000": {
+      "AO": "PA0",
+      "DO": "PA10"
     },
     "tmp102": {
       "SDA": "PB9",
@@ -394,6 +512,10 @@
       "OUT": "CH0"
     },
     "ads1115": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
+    "apds-9960": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
@@ -451,6 +573,12 @@
     "esc-brushless": {
       "SIGNAL": "GPIO18"
     },
+    "fsr-402": {
+      "OUT": "CH0"
+    },
+    "hall-a3144": {
+      "OUT": "GPIO17"
+    },
     "hx711": {
       "DOUT": "GPIO5",
       "SCK": "GPIO6"
@@ -463,9 +591,22 @@
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
+    "inmp441": {
+      "SCK": "GPIO18",
+      "WS": "GPIO19",
+      "SD": "GPIO20"
+    },
+    "joystick": {
+      "VRX": "CH0",
+      "VRY": "CH1",
+      "SW": "GPIO17"
+    },
     "lcd-16x2-i2c": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
+    },
+    "limit-switch": {
+      "NC": "GPIO17"
     },
     "max17048": {
       "SDA": "GPIO2",
@@ -482,6 +623,9 @@
     "mosfet": {
       "GATE": "GPIO18"
     },
+    "mq-2": {
+      "AO": "CH0"
+    },
     "ntc-10k": {
       "OUT": "CH0"
     },
@@ -489,9 +633,20 @@
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
+    "pir-hc-sr501": {
+      "OUT": "GPIO17"
+    },
+    "rotary-encoder": {
+      "CLK": "GPIO17",
+      "DT": "GPIO27",
+      "SW": "GPIO22"
+    },
     "sht31": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
+    },
+    "soil-moisture": {
+      "OUT": "CH0"
     },
     "ssd1306": {
       "SDA": "GPIO2",
@@ -505,6 +660,10 @@
     "stusb4500": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
+    },
+    "tcrt5000": {
+      "AO": "CH0",
+      "DO": "GPIO17"
     },
     "tmp102": {
       "SDA": "GPIO2",

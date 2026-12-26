@@ -108,7 +108,8 @@
     "i2c": "I²C",
     "spi": "SPI",
     "onewire": "One wire",
-    "uart": "UART"
+    "uart": "UART",
+    "i2s": "I²S"
   },
   "needs": {
     "gpio-in": "digital input",
@@ -151,7 +152,8 @@
         "i2c": "It talks over I²C: two wires (SDA and SCL) shared with other parts, each with its address. The program reads and writes its registers.",
         "spi": "It talks over SPI: a clock, two data lines and a select line of its own. It is faster than I²C, and each part needs its CS.",
         "onewire": "It talks over a single data wire with precise timing: the program (or a library) builds each bit by measuring microseconds.",
-        "uart": "It talks over a UART: one line to send and one to receive, at a speed both sides agree on."
+        "uart": "It talks over a UART: one line to send and one to receive, at a speed both sides agree on.",
+        "i2s": "It speaks I²S: a bit clock, a channel line and the data, always running. It carries sound sample by sample; a peripheral of the chip takes it without the program's help."
       },
       "sim": "It works in {{n}} of the browser's engines: the «Specifications» tab says which.",
       "noSim": "It has no model in the browser's engines yet: its examples are compiled and tried on the board."
@@ -432,6 +434,61 @@
       "The current goes through a piece of copper inside the package and makes a magnetic field; a Hall sensor above it turns that field into volts. The two sides never touch.",
       "With no current it gives half its supply, so it can tell the direction. That zero moves with the supply and with a magnet nearby: measure it at the start, with the load off.",
       "One step of the Uno's ADC is 4.9 mV, that is, 26 mA. For less than that, a monitor with a resistor such as the INA219 is much better."
+    ],
+    "rotary-encoder": [
+      "Inside, two contacts close and open out of step. The one that moves first tells the direction: that is called quadrature.",
+      "Counting the edges of a single contact fails: each one bounces for up to 2 ms and counts several times. A table with the previous state and the new one does not fail, since a bounce that goes and comes back adds up to zero.",
+      "It knows how much it was turned, not where it is: when the board restarts, the count starts at zero wherever the knob is."
+    ],
+    "joystick": [
+      "Each axis is a potentiometer between the supply and GND: it gives half in the middle and almost all or nothing at the ends.",
+      "The middle is never exactly half and it does not always come back to the same point. That is why the program measures it at the start and leaves a dead zone around it: without one, the robot moves on its own.",
+      "The switch has no resistor: with no pull-up, it reads anything while nobody presses it."
+    ],
+    "pir-hc-sr501": [
+      "It does not send anything: it looks at the heat that bodies give off. Two halves see two neighbouring zones and are subtracted: only something warm that goes from one to the other makes a signal.",
+      "The white dome is many small lenses. They split the room into stripes, so a person who walks crosses many of them.",
+      "After powering it on, wait up to a minute for it to settle. And its output stays high for as long as its knob says: the program must look at the change, not at the level."
+    ],
+    "fsr-402": [
+      "Two plastic sheets, one with tracks and the other with conductive ink. Pressing brings them together at more points, and the current finds more paths.",
+      "It changes a lot at the start and little afterwards: from nothing to 100 g it goes from more than 1 MΩ to some 7 kΩ. That is why it serves for «how hard», not for «how many grams».",
+      "The fixed resistor chooses the zone you see best: a bigger one tells soft touches apart; a smaller one, strong presses."
+    ],
+    "limit-switch": [
+      "It has three terminals: COM, NO (open at rest) and NC (closed at rest). Here COM goes to GND and NC to the pin, with the board's pull-up.",
+      "With NC, a cut wire reads the same as a pressed lever: the motor stops. With NO, a cut wire reads «all clear» and the machine goes on against the end.",
+      "The contact bounces for some milliseconds. To stop, act on the first change; to count, wait until it settles."
+    ],
+    "hall-a3144": [
+      "A current goes through a small plate; a magnet pushes its charges to one side and a tiny voltage appears. A comparator turns it into yes or no.",
+      "It closes with one field and opens with a lower one. That gap, the hysteresis, keeps it from trembling when the magnet stays right at the limit.",
+      "It only answers to the south pole: if nothing happens, turn the magnet over."
+    ],
+    "tcrt5000": [
+      "The floor returns the light: white returns almost everything and the voltage of AO falls; black swallows it and AO rises.",
+      "The height matters as much as the colour. At 2.5 mm it sees best; at 15 mm, a white floor already looks grey.",
+      "DO gives a yes or no that depends on its knob, and AO how much. To follow a line smoothly use AO: it tells how far off it is."
+    ],
+    "soil-moisture": [
+      "The stake is a capacitor and the ground is what it has between its plates. Water multiplies the capacitance much more than dry soil, and the circuit turns that into volts.",
+      "The two-prong ones measure how well the soil conducts, and the current itself eats their metal in weeks. This one lasts much longer.",
+      "Measure it in the air and in a glass of water, write both values in the program, and only then does the percentage mean something."
+    ],
+    "mq-2": [
+      "On hot tin oxide, the oxygen of the air holds the electrons and there is little current. A combustible gas eats that oxygen and lets them go: the resistance falls.",
+      "Its curves are lines on logarithmic paper, and LPG, propane and hydrogen fall almost together. It tells that there is something, not what nor exactly how much.",
+      "Compare with clean air instead of looking for ppm: the ratio removes the differences between one sensor and another. And if its heater fails it always reads «clean»: that must be watched too."
+    ],
+    "inmp441": [
+      "A membrane of silicon thinner than a hair moves with the sound; the converter is beside it, in the same can. From there on everything is digital.",
+      "I²S has three wires: a clock for each bit, one that says left or right, and the data. Two microphones share the three: one with L/R to GND and the other to the supply.",
+      "Its 24 bits come at the top of a 32-bit slot. And its zero is not exactly zero: subtract the mean before measuring how loud the sound is."
+    ],
+    "apds-9960": [
+      "It lights with infrared and looks with four eyes: up, down, left and right. A hand that passes covers one before its opposite, and that order is the gesture.",
+      "The chip does not say «left»: it keeps up to 32 samples of the four eyes and the program decides. Here the average moment of each eye is compared.",
+      "Proximity is not a distance: a white hand gives more than a black glove at the same place. For millimetres, use a VL53L0X."
     ]
   },
   "connect": {

@@ -82,6 +82,8 @@ const PREFIX: Readonly<Record<string, string>> = {
   led: "D",
   "led-rgb": "D",
   button: "SW",
+  "limit-switch": "SW",
+  "rotary-encoder": "SW",
   potentiometer: "RV",
   ldr: "R",
   relay: "K",
@@ -479,6 +481,7 @@ export function buildNetlist(p: ProjectState, cat: Catalog, input: NetlistInput)
       } else if (part.module === "led-rgb" && part.options?.common === "anode") pins.push({ num: "K", name: "A", net: logicRail(board), type: "passive", fn: "VCC" });
       else if (part.module === "led" || part.module === "led-rgb") pins.push({ num: "K", name: "K", net: gnd(board), type: "passive", fn: "GND" });
       else if (part.module === "button") pins.push({ num: "2", name: "2", net: gnd(board), type: "passive", fn: "GND" });
+      else if (part.module === "limit-switch") pins.push({ num: "COM", name: "COM", net: gnd(board), type: "passive", fn: "GND" });
       else if (part.module === "potentiometer") {
         pins.push({ num: "1", name: "1", net: logicRail(board), type: "passive", fn: "VCC" }, { num: "3", name: "3", net: gnd(board), type: "passive", fn: "GND" });
       } else if (part.module === "ldr") pins.push({ num: "1", name: "1", net: logicRail(board), type: "passive", fn: "VCC" });

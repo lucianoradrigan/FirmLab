@@ -1,0 +1,164 @@
+{
+ "id": "hall-a3144",
+ "nombre": "Interruptor Hall A3144",
+ "version": 1,
+ "modulo": "hall-a3144",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "Allegro, 3141 through 3144, hoja de datos",
+   "pagina": "«Package UA»",
+   "que": "cuerpo de unos 4,1 × 3,0 × 1,5 mm; patas a 1,27 mm abiertas a 2,54 mm"
+  }
+ ],
+ "estado": "hoja leída",
+ "por_verificar": [],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y_cuerpo": 6,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "materiales": {
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  }
+ },
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "epoxi",
+   "tam": [
+    4.1,
+    3.05,
+    1.5
+   ],
+   "en": [
+    0,
+    6,
+    0
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_a",
+   "material": "blanco",
+   "tam": [
+    2.4,
+    0.3,
+    0.03
+   ],
+   "en": [
+    0,
+    7.9,
+    0.77
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca_b",
+   "material": "blanco",
+   "tam": [
+    1.6,
+    0.3,
+    0.03
+   ],
+   "en": [
+    0,
+    7.2,
+    0.77
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -1.27,
+      6,
+      0
+     ],
+     [
+      -2.54,
+      3,
+      0
+     ],
+     [
+      -2.54,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 0,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      0,
+      6,
+      0
+     ],
+     [
+      0,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "OUT",
+   "x": 2.54,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      1.27,
+      6,
+      0
+     ],
+     [
+      2.54,
+      3,
+      0
+     ],
+     [
+      2.54,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  }
+ ]
+}

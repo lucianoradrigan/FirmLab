@@ -1,0 +1,164 @@
+{
+ "id": "tcrt5000",
+ "nombre": "Sensor de línea TCRT5000",
+ "modulo": "tcrt5000",
+ "placa": {
+  "tam": [
+   14,
+   32
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   7,
+   26.6,
+   1.5
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "DO",
+   "AO"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    7,
+    15
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    7,
+    21.4
+   ],
+   "tam": [
+    6.6,
+    6.6,
+    5
+   ],
+   "material": "azul"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    7,
+    21.4
+   ],
+   "r": 1.6,
+   "h": 0.3,
+   "h0": 5.1,
+   "material": "metal_claro"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3,
+     10
+    ],
+    [
+     11,
+     10,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "led",
+   "en": [
+    11.4,
+    12.4
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Vishay, TCRT5000, hoja de datos (83760)",
+   "pagina": "«Package dimensions», p. 4",
+   "que": "cuerpo de 10,2 × 5,8 × 7 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 14 × 32 mm con comparador y perilla"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "plastico_negro",
+   "tam": [
+    10.2,
+    5.8,
+    7
+   ],
+   "en": [
+    0,
+    1.6,
+    17.5
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "emisor",
+   "material": "azul_claro",
+   "eje": "z",
+   "r": 2.1,
+   "h": 2,
+   "en": [
+    -2.6,
+    4.5,
+    20.4
+   ],
+   "seg": 22
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ojo",
+   "material": "plastico_negro",
+   "eje": "z",
+   "r": 2.1,
+   "h": 2,
+   "en": [
+    2.6,
+    4.5,
+    20.4
+   ],
+   "seg": 22
+  }
+ ],
+ "materiales": {
+  "azul_claro": {
+   "base": "#6f8fd0",
+   "metalico": 0,
+   "rugosidad": 0.2
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "cuerpo"
+ ],
+ "centro": [
+  0,
+  2.5
+ ]
+}

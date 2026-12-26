@@ -1,0 +1,133 @@
+{
+ "id": "rotary-encoder",
+ "nombre": "Encoder rotativo con pulsador (KY-040)",
+ "modulo": "rotary-encoder",
+ "placa": {
+  "tam": [
+   19,
+   27
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [
+  [
+   2.6,
+   24.4,
+   1.1
+  ],
+  [
+   16.4,
+   24.4,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "SW",
+   "DT",
+   "CLK"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     8.4
+    ],
+    [
+     9.5,
+     8.4,
+     0,
+     "r"
+    ],
+    [
+     15,
+     8.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Bourns, PEC11R, hoja de datos",
+   "pagina": "«Product dimensions», p. 1",
+   "que": "cuerpo de 12,5 × 13,4 mm, buje M7, eje de 6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa KY-040 de unos 19 × 27 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "acero",
+   "tam": [
+    12.5,
+    6.5,
+    13.4
+   ],
+   "en": [
+    0,
+    1.6,
+    -4
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "buje",
+   "material": "acero",
+   "r": 3.5,
+   "h": 7,
+   "en": [
+    0,
+    8.1,
+    -4
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "perilla",
+   "material": "plastico_negro",
+   "r": 7.5,
+   "h": 13,
+   "en": [
+    0,
+    13.5,
+    -4
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca",
+   "material": "blanco",
+   "tam": [
+    1,
+    0.05,
+    5
+   ],
+   "en": [
+    0,
+    26.51,
+    -7
+   ]
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "perilla"
+ ]
+}

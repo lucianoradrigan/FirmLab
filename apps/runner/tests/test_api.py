@@ -779,6 +779,8 @@ def test_the_oled_and_the_lcd_draw_inside_qemu():
         ("ds3231", {"celsius": 19.75}, "2026-03-09 08:30:01 19.75 C", lambda s: not s["stopped"]),
         ("ina219", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
         ("ina226", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
+        # Batch 2.
+        ("apds-9960", {"mm": 100, "lux": 500}, "proximidad: 240 luz: 4", lambda s: s["gestures"]),
     ],
 )
 def test_a_catalogue_chip_answers_inside_qemu(part: str, knobs: dict[str, float], printed: str, did):

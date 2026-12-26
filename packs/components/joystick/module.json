@@ -1,0 +1,136 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "joystick",
+  "name": "Two-axis joystick with a push button",
+  "kind": "input",
+  "description": "Two potentiometers moved by one stick, which returns to the middle by itself, and a switch when it is pressed.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "VRX",
+      "needs": "adc",
+      "note": "the X axis"
+    },
+    {
+      "name": "VRY",
+      "needs": "adc",
+      "note": "the Y axis"
+    },
+    {
+      "name": "SW",
+      "needs": "gpio-in",
+      "note": "to GND when pressed: needs a pull-up"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5
+  },
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "KY-023 joystick module, XY-axis (Joy-IT, copy by Naylamp Mechatronics)",
+    "url": "https://naylampmechatronics.com/img/cms/Datasheets/000036%20-%20datasheet%20KY-023-Joy-IT.pdf",
+    "cite": [
+      {
+        "what": "one potentiometer for each axis: a voltage divider",
+        "where": "p. 98 of the kit"
+      },
+      {
+        "what": "in the middle it gives half its supply",
+        "where": "p. 99 of the kit"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Power it from 3V3 on a 3.3 V board: its outputs reach its own supply.",
+      "es": "Con una placa de 3,3 V, aliméntalo con 3V3: sus salidas llegan hasta su alimentación."
+    }
+  ],
+  "verify": {
+    "en": "Its sheet does not give the resistance nor the current: measure yours.",
+    "es": "Su hoja no da la resistencia ni el consumo: mide el tuyo."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "joystick",
+      "controls": [
+        {
+          "id": "x",
+          "label": {
+            "en": "X axis",
+            "es": "Eje X"
+          },
+          "min": -100,
+          "max": 100,
+          "step": 5,
+          "value": 0,
+          "unit": "%"
+        },
+        {
+          "id": "y",
+          "label": {
+            "en": "Y axis",
+            "es": "Eje Y"
+          },
+          "min": -100,
+          "max": 100,
+          "step": 5,
+          "value": 0,
+          "unit": "%"
+        },
+        {
+          "id": "press",
+          "label": {
+            "en": "Its button",
+            "es": "Su pulsador"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "released",
+              "es": "suelto"
+            },
+            {
+              "en": "pressed",
+              "es": "apretado"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "vx",
+          "label": {
+            "en": "Volts at X",
+            "es": "Tensión en X"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "vy",
+          "label": {
+            "en": "Volts at Y",
+            "es": "Tensión en Y"
+          },
+          "unit": "V",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "limit-switch",
+  "name": "Limit switch (Omron SS type)",
+  "kind": "input",
+  "description": "A small switch with a lever that a moving part presses when it reaches the end. It stops a motor before something breaks.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "NC",
+      "needs": "gpio-in",
+      "note": "the normally closed contact, with a pull-up; COM to GND"
+    }
+  ],
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "SS, subminiature basic switch (Omron)",
+    "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-ss.pdf",
+    "cite": [
+      {
+        "what": "30 000 000 operations",
+        "where": "p. 1"
+      },
+      {
+        "what": "0.1 A models for 30 V DC signals",
+        "where": "Model number legend, p. 1"
+      },
+      {
+        "what": "COM, NO and NC terminals",
+        "where": "Contact form, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The program can hang: in a machine that can hurt, the switch must also cut the motor's power by itself.",
+      "es": "El programa puede colgarse: en una máquina que puede hacer daño, el interruptor también debe cortar por sí solo la energía del motor."
+    },
+    {
+      "en": "In FirmLab, only low direct voltage: never the mains, although its sheet allows it.",
+      "es": "En FirmLab, solo tensión continua baja: nunca la red eléctrica, aunque su hoja lo permita."
+    }
+  ],
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with bounce",
+    "run": {
+      "device": "limit-switch",
+      "controls": [
+        {
+          "id": "pressed",
+          "label": {
+            "en": "The lever",
+            "es": "La palanca"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "free",
+              "es": "libre"
+            },
+            {
+              "en": "pressed",
+              "es": "apretada"
+            }
+          ]
+        },
+        {
+          "id": "cut",
+          "label": {
+            "en": "The wire",
+            "es": "El cable"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "whole",
+              "es": "entero"
+            },
+            {
+              "en": "cut",
+              "es": "cortado"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "closed",
+          "label": {
+            "en": "Its NC contact is closed",
+            "es": "Su contacto NC está cerrado"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "mq-2",
+  "name": "MQ-2 gas and smoke sensor",
+  "kind": "sensor",
+  "description": "Its resistance drops when there is combustible gas or smoke in the air. It works hot: it has a heater inside.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "AO",
+      "needs": "adc",
+      "note": "rises with gas"
+    }
+  ],
+  "supply": {
+    "min": 4.8,
+    "max": 5.2
+  },
+  "power": [
+    {
+      "mode": "its heater, at most",
+      "currentMa": {
+        "max": 180
+      },
+      "where": "Technical data, p. 1: 900 mW at 5 V"
+    }
+  ],
+  "drives": 5,
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "MQ-2 semiconductor sensor for combustible gas (Winsen, copy by Pololu)",
+    "url": "https://www.pololu.com/file/0J309/MQ2.pdf",
+    "cite": [
+      {
+        "what": "300 to 10 000 ppm of combustible gas and smoke",
+        "where": "Technical data, p. 1"
+      },
+      {
+        "what": "heater of 5 V ± 0.2 V and up to 900 mW",
+        "where": "Technical data, p. 1"
+      },
+      {
+        "what": "over 48 hours of preheating for its figures",
+        "where": "Technical data, p. 1"
+      },
+      {
+        "what": "its resistance against each gas, and Rs = (Vc / VRL − 1) × RL",
+        "where": "Figure 1, p. 2"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It is not a safety detector: never rely on it for a gas leak or a fire. For that, a certified one.",
+      "es": "No es un detector de seguridad: nunca dependas de él para una fuga de gas o un incendio. Para eso, uno certificado."
+    },
+    {
+      "en": "Do not try it with a lighter, a stove or an aerosol. In class, use its simulation.",
+      "es": "No lo pruebes con un encendedor, una cocina ni un aerosol. En clase, usa su simulación."
+    },
+    {
+      "en": "It gets hot, and it asks up to 180 mA: feed it from the 5 V pin, never from a signal pin.",
+      "es": "Se calienta, y pide hasta 180 mA: aliméntalo del pin de 5 V, nunca de un pin de señal."
+    }
+  ],
+  "verify": {
+    "en": "The simulation follows the LPG line of figure 1, with a sensor of 10 kΩ and a load of 5 kΩ: illustrative. It cannot tell one gas from another, nor can the real one.",
+    "es": "La simulación sigue la línea de GLP de la figura 1, con un sensor de 10 kΩ y una carga de 5 kΩ: ilustrativo. No distingue un gas de otro, y el real tampoco."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with the LPG line of figure 1",
+    "run": {
+      "device": "mq2",
+      "controls": [
+        {
+          "id": "ppm",
+          "label": {
+            "en": "LPG in the air",
+            "es": "GLP en el aire"
+          },
+          "min": 0,
+          "max": 10000,
+          "step": 100,
+          "value": 0,
+          "unit": "ppm"
+        },
+        {
+          "id": "heater",
+          "label": {
+            "en": "Its heater",
+            "es": "Su calefactor"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "cold",
+              "es": "frío"
+            },
+            {
+              "en": "hot",
+              "es": "caliente"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "At AO",
+            "es": "En AO"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "hot",
+          "label": {
+            "en": "Its heater is hot",
+            "es": "Su calefactor está caliente"
+          }
+        }
+      ]
+    }
+  }
+}

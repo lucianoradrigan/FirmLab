@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "inmp441",
+  "name": "INMP441 I²S microphone",
+  "kind": "sensor",
+  "description": "A microphone that already gives numbers: 24 bits for each sample, by I²S. Noise from the wiring does not get into the sound.",
+  "bus": "i2s",
+  "signals": [
+    {
+      "name": "SCK",
+      "needs": "gpio-out",
+      "note": "bit clock, 0.5 to 3.2 MHz"
+    },
+    {
+      "name": "WS",
+      "needs": "gpio-out",
+      "note": "which channel: low is the left one"
+    },
+    {
+      "name": "SD",
+      "needs": "gpio-in",
+      "note": "its samples; L/R to GND puts them on the left"
+    }
+  ],
+  "supply": {
+    "min": 1.62,
+    "max": 3.63
+  },
+  "power": [
+    {
+      "mode": "listening",
+      "currentMa": {
+        "typ": 1.4,
+        "max": 1.6
+      },
+      "where": "Table 2, p. 4"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "INMP441, omnidirectional microphone with bottom port and I²S digital output (InvenSense, DS-INMP441-00, rev. 1.1)",
+    "url": "https://media.digikey.com/pdf/Data%20Sheets/InvenSense%20PDFs/INMP441.pdf",
+    "cite": [
+      {
+        "what": "1.62–3.63 V",
+        "where": "Table 2, p. 4"
+      },
+      {
+        "what": "-26 dBFS at 94 dB SPL, ± 3 dB",
+        "where": "Table 1, p. 4"
+      },
+      {
+        "what": "clock of 0.5 to 3.2 MHz, 7.8 to 50 kHz of sampling",
+        "where": "Table 3, p. 5"
+      },
+      {
+        "what": "it takes 85 ms to start",
+        "where": "Startup, p. 10"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Only from 3V3: 5 V on its supply or on its signals destroys it.",
+      "es": "Solo con 3V3: 5 V en su alimentación o en sus señales lo destruye."
+    },
+    {
+      "en": "A microphone hears people: tell them, and do not keep what you do not need.",
+      "es": "Un micrófono escucha a las personas: avísales, y no guardes lo que no necesitas."
+    }
+  ],
+  "verify": {
+    "en": "Not simulated, and the program has only been compiled. The Uno has no I²S, so it has no example. On the NUCLEO and the Pi 5, I²S lives on fixed pins: the ones of the example.",
+    "es": "No está simulado, y el programa solo se ha compilado. El Uno no tiene I²S, así que no lleva ejemplo. En la NUCLEO y la Pi 5 el I²S vive en pines fijos: los del ejemplo."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "not simulated: no engine of FirmLab has an I²S peripheral"
+  }
+}

@@ -1,0 +1,373 @@
+{
+ "id": "fsr-402",
+ "nombre": "Sensor de fuerza FSR 402 con su divisor",
+ "version": 1,
+ "modulo": "fsr-402",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Interlink, FSR integration guide",
+   "pagina": "Part No. 402",
+   "que": "zona activa de 12,7 mm, disco de 18,3 mm y cola de 6,5 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "disco"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    360,
+    432
+   ],
+   "mm": [
+    15,
+    18
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      4.96,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "OUT",
+     "en": [
+      7.5,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      10.04,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      4.96,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      7.5,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.04,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "10k",
+     "en": [
+      7.5,
+      10.4
+     ],
+     "alto": 1.1,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "lamina": {
+   "base": "#c9c6b8",
+   "metalico": 0,
+   "rugosidad": 0.4
+  },
+  "tinta": {
+   "base": "#2b2d31",
+   "metalico": 0.1,
+   "rugosidad": 0.5
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    15,
+    1.6,
+    18
+   ],
+   "en": [
+    0,
+    0.8,
+    -18.57
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    7.62,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -25.87
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      0.45,
+      1.6
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -19.57
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.816,
+      0.5,
+      0.96
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -19.57
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_blanco",
+   "material": "blanco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      8,
+      3,
+      5
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -12.97
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cola",
+   "material": "lamina",
+   "tam": [
+    6.4,
+    0.3,
+    22
+   ],
+   "en": [
+    0,
+    3.2,
+    -0.57
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "disco",
+   "material": "lamina",
+   "r": 9.15,
+   "h": 0.35,
+   "en": [
+    0,
+    3.0,
+    18.43
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "zona",
+   "material": "tinta",
+   "r": 6.35,
+   "h": 0.06,
+   "en": [
+    0,
+    3.36,
+    18.43
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pista_a",
+   "material": "tinta",
+   "tam": [
+    0.6,
+    0.05,
+    22
+   ],
+   "en": [
+    -1.3,
+    3.38,
+    -0.57
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pista_b",
+   "material": "tinta",
+   "tam": [
+    0.6,
+    0.05,
+    22
+   ],
+   "en": [
+    1.3,
+    3.38,
+    -0.57
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -25.87,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      0.2,
+      -25.87
+     ],
+     [
+      -2.54,
+      11.0,
+      -25.87
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "OUT",
+   "x": 0.0,
+   "z": -25.87,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      0.2,
+      -25.87
+     ],
+     [
+      0.0,
+      11.0,
+      -25.87
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 2.54,
+   "z": -25.87,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      0.2,
+      -25.87
+     ],
+     [
+      2.54,
+      11.0,
+      -25.87
+     ]
+    ]
+   }
+  }
+ ]
+}

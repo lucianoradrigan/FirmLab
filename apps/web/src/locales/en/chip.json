@@ -608,6 +608,28 @@
       ],
       "ntc-10k": [
         "with its divider at 25 °C and 5 V"
+      ],
+      "fsr-402": [
+        "pressed hard, with its divider at 5 V"
+      ],
+      "hall-a3144": [
+        "output open"
+      ],
+      "tcrt5000": [
+        "its infrared LED, with 220 Ω at 5 V"
+      ],
+      "soil-moisture": [
+        "always"
+      ],
+      "mq-2": [
+        "its heater, at most"
+      ],
+      "inmp441": [
+        "listening"
+      ],
+      "apds-9960": [
+        "looking for a hand, without its LED",
+        "asleep"
       ]
     }
   },

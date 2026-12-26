@@ -1,0 +1,492 @@
+{
+ "id": "rotary-encoder",
+ "nombre": "Encoder rotativo con pulsador (KY-040)",
+ "version": 1,
+ "modulo": "rotary-encoder",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Bourns, PEC11R, hoja de datos",
+   "pagina": "«Product dimensions», p. 1",
+   "que": "cuerpo de 12,5 × 13,4 mm, buje M7, eje de 6 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa KY-040 de unos 19 × 27 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "perilla"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    360,
+    512
+   ],
+   "mm": [
+    19,
+    27
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      4.42,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      6.96,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SW",
+     "en": [
+      9.5,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DT",
+     "en": [
+      12.04,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "CLK",
+     "en": [
+      14.58,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      4.42,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      6.96,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      9.5,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      12.04,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      14.58,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.6,
+      24.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      16.4,
+      24.4,
+      1.7
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    19,
+    1.6,
+    27
+   ],
+   "en": [
+    0,
+    0.8,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -6.9,
+     10.9,
+     1.1
+    ],
+    [
+     6.9,
+     10.9,
+     1.1
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    12.7,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -11.8
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -5.5,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      5.5,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      -5.5,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      0.0,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      5.5,
+      2.4,
+      -5.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "acero",
+   "tam": [
+    12.5,
+    6.5,
+    13.4
+   ],
+   "en": [
+    0,
+    1.6,
+    -4
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "buje",
+   "material": "acero",
+   "r": 3.5,
+   "h": 7,
+   "en": [
+    0,
+    8.1,
+    -4
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "perilla",
+   "material": "plastico_negro",
+   "r": 7.5,
+   "h": 13,
+   "en": [
+    0,
+    13.5,
+    -4
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marca",
+   "material": "blanco",
+   "tam": [
+    1,
+    0.05,
+    5
+   ],
+   "en": [
+    0,
+    26.51,
+    -7
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -5.08,
+   "z": -11.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -5.08,
+      0.2,
+      -11.8
+     ],
+     [
+      -5.08,
+      11.0,
+      -11.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -11.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      0.2,
+      -11.8
+     ],
+     [
+      -2.54,
+      11.0,
+      -11.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SW",
+   "x": 0.0,
+   "z": -11.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      0.2,
+      -11.8
+     ],
+     [
+      0.0,
+      11.0,
+      -11.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DT",
+   "x": 2.54,
+   "z": -11.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      0.2,
+      -11.8
+     ],
+     [
+      2.54,
+      11.0,
+      -11.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "CLK",
+   "x": 5.08,
+   "z": -11.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      5.08,
+      0.2,
+      -11.8
+     ],
+     [
+      5.08,
+      11.0,
+      -11.8
+     ]
+    ]
+   }
+  }
+ ]
+}

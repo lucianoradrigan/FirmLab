@@ -81,7 +81,7 @@ export function nucleoSpi(clock?: Clock): SpiWiring[] {
  * live on the I²C bus alone.
  */
 /** Línea P: the catalogue's parts that need only a bus, digital pins or the ADC's (`io.volts`). */
-const CATALOG_ON_PINS: readonly DeviceModel[] = ["ssd1306", "lcd-i2c", "bma530", "tmp102", "pca9685", "charger-1s", "charger-2s", "monitor-3s", "fuel-gauge", "usb-pd", "linear-charger", "cell-node", "charge-node", "fast-node", "qi-node", "sht31", "bh1750", "vl53l0x", "ads1115", "ds3231", "ina219", "ina226"];
+const CATALOG_ON_PINS: readonly DeviceModel[] = ["ssd1306", "lcd-i2c", "bma530", "tmp102", "pca9685", "charger-1s", "charger-2s", "monitor-3s", "fuel-gauge", "usb-pd", "linear-charger", "cell-node", "charge-node", "fast-node", "qi-node", "sht31", "bh1750", "vl53l0x", "ads1115", "ds3231", "ina219", "ina226", "apds9960"];
 const ESP32_PARTS: DeviceBoard["parts"] = {
   models: new Set<DeviceModel>(["pca-arm", "step-dir", "encoder-motor", "sd-card", ...CATALOG_ON_PINS]),
   pin: (name) => (/^\d{1,2}$/.test(name) && Number(name) < 49 ? Number(name) : null),

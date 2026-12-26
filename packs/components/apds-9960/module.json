@@ -1,0 +1,166 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "apds-9960",
+  "name": "APDS-9960 gesture, proximity and light sensor",
+  "kind": "sensor",
+  "description": "Sees which way a hand passes, how near it is, and how much light there is. All by I²C.",
+  "bus": "i2c",
+  "signals": [
+    {
+      "name": "SDA",
+      "needs": "i2c-sda"
+    },
+    {
+      "name": "SCL",
+      "needs": "i2c-scl"
+    }
+  ],
+  "i2c": {
+    "addresses": [
+      57
+    ],
+    "default": 57
+  },
+  "supply": {
+    "min": 2.4,
+    "max": 3.6
+  },
+  "power": [
+    {
+      "mode": "looking for a hand, without its LED",
+      "currentMa": {
+        "typ": 0.79
+      },
+      "where": "Operating conditions, p. 3"
+    },
+    {
+      "mode": "asleep",
+      "currentMa": {
+        "typ": 0.001,
+        "max": 0.01
+      },
+      "where": "Operating conditions, p. 3"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "APDS-9960, digital proximity, ambient light, RGB and gesture sensor (Avago Technologies, AV02-4191EN)",
+    "url": "https://cdn.sparkfun.com/assets/learn_tutorials/3/2/1/Avago-APDS-9960-datasheet.pdf",
+    "cite": [
+      {
+        "what": "2.4–3.6 V",
+        "where": "Operating conditions, p. 3"
+      },
+      {
+        "what": "address 0x39, and 0xAB in its ID register",
+        "where": "I²C protocol, and ID register (0x92)"
+      },
+      {
+        "what": "120 counts from a grey card at 100 mm",
+        "where": "Proximity characteristics, p. 5"
+      },
+      {
+        "what": "its gesture FIFO: four diodes, 32 data sets",
+        "where": "Gesture registers 0xAE to 0xFF"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It is a 3.3 V part: with a 5 V board use a breakout with a regulator and a level shifter, as Adafruit's or SparkFun's version for 5 V.",
+      "es": "Es una pieza de 3,3 V: con una placa de 5 V usa un módulo con regulador y adaptador de niveles."
+    }
+  ],
+  "verify": {
+    "en": "Which side is «up» depends on how your module is turned. The shape of the hand's pass in the simulation is illustrative.",
+    "es": "Qué lado es «arriba» depende de cómo esté girado tu módulo. La forma de la pasada de la mano en la simulación es ilustrativa."
+  },
+  "simulation": {
+    "model": "i2c-registers",
+    "engines": [
+      "avr8js",
+      "qemu-esp32s3"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "apds9960",
+      "controls": [
+        {
+          "id": "mm",
+          "label": {
+            "en": "Something in front, at",
+            "es": "Algo enfrente, a"
+          },
+          "min": 20,
+          "max": 300,
+          "step": 5,
+          "value": 200,
+          "unit": "mm"
+        },
+        {
+          "id": "lux",
+          "label": {
+            "en": "Light",
+            "es": "Luz"
+          },
+          "min": 0,
+          "max": 2000,
+          "step": 10,
+          "value": 200,
+          "unit": "lx"
+        },
+        {
+          "id": "swipe",
+          "label": {
+            "en": "A hand passes",
+            "es": "Pasa una mano"
+          },
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "no hand",
+              "es": "ninguna"
+            },
+            {
+              "en": "up",
+              "es": "hacia arriba"
+            },
+            {
+              "en": "down",
+              "es": "hacia abajo"
+            },
+            {
+              "en": "left",
+              "es": "hacia la izquierda"
+            },
+            {
+              "en": "right",
+              "es": "hacia la derecha"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "gestures",
+          "label": {
+            "en": "Looking for gestures",
+            "es": "Buscando gestos"
+          }
+        },
+        {
+          "id": "missed",
+          "label": {
+            "en": "Passes nobody read",
+            "es": "Pasadas que nadie leyó"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

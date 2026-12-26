@@ -1,0 +1,140 @@
+{
+ "id": "mq-2",
+ "nombre": "Sensor de gas y humo MQ-2",
+ "modulo": "mq-2",
+ "placa": {
+  "tam": [
+   20,
+   32
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "DO",
+   "AO"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    5.4,
+    8.4
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27,
+   "giro": 90
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    14,
+    8.2
+   ],
+   "tam": [
+    6.6,
+    6.6,
+    5
+   ],
+   "material": "azul"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    14,
+    8.2
+   ],
+   "r": 1.6,
+   "h": 0.3,
+   "h0": 5.1,
+   "material": "metal_claro"
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Winsen, MQ-2, hoja de datos (copia de Pololu)",
+   "pagina": "Fig. 3, p. 2",
+   "que": "cápsula de 20 mm con rejilla de acero"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 20 × 32 mm con comparador"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "base",
+   "material": "baquelita",
+   "r": 9.4,
+   "h": 6,
+   "en": [
+    0,
+    1.6,
+    5.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "capsula",
+   "material": "acero",
+   "r": 8.7,
+   "h": 9,
+   "en": [
+    0,
+    7.6,
+    5.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rejilla",
+   "material": "malla",
+   "r": 7.2,
+   "h": 0.3,
+   "en": [
+    0,
+    16.55,
+    5.5
+   ],
+   "seg": 36
+  }
+ ],
+ "materiales": {
+  "baquelita": {
+   "base": "#26221f",
+   "metalico": 0,
+   "rugosidad": 0.7
+  },
+  "malla": {
+   "base": "#6a6d72",
+   "metalico": 0.5,
+   "rugosidad": 0.8
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "capsula"
+ ],
+ "fisicos": [
+  "DO"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tcrt5000",
+  "name": "TCRT5000 line sensor",
+  "kind": "sensor",
+  "description": "An infrared light and an eye side by side: they tell a white floor from a black line a few millimetres away.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "AO",
+      "needs": "adc",
+      "note": "low over white, high over black"
+    },
+    {
+      "name": "DO",
+      "needs": "gpio-in",
+      "note": "the comparator's answer, set with its knob"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "its infrared LED, with 220 Ω at 5 V",
+      "currentMa": {
+        "typ": 17
+      },
+      "where": "Not in the sheet: calculated, 5 V less the 1.25 V of its LED (p. 2) over 220 Ω, the usual resistor of the module"
+    }
+  ],
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "TCRT5000, TCRT5000L, reflective optical sensor with transistor output (Vishay, 83760)",
+    "url": "https://www.vishay.com/docs/83760/tcrt5000.pdf",
+    "cite": [
+      {
+        "what": "best at 2.5 mm; useful from 0.2 to 15 mm",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "its current against the distance",
+        "where": "Figure 9, p. 4"
+      },
+      {
+        "what": "950 nm, 60 mA at most in the LED",
+        "where": "p. 1"
+      },
+      {
+        "what": "1 mA in its phototransistor, under test",
+        "where": "Features, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Power it from 3V3 on a 3.3 V board: its outputs reach its own supply.",
+      "es": "Con una placa de 3,3 V, aliméntalo con 3V3: sus salidas llegan hasta su alimentación."
+    },
+    {
+      "en": "The sun has infrared too: shade it, or it will see white everywhere.",
+      "es": "El sol también trae infrarrojo: dale sombra, o verá blanco en todas partes."
+    }
+  ],
+  "verify": {
+    "en": "How much each floor reflects (100 %, 35 % and 6 %) is illustrative: measure yours.",
+    "es": "Cuánto refleja cada piso (100 %, 35 % y 6 %) es ilustrativo: mide el tuyo."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with figure 9 of its sheet",
+    "run": {
+      "device": "tcrt5000",
+      "controls": [
+        {
+          "id": "floor",
+          "label": {
+            "en": "Under it",
+            "es": "Debajo hay"
+          },
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "white paper",
+              "es": "papel blanco"
+            },
+            {
+              "en": "grey floor",
+              "es": "piso gris"
+            },
+            {
+              "en": "black tape",
+              "es": "cinta negra"
+            }
+          ]
+        },
+        {
+          "id": "mm",
+          "label": {
+            "en": "Distance to the floor",
+            "es": "Distancia al piso"
+          },
+          "min": 0,
+          "max": 20,
+          "step": 0.5,
+          "value": 4,
+          "unit": "mm"
+        }
+      ],
+      "shows": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "At AO",
+            "es": "En AO"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "dark",
+          "label": {
+            "en": "DO is high: dark",
+            "es": "DO en alto: oscuro"
+          }
+        }
+      ]
+    }
+  }
+}

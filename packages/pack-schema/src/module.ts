@@ -8,7 +8,7 @@ import { NivelSchema } from "./nivel.ts";
 // engines that can simulate it (Etapa 13.7).
 
 /** How the part talks to the board. */
-export const MODULE_BUSES = ["gpio", "adc", "pwm", "i2c", "spi", "onewire", "uart"] as const;
+export const MODULE_BUSES = ["gpio", "adc", "pwm", "i2c", "spi", "onewire", "uart", "i2s"] as const;
 
 /** What one of its signals needs from the board pin it goes to. */
 export const SIGNAL_NEEDS = [

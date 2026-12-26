@@ -169,6 +169,99 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <circle cx="75" cy="58" r="6" className={styles.fill} />
     </>,
   ),
+  "rotary-encoder": (
+    <>
+      <rect x="24" y="12" width="72" height="70" rx="4" className={styles.fill} />
+      <circle cx="60" cy="46" r="26" className={styles.soft} />
+      <circle cx="60" cy="46" r="17" className={styles.ink} />
+      <rect x="58.5" y="31" width="3" height="10" className={styles.fill} />
+      <path d="M86 28 a32 32 0 0 1 4 26 l-6 -5 M90 54 l5 -7" className={styles.zig} />
+    </>
+  ),
+  joystick: (
+    <>
+      <rect x="24" y="8" width="72" height="76" rx="4" className={styles.fill} />
+      <circle cx="60" cy="46" r="24" className={styles.soft} />
+      <circle cx="60" cy="46" r="13" className={styles.ink} />
+      <path d="M60 18 v-5 M60 74 v5 M32 46 h-5 M88 46 h5" className={styles.zig} />
+    </>
+  ),
+  "pir-hc-sr501": (
+    <>
+      <rect x="22" y="58" width="76" height="12" rx="2" className={styles.fill} />
+      <path d="M32 58 a28 34 0 0 1 56 0 z" className={styles.soft} />
+      <path d="M46 57 q2 -20 10 -30 M74 57 q-2 -20 -10 -30 M60 57 v-32 M36 44 h48" className={styles.zig} />
+      <path d="M52 70 v12 M60 70 v12 M68 70 v12" className={styles.zig} />
+    </>
+  ),
+  "fsr-402": (
+    <>
+      <circle cx="38" cy="45" r="26" className={styles.fill} />
+      <circle cx="38" cy="45" r="18" className={styles.ink} />
+      <path d="M64 40 h42 M64 50 h42" className={styles.zig} />
+      <rect x="92" y="34" width="16" height="22" rx="2" className={styles.accent} />
+    </>
+  ),
+  "limit-switch": (
+    <>
+      <rect x="22" y="36" width="76" height="34" rx="3" className={styles.fill} />
+      <path d="M26 36 v-6 L98 20" className={styles.zig} />
+      <rect x="48" y="28" width="8" height="8" className={styles.accent} />
+      <circle cx="40" cy="58" r="4" className={styles.ink} />
+      <circle cx="80" cy="58" r="4" className={styles.ink} />
+      <path d="M32 70 v12 M60 70 v12 M88 70 v12" className={styles.zig} />
+    </>
+  ),
+  "hall-a3144": (
+    <>
+      <rect x="22" y="22" width="38" height="28" rx="3" className={styles.ink} />
+      <path d="M30 50 v32 M41 50 v32 M52 50 v32" className={styles.zig} />
+      <rect x="80" y="14" width="22" height="22" className={styles.accent} />
+      <rect x="80" y="36" width="22" height="22" className={styles.soft} />
+      <path d="M66 28 q6 8 0 16" className={styles.zig} />
+    </>
+  ),
+  tcrt5000: (
+    <>
+      <rect x="34" y="8" width="52" height="32" rx="3" className={styles.fill} />
+      <circle cx="48" cy="38" r="8" className={styles.accent} />
+      <circle cx="72" cy="38" r="8" className={styles.ink} />
+      <path d="M50 50 L60 72 L70 50" className={styles.zig} />
+      <rect x="14" y="76" width="92" height="6" className={styles.soft} />
+      <rect x="48" y="76" width="24" height="6" className={styles.ink} />
+    </>
+  ),
+  "soil-moisture": (
+    <>
+      <path d="M46 6 h28 v52 l-14 22 l-14 -22 z" className={styles.fill} />
+      <rect x="53" y="12" width="14" height="9" className={styles.ink} />
+      <path d="M12 46 h32 M76 46 h32" className={styles.zig} />
+      <path d="M22 58 h8 M34 68 h6 M82 66 h8 M94 56 h6 M20 76 h8 M88 78 h8" className={styles.zig} />
+    </>
+  ),
+  "mq-2": (
+    <>
+      <rect x="22" y="62" width="76" height="16" rx="2" className={styles.accent} />
+      <rect x="32" y="50" width="56" height="12" className={styles.ink} />
+      <rect x="35" y="16" width="50" height="34" rx="4" className={styles.soft} />
+      <path d="M43 24 h34 M43 32 h34 M43 40 h34 M51 18 v30 M60 18 v30 M69 18 v30" className={styles.zig} />
+    </>
+  ),
+  inmp441: board(
+    <>
+      {chip(44, 36, 32, 24)}
+      <circle cx="52" cy="48" r="4" className={styles.fill} />
+      <path d="M26 48 h3 M33 42 v12 M38 38 v20 M82 38 v20 M87 42 v12 M91 48 h3" className={styles.zig} />
+    </>,
+  ),
+  "apds-9960": board(
+    <>
+      {chip(46, 34, 28, 14)}
+      <circle cx="53" cy="41" r="3" className={styles.accent} />
+      <circle cx="66" cy="41" r="4" className={styles.soft} />
+      <path d="M36 66 h48 M42 60 l-6 6 l6 6 M78 60 l6 6 l-6 6" className={styles.zig} />
+    </>,
+  ),
   "stepper-nema17": motor(
     <>
       <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />

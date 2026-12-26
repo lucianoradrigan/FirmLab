@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "hall-a3144",
+  "name": "Hall switch A3144",
+  "kind": "sensor",
+  "description": "Closes its output when the south pole of a magnet comes near its face. It counts turns without touching anything.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "gpio-in",
+      "note": "open collector: it needs a pull-up"
+    }
+  ],
+  "supply": {
+    "min": 4.5,
+    "max": 24.0
+  },
+  "power": [
+    {
+      "mode": "output open",
+      "currentMa": {
+        "typ": 4.4,
+        "max": 9
+      },
+      "where": "Electrical characteristics, p. 3"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "3141 through 3144, sensitive Hall-effect switches for high-temperature operation (Allegro MicroSystems)",
+    "url": "https://www.allegromicro.com/-/media/files/datasheets/a3141-2-3-4-datasheet.pdf",
+    "cite": [
+      {
+        "what": "4.5–24 V",
+        "where": "Electrical characteristics, p. 3"
+      },
+      {
+        "what": "it closes between 7 and 35 mT and opens under it, with 2 mT at least between both",
+        "where": "Magnetic characteristics, A3144, p. 3"
+      },
+      {
+        "what": "open collector, 25 mA at most",
+        "where": "p. 2"
+      },
+      {
+        "what": "4.4 mA, 9 at most",
+        "where": "Electrical characteristics, p. 3"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Put its pull-up to the board's own supply, not to its 5 V: the output is only a switch to GND.",
+      "es": "Lleva su pull-up a la alimentación de la placa, no a sus 5 V: la salida es solo un interruptor a GND."
+    }
+  ],
+  "verify": {
+    "en": "Allegro no longer makes the A3144 and what is sold are equivalents. The simulation closes at 21 mT and opens at 15.5: inside its table, but yours will be another.",
+    "es": "Allegro ya no fabrica el A3144 y lo que se vende son equivalentes. La simulación cierra a 21 mT y abre a 15,5: dentro de su tabla, pero el tuyo será otro."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "a3144",
+      "controls": [
+        {
+          "id": "mt",
+          "label": {
+            "en": "Magnet's field on its face",
+            "es": "Campo del imán en su cara"
+          },
+          "min": -40,
+          "max": 60,
+          "step": 1,
+          "value": 0,
+          "unit": "mT"
+        }
+      ],
+      "shows": [
+        {
+          "id": "on",
+          "label": {
+            "en": "Its output is closed",
+            "es": "Su salida está cerrada"
+          }
+        },
+        {
+          "id": "times",
+          "label": {
+            "en": "Times it closed",
+            "es": "Veces que cerró"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

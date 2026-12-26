@@ -1,0 +1,120 @@
+{
+ "id": "soil-moisture",
+ "nombre": "Sensor capacitivo de humedad de suelo",
+ "modulo": "soil-moisture",
+ "placa": {
+  "tam": [
+   23,
+   98
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "OUT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    11.5,
+    12
+   ],
+   "tam": [
+    4.9,
+    3.9,
+    1.6
+   ],
+   "n": 4,
+   "paso": 1.27
+  },
+  {
+   "tipo": "so",
+   "en": [
+    17,
+    19
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    11.5,
+    30
+   ],
+   "tam": [
+    21,
+    0.5,
+    0.02
+   ],
+   "material": "blanco"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     5,
+     12
+    ],
+    [
+     5,
+     14.4,
+     0,
+     "r"
+    ],
+    [
+     5,
+     17,
+     0,
+     "r"
+    ],
+    [
+     11.5,
+     19
+    ],
+    [
+     18,
+     12,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "MAX",
+   11.5,
+   27,
+   1.6
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "DFRobot, SEN0193",
+   "pagina": "«Specification»",
+   "que": "98 × 23 mm; línea de máxima profundidad"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "estaca de punta cortada en ángulo"
+  }
+ ],
+ "protoboard": false,
+ "formas": [],
+ "cuerpo": [
+  "pcb"
+ ]
+}

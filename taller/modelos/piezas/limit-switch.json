@@ -1,0 +1,228 @@
+{
+ "id": "limit-switch",
+ "nombre": "Final de carrera",
+ "version": 1,
+ "modulo": "limit-switch",
+ "netlist": [
+  "COM"
+ ],
+ "fisicos": [
+  "NO"
+ ],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Omron, SS, hoja de datos",
+   "pagina": "«Dimensions»",
+   "que": "cuerpo de 19,8 × 6,4 × 10,2 mm; terminales a 8,8 mm; agujeros a 9,5 mm"
+  }
+ ],
+ "estado": "hoja leída",
+ "por_verificar": [],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y_cuerpo": 0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "materiales": {
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "cable_rojo": {
+   "base": "#c43a30",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "plastico_negro",
+   "tam": [
+    19.8,
+    10.2,
+    6.4
+   ],
+   "en": [
+    0,
+    0,
+    0
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "boton",
+   "material": "cable_rojo",
+   "tam": [
+    1.6,
+    1.2,
+    2.6
+   ],
+   "en": [
+    -2.4,
+    10.1,
+    0
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "palanca",
+   "material": "acero",
+   "tam": [
+    18,
+    0.3,
+    4
+   ],
+   "en": [
+    1.2,
+    11.3,
+    0
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "bisagra",
+   "material": "acero",
+   "tam": [
+    0.6,
+    1.6,
+    4
+   ],
+   "en": [
+    -8.1,
+    10,
+    0
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "aux",
+   "material": "acero",
+   "r": 0.4,
+   "h": 6.42,
+   "en": [
+    -4.75,
+    2.9,
+    -3.21
+   ],
+   "seg": 12,
+   "eje": "z"
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "agujero-4.75",
+   "material": "hueco",
+   "eje": "z",
+   "r": 1.2,
+   "h": 6.46,
+   "en": [
+    -4.75,
+    2.9,
+    -3.23
+   ],
+   "seg": 18
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "agujero4.75",
+   "material": "hueco",
+   "eje": "z",
+   "r": 1.2,
+   "h": 6.46,
+   "en": [
+    4.75,
+    2.9,
+    -3.23
+   ],
+   "seg": 18
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "COM",
+   "x": -7.62,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -8.8,
+      1,
+      0
+     ],
+     [
+      -7.62,
+      -2.5,
+      0
+     ],
+     [
+      -7.62,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "NO",
+   "x": 0,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "NC",
+   "x": 7.62,
+   "z": 0,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      8.8,
+      1,
+      0
+     ],
+     [
+      7.62,
+      -2.5,
+      0
+     ],
+     [
+      7.62,
+      -6,
+      0
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  }
+ ]
+}

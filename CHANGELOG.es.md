@@ -42,6 +42,9 @@
 - **Doce piezas más para medir,** cada una con su hoja de datos, modelo 3D, código para las cuatro placas y «Pruébalo»: DS18B20,
   SHT31, BH1750, VL53L0X, ADS1115, DS3231, INA219, INA226, HX711 con celda de carga, MAX6675, un NTC y el ACS712. Las de I²C
   también contestan en la ESP32-S3 emulada. Un proyecto agrega el pull-up del DS18B20 y el divisor de una salida analógica de 5 V.
+- **Once piezas más para sentir y mandar:** encoder rotativo, joystick, PIR, sensor de fuerza, final de carrera, interruptor Hall,
+  TCRT5000, humedad de suelo, MQ-2, INMP441 y APDS-9960. Diez corren en «Pruébalo», con su rebote, su histéresis o sus curvas; el
+  micrófono I²S no se simula y su ficha lo dice. El protoboard ahora pone el DS18B20 con su pull-up.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

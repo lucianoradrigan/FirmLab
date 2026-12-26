@@ -152,6 +152,56 @@
    "protoboard": true,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "apds-9960": {
+   "id": "apds-9960",
+   "variante_de": "apds-9960",
+   "modulo": "apds-9960",
+   "variante": null,
+   "nombre": "Sensor de gestos APDS-9960",
+   "version": 1,
+   "archivo": "apds-9960.glb",
+   "imagen": "apds-9960.png",
+   "bytes": 55104,
+   "sha256": "3ee84b9715593f5270cf4ca189fd632de6869fbfb9c8209af3dd99f7adeeab6b",
+   "tamano_mm": [
+    20.0,
+    11.64,
+    15.5
+   ],
+   "triangulos": 680,
+   "texturas": [
+    "480x372"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Avago, APDS-9960, hoja de datos (AV02-4191EN)",
+     "pagina": "«Package outline dimensions»",
+     "que": "módulo de 3,94 × 2,36 × 1,35 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 15,5 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "INT",
+    "SCL",
+    "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "as5600": {
    "id": "as5600",
    "variante_de": "as5600",
@@ -1371,6 +1421,54 @@
    "protoboard": false,
    "nota_netlist": "VCC es el cable rojo del enchufe de servo (el BEC del ESC): no se une al 5 V de la placa."
   },
+  "fsr-402": {
+   "id": "fsr-402",
+   "variante_de": "fsr-402",
+   "modulo": "fsr-402",
+   "variante": null,
+   "nombre": "Sensor de fuerza FSR 402 con su divisor",
+   "version": 1,
+   "archivo": "fsr-402.glb",
+   "imagen": "fsr-402.png",
+   "bytes": 40160,
+   "sha256": "5f5c23efac0dd0e951a33148c7ea8826c9522d74fdf065cb8da8eb952280990f",
+   "tamano_mm": [
+    18.3,
+    10.8,
+    55.15
+   ],
+   "triangulos": 524,
+   "texturas": [
+    "360x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Interlink, FSR integration guide",
+     "pagina": "Part No. 402",
+     "que": "zona activa de 12,7 mm, disco de 18,3 mm y cola de 6,5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "fxl6408": {
    "id": "fxl6408",
    "variante_de": "fxl6408",
@@ -1412,6 +1510,45 @@
     "GND",
     "SCL",
     "SDA",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "hall-a3144": {
+   "id": "hall-a3144",
+   "variante_de": "hall-a3144",
+   "modulo": "hall-a3144",
+   "variante": null,
+   "nombre": "Interruptor Hall A3144",
+   "version": 1,
+   "archivo": "hall-a3144.glb",
+   "imagen": "hall-a3144.png",
+   "bytes": 11308,
+   "sha256": "946bb28cd24e058548fb29558cd0d85d44fca9a55290ba1dcb70c3ccc276bed2",
+   "tamano_mm": [
+    5.68,
+    15.05,
+    1.53
+   ],
+   "triangulos": 152,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Allegro, 3141 through 3144, hoja de datos",
+     "pagina": "«Package UA»",
+     "que": "cuerpo de unos 4,1 × 3,0 × 1,5 mm; patas a 1,27 mm abiertas a 2,54 mm"
+    }
+   ],
+   "estado": "hoja leída",
+   "por_verificar": [],
+   "pin": [
+    "GND",
+    "OUT",
     "VCC"
    ],
    "emit": [],
@@ -1608,6 +1745,107 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "inmp441": {
+   "id": "inmp441",
+   "variante_de": "inmp441",
+   "modulo": "inmp441",
+   "variante": null,
+   "nombre": "Micrófono I²S INMP441",
+   "version": 1,
+   "archivo": "inmp441.glb",
+   "imagen": "inmp441.png",
+   "bytes": 38712,
+   "sha256": "1318758425cd55122fa4fd1a2b5e91a70a83fe5836763296f57652c3570ca9fa",
+   "tamano_mm": [
+    15.24,
+    11.54,
+    15.0
+   ],
+   "triangulos": 344,
+   "texturas": [
+    "360x360"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "InvenSense, INMP441, hoja de datos (DS-INMP441-00)",
+     "pagina": "«Outline dimensions»",
+     "que": "cápsula de 4,72 × 3,76 × 1,0 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 15 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "L/R",
+    "SCK",
+    "SD",
+    "VCC",
+    "WS"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "joystick": {
+   "id": "joystick",
+   "variante_de": "joystick",
+   "modulo": "joystick",
+   "variante": null,
+   "nombre": "Joystick de dos ejes con pulsador (KY-023)",
+   "version": 1,
+   "archivo": "joystick.glb",
+   "imagen": "joystick.png",
+   "bytes": 57800,
+   "sha256": "acc05f0c03a220dc7fec4b62e0bc093e704afea3a831364e714c487b690f4ecc",
+   "tamano_mm": [
+    26.0,
+    24.8,
+    34.0
+   ],
+   "triangulos": 876,
+   "texturas": [
+    "391x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Joy-IT, KY-023, hoja de datos",
+     "pagina": "p. 98",
+     "que": "foto del módulo"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 26 × 34 mm; palanca con casquete de 25 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "SW",
+    "VCC",
+    "VRX",
+    "VRY"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "jumper-pin": {
@@ -2195,6 +2433,45 @@
    "protoboard": true,
    "nota_netlist": "Pines como en domain/schematic/netlist.ts: ANODE (la señal de module.json) y K (el cátodo, que el netlist agrega)."
   },
+  "limit-switch": {
+   "id": "limit-switch",
+   "variante_de": "limit-switch",
+   "modulo": "limit-switch",
+   "variante": null,
+   "nombre": "Final de carrera",
+   "version": 1,
+   "archivo": "limit-switch.glb",
+   "imagen": "limit-switch.png",
+   "bytes": 21688,
+   "sha256": "b971bc982b05458ac540f5fbac3857c20f0df216cb5c20b284a6ffd4f29735cd",
+   "tamano_mm": [
+    20.1,
+    17.6,
+    6.46
+   ],
+   "triangulos": 376,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Omron, SS, hoja de datos",
+     "pagina": "«Dimensions»",
+     "que": "cuerpo de 19,8 × 6,4 × 10,2 mm; terminales a 8,8 mm; agujeros a 9,5 mm"
+    }
+   ],
+   "estado": "hoja leída",
+   "por_verificar": [],
+   "pin": [
+    "COM",
+    "NC",
+    "NO"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "lipo-1s": {
    "id": "lipo-1s",
    "variante_de": "lipo-1s",
@@ -2668,6 +2945,55 @@
    "protoboard": true,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "mq-2": {
+   "id": "mq-2",
+   "variante_de": "mq-2",
+   "modulo": "mq-2",
+   "variante": null,
+   "nombre": "Sensor de gas y humo MQ-2",
+   "version": 1,
+   "archivo": "mq-2.glb",
+   "imagen": "mq-2.png",
+   "bytes": 48380,
+   "sha256": "984a12d80b9d6916f2b797aab3b56cfd403fc9d922a3143489bcea51ef85e500",
+   "tamano_mm": [
+    20.0,
+    16.65,
+    32.0
+   ],
+   "triangulos": 828,
+   "texturas": [
+    "320x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Winsen, MQ-2, hoja de datos (copia de Pololu)",
+     "pagina": "Fig. 3, p. 2",
+     "que": "cápsula de 20 mm con rejilla de acero"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 20 × 32 mm con comparador"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "AO",
+    "DO",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ntc-10k": {
    "id": "ntc-10k",
    "variante_de": "ntc-10k",
@@ -2765,6 +3091,54 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "pir-hc-sr501": {
+   "id": "pir-hc-sr501",
+   "variante_de": "pir-hc-sr501",
+   "modulo": "pir-hc-sr501",
+   "variante": null,
+   "nombre": "Sensor de movimiento PIR (HC-SR501)",
+   "version": 1,
+   "archivo": "pir-hc-sr501.glb",
+   "imagen": "pir-hc-sr501.png",
+   "bytes": 45748,
+   "sha256": "6c14f7f6abb904bdf9466ae39ba76158ee17e61513bd4285e217961727231ebe",
+   "tamano_mm": [
+    32.0,
+    14.2,
+    24.0
+   ],
+   "triangulos": 832,
+   "texturas": [
+    "512x384"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Adafruit, PIR motion sensor, guía",
+     "pagina": "p. 4 y 7",
+     "que": "cúpula de lentes de Fresnel sobre una placa con dos perillas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 32 × 24 mm; cúpula de 23 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "potentiometer": {
@@ -3135,6 +3509,56 @@
    "protoboard": true,
    "nota_netlist": "El netlist la nombra R<n> con pines 1 y 2 (domain/schematic/netlist.ts)."
   },
+  "rotary-encoder": {
+   "id": "rotary-encoder",
+   "variante_de": "rotary-encoder",
+   "modulo": "rotary-encoder",
+   "variante": null,
+   "nombre": "Encoder rotativo con pulsador (KY-040)",
+   "version": 1,
+   "archivo": "rotary-encoder.glb",
+   "imagen": "rotary-encoder.png",
+   "bytes": 49356,
+   "sha256": "d76794df0bd8247e43199464bc6e4878916a0c37d0e4d32a3011d29fbd0d51d3",
+   "tamano_mm": [
+    19.0,
+    26.36,
+    27.0
+   ],
+   "triangulos": 628,
+   "texturas": [
+    "360x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Bourns, PEC11R, hoja de datos",
+     "pagina": "«Product dimensions», p. 1",
+     "que": "cuerpo de 12,5 × 13,4 mm, buje M7, eje de 6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa KY-040 de unos 19 × 27 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CLK",
+    "DT",
+    "GND",
+    "SW",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "servo": {
    "id": "servo",
    "variante_de": "servo",
@@ -3270,6 +3694,54 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "soil-moisture": {
+   "id": "soil-moisture",
+   "variante_de": "soil-moisture",
+   "modulo": "soil-moisture",
+   "variante": null,
+   "nombre": "Sensor capacitivo de humedad de suelo",
+   "version": 1,
+   "archivo": "soil-moisture.glb",
+   "imagen": "soil-moisture.png",
+   "bytes": 39700,
+   "sha256": "6661aadf3d1410287953d69ee2c19b339a79a4747bd3cfe52ef6981f86f18bd6",
+   "tamano_mm": [
+    23.0,
+    10.8,
+    98.0
+   ],
+   "triangulos": 536,
+   "texturas": [
+    "120x511"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "DFRobot, SEN0193",
+     "pagina": "«Specification»",
+     "que": "98 × 23 mm; línea de máxima profundidad"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "estaca de punta cortada en ángulo"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "OUT",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "ssd1306": {
@@ -3532,6 +4004,55 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "tcrt5000": {
+   "id": "tcrt5000",
+   "variante_de": "tcrt5000",
+   "modulo": "tcrt5000",
+   "variante": null,
+   "nombre": "Sensor de línea TCRT5000",
+   "version": 1,
+   "archivo": "tcrt5000.glb",
+   "imagen": "tcrt5000.png",
+   "bytes": 52128,
+   "sha256": "46cae86fb3851843a86aeb3fab0152b1e5fec946104ba72c81364d201e9fe5d2",
+   "tamano_mm": [
+    14.0,
+    10.8,
+    38.4
+   ],
+   "triangulos": 744,
+   "texturas": [
+    "224x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Vishay, TCRT5000, hoja de datos (83760)",
+     "pagina": "«Package dimensions», p. 4",
+     "que": "cuerpo de 10,2 × 5,8 × 7 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 14 × 32 mm con comparador y perilla"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "AO",
+    "DO",
+    "GND",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "tmp102": {

@@ -197,6 +197,68 @@
     }
    ]
   },
+  "apds-9960": {
+   "base": "apds-9960",
+   "module": "apds-9960",
+   "name": "Sensor de gestos APDS-9960",
+   "version": 1,
+   "breadboard": true,
+   "size": [
+    20,
+    11.64,
+    15.5
+   ],
+   "triangles": 680,
+   "bytes": 55104,
+   "pins": {
+    "GND": [
+     -2.54,
+     -6,
+     -6.05
+    ],
+    "INT": [
+     5.08,
+     -6,
+     -6.05
+    ],
+    "SCL": [
+     0,
+     -6,
+     -6.05
+    ],
+    "SDA": [
+     2.54,
+     -6,
+     -6.05
+    ],
+    "VCC": [
+     -5.08,
+     -6,
+     -6.05
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "apds-9960",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Avago, APDS-9960, hoja de datos (AV02-4191EN)",
+     "pagina": "«Package outline dimensions»",
+     "que": "módulo de 3,94 × 2,36 × 1,35 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 15,5 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
   "as5600": {
    "base": "as5600",
    "module": "as5600",
@@ -1719,6 +1781,58 @@
     }
    ]
   },
+  "fsr-402": {
+   "base": "fsr-402",
+   "module": "fsr-402",
+   "name": "Sensor de fuerza FSR 402 con su divisor",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    18.3,
+    10.8,
+    55.15
+   ],
+   "triangles": 524,
+   "bytes": 40160,
+   "pins": {
+    "GND": [
+     2.54,
+     11,
+     -25.87
+    ],
+    "OUT": [
+     0,
+     11,
+     -25.87
+    ],
+    "VCC": [
+     -2.54,
+     11,
+     -25.87
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "fsr-402",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Interlink, FSR integration guide",
+     "pagina": "Part No. 402",
+     "que": "zona activa de 12,7 mm, disco de 18,3 mm y cola de 6,5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 18 mm con la resistencia de 10 kΩ con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
   "fxl6408": {
    "base": "fxl6408",
    "module": "fxl6408",
@@ -1773,6 +1887,53 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 25,4 × 17,8 mm con las ocho entradas en un borde sin soldar"
+    }
+   ]
+  },
+  "hall-a3144": {
+   "base": "hall-a3144",
+   "module": "hall-a3144",
+   "name": "Interruptor Hall A3144",
+   "version": 1,
+   "breadboard": true,
+   "size": [
+    5.68,
+    15.05,
+    1.53
+   ],
+   "triangles": 152,
+   "bytes": 11308,
+   "pins": {
+    "GND": [
+     0,
+     -6,
+     0
+    ],
+    "OUT": [
+     2.54,
+     -6,
+     0
+    ],
+    "VCC": [
+     -2.54,
+     -6,
+     0
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "hall-a3144",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Allegro, 3141 through 3144, hoja de datos",
+     "pagina": "«Package UA»",
+     "que": "cuerpo de unos 4,1 × 3,0 × 1,5 mm; patas a 1,27 mm abiertas a 2,54 mm"
     }
    ]
   },
@@ -2005,6 +2166,135 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 25,5 × 22,3 mm con resistencia de 0,1 Ω y bornera para la carga"
+    }
+   ]
+  },
+  "inmp441": {
+   "base": "inmp441",
+   "module": "inmp441",
+   "name": "Micrófono I²S INMP441",
+   "version": 1,
+   "breadboard": true,
+   "size": [
+    15.24,
+    11.54,
+    15
+   ],
+   "triangles": 344,
+   "bytes": 38712,
+   "pins": {
+    "GND": [
+     6.35,
+     -6,
+     -5.8
+    ],
+    "L/R": [
+     -1.27,
+     -6,
+     -5.8
+    ],
+    "SCK": [
+     -6.35,
+     -6,
+     -5.8
+    ],
+    "SD": [
+     1.27,
+     -6,
+     -5.8
+    ],
+    "VCC": [
+     3.81,
+     -6,
+     -5.8
+    ],
+    "WS": [
+     -3.81,
+     -6,
+     -5.8
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "inmp441",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "InvenSense, INMP441, hoja de datos (DS-INMP441-00)",
+     "pagina": "«Outline dimensions»",
+     "que": "cápsula de 4,72 × 3,76 × 1,0 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 15 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
+  "joystick": {
+   "base": "joystick",
+   "module": "joystick",
+   "name": "Joystick de dos ejes con pulsador (KY-023)",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    26,
+    24.8,
+    34
+   ],
+   "triangles": 876,
+   "bytes": 57800,
+   "pins": {
+    "GND": [
+     -5.08,
+     11,
+     -15.3
+    ],
+    "SW": [
+     5.08,
+     11,
+     -15.3
+    ],
+    "VCC": [
+     -2.54,
+     11,
+     -15.3
+    ],
+    "VRX": [
+     0,
+     11,
+     -15.3
+    ],
+    "VRY": [
+     2.54,
+     11,
+     -15.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "joystick",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Joy-IT, KY-023, hoja de datos",
+     "pagina": "p. 98",
+     "que": "foto del módulo"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 26 × 34 mm; palanca con casquete de 25 mm"
     }
    ]
   },
@@ -2971,6 +3261,53 @@
     }
    ]
   },
+  "limit-switch": {
+   "base": "limit-switch",
+   "module": "limit-switch",
+   "name": "Final de carrera",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    20.1,
+    17.6,
+    6.46
+   ],
+   "triangles": 376,
+   "bytes": 21688,
+   "pins": {
+    "COM": [
+     -7.62,
+     -6,
+     0
+    ],
+    "NC": [
+     7.62,
+     -6,
+     0
+    ],
+    "NO": [
+     0,
+     -6,
+     0
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "limit-switch",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "hoja leída",
+   "sources": [
+    {
+     "doc": "Omron, SS, hoja de datos",
+     "pagina": "«Dimensions»",
+     "que": "cuerpo de 19,8 × 6,4 × 10,2 mm; terminales a 8,8 mm; agujeros a 9,5 mm"
+    }
+   ]
+  },
   "lipo-1s": {
    "base": "lipo-1s",
    "module": "lipo-1s",
@@ -3558,6 +3895,63 @@
     }
    ]
   },
+  "mq-2": {
+   "base": "mq-2",
+   "module": "mq-2",
+   "name": "Sensor de gas y humo MQ-2",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    20,
+    16.65,
+    32
+   ],
+   "triangles": 828,
+   "bytes": 48380,
+   "pins": {
+    "AO": [
+     3.81,
+     11,
+     -14.3
+    ],
+    "DO": [
+     1.27,
+     11,
+     -14.3
+    ],
+    "GND": [
+     -1.27,
+     11,
+     -14.3
+    ],
+    "VCC": [
+     -3.81,
+     11,
+     -14.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "mq-2",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Winsen, MQ-2, hoja de datos (copia de Pololu)",
+     "pagina": "Fig. 3, p. 2",
+     "que": "cápsula de 20 mm con rejilla de acero"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 20 × 32 mm con comparador"
+    }
+   ]
+  },
   "ntc-10k": {
    "base": "ntc-10k",
    "module": "ntc-10k",
@@ -3674,6 +4068,58 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 62,5 × 25,4 mm con cuatro grupos de salidas para servos y la bornera V+"
+    }
+   ]
+  },
+  "pir-hc-sr501": {
+   "base": "pir-hc-sr501",
+   "module": "pir-hc-sr501",
+   "name": "Sensor de movimiento PIR (HC-SR501)",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    32,
+    14.2,
+    24
+   ],
+   "triangles": 832,
+   "bytes": 45748,
+   "pins": {
+    "GND": [
+     2.54,
+     11,
+     -10.3
+    ],
+    "OUT": [
+     0,
+     11,
+     -10.3
+    ],
+    "VCC": [
+     -2.54,
+     11,
+     -10.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "pir-hc-sr501",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Adafruit, PIR motion sensor, guía",
+     "pagina": "p. 4 y 7",
+     "que": "cúpula de lentes de Fresnel sobre una placa con dos perillas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 32 × 24 mm; cúpula de 23 mm"
     }
    ]
   },
@@ -4137,6 +4583,68 @@
     }
    ]
   },
+  "rotary-encoder": {
+   "base": "rotary-encoder",
+   "module": "rotary-encoder",
+   "name": "Encoder rotativo con pulsador (KY-040)",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    19,
+    26.36,
+    27
+   ],
+   "triangles": 628,
+   "bytes": 49356,
+   "pins": {
+    "CLK": [
+     5.08,
+     11,
+     -11.8
+    ],
+    "DT": [
+     2.54,
+     11,
+     -11.8
+    ],
+    "GND": [
+     -5.08,
+     11,
+     -11.8
+    ],
+    "SW": [
+     0,
+     11,
+     -11.8
+    ],
+    "VCC": [
+     -2.54,
+     11,
+     -11.8
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "rotary-encoder",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Bourns, PEC11R, hoja de datos",
+     "pagina": "«Product dimensions», p. 1",
+     "que": "cuerpo de 12,5 × 13,4 mm, buje M7, eje de 6 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa KY-040 de unos 19 × 27 mm"
+    }
+   ]
+  },
   "servo": {
    "base": "servo",
    "module": "servo",
@@ -4313,6 +4821,58 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 15 × 13 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
+  "soil-moisture": {
+   "base": "soil-moisture",
+   "module": "soil-moisture",
+   "name": "Sensor capacitivo de humedad de suelo",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    23,
+    10.8,
+    98
+   ],
+   "triangles": 536,
+   "bytes": 39700,
+   "pins": {
+    "GND": [
+     -2.54,
+     11,
+     -47.3
+    ],
+    "OUT": [
+     2.54,
+     11,
+     -47.3
+    ],
+    "VCC": [
+     0,
+     11,
+     -47.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "soil-moisture",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "DFRobot, SEN0193",
+     "pagina": "«Specification»",
+     "que": "98 × 23 mm; línea de máxima profundidad"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "estaca de punta cortada en ángulo"
     }
    ]
   },
@@ -4668,6 +5228,63 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 26 × 28 mm con USB-C y el transistor de salida con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
+  "tcrt5000": {
+   "base": "tcrt5000",
+   "module": "tcrt5000",
+   "name": "Sensor de línea TCRT5000",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    14,
+    10.8,
+    38.4
+   ],
+   "triangles": 744,
+   "bytes": 52128,
+   "pins": {
+    "AO": [
+     3.81,
+     11,
+     -16.8
+    ],
+    "DO": [
+     1.27,
+     11,
+     -16.8
+    ],
+    "GND": [
+     -1.27,
+     11,
+     -16.8
+    ],
+    "VCC": [
+     -3.81,
+     11,
+     -16.8
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "tcrt5000",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Vishay, TCRT5000, hoja de datos (83760)",
+     "pagina": "«Package dimensions», p. 4",
+     "que": "cuerpo de 10,2 × 5,8 × 7 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de unos 14 × 32 mm con comparador y perilla"
     }
    ]
   },

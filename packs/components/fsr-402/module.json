@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "fsr-402",
+  "name": "Force sensor FSR 402 with its divider",
+  "kind": "sensor",
+  "description": "A flat disc whose resistance drops when it is pressed, on a small board with a 10 kΩ resistor. For telling a touch from a strong press.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "adc",
+      "note": "the middle of the divider: the FSR to the supply, 10 kΩ to GND"
+    }
+  ],
+  "power": [
+    {
+      "mode": "pressed hard, with its divider at 5 V",
+      "currentMa": {
+        "max": 0.5
+      },
+      "where": "Not in the sheet: calculated, 5 V over the fixed 10 kΩ"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "FSR integration guide and evaluation parts catalog (Interlink Electronics)",
+    "url": "https://cdn-learn.adafruit.com/assets/assets/000/010/126/original/fsrguide.pdf",
+    "cite": [
+      {
+        "what": "over 1 MΩ with nothing on it",
+        "where": "General characteristics, p. 14"
+      },
+      {
+        "what": "about 1.25 kΩ with 1 kg, its typical curve",
+        "where": "Figure 4, resistance axis, p. 6"
+      },
+      {
+        "what": "from one part to another, 15 to 25 %",
+        "where": "p. 6"
+      },
+      {
+        "what": "the voltage divider and its formula",
+        "where": "p. 18"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Power it from 3V3 on a 3.3 V board: its output reaches its own supply.",
+      "es": "Con una placa de 3,3 V, aliméntalo con 3V3: su salida llega hasta su alimentación."
+    },
+    {
+      "en": "Do not solder its tabs: the heat melts the plastic. Use a connector.",
+      "es": "No sueldes sus lengüetas: el calor derrite el plástico. Usa un conector."
+    }
+  ],
+  "verify": {
+    "en": "The grams are an estimate with a typical curve: yours can be 25 % off, and it drifts under a constant weight.",
+    "es": "Los gramos son una estimación con una curva típica: el tuyo puede desviarse un 25 %, y se corre bajo un peso constante."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with the typical curve of its guide",
+    "run": {
+      "device": "fsr",
+      "controls": [
+        {
+          "id": "grams",
+          "label": {
+            "en": "Force on it",
+            "es": "Fuerza encima"
+          },
+          "min": 0,
+          "max": 5000,
+          "step": 20,
+          "value": 0,
+          "unit": "g"
+        }
+      ],
+      "shows": [
+        {
+          "id": "ohms",
+          "label": {
+            "en": "Its resistance",
+            "es": "Su resistencia"
+          },
+          "unit": "Ω",
+          "digits": 0
+        },
+        {
+          "id": "volts",
+          "label": {
+            "en": "At the pin",
+            "es": "En el pin"
+          },
+          "unit": "V",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 import { LAB_ASSEMBLY_IDS, labAssembly } from "@/content/lab-assemblies";
 import { migrateProject, parseProject, type ProjectState } from "@/domain/integration";
 import { buildNetlist } from "@/domain/schematic/netlist";
+import { CATALOG_PROJECTS } from "@/domain/schematic/reference";
+import { connectPart } from "../connections/autowire";
 import { benchContext, footprintOfModel, gridOf, MODELS, signalsOf, standIn } from "@/platform/bench-registry";
 import { catalog, MODULES } from "@/platform/module-registry";
 import { checkContract, parseGlb, PITCH_M } from "./contract";
@@ -42,7 +44,7 @@ describe("the breadboards' grids", () => {
 describe("the parts' models keep the contract", () => {
   it("the pins the bench expects are the netlist's own", () => {
     // netlist.ts adds these supply pins: a one-part project shows them on the part's symbol
-    for (const module of ["led", "button", "potentiometer", "ldr", "servo", "hc-sr04", "buzzer-passive", "keypad-4x4"]) {
+    for (const module of ["led", "button", "potentiometer", "ldr", "servo", "hc-sr04", "buzzer-passive", "keypad-4x4", "limit-switch"]) {
       const sig = signalsOf(module);
       const state: ProjectState = { boards: ["arduino-uno-r3"], links: [], increments: [], parts: [{ id: "p", module, board: "arduino-uno-r3", pins: Object.fromEntries(sig.map((s, i) => [s, `PD${i + 2}`])) }] };
       const comp = buildNetlist(state, catalog, NAMES).components.find((c) => c.part === "p")!;
@@ -189,6 +191,29 @@ describe("one truth: buses and bench", () => {
     expect(after.items.some((i) => i.id.startsWith("led"))).toBe(false);
     expect(after.wires.some((w) => w.id.startsWith("led~"))).toBe(false);
     void ctx;
+  });
+});
+
+describe("the catalogue's newer parts on the bench (línea P, P3)", () => {
+  const uno = "arduino-uno-r3";
+  const only = (module: string): ProjectState => {
+    const part = { id: "p1", module, board: uno, pins: {} };
+    const empty: ProjectState = { boards: [uno], links: [], increments: [], parts: [] };
+    const c = connectPart(empty, catalog, part);
+    return { ...empty, parts: [{ ...part, pins: c.pins, ...(c.address !== undefined ? { address: c.address } : {}) }] };
+  };
+  for (const module of [...new Set(CATALOG_PROJECTS.flatMap(([, parts]) => parts))])
+    it(`${module}: nothing loose, and the pins the project has`, () => {
+      const s = only(module);
+      const ctx = ctxOf(s);
+      const bench = auto(s);
+      expect(benchChecks(s, bench, ctx, signalsOf)).toEqual([]);
+      expect(norm(benchPins(s, bench, ctx, signalsOf).pins.get("p1") ?? {})).toEqual(norm(s.parts![0]!.pins));
+    });
+  it("the DS18B20 brings its 4.7 kΩ from the data leg to the + rail", () => {
+    const s = only("ds18b20");
+    const bench = auto(s);
+    expect(bench.items.find((x) => x.id === "p1~r")?.ohms).toBe(4700);
   });
 });
 

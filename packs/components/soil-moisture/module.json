@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "soil-moisture",
+  "name": "Capacitive soil moisture sensor",
+  "kind": "sensor",
+  "description": "A stake that goes into the ground and gives less voltage the wetter it is. Its metal does not touch the water, so it does not rust.",
+  "bus": "adc",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "adc",
+      "note": "lower when it is wetter"
+    }
+  ],
+  "supply": {
+    "min": 3.3,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "always",
+      "currentMa": {
+        "typ": 5
+      },
+      "where": "Specification"
+    }
+  ],
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "Gravity: analog capacitive soil moisture sensor SEN0193 (DFRobot wiki, copy by the University of Tokyo)",
+    "url": "https://www.brain.rcast.u-tokyo.ac.jp/aad/wp-content/uploads/2024/12/SEN0193_Web.pdf",
+    "cite": [
+      {
+        "what": "3.3–5.5 V, and an output of 0 to 3 V",
+        "where": "Specification"
+      },
+      {
+        "what": "5 mA",
+        "where": "Specification"
+      },
+      {
+        "what": "520 counts of the Uno in the air and 260 in water, as an example",
+        "where": "Calibration"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Only the stake goes into the ground, up to its line: the components on top must not get wet.",
+      "es": "Solo la estaca va en la tierra, hasta su línea: los componentes de arriba no deben mojarse."
+    }
+  ],
+  "verify": {
+    "en": "The percentage is between your air and your glass of water: it is not the water content of the soil. Each soil and each depth change it.",
+    "es": "El porcentaje va de tu aire a tu vaso de agua: no es el contenido de agua del suelo. Cada tierra y cada profundidad lo cambian."
+  },
+  "simulation": {
+    "model": "analog",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, between the two values of its sheet",
+    "run": {
+      "device": "soil",
+      "controls": [
+        {
+          "id": "wet",
+          "label": {
+            "en": "How wet it is",
+            "es": "Qué tan húmeda está"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "value": 30,
+          "unit": "%"
+        }
+      ],
+      "shows": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "Its output",
+            "es": "Su salida"
+          },
+          "unit": "V",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

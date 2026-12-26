@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "pir-hc-sr501",
+  "name": "PIR motion sensor (HC-SR501 type)",
+  "kind": "input",
+  "description": "Tells when something warm moves in front of it, up to about 6 m. It does not see a still person.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "OUT",
+      "needs": "gpio-in",
+      "note": "3 V while there is motion"
+    }
+  ],
+  "supply": {
+    "min": 5.0,
+    "max": 12.0
+  },
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "PIR motion sensor guide (Adafruit)",
+    "url": "https://cdn-learn.adafruit.com/downloads/pdf/pir-passive-infrared-proximity-motion-sensor.pdf",
+    "cite": [
+      {
+        "what": "5 to 12 V, with its own 3.3 V regulator",
+        "where": "p. 5"
+      },
+      {
+        "what": "its output gives 3 V with motion",
+        "where": "p. 5"
+      },
+      {
+        "what": "up to 6 m, 110° by 70°",
+        "where": "p. 5"
+      },
+      {
+        "what": "30 to 60 s to settle",
+        "where": "Testing a PIR, p. 13"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It is not an alarm: it misses a still person and may fire with a heater, the sun or a pet.",
+      "es": "No es una alarma: no ve a una persona quieta y puede saltar con una estufa, el sol o una mascota."
+    },
+    {
+      "en": "It must be told: a sensor that watches people in a room is announced to them.",
+      "es": "Se avisa: si un sensor vigila a las personas de una sala, ellas deben saberlo."
+    }
+  ],
+  "verify": {
+    "en": "The simulation starts with the sensor already settled and with no false alarms. The real one needs up to a minute.",
+    "es": "La simulación parte con el sensor ya estabilizado y sin falsas alarmas. El real necesita hasta un minuto."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "pir",
+      "controls": [
+        {
+          "id": "moving",
+          "label": {
+            "en": "In front of it",
+            "es": "Frente a él"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "nobody moves",
+              "es": "nadie se mueve"
+            },
+            {
+              "en": "someone moves",
+              "es": "alguien se mueve"
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "label": {
+            "en": "Its delay knob",
+            "es": "Su perilla de retardo"
+          },
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "value": 3,
+          "unit": "s"
+        }
+      ],
+      "shows": [
+        {
+          "id": "high",
+          "label": {
+            "en": "Its output is high",
+            "es": "Su salida está en alto"
+          }
+        },
+        {
+          "id": "times",
+          "label": {
+            "en": "Times it fired",
+            "es": "Veces que saltó"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

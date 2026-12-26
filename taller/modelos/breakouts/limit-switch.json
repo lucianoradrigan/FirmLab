@@ -1,0 +1,193 @@
+{
+ "id": "limit-switch",
+ "nombre": "Final de carrera",
+ "modulo": "limit-switch",
+ "patas": [
+  [
+   "COM",
+   -7.62,
+   0,
+   [
+    [
+     -8.8,
+     1,
+     0
+    ],
+    [
+     -7.62,
+     -2.5,
+     0
+    ],
+    [
+     -7.62,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "NO",
+   0,
+   0,
+   [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     -6,
+     0
+    ]
+   ]
+  ],
+  [
+   "NC",
+   7.62,
+   0,
+   [
+    [
+     8.8,
+     1,
+     0
+    ],
+    [
+     7.62,
+     -2.5,
+     0
+    ],
+    [
+     7.62,
+     -6,
+     0
+    ]
+   ]
+  ]
+ ],
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo",
+   "material": "plastico_negro",
+   "tam": [
+    19.8,
+    10.2,
+    6.4
+   ],
+   "en": [
+    0,
+    0,
+    0
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "boton",
+   "material": "cable_rojo",
+   "tam": [
+    1.6,
+    1.2,
+    2.6
+   ],
+   "en": [
+    -2.4,
+    10.1,
+    0
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "palanca",
+   "material": "acero",
+   "tam": [
+    18,
+    0.3,
+    4
+   ],
+   "en": [
+    1.2,
+    11.3,
+    0
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "bisagra",
+   "material": "acero",
+   "tam": [
+    0.6,
+    1.6,
+    4
+   ],
+   "en": [
+    -8.1,
+    10,
+    0
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "aux",
+   "material": "acero",
+   "r": 0.4,
+   "h": 6.42,
+   "en": [
+    -4.75,
+    2.9,
+    -3.21
+   ],
+   "seg": 12,
+   "eje": "z"
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "agujero-4.75",
+   "material": "hueco",
+   "eje": "z",
+   "r": 1.2,
+   "h": 6.46,
+   "en": [
+    -4.75,
+    2.9,
+    -3.23
+   ],
+   "seg": 18
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "agujero4.75",
+   "material": "hueco",
+   "eje": "z",
+   "r": 1.2,
+   "h": 6.46,
+   "en": [
+    4.75,
+    2.9,
+    -3.23
+   ],
+   "seg": 18
+  }
+ ],
+ "fuentes": [
+  {
+   "doc": "Omron, SS, hoja de datos",
+   "pagina": "«Dimensions»",
+   "que": "cuerpo de 19,8 × 6,4 × 10,2 mm; terminales a 8,8 mm; agujeros a 9,5 mm"
+  }
+ ],
+ "cuerpo": [
+  "cuerpo"
+ ],
+ "base_y": 0,
+ "protoboard": false,
+ "fisicos": [
+  "NO"
+ ],
+ "netlist": [
+  "COM"
+ ],
+ "estado": "hoja leída"
+}

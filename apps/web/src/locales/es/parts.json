@@ -76,7 +76,8 @@
     "i2c": "I²C",
     "spi": "SPI",
     "onewire": "Un hilo",
-    "uart": "UART"
+    "uart": "UART",
+    "i2s": "I²S"
   },
   "needs": {
     "gpio-in": "entrada digital",
@@ -119,7 +120,8 @@
         "i2c": "Habla por I²C: dos hilos (SDA y SCL) compartidos con otras piezas, cada una con su dirección. El programa lee y escribe sus registros.",
         "spi": "Habla por SPI: reloj, dos líneas de datos y una línea de selección propia. Es más rápido que I²C y cada pieza necesita su CS.",
         "onewire": "Habla por un solo hilo de datos, con tiempos precisos: el programa (o una biblioteca) arma cada bit midiendo microsegundos.",
-        "uart": "Habla por UART: una línea para enviar y otra para recibir, a una velocidad acordada por los dos lados."
+        "uart": "Habla por UART: una línea para enviar y otra para recibir, a una velocidad acordada por los dos lados.",
+        "i2s": "Habla por I²S: un reloj para cada bit, una línea que dice el canal y los datos, siempre andando. Lleva sonido muestra a muestra; un periférico del chip lo recibe sin ayuda del programa."
       },
       "sim": "Funciona en {{n}} de los motores del navegador: revisa la pestaña «Especificaciones» para ver cuáles.",
       "noSim": "Todavía no tiene modelo en los motores del navegador: sus ejemplos se compilan y se prueban en la placa."
@@ -400,6 +402,61 @@
       "La corriente pasa por un trozo de cobre dentro del encapsulado y crea un campo magnético; un sensor Hall encima lo convierte en volts. Los dos lados nunca se tocan.",
       "Sin corriente entrega la mitad de su alimentación, y así puede decir el sentido. Ese cero se mueve con la alimentación y con un imán cerca: mídelo al partir, con la carga apagada.",
       "Un paso del ADC del Uno son 4,9 mV, es decir, 26 mA. Para menos que eso, un medidor con resistencia como el INA219 es mucho mejor."
+    ],
+    "rotary-encoder": [
+      "Adentro, dos contactos se cierran y se abren a destiempo. El que se mueve primero dice el sentido: a eso se le llama cuadratura.",
+      "Contar los flancos de un solo contacto falla: cada uno rebota hasta 2 ms y cuenta varias veces. Una tabla con el estado anterior y el nuevo no falla, porque un rebote que va y vuelve suma cero.",
+      "Sabe cuánto lo giraron, no dónde está: al reiniciar la placa la cuenta parte de cero, esté donde esté la perilla."
+    ],
+    "joystick": [
+      "Cada eje es un potenciómetro entre la alimentación y GND: da la mitad en el centro y casi todo o nada en los extremos.",
+      "El centro nunca es exactamente la mitad y no siempre vuelve al mismo punto. Por eso el programa lo mide al partir y deja una zona muerta alrededor: sin ella, el robot se mueve solo.",
+      "El interruptor no trae resistencia: sin pull-up lee cualquier cosa mientras nadie lo aprieta."
+    ],
+    "pir-hc-sr501": [
+      "No emite nada: mira el calor que despiden los cuerpos. Dos mitades ven dos zonas vecinas y se restan: solo algo tibio que pasa de una a la otra produce señal.",
+      "La cúpula blanca son muchas lentes pequeñas. Parten la sala en franjas, y así una persona que camina cruza varias.",
+      "Al encenderlo, espera hasta un minuto a que se estabilice. Y su salida queda en alto el tiempo que diga su perilla: el programa debe mirar el cambio, no el nivel."
+    ],
+    "fsr-402": [
+      "Dos láminas de plástico, una con pistas y otra con tinta conductora. Al apretar se tocan en más puntos y la corriente encuentra más caminos.",
+      "Cambia mucho al principio y poco después: de nada a 100 g pasa de más de 1 MΩ a unos 7 kΩ. Por eso sirve para «qué tan fuerte», no para «cuántos gramos».",
+      "La resistencia fija elige la zona que se ve mejor: una más grande distingue toques suaves; una más chica, apretones."
+    ],
+    "limit-switch": [
+      "Tiene tres terminales: COM, NO (abierto en reposo) y NC (cerrado en reposo). Aquí COM va a GND y NC al pin, con el pull-up de la placa.",
+      "Con NC, un cable cortado se lee igual que la palanca apretada: el motor se detiene. Con NO, un cable cortado se lee como «todo libre» y la máquina sigue contra el tope.",
+      "El contacto rebota unos milisegundos. Para detener, actúa al primer cambio; para contar, espera a que se asiente."
+    ],
+    "hall-a3144": [
+      "Una corriente cruza una placa diminuta; un imán empuja sus cargas hacia un lado y aparece una tensión muy pequeña. Un comparador la convierte en sí o no.",
+      "Cierra con un campo y abre con otro menor. Esa distancia, la histéresis, evita que tirite cuando el imán queda justo en el límite.",
+      "Solo responde al polo sur: si no pasa nada, da vuelta el imán."
+    ],
+    "tcrt5000": [
+      "El piso devuelve la luz: el blanco devuelve casi todo y la tensión de AO baja; el negro se la traga y AO sube.",
+      "La altura importa tanto como el color. A 2,5 mm ve mejor; a 15 mm, un piso blanco ya parece gris.",
+      "DO da un sí o no que depende de su perilla, y AO dice cuánto. Para seguir una línea con suavidad usa AO: dice qué tan corrido vas."
+    ],
+    "soil-moisture": [
+      "La estaca es un condensador y la tierra es lo que hay entre sus placas. El agua multiplica la capacidad mucho más que la tierra seca, y el circuito lo convierte en volts.",
+      "Los de dos puntas miden cuánto conduce la tierra, y la misma corriente se come su metal en semanas. Este dura mucho más.",
+      "Mídelo en el aire y en un vaso de agua, escribe los dos valores en el programa, y recién entonces el porcentaje significa algo."
+    ],
+    "mq-2": [
+      "Sobre óxido de estaño caliente, el oxígeno del aire retiene los electrones y pasa poca corriente. Un gas combustible se lleva ese oxígeno y los suelta: la resistencia baja.",
+      "Sus curvas son rectas en papel logarítmico, y el GLP, el propano y el hidrógeno casi se enciman. Dice que hay algo, no qué ni cuánto exactamente.",
+      "Compara con el aire limpio en vez de buscar ppm: la razón quita las diferencias entre un sensor y otro. Y si su calefactor falla, siempre lee «limpio»: eso también se vigila."
+    ],
+    "inmp441": [
+      "Una membrana de silicio más delgada que un pelo se mueve con el sonido; el convertidor está a su lado, en la misma cápsula. De ahí en adelante todo es digital.",
+      "I²S usa tres cables: un reloj para cada bit, uno que dice izquierda o derecha, y los datos. Dos micrófonos comparten los tres: uno con L/R a GND y el otro a la alimentación.",
+      "Sus 24 bits vienen arriba en un espacio de 32. Y su cero no es exactamente cero: resta el promedio antes de medir qué tan fuerte es el sonido."
+    ],
+    "apds-9960": [
+      "Alumbra con infrarrojo y mira con cuatro ojos: arriba, abajo, izquierda y derecha. Una mano que pasa llega a uno antes que a su opuesto, y ese orden es el gesto.",
+      "El chip no dice «izquierda»: guarda hasta 32 muestras de los cuatro ojos y el programa decide. Aquí se compara el momento medio de cada ojo.",
+      "La proximidad no es una distancia: una mano clara devuelve más que un guante negro en el mismo lugar. Para milímetros, usa un VL53L0X."
     ]
   },
   "connect": {

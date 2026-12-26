@@ -710,6 +710,50 @@
     "acs712-5a": {
       "name": "ACS712 current sensor, 5 A",
       "description": "Gives a voltage that follows the current through its terminals, without touching the circuit it measures."
+    },
+    "rotary-encoder": {
+      "name": "Rotary encoder with a push button",
+      "description": "A knob that turns without end and tells each step and its direction, with a switch under it. For menus and volumes."
+    },
+    "joystick": {
+      "name": "Two-axis joystick with a push button",
+      "description": "Two potentiometers moved by one stick, which returns to the middle by itself, and a switch when it is pressed."
+    },
+    "pir-hc-sr501": {
+      "name": "PIR motion sensor (HC-SR501 type)",
+      "description": "Tells when something warm moves in front of it, up to about 6 m. It does not see a still person."
+    },
+    "fsr-402": {
+      "name": "Force sensor FSR 402 with its divider",
+      "description": "A flat disc whose resistance drops when it is pressed, on a small board with a 10 kΩ resistor. For telling a touch from a strong press."
+    },
+    "limit-switch": {
+      "name": "Limit switch (Omron SS type)",
+      "description": "A small switch with a lever that a moving part presses when it reaches the end. It stops a motor before something breaks."
+    },
+    "hall-a3144": {
+      "name": "Hall switch A3144",
+      "description": "Closes its output when the south pole of a magnet comes near its face. It counts turns without touching anything."
+    },
+    "tcrt5000": {
+      "name": "TCRT5000 line sensor",
+      "description": "An infrared light and an eye side by side: they tell a white floor from a black line a few millimetres away."
+    },
+    "soil-moisture": {
+      "name": "Capacitive soil moisture sensor",
+      "description": "A stake that goes into the ground and gives less voltage the wetter it is. Its metal does not touch the water, so it does not rust."
+    },
+    "mq-2": {
+      "name": "MQ-2 gas and smoke sensor",
+      "description": "Its resistance drops when there is combustible gas or smoke in the air. It works hot: it has a heater inside."
+    },
+    "inmp441": {
+      "name": "INMP441 I²S microphone",
+      "description": "A microphone that already gives numbers: 24 bits for each sample, by I²S. Noise from the wiring does not get into the sound."
+    },
+    "apds-9960": {
+      "name": "APDS-9960 gesture, proximity and light sensor",
+      "description": "Sees which way a hand passes, how near it is, and how much light there is. All by I²C."
     }
   },
   "iot": {

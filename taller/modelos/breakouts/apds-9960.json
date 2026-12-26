@@ -1,0 +1,126 @@
+{
+ "id": "apds-9960",
+ "nombre": "Sensor de gestos APDS-9960",
+ "modulo": "apds-9960",
+ "placa": {
+  "tam": [
+   20,
+   15.5
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [
+  [
+   2.6,
+   12.9,
+   1.1
+  ],
+  [
+   17.4,
+   12.9,
+   1.1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "GND",
+   "SCL",
+   "SDA",
+   "INT"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    10,
+    9
+   ],
+   "tam": [
+    3.94,
+    2.36,
+    1.35
+   ]
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    8.8,
+    9
+   ],
+   "r": 0.5,
+   "h": 0.03,
+   "h0": 1.47,
+   "material": "hueco"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    10.9,
+    9
+   ],
+   "r": 0.75,
+   "h": 0.03,
+   "h0": 1.47,
+   "material": "hueco"
+  },
+  {
+   "tipo": "so",
+   "en": [
+    16,
+    8
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     10,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "APDS-9960",
+   10,
+   12.8,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Avago, APDS-9960, hoja de datos (AV02-4191EN)",
+   "pagina": "«Package outline dimensions»",
+   "que": "módulo de 3,94 × 2,36 × 1,35 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 20 × 15,5 mm con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "fisicos": [
+  "INT"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

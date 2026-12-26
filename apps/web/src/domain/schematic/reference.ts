@@ -130,10 +130,14 @@ export function chipProjects(cat: Catalog, modules: readonly string[]): Referenc
 }
 
 /** Línea P, P3: projects with the catalogue's newer parts, three at a time, each on a board. */
-const CATALOG_PROJECTS: readonly (readonly [string, readonly string[]])[] = [
+export const CATALOG_PROJECTS: readonly (readonly [string, readonly string[]])[] = [
   ["esp32-s3-devkitc1", ["ds18b20", "sht31", "acs712-5a"]],
   ["esp32-s3-devkitc1", ["hx711", "max6675", "ntc-10k"]],
   ["arduino-uno-r3", ["ads1115", "ds3231", "ina219"]],
+  ["esp32-s3-devkitc1", ["joystick", "limit-switch", "mq-2"]],
+  ["esp32-s3-devkitc1", ["rotary-encoder", "hall-a3144", "inmp441"]],
+  ["nucleo-g474re", ["bh1750", "vl53l0x", "apds-9960", "ina226"]],
+  ["arduino-uno-r3", ["tcrt5000", "pir-hc-sr501", "fsr-402", "soil-moisture"]],
 ];
 export function catalogProjects(cat: Catalog): ReferenceProject[] {
   return CATALOG_PROJECTS.map(([board, parts], i) => ({ id: `parts-${i + 1}`, name: parts.join(", "), state: build(cat, [board], parts.map((id) => [id, board])) }));

@@ -26,6 +26,9 @@ export const DRIVERS: Readonly<Record<string, { readonly pin: string; readonly l
 /** P5: the ones whose leg only goes to a lithium cell or pack, never to another source. */
 export const NEEDS_CELL: ReadonlySet<string> = new Set(["mcp73831", "tp4056", "bq24074", "bq25895", "bq25887", "bq76920", "max17048"]);
 
+/** The supply legs that go to ground, by the name they carry. */
+export const GROUND_LEGS: ReadonlySet<string> = new Set(["GND", "K", "2", "3", "COM"]);
+
 /** The supply and ground pins netlist.ts adds to a part of this module. */
 export function supplyPins(module: string): readonly string[] {
   const source = SOURCE_PINS[module];
@@ -33,6 +36,7 @@ export function supplyPins(module: string): readonly string[] {
   if (CONVERTERS[module]) return [CONVERTERS[module].input, CONVERTERS[module].output, "GND"];
   if (module === "led" || module === "led-rgb") return ["K"];
   if (module === "button") return ["2"];
+  if (module === "limit-switch") return ["COM"];
   if (module === "potentiometer") return ["1", "3"];
   if (module === "ldr") return ["1"];
   const driver = DRIVERS[module];
@@ -101,6 +105,10 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   bh1750: ["ADDR"],
   vl53l0x: ["GPIO1", "XSHUT"],
   ads1115: ["ADDR", "ALRT", "A0", "A1", "A2", "A3"],
+  "limit-switch": ["NO"],
+  "mq-2": ["DO"],
+  inmp441: ["L/R"],
+  "apds-9960": ["INT"],
   // P5: what the USB-C negotiator gives, that goes to a charger; a middle tap; what the protection hangs on.
   stusb4500: ["VBUS"],
   bq25887: ["MID"],

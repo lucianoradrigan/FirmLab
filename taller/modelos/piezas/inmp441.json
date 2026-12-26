@@ -1,0 +1,463 @@
+{
+ "id": "inmp441",
+ "nombre": "Micrófono I²S INMP441",
+ "version": 1,
+ "modulo": "inmp441",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "L/R"
+ ],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "InvenSense, INMP441, hoja de datos (DS-INMP441-00)",
+   "pagina": "«Outline dimensions»",
+   "que": "cápsula de 4,72 × 3,76 × 1,0 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 15 mm con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    360,
+    360
+   ],
+   "mm": [
+    15,
+    15
+   ],
+   "fondo": "#4b2f7f",
+   "dibujos": [
+    {
+     "texto": "SCK",
+     "en": [
+      1.15,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "WS",
+     "en": [
+      3.69,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "L/R",
+     "en": [
+      6.23,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SD",
+     "en": [
+      8.77,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      11.31,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      13.85,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      1.15,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      3.69,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      6.23,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      8.77,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.31,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.85,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "INMP441",
+     "en": [
+      7.5,
+      12.6
+     ],
+     "alto": 1.1,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    15,
+    1.6,
+    15
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    15.24,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -5.8
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_acero",
+   "material": "acero",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      4.72,
+      1.0,
+      3.76
+     ],
+     "en": [
+      0.0,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_hueco",
+   "material": "hueco",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.45,
+     "h": 0.03,
+     "en": [
+      -1.3,
+      5.26,
+      1.1
+     ],
+     "seg": 24
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      4.5,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -4.5,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      4.5,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -4.5,
+      4.14,
+      0.9
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "SCK",
+   "x": -6.35,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -6.35,
+      5.54,
+      -5.8
+     ],
+     [
+      -6.35,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "WS",
+   "x": -3.81,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      5.54,
+      -5.8
+     ],
+     [
+      -3.81,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "L/R",
+   "x": -1.27,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -5.8
+     ],
+     [
+      -1.27,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SD",
+   "x": 1.27,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -5.8
+     ],
+     [
+      1.27,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": 3.81,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      5.54,
+      -5.8
+     ],
+     [
+      3.81,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 6.35,
+   "z": -5.8,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      6.35,
+      5.54,
+      -5.8
+     ],
+     [
+      6.35,
+      -6.0,
+      -5.8
+     ]
+    ]
+   }
+  }
+ ]
+}

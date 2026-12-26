@@ -1,0 +1,91 @@
+{
+ "id": "inmp441",
+ "nombre": "Micrófono I²S INMP441",
+ "modulo": "inmp441",
+ "placa": {
+  "tam": [
+   15,
+   15
+  ],
+  "color": "#4b2f7f"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "SCK",
+   "WS",
+   "L/R",
+   "SD",
+   "VCC",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    7.5,
+    8.6
+   ],
+   "tam": [
+    4.72,
+    3.76,
+    1.0
+   ],
+   "material": "acero"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    6.2,
+    8.6
+   ],
+   "r": 0.45,
+   "h": 0.03,
+   "h0": 1.12,
+   "material": "hueco"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     12,
+     8.4
+    ],
+    [
+     3,
+     8.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "INMP441",
+   7.5,
+   12.6,
+   1.1
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "InvenSense, INMP441, hoja de datos (DS-INMP441-00)",
+   "pagina": "«Outline dimensions»",
+   "que": "cápsula de 4,72 × 3,76 × 1,0 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 15 mm con un cabezal macho; cada fabricante la dibuja distinto"
+  }
+ ],
+ "fisicos": [
+  "L/R"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

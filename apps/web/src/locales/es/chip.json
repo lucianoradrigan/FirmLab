@@ -618,6 +618,28 @@
       ],
       "ntc-10k": [
         "con su divisor, a 25 °C y 5 V"
+      ],
+      "fsr-402": [
+        "muy apretado, con su divisor a 5 V"
+      ],
+      "hall-a3144": [
+        "salida abierta"
+      ],
+      "tcrt5000": [
+        "su LED infrarrojo, con 220 Ω a 5 V"
+      ],
+      "soil-moisture": [
+        "siempre"
+      ],
+      "mq-2": [
+        "su calefactor, como máximo"
+      ],
+      "inmp441": [
+        "escuchando"
+      ],
+      "apds-9960": [
+        "buscando una mano, sin contar su LED",
+        "dormido"
       ]
     }
   },

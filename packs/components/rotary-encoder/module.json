@@ -1,0 +1,152 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "rotary-encoder",
+  "name": "Rotary encoder with a push button",
+  "kind": "input",
+  "description": "A knob that turns without end and tells each step and its direction, with a switch under it. For menus and volumes.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "CLK",
+      "needs": "gpio-in",
+      "note": "contact A, with a pull-up"
+    },
+    {
+      "name": "DT",
+      "needs": "gpio-in",
+      "note": "contact B, with a pull-up"
+    },
+    {
+      "name": "SW",
+      "needs": "gpio-in",
+      "note": "the push button, to GND"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.0
+  },
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this module and yours may be another: the figures are of the part cited.",
+    "es": "Este módulo lo venden muchos fabricantes y el tuyo puede ser otro: las cifras son de la pieza citada."
+  },
+  "datasheet": {
+    "title": "PEC11R series, 12 mm incremental encoder (Bourns)",
+    "url": "https://www.bourns.com/docs/product-datasheets/pec11r.pdf",
+    "cite": [
+      {
+        "what": "two contacts out of step: a quadrature code",
+        "where": "Electrical characteristics, p. 1"
+      },
+      {
+        "what": "it bounces up to 2 ms at 15 turns a minute",
+        "where": "Electrical characteristics, p. 1"
+      },
+      {
+        "what": "10 mA at 5 V at most",
+        "where": "Electrical characteristics, p. 1"
+      },
+      {
+        "what": "30 000 turns of life, and 20 000 presses",
+        "where": "Environmental and mechanical characteristics, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Power it from 3V3 on a 3.3 V board: its pull-ups go to its supply.",
+      "es": "Con una placa de 3,3 V, aliméntalo con 3V3: sus pull-ups van a su alimentación."
+    }
+  ],
+  "verify": {
+    "en": "Some encoders make a whole cycle in each detent and others half of one: if yours counts by twos, or every other step, change QUARTERS.",
+    "es": "Unos encoders hacen un ciclo entero en cada paso y otros, medio: si el tuyo cuenta de a dos, o un paso sí y otro no, cambia QUARTERS."
+  },
+  "simulation": {
+    "model": "digital-in",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with the bounce of its contacts",
+    "run": {
+      "device": "encoder",
+      "controls": [
+        {
+          "id": "detents",
+          "label": {
+            "en": "Turn the knob to",
+            "es": "Girar la perilla hasta"
+          },
+          "min": -24,
+          "max": 24,
+          "step": 1,
+          "value": 0,
+          "unit": ""
+        },
+        {
+          "id": "press",
+          "label": {
+            "en": "Its button",
+            "es": "Su pulsador"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "released",
+              "es": "suelto"
+            },
+            {
+              "en": "pressed",
+              "es": "apretado"
+            }
+          ]
+        },
+        {
+          "id": "bounce",
+          "label": {
+            "en": "Contacts",
+            "es": "Contactos"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 1,
+          "unit": "",
+          "choices": [
+            {
+              "en": "ideal",
+              "es": "ideales"
+            },
+            {
+              "en": "with bounce",
+              "es": "con rebote"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "detents",
+          "label": {
+            "en": "Where the knob is",
+            "es": "Dónde está la perilla"
+          },
+          "digits": 0
+        },
+        {
+          "id": "edges",
+          "label": {
+            "en": "Level changes sent",
+            "es": "Cambios de nivel enviados"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

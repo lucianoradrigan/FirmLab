@@ -1,0 +1,510 @@
+{
+ "id": "mq-2",
+ "nombre": "Sensor de gas y humo MQ-2",
+ "version": 1,
+ "modulo": "mq-2",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "DO"
+ ],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Winsen, MQ-2, hoja de datos (copia de Pololu)",
+   "pagina": "Fig. 3, p. 2",
+   "que": "cápsula de 20 mm con rejilla de acero"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 20 × 32 mm con comparador"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "capsula"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    320,
+    512
+   ],
+   "mm": [
+    20,
+    32
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      6.19,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      8.73,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "DO",
+     "en": [
+      11.27,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "AO",
+     "en": [
+      13.81,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      6.19,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      8.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.81,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "azul": {
+   "base": "#2563a8",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "baquelita": {
+   "base": "#26221f",
+   "metalico": 0,
+   "rugosidad": 0.7
+  },
+  "malla": {
+   "base": "#6a6d72",
+   "metalico": 0.5,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    20,
+    1.6,
+    32
+   ],
+   "en": [
+    0,
+    0.8,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    10.16,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -14.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      3.9,
+      1.5,
+      4.9
+     ],
+     "en": [
+      -4.6,
+      2.5,
+      -7.6
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -7.05,
+      2.4,
+      -9.505
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -2.15,
+      2.4,
+      -9.505
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -7.05,
+      2.4,
+      -8.235
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -2.15,
+      2.4,
+      -8.235
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -7.05,
+      2.4,
+      -6.965
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -2.15,
+      2.4,
+      -6.965
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -7.05,
+      2.4,
+      -5.695
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.0,
+      0.2,
+      0.508
+     ],
+     "en": [
+      -2.15,
+      2.4,
+      -5.695
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "cilindro",
+     "r": 1.6,
+     "h": 0.3,
+     "en": [
+      4.0,
+      7.5,
+      -7.8
+     ],
+     "seg": 24
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.273,
+     "h": 0.02,
+     "en": [
+      -5.77,
+      4.0,
+      -9.56
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_azul",
+   "material": "azul",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      6.6,
+      5,
+      6.6
+     ],
+     "en": [
+      4.0,
+      2.4,
+      -7.8
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "base",
+   "material": "baquelita",
+   "r": 9.4,
+   "h": 6,
+   "en": [
+    0,
+    1.6,
+    5.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "capsula",
+   "material": "acero",
+   "r": 8.7,
+   "h": 9,
+   "en": [
+    0,
+    7.6,
+    5.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "rejilla",
+   "material": "malla",
+   "r": 7.2,
+   "h": 0.3,
+   "en": [
+    0,
+    16.55,
+    5.5
+   ],
+   "seg": 36
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -3.81,
+   "z": -14.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -3.81,
+      0.2,
+      -14.3
+     ],
+     [
+      -3.81,
+      11.0,
+      -14.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": -1.27,
+   "z": -14.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      0.2,
+      -14.3
+     ],
+     [
+      -1.27,
+      11.0,
+      -14.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "DO",
+   "x": 1.27,
+   "z": -14.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      0.2,
+      -14.3
+     ],
+     [
+      1.27,
+      11.0,
+      -14.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "AO",
+   "x": 3.81,
+   "z": -14.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      3.81,
+      0.2,
+      -14.3
+     ],
+     [
+      3.81,
+      11.0,
+      -14.3
+     ]
+    ]
+   }
+  }
+ ]
+}

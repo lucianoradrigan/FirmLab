@@ -3,7 +3,7 @@ import type { Part, ProjectState } from "../integration";
 import { mcuPinOf } from "../project-wiring";
 import { type Footprint, type Grid, legSpots } from "./geometry";
 import type { Bench, BenchEnd, BenchItem } from "./model";
-import { CONVERTERS, isFiveVolt, MOTOR_PIN, NO_LEG, ON_REGULATOR, SOURCE_PINS, suits, supplyPins } from "./pins";
+import { CONVERTERS, GROUND_LEGS, isFiveVolt, MOTOR_PIN, NO_LEG, ON_REGULATOR, SOURCE_PINS, suits, supplyPins } from "./pins";
 
 // Etapa 28B.1: what the bench connects. Every hole group of the breadboard, every board header pin and
 // every leg of a part is a node; a leg in a hole joins its group, a wire joins its two ends, a
@@ -187,7 +187,7 @@ function wantsOf(module: string, signals: readonly string[], anode = false): Map
     if (s === CONVERTERS[module]?.output) continue; // it gives, it does not take
     if (module === "led-rgb") out.set(s, anode ? "supply" : "ground");
     else if (module === "ldr") out.set(s, "rail"); // a divider works from 5 V or from GND
-    else out.set(s, s === "GND" || s === "K" || s === "2" || s === "3" ? "ground" : "supply");
+    else out.set(s, GROUND_LEGS.has(s) ? "ground" : "supply");
   }
   return out;
 }

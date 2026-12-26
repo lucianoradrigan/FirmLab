@@ -1,0 +1,315 @@
+{
+ "id": "pir-hc-sr501",
+ "nombre": "Sensor de movimiento PIR (HC-SR501)",
+ "version": 1,
+ "modulo": "pir-hc-sr501",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Adafruit, PIR motion sensor, guía",
+   "pagina": "p. 4 y 7",
+   "que": "cúpula de lentes de Fresnel sobre una placa con dos perillas"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 32 × 24 mm; cúpula de 23 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "cupula_b"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    512,
+    384
+   ],
+   "mm": [
+    32,
+    24
+   ],
+   "fondo": "#1f6b3a",
+   "dibujos": [
+    {
+     "texto": "VCC",
+     "en": [
+      13.46,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "OUT",
+     "en": [
+      16.0,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      18.54,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      13.46,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      16.0,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      18.54,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2,
+      12,
+      1.6
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      30,
+      12,
+      1.6
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "lechoso": {
+   "base": "#d8d8d0",
+   "metalico": 0,
+   "rugosidad": 0.35
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    32,
+    1.6,
+    24
+   ],
+   "en": [
+    0,
+    0.8,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -14.0,
+     0.0,
+     1
+    ],
+    [
+     14.0,
+     0.0,
+     1
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    7.62,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -10.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "base_lente",
+   "material": "lechoso",
+   "tam": [
+    23,
+    3,
+    23
+   ],
+   "en": [
+    0,
+    1.6,
+    0.2
+   ],
+   "bisel": 0.4
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_a",
+   "material": "lechoso",
+   "r": 11.2,
+   "h": 4,
+   "en": [
+    0,
+    4.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_b",
+   "material": "lechoso",
+   "r": 9.6,
+   "h": 3,
+   "en": [
+    0,
+    8.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_c",
+   "material": "lechoso",
+   "r": 6.6,
+   "h": 2,
+   "en": [
+    0,
+    11.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_d",
+   "material": "lechoso",
+   "r": 3,
+   "h": 0.8,
+   "en": [
+    0,
+    13.6,
+    0.2
+   ],
+   "seg": 28
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      0.2,
+      -10.3
+     ],
+     [
+      -2.54,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "OUT",
+   "x": 0.0,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      0.2,
+      -10.3
+     ],
+     [
+      0.0,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 2.54,
+   "z": -10.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      0.2,
+      -10.3
+     ],
+     [
+      2.54,
+      11.0,
+      -10.3
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -714,6 +714,50 @@
     "acs712-5a": {
       "name": "Sensor de corriente ACS712 de 5 A",
       "description": "Entrega una tensión que sigue a la corriente que pasa por sus bornes, sin tocar el circuito que mide."
+    },
+    "rotary-encoder": {
+      "name": "Encoder rotativo con pulsador",
+      "description": "Una perilla que gira sin tope y avisa cada paso y su sentido, con un pulsador debajo. Para menús y volúmenes."
+    },
+    "joystick": {
+      "name": "Joystick de dos ejes con pulsador",
+      "description": "Dos potenciómetros movidos por una palanca que vuelve sola al centro, y un interruptor al apretarla."
+    },
+    "pir-hc-sr501": {
+      "name": "Sensor de movimiento PIR (tipo HC-SR501)",
+      "description": "Avisa cuando algo tibio se mueve frente a él, hasta unos 6 m. No ve a una persona quieta."
+    },
+    "fsr-402": {
+      "name": "Sensor de fuerza FSR 402 con su divisor",
+      "description": "Un disco plano cuya resistencia baja al apretarlo, en una placa pequeña con una resistencia de 10 kΩ. Para distinguir un toque de un apretón."
+    },
+    "limit-switch": {
+      "name": "Final de carrera (tipo Omron SS)",
+      "description": "Un interruptor pequeño con palanca que la pieza móvil aprieta al llegar al final. Detiene un motor antes de que algo se rompa."
+    },
+    "hall-a3144": {
+      "name": "Interruptor Hall A3144",
+      "description": "Cierra su salida cuando el polo sur de un imán se acerca a su cara. Cuenta vueltas sin tocar nada."
+    },
+    "tcrt5000": {
+      "name": "Sensor de línea TCRT5000",
+      "description": "Una luz infrarroja y un ojo, uno al lado del otro: distinguen un piso blanco de una línea negra a pocos milímetros."
+    },
+    "soil-moisture": {
+      "name": "Sensor capacitivo de humedad de suelo",
+      "description": "Una estaca que se clava en la tierra y entrega menos tensión mientras más húmeda está. Su metal no toca el agua, así que no se oxida."
+    },
+    "mq-2": {
+      "name": "Sensor de gas y humo MQ-2",
+      "description": "Su resistencia baja cuando hay gas combustible o humo en el aire. Funciona caliente: lleva un calefactor dentro."
+    },
+    "inmp441": {
+      "name": "Micrófono I²S INMP441",
+      "description": "Un micrófono que ya entrega números: 24 bits por muestra, por I²S. El ruido del cableado no se mete en el sonido."
+    },
+    "apds-9960": {
+      "name": "Sensor de gestos, proximidad y luz APDS-9960",
+      "description": "Ve hacia dónde pasa una mano, qué tan cerca está y cuánta luz hay. Todo por I²C."
     }
   },
   "iot": {

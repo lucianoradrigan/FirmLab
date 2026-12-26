@@ -41,6 +41,9 @@
 - **Twelve more parts that measure,** each with its data sheet, 3D model, code for the four boards and “Try it”: DS18B20, SHT31,
   BH1750, VL53L0X, ADS1115, DS3231, INA219, INA226, HX711 with a load cell, MAX6675, an NTC and the ACS712. The I²C ones also
   answer in the emulated ESP32-S3. A project adds the DS18B20's pull-up and the divider of a 5 V analog output.
+- **Eleven more parts to sense and command:** rotary encoder, joystick, PIR, force sensor, limit switch, Hall switch, TCRT5000, soil
+  moisture, MQ-2, INMP441 and APDS-9960. Ten run in “Try it”, with their bounce, their hysteresis or their curves; the I²S microphone
+  is not simulated and its page says so. The breadboard now places the DS18B20 with its pull-up.
 
 ## Unreleased — Line T: time, motion and communications
 

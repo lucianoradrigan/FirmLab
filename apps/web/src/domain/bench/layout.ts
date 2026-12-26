@@ -3,7 +3,7 @@ import { mcuPinOf } from "../project-wiring";
 import { type BenchCtx, type BoardPin, benchPins } from "./connect";
 import { holeRowCol, itemOrigin, legSpots, TABLE_Z } from "./geometry";
 import type { Bench, BenchEnd, BenchItem, BenchWire, BreadboardId, WireColor } from "./model";
-import { CONVERTERS, firstSource, isFiveVolt, MOTOR_PIN, NEEDS_CELL, NO_LEG, ON_REGULATOR, SOURCE_PINS, suits, supplyPins } from "./pins";
+import { CONVERTERS, firstSource, GROUND_LEGS, isFiveVolt, MOTOR_PIN, NEEDS_CELL, NO_LEG, ON_REGULATOR, SOURCE_PINS, suits, supplyPins } from "./pins";
 
 // Etapa 28B.2: the bench laid out from the parts' pins, deterministically (the same project gives the
 // same bench). The parts go along the breadboard in the project's order, each in its own block of
@@ -225,6 +225,27 @@ function placePart(b: Builder, part: Part): void {
       b.col = c + 8;
       return;
     }
+    if (m === "ds18b20") {
+      // Línea P, P3: its 4.7 kΩ straight from the data leg's column to the + rail, where it reaches.
+      for (const shift of [0, 1, 2]) {
+        const at = c + shift;
+        if (!b.fits(shift + 4)) break;
+        const item: BenchItem = { id: part.id, part: part.id, at: { hole: h("d", at) }, rot: 0 };
+        const col = (leg: string) => holeRowCol(legSpots(item, fp, b.c.ctx.grid).find((l) => l.name === leg)?.hole ?? "")?.col;
+        const [dq, vcc, gnd] = [col("DQ"), col("VCC"), col("GND")];
+        if (dq === undefined || vcc === undefined || gnd === undefined) break;
+        const bridge = b.bridge(`${part.id}~r`, 4700, dq, b.railOf("top", "+"));
+        if (!bridge) continue;
+        b.items.push(item, bridge);
+        b.mark(part.id);
+        b.mark(bridge.id);
+        b.toRail(part, h("e", vcc), "top", "+", vcc);
+        b.toRail(part, h("e", gnd), "top", "-", gnd);
+        b.toBoard(part, "DQ", h("e", dq));
+        b.col = at + 5;
+        return;
+      }
+    }
     if (m === "ldr") {
       if (!b.fits(7)) return placeOnTable(b, part);
       b.plug(part.id, h("d", c), { part: part.id });
@@ -285,7 +306,7 @@ function placePart(b: Builder, part: Part): void {
       const rc = s.hole ? holeRowCol(s.hole) : null;
       if (!rc) continue;
       if (supplies.has(s.name)) {
-        const ground = s.name === "GND" || s.name === "K" || s.name === "2" || s.name === "3";
+        const ground = GROUND_LEGS.has(s.name);
         if (!ground && (b.c.supplyMin(m) ?? 0) > 3.6 && b.logic !== "5V" && b.pin("5V")) {
           b.wire(part, { hole: b.take(h(supplyRow, rc.col)) }, { board: b.pin("5V")!.id }, "red");
         } else b.toRail(part, h(supplyRow, rc.col), "top", ground ? "-" : "+", rc.col);
@@ -334,7 +355,7 @@ function placeOnTable(b: Builder, part: Part): void {
     }
     if (p.name === SOURCE_PINS[part.module]?.plus) continue;
     if (supplies.has(p.name)) {
-      const ground = p.name === "GND" || p.name === "K" || p.name === "2" || p.name === "3" || p.name === SOURCE_PINS[part.module]?.minus;
+      const ground = GROUND_LEGS.has(p.name) || p.name === SOURCE_PINS[part.module]?.minus;
       if (!ground && (b.c.supplyMin(part.module) ?? 0) > 3.6 && b.logic !== "5V" && b.pin("5V")) b.wire(part, end, { board: b.pin("5V")!.id }, "red");
       else {
         b.feed("bottom");

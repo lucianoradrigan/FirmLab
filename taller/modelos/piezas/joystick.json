@@ -1,0 +1,438 @@
+{
+ "id": "joystick",
+ "nombre": "Joystick de dos ejes con pulsador (KY-023)",
+ "version": 1,
+ "modulo": "joystick",
+ "netlist": [
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Joy-IT, KY-023, hoja de datos",
+   "pagina": "p. 98",
+   "que": "foto del módulo"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 26 × 34 mm; palanca con casquete de 25 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "casquete"
+ ],
+ "base_y_cuerpo": 0.8,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    391,
+    512
+   ],
+   "mm": [
+    26,
+    34
+   ],
+   "fondo": "#17191d",
+   "dibujos": [
+    {
+     "texto": "GND",
+     "en": [
+      7.92,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VCC",
+     "en": [
+      10.46,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VRX",
+     "en": [
+      13.0,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VRY",
+     "en": [
+      15.54,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "SW",
+     "en": [
+      18.08,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      7.92,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      10.46,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.0,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      15.54,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      18.08,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      2.4,
+      6,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      23.6,
+      6,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      2.4,
+      31.6,
+      2.0
+     ],
+     "color": "#d9dcde"
+    },
+    {
+     "circulo": [
+      23.6,
+      31.6,
+      2.0
+     ],
+     "color": "#d9dcde"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    26,
+    1.6,
+    34
+   ],
+   "en": [
+    0,
+    0.8,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": [
+    [
+     -10.6,
+     -11.0,
+     1.4
+    ],
+    [
+     10.6,
+     -11.0,
+     1.4
+    ],
+    [
+     -10.6,
+     14.6,
+     1.4
+    ],
+    [
+     10.6,
+     14.6,
+     1.4
+    ]
+   ]
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    12.7,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    2.4,
+    -15.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "caja",
+   "material": "acero",
+   "tam": [
+    16,
+    9,
+    16
+   ],
+   "en": [
+    0,
+    1.6,
+    -2
+   ],
+   "bisel": 0.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pot_x",
+   "material": "plastico_negro",
+   "tam": [
+    4,
+    8,
+    10
+   ],
+   "en": [
+    10,
+    1.6,
+    -2
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pot_y",
+   "material": "plastico_negro",
+   "tam": [
+    10,
+    8,
+    4
+   ],
+   "en": [
+    0,
+    1.6,
+    -12
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vastago",
+   "material": "plastico_negro",
+   "r": 3,
+   "h": 9,
+   "en": [
+    0,
+    10,
+    -2
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cuello",
+   "material": "plastico_negro",
+   "r": 8,
+   "h": 5,
+   "en": [
+    0,
+    17,
+    -2
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "casquete",
+   "material": "plastico_negro",
+   "r": 12.5,
+   "h": 3.5,
+   "en": [
+    0,
+    21.5,
+    -2
+   ],
+   "seg": 40
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -5.08,
+   "z": -15.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -5.08,
+      0.2,
+      -15.3
+     ],
+     [
+      -5.08,
+      11.0,
+      -15.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VCC",
+   "x": -2.54,
+   "z": -15.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -2.54,
+      0.2,
+      -15.3
+     ],
+     [
+      -2.54,
+      11.0,
+      -15.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VRX",
+   "x": 0.0,
+   "z": -15.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      0.0,
+      0.2,
+      -15.3
+     ],
+     [
+      0.0,
+      11.0,
+      -15.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VRY",
+   "x": 2.54,
+   "z": -15.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      2.54,
+      0.2,
+      -15.3
+     ],
+     [
+      2.54,
+      11.0,
+      -15.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "SW",
+   "x": 5.08,
+   "z": -15.3,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      5.08,
+      0.2,
+      -15.3
+     ],
+     [
+      5.08,
+      11.0,
+      -15.3
+     ]
+    ]
+   }
+  }
+ ]
+}

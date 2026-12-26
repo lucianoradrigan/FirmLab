@@ -1,0 +1,151 @@
+{
+ "id": "joystick",
+ "nombre": "Joystick de dos ejes con pulsador (KY-023)",
+ "modulo": "joystick",
+ "placa": {
+  "tam": [
+   26,
+   34
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [
+  [
+   2.4,
+   6,
+   1.4
+  ],
+  [
+   23.6,
+   6,
+   1.4
+  ],
+  [
+   2.4,
+   31.6,
+   1.4
+  ],
+  [
+   23.6,
+   31.6,
+   1.4
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "GND",
+   "VCC",
+   "VRX",
+   "VRY",
+   "SW"
+  ]
+ },
+ "chips": [],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Joy-IT, KY-023, hoja de datos",
+   "pagina": "p. 98",
+   "que": "foto del módulo"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de unos 26 × 34 mm; palanca con casquete de 25 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "caja",
+   "material": "acero",
+   "tam": [
+    16,
+    9,
+    16
+   ],
+   "en": [
+    0,
+    1.6,
+    -2
+   ],
+   "bisel": 0.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pot_x",
+   "material": "plastico_negro",
+   "tam": [
+    4,
+    8,
+    10
+   ],
+   "en": [
+    10,
+    1.6,
+    -2
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "caja",
+   "nombre": "pot_y",
+   "material": "plastico_negro",
+   "tam": [
+    10,
+    8,
+    4
+   ],
+   "en": [
+    0,
+    1.6,
+    -12
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "vastago",
+   "material": "plastico_negro",
+   "r": 3,
+   "h": 9,
+   "en": [
+    0,
+    10,
+    -2
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cuello",
+   "material": "plastico_negro",
+   "r": 8,
+   "h": 5,
+   "en": [
+    0,
+    17,
+    -2
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "casquete",
+   "material": "plastico_negro",
+   "r": 12.5,
+   "h": 3.5,
+   "en": [
+    0,
+    21.5,
+    -2
+   ],
+   "seg": 40
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "casquete"
+ ]
+}

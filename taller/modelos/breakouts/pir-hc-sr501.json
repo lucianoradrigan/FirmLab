@@ -1,0 +1,127 @@
+{
+ "id": "pir-hc-sr501",
+ "nombre": "Sensor de movimiento PIR (HC-SR501)",
+ "modulo": "pir-hc-sr501",
+ "placa": {
+  "tam": [
+   32,
+   24
+  ],
+  "color": "#1f6b3a"
+ },
+ "agujeros": [
+  [
+   2,
+   12,
+   1
+  ],
+  [
+   30,
+   12,
+   1
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "VCC",
+   "OUT",
+   "GND"
+  ]
+ },
+ "chips": [],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Adafruit, PIR motion sensor, guía",
+   "pagina": "p. 4 y 7",
+   "que": "cúpula de lentes de Fresnel sobre una placa con dos perillas"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 32 × 24 mm; cúpula de 23 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "base_lente",
+   "material": "lechoso",
+   "tam": [
+    23,
+    3,
+    23
+   ],
+   "en": [
+    0,
+    1.6,
+    0.2
+   ],
+   "bisel": 0.4
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_a",
+   "material": "lechoso",
+   "r": 11.2,
+   "h": 4,
+   "en": [
+    0,
+    4.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_b",
+   "material": "lechoso",
+   "r": 9.6,
+   "h": 3,
+   "en": [
+    0,
+    8.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_c",
+   "material": "lechoso",
+   "r": 6.6,
+   "h": 2,
+   "en": [
+    0,
+    11.6,
+    0.2
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cupula_d",
+   "material": "lechoso",
+   "r": 3,
+   "h": 0.8,
+   "en": [
+    0,
+    13.6,
+    0.2
+   ],
+   "seg": 28
+  }
+ ],
+ "materiales": {
+  "lechoso": {
+   "base": "#d8d8d0",
+   "metalico": 0,
+   "rugosidad": 0.35
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "cupula_b"
+ ]
+}
