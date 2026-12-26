@@ -1,0 +1,5 @@
+SYS-03 una vuelta = 1600 pulsos
+listo: 1600 pulsos en 585 ms
+# a la vista: el eje giró 0.50 vueltas en total | to the eye: the shaft has turned 0.50 turns in all
+listo: 1600 pulsos en 586 ms
+# a la vista: el eje giró 1.00 vueltas en total | to the eye: the shaft has turned 1.00 turns in all

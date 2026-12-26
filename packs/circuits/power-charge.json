@@ -181,6 +181,50 @@
       ]
     },
     {
+      "id": "watch",
+      "title": {
+        "en": "What the program watches",
+        "es": "Lo que mira el programa"
+      },
+      "note": {
+        "en": "100k and 220k: 4.2 V reads 2.89 V, and from 3.0 V up it stays over 2.0 V at start. Always connected: 13 µA.",
+        "es": "100k y 220k: 4,2 V se leen 2,89 V, y desde 3,0 V queda sobre 2,0 V al arrancar. Siempre conectado: 13 µA."
+      },
+      "source": "ESP32-S3 Hardware Design Guidelines, ADC",
+      "parts": [
+        {
+          "ref": "R9",
+          "kind": "R",
+          "value": "100k",
+          "a": "VBAT",
+          "b": "CELL_ADC"
+        },
+        {
+          "ref": "R10",
+          "kind": "R",
+          "value": "220k",
+          "a": "CELL_ADC",
+          "b": "GND"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "100n",
+          "a": "CELL_ADC",
+          "b": "GND"
+        },
+        {
+          "ref": "J3",
+          "chip": "header-6",
+          "nets": {
+            "1": "CELL_ADC",
+            "2": "TS",
+            "3": "GND"
+          }
+        }
+      ]
+    },
+    {
       "id": "mcu",
       "title": {
         "en": "To the ESP32-S3",

@@ -17,6 +17,10 @@ describe("lessonSections", () => {
     expect(lessonSections(resolveLesson(base)).map((s) => s.kind)).toEqual(["goal", "steps"]);
   });
 
+  it("ends with the kit in the labs that have one", () => {
+    expect(lessonSections(resolveLesson(base), true).at(-1)).toEqual({ id: "sec-kit", kind: "kit" });
+  });
+
   it("gives each part a unique id, in page order", () => {
     const full = resolveLesson({
       ...base,

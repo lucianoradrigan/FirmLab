@@ -1,0 +1,123 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-04",
+  "title": {
+    "en": "A solenoid, its MOSFET and its diode",
+    "es": "Un solenoide, su MOSFET y su diodo"
+  },
+  "rails": {
+    "VM": 12
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Load supply",
+        "es": "Fuente de la carga"
+      },
+      "note": {
+        "en": "12 V, with its fuse and a switch within reach.",
+        "es": "12 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "title": {
+        "en": "MOSFET and load",
+        "es": "MOSFET y carga"
+      },
+      "note": {
+        "en": "10 kΩ keeps it off at start. The diode, with its band to 12 V, takes the coil's kick.",
+        "es": "10 kΩ lo mantiene apagado al arrancar. El diodo, con su banda a 12 V, recibe el golpe de la bobina."
+      },
+      "source": "IRLZ44N, p. 1 and 2",
+      "parts": [
+        {
+          "ref": "Q1",
+          "chip": "irlz44n",
+          "nets": {
+            "G": "GATE",
+            "D": "DRAIN",
+            "S": "GND"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100",
+          "a": "GATE_IN",
+          "b": "GATE"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "GATE",
+          "b": "GND"
+        },
+        {
+          "ref": "D1",
+          "kind": "D",
+          "value": "1N5819",
+          "a": "VM",
+          "b": "DRAIN"
+        },
+        {
+          "ref": "J2",
+          "chip": "load-out",
+          "nets": {
+            "A": "VM",
+            "B": "DRAIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "21": "GATE_IN"
+          }
+        }
+      ]
+    }
+  ]
+}

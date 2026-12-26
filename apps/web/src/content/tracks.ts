@@ -77,6 +77,13 @@ export const TRACKS: readonly Track[] = [
     lessonIds: ["ESP-21", "ESP-22", "ESP-23", "ESP-24", "ESP-25", "ESP-26", "FOC-01"],
   },
   {
+    id: "power",
+    title: "Module and power",
+    blurb: "The bare module, a sensor as a chip, batteries, safe charging and low power",
+    color: "--copper",
+    lessonIds: ["MOD-01", "MOD-02", "MOD-03", "MOD-04", "POT-01", "POT-02", "POT-03", "POT-04", "POT-05", "POT-06", "POT-07", "POT-08", "POT-09", "POT-10"],
+  },
+  {
     id: "rpi",
     title: "Raspberry Pi gateway",
     blurb: "Linux timing, SPI and I2C sensors, framing, SQLite, spectra and CAN, in Python",

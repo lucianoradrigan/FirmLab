@@ -1,0 +1,169 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-05",
+  "title": {
+    "en": "A linear actuator with limit switches",
+    "es": "Un actuador lineal con finales de carrera"
+  },
+  "rails": {
+    "VM": 12,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Motor supply",
+        "es": "Fuente del motor"
+      },
+      "note": {
+        "en": "12 V, with its fuse and a switch within reach.",
+        "es": "12 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "title": {
+        "en": "H-bridge with current output",
+        "es": "Puente H con salida de corriente"
+      },
+      "note": {
+        "en": "SENSE gives 5 V per amp in this lab's model: check yours.",
+        "es": "SENSE da 5 V por ampere en el modelo de este lab: revisa el tuyo."
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "bridge-8",
+          "nets": {
+            "VM": "VM",
+            "GND": "GND",
+            "VCC": "+5V",
+            "IN1": "IN1",
+            "IN2": "IN2",
+            "SENSE": "SENSE",
+            "OUT1": "OUT1",
+            "OUT2": "OUT2"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "IN1",
+          "b": "GND"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "IN2",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100u",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "10n",
+          "a": "SENSE",
+          "b": "GND"
+        },
+        {
+          "ref": "J3",
+          "chip": "load-out",
+          "nets": {
+            "A": "OUT1",
+            "B": "OUT2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": {
+        "en": "Limit switches",
+        "es": "Finales de carrera"
+      },
+      "note": {
+        "en": "To ground, with the Uno's pull-ups. Normally closed is safer.",
+        "es": "A tierra, con los pull-ups del Uno. Normalmente cerrados es más seguro."
+      },
+      "parts": [
+        {
+          "ref": "J4",
+          "chip": "switch-in",
+          "nets": {
+            "SW": "HOME",
+            "COM": "GND"
+          }
+        },
+        {
+          "ref": "J5",
+          "chip": "switch-in",
+          "nets": {
+            "SW": "END",
+            "COM": "GND"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "20": "IN1",
+            "21": "IN2",
+            "17": "HOME",
+            "18": "END",
+            "9": "SENSE"
+          }
+        }
+      ]
+    }
+  ]
+}

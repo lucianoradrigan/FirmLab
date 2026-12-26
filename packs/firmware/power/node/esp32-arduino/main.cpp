@@ -12,7 +12,6 @@ RTC_DATA_ATTR int wakes = 0;
 void setup() {
   const unsigned long t0 = millis();
   Serial.begin(115200);
-  digitalWrite(EN_5V, LOW);
   pinMode(EN_5V, OUTPUT);
   wakes++;
 

@@ -1821,5 +1821,1046 @@
         "side": "bottom"
       }
     ]
+  },
+  "uno-r3": {
+    "value": "Arduino Uno R3",
+    "kind": "ic",
+    "prefix": "A",
+    "symbol": "MCU_Module:Arduino_UNO_R3",
+    "footprint": "Module:Arduino_UNO_R3",
+    "datasheet": {
+      "title": "Arduino UNO R3, A000066 (Arduino)",
+      "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "IOREF",
+        "type": "output"
+      },
+      {
+        "num": "3",
+        "name": "/RESET",
+        "type": "input"
+      },
+      {
+        "num": "4",
+        "name": "3V3",
+        "type": "power_out",
+        "side": "top"
+      },
+      {
+        "num": "5",
+        "name": "+5V",
+        "type": "power_out",
+        "side": "top"
+      },
+      {
+        "num": "6",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "7",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "8",
+        "name": "VIN",
+        "type": "power_in",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "A0",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "10",
+        "name": "A1",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "11",
+        "name": "A2",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "12",
+        "name": "A3",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "SDA/A4",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "SCL/A5",
+        "type": "bidirectional",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "D0/RX",
+        "type": "bidirectional"
+      },
+      {
+        "num": "16",
+        "name": "D1/TX",
+        "type": "bidirectional"
+      },
+      {
+        "num": "17",
+        "name": "D2",
+        "type": "bidirectional"
+      },
+      {
+        "num": "18",
+        "name": "D3",
+        "type": "bidirectional"
+      },
+      {
+        "num": "19",
+        "name": "D4",
+        "type": "bidirectional"
+      },
+      {
+        "num": "20",
+        "name": "D5",
+        "type": "bidirectional"
+      },
+      {
+        "num": "21",
+        "name": "D6",
+        "type": "bidirectional"
+      },
+      {
+        "num": "22",
+        "name": "D7",
+        "type": "bidirectional"
+      },
+      {
+        "num": "23",
+        "name": "D8",
+        "type": "bidirectional"
+      },
+      {
+        "num": "24",
+        "name": "D9",
+        "type": "bidirectional"
+      },
+      {
+        "num": "25",
+        "name": "D10",
+        "type": "bidirectional"
+      },
+      {
+        "num": "26",
+        "name": "D11",
+        "type": "bidirectional"
+      },
+      {
+        "num": "27",
+        "name": "D12",
+        "type": "bidirectional"
+      },
+      {
+        "num": "28",
+        "name": "D13",
+        "type": "bidirectional"
+      },
+      {
+        "num": "29",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "30",
+        "name": "AREF",
+        "type": "input"
+      },
+      {
+        "num": "31",
+        "name": "SDA/A4",
+        "type": "bidirectional"
+      },
+      {
+        "num": "32",
+        "name": "SCL/A5",
+        "type": "bidirectional"
+      }
+    ]
+  },
+  "tb6612fng": {
+    "value": "TB6612FNG",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Driver_Motor:TB6612FNG",
+    "footprint": "Package_SO:SSOP-24_5.3x8.2mm_P0.65mm",
+    "datasheet": {
+      "title": "TB6612FNG (Toshiba)",
+      "url": "https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "AO1",
+        "type": "output"
+      },
+      {
+        "num": "2",
+        "name": "AO1",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "PGND1",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "4",
+        "name": "PGND1",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "5",
+        "name": "AO2",
+        "type": "output"
+      },
+      {
+        "num": "6",
+        "name": "AO2",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "BO2",
+        "type": "output"
+      },
+      {
+        "num": "8",
+        "name": "BO2",
+        "type": "passive"
+      },
+      {
+        "num": "9",
+        "name": "PGND2",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "10",
+        "name": "PGND2",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "11",
+        "name": "BO1",
+        "type": "output"
+      },
+      {
+        "num": "12",
+        "name": "BO1",
+        "type": "passive"
+      },
+      {
+        "num": "13",
+        "name": "VM2",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "14",
+        "name": "VM3",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "15",
+        "name": "PWMB",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "BIN2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "BIN1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "18",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "19",
+        "name": "STBY",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "20",
+        "name": "VCC",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "21",
+        "name": "AIN1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "22",
+        "name": "AIN2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "23",
+        "name": "PWMA",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "24",
+        "name": "VM1",
+        "type": "power_in",
+        "side": "top"
+      }
+    ]
+  },
+  "a4988-module": {
+    "value": "A4988 module",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Driver_Motor:Pololu_Breakout_A4988",
+    "footprint": "Module:Pololu_Breakout-16_15.2x20.3mm",
+    "datasheet": {
+      "title": "A4988 stepper driver carrier (Pololu)",
+      "url": "https://www.pololu.com/product/1182"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "3",
+        "name": "1B",
+        "type": "output"
+      },
+      {
+        "num": "4",
+        "name": "1A",
+        "type": "output"
+      },
+      {
+        "num": "5",
+        "name": "2A",
+        "type": "output"
+      },
+      {
+        "num": "6",
+        "name": "2B",
+        "type": "output"
+      },
+      {
+        "num": "7",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "8",
+        "name": "VMOT",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "9",
+        "name": "/ENABLE",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "10",
+        "name": "MS1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "11",
+        "name": "MS2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "12",
+        "name": "MS3",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "/RESET",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "14",
+        "name": "/SLEEP",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "STEP",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "DIR",
+        "type": "input",
+        "side": "left"
+      }
+    ]
+  },
+  "irlz44n": {
+    "value": "IRLZ44N",
+    "kind": "nmos",
+    "prefix": "Q",
+    "symbol": "Transistor_FET:IRLZ44N",
+    "footprint": "Package_TO_SOT_THT:TO-220-3_Vertical",
+    "datasheet": {
+      "title": "IRLZ44N (Infineon)",
+      "url": "https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "G",
+        "type": "input"
+      },
+      {
+        "num": "2",
+        "name": "D",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "S",
+        "type": "passive"
+      }
+    ]
+  },
+  "lm35": {
+    "value": "LM35DZ",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": "Sensor_Temperature:LM35-LP",
+    "footprint": "Package_TO_SOT_THT:TO-92_Inline",
+    "datasheet": {
+      "title": "LM35 (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "+VS",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "2",
+        "name": "VOUT",
+        "type": "output"
+      },
+      {
+        "num": "3",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      }
+    ]
+  },
+  "power-in": {
+    "value": "Supply",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Screw_Terminal_01x02",
+    "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal",
+    "datasheet": {
+      "title": "Screw terminal, 5 mm (Phoenix Contact MKDS 1,5)",
+      "url": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "+",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "-",
+        "type": "passive"
+      }
+    ]
+  },
+  "load-out": {
+    "value": "Load",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Screw_Terminal_01x02",
+    "footprint": "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal",
+    "datasheet": {
+      "title": "Screw terminal, 5 mm (Phoenix Contact MKDS 1,5)",
+      "url": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "A",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "B",
+        "type": "passive"
+      }
+    ]
+  },
+  "switch-in": {
+    "value": "Limit switch",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x02_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "SW",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "COM",
+        "type": "passive"
+      }
+    ]
+  },
+  "encoder-motor-6": {
+    "value": "Motor + encoder",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x06_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "M1",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "A",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "B",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "M2",
+        "type": "passive"
+      }
+    ]
+  },
+  "stepper-4": {
+    "value": "NEMA 17",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x04_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "1A",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "1B",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "2A",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "2B",
+        "type": "passive"
+      }
+    ]
+  },
+  "esc-3": {
+    "value": "ESC signal",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x03_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "5V",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "SIG",
+        "type": "passive"
+      }
+    ]
+  },
+  "pca9685-6": {
+    "value": "PCA9685 module",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x06_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "OE",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "SCL",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "SDA",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "V+",
+        "type": "passive"
+      }
+    ]
+  },
+  "as5600-4": {
+    "value": "AS5600 module",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x04_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "SCL",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "SDA",
+        "type": "passive"
+      }
+    ]
+  },
+  "mpu6050-8": {
+    "value": "MPU-6050 module",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x08_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "SCL",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "SDA",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "XDA",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "XCL",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "AD0",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "INT",
+        "type": "passive"
+      }
+    ]
+  },
+  "bus-servo-3": {
+    "value": "Bus servo",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x03_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "2",
+        "name": "VM",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "DATA",
+        "type": "passive"
+      }
+    ]
+  },
+  "bridge-8": {
+    "value": "H-bridge module",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x08_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VM",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      },
+      {
+        "num": "3",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "4",
+        "name": "IN1",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "IN2",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "SENSE",
+        "type": "passive"
+      },
+      {
+        "num": "7",
+        "name": "OUT1",
+        "type": "passive"
+      },
+      {
+        "num": "8",
+        "name": "OUT2",
+        "type": "passive"
+      }
+    ]
+  },
+  "opamp-3": {
+    "value": "0 to 5 V sensor",
+    "kind": "ic",
+    "prefix": "J",
+    "symbol": "Connector:Conn_01x03_Pin",
+    "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+    "datasheet": {
+      "title": "Pin header, 2.54 mm: generic",
+      "url": "https://klc.kicad.org"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "VCC",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "OUT",
+        "type": "passive"
+      },
+      {
+        "num": "3",
+        "name": "GND",
+        "type": "passive",
+        "side": "bottom"
+      }
+    ]
+  },
+  "74ls241": {
+    "value": "CD74HCT241",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_DIP:DIP-20_W7.62mm",
+    "datasheet": {
+      "title": "CD74HCT241 (Texas Instruments)",
+      "url": "https://www.ti.com/lit/ds/symlink/cd74hct241.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "/OE1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "2",
+        "name": "1A1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "18",
+        "name": "1Y1",
+        "type": "tri_state"
+      },
+      {
+        "num": "19",
+        "name": "OE2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "11",
+        "name": "2A1",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "9",
+        "name": "2Y1",
+        "type": "tri_state"
+      },
+      {
+        "num": "20",
+        "name": "VCC",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "10",
+        "name": "GND",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "4",
+        "name": "1A2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "6",
+        "name": "1A3",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "8",
+        "name": "1A4",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "13",
+        "name": "2A2",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "15",
+        "name": "2A3",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "17",
+        "name": "2A4",
+        "type": "input",
+        "side": "left"
+      },
+      {
+        "num": "16",
+        "name": "1Y2",
+        "type": "tri_state"
+      },
+      {
+        "num": "14",
+        "name": "1Y3",
+        "type": "tri_state"
+      },
+      {
+        "num": "12",
+        "name": "1Y4",
+        "type": "tri_state"
+      },
+      {
+        "num": "7",
+        "name": "2Y2",
+        "type": "tri_state"
+      },
+      {
+        "num": "5",
+        "name": "2Y3",
+        "type": "tri_state"
+      },
+      {
+        "num": "3",
+        "name": "2Y4",
+        "type": "tri_state"
+      }
+    ]
   }
 }

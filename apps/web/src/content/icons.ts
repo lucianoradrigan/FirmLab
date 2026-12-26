@@ -16,6 +16,7 @@ export const TRACK_PART: Record<TrackId, PartName> = {
   sound: "speaker",
   stm32: "module",
   idf: "header",
+  power: "module",
   rpi: "router",
   arduino: "devkit",
   // Etapa 24: the Colegio projects (not listed by any board: the Colegio section shows them).
@@ -23,6 +24,20 @@ export const TRACK_PART: Record<TrackId, PartName> = {
 };
 
 export const LESSON_PART: Readonly<Record<string, PartName>> = {
+  "MOD-01": "module",
+  "MOD-02": "button",
+  "MOD-03": "sensor",
+  "MOD-04": "devkit",
+  "POT-01": "knob",
+  "POT-02": "module",
+  "POT-03": "module",
+  "POT-04": "module",
+  "POT-05": "cable",
+  "POT-06": "module",
+  "POT-07": "module",
+  "POT-08": "phone-wifi",
+  "POT-09": "tower",
+  "POT-10": "cable",
   "00": "cable",
   "01": "rgb-led",
   "02": "led",

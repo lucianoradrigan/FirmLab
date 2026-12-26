@@ -1,0 +1,175 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-03",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Name the three stages of a lithium charge and what is constant in each one.",
+        "es": "Nombra las tres etapas de una carga de litio y qué es constante en cada una."
+      },
+      "answer": {
+        "en": "Precharge, a small current. Constant current. Constant voltage, 4.2 V, while the current falls.",
+        "es": "Precarga, una corriente chica. Corriente constante. Tensión constante, 4,2 V, mientras la corriente baja."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why is a cell not charged below 0 °C?",
+        "es": "¿Por qué no se carga una celda bajo 0 °C?"
+      },
+      "answer": {
+        "en": "The lithium settles as metal on the anode: it loses capacity and may end in a short.",
+        "es": "El litio se deposita como metal en el ánodo: pierde capacidad y puede terminar en un corto."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why do the limits have two values, one to stop and another to go back?",
+        "es": "¿Por qué los límites tienen dos valores, uno para parar y otro para volver?"
+      },
+      "answer": {
+        "en": "So that it does not turn on and off without end just at the limit.",
+        "es": "Para que no se prenda y apague sin parar justo en el límite."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "volts",
+        "label": {
+          "en": "Cell voltage",
+          "es": "Tensión de la celda"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "amps",
+        "label": {
+          "en": "Charging current",
+          "es": "Corriente de carga"
+        },
+        "unit": "A"
+      },
+      {
+        "id": "cell_c",
+        "label": {
+          "en": "Cell temperature",
+          "es": "Temperatura de la celda"
+        },
+        "unit": "°C"
+      },
+      {
+        "id": "charge_percent",
+        "label": {
+          "en": "Charge",
+          "es": "Carga"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "amps"
+    ],
+    "ask": {
+      "en": "The room went cold for a while. When did the charge stop and when did it come back? How long did the whole charge take?",
+      "es": "La habitación se enfrió un rato. ¿Cuándo se detuvo la carga y cuándo volvió? ¿Cuánto tardó la carga completa?"
+    },
+    "answer": {
+      "en": "It stops near minute 70, at 7.5 °C, and comes back near minute 108, at 10.5 °C: some 38 minutes. The charge ends near minute 270; without the cold it would have been near 230.",
+      "es": "Se detiene cerca del minuto 70, a 7,5 °C, y vuelve cerca del 108, a 10,5 °C: unos 38 minutos. La carga termina cerca del minuto 270; sin el frío habría sido cerca del 230."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-03/src/main.cpp",
+    "find": "(now == COLD && ts > COLD_BACK_MV)",
+    "change": "(now == COLD && ts > HOT_BACK_MV)",
+    "symptom": {
+      "en": "It went cold, it stopped, and it never charged again, although the cell is at 25 °C.",
+      "es": "Se enfrió, se detuvo y no volvió a cargar, aunque la celda está a 25 °C."
+    },
+    "clues": [
+      {
+        "en": "What does TS say when the cell is warm again?",
+        "es": "¿Qué dice TS cuando la celda se entibia?"
+      },
+      {
+        "en": "What has to happen to leave «muy fria»? Write the condition with its numbers.",
+        "es": "¿Qué tiene que pasar para salir de «muy fria»? Escribe la condición con sus números."
+      },
+      {
+        "en": "At what temperature is TS under 430 mV?",
+        "es": "¿A qué temperatura TS baja de 430 mV?"
+      }
+    ],
+    "cause": {
+      "en": "To leave the cold it compares with the limit for the heat: it asks for less than 430 mV, that is, more than 39 °C.",
+      "es": "Para salir del frío compara con el límite del calor: pide menos de 430 mV, o sea, más de 39 °C."
+    },
+    "fix": {
+      "en": "COLD_BACK_MV in that condition. It failed on the safe side: it did not charge. Look for the faults that fail on the other side too.",
+      "es": "COLD_BACK_MV en esa condición. Falló hacia el lado seguro: no cargó. Busca también las fallas que caen hacia el otro lado."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "State machine",
+        "es": "Máquina de estados"
+      },
+      "full": {
+        "en": "Draws every state with its exits, and tests each exit.",
+        "es": "Dibuja cada estado con sus salidas y prueba cada salida."
+      },
+      "partial": {
+        "en": "Some exit is missing or was not tested.",
+        "es": "Falta alguna salida o no se probó."
+      }
+    },
+    {
+      "name": {
+        "en": "Safety",
+        "es": "Seguridad"
+      },
+      "full": {
+        "en": "Says what the chip protects, what the program protects and what remains.",
+        "es": "Dice qué protege el chip, qué protege el programa y qué queda sin cubrir."
+      },
+      "partial": {
+        "en": "Trusts everything to the program.",
+        "es": "Le confía todo al programa."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Using delay() in the middle of the state machine.",
+        "es": "Usar delay() en medio de la máquina de estados."
+      },
+      {
+        "en": "Thinking the program replaces the charger's protections.",
+        "es": "Creer que el programa reemplaza las protecciones del cargador."
+      }
+    ]
+  }
+}

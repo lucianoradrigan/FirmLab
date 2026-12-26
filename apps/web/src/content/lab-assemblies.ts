@@ -80,7 +80,8 @@ export const LAB_ASSEMBLY_IDS: readonly string[] = [...Object.keys(SENSOR_LABS),
  * docs/proyectos.md stays true: Wi-Fi and IoT (the network is the connection), RFID, sound (I²S),
  * STM32, ESP-IDF and most of the Pi's (parts the catalogue does not have yet: the INMP441, the
  * MAX98357A; Etapa 27.4 added the RC522 and the MCP3008, with R1 and RPI-22), and the Uno's first
- * two (only the board). The systems labs SYS-01… (T2c) are plants the catalogue has no modules for.
+ * two (only the board). The systems labs SYS-01… (T2c) are plants the catalogue has no modules for, and the
+ * module and power labs (Línea P) are bare chips: both have their schematics in content/lab-circuits.ts.
  */
 export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
   "IOT-01", "IOT-02", "IOT-03", "IOT-04", "IOT-05", "IOT-06", "IOT-07", "IOT-08", "IOT-09", "IOT-10", "IOT-11", "BUS-01", "BUS-02",
@@ -91,4 +92,5 @@ export const LABS_WITHOUT_ASSEMBLY: readonly string[] = [
   "UNO-01", "UNO-02", "UNO-06", "UNO-07",
   "OBJ-07",
   "SYS-01", "SYS-02", "SYS-03", "SYS-04", "SYS-05", "SYS-06", "SYS-07", "SYS-08", "SYS-09", "SYS-10", "SYS-11", "SYS-12", "SYS-13",
+  "MOD-01", "MOD-02", "MOD-03", "MOD-04", "POT-01", "POT-02", "POT-03", "POT-04", "POT-05", "POT-06", "POT-07", "POT-08", "POT-09", "POT-10",
 ];

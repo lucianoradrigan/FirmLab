@@ -132,6 +132,10 @@
       "gateway": {
         "title": "Raspberry Pi as a gateway",
         "before": "Review Python, GPIO and Linux command-line basics. Check the lab's execution mode before choosing a Pi setup."
+      },
+      "power": {
+        "title": "Module, batteries and power",
+        "before": "Read an analog input and use I²C first. You need no parts to run it: everything is simulated, and nothing here is charged for real without a teacher."
       }
     }
   },
@@ -276,6 +280,10 @@
     "colegio": {
       "title": "School: Arduino projects",
       "blurb": "Ten projects with the Arduino Uno, from the first LED to a parking barrier"
+    },
+    "power": {
+      "title": "Module and power",
+      "blurb": "The bare module, a sensor as a chip, batteries, safe charging and low power"
     }
   },
   "states": {

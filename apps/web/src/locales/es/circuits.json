@@ -384,7 +384,8 @@
     "refs": "Referencias",
     "count": "Cantidad",
     "value": "Valor",
-    "footprint": "Huella en KiCad"
+    "footprint": "Huella en KiCad",
+    "lab": "Esquemático, para KiCad"
   },
   "power": {
     "title": "Baterías y potencia",

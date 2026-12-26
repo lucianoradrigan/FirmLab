@@ -1,0 +1,155 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-06",
+  "title": {
+    "en": "A hot plate with its sensor",
+    "es": "Una placa caliente con su sensor"
+  },
+  "rails": {
+    "VM": 12,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Heater supply",
+        "es": "Fuente del calefactor"
+      },
+      "note": {
+        "en": "12 V, with its fuse and a switch within reach.",
+        "es": "12 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "5A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "heater",
+      "title": {
+        "en": "Heater and MOSFET",
+        "es": "Calefactor y MOSFET"
+      },
+      "note": {
+        "en": "A thermal fuse touching the plate cuts it if everything else fails.",
+        "es": "Un fusible térmico pegado a la placa la corta si todo lo demás falla."
+      },
+      "source": "IRLZ44N, p. 1 and 2",
+      "parts": [
+        {
+          "ref": "Q1",
+          "chip": "irlz44n",
+          "nets": {
+            "G": "GATE",
+            "D": "DRAIN",
+            "S": "GND"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100",
+          "a": "GATE_IN",
+          "b": "GATE"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "GATE",
+          "b": "GND"
+        },
+        {
+          "ref": "F2",
+          "kind": "F",
+          "value": "84C thermal",
+          "a": "VM",
+          "b": "HOT"
+        },
+        {
+          "ref": "J2",
+          "chip": "load-out",
+          "nets": {
+            "A": "HOT",
+            "B": "DRAIN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sensor",
+      "title": {
+        "en": "Sensor, 0 to 5 V",
+        "es": "Sensor, 0 a 5 V"
+      },
+      "note": {
+        "en": "0 to 5 V are 0 to 100 °C: an LM35 with an amplifier of 5.",
+        "es": "0 a 5 V son 0 a 100 °C: un LM35 con un amplificador de 5."
+      },
+      "parts": [
+        {
+          "ref": "J3",
+          "chip": "opamp-3",
+          "nets": {
+            "VCC": "+5V",
+            "OUT": "TEMP",
+            "GND": "GND"
+          }
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "TEMP",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "23": "GATE_IN",
+            "9": "TEMP"
+          }
+        }
+      ]
+    }
+  ]
+}

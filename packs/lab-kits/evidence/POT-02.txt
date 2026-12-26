@@ -1,0 +1,6 @@
+adc: 3.82 V, 45 % | medidor: 1.655 V, 249 %
+adc: 3.83 V, 47 % | medidor: 1.475 V, 211 %
+adc: 3.82 V, 44 % | medidor: 1.295 V, 171 %
+adc: 3.83 V, 47 % | medidor: 1.115 V, 131 %
+adc: 3.82 V, 46 % | medidor: 0.955 V, 92 %
+adc: 3.82 V, 46 % | medidor: 0.775 V, 52 %

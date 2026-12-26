@@ -1,0 +1,6 @@
+SYS-08 brazo: despeja la mesa
+PCA9685: preescalador 30, 196.89 Hz
+en casa
+# osciloscopio: salidas a 196.89 Hz | oscilloscope: outputs at 196.89 Hz
+angulos: 18.4 53.3 -63.6 -79.8
+# osciloscopio: salidas a 196.89 Hz | oscilloscope: outputs at 196.89 Hz

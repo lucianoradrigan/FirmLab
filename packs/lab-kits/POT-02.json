@@ -1,0 +1,176 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-02",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why is the voltage of a lithium cell a bad fuel gauge?",
+        "es": "¿Por qué la tensión de una celda de litio es un mal medidor de carga?"
+      },
+      "answer": {
+        "en": "Its curve is almost flat in the middle: a few mV are many points of charge.",
+        "es": "Su curva es casi plana al medio: unos pocos mV son muchos puntos de carga."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the load do to the voltage?",
+        "es": "¿Qué le hace la carga conectada a la tensión?"
+      },
+      "answer": {
+        "en": "It lowers it: current times the internal resistance. The charge has not changed.",
+        "es": "La baja: corriente por resistencia interna. La carga guardada no cambió."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the MAX17048 use to know the charge?",
+        "es": "¿Con qué sabe la carga el MAX17048?"
+      },
+      "answer": {
+        "en": "Only the voltage and a model of the cell, without measuring the current.",
+        "es": "Solo con la tensión y un modelo de la celda, sin medir la corriente."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "load_a",
+        "label": {
+          "en": "Load",
+          "es": "Consumo"
+        },
+        "unit": "A"
+      },
+      {
+        "id": "volts",
+        "label": {
+          "en": "Cell voltage",
+          "es": "Tensión de la celda"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "adc_percent",
+        "label": {
+          "en": "Charge by voltage",
+          "es": "Carga según la tensión"
+        },
+        "unit": "%"
+      },
+      {
+        "id": "real_percent",
+        "label": {
+          "en": "Real charge",
+          "es": "Carga real"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "adc_percent",
+      "real_percent"
+    ],
+    "ask": {
+      "en": "When is the estimate furthest from the real charge? What would you change in the program without buying another chip?",
+      "es": "¿Cuándo se aleja más la estimación de la carga real? ¿Qué cambiarías en el programa sin comprar otro chip?"
+    },
+    "answer": {
+      "en": "With 2 A and the cell near the half: minute 90 says 14% and there is 45%. Measuring with the load off, or adding current × resistance (2 A × 45 mΩ = 90 mV), brings it much closer.",
+      "es": "Con 2 A y la celda cerca de la mitad: el minuto 90 dice 14 % y hay 45 %. Medir con la carga apagada, o sumar corriente × resistencia (2 A × 45 mΩ = 90 mV), la acerca mucho."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-02/src/main.cpp",
+    "find": "  return high << 8 | Wire.read();",
+    "change": "  return (long)Wire.read() << 8 | high;",
+    "symptom": {
+      "en": "The gauge says 1.6 V and 249%, and then something else each second.",
+      "es": "El medidor dice 1,6 V y 249 %, y cada segundo otra cosa."
+    },
+    "clues": [
+      {
+        "en": "The ADC says 3.8 V: is the cell the one that jumps?",
+        "es": "El ADC dice 3,8 V: ¿es la celda la que salta?"
+      },
+      {
+        "en": "Write one of its numbers in hexadecimal and swap its two bytes.",
+        "es": "Escribe uno de sus números en hexadecimal e intercambia sus dos bytes."
+      },
+      {
+        "en": "Which byte does the MAX17048 send first?",
+        "es": "¿Qué byte manda primero el MAX17048?"
+      }
+    ],
+    "cause": {
+      "en": "read16 joins the bytes backwards: it takes the first one, the high one, as the low one.",
+      "es": "read16 junta los bytes al revés: toma el primero, que es el alto, como si fuera el bajo."
+    },
+    "fix": {
+      "en": "high << 8 | Wire.read(): the first byte goes up.",
+      "es": "high << 8 | Wire.read(): el primer byte va arriba."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Comparison",
+        "es": "Comparación"
+      },
+      "full": {
+        "en": "Same cell, same moment, with and without load, in a table.",
+        "es": "Misma celda, mismo momento, con y sin carga, en una tabla."
+      },
+      "partial": {
+        "en": "Compares readings with different loads.",
+        "es": "Compara lecturas con cargas distintas."
+      }
+    },
+    {
+      "name": {
+        "en": "Choice",
+        "es": "Elección"
+      },
+      "full": {
+        "en": "Chooses for each product with accuracy, price and consumption.",
+        "es": "Elige para cada producto con exactitud, precio y consumo."
+      },
+      "partial": {
+        "en": "Always chooses the gauge «because it is better».",
+        "es": "Elige siempre el medidor «porque es mejor»."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Believing the percentage while the motor turns.",
+        "es": "Creerle al porcentaje mientras gira el motor."
+      },
+      {
+        "en": "Powering the MAX17048 from 3.3 V: it is the cell that it measures.",
+        "es": "Alimentar el MAX17048 con 3,3 V: lo que mide es la celda."
+      }
+    ]
+  }
+}

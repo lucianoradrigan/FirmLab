@@ -1,0 +1,159 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-04",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does a coil do when you cut its current at once?",
+        "es": "¿Qué hace una bobina cuando le cortas la corriente de golpe?"
+      },
+      "answer": {
+        "en": "It keeps pushing it: the voltage rises until it finds a way.",
+        "es": "La sigue empujando: la tensión sube hasta que encuentra por dónde."
+      }
+    },
+    {
+      "ask": {
+        "en": "Which way round does the flyback diode go?",
+        "es": "¿Hacia qué lado va el diodo de libre circulación?"
+      },
+      "answer": {
+        "en": "With its band to the positive: it only conducts at the cut.",
+        "es": "Con la banda hacia el positivo: solo conduce en el corte."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why can a solenoid be held with less current?",
+        "es": "¿Por qué se puede sostener un solenoide con menos corriente?"
+      },
+      "answer": {
+        "en": "With the plunger in there is no gap: the same force asks for less.",
+        "es": "Con el émbolo adentro no queda entrehierro: la misma fuerza pide menos."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_ms",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "ms"
+      },
+      {
+        "id": "ma",
+        "label": {
+          "en": "Current",
+          "es": "Corriente"
+        },
+        "unit": "mA"
+      },
+      {
+        "id": "plunger_in",
+        "label": {
+          "en": "Plunger in",
+          "es": "Émbolo adentro"
+        },
+        "unit": ""
+      }
+    ],
+    "x": "t_ms",
+    "y": [
+      "ma"
+    ],
+    "ask": {
+      "en": "How many mA are needed to move it, and how many to hold it? How much power does the PWM save?",
+      "es": "¿Cuántos mA hacen falta para moverlo y cuántos para sostenerlo? ¿Cuánta potencia ahorra el PWM?"
+    },
+    "answer": {
+      "en": "500 mA moving and about 280 on average holding. Heat goes with the square: (280 / 500)² = 0.31, that is, 69% less.",
+      "es": "500 mA al mover y unos 280 en promedio al sostener. El calor va con el cuadrado: (280 / 500)² = 0,31, o sea, 69 % menos."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-04/src/main.cpp",
+    "find": "const uint8_t HOLD = 150;",
+    "change": "const uint8_t HOLD = 40;",
+    "symptom": {
+      "en": "The valve opens and closes again after 40 ms, although the program says that it holds it.",
+      "es": "La válvula abre y vuelve a cerrarse a los 40 ms, aunque el programa dice que la sostiene."
+    },
+    "clues": [
+      {
+        "en": "It opens: power, MOSFET and diode are fine.",
+        "es": "Abre: fuente, MOSFET y diodo están bien."
+      },
+      {
+        "en": "How many mA are left when holding? Compare them with the data.",
+        "es": "¿Cuántos mA quedan al sostener? Compáralos con los datos."
+      },
+      {
+        "en": "What percentage is HOLD out of 255?",
+        "es": "¿Qué porcentaje es HOLD de 255?"
+      }
+    ],
+    "cause": {
+      "en": "HOLD is 40 of 255, 16%: 67 mA are left and the spring wins.",
+      "es": "HOLD es 40 de 255, 16 %: quedan 67 mA y gana el resorte."
+    },
+    "fix": {
+      "en": "HOLD = 150. Look for the least that holds it and add margin: with the coil hot or the supply low, there is less current.",
+      "es": "HOLD = 150. Busca el mínimo que lo sostiene y agrega margen: con la bobina caliente o la fuente baja, hay menos corriente."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Protection",
+        "es": "Protección"
+      },
+      "full": {
+        "en": "Explains the kick with and without the diode, with the voltage.",
+        "es": "Explica el golpe con y sin diodo, con la tensión."
+      },
+      "partial": {
+        "en": "Puts the diode without explaining what it does.",
+        "es": "Pone el diodo sin explicar qué hace."
+      }
+    },
+    {
+      "name": {
+        "en": "Holding",
+        "es": "Sostener"
+      },
+      "full": {
+        "en": "Finds the minimum by testing, and adds margin.",
+        "es": "Encuentra el mínimo probando y agrega margen."
+      },
+      "partial": {
+        "en": "Uses the example's value without testing it.",
+        "es": "Usa el valor del ejemplo sin probarlo."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "The diode backwards: a short circuit at the first pulse.",
+        "es": "El diodo al revés: un cortocircuito en el primer pulso."
+      },
+      {
+        "en": "A MOSFET that is not logic-level.",
+        "es": "Un MOSFET que no es de nivel lógico."
+      }
+    ]
+  }
+}

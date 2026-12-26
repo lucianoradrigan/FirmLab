@@ -25,7 +25,8 @@
     "./nivel": "./src/nivel.ts",
     "./user-part": "./src/user-part.ts",
     "./tutorial-steps": "./src/tutorial-steps.ts",
-    "./circuit": "./src/circuit.ts"
+    "./circuit": "./src/circuit.ts",
+    "./lab-kit": "./src/lab-kit.ts"
   },
   "scripts": {
     "schema": "node src/write-json-schema.ts",

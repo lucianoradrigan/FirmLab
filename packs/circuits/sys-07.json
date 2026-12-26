@@ -1,0 +1,107 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-07",
+  "title": {
+    "en": "A brushless motor and its ESC",
+    "es": "Un motor sin escobillas y su ESC"
+  },
+  "rails": {
+    "VM": 11.1
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Battery and emergency stop",
+        "es": "Batería y parada de emergencia"
+      },
+      "note": {
+        "en": "3S LiPo, 11.1 V, with its fuse and a switch within reach.",
+        "es": "3S LiPo, 11,1 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "30A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "esc",
+      "title": {
+        "en": "ESC",
+        "es": "ESC"
+      },
+      "note": {
+        "en": "Its red wire stays loose while the USB feeds the Uno.",
+        "es": "Su cable rojo queda suelto mientras el USB alimenta el Uno."
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "load-out",
+          "nets": {
+            "A": "VM",
+            "B": "GND"
+          }
+        },
+        {
+          "ref": "J3",
+          "chip": "esc-3",
+          "nets": {
+            "GND": "GND",
+            "SIG": "ESC_SIG"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "ESC_SIG",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "24": "ESC_SIG"
+          }
+        }
+      ]
+    }
+  ]
+}

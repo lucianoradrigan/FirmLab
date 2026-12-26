@@ -2,6 +2,7 @@ import { arduinoWidgets } from "@/labs/arduino/widgets";
 import { bleWidgets } from "@/labs/ble/widgets";
 import { displayWidgets } from "@/labs/display/widgets";
 import { introWidgets } from "@/labs/intro/widgets";
+import { powerWidgets } from "@/labs/power/widgets";
 import { rfidWidgets } from "@/labs/rfid/widgets";
 import { rpiWidgets } from "@/labs/rpi/widgets";
 import { sensorsWidgets } from "@/labs/sensors/widgets";
@@ -24,6 +25,7 @@ export const WIDGETS = {
   ...arduinoWidgets,
   ...rpiWidgets,
   ...sensorsWidgets,
+  ...powerWidgets,
   ...sharedWidgets,
 } as const;
 

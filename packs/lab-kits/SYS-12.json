@@ -1,0 +1,160 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-12",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How can two servos share one wire without talking at the same time?",
+        "es": "¿Cómo comparten un cable dos servos sin hablar a la vez?"
+      },
+      "answer": {
+        "en": "They only answer when called by their ID.",
+        "es": "Solo responden cuando los llaman por su ID."
+      }
+    },
+    {
+      "ask": {
+        "en": "What is the checksum for?",
+        "es": "¿Para qué es el checksum?"
+      },
+      "answer": {
+        "en": "To notice that some byte arrived wrong and discard the packet.",
+        "es": "Para notar que algún byte llegó mal y descartar el paquete."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why must the wire be released right after sending?",
+        "es": "¿Por qué hay que soltar el cable apenas se termina de mandar?"
+      },
+      "answer": {
+        "en": "The servo answers within microseconds: if you still hold it, the answer is lost.",
+        "es": "El servo responde en microsegundos: si todavía lo tienes tomado, la respuesta se pierde."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_ms",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "ms"
+      },
+      {
+        "id": "servo1_deg",
+        "label": {
+          "en": "Servo 1",
+          "es": "Servo 1"
+        },
+        "unit": "°"
+      },
+      {
+        "id": "servo2_deg",
+        "label": {
+          "en": "Servo 2",
+          "es": "Servo 2"
+        },
+        "unit": "°"
+      }
+    ],
+    "x": "t_ms",
+    "y": [
+      "servo1_deg",
+      "servo2_deg"
+    ],
+    "ask": {
+      "en": "At what speed does each one move? How long after its order does servo 2 start?",
+      "es": "¿A qué velocidad se mueve cada uno? ¿Cuánto después de su orden parte el servo 2?"
+    },
+    "answer": {
+      "en": "Both at about 354°/s: servo 1 does 50° in 140 ms and servo 2, 90° in 255 ms. The order goes out at 200 ms and it starts within the next 20 ms.",
+      "es": "Los dos a unos 354°/s: el servo 1 hace 50° en 140 ms y el servo 2, 90° en 255 ms. La orden sale a los 200 ms y parte dentro de los 20 ms siguientes."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-12/src/main.cpp",
+    "find": "bus.begin(57600);",
+    "change": "bus.begin(115200);",
+    "symptom": {
+      "en": "Nobody answers, neither with ID 1 nor with ID 2. The servos have power.",
+      "es": "Nadie contesta, ni con el ID 1 ni con el ID 2. Los servos tienen energía."
+    },
+    "clues": [
+      {
+        "en": "If neither of the two answers, is it the ID?",
+        "es": "Si no responde ninguno de los dos, ¿será el ID?"
+      },
+      {
+        "en": "The servos did not even count a bad packet: what did they not recognize?",
+        "es": "Los servos no contaron ni siquiera un paquete malo: ¿qué no reconocieron?"
+      },
+      {
+        "en": "Compare the speed in the text of the screen with that in the code.",
+        "es": "Compara la velocidad del texto de la pantalla con la del código."
+      }
+    ],
+    "cause": {
+      "en": "The bus starts at 115200 and the servos listen at 57600. The message says 57600 because it is a fixed text.",
+      "es": "El bus parte a 115200 y los servos escuchan a 57600. El mensaje dice 57600 porque es un texto fijo."
+    },
+    "fix": {
+      "en": "bus.begin(57600). When nobody answers, look in this order: supply, common ground, speed, direction of the wire, ID.",
+      "es": "bus.begin(57600). Cuando nadie contesta, busca en este orden: alimentación, tierra común, velocidad, sentido del cable, ID."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Protocol",
+        "es": "Protocolo"
+      },
+      "full": {
+        "en": "Builds a packet by hand, with its checksum, and checks it.",
+        "es": "Arma un paquete a mano, con su checksum, y lo comprueba."
+      },
+      "partial": {
+        "en": "Explains the fields, but does not build one.",
+        "es": "Explica los campos, pero no arma uno."
+      }
+    },
+    {
+      "name": {
+        "en": "Diagnosis of the bus",
+        "es": "Diagnóstico del bus"
+      },
+      "full": {
+        "en": "Tells apart: nobody, broken answer and bad checksum.",
+        "es": "Distingue: nadie, respuesta rota y checksum malo."
+      },
+      "partial": {
+        "en": "Treats every error the same way.",
+        "es": "Trata igual todos los errores."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Two servos with the factory ID.",
+        "es": "Dos servos con el ID de fábrica."
+      },
+      {
+        "en": "Joining TX and RX without a buffer.",
+        "es": "Unir TX y RX sin un buffer."
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-load",
+  "title": {
+    "en": "A load the program can cut",
+    "es": "Una carga que el programa puede cortar"
+  },
+  "rails": {
+    "VBAT": 3.7,
+    "OUT": 3.7
+  },
+  "groups": [
+    {
+      "id": "cell",
+      "title": {
+        "en": "The cell and its fuse",
+        "es": "La celda y su fusible"
+      },
+      "note": {
+        "en": "Buy it with its own protection; the fuse goes next to it.",
+        "es": "Cómprala con protección propia; el fusible va pegado a ella."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "CELL",
+          "b": "VBAT"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": {
+        "en": "Load switch",
+        "es": "Interruptor de la carga"
+      },
+      "note": {
+        "en": "Off until LOAD_ON rises: with the program stopped, the output is off.",
+        "es": "Apagado hasta que sube LOAD_ON: con el programa detenido, la salida está apagada."
+      },
+      "source": "AO3401A, p. 1 and 2",
+      "parts": [
+        {
+          "ref": "Q1",
+          "chip": "ao3401a",
+          "nets": {
+            "S": "VBAT",
+            "G": "OUT_G",
+            "D": "OUT"
+          }
+        },
+        {
+          "ref": "Q2",
+          "chip": "2n7002",
+          "nets": {
+            "G": "LOAD_ON",
+            "S": "GND",
+            "D": "OUT_G"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100k",
+          "a": "VBAT",
+          "b": "OUT_G"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "100k",
+          "a": "LOAD_ON",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "10u",
+          "a": "VBAT",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "10u",
+          "a": "OUT",
+          "b": "GND"
+        },
+        {
+          "ref": "J1",
+          "chip": "load-out",
+          "nets": {
+            "A": "OUT",
+            "B": "GND"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mcu",
+      "title": {
+        "en": "To the ESP32-S3",
+        "es": "Hacia el ESP32-S3"
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "header-6",
+          "nets": {
+            "1": "VBAT",
+            "2": "GND",
+            "3": "LOAD_ON"
+          }
+        }
+      ]
+    }
+  ]
+}

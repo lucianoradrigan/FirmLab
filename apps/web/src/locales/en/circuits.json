@@ -382,7 +382,8 @@
     "refs": "References",
     "count": "Quantity",
     "value": "Value",
-    "footprint": "KiCad footprint"
+    "footprint": "KiCad footprint",
+    "lab": "Schematic, for KiCad"
   },
   "power": {
     "title": "Batteries and power",

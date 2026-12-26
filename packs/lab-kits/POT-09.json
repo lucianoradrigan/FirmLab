@@ -1,0 +1,151 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-09",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What weighs more in a node that wakes every ten minutes: awake or asleep?",
+        "es": "¿Qué pesa más en un nodo que despierta cada diez minutos: despierto o dormido?"
+      },
+      "answer": {
+        "en": "It has to be calculated: a lot of current for a short time against very little all the time.",
+        "es": "Hay que calcularlo: mucha corriente por poco tiempo contra muy poca todo el tiempo."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does a linear regulator leave charge in the cell?",
+        "es": "¿Por qué un regulador lineal deja carga en la celda?"
+      },
+      "answer": {
+        "en": "To give 3.3 V it needs a little more at the input; under some 3.5 V it no longer regulates.",
+        "es": "Para dar 3,3 V necesita un poco más a la entrada; bajo unos 3,5 V ya no regula."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why can one multimeter not measure this node well?",
+        "es": "¿Por qué un multímetro no puede medir bien este nodo?"
+      },
+      "answer": {
+        "en": "It goes from 35 µA to 240 mA in milliseconds: neither the range nor the speed is enough.",
+        "es": "Pasa de 35 µA a 240 mA en milisegundos: no alcanza ni el rango ni la velocidad."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Illustrative: the consumption of an example node during one wake. Measure yours.",
+      "es": "Ilustrativo: el consumo de un nodo de ejemplo durante un despertar. Mide el tuyo."
+    },
+    "columns": [
+      {
+        "id": "ms",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "ms"
+      },
+      {
+        "id": "ma",
+        "label": {
+          "en": "Current",
+          "es": "Corriente"
+        },
+        "unit": "mA"
+      }
+    ],
+    "x": "ms",
+    "y": [
+      "ma"
+    ],
+    "ask": {
+      "en": "Work out the charge of one wake, in mA·s. If it wakes every 600 s, what is the average and how many days does 3015 mAh last?",
+      "es": "Calcula la carga de un despertar, en mA·s. Si despierta cada 600 s, ¿cuál es el promedio y cuántos días duran 3015 mAh?"
+    },
+    "answer": {
+      "en": "About 27 mA·s. 27 / 600 = 0.045 mA, plus 0.035 asleep: 0.08 mA. 3015 / 0.08 / 24 = about 1570 days, more than the cell keeps its charge. Nearly half already goes in sleeping.",
+      "es": "Unos 27 mA·s. 27 / 600 = 0,045 mA, más 0,035 dormido: 0,08 mA. 3015 / 0,08 / 24 = unos 1570 días, más de lo que la celda guarda su carga. Casi la mitad ya se va en dormir."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-09/src/main.cpp",
+    "find": "SLEEP_S * 1000000ULL",
+    "change": "SLEEP_S * 1000ULL",
+    "symptom": {
+      "en": "It should last months and the cell is empty in a day and a half.",
+      "es": "Debería durar meses y la celda se vacía en un día y medio."
+    },
+    "clues": [
+      {
+        "en": "Look at the time between one «vez» and the next.",
+        "es": "Mira el tiempo entre una «vez» y la siguiente."
+      },
+      {
+        "en": "The average that it prints supposes 10 s asleep. Did it sleep 10 s?",
+        "es": "El promedio que imprime supone 10 s dormido. ¿Durmió 10 s?"
+      },
+      {
+        "en": "In what unit does esp_sleep_enable_timer_wakeup take the time?",
+        "es": "¿En qué unidad recibe el tiempo esp_sleep_enable_timer_wakeup?"
+      }
+    ],
+    "cause": {
+      "en": "The function asks for microseconds and gets SLEEP_S × 1000: it sleeps 10 ms and not 10 s. It is awake almost all the time.",
+      "es": "La función pide microsegundos y recibe SLEEP_S × 1000: duerme 10 ms y no 10 s. Pasa casi todo el tiempo despierto."
+    },
+    "fix": {
+      "en": "SLEEP_S * 1000000ULL. And print the time that really went by: the program calculated with the time it wanted to sleep.",
+      "es": "SLEEP_S * 1000000ULL. E imprimir el tiempo que pasó de verdad: el programa calculaba con el que quería dormir."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Energy budget",
+        "es": "Presupuesto de energía"
+      },
+      "full": {
+        "en": "Current and time of each state, average and days, with units.",
+        "es": "Corriente y tiempo de cada estado, promedio y días, con unidades."
+      },
+      "partial": {
+        "en": "The average is there, but some state is missing.",
+        "es": "Está el promedio, pero falta algún estado."
+      }
+    },
+    {
+      "name": {
+        "en": "Measurement",
+        "es": "Medición"
+      },
+      "full": {
+        "en": "Proposes how to measure µA and mA, and what error it would have.",
+        "es": "Propone cómo medir µA y mA, y qué error tendría."
+      },
+      "partial": {
+        "en": "Proposes an instrument that does not cover both ends.",
+        "es": "Propone un instrumento que no cubre los dos extremos."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Leaving the 5 V converter on while it sleeps.",
+        "es": "Dejar prendido el convertidor de 5 V mientras duerme."
+      },
+      {
+        "en": "Measuring only awake and multiplying by 24 h.",
+        "es": "Medir solo despierto y multiplicar por 24 h."
+      }
+    ]
+  }
+}

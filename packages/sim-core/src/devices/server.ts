@@ -17,6 +17,7 @@
 //        | {"type":"device-input","id":"rc522","values":{"card":0}}   (Etapa 27.4: SPI parts)
 //        | {"type":"device","id":"system","model":"pca-arm","pins":{…},"options":{…}}   (C3.3: a part beside the board)
 //   out: {"type":"i2c-log","entries":[…]} | {"type":"speed","ratio":1} | {"type":"devices","ready":true}
+//        | {"type":"volts","pin":1,"mv":1850}   (P6: for the bridge, that puts it on the ADC)
 //        | {"type":"spi-log","entries":[…]} | {"type":"display","id":"tft",…} | {"type":"device","id":…,"state":{…}}
 // The logs go out at most every 50 ms of wall time, in batches of 200 entries (I2C_LOG_BATCH),
 // like the WebAssembly engine's; a display's changed rectangle at most every 50 ms too.
@@ -69,6 +70,8 @@ function keepCard(): void {
 }
 const card = keptCard();
 const host = new DeviceHost((clock) => emulatedBoard(boardId, clock), { mode, ...(card ? { card } : {}), ...(seedArg === undefined ? {} : { seed: Number(seedArg) }) });
+
+host.onVolts((pin, mv) => send({ type: "volts", pin, mv }));
 
 let log: object[] = [];
 let dropped = 0;

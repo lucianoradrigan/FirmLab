@@ -1,0 +1,191 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-01",
+  "title": {
+    "en": "A LiPo, its measurement and a 6 V motor",
+    "es": "Una LiPo, su medida y un motor de 6 V"
+  },
+  "rails": {
+    "VM": 11.1,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Battery, fuse and switch",
+        "es": "Batería, fusible e interruptor"
+      },
+      "note": {
+        "en": "3S LiPo, 11.1 V, with its fuse and a switch within reach.",
+        "es": "3S LiPo, 11,1 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "10A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "divider",
+      "title": {
+        "en": "Divider by three",
+        "es": "Divisor por tres"
+      },
+      "note": {
+        "en": "20k and 10k: 12.6 V reads 4.2 V.",
+        "es": "20k y 10k: 12,6 V se leen 4,2 V."
+      },
+      "parts": [
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "20k",
+          "a": "VM",
+          "b": "VBAT_ADC"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "VBAT_ADC",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "VBAT_ADC",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "title": {
+        "en": "Motor driver",
+        "es": "Driver del motor"
+      },
+      "note": {
+        "en": "The program limits the duty: 6 V out of 12.6 V is 47 %. STBY goes up with the 5 V.",
+        "es": "El programa limita el ciclo: 6 V de 12,6 V es 47 %. STBY sube con los 5 V."
+      },
+      "source": "TB6612FNG, p. 3 and 9",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "tb6612fng",
+          "nets": {
+            "13": "VM",
+            "14": "VM",
+            "24": "VM",
+            "VCC": "+5V",
+            "3": "GND",
+            "4": "GND",
+            "9": "GND",
+            "10": "GND",
+            "18": "GND",
+            "1": "M1",
+            "2": "M1",
+            "5": "M2",
+            "6": "M2",
+            "PWMB": "GND",
+            "BIN1": "GND",
+            "BIN2": "GND",
+            "STBY": "STBY",
+            "AIN1": "+5V",
+            "AIN2": "GND",
+            "PWMA": "PWM"
+          }
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "10k",
+          "a": "STBY",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "10u",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "100n",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C4",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "1k",
+          "a": "+5V",
+          "b": "STBY"
+        },
+        {
+          "ref": "J2",
+          "chip": "load-out",
+          "nets": {
+            "A": "M1",
+            "B": "M2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "9": "VBAT_ADC",
+            "24": "PWM"
+          }
+        }
+      ]
+    }
+  ]
+}

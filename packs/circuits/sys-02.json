@@ -1,0 +1,185 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-02",
+  "title": {
+    "en": "A motor with its encoder",
+    "es": "Un motor con su encoder"
+  },
+  "rails": {
+    "VM": 6,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Motor supply",
+        "es": "Fuente del motor"
+      },
+      "note": {
+        "en": "6 V, with its fuse and a switch within reach.",
+        "es": "6 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "2A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "title": {
+        "en": "Motor driver",
+        "es": "Driver del motor"
+      },
+      "note": {
+        "en": "STBY has a resistor to ground: the motor is off until the program asks.",
+        "es": "STBY tiene una resistencia a tierra: el motor está apagado hasta que el programa lo pide."
+      },
+      "source": "TB6612FNG, p. 3 and 9",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "tb6612fng",
+          "nets": {
+            "13": "VM",
+            "14": "VM",
+            "24": "VM",
+            "VCC": "+5V",
+            "3": "GND",
+            "4": "GND",
+            "9": "GND",
+            "10": "GND",
+            "18": "GND",
+            "1": "M1",
+            "2": "M1",
+            "5": "M2",
+            "6": "M2",
+            "PWMB": "GND",
+            "BIN1": "GND",
+            "BIN2": "GND",
+            "STBY": "STBY",
+            "AIN1": "AIN1",
+            "AIN2": "AIN2",
+            "PWMA": "PWMA"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "STBY",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "10u",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "100n",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "title": {
+        "en": "Motor and encoder",
+        "es": "Motor y encoder"
+      },
+      "note": {
+        "en": "The encoder's outputs may be open: 10 kΩ lifts them.",
+        "es": "Las salidas del encoder pueden ser abiertas: 10 kΩ las sube."
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "encoder-motor-6",
+          "nets": {
+            "M1": "M1",
+            "M2": "M2",
+            "VCC": "+5V",
+            "GND": "GND",
+            "A": "ENC_A",
+            "B": "ENC_B"
+          }
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "ENC_A"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "ENC_B"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "17": "ENC_A",
+            "18": "ENC_B",
+            "21": "STBY",
+            "22": "AIN1",
+            "23": "AIN2",
+            "24": "PWMA",
+            "5": "+5V"
+          }
+        }
+      ]
+    }
+  ]
+}

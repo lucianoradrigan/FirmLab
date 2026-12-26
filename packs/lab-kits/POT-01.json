@@ -1,0 +1,151 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-01",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does the cell not go straight to an ESP32-S3 pin?",
+        "es": "¿Por qué la celda no va directo a un pin del ESP32-S3?"
+      },
+      "answer": {
+        "en": "Full, it gives 4.2 V: more than the pin accepts, and more than the ADC reads (about 2.9 V).",
+        "es": "Llena da 4,2 V: más de lo que admite el pin y más de lo que lee el ADC (unos 2,9 V)."
+      }
+    },
+    {
+      "ask": {
+        "en": "What is the capacitor of the divider for, and what does it cost?",
+        "es": "¿Para qué es el condensador del divisor y qué cuesta?"
+      },
+      "answer": {
+        "en": "It gives the ADC charge at once; in exchange you wait about 7 τ after connecting.",
+        "es": "Le entrega carga de golpe al ADC; a cambio hay que esperar unos 7 τ después de conectar."
+      }
+    },
+    {
+      "ask": {
+        "en": "The factory calibration still leaves ±50 mV. How much is that at the cell?",
+        "es": "La calibración de fábrica deja ±50 mV. ¿Cuánto es eso en la celda?"
+      },
+      "answer": {
+        "en": "±100 mV: the divider halves the voltage and the program doubles it, error included.",
+        "es": "±100 mV: el divisor parte la tensión por dos y el programa la duplica, con error y todo."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated: an ADC with an error of scale and another of offset, and a little noise.",
+      "es": "Simulado: un ADC con un error de escala, otro de corrimiento y un poco de ruido."
+    },
+    "columns": [
+      {
+        "id": "multimeter_v",
+        "label": {
+          "en": "Multimeter",
+          "es": "Multímetro"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "program_v",
+        "label": {
+          "en": "Program",
+          "es": "Programa"
+        },
+        "unit": "V"
+      }
+    ],
+    "x": "multimeter_v",
+    "y": [
+      "program_v"
+    ],
+    "ask": {
+      "en": "Find the scale and the offset with two far points. How wrong is it at 3.0 V if you only correct the offset at 3.8 V?",
+      "es": "Encuentra la escala y el corrimiento con dos puntos lejanos. ¿Cuánto se equivoca en 3,0 V si solo corriges el corrimiento en 3,8 V?"
+    },
+    "answer": {
+      "en": "Scale 0.97 and offset +0.03 V: volts = (program − 0.03) / 0.97. Correcting only at 3.8 V (+0.087), at 3.0 V it says about 3.02: 25 mV too many, just where the cut is decided.",
+      "es": "Escala 0,97 y corrimiento +0,03 V: tensión = (programa − 0,03) / 0,97. Corrigiendo solo en 3,8 V (+0,087), en 3,0 V dice unos 3,02: 25 mV de más, justo donde se decide el corte."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-01/src/main.cpp",
+    "find": "const float RATIO = (100.0 + 100.0) / 100.0;",
+    "change": "const float RATIO = (100.0 + 220.0) / 220.0;",
+    "symptom": {
+      "en": "It reads 2.8 V on a cell of 3.86 V. With «real 3.86» it is right, and wrong again as the cell goes down.",
+      "es": "Lee 2,8 V en una celda de 3,84 V. Con «real 3.86» acierta, y vuelve a fallar cuando la celda baja."
+    },
+    "clues": [
+      {
+        "en": "Divide the true voltage by the one it says, at both points. Is it the same number?",
+        "es": "Divide la tensión verdadera por la que dice, en los dos puntos. ¿Es el mismo número?"
+      },
+      {
+        "en": "If the quotient does not change, the error is of scale: adding a number does not fix it.",
+        "es": "Si el cociente no cambia, el error es de escala: sumar un número no lo arregla."
+      },
+      {
+        "en": "Which constant of the program turns the pin's volts into the cell's?",
+        "es": "¿Qué constante del programa convierte los volts del pin en los de la celda?"
+      }
+    ],
+    "cause": {
+      "en": "RATIO is that of a divider of 100k and 220k (1.45), and this circuit has 100k and 100k (2).",
+      "es": "RATIO es la de un divisor de 100k y 220k (1,45), y este circuito tiene 100k y 100k (2)."
+    },
+    "fix": {
+      "en": "RATIO = (100 + 100) / 100. Scale is fixed by multiplying; offset, by adding.",
+      "es": "RATIO = (100 + 100) / 100. La escala se corrige multiplicando; el corrimiento, sumando."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Divider",
+        "es": "Divisor"
+      },
+      "full": {
+        "en": "Justifies the resistors, the switch and the wait with numbers.",
+        "es": "Justifica con números las resistencias, el interruptor y la espera."
+      },
+      "partial": {
+        "en": "The divider works, but the wait or the consumption is missing.",
+        "es": "El divisor funciona, pero falta la espera o el consumo."
+      }
+    },
+    {
+      "name": {
+        "en": "Calibration",
+        "es": "Calibración"
+      },
+      "full": {
+        "en": "Two points, scale and offset, and the error that is left.",
+        "es": "Dos puntos, escala y corrimiento, y el error que queda."
+      },
+      "partial": {
+        "en": "A single point, without saying where it stops being right.",
+        "es": "Un solo punto, sin decir dónde deja de servir."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Reading right after connecting the divider.",
+        "es": "Leer apenas se conecta el divisor."
+      },
+      {
+        "en": "Giving three decimals to a reading with an error of a tenth.",
+        "es": "Dar tres decimales a una lectura que se equivoca en una décima."
+      }
+    ]
+  }
+}

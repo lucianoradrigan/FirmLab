@@ -1,0 +1,160 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-03",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How many pulses is a turn with 1/16 step?",
+        "es": "¿Cuántos pulsos es una vuelta con 1/16 de paso?"
+      },
+      "answer": {
+        "en": "200 × 16 = 3200.",
+        "es": "200 × 16 = 3200."
+      }
+    },
+    {
+      "ask": {
+        "en": "How does the program know that a step was lost?",
+        "es": "¿Cómo sabe el programa que se perdió un paso?"
+      },
+      "answer": {
+        "en": "It does not: there is no sensor. That is why it is avoided with a ramp.",
+        "es": "No lo sabe: no hay sensor. Por eso se evita con una rampa."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does it lose steps when starting fast?",
+        "es": "¿Por qué pierde pasos al partir rápido?"
+      },
+      "answer": {
+        "en": "The rotor has inertia: the field goes away and the rotor no longer follows it.",
+        "es": "El rotor tiene inercia: el campo se adelanta y el rotor ya no lo sigue."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "steps_per_s",
+        "label": {
+          "en": "Speed",
+          "es": "Velocidad"
+        },
+        "unit": "pasos/s"
+      },
+      {
+        "id": "lost_without_ramp",
+        "label": {
+          "en": "Lost without a ramp",
+          "es": "Perdidos sin rampa"
+        },
+        "unit": "µpasos"
+      },
+      {
+        "id": "lost_with_ramp",
+        "label": {
+          "en": "Lost with a ramp",
+          "es": "Perdidos con rampa"
+        },
+        "unit": "µpasos"
+      }
+    ],
+    "x": "steps_per_s",
+    "y": [
+      "lost_without_ramp",
+      "lost_with_ramp"
+    ],
+    "ask": {
+      "en": "From what speed can it no longer start at once? How many turns does it lose, and why almost all of it?",
+      "es": "¿Desde qué velocidad ya no puede partir de golpe? ¿Cuántas vueltas pierde y por qué casi todo?"
+    },
+    "answer": {
+      "en": "Between 300 and 350 steps/s. It loses 3184 of 3200 microsteps: the whole turn. It does not lose a few: once out of step, the rotor trembles in its place. With the ramp it gets to 1500 without losing one.",
+      "es": "Entre 300 y 350 pasos/s. Pierde 3184 de 3200 micropasos: la vuelta entera. No pierde unos pocos: una vez fuera de paso, el rotor tiembla en su lugar. Con la rampa llega a 1500 sin perder ninguno."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-03/src/main.cpp",
+    "find": "const int MICRO = 16;",
+    "change": "const int MICRO = 8;",
+    "symptom": {
+      "en": "You ask for one turn and the shaft does half. The program says «listo».",
+      "es": "Pides una vuelta y el eje da media. El programa dice «listo»."
+    },
+    "clues": [
+      {
+        "en": "Exactly half, always. Do lost steps look like that?",
+        "es": "Exactamente la mitad, siempre. ¿Los pasos perdidos se ven así?"
+      },
+      {
+        "en": "How many pulses does the program say a turn has?",
+        "es": "¿Cuántos pulsos dice el programa que tiene una vuelta?"
+      },
+      {
+        "en": "What do MS1, MS2 and MS3 at 5 V choose in the A4988?",
+        "es": "¿Qué eligen MS1, MS2 y MS3 a 5 V en el A4988?"
+      }
+    ],
+    "cause": {
+      "en": "The program counts with 1/8 step (MICRO = 8) and the driver is wired for 1/16.",
+      "es": "El programa cuenta con 1/8 de paso (MICRO = 8) y el driver está conectado para 1/16."
+    },
+    "fix": {
+      "en": "MICRO = 16, or change MS1 to MS3: the program and the wires must say the same.",
+      "es": "MICRO = 16, o cambiar MS1 a MS3: el programa y los cables deben decir lo mismo."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Ramp",
+        "es": "Rampa"
+      },
+      "full": {
+        "en": "Finds the highest start speed and justifies the acceleration.",
+        "es": "Encuentra la mayor velocidad de partida y justifica la aceleración."
+      },
+      "partial": {
+        "en": "Uses the ramp without testing the limit.",
+        "es": "Usa la rampa sin probar el límite."
+      }
+    },
+    {
+      "name": {
+        "en": "Position",
+        "es": "Posición"
+      },
+      "full": {
+        "en": "Checks the real position, not the one that the program believes.",
+        "es": "Comprueba la posición real, no la que cree el programa."
+      },
+      "partial": {
+        "en": "Is satisfied with «listo».",
+        "es": "Se conforma con el «listo»."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Unplugging the motor with the driver on: it burns it.",
+        "es": "Desconectar el motor con el driver encendido: lo quema."
+      },
+      {
+        "en": "Not adjusting the current before starting.",
+        "es": "No ajustar la corriente antes de partir."
+      }
+    ]
+  }
+}

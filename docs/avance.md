@@ -61,7 +61,7 @@ Las cuenta `make figures`; no se escriben a mano. `make check` falla si las del 
 | Qué | Cuánto |
 |---|---|
 | Placas | 7: Arduino Uno R3, ESP32-S3-DevKitC-1 v1.0 (N16R8), ESP32-S3-WROOM-1 (N16R8), IM-V2, NUCLEO-G474RE (MB1367), Raspberry Pi 5, Raspberry Pi Zero 2 W |
-| Labs | 116 distintos, 14 de ellos de Colegio; 63 escritos paso a paso |
+| Labs | 130 distintos, 14 de ellos de Colegio; 77 escritos paso a paso |
 | Bloques | 22: 6 en Python, 15 en C para ESP‑IDF, 1 de configuración |
 | Piezas del catálogo | 57 |
 | Protocolos | 14 fichas |

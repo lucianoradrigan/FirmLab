@@ -1,0 +1,12 @@
+SYS-05 actuador listo
+corriente: 119 mA
+corriente: 119 mA
+corriente: 119 mA
+corriente: 119 mA
+ATASCO: 648 mA, corte. Escribe sigue
+# a la vista: carro en 50 mm | to the eye: carriage at 50 mm
+sigue, al reves
+final de adentro: detenido
+corriente: 0 mA
+ATASCO: 648 mA, corte. Escribe sigue
+# a la vista: carro en 50 mm | to the eye: carriage at 50 mm

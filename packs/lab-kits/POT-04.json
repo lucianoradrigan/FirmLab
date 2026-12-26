@@ -1,0 +1,175 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-04",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does a linear charger do with the voltage that is left over?",
+        "es": "¿Qué hace un cargador lineal con la tensión que sobra?"
+      },
+      "answer": {
+        "en": "It turns it into heat: (input − cell) × current.",
+        "es": "La convierte en calor: (entrada − celda) × corriente."
+      }
+    },
+    {
+      "ask": {
+        "en": "In which part of the charge does it heat up most?",
+        "es": "¿En qué parte de la carga calienta más?"
+      },
+      "answer": {
+        "en": "At the start of the constant current: the cell is low and the current high.",
+        "es": "Al empezar la corriente constante: la celda está baja y la corriente, alta."
+      }
+    },
+    {
+      "ask": {
+        "en": "How can one pin tell three states?",
+        "es": "¿Cómo puede un solo pin decir tres estados?"
+      },
+      "answer": {
+        "en": "High, low or let go: with two resistors, the pin let go stays in the middle and the ADC tells it apart.",
+        "es": "Alto, bajo o suelto: con dos resistencias, el pin suelto queda al medio y el ADC lo distingue."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "volts",
+        "label": {
+          "en": "Cell voltage",
+          "es": "Tensión de la celda"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "amps",
+        "label": {
+          "en": "Charging current",
+          "es": "Corriente de carga"
+        },
+        "unit": "A"
+      },
+      {
+        "id": "heat_w",
+        "label": {
+          "en": "Heat",
+          "es": "Calor"
+        },
+        "unit": "W"
+      },
+      {
+        "id": "junction_c",
+        "label": {
+          "en": "Inside the chip",
+          "es": "Dentro del chip"
+        },
+        "unit": "°C"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "junction_c"
+    ],
+    "ask": {
+      "en": "You asked for 500 mA. How much does it give, and why? Work out °C per watt from the table.",
+      "es": "Pediste 500 mA. ¿Cuánto entrega y por qué? Saca de la tabla los °C por watt."
+    },
+    "answer": {
+      "en": "About 0.25 A: near 100 °C the chip lowers the current by itself, and stays near 0.32 W. (100 − 25) / 0.32 = 230 °C per watt, that of the bare SOT-23 package: more copper or less current.",
+      "es": "Unos 0,25 A: cerca de 100 °C el chip baja la corriente solo, y queda cerca de 0,32 W. (100 − 25) / 0,32 = 230 °C por watt, los del encapsulado SOT-23 pelado: más cobre o menos corriente."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-04/src/main.cpp",
+    "find": "const uint8_t STAT = 1, USB = 2;",
+    "change": "const uint8_t STAT = 2, USB = 1;",
+    "symptom": {
+      "en": "It always says «sin USB», even with the cable in and the cell charging.",
+      "es": "Siempre dice «sin USB», aunque el cable está puesto y la celda carga."
+    },
+    "clues": [
+      {
+        "en": "Which of the two numbers should be near 2900 mV with the cable in?",
+        "es": "¿Cuál de los dos números debería estar cerca de 2900 mV con el cable puesto?"
+      },
+      {
+        "en": "And which one near zero while it charges?",
+        "es": "¿Y cuál cerca de cero mientras carga?"
+      },
+      {
+        "en": "Follow each divider from the chip to its GPIO.",
+        "es": "Sigue cada divisor desde el chip hasta su GPIO."
+      }
+    ],
+    "cause": {
+      "en": "STAT and USB have their pins swapped in the program: it calls STAT what comes from the USB.",
+      "es": "STAT y USB tienen los pines cambiados en el programa: llama STAT a lo que viene del USB."
+    },
+    "fix": {
+      "en": "STAT = 1, USB = 2, as in the schematic. The two numbers printed on the same line gave it away: print what you read, not only what you conclude.",
+      "es": "STAT = 1, USB = 2, como en el esquemático. Lo delataron los dos números impresos en la misma línea: imprime lo que lees, no solo lo que concluyes."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Heat",
+        "es": "Calor"
+      },
+      "full": {
+        "en": "Calculates the watts and the temperature, and checks them with the page.",
+        "es": "Calcula los watts y la temperatura, y los comprueba con la página."
+      },
+      "partial": {
+        "en": "Calculates the watts, but not the temperature.",
+        "es": "Calcula los watts, pero no la temperatura."
+      }
+    },
+    {
+      "name": {
+        "en": "Current",
+        "es": "Corriente"
+      },
+      "full": {
+        "en": "Chooses PROG with heat, time and the cell's limit.",
+        "es": "Elige PROG con calor, tiempo y el límite de la celda."
+      },
+      "partial": {
+        "en": "Chooses the highest current that the chip allows.",
+        "es": "Elige la corriente más alta que permite el chip."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Thinking the chip is faulty because it gives less than what PROG asks for.",
+        "es": "Creer que el chip está malo porque entrega menos de lo que pide PROG."
+      },
+      {
+        "en": "Connecting STAT, which rises to 5 V, straight to a pin.",
+        "es": "Conectar STAT, que sube a 5 V, directo a un pin."
+      }
+    ]
+  }
+}

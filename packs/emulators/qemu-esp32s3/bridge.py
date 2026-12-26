@@ -178,6 +178,14 @@ def pin_input(message: dict[str, object]) -> bytes | None:
     return line.encode()
 
 
+def adc_input(message: dict[str, object]) -> bytes | None:
+    """La tensión que una pieza del servidor de dispositivos pone en un pin del ADC (línea P, P6)."""
+    pin, mv = message.get("pin"), message.get("mv")
+    if not isinstance(pin, int) or not isinstance(mv, int) or not 1 <= pin <= 20 or not 0 <= mv <= 3300:
+        return None
+    return f"adc {pin} {mv}\n".encode()
+
+
 def efuses() -> bytes:
     """Los eFuses de un chip con el ADC calibrado de fábrica: sin ellos `analogReadMilliVolts` da 0.
 
@@ -380,6 +388,9 @@ class Session:
                 "-drive", f"file={flash},if=mtd,format=raw",
                 "-drive", f"file={efuse},if=none,format=raw,id=efuse",
                 "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse",
+                # Los strapping de una placa que arranca de su flash: GPIO0 = 1 (bit 3) y GPIO46 = 0 (bit 2);
+                # el valor de fábrica de QEMU (0x4) los pone al revés y el programa que los lee se confunde.
+                "-global", "driver=esp32s3.gpio,property=strap_mode,value=8",
                 "-chardev", f"socket,id=con,path={serial_path},server=on,wait=on",
                 "-serial", "chardev:con",
                 "-chardev", f"socket,id=uart1,path={uart1_path},server=on,wait=on",
@@ -616,6 +627,11 @@ def main() -> int:
                     try:
                         message = json.loads(line)
                     except ValueError:
+                        continue
+                    if message.get("type") == "volts":
+                        command = adc_input(message)
+                        if command and session.edu is not None:
+                            session.edu.sendall(command)
                         continue
                     if message.get("type") in ("i2c-log", "speed", "spi-log", "display", "device"):
                         emit(message)

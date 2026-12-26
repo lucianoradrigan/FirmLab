@@ -95,6 +95,7 @@
           "idf",
           "rpi",
           "arduino",
+          "power",
           "colegio"
         ]
       }
@@ -231,6 +232,7 @@
                     "idf",
                     "rpi",
                     "arduino",
+                    "power",
                     "colegio"
                   ]
                 }

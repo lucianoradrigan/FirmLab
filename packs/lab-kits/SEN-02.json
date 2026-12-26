@@ -1,0 +1,180 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-02",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does each BME688 bring its own calibration numbers?",
+        "es": "¿Por qué cada BME688 trae sus propios números de calibración?"
+      },
+      "answer": {
+        "en": "No two come out alike from the factory: with them the same reading gives the right temperature in each one.",
+        "es": "No salen dos iguales de la fábrica: con ellos la misma lectura da la temperatura correcta en cada uno."
+      }
+    },
+    {
+      "ask": {
+        "en": "How much does the pressure change when you go up 1 m?",
+        "es": "¿Cuánto cambia la presión al subir 1 m?"
+      },
+      "answer": {
+        "en": "It falls about 12 Pa, near sea level.",
+        "es": "Baja unos 12 Pa, cerca del nivel del mar."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the gas heater do to the temperature reading?",
+        "es": "¿Qué le hace el calefactor del gas a la lectura de temperatura?"
+      },
+      "answer": {
+        "en": "It warms the chip: used too often, it reads high.",
+        "es": "Entibia el chip: si se usa muy seguido, lee de más."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 BME688 module",
+      "es": "1 módulo BME688"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Simulated: someone goes up the stairs with the board, resting on each landing.",
+      "es": "Simulado: alguien sube la escalera con la placa y descansa en cada piso."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "celsius",
+        "label": {
+          "en": "Temperature",
+          "es": "Temperatura"
+        },
+        "unit": "°C"
+      },
+      {
+        "id": "pascal",
+        "label": {
+          "en": "Pressure",
+          "es": "Presión"
+        },
+        "unit": "Pa"
+      },
+      {
+        "id": "humidity_percent",
+        "label": {
+          "en": "Humidity",
+          "es": "Humedad"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "pascal"
+    ],
+    "ask": {
+      "en": "How many floors did it go up, and how high is each one? How high is the smallest step you can tell apart?",
+      "es": "¿Cuántos pisos subió y cuánto mide cada uno? ¿Cuál es el escalón más chico que puedes distinguir?"
+    },
+    "answer": {
+      "en": "Four landings. 152 Pa in total / 12 Pa per metre = 12.7 m, 3.2 m each. The noise is ±1.5 Pa: less than about 25 cm is lost in it.",
+      "es": "Cuatro pisos. 152 Pa en total / 12 Pa por metro = 12,7 m, 3,2 m cada uno. El ruido es de ±1,5 Pa: menos de unos 25 cm se pierde en él."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/bme688/example/main.c",
+    "find": "\"T=%d.%02d C",
+    "change": "\"T=%d.%d C",
+    "symptom": {
+      "en": "The temperature goes 21.94, 21.98, 22.2, 22.6, 22.14. The room cannot do that.",
+      "es": "La temperatura va 21.94, 21.98, 22.2, 22.6, 22.14. La habitación no puede hacer eso."
+    },
+    "clues": [
+      {
+        "en": "Which readings have fewer digits?",
+        "es": "¿Qué lecturas tienen menos cifras?"
+      },
+      {
+        "en": "If the true series were even, what number would go after 21.98?",
+        "es": "Si la serie verdadera fuera pareja, ¿qué número vendría después de 21.98?"
+      },
+      {
+        "en": "How does the program write the hundredths when there are only 2?",
+        "es": "¿Cómo escribe el programa las centésimas cuando son solo 2?"
+      }
+    ],
+    "cause": {
+      "en": "The decimals are written with %d and not %02d: 22 degrees and 2 hundredths come out as «22.2». The sensor was right.",
+      "es": "Los decimales se escriben con %d y no con %02d: 22 grados y 2 centésimas salen «22.2». El sensor estaba bien."
+    },
+    "fix": {
+      "en": "%d.%02d. Beware: with the averages of a spreadsheet this fault would have gone unnoticed.",
+      "es": "%d.%02d. Ojo: con los promedios de una planilla esta falla habría pasado sin que nadie la viera."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Compensation",
+        "es": "Compensación"
+      },
+      "full": {
+        "en": "Explains what the calibration numbers do, with an example.",
+        "es": "Explica qué hacen los números de calibración, con un ejemplo."
+      },
+      "partial": {
+        "en": "Says that «the library does it».",
+        "es": "Dice que «lo hace la librería»."
+      }
+    },
+    {
+      "name": {
+        "en": "Use of the data",
+        "es": "Uso de los datos"
+      },
+      "full": {
+        "en": "Turns pressure into height and gives the error.",
+        "es": "Convierte presión en altura y da el error."
+      },
+      "partial": {
+        "en": "Gives the height without its error.",
+        "es": "Da la altura sin su error."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Taking the gas resistance for «air quality» without a reference.",
+        "es": "Tomar la resistencia del gas por «calidad del aire» sin una referencia."
+      },
+      {
+        "en": "Measuring with the board inside a closed hand.",
+        "es": "Medir con la placa dentro de la mano cerrada."
+      }
+    ]
+  }
+}

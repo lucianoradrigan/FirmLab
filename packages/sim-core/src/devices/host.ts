@@ -128,6 +128,9 @@ export class DeviceHost {
   /** The edges the parts put on the board's pins since the last `time`, and those pins. */
   private edges: { atUs: number; pin: number; level: 0 | 1 }[] = [];
   private driving = false;
+  /** P6: the voltages the parts put on the analog inputs, as last told. */
+  private readonly analog = new Map<number, number>();
+  private voltsListener: ((pin: number, millivolts: number) => void) | null = null;
   private card: { readonly id: string; readonly device: SdCard } | null = null;
   private readonly kept: Uint8Array | undefined;
 
@@ -153,6 +156,11 @@ export class DeviceHost {
 
   onSpi(listener: ((t: SpiTransaction) => void) | null): void {
     this.spiListener = listener;
+  }
+
+  /** P6: a part's voltage on an analog input; only the emulator knows how to put it there. */
+  onVolts(listener: ((pin: number, millivolts: number) => void) | null): void {
+    this.voltsListener = listener;
   }
 
   setMode(mode: TimingMode): void {
@@ -221,6 +229,13 @@ export class DeviceHost {
       if (pin === undefined) return;
       this.driving = true;
       this.edges.push({ atUs: io.now() / (io.hz / 1e6), pin, level });
+    };
+    io.volts = (name, volts) => {
+      const pin = pins.find((p) => p[0] === name)?.[1];
+      const mv = Math.round(Math.max(0, Math.min(3.3, volts)) * 1000);
+      if (pin === undefined || this.analog.get(pin) === mv) return;
+      this.analog.set(pin, mv);
+      this.voltsListener?.(pin, mv);
     };
     this.follow(io);
     for (const [name, pin] of pins) if (this.driven(pin)) io.set(name, this.level(pin) ? 1 : 0);

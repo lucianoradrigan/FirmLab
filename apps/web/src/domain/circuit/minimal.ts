@@ -205,6 +205,8 @@ export function chipGroup(module: ModulePack, refs: { chip: string; cap: () => s
 
 const PINS_I2C: Readonly<Record<Design["i2c"], readonly [string, string]>> = { "8-9": ["IO8", "IO9"], "36-37": ["IO36", "IO37"], "19-20": ["USB_D-", "USB_D+"], "47-48": ["IO47", "IO48"] };
 
+/** The two sensors that P4.5's node adds, as chips. */
+export const NODE_SENSORS = ["bme688", "bmi270"] as const;
 /** The circuit of a design; with `sensors`, the whole node (P4.5): a BME688 and a BMI270 as chips. */
 export function minimalCircuit(d: Design, sensors: readonly ModulePack[] = []): CircuitPack {
   const count: Record<string, number> = {};

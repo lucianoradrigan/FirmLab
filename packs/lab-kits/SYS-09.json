@@ -1,0 +1,184 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-09",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does a robot need to know where it is with odometry alone?",
+        "es": "¿Qué necesita un robot para saber dónde está solo con odometría?"
+      },
+      "answer": {
+        "en": "What each wheel turned, its diameter and the distance between the two.",
+        "es": "Cuánto giró cada rueda, su diámetro y la distancia entre las dos."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does the error grow with the distance?",
+        "es": "¿Por qué el error crece con la distancia?"
+      },
+      "answer": {
+        "en": "Each step is added to the one before: errors accumulate and nobody corrects them.",
+        "es": "Cada paso se suma al anterior: los errores se acumulan y nadie los corrige."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the robot do if a wheel slips?",
+        "es": "¿Qué hace el robot si una rueda patina?"
+      },
+      "answer": {
+        "en": "It counts turns that did not move it, and does not find out.",
+        "es": "Cuenta vueltas que no lo movieron, y no se entera."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "corner",
+        "label": {
+          "en": "Corner",
+          "es": "Esquina"
+        },
+        "unit": ""
+      },
+      {
+        "id": "believed_x_mm",
+        "label": {
+          "en": "Believed X",
+          "es": "X que cree"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "believed_y_mm",
+        "label": {
+          "en": "Believed Y",
+          "es": "Y que cree"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "real_x_mm",
+        "label": {
+          "en": "Real X",
+          "es": "X real"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "real_y_mm",
+        "label": {
+          "en": "Real Y",
+          "es": "Y real"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "real_distance_home_mm",
+        "label": {
+          "en": "Real distance home",
+          "es": "Distancia real a casa"
+        },
+        "unit": "mm"
+      }
+    ],
+    "x": "corner",
+    "y": [
+      "believed_x_mm",
+      "real_x_mm"
+    ],
+    "ask": {
+      "en": "The program believes that it came home. Where is it really? In which move does the largest part of the error begin?",
+      "es": "El programa cree que volvió a casa. ¿Dónde está de verdad? ¿En qué tramo empieza la mayor parte del error?"
+    },
+    "answer": {
+      "en": "At (−192, 302): 358 mm from home. It starts in the first straight, which already ends 37 mm to one side, and each turn adds its own: a small error of angle becomes centimetres one metre later.",
+      "es": "En (−192, 302): a 358 mm de casa. Empieza en la primera recta, que ya termina 37 mm hacia un lado, y cada giro suma lo suyo: un error chico de ángulo son centímetros un metro después."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-09/src/main.cpp",
+    "find": "const float TRACK = 130;",
+    "change": "const float TRACK = 120;",
+    "symptom": {
+      "en": "The program closes the square within 3 mm. With the tape measure there are 364 mm.",
+      "es": "El programa cierra el cuadrado con 3 mm. Con la cinta métrica son 364 mm."
+    },
+    "clues": [
+      {
+        "en": "Is the straight stretch of 1 m right? Then the wheel's diameter is fine.",
+        "es": "¿La recta de 1 m está bien? Entonces el diámetro de la rueda está bien."
+      },
+      {
+        "en": "Ask for «gira 360» and look at how much is missing.",
+        "es": "Pide «gira 360» y mira cuánto falta."
+      },
+      {
+        "en": "On which constant does the turn depend, and not the straight?",
+        "es": "¿De qué constante depende el giro, y no la recta?"
+      }
+    ],
+    "cause": {
+      "en": "TRACK is 120 and the wheels are 130 mm apart: each turn of 90° stops at 83°. The program uses the same wrong number to move and to measure itself, so it never sees it.",
+      "es": "TRACK vale 120 y las ruedas están a 130 mm: cada giro de 90° se queda en 83°. El programa usa el mismo número malo para moverse y para medirse, así que nunca lo ve."
+    },
+    "fix": {
+      "en": "TRACK = 130, measured between the centres of the wheels and corrected with a turn of 360°. A measurement that depends on the same mistake proves nothing.",
+      "es": "TRACK = 130, medida entre los centros de las ruedas y corregida con un giro de 360°. Una medida que depende del mismo error no prueba nada."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Calibration",
+        "es": "Calibración"
+      },
+      "full": {
+        "en": "Calibrates first the straight and then the turn, with an outside measurement.",
+        "es": "Calibra primero la recta y después el giro, con una medida externa."
+      },
+      "partial": {
+        "en": "Changes both at once.",
+        "es": "Cambia las dos a la vez."
+      }
+    },
+    {
+      "name": {
+        "en": "Error",
+        "es": "Error"
+      },
+      "full": {
+        "en": "Separates what the robot believes from where it is, with a table.",
+        "es": "Separa lo que cree el robot de dónde está, con una tabla."
+      },
+      "partial": {
+        "en": "Reports only what the program says.",
+        "es": "Informa solo lo que dice el programa."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Testing it first on the floor, near a staircase.",
+        "es": "Probarlo primero en el suelo, cerca de una escalera."
+      },
+      {
+        "en": "Correcting the error by changing the square instead of the constants.",
+        "es": "Corregir el error cambiando el cuadrado en vez de las constantes."
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+# tres picos de 3 A, separados por 6 s; el resto, 0.1 A | three peaks of 3 A, 6 s apart; otherwise 0.1 A
+celda 3.20 V, poca carga
+celda 3.21 V, poca carga
+# igual 6 veces más | the same 6 more times
+celda 3.08 V, poca carga
+celda 3.20 V, poca carga
+# igual 10 veces más | the same 10 more times
+celda 3.08 V, poca carga
+celda 3.20 V, poca carga
+# igual 3 veces más | the same 3 more times
+celda 3.19 V, poca carga
+# igual 6 veces más | the same 6 more times
+CORTE: celda vacia
+celda 3.07 V, carga cortada
+celda 3.19 V, carga cortada
+# igual 8 veces más | the same 8 more times
+celda 3.20 V, carga cortada
+# igual 1 vez más | the same 1 more time
+celda 3.21 V, carga cortada
+celda 3.20 V, carga cortada
+# igual 1 vez más | the same 1 more time
+celda 3.21 V, carga cortada
+# igual 2 veces más | the same 2 more times

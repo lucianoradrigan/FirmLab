@@ -25,6 +25,7 @@ import { useLocale } from "@/i18n/use-locale";
 import { useTranslation } from "react-i18next";
 import { progress, useTicks, useVariants } from "@/features/progress/progress-store";
 import { useActiveSection } from "@/lib/active-section";
+import { hasKit } from "@/platform/lab-kits";
 import type { RouteErrorReason } from "../route-errors";
 
 // Loaders make sure a lesson's content is in the query cache before the page renders (no
@@ -93,7 +94,7 @@ export function LessonRoute() {
   const { lesson, lessons, trackId, chooseVariant } = useRouteLesson();
   const ticks = useTicks();
   const track = findTrack(trackId);
-  const sections = lessonSections(lesson);
+  const sections = lessonSections(lesson, hasKit(lesson.id));
   // The pinout is its own section on phones (it comes after the lesson there).
   const active = useActiveSection(["sec-preparation", "sec-goal", ...sections.slice(1).map((s) => s.id), "sec-board"]);
   const { t } = useTranslation();

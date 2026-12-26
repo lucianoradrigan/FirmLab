@@ -1,0 +1,6 @@
+SYS-01 bateria lista
+pack: 2S
+bateria: 8.41 V, celda 4.20 V, duty 71 %
+bateria: 8.24 V, celda 4.12 V, duty 71 %
+bateria: 8.19 V, celda 4.10 V, duty 71 %
+# multímetro: pack 12.2 V | multimeter: pack 12.2 V

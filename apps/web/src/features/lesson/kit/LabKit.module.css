@@ -1,0 +1,134 @@
+.kit {
+  display: grid;
+  gap: 26px;
+  min-inline-size: 0;
+}
+.part {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.part :is(h4, h5, p) {
+  margin: 0;
+}
+.part h4 {
+  font-size: 1.125rem;
+}
+.lead,
+.review {
+  color: var(--muted);
+}
+.review {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.review svg {
+  flex: none;
+}
+.ask {
+  font-weight: 600;
+}
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.3em;
+}
+.list:empty {
+  display: none;
+}
+.answer {
+  margin-block-start: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  font-weight: 400;
+}
+.answer code {
+  overflow-wrap: anywhere;
+}
+.monitor {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  box-sizing: border-box;
+}
+.monitor [data-note] {
+  color: var(--muted);
+  font-family: var(--font-body, inherit);
+}
+.clues,
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.clues {
+  flex-direction: column;
+  align-items: start;
+}
+.kit button:is(.save button, .clues button) {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kit button:is(.save button, .clues button):hover {
+  border-color: currentcolor;
+}
+.save small {
+  color: var(--muted);
+}
+.table {
+  border-collapse: collapse;
+  font-size: 14px;
+  inline-size: 100%;
+}
+/* A long record scrolls inside itself, with its header in sight. */
+.long {
+  max-block-size: 380px;
+  overflow-y: auto;
+}
+.long thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+}
+.table caption {
+  padding-block-end: 6px;
+  font-weight: 600;
+  text-align: start;
+}
+.table :is(th, td) {
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  font-weight: 400;
+}
+.table thead th {
+  color: var(--muted);
+}
+.table tbody th {
+  font-weight: 600;
+}

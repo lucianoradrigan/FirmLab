@@ -49,6 +49,14 @@ def test_the_slider_reaches_the_esp32s3_adc_in_millivolts(qemu_bridge):
     assert qemu_bridge.pin_input({"pin": "3", "value": float("nan")}) is None
 
 
+def test_a_part_of_the_device_server_puts_its_voltage_on_an_adc_pin(qemu_bridge):
+    """Línea P, P6: the cell's divider or the charger's STAT, in millivolts; nothing outside the pin's range."""
+    assert qemu_bridge.adc_input({"type": "adc", "pin": 1, "mv": 1920}) == b"adc 1 1920\n"
+    assert qemu_bridge.adc_input({"type": "adc", "pin": 20, "mv": 0}) == b"adc 20 0\n"
+    for pin, mv in ((0, 100), (21, 100), (3, 3301), (3, -1), ("3", 100), (3, 1.5), (None, None)):
+        assert qemu_bridge.adc_input({"type": "adc", "pin": pin, "mv": mv}) is None
+
+
 def test_the_efuses_carry_the_adc_factory_calibration(qemu_bridge):
     """C3.1: decoded as ESP-IDF does, 850 mV reads what the ideal converter gives at each attenuation."""
     words = struct.unpack("<86I", qemu_bridge.efuses())

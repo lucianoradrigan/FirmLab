@@ -22,7 +22,8 @@
     "iot",
     "ble",
     "sound",
-    "idf"
+    "idf",
+    "power"
   ],
   "mcu": "esp32s3",
   "headers": [

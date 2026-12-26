@@ -1,0 +1,6 @@
+SYS-10 eje: 400 pulsos por mm
+# a la vista: carro en 37 mm, final de carrera sin tocar | to the eye: carriage at 37 mm, limit switch not touched
+home: buscando
+ERROR: interruptor siempre apretado (cable cortado?)
+# a la vista: carro en 39 mm, final de carrera sin tocar | to the eye: carriage at 39 mm, limit switch not touched
+primero home: no se donde estoy

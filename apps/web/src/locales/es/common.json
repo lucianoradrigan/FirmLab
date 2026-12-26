@@ -134,6 +134,10 @@
       "gateway": {
         "title": "Raspberry Pi como gateway",
         "before": "Repasa Python, GPIO y la línea de comandos de Linux. Comprueba la modalidad antes de preparar la Pi."
+      },
+      "power": {
+        "title": "Módulo, baterías y potencia",
+        "before": "Antes, lee una entrada analógica y usa I²C. No necesitas piezas para correrlo: todo es simulado, y aquí no se carga nada de verdad sin un docente."
       }
     }
   },
@@ -278,6 +282,10 @@
     "colegio": {
       "title": "Colegio: proyectos con Arduino",
       "blurb": "Diez proyectos con el Arduino Uno, del primer LED a una barrera de estacionamiento"
+    },
+    "power": {
+      "title": "Módulo y potencia",
+      "blurb": "El módulo suelto, un sensor como chip, baterías, carga segura y bajo consumo"
     }
   },
   "states": {

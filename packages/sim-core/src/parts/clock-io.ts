@@ -23,6 +23,8 @@ export class ClockIo implements PinIo {
   /** What a device tells the program. Nobody listens here: a device that needs it runs next to a CPU. */
   drive(_pin: string, _level: 0 | 1): void {}
   attach?(device: I2cDevice): void;
+  /** P6: a voltage on an analog input, where whoever holds the clock can put it. */
+  volts?(pin: string, volts: number): void;
   at = (cycle: number, fn: () => void): void => void this.queue.push({ at: Math.max(cycle, this.t + 1), fn });
 
   /** The program writes a pin (null: it lets go of it). */

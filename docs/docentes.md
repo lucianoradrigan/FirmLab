@@ -101,6 +101,22 @@ Después:
 
 Una pista nueva pide además su entrada en `content/tracks.ts`, su icono y su kit: ver §3 de [agregar-una-placa.md](agregar-una-placa.md).
 
+## El kit de un lab (preguntas, datos, falla, informe, rúbrica)
+
+33 labs (MOD, POT, SEN-01 a 06 y SYS-01 a 13) terminan con un kit. Es un archivo por lab, en los dos idiomas:
+
+| Archivo | Qué tiene |
+|---|---|
+| `packs/lab-kits/<ID>.json` | Tres preguntas, qué son los datos, la falla (archivo, texto que se busca y texto que se pone), pistas, causa y arreglo, dos criterios de la rúbrica y notas para docentes |
+| `packs/lab-kits/data/<ID>.csv` | Los datos para analizar. Salen de los modelos de `packages/sim-core/src/kits/data.ts` |
+| `packs/lab-kits/evidence/<ID>.txt` | Lo que hace el programa con la falla. Las líneas que empiezan con `#` son notas, `# español \| English` |
+
+- La página aparece sola cuando el archivo existe. `make lab-kits-check` repite todos los datos y las fallas del Uno
+  (unos 6 minutos); las del ESP32-S3 se graban en QEMU con `tools/lab-kits/record.sh`.
+- Si cambias un programa que tiene falla, la prueba `content/lab-kits.test.ts` avisa cuando el cambio ya no calza.
+- `"review": "pending"` muestra «pendiente de revisión docente». Pásalo a `"done"` cuando una persona lo haya revisado.
+- Las respuestas se ven con el modo docente, que las esconde pero no las protege.
+
 ## Que un lab se compile y emule
 
 - **ESP32‑S3 (esp-labs):** el lab vive en `upstream/esp-labs/labs/<lab>/` con su `platformio.ini` y `src/`. El runner lo ofrece si en `upstream/esp-labs/labs.json` está marcado `"buildable": true` y tiene `envs`. Pruébalo con `make fw LAB=<lab>`.

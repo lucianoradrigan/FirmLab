@@ -1,0 +1,12 @@
+# la placa apunta a 0° | the board points to 0°
+B = 20.0 0.0 -35.0 uT  rumbo 90 grados
+# igual 17 veces más | the same 17 more times
+# la placa apunta a 45° | the board points to 45°
+B = 14.1 14.1 -35.0 uT  rumbo 45 grados
+# igual 9 veces más | the same 9 more times
+# la placa apunta a 90° | the board points to 90°
+B = 0.0 20.0 -35.0 uT  rumbo 0 grados
+# igual 8 veces más | the same 8 more times
+# la placa apunta a 180° | the board points to 180°
+B = -20.0 0.0 -35.0 uT  rumbo 270 grados
+# igual 13 veces más | the same 13 more times

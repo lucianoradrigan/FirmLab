@@ -9,6 +9,7 @@ import {
   EMPTY,
   type Finding,
   minimalCircuit,
+  NODE_SENSORS,
   parseDesign,
   type Press,
   RECOMMENDED,
@@ -28,7 +29,7 @@ import styles from "./Circuits.module.css";
 import { dynamicT } from "./i18n";
 
 /** The node's sensors, as chips (P4.5). */
-const SENSORS = ["bme688", "bmi270"].flatMap((id) => MODULES.get(id) ?? []);
+const SENSORS = NODE_SENSORS.flatMap((id) => MODULES.get(id) ?? []);
 const same = (a: Design, b: Design) => (Object.keys(CHOICES) as ChoiceId[]).every((k) => a[k] === b[k]);
 
 /**

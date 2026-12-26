@@ -1,0 +1,181 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-05",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How many bits does it take to change a pin of the expander?",
+        "es": "¿Cuántos bits cuesta cambiar un pin del expansor?"
+      },
+      "answer": {
+        "en": "29: START, address, register and value with their ACKs, and STOP.",
+        "es": "29: START, dirección, registro y valor con sus ACK, y STOP."
+      }
+    },
+    {
+      "ask": {
+        "en": "And how many does it take to change a pin of the chip itself?",
+        "es": "¿Y cuántos cuesta cambiar un pin del propio chip?"
+      },
+      "answer": {
+        "en": "None: one write, tens of nanoseconds.",
+        "es": "Ninguno: una escritura, decenas de nanosegundos."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does an SPI device do if its CS comes down late?",
+        "es": "¿Qué hace un dispositivo SPI si su CS baja tarde?"
+      },
+      "answer": {
+        "en": "It loses the first bits, or does not listen at all.",
+        "es": "Pierde los primeros bits, o no escucha nada."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 FXL6408 module",
+      "es": "1 módulo FXL6408"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Calculated: 29 bits of I²C for each change of CS, and a block of 512 bytes by SPI at 20 MHz.",
+      "es": "Calculado: 29 bits de I²C por cada cambio de CS, y un bloque de 512 bytes por SPI a 20 MHz."
+    },
+    "columns": [
+      {
+        "id": "i2c_khz",
+        "label": {
+          "en": "I²C clock",
+          "es": "Reloj de I²C"
+        },
+        "unit": "kHz"
+      },
+      {
+        "id": "cs_us",
+        "label": {
+          "en": "One change of CS",
+          "es": "Un cambio de CS"
+        },
+        "unit": "µs"
+      },
+      {
+        "id": "block_us",
+        "label": {
+          "en": "Whole block",
+          "es": "Bloque completo"
+        },
+        "unit": "µs"
+      },
+      {
+        "id": "kbytes_per_s",
+        "label": {
+          "en": "Real speed",
+          "es": "Velocidad real"
+        },
+        "unit": "kB/s"
+      }
+    ],
+    "x": "i2c_khz",
+    "y": [
+      "cs_us",
+      "block_us"
+    ],
+    "ask": {
+      "en": "At 400 kHz, what part of the time goes in moving CS? Is it worth going up to 1 MHz?",
+      "es": "A 400 kHz, ¿qué parte del tiempo se va en mover CS? ¿Vale la pena subir a 1 MHz?"
+    },
+    "answer": {
+      "en": "2 × 72.5 of 349.8 µs: 41%. At 1 MHz it goes down to 22%, and 1464 kB/s become 1948. Moving several blocks with each CS gains more, and a CS on a pin of the chip, more still.",
+      "es": "2 × 72,5 de 349,8 µs: 41 %. A 1 MHz baja a 22 %, y 1464 kB/s pasan a 1948. Mover varios bloques con cada CS gana más, y un CS en un pin del chip, más todavía."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/fxl6408/example/main.c",
+    "find": "fxl6408_set(&io, 0, level);",
+    "change": "fxl6408_set(&io, 1, level);",
+    "symptom": {
+      "en": "The monitor says IO0=0, IO0=1… and the card never gets selected.",
+      "es": "El monitor dice IO0=0, IO0=1… y la tarjeta nunca queda seleccionada."
+    },
+    "clues": [
+      {
+        "en": "Does the program print what it reads from the pin, or what it wanted to write?",
+        "es": "¿El programa imprime lo que lee del pin o lo que quiso escribir?"
+      },
+      {
+        "en": "Which pin was set as an output at the start?",
+        "es": "¿Qué pin se configuró como salida al principio?"
+      },
+      {
+        "en": "And which one does it change inside the loop?",
+        "es": "¿Y cuál cambia dentro del bucle?"
+      }
+    ],
+    "cause": {
+      "en": "The loop writes IO1, and CS is on IO0. The line on the screen prints the variable level, not the pin.",
+      "es": "El bucle escribe IO1, y el CS está en IO0. La línea de la pantalla imprime la variable level, no el pin."
+    },
+    "fix": {
+      "en": "fxl6408_set(&io, 0, level), and print what is read back from the pin.",
+      "es": "fxl6408_set(&io, 0, level), e imprimir lo que se vuelve a leer del pin."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Cost of the bus",
+        "es": "Costo del bus"
+      },
+      "full": {
+        "en": "Counts the bits, works out the time and compares it with the measured one.",
+        "es": "Cuenta los bits, calcula el tiempo y lo compara con el medido."
+      },
+      "partial": {
+        "en": "Measures the time, but does not explain it.",
+        "es": "Mide el tiempo, pero no lo explica."
+      }
+    },
+    {
+      "name": {
+        "en": "Decision",
+        "es": "Decisión"
+      },
+      "full": {
+        "en": "Says which signals can go behind the expander and which cannot.",
+        "es": "Dice qué señales pueden ir detrás del expansor y cuáles no."
+      },
+      "partial": {
+        "en": "Puts everything on it because «there are pins».",
+        "es": "Pone todo porque «hay pines»."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Forgetting the start-up state: an input is not a high level.",
+        "es": "Olvidar el estado al encender: una entrada no es un nivel alto."
+      },
+      {
+        "en": "Putting a fast or timed signal behind I²C.",
+        "es": "Poner una señal rápida o con tiempos justos detrás de I²C."
+      }
+    ]
+  }
+}

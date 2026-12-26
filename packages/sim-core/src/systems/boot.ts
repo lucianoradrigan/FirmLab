@@ -6,9 +6,9 @@ import { AvrMachine, CLOCK_HZ } from "../avr/machine.ts";
 import { createDevice, type DeviceModel, type DeviceState } from "../parts/devices.ts";
 
 const MS = CLOCK_HZ / 1000;
-export function boot(lab: string, model: DeviceModel, pins: Record<string, string>, options: Record<string, number> = {}) {
+export function boot(lab: string, model: DeviceModel, pins: Record<string, string>, options: Record<string, number> = {}, folder: "uno" | "kits" = "uno") {
   const serial: number[] = [];
-  const hex = readFileSync(new URL(`../../fixtures/uno/${lab}.hex`, import.meta.url), "utf8");
+  const hex = readFileSync(new URL(`../../fixtures/${folder}/${lab}.hex`, import.meta.url), "utf8");
   const machine = new AvrMachine(parseIntelHex(hex), { serial: (b) => serial.push(b), pin: () => {} });
   const dev = createDevice(model, pins, machine.pinIo(), options)!;
   let state: DeviceState = dev.poll() ?? {};

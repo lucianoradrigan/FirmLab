@@ -1,0 +1,11 @@
+corriente pedida: 500 mA
+celda en 3.0 V: 1.00 W de calor
+celda en 3.4 V: 0.80 W de calor
+celda en 3.8 V: 0.60 W de calor
+celda en 4.2 V: 0.40 W de calor
+# la página: cable puesto, 0.23 A hacia la celda | the page: cable in, 0.23 A into the cell
+sin USB (STAT 2912 mV, USB 20 mV)
+# igual 2 veces más | the same 2 more times
+# sacas el cable | you pull the cable out
+sin USB (STAT 0 mV, USB 0 mV)
+# igual 2 veces más | the same 2 more times

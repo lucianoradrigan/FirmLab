@@ -8,6 +8,7 @@ import { ChipContentSchema } from "./chip.ts";
 import { CircuitChipsSchema, CircuitSchema } from "./circuit.ts";
 import { ComponentPackSchema } from "./component.ts";
 import { BoardKitSchema } from "./kit.ts";
+import { LabKitSchema } from "./lab-kit.ts";
 import { McuPackSchema } from "./mcu.ts";
 import { ModulePackSchema } from "./module.ts";
 import { ProtocolPackSchema } from "./protocol.ts";
@@ -46,6 +47,8 @@ for (const [name, schema] of [
   // Línea P, P4: circuits as data (packs/circuits).
   ["circuit", CircuitSchema],
   ["circuit-chips", CircuitChipsSchema],
+  // Línea P, P6: a lab's kit (packs/lab-kits).
+  ["lab-kit", LabKitSchema],
 ] as const) {
   const json = z.toJSONSchema(schema, { io: "input" });
   writeFileSync(new URL(`${name}.schema.json`, out), `${JSON.stringify(json, null, 2)}\n`);

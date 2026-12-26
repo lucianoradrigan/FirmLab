@@ -1,0 +1,8 @@
+prueba de la placa
+flash: ok
+BME688: ok
+[   196][E][esp32-hal-i2c-ng.c:372] i2cWriteReadNonStop(): i2c_master_transmit_receive failed: [259] ESP_ERR_INVALID_STATE
+[   196][E][Wire.cpp:532] requestFrom(): i2cWriteReadNonStop returned Error 259
+BMI270: FALLA
+revisa su alimentacion, CSB y SDO
+# el programa de MOD-03, en la misma placa: BMI270 0x68: ID 0x24 correcto | MOD-03's program, on the same board: BMI270 0x68: ID 0x24 correcto

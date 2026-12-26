@@ -18,6 +18,7 @@ export function SystemDrawing({ kind, state, values }: Props) {
   return (
     <svg viewBox="0 0 200 120" role="img" aria-label={t(`systems.drawings.${kind}`)} className={styles.drawing}>
       {kind === "battery" ? <Battery cells={n(state, "cells", values["cells"] ?? 3)} soc={n(state, "soc", values["soc"] ?? 100)} /> : null}
+      {kind === "cell" ? <Cells of={values["top"] === undefined ? [n(state, "left", values["soc"] ?? 50)] : [cellSoc(state, "top", values), cellSoc(state, "bottom", values)]} /> : null}
       {kind === "wheel" ? <Dial turns={n(state, "turns", n(state, "degrees") / 360)} {...(values["target"] === undefined ? {} : { asked: values["target"] / 360 })} /> : null}
       {kind === "stepper" ? <Dial turns={n(state, "position") / (200 * n(state, "microsteps", 16))} asked={n(state, "asked") / (200 * n(state, "microsteps", 16))} /> : null}
       {kind === "coil" ? <Coil on={state?.["pulled"] === true} diode={values["diode"] === 1} spike={n(state, "spikes") > 0} /> : null}
@@ -33,17 +34,24 @@ export function SystemDrawing({ kind, state, values }: Props) {
   );
 }
 
-function Battery({ cells, soc }: { readonly cells: number; readonly soc: number }) {
-  const fill = Math.max(0, Math.min(1, soc / 100)) * 60;
+/** Línea P: a pair's device tells volts: from 3.0 V, empty, to 4.2 V, full, only for the drawing. */
+const cellSoc = (s: DeviceState | null, key: string, values: Readonly<Record<string, number>>) => (typeof s?.[key] === "number" ? ((s[key] - 3) / 1.2) * 100 : (values[key] ?? 50));
+
+const Battery = ({ cells, soc }: { readonly cells: number; readonly soc: number }) => <Cells of={Array.from({ length: cells }, () => soc)} />;
+
+function Cells({ of }: { readonly of: readonly number[] }) {
   return (
     <>
-      {Array.from({ length: cells }, (_, i) => (
-        <g key={i} transform={`translate(${100 - cells * 24 + i * 48} 24)`}>
+      {of.map((soc, i) => {
+        const fill = Math.max(0, Math.min(1, soc / 100)) * 60;
+        return (
+        <g key={i} transform={`translate(${100 - of.length * 24 + i * 48} 24)`}>
           <rect x="4" y="0" width="40" height="72" rx="5" className={styles.body} />
           <rect x="16" y="-6" width="16" height="6" rx="2" className={styles.metal} />
           <rect x="10" y={6 + 60 - fill} width="28" height={fill} rx="2" className={soc < 10 ? styles.bad : styles.good} />
         </g>
-      ))}
+        );
+      })}
     </>
   );
 }

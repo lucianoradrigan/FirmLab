@@ -1,0 +1,9 @@
+T=21.90 C  P=101325 Pa  H=44.999 %  gas=0 ohm
+T=21.90 C  P=101325 Pa  H=44.999 %  gas=50000 ohm
+# igual 2 veces más | the same 2 more times
+T=21.94 C  P=101325 Pa  H=44.998 %  gas=50000 ohm
+T=21.98 C  P=101325 Pa  H=44.998 %  gas=50000 ohm
+T=22.2 C  P=101325 Pa  H=44.998 %  gas=50000 ohm
+T=22.6 C  P=101325 Pa  H=45.000 %  gas=50000 ohm
+T=22.14 C  P=101325 Pa  H=44.998 %  gas=50000 ohm
+T=22.18 C  P=101325 Pa  H=45.000 %  gas=50000 ohm

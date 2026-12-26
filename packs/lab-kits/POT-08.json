@@ -1,0 +1,167 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-08",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How does energy pass from the pad to the receiver without a wire?",
+        "es": "¿Cómo pasa la energía de la base al receptor sin cable?"
+      },
+      "answer": {
+        "en": "The pad's coil makes a changing magnetic field that induces voltage in the other one.",
+        "es": "La bobina de la base crea un campo magnético que cambia e induce tensión en la otra."
+      }
+    },
+    {
+      "ask": {
+        "en": "Where do you expect to lose more energy than with a cable?",
+        "es": "¿Dónde esperas perder más energía que con un cable?"
+      },
+      "answer": {
+        "en": "Between the coils, and in the rectifier and the linear charger that follow.",
+        "es": "Entre las bobinas, y en el rectificador y el cargador lineal que siguen."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does the pad cut if there is a coin in between?",
+        "es": "¿Por qué la base corta si hay una moneda en medio?"
+      },
+      "answer": {
+        "en": "The coin heats up with the field. The pad sees power leave that the receiver does not declare.",
+        "es": "La moneda se calienta con el campo. La base ve salir potencia que el receptor no declara."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's Qi model. Illustrative: it changes with each pair of coils.",
+      "es": "Simulado con el modelo de Qi de la página. Ilustrativo: cambia con cada par de bobinas."
+    },
+    "columns": [
+      {
+        "id": "offset_mm",
+        "label": {
+          "en": "Off centre",
+          "es": "Corrido del centro"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "pad_w",
+        "label": {
+          "en": "Into the pad",
+          "es": "Entra a la base"
+        },
+        "unit": "W"
+      },
+      {
+        "id": "cell_w",
+        "label": {
+          "en": "Into the cell",
+          "es": "Llega a la celda"
+        },
+        "unit": "W"
+      },
+      {
+        "id": "total_percent",
+        "label": {
+          "en": "Total efficiency",
+          "es": "Eficiencia total"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "offset_mm",
+    "y": [
+      "total_percent"
+    ],
+    "ask": {
+      "en": "How many watts become heat centred, and how many at 10 mm? From where would you ask the user to place it again?",
+      "es": "¿Cuántos watts se vuelven calor centrado y cuántos a 10 mm? ¿Desde dónde pedirías al usuario que lo acomode?"
+    },
+    "answer": {
+      "en": "1.5 W centred and 5.9 W at 10 mm, for the same 1.9 W in the cell. From about 6 mm more than half is lost: a magnet or a mark on the case avoids it.",
+      "es": "1,5 W centrado y 5,9 W a 10 mm, para los mismos 1,9 W en la celda. Desde unos 6 mm se pierde más de la mitad: un imán o una marca en la caja lo evitan."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-08/src/main.cpp",
+    "find": "const bool on = digitalRead(QI_ON) == LOW;",
+    "change": "const bool on = digitalRead(QI_ON) == HIGH;",
+    "symptom": {
+      "en": "The cell is charging and the program says «esperando» all the time.",
+      "es": "La celda se está cargando y el programa dice «esperando» todo el tiempo."
+    },
+    "clues": [
+      {
+        "en": "What level does the receiver put on QI_ON when it gives power?",
+        "es": "¿Qué nivel pone el receptor en QI_ON cuando entrega energía?"
+      },
+      {
+        "en": "The output is an open drain: it can only pull down.",
+        "es": "La salida es de drenador abierto: solo puede tirar hacia abajo."
+      },
+      {
+        "en": "Compare the two places where the program reads QI_ON.",
+        "es": "Compara los dos lugares donde el programa lee QI_ON."
+      }
+    ],
+    "cause": {
+      "en": "on is true with the pin high, and /CHG means «I give power» when low. The slash in the name says so.",
+      "es": "on vale verdadero con el pin en alto, y /CHG significa «entrego energía» en bajo. Lo dice la barra de su nombre."
+    },
+    "fix": {
+      "en": "on = digitalRead(QI_ON) == LOW, the same as in the second reading.",
+      "es": "on = digitalRead(QI_ON) == LOW, igual que en la segunda lectura."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Efficiency",
+        "es": "Eficiencia"
+      },
+      "full": {
+        "en": "Follows the watts stage by stage and says where most are lost.",
+        "es": "Sigue los watts etapa por etapa y dice dónde se pierden más."
+      },
+      "partial": {
+        "en": "Gives only the total.",
+        "es": "Da solo el total."
+      }
+    },
+    {
+      "name": {
+        "en": "Failures",
+        "es": "Fallas"
+      },
+      "full": {
+        "en": "Tells displaced, metal and full apart, and what to tell the user.",
+        "es": "Distingue corrido, metal y completa, y qué decirle al usuario."
+      },
+      "partial": {
+        "en": "Shows the same message for everything.",
+        "es": "Muestra el mismo mensaje para todo."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Putting the battery or a sheet of metal behind the coil without ferrite.",
+        "es": "Poner la batería o una lámina de metal detrás de la bobina sin ferrita."
+      },
+      {
+        "en": "Comparing with a cable without counting the charger that follows.",
+        "es": "Comparar con un cable sin contar el cargador que viene después."
+      }
+    ]
+  }
+}

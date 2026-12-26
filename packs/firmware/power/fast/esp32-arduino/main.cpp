@@ -50,7 +50,7 @@ void setup() {
 
 void loop() {
   uint8_t r[8];                                     // REG0B a REG12
-  if (readBytes(CHARGER, 0x0B, r, 8)) {
+  if (readBytes(CHARGER, 0x0B, r, 8) && r[3] & 0x7F) {   // en cero: todavía no midió
     static const char *STAGE[] = {"en espera", "precarga", "carga rapida", "completa"};
     const float ts = tsPercent(r[5]);
     const bool cool = ts > 68.0;                    // bajo unos 10 C con este divisor

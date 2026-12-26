@@ -24,6 +24,7 @@ export const STUDY_MODULES: readonly StudyModule[] = [
   { id: "wifi", level: "intermediate", lessons: lessonsOf("wifi") },
   { id: "ble", level: "intermediate", lessons: lessonsOf("ble") },
   { id: "rfid", level: "intermediate", lessons: lessonsOf("rfid") },
+  { id: "power", level: "advanced", lessons: lessonsOf("power") },
   { id: "iot", level: "advanced", lessons: lessonsOf("iot") },
   { id: "gateway", level: "advanced", lessons: lessonsOf("rpi") },
 ];
@@ -49,6 +50,20 @@ export const DURATIONS: Readonly<Record<string, readonly [number, number]>> = {
   "OBJ-07": [30, 45],
   "ST-27": [30, 45],
   "IOT-10": [20, 35],
+  "MOD-01": [45, 75],
+  "MOD-02": [30, 45],
+  "MOD-03": [30, 45],
+  "MOD-04": [180, 360],
+  "POT-01": [45, 75],
+  "POT-02": [30, 45],
+  "POT-03": [45, 75],
+  "POT-04": [30, 45],
+  "POT-05": [45, 75],
+  "POT-06": [45, 60],
+  "POT-07": [45, 60],
+  "POT-08": [30, 45],
+  "POT-09": [45, 60],
+  "POT-10": [120, 240],
   "IOT-11": [20, 35],
   "BUS-01": [20, 35],
   "BUS-02": [20, 35],
@@ -57,6 +72,17 @@ export const DURATIONS: Readonly<Record<string, readonly [number, number]>> = {
 export const PRIOR_LABS: Readonly<Record<string, readonly string[]>> = {
   "01": ["00"],
   "02": ["01"],
+  "MOD-01": ["01"],
+  "MOD-02": ["MOD-01"],
+  "MOD-03": ["MOD-01"],
+  "MOD-04": ["MOD-03"],
+  "POT-02": ["POT-01"],
+  "POT-03": ["POT-01"],
+  "POT-05": ["POT-04"],
+  "POT-06": ["POT-03"],
+  "POT-07": ["POT-01"],
+  "POT-09": ["POT-01"],
+  "POT-10": ["POT-02", "POT-05", "POT-07"],
   "UNO-02": ["UNO-01"],
   "UNO-03": ["UNO-01"],
   "UNO-04": ["UNO-01"],
@@ -89,6 +115,7 @@ export function lessonModes(lesson: Pick<ResolvedLesson, "preview" | "hardware">
     case "uno-run":
     case "uno-parts":
     case "system-run":
+    case "power-run":
     case "driver-qemu":
       return ["emulation", "physical"];
     case "pi-run":

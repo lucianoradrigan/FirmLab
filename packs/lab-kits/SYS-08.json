@@ -1,0 +1,168 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-08",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does the PCA9685 have its own oscillator?",
+        "es": "¿Por qué el PCA9685 tiene su propio oscilador?"
+      },
+      "answer": {
+        "en": "It makes the 16 pulses on its own: the program only changes numbers.",
+        "es": "Hace los 16 pulsos solo: el programa solo cambia números."
+      }
+    },
+    {
+      "ask": {
+        "en": "What is inverse kinematics?",
+        "es": "¿Qué es la cinemática inversa?"
+      },
+      "answer": {
+        "en": "From the point where you want the tool, to work out the angle of each joint.",
+        "es": "Desde el punto donde quieres la herramienta, calcular el ángulo de cada eje."
+      }
+    },
+    {
+      "ask": {
+        "en": "How many places can the arm reach the same point from?",
+        "es": "¿De cuántas formas llega el brazo al mismo punto?"
+      },
+      "answer": {
+        "en": "Two, elbow up and elbow down; and none if it is too far.",
+        "es": "Dos, codo arriba y codo abajo; y ninguna si está muy lejos."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "x_mm",
+        "label": {
+          "en": "X",
+          "es": "X"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "y_mm",
+        "label": {
+          "en": "Y",
+          "es": "Y"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "z_mm",
+        "label": {
+          "en": "Z",
+          "es": "Z"
+        },
+        "unit": "mm"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "x_mm",
+      "y_mm"
+    ],
+    "ask": {
+      "en": "What figure does it draw and what are its sides? What is the largest error in height, and where does it come from?",
+      "es": "¿Qué figura dibuja y cuánto miden sus lados? ¿Cuál es el mayor error de altura y de dónde sale?"
+    },
+    "answer": {
+      "en": "A rectangle of 40 × 60 mm (x from 110 to 150, y from −30 to 30). The height moves some ±0.8 mm around 40: each step of the PWM is 4.9 µs, almost half a degree of the servo.",
+      "es": "Un rectángulo de 40 × 60 mm (x de 110 a 150, y de −30 a 30). La altura se mueve unos ±0,8 mm alrededor de 40: cada paso del PWM son 4,9 µs, casi medio grado del servo."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-08/src/main.cpp",
+    "find": "write8(MODE1, 0x10);",
+    "change": "write8(MODE1, 0x00);",
+    "symptom": {
+      "en": "The servos do not move, or shake. The program calculates the angles well.",
+      "es": "Los servos no se mueven, o tiemblan. El programa calcula bien los ángulos."
+    },
+    "clues": [
+      {
+        "en": "How many Hz does the first line say?",
+        "es": "¿Cuántos Hz dice la primera línea?"
+      },
+      {
+        "en": "What prescale does the chip have when it starts, according to its data sheet?",
+        "es": "¿Qué preescalador tiene el chip al partir, según su hoja de datos?"
+      },
+      {
+        "en": "In what state does it accept a new prescale?",
+        "es": "¿En qué estado acepta un preescalador nuevo?"
+      }
+    ],
+    "cause": {
+      "en": "The PCA9685 only accepts the prescale asleep. The program writes it awake (MODE1 = 0x00) and it stays at 30: 197 Hz.",
+      "es": "El PCA9685 solo acepta el preescalador dormido. El programa lo escribe despierto (MODE1 = 0x00) y se queda en 30: 197 Hz."
+    },
+    "fix": {
+      "en": "MODE1 = 0x10 before writing it. Reading it back and printing it was what gave the fault away.",
+      "es": "MODE1 = 0x10 antes de escribirlo. Volver a leerlo e imprimirlo fue lo que delató la falla."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Kinematics",
+        "es": "Cinemática"
+      },
+      "full": {
+        "en": "Does one point by hand and compares it with the program.",
+        "es": "Hace un punto a mano y lo compara con el programa."
+      },
+      "partial": {
+        "en": "Uses the function without checking a point.",
+        "es": "Usa la función sin comprobar un punto."
+      }
+    },
+    {
+      "name": {
+        "en": "Limits",
+        "es": "Límites"
+      },
+      "full": {
+        "en": "Explains why a point is refused, for distance and for an axis.",
+        "es": "Explica por qué se rechaza un punto, por distancia y por un eje."
+      },
+      "partial": {
+        "en": "Only sees that it does not go.",
+        "es": "Solo ve que no va."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Powering four servos from the Uno's 5V.",
+        "es": "Alimentar cuatro servos desde el 5V del Uno."
+      },
+      {
+        "en": "Having the hands near the arm at start-up.",
+        "es": "Tener las manos cerca del brazo al encender."
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+SYS-04 valvula lista
+valvula: abre a plena corriente
+# abriendo: 500 mA, émbolo adentro | opening: 500 mA, plunger in
+valvula: sostiene con PWM
+# sosteniendo: 67 mA, émbolo afuera | holding: 67 mA, plunger out

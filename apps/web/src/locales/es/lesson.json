@@ -24,6 +24,10 @@
       "title": "Vista previa: lo que deberías ver",
       "short": "Vista previa"
     },
+    "kit": {
+      "title": "Kit: datos, una falla y un informe",
+      "short": "Kit"
+    },
     "board": {
       "short": "Pinout"
     }
@@ -179,5 +183,90 @@
     "buildOnly": "Compila aquí; esta placa no tiene emulador: descarga el firmware y graba la placa.",
     "open": "Abrir la lección {{id}}",
     "remembered": "FirmLab recuerda tu elección para esta placa."
+  },
+  "kit": {
+    "error": "No se pudo cargar. Recarga la página e inténtalo de nuevo.",
+    "pending": "Escrito con datos simulados y pendiente de revisión docente.",
+    "answer": "Respuesta.",
+    "before": {
+      "title": "Antes de empezar",
+      "lead": "Responde primero sin buscar nada. Al final, compara."
+    },
+    "materials": {
+      "title": "Materiales"
+    },
+    "idf": {
+      "title": "El mismo lab en ESP-IDF",
+      "lead": "La pestaña Código tiene la versión de Arduino. Este es el mismo programa como proyecto de ESP-IDF 5.5.",
+      "save": "Descargar el proyecto ESP-IDF"
+    },
+    "data": {
+      "title": "Datos para analizar",
+      "caption": "{{id}}. Eje horizontal: {{x}}",
+      "save": "Descargar el CSV",
+      "format": "Columnas separadas por comas y decimales con punto."
+    },
+    "fault": {
+      "title": "Encuentra la falla escondida",
+      "lead": "Esta versión del programa tiene un solo cambio que la daña. Esto es lo que hace:",
+      "evidence": "Lo que hace el programa con la falla",
+      "clue": "Ver pista {{number}} de {{total}}",
+      "save": "Descargar el programa con la falla",
+      "how": "Para correrlo, pégalo en la pestaña Código en lugar de {{file}}.",
+      "fix": "Arreglo."
+    },
+    "report": {
+      "title": "Informe y rúbrica",
+      "lead": "Completa la plantilla con tus propias mediciones. Así se evalúa.",
+      "save": "Descargar la plantilla",
+      "file": "informe",
+      "words": {
+        "name": "Nombre",
+        "date": "Fecha",
+        "before": "1. Antes de empezar",
+        "setup": "2. Lo que armé",
+        "setupHint": "Esquemático o foto, placa y versión del programa. ¿Qué cambiaste?",
+        "data": "3. Datos",
+        "dataHint": "Tu cálculo, con unidades, y un gráfico. Di si los datos son medidos o simulados.",
+        "diagnosis": "4. Diagnóstico de la falla",
+        "diagnosisRows": [
+          "Lo que vi",
+          "Lo que sospeché",
+          "La prueba que hice y su resultado",
+          "Causa",
+          "Arreglo y cómo lo comprobé"
+        ],
+        "conclusion": "5. Conclusión",
+        "conclusionHint": "¿Qué aprendiste, qué error tienen tus mediciones y qué probarías después?"
+      }
+    },
+    "rubric": {
+      "title": "Rúbrica",
+      "criterion": "Criterio",
+      "points_one": "{{count}} punto",
+      "points_many": "{{count}} puntos",
+      "points_other": "{{count}} puntos",
+      "missing": "Falta, o no tiene explicación.",
+      "diagnosis": {
+        "name": "Diagnóstico",
+        "full": "Llega a la causa con pruebas y comprueba el arreglo.",
+        "partial": "Encuentra la falla, pero cambiando cosas hasta que funciona.",
+        "start": "Solo describe el síntoma."
+      },
+      "report": {
+        "name": "Informe",
+        "full": "Unidades, gráfico, error, y dice qué se midió y qué se simuló.",
+        "partial": "Está completo, pero falta alguna unidad o el origen de los datos.",
+        "start": "Resultados sin explicación."
+      }
+    },
+    "teacher": {
+      "title": "Para docentes",
+      "lead": "El modo docente muestra aquí las respuestas. Las oculta, no las protege: son públicas.",
+      "login": "Las respuestas aparecen en las cuentas que este servidor marca como docentes.",
+      "switch": "Mostrar las respuestas",
+      "minutes": "Tiempo en clase: de {{from}} a {{to}} minutos.",
+      "mistakes": "Errores comunes"
+    }
   }
 }

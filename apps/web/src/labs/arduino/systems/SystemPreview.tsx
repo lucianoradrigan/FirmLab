@@ -3,6 +3,7 @@ import type { DeviceState } from "@firmlab/sim-core/parts";
 import { type Sample, stepMetrics } from "@firmlab/sim-core/systems";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { POWER_LABS } from "@/content/power-labs";
 import { alertsOf, packAdvice, packFits, pidLine, SYSTEM_LABS, type SystemControl, type SystemLab } from "@/content/system-labs";
 import { LazyEmulatorPanel } from "@/features/emulator/RunMode";
 import { getBoard } from "@/platform/board-registry";
@@ -29,7 +30,7 @@ const toDevice = (c: SystemControl, v: number) => ({ [c.id === "kind" ? "load" :
  */
 export function SystemPreview({ lesson }: WidgetProps) {
   const { t, i18n } = useTranslation("parts");
-  const lab = SYSTEM_LABS[lesson.id];
+  const lab = SYSTEM_LABS[lesson.id] ?? POWER_LABS[lesson.id];
   const home = lab?.board ?? BOARD;
   const [board, setBoard] = useState(home);
   const adapter = useRef<EmulatorAdapter | null>(null);
@@ -101,6 +102,12 @@ export function SystemPreview({ lesson }: WidgetProps) {
   /** A number with its unit, or a state in words. */
   const reading = (v: unknown, unit: string) => (typeof v === "string" ? t(`systems.states.${v as "ready"}`) : `${num(v)}${unit ? ` ${unit}` : ""}`);
   const word = (id: SystemControl["id"]) => t(`systems.words.${id}`);
+  const choice = (id: SystemControl["id"], v: number) => {
+    if (id === "kind") return t(`systems.kinds.${v as 0 | 1 | 2}`);
+    if (id === "charger") return t(`systems.chargers.${v as 0 | 1 | 2 | 3}`);
+    if (id === "magnet") return t(`systems.states.${(["none", "weak", "good", "strong"] as const)[v as 0 | 1 | 2 | 3]}`);
+    return `${v}S`;
+  };
   const live = Object.keys(state).length > 0;
   const alerts = alertsOf(state);
   const metrics = lab.step ? metricsOf(rows) : null;
@@ -130,7 +137,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
           <dl className={styles.readouts}>
             {lab.readouts.map((r) => (
               <div key={r.id}>
-                <dt>{word(r.id)}</dt>
+                <dt>{word(r.word ?? r.id)}</dt>
                 <dd>{running ? reading(running[r.id], r.unit) : "–"}</dd>
               </div>
             ))}
@@ -139,18 +146,18 @@ export function SystemPreview({ lesson }: WidgetProps) {
         <div className={styles.controls}>
           {lab.controls.map((c) =>
             c.kind === "switch" ? (
-              <Switch key={c.id} label={word(c.id)} checked={values[c.id] === 1} onChange={(on) => set(c, on ? 1 : 0)} />
+              <Switch key={c.id} label={word(c.word ?? c.id)} checked={values[c.id] === 1} onChange={(on) => set(c, on ? 1 : 0)} />
             ) : c.kind === "choice" ? (
               <ChoiceGroup
                 key={c.id}
-                label={word(c.id)}
+                label={word(c.word ?? c.id)}
                 value={values[c.id] ?? c.initial}
                 onChange={(v) => set(c, v)}
-                choices={c.values.map((v) => ({ key: v, label: c.id === "kind" ? t(`systems.kinds.${v as 0 | 1 | 2}`) : c.id === "magnet" ? t(`systems.states.${(["none", "weak", "good", "strong"] as const)[v as 0 | 1 | 2 | 3]}`) : `${v}S` }))}
+                choices={c.values.map((v) => ({ key: v, label: choice(c.id, v) }))}
               />
             ) : (
               <label key={c.id} className={styles.slider}>
-                <span>{word(c.id)}</span>
+                <span>{word(c.word ?? c.id)}</span>
                 <input type="range" min={c.min} max={c.max} step={c.step} value={values[c.id] ?? c.initial} onChange={(e) => set(c, Number(e.target.value))} />
                 <output>{`${num(values[c.id])} ${c.unit}`}</output>
               </label>

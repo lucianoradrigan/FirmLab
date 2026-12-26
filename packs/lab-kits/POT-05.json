@@ -1,0 +1,176 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-05",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Who decides the charging current: the wall charger, the chip or the cell?",
+        "es": "¿Quién decide la corriente de carga: el cargador de pared, el chip o la celda?"
+      },
+      "answer": {
+        "en": "The cell, with its data sheet. The chip obeys the program; the wall charger only says how much it can give.",
+        "es": "La celda, con su hoja de datos. El chip obedece al programa; el cargador de pared solo dice cuánto puede dar."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why ask for 9 V if the cell is of 4.2 V?",
+        "es": "¿Por qué pedir 9 V si la celda es de 4,2 V?"
+      },
+      "answer": {
+        "en": "The same power with less current in the cable; the charger converts it, it does not burn it.",
+        "es": "La misma potencia con menos corriente en el cable; el cargador la convierte, no la quema."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the NCR18650B allow under 10 °C?",
+        "es": "¿Qué permite la NCR18650B bajo 10 °C?"
+      },
+      "answer": {
+        "en": "0.81 A, half of the 1.625 A it takes at 25 °C.",
+        "es": "0,81 A, la mitad de los 1,625 A que acepta a 25 °C."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "left_5v_percent",
+        "label": {
+          "en": "Charge with 5 V, 0.5 A",
+          "es": "Carga con 5 V, 0,5 A"
+        },
+        "unit": "%"
+      },
+      {
+        "id": "left_9v_percent",
+        "label": {
+          "en": "Charge with 9 V, 2 A",
+          "es": "Carga con 9 V, 2 A"
+        },
+        "unit": "%"
+      },
+      {
+        "id": "amps_5v",
+        "label": {
+          "en": "Current with 5 V",
+          "es": "Corriente con 5 V"
+        },
+        "unit": "A"
+      },
+      {
+        "id": "amps_9v",
+        "label": {
+          "en": "Current with 9 V",
+          "es": "Corriente con 9 V"
+        },
+        "unit": "A"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "left_5v_percent",
+      "left_9v_percent"
+    ],
+    "ask": {
+      "en": "How long does each one take from 10% to 80%? Why does the 5 V one put more than 0.5 A into the cell?",
+      "es": "¿Cuánto tarda cada uno de 10 % a 80 %? ¿Por qué el de 5 V mete más de 0,5 A en la celda?"
+    },
+    "answer": {
+      "en": "About 88 min with 9 V and 230 min with 5 V. 2.5 W at the input are, at 3.8 V and with 90% efficiency, about 0.6 A in the cell: a switching charger trades volts for amps.",
+      "es": "Unos 88 min con 9 V y 230 min con 5 V. 2,5 W a la entrada son, a 3,8 V y con 90 % de eficiencia, unos 0,6 A en la celda: un cargador conmutado cambia volts por amperes."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-05/src/main.cpp",
+    "find": "return write8(CHARGER, 0x04, ma / 64);",
+    "change": "return write8(CHARGER, 0x04, ma / 50);",
+    "symptom": {
+      "en": "The program asks for 1600 mA and the charger puts in 2050. The cell allows 1625.",
+      "es": "El programa pide 1600 mA y el cargador mete 2050. La celda permite 1625."
+    },
+    "clues": [
+      {
+        "en": "Divide what comes out by what was asked for: 2050 / 1600.",
+        "es": "Divide lo que sale por lo que se pidió: 2050 / 1600."
+      },
+      {
+        "en": "How many mA is each step of REG04 worth in the BQ25895's data sheet?",
+        "es": "¿Cuántos mA vale cada paso de REG04 en la hoja de datos del BQ25895?"
+      },
+      {
+        "en": "And in the program?",
+        "es": "¿Y en el programa?"
+      }
+    ],
+    "cause": {
+      "en": "setCurrent divides by 50, as if each step were of 50 mA. They are of 64: 1600 / 50 = 32, and 32 × 64 = 2048 mA.",
+      "es": "setCurrent divide por 50, como si cada paso fuera de 50 mA. Son de 64: 1600 / 50 = 32, y 32 × 64 = 2048 mA."
+    },
+    "fix": {
+      "en": "ma / 64. And a check that would have caught it: read the current that the chip measures and stop if it passes the cell's limit.",
+      "es": "ma / 64. Y un control que lo habría atrapado: leer la corriente que mide el chip y detenerse si pasa el límite de la celda."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Limits",
+        "es": "Límites"
+      },
+      "full": {
+        "en": "Each limit (cell, cable, temperature) with its source.",
+        "es": "Cada límite (celda, cable, temperatura) con su fuente."
+      },
+      "partial": {
+        "en": "Uses the chip's limit and not the cell's.",
+        "es": "Usa el límite del chip y no el de la celda."
+      }
+    },
+    {
+      "name": {
+        "en": "Registers",
+        "es": "Registros"
+      },
+      "full": {
+        "en": "Explains each value written, with its table and page.",
+        "es": "Explica cada valor que escribe, con su tabla y su página."
+      },
+      "partial": {
+        "en": "Copies the values without saying where they come from.",
+        "es": "Copia los valores sin decir de dónde salen."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Leaving the charger's watchdog on: after 40 s it goes back to its own values.",
+        "es": "Dejar puesto el perro guardián del cargador: a los 40 s vuelve a sus propios valores."
+      },
+      {
+        "en": "Assuming that every USB-C charger gives 9 V.",
+        "es": "Suponer que todo cargador USB-C da 9 V."
+      }
+    ]
+  }
+}

@@ -19,8 +19,11 @@ import { sectionTitle } from "./section-labels";
 import { WidgetSlot } from "./WidgetSlot";
 import { WiringTable } from "./WiringTable";
 import { labAssembly } from "@/content/lab-assemblies";
+import { LAB_CIRCUITS } from "@/content/lab-circuits";
 
 // Etapa 26.5: the projects' views load only when a lab has an assembly to show.
+const LabCircuits = lazy(() => import("@/features/circuits/LabCircuits").then((m) => ({ default: m.LabCircuits })));
+const LabKit = lazy(() => import("./kit/LabKit").then((m) => ({ default: m.LabKit })));
 const LabConnection = lazy(() => import("@/features/integration/LabConnection").then((m) => ({ default: m.LabConnection })));
 
 /**
@@ -71,12 +74,18 @@ export function LessonPage({
       case "wiring": {
         // Etapa 26.5: a lab with an assembly shows its diagram, schematic and parts list too.
         const assembly = labAssembly(lesson.id);
+        const circuits = LAB_CIRCUITS[lesson.id];
         return (
           <>
             {lesson.wiring ? <WiringTable wiring={lesson.wiring} /> : null}
             {assembly ? (
               <Suspense fallback={null}>
                 <LabConnection name={`${lesson.id} · ${lesson.title}`} state={assembly} />
+              </Suspense>
+            ) : null}
+            {circuits ? (
+              <Suspense fallback={null}>
+                <LabCircuits key={lesson.id} ids={circuits} />
               </Suspense>
             ) : null}
           </>
@@ -96,6 +105,12 @@ export function LessonPage({
             />
           </div>
         ) : null;
+      case "kit":
+        return (
+          <Suspense fallback={null}>
+            <LabKit key={lesson.id} id={lesson.id} title={lesson.title} />
+          </Suspense>
+        );
     }
   }
 

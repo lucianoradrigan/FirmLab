@@ -1,7 +1,7 @@
 import type { ResolvedLesson } from "./lesson";
 
 /** The parts of a lesson page, in reading order. Each has its own icon and colour cue. */
-export type SectionKind = "goal" | "explain" | "wiring" | "commands" | "steps" | "preview";
+export type SectionKind = "goal" | "explain" | "wiring" | "commands" | "steps" | "preview" | "kit";
 
 export interface LessonSection {
   /** DOM id of the section, also its key in the section nav. */
@@ -22,7 +22,7 @@ export interface LessonSection {
  * The sections a lesson shows, built from what it actually has: a lesson without wiring has no
  * "Wire" step. The page and its section nav both read this list, so they never disagree.
  */
-export function lessonSections(lesson: ResolvedLesson): LessonSection[] {
+export function lessonSections(lesson: ResolvedLesson, kit = false): LessonSection[] {
   const sections: LessonSection[] = [{ id: "sec-goal", kind: "goal" }];
   lesson.panels.forEach((panel, i) =>
     sections.push({
@@ -43,5 +43,7 @@ export function lessonSections(lesson: ResolvedLesson): LessonSection[] {
     sections.push({ id: "sec-commands", kind: "commands" });
   sections.push({ id: "sec-steps", kind: "steps" });
   if (lesson.preview) sections.push({ id: "sec-preview", kind: "preview" });
+  // Línea P, P6: the labs with a kit (questions, data, a fault to find, report and rubric).
+  if (kit) sections.push({ id: "sec-kit", kind: "kit" });
   return sections;
 }

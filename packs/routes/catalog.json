@@ -2228,6 +2228,426 @@
    ]
   },
   {
+   "route": "/lessons/MOD-01",
+   "kind": "lesson",
+   "title": {
+    "en": "MOD-01 What a bare ESP32-S3-WROOM-1 needs to start",
+    "es": "MOD-01 Lo que un ESP32-S3-WROOM-1 suelto necesita para arrancar"
+   },
+   "text": {
+    "en": "Module and power. Leave the development board: choose the supply, the capacitors, the EN network, the buttons and the console of a bare module, and read from its first program that it started well.",
+    "es": "Módulo y potencia. Deja la placa de desarrollo: elige la alimentación, los condensadores, la red de EN, los botones y la consola de un módulo suelto, y lee en su primer programa que arrancó bien."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-01/code",
+   "kind": "code",
+   "title": {
+    "en": "MOD-01 What a bare ESP32-S3-WROOM-1 needs to start: the code",
+    "es": "MOD-01 Lo que un ESP32-S3-WROOM-1 suelto necesita para arrancar: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-02",
+   "kind": "lesson",
+   "title": {
+    "en": "MOD-02 Why did it restart? Ask the chip",
+    "es": "MOD-02 ¿Por qué se reinició? Pregúntale al chip"
+   },
+   "text": {
+    "en": "Module and power. Provoke the usual restarts on purpose, read the reason that the chip keeps, and tell a circuit problem from a program problem.",
+    "es": "Módulo y potencia. Provoca a propósito los reinicios de siempre, lee el motivo que guarda el chip y distingue un problema de circuito de uno de programa."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-02/code",
+   "kind": "code",
+   "title": {
+    "en": "MOD-02 Why did it restart? Ask the chip: the code",
+    "es": "MOD-02 ¿Por qué se reinició? Pregúntale al chip: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-03",
+   "kind": "lesson",
+   "title": {
+    "en": "MOD-03 From the breakout module to the chip on your board",
+    "es": "MOD-03 Del módulo comprado al chip en tu placa"
+   },
+   "text": {
+    "en": "Module and power. Replace the BME688 and BMI270 modules by the bare chips: what the module did for you, how to choose each address and how to check that the right chip is there.",
+    "es": "Módulo y potencia. Cambia los módulos del BME688 y del BMI270 por los chips sueltos: qué hacía el módulo por ti, cómo elegir cada dirección y cómo comprobar que está el chip correcto."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-03/code",
+   "kind": "code",
+   "title": {
+    "en": "MOD-03 From the breakout module to the chip on your board: the code",
+    "es": "MOD-03 Del módulo comprado al chip en tu placa: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-04",
+   "kind": "lesson",
+   "title": {
+    "en": "MOD-04 From the schematic to a board you can test",
+    "es": "MOD-04 Del esquemático a una placa que se puede probar"
+   },
+   "text": {
+    "en": "Module and power. Put together USB-C, regulator, module and two sensors in KiCad, pass ERC and DRC, and write the test that decides if a finished board is good.",
+    "es": "Módulo y potencia. Junta USB-C, regulador, módulo y dos sensores en KiCad, pasa ERC y DRC, y ten la prueba que decide si una placa armada está buena."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/MOD-04/code",
+   "kind": "code",
+   "title": {
+    "en": "MOD-04 From the schematic to a board you can test: the code",
+    "es": "MOD-04 Del esquemático a una placa que se puede probar: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-01",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-01 Measure a cell with an ADC that has error",
+    "es": "POT-01 Medir una celda con un ADC que tiene error"
+   },
+   "text": {
+    "en": "Module and power. Read a lithium cell through a divider that connects only to measure, wait for its capacitor, use the factory calibration and correct what is left with a multimeter.",
+    "es": "Módulo y potencia. Lee una celda de litio por un divisor que se conecta solo para medir, espera a su condensador, usa la calibración de fábrica y corrige lo que queda con un multímetro."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-01/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-01 Measure a cell with an ADC that has error: the code",
+    "es": "POT-01 Medir una celda con un ADC que tiene error: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-02",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-02 Volts are not charge",
+    "es": "POT-02 Los voltios no son la carga"
+   },
+   "text": {
+    "en": "Module and power. Read the same cell with the ADC and with a MAX17048, and see when each one gives a useful percentage.",
+    "es": "Módulo y potencia. Lee la misma celda con el ADC y con un MAX17048, y mira cuándo cada uno da un porcentaje útil."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-02/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-02 Volts are not charge: the code",
+    "es": "POT-02 Los voltios no son la carga: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-03",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-03 Know which stage the charge is in, and stop it in time",
+    "es": "POT-03 Saber en qué etapa va la carga, y detenerla a tiempo"
+   },
+   "text": {
+    "en": "Module and power. Watch a BQ24074 with a state machine: precharge, constant current, constant voltage and done, with your own limits of temperature and time.",
+    "es": "Módulo y potencia. Mira a un BQ24074 con una máquina de estados: precarga, corriente constante, tensión constante y completa, con límites propios de temperatura y de tiempo."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-03/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-03 Know which stage the charge is in, and stop it in time: the code",
+    "es": "POT-03 Saber en qué etapa va la carga, y detenerla a tiempo: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-04",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-04 The simplest charger burns what it does not use",
+    "es": "POT-04 El cargador más simple quema lo que no usa"
+   },
+   "text": {
+    "en": "Module and power. Set the current of an MCP73831 with a resistor, work out its heat, see how it lowers the current by itself, and read its state from one pin.",
+    "es": "Módulo y potencia. Fija la corriente de un MCP73831 con una resistencia, calcula su calor, mira cómo baja la corriente solo y lee su estado con un solo pin."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-04/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-04 The simplest charger burns what it does not use: the code",
+    "es": "POT-04 El cargador más simple quema lo que no usa: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-05",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-05 Ask for 9 V and charge as fast as the cell allows",
+    "es": "POT-05 Pedir 9 V y cargar tan rápido como permita la celda"
+   },
+   "text": {
+    "en": "Module and power. Negotiate 9 V by USB-C, set a switching charger register by register, and lower the current when the cell is cold.",
+    "es": "Módulo y potencia. Negocia 9 V por USB-C, configura un cargador conmutado registro por registro y baja la corriente cuando la celda está fría."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-05/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-05 Ask for 9 V and charge as fast as the cell allows: the code",
+    "es": "POT-05 Pedir 9 V y cargar tan rápido como permita la celda: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-06",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-06 The sum looks right; one cell does not",
+    "es": "POT-06 La suma se ve bien; una celda, no"
+   },
+   "text": {
+    "en": "Module and power. Read each cell of a pack in series, understand why the total hides an overfull one, and turn on the balance of a BQ25887; then compare with a 3S monitor.",
+    "es": "Módulo y potencia. Lee cada celda de un pack en serie, entiende por qué el total esconde una pasada, y activa el balance de un BQ25887; después compara con un monitor 3S."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-06/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-06 The sum looks right; one cell does not: the code",
+    "es": "POT-06 La suma se ve bien; una celda, no: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-07",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-07 Three barriers between a mistake and a fire",
+    "es": "POT-07 Tres barreras entre un error y un incendio"
+   },
+   "text": {
+    "en": "Module and power. Decide what each barrier does (program, protector and fuse), cut the load before the cell is damaged and do not take a peak for an empty cell.",
+    "es": "Módulo y potencia. Decide qué hace cada barrera (programa, protector y fusible), corta la carga antes de dañar la celda y no confundas un pico con una celda vacía."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-07/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-07 Three barriers between a mistake and a fire: the code",
+    "es": "POT-07 Tres barreras entre un error y un incendio: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-08",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-08 Follow the watts from the pad to the cell",
+    "es": "POT-08 Sigue los watts desde la base hasta la celda"
+   },
+   "text": {
+    "en": "Module and power. Charge through a Qi receiver, see where the energy is lost, and tell the user when the phone is badly placed.",
+    "es": "Módulo y potencia. Carga por un receptor Qi, mira dónde se pierde la energía y avisa al usuario cuando está mal puesto."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-08/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-08 Follow the watts from the pad to the cell: the code",
+    "es": "POT-08 Sigue los watts desde la base hasta la celda: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-09",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-09 From days to months on the same cell",
+    "es": "POT-09 De días a meses con la misma celda"
+   },
+   "text": {
+    "en": "Module and power. Measure how long the node stays awake, turn the 5 V on only while it is used, sleep the rest, and work out how long the cell lasts.",
+    "es": "Módulo y potencia. Mide cuánto tiempo está despierto el nodo, prende los 5 V solo mientras se usan, duerme el resto y calcula cuánto dura la celda."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-09/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-09 From days to months on the same cell: the code",
+    "es": "POT-09 De días a meses con la misma celda: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-10",
+   "kind": "lesson",
+   "title": {
+    "en": "POT-10 USB-C, charge, gauge and a load that is cut in time",
+    "es": "POT-10 USB-C, carga, medidor y una carga que se corta a tiempo"
+   },
+   "text": {
+    "en": "Module and power. Bring together the previous labs: a supply that charges fast and safely, knows how much is left, keeps working without USB and cuts its output before emptying the cell.",
+    "es": "Módulo y potencia. Junta los labs anteriores: una fuente que carga rápido y segura, sabe cuánto le queda, sigue trabajando sin USB y corta su salida antes de vaciar la celda."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
+   "route": "/lessons/POT-10/code",
+   "kind": "code",
+   "title": {
+    "en": "POT-10 USB-C, charge, gauge and a load that is cut in time: the code",
+    "es": "POT-10 USB-C, carga, medidor y una carga que se corta a tiempo: el código"
+   },
+   "text": {
+    "en": "The lab's source code with a guided reader.",
+    "es": "El código fuente del lab con un lector guiado."
+   },
+   "boards": [
+    "esp32-s3-devkitc1"
+   ]
+  },
+  {
    "route": "/lessons/RPI-21",
    "kind": "lesson",
    "title": {

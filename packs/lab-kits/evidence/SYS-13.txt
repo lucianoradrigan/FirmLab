@@ -1,0 +1,7 @@
+SYS-13 sujeta el robot derecho
+no lo muevas: midiendo el giroscopo
+giroscopo quieto: 1.21 grados/s
+listo: suelta el robot
+suelto: equilibrando
+a toda velocidad a los 4.8 s: motores cortados
+# a la vista: inclinación -55°, caídas: 1 | to the eye: tilt -55°, falls: 1

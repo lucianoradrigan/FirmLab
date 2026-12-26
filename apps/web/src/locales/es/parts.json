@@ -634,7 +634,33 @@
       "tilt": "Inclinación real",
       "speed": "Velocidad de las ruedas",
       "stood": "Tiempo de pie",
-      "falls": "Caídas"
+      "falls": "Caídas",
+      "cell": "Celda",
+      "cellVolts": "Tensión de la celda",
+      "drain": "Consumo de la carga",
+      "left": "Carga que queda",
+      "pinVolts": "En el pin ahora",
+      "adcError": "Lo que se equivoca el ADC de este chip",
+      "trip": "Protector",
+      "supply": "USB conectado",
+      "connected": "Celda conectada",
+      "celsius": "Temperatura",
+      "stage": "Cargador",
+      "junctionC": "Dentro del chip",
+      "heatW": "Calor",
+      "cellC": "Temperatura de la celda",
+      "charger": "Cargador de pared",
+      "inputVolts": "Tensión de entrada",
+      "offset": "Corrido del centro",
+      "metal": "Un metal en medio",
+      "link": "Base Qi",
+      "inWatts": "Entra a la base",
+      "total": "Llega a la celda",
+      "top": "Celda de arriba",
+      "bottom": "Celda de abajo",
+      "pack": "Las dos juntas",
+      "draining": "Balancea",
+      "chargeAmps": "Corriente de carga"
     },
     "kinds": {
       "0": "Solenoide",
@@ -675,7 +701,8 @@
       "rover": "Robot visto desde arriba, el cuadrado de 1 m y el camino que siguió de verdad",
       "axis": "Carro sobre su husillo, con el interruptor a la izquierda y un tope en cada extremo",
       "bus": "Dos servos en el mismo cable de datos",
-      "balancer": "Robot de dos ruedas visto de lado, con su inclinación"
+      "balancer": "Robot de dos ruedas visto de lado, con su inclinación",
+      "cell": "La celda con la carga que tiene"
     },
     "fit": {
       "title": "Qué puede alimentar un pack de {{cells}}S (de {{low}} a {{full}} V)",
@@ -715,7 +742,32 @@
       "none": "Ninguno",
       "weak": "Débil",
       "good": "Bien",
-      "strong": "Muy cerca"
+      "strong": "Muy cerca",
+      "precharge": "Precarga",
+      "current": "Corriente constante",
+      "voltage": "Tensión constante",
+      "done": "Completa",
+      "cold": "Muy fría",
+      "hot": "Muy caliente",
+      "timeout": "Tiempo agotado",
+      "noInput": "Sin USB",
+      "noCell": "Sin celda",
+      "stopped": "Detenido",
+      "ok": "Da energía",
+      "far": "Muy corrida",
+      "top": "La de arriba",
+      "bottom": "La de abajo",
+      "metal": "Metal en medio",
+      "overcharge": "Sobrecarga",
+      "overdischarge": "Sobredescarga",
+      "overcurrent": "Demasiada corriente",
+      "short": "Cortocircuito"
+    },
+    "chargers": {
+      "0": "Nada",
+      "1": "5 V, 0,5 A",
+      "2": "USB-C, 18 W",
+      "3": "USB-C, 45 W"
     }
   },
   "chip": {

@@ -1,0 +1,10 @@
+estado: corriente constante
+corriente constante: 3.60 V, TS 749 mV
+# pones la celda a 0 °C | you take the cell to 0 °C
+estado: muy fria
+muy fria: 3.62 V, TS 2104 mV
+muy fria: 3.59 V, TS 2105 mV
+# igual 2 veces más | the same 2 more times
+# la celda vuelve a 25 °C | the cell is back at 25 °C
+muy fria: 3.59 V, TS 750 mV
+# igual 6 veces más | the same 6 more times

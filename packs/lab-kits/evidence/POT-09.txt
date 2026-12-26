@@ -1,0 +1,10 @@
+# calculado: QEMU no despierta del sueño profundo | calculated: QEMU does not wake from deep sleep
+# 0.00 s | 0.00 s
+vez 1: lectura 0, despierto 0.10 s
+promedio 0.827 mA: 152 dias
+# 0.36 s | 0.36 s
+vez 2: lectura 0, despierto 0.10 s
+promedio 0.827 mA: 152 dias
+# 0.72 s | 0.72 s
+vez 3: lectura 0, despierto 0.10 s
+promedio 0.827 mA: 152 dias

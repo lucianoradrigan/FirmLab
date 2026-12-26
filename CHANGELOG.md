@@ -31,6 +31,13 @@
 - **Projects:** a project can have cells, a USB source and several regulators at once. The schematic, the 3D bench and the checks say which source feeds what, and warn when a charger does not match the number of cells.
 - **Charts:** the limits of a curve are named in its legend, where they no longer cross the line.
 - **Fixed:** the two-cell program now reads the chip's own «balancing» flag; before, it read the manual switches.
+- **A new track, Module and power** (University, ESP32-S3), with 14 labs: four that go from the bare WROOM-1 to a node in
+  KiCad (MOD-01 to 04) and ten on batteries and charging (POT-01 to 10). Each program runs in the emulated ESP32-S3 next to
+  a simulated cell, charger or pad, is also given for ESP-IDF 5.5, and has its schematic, KiCad file and parts list. The 13
+  systems labs of the Uno have their schematics too.
+- **A kit in 33 labs** (MOD, POT, SEN-01 to 06 and SYS-01 to 13): questions before starting, data to analyse with a chart and
+  a CSV, a program with one hidden fault and what it really does, a report template, a rubric and teacher's notes. The data
+  are simulated, calculated or illustrative, and say so. All of it awaits a teacher's review.
 
 ## Unreleased — Line T: time, motion and communications
 

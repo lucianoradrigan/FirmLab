@@ -28,8 +28,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(PGOOD, INPUT_PULLUP);
   pinMode(CHG, INPUT_PULLUP);
-  digitalWrite(CHG_OFF, LOW);                       // en bajo: puede cargar
-  pinMode(CHG_OFF, OUTPUT);
+  pinMode(CHG_OFF, OUTPUT);                         // nace en bajo: puede cargar
 }
 
 void loop() {

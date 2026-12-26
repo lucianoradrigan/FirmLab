@@ -231,3 +231,28 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+
+/* A lab's schematics, inside its lesson. */
+.lab {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  margin-block-start: 20px;
+}
+.lab h3 {
+  margin: 0;
+}
+.groups {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 1.1em;
+}
+.groups small,
+.reviewed {
+  color: var(--muted);
+}
+.reviewed {
+  margin: 0;
+  font-size: 0.875rem;
+}

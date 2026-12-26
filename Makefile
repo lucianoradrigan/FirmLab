@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: tutorial-steps tutorial-clips figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -194,6 +194,21 @@ parts:
 
 parts-fixtures:
 	FIXTURES=1 tools/parts/build.sh
+
+# Línea P: los kits de los labs. lab-kits-faults compila los programas del Uno con su falla; lab-kits escribe los datos y lo
+# que hace cada falla; lab-kits-check los repite y compara. esp-idf-labs compila MOD y POT con ESP-IDF.
+KITS_TEST := cd packages/sim-core && npx vitest run src/kits
+lab-kits-faults:
+	tools/lab-kits/faults.sh
+
+lab-kits:
+	$(COMPOSE) run --rm --no-deps -T -e UPDATE_KITS=1 web sh -c '$(KITS_TEST)'
+
+lab-kits-check:
+	$(COMPOSE) run --rm --no-deps -T -e CHECK_KITS=1 web sh -c '$(KITS_TEST)'
+
+esp-idf-labs:
+	tools/variants/esp-idf.sh
 
 # Los labs ESP-2x del handbook con ESP-IDF 5.5.5 (la matriz los marca ✅ solo si compilan).
 handbook-idf:

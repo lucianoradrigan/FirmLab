@@ -9,5 +9,6 @@ export const SECTION_ICON: Record<SectionKind | "board", IconName> = {
   commands: "terminal",
   steps: "steps",
   preview: "scope",
+  kit: "book",
   board: "board",
 };

@@ -15,7 +15,7 @@ import type { TrackId } from "./lesson";
 export type { Framework, LabVariant };
 
 /** Las pistas de esp-labs: sus lecciones están escritas en Arduino-ESP32, no en ESP-IDF. */
-const ESP_LABS_TRACKS: ReadonlySet<string> = new Set(["intro", "display", "wifi", "rfid", "ble", "sound"]);
+const ESP_LABS_TRACKS: ReadonlySet<string> = new Set(["intro", "display", "wifi", "rfid", "ble", "sound", "power"]);
 
 /** Los labs que compila el runner como variante de framework (familia framework-labs). */
 export const isRunnerVariant = (lab: string | undefined): boolean => lab !== undefined && /^(ESPA|STA)-\d+$/.test(lab);

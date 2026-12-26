@@ -1,0 +1,224 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-09",
+  "title": {
+    "en": "A two-wheeled robot with encoders",
+    "es": "Un robot de dos ruedas con encoders"
+  },
+  "rails": {
+    "VM": 6,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Motor supply",
+        "es": "Fuente del motor"
+      },
+      "note": {
+        "en": "6 V, with its fuse and a switch within reach.",
+        "es": "6 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "title": {
+        "en": "Motor driver",
+        "es": "Driver del motor"
+      },
+      "note": {
+        "en": "One pin gives each direction: a transistor makes its opposite. STBY goes up with the 5 V.",
+        "es": "Un pin da cada sentido: un transistor hace el opuesto. STBY sube con los 5 V."
+      },
+      "source": "TB6612FNG, p. 3 and 9",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "tb6612fng",
+          "nets": {
+            "13": "VM",
+            "14": "VM",
+            "24": "VM",
+            "VCC": "+5V",
+            "3": "GND",
+            "4": "GND",
+            "9": "GND",
+            "10": "GND",
+            "18": "GND",
+            "1": "M1",
+            "2": "M1",
+            "5": "M2",
+            "6": "M2",
+            "7": "N2",
+            "8": "N2",
+            "11": "N1",
+            "12": "N1",
+            "STBY": "STBY",
+            "PWMA": "PWM_L",
+            "PWMB": "PWM_R",
+            "AIN1": "DIR_L",
+            "AIN2": "DIR_L_N",
+            "BIN1": "DIR_R",
+            "BIN2": "DIR_R_N"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "STBY",
+          "b": "GND"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "10u",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "100n",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C3",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "1k",
+          "a": "+5V",
+          "b": "STBY"
+        },
+        {
+          "ref": "Q1",
+          "chip": "2n7002",
+          "nets": {
+            "G": "DIR_L",
+            "S": "GND",
+            "D": "DIR_L_N"
+          }
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "DIR_L_N"
+        },
+        {
+          "ref": "Q2",
+          "chip": "2n7002",
+          "nets": {
+            "G": "DIR_R",
+            "S": "GND",
+            "D": "DIR_R_N"
+          }
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "DIR_R_N"
+        }
+      ]
+    },
+    {
+      "id": "wheels",
+      "title": {
+        "en": "The two wheels",
+        "es": "Las dos ruedas"
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "encoder-motor-6",
+          "nets": {
+            "M1": "M1",
+            "M2": "M2",
+            "VCC": "+5V",
+            "GND": "GND",
+            "A": "L_A",
+            "B": "L_B"
+          }
+        },
+        {
+          "ref": "J3",
+          "chip": "encoder-motor-6",
+          "nets": {
+            "M1": "N1",
+            "M2": "N2",
+            "VCC": "+5V",
+            "GND": "GND",
+            "A": "R_A",
+            "B": "R_B"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "17": "L_A",
+            "19": "L_B",
+            "18": "R_A",
+            "20": "R_B",
+            "24": "PWM_L",
+            "25": "PWM_R",
+            "22": "DIR_L",
+            "23": "DIR_R"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-08",
+  "title": {
+    "en": "Four servos behind a PCA9685",
+    "es": "Cuatro servos detrás de un PCA9685"
+  },
+  "rails": {
+    "VM": 5,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Servo supply",
+        "es": "Fuente de los servos"
+      },
+      "note": {
+        "en": "5 V, 5 A, with its fuse and a switch within reach.",
+        "es": "5 V, 5 A, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "5A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "pca",
+      "title": {
+        "en": "PCA9685 module",
+        "es": "Módulo PCA9685"
+      },
+      "note": {
+        "en": "VCC feeds only its logic; V+, the servos. The module carries the I2C pull-ups.",
+        "es": "VCC alimenta solo su lógica; V+, los servos. El módulo trae los pull-ups de I2C."
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "pca9685-6",
+          "nets": {
+            "GND": "GND",
+            "OE": "GND",
+            "SCL": "SCL",
+            "SDA": "SDA",
+            "VCC": "+5V",
+            "V+": "VM"
+          }
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "1000u",
+          "a": "VM",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "13": "SDA",
+            "14": "SCL"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+SYS-07 sin helice y motor fijo
+minimo: 1000 us, esperando 2 s
+listo para girar: manos lejos
+# ESC: pulso 1200 µs, 0 rpm, pita: no ha visto un mínimo | ESC: pulse 1200 µs, 0 rpm, beeping: it has not seen a minimum
+gas: 40 % = 1520 us
+# ESC: pulso 1520 µs, 0 rpm, pita: no ha visto un mínimo | ESC: pulse 1520 µs, 0 rpm, beeping: it has not seen a minimum

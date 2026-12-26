@@ -1,0 +1,4 @@
+en reposo: SDA=1 SCL=1
+BME688 0x76: ID 0x61 correcto
+BMI270 0x68: ID 0x00 NO es el esperado
+chips correctos: 1 de 2

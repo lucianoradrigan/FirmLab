@@ -1,0 +1,167 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-11",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How many different angles does a 12-bit sensor give?",
+        "es": "¿Cuántos ángulos distintos da un sensor de 12 bits?"
+      },
+      "answer": {
+        "en": "4096: one every 0.088°.",
+        "es": "4096: uno cada 0,088°."
+      }
+    },
+    {
+      "ask": {
+        "en": "How do you know that it did a turn if after 359° comes 0°?",
+        "es": "¿Cómo sabes que dio una vuelta si después de 359° viene 0°?"
+      },
+      "answer": {
+        "en": "By a jump of more than half a turn between two readings.",
+        "es": "Por un salto de más de media vuelta entre dos lecturas."
+      }
+    },
+    {
+      "ask": {
+        "en": "How often must it be read to count the turns well?",
+        "es": "¿Cada cuánto hay que leerlo para contar bien las vueltas?"
+      },
+      "answer": {
+        "en": "At least twice per turn, and better many more.",
+        "es": "Al menos dos veces por vuelta, y mejor muchas más."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "angle_deg",
+        "label": {
+          "en": "Angle",
+          "es": "Ángulo"
+        },
+        "unit": "°"
+      },
+      {
+        "id": "raw",
+        "label": {
+          "en": "Raw",
+          "es": "Crudo"
+        },
+        "unit": ""
+      },
+      {
+        "id": "turns",
+        "label": {
+          "en": "Turns",
+          "es": "Vueltas"
+        },
+        "unit": ""
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "angle_deg"
+    ],
+    "ask": {
+      "en": "Work out the speed in rpm from the slope. When does it complete each turn?",
+      "es": "Calcula la velocidad en rpm con la pendiente. ¿Cuándo completa cada vuelta?"
+    },
+    "answer": {
+      "en": "60° every 0.5 s = 120°/s = 20 rpm. It completes a turn every 3 s: at about 2.7, 5.7 and 8.7 s.",
+      "es": "60° cada 0,5 s = 120°/s = 20 rpm. Completa una vuelta cada 3 s: cerca de los 2,7, 5,7 y 8,7 s."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-11/src/main.cpp",
+    "find": "(b[0] & 0x0F) << 8 | b[1]",
+    "change": "(b[1] & 0x0F) << 8 | b[0]",
+    "symptom": {
+      "en": "The shaft turns evenly at 20 rpm and the angle jumps. It counts 113 turns in two seconds.",
+      "es": "El eje gira parejo a 20 rpm y el ángulo salta. Cuenta 113 vueltas en dos segundos."
+    },
+    "clues": [
+      {
+        "en": "«iman: bien»: the magnet and the bus are fine.",
+        "es": "«iman: bien»: el imán y el bus están bien."
+      },
+      {
+        "en": "Write two raw readings in a row in hexadecimal. What changes fastest?",
+        "es": "Escribe en hexadecimal dos lecturas crudas seguidas. ¿Qué es lo que cambia más rápido?"
+      },
+      {
+        "en": "Which byte comes first in RAW ANGLE, 0x0C?",
+        "es": "¿Qué byte viene primero en RAW ANGLE, 0x0C?"
+      }
+    ],
+    "cause": {
+      "en": "The two bytes are joined backwards: the low one, which changes very fast, goes up to the high part.",
+      "es": "Los dos bytes están juntados al revés: el bajo, que cambia muy rápido, queda en la parte alta."
+    },
+    "fix": {
+      "en": "(b[0] & 0x0F) << 8 | b[1]: the AS5600 sends the high one first.",
+      "es": "(b[0] & 0x0F) << 8 | b[1]: el AS5600 manda primero el alto."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Turns",
+        "es": "Vueltas"
+      },
+      "full": {
+        "en": "Explains the jump and finds the highest speed at which it counts well.",
+        "es": "Explica el salto y encuentra la mayor velocidad a la que cuenta bien."
+      },
+      "partial": {
+        "en": "Counts well, but does not look for the limit.",
+        "es": "Cuenta bien, pero no busca el límite."
+      }
+    },
+    {
+      "name": {
+        "en": "Magnet",
+        "es": "Imán"
+      },
+      "full": {
+        "en": "Uses the three warnings to place it, and says at what distance it was left.",
+        "es": "Usa los tres avisos para ubicarlo y dice a qué distancia quedó."
+      },
+      "partial": {
+        "en": "Ignores the warnings if there is an angle.",
+        "es": "Ignora los avisos si hay un ángulo."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "A magnet magnetised from face to face, and not across its diameter.",
+        "es": "Un imán magnetizado de cara a cara y no por su diámetro."
+      },
+      {
+        "en": "A steel shaft next to the magnet without a spacer.",
+        "es": "Un eje de acero pegado al imán sin separador."
+      }
+    ]
+  }
+}

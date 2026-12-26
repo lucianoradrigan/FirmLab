@@ -1,0 +1,187 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-06",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Two cells in series: what is the same in both and what may be different?",
+        "es": "Dos celdas en serie: ¿qué es igual en las dos y qué puede ser distinto?"
+      },
+      "answer": {
+        "en": "The current is the same. The charge and the voltage of each one may be different.",
+        "es": "La corriente es la misma. La carga y la tensión de cada una pueden ser distintas."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why is it not enough to look at the total voltage?",
+        "es": "¿Por qué no basta con mirar la tensión total?"
+      },
+      "answer": {
+        "en": "8.4 V may be 4.3 + 4.1: the sum is right and one cell is past its limit.",
+        "es": "8,4 V pueden ser 4,3 + 4,1: la suma está bien y una celda se pasó."
+      }
+    },
+    {
+      "ask": {
+        "en": "How does a passive balancer level them?",
+        "es": "¿Cómo las iguala un balanceador pasivo?"
+      },
+      "answer": {
+        "en": "It burns charge from the fuller one in a resistance while the other one catches up.",
+        "es": "Quema carga de la más llena en una resistencia mientras la otra la alcanza."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "top_without_v",
+        "label": {
+          "en": "Top cell, no balancing",
+          "es": "Celda de arriba, sin balance"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "bottom_without_v",
+        "label": {
+          "en": "Bottom cell, no balancing",
+          "es": "Celda de abajo, sin balance"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "top_with_v",
+        "label": {
+          "en": "Top cell, balancing",
+          "es": "Celda de arriba, con balance"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "bottom_with_v",
+        "label": {
+          "en": "Bottom cell, balancing",
+          "es": "Celda de abajo, con balance"
+        },
+        "unit": "V"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "top_without_v",
+      "bottom_without_v",
+      "top_with_v",
+      "bottom_with_v"
+    ],
+    "limits": [
+      {
+        "value": 4.25,
+        "label": {
+          "en": "Limit of the cell",
+          "es": "Límite de la celda"
+        }
+      }
+    ],
+    "ask": {
+      "en": "Without balancing, when does the top cell pass 4.25 V? How much does the pack read at the end in each case?",
+      "es": "Sin balance, ¿cuándo pasa la celda de arriba de 4,25 V? ¿Cuánto marca el pack al final en cada caso?"
+    },
+    "answer": {
+      "en": "Near minute 50. At the end, 8.39 V without balancing (4.29 + 4.09) and 8.38 V with it (4.19 + 4.19): the total is almost the same and does not show the danger.",
+      "es": "Cerca del minuto 50. Al final, 8,39 V sin balance (4,29 + 4,09) y 8,38 V con él (4,19 + 4,19): el total es casi el mismo y no delata el peligro."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-06/src/main.cpp",
+    "find": "cb | 0x40);",
+    "change": "cb & ~0x40);",
+    "symptom": {
+      "en": "The difference between the cells does not go down, and the bottom one never gets full.",
+      "es": "La diferencia entre las celdas no baja y la de abajo nunca se llena."
+    },
+    "clues": [
+      {
+        "en": "What message is missing at the end of each line?",
+        "es": "¿Qué mensaje falta al final de cada línea?"
+      },
+      {
+        "en": "Which bit of register 0x2A turns the balancing on?",
+        "es": "¿Qué bit del registro 0x2A activa el balance?"
+      },
+      {
+        "en": "What does & ~ do to a bit? And | ?",
+        "es": "¿Qué le hace & ~ a un bit? ¿Y | ?"
+      }
+    ],
+    "cause": {
+      "en": "The program turns bit 6 of 0x2A off (cb & ~0x40) instead of on: without balancing, the charge ends when the first cell gets to 4.2 V.",
+      "es": "El programa apaga el bit 6 de 0x2A (cb & ~0x40) en vez de encenderlo: sin balance, la carga termina cuando la primera celda llega a 4,2 V."
+    },
+    "fix": {
+      "en": "cb | 0x40. This charger watches each cell, so nothing was in danger; with one that only watches the sum, it would have been.",
+      "es": "cb | 0x40. Este cargador vigila cada celda, así que nada corrió peligro; con uno que solo mira la suma, sí."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Reading each cell",
+        "es": "Lectura de cada celda"
+      },
+      "full": {
+        "en": "Reads the two cells, compares them with the total and explains the difference.",
+        "es": "Lee las dos celdas, las compara con el total y explica la diferencia."
+      },
+      "partial": {
+        "en": "Only watches the total.",
+        "es": "Vigila solo el total."
+      }
+    },
+    {
+      "name": {
+        "en": "Time of balancing",
+        "es": "Tiempo de balance"
+      },
+      "full": {
+        "en": "Estimates it from the mAh of difference and the balancing current.",
+        "es": "Lo estima con los mAh de diferencia y la corriente de balance."
+      },
+      "partial": {
+        "en": "Says that «it takes long», without a number.",
+        "es": "Dice que «se demora», sin un número."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Mixing cells of different age or model.",
+        "es": "Mezclar celdas de distinta edad o modelo."
+      },
+      {
+        "en": "Balancing a pack with a damaged cell: balancing does not cure it.",
+        "es": "Balancear un pack con una celda dañada: el balance no la cura."
+      }
+    ]
+  }
+}

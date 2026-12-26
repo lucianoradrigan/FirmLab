@@ -24,6 +24,10 @@
       "title": "Preview: what you should see",
       "short": "Preview"
     },
+    "kit": {
+      "title": "Kit: data, a fault and a report",
+      "short": "Kit"
+    },
     "board": {
       "short": "Pinout"
     }
@@ -174,5 +178,89 @@
     "buildOnly": "Builds here; this board has no emulator: download the firmware and flash the board.",
     "open": "Open lesson {{id}}",
     "remembered": "FirmLab remembers your choice for this board."
+  },
+  "kit": {
+    "error": "It could not be loaded. Reload the page and try again.",
+    "pending": "Written with simulated data and waiting for a teacher's review.",
+    "answer": "Answer.",
+    "before": {
+      "title": "Before you start",
+      "lead": "Answer first without looking anything up. Then compare at the end."
+    },
+    "materials": {
+      "title": "Materials"
+    },
+    "idf": {
+      "title": "The same lab in ESP-IDF",
+      "lead": "The Code tab has the Arduino version. This is the same program as an ESP-IDF 5.5 project.",
+      "save": "Download the ESP-IDF project"
+    },
+    "data": {
+      "title": "Data to analyse",
+      "caption": "{{id}}. Horizontal axis: {{x}}",
+      "save": "Download the CSV",
+      "format": "Commas between columns and a point for decimals."
+    },
+    "fault": {
+      "title": "Find the hidden fault",
+      "lead": "This version of the program has a single change that breaks it. This is what it does:",
+      "evidence": "What the faulty program does",
+      "clue": "See clue {{number}} of {{total}}",
+      "save": "Download the faulty program",
+      "how": "To run it, paste it in the Code tab in place of {{file}}.",
+      "fix": "Fix."
+    },
+    "report": {
+      "title": "Report and rubric",
+      "lead": "Fill in the template with your own measurements. This is how it is assessed.",
+      "save": "Download the template",
+      "file": "report",
+      "words": {
+        "name": "Name",
+        "date": "Date",
+        "before": "1. Before I started",
+        "setup": "2. What I built",
+        "setupHint": "Schematic or photo, board and program version. What did you change?",
+        "data": "3. Data",
+        "dataHint": "Your calculation, with units, and a chart. Say whether the data are measured or simulated.",
+        "diagnosis": "4. Diagnosis of the fault",
+        "diagnosisRows": [
+          "What I saw",
+          "What I suspected",
+          "Test I did and its result",
+          "Cause",
+          "Fix and how I checked it"
+        ],
+        "conclusion": "5. Conclusion",
+        "conclusionHint": "What did you learn, what error do your measurements have, and what would you test next?"
+      }
+    },
+    "rubric": {
+      "title": "Rubric",
+      "criterion": "Criterion",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "missing": "Missing, or without a reason.",
+      "diagnosis": {
+        "name": "Diagnosis",
+        "full": "Reaches the cause with tests, and checks the fix.",
+        "partial": "Finds the fault, but by changing things until it works.",
+        "start": "Describes the symptom only."
+      },
+      "report": {
+        "name": "Report",
+        "full": "Units, chart, error, and says what was measured and what was simulated.",
+        "partial": "Complete, but some unit or origin of the data is missing.",
+        "start": "Results without an explanation."
+      }
+    },
+    "teacher": {
+      "title": "For teachers",
+      "lead": "Teacher mode shows the answers here. It hides them, it does not protect them: they are public.",
+      "login": "The answers appear for the accounts that this server marks as teachers.",
+      "switch": "Show the answers",
+      "minutes": "Time in class: from {{from}} to {{to}} minutes.",
+      "mistakes": "Common mistakes"
+    }
   }
 }

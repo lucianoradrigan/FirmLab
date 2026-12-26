@@ -1,0 +1,1353 @@
+{
+  "MOD-01": {
+    "title": "Circuito mínimo del WROOM",
+    "heading": "Lo que un ESP32-S3-WROOM-1 suelto necesita para arrancar",
+    "goal": "Deja la placa de desarrollo: elige la alimentación, los condensadores, la red de EN, los botones y la consola de un módulo suelto, y lee en su primer programa que arrancó bien.",
+    "goalLine": "3,3 V, 500 mA · EN: 10 kΩ y 1 µF · GPIO0 en alto = arranca",
+    "learn": [
+      "una fuente que dé 500 mA",
+      "el RC de EN",
+      "pines de arranque",
+      "la consola serie"
+    ],
+    "pins": {
+      "0": {
+        "role": "LED"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "3V3",
+          "10 µF + 0,1 µF a GND",
+          "el chico, pegado al pin del módulo"
+        ],
+        [
+          "EN",
+          "10 kΩ a 3V3, 1 µF a GND, botón a GND",
+          "nunca al aire"
+        ],
+        [
+          "GPIO 0",
+          "botón a GND",
+          "apretado mientras sube EN: modo descarga"
+        ],
+        [
+          "GPIO 43 / 44",
+          "TX con 499 Ω / RX",
+          "a un adaptador USB-serie de 3,3 V"
+        ],
+        [
+          "GPIO 4",
+          "LED con 1 kΩ a GND",
+          "el latido del programa"
+        ]
+      ]
+    },
+    "steps": [
+      "Diseña el circuito hasta que el revisor no tenga nada que decir.",
+      "Calcula cuándo EN llega a su umbral.",
+      "Corre el primer programa y lee cómo arrancó.",
+      "Exporta el esquemático a KiCad."
+    ],
+    "note": "La curva es un cálculo ideal, con piezas exactas. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "design": {
+        "goal": "Tener un circuito completo.",
+        "do": "Abre <b>Circuito mínimo</b> con el enlace de abajo, parte de cero y agrega una cosa a la vez.",
+        "expect": "El revisor llega a cero errores y cero avisos.",
+        "hints": [
+          "Empieza por lo que da corriente y sigue con lo que decide el arranque.",
+          "Cada aviso dice de qué regla de la lista de Espressif sale."
+        ],
+        "why": "El módulo ya trae el cristal, la flash y la antena; no trae el condensador de reserva, la red de EN ni con qué hablar.",
+        "link": {
+          "label": "Circuito mínimo, con su revisor"
+        }
+      },
+      "rc": {
+        "goal": "Saber cuánto tarda EN.",
+        "do": "Calcula cuánto tarda EN = 10 kΩ y 1 µF en llegar a 0,75 de la alimentación. Compáralo con la curva de arriba.",
+        "expect": "13,9 ms: τ × ln 4, con τ = 10 ms.",
+        "hints": [
+          "v(t) = V × (1 − e^(−t/τ)).",
+          "¿Cuándo vale 0,25 e^(−t/τ)?"
+        ],
+        "why": "Ese retraso se busca: la alimentación debe estar firme antes de que el chip parta.",
+        "link": {
+          "label": "Circuito mínimo, con su revisor"
+        }
+      },
+      "run": {
+        "goal": "Leer un arranque sano.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee las primeras líneas.",
+        "expect": "<code>GPIO0=1 GPIO46=0</code>, <code>modo: arranque desde la flash</code> y un <code>vivo</code> por segundo.",
+        "hints": [
+          "El chip leyó esos pines al soltar EN, antes que tu programa."
+        ],
+        "why": "El registro de strapping guarda esos niveles: es lo primero que se mira cuando una placa no arranca.",
+        "link": {
+          "label": "El módulo, pad por pad"
+        }
+      },
+      "kicad": {
+        "goal": "Tener el esquemático en KiCad.",
+        "do": "En <b>Conexión</b>, baja el archivo de KiCad, ábrelo en KiCad 10 y corre la revisión eléctrica (ERC).",
+        "expect": "Sin errores de ERC.",
+        "hints": [
+          "La lista de materiales está en el mismo lugar, en CSV."
+        ],
+        "why": "Un esquemático revisado por la herramienta es el punto de partida del PCB de MOD-04.",
+        "link": {
+          "label": "La guía de PCB"
+        }
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "EN y el modo de arranque"
+      }
+    }
+  },
+  "MOD-02": {
+    "title": "EN, BOOT y fallas de arranque",
+    "heading": "¿Por qué se reinició? Pregúntale al chip",
+    "goal": "Provoca a propósito los reinicios de siempre, lee el motivo que guarda el chip y distingue un problema de circuito de uno de programa.",
+    "goalLine": "motivo del reset + lo que pasó antes = dónde buscar",
+    "learn": [
+      "los motivos de reset",
+      "leer un pánico",
+      "el perro guardián",
+      "la memoria RTC"
+    ],
+    "pins": {
+      "0": {
+        "role": "BOOT"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "EN",
+          "botón a GND",
+          "reinicia; cuenta como encendido"
+        ],
+        [
+          "GPIO 0",
+          "botón a GND",
+          "apretado durante el reset: modo descarga"
+        ]
+      ]
+    },
+    "steps": [
+      "Reinícialo por programa y cuenta.",
+      "Hazlo fallar con un puntero nulo y lee el pánico.",
+      "Cuélgalo y espera al perro guardián.",
+      "Mira BOOT y EN en el arranque simulado."
+    ],
+    "note": "QEMU no simula una alimentación que se cae: el brownout se explica, no se provoca. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "sw": {
+        "goal": "Ver un reinicio pedido por el programa.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Manda <code>reset</code> por el monitor.",
+        "expect": "<code>arranque 2: lo pidio el programa (3)</code>.",
+        "hints": [
+          "El número entre paréntesis es esp_reset_reason()."
+        ],
+        "why": "El contador vive en la memoria RTC, que un reinicio no borra: así sabe que es el segundo arranque."
+      },
+      "panic": {
+        "goal": "Leer un pánico.",
+        "do": "Manda <code>nulo</code>. Busca <code>Guru Meditation</code> y el registro EXCVADDR.",
+        "expect": "<code>LoadProhibited</code> con EXCVADDR 0x00000000, y después <code>el programa fallo (panico)</code>.",
+        "hints": [
+          "EXCVADDR es la dirección que quiso leer.",
+          "Dirección cero: un puntero que nadie llenó."
+        ],
+        "why": "El chip se detiene en un acceso imposible y dice dónde; un problema de circuito no deja este texto."
+      },
+      "wdt": {
+        "goal": "Colgarlo y verlo recuperarse.",
+        "do": "Manda <code>cuelgue</code> y espera más de 3 s.",
+        "expect": "En el simulador, silencio: no simula este perro guardián y el programa queda colgado. En una placa, a los 3 s imprime <code>Task watchdog got triggered</code> y parte de nuevo sola.",
+        "hints": [
+          "¿Qué deja de hacer loop() mientras está colgado?"
+        ],
+        "why": "El perro guardián espera una señal de vida; si no llega, reinicia: mejor un segundo perdido que un nodo muerto en un techo."
+      },
+      "straps": {
+        "goal": "Distinguir los dos botones.",
+        "do": "En <b>EN y el modo de arranque</b>, arriba, compara apretar BOOT con apretar BOOT mientras das un reset.",
+        "expect": "Solo el segundo entra en modo descarga.",
+        "hints": [
+          "¿Cuándo lee el chip el GPIO0?"
+        ],
+        "why": "Los pines se leen una vez, cuando sube EN; después GPIO0 es un pin como los demás.",
+        "link": {
+          "label": "Circuito mínimo, con su revisor"
+        }
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "EN y el modo de arranque"
+      }
+    }
+  },
+  "MOD-03": {
+    "title": "Un sensor como chip",
+    "heading": "Del módulo comprado al chip en tu placa",
+    "goal": "Cambia los módulos del BME688 y del BMI270 por los chips sueltos: qué hacía el módulo por ti, cómo elegir cada dirección y cómo comprobar que está el chip correcto.",
+    "goalLine": "desacoplo + pull-ups + dirección + ID",
+    "learn": [
+      "qué trae un módulo",
+      "un par de pull-ups por bus",
+      "SDO y la dirección",
+      "el registro de identidad"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ],
+        [
+          "SDO del BME688 a GND",
+          "dirección 0x76",
+          "a 3V3 sería 0x77"
+        ],
+        [
+          "SDO del BMI270 a GND",
+          "dirección 0x68",
+          "a 3V3 sería 0x69"
+        ],
+        [
+          "CSB de los dos a 3V3",
+          "elige I²C",
+          "suelto, el chip puede pasar a SPI"
+        ],
+        [
+          "0,1 µF en cada pin de alimentación",
+          "a GND, junto al chip",
+          "el módulo los traía escondidos"
+        ]
+      ]
+    },
+    "steps": [
+      "Compara el módulo con el chip.",
+      "Revisa el bus en reposo.",
+      "Pregunta a cada chip quién es.",
+      "Cambia una dirección y lee la falla."
+    ],
+    "note": "Los chips emulados responden con sus números de identidad reales; la soldadura y el ruido de tu placa no se simulan. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "compare": {
+        "goal": "Hacer la lista de lo que ahora agregas tú.",
+        "do": "Abre el BME688 en el catálogo y cambia de <b>Módulo</b> a <b>Chip</b>.",
+        "expect": "Aparecen los condensadores, las resistencias y los pines fijos, cada uno con la página de su hoja de datos.",
+        "hints": [
+          "Cuenta las piezas alrededor del chip."
+        ],
+        "why": "Un módulo es el circuito de la hoja de datos ya soldado.",
+        "link": {
+          "label": "BME688: módulo y chip"
+        }
+      },
+      "rest": {
+        "goal": "Saber que el bus está sano antes de hablar.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee la primera línea.",
+        "expect": "<code>en reposo: SDA=1 SCL=1</code>.",
+        "hints": [
+          "Nadie maneja las líneas: ¿qué las sube?"
+        ],
+        "why": "Los chips I²C solo tiran hacia abajo. Una línea que queda en bajo es un corto, una resistencia que falta o un chip sin alimentación."
+      },
+      "id": {
+        "goal": "Identificar los dos chips.",
+        "do": "Déjalo correr y compara los números con las hojas de datos.",
+        "expect": "<code>ID 0x61 correcto</code>, <code>ID 0x24 correcto</code> y <code>chips correctos: 2 de 2</code>.",
+        "hints": [
+          "Registros 0xD0 y 0x00."
+        ],
+        "why": "Una respuesta solo prueba que hay algo en esa dirección; el ID prueba que es tu chip.",
+        "link": {
+          "label": "SEN-02: leer el BME688"
+        }
+      },
+      "wrong": {
+        "goal": "Reconocer una dirección equivocada.",
+        "do": "En el editor, cambia el 0x76 del BME688 por 0x77 y córrelo de nuevo.",
+        "expect": "<code>BME688 0x77: no contesta</code>, y el otro chip sigue funcionando.",
+        "hints": [
+          "Falla un solo chip: ¿será el bus?"
+        ],
+        "why": "Si uno contesta, el bus sirve: mira la dirección y la alimentación de ese chip, no las resistencias."
+      }
+    }
+  },
+  "MOD-04": {
+    "title": "Nodo completo en KiCad",
+    "heading": "Del esquemático a una placa que se puede probar",
+    "goal": "Junta USB-C, regulador, módulo y dos sensores en KiCad, pasa ERC y DRC, y ten la prueba que decide si una placa armada está buena.",
+    "goalLine": "esquemático → ERC → trazado → DRC → prueba",
+    "learn": [
+      "bloques de un esquemático",
+      "ERC y DRC",
+      "la zona libre de la antena",
+      "una prueba de puesta en marcha"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "USB-C",
+          "5,1 kΩ en cada CC, protección ESD",
+          "entran 5 V"
+        ],
+        [
+          "Regulador",
+          "3,3 V, 500 mA o más",
+          "condensadores de entrada y salida"
+        ],
+        [
+          "GPIO 19 / 20",
+          "USB D− / D+",
+          "22 Ω en serie"
+        ],
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ]
+      ]
+    },
+    "steps": [
+      "Baja el esquemático del nodo y pasa ERC.",
+      "Ubícalo y trázalo con la guía de PCB.",
+      "Corre el programa de prueba.",
+      "Hazlo fallar y comprueba que dice dónde."
+    ],
+    "note": "Aquí no se fabrica la placa: ERC, DRC y la prueba emulada no comprueban la soldadura, la antena ni el calor. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "erc": {
+        "goal": "Un esquemático sin errores.",
+        "do": "En <b>Conexión</b>, baja el archivo de KiCad del nodo. Ábrelo y corre ERC.",
+        "expect": "0 errores.",
+        "hints": [
+          "Sigue cada red desde el USB hasta los sensores."
+        ],
+        "why": "ERC encuentra una salida contra otra o un pin suelto; no sabe si 4,7 kΩ es el valor correcto.",
+        "link": {
+          "label": "Circuito mínimo, con su revisor"
+        }
+      },
+      "layout": {
+        "goal": "Un trazado que pasa DRC.",
+        "do": "Sigue los tutoriales de la guía de PCB con este esquemático. Deja la zona de la antena sin cobre en ninguna capa.",
+        "expect": "DRC con 0 errores, y la zona libre dibujada.",
+        "hints": [
+          "Primero ubica: el USB en un borde, la antena en otro, los condensadores junto a sus pines.",
+          "Después, un plano de tierra entero."
+        ],
+        "why": "La mayor parte de la calidad de una placa se decide al ubicar las piezas.",
+        "link": {
+          "label": "La guía de PCB"
+        }
+      },
+      "test": {
+        "goal": "Pasar la prueba de la placa.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee las pruebas en orden.",
+        "expect": "Cuatro <code>ok</code> y <code>placa APROBADA</code>.",
+        "hints": [
+          "¿Por qué la memoria va primero?"
+        ],
+        "why": "Cada prueba se apoya en la anterior: la primera que falla dice dónde buscar."
+      },
+      "fail": {
+        "goal": "Comprobar que la prueba sabe fallar.",
+        "do": "Intercambia SDA_PIN y SCL_PIN en el editor y córrelo.",
+        "expect": "<code>BME688: FALLA</code> y qué revisar.",
+        "hints": [
+          "¿Cuál es la primera que falla, y por qué no la de memoria?"
+        ],
+        "why": "Una prueba que nunca falló no está probada."
+      }
+    }
+  },
+  "POT-01": {
+    "title": "Batería por ADC",
+    "heading": "Medir una celda con un ADC que tiene error",
+    "goal": "Lee una celda de litio por un divisor que se conecta solo para medir, espera a su condensador, usa la calibración de fábrica y corrige lo que queda con un multímetro.",
+    "goalLine": "±50 mV en el pin = ±100 mV en la celda",
+    "learn": [
+      "elegir un divisor",
+      "tiempo de asentamiento",
+      "ruido y error fijo",
+      "corrección de un punto"
+    ],
+    "pins": {
+      "0": {
+        "role": "ADC_BAT"
+      },
+      "1": {
+        "role": "DIV_ON"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Celda + → 100 kΩ → GPIO 1",
+          "100 kΩ y 100 nF a GND",
+          "4,2 V se leen como 2,1 V"
+        ],
+        [
+          "GPIO 2",
+          "conecta el divisor",
+          "apagado no gasta y queda fuera de 1,4 a 2,0 V al arrancar"
+        ]
+      ]
+    },
+    "steps": [
+      "Revisa tu divisor con la calculadora.",
+      "Lee la celda.",
+      "Corrígela con la tensión real.",
+      "Acorta la espera y mira cómo falla."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "divider": {
+        "goal": "Elegir un divisor seguro.",
+        "do": "En <b>Tensión, divisor y espera</b>, arriba, prueba 100 kΩ / 100 kΩ siempre conectado y después con su interruptor.",
+        "expect": "Siempre conectado, el revisor avisa de la banda de 1,4 a 2,0 V al arrancar y de la batería que gasta.",
+        "hints": [
+          "¿Qué tensión hay en el pin con la celda en 3,6 V?"
+        ],
+        "why": "El pin debe quedar bajo 2,9 V para leerse bien, y fuera de esa banda en los primeros 5 ms.",
+        "link": {
+          "label": "Leer la batería"
+        }
+      },
+      "read": {
+        "goal": "Leer la celda.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Compara el monitor con la celda dibujada abajo.",
+        "expect": "Una línea por segundo, <code>celda: 3.8… V</code>, cerca de la real pero no igual.",
+        "hints": [
+          "Promediar 64 muestras quita ruido. ¿Quita un error fijo?"
+        ],
+        "why": "El promedio quita lo que cambia de una muestra a otra; lo que siempre está mal por lo mismo, queda."
+      },
+      "fix": {
+        "goal": "Corregir tu chip.",
+        "do": "Manda <code>real</code> y la tensión que muestra la página, por ejemplo <code>real 3.85</code>.",
+        "expect": "<code>correccion: …</code> y desde ahí <b>corregida</b> coincide.",
+        "hints": [
+          "En el banco, ese número lo da un multímetro."
+        ],
+        "why": "Cada chip tiene su propio error: un punto bueno basta mientras midas cerca de él."
+      },
+      "wait": {
+        "goal": "Ver por qué espera.",
+        "do": "En el editor, cambia <code>SETTLE_MS</code> a 5 y córrelo de nuevo.",
+        "expect": "La lectura cae muy por debajo de la real.",
+        "hints": [
+          "τ = 50 kΩ × 100 nF.",
+          "Después de un τ, solo el 63 % del camino."
+        ],
+        "why": "El condensador que estabiliza la lectura se llena a través del divisor: 7 τ, 35 ms."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Tensión, divisor y espera"
+      }
+    }
+  },
+  "POT-02": {
+    "title": "ADC contra medidor de carga",
+    "heading": "Los voltios no son la carga",
+    "goal": "Lee la misma celda con el ADC y con un MAX17048, y mira cuándo cada uno da un porcentaje útil.",
+    "goalLine": "adc: tensión → tabla · medidor: modelo de la celda",
+    "learn": [
+      "tensión en vacío",
+      "la caída con carga",
+      "registros de 16 bits",
+      "elegir un método"
+    ],
+    "pins": {
+      "0": {
+        "role": "ADC_BAT"
+      },
+      "1": {
+        "role": "DIV_ON"
+      },
+      "2": {
+        "role": "SDA"
+      },
+      "3": {
+        "role": "SCL"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Celda + → divisor → GPIO 1",
+          "GPIO 2 lo conecta",
+          "como en POT-01"
+        ],
+        [
+          "CELL y VDD del MAX17048",
+          "a la celda, 0,1 µF",
+          "vive de la celda, no de 3V3"
+        ],
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ]
+      ]
+    },
+    "steps": [
+      "Compara los dos en reposo.",
+      "Sube la carga y compara de nuevo.",
+      "Recorre la parte plana de la curva.",
+      "Decide cuál necesita tu producto."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware. El medidor simulado recibe la carga verdadera: su propio error no está modelado.",
+    "guided": {
+      "both": {
+        "goal": "Leer los dos.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Pon la carga en 0 mA.",
+        "expect": "<code>adc: … V, … % | medidor: … V, … %</code>.",
+        "hints": [
+          "El medidor da 78,125 µV por cuenta."
+        ],
+        "why": "El medidor mide la celda directamente, sin un divisor que multiplique el error.",
+        "link": {
+          "label": "El MAX17048"
+        }
+      },
+      "load": {
+        "goal": "Engañar al ADC.",
+        "do": "Sube la carga a 2000 mA sin mover la carga guardada.",
+        "expect": "El porcentaje del ADC cae de golpe; el del medidor, no.",
+        "hints": [
+          "¿Cuánto es 2 A × 45 mΩ?"
+        ],
+        "why": "La resistencia de la celda baja la tensión mientras pasa corriente: la tabla lo lee como menos carga."
+      },
+      "flat": {
+        "goal": "Encontrar dónde la tensión dice poco.",
+        "do": "Sin carga, pasa de 60 % a 40 % y anota las dos tensiones.",
+        "expect": "Unos 70 mV para un 20 % de la carga.",
+        "hints": [
+          "Compáralo con los ±100 mV de POT-01."
+        ],
+        "why": "En la parte plana, el error del ADC es mayor que lo que quieres ver.",
+        "link": {
+          "label": "Leer la batería"
+        }
+      },
+      "choose": {
+        "goal": "Elegir con argumentos.",
+        "do": "En tu informe, elige para un juguete que solo avisa «poca batería» y para un teléfono que muestra porcentaje.",
+        "expect": "Una elección para cada uno, con un número que la respalde.",
+        "hints": [
+          "Piensa en costo, consumo en reposo y error."
+        ],
+        "why": "Un umbral necesita una buena tensión; un porcentaje necesita un modelo de la celda."
+      }
+    }
+  },
+  "POT-03": {
+    "title": "Máquina de estados de carga segura",
+    "heading": "Saber en qué etapa va la carga, y detenerla a tiempo",
+    "goal": "Mira a un BQ24074 con una máquina de estados: precarga, corriente constante, tensión constante y completa, con límites propios de temperatura y de tiempo.",
+    "goalLine": "el chip protege · el programa vigila · los dos pueden detener",
+    "learn": [
+      "las etapas de una carga",
+      "estados y transiciones",
+      "histéresis",
+      "seguro por defecto"
+    ],
+    "pins": {
+      "0": {
+        "role": "/PGOOD"
+      },
+      "1": {
+        "role": "/CHG"
+      },
+      "2": {
+        "role": "CHG_OFF"
+      },
+      "3": {
+        "role": "TS"
+      },
+      "4": {
+        "role": "celda × 0,69"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 4 y 5",
+          "/PGOOD y /CHG del BQ24074",
+          "drenador abierto: pull-up a 3V3"
+        ],
+        [
+          "GPIO 6",
+          "CHG_OFF, a /CE",
+          "en alto detiene la carga"
+        ],
+        [
+          "GPIO 7",
+          "TS, el termistor 103AT",
+          "75 µA del chip: 0,75 V a 25 °C"
+        ],
+        [
+          "GPIO 1",
+          "la celda por 100 kΩ / 220 kΩ",
+          "sin interruptor: al partir ya hay más de 2,0 V"
+        ]
+      ]
+    },
+    "steps": [
+      "Sigue una carga completa.",
+      "Enfría la celda y mira cómo se detiene.",
+      "Vuelve atrás y encuentra la histéresis.",
+      "Desconecta el USB en cualquier momento."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "stages": {
+        "goal": "Ver todas las etapas.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Deja la celda casi vacía y deja que cargue.",
+        "expect": "<code>precarga</code>, <code>corriente constante</code> y, al final, <code>completa</code>.",
+        "hints": [
+          "El reloj de la celda corre más rápido que el del programa."
+        ],
+        "why": "Bajo 3,0 V una celda no acepta toda la corriente: se carga despacio hasta que se recupera.",
+        "link": {
+          "label": "Carga segura"
+        }
+      },
+      "cold": {
+        "goal": "Detener por frío.",
+        "do": "Baja la temperatura a 0 °C mientras carga.",
+        "expect": "<code>estado: muy fria</code>, y la corriente es cero.",
+        "hints": [
+          "¿La tensión de TS sube o baja con el frío?"
+        ],
+        "why": "Cargar una celda fría deposita litio metálico: pierde capacidad y puede hacer un corto por dentro."
+      },
+      "hysteresis": {
+        "goal": "Encontrar los dos umbrales.",
+        "do": "Súbela de a un grado: ¿a qué temperatura vuelve a cargar?",
+        "expect": "Se detiene cerca de 7 °C y vuelve cerca de 10 °C.",
+        "hints": [
+          "Busca COLD_MV y COLD_BACK_MV."
+        ],
+        "why": "Con un solo umbral partiría y pararía con cada décima de grado."
+      },
+      "unplug": {
+        "goal": "Salir de una falla.",
+        "do": "Quita el USB y conéctalo de nuevo.",
+        "expect": "<code>estado: sin USB</code>, y parte desde el principio.",
+        "hints": [
+          "¿Qué línea de <code>next()</code> va primero, y por qué?"
+        ],
+        "why": "El orden de las preguntas es la prioridad: primero lo que la hace insegura, después lo que la hace útil."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "La carga, etapa por etapa"
+      }
+    }
+  },
+  "POT-04": {
+    "title": "Cargador lineal y calor",
+    "heading": "El cargador más simple quema lo que no usa",
+    "goal": "Fija la corriente de un MCP73831 con una resistencia, calcula su calor, mira cómo baja la corriente solo y lee su estado con un solo pin.",
+    "goalLine": "I = 1000 V / R · P = (5 V − celda) × I",
+    "learn": [
+      "programar una corriente",
+      "calor de una pieza lineal",
+      "temperatura de la unión",
+      "un pin de tres niveles"
+    ],
+    "pins": {
+      "0": {
+        "role": "STAT"
+      },
+      "1": {
+        "role": "USB"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "STAT → 10 kΩ → GPIO 1",
+          "18 kΩ a GND",
+          "5 V quedan en 3,2 V"
+        ],
+        [
+          "USB 5 V → 10 kΩ → GPIO 2",
+          "18 kΩ a GND",
+          "nunca 5 V directo a un pin"
+        ],
+        [
+          "PROG → 2 kΩ → GND",
+          "500 mA",
+          "con 10 kΩ serían 100 mA"
+        ]
+      ]
+    },
+    "steps": [
+      "Calcula el calor antes de correr.",
+      "Lee el estado de carga.",
+      "Saca la celda, y el USB.",
+      "Compara 2 kΩ con 10 kΩ."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "heat": {
+        "goal": "Predecir el calor.",
+        "do": "Calcula los watts con 5 V de entrada, la celda en 3,0 V y 500 mA. Después corre el lab y compara.",
+        "expect": "<code>celda en 3.0 V: 1.00 W de calor</code>.",
+        "hints": [
+          "La corriente es la misma en los dos lados; la tensión, no."
+        ],
+        "why": "Una pieza lineal se queda con la tensión que sobra en forma de calor: más calor mientras más vacía la celda.",
+        "link": {
+          "label": "Carga lineal y calor"
+        }
+      },
+      "charging": {
+        "goal": "Verlo limitarse solo.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mira la corriente y la unión en las lecturas de abajo.",
+        "expect": "<code>cargando</code>, con menos de 500 mA y la unión cerca de 100 °C.",
+        "hints": [
+          "230 °C/W × 1 W: ¿lo aguantaría?"
+        ],
+        "why": "El chip baja la corriente antes de recalentarse: la carga tarda más, pero nada se rompe. Más cobre devuelve corriente."
+      },
+      "three": {
+        "goal": "Leer tres estados con un pin.",
+        "do": "Saca la celda. Ponla de nuevo y quita el USB.",
+        "expect": "<code>sin celda</code> cerca de 1,6 V, y <code>sin USB</code> en 0 V.",
+        "hints": [
+          "Sin USB, STAT también está en 0 V: ¿cómo los distingue?"
+        ],
+        "why": "STAT puede estar en bajo, en alto o suelto; el divisor convierte «suelto» en una tensión intermedia."
+      },
+      "prog": {
+        "goal": "Elegir la resistencia.",
+        "do": "En <b>Corriente, calor y tiempo</b>, arriba, compara 2 kΩ con 10 kΩ.",
+        "expect": "100 mA casi no lo calientan, pero tardan varias veces más.",
+        "hints": [
+          "¿Qué permite la hoja de tu celda?"
+        ],
+        "why": "La resistencia fija lo máximo que pide; la celda, el calor y el USB deciden el resto."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Corriente, calor y tiempo"
+      }
+    }
+  },
+  "POT-05": {
+    "title": "Carga rápida por I²C",
+    "heading": "Pedir 9 V y cargar tan rápido como permita la celda",
+    "goal": "Negocia 9 V por USB-C, configura un cargador conmutado registro por registro y baja la corriente cuando la celda está fría.",
+    "goalLine": "el límite es de la celda: 1,625 A; 0,81 A bajo 10 °C",
+    "learn": [
+      "USB-C y PD",
+      "un cargador conmutado",
+      "registros de configuración",
+      "el perro guardián del chip"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ],
+        [
+          "STUSB4500, 0x28",
+          "entre el USB-C y el cargador",
+          "pide la tensión"
+        ],
+        [
+          "BQ25895, 0x6A",
+          "entrada de hasta 14 V",
+          "bobina y condensadores pegados"
+        ]
+      ]
+    },
+    "steps": [
+      "Negocia 9 V.",
+      "Mira la corriente llegar al límite de la celda.",
+      "Enfría la celda.",
+      "Cambia de cargador y compara."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "pd": {
+        "goal": "Conseguir 9 V.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Mira la entrada en las lecturas.",
+        "expect": "<code>pd: 9 V pedidos</code> y una entrada de 9 V.",
+        "hints": [
+          "Antes del programa, el chip pide sus perfiles de fábrica: hasta 20 V.",
+          "El cargador acepta hasta 14 V."
+        ],
+        "why": "Con los perfiles de fábrica un cargador de 45 W entrega 20 V, y el BQ25895 los rechaza: primero se acuerda la tensión, después se carga.",
+        "link": {
+          "label": "Carga rápida"
+        }
+      },
+      "fast": {
+        "goal": "Llegar al límite de la celda.",
+        "do": "Espera dos lecturas.",
+        "expect": "<code>carga rapida</code> con 1600 mA.",
+        "hints": [
+          "REG04 cuenta de a 64 mA."
+        ],
+        "why": "El cargador podría dar 5 A. El número sale de la hoja de la celda.",
+        "link": {
+          "label": "El BQ25895"
+        }
+      },
+      "cold": {
+        "goal": "Bajar con el frío.",
+        "do": "Baja la temperatura a 5 °C.",
+        "expect": "TS sube sobre 68 % y la corriente baja a unos 750 mA.",
+        "hints": [
+          "¿El chip lo hace solo? Lee el comentario."
+        ],
+        "why": "Este chip solo se detiene en sus límites; la reducción entre 0 y 10 °C es trabajo del programa."
+      },
+      "chargers": {
+        "goal": "Ver qué cambia el cargador de pared.",
+        "do": "Cambia al cargador de 5 V y 0,5 A y compara la corriente de la celda.",
+        "expect": "Bastante menos de 1600 mA: la entrada no da más.",
+        "hints": [
+          "Potencia de entrada × eficiencia = potencia en la celda."
+        ],
+        "why": "Un cargador conmutado cambia volts por amperes: 5 V × 0,5 A pueden ser 3,8 V × 0,6 A, no más."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Cargador, celda y temperatura"
+      }
+    }
+  },
+  "POT-06": {
+    "title": "Balance 2S y 3S",
+    "heading": "La suma se ve bien; una celda, no",
+    "goal": "Lee cada celda de un pack en serie, entiende por qué el total esconde una pasada, y activa el balance de un BQ25887; después compara con un monitor 3S.",
+    "goalLine": "8,40 V = 4,20 + 4,20, o 4,35 + 4,05",
+    "learn": [
+      "celdas en serie",
+      "por qué se separan",
+      "balance pasivo",
+      "2S y 3S"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ],
+        [
+          "BQ25887, 0x6B",
+          "al +, al medio y al − del pack",
+          "el cable del medio es el que permite balancear"
+        ]
+      ]
+    },
+    "steps": [
+      "Lee cada celda.",
+      "Mira trabajar al balance.",
+      "Apaga el balance.",
+      "Compáralo con 3S."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware. Los packs se compran hechos, con su protección: este lab no enseña a armarlos ni a repararlos.",
+    "guided": {
+      "each": {
+        "goal": "No confiar en la suma.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee una línea del monitor.",
+        "expect": "<code>pack … mV = … + …, diferencia … mV</code>.",
+        "hints": [
+          "¿Podría verlo un voltímetro en los dos extremos?"
+        ],
+        "why": "Por las dos celdas pasa la misma corriente: la que estaba más llena sigue adelante y pasa primero su límite.",
+        "link": {
+          "label": "Balance"
+        }
+      },
+      "bleed": {
+        "goal": "Ver el balance.",
+        "do": "Con la celda de arriba en 75 % y la de abajo en 45 %, lee cuál baja.",
+        "expect": "<code>baja la de arriba</code>.",
+        "hints": [
+          "Bit 5 del registro 0x2A."
+        ],
+        "why": "Le quita corriente a la más llena mientras la carga sigue, hasta que las dos coinciden.",
+        "link": {
+          "label": "El BQ25887"
+        }
+      },
+      "off": {
+        "goal": "Cargar sin balance.",
+        "do": "En <b>Las celdas, una por una</b>, arriba, apaga el balance y mira solo el total.",
+        "expect": "El total termina en 8,4 V con una celda sobre 4,2 V.",
+        "hints": [
+          "¿Qué haría el protector de cada celda?"
+        ],
+        "why": "Ese es el peligro de un cargador que mira solo el pack.",
+        "link": {
+          "label": "Balance"
+        }
+      },
+      "three": {
+        "goal": "Pasar a tres celdas.",
+        "do": "Abre el BQ76920 y deja la primera celda más llena.",
+        "expect": "Balancea una celda de cada par de vecinas a la vez.",
+        "hints": [
+          "33 Ω a 4,2 V: ¿cuántos mA, y cuánto calor?"
+        ],
+        "why": "El balance pasivo convierte lo que sobra en calor: 127 mA y 0,53 W con 33 Ω. Es lento a propósito.",
+        "link": {
+          "label": "El BQ76920"
+        }
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Las celdas, una por una"
+      }
+    }
+  },
+  "POT-07": {
+    "title": "Protección y fallas",
+    "heading": "Tres barreras entre un error y un incendio",
+    "goal": "Decide qué hace cada barrera (programa, protector y fusible), corta la carga antes de dañar la celda y no confundas un pico con una celda vacía.",
+    "goalLine": "programa 3,1 V → DW01A 2,4 V → fusible",
+    "learn": [
+      "descarga profunda",
+      "sobrecorriente y corto",
+      "barreras independientes",
+      "tres seguidas"
+    ],
+    "pins": {
+      "0": {
+        "role": "ADC_BAT"
+      },
+      "1": {
+        "role": "DIV_ON"
+      },
+      "2": {
+        "role": "LOAD_ON"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "Celda + → fusible → todo lo demás",
+          "el fusible pegado a la celda",
+          "también protege los cables"
+        ],
+        [
+          "DW01A + FS8205A",
+          "en el negativo de la celda",
+          "abre solo, sin programa"
+        ],
+        [
+          "GPIO 10",
+          "LOAD_ON, el transistor de la carga",
+          "en alto: prendida"
+        ],
+        [
+          "GPIO 1 y 2",
+          "divisor con interruptor",
+          "como en POT-01"
+        ]
+      ]
+    },
+    "steps": [
+      "Mira cada barrera por separado.",
+      "Vacía la celda y mira el corte.",
+      "Dale un pico de corriente.",
+      "Recupérala."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "faults": {
+        "goal": "Ver qué hace cada falla.",
+        "do": "En <b>Cuatro fallas, con y sin protector</b>, arriba, prueba el cortocircuito.",
+        "expect": "Con el protector la corriente dura microsegundos; sin él, sigue.",
+        "hints": [
+          "¿Qué tan rápido puede reaccionar tu loop()?"
+        ],
+        "why": "Un programa tarda milisegundos y puede colgarse: nunca es la única barrera.",
+        "link": {
+          "label": "Protección"
+        }
+      },
+      "cut": {
+        "goal": "Cortar antes que el protector.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Baja la carga a 3 % y espera.",
+        "expect": "<code>poca carga</code>, después <code>CORTE: celda vacia</code>, y el protector todavía cerrado.",
+        "hints": [
+          "3,1 V son 3,0 V más lo que se puede equivocar el ADC."
+        ],
+        "why": "Llegar a 2,4 V ya desgasta la celda: el protector es el último recurso, no el interruptor."
+      },
+      "peak": {
+        "goal": "Perdonar un pico.",
+        "do": "Con la carga en 3 %, sube el consumo a 3000 mA por un instante y bájalo.",
+        "expect": "La tensión cae y vuelve, y la carga no se corta.",
+        "hints": [
+          "¿Cuántas lecturas bajas seguidas pide?"
+        ],
+        "why": "El Wi-Fi toma picos de cientos de mA: una lectura baja no es una celda vacía."
+      },
+      "back": {
+        "goal": "Volver solo cuando vale la pena.",
+        "do": "Carga la celda a 60 %.",
+        "expect": "<code>vuelve la carga</code> sobre 3,6 V.",
+        "hints": [
+          "Sin carga la tensión sube sola."
+        ],
+        "why": "Si volviera a los 3,1 V, cortaría y volvería sin parar."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Cuatro fallas, con y sin protector"
+      }
+    }
+  },
+  "POT-08": {
+    "title": "Carga inalámbrica",
+    "heading": "Sigue los watts desde la base hasta la celda",
+    "goal": "Carga por un receptor Qi, mira dónde se pierde la energía y avisa al usuario cuando está mal puesto.",
+    "goalLine": "base → receptor → cargador → celda: llega cerca de la mitad",
+    "learn": [
+      "bobinas acopladas",
+      "eficiencia en cadena",
+      "metal entre bobinas",
+      "un pin de drenador abierto"
+    ],
+    "pins": {
+      "0": {
+        "role": "QI_ON"
+      },
+      "1": {
+        "role": "STAT"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 4",
+          "QI_ON, /CHG del BQ51013B",
+          "drenador abierto: pull-up a 3V3"
+        ],
+        [
+          "GPIO 5",
+          "STAT del MCP73831, por su divisor",
+          "en bajo: carga"
+        ],
+        [
+          "Bobina",
+          "sus condensadores en serie y en paralelo",
+          "sin metal detrás: ferrita"
+        ]
+      ]
+    },
+    "steps": [
+      "Sigue las pérdidas.",
+      "Colócalo bien.",
+      "Córrelo y pon metal.",
+      "Avísale al usuario."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware. El efecto del corrimiento y del metal es ilustrativo.",
+    "guided": {
+      "chain": {
+        "goal": "Encontrar dónde se pierde.",
+        "do": "En <b>De la base a la celda</b>, arriba, lee los watts de cada etapa.",
+        "expect": "Cerca de la mitad de lo que entra a la base llega a la celda.",
+        "hints": [
+          "El 93 % de la hoja es el pico de una sola etapa."
+        ],
+        "why": "Las eficiencias se multiplican: 0,7 × 0,75 ya es 0,53.",
+        "link": {
+          "label": "Carga inalámbrica"
+        }
+      },
+      "on": {
+        "goal": "Detectar la base.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Déjalo centrado.",
+        "expect": "<code>qi: recibe energia</code> y después <code>qi: … s, cargando</code>.",
+        "hints": [
+          "El pin baja cuando hay energía."
+        ],
+        "why": "El receptor solo tira hacia abajo: sin pull-up el pin quedaría al aire.",
+        "link": {
+          "label": "El BQ51013B"
+        }
+      },
+      "lose": {
+        "goal": "Perderla de dos maneras.",
+        "do": "Córrelo 15 mm. Vuelve y mete un trozo de metal.",
+        "expect": "<code>qi: sin energia</code> las dos veces.",
+        "hints": [
+          "¿Cuál de las dos es peligrosa, y por qué?"
+        ],
+        "why": "El metal se calienta como una olla en una cocina de inducción: una base que lo detecta se apaga."
+      },
+      "tell": {
+        "goal": "Ayudar al usuario.",
+        "do": "Pierde la base tres veces.",
+        "expect": "<code>qi: revisa la posicion y que no haya metal</code>.",
+        "hints": [
+          "¿Por qué espera 200 ms antes de creerlo?"
+        ],
+        "why": "Al apoyarlo el enlace parte y se corta varias veces; sin la pausa contaría pérdidas falsas."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "De la base a la celda"
+      }
+    }
+  },
+  "POT-09": {
+    "title": "Nodo de bajo consumo",
+    "heading": "De días a meses con la misma celda",
+    "goal": "Mide cuánto tiempo está despierto el nodo, prende los 5 V solo mientras se usan, duerme el resto y calcula cuánto dura la celda.",
+    "goalLine": "promedio = (despierto + dormido) / período",
+    "learn": [
+      "sueño profundo",
+      "corriente promedio",
+      "elegir un regulador",
+      "lo que nunca duerme"
+    ],
+    "pins": {
+      "0": {
+        "role": "EN_5V"
+      },
+      "1": {
+        "role": "sensor"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 7",
+          "EN del TPS61023",
+          "con una resistencia a GND: apagado mientras duerme"
+        ],
+        [
+          "GPIO 3",
+          "la salida del sensor de 5 V",
+          "por un divisor si pasa de 2,9 V"
+        ],
+        [
+          "TPS63020",
+          "3,3 V hasta la celda vacía",
+          "25 µA propios"
+        ]
+      ]
+    },
+    "steps": [
+      "Corre un despertar.",
+      "Cambia el período y mira los días.",
+      "Compara reguladores.",
+      "Mide tu placa."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware. QEMU corre un despertar y se duerme: no simula que vuelva a despertar.",
+    "guided": {
+      "wake": {
+        "goal": "Ver un despertar.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee el tiempo despierto.",
+        "expect": "<code>vez 1: … despierto …</code> y los días: cerca de 0,1 s; el simulador puede mostrar un poco más.",
+        "hints": [
+          "Casi todo ese tiempo es el delay(100)."
+        ],
+        "why": "80 mA durante una décima de cada diez segundos ya promedian 0,8 mA: eso es lo que siente la celda."
+      },
+      "period": {
+        "goal": "Alargar el período.",
+        "do": "En el editor, cambia <code>SLEEP_S</code> a 600.",
+        "expect": "De unos 150 días a unos 2600: más de lo que la celda dura sola.",
+        "hints": [
+          "¿Ahora qué término de la suma es mayor?",
+          "Una celda real también se descarga sola."
+        ],
+        "why": "Cuando el despertar es corto, lo que cuenta es lo que nunca duerme: regulador, divisor, sensores."
+      },
+      "regulator": {
+        "goal": "Elegir el regulador.",
+        "do": "En <b>Del consumo a los días</b>, arriba, compara el lineal con el que sube y baja.",
+        "expect": "El lineal deja carga en la celda: necesita más de 3,5 V.",
+        "hints": [
+          "3,3 V más su caída."
+        ],
+        "why": "La eficiencia a 80 mA y el consumo en reposo son dos números distintos de la hoja.",
+        "link": {
+          "label": "Presupuesto de consumo"
+        }
+      },
+      "measure": {
+        "goal": "Planear la medida real.",
+        "do": "Escribe en el informe cómo medirías 35 µA y 80 mA con el mismo instrumento.",
+        "expect": "Un método que cubra los dos extremos.",
+        "hints": [
+          "Mira la resolución del INA219."
+        ],
+        "why": "Las cifras del programa son de ejemplo: los días valen lo que valga tu medida."
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "Del consumo a los días"
+      }
+    }
+  },
+  "POT-10": {
+    "title": "Proyecto: fuente completa",
+    "heading": "USB-C, carga, medidor y una carga que se corta a tiempo",
+    "goal": "Junta los labs anteriores: una fuente que carga rápido y segura, sabe cuánto le queda, sigue trabajando sin USB y corta su salida antes de vaciar la celda.",
+    "goalLine": "tres chips en un bus, una regla: ante la duda, apagado",
+    "learn": [
+      "integrar bloques",
+      "decisiones seguras",
+      "probar las fallas",
+      "documentar un diseño"
+    ],
+    "pins": {
+      "0": {
+        "role": "SDA"
+      },
+      "1": {
+        "role": "SCL"
+      },
+      "2": {
+        "role": "LOAD_ON"
+      }
+    },
+    "wiring": {
+      "rows": [
+        [
+          "GPIO 8 y 9",
+          "SDA y SCL",
+          "4,7 kΩ de cada una a 3V3"
+        ],
+        [
+          "0x28, 0x6A y 0x36",
+          "STUSB4500, BQ25895 y MAX17048",
+          "tres direcciones distintas: comparten el bus"
+        ],
+        [
+          "GPIO 10",
+          "LOAD_ON, el transistor de la salida",
+          "con una resistencia a GND: apagada hasta que el programa decida"
+        ]
+      ]
+    },
+    "steps": [
+      "Arranca la fuente completa.",
+      "Quita el USB.",
+      "Deja que se agote.",
+      "Escribe tu plan de pruebas."
+    ],
+    "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
+    "guided": {
+      "whole": {
+        "goal": "Todo a la vez.",
+        "do": "En <b>Vista previa</b>, compila y corre el lab. Lee una línea completa.",
+        "expect": "<code>USB, … %, celda … V, carga 1600 mA, … salida prendida</code>.",
+        "hints": [
+          "¿De qué chip sale cada cifra?"
+        ],
+        "why": "Cada bloque se probó solo antes: aquí lo único nuevo es la unión."
+      },
+      "unplug": {
+        "goal": "Vivir de la celda.",
+        "do": "Elige «nada» como cargador.",
+        "expect": "La línea empieza con <code>celda</code> y la salida sigue prendida.",
+        "hints": [
+          "¿Quién alimenta ahora la carga?"
+        ],
+        "why": "El reparto del BQ25895 pasa del USB a la celda sin cortar la salida.",
+        "link": {
+          "label": "Carga segura"
+        }
+      },
+      "empty": {
+        "goal": "Cortar a tiempo.",
+        "do": "Sin USB, baja la carga a 4 %.",
+        "expect": "<code>salida cortada</code>, y no vuelve hasta el 10 %.",
+        "hints": [
+          "¿Qué pasa si el medidor no contesta?"
+        ],
+        "why": "Sin saber cuánto queda, el programa deja la salida apagada: una falla debe terminar en el estado seguro."
+      },
+      "plan": {
+        "goal": "Probar que es segura.",
+        "do": "Escribe cinco fallas posibles, qué barrera actúa en cada una y cómo la probarías sin peligro.",
+        "expect": "Una tabla de cinco filas, con al menos una falla que el programa no puede resolver.",
+        "hints": [
+          "Usa una fuente de laboratorio con límite de corriente en vez de una celda."
+        ],
+        "why": "Una fuente está terminada cuando se probaron sus fallas, no cuando funciona.",
+        "link": {
+          "label": "Protección"
+        }
+      }
+    },
+    "panels": {
+      "0": {
+        "title": "La carga, etapa por etapa"
+      }
+    }
+  }
+}

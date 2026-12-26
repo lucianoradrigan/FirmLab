@@ -67,6 +67,7 @@ const PATHS = {
   "topic-basics": "M2 9h4M14 9h4M6 6.5h8v5H6zM18 9v7M14.5 16h7M16 18.5h4M17.3 21h1.4",
   "topic-libraries": "M4 4h4v16H4zM10 4h4v16h-4zM15.5 5.2l3.4-.9 3.6 15.3-3.4.9zM4 8h4M10 8h4",
   "topic-verification": `${o(12, 12, 9)}M8 12.5l3 3 5-6`,
+  download: "M12 4v11M7.5 11l4.5 4.5L16.5 11M5 20h14",
   flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9",
   // The datasheet descent's player (Etapa 15.6).
   play: "M8 5v14l11-7z",

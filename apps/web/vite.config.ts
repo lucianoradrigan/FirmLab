@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -41,7 +42,15 @@ export default defineConfig(({ mode }) => ({
       handbookFixes: fileURLToPath(new URL("../../packs/firmware/handbook-fixes", import.meta.url)),
       courseLabs: fileURLToPath(new URL("../../packs/firmware/arduino-uno-r3/labs", import.meta.url)),
       blocks: fileURLToPath(new URL("../../packs/blocks", import.meta.url)),
-      extra: { "FOC-01": fileURLToPath(new URL("../../packs/wasm-labs/foc", import.meta.url)) },
+      extra: {
+        "FOC-01": fileURLToPath(new URL("../../packs/wasm-labs/foc", import.meta.url)),
+        // Línea P: the module and power labs, whose first program is the ESP32-S3's Arduino one.
+        ...Object.fromEntries(
+          readdirSync(new URL("../../packs/firmware/esp32-arduino/labs", import.meta.url))
+            .filter((id) => /^(MOD|POT)-/.test(id))
+            .map((id) => [id, fileURLToPath(new URL(`../../packs/firmware/esp32-arduino/labs/${id}`, import.meta.url))]),
+        ),
+      },
     }),
     // REFERENCE_FILE: Espressif's reference for the citation reader. Optional and NOT in this repo
     // (Espressif's copyright, see THIRD_PARTY_NOTICES.md): absent, citations link to Espressif's PDFs.

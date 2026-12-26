@@ -1,0 +1,11 @@
+# multímetro en la celda: 3.86 V | multimeter on the cell: 3.86 V
+celda: 2.751 V, corregida: 2.751 V
+# igual 3 veces más | the same 3 more times
+# escribes: real 3.86 | you type: real 3.86
+correccion: +1.109 V
+celda: 2.751 V, corregida: 3.860 V
+# igual 3 veces más | the same 3 more times
+# la celda se descarga; el multímetro dice 3.60 V | the cell runs down; the multimeter says 3.60 V
+celda: 2.566 V, corregida: 3.675 V
+# igual 4 veces más | the same 4 more times
+celda: 2.563 V, corregida: 3.672 V

@@ -1,0 +1,187 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "MOD-01",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does the module already have inside, and what is missing for it to start?",
+        "es": "¿Qué trae ya el módulo por dentro y qué le falta para arrancar?"
+      },
+      "answer": {
+        "en": "It has the crystal, the flash and the antenna. It lacks a 3.3 V supply of 500 mA with its capacitors, the EN network, a way to choose the boot mode and a console.",
+        "es": "Trae el cristal, la flash y la antena. Le faltan una fuente de 3,3 V y 500 mA con sus condensadores, la red de EN, cómo elegir el modo de arranque y una consola."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why should EN not rise at the same time as the supply?",
+        "es": "¿Por qué EN no debe subir junto con la alimentación?"
+      },
+      "answer": {
+        "en": "Because the chip would start with a supply that is not steady yet. The RC gives it time.",
+        "es": "Porque el chip partiría con una alimentación que todavía no está firme. El RC le da tiempo."
+      }
+    },
+    {
+      "ask": {
+        "en": "What level must GPIO0 have when EN rises for your program to run?",
+        "es": "¿Qué nivel debe tener GPIO0 cuando sube EN para que corra tu programa?"
+      },
+      "answer": {
+        "en": "High. Low asks for the download mode.",
+        "es": "Alto. En bajo pide el modo de descarga."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Calculated: an ideal RC of 10 kΩ behind a supply that takes 4 ms to rise.",
+      "es": "Calculado: un RC ideal de 10 kΩ detrás de una fuente que tarda 4 ms en subir."
+    },
+    "columns": [
+      {
+        "id": "t_ms",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "ms"
+      },
+      {
+        "id": "vdd_v",
+        "label": {
+          "en": "Supply",
+          "es": "Alimentación"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "en_100nf_v",
+        "label": {
+          "en": "EN with 100 nF",
+          "es": "EN con 100 nF"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "en_1uf_v",
+        "label": {
+          "en": "EN with 1 µF",
+          "es": "EN con 1 µF"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "en_10uf_v",
+        "label": {
+          "en": "EN with 10 µF",
+          "es": "EN con 10 µF"
+        },
+        "unit": "V"
+      }
+    ],
+    "x": "t_ms",
+    "y": [
+      "vdd_v",
+      "en_100nf_v",
+      "en_1uf_v",
+      "en_10uf_v"
+    ],
+    "limits": [
+      {
+        "value": 2.48,
+        "label": {
+          "en": "EN's threshold",
+          "es": "Umbral de EN"
+        }
+      }
+    ],
+    "ask": {
+      "en": "The chip starts near 2.48 V on EN. When does each capacitor get there, and which one would you choose?",
+      "es": "El chip parte cerca de 2,48 V en EN. ¿Cuándo llega cada condensador y cuál elegirías?"
+    },
+    "answer": {
+      "en": "100 nF gets there at 4 ms, just as the supply arrives: no margin. 1 µF, near 16 ms: 12 ms of margin. 10 µF does not arrive in 60 ms and makes the reset button slow. 1 µF, which is also what Espressif asks for.",
+      "es": "100 nF llega a los 4 ms, justo con la alimentación: sin margen. 1 µF, cerca de los 16 ms: 12 ms de margen. 10 µF no llega en 60 ms y deja lento el botón de reset. 1 µF, que además es lo que pide Espressif."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/MOD-01/src/main.cpp",
+    "find": "const bool io0 = strap(3), io46 = strap(2);",
+    "change": "const bool io0 = strap(4), io46 = strap(2);",
+    "symptom": {
+      "en": "The console says «modo: descarga», but the program is running.",
+      "es": "La consola dice «modo: descarga», pero el programa está corriendo."
+    },
+    "clues": [
+      {
+        "en": "Can your program run in download mode?",
+        "es": "¿Puede correr tu programa en modo de descarga?"
+      },
+      {
+        "en": "So the pin is fine and the sentence is not. Where does the sentence come from?",
+        "es": "Entonces el pin está bien y la frase no. ¿De dónde sale la frase?"
+      },
+      {
+        "en": "Compare each bit that the program reads with the list in its comment.",
+        "es": "Compara cada bit que lee el programa con la lista de su comentario."
+      }
+    ],
+    "cause": {
+      "en": "It reads bit 4 of the strapping register, which is GPIO45, and calls it GPIO0. GPIO0 is bit 3.",
+      "es": "Lee el bit 4 del registro de strapping, que es GPIO45, y lo llama GPIO0. GPIO0 es el bit 3."
+    },
+    "fix": {
+      "en": "Go back to strap(3). The circuit had nothing wrong: no part should be changed.",
+      "es": "Volver a strap(3). El circuito no tenía nada malo: no hay que cambiar ninguna pieza."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Circuit",
+        "es": "Circuito"
+      },
+      "full": {
+        "en": "No findings in the reviewer, and each value has its reason.",
+        "es": "El revisor no encuentra nada y cada valor tiene su porqué."
+      },
+      "partial": {
+        "en": "It starts, but some value was copied without a reason.",
+        "es": "Arranca, pero algún valor se copió sin explicar por qué."
+      }
+    },
+    {
+      "name": {
+        "en": "Calculation of EN",
+        "es": "Cálculo de EN"
+      },
+      "full": {
+        "en": "Works out τ and the time to the threshold, and compares them with the curve.",
+        "es": "Calcula τ y el tiempo hasta el umbral, y los compara con la curva."
+      },
+      "partial": {
+        "en": "Gives τ but not the time to the threshold.",
+        "es": "Da τ, pero no el tiempo hasta el umbral."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Leaving EN floating «because it worked on the desk».",
+        "es": "Dejar EN al aire «porque en la mesa funcionó»."
+      },
+      {
+        "en": "Thinking that 3.3 V is enough, without looking at how many mA the supply gives.",
+        "es": "Creer que basta con que sean 3,3 V, sin mirar cuántos mA da la fuente."
+      }
+    ]
+  }
+}

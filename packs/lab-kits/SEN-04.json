@@ -1,0 +1,173 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-04",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Which component of the Earth's field tells you where north is?",
+        "es": "¿Qué componente del campo de la Tierra te dice dónde está el norte?"
+      },
+      "answer": {
+        "en": "The horizontal one. The vertical one is often the largest and does not say it.",
+        "es": "La horizontal. La vertical suele ser la más grande y no lo dice."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does a magnet fixed to the board do to the readings?",
+        "es": "¿Qué les hace a las lecturas un imán fijo en la placa?"
+      },
+      "answer": {
+        "en": "It adds the same to all of them: the circle moves, it does not lose its shape.",
+        "es": "Les suma lo mismo a todas: el círculo se corre, no se deforma."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why atan2(y, x) and not atan(y / x)?",
+        "es": "¿Por qué atan2(y, x) y no atan(y / x)?"
+      },
+      "answer": {
+        "en": "Because it knows the quadrant and does not divide by zero.",
+        "es": "Porque sabe en qué cuadrante está y no divide por cero."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 BMM350 module",
+      "es": "1 módulo BMM350"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Simulated: a full turn on the table, with a small magnet near the sensor.",
+      "es": "Simulado: una vuelta completa sobre la mesa, con un imán pequeño cerca del sensor."
+    },
+    "columns": [
+      {
+        "id": "turn_deg",
+        "label": {
+          "en": "Turn",
+          "es": "Giro"
+        },
+        "unit": "°"
+      },
+      {
+        "id": "bx_ut",
+        "label": {
+          "en": "Field on X",
+          "es": "Campo en X"
+        },
+        "unit": "µT"
+      },
+      {
+        "id": "by_ut",
+        "label": {
+          "en": "Field on Y",
+          "es": "Campo en Y"
+        },
+        "unit": "µT"
+      }
+    ],
+    "x": "turn_deg",
+    "y": [
+      "bx_ut",
+      "by_ut"
+    ],
+    "ask": {
+      "en": "Find the centre of the circle. What heading does it give at 90° without correcting it, and correcting it?",
+      "es": "Encuentra el centro del círculo. ¿Qué rumbo da a los 90° sin corregirlo y corrigiéndolo?"
+    },
+    "answer": {
+      "en": "Centre = (max + min) / 2: about (18, −7) µT, radius 22. At 90° it reads (18, 15): 40° without correcting; subtracting the centre, (0, 22): 90°.",
+      "es": "Centro = (máximo + mínimo) / 2: unos (18, −7) µT, radio 22. A los 90° lee (18, 15): 40° sin corregir; restando el centro, (0, 22): 90°."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/bmm350/example/main.c",
+    "find": "atan2f(r.mag_ut[1], r.mag_ut[0])",
+    "change": "atan2f(r.mag_ut[0], r.mag_ut[1])",
+    "symptom": {
+      "en": "The compass turns backwards: you turn from 0° to 90° and it goes from 90 to 0.",
+      "es": "La brújula gira al revés: giras de 0° a 90° y ella va de 90 a 0."
+    },
+    "clues": [
+      {
+        "en": "Add the real angle and the one it says, at each point.",
+        "es": "Suma el ángulo real y el que dice, en cada punto."
+      },
+      {
+        "en": "The field printed is right: the fault comes after.",
+        "es": "El campo impreso está bien: la falla viene después."
+      },
+      {
+        "en": "In what order does atan2 take its arguments?",
+        "es": "¿En qué orden recibe atan2 sus argumentos?"
+      }
+    ],
+    "cause": {
+      "en": "atan2f(x, y) instead of atan2f(y, x): it gives 90° minus the angle.",
+      "es": "atan2f(x, y) en vez de atan2f(y, x): da 90° menos el ángulo."
+    },
+    "fix": {
+      "en": "atan2f(r.mag_ut[1], r.mag_ut[0]). At 45° both give the same: always test with more than one angle.",
+      "es": "atan2f(r.mag_ut[1], r.mag_ut[0]). A 45° las dos dan lo mismo: prueba siempre con más de un ángulo."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Calibration",
+        "es": "Calibración"
+      },
+      "full": {
+        "en": "Turns it around, finds the centre and shows the before and after.",
+        "es": "Lo gira, encuentra el centro y muestra el antes y el después."
+      },
+      "partial": {
+        "en": "Corrects it, but does not show how much it improved.",
+        "es": "Lo corrige, pero no muestra cuánto mejoró."
+      }
+    },
+    {
+      "name": {
+        "en": "Heading",
+        "es": "Rumbo"
+      },
+      "full": {
+        "en": "Checks at least four directions and gives the error.",
+        "es": "Comprueba al menos cuatro direcciones y da el error."
+      },
+      "partial": {
+        "en": "Checks a single direction.",
+        "es": "Comprueba una sola dirección."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Calibrating next to the laptop or a phone.",
+        "es": "Calibrar al lado del notebook o de un teléfono."
+      },
+      {
+        "en": "Using the compass tilted without compensating.",
+        "es": "Usar la brújula inclinada sin compensar."
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+cargador: listo
+# 400 veces más rápido que en la realidad | 400 times faster than in reality
+pack 7853 mV = 4011 + 3842, diferencia 169 mV
+pack 7952 mV = 4074 + 3878, diferencia 196 mV
+pack 8082 mV = 4142 + 3939, diferencia 203 mV
+pack 8183 mV = 4200 + 3983, diferencia 217 mV
+pack 8176 mV = 4197 + 3979, diferencia 218 mV
+# igual 20 veces más | the same 20 more times

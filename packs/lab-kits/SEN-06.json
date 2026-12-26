@@ -1,0 +1,172 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-06",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What can happen if the supply goes while the card writes?",
+        "es": "¿Qué puede pasar si se corta la luz mientras la tarjeta escribe?"
+      },
+      "answer": {
+        "en": "The last line is lost or cut; at worst, the file.",
+        "es": "Se pierde o se corta la última línea; en el peor caso, el archivo."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why flush after each line, and what does it cost?",
+        "es": "¿Por qué vaciar el buffer tras cada línea y qué cuesta?"
+      },
+      "answer": {
+        "en": "So that it is on the card and not in memory. It costs time and wear.",
+        "es": "Para que quede en la tarjeta y no en la memoria. Cuesta tiempo y desgaste."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why CSV and not a file of your own?",
+        "es": "¿Por qué CSV y no un formato propio?"
+      },
+      "answer": {
+        "en": "Any spreadsheet opens it, and one broken line does not ruin the others.",
+        "es": "Lo abre cualquier planilla, y una línea rota no arruina las demás."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 microSD module and 1 card of 32 GB or less",
+      "es": "1 módulo microSD y 1 tarjeta de 32 GB o menos"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Simulated: a file of one line a second, with a power cut in the middle.",
+      "es": "Simulado: un archivo de una línea por segundo, con un corte de luz al medio."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "seq",
+        "label": {
+          "en": "Number",
+          "es": "Número"
+        },
+        "unit": ""
+      },
+      {
+        "id": "celsius",
+        "label": {
+          "en": "Temperature",
+          "es": "Temperatura"
+        },
+        "unit": "°C"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "celsius"
+    ],
+    "ask": {
+      "en": "When did the supply go, and how many lines are missing? How would you know without the time column?",
+      "es": "¿Cuándo se cortó la luz y cuántas líneas faltan? ¿Cómo lo sabrías sin la columna del tiempo?"
+    },
+    "answer": {
+      "en": "After t = 41 s; it came back at 63 s: 21 lines. Without the time you only see that the number goes back to 0, not how long it was off: that is why a logger needs a clock.",
+      "es": "Después de t = 41 s; volvió a los 63 s: 21 líneas. Sin el tiempo solo se ve que el número vuelve a 0, no cuánto estuvo apagado: por eso un registrador necesita un reloj."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/firmlab-sdcard/firmlab_sdcard.c",
+    "find": "fopen(path, \"a\")",
+    "change": "fopen(path, \"w\")",
+    "symptom": {
+      "en": "After three starts the file should have 30 lines, and it has 10.",
+      "es": "Después de tres encendidos el archivo debería tener 30 líneas y tiene 10."
+    },
+    "clues": [
+      {
+        "en": "Which 10 are there: the first ones or the last ones?",
+        "es": "¿Cuáles 10 quedaron: las primeras o las últimas?"
+      },
+      {
+        "en": "Card and wires work: it wrote. Something erased it before.",
+        "es": "Tarjeta y cables funcionan: escribió. Algo borró antes."
+      },
+      {
+        "en": "What is the difference between opening with \"a\" and with \"w\"?",
+        "es": "¿Qué diferencia hay entre abrir con \"a\" y con \"w\"?"
+      }
+    ],
+    "cause": {
+      "en": "The block opens the file with \"w\", which empties it each time. \"a\" adds at the end.",
+      "es": "El bloque abre el archivo con \"w\", que lo vacía cada vez. \"a\" agrega al final."
+    },
+    "fix": {
+      "en": "fopen(path, \"a\"). What was erased is not recovered: copy the card before looking for the fault.",
+      "es": "fopen(path, \"a\"). Lo borrado no se recupera: copia la tarjeta antes de buscar la falla."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Data that survives",
+        "es": "Datos que sobreviven"
+      },
+      "full": {
+        "en": "Cuts the supply in the middle and shows what was lost.",
+        "es": "Corta la alimentación a medio camino y muestra qué se perdió."
+      },
+      "partial": {
+        "en": "Says that it survives, without the test.",
+        "es": "Dice que sobrevive, sin la prueba."
+      }
+    },
+    {
+      "name": {
+        "en": "File",
+        "es": "Archivo"
+      },
+      "full": {
+        "en": "Header, units, time and a number per line.",
+        "es": "Encabezado, unidades, tiempo y un número por línea."
+      },
+      "partial": {
+        "en": "The units or the time are missing.",
+        "es": "Faltan las unidades o el tiempo."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Taking the card out without unmounting it.",
+        "es": "Sacar la tarjeta sin desmontarla."
+      },
+      {
+        "en": "Opening and closing the file for each line at 100 Hz.",
+        "es": "Abrir y cerrar el archivo en cada línea a 100 Hz."
+      }
+    ]
+  }
+}

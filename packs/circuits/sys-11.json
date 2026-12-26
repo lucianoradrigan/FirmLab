@@ -1,0 +1,82 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-11",
+  "title": {
+    "en": "An angle sensor on a shaft",
+    "es": "Un sensor de ángulo en un eje"
+  },
+  "rails": {
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "sensor",
+      "title": {
+        "en": "AS5600 module",
+        "es": "Módulo AS5600"
+      },
+      "note": {
+        "en": "Many modules bring their pull-ups: with them, leave R1 and R2 out.",
+        "es": "Muchos módulos traen sus pull-ups: con ellos, no pongas R1 ni R2."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "as5600-4",
+          "nets": {
+            "VCC": "+5V",
+            "GND": "GND",
+            "SCL": "SCL",
+            "SDA": "SDA"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+5V",
+          "b": "SDA"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "4.7k",
+          "a": "+5V",
+          "b": "SCL"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "13": "SDA",
+            "14": "SCL"
+          }
+        }
+      ]
+    }
+  ]
+}

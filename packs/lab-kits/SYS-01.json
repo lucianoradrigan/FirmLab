@@ -1,0 +1,176 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-01",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "How many volts does a 3S LiPo have, full and empty?",
+        "es": "¿Cuántos volts tiene una LiPo 3S, llena y vacía?"
+      },
+      "answer": {
+        "en": "12.6 V full (4.2 per cell) and 9.0 V at the cut-off (3.0 per cell).",
+        "es": "12,6 V llena (4,2 por celda) y 9,0 V en el corte (3,0 por celda)."
+      }
+    },
+    {
+      "ask": {
+        "en": "How can a 6 V motor run on 12.6 V?",
+        "es": "¿Cómo puede andar un motor de 6 V con 12,6 V?"
+      },
+      "answer": {
+        "en": "With PWM limited to 47%: the average is 6 V.",
+        "es": "Con el PWM limitado a 47 %: el promedio son 6 V."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does the fuse go next to the battery?",
+        "es": "¿Por qué el fusible va pegado a la batería?"
+      },
+      "answer": {
+        "en": "Because it protects the wire that follows. What is before it is not protected.",
+        "es": "Porque protege el cable que viene después. Lo que está antes queda sin proteger."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "pack_v",
+        "label": {
+          "en": "Pack",
+          "es": "Pack"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "charge_percent",
+        "label": {
+          "en": "Charge",
+          "es": "Carga"
+        },
+        "unit": "%"
+      },
+      {
+        "id": "duty_percent",
+        "label": {
+          "en": "PWM",
+          "es": "PWM"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "pack_v"
+    ],
+    "limits": [
+      {
+        "value": 9.0,
+        "label": {
+          "en": "Cut-off",
+          "es": "Corte"
+        }
+      }
+    ],
+    "ask": {
+      "en": "The time runs 60 times faster. How long does it last in reality, and with how much charge does it cut?",
+      "es": "El tiempo corre 60 veces más rápido. ¿Cuánto dura en la realidad y con cuánta carga corta?"
+    },
+    "answer": {
+      "en": "It cuts at 9.0 V after about 23 s: 23 minutes. There is hardly any charge left, because in the last minute the voltage falls suddenly: the warning at 9.9 V arrives with little margin.",
+      "es": "Corta en 9,0 V a los 23 s, más o menos: 23 minutos. Casi no queda carga, porque en el último minuto la tensión cae de golpe: el aviso de 9,9 V llega con poco margen."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-01/src/main.cpp",
+    "find": "const float DIVIDER = 3.0;",
+    "change": "const float DIVIDER = 2.0;",
+    "symptom": {
+      "en": "The program says «pack: 2S» and 8.4 V. The multimeter says 12.2 V, and the motor runs hot.",
+      "es": "El programa dice «pack: 2S» y 8,4 V. El multímetro dice 12,2 V, y el motor calienta."
+    },
+    "clues": [
+      {
+        "en": "Divide the multimeter's reading by the program's.",
+        "es": "Divide lo que dice el multímetro por lo que dice el programa."
+      },
+      {
+        "en": "Work out how many volts the motor gets with 71% of 12.2 V.",
+        "es": "Calcula cuántos volts recibe el motor con 71 % de 12,2 V."
+      },
+      {
+        "en": "20 kΩ and 10 kΩ: by how much does that divider divide?",
+        "es": "20 kΩ y 10 kΩ: ¿por cuánto divide ese divisor?"
+      }
+    ],
+    "cause": {
+      "en": "DIVIDER is 2 and the circuit divides by 3. The program thinks that the pack has two cells, gives 71% and the 6 V motor gets 8.7 V. It would also cut far too late.",
+      "es": "DIVIDER vale 2 y el circuito divide por 3. El programa cree que el pack es de dos celdas, da 71 % y el motor de 6 V recibe 8,7 V. Además cortaría demasiado tarde."
+    },
+    "fix": {
+      "en": "DIVIDER = 3.0, and check against the multimeter before connecting the motor.",
+      "es": "DIVIDER = 3.0, y comparar con el multímetro antes de conectar el motor."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Choice of the battery",
+        "es": "Elección de la batería"
+      },
+      "full": {
+        "en": "Voltage, current, fuse and cut-off, each with its calculation.",
+        "es": "Tensión, corriente, fusible y corte, cada uno con su cálculo."
+      },
+      "partial": {
+        "en": "The fuse or the cut-off is missing.",
+        "es": "Falta el fusible o el corte."
+      }
+    },
+    {
+      "name": {
+        "en": "Measurement",
+        "es": "Medición"
+      },
+      "full": {
+        "en": "Compares the program with a multimeter at two points.",
+        "es": "Compara el programa con un multímetro en dos puntos."
+      },
+      "partial": {
+        "en": "Trusts the program's number.",
+        "es": "Confía en el número del programa."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Connecting the pack to the Uno's 5V.",
+        "es": "Conectar el pack al 5V del Uno."
+      },
+      {
+        "en": "Looking at the pack's voltage without dividing it by its cells.",
+        "es": "Mirar la tensión del pack sin dividirla por sus celdas."
+      }
+    ]
+  }
+}

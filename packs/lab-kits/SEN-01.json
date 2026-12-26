@@ -1,0 +1,170 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-01",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Which addresses can a 7-bit device have?",
+        "es": "¿Qué direcciones puede tener un dispositivo de 7 bits?"
+      },
+      "answer": {
+        "en": "From 0x08 to 0x77: 112. The others are reserved.",
+        "es": "De 0x08 a 0x77: 112. Las demás están reservadas."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the bus do when nobody has that address?",
+        "es": "¿Qué hace el bus cuando nadie tiene esa dirección?"
+      },
+      "answer": {
+        "en": "Nobody pulls SDA down in the ninth bit: NACK.",
+        "es": "Nadie baja SDA en el noveno bit: NACK."
+      }
+    },
+    {
+      "ask": {
+        "en": "What lifts SDA and SCL?",
+        "es": "¿Qué sube SDA y SCL?"
+      },
+      "answer": {
+        "en": "The pull-up resistors: the chips only pull down.",
+        "es": "Las resistencias de pull-up: los chips solo tiran hacia abajo."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 module with an I²C sensor",
+      "es": "1 módulo con un sensor I²C"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Calculated: what a logic analyser would see of two attempts of a scan at 100 kHz.",
+      "es": "Calculado: lo que vería un analizador lógico en dos intentos de un escaneo a 100 kHz."
+    },
+    "columns": [
+      {
+        "id": "t_us",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "µs"
+      },
+      {
+        "id": "scl",
+        "label": {
+          "en": "SCL",
+          "es": "SCL"
+        },
+        "unit": ""
+      },
+      {
+        "id": "sda",
+        "label": {
+          "en": "SDA",
+          "es": "SDA"
+        },
+        "unit": ""
+      }
+    ],
+    "x": "t_us",
+    "y": [],
+    "ask": {
+      "en": "Decode the two bytes. Which addresses are they? Which one answers?",
+      "es": "Decodifica los dos bytes. ¿Qué direcciones son? ¿Cuál responde?"
+    },
+    "answer": {
+      "en": "Read SDA each time SCL is high. First byte 1101000 + 0 (write): 0x68, and the ninth bit is 0: ACK. Second, 1101001 + 0: 0x69, and the ninth is 1: nobody.",
+      "es": "Lee SDA cada vez que SCL está en alto. Primer byte 1101000 + 0 (escritura): 0x68, y el noveno bit es 0: ACK. Segundo, 1101001 + 0: 0x69, y el noveno es 1: nadie."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/firmlab-i2c/example/main.c",
+    "find": "\"I2C 0x%02X\\n\"",
+    "change": "\"I2C 0x%02d\\n\"",
+    "symptom": {
+      "en": "The scan finds devices at 0x104 and 0x118, and 0x68 «appears» where nobody expected it.",
+      "es": "El escaneo encuentra dispositivos en 0x104 y 0x118, y en 0x68 «aparece» uno que nadie esperaba."
+    },
+    "clues": [
+      {
+        "en": "What is the highest possible 7-bit address?",
+        "es": "¿Cuál es la dirección de 7 bits más alta posible?"
+      },
+      {
+        "en": "Do the numbers printed have any letter from A to F?",
+        "es": "¿Los números impresos tienen alguna letra de la A a la F?"
+      },
+      {
+        "en": "Turn 104 and 118, as decimals, into hexadecimal.",
+        "es": "Pasa 104 y 118, como decimales, a hexadecimal."
+      }
+    ],
+    "cause": {
+      "en": "It writes 0x in front of a decimal number (%02d): 104 is 0x68, 118 is 0x76 and the «0x68» is 68 = 0x44.",
+      "es": "Escribe 0x delante de un número decimal (%02d): 104 es 0x68, 118 es 0x76 y el «0x68» es 68 = 0x44."
+    },
+    "fix": {
+      "en": "%02X. The bus was fine: the fault was in how it was written.",
+      "es": "%02X. El bus estaba bien: la falla estaba en cómo se escribía."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Scan",
+        "es": "Escaneo"
+      },
+      "full": {
+        "en": "Explains each address found, with the pin that fixes it.",
+        "es": "Explica cada dirección encontrada, con el pin que la fija."
+      },
+      "partial": {
+        "en": "Gives the list without saying what each one is.",
+        "es": "Entrega la lista sin decir qué es cada una."
+      }
+    },
+    {
+      "name": {
+        "en": "The bus",
+        "es": "El bus"
+      },
+      "full": {
+        "en": "Recognizes START, address, R/W bit and ACK in a capture.",
+        "es": "Reconoce START, dirección, bit R/W y ACK en una captura."
+      },
+      "partial": {
+        "en": "Confuses the 7-bit address with the byte.",
+        "es": "Confunde la dirección de 7 bits con el byte."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Two chips at the same address.",
+        "es": "Dos chips en la misma dirección."
+      },
+      {
+        "en": "Looking for the fault in the program without checking SDA, SCL and ground.",
+        "es": "Buscar la falla en el programa sin revisar SDA, SCL y tierra."
+      }
+    ]
+  }
+}

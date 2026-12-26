@@ -1,0 +1,169 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-10",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does a CNC look for its zero each time it is turned on?",
+        "es": "¿Por qué una CNC busca su cero cada vez que se enciende?"
+      },
+      "answer": {
+        "en": "It only counts steps: it does not know where the carriage was left.",
+        "es": "Solo cuenta pasos: no sabe dónde quedó el carro."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why touch the switch twice, the second time slowly?",
+        "es": "¿Por qué tocar el interruptor dos veces, la segunda lento?"
+      },
+      "answer": {
+        "en": "Fast it goes past; slow, it always stops at the same place.",
+        "es": "Rápido se pasa; lento, se detiene siempre en el mismo lugar."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why normally closed?",
+        "es": "¿Por qué normalmente cerrado?"
+      },
+      "answer": {
+        "en": "A cut wire reads the same as pressed: the machine stops instead of crashing.",
+        "es": "Un cable cortado se lee igual que apretado: la máquina se detiene en vez de chocar."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "move",
+        "label": {
+          "en": "Move",
+          "es": "Movimiento"
+        },
+        "unit": ""
+      },
+      {
+        "id": "asked_mm",
+        "label": {
+          "en": "Asked",
+          "es": "Pedido"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "homed_mm",
+        "label": {
+          "en": "After homing",
+          "es": "Con homing"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "not_homed_mm",
+        "label": {
+          "en": "Without homing",
+          "es": "Sin homing"
+        },
+        "unit": "mm"
+      }
+    ],
+    "x": "move",
+    "y": [
+      "asked_mm",
+      "homed_mm",
+      "not_homed_mm"
+    ],
+    "ask": {
+      "en": "What is the difference in the first moves without homing? In which move does it crash, and what changes from then on?",
+      "es": "¿Cuál es la diferencia en los primeros movimientos sin homing? ¿En cuál choca y qué cambia desde ahí?"
+    },
+    "answer": {
+      "en": "37.3 mm more, always the same: that is where it woke up. It cannot reach 90 + 37: it hits the end, loses steps and from then on the difference is another one. The program does not find out.",
+      "es": "37,3 mm de más, siempre los mismos: es donde despertó. No puede llegar a 90 + 37: choca con el tope, pierde pasos y desde ahí la diferencia es otra. El programa no se entera."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-10/src/main.cpp",
+    "find": "digitalRead(HOME_PIN) == HIGH",
+    "change": "digitalRead(HOME_PIN) == LOW",
+    "symptom": {
+      "en": "«ERROR: interruptor siempre apretado (cable cortado?)», with a new cable and the switch free.",
+      "es": "«ERROR: interruptor siempre apretado (cable cortado?)», con el cable nuevo y el interruptor libre."
+    },
+    "clues": [
+      {
+        "en": "What voltage is there at D2 with the switch free? And pressed?",
+        "es": "¿Qué tensión hay en D2 con el interruptor libre? ¿Y apretado?"
+      },
+      {
+        "en": "Normally closed to ground: free, it is a wire.",
+        "es": "Normalmente cerrado a tierra: libre, es un cable."
+      },
+      {
+        "en": "What level does the program call «home»?",
+        "es": "¿A qué nivel llama el programa «home»?"
+      }
+    ],
+    "cause": {
+      "en": "atHome() waits for LOW, as with a normally open switch. This one gives LOW when free: it believes that it is always at home.",
+      "es": "atHome() espera LOW, como con un interruptor normalmente abierto. Este da LOW cuando está libre: cree que siempre está en casa."
+    },
+    "fix": {
+      "en": "== HIGH. Do not «fix» it by changing the switch to an open one: a cut wire would no longer be noticed.",
+      "es": "== HIGH. No lo «arregles» cambiando el interruptor por uno abierto: ya no se notaría un cable cortado."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Homing",
+        "es": "Homing"
+      },
+      "full": {
+        "en": "Fast, back and slow, and measures how well it repeats.",
+        "es": "Rápido, atrás y lento, y mide cuánto se repite."
+      },
+      "partial": {
+        "en": "One touch only, without measuring.",
+        "es": "Un solo toque, sin medir."
+      }
+    },
+    {
+      "name": {
+        "en": "Safe failures",
+        "es": "Fallas seguras"
+      },
+      "full": {
+        "en": "Tests the cut wire and the emergency stop.",
+        "es": "Prueba el cable cortado y la parada de emergencia."
+      },
+      "partial": {
+        "en": "Explains them, but does not test them.",
+        "es": "Las explica, pero no las prueba."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Homing at full speed.",
+        "es": "Hacer el homing a toda velocidad."
+      },
+      {
+        "en": "An emergency stop that only tells the program.",
+        "es": "Una parada de emergencia que solo avisa al programa."
+      }
+    ]
+  }
+}

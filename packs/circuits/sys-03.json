@@ -1,0 +1,149 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-03",
+  "title": {
+    "en": "A NEMA 17 behind an A4988",
+    "es": "Un NEMA 17 detrás de un A4988"
+  },
+  "rails": {
+    "VM": 12,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Motor supply",
+        "es": "Fuente del motor"
+      },
+      "note": {
+        "en": "12 V, with its fuse and a switch within reach.",
+        "es": "12 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "title": {
+        "en": "Stepper driver",
+        "es": "Driver del motor paso a paso"
+      },
+      "note": {
+        "en": "MS1 to MS3 high: 1/16 step. Set the current before connecting the motor.",
+        "es": "MS1 a MS3 en alto: 1/16 de paso. Ajusta la corriente antes de conectar el motor."
+      },
+      "source": "A4988, p. 4 and 5",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "a4988-module",
+          "nets": {
+            "1": "GND",
+            "7": "GND",
+            "VDD": "+5V",
+            "VMOT": "VM",
+            "/ENABLE": "ENABLE",
+            "MS1": "+5V",
+            "MS2": "+5V",
+            "MS3": "+5V",
+            "/RESET": "RST_SLP",
+            "/SLEEP": "RST_SLP",
+            "STEP": "STEP",
+            "DIR": "DIR",
+            "1A": "1A",
+            "1B": "1B",
+            "2A": "2A",
+            "2B": "2B"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "ENABLE"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "RST_SLP"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100u",
+          "a": "VM",
+          "b": "GND"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "J2",
+          "chip": "stepper-4",
+          "nets": {
+            "1A": "1A",
+            "1B": "1B",
+            "2A": "2A",
+            "2B": "2B"
+          }
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "18": "STEP",
+            "23": "DIR",
+            "22": "ENABLE"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "POT-07",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "If the protector already cuts, why does the program cut before?",
+        "es": "Si el protector ya corta, ¿por qué corta antes el programa?"
+      },
+      "answer": {
+        "en": "The protector acts at 2.4 V, when the cell already suffers. The program turns off in order, with margin.",
+        "es": "El protector actúa a 2,4 V, cuando la celda ya sufre. El programa apaga en orden y con margen."
+      }
+    },
+    {
+      "ask": {
+        "en": "Which barrier stops a short circuit?",
+        "es": "¿Qué barrera detiene un cortocircuito?"
+      },
+      "answer": {
+        "en": "The protector, in microseconds; if it fails, the fuse. A program is too slow.",
+        "es": "El protector, en microsegundos; si falla, el fusible. Un programa es muy lento."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does the voltage rise when you take the load off?",
+        "es": "¿Por qué sube la tensión al quitar la carga?"
+      },
+      "answer": {
+        "en": "The drop in the internal resistance disappears. The cell did not get charged.",
+        "es": "Desaparece la caída en la resistencia interna. La celda no se cargó."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Simulated with the page's cell and charger model. Illustrative: your cell has its own curve.",
+      "es": "Simulado con el modelo de celda y de cargador de la página. Ilustrativo: tu celda tiene su propia curva."
+    },
+    "columns": [
+      {
+        "id": "min",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "min"
+      },
+      {
+        "id": "cut_by_program_v",
+        "label": {
+          "en": "Cut by the program, 3.1 V",
+          "es": "La corta el programa, 3,1 V"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "cut_by_protector_v",
+        "label": {
+          "en": "Cut by the protector, 2.4 V",
+          "es": "La corta el protector, 2,4 V"
+        },
+        "unit": "V"
+      }
+    ],
+    "x": "min",
+    "y": [
+      "cut_by_program_v",
+      "cut_by_protector_v"
+    ],
+    "limits": [
+      {
+        "value": 3.0,
+        "label": {
+          "en": "Empty in this course",
+          "es": "Vacía en este curso"
+        }
+      }
+    ],
+    "ask": {
+      "en": "The load is 1 A. How much charge do you gain by going down to 2.4 V? Is it worth it?",
+      "es": "El consumo es de 1 A. ¿Cuánta carga ganas por bajar hasta 2,4 V? ¿Vale la pena?"
+    },
+    "answer": {
+      "en": "Some 14 minutes: 0.23 Ah, 7% of a 3.35 Ah cell. In exchange it ages sooner, and there is no reserve if it is left in a drawer: it is not worth it.",
+      "es": "Unos 14 minutos: 0,23 Ah, un 7 % de una celda de 3,35 Ah. A cambio envejece antes y no queda reserva si se olvida en un cajón: no vale la pena."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/POT-07/src/main.cpp",
+    "find": "  low = v < STOP_V ? low + 1 : 0; ",
+    "change": "  if (v < STOP_V) low++; ",
+    "symptom": {
+      "en": "It cuts the load saying «celda vacia» at 3.2 V, after some peaks of current.",
+      "es": "Corta la carga diciendo «celda vacia» a 3,2 V, después de unos picos de consumo."
+    },
+    "clues": [
+      {
+        "en": "How many readings under 3.1 V are there, and how far apart?",
+        "es": "¿Cuántas lecturas bajo 3,1 V hay, y qué tan separadas?"
+      },
+      {
+        "en": "The comment says «three in a row». Is that what the code does?",
+        "es": "El comentario dice «tres seguidas». ¿Es eso lo que hace el código?"
+      },
+      {
+        "en": "When does low go back to zero?",
+        "es": "¿Cuándo vuelve low a cero?"
+      }
+    ],
+    "cause": {
+      "en": "low counts every low reading since start-up and nobody puts it back to zero: the third peak, minutes later, cuts.",
+      "es": "low cuenta todas las lecturas bajas desde el encendido y nadie la devuelve a cero: el tercer pico, aunque llegue minutos después, corta."
+    },
+    "fix": {
+      "en": "low = v < STOP_V ? low + 1 : 0. A good reading erases the suspicion.",
+      "es": "low = v < STOP_V ? low + 1 : 0. Una lectura buena borra la sospecha."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Order of the barriers",
+        "es": "Orden de las barreras"
+      },
+      "full": {
+        "en": "Each barrier with its limit, its time and the fault it covers.",
+        "es": "Cada barrera con su límite, su tiempo y la falla que cubre."
+      },
+      "partial": {
+        "en": "Names them, but without limits or times.",
+        "es": "Las nombra, pero sin límites ni tiempos."
+      }
+    },
+    {
+      "name": {
+        "en": "Test of the cut",
+        "es": "Prueba del corte"
+      },
+      "full": {
+        "en": "Tests that it cuts, that it does not cut with a peak and that it comes back.",
+        "es": "Prueba que corta, que no corta con un pico y que vuelve."
+      },
+      "partial": {
+        "en": "Only tests that it cuts.",
+        "es": "Solo prueba que corta."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Testing the short circuit with a real cell.",
+        "es": "Probar el cortocircuito con una celda real."
+      },
+      {
+        "en": "The same limit to cut and to come back: it blinks.",
+        "es": "El mismo límite para cortar y para volver: parpadea."
+      }
+    ]
+  }
+}

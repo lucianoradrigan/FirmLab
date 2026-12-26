@@ -1,0 +1,191 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "MOD-04",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does ERC check, and what does DRC check?",
+        "es": "¿Qué revisa el ERC y qué revisa el DRC?"
+      },
+      "answer": {
+        "en": "ERC, that the connections make electrical sense. DRC, that the drawn copper keeps its distances and can be made.",
+        "es": "El ERC, que las conexiones tengan sentido eléctrico. El DRC, que el cobre dibujado respete distancias y se pueda fabricar."
+      }
+    },
+    {
+      "ask": {
+        "en": "In what order would you test a board that has just arrived?",
+        "es": "¿En qué orden probarías una placa recién llegada?"
+      },
+      "answer": {
+        "en": "Shorts and 3.3 V first; then the chip and its memory; the bus; each sensor; and only then the whole.",
+        "es": "Primero cortos y 3,3 V; después el chip y su memoria; el bus; cada sensor; y recién ahí el conjunto."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why is there no copper under the antenna?",
+        "es": "¿Por qué no va cobre bajo la antena?"
+      },
+      "answer": {
+        "en": "It detunes it: the signal reaches less far or not at all.",
+        "es": "La desintoniza: la señal llega menos lejos o no llega."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Illustrative: a batch of 12 invented boards, with the faults a bench usually sees.",
+      "es": "Ilustrativo: un lote de 12 placas inventadas, con las fallas que se suelen ver en un banco."
+    },
+    "columns": [
+      {
+        "id": "board",
+        "label": {
+          "en": "Board",
+          "es": "Placa"
+        },
+        "unit": ""
+      },
+      {
+        "id": "v3v3",
+        "label": {
+          "en": "3.3 V supply",
+          "es": "Alimentación de 3,3 V"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "sda_idle",
+        "label": {
+          "en": "SDA at rest",
+          "es": "SDA en reposo"
+        },
+        "unit": ""
+      },
+      {
+        "id": "scl_idle",
+        "label": {
+          "en": "SCL at rest",
+          "es": "SCL en reposo"
+        },
+        "unit": ""
+      },
+      {
+        "id": "id_0x76",
+        "label": {
+          "en": "ID at 0x76",
+          "es": "ID en 0x76"
+        },
+        "unit": ""
+      },
+      {
+        "id": "id_0x68",
+        "label": {
+          "en": "ID at 0x68",
+          "es": "ID en 0x68"
+        },
+        "unit": ""
+      },
+      {
+        "id": "errors_in_200",
+        "label": {
+          "en": "Errors in 200 readings",
+          "es": "Errores en 200 lecturas"
+        },
+        "unit": ""
+      }
+    ],
+    "x": "board",
+    "y": [
+      "v3v3"
+    ],
+    "ask": {
+      "en": "How many boards are good? Group the bad ones by cause and say which one you would look at first.",
+      "es": "¿Cuántas placas están buenas? Agrupa las malas por causa y di cuál mirarías primero."
+    },
+    "answer": {
+      "en": "5 good (1, 3, 7, 10 and 11). 2, 5, 8 and 12 share a fault, the BMI270 does not answer: four equal faults point to the design or the assembly (its CSB or its footprint), so that one goes first. 4: low supply. 6: SCL at 0, a short. 9: errors now and then, weak pull-ups or a bad joint.",
+      "es": "5 buenas (1, 3, 7, 10 y 11). La 2, la 5, la 8 y la 12 comparten falla, el BMI270 no responde: cuatro fallas iguales apuntan al diseño o al armado (su CSB o su huella), así que esa va primero. 4: alimentación baja. 6: SCL en 0, un corto. 9: errores cada tanto, pull-ups débiles o una soldadura mala."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/MOD-04/src/main.cpp",
+    "find": "bool motion() { return readReg(0x68, 0x00) == 0x24; }",
+    "change": "bool motion() { return readReg(0x69, 0x00) == 0x24; }",
+    "symptom": {
+      "en": "Every board of the batch fails in the BMI270, even those that another program approves.",
+      "es": "Todas las placas del lote fallan en el BMI270, incluso las que otro programa aprueba."
+    },
+    "clues": [
+      {
+        "en": "If they all fail the same way, what do they have in common?",
+        "es": "Si todas fallan igual, ¿qué tienen en común?"
+      },
+      {
+        "en": "The test is also a program: it can be wrong.",
+        "es": "La prueba también es un programa: puede estar mala."
+      },
+      {
+        "en": "Where does your schematic connect the BMI270's SDO?",
+        "es": "¿A dónde conecta tu esquemático el SDO del BMI270?"
+      }
+    ],
+    "cause": {
+      "en": "The test asks at 0x69, the address with SDO at 3.3 V. On this board SDO goes to ground: 0x68.",
+      "es": "La prueba pregunta en 0x69, la dirección con SDO a 3,3 V. En esta placa SDO va a tierra: 0x68."
+    },
+    "fix": {
+      "en": "Go back to 0x68, and try the test on a board known to be good before judging the others.",
+      "es": "Volver a 0x68, y probar la prueba con una placa que se sabe buena antes de juzgar a las demás."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "KiCad files",
+        "es": "Archivos de KiCad"
+      },
+      "full": {
+        "en": "ERC and DRC with 0 errors, and each accepted warning is explained.",
+        "es": "ERC y DRC con 0 errores, y cada aviso aceptado está explicado."
+      },
+      "partial": {
+        "en": "Some error is left, or it was hidden without explaining it.",
+        "es": "Queda algún error, o se ocultó sin explicarlo."
+      }
+    },
+    {
+      "name": {
+        "en": "Test of the board",
+        "es": "Prueba de la placa"
+      },
+      "full": {
+        "en": "Goes from the supply upwards and says where to look in each failure.",
+        "es": "Va desde la alimentación hacia arriba y dice dónde mirar en cada falla."
+      },
+      "partial": {
+        "en": "Says «fails», but not where.",
+        "es": "Dice «falla», pero no dónde."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      240,
+      360
+    ],
+    "mistakes": [
+      {
+        "en": "Turning off a DRC rule instead of fixing the distance.",
+        "es": "Apagar una regla del DRC en vez de corregir la distancia."
+      },
+      {
+        "en": "Testing the sensors before measuring 3.3 V.",
+        "es": "Probar los sensores antes de medir los 3,3 V."
+      }
+    ]
+  }
+}

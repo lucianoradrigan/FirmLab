@@ -1,0 +1,13 @@
+SYS-11 resolucion: 360 / 4096 = 0.0879 grados
+iman: bien
+angulo: 0.00 crudo=0 vueltas=0
+angulo: 315.09 crudo=3585 vueltas=12
+angulo: 247.68 crudo=2818 vueltas=27
+angulo: 0.35 crudo=4 vueltas=39
+angulo: 90.44 crudo=1029 vueltas=51
+angulo: 225.53 crudo=2566 vueltas=65
+angulo: 338.20 crudo=3848 vueltas=76
+angulo: 68.29 crudo=777 vueltas=90
+angulo: 203.38 crudo=2314 vueltas=99
+angulo: 1.05 crudo=12 vueltas=113
+# a la vista: el eje gira parejo, a 20 rpm | to the eye: the shaft turns evenly, at 20 rpm

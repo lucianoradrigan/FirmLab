@@ -1,0 +1,178 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "MOD-02",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Name three reasons why a chip restarts on its own.",
+        "es": "Nombra tres motivos por los que un chip se reinicia solo."
+      },
+      "answer": {
+        "en": "A failure of the program (panic), a watchdog that nobody fed, a supply that sags (brownout).",
+        "es": "Una falla del programa (pánico), un perro guardián que nadie atendió, una alimentación que se cae (brownout)."
+      }
+    },
+    {
+      "ask": {
+        "en": "How would you tell a program failure from a supply failure without an oscilloscope?",
+        "es": "¿Cómo distinguirías una falla de programa de una de alimentación sin osciloscopio?"
+      },
+      "answer": {
+        "en": "By the reset reason, and by the text before it: a panic leaves registers and a backtrace; a brownout does not.",
+        "es": "Por el motivo del reset y por el texto de antes: un pánico deja registros y un rastro; un brownout, no."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why keep the count of restarts in RTC memory?",
+        "es": "¿Por qué guardar la cuenta de reinicios en la memoria RTC?"
+      },
+      "answer": {
+        "en": "Because a restart erases the normal memory and not that one.",
+        "es": "Porque un reinicio borra la memoria normal y esa no."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Calculated: 3.3 V behind 1.5 Ω of thin wires and regulator, with a 500 mA pulse from 60 to 360 µs, as when the radio starts.",
+      "es": "Calculado: 3,3 V detrás de 1,5 Ω de cables delgados y regulador, con un pulso de 500 mA entre 60 y 360 µs, como cuando parte la radio."
+    },
+    "columns": [
+      {
+        "id": "t_us",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "µs"
+      },
+      {
+        "id": "v_10uf",
+        "label": {
+          "en": "With 10 µF",
+          "es": "Con 10 µF"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "v_100uf",
+        "label": {
+          "en": "With 100 µF",
+          "es": "Con 100 µF"
+        },
+        "unit": "V"
+      },
+      {
+        "id": "v_470uf",
+        "label": {
+          "en": "With 470 µF",
+          "es": "Con 470 µF"
+        },
+        "unit": "V"
+      }
+    ],
+    "x": "t_us",
+    "y": [
+      "v_10uf",
+      "v_100uf",
+      "v_470uf"
+    ],
+    "limits": [
+      {
+        "value": 3.0,
+        "label": {
+          "en": "Least the module asks for",
+          "es": "Mínimo que pide el módulo"
+        }
+      }
+    ],
+    "ask": {
+      "en": "The module asks for 3.0 V or more. Which capacitor holds it? What would you fix before adding capacitors?",
+      "es": "El módulo pide 3,0 V o más. ¿Qué condensador lo sostiene? ¿Qué arreglarías antes de poner condensadores?"
+    },
+    "answer": {
+      "en": "Only 470 µF (3.04 V at the worst moment). With a longer pulse none would do: the real cause is the 1.5 Ω, that is, short thick wires and a regulator that gives 500 mA.",
+      "es": "Solo 470 µF (3,04 V en el peor momento). Con un pulso más largo no alcanzaría ninguno: la causa es el 1,5 Ω, o sea, cables cortos y gruesos y un regulador que dé 500 mA."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/MOD-02/src/main.cpp",
+    "find": "  boots++;\n",
+    "change": "  boots += sensor->value;\n",
+    "symptom": {
+      "en": "The board restarts without end. It never says «arranque 1».",
+      "es": "La placa se reinicia sin parar. Nunca dice «arranque 1»."
+    },
+    "clues": [
+      {
+        "en": "Is there a panic text before each restart? Then it is not the supply.",
+        "es": "¿Hay un texto de pánico antes de cada reinicio? Entonces no es la alimentación."
+      },
+      {
+        "en": "EXCVADDR is the address it wanted to read. What is at address zero?",
+        "es": "EXCVADDR es la dirección que quiso leer. ¿Qué hay en la dirección cero?"
+      },
+      {
+        "en": "It dies before the first message of setup(): look at the lines above that message.",
+        "es": "Muere antes del primer mensaje de setup(): mira las líneas que están antes de ese mensaje."
+      }
+    ],
+    "cause": {
+      "en": "The count adds sensor->value, and sensor points nowhere: it reads address 0 and the chip stops it (LoadProhibited).",
+      "es": "La cuenta suma sensor->value y sensor no apunta a nada: lee la dirección 0 y el chip lo detiene (LoadProhibited)."
+    },
+    "fix": {
+      "en": "boots++; and, in general, check a pointer before using it.",
+      "es": "boots++; y, en general, revisar un puntero antes de usarlo."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Reading a panic",
+        "es": "Lectura del pánico"
+      },
+      "full": {
+        "en": "Uses the cause, EXCVADDR and the backtrace to reach the line.",
+        "es": "Usa la causa, EXCVADDR y el rastro para llegar a la línea."
+      },
+      "partial": {
+        "en": "Says that «it hung», without the address or the line.",
+        "es": "Dice que «se colgó», sin la dirección ni la línea."
+      }
+    },
+    {
+      "name": {
+        "en": "Program or circuit",
+        "es": "Programa o circuito"
+      },
+      "full": {
+        "en": "Gives a test that separates the two, and does it.",
+        "es": "Propone una prueba que separa los dos casos y la hace."
+      },
+      "partial": {
+        "en": "Guesses right, but without a test.",
+        "es": "Acierta, pero sin una prueba."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Changing the USB cable when there is a Guru Meditation on the screen.",
+        "es": "Cambiar el cable USB cuando hay un Guru Meditation en pantalla."
+      },
+      {
+        "en": "Turning the watchdog off so that «it does not restart».",
+        "es": "Apagar el perro guardián para que «no se reinicie»."
+      }
+    ]
+  }
+}

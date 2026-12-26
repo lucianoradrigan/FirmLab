@@ -1,0 +1,184 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-07",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What signal does an ESC expect?",
+        "es": "¿Qué señal espera un ESC?"
+      },
+      "answer": {
+        "en": "A servo pulse: 1000 µs is stopped and 2000 µs, full, about 50 times a second.",
+        "es": "Un pulso de servo: 1000 µs es detenido y 2000 µs, a fondo, unas 50 veces por segundo."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does it not arm if the throttle is already up?",
+        "es": "¿Por qué no arma si el acelerador ya está arriba?"
+      },
+      "answer": {
+        "en": "So that it does not start turning as soon as the battery is connected.",
+        "es": "Para que no empiece a girar apenas se conecta la batería."
+      }
+    },
+    {
+      "ask": {
+        "en": "What must the emergency stop cut?",
+        "es": "¿Qué debe cortar la parada de emergencia?"
+      },
+      "answer": {
+        "en": "The battery. Cutting the signal depends on the ESC doing its job.",
+        "es": "La batería. Cortar la señal depende de que el ESC haga lo suyo."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "throttle_percent",
+        "label": {
+          "en": "Throttle",
+          "es": "Acelerador"
+        },
+        "unit": "%"
+      },
+      {
+        "id": "pulse_us",
+        "label": {
+          "en": "Pulse",
+          "es": "Pulso"
+        },
+        "unit": "µs"
+      },
+      {
+        "id": "free_rpm",
+        "label": {
+          "en": "Speed, free",
+          "es": "Velocidad, libre"
+        },
+        "unit": "rpm"
+      },
+      {
+        "id": "free_a",
+        "label": {
+          "en": "Current, free",
+          "es": "Corriente, libre"
+        },
+        "unit": "A"
+      },
+      {
+        "id": "loaded_rpm",
+        "label": {
+          "en": "Speed, propeller",
+          "es": "Velocidad, con hélice"
+        },
+        "unit": "rpm"
+      },
+      {
+        "id": "loaded_a",
+        "label": {
+          "en": "Current, propeller",
+          "es": "Corriente, con hélice"
+        },
+        "unit": "A"
+      }
+    ],
+    "x": "throttle_percent",
+    "y": [
+      "free_rpm",
+      "loaded_rpm"
+    ],
+    "ask": {
+      "en": "How many rpm per volt does it give without a load? How does the current grow with the propeller when the speed doubles?",
+      "es": "¿Cuántas rpm por volt da sin carga? ¿Cómo crece la corriente con la hélice cuando se duplica la velocidad?"
+    },
+    "answer": {
+      "en": "8400 rpm / 8.4 V = 1000 rpm per volt. From 3200 to 6090 rpm (almost double), it goes from 1.5 to 5.6 A: nearly four times. The propeller asks with the square of the speed.",
+      "es": "8400 rpm / 8,4 V = 1000 rpm por volt. De 3200 a 6090 rpm (casi el doble) pasa de 1,5 a 5,6 A: casi cuatro veces. La hélice pide con el cuadrado de la velocidad."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-07/src/main.cpp",
+    "find": "const int MIN_US = 1000,",
+    "change": "const int MIN_US = 1200,",
+    "symptom": {
+      "en": "The program says «minimo: 1000 us» and «listo», and the ESC keeps beeping without arming.",
+      "es": "El programa dice «minimo: 1000 us» y «listo», y el ESC sigue pitando sin armar."
+    },
+    "clues": [
+      {
+        "en": "Measure the pulse with the oscilloscope or the page: is it 1000 µs?",
+        "es": "Mide el pulso con el osciloscopio o en la página: ¿son 1000 µs?"
+      },
+      {
+        "en": "Is that 1000 of the message a measurement, or a fixed text?",
+        "es": "¿Ese 1000 del mensaje es una medida o un texto fijo?"
+      },
+      {
+        "en": "40% should be 1400 µs. What does it say?",
+        "es": "40 % deberían ser 1400 µs. ¿Qué dice?"
+      }
+    ],
+    "cause": {
+      "en": "MIN_US is 1200: the pulse never goes down to 1000 and the ESC does not see its minimum. The message is a text written by hand and lies.",
+      "es": "MIN_US vale 1200: el pulso nunca baja a 1000 y el ESC no ve su mínimo. El mensaje es un texto escrito a mano y miente."
+    },
+    "fix": {
+      "en": "MIN_US = 1000, and print the variable instead of a fixed number.",
+      "es": "MIN_US = 1000, e imprimir la variable en vez de un número fijo."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Arming",
+        "es": "Armado"
+      },
+      "full": {
+        "en": "Explains the sequence and tests that it does not arm with the throttle up.",
+        "es": "Explica la secuencia y prueba que no arma con el acelerador arriba."
+      },
+      "partial": {
+        "en": "Arms, but does not test the wrong case.",
+        "es": "Arma, pero no prueba el caso malo."
+      }
+    },
+    {
+      "name": {
+        "en": "Safety",
+        "es": "Seguridad"
+      },
+      "full": {
+        "en": "No propeller, motor fixed, and a stop that cuts the battery, tested.",
+        "es": "Sin hélice, motor fijo y una parada que corta la batería, probada."
+      },
+      "partial": {
+        "en": "The stop is there but was not tested.",
+        "es": "La parada está, pero no se probó."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Leaving the propeller on «for a moment».",
+        "es": "Dejar la hélice puesta «un momento»."
+      },
+      {
+        "en": "Joining the ESC's 5 V with the USB's.",
+        "es": "Unir los 5 V del ESC con los del USB."
+      }
+    ]
+  }
+}

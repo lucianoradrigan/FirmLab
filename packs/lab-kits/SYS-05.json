@@ -1,0 +1,159 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-05",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why should there be a second guard besides the limit switches?",
+        "es": "¿Por qué tener una segunda guardia además de los finales de carrera?"
+      },
+      "answer": {
+        "en": "A switch breaks or a wire comes loose, and the motor would push without end.",
+        "es": "Un interruptor se rompe o un cable se suelta, y el motor empujaría sin fin."
+      }
+    },
+    {
+      "ask": {
+        "en": "What does the current do when the motor jams?",
+        "es": "¿Qué hace la corriente cuando el motor se traba?"
+      },
+      "answer": {
+        "en": "It rises to the stall one: here from 120 to 650 mA.",
+        "es": "Sube a la de rotor bloqueado: aquí de 120 a 650 mA."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why wait 100 ms before believing it?",
+        "es": "¿Por qué esperar 100 ms antes de creerle?"
+      },
+      "answer": {
+        "en": "At the start there is also a peak, and it is not a jam.",
+        "es": "Al partir también hay un pico, y no es un atasco."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "mm",
+        "label": {
+          "en": "Position",
+          "es": "Posición"
+        },
+        "unit": "mm"
+      },
+      {
+        "id": "ma",
+        "label": {
+          "en": "Current",
+          "es": "Corriente"
+        },
+        "unit": "mA"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "mm"
+    ],
+    "ask": {
+      "en": "What is its speed? At which second does it meet an obstacle, and what does it do?",
+      "es": "¿Cuál es su velocidad? ¿En qué segundo encuentra un obstáculo y qué hace?"
+    },
+    "answer": {
+      "en": "15 mm/s. An obstacle appears at 9 s; it goes back, meets it at about 37 mm near second 10 and stops there with 0 mA: the current guard cut and it waits for «sigue».",
+      "es": "15 mm/s. A los 9 s aparece un obstáculo; vuelve, lo encuentra en unos 37 mm cerca del segundo 10 y ahí queda, con 0 mA: cortó la guardia de corriente y espera un «sigue»."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-05/src/main.cpp",
+    "find": "digitalRead(dir > 0 ? END : HOME)",
+    "change": "digitalRead(dir > 0 ? HOME : END)",
+    "symptom": {
+      "en": "It gets to the end and does not stop: it cuts because of a jam. When it goes back it says «detenido» right away.",
+      "es": "Llega al final y no se detiene: corta por atasco. Al volver, dice «detenido» de inmediato."
+    },
+    "clues": [
+      {
+        "en": "Do the two switches work? Press them one at a time.",
+        "es": "¿Funcionan los dos interruptores? Apriétalos de a uno."
+      },
+      {
+        "en": "At which end is the carriage when it says «final de adentro»?",
+        "es": "¿En qué extremo está el carro cuando dice «final de adentro»?"
+      },
+      {
+        "en": "Which one should it look at when going outwards?",
+        "es": "¿Cuál debería mirar cuando va hacia afuera?"
+      }
+    ],
+    "cause": {
+      "en": "It looks at the switch of the side it comes from, and not of the one it goes to: the condition is backwards.",
+      "es": "Mira el interruptor del lado del que viene, y no el del lado al que va: la condición está al revés."
+    },
+    "fix": {
+      "en": "dir > 0 ? END : HOME. The second guard did its job: without it, the motor would have burnt.",
+      "es": "dir > 0 ? END : HOME. La segunda guardia hizo su trabajo: sin ella, el motor se habría quemado."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Two guards",
+        "es": "Dos guardias"
+      },
+      "full": {
+        "en": "Tests each guard with the other one disconnected.",
+        "es": "Prueba cada guardia con la otra desconectada."
+      },
+      "partial": {
+        "en": "Tests only the switches.",
+        "es": "Prueba solo los interruptores."
+      }
+    },
+    {
+      "name": {
+        "en": "Threshold",
+        "es": "Umbral"
+      },
+      "full": {
+        "en": "Chooses the mA and the ms with measurements.",
+        "es": "Elige los mA y los ms con mediciones."
+      },
+      "partial": {
+        "en": "Uses the example's values without measuring.",
+        "es": "Usa los valores del ejemplo sin medir."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Switches that are open at rest: a cut wire goes unnoticed.",
+        "es": "Interruptores abiertos en reposo: un cable cortado pasa sin que nadie lo note."
+      },
+      {
+        "en": "Reversing at once without stopping first.",
+        "es": "Invertir de golpe sin detenerse antes."
+      }
+    ]
+  }
+}

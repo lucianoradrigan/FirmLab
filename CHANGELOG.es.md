@@ -32,6 +32,13 @@
 - **Proyectos:** un proyecto puede tener celdas, una fuente USB y varios reguladores a la vez. El esquemático, el banco 3D y las revisiones dicen qué fuente alimenta qué, y avisan si un cargador no corresponde al número de celdas.
 - **Gráficos:** los límites de una curva se nombran en su leyenda, donde ya no tapan la línea.
 - **Corregido:** el programa de dos celdas ahora lee el aviso «balanceando» del propio chip; antes leía los interruptores manuales.
+- **Una pista nueva, Módulo y potencia** (Universidad, ESP32-S3), con 14 labs: cuatro que van del WROOM-1 suelto a un nodo en
+  KiCad (MOD-01 a 04) y diez de baterías y carga (POT-01 a 10). Cada programa corre en la ESP32-S3 emulada junto a una celda,
+  un cargador o una base simulados, está también para ESP-IDF 5.5 y trae su esquemático, su archivo de KiCad y su lista de
+  materiales. Los 13 labs de sistemas del Uno también tienen ahora su esquemático.
+- **Un kit en 33 labs** (MOD, POT, SEN-01 a 06 y SYS-01 a 13): preguntas para antes de empezar, datos para analizar con gráfico
+  y CSV, un programa con una falla escondida y lo que hace de verdad, plantilla de informe, rúbrica y notas para docentes. Los
+  datos son simulados, calculados o ilustrativos, y lo dicen. Todo queda pendiente de revisión docente.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

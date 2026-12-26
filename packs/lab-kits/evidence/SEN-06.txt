@@ -1,0 +1,6 @@
+Name: FLAB1
+Type: SDHC
+Size: 3790MB
+# primer encendido: lecturas.csv, 10 líneas, del 0 al 9 | first start: lecturas.csv, 10 lines, from 0 to 9
+# segundo encendido: lecturas.csv, 10 líneas, del 0 al 9 | second start: lecturas.csv, 10 lines, from 0 to 9
+# tercer encendido: lecturas.csv, 10 líneas, del 0 al 9 | third start: lecturas.csv, 10 lines, from 0 to 9

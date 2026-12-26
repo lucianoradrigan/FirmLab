@@ -1,0 +1,168 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-02",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does each term of a PI do?",
+        "es": "¿Qué hace cada término de un PI?"
+      },
+      "answer": {
+        "en": "P reacts to the error of now; I adds up what is left until it disappears.",
+        "es": "P reacciona al error de ahora; I suma lo que falta hasta que desaparece."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why does the encoder have two channels?",
+        "es": "¿Por qué el encoder tiene dos canales?"
+      },
+      "answer": {
+        "en": "The order in which they change tells the direction.",
+        "es": "El orden en que cambian dice el sentido."
+      }
+    },
+    {
+      "ask": {
+        "en": "What happens to the integral if the motor cannot give more?",
+        "es": "¿Qué le pasa a la integral si el motor no da más?"
+      },
+      "answer": {
+        "en": "It keeps growing for nothing and later takes long to come back (wind-up).",
+        "es": "Sigue creciendo en vano y después tarda en volver (wind-up)."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "target_rpm",
+        "label": {
+          "en": "Target",
+          "es": "Pedido"
+        },
+        "unit": "rpm"
+      },
+      {
+        "id": "real_rpm",
+        "label": {
+          "en": "Speed",
+          "es": "Velocidad"
+        },
+        "unit": "rpm"
+      },
+      {
+        "id": "output_percent",
+        "label": {
+          "en": "Output",
+          "es": "Salida"
+        },
+        "unit": "%"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "target_rpm",
+      "real_rpm"
+    ],
+    "ask": {
+      "en": "When was the shaft braked? How much did the speed fall and how long did it take to come back? What did the output do?",
+      "es": "¿Cuándo frenaron el eje? ¿Cuánto bajó la velocidad y cuánto tardó en volver? ¿Qué hizo la salida?"
+    },
+    "answer": {
+      "en": "At 3.0 s. It falls from 150 to about 139 rpm and is back within 1% in 0.4 s. The output goes up from 74 to 93%: that is the integral, and there is little left over.",
+      "es": "A los 3,0 s. Baja de 150 a unos 139 rpm y vuelve a menos de 1 % en 0,4 s. La salida sube de 74 a 93 %: eso lo hace la integral, y ya queda poco de sobra."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-02/src/main.cpp",
+    "find": "((p >> 2) & 1) | ((p >> 2) & 2)",
+    "change": "((p >> 3) & 1) | ((p >> 1) & 2)",
+    "symptom": {
+      "en": "You ask for 100 rpm and the motor goes off at full speed, backwards according to the program.",
+      "es": "Pides 100 rpm y el motor se dispara a toda velocidad, al revés según el programa."
+    },
+    "clues": [
+      {
+        "en": "The output is +100 and the measured speed is negative. What should the loop do?",
+        "es": "La salida es +100 y la velocidad medida es negativa. ¿Qué debería hacer el lazo?"
+      },
+      {
+        "en": "Does the error get smaller or larger as it speeds up?",
+        "es": "¿El error se achica o se agranda cuando acelera?"
+      },
+      {
+        "en": "What two things could change the sign of the count?",
+        "es": "¿Qué dos cosas pueden cambiar el signo de la cuenta?"
+      }
+    ],
+    "cause": {
+      "en": "Channels A and B are swapped when reading the port: the count goes down when the motor goes forward, and the loop pushes more and more.",
+      "es": "Los canales A y B están cambiados al leer el puerto: la cuenta baja cuando el motor avanza, y el lazo empuja cada vez más."
+    },
+    "fix": {
+      "en": "Put the two bits back, or swap A and B, or the motor's two wires: only one of the three. First test with a fixed low output that positive gives a count that goes up.",
+      "es": "Volver los dos bits a su lugar, o cambiar A por B, o los dos cables del motor: solo una de las tres. Antes, probar con una salida fija y baja que positivo haga subir la cuenta."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Tuning",
+        "es": "Ajuste"
+      },
+      "full": {
+        "en": "Shows overshoot, settling time and error for each change of a gain.",
+        "es": "Muestra sobrepaso, tiempo de asentamiento y error de cada cambio de ganancia."
+      },
+      "partial": {
+        "en": "Tunes by eye, without numbers.",
+        "es": "Ajusta a ojo, sin números."
+      }
+    },
+    {
+      "name": {
+        "en": "Sign and direction",
+        "es": "Signo y sentido"
+      },
+      "full": {
+        "en": "Checks the encoder's sign before closing the loop.",
+        "es": "Comprueba el signo del encoder antes de cerrar el lazo."
+      },
+      "partial": {
+        "en": "Closes the loop straight away.",
+        "es": "Cierra el lazo de inmediato."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Raising ki to «make it faster».",
+        "es": "Subir ki para «que sea más rápido»."
+      },
+      {
+        "en": "Reading count without stopping the interrupts.",
+        "es": "Leer count sin detener las interrupciones."
+      }
+    ]
+  }
+}

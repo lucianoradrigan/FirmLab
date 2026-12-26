@@ -1,0 +1,171 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "sys-12",
+  "title": {
+    "en": "Two smart servos on one wire",
+    "es": "Dos servos inteligentes en un cable"
+  },
+  "rails": {
+    "VM": 12,
+    "+5V": 5
+  },
+  "groups": [
+    {
+      "id": "supply",
+      "title": {
+        "en": "Servo supply",
+        "es": "Fuente de los servos"
+      },
+      "note": {
+        "en": "9 to 12 V, with its fuse and a switch within reach.",
+        "es": "9 to 12 V, con su fusible y un interruptor a mano."
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "power-in",
+          "nets": {
+            "+": "VIN",
+            "-": "GND"
+          }
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "VIN",
+          "b": "FUSED"
+        },
+        {
+          "ref": "SW1",
+          "kind": "SW",
+          "value": "STOP",
+          "a": "FUSED",
+          "b": "VM"
+        }
+      ]
+    },
+    {
+      "id": "buffer",
+      "title": {
+        "en": "Who talks on the wire",
+        "es": "Quién habla en el cable"
+      },
+      "note": {
+        "en": "DIR high lets TX out; low, the wire goes to RX. The unused inputs go to ground.",
+        "es": "DIR en alto deja salir TX; en bajo, el cable va a RX. Las entradas sin uso van a tierra."
+      },
+      "source": "CD74HCT241 datasheet",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "74ls241",
+          "nets": {
+            "/OE1": "DIR",
+            "1A1": "DATA",
+            "1Y1": "RX",
+            "OE2": "DIR",
+            "2A1": "TX",
+            "2Y1": "DATA",
+            "VCC": "+5V",
+            "GND": "GND",
+            "1A2": "GND",
+            "1A3": "GND",
+            "1A4": "GND",
+            "2A2": "GND",
+            "2A3": "GND",
+            "2A4": "GND"
+          }
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "+5V",
+          "b": "GND"
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "DATA"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "10k",
+          "a": "DIR",
+          "b": "GND"
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "10k",
+          "a": "+5V",
+          "b": "RX"
+        }
+      ]
+    },
+    {
+      "id": "servos",
+      "title": {
+        "en": "The two servos",
+        "es": "Los dos servos"
+      },
+      "parts": [
+        {
+          "ref": "J2",
+          "chip": "bus-servo-3",
+          "nets": {
+            "GND": "GND",
+            "VM": "VM",
+            "DATA": "DATA"
+          }
+        },
+        {
+          "ref": "J3",
+          "chip": "bus-servo-3",
+          "nets": {
+            "GND": "GND",
+            "VM": "VM",
+            "DATA": "DATA"
+          }
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "470u",
+          "a": "VM",
+          "b": "GND"
+        }
+      ]
+    },
+    {
+      "id": "uno",
+      "title": {
+        "en": "Arduino Uno",
+        "es": "Arduino Uno"
+      },
+      "note": {
+        "en": "Powered by its USB. One common ground.",
+        "es": "Alimentado por su USB. Una sola tierra común."
+      },
+      "parts": [
+        {
+          "ref": "A1",
+          "chip": "uno-r3",
+          "nets": {
+            "6": "GND",
+            "7": "GND",
+            "29": "GND",
+            "5": "+5V",
+            "26": "TX",
+            "25": "RX",
+            "17": "DIR"
+          }
+        }
+      ]
+    }
+  ]
+}

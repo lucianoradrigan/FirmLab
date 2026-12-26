@@ -13,7 +13,7 @@ import type { PinIo } from "./devices.ts";
 
 const CELL: CellSpec = INR18650P28A;
 /** The seconds since the last look, at most a tenth: a pause is not lived through. */
-function clock(io: PinIo): () => number {
+export function clock(io: PinIo): () => number {
   let last = seconds(io);
   return () => {
     const now = seconds(io);

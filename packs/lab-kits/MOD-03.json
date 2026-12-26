@@ -1,0 +1,178 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "MOD-03",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What parts did the breakout board carry besides the chip?",
+        "es": "¿Qué piezas traía el módulo además del chip?"
+      },
+      "answer": {
+        "en": "Decoupling capacitors, the bus pull-ups and the resistors or bridges that fix the address; some, a regulator too.",
+        "es": "Condensadores de desacoplo, los pull-ups del bus y las resistencias o puentes que fijan la dirección; algunos, también un regulador."
+      }
+    },
+    {
+      "ask": {
+        "en": "If four modules with pull-ups share a bus, what happens to the resistance?",
+        "es": "Si cuatro módulos con pull-ups comparten un bus, ¿qué pasa con la resistencia?"
+      },
+      "answer": {
+        "en": "They end up in parallel: four of 4.7 kΩ are 1.2 kΩ, and each chip has to sink more current.",
+        "es": "Quedan en paralelo: cuatro de 4,7 kΩ son 1,2 kΩ, y cada chip debe hundir más corriente."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why is an ACK not enough to know that the sensor is the right one?",
+        "es": "¿Por qué un ACK no basta para saber que el sensor es el correcto?"
+      },
+      "answer": {
+        "en": "Another chip may live at that address. The identity register tells which one it is.",
+        "es": "Otro chip puede vivir en esa dirección. El registro de identidad dice cuál es."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Calculated: rise time = 0.8473 × R × C, the formula of the I²C specification (UM10204).",
+      "es": "Calculado: tiempo de subida = 0,8473 × R × C, la fórmula de la especificación de I²C (UM10204)."
+    },
+    "columns": [
+      {
+        "id": "r_kohm",
+        "label": {
+          "en": "Pull-up",
+          "es": "Pull-up"
+        },
+        "unit": "kΩ"
+      },
+      {
+        "id": "rise_50pf_ns",
+        "label": {
+          "en": "Bus of 50 pF",
+          "es": "Bus de 50 pF"
+        },
+        "unit": "ns"
+      },
+      {
+        "id": "rise_100pf_ns",
+        "label": {
+          "en": "Bus of 100 pF",
+          "es": "Bus de 100 pF"
+        },
+        "unit": "ns"
+      },
+      {
+        "id": "rise_200pf_ns",
+        "label": {
+          "en": "Bus of 200 pF",
+          "es": "Bus de 200 pF"
+        },
+        "unit": "ns"
+      }
+    ],
+    "x": "r_kohm",
+    "y": [
+      "rise_50pf_ns",
+      "rise_100pf_ns",
+      "rise_200pf_ns"
+    ],
+    "limits": [
+      {
+        "value": 300,
+        "label": {
+          "en": "Limit at 400 kHz",
+          "es": "Límite a 400 kHz"
+        }
+      }
+    ],
+    "ask": {
+      "en": "At 400 kHz the edge may take 300 ns at most. What is the largest pull-up for each bus? Does 4.7 kΩ do?",
+      "es": "A 400 kHz el flanco puede tardar 300 ns como máximo. ¿Cuál es el pull-up más grande para cada bus? ¿Sirve 4,7 kΩ?"
+    },
+    "answer": {
+      "en": "About 7 kΩ with 50 pF, 3.5 kΩ with 100 pF and 1.8 kΩ with 200 pF. 4.7 kΩ does for a short board (50 pF), and for 100 kHz (1000 ns) in all three.",
+      "es": "Unos 7 kΩ con 50 pF, 3,5 kΩ con 100 pF y 1,8 kΩ con 200 pF. 4,7 kΩ sirve en una placa corta (50 pF), y a 100 kHz (1000 ns) en las tres."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/esp32-arduino/labs/MOD-03/src/main.cpp",
+    "find": "{\"BMI270\", 0x68, 0x00, 0x24}",
+    "change": "{\"BMI270\", 0x68, 0x01, 0x24}",
+    "symptom": {
+      "en": "The BMI270 answers, but its ID «is not the expected one». Is it a fake?",
+      "es": "El BMI270 responde, pero su ID «no es el esperado». ¿Será falso?"
+    },
+    "clues": [
+      {
+        "en": "It answers: address, supply and wires are fine.",
+        "es": "Responde: dirección, alimentación y cables están bien."
+      },
+      {
+        "en": "Which register holds CHIP_ID in the BMI270's data sheet?",
+        "es": "¿En qué registro está CHIP_ID según la hoja de datos del BMI270?"
+      },
+      {
+        "en": "Compare it with the table CHIPS of the program.",
+        "es": "Compáralo con la tabla CHIPS del programa."
+      }
+    ],
+    "cause": {
+      "en": "The program reads register 0x01 (ERR_REG, which is 0x00 when all is well) and not 0x00 (CHIP_ID).",
+      "es": "El programa lee el registro 0x01 (ERR_REG, que vale 0x00 cuando todo está bien) y no el 0x00 (CHIP_ID)."
+    },
+    "fix": {
+      "en": "Put 0x00 back in the table. Do not order another chip before checking the register.",
+      "es": "Volver a poner 0x00 en la tabla. No hay que pedir otro chip antes de revisar el registro."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "From module to chip",
+        "es": "Del módulo al chip"
+      },
+      "full": {
+        "en": "Lists every part that was on the module, with its page of the data sheet.",
+        "es": "Enumera cada pieza que estaba en el módulo, con su página de la hoja de datos."
+      },
+      "partial": {
+        "en": "Forgets the pin that chooses I²C, or repeats the pull-ups.",
+        "es": "Olvida el pin que elige I²C, o repite los pull-ups."
+      }
+    },
+    {
+      "name": {
+        "en": "Address and identity",
+        "es": "Dirección e identidad"
+      },
+      "full": {
+        "en": "Explains why each address, and tells «does not answer» from «is not the one».",
+        "es": "Explica por qué cada dirección, y distingue «no contesta» de «no es»."
+      },
+      "partial": {
+        "en": "Only finds the addresses by trying.",
+        "es": "Solo encuentra las direcciones probando."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      60,
+      90
+    ],
+    "mistakes": [
+      {
+        "en": "Leaving CSB floating: some days it works.",
+        "es": "Dejar CSB al aire: hay días en que funciona."
+      },
+      {
+        "en": "One pair of pull-ups for each chip.",
+        "es": "Un par de pull-ups por cada chip."
+      }
+    ]
+  }
+}

@@ -18,6 +18,7 @@ const LOADERS: Partial<Record<TrackId, LessonLoader>> = {
   sound: () => import("./lessons/sound").then((m) => m.soundLessons),
   stm32: () => import("./lessons/stm32").then((m) => m.stm32Lessons),
   idf: () => import("./lessons/idf").then((m) => m.idfLessons),
+  power: () => import("./lessons/power").then((m) => m.powerLessons),
   rpi: () => import("./lessons/rpi").then((m) => m.rpiLessons),
   arduino: () => import("./lessons/arduino").then((m) => m.arduinoLessons),
 };

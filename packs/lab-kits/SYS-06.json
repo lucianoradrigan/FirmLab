@@ -1,0 +1,169 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-06",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does a hot plate overshoot if you turn it off just at the target?",
+        "es": "¿Por qué una placa se pasa si la apagas justo en la temperatura pedida?"
+      },
+      "answer": {
+        "en": "The heat is already on its way: the sensor finds out later.",
+        "es": "El calor ya va en camino: el sensor se entera después."
+      }
+    },
+    {
+      "ask": {
+        "en": "How do you give 30% of power with a heater that is either on or off?",
+        "es": "¿Cómo das 30 % de potencia con un calefactor que solo prende o apaga?"
+      },
+      "answer": {
+        "en": "On for 0.3 s of every second: the plate is slow and does not notice.",
+        "es": "Encendido 0,3 s de cada segundo: la placa es lenta y no lo nota."
+      }
+    },
+    {
+      "ask": {
+        "en": "What must happen if the sensor comes loose?",
+        "es": "¿Qué debe pasar si el sensor se suelta?"
+      },
+      "answer": {
+        "en": "The heater turns off; and a thermal fuse, apart from the program, in case that fails.",
+        "es": "El calefactor se apaga; y un fusible térmico, aparte del programa, por si eso falla."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "target_c",
+        "label": {
+          "en": "Target",
+          "es": "Pedida"
+        },
+        "unit": "°C"
+      },
+      {
+        "id": "plate_c",
+        "label": {
+          "en": "Plate",
+          "es": "Placa"
+        },
+        "unit": "°C"
+      },
+      {
+        "id": "sensor_c",
+        "label": {
+          "en": "Sensor",
+          "es": "Sensor"
+        },
+        "unit": "°C"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "target_c",
+      "plate_c",
+      "sensor_c"
+    ],
+    "ask": {
+      "en": "Work out the overshoot and the time to within 5%. At 72 s a draught begins: how much does it fall and how long until it is back?",
+      "es": "Calcula el sobrepaso y el tiempo hasta quedar a menos de 5 %. A los 72 s empieza una corriente de aire: ¿cuánto baja y cuánto tarda en volver?"
+    },
+    "answer": {
+      "en": "Practically no overshoot; within 5% (57 °C) at about 18 s. With the draught it falls about 5 °C and in some 20 s it is again within 1 °C.",
+      "es": "Prácticamente sin sobrepaso; a menos de 5 % (57 °C) cerca de los 18 s. Con la corriente de aire baja unos 5 °C y en unos 20 s queda de nuevo a menos de 1 °C."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-06/src/main.cpp",
+    "find": "(unsigned long)(out * 10)",
+    "change": "(unsigned long)(out * 100)",
+    "symptom": {
+      "en": "It passes the 60 °C asked for and does not come back: 62, 64, 66… while the output says 10%.",
+      "es": "Pasa de los 60 °C pedidos y no vuelve: 62, 64, 66… mientras la salida dice 10 %."
+    },
+    "clues": [
+      {
+        "en": "With 10% of power, could it keep so hot? Compare with the data.",
+        "es": "Con 10 % de potencia, ¿podría mantenerse tan caliente? Compara con los datos."
+      },
+      {
+        "en": "Look at the heater's LED: how much of each second is it on?",
+        "es": "Mira el LED del calefactor: ¿cuánto de cada segundo está prendido?"
+      },
+      {
+        "en": "The window is of 1000 ms and out goes from 0 to 100. By how much should it be multiplied?",
+        "es": "La ventana es de 1000 ms y out va de 0 a 100. ¿Por cuánto hay que multiplicar?"
+      }
+    ],
+    "cause": {
+      "en": "out × 100 instead of × 10: with only 10% it is already on for the whole second. The loop has become an on-off.",
+      "es": "out × 100 en vez de × 10: con solo 10 % ya queda prendido el segundo entero. El lazo se volvió un todo o nada."
+    },
+    "fix": {
+      "en": "out * 10. The number on the screen was the one calculated, not the one applied.",
+      "es": "out * 10. El número de la pantalla era el calculado, no el aplicado."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Tuning",
+        "es": "Ajuste"
+      },
+      "full": {
+        "en": "Compares two sets of gains with overshoot and time.",
+        "es": "Compara dos juegos de ganancias con sobrepaso y tiempo."
+      },
+      "partial": {
+        "en": "Changes gains without recording the response.",
+        "es": "Cambia ganancias sin registrar la respuesta."
+      }
+    },
+    {
+      "name": {
+        "en": "Safety",
+        "es": "Seguridad"
+      },
+      "full": {
+        "en": "Tests the cut with the sensor loose and explains the thermal fuse.",
+        "es": "Prueba el corte con el sensor suelto y explica el fusible térmico."
+      },
+      "partial": {
+        "en": "Explains it, but does not test it.",
+        "es": "Lo explica, pero no lo prueba."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      90,
+      120
+    ],
+    "mistakes": [
+      {
+        "en": "Using a motor's gains.",
+        "es": "Usar las ganancias de un motor."
+      },
+      {
+        "en": "Thinking the program is enough and leaving out the thermal fuse.",
+        "es": "Creer que basta con el programa y no poner el fusible térmico."
+      }
+    ]
+  }
+}

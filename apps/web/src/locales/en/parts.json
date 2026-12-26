@@ -666,7 +666,33 @@
       "tilt": "Real tilt",
       "speed": "Speed of the wheels",
       "stood": "Time standing",
-      "falls": "Falls"
+      "falls": "Falls",
+      "cell": "Cell",
+      "cellVolts": "Cell voltage",
+      "drain": "Load on the cell",
+      "left": "Charge left",
+      "pinVolts": "At the pin now",
+      "adcError": "What this chip's ADC is off by",
+      "trip": "Protector",
+      "supply": "USB plugged in",
+      "connected": "Cell connected",
+      "celsius": "Temperature",
+      "stage": "Charger",
+      "junctionC": "Inside the chip",
+      "heatW": "Heat",
+      "cellC": "Cell temperature",
+      "charger": "Wall charger",
+      "inputVolts": "Input voltage",
+      "offset": "Off centre",
+      "metal": "Piece of metal between",
+      "link": "Qi pad",
+      "inWatts": "Into the pad",
+      "total": "Reaches the cell",
+      "top": "Top cell",
+      "bottom": "Bottom cell",
+      "pack": "Both together",
+      "draining": "Balancing",
+      "chargeAmps": "Charging current"
     },
     "kinds": {
       "0": "Solenoid",
@@ -707,7 +733,8 @@
       "rover": "The robot from above, the 1 m square and the path it really followed",
       "axis": "A carriage on its lead screw, with the switch on the left and a stop at each end",
       "bus": "Two servos on the same data wire",
-      "balancer": "Two-wheeled robot from the side, with its tilt"
+      "balancer": "Two-wheeled robot from the side, with its tilt",
+      "cell": "The cell with the charge it has"
     },
     "fit": {
       "title": "What a {{cells}}S pack can feed ({{low}} to {{full}} V)",
@@ -747,7 +774,32 @@
       "none": "None",
       "weak": "Weak",
       "good": "Good",
-      "strong": "Too close"
+      "strong": "Too close",
+      "precharge": "Slow start",
+      "current": "Constant current",
+      "voltage": "Constant voltage",
+      "done": "Full",
+      "cold": "Too cold",
+      "hot": "Too hot",
+      "timeout": "Time ran out",
+      "noInput": "No USB",
+      "noCell": "No cell",
+      "stopped": "Stopped",
+      "ok": "Gives power",
+      "far": "Too far",
+      "top": "The top one",
+      "bottom": "The bottom one",
+      "metal": "Metal in between",
+      "overcharge": "Overcharge",
+      "overdischarge": "Overdischarge",
+      "overcurrent": "Too much current",
+      "short": "Short circuit"
+    },
+    "chargers": {
+      "0": "Nothing",
+      "1": "5 V, 0.5 A",
+      "2": "USB-C, 18 W",
+      "3": "USB-C, 45 W"
     }
   },
   "chip": {

@@ -20,16 +20,22 @@ export type SystemWord =
   | "degrees" | "magnet"
   | "servo1" | "servo2" | "packets" | "bad" | "sameId"
   | "hold" | "shove" | "tilt" | "speed" | "stood" | "falls"
-  | "error" | "push" | "id" | "iq";
-export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m" | "N" | "mm/s" | "s";
+  | "error" | "push" | "id" | "iq"
+  // Línea P, P6: a cell and its charger (content/power-labs.ts).
+  | "cell" | "cellVolts" | "drain" | "left" | "pinVolts" | "adcError" | "trip" | "supply" | "connected" | "celsius" | "stage"
+  | "junctionC" | "heatW" | "cellC" | "charger" | "inputVolts" | "offset" | "metal" | "link" | "inWatts" | "total"
+  | "top" | "bottom" | "pack" | "draining" | "chargeAmps";
+export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m" | "N" | "mm/s" | "s" | "W" | "mV";
 
 export type SystemControl =
-  | { readonly kind: "slider"; readonly id: SystemWord; readonly min: number; readonly max: number; readonly step: number; readonly initial: number; readonly unit: SystemUnit; readonly scale?: number }
-  | { readonly kind: "switch"; readonly id: SystemWord; readonly initial: 0 | 1 }
-  | { readonly kind: "choice"; readonly id: SystemWord; readonly values: readonly number[]; readonly initial: number };
+  | { readonly kind: "slider"; readonly id: SystemWord; readonly min: number; readonly max: number; readonly step: number; readonly initial: number; readonly unit: SystemUnit; readonly scale?: number; readonly word?: SystemWord }
+  | { readonly kind: "switch"; readonly id: SystemWord; readonly initial: 0 | 1; readonly word?: SystemWord }
+  | { readonly kind: "choice"; readonly id: SystemWord; readonly values: readonly number[]; readonly initial: number; readonly word?: SystemWord };
 
 export interface SystemReadout {
   readonly id: SystemWord;
+  /** Its word, when the device's name for it means something else elsewhere. */
+  readonly word?: SystemWord;
   readonly unit: SystemUnit;
 }
 /** One line of the monitor a second or so: «pid: <target> <measured> <output>». */
@@ -42,7 +48,7 @@ export interface SystemChart {
   readonly min: number;
   readonly max: number;
 }
-export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus" | "balancer";
+export type SystemDrawing = "battery" | "wheel" | "stepper" | "coil" | "linear" | "plate" | "motor" | "arm" | "rover" | "axis" | "bus" | "balancer" | "cell";
 export type SystemAlert = "low" | "cutoff" | "overCurrent" | "lost" | "spike" | "weakGate" | "jammed" | "shortPulse" | "noMinimum" | "signalLost" | "slowPwm" | "jointLimit" | "crashed" | "noMagnet" | "badMagnet" | "collision" | "deaf" | "wasted" | "runaway" | "fell";
 
 /** The same lab on another board: its own program, the same plant, orders and lines on the monitor. */

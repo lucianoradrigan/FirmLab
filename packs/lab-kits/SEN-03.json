@@ -1,0 +1,182 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SEN-03",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "What does the accelerometer read lying still on the table?",
+        "es": "¿Qué lee el acelerómetro quieto sobre la mesa?"
+      },
+      "answer": {
+        "en": "1000 mg upwards: gravity. Not zero.",
+        "es": "1000 mg hacia arriba: la gravedad. No cero."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why must the BMI270 be loaded with a file at every start?",
+        "es": "¿Por qué hay que cargarle un archivo al BMI270 en cada arranque?"
+      },
+      "answer": {
+        "en": "Its internal program lives in RAM: it is lost when it is turned off.",
+        "es": "Su programa interno vive en RAM: se pierde al apagarlo."
+      }
+    },
+    {
+      "ask": {
+        "en": "If you choose ±2 g instead of ±16 g, what do you gain and what do you lose?",
+        "es": "Si eliges ±2 g en vez de ±16 g, ¿qué ganas y qué pierdes?"
+      },
+      "answer": {
+        "en": "Finer steps; but a knock goes over the limit and is cut off.",
+        "es": "Pasos más finos; pero un golpe se sale del rango y queda recortado."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "en": "1 ESP32-S3-DevKitC-1 and its USB data cable",
+      "es": "1 ESP32-S3-DevKitC-1 y su cable USB de datos"
+    },
+    {
+      "en": "1 BMI270 module",
+      "es": "1 módulo BMI270"
+    },
+    {
+      "en": "1 breadboard and 6 wires",
+      "es": "1 protoboard y 6 cables"
+    }
+  ],
+  "data": {
+    "how": {
+      "en": "Simulated: an IMU still, then tilted on one side. With offset and noise.",
+      "es": "Simulado: una IMU quieta y después inclinada hacia un lado. Con corrimiento y ruido."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "ax_mg",
+        "label": {
+          "en": "X axis",
+          "es": "Eje X"
+        },
+        "unit": "mg"
+      },
+      {
+        "id": "ay_mg",
+        "label": {
+          "en": "Y axis",
+          "es": "Eje Y"
+        },
+        "unit": "mg"
+      },
+      {
+        "id": "az_mg",
+        "label": {
+          "en": "Z axis",
+          "es": "Eje Z"
+        },
+        "unit": "mg"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "ax_mg",
+      "ay_mg",
+      "az_mg"
+    ],
+    "ask": {
+      "en": "Work out each axis' offset from the first 4 s. What angle does it end at, before and after correcting it?",
+      "es": "Calcula el corrimiento de cada eje con los primeros 4 s. ¿En qué ángulo termina, antes y después de corregirlo?"
+    },
+    "answer": {
+      "en": "About +18, −13 and +25 mg. Without correcting, atan(518 / 893) = 30.1°; correcting, atan(500 / 868) = 29.9°. At this angle it hardly shows; lying flat, 18 mg are already 1°.",
+      "es": "Unos +18, −13 y +25 mg. Sin corregir, atan(518 / 893) = 30,1°; corrigiendo, atan(500 / 868) = 29,9°. A este ángulo casi no se nota; en plano, 18 mg ya son 1°."
+    }
+  },
+  "fault": {
+    "file": "packs/blocks/bmi270/bmi270.c",
+    "find": "uint16_t word = offset / 2;",
+    "change": "uint16_t word = offset;",
+    "symptom": {
+      "en": "The chip answers, but INTERNAL_STATUS is 2 and the driver gives error −6.",
+      "es": "El chip responde, pero INTERNAL_STATUS vale 2 y el driver da el error −6."
+    },
+    "clues": [
+      {
+        "en": "What do 1 and 2 mean in INTERNAL_STATUS?",
+        "es": "¿Qué significan 1 y 2 en INTERNAL_STATUS?"
+      },
+      {
+        "en": "It got a file, but not the right one. Which chunk could be out of place?",
+        "es": "Recibió un archivo, pero no el correcto. ¿Qué trozo podría estar fuera de lugar?"
+      },
+      {
+        "en": "Does INIT_ADDR count bytes or words of two bytes?",
+        "es": "¿INIT_ADDR cuenta bytes o palabras de dos bytes?"
+      }
+    ],
+    "cause": {
+      "en": "The driver sends the address in bytes and the BMI270 counts words of 2 bytes: each chunk ends up at twice its place.",
+      "es": "El driver manda la dirección en bytes y el BMI270 cuenta palabras de 2 bytes: cada trozo queda al doble de su lugar."
+    },
+    "fix": {
+      "en": "word = offset / 2. The file was fine, and so were the wires.",
+      "es": "word = offset / 2. El archivo estaba bien, y los cables también."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Start-up",
+        "es": "Arranque"
+      },
+      "full": {
+        "en": "Explains the sequence and checks INTERNAL_STATUS.",
+        "es": "Explica la secuencia y comprueba INTERNAL_STATUS."
+      },
+      "partial": {
+        "en": "It works, but does not check the status.",
+        "es": "Funciona, pero no comprueba el estado."
+      }
+    },
+    {
+      "name": {
+        "en": "Angle",
+        "es": "Ángulo"
+      },
+      "full": {
+        "en": "Corrects the offset, works out the angle and says when it stops being valid.",
+        "es": "Corrige el corrimiento, calcula el ángulo y dice cuándo deja de valer."
+      },
+      "partial": {
+        "en": "Works out the angle without the offset.",
+        "es": "Calcula el ángulo sin el corrimiento."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      75,
+      100
+    ],
+    "mistakes": [
+      {
+        "en": "Measuring an angle while the board accelerates.",
+        "es": "Medir un ángulo mientras la placa acelera."
+      },
+      {
+        "en": "Integrating the gyroscope for minutes without correcting it.",
+        "es": "Integrar el giróscopo por minutos sin corregirlo."
+      }
+    ]
+  }
+}

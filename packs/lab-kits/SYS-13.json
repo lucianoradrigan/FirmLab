@@ -1,0 +1,159 @@
+{
+  "$schema": "../../packages/pack-schema/schema/lab-kit.schema.json",
+  "id": "SYS-13",
+  "review": "pending",
+  "questions": [
+    {
+      "ask": {
+        "en": "Why does the robot fall if the wheels do nothing?",
+        "es": "¿Por qué se cae el robot si las ruedas no hacen nada?"
+      },
+      "answer": {
+        "en": "Its weight is above the axle: any tilt grows by itself.",
+        "es": "Su peso está sobre el eje: cualquier inclinación crece sola."
+      }
+    },
+    {
+      "ask": {
+        "en": "Where must the wheels go when it tilts forwards?",
+        "es": "¿Hacia dónde deben ir las ruedas cuando se inclina hacia adelante?"
+      },
+      "answer": {
+        "en": "Forwards, to get under the weight again.",
+        "es": "Hacia adelante, para volver a quedar debajo del peso."
+      }
+    },
+    {
+      "ask": {
+        "en": "Why join gyroscope and accelerometer?",
+        "es": "¿Por qué juntar giróscopo y acelerómetro?"
+      },
+      "answer": {
+        "en": "One is fast but drifts; the other does not drift but is confused by any push.",
+        "es": "Uno es rápido, pero se corre; el otro no se corre, pero cualquier empujón lo confunde."
+      }
+    }
+  ],
+  "materials": [],
+  "data": {
+    "how": {
+      "en": "Taken from the lab's real program, emulated next to the model of its system.",
+      "es": "Sacado del programa real del lab, emulado junto al modelo de su sistema."
+    },
+    "columns": [
+      {
+        "id": "t_s",
+        "label": {
+          "en": "Time",
+          "es": "Tiempo"
+        },
+        "unit": "s"
+      },
+      {
+        "id": "tilt_deg",
+        "label": {
+          "en": "Tilt",
+          "es": "Inclinación"
+        },
+        "unit": "°"
+      },
+      {
+        "id": "x_mm",
+        "label": {
+          "en": "Position",
+          "es": "Posición"
+        },
+        "unit": "mm"
+      }
+    ],
+    "x": "t_s",
+    "y": [
+      "tilt_deg"
+    ],
+    "ask": {
+      "en": "At 6 s a steady push begins. Why does it end up leaning at −4° and not at 0°?",
+      "es": "A los 6 s empieza un empuje constante. ¿Por qué termina inclinado en −4° y no en 0°?"
+    },
+    "answer": {
+      "en": "To resist the push it has to lean against it: at 0° it would be carried away. Its weight, leaning, makes the opposite force. The price is that it moved some 27 cm.",
+      "es": "Para resistir el empuje tiene que apoyarse contra él: en 0° se lo llevaría. Su peso, inclinado, hace la fuerza contraria. El precio es que se corrió unos 27 cm."
+    }
+  },
+  "fault": {
+    "file": "packs/firmware/arduino-uno-r3/labs/SYS-13/src/main.cpp",
+    "find": "const float out = constrain(kp * error + integral + kd * gy, -255, 255);",
+    "change": "const float out = constrain(kp * error + integral - kd * gy, -255, 255);",
+    "symptom": {
+      "en": "It stands up for a moment, shakes more and more and falls in five seconds.",
+      "es": "Se para un momento, tiembla cada vez más y se cae a los cinco segundos."
+    },
+    "clues": [
+      {
+        "en": "It does not fall at once: P and I are pushing the right way.",
+        "es": "No se cae de inmediato: P e I empujan hacia el lado correcto."
+      },
+      {
+        "en": "A tremble that grows: which term should brake it?",
+        "es": "Un temblor que crece: ¿qué término debería frenarlo?"
+      },
+      {
+        "en": "Look at the sign of each term in out.",
+        "es": "Mira el signo de cada término en out."
+      }
+    ],
+    "cause": {
+      "en": "The term kd × gy is subtracted instead of added: instead of braking the movement, it speeds it up.",
+      "es": "El término kd × gy se resta en vez de sumarse: en vez de frenar el movimiento, lo acelera."
+    },
+    "fix": {
+      "en": "+ kd * gy. The program cut the motors when it saw them at full speed: that guard kept the fall from being worse.",
+      "es": "+ kd * gy. El programa cortó los motores al verlos a toda velocidad: esa guardia evitó que la caída fuera peor."
+    }
+  },
+  "rubric": [
+    {
+      "name": {
+        "en": "Control",
+        "es": "Control"
+      },
+      "full": {
+        "en": "Explains what each term does by taking them away one at a time.",
+        "es": "Explica qué hace cada término quitándolos de a uno."
+      },
+      "partial": {
+        "en": "Tunes until it stands, without explaining.",
+        "es": "Ajusta hasta que se para, sin explicar."
+      }
+    },
+    {
+      "name": {
+        "en": "Measuring the tilt",
+        "es": "Medir la inclinación"
+      },
+      "full": {
+        "en": "Compares the filter with each sensor alone.",
+        "es": "Compara el filtro con cada sensor por separado."
+      },
+      "partial": {
+        "en": "Uses the filter without comparing.",
+        "es": "Usa el filtro sin comparar."
+      }
+    }
+  ],
+  "teacher": {
+    "minutes": [
+      120,
+      180
+    ],
+    "mistakes": [
+      {
+        "en": "Tuning with the robot in the hand.",
+        "es": "Ajustar con el robot en la mano."
+      },
+      {
+        "en": "Letting it go on a table: it falls to the floor.",
+        "es": "Soltarlo sobre una mesa: se cae al suelo."
+      }
+    ]
+  }
+}

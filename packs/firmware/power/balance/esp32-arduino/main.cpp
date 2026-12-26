@@ -41,6 +41,7 @@ void setup() {
 
 void loop() {
   const int pack = read16(0x1D), top = read16(0x1F), bottom = read16(0x26);
+  if (!pack) return delay(200);              // el chip todavía no midió
   uint8_t cb = 0;
   readBytes(CHARGER, 0x2A, &cb, 1);          // bit 5: está balanceando, la más alta
   Serial.printf("pack %d mV = %d + %d, diferencia %d mV%s\n", pack, top, bottom, abs(top - bottom),

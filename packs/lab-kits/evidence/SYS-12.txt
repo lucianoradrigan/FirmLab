@@ -1,0 +1,6 @@
+SYS-12 bus de servos a 57600
+nadie contesta
+nadie contesta
+nadie contesta
+nadie contesta
+# en el cable de datos: los servos oyeron 0 paquetes buenos y 0 malos | on the data wire: the servos heard 0 good packets and 0 bad ones

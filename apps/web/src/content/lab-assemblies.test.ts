@@ -41,6 +41,7 @@ describe("the labs still without an assembly (Etapa 26.5)", () => {
       import("./lessons/idf").then((m) => m.idfLessons),
       import("./lessons/rpi").then((m) => m.rpiLessons),
       import("./lessons/arduino").then((m) => m.arduinoLessons),
+      import("./lessons/power").then((m) => m.powerLessons),
     ]);
     const lessons = tracks.flat().filter((l) => l.kind === "lesson");
     const wired = lessons.filter((l) => "wiring" in l && !!l.wiring).map((l) => l.id);

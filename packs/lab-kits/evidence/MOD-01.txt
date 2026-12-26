@@ -1,0 +1,9 @@
+chip: ESP32-S3, 2 nucleos
+flash: 16 MB
+al soltar EN: GPIO0=0 GPIO46=0
+modo: descarga
+motivo del reset: 1
+vivo 0
+vivo 1
+vivo 2
+vivo 3
