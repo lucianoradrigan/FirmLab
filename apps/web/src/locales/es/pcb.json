@@ -465,6 +465,7 @@
     "note": "Cada paso trae su imagen, su proyecto de KiCad y lo que debes ver. Pasos ilustrados escritos en inglés y español: pendientes de revisión docente.",
     "moment": "Momento que se muestra",
     "before": "Antes",
+    "willBe": "Al terminar este paso:",
     "after": "Después",
     "altBefore": "Antes del paso. {{what}}",
     "inWhole": "(en la imagen completa)",

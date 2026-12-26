@@ -78,6 +78,8 @@ export function StepPicture({ id, picture, views }: { id: string; picture: Tutor
         <Stage id={id} shown={shown} size="phone" only={false} alt={alt} marks={views.phoneMarks ?? []} dashed={before !== undefined} />
       ) : null}
       <figcaption>
+        {/* The notes say how the step is left: over the picture of before, they would contradict it. */}
+        {before ? <p className={styles.willBe}>{t("visual.willBe")}</p> : null}
         <ol className={styles.markList}>
           {picture.marks.map((m, i) => (
             <li key={i}>

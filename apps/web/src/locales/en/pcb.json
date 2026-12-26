@@ -457,6 +457,7 @@
     "note": "Every step has its picture, its KiCad project and what you must see. Illustrated steps written in English and Spanish: pending a teacher's review.",
     "moment": "Moment shown",
     "before": "Before",
+    "willBe": "When you finish this step:",
     "after": "After",
     "altBefore": "Before the step. {{what}}",
     "inWhole": "(in the whole picture)",

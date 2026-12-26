@@ -101,6 +101,10 @@
   display: grid;
   gap: 8px;
 }
+.willBe {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
 .markList {
   display: grid;
   gap: 6px;

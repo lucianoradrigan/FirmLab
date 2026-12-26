@@ -64,6 +64,8 @@ describe("visual tutorials", () => {
     await userEvent.keyboard("{Enter}");
     expect(before.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getAllByAltText(/^Before the step\./).length).toBeGreaterThan(0);
+    // The notes tell how the step is left, not what the picture of before shows.
+    expect(screen.getByText("When you finish this step:")).toBeTruthy();
   });
 
   it("check my board by list when the API does not answer", async () => {
