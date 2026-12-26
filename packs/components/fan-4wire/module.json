@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "fan-4wire",
+  "name": "4-wire PWM fan",
+  "kind": "actuator",
+  "description": "A computer fan: its own electronics take the speed from a signal and tell back how fast it turns.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "PWM",
+      "needs": "pwm",
+      "note": "25 kHz; unwired, it runs at full speed"
+    },
+    {
+      "name": "TACH",
+      "needs": "gpio-in",
+      "note": "two pulses for each turn; open collector, needs a pull-up"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.25,
+    "note": "the level of its signals; the fan goes to VM"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The motor takes 12 V, which no board gives: it goes to its own supply. The PWM is only a signal.",
+      "es": "El motor toma 12 V, que ninguna placa da: va a su propia fuente. El PWM es solo una señal."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 10.8,
+      "max": 13.2,
+      "rated": 12,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "Noctua PWM specifications white paper",
+    "url": "https://cdn.noctua.at/media/Noctua_PWM_specifications_white_paper.pdf",
+    "cite": [
+      {
+        "what": "25 kHz, from 21 to 28; 5.25 V at most",
+        "where": "PWM control input signal, p. 6"
+      },
+      {
+        "what": "two cycles for each turn, open collector",
+        "where": "Tachometer output signal, p. 3"
+      },
+      {
+        "what": "NF-A12x25: 2000 rpm at 100 %, 450 at 20 %",
+        "where": "Fan speed response, p. 7"
+      },
+      {
+        "what": "rpm = Hz × 60 ÷ 2",
+        "where": "RPM speed calculation, p. 4"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "12 V on the PWM wire destroys the fan at once: check the colours of yours before connecting it.",
+      "es": "12 V en el cable de PWM destruyen el ventilador al instante: revisa los colores del tuyo antes de conectarlo."
+    },
+    {
+      "en": "Fingers and hair away from its blades.",
+      "es": "Dedos y pelo lejos de sus aspas."
+    },
+    {
+      "en": "The GND of the motor's supply and that of the board go together, or the signals have no reference.",
+      "es": "El GND de la fuente del motor y el de la placa van unidos, o las señales no tienen referencia."
+    }
+  ],
+  "verify": {
+    "en": "Its current is not in the document: look at the label of yours.",
+    "es": "Su consumo no está en el documento: mira la etiqueta del tuyo."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, with its tachometer",
+    "run": {
+      "device": "fan-4wire",
+      "controls": [
+        {
+          "id": "blocked",
+          "label": {
+            "en": "Its blades",
+            "es": "Sus aspas"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 1,
+          "value": 0,
+          "unit": "",
+          "choices": [
+            {
+              "en": "free",
+              "es": "libres"
+            },
+            {
+              "en": "blocked",
+              "es": "trabadas"
+            }
+          ]
+        }
+      ],
+      "shows": [
+        {
+          "id": "rpm",
+          "label": {
+            "en": "Speed",
+            "es": "Velocidad"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "duty",
+          "label": {
+            "en": "PWM it receives",
+            "es": "PWM que recibe"
+          },
+          "unit": "%",
+          "digits": 0
+        },
+        {
+          "id": "khz",
+          "label": {
+            "en": "At",
+            "es": "A"
+          },
+          "unit": "kHz",
+          "digits": 1
+        },
+        {
+          "id": "wrong",
+          "label": {
+            "en": "Out of its frequency",
+            "es": "Fuera de su frecuencia"
+          }
+        }
+      ]
+    }
+  }
+}

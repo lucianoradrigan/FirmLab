@@ -1,0 +1,744 @@
+{
+ "id": "water-pump-5v",
+ "nombre": "Bomba de agua de 5 V con su MOSFET",
+ "version": 1,
+ "modulo": "water-pump-5v",
+ "netlist": [
+  "VM",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "DFRobot, bomba sumergible, hoja (copia de Farnell)",
+   "pagina": "1",
+   "que": "salida de 5 mm, cable de 1 m"
+  },
+  {
+   "doc": "Infineon, IRLB8721, hoja de datos",
+   "pagina": "«TO-220AB package outline»",
+   "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 22 × 26 mm; cuerpo de la bomba de unos 45 × 24 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb",
+  "cuerpo_bomba"
+ ],
+ "base_y_cuerpo": 0.0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    433,
+    512
+   ],
+   "mm": [
+    22,
+    26
+   ],
+   "fondo": "#1f4f9a",
+   "dibujos": [
+    {
+     "texto": "IN",
+     "en": [
+      8.46,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      11.0,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "VM",
+     "en": [
+      13.54,
+      4.1
+     ],
+     "alto": 0.95,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      8.46,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      11.0,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      13.54,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "celeste": {
+   "base": "#4f86b8",
+   "metalico": 0,
+   "rugosidad": 0.4
+  },
+  "verde": {
+   "base": "#2f8a4c",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "acero": {
+   "base": "#b7bcc2",
+   "metalico": 0.8,
+   "rugosidad": 0.35
+  },
+  "cable_rojo": {
+   "base": "#c43a30",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "cable_negro": {
+   "base": "#1d1e20",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "gris_p": {
+   "base": "#b9bcc0",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "manguera": {
+   "base": "#bcd6de",
+   "metalico": 0,
+   "rugosidad": 0.15
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    22,
+    1.6,
+    26
+   ],
+   "en": [
+    4.5,
+    0.8,
+    -19.5
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    7.62,
+    2.5,
+    2.5
+   ],
+   "en": [
+    4.5,
+    2.4,
+    -30.8
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      10,
+      9,
+      4.6
+     ],
+     "en": [
+      4.5,
+      5.8,
+      -18.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -3.1,
+      2.4,
+      -23.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      -3.1,
+      2.4,
+      -21.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      4.3,
+      2.1,
+      2.6
+     ],
+     "en": [
+      12.5,
+      2.5,
+      -21.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_acero",
+   "material": "acero",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      10.2,
+      15.6,
+      1.3
+     ],
+     "en": [
+      4.5,
+      5.8,
+      -16.4
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      3.4,
+      0.5
+     ],
+     "en": [
+      1.96,
+      2.4,
+      -18.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      3.4,
+      0.5
+     ],
+     "en": [
+      4.5,
+      2.4,
+      -18.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.8,
+      3.4,
+      0.5
+     ],
+     "en": [
+      7.04,
+      2.4,
+      -18.7
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -3.1,
+      2.4,
+      -23.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      -3.1,
+      2.4,
+      -21.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.4,
+      0.2,
+      1.0
+     ],
+     "en": [
+      12.5,
+      2.4,
+      -23.3
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.4,
+      0.2,
+      1.0
+     ],
+     "en": [
+      12.5,
+      2.4,
+      -19.7
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.18200000000000002,
+     "h": 0.02,
+     "en": [
+      10.78,
+      4.6,
+      -20.72
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_verde",
+   "material": "verde",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      10.16,
+      9,
+      8
+     ],
+     "en": [
+      4.5,
+      2.4,
+      -10.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal",
+   "material": "metal",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 1.6764000000000001,
+     "h": 0.1,
+     "en": [
+      1.96,
+      11.4,
+      -10.5
+     ],
+     "seg": 14
+    },
+    {
+     "tipo": "cilindro",
+     "r": 1.6764000000000001,
+     "h": 0.1,
+     "en": [
+      7.04,
+      11.4,
+      -10.5
+     ],
+     "seg": 14
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_hueco",
+   "material": "hueco",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.54,
+      0.06,
+      0.6
+     ],
+     "en": [
+      1.96,
+      11.5,
+      -10.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      3.048,
+      3.048,
+      0.1
+     ],
+     "en": [
+      1.96,
+      3.6,
+      -6.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.54,
+      0.06,
+      0.6
+     ],
+     "en": [
+      7.04,
+      11.5,
+      -10.5
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      3.048,
+      3.048,
+      0.1
+     ],
+     "en": [
+      7.04,
+      3.6,
+      -6.5
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cuerpo_bomba",
+   "material": "celeste",
+   "eje": "x",
+   "r": 12,
+   "h": 30,
+   "en": [
+    -15.5,
+    12,
+    20.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "camara",
+   "material": "blanco",
+   "eje": "x",
+   "r": 12.6,
+   "h": 11,
+   "en": [
+    14.5,
+    12,
+    20.5
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tapa",
+   "material": "gris_p",
+   "eje": "x",
+   "r": 8,
+   "h": 2,
+   "en": [
+    25.5,
+    12,
+    20.5
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "entrada",
+   "material": "hueco",
+   "eje": "x",
+   "r": 3,
+   "h": 0.2,
+   "en": [
+    27.5,
+    12,
+    20.5
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "salida",
+   "material": "blanco",
+   "r": 3.8,
+   "h": 12,
+   "en": [
+    20.0,
+    23,
+    20.5
+   ],
+   "seg": 22
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "boca",
+   "material": "hueco",
+   "r": 2.5,
+   "h": 0.1,
+   "en": [
+    20.0,
+    35,
+    20.5
+   ],
+   "seg": 18
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "manguera",
+   "material": "manguera",
+   "r": 4.4,
+   "puntos": [
+    [
+     20.0,
+     31,
+     20.5
+    ],
+    [
+     20.0,
+     44,
+     20.5
+    ],
+    [
+     28.5,
+     52,
+     20.5
+    ],
+    [
+     40.5,
+     50,
+     20.5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14.5,
+     14,
+     17.5
+    ],
+    [
+     -6.0,
+     2.0,
+     5.0
+    ],
+    [
+     2.5,
+     5,
+     -7.5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -14.5,
+     14,
+     19.5
+    ],
+    [
+     -6.0,
+     2.0,
+     7.0
+    ],
+    [
+     2.5,
+     5,
+     -5.5
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "IN",
+   "x": 1.96,
+   "z": -30.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.96,
+      0.2,
+      -30.8
+     ],
+     [
+      1.96,
+      11.0,
+      -30.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 4.5,
+   "z": -30.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      4.5,
+      0.2,
+      -30.8
+     ],
+     [
+      4.5,
+      11.0,
+      -30.8
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "VM",
+   "x": 7.04,
+   "z": -30.8,
+   "y": 11.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      7.04,
+      0.2,
+      -30.8
+     ],
+     [
+      7.04,
+      11.0,
+      -30.8
+     ]
+    ]
+   }
+  }
+ ]
+}

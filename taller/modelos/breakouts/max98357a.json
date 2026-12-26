@@ -1,0 +1,228 @@
+{
+ "id": "max98357a",
+ "nombre": "Amplificador I²S MAX98357A con parlante",
+ "modulo": "max98357a",
+ "placa": {
+  "tam": [
+   18,
+   19
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "LRC",
+   "BCLK",
+   "DIN",
+   "GAIN",
+   "SD",
+   "GND",
+   "VCC"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    9,
+    9
+   ],
+   "tam": [
+    3,
+    3,
+    0.8
+   ]
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    9,
+    15
+   ],
+   "n": 2,
+   "paso": 3.5,
+   "fondo": 6.5,
+   "alto": 8,
+   "material": "verde"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     8
+    ],
+    [
+     14,
+     8,
+     0,
+     "r"
+    ],
+    [
+     4,
+     10.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Maxim Integrated, MAX98357A, hoja de datos (19-6779)",
+   "pagina": "«Package information»",
+   "que": "TQFN de 3 × 3 × 0,8 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 18 × 19 mm con siete pines"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "parlante de 40 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "aro",
+   "material": "acero",
+   "r": 20,
+   "h": 3,
+   "en": [
+    0,
+    11,
+    40
+   ],
+   "seg": 44
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "canasto",
+   "material": "acero",
+   "r": 13,
+   "h": 6,
+   "en": [
+    0,
+    5,
+    40
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "iman",
+   "material": "hueco",
+   "r": 8.5,
+   "h": 5,
+   "en": [
+    0,
+    0,
+    40
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "cono",
+   "material": "cono",
+   "r": 17.5,
+   "h": 0.3,
+   "en": [
+    0,
+    14,
+    40
+   ],
+   "seg": 44
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "domo",
+   "material": "epoxi",
+   "r": 7,
+   "h": 1.2,
+   "en": [
+    0,
+    14.3,
+    40
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     0,
+     6,
+     26.25
+    ],
+    [
+     0.0,
+     2.0,
+     16.75
+    ],
+    [
+     0,
+     5,
+     7.25
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     0,
+     6,
+     29.75
+    ],
+    [
+     0.0,
+     2.0,
+     20.25
+    ],
+    [
+     0,
+     5,
+     10.75
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "cono": {
+   "base": "#2a2c30",
+   "metalico": 0,
+   "rugosidad": 0.9
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "canasto"
+ ],
+ "centro": [
+  0,
+  21.75
+ ],
+ "fisicos": [
+  "GAIN",
+  "SD"
+ ],
+ "netlist": [
+  "VCC",
+  "GND"
+ ]
+}

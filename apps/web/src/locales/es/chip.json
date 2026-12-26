@@ -640,6 +640,16 @@
       "apds-9960": [
         "buscando una mano, sin contar su LED",
         "dormido"
+      ],
+      "solenoid-5v": [
+        "empujando"
+      ],
+      "water-pump-5v": [
+        "bombeando"
+      ],
+      "max98357a": [
+        "encendido, en silencio",
+        "apagado"
       ]
     }
   },

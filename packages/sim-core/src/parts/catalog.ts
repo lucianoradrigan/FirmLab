@@ -7,6 +7,7 @@ import { Bma530, Tmp102 } from "../sensors/models.ts";
 import { Pca9685 } from "../sensors/pca9685.ts";
 import { Ssd1306 } from "../sensors/ssd1306.ts";
 import { type DeviceMaker, knobs, onBus, round, seconds } from "./catalog-kit.ts";
+import { DRIVE_DEVICES } from "./catalog-drive.ts";
 import { INPUT_DEVICES } from "./catalog-input.ts";
 import { MEASURE_DEVICES } from "./catalog-measure.ts";
 import { NODE_DEVICES } from "./catalog-nodes.ts";
@@ -53,7 +54,7 @@ const pca9685: DeviceMaker = (_pins, io, options) => {
   }));
 };
 
-export const CATALOG_DEVICES = { dht22, ssd1306: oled, "lcd-i2c": lcd, bma530, tmp102, pca9685, ...POWER_DEVICES, ...NODE_DEVICES, ...MEASURE_DEVICES, ...INPUT_DEVICES } as const satisfies Readonly<Record<string, DeviceMaker>>;
+export const CATALOG_DEVICES = { dht22, ssd1306: oled, "lcd-i2c": lcd, bma530, tmp102, pca9685, ...POWER_DEVICES, ...NODE_DEVICES, ...MEASURE_DEVICES, ...INPUT_DEVICES, ...DRIVE_DEVICES } as const satisfies Readonly<Record<string, DeviceMaker>>;
 export type CatalogDevice = keyof typeof CATALOG_DEVICES;
 export const CATALOG_DEVICE_NAMES = Object.keys(CATALOG_DEVICES) as CatalogDevice[];
 export const isCatalogDevice = (name: string): name is CatalogDevice => name in CATALOG_DEVICES;

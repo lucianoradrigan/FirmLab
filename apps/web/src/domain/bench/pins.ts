@@ -14,6 +14,13 @@ export const DRIVERS: Readonly<Record<string, { readonly pin: string; readonly l
   "esc-brushless": { pin: "VBAT", logic: false },
   mosfet: { pin: "VM", logic: false },
   "bus-servo": { pin: "VM", logic: true },
+  // P3
+  drv8833: { pin: "VM", logic: false },
+  l298n: { pin: "VM", logic: false },
+  drv8825: { pin: "VMOT", logic: false },
+  "solenoid-5v": { pin: "VM", logic: false },
+  "water-pump-5v": { pin: "VM", logic: false },
+  "fan-4wire": { pin: "VM", logic: false },
   // Línea P, P5: a charger, a gauge or a monitor has a leg on the cell itself. Its own supply comes by its connector, or is the cell.
   mcp73831: { pin: "BAT", logic: false },
   tp4056: { pin: "BAT", logic: false },
@@ -109,6 +116,7 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   "mq-2": ["DO"],
   inmp441: ["L/R"],
   "apds-9960": ["INT"],
+  max98357a: ["GAIN", "SD"],
   // P5: what the USB-C negotiator gives, that goes to a charger; a middle tap; what the protection hangs on.
   stusb4500: ["VBUS"],
   bq25887: ["MID"],

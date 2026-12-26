@@ -758,6 +758,34 @@
     "apds-9960": {
       "name": "Sensor de gestos, proximidad y luz APDS-9960",
       "description": "Ve hacia dónde pasa una mano, qué tan cerca está y cuánta luz hay. Todo por I²C."
+    },
+    "drv8833": {
+      "name": "Driver doble de motores DRV8833",
+      "description": "Dos motores, en los dos sentidos y a cualquier velocidad, con cuatro señales. Pequeño y fresco: casi no se queda con nada."
+    },
+    "l298n": {
+      "name": "Módulo driver doble de motores L298N",
+      "description": "La placa roja grande con disipador. Aguanta mucha tensión, pero se queda con unos 2 V y los convierte en calor."
+    },
+    "drv8825": {
+      "name": "Paso a paso NEMA 17 con driver DRV8825",
+      "description": "El hermano mayor del A4988: hasta 1/32 de paso y 45 V. Sus pulsos deben durar más."
+    },
+    "solenoid-5v": {
+      "name": "Solenoide de 5 V con su MOSFET",
+      "description": "Una bobina que empuja una varilla de hierro: para una cerradura, un timbre o un sello. Es un golpe, no algo para dejar encendido."
+    },
+    "water-pump-5v": {
+      "name": "Bomba de agua pequeña de 5 V con su MOSFET",
+      "description": "Unos 90 litros por hora, bajo el agua. Para regar una planta o llenar un vaso, desde su propia fuente."
+    },
+    "fan-4wire": {
+      "name": "Ventilador PWM de 4 hilos",
+      "description": "Un ventilador de computador: su propia electrónica recibe la velocidad por una señal y avisa a cuánto gira."
+    },
+    "max98357a": {
+      "name": "Amplificador I²S MAX98357A con parlante",
+      "description": "Recibe el sonido como números, por I²S, y mueve un parlante pequeño. Convertidor y amplificador en uno."
     }
   },
   "iot": {

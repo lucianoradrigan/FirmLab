@@ -1,0 +1,536 @@
+{
+ "id": "l298n",
+ "nombre": "Módulo L298N con dos motorreductores",
+ "modulo": "l298n",
+ "placa": {
+  "tam": [
+   43,
+   43
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [
+  [
+   3,
+   3,
+   1.6
+  ],
+  [
+   40,
+   3,
+   1.6
+  ],
+  [
+   3,
+   40,
+   1.6
+  ],
+  [
+   40,
+   40,
+   1.6
+  ]
+ ],
+ "cabezal": {
+  "pines": [
+   "ENA",
+   "IN1",
+   "IN2",
+   "IN3",
+   "IN4",
+   "ENB"
+  ],
+  "x": 13.88
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    21.5,
+    15
+   ],
+   "tam": [
+    20,
+    5,
+    17.5
+   ],
+   "material": "epoxi"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    21.5,
+    24
+   ],
+   "tam": [
+    23,
+    13,
+    25
+   ],
+   "material": "aleta"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    12.5,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    16.1,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    19.7,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    23.3,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    26.9,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    30.5,
+    27
+   ],
+   "tam": [
+    1.6,
+    7.2,
+    25.2
+   ],
+   "material": "hueco"
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    6,
+    27
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde",
+   "giro": 90
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    37,
+    27
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde",
+   "giro": 90
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    21.5,
+    38
+   ],
+   "n": 3,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    8,
+    13
+   ],
+   "r": 4,
+   "h": 11,
+   "material": "azul"
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    35,
+    13
+   ],
+   "r": 4,
+   "h": 11,
+   "material": "azul"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    33.6,
+    37.8
+   ],
+   "tam": [
+    8,
+    6,
+    3
+   ],
+   "material": "epoxi"
+  }
+ ],
+ "textos": [
+  [
+   "12V GND 5V",
+   21.5,
+   32.6,
+   1.4
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "STMicroelectronics, L298, hoja de datos (DS0218)",
+   "pagina": "«Package information», Multiwatt15",
+   "que": "cuerpo de unos 20 × 5 × 17,5 mm"
+  },
+  {
+   "doc": "Handson Technology, L298N, hoja del módulo",
+   "pagina": "1",
+   "que": "placa de 43 × 43 mm con disipador, tres borneras y puentes"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
+  }
+ ],
+ "protoboard": false,
+ "patas": [
+  [
+   "VM",
+   16.42,
+   39.8
+  ],
+  [
+   "GND",
+   21.5,
+   39.8
+  ]
+ ],
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "caja_a",
+   "material": "amarillo_h",
+   "tam": [
+    18.8,
+    22.5,
+    37
+   ],
+   "en": [
+    -48,
+    0,
+    0
+   ],
+   "bisel": 1.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "motor_a",
+   "material": "metal",
+   "tam": [
+    15,
+    20,
+    27
+   ],
+   "en": [
+    -48,
+    1.2,
+    32
+   ],
+   "bisel": 4
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tapa_a",
+   "material": "plastico_blanco",
+   "tam": [
+    15.4,
+    20.4,
+    5
+   ],
+   "en": [
+    -48,
+    1,
+    43
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje_a",
+   "material": "blanco",
+   "eje": "x",
+   "r": 2.7,
+   "h": 37,
+   "en": [
+    -66.5,
+    11.25,
+    -11
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "collar_a",
+   "material": "amarillo_h",
+   "eje": "x",
+   "r": 5,
+   "h": 19.6,
+   "en": [
+    -57.8,
+    11.25,
+    -11
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "caja",
+   "nombre": "caja_b",
+   "material": "amarillo_h",
+   "tam": [
+    18.8,
+    22.5,
+    37
+   ],
+   "en": [
+    48,
+    0,
+    0
+   ],
+   "bisel": 1.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "motor_b",
+   "material": "metal",
+   "tam": [
+    15,
+    20,
+    27
+   ],
+   "en": [
+    48,
+    1.2,
+    32
+   ],
+   "bisel": 4
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tapa_b",
+   "material": "plastico_blanco",
+   "tam": [
+    15.4,
+    20.4,
+    5
+   ],
+   "en": [
+    48,
+    1,
+    43
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje_b",
+   "material": "blanco",
+   "eje": "x",
+   "r": 2.7,
+   "h": 37,
+   "en": [
+    29.5,
+    11.25,
+    -11
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "collar_b",
+   "material": "amarillo_h",
+   "eje": "x",
+   "r": 5,
+   "h": 19.6,
+   "en": [
+    38.2,
+    11.25,
+    -11
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "ha0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -48,
+     12,
+     45.0
+    ],
+    [
+     -33.5,
+     2.0,
+     24.5
+    ],
+    [
+     -19,
+     5,
+     4.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "ha1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -48,
+     12,
+     47.0
+    ],
+    [
+     -33.5,
+     2.0,
+     26.5
+    ],
+    [
+     -19,
+     5,
+     6.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hb0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     48,
+     12,
+     45.0
+    ],
+    [
+     33.5,
+     2.0,
+     24.5
+    ],
+    [
+     19,
+     5,
+     4.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hb1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     48,
+     12,
+     47.0
+    ],
+    [
+     33.5,
+     2.0,
+     26.5
+    ],
+    [
+     19,
+     5,
+     6.0
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "amarillo_h": {
+   "base": "#e3bb2a",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "aleta": {
+   "base": "#1c1d20",
+   "metalico": 0.5,
+   "rugosidad": 0.5
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "caja_a",
+  "caja_b"
+ ],
+ "centro": [
+  0,
+  -1.5
+ ],
+ "base_y": 0.0,
+ "netlist": [
+  "VM",
+  "GND"
+ ]
+}

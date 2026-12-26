@@ -489,6 +489,41 @@
       "It lights with infrared and looks with four eyes: up, down, left and right. A hand that passes covers one before its opposite, and that order is the gesture.",
       "The chip does not say «left»: it keeps up to 32 samples of the four eyes and the program decides. Here the average moment of each eye is compared.",
       "Proximity is not a distance: a white hand gives more than a black glove at the same place. For millimetres, use a VL53L0X."
+    ],
+    "drv8833": [
+      "Each bridge has four transistors. IN1 high and IN2 low sends the current one way; the other way round, back. Both low let the wheel go; both high brake it.",
+      "There is no speed pin: the PWM goes on IN1 or on IN2, according to the direction. That is why it needs four outputs with PWM.",
+      "It stops by itself when it gets too hot or is short-circuited. If a motor only trembles, look at SLEEP first, then at the supply."
+    ],
+    "l298n": [
+      "It is from the days of the bipolar transistors, which never close all the way: between both keep from 1.8 to 3.2 V with 1 A. With a 6 V battery, the motor gets some 4.",
+      "IN1 and IN2 choose the direction, and ENA, with PWM, the speed. With its jumper on, ENA is always high and the motor only knows full speed.",
+      "For a small robot with batteries choose a DRV8833 or a TB6612FNG: what this one wastes is running time. It serves with 12 V and motors of 1 A or more."
+    ],
+    "drv8825": [
+      "It fits in the A4988's socket, but it is not the same: a pulse of 1 µs, enough for that one, is not seen by this one. A program that worked loses steps when the driver is changed.",
+      "RESET and SLEEP come loose and low means asleep: joined, they go to a pin or to 3.3 V. It is the first thing to look at when the motor does nothing.",
+      "At 1/32, one turn is 6400 pulses. The motor sounds less and moves smoothly, but it does not gain accuracy in the same measure, and the board has to send many more pulses."
+    ],
+    "solenoid-5v": [
+      "The current makes a magnetic field that pulls the iron rod in, and a spring brings it back. It pulls much harder at the end of its way than at the beginning.",
+      "When it opens, the coil does not want its current to stop and raises the voltage until it finds a way. The diode gives it one: the current goes round until it dies out.",
+      "The program must hold the limit by itself: here, no blow lasts over a second and there are three of rest, whoever asks."
+    ],
+    "water-pump-5v": [
+      "It is a small DC motor with a wheel of paddles, sealed. It does not suck: it pushes the water that is already inside, and that is why it goes at the bottom.",
+      "With the outlet lower than the tank, the water keeps coming out after switching it off: it is a siphon. Put the end of the hose higher, or a small hole above the water.",
+      "A program that hangs with the pump on floods the table. Water by time, with a maximum, and turn it off before anything else."
+    ],
+    "fan-4wire": [
+      "Its supply is not switched: it always has 12 V and the PWM only tells its electronics how much. That is why the signal goes straight to a pin, without a transistor.",
+      "25 kHz is above what one hears. The 490 Hz of a common analogWrite are out of what the fan promises to understand, and they make it whistle.",
+      "The tachometer is what makes it trustworthy: if you ask for 50 % and read zero, it is blocked or disconnected, and what it was cooling is in danger."
+    ],
+    "max98357a": [
+      "A class D amplifier does not give half voltages: it switches all the way at some hundreds of kilohertz and changes how long. The coil of the speaker itself smooths it out, and little is lost as heat.",
+      "With I²S the noise of the wiring does not get in: what travels are numbers. A pin with PWM and a transistor also makes sound, but you hear the board working.",
+      "The program must not be late: when there are no samples the speaker clicks. The I²S peripheral keeps a queue, and one fills it before it empties."
     ]
   },
   "connect": {

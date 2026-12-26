@@ -45,6 +45,9 @@
 - **Once piezas más para sentir y mandar:** encoder rotativo, joystick, PIR, sensor de fuerza, final de carrera, interruptor Hall,
   TCRT5000, humedad de suelo, MQ-2, INMP441 y APDS-9960. Diez corren en «Pruébalo», con su rebote, su histéresis o sus curvas; el
   micrófono I²S no se simula y su ficha lo dice. El protoboard ahora pone el DS18B20 con su pull-up.
+- **Siete piezas para mover:** DRV8833 y L298N con dos motores cada uno, un driver DRV8825 para paso a paso, un solenoide y
+  una bomba pequeña con su MOSFET, un ventilador de 4 hilos y un amplificador I²S con su parlante. «Pruébalo» muestra los
+  volts que se queda cada driver, cómo se calienta el solenoide, la bomba en seco y el tacómetro del ventilador; el amplificador no está simulado.
 
 ## Sin publicar — línea T: tiempo, movimiento y comunicaciones
 

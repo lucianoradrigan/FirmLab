@@ -754,6 +754,34 @@
     "apds-9960": {
       "name": "APDS-9960 gesture, proximity and light sensor",
       "description": "Sees which way a hand passes, how near it is, and how much light there is. All by I²C."
+    },
+    "drv8833": {
+      "name": "DRV8833 dual motor driver",
+      "description": "Two motors, both directions and any speed, with four signals. Small and cool: it keeps almost nothing for itself."
+    },
+    "l298n": {
+      "name": "L298N dual motor driver module",
+      "description": "The big red board with a heat sink. It takes a lot of voltage, but it keeps some 2 V for itself and turns them into heat."
+    },
+    "drv8825": {
+      "name": "NEMA 17 stepper with a DRV8825 driver",
+      "description": "The A4988's bigger brother: up to 1/32 of a step and 45 V. Its pulses must last longer."
+    },
+    "solenoid-5v": {
+      "name": "5 V solenoid with its MOSFET",
+      "description": "A coil that pushes a small iron rod: for a lock, a bell or a stamp. It is a blow, not something to leave on."
+    },
+    "water-pump-5v": {
+      "name": "Small 5 V water pump with its MOSFET",
+      "description": "Some 90 litres an hour, under water. To water a plant or fill a glass, from its own supply."
+    },
+    "fan-4wire": {
+      "name": "4-wire PWM fan",
+      "description": "A computer fan: its own electronics take the speed from a signal and tell back how fast it turns."
+    },
+    "max98357a": {
+      "name": "MAX98357A I²S amplifier with a speaker",
+      "description": "Takes sound as numbers, by I²S, and drives a small speaker. Converter and amplifier in one."
     }
   },
   "iot": {

@@ -262,6 +262,78 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <path d="M36 66 h48 M42 60 l-6 6 l6 6 M78 60 l6 6 l-6 6" className={styles.zig} />
     </>,
   ),
+  // Línea P, P3, lote 3
+  drv8833: (
+    <>
+      <rect x="42" y="30" width="36" height="32" rx="3" className={styles.fill} />
+      {chip(51, 39, 18, 14)}
+      {[20, 100].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="46" r="15" className={styles.soft} />
+          <circle cx={x} cy="46" r="4" className={styles.accent} />
+          <path d={x < 60 ? "M35 42 h7 M35 50 h7" : "M78 42 h7 M78 50 h7"} className={styles.zig} />
+        </g>
+      ))}
+    </>
+  ),
+  l298n: (
+    <>
+      <rect x="22" y="8" width="76" height="74" rx="4" className={styles.fill} />
+      <rect x="38" y="14" width="44" height="34" rx="2" className={styles.ink} />
+      <path d="M46 16 v30 M53 16 v30 M60 16 v30 M67 16 v30 M74 16 v30" className={styles.zig} />
+      <rect x="40" y="62" width="40" height="16" rx="2" className={styles.accent} />
+      <rect x="25" y="30" width="9" height="26" rx="2" className={styles.accent} />
+      <rect x="86" y="30" width="9" height="26" rx="2" className={styles.accent} />
+    </>
+  ),
+  drv8825: motor(
+    <>
+      <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />
+      <circle cx="85" cy="45" r="16" className={styles.soft} />
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect key={i} x="84" y="24" width="2" height="5" className={styles.ink} transform={`rotate(${i * 30} 85 45)`} />
+      ))}
+      <circle cx="85" cy="45" r="5" className={styles.accent} />
+    </>,
+  ),
+  "solenoid-5v": (
+    <>
+      <rect x="24" y="26" width="58" height="38" rx="2" className={styles.fill} />
+      <rect x="32" y="31" width="42" height="28" className={styles.accent} />
+      <path d="M39 31 v28 M46 31 v28 M53 31 v28 M60 31 v28 M67 31 v28" className={styles.zig} />
+      <rect x="82" y="41" width="26" height="8" rx="2" className={styles.soft} />
+      <rect x="10" y="38" width="14" height="14" rx="2" className={styles.soft} />
+    </>
+  ),
+  "water-pump-5v": (
+    <>
+      <rect x="14" y="40" width="50" height="34" rx="8" className={styles.fill} />
+      <rect x="64" y="36" width="22" height="42" rx="5" className={styles.soft} />
+      <path d="M75 36 v-18 q0 -8 9 -8 h10" className={styles.zig} />
+      <path d="M102 14 q8 12 0 16 q-8 -4 0 -16 z" className={styles.accent} />
+      <circle cx="75" cy="57" r="6" className={styles.ink} />
+    </>
+  ),
+  "fan-4wire": (
+    <>
+      <rect x="22" y="8" width="76" height="76" rx="8" className={styles.fill} />
+      <circle cx="60" cy="46" r="33" className={styles.soft} />
+      {[0, 51, 103, 154, 206, 257, 309].map((a) => (
+        <path key={a} d="M60 46 q4 -16 -4 -30 q14 2 14 18 z" className={styles.ink} transform={`rotate(${a} 60 46)`} />
+      ))}
+      <circle cx="60" cy="46" r="9" className={styles.accent} />
+    </>
+  ),
+  max98357a: (
+    <>
+      <rect x="10" y="26" width="38" height="38" rx="3" className={styles.fill} />
+      {chip(20, 37, 18, 16)}
+      <circle cx="84" cy="45" r="27" className={styles.soft} />
+      <circle cx="84" cy="45" r="19" className={styles.ink} />
+      <circle cx="84" cy="45" r="7" className={styles.accent} />
+      <path d="M48 41 h9 M48 49 h9" className={styles.zig} />
+    </>
+  ),
   "stepper-nema17": motor(
     <>
       <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />

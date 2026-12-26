@@ -44,6 +44,9 @@
 - **Eleven more parts to sense and command:** rotary encoder, joystick, PIR, force sensor, limit switch, Hall switch, TCRT5000, soil
   moisture, MQ-2, INMP441 and APDS-9960. Ten run in “Try it”, with their bounce, their hysteresis or their curves; the I²S microphone
   is not simulated and its page says so. The breadboard now places the DS18B20 with its pull-up.
+- **Seven parts that move things:** DRV8833 and L298N with two motors each, a DRV8825 stepper driver, a solenoid and a
+  small pump with their MOSFET, a 4-wire fan and an I²S amplifier with its speaker. “Try it” shows the volts that each
+  driver keeps for itself, how the solenoid heats up, the pump running dry and the fan's tachometer; the amplifier is not simulated.
 
 ## Unreleased — Line T: time, motion and communications
 

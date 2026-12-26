@@ -1,0 +1,363 @@
+{
+ "id": "drv8833",
+ "nombre": "Driver doble DRV8833 con dos motorreductores",
+ "modulo": "drv8833",
+ "placa": {
+  "tam": [
+   20.4,
+   18
+  ],
+  "color": "#1f6b3a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "SLEEP",
+   "AIN1",
+   "AIN2",
+   "BIN1",
+   "BIN2",
+   "GND",
+   "VM"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    10.2,
+    9.6
+   ],
+   "tam": [
+    5,
+    4.4,
+    1.0
+   ],
+   "n": 8,
+   "paso": 0.65,
+   "pata": 0.8
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     4,
+     8
+    ],
+    [
+     4,
+     10.4
+    ],
+    [
+     16.4,
+     8,
+     0,
+     "r"
+    ],
+    [
+     16.4,
+     10.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [
+  [
+   "DRV8833",
+   10.2,
+   13.6,
+   1.2
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "Texas Instruments, DRV8833, hoja de datos (SLVSAR1)",
+   "pagina": "«Mechanical data», PWP",
+   "que": "TSSOP de 16 patas, 5 × 4,4 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 20 × 18 mm con siete pines"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "caja_a",
+   "material": "amarillo_h",
+   "tam": [
+    18.8,
+    22.5,
+    37
+   ],
+   "en": [
+    -36,
+    0,
+    0
+   ],
+   "bisel": 1.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "motor_a",
+   "material": "metal",
+   "tam": [
+    15,
+    20,
+    27
+   ],
+   "en": [
+    -36,
+    1.2,
+    32
+   ],
+   "bisel": 4
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tapa_a",
+   "material": "plastico_blanco",
+   "tam": [
+    15.4,
+    20.4,
+    5
+   ],
+   "en": [
+    -36,
+    1,
+    43
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje_a",
+   "material": "blanco",
+   "eje": "x",
+   "r": 2.7,
+   "h": 37,
+   "en": [
+    -54.5,
+    11.25,
+    -11
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "collar_a",
+   "material": "amarillo_h",
+   "eje": "x",
+   "r": 5,
+   "h": 19.6,
+   "en": [
+    -45.8,
+    11.25,
+    -11
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "caja",
+   "nombre": "caja_b",
+   "material": "amarillo_h",
+   "tam": [
+    18.8,
+    22.5,
+    37
+   ],
+   "en": [
+    36,
+    0,
+    0
+   ],
+   "bisel": 1.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "motor_b",
+   "material": "metal",
+   "tam": [
+    15,
+    20,
+    27
+   ],
+   "en": [
+    36,
+    1.2,
+    32
+   ],
+   "bisel": 4
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tapa_b",
+   "material": "plastico_blanco",
+   "tam": [
+    15.4,
+    20.4,
+    5
+   ],
+   "en": [
+    36,
+    1,
+    43
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje_b",
+   "material": "blanco",
+   "eje": "x",
+   "r": 2.7,
+   "h": 37,
+   "en": [
+    17.5,
+    11.25,
+    -11
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "collar_b",
+   "material": "amarillo_h",
+   "eje": "x",
+   "r": 5,
+   "h": 19.6,
+   "en": [
+    26.2,
+    11.25,
+    -11
+   ],
+   "seg": 24
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "ha0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -36,
+     12,
+     45.0
+    ],
+    [
+     -21.0,
+     1.2000000000000002,
+     25.5
+    ],
+    [
+     -6,
+     3,
+     6.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "ha1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -36,
+     12,
+     47.0
+    ],
+    [
+     -21.0,
+     1.2000000000000002,
+     27.5
+    ],
+    [
+     -6,
+     3,
+     8.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hb0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     36,
+     12,
+     45.0
+    ],
+    [
+     21.0,
+     1.2000000000000002,
+     25.5
+    ],
+    [
+     6,
+     3,
+     6.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hb1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     36,
+     12,
+     47.0
+    ],
+    [
+     21.0,
+     1.2000000000000002,
+     27.5
+    ],
+    [
+     6,
+     3,
+     8.0
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "amarillo_h": {
+   "base": "#e3bb2a",
+   "metalico": 0,
+   "rugosidad": 0.6
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "caja_a",
+  "caja_b"
+ ],
+ "centro": [
+  0,
+  0
+ ],
+ "base_y": 0.0,
+ "netlist": [
+  "VM",
+  "GND"
+ ]
+}

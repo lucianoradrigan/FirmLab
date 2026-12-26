@@ -138,6 +138,9 @@ export const CATALOG_PROJECTS: readonly (readonly [string, readonly string[]])[]
   ["esp32-s3-devkitc1", ["rotary-encoder", "hall-a3144", "inmp441"]],
   ["nucleo-g474re", ["bh1750", "vl53l0x", "apds-9960", "ina226"]],
   ["arduino-uno-r3", ["tcrt5000", "pir-hc-sr501", "fsr-402", "soil-moisture"]],
+  ["esp32-s3-devkitc1", ["drv8833", "max98357a"]],
+  ["arduino-uno-r3", ["l298n", "solenoid-5v"]],
+  ["arduino-uno-r3", ["drv8825", "fan-4wire", "water-pump-5v"]],
 ];
 export function catalogProjects(cat: Catalog): ReferenceProject[] {
   return CATALOG_PROJECTS.map(([board, parts], i) => ({ id: `parts-${i + 1}`, name: parts.join(", "), state: build(cat, [board], parts.map((id) => [id, board])) }));

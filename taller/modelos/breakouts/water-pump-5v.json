@@ -1,0 +1,343 @@
+{
+ "id": "water-pump-5v",
+ "nombre": "Bomba de agua de 5 V con su MOSFET",
+ "modulo": "water-pump-5v",
+ "placa": {
+  "tam": [
+   22,
+   26
+  ],
+  "color": "#1f4f9a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "IN",
+   "GND",
+   "VM"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "bloque",
+   "en": [
+    11,
+    14
+   ],
+   "tam": [
+    10,
+    4.6,
+    9
+   ],
+   "material": "epoxi",
+   "h0": 3.4
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    11,
+    16.1
+   ],
+   "tam": [
+    10.2,
+    1.3,
+    15.6
+   ],
+   "material": "acero",
+   "h0": 3.4
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    8.46,
+    13.8
+   ],
+   "tam": [
+    0.8,
+    0.5,
+    3.4
+   ],
+   "material": "metal_claro"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    11,
+    13.8
+   ],
+   "tam": [
+    0.8,
+    0.5,
+    3.4
+   ],
+   "material": "metal_claro"
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    13.54,
+    13.8
+   ],
+   "tam": [
+    0.8,
+    0.5,
+    3.4
+   ],
+   "material": "metal_claro"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     3.4,
+     9,
+     0,
+     "r"
+    ],
+    [
+     3.4,
+     11.4,
+     0,
+     "r"
+    ]
+   ]
+  },
+  {
+   "tipo": "so",
+   "en": [
+    19,
+    11
+   ],
+   "tam": [
+    4.3,
+    2.6,
+    2.2
+   ],
+   "n": 1,
+   "paso": 1,
+   "pata": 1.0
+  },
+  {
+   "tipo": "bornera",
+   "en": [
+    11,
+    22
+   ],
+   "n": 2,
+   "paso": 5.08,
+   "fondo": 8,
+   "alto": 9,
+   "material": "verde"
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "DFRobot, bomba sumergible, hoja (copia de Farnell)",
+   "pagina": "1",
+   "que": "salida de 5 mm, cable de 1 m"
+  },
+  {
+   "doc": "Infineon, IRLB8721, hoja de datos",
+   "pagina": "«TO-220AB package outline»",
+   "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 22 × 26 mm; cuerpo de la bomba de unos 45 × 24 mm"
+  }
+ ],
+ "protoboard": false,
+ "formas": [
+  {
+   "tipo": "cilindro",
+   "nombre": "cuerpo_bomba",
+   "material": "celeste",
+   "eje": "x",
+   "r": 12,
+   "h": 30,
+   "en": [
+    -20,
+    12,
+    40
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "camara",
+   "material": "blanco",
+   "eje": "x",
+   "r": 12.6,
+   "h": 11,
+   "en": [
+    10,
+    12,
+    40
+   ],
+   "seg": 36
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tapa",
+   "material": "gris_p",
+   "eje": "x",
+   "r": 8,
+   "h": 2,
+   "en": [
+    21,
+    12,
+    40
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "entrada",
+   "material": "hueco",
+   "eje": "x",
+   "r": 3,
+   "h": 0.2,
+   "en": [
+    23,
+    12,
+    40
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "salida",
+   "material": "blanco",
+   "r": 3.8,
+   "h": 12,
+   "en": [
+    15.5,
+    23,
+    40
+   ],
+   "seg": 22
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "boca",
+   "material": "hueco",
+   "r": 2.5,
+   "h": 0.1,
+   "en": [
+    15.5,
+    35,
+    40
+   ],
+   "seg": 18
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "manguera",
+   "material": "manguera",
+   "r": 4.4,
+   "puntos": [
+    [
+     15.5,
+     31,
+     40
+    ],
+    [
+     15.5,
+     44,
+     40
+    ],
+    [
+     24,
+     52,
+     40
+    ],
+    [
+     36,
+     50,
+     40
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     -19,
+     14,
+     37.0
+    ],
+    [
+     -10.5,
+     2.0,
+     24.5
+    ],
+    [
+     -2,
+     5,
+     12.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     -19,
+     14,
+     39.0
+    ],
+    [
+     -10.5,
+     2.0,
+     26.5
+    ],
+    [
+     -2,
+     5,
+     14.0
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "materiales": {
+  "celeste": {
+   "base": "#4f86b8",
+   "metalico": 0,
+   "rugosidad": 0.4
+  },
+  "gris_p": {
+   "base": "#b9bcc0",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "manguera": {
+   "base": "#bcd6de",
+   "metalico": 0,
+   "rugosidad": 0.15
+  }
+ },
+ "cuerpo": [
+  "pcb",
+  "cuerpo_bomba"
+ ],
+ "centro": [
+  -4.5,
+  19.5
+ ],
+ "base_y": 0.0,
+ "netlist": [
+  "VM",
+  "GND"
+ ]
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "drv8825",
+  "name": "NEMA 17 stepper with a DRV8825 driver",
+  "kind": "actuator",
+  "description": "The A4988's bigger brother: up to 1/32 of a step and 45 V. Its pulses must last longer.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "STEP",
+      "needs": "gpio-out",
+      "note": "one pulse, one microstep: 1.9 µs high and 1.9 µs low at least"
+    },
+    {
+      "name": "DIR",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "ENABLE",
+      "needs": "gpio-out",
+      "note": "low holds the motor"
+    },
+    {
+      "name": "SLEEP",
+      "needs": "gpio-out",
+      "note": "joined to RESET: high, awake"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.25,
+    "note": "the level of its inputs; the motor goes to VMOT"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "Each coil takes around an ampere, and the driver needs 8.2 V or more: it is far beyond a board.",
+      "es": "Cada bobina toma alrededor de un ampere, y el driver necesita 8,2 V o más: está muy lejos de lo que da una placa."
+    },
+    "motor": {
+      "pin": "VMOT",
+      "min": 8.2,
+      "max": 45,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "DRV8825 stepper motor controller IC (Texas Instruments, SLVSA73)",
+    "url": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+    "cite": [
+      {
+        "what": "8.2–45 V, and up to 2.5 A with cooling",
+        "where": "Features, p. 1, and operating conditions, p. 4"
+      },
+      {
+        "what": "STEP high and low 1.9 µs each at least",
+        "where": "Timing requirements, p. 7"
+      },
+      {
+        "what": "it hears STEP 1.7 ms after waking up",
+        "where": "Timing requirements, p. 7"
+      },
+      {
+        "what": "MODE0 to MODE2: from a full step to 1/32",
+        "where": "Pin functions, p. 3"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Set the current limit before connecting the motor, and put 100 µF next to VMOT.",
+      "es": "Ajusta el límite de corriente antes de conectar el motor, y pon 100 µF al lado de VMOT."
+    },
+    {
+      "en": "Never disconnect the motor with the supply on: the driver breaks.",
+      "es": "Nunca desconectes el motor con la fuente puesta: el driver se rompe."
+    },
+    {
+      "en": "The GND of the motor's supply and that of the board go together, or the signals have no reference.",
+      "es": "El GND de la fuente del motor y el de la placa van unidos, o las señales no tienen referencia."
+    }
+  ],
+  "verify": {
+    "en": "What the rotor follows without losing steps is illustrative, for a NEMA 17 of 1.7 A. M0, M1 and M2 high: 1/32.",
+    "es": "Lo que el rotor sigue sin perder pasos es ilustrativo, para un NEMA 17 de 1,7 A. M0, M1 y M2 en alto: 1/32."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, pulse by pulse",
+    "run": {
+      "device": "step-dir",
+      "options": {
+        "drv8825": 1,
+        "microsteps": 32
+      },
+      "controls": [
+        {
+          "id": "current",
+          "label": {
+            "en": "Current limit, share of the motor's rated",
+            "es": "Límite de corriente, parte de la nominal del motor"
+          },
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 1,
+          "unit": "×"
+        }
+      ],
+      "shows": [
+        {
+          "id": "position",
+          "label": {
+            "en": "Microsteps the rotor made",
+            "es": "Micropasos que dio el rotor"
+          },
+          "digits": 0
+        },
+        {
+          "id": "lost",
+          "label": {
+            "en": "Lost",
+            "es": "Perdidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "short",
+          "label": {
+            "en": "Pulses too short for the driver",
+            "es": "Pulsos demasiado cortos para el driver"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

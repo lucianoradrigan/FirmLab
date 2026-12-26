@@ -47,6 +47,19 @@
     "dht22": {
       "DATA": "PD4"
     },
+    "drv8825": {
+      "STEP": "PD3",
+      "DIR": "PD4",
+      "ENABLE": "PD5",
+      "SLEEP": "PD6"
+    },
+    "drv8833": {
+      "AIN1": "PD5",
+      "AIN2": "PD6",
+      "BIN1": "PB1",
+      "BIN2": "PB2",
+      "SLEEP": "PD4"
+    },
     "ds18b20": {
       "DQ": "PD2"
     },
@@ -64,6 +77,10 @@
     },
     "esc-brushless": {
       "SIGNAL": "PB1"
+    },
+    "fan-4wire": {
+      "PWM": "PB1",
+      "TACH": "PD2"
     },
     "fsr-402": {
       "OUT": "PC0"
@@ -87,6 +104,14 @@
       "VRX": "PC0",
       "VRY": "PC1",
       "SW": "PD2"
+    },
+    "l298n": {
+      "ENA": "PD5",
+      "IN1": "PD7",
+      "IN2": "PB0",
+      "ENB": "PD6",
+      "IN3": "PB1",
+      "IN4": "PB2"
     },
     "lcd-16x2-i2c": {
       "SDA": "PC4",
@@ -135,6 +160,9 @@
     "soil-moisture": {
       "OUT": "PC0"
     },
+    "solenoid-5v": {
+      "IN": "PD4"
+    },
     "ssd1306": {
       "SDA": "PC4",
       "SCL": "PC5"
@@ -163,6 +191,9 @@
     "vl53l0x": {
       "SDA": "PC4",
       "SCL": "PC5"
+    },
+    "water-pump-5v": {
+      "IN": "PD4"
     }
   },
   "esp32-s3-devkitc1": {
@@ -213,6 +244,19 @@
     "dht22": {
       "DATA": "4"
     },
+    "drv8825": {
+      "STEP": "4",
+      "DIR": "5",
+      "ENABLE": "6",
+      "SLEEP": "7"
+    },
+    "drv8833": {
+      "AIN1": "4",
+      "AIN2": "5",
+      "BIN1": "6",
+      "BIN2": "7",
+      "SLEEP": "15"
+    },
     "ds18b20": {
       "DQ": "4"
     },
@@ -230,6 +274,10 @@
     },
     "esc-brushless": {
       "SIGNAL": "18"
+    },
+    "fan-4wire": {
+      "PWM": "4",
+      "TACH": "5"
     },
     "fsr-402": {
       "OUT": "1"
@@ -259,6 +307,14 @@
       "VRY": "2",
       "SW": "4"
     },
+    "l298n": {
+      "ENA": "4",
+      "IN1": "5",
+      "IN2": "6",
+      "ENB": "7",
+      "IN3": "15",
+      "IN4": "16"
+    },
     "lcd-16x2-i2c": {
       "SDA": "8",
       "SCL": "9"
@@ -274,6 +330,11 @@
       "SO": "13",
       "SCK": "12",
       "CS": "10"
+    },
+    "max98357a": {
+      "BCLK": "4",
+      "LRC": "5",
+      "DIN": "6"
     },
     "mcp73831": {
       "STAT": "4"
@@ -306,6 +367,9 @@
     "soil-moisture": {
       "OUT": "1"
     },
+    "solenoid-5v": {
+      "IN": "4"
+    },
     "ssd1306": {
       "SDA": "8",
       "SCL": "9"
@@ -334,6 +398,9 @@
     "vl53l0x": {
       "SDA": "8",
       "SCL": "9"
+    },
+    "water-pump-5v": {
+      "IN": "4"
     }
   },
   "nucleo-g474re": {
@@ -384,6 +451,19 @@
     "dht22": {
       "DATA": "PB5"
     },
+    "drv8825": {
+      "STEP": "PB3",
+      "DIR": "PB5",
+      "ENABLE": "PB4",
+      "SLEEP": "PB10"
+    },
+    "drv8833": {
+      "AIN1": "PB4",
+      "AIN2": "PB10",
+      "BIN1": "PC7",
+      "BIN2": "PB6",
+      "SLEEP": "PB5"
+    },
     "ds18b20": {
       "DQ": "PA10"
     },
@@ -401,6 +481,10 @@
     },
     "esc-brushless": {
       "SIGNAL": "PC7"
+    },
+    "fan-4wire": {
+      "PWM": "PC7",
+      "TACH": "PA10"
     },
     "fsr-402": {
       "OUT": "PA0"
@@ -430,6 +514,14 @@
       "VRY": "PA1",
       "SW": "PA10"
     },
+    "l298n": {
+      "ENA": "PB4",
+      "IN1": "PA8",
+      "IN2": "PA9",
+      "ENB": "PB10",
+      "IN3": "PC7",
+      "IN4": "PB6"
+    },
     "lcd-16x2-i2c": {
       "SDA": "PB9",
       "SCL": "PB8"
@@ -445,6 +537,11 @@
       "SO": "PA6",
       "SCK": "PA5",
       "CS": "PB6"
+    },
+    "max98357a": {
+      "BCLK": "PB3",
+      "LRC": "PA4",
+      "DIN": "PB5"
     },
     "mcp73831": {
       "STAT": "PB3"
@@ -477,6 +574,9 @@
     "soil-moisture": {
       "OUT": "PA0"
     },
+    "solenoid-5v": {
+      "IN": "PB5"
+    },
     "ssd1306": {
       "SDA": "PB9",
       "SCL": "PB8"
@@ -505,6 +605,9 @@
     "vl53l0x": {
       "SDA": "PB9",
       "SCL": "PB8"
+    },
+    "water-pump-5v": {
+      "IN": "PB5"
     }
   },
   "raspberry-pi-5": {
@@ -555,6 +658,19 @@
     "dht22": {
       "DATA": "GPIO4"
     },
+    "drv8825": {
+      "STEP": "GPIO17",
+      "DIR": "GPIO27",
+      "ENABLE": "GPIO22",
+      "SLEEP": "GPIO23"
+    },
+    "drv8833": {
+      "AIN1": "GPIO12",
+      "AIN2": "GPIO13",
+      "BIN1": "GPIO18",
+      "BIN2": "GPIO19",
+      "SLEEP": "GPIO23"
+    },
     "ds18b20": {
       "DQ": "GPIO4"
     },
@@ -572,6 +688,10 @@
     },
     "esc-brushless": {
       "SIGNAL": "GPIO18"
+    },
+    "fan-4wire": {
+      "PWM": "GPIO12",
+      "TACH": "GPIO17"
     },
     "fsr-402": {
       "OUT": "CH0"
@@ -601,6 +721,14 @@
       "VRY": "CH1",
       "SW": "GPIO17"
     },
+    "l298n": {
+      "ENA": "GPIO12",
+      "IN1": "GPIO5",
+      "IN2": "GPIO6",
+      "ENB": "GPIO13",
+      "IN3": "GPIO23",
+      "IN4": "GPIO24"
+    },
     "lcd-16x2-i2c": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
@@ -616,6 +744,11 @@
       "SO": "GPIO9",
       "SCK": "GPIO11",
       "CS": "GPIO8"
+    },
+    "max98357a": {
+      "BCLK": "GPIO18",
+      "LRC": "GPIO19",
+      "DIN": "GPIO21"
     },
     "mcp73831": {
       "STAT": "GPIO17"
@@ -648,6 +781,9 @@
     "soil-moisture": {
       "OUT": "CH0"
     },
+    "solenoid-5v": {
+      "IN": "GPIO17"
+    },
     "ssd1306": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
@@ -676,6 +812,9 @@
     "vl53l0x": {
       "SDA": "GPIO2",
       "SCL": "GPIO3"
+    },
+    "water-pump-5v": {
+      "IN": "GPIO17"
     }
   }
 }

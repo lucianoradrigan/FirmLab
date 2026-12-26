@@ -1,0 +1,147 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "water-pump-5v",
+  "name": "Small 5 V water pump with its MOSFET",
+  "kind": "actuator",
+  "description": "Some 90 litres an hour, under water. To water a plant or fill a glass, from its own supply.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "IN",
+      "needs": "gpio-out",
+      "note": "to the gate of its MOSFET"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the level of the gate"
+  },
+  "power": [
+    {
+      "mode": "pumping",
+      "currentMa": {
+        "min": 150,
+        "max": 370
+      },
+      "where": "Specification, p. 1"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "peakMa": 370,
+    "why": {
+      "en": "Its motor asks for up to 370 mA, and more when it starts: it goes to its own supply through the MOSFET.",
+      "es": "Su motor pide hasta 370 mA, y más al arrancar: va a su propia fuente a través del MOSFET."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 3,
+      "max": 6,
+      "rated": 5,
+      "logic": "none"
+    }
+  },
+  "generic": true,
+  "genericWhy": {
+    "en": "Many makers sell this pump and yours may be another: the figures are of the one cited.",
+    "es": "Esta bomba la venden muchos fabricantes y la tuya puede ser otra: las cifras son de la citada."
+  },
+  "datasheet": {
+    "title": "Submersible pump with DC2.1 connector (DFRobot, copy by Farnell)",
+    "url": "https://www.farnell.com/datasheets/4558745.pdf",
+    "cite": [
+      {
+        "what": "3 to 6 V, 150 to 370 mA",
+        "where": "Specification, p. 1"
+      },
+      {
+        "what": "80 to 100 litres an hour, up to 25 to 45 cm high",
+        "where": "Specification, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Water and electronics apart: the board and the supply higher than the water, and never with the mains near.",
+      "es": "El agua lejos de la electrónica: la placa y la fuente más arriba que el agua, y nunca con la red eléctrica cerca."
+    },
+    {
+      "en": "Never without water: that is what cools it and greases it.",
+      "es": "Nunca sin agua: es lo que la enfría y la lubrica."
+    },
+    {
+      "en": "The coil always goes with its diode, with the stripe to the positive: without it, opening breaks the transistor.",
+      "es": "La bobina va siempre con su diodo, con la franja hacia el positivo: sin él, al abrir se rompe el transistor."
+    }
+  ],
+  "verify": {
+    "en": "That it gets damaged after 5 s dry is illustrative.",
+    "es": "Que se dañe tras 5 s en seco es ilustrativo."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "pump",
+      "controls": [
+        {
+          "id": "tank",
+          "label": {
+            "en": "Water in the tank",
+            "es": "Agua en el estanque"
+          },
+          "min": 0,
+          "max": 1000,
+          "step": 10,
+          "value": 500,
+          "unit": "ml"
+        }
+      ],
+      "shows": [
+        {
+          "id": "on",
+          "label": {
+            "en": "Pumping",
+            "es": "Bombeando"
+          }
+        },
+        {
+          "id": "given",
+          "label": {
+            "en": "Water given",
+            "es": "Agua entregada"
+          },
+          "unit": "ml",
+          "digits": 0
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Left in the tank",
+            "es": "Queda en el estanque"
+          },
+          "unit": "ml",
+          "digits": 0
+        },
+        {
+          "id": "dry",
+          "label": {
+            "en": "Running dry",
+            "es": "Girando en seco"
+          }
+        },
+        {
+          "id": "harm",
+          "label": {
+            "en": "Too long dry: damaged",
+            "es": "Demasiado en seco: dañada"
+          }
+        }
+      ]
+    }
+  }
+}

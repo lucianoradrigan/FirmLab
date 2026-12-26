@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "l298n",
+  "name": "L298N dual motor driver module",
+  "kind": "actuator",
+  "description": "The big red board with a heat sink. It takes a lot of voltage, but it keeps some 2 V for itself and turns them into heat.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "ENA",
+      "needs": "pwm",
+      "note": "motor A's speed: take its jumper off"
+    },
+    {
+      "name": "IN1",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "IN2",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "ENB",
+      "needs": "pwm",
+      "note": "motor B's speed: take its jumper off"
+    },
+    {
+      "name": "IN3",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "IN4",
+      "needs": "gpio-out"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the level of its inputs; the board makes its own 5 V from the motors' supply"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The motors go to the terminal block with their own supply. The module takes from there the 5 V of its logic, and for that it needs 7 V or more.",
+      "es": "Los motores van a la bornera con su propia fuente. El módulo saca de ahí los 5 V de su lógica, y para eso necesita 7 V o más."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 7,
+      "max": 35,
+      "rated": 6,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "L298 dual full-bridge driver (STMicroelectronics, DS0218)",
+    "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+    "cite": [
+      {
+        "what": "it keeps 1.8 to 3.2 V with 1 A, and up to 4.9 V with 2 A",
+        "where": "VCEsat, total drop, p. 5"
+      },
+      {
+        "what": "2 A for each bridge, in DC",
+        "where": "Absolute maximum ratings, p. 3"
+      },
+      {
+        "what": "a high from 2.3 V on: it understands 3.3 V",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "the module takes 5 to 35 V",
+        "where": "Handson Technology, L298N motor driver, p. 1"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The GND of the motor's supply and that of the board go together, or the signals have no reference.",
+      "es": "El GND de la fuente del motor y el de la placa van unidos, o las señales no tienen referencia."
+    },
+    {
+      "en": "Its heat sink gets hot enough to burn you: with 1 A in each motor it gives off some 5 W.",
+      "es": "Su disipador quema: con 1 A en cada motor despide unos 5 W."
+    },
+    {
+      "en": "Its 5 V terminal is an output with the jumper on: do not join it to the board's 5 V.",
+      "es": "Su borne de 5 V es una salida con el puente puesto: no lo unas a los 5 V de la placa."
+    }
+  ],
+  "verify": {
+    "en": "The drop of the simulation, 1.4 V plus 1.1 V for each ampere, is a line inside the sheet's limits. The motor is illustrative: 200 rpm at 6 V.",
+    "es": "La caída de la simulación, 1,4 V más 1,1 V por ampere, es una recta dentro de los límites de la hoja. El motor es ilustrativo: 200 rpm a 6 V."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "l298",
+      "controls": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "Motors' supply",
+            "es": "Fuente de los motores"
+          },
+          "min": 5,
+          "max": 12,
+          "step": 0.1,
+          "value": 7.4,
+          "unit": "V"
+        },
+        {
+          "id": "load",
+          "label": {
+            "en": "Load on the wheels (1: stalled)",
+            "es": "Carga en las ruedas (1: trabadas)"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "value": 0,
+          "unit": ""
+        }
+      ],
+      "shows": [
+        {
+          "id": "rpmA",
+          "label": {
+            "en": "Motor A",
+            "es": "Motor A"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "rpmB",
+          "label": {
+            "en": "Motor B",
+            "es": "Motor B"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Volts that reach the motors",
+            "es": "Volts que llegan a los motores"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "heat",
+          "label": {
+            "en": "Heat in the driver",
+            "es": "Calor en el driver"
+          },
+          "unit": "W",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}

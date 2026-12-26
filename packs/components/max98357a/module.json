@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "max98357a",
+  "name": "MAX98357A I²S amplifier with a speaker",
+  "kind": "actuator",
+  "description": "Takes sound as numbers, by I²S, and drives a small speaker. Converter and amplifier in one.",
+  "bus": "i2s",
+  "signals": [
+    {
+      "name": "BCLK",
+      "needs": "gpio-out",
+      "note": "bit clock"
+    },
+    {
+      "name": "LRC",
+      "needs": "gpio-out",
+      "note": "left or right"
+    },
+    {
+      "name": "DIN",
+      "needs": "gpio-out",
+      "note": "the samples"
+    }
+  ],
+  "supply": {
+    "min": 2.5,
+    "max": 5.5
+  },
+  "power": [
+    {
+      "mode": "switched on, in silence",
+      "currentMa": {
+        "typ": 2.4,
+        "max": 2.85
+      },
+      "where": "Electrical characteristics, p. 4, at 3.7 V"
+    },
+    {
+      "mode": "off",
+      "currentMa": {
+        "typ": 0.0006,
+        "max": 0.002
+      },
+      "where": "Electrical characteristics, p. 4"
+    }
+  ],
+  "generic": false,
+  "datasheet": {
+    "title": "MAX98357A/MAX98357B, tiny, low-cost, PCM class D amplifier with class AB performance (Maxim Integrated, copy by Adafruit)",
+    "url": "https://cdn-shop.adafruit.com/product-files/3006/MAX98357A-MAX98357B.pdf",
+    "cite": [
+      {
+        "what": "2.5–5.5 V",
+        "where": "Electrical characteristics, p. 4"
+      },
+      {
+        "what": "2.5 W into 4 Ω and 1.4 W into 8 Ω at 5 V, with 1 % of distortion",
+        "where": "Electrical characteristics, p. 5"
+      },
+      {
+        "what": "8 to 96 kHz, without a master clock",
+        "where": "General description, p. 1"
+      },
+      {
+        "what": "SD_MODE: off, left, right or both",
+        "where": "Table 5, p. 17"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "Neither of the speaker's wires goes to GND: both move. Joined to GND, the amplifier shorts out.",
+      "es": "Ningún cable del parlante va a GND: los dos se mueven. Unido a GND, el amplificador queda en corto."
+    },
+    {
+      "en": "Loud, it asks for more than half an ampere in bursts: feed it from 5 V with 100 µF next to it.",
+      "es": "Fuerte, pide más de medio ampere a golpes: aliméntalo con 5 V y 100 µF al lado."
+    },
+    {
+      "en": "Start with the volume low, and never with headphones: it is made for a speaker.",
+      "es": "Empieza con el volumen bajo, y nunca con audífonos: está hecho para un parlante."
+    }
+  ],
+  "verify": {
+    "en": "Not simulated, and the program has only been compiled. The Uno has no I²S, so it has no example. On the NUCLEO and the Pi 5, I²S lives on fixed pins: the ones of the example.",
+    "es": "No está simulado, y el programa solo se ha compilado. El Uno no tiene I²S, así que no lleva ejemplo. En la NUCLEO y la Pi 5 el I²S vive en pines fijos: los del ejemplo."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "not simulated: no engine of FirmLab has an I²S peripheral"
+  }
+}

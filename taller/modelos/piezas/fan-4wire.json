@@ -1,0 +1,607 @@
+{
+ "id": "fan-4wire",
+ "nombre": "Ventilador PWM de 4 hilos",
+ "version": 1,
+ "modulo": "fan-4wire",
+ "netlist": [
+  "VM",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": false,
+ "fuentes": [
+  {
+   "doc": "Noctua, PWM specifications white paper",
+   "pagina": "«Pin configuration», p. 2",
+   "que": "orden: GND, +12 V, tacómetro, PWM"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "marco de 80 × 80 × 25 mm con agujeros a 71,5 mm; enchufe de 4 vías a 2,54 mm"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "marco_x1",
+  "centro_f"
+ ],
+ "base_y_cuerpo": 0,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "materiales": {
+  "azul": {
+   "base": "#2563a8",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "verde": {
+   "base": "#2f8a4c",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "blanco": {
+   "base": "#eceae2",
+   "metalico": 0,
+   "rugosidad": 0.5
+  },
+  "cable_negro": {
+   "base": "#1d1e20",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "amarillo_h": {
+   "base": "#e3bb2a",
+   "metalico": 0,
+   "rugosidad": 0.6
+  },
+  "gris_f": {
+   "base": "#5a5e66",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "marco_x-1",
+   "material": "plastico_negro",
+   "tam": [
+    54,
+    25,
+    3
+   ],
+   "en": [
+    0,
+    0,
+    -49.7
+   ],
+   "bisel": 0.6
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marco_z-1",
+   "material": "plastico_negro",
+   "tam": [
+    3,
+    25,
+    54
+   ],
+   "en": [
+    -38.2,
+    0,
+    -11.5
+   ],
+   "bisel": 0.6
+  },
+  {
+   "tipo": "caja",
+   "nombre": "esq-1-1",
+   "material": "plastico_negro",
+   "tam": [
+    13.4,
+    25,
+    13.4
+   ],
+   "en": [
+    -33.3,
+    0,
+    -44.8
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ag-1-1",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.1,
+   "en": [
+    -35.75,
+    25,
+    -47.25
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "caja",
+   "nombre": "esq-11",
+   "material": "plastico_negro",
+   "tam": [
+    13.4,
+    25,
+    13.4
+   ],
+   "en": [
+    -33.3,
+    0,
+    21.8
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ag-11",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.1,
+   "en": [
+    -35.75,
+    25,
+    24.25
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marco_x1",
+   "material": "plastico_negro",
+   "tam": [
+    54,
+    25,
+    3
+   ],
+   "en": [
+    0,
+    0,
+    26.7
+   ],
+   "bisel": 0.6
+  },
+  {
+   "tipo": "caja",
+   "nombre": "marco_z1",
+   "material": "plastico_negro",
+   "tam": [
+    3,
+    25,
+    54
+   ],
+   "en": [
+    38.2,
+    0,
+    -11.5
+   ],
+   "bisel": 0.6
+  },
+  {
+   "tipo": "caja",
+   "nombre": "esq1-1",
+   "material": "plastico_negro",
+   "tam": [
+    13.4,
+    25,
+    13.4
+   ],
+   "en": [
+    33.3,
+    0,
+    -44.8
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ag1-1",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.1,
+   "en": [
+    35.75,
+    25,
+    -47.25
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "caja",
+   "nombre": "esq11",
+   "material": "plastico_negro",
+   "tam": [
+    13.4,
+    25,
+    13.4
+   ],
+   "en": [
+    33.3,
+    0,
+    21.8
+   ]
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "ag11",
+   "material": "hueco",
+   "r": 2.2,
+   "h": 0.1,
+   "en": [
+    35.75,
+    25,
+    24.25
+   ],
+   "seg": 16
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "centro_f",
+   "material": "gris_f",
+   "r": 17,
+   "h": 20,
+   "en": [
+    0,
+    3,
+    -11.5
+   ],
+   "seg": 40
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "etiqueta",
+   "material": "blanco",
+   "r": 11,
+   "h": 0.1,
+   "en": [
+    0,
+    23,
+    -11.5
+   ],
+   "seg": 32
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa0",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    26.0,
+    12,
+    -11.5
+   ],
+   "giro": -0.0
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa1",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    16.211,
+    12,
+    8.828
+   ],
+   "giro": -51.43
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa2",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    -5.786,
+    12,
+    13.848
+   ],
+   "giro": -102.86
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa3",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    -23.425,
+    12,
+    -0.219
+   ],
+   "giro": -154.29
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa4",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    -23.425,
+    12,
+    -22.781
+   ],
+   "giro": -205.71
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa5",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    -5.786,
+    12,
+    -36.848
+   ],
+   "giro": -257.14
+  },
+  {
+   "tipo": "caja",
+   "nombre": "aspa6",
+   "material": "gris_f",
+   "tam": [
+    20,
+    1.6,
+    14
+   ],
+   "en": [
+    16.211,
+    12,
+    -31.828
+   ],
+   "giro": -308.57
+  },
+  {
+   "tipo": "caja",
+   "nombre": "enchufe",
+   "material": "plastico_negro",
+   "tam": [
+    10.6,
+    5,
+    7
+   ],
+   "en": [
+    0,
+    0.6,
+    -64.5
+   ],
+   "bisel": 0.3
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable0",
+   "material": "cable_negro",
+   "r": 0.7,
+   "puntos": [
+    [
+     -3.81,
+     3,
+     -61.1
+    ],
+    [
+     -3.81,
+     1.2,
+     -56.5
+    ],
+    [
+     -3,
+     3,
+     -50.5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable1",
+   "material": "amarillo_h",
+   "r": 0.7,
+   "puntos": [
+    [
+     -1.27,
+     3,
+     -61.1
+    ],
+    [
+     -1.27,
+     1.2,
+     -56.5
+    ],
+    [
+     -1,
+     3,
+     -50.5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable2",
+   "material": "verde",
+   "r": 0.7,
+   "puntos": [
+    [
+     1.27,
+     3,
+     -61.1
+    ],
+    [
+     1.27,
+     1.2,
+     -56.5
+    ],
+    [
+     1,
+     3,
+     -50.5
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "cable3",
+   "material": "azul",
+   "r": 0.7,
+   "puntos": [
+    [
+     3.81,
+     3,
+     -61.1
+    ],
+    [
+     3.81,
+     1.2,
+     -56.5
+    ],
+    [
+     3,
+     3,
+     -50.5
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "GND",
+   "x": -3.81,
+   "z": -70.53,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -3.81,
+      3,
+      -66.5
+     ],
+     [
+      -3.81,
+      3,
+      -70.53
+     ],
+     [
+      -3.81,
+      -6,
+      -70.53
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "VM",
+   "x": -1.27,
+   "z": -70.53,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      -1.27,
+      3,
+      -66.5
+     ],
+     [
+      -1.27,
+      3,
+      -70.53
+     ],
+     [
+      -1.27,
+      -6,
+      -70.53
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "TACH",
+   "x": 1.27,
+   "z": -70.53,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      1.27,
+      3,
+      -66.5
+     ],
+     [
+      1.27,
+      3,
+      -70.53
+     ],
+     [
+      1.27,
+      -6,
+      -70.53
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  },
+  {
+   "nombre": "PWM",
+   "x": 3.81,
+   "z": -70.53,
+   "y": -6,
+   "patita": {
+    "r": 0.3,
+    "puntos": [
+     [
+      3.81,
+      3,
+      -66.5
+     ],
+     [
+      3.81,
+      3,
+      -70.53
+     ],
+     [
+      3.81,
+      -6,
+      -70.53
+     ]
+    ],
+    "material": "metal_claro"
+   }
+  }
+ ]
+}

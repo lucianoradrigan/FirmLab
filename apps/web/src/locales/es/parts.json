@@ -457,6 +457,41 @@
       "Alumbra con infrarrojo y mira con cuatro ojos: arriba, abajo, izquierda y derecha. Una mano que pasa llega a uno antes que a su opuesto, y ese orden es el gesto.",
       "El chip no dice «izquierda»: guarda hasta 32 muestras de los cuatro ojos y el programa decide. Aquí se compara el momento medio de cada ojo.",
       "La proximidad no es una distancia: una mano clara devuelve más que un guante negro en el mismo lugar. Para milímetros, usa un VL53L0X."
+    ],
+    "drv8833": [
+      "Cada puente tiene cuatro transistores. IN1 en alto e IN2 en bajo llevan la corriente en un sentido; al revés, en el otro. Los dos en bajo sueltan la rueda; los dos en alto la frenan.",
+      "No hay un pin de velocidad: el PWM va en IN1 o en IN2, según el sentido. Por eso necesita cuatro salidas con PWM.",
+      "Se detiene solo si se calienta demasiado o queda en corto. Si un motor solo tiembla, mira primero SLEEP y luego la fuente."
+    ],
+    "l298n": [
+      "Es de la época de los transistores bipolares, que nunca cierran del todo: entre los dos se quedan con 1,8 a 3,2 V a 1 A. Con una batería de 6 V, al motor le llegan unos 4.",
+      "IN1 e IN2 eligen el sentido y ENA, con PWM, la velocidad. Con su puente puesto, ENA está siempre en alto y el motor solo conoce la velocidad máxima.",
+      "Para un robot pequeño con pilas elige un DRV8833 o un TB6612FNG: lo que este gasta es autonomía. Sirve con 12 V y motores de 1 A o más."
+    ],
+    "drv8825": [
+      "Calza en el zócalo del A4988, pero no es igual: un pulso de 1 µs, suficiente para aquel, este no lo ve. Un programa que andaba pierde pasos al cambiar el driver.",
+      "RESET y SLEEP vienen sueltos y en bajo significa dormido: unidos, van a un pin o a 3,3 V. Es lo primero que hay que mirar si el motor no hace nada.",
+      "A 1/32, una vuelta son 6400 pulsos. El motor suena menos y se mueve suave, pero no gana exactitud en la misma medida, y la placa debe mandar muchos más pulsos."
+    ],
+    "solenoid-5v": [
+      "La corriente crea un campo magnético que tira de la varilla de hierro, y un resorte la devuelve. Tira mucho más fuerte al final del recorrido que al comienzo.",
+      "Al abrir, la bobina no quiere que su corriente pare y sube la tensión hasta encontrar un camino. El diodo se lo da: la corriente da vueltas hasta apagarse.",
+      "El programa debe cuidar el límite solo: aquí ningún golpe pasa de un segundo y hay tres de descanso, lo pida quien lo pida."
+    ],
+    "water-pump-5v": [
+      "Es un motor DC pequeño con una rueda de paletas, sellado. No aspira: empuja el agua que ya tiene dentro, y por eso va en el fondo.",
+      "Con la salida más abajo que el estanque, el agua sigue saliendo al apagarla: es un sifón. Deja la punta de la manguera más arriba, o un hoyo pequeño sobre el agua.",
+      "Un programa que se cuelga con la bomba encendida inunda la mesa. Riega por tiempo, con un máximo, y apágala antes que nada."
+    ],
+    "fan-4wire": [
+      "Su alimentación no se corta: siempre tiene 12 V y el PWM solo le dice a su electrónica cuánto. Por eso la señal va directo a un pin, sin transistor.",
+      "25 kHz está por encima de lo que se oye. Los 490 Hz de un analogWrite común quedan fuera de lo que el ventilador promete entender, y lo hacen silbar.",
+      "El tacómetro es lo que lo hace confiable: si pides 50 % y lees cero, está trabado o desconectado, y lo que enfriaba corre peligro."
+    ],
+    "max98357a": [
+      "Un amplificador clase D no da tensiones intermedias: conmuta entero a cientos de kilohertz y cambia cuánto dura. La propia bobina del parlante lo suaviza, y se pierde poco en calor.",
+      "Con I²S el ruido del cableado no entra: lo que viaja son números. Un pin con PWM y un transistor también suenan, pero se oye trabajar a la placa.",
+      "El programa no puede llegar tarde: si faltan muestras, el parlante chasquea. El periférico I²S guarda una cola, y hay que llenarla antes de que se vacíe."
     ]
   },
   "connect": {

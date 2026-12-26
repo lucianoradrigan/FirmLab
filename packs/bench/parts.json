@@ -1486,6 +1486,155 @@
     }
    ]
   },
+  "drv8825": {
+   "base": "drv8825",
+   "module": "drv8825",
+   "name": "Motor NEMA 17 con driver DRV8825",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    78.77,
+    62,
+    42.3
+   ],
+   "triangles": 1376,
+   "bytes": 87372,
+   "pins": {
+    "DIR": [
+     -29.22,
+     11,
+     -12.45
+    ],
+    "ENABLE": [
+     -36.84,
+     11,
+     -12.45
+    ],
+    "GND": [
+     -26.68,
+     11,
+     -12.45
+    ],
+    "SLEEP": [
+     -34.3,
+     11,
+     -12.45
+    ],
+    "STEP": [
+     -31.76,
+     11,
+     -12.45
+    ],
+    "VMOT": [
+     -34.3,
+     11,
+     2.79
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "drv8825",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Texas Instruments, DRV8825, hoja de datos (SLVSA73)",
+     "pagina": "«Mechanical data», PWP",
+     "que": "HTSSOP de 28 patas, 9,7 × 4,4 mm"
+    },
+    {
+     "doc": "Handson Technology, 17HS4401S",
+     "pagina": "1",
+     "que": "motor de 40 mm de largo, eje de 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con disipador"
+    }
+   ]
+  },
+  "drv8833": {
+   "base": "drv8833",
+   "module": "drv8833",
+   "name": "Driver doble DRV8833 con dos motorreductores",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    109,
+    22.5,
+    65.91
+   ],
+   "triangles": 1308,
+   "bytes": 89988,
+   "pins": {
+    "AIN1": [
+     -5.08,
+     11,
+     -7.3
+    ],
+    "AIN2": [
+     -2.54,
+     11,
+     -7.3
+    ],
+    "BIN1": [
+     0,
+     11,
+     -7.3
+    ],
+    "BIN2": [
+     2.54,
+     11,
+     -7.3
+    ],
+    "GND": [
+     5.08,
+     11,
+     -7.3
+    ],
+    "SLEEP": [
+     -7.62,
+     11,
+     -7.3
+    ],
+    "VM": [
+     7.62,
+     11,
+     -7.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "drv8833",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Texas Instruments, DRV8833, hoja de datos (SLVSAR1)",
+     "pagina": "«Mechanical data», PWP",
+     "que": "TSSOP de 16 patas, 5 × 4,4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 18 mm con siete pines"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
+    }
+   ]
+  },
   "ds18b20": {
    "base": "ds18b20",
    "module": "ds18b20",
@@ -1778,6 +1927,63 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "ESC de unos 30 A con funda termocontraíble y motor de 28 mm de diámetro, sin hélice a propósito"
+    }
+   ]
+  },
+  "fan-4wire": {
+   "base": "fan-4wire",
+   "module": "fan-4wire",
+   "name": "Ventilador PWM de 4 hilos",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    80,
+    31.1,
+    99.33
+   ],
+   "triangles": 1176,
+   "bytes": 61168,
+   "pins": {
+    "GND": [
+     -3.81,
+     -6,
+     -70.53
+    ],
+    "PWM": [
+     3.81,
+     -6,
+     -70.53
+    ],
+    "TACH": [
+     1.27,
+     -6,
+     -70.53
+    ],
+    "VM": [
+     -1.27,
+     -6,
+     -70.53
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "fan-4wire",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Noctua, PWM specifications white paper",
+     "pagina": "«Pin configuration», p. 2",
+     "que": "orden: GND, +12 V, tacómetro, PWM"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "marco de 80 × 80 × 25 mm con agujeros a 71,5 mm; enchufe de 4 vías a 2,54 mm"
     }
    ]
   },
@@ -2560,6 +2766,88 @@
      "reason": "pieza genérica: el módulo no trae hoja de un fabricante; mide el tuyo",
      "pagina": "-",
      "que": "membrana de 69 × 77 × 0,8 mm, cinta de unos 85 mm con conector hembra de 8 vías a 2,54 mm"
+    }
+   ]
+  },
+  "l298n": {
+   "base": "l298n",
+   "module": "l298n",
+   "name": "Módulo L298N con dos motorreductores",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    133,
+    27.6,
+    68.89
+   ],
+   "triangles": 2060,
+   "bytes": 118296,
+   "pins": {
+    "ENA": [
+     -7.62,
+     11,
+     -18.3
+    ],
+    "ENB": [
+     5.08,
+     11,
+     -18.3
+    ],
+    "GND": [
+     0,
+     11,
+     19.8
+    ],
+    "IN1": [
+     -5.08,
+     11,
+     -18.3
+    ],
+    "IN2": [
+     -2.54,
+     11,
+     -18.3
+    ],
+    "IN3": [
+     0,
+     11,
+     -18.3
+    ],
+    "IN4": [
+     2.54,
+     11,
+     -18.3
+    ],
+    "VM": [
+     -5.08,
+     11,
+     19.8
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "l298n",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "STMicroelectronics, L298, hoja de datos (DS0218)",
+     "pagina": "«Package information», Multiwatt15",
+     "que": "cuerpo de unos 20 × 5 × 17,5 mm"
+    },
+    {
+     "doc": "Handson Technology, L298N, hoja del módulo",
+     "pagina": "1",
+     "que": "placa de 43 × 43 mm con disipador, tres borneras y puentes"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
     }
    ]
   },
@@ -3592,6 +3880,83 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 15,6 × 28 mm con bornera; termopar con punta de 5 mm"
+    }
+   ]
+  },
+  "max98357a": {
+   "base": "max98357a",
+   "module": "max98357a",
+   "name": "Amplificador I²S MAX98357A con parlante",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    40,
+    15.5,
+    69.5
+   ],
+   "triangles": 1312,
+   "bytes": 75256,
+   "pins": {
+    "BCLK": [
+     -5.08,
+     11,
+     -29.55
+    ],
+    "DIN": [
+     -2.54,
+     11,
+     -29.55
+    ],
+    "GAIN": [
+     0,
+     11,
+     -29.55
+    ],
+    "GND": [
+     5.08,
+     11,
+     -29.55
+    ],
+    "LRC": [
+     -7.62,
+     11,
+     -29.55
+    ],
+    "SD": [
+     2.54,
+     11,
+     -29.55
+    ],
+    "VCC": [
+     7.62,
+     11,
+     -29.55
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "max98357a",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Maxim Integrated, MAX98357A, hoja de datos (19-6779)",
+     "pagina": "«Package information»",
+     "que": "TQFN de 3 × 3 × 0,8 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 19 mm con siete pines"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "parlante de 40 mm"
     }
    ]
   },
@@ -4876,6 +5241,63 @@
     }
    ]
   },
+  "solenoid-5v": {
+   "base": "solenoid-5v",
+   "module": "solenoid-5v",
+   "name": "Solenoide de 5 V con su MOSFET",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    22,
+    21.2,
+    63
+   ],
+   "triangles": 972,
+   "bytes": 63476,
+   "pins": {
+    "GND": [
+     0,
+     11,
+     -26.15
+    ],
+    "IN": [
+     -2.54,
+     11,
+     -26.15
+    ],
+    "VM": [
+     2.54,
+     11,
+     -26.15
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "solenoid-5v",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Shenzhen Zonhen, ZHO-0420S-05A4.5, especificación (copia de SparkFun)",
+     "pagina": "4/4",
+     "que": "marco de 12 × 11 × 20,5 mm, varilla de 3 mm"
+    },
+    {
+     "doc": "Infineon, IRLB8721, hoja de datos",
+     "pagina": "«TO-220AB package outline»",
+     "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 22 × 26 mm"
+    }
+   ]
+  },
   "ssd1306": {
    "base": "ssd1306",
    "module": "ssd1306",
@@ -5627,6 +6049,63 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 25 × 13 mm con regulador y adaptador de niveles con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
+  "water-pump-5v": {
+   "base": "water-pump-5v",
+   "module": "water-pump-5v",
+   "name": "Bomba de agua de 5 V con su MOSFET",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    56.72,
+    57.3,
+    65.6
+   ],
+   "triangles": 1256,
+   "bytes": 70552,
+   "pins": {
+    "GND": [
+     4.5,
+     11,
+     -30.8
+    ],
+    "IN": [
+     1.96,
+     11,
+     -30.8
+    ],
+    "VM": [
+     7.04,
+     11,
+     -30.8
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "water-pump-5v",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "DFRobot, bomba sumergible, hoja (copia de Farnell)",
+     "pagina": "1",
+     "que": "salida de 5 mm, cable de 1 m"
+    },
+    {
+     "doc": "Infineon, IRLB8721, hoja de datos",
+     "pagina": "«TO-220AB package outline»",
+     "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 22 × 26 mm; cuerpo de la bomba de unos 45 × 24 mm"
     }
    ]
   },

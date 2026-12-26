@@ -89,7 +89,9 @@ export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, 
   const dir = new Level(io, pins["DIR"], () => {});
   const enable = new Level(io, pins["ENABLE"], () => {});
   // ENABLE works at a low level; unwired, both boards pull it low (enabled)
-  const on = () => !pins["ENABLE"] || enable.now === 0;
+  const sleep = new Level(io, pins["SLEEP"], () => {});
+  // Línea P, P3: SLEEP and RESET together on a pin (DRV8825): low, it does not listen
+  const on = () => (!pins["ENABLE"] || enable.now === 0) && (!pins["SLEEP"] || sleep.high);
   io.watch(step, (level, cycle) => {
     const t = cycle / io.hz;
     const width = edge === null ? Number.POSITIVE_INFINITY : (t - edge) * 1e6;

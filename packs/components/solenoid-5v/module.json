@@ -1,0 +1,151 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "solenoid-5v",
+  "name": "5 V solenoid with its MOSFET",
+  "kind": "actuator",
+  "description": "A coil that pushes a small iron rod: for a lock, a bell or a stamp. It is a blow, not something to leave on.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "IN",
+      "needs": "gpio-out",
+      "note": "to the gate of its MOSFET"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the level of the gate"
+  },
+  "power": [
+    {
+      "mode": "pushing",
+      "currentMa": {
+        "typ": 1100
+      },
+      "where": "Rated voltage, p. 1"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "peakMa": 1100,
+    "why": {
+      "en": "It asks for 1.1 A, fifty times what a pin gives: it goes to its own 5 V supply through the MOSFET.",
+      "es": "Pide 1,1 A, cincuenta veces lo que da un pin: va a su propia fuente de 5 V a través del MOSFET."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 4.75,
+      "max": 5.25,
+      "rated": 5,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "ZHO-0420S-05A4.5 solenoid, specification (Shenzhen Zonhen, copy by SparkFun)",
+    "url": "https://cdn.sparkfun.com/datasheets/Robotics/ZHO-0420S-05A4.5%20SPECIFICATION.pdf",
+    "cite": [
+      {
+        "what": "5 V ± 5 %, 1.1 A, 5.5 W, 4.5 Ω",
+        "where": "Rated voltage, p. 1"
+      },
+      {
+        "what": "one second on and three off",
+        "where": "Duty cycle, p. 1"
+      },
+      {
+        "what": "80 g at least with 3 mm to go",
+        "where": "Attracting force, p. 2"
+      },
+      {
+        "what": "it heats up 65 °C at most",
+        "where": "Temperature rise, p. 2"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "One second on and three off. Left on, it burns whoever touches it and then itself.",
+      "es": "Un segundo encendido y tres apagado. Si queda encendido, quema a quien lo toque y luego a sí mismo."
+    },
+    {
+      "en": "The coil always goes with its diode, with the stripe to the positive: without it, opening breaks the transistor.",
+      "es": "La bobina va siempre con su diodo, con la franja hacia el positivo: sin él, al abrir se rompe el transistor."
+    },
+    {
+      "en": "It can pinch: keep your fingers out of its way.",
+      "es": "Puede pellizcar: mantén los dedos fuera de su camino."
+    }
+  ],
+  "verify": {
+    "en": "How fast it heats up (60 s) is illustrative; how much, comes from its sheet: 65 °C working a quarter of the time, four times that if left on.",
+    "es": "Qué tan rápido se calienta (60 s) es ilustrativo; cuánto, sale de su hoja: 65 °C trabajando un cuarto del tiempo, cuatro veces eso si queda encendido."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "solenoid",
+      "controls": [
+        {
+          "id": "warm",
+          "label": {
+            "en": "Start already heated by",
+            "es": "Partir ya calentado en"
+          },
+          "min": 0,
+          "max": 120,
+          "step": 5,
+          "value": 0,
+          "unit": "°C"
+        }
+      ],
+      "shows": [
+        {
+          "id": "out",
+          "label": {
+            "en": "Its rod is out",
+            "es": "Su varilla está afuera"
+          }
+        },
+        {
+          "id": "strokes",
+          "label": {
+            "en": "Blows",
+            "es": "Golpes"
+          },
+          "digits": 0
+        },
+        {
+          "id": "rise",
+          "label": {
+            "en": "Heated up by",
+            "es": "Se calentó"
+          },
+          "unit": "°C",
+          "digits": 0
+        },
+        {
+          "id": "hot",
+          "label": {
+            "en": "Over its limit",
+            "es": "Sobre su límite"
+          }
+        },
+        {
+          "id": "longest",
+          "label": {
+            "en": "Longest time on",
+            "es": "Mayor tiempo encendido"
+          },
+          "unit": "s",
+          "digits": 1
+        }
+      ]
+    }
+  }
+}

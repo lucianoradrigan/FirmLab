@@ -1182,6 +1182,119 @@
    "protoboard": true,
    "nota_netlist": "Se pincha de pie; la pata 3 (NC) está dibujada pero no es un pin."
   },
+  "drv8825": {
+   "id": "drv8825",
+   "variante_de": "drv8825",
+   "modulo": "drv8825",
+   "variante": null,
+   "nombre": "Motor NEMA 17 con driver DRV8825",
+   "version": 1,
+   "archivo": "drv8825.glb",
+   "imagen": "drv8825.png",
+   "bytes": 87372,
+   "sha256": "d781c8dcf8a850023170a72e7dd24d6934bcd62f354d209aa513d1482f883f52",
+   "tamano_mm": [
+    78.77,
+    62.0,
+    42.3
+   ],
+   "triangulos": 1376,
+   "texturas": [
+    "365x487"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, DRV8825, hoja de datos (SLVSA73)",
+     "pagina": "«Mechanical data», PWP",
+     "que": "HTSSOP de 28 patas, 9,7 × 4,4 mm"
+    },
+    {
+     "doc": "Handson Technology, 17HS4401S",
+     "pagina": "1",
+     "que": "motor de 40 mm de largo, eje de 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con disipador"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DIR",
+    "ENABLE",
+    "GND",
+    "SLEEP",
+    "STEP",
+    "VMOT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "drv8833": {
+   "id": "drv8833",
+   "variante_de": "drv8833",
+   "modulo": "drv8833",
+   "variante": null,
+   "nombre": "Driver doble DRV8833 con dos motorreductores",
+   "version": 1,
+   "archivo": "drv8833.glb",
+   "imagen": "drv8833.png",
+   "bytes": 89988,
+   "sha256": "d52f5ae481488dbca41895cf01faa709efc134ecf1ef591410564d37ff381ca1",
+   "tamano_mm": [
+    109.0,
+    22.5,
+    65.91
+   ],
+   "triangulos": 1308,
+   "texturas": [
+    "489x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Texas Instruments, DRV8833, hoja de datos (SLVSAR1)",
+     "pagina": "«Mechanical data», PWP",
+     "que": "TSSOP de 16 patas, 5 × 4,4 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 20 × 18 mm con siete pines"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "AIN1",
+    "AIN2",
+    "BIN1",
+    "BIN2",
+    "GND",
+    "SLEEP",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ds18b20": {
    "id": "ds18b20",
    "variante_de": "ds18b20",
@@ -1420,6 +1533,51 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": "VCC es el cable rojo del enchufe de servo (el BEC del ESC): no se une al 5 V de la placa."
+  },
+  "fan-4wire": {
+   "id": "fan-4wire",
+   "variante_de": "fan-4wire",
+   "modulo": "fan-4wire",
+   "variante": null,
+   "nombre": "Ventilador PWM de 4 hilos",
+   "version": 1,
+   "archivo": "fan-4wire.glb",
+   "imagen": "fan-4wire.png",
+   "bytes": 61168,
+   "sha256": "fec728eb5d6fcc8e8363435293e898c2d98df0305a695aad719bfb2db65d9c22",
+   "tamano_mm": [
+    80.0,
+    31.1,
+    99.33
+   ],
+   "triangulos": 1176,
+   "texturas": [],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Noctua, PWM specifications white paper",
+     "pagina": "«Pin configuration», p. 2",
+     "que": "orden: GND, +12 V, tacómetro, PWM"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "marco de 80 × 80 × 25 mm con agujeros a 71,5 mm; enchufe de 4 vías a 2,54 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [],
+   "pin": [
+    "GND",
+    "PWM",
+    "TACH",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "fsr-402": {
    "id": "fsr-402",
@@ -1935,6 +2093,64 @@
    "screen": [],
    "protoboard": false,
    "nota_netlist": "R1…R4 y C1…C4 son las señales (module.json). El netlist le agrega VCC y GND, que el teclado real no tiene."
+  },
+  "l298n": {
+   "id": "l298n",
+   "variante_de": "l298n",
+   "modulo": "l298n",
+   "variante": null,
+   "nombre": "Módulo L298N con dos motorreductores",
+   "version": 1,
+   "archivo": "l298n.glb",
+   "imagen": "l298n.png",
+   "bytes": 118296,
+   "sha256": "150730cb65a917624e962a510b33c811e111c9c506160175a56d94d019f421a1",
+   "tamano_mm": [
+    133.0,
+    27.6,
+    68.89
+   ],
+   "triangulos": 2060,
+   "texturas": [
+    "512x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "STMicroelectronics, L298, hoja de datos (DS0218)",
+     "pagina": "«Package information», Multiwatt15",
+     "que": "cuerpo de unos 20 × 5 × 17,5 mm"
+    },
+    {
+     "doc": "Handson Technology, L298N, hoja del módulo",
+     "pagina": "1",
+     "que": "placa de 43 × 43 mm con disipador, tres borneras y puentes"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "motorreductor amarillo de unos 70 × 22,5 × 19 mm sin su rueda; cada fabricante lo dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "ENA",
+    "ENB",
+    "GND",
+    "IN1",
+    "IN2",
+    "IN3",
+    "IN4",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "lcd-16x2": {
    "id": "lcd-16x2",
@@ -2689,6 +2905,63 @@
     "GND",
     "SCK",
     "SO",
+    "VCC"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "max98357a": {
+   "id": "max98357a",
+   "variante_de": "max98357a",
+   "modulo": "max98357a",
+   "variante": null,
+   "nombre": "Amplificador I²S MAX98357A con parlante",
+   "version": 1,
+   "archivo": "max98357a.glb",
+   "imagen": "max98357a.png",
+   "bytes": 75256,
+   "sha256": "41cc3f3468c2ea16e4ae49c6b8c6f528d5462756da62e400adfa4b6eb2f02a70",
+   "tamano_mm": [
+    40.0,
+    15.5,
+    69.5
+   ],
+   "triangulos": 1312,
+   "texturas": [
+    "432x456"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim Integrated, MAX98357A, hoja de datos (19-6779)",
+     "pagina": "«Package information»",
+     "que": "TQFN de 3 × 3 × 0,8 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 18 × 19 mm con siete pines"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "parlante de 40 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "BCLK",
+    "DIN",
+    "GAIN",
+    "GND",
+    "LRC",
+    "SD",
     "VCC"
    ],
    "emit": [],
@@ -3744,6 +4017,59 @@
    "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "solenoid-5v": {
+   "id": "solenoid-5v",
+   "variante_de": "solenoid-5v",
+   "modulo": "solenoid-5v",
+   "variante": null,
+   "nombre": "Solenoide de 5 V con su MOSFET",
+   "version": 1,
+   "archivo": "solenoid-5v.glb",
+   "imagen": "solenoid-5v.png",
+   "bytes": 63476,
+   "sha256": "9cf773001617600aed666d6ce07622bdd21229b7ae86479b64d0296594b9fda4",
+   "tamano_mm": [
+    22.0,
+    21.2,
+    63.0
+   ],
+   "triangulos": 972,
+   "texturas": [
+    "433x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Shenzhen Zonhen, ZHO-0420S-05A4.5, especificación (copia de SparkFun)",
+     "pagina": "4/4",
+     "que": "marco de 12 × 11 × 20,5 mm, varilla de 3 mm"
+    },
+    {
+     "doc": "Infineon, IRLB8721, hoja de datos",
+     "pagina": "«TO-220AB package outline»",
+     "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 22 × 26 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "IN",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ssd1306": {
    "id": "ssd1306",
    "variante_de": "ssd1306",
@@ -4347,6 +4673,59 @@
    "anim": [],
    "screen": [],
    "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "water-pump-5v": {
+   "id": "water-pump-5v",
+   "variante_de": "water-pump-5v",
+   "modulo": "water-pump-5v",
+   "variante": null,
+   "nombre": "Bomba de agua de 5 V con su MOSFET",
+   "version": 1,
+   "archivo": "water-pump-5v.glb",
+   "imagen": "water-pump-5v.png",
+   "bytes": 70552,
+   "sha256": "eb6d9cf9d408e19181751545db64f488ddaa852895d390b66d72efd86fb03df4",
+   "tamano_mm": [
+    56.72,
+    57.3,
+    65.6
+   ],
+   "triangulos": 1256,
+   "texturas": [
+    "433x512"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "DFRobot, bomba sumergible, hoja (copia de Farnell)",
+     "pagina": "1",
+     "que": "salida de 5 mm, cable de 1 m"
+    },
+    {
+     "doc": "Infineon, IRLB8721, hoja de datos",
+     "pagina": "«TO-220AB package outline»",
+     "que": "MOSFET de 10 × 9 × 4,5 mm con aleta"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 22 × 26 mm; cuerpo de la bomba de unos 45 × 24 mm"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "IN",
+    "VM"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
   "ws2812b-strip": {

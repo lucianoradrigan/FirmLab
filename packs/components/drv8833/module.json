@@ -1,0 +1,161 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "drv8833",
+  "name": "DRV8833 dual motor driver",
+  "kind": "actuator",
+  "description": "Two motors, both directions and any speed, with four signals. Small and cool: it keeps almost nothing for itself.",
+  "bus": "pwm",
+  "signals": [
+    {
+      "name": "AIN1",
+      "needs": "pwm"
+    },
+    {
+      "name": "AIN2",
+      "needs": "pwm"
+    },
+    {
+      "name": "BIN1",
+      "needs": "pwm"
+    },
+    {
+      "name": "BIN2",
+      "needs": "pwm"
+    },
+    {
+      "name": "SLEEP",
+      "needs": "gpio-out",
+      "note": "low: asleep, and nothing moves (EEP on some boards)"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.5,
+    "note": "the level of its inputs; the motors go to VM"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "The motors go to VM with their own supply: starting, or stalled, each one asks for an ampere or more.",
+      "es": "Los motores van a VM con su propia fuente: al arrancar, o trabados, cada uno pide un ampere o más."
+    },
+    "motor": {
+      "pin": "VM",
+      "min": 2.7,
+      "max": 10.8,
+      "rated": 6,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "DRV8833 dual H-bridge motor driver (Texas Instruments, SLVSAR1)",
+    "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+    "cite": [
+      {
+        "what": "2.7–10.8 V for the motors",
+        "where": "Recommended operating conditions, p. 5"
+      },
+      {
+        "what": "1.5 A for each bridge, 2 A of peak",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "360 mΩ between both transistors",
+        "where": "Features, p. 1"
+      },
+      {
+        "what": "the table of IN1 and IN2, with PWM",
+        "where": "Tables 1 and 2, p. 9"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "The GND of the motor's supply and that of the board go together, or the signals have no reference.",
+      "es": "El GND de la fuente del motor y el de la placa van unidos, o las señales no tienen referencia."
+    },
+    {
+      "en": "Never disconnect a motor with the supply on.",
+      "es": "Nunca desconectes un motor con la fuente puesta."
+    }
+  ],
+  "verify": {
+    "en": "The motor is illustrative: 200 rpm at 6 V, 0.2 A running and 1 A stalled.",
+    "es": "El motor es ilustrativo: 200 rpm a 6 V, 0,2 A en marcha y 1 A trabado."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU",
+    "run": {
+      "device": "drv8833",
+      "controls": [
+        {
+          "id": "volts",
+          "label": {
+            "en": "Motors' supply",
+            "es": "Fuente de los motores"
+          },
+          "min": 3,
+          "max": 10,
+          "step": 0.1,
+          "value": 6,
+          "unit": "V"
+        },
+        {
+          "id": "load",
+          "label": {
+            "en": "Load on the wheels (1: stalled)",
+            "es": "Carga en las ruedas (1: trabadas)"
+          },
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "value": 0,
+          "unit": ""
+        }
+      ],
+      "shows": [
+        {
+          "id": "rpmA",
+          "label": {
+            "en": "Motor A",
+            "es": "Motor A"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "rpmB",
+          "label": {
+            "en": "Motor B",
+            "es": "Motor B"
+          },
+          "unit": "rpm",
+          "digits": 0
+        },
+        {
+          "id": "left",
+          "label": {
+            "en": "Volts that reach the motors",
+            "es": "Volts que llegan a los motores"
+          },
+          "unit": "V",
+          "digits": 2
+        },
+        {
+          "id": "heat",
+          "label": {
+            "en": "Heat in the driver",
+            "es": "Calor en el driver"
+          },
+          "unit": "W",
+          "digits": 2
+        }
+      ]
+    }
+  }
+}
