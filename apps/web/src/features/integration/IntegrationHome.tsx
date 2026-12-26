@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { newProject, progressOf } from "@/domain/integration";
-import { PROJECT_EXTENSION, readProjectFile } from "@/domain/project-file";
+import { PROJECT_EXTENSION, PROJECT_MAX_CHARS, readProjectFile } from "@/domain/project-file";
 import { LabsCrumbs } from "@/features/labs/LabsCrumbs";
 import { useBoardList } from "@/platform/board-store";
 import { Icon } from "@/ui/Icon";
@@ -37,7 +37,8 @@ export function IntegrationHome() {
 
   const open = async (file: File | undefined) => {
     if (!file) return;
-    const r = readProjectFile(await file.text(), new Set(projects.map((p) => p.id)));
+    // What is too large is cut here, not loaded whole; its reader says so.
+    const r = readProjectFile(await file.slice(0, PROJECT_MAX_CHARS * 4).text(), new Set(projects.map((p) => p.id)));
     if (r.ok) {
       projectStore.put(r.project);
       setOpened({ ok: true, text: t("file.imported", { name: r.project.name }) });

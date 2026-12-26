@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newProject, PROJECT_SCHEMA } from "./integration";
-import { projectFile, projectFileName, readProjectFile } from "./project-file";
+import { PROJECT_MAX_CHARS, projectFile, projectFileName, readProjectFile } from "./project-file";
 
 const at = new Date("2026-12-08T10:00:00Z");
 const project = newProject(
@@ -57,5 +57,24 @@ describe("a file from before Etapa 26", () => {
     const r = readProjectFile(old, new Set());
     expect(r.ok && r.project.schema).toBe(PROJECT_SCHEMA);
     expect(r.ok && r.project.parts?.[0]?.pins).toEqual({ ANODE: "PB5" });
+  });
+});
+
+describe("a file from someone else (Línea P, P7.4)", () => {
+  it("is refused when it is too large, before it is parsed", () => {
+    expect(readProjectFile(" ".repeat(PROJECT_MAX_CHARS + 1), new Set())).toEqual({ ok: false, reason: "tooLarge" });
+  });
+  it("runs nothing: its programs and names come in as the text they are", () => {
+    const code = "import('x'); globalThis.ran = true; void setup() {}";
+    const name = "<img src=x onerror=globalThis.ran=true>";
+    const r = readProjectFile(projectFile({ ...project, name, code: { "arduino-uno-r3": code } }), new Set());
+    expect(r.ok && [r.project.name, r.project.code]).toEqual([name, { "arduino-uno-r3": code }]);
+    expect("ran" in globalThis).toBe(false);
+  });
+  it("leaves out what is not a project's, and touches no object's prototype", () => {
+    const text = projectFile(project).replace('"project": {', '"project": { "__proto__": { "polluted": true }, "onOpen": "alert(1)",');
+    const r = readProjectFile(text, new Set());
+    expect(r.ok && r.project).toEqual(project);
+    expect("polluted" in {}).toBe(false);
   });
 });

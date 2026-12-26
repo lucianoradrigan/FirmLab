@@ -7,6 +7,11 @@ import { newId, type Project, parseProject } from "./integration";
 export const PROJECT_FORMAT = "firmlab-project";
 export const PROJECT_VERSION = 1;
 export const PROJECT_EXTENSION = ".firmlab.json";
+/**
+ * Línea P, P7.4: the largest file that is read. This browser keeps some 5 MB for the whole site, and a
+ * project with thirty saved increments and its programs takes well under this.
+ */
+export const PROJECT_MAX_CHARS = 2_000_000;
 
 export function projectFile(project: Project): string {
   return `${JSON.stringify({ format: PROJECT_FORMAT, version: PROJECT_VERSION, project }, null, 2)}\n`;
@@ -25,13 +30,15 @@ export function projectFileName(project: Project): string {
 
 export type ImportResult =
   | { readonly ok: true; readonly project: Project }
-  | { readonly ok: false; readonly reason: "notJson" | "notProject" | "newerVersion" };
+  | { readonly ok: false; readonly reason: "tooLarge" | "notJson" | "notProject" | "newerVersion" };
 
 /**
- * The project in a file. One whose id is already here comes in as a copy with a new id, so an
+ * The project in a file. It is data: its programs come in as text, and run only when the student presses
+ * «Run» on that board, as with their own. One whose id is already here comes in as a copy with a new id, so an
  * import never overwrites the student's own work.
  */
 export function readProjectFile(text: string, taken: ReadonlySet<string>, now: Date = new Date()): ImportResult {
+  if (text.length > PROJECT_MAX_CHARS) return { ok: false, reason: "tooLarge" };
   let raw: unknown;
   try {
     raw = JSON.parse(text);

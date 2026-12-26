@@ -433,6 +433,7 @@
     "import": "Abrir un archivo de proyecto",
     "imported": "«{{name}}» ya está en tus proyectos.",
     "errors": {
+      "tooLarge": "Ese archivo es demasiado grande para ser un proyecto.",
       "notJson": "Ese archivo no es JSON.",
       "notProject": "Ese archivo no es un proyecto de FirmLab.",
       "newerVersion": "Ese proyecto viene de un FirmLab más nuevo."
