@@ -617,7 +617,7 @@
       "card": "Un pack puede marcar el total correcto con una celda pasada.",
       "lead": "En serie, por todas las celdas pasa la misma corriente. Si una parte adelantada, se llena antes, y el total no lo muestra.",
       "model": "Dos celdas NCR18650B a 25 °C y 1 A. 33 Ω y 62 Ω son valores de ejemplo. La resistencia y el BQ25887 comparan las celdas desde 3,7 V; el HY2213 mira solo la suya, desde 4,20 V.",
-      "program": "Activa el balance automático del BQ25887 y muestra las dos celdas por separado, no solo la suma. El BQ76920 trae su ejemplo en la página de la pieza.",
+      "program": "Activa el balance automático del BQ25887 y muestra las dos celdas por separado, no solo la suma. Con una celda sobre 4,25 V detiene la carga y no la reanuda solo. El BQ76920 trae su ejemplo en la página de la pieza.",
       "idea1": "8,40 V pueden ser 4,20 + 4,20 o 4,10 + 4,30. El segundo caso es peligroso, y solo se ve midiendo cada celda.",
       "idea2": "Balancear es quitarle carga a la celda más llena. Con una resistencia es lento y calienta; el BQ25887 lo hace con sus propios transistores, hasta 400 mA.",
       "idea3": "El balance corrige diferencias chicas entre celdas iguales. No arregla una celda gastada ni un pack de celdas mezcladas.",

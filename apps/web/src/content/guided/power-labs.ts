@@ -394,6 +394,16 @@ export const POWER_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
       link: { to: "/parts/bq25887", label: "The BQ25887" },
     },
     {
+      id: "over",
+      goal: "Push a cell past its limit.",
+      do: "Take the top cell to 110%. Then bring it back to 75% and press <b>sigue</b>.",
+      expect: "<code>carga detenida: revisa el pack y escribe sigue</code>, and <code>carga reanudada</code> only after you ask for it.",
+      check: { kind: "serial", pattern: "carga detenida[\\s\\S]*carga reanudada" },
+      hints: ["Which bit of REG06 allows the charge?", "What does setup() read before it writes anything?"],
+      why: "A cell over 4.25 V is a fault, not a state that passes. The program turns the charge off in the charger, which remembers it even if the ESP32 restarts, and waits for a person to look at the pack.",
+      link: { to: "/parts/bq25887", label: "The BQ25887" },
+    },
+    {
       id: "off",
       goal: "Charge without balance.",
       do: "In <b>The cells, one by one</b>, above, turn the balance off and watch only the total.",

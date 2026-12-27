@@ -927,6 +927,7 @@
     "steps": [
       "Lee cada celda.",
       "Mira trabajar al balance.",
+      "Pasa una celda de su límite.",
       "Apaga el balance.",
       "Compáralo con 3S."
     ],
@@ -952,6 +953,19 @@
           "Bit 5 del registro 0x2A."
         ],
         "why": "Le quita corriente a la más llena mientras la carga sigue, hasta que las dos coinciden.",
+        "link": {
+          "label": "El BQ25887"
+        }
+      },
+      "over": {
+        "goal": "Pasar una celda de su límite.",
+        "do": "Lleva la celda de arriba a 110 %. Después devuélvela a 75 % y aprieta <b>sigue</b>.",
+        "expect": "<code>carga detenida: revisa el pack y escribe sigue</code>, y <code>carga reanudada</code> solo después de que tú lo pides.",
+        "hints": [
+          "¿Qué bit de REG06 permite la carga?",
+          "¿Qué lee setup() antes de escribir nada?"
+        ],
+        "why": "Una celda sobre 4,25 V es una falla, no un estado que pasa. El programa apaga la carga en el propio cargador, que lo recuerda aunque el ESP32 se reinicie, y espera a que una persona mire el pack.",
         "link": {
           "label": "El BQ25887"
         }

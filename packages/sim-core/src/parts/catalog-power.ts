@@ -127,6 +127,9 @@ const fast1s: DeviceMaker = (_pins, io, options) => {
   });
 };
 
+/** A cell may be put past full, to see what the program does: 110 % rests at 4.30 V. */
+const OVER = 1.1;
+
 const charger2s: DeviceMaker = (_pins, io, options) => {
   const chip = new Bq25887();
   const tick = clock(io);
@@ -136,7 +139,7 @@ const charger2s: DeviceMaker = (_pins, io, options) => {
   const input = knobs({ supply: 1, top: 60, bottom: 50 }, options, (v) => {
     supply = v.supply === 1 ? { volts: 5, amps: 3 } : null;
     const now = `${v.top} ${v.bottom}`;
-    if (now !== was) chip.setCells([{ soc: limit(v.top / 100, 0, 1), tempC: 25 }, { soc: limit(v.bottom / 100, 0, 1), tempC: 25 }]);
+    if (now !== was) chip.setCells([{ soc: limit(v.top / 100, 0, OVER), tempC: 25 }, { soc: limit(v.bottom / 100, 0, OVER), tempC: 25 }]);
     was = now;
   });
   return onBus(io, chip, input, () => {

@@ -311,7 +311,7 @@ export const powerLessons: readonly LessonEntry[] = [
         ["BQ25887, 0x6B", "to the +, the middle and the − of the pack", "the middle wire is what makes balance possible"],
       ],
     },
-    steps: ["Read each cell.", "Watch the balance work.", "Turn the balance off.", "Compare it with 3S."],
+    steps: ["Read each cell.", "Watch the balance work.", "Push a cell past its limit.", "Turn the balance off.", "Compare it with 3S."],
     note: "Safety: this lab is design and simulation. To build it you need a cell with its own protection, a charger that suits it, its thermistor, a fuse, a surface that does not burn, and someone watching; never a swollen or dented cell. Pending review by a teacher; not tested on hardware. Packs are bought made, with their protection: this lab does not teach how to build or repair them.",
   },
   {

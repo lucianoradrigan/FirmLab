@@ -18,6 +18,8 @@ PROGRAMS = {
     "POT-10": (FIRMWARE / "esp32-arduino/labs/POT-10/src/main.cpp", "fast-node", {**FAST, "LOAD_ON": "10"}, {"charger": 3, "soc": 30, "gauge": 1, "load": 600}),
     "fast": (FIRMWARE / "power/fast/esp32-arduino/main.cpp", "fast-node", FAST, {"charger": 3, "soc": 30}),
     "charge": (FIRMWARE / "power/charge/esp32-arduino/main.cpp", "charge-node", {"PGOOD": "4", "CHG": "5", "CHG_OFF": "6"}, {"chip": 2, "fast": 1, "soc": 30}),
+    "POT-06": (FIRMWARE / "esp32-arduino/labs/POT-06/src/main.cpp", "charger-2s", {"SDA": "8", "SCL": "9"}, {"supply": 1, "top": 75, "bottom": 45}),
+    "balance": (FIRMWARE / "power/balance/esp32-arduino/main.cpp", "charger-2s", {"SDA": "8", "SCL": "9"}, {"supply": 1, "top": 75, "bottom": 45}),
 }
 
 
@@ -91,3 +93,26 @@ def test_stopped_by_time_it_says_so_until_the_usb_is_unplugged():
         _knob(ws, supply=1)
         seen = _collect(ws, lambda s: "cargador: cargando" in _serial(s) and _amps(s)[-1:] > [0], limit=900)
         assert "carga completa" not in _serial(seen)
+
+
+@docker
+@pytest.mark.parametrize("name", ["POT-06", "balance"])
+def test_with_a_cell_over_its_limit_the_charge_stops_and_only_a_person_starts_it_again(name: str):
+    def order(text):
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": text + "\n"}))
+
+    with _emulate() as ws:
+        _start(ws, name, None, RESTART)
+        _collect(ws, lambda s: any(a > 0.5 for a in _amps(s)), limit=900)
+        _knob(ws, top=110)
+        _collect(ws, lambda s: "PELIGRO: la celda de arriba" in _serial(s) and "carga detenida" in _serial(s), limit=900)
+        order("sigue")  # not while the cell is over
+        _collect(ws, lambda s: "no: una celda sigue sobre 4,20 V" in _serial(s), limit=900)
+        _knob(ws, top=75)  # back in its range, by itself it does not start
+        seen = _collect(ws, lambda s: _serial(s).count("carga detenida") >= 3, limit=900)
+        assert max(_amps(seen)) == 0
+        order("R")
+        seen = _collect(ws, lambda s: _serial(s).count("carga detenida") >= 2 and "cargador: listo" in _serial(s), limit=900)
+        assert max(_amps(seen), default=0) == 0
+        order("sigue")
+        _collect(ws, lambda s: "carga reanudada" in _serial(s) and _amps(s)[-1:] > [0.5], limit=900)

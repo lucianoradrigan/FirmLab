@@ -74,10 +74,10 @@ export const POWER_LABS: Readonly<Record<string, SystemLab>> = {
     board: BOARD,
     device: { model: "charger-2s", pins: I2C, options: { supply: 1 } },
     controls: [
-      { kind: "slider", id: "top", min: 0, max: 100, step: 5, initial: 75, unit: "%" },
-      { kind: "slider", id: "bottom", min: 0, max: 100, step: 5, initial: 45, unit: "%" },
+      { kind: "slider", id: "top", min: 0, max: 110, step: 5, initial: 75, unit: "%" },
+      { kind: "slider", id: "bottom", min: 0, max: 110, step: 5, initial: 45, unit: "%" },
     ],
-    orders: [],
+    orders: ["sigue"],
     readouts: [{ id: "top", unit: "V" }, { id: "bottom", unit: "V" }, { id: "pack", unit: "V" }, { id: "draining", unit: "" }],
     chart: { from: "device", series: [{ id: "top" }, { id: "bottom" }], unit: "V", seconds: 60, min: 3, max: 4.4 },
     drawing: "cell",
