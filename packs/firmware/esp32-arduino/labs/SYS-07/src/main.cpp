@@ -7,6 +7,7 @@
 //   no se conecta con el USB puesto, y nunca a 3V3. La batería va solo al ESC.
 // Órdenes por el monitor: gas 40 (%) · corta · mal (arranca con gas) · bien (la secuencia correcta)
 #include <Arduino.h>
+#include <Ticker.h>
 
 const uint8_t ESC_PIN = 4;
 const uint32_t PWM_HZ = 50;             // un pulso cada 20 ms, como un servo
@@ -65,13 +66,23 @@ void orders() {
   }
 }
 
+// Vigía: si loop() se cuelga, el ESP32 se reinicia y el ESC se queda sin señal; armar tarda 2 s.
+Ticker dog;
+volatile unsigned long alive = 0;
+void watch() {
+  if (millis() - alive > 3000) ESP.restart();
+}
+
 void setup() {
   Serial.begin(115200);
   Serial.println("SYS-07 sin helice y motor fijo");
   armar();
+  alive = millis();
+  dog.attach_ms(100, watch);
 }
 
 void loop() {
+  alive = millis();
   orders();
   // rampa: 10 µs cada 20 ms. Un salto grande pide un golpe de corriente.
   static unsigned long next = 0;

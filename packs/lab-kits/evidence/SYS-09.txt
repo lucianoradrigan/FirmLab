@@ -1,7 +1,7 @@
 SYS-09 robot listo: pide un cuadrado
-esquina: x=1000 y=-0 rumbo=89.9
+esquina: x=1000 y=0 rumbo=89.9
 esquina: x=1001 y=1000 rumbo=179.9
-esquina: x=1 y=1002 rumbo=-90.2
+esquina: x=1 y=1002 rumbo=-90.1
 esquina: x=-2 y=2 rumbo=-0.2
 cierre segun la odometria: 3 mm
 # cinta métrica: el robot quedó a 364 mm de su partida | tape measure: the robot ended 364 mm from its start

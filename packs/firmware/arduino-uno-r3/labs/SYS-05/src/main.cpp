@@ -7,6 +7,7 @@
 //   El motor con su fuente; GND común.
 // Órdenes por el monitor: sigue (tras un atasco)
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t IN1 = 5, IN2 = 6, HOME = 2, END = 3, SENSE = A0;
 const int LIMIT_MA = 350;               // en marcha usa unos 120 mA; trabado, unos 650
@@ -29,9 +30,11 @@ void setup() {
   pinMode(HOME, INPUT_PULLUP);
   pinMode(END, INPUT_PULLUP);
   Serial.println(F("SYS-05 actuador listo"));
+  wdt_enable(WDTO_250MS);               // si loop() se cuelga, el Uno se reinicia y el actuador se detiene
 }
 
 void loop() {
+  wdt_reset();
   const unsigned long now = millis();
   if (Serial.available()) {
     while (Serial.available()) Serial.read();

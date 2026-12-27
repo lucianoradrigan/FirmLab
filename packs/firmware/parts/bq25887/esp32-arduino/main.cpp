@@ -1,4 +1,5 @@
 // BQ25887 en la ESP32-S3-DevKitC-1: SDA GPIO8, SCL GPIO9. Mira cada celda, no solo la suma, y activa el balance.
+// Con una celda sobre 4,25 V corta la carga (REG06, bit 3) y no la reanuda solo: la orden «sigue», tras revisar.
 #include <Arduino.h>
 #include <Wire.h>
 
@@ -26,9 +27,18 @@ long read16(uint8_t reg) {
   return high << 8 | Wire.read();
 }
 
+bool stopped = false;
+
+// Solo escribe si pudo leer: una lectura perdida no toca los otros bits del registro.
+bool charge(bool on) {
+  const int r = read8(0x06);
+  return r >= 0 && write8(0x06, on ? r | 0x08 : r & ~0x08);
+}
+
 void setup() {
   Serial.begin(115200);
   Wire.begin(8, 9);
+  stopped = (read8(0x06) & 0x08) == 0;       // un reinicio de la placa no olvida el corte
   bool ok = write8(0x05, 0x8D);              // sin perro guardián; termina sola; temporizador
   ok &= write8(0x00, (4200 - 3400) / 5);     // 4,20 V por celda
   ok &= write8(0x01, 0x40 | 1000 / 50);      // 1,0 A
@@ -52,7 +62,13 @@ void loop() {
     Serial.print(" mV, diferencia ");
     Serial.print(labs(top - bottom));
     if (balance & 0x20) Serial.print(top > bottom ? ", baja la de arriba" : ", baja la de abajo");
-    if (max(top, bottom) > 4250) Serial.print(", PELIGRO: una celda sobre 4,25 V");
+    if (max(top, bottom) > 4250) {
+      stopped = true;
+      Serial.print(", PELIGRO: una celda sobre 4,25 V");
+    } else if (Serial.read() == 's' && stopped && max(top, bottom) <= 4200) {
+      stopped = !charge(true);
+    }
+    if (stopped) Serial.print(charge(false) ? ", carga detenida: revisa y escribe sigue" : ", no obedece: desconecta el USB");
     Serial.println();
   }
   delay(1000);

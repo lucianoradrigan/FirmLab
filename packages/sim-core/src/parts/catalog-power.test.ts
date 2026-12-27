@@ -257,12 +257,12 @@ describe("the power parts on the Uno", () => {
     const s = boot("mcp73831", { soc: -5 }).run(100);
     expect(s).toMatchObject({ stage: "precharge", amps: 0.05 });
   });
-  it("BQ25895: the program lowers the current of a cool cell, and says it when it is too cold", () => {
+  it("BQ25895: never more than a cool cell takes, by itself, with its program or hung; and it says when it is too cold", () => {
     const b = boot("bq25895");
-    expect(b.run(2300)["amps"]).toBe(1.6);
-    expect(b.last()).toMatch(/^carga rapida: celda \d\.\d\d V, 1600 mA$/);
+    expect(b.run(2300)["amps"]).toBeLessThanOrEqual(0.81);
+    expect(b.last()).toMatch(/^carga rapida: celda \d\.\d\d V, [56]\d0 mA$/);
     b.dev.input({ celsius: 5 });
-    expect(b.run(2300)["amps"]).toBe(0.77);
+    expect(b.run(2300)["amps"]).toBeLessThanOrEqual(0.81);
     expect(b.last()).toContain(", fria");
     b.dev.input({ celsius: -10 });
     expect(b.run(2300)).toMatchObject({ stage: "cold", amps: 0 });

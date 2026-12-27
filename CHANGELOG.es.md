@@ -11,6 +11,9 @@
   bloque de balance, con una celda sobre 4,25 V el programa detiene la carga en el cargador y solo una persona la reanuda, también después de un reinicio.
 - **El MCP73831 de los circuitos es la versión 2ACI:** termina al 7,5 % de la corriente y recarga bajo el 96,5 % de 4,20 V (p. 26 de su hoja). El modelo, la ficha, POT-04
   y su kit usaban 5 % y 94 %, que son de otras versiones.
+- **Un programa colgado ya no deja nada encendido:** los labs SYS del Uno que mueven motores, una bobina, un actuador o un calefactor usan su perro guardián; POT-07 nace
+  con la carga cortada y recuerda el corte tras un reinicio; los ejemplos del BQ25895, el BQ25887 y el BQ76920 quedan dentro de los límites de la celda. El transistor de
+  entrada del circuito de carga rápida ya no pasa su tensión de compuerta con 20 V. Probado en los simuladores, no en una placa.
 - **La carga rápida nace apagada** (POT-05, POT-10 y el circuito de carga rápida): el BQ25895 cargaba a 2,048 A antes de que hablara el programa, y la celda
   acepta 1,625 A. Ahora una resistencia mantiene la carga apagada, también con el ESP32 sin energía, reiniciándose o colgado; el programa escribe los límites,
   los vuelve a leer y solo entonces la permite. Tres lecturas sin respuesta, o una escritura que falla, la apagan. Probado en el emulador, no en una placa.

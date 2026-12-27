@@ -36,7 +36,7 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   },
   "SYS-11": { play: (l, look) => { l.run(2500); look(...SEEN); }, show: () => ["el eje gira parejo, a 20 rpm", "the shaft turns evenly, at 20 rpm"] },
   "SYS-12": { play: (l, look) => { l.run(200); say(l, "ping 1", 200); say(l, "lee 1", 200); look("en el cable de datos", "on the data wire"); }, show: (s) => [`los servos oyeron ${s["packets"]} paquetes buenos y ${s["bad"]} malos`, `the servos heard ${s["packets"]} good packets and ${s["bad"]} bad ones`] },
-  "SYS-13": { play: (l, look) => { l.run(3000); l.dev.input({ hold: 0 }); l.run(6000); look(...SEEN); }, show: (s) => [`inclinación ${whole(s["tilt"])}°, caídas: ${s["falls"]}`, `tilt ${whole(s["tilt"])}°, falls: ${s["falls"]}`] },
+  "SYS-13": { play: (l, look) => { l.run(3000); l.dev.input({ hold: 0 }); for (let s = 0; s < 30 && !l.state()["falls"]; s++) l.run(1000); look(...SEEN); }, show: (s) => [`inclinación ${whole(s["tilt"])}°, caídas: ${s["falls"]}`, `tilt ${whole(s["tilt"])}°, falls: ${s["falls"]}`] },
 };
 
 /** The monitor's lines, with what someone beside the bench would see, marked with «#». */

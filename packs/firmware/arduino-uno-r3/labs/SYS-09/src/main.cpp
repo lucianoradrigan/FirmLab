@@ -6,6 +6,7 @@
 // Antes de probar: primero con las ruedas en el aire; después, en el suelo y lejos de una escalera.
 // Órdenes por el monitor: cuadrado · recto 500 (mm) · gira 90 (grados)
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t LA = 2, RA = 3, LB = 4, RB = 5, LDIR = 7, RDIR = 8, LPWM = 9, RPWM = 10;
 const float COUNTS = 374 * 2;                     // se cuentan los dos flancos de A
@@ -68,6 +69,7 @@ void move(long dl, long dr) {
   for (;;) {
     while ((long)(millis() - next) < 0) {}
     next += 10;
+    wdt_reset();
     const float t = (millis() - t0) / 1000.0;
     float s, v, a;
     if (t < tUp) { a = ACCEL; v = a * t; s = v * t / 2; }
@@ -156,6 +158,10 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(LA), edgeL, CHANGE);
   attachInterrupt(digitalPinToInterrupt(RA), edgeR, CHANGE);
   Serial.println(F("SYS-09 robot listo: pide un cuadrado"));
+  wdt_enable(WDTO_250MS);               // si loop() se cuelga, el Uno se reinicia y las ruedas se detienen
 }
 
-void loop() { orders(); }
+void loop() {
+  wdt_reset();
+  orders();
+}

@@ -5,6 +5,7 @@
 //   VM con la fuente del motor; VCC 5 V; GND común.
 // Órdenes por el monitor: sp 120 · kp 0.6 · ki 6 · kd 0 · windup 1 (o 0) · stop
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t ENC_A = 2, ENC_B = 3, STBY = 6, AIN1 = 7, AIN2 = 8, PWMA = 9;
 const long COUNTS = 374L * 4;             // pulsos por vuelta × 4 flancos
@@ -104,9 +105,11 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(ENC_B), edge, CHANGE);
   Serial.println(F("SYS-02 velocidad constante lista"));
   next = millis();
+  wdt_enable(WDTO_250MS);               // si loop() se cuelga, el Uno se reinicia y el motor se detiene
 }
 
 void loop() {
+  wdt_reset();
   orders();
   if ((long)(millis() - next) < 0) return;
   next += PERIOD_MS;

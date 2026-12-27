@@ -7,6 +7,7 @@
 //   5 V) no se conecta si el Uno ya está con el USB. La batería va solo al ESC.
 // Órdenes por el monitor: gas 40 (%) · corta · mal (arranca con gas) · bien (la secuencia correcta)
 #include <Arduino.h>
+#include <avr/wdt.h>
 #include <Servo.h>
 
 const uint8_t ESC_PIN = 9;
@@ -82,9 +83,11 @@ void setup() {
   Serial.begin(115200);
   Serial.println(F("SYS-07 sin helice y motor fijo"));
   armar();
+  wdt_enable(WDTO_4S);                  // si loop() se cuelga, el Uno se reinicia y el ESC se queda sin señal; armar tarda 2 s
 }
 
 void loop() {
+  wdt_reset();
   orders();
   // rampa: 10 µs cada 20 ms. Un salto grande pide un golpe de corriente.
   static unsigned long next = 0;

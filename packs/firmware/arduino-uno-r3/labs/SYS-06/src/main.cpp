@@ -7,6 +7,7 @@
 //   Nunca red eléctrica en este lab.
 // Órdenes por el monitor: sp 60 · kp 4 · ki 0.4 · todo 1 (o 0: sin PID, todo o nada)
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t HEAT = 8, TEMP = A0;
 const unsigned long WINDOW_MS = 1000;   // el calefactor se reparte en ventanas de 1 s
@@ -56,9 +57,11 @@ void setup() {
   pinMode(HEAT, OUTPUT);
   Serial.begin(115200);
   Serial.println(F("SYS-06 placa termica lista"));
+  wdt_enable(WDTO_1S);                  // si loop() se cuelga, el Uno se reinicia y el calefactor se apaga
 }
 
 void loop() {
+  wdt_reset();
   orders();
   const unsigned long now = millis();
   if (now - window >= WINDOW_MS) {

@@ -767,7 +767,7 @@ def test_the_oled_and_the_lcd_draw_inside_qemu():
 @pytest.mark.parametrize(
     ("part", "knobs", "printed", "did"),
     [
-        ("bq25895", {"supply": 2, "soc": 30, "celsius": 25}, "carga rapida: celda", lambda s: s["amps"] == 1.6),
+        ("bq25895", {"supply": 2, "soc": 30, "celsius": 25}, "carga rapida: celda", lambda s: 0.5 < s["amps"] <= 0.81),
         ("bq25887", {"supply": 1, "top": 75, "bottom": 45}, "baja la de arriba", lambda s: s["draining"] == "top"),
         ("bq76920", {"amps": 0, "c1": 62, "c2": 55, "c3": 58}, "baja la 1", lambda s: s["balancing"] == "1" and s["charge"] and s["discharge"]),
         ("max17048", {"soc": 60, "load": 300}, " V carga: ", lambda s: 50 < s["left"] <= 60),

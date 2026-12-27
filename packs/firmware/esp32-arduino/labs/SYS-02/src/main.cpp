@@ -88,6 +88,16 @@ void orders() {
   }
 }
 
+// Vigía: si loop() se cuelga, el ESP32 se reinicia y el motor se detiene.
+// Corre en el otro núcleo, para no robarle tiempo a las interrupciones del encoder.
+volatile unsigned long alive = 0;
+void watch(void *) {
+  for (;;) {
+    delay(100);
+    if (millis() - alive > 300) ESP.restart();
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(ENC_A, INPUT_PULLUP);
@@ -97,9 +107,12 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(ENC_B), edge, CHANGE);
   Serial.println(F("SYS-02 velocidad constante lista"));
   next = millis();
+  alive = millis();
+  xTaskCreatePinnedToCore(watch, "vigia", 2048, nullptr, 1, nullptr, 0);
 }
 
 void loop() {
+  alive = millis();
   orders();
   if ((long)(millis() - next) < 0) return;
   next += PERIOD_MS;

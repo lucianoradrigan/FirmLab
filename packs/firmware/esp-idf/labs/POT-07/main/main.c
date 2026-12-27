@@ -4,6 +4,9 @@
 #include <esp_adc/adc_cali.h>
 #include <esp_adc/adc_cali_scheme.h>
 #include <esp_adc/adc_oneshot.h>
+#include <esp_attr.h>
+#include <esp_system.h>
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <stdio.h>
@@ -58,25 +61,45 @@ static float cell_volts(adc_cali_handle_t cali) {
     return mv / 1000.0f * RATIO;
 }
 
+RTC_NOINIT_ATTR static uint32_t memory;          // sobrevive a un reinicio: no olvida que la celda estaba vacía
+#define WAS_CUT 0xCE1DA0FF
+
+// Vigía: si el lazo se cuelga 5 s, reinicia; al reiniciar, una resistencia mantiene la carga cortada.
+static volatile int64_t alive;
+static void watch(void *arg) {
+    if (esp_timer_get_time() - alive < 5000000) return;
+    gpio_set_level(LOAD_ON, 0);
+    esp_restart();
+}
+
 void app_main(void) {
     output(DIV_ON, 0);
-    output(LOAD_ON, 1);
+    output(LOAD_ON, 0);                          // nace cortada: primero mide
+    alive = esp_timer_get_time();
+    esp_timer_handle_t dog;
+    const esp_timer_create_args_t args = {.callback = watch, .name = "vigia"};
+    ESP_ERROR_CHECK(esp_timer_create(&args, &dog));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(dog, 1000000));
     adc_start();
     const adc_cali_handle_t cali = channel(ADC_BAT);
     int low = 0;
-    bool cut = false;
+    bool cut = true, first = true;
     while (true) {
+        alive = esp_timer_get_time();
         const float v = cell_volts(cali);
         low = v < STOP_V ? low + 1 : 0;          // tres seguidas: un pico no corta
         if (!cut && low >= 3) {
             cut = true;
+            memory = WAS_CUT;
             gpio_set_level(LOAD_ON, 0);
             printf("CORTE: celda vacia\n");
-        } else if (cut && v > BACK_V) {
+        } else if (cut && v > (first && memory != WAS_CUT ? STOP_V : BACK_V)) {
             cut = false;
+            memory = 0;
             gpio_set_level(LOAD_ON, 1);
-            printf("vuelve la carga\n");
+            if (!first) printf("vuelve la carga\n");
         }
+        first = false;
         printf("celda %.2f V%s\n", v, cut ? ", carga cortada" : v < WARN_V ? ", poca carga" : "");
         vTaskDelay(pdMS_TO_TICKS(460));
     }

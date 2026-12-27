@@ -1,6 +1,7 @@
 // BQ76920 en la ESP32-S3-DevKitC-1: SDA GPIO8, SCL GPIO9. Lee tres celdas, balancea la más alta y maneja los cortes.
 // SCL y SDA son de 3,3 V: en una placa de 5 V, con un conversor de nivel.
 #include <Arduino.h>
+#include <Ticker.h>
 #include <Wire.h>
 
 const uint8_t CHIP = 0x08;
@@ -33,9 +34,17 @@ long read16(uint8_t reg) {
 // El umbral, en las cuentas del chip: se guardan sus 8 bits del medio.
 uint8_t trip(int millivolts) { return (long)((millivolts - offset) / gain) >> 4 & 0xFF; }
 
+// Vigía: colgado, dejaría una celda descargándose. A los 5 s se reinicia, y setup() la suelta.
+Ticker dog;
+volatile unsigned long alive = 0;
+void watch() {
+  if (millis() - alive > 5000) ESP.restart();
+}
+
 void setup() {
   Serial.begin(115200);
   Wire.begin(8, 9);
+  write8(0x01, 0);                                // tras un reinicio, ninguna celda sigue descargándose
   const int g1 = read8(0x50), g2 = read8(0x59), off = read8(0x51);
   if (g1 < 0 || g2 < 0 || off < 0) Serial.println("error: el BQ76920 no contesta");
   gain = (365 + ((g1 & 0x0C) << 1 | g2 >> 5)) / 1000.0;   // cada chip trae la suya
@@ -48,9 +57,11 @@ void setup() {
   write8(0x00, 0xFF);                             // borra las fallas viejas
   write8(0x05, 0x03);                             // permite cargar y descargar
   Serial.println("bq76920: listo");
+  dog.attach(1, watch);
 }
 
 void loop() {
+  alive = millis();
   int mv[3], high = 0, low = 0;
   for (int i = 0; i < 3; i++) {
     mv[i] = (read16(CELL_REG[i]) & 0x3FFF) * gain + offset;

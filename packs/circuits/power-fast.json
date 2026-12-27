@@ -44,8 +44,8 @@
         "es": "Controlador PD: pide 9 V"
       },
       "note": {
-        "en": "The transistor lets VBUS through once there is an agreement.",
-        "es": "El transistor deja pasar VBUS cuando hay acuerdo."
+        "en": "The transistor lets VBUS through once there is an agreement. As it comes the STUSB4500 may ask for 20 V: with 91 kΩ its gate stays under 11 V, of the 12 it stands.",
+        "es": "El transistor deja pasar VBUS cuando hay acuerdo. Tal como viene, el STUSB4500 puede pedir 20 V: con 91 kΩ su compuerta queda bajo 11 V, de los 12 que aguanta."
       },
       "source": "STUSB4500, DS12499, figure 10, p. 26",
       "parts": [
@@ -91,7 +91,7 @@
         {
           "ref": "R2",
           "kind": "R",
-          "value": "22k",
+          "value": "91k",
           "a": "SNK_G",
           "b": "SNK_EN"
         },

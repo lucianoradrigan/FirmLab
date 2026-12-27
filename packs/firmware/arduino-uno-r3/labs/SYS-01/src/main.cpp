@@ -6,6 +6,7 @@
 //   Divisor para medir: + del pack ─ 20 kΩ ─ A0 ─ 10 kΩ ─ GND (A0 ve un tercio: 12,6 V → 4,2 V).
 //   El GND del pack, el del driver y el del Uno, unidos. El pack nunca va a 5V, 3V3 ni a un pin.
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t VBAT = A0, MOTOR = 9;
 const float DIVIDER = 3.0;
@@ -32,9 +33,11 @@ void setup() {
   Serial.begin(115200);
   pinMode(MOTOR, OUTPUT);
   Serial.println(F("SYS-01 bateria lista"));
+  wdt_enable(WDTO_1S);                  // si loop() se cuelga, el Uno se reinicia y el motor se detiene
 }
 
 void loop() {
+  wdt_reset();
   const float v = packVolts();
   const uint8_t seen = countCells(v);
   // Un pack distinto (más celdas que antes, o el primero): se vuelve a empezar.

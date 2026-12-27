@@ -5,15 +5,21 @@ from pathlib import Path
 
 import pytest
 
-from .test_api import _collect, _emulate, _serial, _states, client, docker
+from .test_api import ENCODER_PINS, _collect, _emulate, _serial, _states, client, docker
 
 BOARD = "esp32-s3-devkitc1"
 FIRMWARE = Path(__file__).resolve().parents[3] / "packs/firmware"
 CELL_A = 1.625  # NCR18650B: 0.5C at most
 FAST = {"SDA": "8", "SCL": "9", "CHG_ON": "4"}
 # The page's Reset starts the plant again too; a restart of the ESP32 alone leaves the charger as it was.
+HANG = ("void loop() {\n", "void loop() {\n  if (Serial.peek() == 'H') {\n    volatile int x = 0;\n    while (true) x = x + 1;\n  }\n")
+# Where the program reads its orders: a letter it reads there never gets to the top of loop().
+HANG_READING = ("    const char c = Serial.read();\n", "    const char c = Serial.read();\n    volatile int x = 0;\n    while (c == 'H') x = x + 1;\n")
 RESTART = ("void loop() {", "void loop() {\n  if (Serial.peek() == 'R') ESP.restart();")
 PROGRAMS = {
+    "SYS-02": (FIRMWARE / "esp32-arduino/labs/SYS-02/src/main.cpp", "encoder-motor", ENCODER_PINS, {}),
+    "SYS-07": (FIRMWARE / "esp32-arduino/labs/SYS-07/src/main.cpp", None, {}, {}),
+    "POT-07": (FIRMWARE / "esp32-arduino/labs/POT-07/src/main.cpp", "cell-node", {"ADC": "1", "DIV_ON": "2", "LOAD_ON": "10"}, {"guard": 1, "soc": 8, "load": 800, "fast": 600}),
     "POT-05": (FIRMWARE / "esp32-arduino/labs/POT-05/src/main.cpp", "fast-node", FAST, {"charger": 3, "soc": 30}),
     "POT-10": (FIRMWARE / "esp32-arduino/labs/POT-10/src/main.cpp", "fast-node", {**FAST, "LOAD_ON": "10"}, {"charger": 3, "soc": 30, "gauge": 1, "load": 600}),
     "fast": (FIRMWARE / "power/fast/esp32-arduino/main.cpp", "fast-node", FAST, {"charger": 3, "soc": 30}),
@@ -31,7 +37,8 @@ def _start(ws, name, options=None, *patches):
         source = source.replace(old, new)
     build = client.post("/api/build", json={"board": BOARD, "lab": "PROYECTO", "files": {"main.cpp": source}}).json()
     assert build["ok"], build["log"][-2000:]
-    ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": model, "pins": pins, "options": {**base, **(options or {})}}))
+    if model:
+        ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": model, "pins": pins, "options": {**base, **(options or {})}}))
     ws.send_text(json.dumps({"v": 1, "type": "load", "board": BOARD, "format": "bin", "url": build["firmware"]}))
     assert ws.receive_json()["type"] == "ready"
 
@@ -116,3 +123,48 @@ def test_with_a_cell_over_its_limit_the_charge_stops_and_only_a_person_starts_it
         assert max(_amps(seen), default=0) == 0
         order("sigue")
         _collect(ws, lambda s: "carga reanudada" in _serial(s) and _amps(s)[-1:] > [0.5], limit=900)
+
+
+@docker
+def test_an_empty_cell_stays_cut_after_a_restart_and_a_hung_program_cuts_it():
+    def load(seen):
+        return [s["ma"] for s in _states(seen)]
+
+    with _emulate() as ws:
+        _start(ws, "POT-07", None, HANG, ("  alive = millis();\n  static int low", "  if (Serial.peek() == 'R') ESP.restart();\n  alive = millis();\n  static int low"))
+        _collect(ws, lambda s: "CORTE: celda vacia" in _serial(s), limit=900)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "R"}))
+        seen = _collect(ws, lambda s: "rst:" in _serial(s) and _serial(s).split("rst:")[1].count("carga cortada") >= 3, limit=900)
+        assert max(load(seen)[1:], default=0) == 0 and "vuelve la carga" not in _serial(seen)
+        _knob(ws, soc=60)
+        _collect(ws, lambda s: "vuelve la carga" in _serial(s) and load(s)[-1:] > [0], limit=900)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "H"}))
+        seen = _collect(ws, lambda s: "rst:" in _serial(s), limit=1200)
+        assert load(seen)[-1] == 0
+
+
+@docker
+def test_sys02_hung_takes_the_motor_in_hand_again():
+    with _emulate() as ws:
+        _start(ws, "SYS-02", None, HANG_READING)
+        _collect(ws, lambda s: "pid: 100" in _serial(s), limit=4000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "sp 180\n"}))
+        _collect(ws, lambda s: "pid: 180" in _serial(s) and _states(s) and abs(_states(s)[-1]["rpm"]) > 150, limit=9000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "H"}))
+        seen = _collect(ws, lambda s: "rst:" in _serial(s) and "pid: 100" in _serial(s).split("rst:")[1], limit=9000)
+        assert "SYS-02 velocidad constante lista" in _serial(seen)
+
+
+@docker
+def test_sys07_hung_leaves_the_esc_at_its_minimum_again():
+    def pulses(seen):
+        return [round(m["state"]["duty"] / m["state"]["hz"] * 1e6) if m["state"]["kind"] == "pwm" else m["state"]["level"] for m in seen if m["type"] == "pin" and m["pin"] == "4"]
+
+    with _emulate() as ws:
+        _start(ws, "SYS-07", None, HANG_READING)
+        _collect(ws, lambda s: "listo para girar" in _serial(s), limit=4000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "gas 50\n"}))
+        _collect(ws, lambda s: any(abs(p - 1500) <= 4 for p in pulses(s)), limit=4000)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "H"}))
+        seen = _collect(ws, lambda s: "rst:" in _serial(s) and "listo para girar" in _serial(s).split("rst:")[1], limit=4000)
+        assert abs(pulses(seen)[-1] - 1000) <= 4, pulses(seen)

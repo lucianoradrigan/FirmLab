@@ -7,6 +7,7 @@
 //   Diodo de libre circulación en paralelo con el solenoide, cátodo (la banda) hacia los 12 V.
 //   GND de la fuente y del Uno, unidos.
 #include <Arduino.h>
+#include <avr/wdt.h>
 
 const uint8_t GATE = 6;
 const unsigned long PULL_MS = 40, OPEN_MS = 700, CLOSED_MS = 700;
@@ -29,9 +30,11 @@ void setup() {
   Serial.begin(115200);
   Serial.println(F("SYS-04 valvula lista"));
   since = millis();
+  wdt_enable(WDTO_250MS);               // si loop() se cuelga, el Uno se reinicia y la bobina se apaga
 }
 
 void loop() {
+  wdt_reset();
   const unsigned long t = millis() - since;
   if (state == CLOSED && t >= CLOSED_MS) {
     go(PULLING, 255);

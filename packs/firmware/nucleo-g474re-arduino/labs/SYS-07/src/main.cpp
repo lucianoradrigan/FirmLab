@@ -7,6 +7,7 @@
 //   no se conecta con el USB puesto, y nunca a 3V3. La batería va solo al ESC.
 // Órdenes por el monitor: gas 40 (%) · corta · mal (arranca con gas) · bien (la secuencia correcta)
 #include <Arduino.h>
+#include <IWatchdog.h>
 
 const uint8_t ESC_PIN = PA6, CANAL = 1;  // TIM3_CH1
 const uint32_t PWM_HZ = 50;             // un pulso cada 20 ms, como un servo
@@ -76,9 +77,11 @@ void setup() {
   Serial.begin(115200);
   Serial.println("SYS-07 sin helice y motor fijo");
   armar();
+  IWatchdog.begin(4000000);             // si loop() se cuelga 4 s, la placa se reinicia y el ESC se queda sin señal
 }
 
 void loop() {
+  IWatchdog.reload();
   orders();
   // rampa: 10 µs cada 20 ms. Un salto grande pide un golpe de corriente.
   static unsigned long next = 0;

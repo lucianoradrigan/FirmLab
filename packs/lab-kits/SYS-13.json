@@ -75,8 +75,8 @@
       "es": "A los 6 s empieza un empuje constante. ¿Por qué termina inclinado en −4° y no en 0°?"
     },
     "answer": {
-      "en": "To resist the push it has to lean against it: at 0° it would be carried away. Its weight, leaning, makes the opposite force. The price is that it moved some 27 cm.",
-      "es": "Para resistir el empuje tiene que apoyarse contra él: en 0° se lo llevaría. Su peso, inclinado, hace la fuerza contraria. El precio es que se corrió unos 27 cm."
+      "en": "To resist the push it has to lean against it: at 0° it would be carried away. Its weight, leaning, makes the opposite force. The price is that it moved some 26 cm.",
+      "es": "Para resistir el empuje tiene que apoyarse contra él: en 0° se lo llevaría. Su peso, inclinado, hace la fuerza contraria. El precio es que se corrió unos 26 cm."
     }
   },
   "fault": {
@@ -84,8 +84,8 @@
     "find": "const float out = constrain(kp * error + integral + kd * gy, -255, 255);",
     "change": "const float out = constrain(kp * error + integral - kd * gy, -255, 255);",
     "symptom": {
-      "en": "It stands up for a moment, shakes more and more and falls in five seconds.",
-      "es": "Se para un momento, tiembla cada vez más y se cae a los cinco segundos."
+      "en": "It stands up, shakes more and more and falls after a few seconds: one time at once, another after ten.",
+      "es": "Se para, tiembla cada vez más y se cae a los pocos segundos: una vez enseguida, otra después de diez."
     },
     "clues": [
       {
@@ -106,8 +106,8 @@
       "es": "El término kd × gy se resta en vez de sumarse: en vez de frenar el movimiento, lo acelera."
     },
     "fix": {
-      "en": "+ kd * gy. The program cut the motors when it saw them at full speed: that guard kept the fall from being worse.",
-      "es": "+ kd * gy. El programa cortó los motores al verlos a toda velocidad: esa guardia evitó que la caída fuera peor."
+      "en": "+ kd * gy. The program cut the motors when it noticed the fall: that guard kept it from being worse.",
+      "es": "+ kd * gy. El programa cortó los motores al notar la caída: esa guardia evitó que fuera peor."
     }
   },
   "rubric": [

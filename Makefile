@@ -200,6 +200,7 @@ parts-fixtures:
 KITS_TEST := cd packages/sim-core && npx vitest run src/kits
 lab-kits-faults:
 	tools/lab-kits/faults.sh
+	tools/lab-kits/hangs.sh
 
 lab-kits:
 	$(COMPOSE) run --rm --no-deps -T -e UPDATE_KITS=1 web sh -c '$(KITS_TEST)'

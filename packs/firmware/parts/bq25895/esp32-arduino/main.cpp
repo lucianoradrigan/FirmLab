@@ -1,10 +1,11 @@
 // BQ25895 en la ESP32-S3-DevKitC-1: SDA GPIO8, SCL GPIO9. Carga con el límite de la celda, no con el del cargador.
-// NCR18650B: 1,625 A como máximo, y la mitad bajo 10 C.
+// NCR18650B: 1,625 A como máximo, y la mitad bajo 10 C. El chip carga solo, a 2,048 A, antes de que hable el
+// programa y si se cuelga: por eso la entrada queda en 500 mA. Con 5 o 9 V no alcanza para pasar el límite.
 #include <Arduino.h>
 #include <Wire.h>
 
 const uint8_t CHIP = 0x6A;
-const int CELL_MA = 1600, COOL_MA = 800;
+const int CELL_MA = 1536, COOL_MA = 704;   // con el error del chip, bajo el límite
 
 bool write8(uint8_t reg, uint8_t value) {
   Wire.beginTransmission(CHIP);
@@ -26,7 +27,7 @@ void setup() {
   bool ok = write8(0x04, COOL_MA / 64);            // corriente: empieza suave
   ok &= write8(0x07, 0x9D);                        // perro guardián de 40 s, termina sola
   ok &= write8(0x06, (4192 - 3840) / 16 << 2 | 2); // 4,192 V: nunca sobre 4,20
-  ok &= write8(0x00, 0x40 | (2000 - 100) / 50);    // toma hasta 2 A de la entrada
+  ok &= write8(0x00, 0x40 | (500 - 100) / 50);     // 500 mA de entrada: el perro guardián no lo borra
   ok &= write8(0x02, 0x70);                        // mide cada segundo
   Serial.println(ok ? "bq25895: listo" : "error: el BQ25895 no contesta");
   delay(1100);                                     // su primera medición tarda 1 s

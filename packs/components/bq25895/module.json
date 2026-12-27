@@ -92,6 +92,10 @@
     {
       "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
       "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    },
+    {
+      "en": "By itself, with /CE at GND, it charges at 2.048 A. On your own board, /CE goes high through a resistor to REGN and only the program lowers it, as in the fast charging circuit.",
+      "es": "Por su cuenta, con /CE a GND, carga a 2,048 A. En tu propia placa, /CE va en alto con una resistencia a REGN y solo el programa lo baja, como en el circuito de carga rápida."
     }
   ],
   "verify": {

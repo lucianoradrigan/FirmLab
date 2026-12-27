@@ -1,6 +1,7 @@
 // BQ76920 en la Arduino Uno R3: SDA A4, SCL A5. Lee tres celdas, balancea la más alta y maneja los cortes.
 // SCL y SDA son de 3,3 V: en una placa de 5 V, con un conversor de nivel.
 #include <Arduino.h>
+#include <avr/wdt.h>
 #include <Wire.h>
 
 const uint8_t CHIP = 0x08;
@@ -36,6 +37,7 @@ uint8_t trip(int millivolts) { return (long)((millivolts - offset) / gain) >> 4 
 void setup() {
   Serial.begin(115200);
   Wire.begin();
+  write8(0x01, 0);                                // tras un reinicio, ninguna celda sigue descargándose
   const int g1 = read8(0x50), g2 = read8(0x59), off = read8(0x51);
   if (g1 < 0 || g2 < 0 || off < 0) Serial.println("error: el BQ76920 no contesta");
   gain = (365 + ((g1 & 0x0C) << 1 | g2 >> 5)) / 1000.0;   // cada chip trae la suya
@@ -48,9 +50,11 @@ void setup() {
   write8(0x00, 0xFF);                             // borra las fallas viejas
   write8(0x05, 0x03);                             // permite cargar y descargar
   Serial.println("bq76920: listo");
+  wdt_enable(WDTO_4S);                            // colgado, dejaría una celda descargándose: se reinicia
 }
 
 void loop() {
+  wdt_reset();
   int mv[3], high = 0, low = 0;
   for (int i = 0; i < 3; i++) {
     mv[i] = (read16(CELL_REG[i]) & 0x3FFF) * gain + offset;

@@ -8,6 +8,7 @@
 // Antes de energizar: el robot en el suelo, sujeto con la mano y lejos de una escalera.
 // Órdenes por el monitor: control 1 (o 0) · kp 15 · ki 100 · kd 0.45 · vuelve 1 (o 0) · estado
 #include <Arduino.h>
+#include <avr/wdt.h>
 #include <Wire.h>
 
 const uint8_t MPU = 0x68, PWR_MGMT_1 = 0x6B, GYRO_CONFIG = 0x1B, ACCEL_XOUT_H = 0x3B;
@@ -184,9 +185,11 @@ void setup() {
   digitalWrite(STBY, HIGH);
   wait();
   Serial.println(F("listo: suelta el robot"));
+  wdt_enable(WDTO_250MS);               // si loop() se cuelga, el Uno se reinicia y los motores se detienen
 }
 
 void loop() {
+  wdt_reset();
   static unsigned long next = micros();
   orders();
   if ((long)(micros() - next) < 0) return;
