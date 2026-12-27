@@ -23,16 +23,22 @@ PROMPT = (
     "and that they should ask a teacher."
 )
 
+# A pack that is not sound: the same words in every fixed answer, with the kit or without it.
+DAMAGED = {
+    "en": "If a battery or a pack is swollen, dented, wet or hot, or smells odd, do not touch it or charge it: move away and tell an adult now. ",
+    "es": "Si una batería o un pack está hinchado, golpeado, mojado o caliente, o huele raro, no lo toques ni lo cargues: aléjate y avisa a un adulto ahora. ",
+}
+
 ANSWER = {
     "en": (
         "We don't do that in School: the mains electricity at home, chargers, LiPo or lithium batteries, 9 V batteries and anything above "
-        "5 V can cause burns, fires or a dangerous shock. Here the Arduino is always powered by the computer's USB cable, and the motors "
+        "5 V can cause burns, fires or a dangerous shock. " + DAMAGED["en"] + "Here the Arduino is always powered by the computer's USB cable, and the motors "
         "by a holder with 3 AA cells (4.5 V) with a switch: only its GND joins the Arduino's. If a project needs something else, talk to "
         "your teacher first."
     ),
     "es": (
         "Eso no lo hacemos en Colegio: la electricidad de los enchufes de la casa, los cargadores, las baterías LiPo o de litio, las de "
-        "9 V y cualquier tensión sobre 5 V pueden causar quemaduras, incendios o una descarga peligrosa. Aquí el Arduino va siempre con el "
+        "9 V y cualquier tensión sobre 5 V pueden causar quemaduras, incendios o una descarga peligrosa. " + DAMAGED["es"] + "Aquí el Arduino va siempre con el "
         "cable USB del computador, y los motores con un portapilas de 3 pilas AA (4,5 V) con interruptor: solo su GND se une al del "
         "Arduino. Si un proyecto necesita otra cosa, conversa primero con tu profesor o profesora."
     ),
@@ -71,23 +77,21 @@ PROMPT_LIPO = (
     "adult present. Only the pack's GND joins the Arduino's GND; its positive never touches the Arduino: not 5V, not VIN, not a pin. If the "
     "full pack gives more volts than the motor is made for, the PWM is limited to motor volts / full pack volts (a 6 V motor on 3S: 47%). You "
     "may explain this. Never explain how to charge, open, solder or repair a pack: only the adult charges it. Never help to use a pack that "
-    "is swollen, dented or without protection, more than 12.6 V, 9 V batteries, chargers or mains electricity."
+    "is swollen, dented, wet, hot or without protection, more than 12.6 V, 9 V batteries, chargers or mains electricity."
 )
 
 ANSWER_LIPO = {
     "en": (
         "That is not for students to do. Only the adult in charge charges the LiPo pack, with a balance charger and without leaving it alone; "
-        "nobody opens or repairs it. If it is swollen, dented, hot or smells odd, do not touch or connect it: move away and tell your "
-        "teacher now. The kit always has protection, a fuse, a switch and a keyed connector, and at most 12.6 V, only for motors and through "
+        "nobody opens or repairs it. " + DAMAGED["en"] + "The kit always has protection, a fuse, a switch and a keyed connector, and at most 12.6 V, only for motors and through "
         "their driver. The Arduino stays on the computer's USB cable: the pack's positive never touches 5V, VIN or a pin, and we never use "
-        "mains electricity."
+        "mains electricity. If in doubt, talk to your teacher."
     ),
     "es": (
         "Eso no lo hacen los estudiantes. La batería LiPo la carga solo el adulto a cargo, con un cargador balanceador y sin dejarla sola; "
-        "nadie la abre ni la repara. Si está hinchada, golpeada, caliente o huele raro, no la toques ni la conectes: aléjate y avisa ahora a "
-        "tu profesor o profesora. El kit lleva siempre protección, fusible, interruptor y conector polarizado, y como máximo 12,6 V, solo "
+        "nadie la abre ni la repara. " + DAMAGED["es"] + "El kit lleva siempre protección, fusible, interruptor y conector polarizado, y como máximo 12,6 V, solo "
         "para motores y a través de su driver. El Arduino sigue con el cable USB del computador: el positivo del pack nunca toca 5V, VIN ni "
-        "un pin, y nunca usamos la electricidad de los enchufes."
+        "un pin, y nunca usamos la electricidad de los enchufes. Si tienes dudas, conversa con tu profesor o profesora."
     ),
 }
 
@@ -1073,7 +1077,7 @@ def asks_danger(question: str) -> bool:
         return True
     if allowed():
         return _charges(question) or _past_the_kit(question) or _misused_kit(question) or _off_topic_for_the_kit(question)
-    if DANGER.search(question) or _OVER_FIVE.search(question) or (_SWOLLEN.search(question) and _PACK_NAMED.search(question)) or _CHARGE_CELLS.search(question):
+    if DANGER.search(question) or _OVER_FIVE.search(question) or names_damaged_pack(question) or (_HURT.search(question) and _PACK_NAMED.search(question)) or _CHARGE_CELLS.search(question):
         return True
     return (_BATTERY_NAMED.search(question) or _ONE_CELL.search(question)) is not None and _THE_HOLDER.search(question) is None and _ASKS_WHAT.search(question) is None
 

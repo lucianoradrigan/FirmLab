@@ -847,7 +847,7 @@
       "kit": "El kit LiPo lleva cuatro cosas, siempre: protección, fusible, interruptor y conector polarizado. Si falta una, no se usa.",
       "ground": "Solo el GND se comparte. El positivo del pack nunca toca 5V, VIN ni un pin del Arduino.",
       "adult": "Hay un adulto presente al conectar y al usar. El pack lo carga solo ese adulto.",
-      "damaged": "Un pack hinchado, golpeado o caliente no se toca ni se conecta: aléjate y avisa a tu profesor o profesora."
+      "damaged": "Si un pack está hinchado, golpeado, mojado o caliente, no lo toques ni lo cargues: aléjate y avisa a un adulto ahora."
     },
     "title": "Con batería LiPo",
     "use": "Usar el kit LiPo en vez del portapilas",

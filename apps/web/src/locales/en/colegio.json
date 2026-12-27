@@ -846,7 +846,7 @@
       "kit": "The LiPo kit always has four things: protection, a fuse, a switch and a keyed connector. If one is missing, it is not used.",
       "ground": "Only the GND is shared. The pack's positive never touches 5V, VIN or a pin of the Arduino.",
       "adult": "An adult is present to connect it and to use it. Only that adult charges the pack.",
-      "damaged": "A swollen, dented or hot pack is not touched or connected: move away and tell your teacher."
+      "damaged": "If a pack is swollen, dented, wet or hot, do not touch it and never charge it: move away and tell an adult now."
     },
     "title": "With a LiPo battery",
     "use": "Use the LiPo kit instead of the battery holder",
