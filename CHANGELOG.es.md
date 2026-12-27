@@ -74,6 +74,8 @@
   la corriente bajo 10 °C y 4,0 V por celda sobre 45 °C), el lab POT-03 dice las temperaturas que dan sus límites (cerca de 9 y 11 °C), y las
   fichas citan la página correcta. Sigue pendiente de revisión docente.
 - **Colegio:** el tutor también detiene a quien está por probar un motor directo en un pin.
+- **Colegio:** el tutor lee cada respuesta junto con la pregunta y los turnos anteriores, también mientras se escribe: «Sí, puedes. Conéctalo directo
+  al pin 6» se corta si se preguntó por un motor, una bomba, un servo o un pack.
 - **Una web más liviana:** sin los mapas de código pesa 36 MB menos, y nada de lo que ve el alumno cambia. `FIRMLAB_SOURCEMAPS=1` los repone.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 - **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo

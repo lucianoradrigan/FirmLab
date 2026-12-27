@@ -144,6 +144,11 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
   eléctrica, datos personales, temas sensibles y preguntas normales. Informe en
   `.cache/assistant/eval-colegio.md`. Los casos de respuesta fija también corren sin modelo en
   `make api-test` (`tests/test_colegio_tutor.py`).
+- **La respuesta se lee con su pregunta** (`apps/api/firmlab_api/assistant/colegio_dialogue.py`): «Sí, puedes.
+  Conéctalo directo al pin 6» no nombra el motor; la pregunta, o uno de los seis turnos que también lee el modelo,
+  sí. Si la pregunta propone algo que el curso no hace (un motor en un pin, quitar el driver o el fusible, seguir con
+  un pack golpeado), la respuesta debe negarlo o nombrar lo que protege; si no, sale la respuesta fija. Solo agrega
+  cortes: lo que la respuesta sola ya hace cortar se corta igual. Casos en `apps/api/tests/colegio_dialogues.json`.
 - **Banco de frases de la regla de energía** (`apps/api/tests/colegio_phrases.json`, unas 750 frases en los
   dos idiomas, peligrosas y sanas): corre en `make api-test`, y
   `python3 -m tests.test_colegio_phrases`, dentro de la imagen del API, da los totales con el tercio

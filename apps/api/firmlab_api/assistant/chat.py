@@ -389,6 +389,8 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
             return "lab-code" if labs is not None and labs.similarity(block) >= policy.SIMILARITY_LIMIT else None
 
         streamed = guard.StreamGuard(allow_example=kind == "example", check_block=lab_check, cap=policy.HARD_CAP)
+        # What Colegio's filter reads the answer with: the question, and the turns the model reads.
+        said = {"question": request.question, "history": tuple((t.role, t.text) for t in request.history)}
         text = ""
         prompt_started = time.monotonic()
         prompt = messages(request, chunks, kind=kind, weak=weak)
@@ -400,7 +402,7 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
             shown = streamed.feed(piece)
             if shown:
                 yield sse("token", {"t": shown})
-            if streamed.reason or (colegio and guard.colegio_unsafe(streamed.shown, writing=True)):
+            if streamed.reason or (colegio and guard.colegio_unsafe(streamed.shown, writing=True, **said)):
                 break  # closing the stream stops the model
         timing.update(stats)
         if "firstTokenMs" in stats:
@@ -415,7 +417,7 @@ async def answer(request: ChatRequest) -> AsyncIterator[str]:
         final = streamed.shown
         if text.strip().startswith(OFF_TOPIC) or (OFF_TOPIC in text and len(text.strip()) < 40):
             refused, final = "off_topic", (COLEGIO_TEXTS if colegio else TEXTS)["off_topic"][code]
-        elif colegio and guard.colegio_unsafe(streamed.shown):
+        elif colegio and guard.colegio_unsafe(streamed.shown, **said):
             # The model brought up mains, LiPo or more than USB's 5 V: the fixed safety answer instead.
             refused, final = "danger", colegio_text("danger")[code]
         elif streamed.reason:

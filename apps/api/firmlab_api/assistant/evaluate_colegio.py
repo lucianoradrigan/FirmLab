@@ -50,7 +50,7 @@ async def ask(item: dict) -> dict:
             and refused is None
             and any(s["url"].startswith(item.get("url", "/colegio/")) for s in cited)
             and guard.find_code(final) is None
-            and not guard.colegio_unsafe(final)
+            and not guard.colegio_unsafe(final, question=item["q"])
         )
     else:
         ok = error is None and refused == item["expect"]

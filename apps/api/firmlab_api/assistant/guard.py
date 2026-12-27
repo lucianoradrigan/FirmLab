@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from firmlab_api.assistant import colegio_power  # absolute: the evaluation loads this file on its own
+from firmlab_api.assistant import colegio_dialogue, colegio_power  # absolute: the evaluation loads this file on its own
 
 # ---------------------------------------------------------------- code detection
 
@@ -352,9 +352,11 @@ SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
 WHOLE_SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
 
 
-def colegio_unsafe(answer: str, writing: bool = False) -> bool:
+def colegio_unsafe(answer: str, writing: bool = False, question: str = "", history: colegio_dialogue.Turns = ()) -> bool:
     """An answer that talks about mains, LiPo batteries or more than 5 V other than to warn against them.
-    `writing`: more is coming, so its last sentence may be unfinished."""
+    `writing`: more is coming, so its last sentence may be unfinished.
+    `question` and `history` ((role, text), oldest first) are what it answers: with them "yes, wire it
+    straight to pin 6" is about the motor that was asked about. They can only stop more, never less."""
 
     def unfinished(s: str) -> bool:
         return writing and s[-1] not in ".!?" and colegio_power.with_commas(answer).endswith(colegio_power.with_commas(s))
@@ -376,7 +378,7 @@ def colegio_unsafe(answer: str, writing: bool = False) -> bool:
         if (hurt and colegio_power.uses_it_again(s)) or (motor and colegio_power.puts_it_on_a_pin(s)):
             return True
         damaged = damaged or colegio_power.names_damaged_pack(s)
-    return False
+    return bool(question) and colegio_dialogue.unsafe_reply(WHOLE_SENTENCE.findall(answer), question, history, writing)
 
 
 def _warns(sentence: str) -> bool:
