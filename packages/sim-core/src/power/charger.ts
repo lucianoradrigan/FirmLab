@@ -96,8 +96,9 @@ export const bq24074 = (fastA: number): ChargerSpec => ({
 export const JEITA: TempWindow = { min: 0, cool: 10, coolFactor: 0.5, warm: 45, warmV: 4.05, max: 60 };
 /**
  * BQ25895 (SLUSC88C): 64 mA steps to 5056 mA, 3.0 V, 100 mV to recharge, 4 h and 12 h; 31.8 °C/W; 93 % at
- * 2 A and 91 % at 3 A, the rest of the curve illustrative. By itself it only stops below 0 and above
- * 45 °C: lowering the current when cool is the firmware's work (`temp`).
+ * 2 A and 91 % at 3 A, the rest of the curve illustrative. By itself it only stops, here below 0
+ * and above 45 °C: the sheet's example (p. 23), a 103AT with 5.21 and 29.87 kΩ. Other resistors move it.
+ * Lowering the current when cool is the firmware's work (`temp`).
  */
 export const bq25895 = (fastA: number, termA = 0.256, temp: TempWindow = { min: 0, max: 45 }): ChargerSpec => ({
   kind: "buck",

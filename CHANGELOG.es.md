@@ -79,6 +79,7 @@
 - **Colegio:** el tutor ya no lee «12.6 V» como «6 V»: una respuesta que solo dice una tensión se muestra, con punto o con coma.
 - **Colegio:** ante una batería o un pack hinchado, golpeado, mojado o caliente, el tutor responde siempre lo mismo, con o sin el kit: no lo toques
   ni lo cargues, aléjate y avisa a un adulto ahora.
+- **BQ25895:** la ficha, el circuito y el lab POT-05 aclaran que 0 a 45 °C sale del ejemplo de la hoja y depende de las resistencias del NTC.
 - **Una web más liviana:** sin los mapas de código pesa 36 MB menos, y nada de lo que ve el alumno cambia. `FIRMLAB_SOURCEMAPS=1` los repone.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 - **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo

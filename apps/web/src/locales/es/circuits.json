@@ -576,7 +576,7 @@
       "program": "Pide 9 V al STUSB4500, configura el BQ25895 y baja la corriente cuando el termistor dice que la celda está fría.",
       "idea1": "El límite lo pone la hoja de la celda, no el cargador. Una NCR18650B de 3350 mAh acepta 1,6 A; una P28A de 2800 mAh, hecha para potencia, 8,4 A.",
       "idea2": "Un cargador conmutado pierde poco: del 7 al 9 %. Con 9 V a la entrada pide menos corriente al cable y entrega más a la celda.",
-      "idea3": "El BQ25895 solo se detiene bajo 0 °C y sobre 45 °C. Bajar la corriente cuando está fresca le toca a tu programa.",
+      "idea3": "El BQ25895 solo se detiene en dos temperaturas, y las fija tu placa: bajo 0 °C y sobre 45 °C es el ejemplo de su hoja (p. 23), con un termistor 103AT y sus dos resistencias, las de este circuito. Con otras resistencias u otro NTC cambian. Bajar la corriente cuando está fresca le toca a tu programa.",
       "cell": {
         "label": "Celda",
         "ncr": "NCR18650B, 3350 mAh",
@@ -608,8 +608,8 @@
         "over-cool": "Entran {{a}} A y, así de fría, la celda acepta {{max}} A. Aquí falta el programa.",
         "within": "Entran {{a}} A, dentro de los {{max}} A que acepta la celda.",
         "input-limited": "La entrada no da más: a la celda llegan {{a}} A como máximo.",
-        "cold": "Bajo 0 °C no carga.",
-        "hot": "Sobre 45 °C no carga."
+        "cold": "Bajo 0 °C no carga, con las resistencias del NTC del ejemplo de la hoja.",
+        "hot": "Sobre 45 °C no carga, con las resistencias del NTC del ejemplo de la hoja."
       }
     },
     "balance": {

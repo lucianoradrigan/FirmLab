@@ -78,6 +78,7 @@
 - **School:** the tutor no longer reads "12.6 V" as "6 V": an answer that only states a voltage is shown, with a point or a comma.
 - **School:** for a swollen, dented, wet or hot battery or pack the tutor always says the same, with the kit or without it: do not touch it or
   charge it, move away and tell an adult now.
+- **BQ25895:** its card, its circuit and lab POT-05 say that 0 to 45 °C is the example of its sheet and depends on the NTC's resistors.
 - **A lighter build:** without source maps the site weighs 36 MB less, with nothing a student sees changed. `FIRMLAB_SOURCEMAPS=1` brings them back.
 - **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
 - **Your own I²C chip** (Parts → Make your own I²C chip): write its table of registers in JSON, with no code, and the simulated Uno

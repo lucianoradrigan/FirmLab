@@ -67,8 +67,12 @@
         "where": "p. 31, and REG07, p. 39"
       },
       {
-        "what": "as it comes, 2048 mA and 4.208 V; it stops below 0 and above 45 °C with a 103AT",
-        "where": "Table 8-4, p. 21, and p. 22 and 23"
+        "what": "as it comes, 2048 mA and 4.208 V",
+        "where": "Table 8-4, p. 21"
+      },
+      {
+        "what": "it stops at 73.25 % (cold) and 44.75 % (hot) of REGN on TS; 0 to 45 °C is the example, with a 103AT, 5.21 kΩ and 29.87 kΩ",
+        "where": "Electrical characteristics, p. 9, and Equation 2, p. 23"
       }
     ]
   },
@@ -78,8 +82,8 @@
       "es": "El límite es el de la celda, no el del cargador: al arrancar carga a 2 A, más de lo que aceptan muchas celdas. Fija la corriente antes de conectar la celda."
     },
     {
-      "en": "By itself it only stops below 0 °C and above 45 °C: lowering the current when the cell is cold is the program's work.",
-      "es": "Por su cuenta se detiene bajo 0 °C y sobre 45 °C, y nada más: bajar la corriente con la celda fría es trabajo del programa."
+      "en": "By itself it only stops at two temperatures. Below 0 °C and above 45 °C is the example of its sheet, with a 103AT thermistor and its two resistors: with other resistors or another NTC they change, so work them out for yours. Lowering the current when the cell is cold is the program's work.",
+      "es": "Por su cuenta solo se detiene en dos temperaturas. Bajo 0 °C y sobre 45 °C es el ejemplo de su hoja, con un termistor 103AT y sus dos resistencias: con otras resistencias u otro NTC cambian, así que calcúlalas para el tuyo. Bajar la corriente con la celda fría es trabajo del programa."
     },
     {
       "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",

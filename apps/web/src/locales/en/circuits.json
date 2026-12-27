@@ -574,7 +574,7 @@
       "program": "Asks the STUSB4500 for 9 V, sets the BQ25895 and lowers the current when the thermistor says the cell is cool.",
       "idea1": "The limit is set by the cell's sheet, not by the charger. A 3350 mAh NCR18650B accepts 1.6 A; a 2800 mAh P28A, made for power, 8.4 A.",
       "idea2": "A switching charger wastes little: 7 to 9 %. With 9 V at the input it takes less current from the cable and gives more to the cell.",
-      "idea3": "The BQ25895 only stops under 0 °C and over 45 °C. Lowering the current when it is cool is your program's job.",
+      "idea3": "The BQ25895 only stops at two temperatures, and your board sets them: under 0 °C and over 45 °C is its sheet's example (p. 23), with a 103AT thermistor and its two resistors, the ones of this circuit. With other resistors or another NTC they change. Lowering the current when it is cool is your program's job.",
       "cell": {
         "label": "Cell",
         "ncr": "NCR18650B, 3350 mAh",
@@ -606,8 +606,8 @@
         "over-cool": "{{a}} A go in and, this cool, the cell accepts {{max}} A. Here the program is missing.",
         "within": "{{a}} A go in, within the {{max}} A the cell accepts.",
         "input-limited": "The input does not give more: {{a}} A reach the cell at most.",
-        "cold": "Under 0 °C it does not charge.",
-        "hot": "Over 45 °C it does not charge."
+        "cold": "Under 0 °C it does not charge, with the NTC's resistors of the sheet's example.",
+        "hot": "Over 45 °C it does not charge, with the NTC's resistors of the sheet's example."
       }
     },
     "balance": {

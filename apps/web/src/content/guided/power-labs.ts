@@ -350,7 +350,7 @@ export const POWER_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
       expect: "TS rises over 68% and the current falls to some 750 mA.",
       check: { kind: "serial", pattern: "7\\d0 mA, TS 7\\d % \\(fria\\)" },
       hints: ["Does the chip do it by itself? Read the comment."],
-      why: "This chip only stops at its limits; the reduction between 0 and 10 °C is the program's job.",
+      why: "This chip only stops at its limits: 0 and 45 °C here, by the example of its sheet (a 103AT and its two resistors). With other resistors they change, and so does the 68% of the program. The reduction between 0 and 10 °C is the program's job.",
     },
     {
       id: "chargers",

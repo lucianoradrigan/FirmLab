@@ -850,7 +850,7 @@
         "hints": [
           "¿El chip lo hace solo? Lee el comentario."
         ],
-        "why": "Este chip solo se detiene en sus límites; la reducción entre 0 y 10 °C es trabajo del programa."
+        "why": "Este chip solo se detiene en sus límites: aquí 0 y 45 °C, por el ejemplo de su hoja (un 103AT y sus dos resistencias). Con otras resistencias cambian, y también el 68 % del programa. La reducción entre 0 y 10 °C es trabajo del programa."
       },
       "chargers": {
         "goal": "Ver qué cambia el cargador de pared.",
