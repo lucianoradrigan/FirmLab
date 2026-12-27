@@ -178,7 +178,8 @@ export default defineConfig(({ mode }) => ({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     target: "es2023",
-    sourcemap: true,
+    // The maps are 36 MB nobody who learns here downloads. To debug a build: FIRMLAB_SOURCEMAPS=1.
+    sourcemap: process.env.FIRMLAB_SOURCEMAPS === "1",
     rolldownOptions: {
       output: {
         chunkFileNames,

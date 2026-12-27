@@ -43,7 +43,7 @@ test -f "$root/apps/web/dist/index.html" || { echo "apps/web/dist is missing: ma
 lite="$work/firmlab-$version-lite"
 mkdir -p "$lite"
 cp -R "$root/apps/web/dist" "$lite/web"
-# Source maps (about 30 MB) help developers, not a student's laptop; the full archive keeps them.
+# Only a build made with FIRMLAB_SOURCEMAPS=1 has source maps: they help developers, not a student's laptop.
 find "$lite/web" -type f -name '*.map' -delete
 cp -R "$work/bin" "$lite/bin"
 cp "$root/install.sh" "$root/install.ps1" "$root/start.bat" "$root/FirmLab.command" "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$lite/"

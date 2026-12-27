@@ -73,6 +73,7 @@
   current under 10 °C and 4.0 V a cell over 45 °C), lab POT-03 says the temperatures its limits really give (near 9 and 11 °C), and the cards
   cite the right page. Still pending a teacher's review.
 - **School:** the tutor also stops a student about to try a motor straight on a pin.
+- **A lighter build:** without source maps the site weighs 36 MB less, with nothing a student sees changed. `FIRMLAB_SOURCEMAPS=1` brings them back.
 - **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
 - **Your own I²C chip** (Parts → Make your own I²C chip): write its table of registers in JSON, with no code, and the simulated Uno
   and ESP32-S3 find it on their bus. The page says what is wrong with the table, moves its values and writes its program. The
