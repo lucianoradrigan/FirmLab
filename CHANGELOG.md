@@ -5,10 +5,10 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
-- **A KiCad tutorial you can see:** “Enforce a real rule and test that DRC catches it” shows each of its
-  8 steps with KiCad 10's own window before and after, what you must see, the usual mistake, the menus in English and
+- **KiCad tutorials you can see:** the hierarchical schematic, the stackup, GND and return paths, and DRC show each
+  of their steps with KiCad 10's own window before and after, what you must see, the usual mistake, the menus in English and
   Spanish, a short clip where something moves, and the project of that step to open in KiCad. The handbook's
-  whole text stays one click away. At the end, KiCad checks your board (with the API) or a list does.
+  whole text stays one click away. Each one has a film of 60 to 90 s made from its own steps. At the end, KiCad checks your board (with the API) or a list does.
 - **A board viewer in the page:** zoom, one side's copper, one net highlighted. It loads only when opened.
 - **A part as a module or as the bare chip:** the BMI270, BME688, BMM350, MCP3008 and the new TMP102. As a chip, the
   project adds what its data sheet asks for (decoupling, address pin, regulator…), each with its page; take one out

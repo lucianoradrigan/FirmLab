@@ -90,7 +90,10 @@ export function VisualStep({ tutorial, step, stepId, why }: { tutorial: VisualTu
             </a>
             <span className={styles.note}>
               {steps.states[step.state]?.text[lang]}
-              {state.erc === undefined || state.drc === undefined ? null : <> · {t("visual.checked", { kicad: views.kicad, erc: state.erc, drc: state.drc })}</>}
+              {state.erc === undefined ? null : (
+                <> · {state.drc === undefined ? t("visual.checkedErc", { kicad: views.kicad, erc: state.erc }) : t("visual.checked", { kicad: views.kicad, erc: state.erc, drc: state.drc })}</>
+              )}
+              {state.unrouted ? <> · {t("visual.unrouted", { count: state.unrouted })}</> : null}
             </span>
           </p>
           {step.look ? <BoardViewer key={stepId} zip={viewUrl(id, state.zip)} file={step.look.file} net={step.look.net} /> : null}

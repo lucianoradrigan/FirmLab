@@ -108,14 +108,19 @@ def move(x: int, y: int, seconds: float = 0.0) -> None:
         sync(seconds / steps if seconds else 0.12)
 
 
-def click(x: int, y: int, button: int = 1, times: int = 1, seconds: float = 0.0) -> None:
+def click(x: int, y: int, button: int = 1, times: int = 1, seconds: float = 0.0, hold: str = "") -> None:
     global clicked_at
     move(x, y, seconds)
+    held = X.XKeysymToKeycode(DISPLAY, X.XStringToKeysym(hold.encode())) if hold else 0
+    if held:
+        XT.XTestFakeKeyEvent(DISPLAY, held, 1, 0)
     for _ in range(times):
         clicked_at = time.time()
         XT.XTestFakeButtonEvent(DISPLAY, button, 1, 0)
         XT.XTestFakeButtonEvent(DISPLAY, button, 0, 0)
         sync(0.06)
+    if held:
+        XT.XTestFakeKeyEvent(DISPLAY, held, 0, 0)
     sync(0.35)
 
 
@@ -141,7 +146,7 @@ def wheel(x: int, y: int, clicks: int) -> None:
 
 def key(combo: str) -> None:
     """"Control+Home", "e", "Return"."""
-    codes = [X.XKeysymToKeycode(DISPLAY, X.XStringToKeysym(k.encode())) for k in combo.split("+")]
+    codes = [X.XKeysymToKeycode(DISPLAY, X.XStringToKeysym(k.encode())) for k in combo.replace("Control+", "Control_L+").split("+")]
     for code in codes:
         XT.XTestFakeKeyEvent(DISPLAY, code, 1, 0)
     for code in reversed(codes):

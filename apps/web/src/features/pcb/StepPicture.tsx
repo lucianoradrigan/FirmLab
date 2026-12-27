@@ -4,15 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useLocale } from "@/i18n/use-locale";
 import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { Icon } from "@/ui/Icon";
+import { type Mark, numberSides } from "./mark-numbers";
 import { viewUrl } from "./visual-tutorials";
 import styles from "./visual.module.css";
 
 type Shown = StepViews["after"];
 type Size = "wide" | "phone";
-type Mark = readonly [number, number, number, number];
-
-/** Where a mark's number goes, so it does not cover what the mark frames: beside it, or above when there is no room. */
-export const numberSide = ([x, , w]: Mark): "start" | "end" | "above" => (x > 0.05 ? "start" : x + w < 0.94 ? "end" : "above");
 
 const percent = (v: number) => `${v * 100}%`;
 
@@ -28,6 +25,7 @@ function Stage({ id, shown, size, only, alt, marks, dashed }: {
   dashed: boolean;
 }) {
   const image = shown[size] ?? shown.wide;
+  const sides = numberSides(marks, image.w / image.h, size);
   return (
     <div className={styles.stage} data-size={only ? "any" : size} dir="ltr" style={{ maxInlineSize: image.w }}>
       <img src={viewUrl(id, image.src)} width={image.w} height={image.h} alt={alt} loading="lazy" decoding="async" />
@@ -37,7 +35,7 @@ function Stage({ id, shown, size, only, alt, marks, dashed }: {
             key={i}
             className={styles.mark}
             data-dashed={dashed || undefined}
-            data-number={numberSide(m)}
+            data-number={sides[i]}
             style={{ insetInlineStart: percent(m[0]), insetBlockStart: percent(m[1]), inlineSize: percent(m[2]), blockSize: percent(m[3]) }}
             aria-hidden="true"
           >

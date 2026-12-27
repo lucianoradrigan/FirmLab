@@ -34,6 +34,11 @@
               "pattern": "^[a-z_0-9]+$"
             }
           },
+          "unrouted": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "text": {
             "type": "object",
             "properties": {
@@ -135,6 +140,10 @@
                           "schematic",
                           "front",
                           "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
                           "3d"
                         ]
                       },
@@ -211,6 +220,10 @@
                           "schematic",
                           "front",
                           "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
                           "3d"
                         ]
                       },
@@ -393,6 +406,10 @@
                           "schematic",
                           "front",
                           "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
                           "3d"
                         ]
                       },
@@ -469,6 +486,10 @@
                           "schematic",
                           "front",
                           "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
                           "3d"
                         ]
                       },

@@ -1,0 +1,790 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-gnd-reference-power-zones-and-return",
+ "label": "6.8",
+ "states": {
+  "c0-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "The parts in place, no planes",
+    "es": "Los componentes en su lugar, sin planos"
+   }
+  },
+  "c1-gnd": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 35,
+   "text": {
+    "en": "With the GND plane",
+    "es": "Con el plano de GND"
+   }
+  },
+  "c2-supply": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 23,
+   "text": {
+    "en": "With the 3V3 plane",
+    "es": "Con el plano de 3V3"
+   }
+  },
+  "c3-bus": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 17,
+   "text": {
+    "en": "With the bus routed",
+    "es": "Con el bus trazado"
+   }
+  },
+  "c4-stitched": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 16,
+   "text": {
+    "en": "With GND vias around",
+    "es": "Con vías de GND alrededor"
+   }
+  },
+  "c5-cut": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 16,
+   "text": {
+    "en": "The copy with a cut plane",
+    "es": "La copia con el plano cortado"
+   }
+  },
+  "c6-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "All routed, the plane whole",
+    "es": "Todo trazado, con el plano entero"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "In Appearance, click In1.Cu to work on it. Then choose Draw Filled Zones, or press Ctrl+Shift+Z.",
+    "es": "En Appearance, haz clic en In1.Cu para trabajar en ella. Después elige Draw Filled Zones o pulsa Ctrl+Shift+Z."
+   },
+   "path": [
+    "Place",
+    "Draw Filled Zones"
+   ],
+   "keys": [
+    "Ctrl+Shift+Z"
+   ],
+   "picture": {
+    "after": {
+     "shot": "layer"
+    },
+    "alt": {
+     "en": "PCB Editor with In1.Cu as the active layer",
+     "es": "Editor de placas con In1.Cu como capa activa"
+    },
+    "marks": [
+     {
+      "at": [
+       1004,
+       180,
+       234,
+       19
+      ],
+      "text": {
+       "en": "The arrow marks the active layer: In1.Cu.",
+       "es": "La flecha marca la capa activa: In1.Cu."
+      }
+     },
+     {
+      "at": [
+       963,
+       306,
+       31,
+       32
+      ],
+      "text": {
+       "en": "The zone tool.",
+       "es": "La herramienta de zonas."
+      }
+     }
+    ],
+    "phone": [
+     955,
+     95,
+     285,
+     250
+    ]
+   },
+   "see": {
+    "en": "The arrow beside In1.Cu, and the same name in the bar above.",
+    "es": "La flecha junto a In1.Cu, y el mismo nombre en la barra superior."
+   },
+   "mistake": {
+    "en": "Drawing with F.Cu still active. The plane ends up on the component side.",
+    "es": "Dibujar con F.Cu todavía activa. El plano queda en la cara de los componentes."
+   },
+   "state": "c0-placed"
+  },
+  "s0-1": {
+   "do": {
+    "en": "Click the first corner. In the dialog choose GND and In1.Cu, clearance 0.25 mm and thermal reliefs. Draw the other corners and finish with a double-click.",
+    "es": "Haz clic en la primera esquina. En el diálogo elige GND e In1.Cu, separación de 0,25 mm y alivios térmicos. Dibuja las demás esquinas y termina con doble clic."
+   },
+   "picture": {
+    "after": {
+     "shot": "zone"
+    },
+    "alt": {
+     "en": "Copper Zone Properties: net GND, layer In1.Cu, clearance 0.25 mm and thermal reliefs",
+     "es": "Propiedades de zona: red GND, capa In1.Cu, separación de 0,25 mm y alivios térmicos"
+    },
+    "marks": [
+     {
+      "at": [
+       126,
+       45,
+       602,
+       36
+      ],
+      "text": {
+       "en": "The net. With <no net> the copper is an island joined to nothing.",
+       "es": "La red. Con <no net>, el cobre es una isla que no se une a nada."
+      }
+     },
+     {
+      "at": [
+       10,
+       50,
+       102,
+       24
+      ],
+      "text": {
+       "en": "The layer, and only that one.",
+       "es": "La capa, y solo esa."
+      }
+     },
+     {
+      "at": [
+       130,
+       252,
+       320,
+       114
+      ],
+      "text": {
+       "en": "Thermal reliefs: thin bridges, so a soldering iron can heat the pad.",
+       "es": "Alivios térmicos: puentes delgados, para que el soldador pueda calentar el pad."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     460,
+     380
+    ]
+   },
+   "see": {
+    "en": "The outline of the zone just inside the board's edge.",
+    "es": "El contorno de la zona, apenas dentro del borde de la placa."
+   },
+   "mistake": {
+    "en": "Accepting the dialog with <no net>. KiCad warns at the top: «will result in an isolated copper island».",
+    "es": "Aceptar el diálogo con <no net>. KiCad avisa arriba: «will result in an isolated copper island»."
+   },
+   "state": "c1-gnd",
+   "look": {
+    "file": "board",
+    "net": "GND"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "Press B to fill the zones. Look at In1.Cu alone: there must be copper, with no cuts, along the whole way from the MCU to the sensor.",
+    "es": "Pulsa B para rellenar las zonas. Mira solo In1.Cu: debe haber cobre, sin cortes, en todo el camino del MCU al sensor."
+   },
+   "path": [
+    "Edit",
+    "Fill All Zones"
+   ],
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "shot": "layer"
+    },
+    "after": {
+     "shot": "filled"
+    },
+    "alt": {
+     "en": "In1.Cu filled with GND over the whole board, except under the antenna",
+     "es": "In1.Cu rellena con GND en toda la placa, salvo bajo la antena"
+    },
+    "marks": [
+     {
+      "at": [
+       317,
+       440,
+       430,
+       240
+      ],
+      "text": {
+       "en": "The way of the bus: the copper below is whole.",
+       "es": "El camino del bus: el cobre de abajo está entero."
+      }
+     },
+     {
+      "at": [
+       188,
+       132,
+       622,
+       82
+      ],
+      "text": {
+       "en": "This gap is wanted: the module asks for it, for its antenna.",
+       "es": "Este hueco es a propósito: lo pide el módulo por su antena."
+      }
+     }
+    ],
+    "phone": [
+     290,
+     400,
+     480,
+     330
+    ]
+   },
+   "see": {
+    "en": "The unrouted count falls from 54 to 35: each GND pad reaches the plane by a via.",
+    "es": "Las conexiones por trazar bajan de 54 a 35: cada pad de GND llega al plano con una vía."
+   },
+   "mistake": {
+    "en": "Moving a part and forgetting B. The screen keeps showing the old copper.",
+    "es": "Mover un componente y olvidar B. La pantalla sigue mostrando el cobre anterior."
+   },
+   "state": "c1-gnd"
+  },
+  "s0-3": {
+   "do": {
+    "en": "Draw another zone on In2.Cu with the net 3V3. Then check that each 3V3 pad reaches it, and that no GND via touches it.",
+    "es": "Dibuja otra zona en In2.Cu con la red 3V3. Después comprueba que cada pad de 3V3 llega a ella y que ninguna vía de GND la toca."
+   },
+   "picture": {
+    "before": {
+     "state": "c1-gnd",
+     "view": "in2",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "after": {
+     "state": "c2-supply",
+     "view": "in2",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "alt": {
+     "en": "In2.Cu filled with 3V3: the GND vias pass through with a ring of clearance",
+     "es": "In2.Cu rellena con 3V3: las vías de GND la atraviesan con un anillo de separación"
+    },
+    "marks": [
+     {
+      "at": [
+       127,
+       113,
+       6,
+       6
+      ],
+      "text": {
+       "en": "GND vias of the module: a ring without copper separates them from 3V3.",
+       "es": "Vías de GND del módulo: un anillo sin cobre las separa de 3V3."
+      }
+     },
+     {
+      "at": [
+       155.3,
+       106.8,
+       4.4,
+       4.4
+      ],
+      "text": {
+       "en": "Pin 1 of J2 does join: it is 3V3.",
+       "es": "El pin 1 de J2 sí se une: es 3V3."
+      }
+     }
+    ],
+    "phone": [
+     122,
+     104,
+     40,
+     26
+    ]
+   },
+   "see": {
+    "en": "23 connections left. Only the signals and VIN are still to route.",
+    "es": "Quedan 23 conexiones. Solo faltan las señales y VIN."
+   },
+   "mistake": {
+    "en": "Giving the 3V3 zone to a GND via «because it cools better». That is a short circuit.",
+    "es": "Unir una vía de GND a la zona de 3V3 «porque enfría mejor». Eso es un cortocircuito."
+   },
+   "state": "c2-supply",
+   "look": {
+    "file": "board",
+    "net": "3V3"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Go back to F.Cu, press X and route SDA from R4 to the sensor. Press V only where you must change layer.",
+    "es": "Vuelve a F.Cu, pulsa X y traza SDA desde R4 hasta el sensor. Pulsa V solo donde tengas que cambiar de capa."
+   },
+   "path": [
+    "Route",
+    "Route Single Track"
+   ],
+   "keys": [
+    "X",
+    "V"
+   ],
+   "picture": {
+    "after": {
+     "shot": "routing"
+    },
+    "alt": {
+     "en": "The router drawing SDA on F.Cu from R4 towards the sensor",
+     "es": "El trazador dibujando SDA en F.Cu, de R4 hacia el sensor"
+    },
+    "marks": [
+     {
+      "at": [
+       325,
+       548,
+       250,
+       100
+      ],
+      "text": {
+       "en": "The track grows from R4. The thin line shows what is missing.",
+       "es": "La pista crece desde R4. La línea fina muestra lo que falta."
+      }
+     },
+     {
+      "at": [
+       8,
+       744,
+       850,
+       36
+      ],
+      "text": {
+       "en": "Net, width and mode of the track being drawn.",
+       "es": "Red, ancho y modo de la pista que se dibuja."
+      }
+     }
+    ],
+    "phone": [
+     290,
+     500,
+     460,
+     290
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "c2-supply",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "after": {
+     "state": "c3-bus",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "alt": {
+     "en": "The bus routed on F.Cu; SCL changes layer by vias",
+     "es": "El bus trazado en F.Cu; SCL cambia de capa con vías"
+    },
+    "marks": [
+     {
+      "at": [
+       117.3,
+       131.6,
+       31,
+       7.4
+      ],
+      "text": {
+       "en": "SDA from R4 to the sensor, on a single layer.",
+       "es": "SDA, de R4 al sensor, en una sola capa."
+      }
+     },
+     {
+      "at": [
+       125.6,
+       124.8,
+       2.6,
+       2.6
+      ],
+      "text": {
+       "en": "SCL goes down to B.Cu here…",
+       "es": "SCL baja a B.Cu aquí…"
+      }
+     },
+     {
+      "at": [
+       138.8,
+       138,
+       2.6,
+       2.6
+      ],
+      "text": {
+       "en": "…and comes back up here.",
+       "es": "…y vuelve a subir aquí."
+      }
+     }
+    ],
+    "phone": [
+     114,
+     122,
+     38,
+     20
+    ]
+   },
+   "see": {
+    "en": "SDA goes all the way on F.Cu, over the GND plane. SCL goes down to B.Cu to cross under it.",
+    "es": "SDA va siempre por F.Cu, sobre el plano de GND. SCL baja a B.Cu para cruzarla por debajo."
+   },
+   "mistake": {
+    "en": "Changing layer without looking at what is beside the new one. Next to B.Cu there is no longer GND but 3V3.",
+    "es": "Cambiar de capa sin mirar qué tiene al lado la nueva. Junto a B.Cu ya no está GND, sino 3V3."
+   },
+   "state": "c3-bus",
+   "look": {
+    "file": "board",
+    "net": "/MCU/I2C_SDA"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Add a GND via beside each via of SCL, and a few around J3 and along the edges. Check that each one has the net GND.",
+    "es": "Agrega una vía de GND junto a cada vía de SCL, y algunas alrededor de J3 y a lo largo de los bordes. Comprueba que todas tengan la red GND."
+   },
+   "path": [
+    "Place",
+    "Place Vias"
+   ],
+   "picture": {
+    "before": {
+     "state": "c3-bus",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "after": {
+     "state": "c4-stitched",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "alt": {
+     "en": "GND vias beside the bus vias, around J3 and along the edges",
+     "es": "Vías de GND junto a las del bus, alrededor de J3 y a lo largo de los bordes"
+    },
+    "marks": [
+     {
+      "at": [
+       125.6,
+       124.8,
+       3,
+       4.6
+      ],
+      "text": {
+       "en": "The return changes layer beside the signal.",
+       "es": "El retorno cambia de capa junto a la señal."
+      }
+     },
+     {
+      "at": [
+       106,
+       135.2,
+       13,
+       8.6
+      ],
+      "text": {
+       "en": "Around J3, where a cable will be plugged in.",
+       "es": "Alrededor de J3, donde se conectará un cable."
+      }
+     },
+     {
+      "at": [
+       119,
+       143,
+       42,
+       1.8
+      ],
+      "text": {
+       "en": "A row along the edge joins GND of all layers.",
+       "es": "Una fila en el borde une el GND de todas las capas."
+      }
+     }
+    ],
+    "phone": [
+     104,
+     122,
+     40,
+     24
+    ]
+   },
+   "see": {
+    "en": "GND also fills F.Cu and B.Cu, and the vias join it with In1.Cu.",
+    "es": "GND rellena también F.Cu y B.Cu, y las vías lo unen con In1.Cu."
+   },
+   "mistake": {
+    "en": "Dropping vias in rows without looking. One of GND over a 3V3 track is a short circuit: DRC will find it.",
+    "es": "Poner filas de vías sin mirar. Una de GND sobre una pista de 3V3 es un cortocircuito: el DRC la encontrará."
+   },
+   "state": "c4-stitched",
+   "look": {
+    "file": "board",
+    "net": "GND"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Make a copy of the board. In it, draw a rule area on In1.Cu that crosses under SDA, press B and compare. Afterwards, go back to the original.",
+    "es": "Haz una copia de la placa. En ella, dibuja un área de reglas en In1.Cu que cruce bajo SDA, pulsa B y compara. Después vuelve al original."
+   },
+   "path": [
+    "Place",
+    "Draw Rule Areas"
+   ],
+   "keys": [
+    "Ctrl+Shift+K",
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "c4-stitched",
+     "view": "in1",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "after": {
+     "state": "c5-cut",
+     "view": "in1",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "alt": {
+     "en": "In1.Cu with a cut from the bottom edge up, under the bus",
+     "es": "In1.Cu con un corte desde el borde inferior, bajo el bus"
+    },
+    "marks": [
+     {
+      "at": [
+       133.2,
+       127.2,
+       3.2,
+       18
+      ],
+      "text": {
+       "en": "The cut. SDA crosses it at half its height.",
+       "es": "El corte. SDA lo cruza a media altura."
+      }
+     }
+    ],
+    "phone": [
+     116,
+     122,
+     36,
+     24
+    ]
+   },
+   "also": {
+    "before": {
+     "drawing": "return-under"
+    },
+    "after": {
+     "drawing": "return-around"
+    },
+    "alt": {
+     "en": "Simplified drawing: the current goes by the track and its return goes round the cut",
+     "es": "Dibujo simplificado: la corriente va por la pista y su retorno rodea el corte"
+    },
+    "marks": [
+     {
+      "at": [
+       20,
+       110,
+       790,
+       170
+      ],
+      "text": {
+       "en": "Solid: the signal, on F.Cu.",
+       "es": "Línea continua: la señal, en F.Cu."
+      }
+     },
+     {
+      "at": [
+       380,
+       40,
+       150,
+       260
+      ],
+      "text": {
+       "en": "Dashed: the return, on In1.Cu. The loop between the two is what radiates.",
+       "es": "Línea discontinua: el retorno, en In1.Cu. El lazo entre las dos es lo que irradia."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The return can no longer go under the track: it goes up round the cut and back, about 20 mm more. DRC finds nothing wrong.",
+    "es": "El retorno ya no puede ir bajo la pista: sube, rodea el corte y vuelve, unos 20 mm más. El DRC no encuentra nada malo."
+   },
+   "mistake": {
+    "en": "Trusting DRC for this. It checks distances and connections; it does not know which way the current goes.",
+    "es": "Confiar en el DRC para esto. Revisa distancias y conexiones; no sabe por dónde va la corriente."
+   },
+   "state": "c5-cut"
+  },
+  "s0-7": {
+   "do": {
+    "en": "On the original, route what is left and run DRC with «Refill all zones» marked. Look for loose islands and items without connection.",
+    "es": "En el original, traza lo que falta y ejecuta el DRC con «Refill all zones» marcado. Busca islas sueltas y elementos sin conexión."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "picture": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC with no violations and no unconnected items",
+     "es": "DRC sin infracciones ni elementos sin conectar"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       12,
+       284,
+       28
+      ],
+      "text": {
+       "en": "It refills the copper before measuring.",
+       "es": "Rellena el cobre antes de medir."
+      }
+     },
+     {
+      "at": [
+       14,
+       48,
+       296,
+       32
+      ],
+      "text": {
+       "en": "Violations 0 and Unconnected Items 0.",
+       "es": "Violations 0 y Unconnected Items 0."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     460,
+     200
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "c4-stitched",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "after": {
+     "state": "c6-release",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      64,
+      47
+     ]
+    },
+    "alt": {
+     "en": "The finished board, front side",
+     "es": "La placa terminada, cara frontal"
+    },
+    "marks": [
+     {
+      "at": [
+       99.4,
+       99.4,
+       63.2,
+       46.2
+      ],
+      "text": {
+       "en": "All the connections routed, and GND around them.",
+       "es": "Todas las conexiones trazadas, con GND alrededor."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Zero violations and zero unconnected items, with the plane whole.",
+    "es": "Cero infracciones y cero elementos sin conectar, con el plano entero."
+   },
+   "mistake": {
+    "en": "Taking the 3D viewer as proof. It shows whether the parts fit, not where the current returns.",
+    "es": "Tomar el visor 3D como prueba. Muestra si los componentes caben, no por dónde vuelve la corriente."
+   },
+   "state": "c6-release",
+   "look": {
+    "file": "board"
+   }
+  }
+ }
+}

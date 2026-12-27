@@ -38,13 +38,13 @@ const RF = "guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector";
 const SHIELD = "devkitc-shield";
 
 export const TUTORIAL_META: Readonly<Record<string, TutorialMeta>> = {
-  [SCHEMATIC]: { group: "basics", after: [], kicad: [SHIELD], video: "first-schematic" },
-  [STACKUP]: { group: "basics", after: [SCHEMATIC], kicad: [SHIELD] },
+  [SCHEMATIC]: { group: "basics", after: [], kicad: [SHIELD], video: "first-schematic", visual: "first-schematic" },
+  [STACKUP]: { group: "basics", after: [SCHEMATIC], kicad: [SHIELD], video: "board-stackup", visual: "board-stackup" },
   [LIBRARIES]: { group: "libraries", after: [SCHEMATIC] },
   [THERMAL]: { group: "power", after: [GROUND] },
   [CHARGER]: { group: "power", after: [THERMAL, LIBRARIES] },
   [BUCK]: { group: "power", after: [GROUND, THERMAL] },
-  [GROUND]: { group: "signal", after: [STACKUP], kicad: [SHIELD] },
+  [GROUND]: { group: "signal", after: [STACKUP], kicad: [SHIELD], video: "gnd-return", visual: "gnd-return" },
   [I2C]: { group: "signal", after: [SCHEMATIC], kicad: [SHIELD] },
   [SERIAL]: { group: "signal", after: [I2C, GROUND] },
   [USB]: { group: "signal", after: [STACKUP, GROUND] },

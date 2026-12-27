@@ -286,11 +286,11 @@ def drc_marks(report, view: str, picture: Image.Image, edges) -> list[tuple[int,
     return marks
 
 
-def encode_script(name: str, durations: list[float]) -> str:
+def encode_script(name: str, durations: list[float], fps: int = 25, crf: tuple[int, int] = (23, 36)) -> str:
     """The ffmpeg commands that join the frames (run in the ffmpeg image, in the work dir): each
     scene a still, crossfades between them, H.264 MP4 and VP9 WebM. One thread and bit-exact
     flags, so the same frames always give the same bytes."""
-    inputs = " ".join(f"-loop 1 -framerate 25 -t {d + CROSSFADE:.2f} -i scene-{i:02d}.png" for i, d in enumerate(durations))
+    inputs = " ".join(f"-loop 1 -framerate {fps} -t {d + CROSSFADE:.2f} -i scene-{i:02d}.png" for i, d in enumerate(durations))
     chain, label, offset = [], "[s0]", 0.0
     parts = [f"[{i}:v]format=yuv420p,setsar=1[s{i}]" for i in range(len(durations))]
     for i in range(1, len(durations)):
@@ -300,14 +300,14 @@ def encode_script(name: str, durations: list[float]) -> str:
         label = out
     graph = ";".join(parts + chain)
     total = sum(durations) - CROSSFADE * (len(durations) - 1)
-    common = f'-filter_complex "{graph}" -map "{label}" -t {total:.2f} -r 25 -map_metadata -1 -fflags +bitexact -flags:v +bitexact'
+    common = f'-filter_complex "{graph}" -map "{label}" -t {total:.2f} -r {fps} -map_metadata -1 -fflags +bitexact -flags:v +bitexact'
     return "\n".join([
         "#!/bin/sh",
         "# Written by render.py: joins the scene frames into the tutorial's video.",
         "set -eu",
-        f"ffmpeg -hide_banner -loglevel error -y {inputs} {common} -c:v libx264 -preset medium -crf 23 -threads 1 "
+        f"ffmpeg -hide_banner -loglevel error -y {inputs} {common} -c:v libx264 -preset medium -crf {crf[0]} -threads 1 "
         f"-pix_fmt yuv420p -movflags +faststart {name}.mp4",
-        f"ffmpeg -hide_banner -loglevel error -y {inputs} {common} -c:v libvpx-vp9 -b:v 0 -crf 36 -deadline good "
+        f"ffmpeg -hide_banner -loglevel error -y {inputs} {common} -c:v libvpx-vp9 -b:v 0 -crf {crf[1]} -deadline good "
         f"-cpu-used 2 -row-mt 0 -threads 1 {name}.webm",
         "",
     ])

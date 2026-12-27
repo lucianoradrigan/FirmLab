@@ -43,12 +43,14 @@ def states(tutorial: str) -> bool:
         reports[name] = report
         found = {kind: sorted(v["type"] for v in report.get(kind, [])) for kind in ("erc", "drc") if kind in report}
         want = {kind: sorted(expected.get(name, {}).get(kind, [])) for kind in found}
+        if "unrouted" in report:
+            found["unrouted"], want["unrouted"] = len(report["unrouted"]), expected.get(name, {}).get("unrouted", 0)
         good = found == want
         ok &= good
-        print(f"{name}: " + ", ".join(f"{k.upper()} {len(v)}" for k, v in found.items()) + ("" if good else f"  UNEXPECTED: want {want}"))
+        print(f"{name}: " + ", ".join(f"{k.upper()} {v if isinstance(v, int) else len(v)}" for k, v in found.items()) + ("" if good else f"  UNEXPECTED: want {want}"))
         if not good:
             for kind in found:
-                for v in report[kind][:12]:
+                for v in report[kind][: 12 if len(report[kind]) <= 12 or kind != 'unrouted' else 0]:
                     print("   ", kind, v["severity"], v["type"], v["text"][:140], v["at"])
     (out / "reports.json").write_text(json.dumps(reports, indent=1))
     return ok

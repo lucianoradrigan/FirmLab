@@ -1,0 +1,1075 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-a-hierarchical-sensor-node-schematic",
+ "label": "2.15",
+ "states": {
+  "a0-project": {
+   "erc": [],
+   "text": {
+    "en": "The empty project",
+    "es": "El proyecto vacío"
+   }
+  },
+  "a1-three-sheets": {
+   "erc": [],
+   "text": {
+    "en": "Three empty sheets",
+    "es": "Tres hojas vacías"
+   }
+  },
+  "a2-power": {
+   "erc": [],
+   "text": {
+    "en": "The Power sheet drawn",
+    "es": "La hoja Power dibujada"
+   }
+  },
+  "a3-labels": {
+   "erc": [
+    "hier_label_mismatch",
+    "hier_label_mismatch",
+    "hier_label_mismatch"
+   ],
+   "text": {
+    "en": "Power with its labels, before the sync",
+    "es": "Power con sus etiquetas, antes de sincronizar"
+   }
+  },
+  "a4-sheet-pins": {
+   "erc": [
+    "pin_not_connected",
+    "pin_not_connected",
+    "pin_not_connected"
+   ],
+   "text": {
+    "en": "Power with its pins, still loose",
+    "es": "Power con sus pines, todavía sueltos"
+   }
+  },
+  "a5-mcu": {
+   "erc": [
+    "pin_not_connected",
+    "pin_not_connected",
+    "isolated_pin_label",
+    "isolated_pin_label",
+    "isolated_pin_label",
+    "isolated_pin_label",
+    "isolated_pin_label",
+    "isolated_pin_label"
+   ],
+   "text": {
+    "en": "With the MCU sheet; the bus waits",
+    "es": "Con la hoja MCU; el bus espera"
+   }
+  },
+  "a6-sensors": {
+   "erc": [],
+   "text": {
+    "en": "The whole schematic",
+    "es": "El esquemático completo"
+   }
+  },
+  "a7-board": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "The board after F8, nothing routed",
+    "es": "La placa después de F8, sin pistas"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "In the Project Manager, create the project Telemetry_Node in its own folder. Then open its Schematic Editor.",
+    "es": "En el administrador de proyectos, crea el proyecto Telemetry_Node en su propia carpeta. Después abre su editor de esquemas."
+   },
+   "path": [
+    "File",
+    "New Project..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "empty"
+    },
+    "alt": {
+     "en": "KiCad's Schematic Editor with an empty page and one page in the hierarchy panel",
+     "es": "Editor de esquemas de KiCad con una hoja vacía y una sola página en el panel de jerarquía"
+    },
+    "marks": [
+     {
+      "at": [
+       2,
+       356,
+       298,
+       26
+      ],
+      "text": {
+       "en": "The hierarchy panel: for now, only the root page.",
+       "es": "El panel de jerarquía: por ahora, solo la página raíz."
+      }
+     },
+     {
+      "at": [
+       409,
+       153,
+       731,
+       503
+      ],
+      "text": {
+       "en": "The root page. It will hold the three sheets and what joins them, and no parts.",
+       "es": "La página raíz. Tendrá las tres hojas y lo que las une, sin componentes."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     335,
+     320,
+     140
+    ]
+   },
+   "see": {
+    "en": "One page in Schematic Hierarchy, with the project's name.",
+    "es": "Una sola página en Schematic Hierarchy, con el nombre del proyecto."
+   },
+   "mistake": {
+    "en": "Opening the Schematic Editor by itself, without a project. Then F8 is disabled in step 9.",
+    "es": "Abrir solo el editor de esquemas, sin proyecto. Entonces F8 queda desactivado en el paso 9."
+   },
+   "state": "a0-project"
+  },
+  "s0-1": {
+   "do": {
+    "en": "On the root page, press S and draw a rectangle. Name it Power, with the file Power.kicad_sch. Repeat for MCU and for Sensors_IO.",
+    "es": "En la página raíz, pulsa S y dibuja un rectángulo. Llámalo Power, con el archivo Power.kicad_sch. Repite con MCU y con Sensors_IO."
+   },
+   "path": [
+    "Place",
+    "Draw Hierarchical Sheets"
+   ],
+   "keys": [
+    "S"
+   ],
+   "picture": {
+    "after": {
+     "state": "a1-three-sheets",
+     "view": "schematic",
+     "crop": [
+      36,
+      52,
+      204,
+      50
+     ]
+    },
+    "alt": {
+     "en": "Root page with three sheets side by side: Power, MCU and Sensors_IO",
+     "es": "Página raíz con tres hojas una al lado de la otra: Power, MCU y Sensors_IO"
+    },
+    "marks": [
+     {
+      "at": [
+       39,
+       56,
+       45,
+       45
+      ],
+      "text": {
+       "en": "Power: from the 5 V input to 3.3 V.",
+       "es": "Power: de la entrada de 5 V a 3,3 V."
+      }
+     },
+     {
+      "at": [
+       115,
+       56,
+       45,
+       45
+      ],
+      "text": {
+       "en": "MCU: the module and what it needs to start.",
+       "es": "MCU: el módulo y lo que necesita para arrancar."
+      }
+     },
+     {
+      "at": [
+       191,
+       56,
+       45,
+       45
+      ],
+      "text": {
+       "en": "Sensors_IO: the sensor and the external connector.",
+       "es": "Sensors_IO: el sensor y el conector externo."
+      }
+     }
+    ],
+    "phone": [
+     36,
+     52,
+     60,
+     50
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "sheet-properties"
+    },
+    "alt": {
+     "en": "Sheet properties: Sheetname Power and Sheetfile Power.kicad_sch",
+     "es": "Propiedades de la hoja: Sheetname Power y Sheetfile Power.kicad_sch"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       50,
+       860,
+       28
+      ],
+      "text": {
+       "en": "Sheetname: the name you will read in the hierarchy.",
+       "es": "Sheetname: el nombre que leerás en la jerarquía."
+      }
+     },
+     {
+      "at": [
+       12,
+       79,
+       860,
+       28
+      ],
+      "text": {
+       "en": "Sheetfile: KiCad creates this file inside the project.",
+       "es": "Sheetfile: KiCad crea este archivo dentro del proyecto."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "see": {
+    "en": "Three rectangles, each with its name above and its file below.",
+    "es": "Tres rectángulos, cada uno con su nombre arriba y su archivo abajo."
+   },
+   "mistake": {
+    "en": "Giving two sheets the same file. Both would show the same circuit, and a change in one would change the other.",
+    "es": "Dar el mismo archivo a dos hojas. Las dos mostrarían el mismo circuito, y un cambio en una cambiaría la otra."
+   },
+   "state": "a1-three-sheets"
+  },
+  "s0-2": {
+   "do": {
+    "en": "Double-click Power to enter it. With A, place the connector J1, the diode D1, the regulator U1 and its capacitors C1 and C2, and join them.",
+    "es": "Entra en Power con doble clic. Con A, coloca el conector J1, el diodo D1, el regulador U1 y sus condensadores C1 y C2, y únelos."
+   },
+   "keys": [
+    "A"
+   ],
+   "picture": {
+    "after": {
+     "state": "a2-power",
+     "view": "schematic",
+     "crop": [
+      36,
+      40,
+      152,
+      63
+     ],
+     "sheet": "Power.kicad_sch"
+    },
+    "alt": {
+     "en": "Power sheet: connector, diode SS14, regulator AP2112K-3.3 and two capacitors",
+     "es": "Hoja Power: conector, diodo SS14, regulador AP2112K-3.3 y dos condensadores"
+    },
+    "marks": [
+     {
+      "at": [
+       40,
+       65,
+       44,
+       15
+      ],
+      "text": {
+       "en": "J1 and D1: the diode blocks a supply connected backwards.",
+       "es": "J1 y D1: el diodo bloquea una alimentación conectada al revés."
+      }
+     },
+     {
+      "at": [
+       117,
+       64,
+       26,
+       28
+      ],
+      "text": {
+       "en": "U1 gives 3.3 V. EN goes to VIN: it is always on.",
+       "es": "U1 entrega 3,3 V. EN va a VIN: está siempre encendido."
+      }
+     },
+     {
+      "at": [
+       97,
+       74,
+       14,
+       26
+      ],
+      "text": {
+       "en": "C1, 1 µF at the input.",
+       "es": "C1, 1 µF en la entrada."
+      }
+     },
+     {
+      "at": [
+       150,
+       74,
+       16,
+       26
+      ],
+      "text": {
+       "en": "C2, 10 µF at the output.",
+       "es": "C2, 10 µF en la salida."
+      }
+     }
+    ],
+    "phone": [
+     95,
+     61,
+     56,
+     40
+    ]
+   },
+   "see": {
+    "en": "Every pin joined to something. GND is a power symbol, and VOUT carries the name 3V3.",
+    "es": "Cada pin unido a algo. GND es un símbolo de alimentación, y VOUT lleva el nombre 3V3."
+   },
+   "mistake": {
+    "en": "Copying the pin numbers of another regulator. The same package can have them in another order: read them in the data sheet of yours.",
+    "es": "Copiar los números de pin de otro regulador. El mismo encapsulado puede tenerlos en otro orden: léelos en la hoja de datos del tuyo."
+   },
+   "state": "a2-power",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "In Power, press H and place three labels: VIN and 3V3 as Output, and GND as Passive. Join each one to its net.",
+    "es": "En Power, pulsa H y coloca tres etiquetas: VIN y 3V3 como Output, y GND como Passive. Une cada una a su red."
+   },
+   "path": [
+    "Place",
+    "Place Hierarchical Labels"
+   ],
+   "keys": [
+    "H"
+   ],
+   "picture": {
+    "after": {
+     "shot": "label"
+    },
+    "alt": {
+     "en": "Hierarchical label dialog with the name VIN and the shape Output",
+     "es": "Diálogo de etiqueta jerárquica con el nombre VIN y la forma Output"
+    },
+    "marks": [
+     {
+      "at": [
+       54,
+       12,
+       868,
+       34
+      ],
+      "text": {
+       "en": "The name: the sheet's pin will have the same one.",
+       "es": "El nombre: el pin de la hoja tendrá el mismo."
+      }
+     },
+     {
+      "at": [
+       4,
+       300,
+       114,
+       22
+      ],
+      "text": {
+       "en": "The shape says which way the signal goes. Power leaves this sheet: Output.",
+       "es": "La forma dice hacia dónde va la señal. La energía sale de esta hoja: Output."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     470,
+     446
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "a2-power",
+     "view": "schematic",
+     "crop": [
+      36,
+      40,
+      152,
+      63
+     ],
+     "sheet": "Power.kicad_sch"
+    },
+    "after": {
+     "state": "a3-labels",
+     "view": "schematic",
+     "crop": [
+      36,
+      40,
+      152,
+      63
+     ],
+     "sheet": "Power.kicad_sch"
+    },
+    "alt": {
+     "en": "Power sheet with three hierarchical labels on the right: VIN, 3V3 and GND",
+     "es": "Hoja Power con tres etiquetas jerárquicas a la derecha: VIN, 3V3 y GND"
+    },
+    "marks": [
+     {
+      "at": [
+       161,
+       59,
+       27,
+       33
+      ],
+      "text": {
+       "en": "The three doors of this sheet.",
+       "es": "Las tres puertas de esta hoja."
+      }
+     }
+    ],
+    "phone": [
+     128,
+     55,
+     60,
+     46
+    ]
+   },
+   "see": {
+    "en": "Three labels on the right of the sheet, each with a wire up to its net.",
+    "es": "Tres etiquetas a la derecha de la hoja, cada una con un cable hasta su red."
+   },
+   "mistake": {
+    "en": "Using an ordinary label (L). It only names a net inside its own sheet: the sheet above will not see it.",
+    "es": "Usar una etiqueta común (L). Solo nombra una red dentro de su hoja: la hoja de arriba no la verá."
+   },
+   "state": "a3-labels"
+  },
+  "s0-4": {
+   "do": {
+    "en": "Go back to the root page and open Sync All Sheet Pins. In Power, choose the three labels, press Add Sheet Pins and place each pin on the edge.",
+    "es": "Vuelve a la página raíz y abre Sync All Sheet Pins. En Power, elige las tres etiquetas, pulsa Add Sheet Pins y coloca cada pin en el borde."
+   },
+   "path": [
+    "Place",
+    "Sync All Sheet Pins..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "sync"
+    },
+    "alt": {
+     "en": "Sync dialog: the sheet Power has no pins and its file has three labels",
+     "es": "Diálogo de sincronización: la hoja Power no tiene pines y su archivo tiene tres etiquetas"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       8,
+       82,
+       32
+      ],
+      "text": {
+       "en": "The triangle warns: this sheet and its file do not agree.",
+       "es": "El triángulo avisa: esta hoja y su archivo no coinciden."
+      }
+     },
+     {
+      "at": [
+       244,
+       88,
+       222,
+       82
+      ],
+      "text": {
+       "en": "The labels that have no pin yet.",
+       "es": "Las etiquetas que todavía no tienen pin."
+      }
+     },
+     {
+      "at": [
+       244,
+       370,
+       222,
+       32
+      ],
+      "text": {
+       "en": "Add Sheet Pins creates the pins that are missing.",
+       "es": "Add Sheet Pins crea los pines que faltan."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     450
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "a3-labels",
+     "view": "schematic",
+     "crop": [
+      36,
+      52,
+      204,
+      50
+     ]
+    },
+    "after": {
+     "state": "a4-sheet-pins",
+     "view": "schematic",
+     "crop": [
+      36,
+      52,
+      204,
+      50
+     ]
+    },
+    "alt": {
+     "en": "Root page: the sheet Power now has the pins VIN, 3V3 and GND",
+     "es": "Página raíz: la hoja Power ya tiene los pines VIN, 3V3 y GND"
+    },
+    "marks": [
+     {
+      "at": [
+       69,
+       62,
+       14,
+       18
+      ],
+      "text": {
+       "en": "The three new pins, ready for their wires.",
+       "es": "Los tres pines nuevos, listos para sus cables."
+      }
+     }
+    ],
+    "phone": [
+     36,
+     52,
+     60,
+     50
+    ]
+   },
+   "see": {
+    "en": "Three pins on the edge of Power: VIN, 3V3 and GND. ERC gives three errors, because nothing is joined to them yet.",
+    "es": "Tres pines en el borde de Power: VIN, 3V3 y GND. El ERC da tres errores, porque todavía no hay nada unido a ellos."
+   },
+   "mistake": {
+    "en": "Writing a pin by hand with another name. The pin «3.3V» does not join the label «3V3».",
+    "es": "Escribir un pin a mano con otro nombre. El pin «3.3V» no se une con la etiqueta «3V3»."
+   },
+   "state": "a4-sheet-pins"
+  },
+  "s0-5": {
+   "do": {
+    "en": "In MCU, place the module, its reset, the BOOT button, the programming connector and the capacitors. Add its labels, sync, and join Power with MCU.",
+    "es": "En MCU, coloca el módulo, su reinicio, el botón BOOT, el conector de programación y los condensadores. Agrega sus etiquetas, sincroniza y une Power con MCU."
+   },
+   "picture": {
+    "after": {
+     "state": "a5-mcu",
+     "view": "schematic",
+     "crop": [
+      33,
+      24,
+      210,
+      134
+     ],
+     "sheet": "MCU.kicad_sch"
+    },
+    "alt": {
+     "en": "MCU sheet: ESP32-S3-WROOM-1 module, reset, BOOT button, divider and programming connector",
+     "es": "Hoja MCU: módulo ESP32-S3-WROOM-1, reinicio, botón BOOT, divisor y conector de programación"
+    },
+    "marks": [
+     {
+      "at": [
+       50,
+       64,
+       40,
+       30
+      ],
+      "text": {
+       "en": "C3 and C4: 22 µF and 100 nF for the module.",
+       "es": "C3 y C4: 22 µF y 100 nF para el módulo."
+      }
+     },
+     {
+      "at": [
+       50,
+       100,
+       40,
+       30
+      ],
+      "text": {
+       "en": "R1 and C5: they release EN when the 3.3 V are already there.",
+       "es": "R1 y C5: sueltan EN cuando los 3,3 V ya están."
+      }
+     },
+     {
+      "at": [
+       48,
+       134,
+       38,
+       16
+      ],
+      "text": {
+       "en": "SW1 holds BOOT low to enter download mode.",
+       "es": "SW1 lleva BOOT a nivel bajo para entrar en modo de descarga."
+      }
+     },
+     {
+      "at": [
+       193,
+       64,
+       40,
+       44
+      ],
+      "text": {
+       "en": "The divider lets the ADC read VIN at half its voltage.",
+       "es": "El divisor deja que el ADC lea VIN a la mitad de su tensión."
+      }
+     },
+     {
+      "at": [
+       190,
+       124,
+       42,
+       22
+      ],
+      "text": {
+       "en": "J2: power, serial port, EN and BOOT.",
+       "es": "J2: alimentación, puerto serie, EN y BOOT."
+      }
+     }
+    ],
+    "phone": [
+     45,
+     60,
+     52,
+     94
+    ]
+   },
+   "see": {
+    "en": "Every pin joined or marked with ×. ERC still complains: the bus I²C has no partner until the next step.",
+    "es": "Cada pin unido o marcado con ×. El ERC todavía reclama: el bus I²C no tiene pareja hasta el paso siguiente."
+   },
+   "mistake": {
+    "en": "Leaving EN with no resistor or capacitor. The module may start before its supply is stable.",
+    "es": "Dejar EN sin resistencia ni condensador. El módulo puede arrancar antes de que su alimentación sea estable."
+   },
+   "state": "a5-mcu",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "In Sensors_IO, place the sensor with its capacitor, one pull-up per line and the external connector. Add its labels, sync, and join the bus.",
+    "es": "En Sensors_IO, coloca el sensor con su condensador, una resistencia pull-up por línea y el conector externo. Agrega sus etiquetas, sincroniza y une el bus."
+   },
+   "picture": {
+    "after": {
+     "state": "a6-sensors",
+     "view": "schematic",
+     "crop": [
+      28,
+      24,
+      188,
+      84
+     ],
+     "sheet": "Sensors_IO.kicad_sch"
+    },
+    "alt": {
+     "en": "Sensors_IO sheet: SHT31 sensor, two 2.2 kΩ resistors and the external I²C connector",
+     "es": "Hoja Sensors_IO: sensor SHT31, dos resistencias de 2,2 kΩ y el conector I²C externo"
+    },
+    "marks": [
+     {
+      "at": [
+       42,
+       72,
+       20,
+       33
+      ],
+      "text": {
+       "en": "C7, the sensor's own capacitor.",
+       "es": "C7, el condensador propio del sensor."
+      }
+     },
+     {
+      "at": [
+       64,
+       72,
+       53,
+       36
+      ],
+      "text": {
+       "en": "U3, with ADDR to GND: it answers at 0x44.",
+       "es": "U3, con ADDR a GND: responde en 0x44."
+      }
+     },
+     {
+      "at": [
+       132,
+       69,
+       34,
+       31
+      ],
+      "text": {
+       "en": "One pull-up per line, and only one for the whole bus.",
+       "es": "Una pull-up por línea, y solo una para todo el bus."
+      }
+     }
+    ],
+    "phone": [
+     62,
+     64,
+     56,
+     44
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "a5-mcu",
+     "view": "schematic",
+     "crop": [
+      36,
+      52,
+      204,
+      50
+     ]
+    },
+    "after": {
+     "state": "a6-sensors",
+     "view": "schematic",
+     "crop": [
+      36,
+      52,
+      204,
+      50
+     ]
+    },
+    "alt": {
+     "en": "Root page with the three sheets joined",
+     "es": "Página raíz con las tres hojas unidas"
+    },
+    "marks": [
+     {
+      "at": [
+       82,
+       62,
+       36,
+       20
+      ],
+      "text": {
+       "en": "VIN, 3V3 and GND go from Power to MCU.",
+       "es": "VIN, 3V3 y GND van de Power a MCU."
+      }
+     },
+     {
+      "at": [
+       157,
+       62,
+       36,
+       11
+      ],
+      "text": {
+       "en": "The two lines of the bus.",
+       "es": "Las dos líneas del bus."
+      }
+     },
+     {
+      "at": [
+       173,
+       74,
+       20,
+       14
+      ],
+      "text": {
+       "en": "3V3 and GND reach the sensor by their names.",
+       "es": "3V3 y GND llegan al sensor por su nombre."
+      }
+     }
+    ],
+    "phone": [
+     148,
+     54,
+     60,
+     36
+    ]
+   },
+   "see": {
+    "en": "SDA and SCL reach the MCU by the root page, and ERC is clean.",
+    "es": "SDA y SCL llegan al MCU por la página raíz, y el ERC queda limpio."
+   },
+   "mistake": {
+    "en": "Placing PWR_FLAG on any net that complains. It says «this net is fed from here»: put it only where power really enters.",
+    "es": "Poner PWR_FLAG en cualquier red que reclame. Significa «esta red se alimenta desde aquí»: ponlo solo donde entra energía de verdad."
+   },
+   "state": "a6-sensors",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "On the root page, open the Electrical Rules Checker and press Run ERC. Read each message, fix its cause and run it again.",
+    "es": "En la página raíz, abre Electrical Rules Checker y pulsa Run ERC. Lee cada mensaje, corrige su causa y repite."
+   },
+   "path": [
+    "Inspect",
+    "Electrical Rules Checker"
+   ],
+   "picture": {
+    "before": {
+     "shot": "erc-pending"
+    },
+    "after": {
+     "shot": "erc-clean"
+    },
+    "alt": {
+     "en": "ERC dialog with no violations: zero errors and zero warnings",
+     "es": "Diálogo del ERC sin infracciones: cero errores y cero advertencias"
+    },
+    "marks": [
+     {
+      "at": [
+       150,
+       352,
+       250,
+       30
+      ],
+      "text": {
+       "en": "Errors 0 and Warnings 0.",
+       "es": "Errors 0 y Warnings 0."
+      }
+     },
+     {
+      "at": [
+       576,
+       400,
+       92,
+       34
+      ],
+      "text": {
+       "en": "Run ERC repeats the check after each change.",
+       "es": "Run ERC repite la revisión después de cada cambio."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     440,
+     439
+    ]
+   },
+   "see": {
+    "en": "Before joining the sheets, three errors «Pin not connected». Afterwards, none.",
+    "es": "Antes de unir las hojas, tres errores «Pin not connected». Después, ninguno."
+   },
+   "mistake": {
+    "en": "Excluding a message to make it disappear. ERC checks connections: it does not know if your resistor is the right one.",
+    "es": "Excluir un mensaje para que desaparezca. El ERC revisa conexiones: no sabe si tu resistencia es la correcta."
+   },
+   "state": "a6-sensors"
+  },
+  "s0-8": {
+   "do": {
+    "en": "Check each part's footprint. Then press F8, read the list of changes, and press Update PCB.",
+    "es": "Comprueba la huella de cada componente. Después pulsa F8, lee la lista de cambios y pulsa Update PCB."
+   },
+   "path": [
+    "Tools",
+    "Update PCB from Schematic..."
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "update-pcb"
+    },
+    "alt": {
+     "en": "Update PCB from Schematic: the list of footprints to add, with 0 warnings and 0 errors",
+     "es": "Update PCB from Schematic: la lista de huellas por agregar, con 0 advertencias y 0 errores"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       342,
+       720,
+       232
+      ],
+      "text": {
+       "en": "What it will do: here, add each footprint.",
+       "es": "Lo que va a hacer: aquí, agregar cada huella."
+      }
+     },
+     {
+      "at": [
+       610,
+       624,
+       114,
+       36
+      ],
+      "text": {
+       "en": "Update PCB does it. Close leaves the board as it was.",
+       "es": "Update PCB lo hace. Close deja la placa como estaba."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     330,
+     460,
+     334
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "placed"
+    },
+    "alt": {
+     "en": "PCB Editor with the footprints placed and joined by thin lines",
+     "es": "Editor de placas con las huellas en su lugar, unidas por líneas finas"
+    },
+    "marks": [
+     {
+      "at": [
+       145,
+       168,
+       706,
+       512
+      ],
+      "text": {
+       "en": "Each thin line is a connection still to route.",
+       "es": "Cada línea fina es una conexión por trazar."
+      }
+     },
+     {
+      "at": [
+       345,
+       748,
+       70,
+       30
+      ],
+      "text": {
+       "en": "KiCad counts them: 54.",
+       "es": "KiCad las cuenta: 54."
+      }
+     }
+    ],
+    "phone": [
+     130,
+     160,
+     440,
+     400
+    ]
+   },
+   "see": {
+    "en": "«Total warnings: 0, errors: 0». The footprints arrive together in a group; then you take them to their places.",
+    "es": "«Total warnings: 0, errors: 0». Las huellas llegan juntas en un grupo; después tú las llevas a su lugar."
+   },
+   "mistake": {
+    "en": "Pressing Update PCB without reading. A line that deletes a footprint also takes away your work on it.",
+    "es": "Pulsar Update PCB sin leer. Una línea que borra una huella también se lleva tu trabajo en ella."
+   },
+   "state": "a7-board",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-9": {
+   "do": {
+    "en": "Save the schematic and the board, close KiCad and open the project again. With Ctrl+H, show the hierarchy and check the three sheets.",
+    "es": "Guarda el esquemático y la placa, cierra KiCad y vuelve a abrir el proyecto. Con Ctrl+H, muestra la jerarquía y comprueba las tres hojas."
+   },
+   "keys": [
+    "Ctrl+S",
+    "Ctrl+H"
+   ],
+   "picture": {
+    "before": {
+     "shot": "empty"
+    },
+    "after": {
+     "shot": "hierarchy"
+    },
+    "alt": {
+     "en": "The reopened project: root page with three joined sheets and four pages in the hierarchy panel",
+     "es": "El proyecto reabierto: página raíz con tres hojas unidas y cuatro páginas en el panel de jerarquía"
+    },
+    "marks": [
+     {
+      "at": [
+       2,
+       356,
+       298,
+       94
+      ],
+      "text": {
+       "en": "Four pages: the root and its three sheets.",
+       "es": "Cuatro páginas: la raíz y sus tres hojas."
+      }
+     },
+     {
+      "at": [
+       486,
+       278,
+       516,
+       114
+      ],
+      "text": {
+       "en": "The three sheets, with their pins and wires.",
+       "es": "Las tres hojas, con sus pines y sus cables."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     335,
+     320,
+     140
+    ]
+   },
+   "see": {
+    "en": "The same pages, pins and wires as before closing.",
+    "es": "Las mismas páginas, pines y cables que antes de cerrar."
+   },
+   "mistake": {
+    "en": "Copying only the root file to share the project. Without the other three .kicad_sch files, the sheets open empty.",
+    "es": "Copiar solo el archivo de la raíz para compartir el proyecto. Sin los otros tres archivos .kicad_sch, las hojas se abren vacías."
+   },
+   "state": "a7-board"
+  }
+ }
+}

@@ -5,10 +5,10 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
-- **Un tutorial de KiCad que se ve:** «Enforce a real rule and test that DRC catches it» muestra cada uno de sus
-  8 pasos con la ventana real de KiCad 10 antes y después, lo que debes ver, el error típico, los menús en inglés y
+- **Tutoriales de KiCad que se ven:** el esquemático jerárquico, el apilado, GND y retorno, y DRC muestran cada uno
+  de sus pasos con la ventana real de KiCad 10 antes y después, lo que debes ver, el error típico, los menús en inglés y
   en español, un clip corto donde algo se mueve y el proyecto de ese paso para abrirlo en KiCad. El texto completo
-  del handbook queda a un clic. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
+  del handbook queda a un clic. Cada uno trae un video de 60 a 90 s armado con sus propios pasos. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
 - **Un visor de placas en la página:** acercar, ver el cobre de una cara, resaltar una red. Carga solo al abrirlo.
 - **Una pieza como módulo o como chip suelto:** BMI270, BME688, BMM350, MCP3008 y el nuevo TMP102. Como chip, el
   proyecto agrega lo que pide su hoja de datos (desacoplo, pin de dirección, regulador…), cada cosa con su página;

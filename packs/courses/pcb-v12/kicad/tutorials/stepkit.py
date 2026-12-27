@@ -53,6 +53,10 @@ class State:
     severities: dict[str, str] = dataclasses.field(default_factory=dict)
     #: extra files (project libraries, notes), path → content
     files: dict[str, str] = dataclasses.field(default_factory=dict)
+    #: The physical stackup, as Board Setup writes it (kit.stackup).
+    stackup: str = ""
+    #: More of the project file, merged into it: {"net_settings": {…}}.
+    project: dict = dataclasses.field(default_factory=dict)
 
 
 def project_json(name: str, s: State) -> str:
@@ -66,7 +70,16 @@ def project_json(name: str, s: State) -> str:
         settings["classes"].append({"name": c.name, "clearance": c.clearance, "track_width": c.track, "via_diameter": c.via,
                                     "via_drill": c.drill, "priority": len(settings["classes"]) - 1})
     settings["netclass_patterns"] = [{"netclass": cls, "pattern": net} for net, cls in s.assign.items()]
+    _merge(base, s.project)
     return json.dumps(base, indent=2) + "\n"
+
+
+def _merge(base: dict, more: dict) -> None:
+    for k, v in more.items():
+        if isinstance(v, dict) and isinstance(base.get(k), dict):
+            _merge(base[k], v)
+        else:
+            base[k] = v
 
 
 def write(folder: Path, name: str, s: State) -> list[Path]:
@@ -87,6 +100,10 @@ def write(folder: Path, name: str, s: State) -> list[Path]:
         # SaveBoard also writes a project of its own next to the board: keep ours.
         pcb = folder / f"{name}.kicad_pcb"
         pcbnew.SaveBoard(str(pcb), s.board, True)
+        if s.stackup:
+            text = pcb.read_text(encoding="utf-8")
+            assert "\n\t(setup\n" in text and "(stackup" not in text
+            pcb.write_text(text.replace("\n\t(setup\n", f"\n\t(setup\n{s.stackup}", 1), encoding="utf-8")
         (folder / f"{name}.kicad_pro").write_text(project_json(name, s), encoding="utf-8")
         out.append(pcb)
     return sorted(out)
@@ -128,7 +145,9 @@ def check(folder: Path, name: str) -> dict:
         parity = ["--schematic-parity"] if sch.exists() else []
         cli("pcb", "drc", "--format", "json", "--severity-error", "--severity-warning", *parity, "-o", str(out), str(pcb))
         d = json.loads(out.read_text())
-        report["drc"] = tidy(d["violations"] + d["unconnected_items"] + d["schematic_parity"])
+        report["drc"] = tidy(d["violations"] + d["schematic_parity"])
+        # A board still being routed is not a wrong one: what is missing is counted apart.
+        report["unrouted"] = tidy(d["unconnected_items"])
         out.unlink()
     for extra in folder.glob("*.kicad_prl"):
         extra.unlink()

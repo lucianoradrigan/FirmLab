@@ -97,6 +97,11 @@
   inset-inline-end: 8px;
   margin-block-start: -20px;
 }
+.mark[data-number="below"] b {
+  inset-block-start: 100%;
+  inset-inline-end: 8px;
+  margin-block-start: -4px;
+}
 .picture figcaption {
   display: grid;
   gap: 8px;

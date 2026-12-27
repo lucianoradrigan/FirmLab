@@ -35,10 +35,25 @@ SETUP_PAGES = {name: 12 + 21 * i for i, name in enumerate((
     "Violation Severity", "Board Data", "Embedded Files"))}
 
 
+# The menu bar: where each title is, and how far down each entry a tutorial opens.
+MENUS = {
+    "eeschema": {"File": 18, "Edit": 59, "View": 103, "Place": 153, "Inspect": 210, "Tools": 266},
+    "pcbnew": {"File": 18, "Edit": 59, "View": 103, "Place": 153, "Route": 205, "Inspect": 264, "Tools": 320},
+}
+ENTRIES = {
+    "eeschema": {"Place Hierarchical Labels": 313, "Draw Hierarchical Sheets": 338, "Sync All Sheet Pins...": 388, "Electrical Rules Checker": 64,
+                 "Symbol Editor": 114, "Annotate Schematic...": 268, "Assign Footprints...": 318, "Generate Bill of Materials...": 343},
+    "pcbnew": {"Board Setup...": 316, "Plot...": 392, "Fill All Zones": 417, "3D Viewer": 88, "Draw Filled Zones": 87, "Draw Rule Areas": 112,
+               "Add Board Characteristics": 490, "Add Stackup Table": 515, "Route Single Track": 64, "Route Differential Pair": 89,
+               "Tune Length of a Single Track": 114, "Tune Skew of a Differential Pair": 164, "Show Board Statistics": 38, "Design Rules Checker": 88,
+               "Clearance Resolution": 189, "Calculator Tools": 88, "Footprint Editor": 140, "Zone Manager...": 215},
+}
+
+
 class App:
     """One KiCad editor on one state."""
 
-    def __init__(self, exe: str, state: str, suffix: str, *, layers: str = LAYERS, size: tuple[int, int] = SIZE) -> None:
+    def __init__(self, exe: str, state: str, suffix: str, *, layers: str = LAYERS, active: int = 0, size: tuple[int, int] = SIZE) -> None:
         shutil.rmtree(WORK, ignore_errors=True)
         shutil.copytree(STATES / state, WORK)
         shutil.rmtree(CONFIG, ignore_errors=True)
@@ -46,9 +61,10 @@ class App:
         os.environ["KICAD_CONFIG_HOME"] = str(CONFIG)
         if suffix == "kicad_pcb":
             (WORK / f"{state}.kicad_prl").write_text(json.dumps({
-                "board": {"visible_layers": layers, "active_layer": 0, "active_layer_preset": ""},
+                "board": {"visible_layers": layers, "active_layer": active, "active_layer_preset": ""},
                 "meta": {"filename": f"{state}.kicad_prl", "version": 5}}))
         x11.move(1580, 980)  # off the window: a tooltip would be a surprise too
+        self.exe = exe
         self.process = subprocess.Popen([exe, str(WORK / f"{state}.{suffix}")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.time() + 60
         while time.time() < deadline and not any(w.w * w.h > 400_000 for w in x11.windows()):
@@ -74,7 +90,37 @@ class App:
                 time.sleep(1)
                 return [w for w in x11.windows() if w.id != self.main.id and w.w > 150 and w.h > 90][-1]
             time.sleep(0.2)
-        raise SystemExit(f"no dialog opened: {x11.windows()}")
+        x11.grab().save(OUT / "unexpected.png")
+        raise SystemExit(f"no dialog opened: {x11.windows()} (see unexpected.png)")
+
+    def editor(self, exe: str, y: int) -> None:
+        """From the project manager, open one of its editors: only so do the schematic and the board talk to each other."""
+        before = {w.id for w in x11.windows()}
+        x11.click(322, y)
+        deadline = time.time() + 40
+        while time.time() < deadline and not any(w.id not in before and w.w * w.h > 400_000 for w in x11.windows()):
+            time.sleep(0.3)
+        time.sleep(4)
+        self.main = max((w for w in x11.windows() if w.id not in before), key=lambda w: w.w * w.h)
+        self.exe = exe
+        x11.place(self.main.id, 0, 0, *self.size)
+        time.sleep(1.5)
+        x11.focus(self.main.id)
+
+    def menu(self, title: str, entry: str = "", seconds: float = 0.0) -> None:
+        """Open a menu, and choose one of its entries."""
+        x11.click(MENUS[self.exe][title], 13, seconds=seconds)
+        time.sleep(0.8)
+        if entry:
+            x11.click(MENUS[self.exe][title] + 60, ENTRIES[self.exe][entry], seconds=seconds)
+
+    def sheet(self, row: int) -> None:
+        """A sheet of the Schematic Hierarchy panel, by its row (0 is the root)."""
+        x11.click(115, 367 + 23 * row, times=2)
+        time.sleep(1.5)
+        x11.move(770, 700)
+        x11.key("Home")
+        time.sleep(1.2)
 
     def resize(self, w: x11.Window, width: int, height: int, x: int = 60, y: int = 20) -> x11.Window:
         x11.place(w.id, x, y, width, height)
@@ -103,7 +149,7 @@ class App:
         self.outline = outline
         x11.focus(self.main.id)
         x11.move(self.size[0] // 2 - 100, self.size[1] // 2)
-        x11.key("Control+Home")
+        x11.key("Home")
         time.sleep(1.2)
         left, top = 45, 105
         im = x11.grab((left, top, self.size[0] - 285, self.size[1] - 65))

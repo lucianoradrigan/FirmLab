@@ -1,0 +1,600 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-make-the-physical-stackup-explicit",
+ "label": "4.7",
+ "states": {
+  "b0-two-layers": {
+   "erc": [],
+   "drc": [
+    "invalid_outline"
+   ],
+   "unrouted": 54,
+   "text": {
+    "en": "The placed board, two layers",
+    "es": "La placa ubicada, dos capas"
+   }
+  },
+  "b1-four-layers": {
+   "erc": [],
+   "drc": [
+    "invalid_outline"
+   ],
+   "unrouted": 54,
+   "text": {
+    "en": "Four copper layers",
+    "es": "Cuatro capas de cobre"
+   }
+  },
+  "b2-stackup": {
+   "erc": [],
+   "drc": [
+    "invalid_outline"
+   ],
+   "unrouted": 54,
+   "text": {
+    "en": "With the example's stackup",
+    "es": "Con el apilado del ejemplo"
+   }
+  },
+  "b3-minimums": {
+   "erc": [],
+   "drc": [
+    "invalid_outline"
+   ],
+   "unrouted": 54,
+   "text": {
+    "en": "With the fabricator's minimums",
+    "es": "Con los mínimos del fabricante"
+   }
+  },
+  "b4-classes": {
+   "erc": [],
+   "drc": [
+    "invalid_outline"
+   ],
+   "unrouted": 54,
+   "text": {
+    "en": "With the three net classes",
+    "es": "Con las tres clases de red"
+   }
+  },
+  "b5-outline": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "With its edge",
+    "es": "Con su borde"
+   }
+  },
+  "b6-notes": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "With the fabrication notes",
+    "es": "Con las notas de fabricación"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "In Board Setup, open Physical Stackup and set Copper layers to 4. First check that the budget covers a four-layer board.",
+    "es": "En Board Setup, abre Physical Stackup y pon Copper layers en 4. Antes comprueba que el presupuesto alcanza para cuatro capas."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Board Stackup",
+    "Physical Stackup"
+   ],
+   "picture": {
+    "before": {
+     "shot": "count-before"
+    },
+    "after": {
+     "shot": "count"
+    },
+    "alt": {
+     "en": "Physical Stackup with four copper layers: F.Cu, In1.Cu, In2.Cu and B.Cu",
+     "es": "Physical Stackup con cuatro capas de cobre: F.Cu, In1.Cu, In2.Cu y B.Cu"
+    },
+    "marks": [
+     {
+      "at": [
+       224,
+       8,
+       170,
+       36
+      ],
+      "text": {
+       "en": "In KiCad 10 the number of layers is chosen here.",
+       "es": "En KiCad 10, el número de capas se elige aquí."
+      }
+     },
+     {
+      "at": [
+       224,
+       264,
+       570,
+       32
+      ],
+      "text": {
+       "en": "In1.Cu: it will be the GND plane.",
+       "es": "In1.Cu: será el plano de GND."
+      }
+     },
+     {
+      "at": [
+       224,
+       332,
+       570,
+       32
+      ],
+      "text": {
+       "en": "In2.Cu: it will carry 3V3.",
+       "es": "In2.Cu: llevará 3V3."
+      }
+     }
+    ],
+    "phone": [
+     222,
+     0,
+     580,
+     410
+    ]
+   },
+   "see": {
+    "en": "Four rows of copper. In Board Editor Layers, In1.Cu and In2.Cu appear as well.",
+    "es": "Cuatro filas de cobre. En Board Editor Layers también aparecen In1.Cu e In2.Cu."
+   },
+   "mistake": {
+    "en": "Looking for the number of layers in Board Editor Layers. In KiCad 10, that page names the layers but does not add them.",
+    "es": "Buscar el número de capas en Board Editor Layers. En KiCad 10, esa página nombra las capas, pero no las agrega."
+   },
+   "state": "b1-four-layers"
+  },
+  "s0-1": {
+   "do": {
+    "en": "Copy your fabricator's stackup: thickness, material and Epsilon R of each layer. The figures in the picture are only an example.",
+    "es": "Copia el apilado de tu fabricante: grosor, material y Epsilon R de cada capa. Las cifras de la imagen son solo un ejemplo."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Board Stackup",
+    "Physical Stackup"
+   ],
+   "picture": {
+    "before": {
+     "shot": "count"
+    },
+    "after": {
+     "shot": "stackup"
+    },
+    "alt": {
+     "en": "Physical Stackup with an example: 0.18 mm outer dielectric, 1.115 mm core and 1.6 mm in total",
+     "es": "Physical Stackup con un ejemplo: dieléctrico exterior de 0,18 mm, núcleo de 1,115 mm y 1,6 mm en total"
+    },
+    "marks": [
+     {
+      "at": [
+       224,
+       230,
+       870,
+       33
+      ],
+      "text": {
+       "en": "From F.Cu to its GND plane there are only 0.18 mm.",
+       "es": "De F.Cu a su plano de GND hay solo 0,18 mm."
+      }
+     },
+     {
+      "at": [
+       224,
+       298,
+       870,
+       33
+      ],
+      "text": {
+       "en": "Nearly all the thickness is in the core.",
+       "es": "Casi todo el grosor está en el núcleo."
+      }
+     },
+     {
+      "at": [
+       224,
+       550,
+       340,
+       38
+      ],
+      "text": {
+       "en": "The sum must give the thickness you will order.",
+       "es": "La suma debe dar el grosor que vas a pedir."
+      }
+     }
+    ],
+    "phone": [
+     222,
+     60,
+     580,
+     530
+    ]
+   },
+   "see": {
+    "en": "«Board thickness from stackup» gives the board you ordered: here, 1.6 mm.",
+    "es": "«Board thickness from stackup» da la placa que pediste: aquí, 1,6 mm."
+   },
+   "mistake": {
+    "en": "Using 1.6 mm as the distance from a track to its plane. The distance that counts is that of the outer dielectric.",
+    "es": "Usar 1,6 mm como distancia entre una pista y su plano. La que cuenta es la del dieléctrico exterior."
+   },
+   "state": "b2-stackup"
+  },
+  "s0-2": {
+   "do": {
+    "en": "In Constraints, write the least your fabricator accepts: clearance, track width, via and hole.",
+    "es": "En Constraints, escribe lo mínimo que acepta tu fabricante: separación, ancho de pista, vía y agujero."
+   },
+   "path": [
+    "Board Setup...",
+    "Design Rules",
+    "Constraints"
+   ],
+   "picture": {
+    "before": {
+     "shot": "minimums-before"
+    },
+    "after": {
+     "shot": "minimums"
+    },
+    "alt": {
+     "en": "Constraints page with 0.127 mm of clearance and track width, and 0.2 mm holes",
+     "es": "Página Constraints con 0,127 mm de separación y de ancho de pista, y agujeros de 0,2 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       224,
+       38,
+       410,
+       82
+      ],
+      "text": {
+       "en": "Clearance and track width: 0.127 mm in this example.",
+       "es": "Separación y ancho de pista: 0,127 mm en este ejemplo."
+      }
+     },
+     {
+      "at": [
+       224,
+       212,
+       410,
+       42
+      ],
+      "text": {
+       "en": "The smallest via: 0.45 mm.",
+       "es": "La vía más pequeña: 0,45 mm."
+      }
+     },
+     {
+      "at": [
+       224,
+       380,
+       410,
+       42
+      ],
+      "text": {
+       "en": "The smallest hole: 0.2 mm.",
+       "es": "El agujero más pequeño: 0,2 mm."
+      }
+     }
+    ],
+    "phone": [
+     222,
+     0,
+     420,
+     440
+    ]
+   },
+   "see": {
+    "en": "DRC will mark anything smaller, whatever its class.",
+    "es": "El DRC marcará todo lo que sea menor, sea cual sea su clase."
+   },
+   "mistake": {
+    "en": "Drawing everything at the minimum. It is a limit of the factory; tension between nets can ask for more distance.",
+    "es": "Dibujar todo al mínimo. Es un límite de la fábrica; la tensión entre redes puede pedir más distancia."
+   },
+   "state": "b3-minimums"
+  },
+  "s0-3": {
+   "do": {
+    "en": "In Net Classes, create Power at 0.5 mm and Sensitive with 0.3 mm of clearance. Assign the supplies to the first and VIN_SENSE to the second.",
+    "es": "En Net Classes, crea Power con 0,5 mm y Sensitive con 0,3 mm de separación. Asigna las alimentaciones a la primera y VIN_SENSE a la segunda."
+   },
+   "path": [
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "before": {
+     "shot": "classes-before"
+    },
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes with Power, Sensitive and Default, and the nets assigned by pattern",
+     "es": "Net Classes con Power, Sensitive y Default, y las redes asignadas por patrón"
+    },
+    "marks": [
+     {
+      "at": [
+       224,
+       54,
+       870,
+       28
+      ],
+      "text": {
+       "en": "Power: 0.5 mm wide.",
+       "es": "Power: 0,5 mm de ancho."
+      }
+     },
+     {
+      "at": [
+       224,
+       83,
+       870,
+       28
+      ],
+      "text": {
+       "en": "Sensitive: 0.3 mm away from the others.",
+       "es": "Sensitive: a 0,3 mm de las demás."
+      }
+     },
+     {
+      "at": [
+       224,
+       484,
+       870,
+       80
+      ],
+      "text": {
+       "en": "Each pattern, its class, and the nets it matches.",
+       "es": "Cada patrón, su clase y las redes que abarca."
+      }
+     }
+    ],
+    "phone": [
+     222,
+     0,
+     540,
+     130
+    ]
+   },
+   "see": {
+    "en": "The reason, in figures: a 0.5 mm track of 35 µm copper, 40 mm long, has about 39 mΩ. With 0.5 A it loses 20 mV.",
+    "es": "La razón, en cifras: una pista de 0,5 mm con cobre de 35 µm y 40 mm de largo tiene unos 39 mΩ. Con 0,5 A pierde 20 mV."
+   },
+   "mistake": {
+    "en": "Copying widths from another project without the calculation. Write yours beside each class.",
+    "es": "Copiar los anchos de otro proyecto sin el cálculo. Anota el tuyo junto a cada clase."
+   },
+   "state": "b4-classes"
+  },
+  "s0-4": {
+   "do": {
+    "en": "On Edge.Cuts, draw a closed rectangle of 62 × 45 mm. Then run the Design Rules Checker.",
+    "es": "En Edge.Cuts, dibuja un rectángulo cerrado de 62 × 45 mm. Después ejecuta el Design Rules Checker."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "picture": {
+    "before": {
+     "state": "b4-classes",
+     "view": "front",
+     "crop": [
+      97,
+      97,
+      68,
+      51
+     ]
+    },
+    "after": {
+     "state": "b5-outline",
+     "view": "front",
+     "crop": [
+      97,
+      97,
+      68,
+      51
+     ]
+    },
+    "alt": {
+     "en": "The board with its closed edge around the placed parts",
+     "es": "La placa con su borde cerrado alrededor de los componentes"
+    },
+    "marks": [
+     {
+      "at": [
+       99.3,
+       99.3,
+       63.4,
+       46.4
+      ],
+      "text": {
+       "en": "One closed line. The antenna stays at the top edge.",
+       "es": "Una sola línea cerrada. La antena queda en el borde superior."
+      }
+     }
+    ]
+   },
+   "also": {
+    "before": {
+     "shot": "drc-no-edge"
+    },
+    "after": {
+     "shot": "drc-edge"
+    },
+    "alt": {
+     "en": "DRC with no violations; before the edge there was one: malformed outline",
+     "es": "DRC sin infracciones; antes del borde había una: contorno mal formado"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       48,
+       124,
+       32
+      ],
+      "text": {
+       "en": "No violations.",
+       "es": "Ninguna infracción."
+      }
+     },
+     {
+      "at": [
+       140,
+       48,
+       175,
+       32
+      ],
+      "text": {
+       "en": "54 connections still to route.",
+       "es": "54 conexiones por trazar."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     460,
+     200
+    ]
+   },
+   "see": {
+    "en": "The error «Board has malformed outline» disappears. The 54 unconnected items are the tracks still to draw.",
+    "es": "Desaparece el error «Board has malformed outline». Los 54 elementos sin conectar son las pistas que faltan."
+   },
+   "mistake": {
+    "en": "Leaving a corner open by a fraction of a millimetre. The factory cannot tell where the board ends.",
+    "es": "Dejar una esquina abierta por una fracción de milímetro. La fábrica no sabe dónde termina la placa."
+   },
+   "state": "b5-outline",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Place the stackup table and write the notes for the factory: layers, thickness and tolerance, finish and impedance. Ask them to confirm before you order.",
+    "es": "Coloca la tabla del apilado y escribe las notas para la fábrica: capas, grosor y tolerancia, acabado e impedancia. Pide que lo confirmen antes de comprar."
+   },
+   "path": [
+    "Place",
+    "Add Stackup Table"
+   ],
+   "picture": {
+    "before": {
+     "state": "b5-outline",
+     "view": "notes",
+     "crop": [
+      97,
+      97,
+      80,
+      68
+     ]
+    },
+    "after": {
+     "state": "b6-notes",
+     "view": "notes",
+     "crop": [
+      97,
+      97,
+      80,
+      68
+     ]
+    },
+    "alt": {
+     "en": "Board outline with the fabrication notes below it",
+     "es": "Contorno de la placa con las notas de fabricación debajo"
+    },
+    "marks": [
+     {
+      "at": [
+       98,
+       146.5,
+       74,
+       17
+      ],
+      "text": {
+       "en": "Five lines: what each layer is for, thickness, finish and impedance.",
+       "es": "Cinco líneas: para qué es cada capa, grosor, acabado e impedancia."
+      }
+     }
+    ],
+    "phone": [
+     97,
+     145,
+     60,
+     20
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "table"
+    },
+    "alt": {
+     "en": "Stackup table that KiCad draws with the values entered",
+     "es": "Tabla del apilado que KiCad dibuja con los valores escritos"
+    },
+    "marks": [
+     {
+      "at": [
+       450,
+       8,
+       132,
+       428
+      ],
+      "text": {
+       "en": "Add Stackup Table takes the thicknesses from Physical Stackup: nothing is typed twice.",
+       "es": "Add Stackup Table toma los grosores de Physical Stackup: nada se escribe dos veces."
+      }
+     },
+     {
+      "at": [
+       6,
+       166,
+       740,
+       31
+      ],
+      "text": {
+       "en": "The 0.18 mm between F.Cu and its GND plane.",
+       "es": "Los 0,18 mm entre F.Cu y su plano de GND."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     585,
+     440
+    ]
+   },
+   "see": {
+    "en": "The notes, the table and Board Setup say the same thing.",
+    "es": "Las notas, la tabla y Board Setup dicen lo mismo."
+   },
+   "mistake": {
+    "en": "Writing «50 Ω» in the notes when nobody calculated the width with the factory's stackup.",
+    "es": "Escribir «50 Ω» en las notas cuando nadie calculó el ancho con el apilado de la fábrica."
+   },
+   "state": "b6-notes"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 440" width="816" height="440">
+<defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b4f9c"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3221f"/></marker></defs>
+<rect width="816" height="440" fill="#bcdcbf"/>
+<rect x="432" y="80" width="38" height="360" fill="#f7f7f5" stroke="#5b6b5b" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M768 286 L509 286 C494 200 499 60 451 56 C398 60 408 200 394 286 L154 286 L34 170" fill="none" stroke="#1b4f9c" stroke-width="7" stroke-dasharray="16 10" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M48 140 L168 260 L768 260" fill="none" stroke="#a3221f" stroke-width="9" stroke-linejoin="round" marker-end="url(#b)"/>
+<rect x="32" y="122" width="32" height="28" rx="4" fill="#a3221f"/><rect x="764" y="244" width="36" height="32" rx="4" fill="#a3221f"/>
+</svg>

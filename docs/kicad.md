@@ -48,6 +48,17 @@ Las vistas son las que dibuja KiCad: `schematic.svg`, `top.svg`, `bottom.svg` (e
 - El tema, los tutoriales previos, los proyectos de KiCad que usa y su video están en `apps/web/src/content/pcb-tutorials.ts`. Un tutorial nuevo del handbook aparece solo en la biblioteca (en «Proyectos» hasta que se le asigne un tema).
 - El tiempo es una estimación: 4 min por paso de KiCad y 10 de lectura (×1,5 en los avanzados).
 
+## Tutoriales visuales
+
+Cada carpeta de `packs/courses/pcb-v12/kicad/tutorials/<id>/` con un `steps.json` es un tutorial cuyos pasos se ven:
+
+- `states.py` dibuja el proyecto de cada paso con `kit.py` (símbolos y huellas de KiCad, hojas, pistas, vías, zonas); `node.py` es la placa Telemetry_Node que comparten varios.
+- `build.py states <id>` los construye y corre ERC y DRC: si un estado no da **exactamente** lo declarado en `steps.json` (errores, y aparte las conexiones por trazar), falla.
+- `shots.py` maneja la ventana real de KiCad dentro de un contenedor sin red (`gui/README.md`); `build.py views <id>` recorta, comprime y empaqueta el ZIP de cada paso en `views/`, que sí va en git.
+- `make tutorial-steps TUTORIAL=<id>` hace todo lo anterior.
+
+**Un cable que se bifurca lleva una etiqueta, no un punto.** Al abrir una hoja, la ventana de KiCad 10.0.8 pierde los puntos de unión de tres cables y su ERC da errores que `kicad-cli` no da. `kit.py` se niega a dibujar una unión de tres.
+
 ## Videos de los tutoriales
 
 Grabar la interfaz de KiCad es frágil, así que los videos se **arman con la salida real de KiCad**, sin narración:
@@ -67,9 +78,9 @@ packs/courses/pcb-v12/kicad/tutorials/
 4. **Determinista.** Las mismas entradas dan los mismos bytes: un hilo, banderas bitexact, sin fechas, y las violaciones ordenadas (los verificadores de KiCad corren en paralelo).
 5. **Web.** `apps/web/tools/tutorials/vite-plugin.ts` sirve `.cache/tutorial-videos/public` en `tutorial-videos/` (con rangos, para poder saltar) y lo copia a `dist/`. Sin videos, el stepper no muestra ninguno. El `<video>` no se reproduce solo, trae los dos subtítulos y abre con el del idioma del lector.
 
-Hay tres videos (unos 26–30 s y menos de 1 MB cada uno): **first-schematic** (2.15, el esquemático del shield pieza a pieza y su ERC), **drc-walkthrough** (9.12, la regla, el defecto, el DRC que lo encuentra y la placa limpia) y **gerber-release** (10.18, DRC, 3D, las dos caras trazadas y la carpeta de Gerber y taladros). Todos se muestran sobre el shield de referencia y lo dicen: 2.15 usa hojas jerárquicas y 9.12 una regla de ancho de pista, mientras que el shield es de una hoja y usa la separación de 0,2 mm. En el estado `02-too-close`, el DRC cuenta 3 errores de separación, uno por cada tramo del desvío.
+**Los tutoriales visuales no necesitan `video.json`.** `film.py` arma su video (60 a 90 s, menos de 1 MB por archivo) con las mismas imágenes, marcas e instrucciones de sus pasos: cada paso muestra el antes, el después y su instrucción como subtítulo, así que el video no puede decir algo distinto de la página. Los que tienen `steps.json` usan `film.py`; los que solo tienen `video.json`, `render.py`.
 
-Para agregar uno: escribe sus estados en `states.py`, su `video.json` (las vistas son `sch`, `copper`, `top`, `bottom`, `3d`, `erc`, `drc` y `files`) y su id en `TUTORIAL_VIDEOS` del Makefile y en `video` de `pcb-tutorials.ts`.
+Para agregar uno sin pasos visuales: escribe sus estados en `states.py`, su `video.json` (las vistas son `sch`, `copper`, `top`, `bottom`, `3d`, `erc`, `drc` y `files`) y su id en `video` de `pcb-tutorials.ts`.
 
 **Grabar la interfaz real (spike, Etapa 10.7b).** Se probó KiCad 10 en Xvfb, manejado con `xdotool` y grabado con `ffmpeg x11grab`:
 - KiCad abre en 3 s y la grabación funciona.

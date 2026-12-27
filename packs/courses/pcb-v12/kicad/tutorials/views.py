@@ -16,16 +16,24 @@ WIDE = 1240  # px: the widest picture (the page's column is 820 px, twice on a s
 PHONE = 720
 LIMIT = 150 * 1024
 DPI = 300
-LAYERS = {"front": "F.Cu,F.Mask,F.Silkscreen,Edge.Cuts", "back": "B.Cu,B.Mask,B.Silkscreen,Edge.Cuts"}
+LAYERS = {"front": "F.Cu,F.Mask,F.Silkscreen,Edge.Cuts", "back": "B.Cu,B.Mask,B.Silkscreen,Edge.Cuts",
+          "in1": "In1.Cu,Edge.Cuts", "in2": "In2.Cu,Edge.Cuts", "f-in1": "In1.Cu,F.Cu,Edge.Cuts", "notes": "F.Fab,F.Courtyard,User.Drawings,User.Comments,Edge.Cuts"}
 MM = DPI / 25.4
 WRITTEN: dict = {}
 
 
-def raster(pdf: Path) -> Image.Image:
+#: Boards go on the dark of KiCad's own editor: the silkscreen's yellow cannot be read on white.
+BOARD_BACK = (0, 16, 35)
+
+
+def raster(pdf: Path, back: tuple[int, int, int] = (255, 255, 255)) -> Image.Image:
     png = pdf.with_suffix(".png")
-    subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=png16m", f"-r{DPI}", "-dTextAlphaBits=4",
+    subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pngalpha", f"-r{DPI}", "-dTextAlphaBits=4",
                     "-dGraphicsAlphaBits=4", "-dFirstPage=1", "-dLastPage=1", f"-sOutputFile={png}", str(pdf)], check=True)
-    return Image.open(png).convert("RGB")
+    im = Image.open(png).convert("RGBA")
+    out = Image.new("RGB", im.size, back)
+    out.paste(im, mask=im.getchannel("A"))
+    return out
 
 
 class Source:
@@ -71,7 +79,7 @@ def picture(tutorial: str, spec: dict, work: Path, cache: dict) -> Source:
         else:
             stepkit.cli("pcb", "export", "pdf", "--mode-single", "--subtract-soldermask", "-l", LAYERS[view], "-o", str(pdf),
                         str(folder / f"{name}.kicad_pcb"))
-            out = Source(raster(pdf), MM)
+            out = Source(raster(pdf, BOARD_BACK), MM)
         for extra in folder.glob("*.kicad_prl"):
             extra.unlink()
         if "crop" in spec:
@@ -154,7 +162,7 @@ def build(tutorial: str) -> None:
         source = CACHE / "tutorial-states" / tutorial / name
         files = sorted(p for p in source.rglob("*") if p.is_file())
         stepkit.zip_state(views / f"{name}.zip", source, name, files)
-        counts = {k: len(v) for k, v in reports[name].items()}
+        counts = {k: len(v) for k, v in reports[name].items() if v or k != "unrouted"}
         states[name] = {"zip": f"{name}.zip", "bytes": (views / f"{name}.zip").stat().st_size, **counts,
                         "board": (source / f"{name}.kicad_pcb").exists(), "schematic": (source / f"{name}.kicad_sch").exists()}
     cache: dict = {}

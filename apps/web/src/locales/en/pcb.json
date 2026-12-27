@@ -452,7 +452,7 @@
     "library": "Back to the library"
   },
   "video": {
-    "caption": "Generated from KiCad's own exports of each step ({{seconds}} s, no sound). Captions in English and Spanish.",
+    "caption": "Generated from KiCad's own pictures of each step ({{seconds}} s, no sound). Captions in English and Spanish.",
     "lang": {
       "en": "English",
       "es": "Spanish"
@@ -477,6 +477,9 @@
     "project": "The project at this step",
     "open": "Open this step in KiCad (ZIP, {{size}} KB)",
     "checked": "checked with KiCad {{kicad}}: ERC {{erc}}, DRC {{drc}}",
+    "checkedErc": "checked with KiCad {{kicad}}: ERC {{erc}}, no board yet",
+    "unrouted_one": "{{count}} connection still to route",
+    "unrouted_other": "{{count}} connections still to route",
     "why": "Why: the handbook's full text",
     "viewer": {
       "name": "Project viewer",

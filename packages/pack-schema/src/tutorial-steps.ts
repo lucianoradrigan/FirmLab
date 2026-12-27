@@ -26,7 +26,7 @@ const PictureSchema = z.union([
   /** KiCad's window, taken by the tutorial's shots.py. */
   z.strictObject({ shot: NAME }),
   /** A state drawn by kicad-cli; `crop` keeps one part of it. */
-  z.strictObject({ state: NAME, view: z.enum(["schematic", "front", "back", "3d"]), crop: z.optional(Box), sheet: z.optional(z.string()) }),
+  z.strictObject({ state: NAME, view: z.enum(["schematic", "front", "back", "in1", "in2", "f-in1", "notes", "3d"]), crop: z.optional(Box), sheet: z.optional(z.string()) }),
   /** A drawing of ours (drawings/<name>.svg), for a step that happens outside KiCad. */
   z.strictObject({ drawing: NAME }),
 ]);
@@ -62,6 +62,8 @@ export const TutorialStepSchema = z.strictObject({
 });
 export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 
+/** Connections of a board that is still being routed: missing, not wrong. */
+const Unrouted = z.int().check(z.minimum(1));
 const Findings = z.array(z.string().check(z.regex(/^[a-z_0-9]+$/)));
 export const TutorialStepsSchema = z
   .strictObject({
@@ -70,7 +72,7 @@ export const TutorialStepsSchema = z
     tutorial: z.string(),
     label: z.string(),
     /** Every state, with the findings KiCad must report in it: none when it must be clean. */
-    states: z.record(NAME, z.strictObject({ erc: z.optional(Findings), drc: z.optional(Findings), text: TextSchema })),
+    states: z.record(NAME, z.strictObject({ erc: z.optional(Findings), drc: z.optional(Findings), unrouted: z.optional(Unrouted), text: TextSchema })),
     /** By the step's key in the handbook's procedure: "s0-0" is the first step of the first list. */
     steps: z.record(z.string().check(z.regex(/^s\d+-\d+$/)), TutorialStepSchema),
   })
@@ -100,7 +102,7 @@ const PairSchema = z.strictObject({
 export type StepViews = z.infer<typeof PairSchema>;
 export const TutorialViewsSchema = z.strictObject({
   kicad: z.string(),
-  states: z.record(NAME, z.strictObject({ zip: z.string(), bytes: z.int(), erc: z.optional(z.int()), drc: z.optional(z.int()), board: z.boolean(), schematic: z.boolean() })),
+  states: z.record(NAME, z.strictObject({ zip: z.string(), bytes: z.int(), erc: z.optional(z.int()), drc: z.optional(z.int()), unrouted: z.optional(z.int()), board: z.boolean(), schematic: z.boolean() })),
   steps: z.record(z.string(), z.strictObject({ picture: PairSchema, also: z.optional(PairSchema) })),
 });
 export type TutorialViews = z.infer<typeof TutorialViewsSchema>;

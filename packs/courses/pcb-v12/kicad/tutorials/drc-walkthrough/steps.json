@@ -222,7 +222,7 @@
   "s0-2": {
    "do": {
     "en": "In the Power row, change Track Width to 0.5 mm. This is the width KiCad will propose when you route +3V3.",
-    "es": "En la fila Power, cambia Track Width a 0,5 mm. Es el ancho que KiCad propondrá cuando rutees +3V3."
+    "es": "En la fila Power, cambia Track Width a 0,5 mm. Es el ancho que KiCad propondrá cuando traces +3V3."
    },
    "path": [
     "Board Setup...",

@@ -328,15 +328,17 @@ handbook-pdf: theory-pdf
 videos:
 	tools/videos/grabar.sh $(VIDEOS)
 
-# Videos de los tutoriales de KiCad (docs/kicad.md §videos): KiCad 10 exporta cada estado de
-# packs/courses/pcb-v12/kicad/tutorials/<id>/steps, ffmpeg los une. Salida: .cache/tutorial-videos/public.
-TUTORIAL_VIDEOS := first-schematic drc-walkthrough gerber-release
+# Videos de los tutoriales de KiCad (docs/kicad.md §videos): film.py arma el de un tutorial visual con las
+# imágenes y las instrucciones de sus pasos (<id>/steps.json y <id>/views); render.py, el de uno que solo
+# tiene video.json. ffmpeg une los cuadros. Salida: .cache/tutorial-videos/public.
+TUTORIAL_VIDEOS := $(sort $(patsubst packs/courses/pcb-v12/kicad/tutorials/%/,%,$(dir $(wildcard \
+  packs/courses/pcb-v12/kicad/tutorials/*/steps.json packs/courses/pcb-v12/kicad/tutorials/*/video.json))))
 KICAD_TUT := docker run --rm -u $(UID):$(GID) --network none -e HOME=/tmp -v $(CURDIR):/repo \
   -w /repo/packs/courses/pcb-v12/kicad/tutorials --entrypoint python3 firmlab/kicad-worker:dev
 tutorial-videos:
 	@for t in $(or $(TUTORIAL),$(TUTORIAL_VIDEOS)); do \
-	  test -f packs/courses/pcb-v12/kicad/tutorials/$$t/video.json || { echo "no tutorial video $$t"; exit 1; }; \
-	  $(KICAD_TUT) render.py $$t /repo/.cache/tutorial-videos/work/$$t 2>&1 | grep -v "Debug:" || exit 1; \
+	  if [ -f packs/courses/pcb-v12/kicad/tutorials/$$t/steps.json ]; then s=film.py; else s=render.py; fi; \
+	  $(KICAD_TUT) $$s $$t /repo/.cache/tutorial-videos/work/$$t 2>&1 | grep -v "Debug:" || exit 1; \
 	  docker run --rm -u $(UID):$(GID) --network none -v $(CURDIR)/.cache/tutorial-videos/work/$$t:/w -w /w \
 	    --entrypoint sh jrottenberg/ffmpeg:6.1-ubuntu encode.sh || exit 1; \
 	done

@@ -460,7 +460,7 @@
     "library": "Volver a la biblioteca"
   },
   "video": {
-    "caption": "Generado a partir de las exportaciones de KiCad de cada paso ({{seconds}} s, sin sonido). Subtítulos en inglés y español.",
+    "caption": "Generado con las imágenes de KiCad de cada paso ({{seconds}} s, sin sonido). Subtítulos en inglés y español.",
     "lang": {
       "en": "Inglés",
       "es": "Español"
@@ -486,6 +486,10 @@
     "project": "El proyecto en este paso",
     "open": "Abrir este paso en KiCad (ZIP, {{size}} KB)",
     "checked": "revisado con KiCad {{kicad}}: ERC {{erc}}, DRC {{drc}}",
+    "checkedErc": "revisado con KiCad {{kicad}}: ERC {{erc}}, todavía sin placa",
+    "unrouted_one": "falta {{count}} conexión por trazar",
+    "unrouted_many": "faltan {{count}} conexiones por trazar",
+    "unrouted_other": "faltan {{count}} conexiones por trazar",
     "why": "Por qué: el texto completo del handbook",
     "viewer": {
       "name": "Visor del proyecto",
